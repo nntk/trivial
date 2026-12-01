@@ -4,7 +4,9 @@ import fr from './fr.json';
 import it from './it.json';
 import type { Locale } from '../types';
 
-export const UI_TEXT: Record<Locale, Record<string, string>> = {
+export type UiTextMap = typeof de;
+
+export const UI_TEXT: Record<Locale, UiTextMap> = {
   de,
   en,
   fr,

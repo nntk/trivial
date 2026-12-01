@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AiTutorConfig,
   AiTutorContext,
@@ -592,7 +592,12 @@ export function ExerciseLab({
   // Reset course-local state when switching courses
   useEffect(() => {
     setSelectedStageId('ALL');
+    setDifficultyFilter('ALL');
+    setKindFilter('ALL');
+    setOnlyUnsolved(false);
     setOnlyDue(false);
+    setOnlyMistakes(false);
+    setActiveLeanReceipt(null);
     setExamQuestions([]);
     setExamAnswers({});
     setExamSelfGrades({});
@@ -644,20 +649,26 @@ export function ExerciseLab({
     }
   }, [navSignal?.nonce]);
 
-  // Countdown timer for active mock exam (auto-submits when it reaches 00:00)
+  // Keep latest submitChallengeOrExam in a ref so the auto-submit effect never closes over stale state
+  const submitExamRef = useRef<() => void>(() => {});
+
+  // Stable 1 Hz countdown interval for active mock exam (no interval recreation per tick)
+  const examTimerRunning =
+    subMode === 'exam' && examQuestions.length > 0 && !examSubmitted && examTimerArmed;
   useEffect(() => {
-    if (subMode !== 'exam' || examQuestions.length === 0 || examSubmitted || !examTimerArmed) {
-      return;
-    }
-    if (secondsLeft <= 0) {
-      submitChallengeOrExam();
-      return;
-    }
+    if (!examTimerRunning) return;
     const id = window.setInterval(() => {
       setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => window.clearInterval(id);
-  }, [subMode, examQuestions.length, examSubmitted, examTimerArmed, secondsLeft]);
+  }, [examTimerRunning]);
+
+  // Auto-submit when timer hits 00:00
+  useEffect(() => {
+    if (examTimerRunning && secondsLeft <= 0) {
+      submitExamRef.current();
+    }
+  }, [examTimerRunning, secondsLeft]);
 
   const mistakeExercises = useMemo(
     () =>
@@ -803,6 +814,7 @@ export function ExerciseLab({
       onRecordExamBatch(results, examModeKind);
     }
   };
+  submitExamRef.current = submitChallengeOrExam;
 
   const examScore = useMemo(() => {
     let correct = 0;
@@ -822,7 +834,7 @@ export function ExerciseLab({
 
   const renderActiveExamOrChallenge = () => (
     <div className="space-y-4">
-      <div className="sticky top-14 z-20 rounded-xl bg-slate-950/95 md:backdrop-blur border border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="sticky top-[var(--nav-height,56px)] z-20 rounded-xl bg-slate-950/95 md:backdrop-blur border border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 text-xs">
           <span className="font-bold text-amber-300">
             {examModeKind === 'mastery' ? `👑 ${t.masteryChallengeTab}` : `⏱ ${t.examPrepMode}`}:{' '}

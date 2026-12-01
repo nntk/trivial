@@ -18,6 +18,7 @@ import type {
 } from '../../types';
 import { MathText } from '../../utils/math';
 import { evaluateProofWithAi, isAiConfigured } from '../../utils/aiTutor';
+import { downscaleImageFile } from '../../utils/imageUtils';
 import { useWakeLock } from '../../utils/pwa';
 import { getThemeRuntimePalette } from '../../utils/theme';
 
@@ -53,34 +54,6 @@ const LATEX_CHIPS = [
   { label: 'lim', insert: '$\\lim_{n \\to \\infty} $' },
   { label: 'ℝ', insert: '$\\mathbb{R}$' }
 ];
-
-function downscaleImageFile(file: File, maxEdge = 1600): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error('Failed to read image file'));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Invalid image file'));
-      img.onload = () => {
-        const scale = Math.min(1, maxEdge / Math.max(img.width, img.height, 1));
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        const off = document.createElement('canvas');
-        off.width = w;
-        off.height = h;
-        const ctx = off.getContext('2d');
-        if (!ctx) {
-          resolve(String(reader.result));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(off.toDataURL('image/jpeg', 0.86));
-      };
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
-}
 
 function drawStrokesOnContext(
   ctx: CanvasRenderingContext2D,
@@ -173,8 +146,9 @@ export function ProofWorkspace({
   compact = false
 }: ProofWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<'draw' | 'photo' | 'text'>('draw');
-  useWakeLock(activeTab === 'draw');
   const [strokes, setStrokes] = useState<CanvasStroke[]>([]);
+  // Only acquire screen wake lock once the user actually draws on this canvas
+  useWakeLock(activeTab === 'draw' && strokes.length > 0);
   const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].hex);
   const [penSize, setPenSize] = useState<number>(2.6);
   const [eraserOn, setEraserOn] = useState<boolean>(false);
@@ -285,8 +259,9 @@ export function ProofWorkspace({
   const exportCanvasPng = (): string | undefined => {
     if (strokes.length === 0) return undefined;
     const canvas = canvasRef.current;
-    const width = canvas ? Math.max(600, Math.round(canvas.getBoundingClientRect().width || 720)) : 720;
-    const height = compact ? 220 : 280;
+    const rect = canvas?.getBoundingClientRect();
+    const width = Math.max(240, Math.round(rect?.width || 720));
+    const height = Math.max(160, Math.round(rect?.height || (compact ? 200 : 260)));
     const off = document.createElement('canvas');
     const scale = 2;
     off.width = width * scale;
@@ -344,12 +319,22 @@ export function ProofWorkspace({
 
   const hasContent = strokes.length > 0 || Boolean(uploadedImage) || Boolean(proofDraft.trim());
 
+  const evalAbortRef = useRef<AbortController | null>(null);
+  useEffect(() => {
+    return () => {
+      evalAbortRef.current?.abort();
+    };
+  }, [exercise.id]);
+
   const handleCheckProof = async () => {
     if (!hasContent || proofChecking) return;
     if (!isAiConfigured(aiConfig)) {
       onAskAiExercise(exercise);
       return;
     }
+    evalAbortRef.current?.abort();
+    const controller = new AbortController();
+    evalAbortRef.current = controller;
     setProofChecking(true);
     setProofError(null);
     try {
@@ -359,14 +344,19 @@ export function ProofWorkspace({
         aiContext,
         exercise,
         proofDraft,
-        imageDataUrl
+        imageDataUrl,
+        controller.signal
       );
+      if (controller.signal.aborted) return;
       setProofResult({ ...res, imageDataUrl, submittedDraft: proofDraft.trim() });
       onAiEvaluationComplete?.(res);
     } catch (err) {
+      if (controller.signal.aborted) return;
       setProofError(err instanceof Error ? err.message : String(err));
     } finally {
-      setProofChecking(false);
+      if (!controller.signal.aborted) {
+        setProofChecking(false);
+      }
     }
   };
 

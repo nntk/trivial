@@ -7,14 +7,12 @@ import re
 from pathlib import Path
 from typing import Any
 
-WORKSPACE_ROOT = Path(r"D:\wengm\Documents\workspace\Trivial")
+WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 INDEX_HTML_PATH = WORKSPACE_ROOT / "index.html"
 ANALYSIS1_MD_PATH = WORKSPACE_ROOT / "ANALYSIS1_STATEMENTS.md"
 LINALG1_MD_PATH = WORKSPACE_ROOT / "LINALG1_STATEMENTS.md"
 CURRICULUM_AUDIT_PATH = WORKSPACE_ROOT / "CURRICULUM_AUDIT.md"
-VERIFY_TRIVIAL_PATH = Path(
-    r"C:\Users\wengm\.gemini\antigravity-cli\brain\5a8160a2-7c12-4e67-80b7-c105ddd99a61\scratch\verify_trivial.py"
-)
+VERIFY_TRIVIAL_PATH = WORKSPACE_ROOT / "tools" / "validate.py"
 
 # Authoritative 1-to-1 PDF statement partitions (derived from ORIGINAL_REQUEST.md & companion inventories)
 ANA1_CHAPTER_TOTALS: dict[int, int] = {

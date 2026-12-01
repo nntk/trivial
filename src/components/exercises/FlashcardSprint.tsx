@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeftRight,
@@ -134,6 +134,12 @@ export function FlashcardSprint({
     setAuditChecks({ quantifiers: false, preconditions: false, conclusion: false });
   };
 
+  // Reset deck index and mid-card draft state when switching courses
+  useEffect(() => {
+    setIndex(0);
+    resetCardState();
+  }, [course.courseId]);
+
   const deck = useMemo(() => {
     const eligible = course.cards.filter((c) => {
       if (c.category === 'auxiliary' || c.category === 'catalyst') return false;
@@ -215,7 +221,13 @@ export function FlashcardSprint({
     playExerciseResult(rating !== 'again', rating === 'easy' ? 3 : 1);
     onRecordCardRecall(currentCard.id, rating);
     resetCardState();
-    setIndex((i) => (deck.length <= 1 ? 0 : (i + 1) % deck.length));
+    // When onlyDue is active and rated good/easy, the current card is removed from `deck`,
+    // so the next card shifts into slot `i` — keep `i` unchanged (clamped) instead of skipping it.
+    if (onlyDue && rating !== 'again') {
+      setIndex((i) => (deck.length <= 1 ? 0 : i % (deck.length - 1)));
+    } else {
+      setIndex((i) => (deck.length <= 1 ? 0 : (i + 1) % deck.length));
+    }
   };
 
   const handleSelectChip = (latex: string) => {

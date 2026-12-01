@@ -22,17 +22,33 @@ function stampSwAndMirrorToRoot(): Plugin {
       const builtHtml = path.join(distDir, 'index.html');
       if (!fs.existsSync(builtHtml)) return;
 
-      const buildHash = crypto
-        .createHash('sha256')
-        .update(fs.readFileSync(builtHtml))
-        .digest('hex')
-        .slice(0, 10);
+      const hash = crypto.createHash('sha256');
+      for (const rel of ['index.html', 'manifest.webmanifest']) {
+        const p = path.join(distDir, rel);
+        if (fs.existsSync(p)) {
+          hash.update(rel);
+          hash.update(fs.readFileSync(p));
+        }
+      }
+      const distIcons = path.join(distDir, 'icons');
+      if (fs.existsSync(distIcons)) {
+        for (const iconName of fs.readdirSync(distIcons).sort()) {
+          const iconPath = path.join(distIcons, iconName);
+          if (fs.statSync(iconPath).isFile()) {
+            hash.update(`icons/${iconName}`);
+            hash.update(fs.readFileSync(iconPath));
+          }
+        }
+      }
+      const buildHash = hash.digest('hex').slice(0, 10);
 
       const distSw = path.join(distDir, 'sw.js');
       if (fs.existsSync(distSw)) {
-        const swContent = fs
-          .readFileSync(distSw, 'utf8')
-          .replace(/__TRIVIAL_BUILD_HASH__/g, buildHash);
+        const rawSw = fs.readFileSync(distSw, 'utf8');
+        if (!rawSw.includes('__TRIVIAL_BUILD_HASH__')) {
+          throw new Error('dist/sw.js is missing the __TRIVIAL_BUILD_HASH__ placeholder.');
+        }
+        const swContent = rawSw.replace(/__TRIVIAL_BUILD_HASH__/g, buildHash);
         fs.writeFileSync(distSw, swContent, 'utf8');
       }
 
@@ -44,9 +60,9 @@ function stampSwAndMirrorToRoot(): Plugin {
         }
       }
 
-      const distIcons = path.join(distDir, 'icons');
       const rootIcons = path.resolve(__dirname, 'icons');
       if (fs.existsSync(distIcons)) {
+        fs.rmSync(rootIcons, { recursive: true, force: true });
         fs.cpSync(distIcons, rootIcons, { recursive: true, force: true });
       }
     }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Flame, ShieldAlert } from 'lucide-react';
 import type { CourseData, Locale, MathCard } from '../../types';
 import { MathText } from '../../utils/math';
@@ -32,6 +32,8 @@ export function CounterexampleLab({
 
   useEffect(() => {
     setSelectedChapter('ALL');
+    setDroppedByDrill({});
+    setSelectedOptByKey({});
   }, [course.courseId]);
 
   const chapterRefs = useMemo(() => {

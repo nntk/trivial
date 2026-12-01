@@ -13,7 +13,12 @@ import shutil
 import subprocess
 import sys
 
-from trivial_content import ROOT
+from pathlib import Path
+
+try:
+    from .trivial_content import ROOT
+except ImportError:
+    from trivial_content import ROOT
 
 
 def _find_npm() -> tuple[str, dict[str, str]]:
@@ -35,7 +40,7 @@ def main() -> int:
     args = ap.parse_args()
     npm, env = _find_npm()
     script = "build:fast" if args.fast else "build"
-    proc = subprocess.run([npm, "run", script], cwd=str(ROOT), env=env)
+    proc = subprocess.run([npm, "run", script], cwd=str(ROOT), env=env, timeout=300)
     return proc.returncode
 
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Shield, ShieldOff } from 'lucide-react';
 import type { BossHypothesis, CourseData, Locale, LocalizedCardText, MathCard, ProofBoss } from '../types';
@@ -448,7 +448,15 @@ export function BossArena({
             <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2.5">
               {/* Slot A */}
               <div
+                role="button"
+                tabIndex={0}
                 onClick={() => slotA && setSlotA(null)}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && slotA) {
+                    e.preventDefault();
+                    setSlotA(null);
+                  }
+                }}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragOverSlot('A');
@@ -458,7 +466,7 @@ export function BossArena({
                   e.preventDefault();
                   setDragOverSlot(null);
                   const cid = e.dataTransfer.getData('text/plain');
-                  if (cid) placeCardInSlot(cid, 'A');
+                  if (cid && getAnyCard(cid)) placeCardInSlot(cid, 'A');
                 }}
                 className={`min-h-[72px] rounded-xl border-2 border-dashed p-3 flex flex-col justify-center cursor-pointer transition ${
                   dragOverSlot === 'A'
@@ -485,7 +493,15 @@ export function BossArena({
 
               {/* Slot B */}
               <div
+                role="button"
+                tabIndex={0}
                 onClick={() => slotB && setSlotB(null)}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && slotB) {
+                    e.preventDefault();
+                    setSlotB(null);
+                  }
+                }}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragOverSlot('B');
@@ -495,7 +511,7 @@ export function BossArena({
                   e.preventDefault();
                   setDragOverSlot(null);
                   const cid = e.dataTransfer.getData('text/plain');
-                  if (cid) placeCardInSlot(cid, 'B');
+                  if (cid && getAnyCard(cid)) placeCardInSlot(cid, 'B');
                 }}
                 className={`min-h-[72px] rounded-xl border-2 border-dashed p-3 flex flex-col justify-center cursor-pointer transition ${
                   dragOverSlot === 'B'

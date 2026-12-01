@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, X } from 'lucide-react';
 import type { CourseData, CourseProgressState, Locale, MathCard } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
 import { computeCourseMasterySummary, isExerciseMistake } from '../utils/mastery';
+import { ModalShell } from './shared/ModalShell';
 
 export interface StudySheetModalProps {
   isOpen: boolean;
@@ -64,14 +65,13 @@ export function StudySheetModal({
   if (!isOpen) return null;
 
   return createPortal(
-    <div
-      className="print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4"
-      onClick={onClose}
+    <ModalShell
+      open={isOpen}
+      onClose={onClose}
+      ariaLabel={t.studySheetTitle}
+      backdropClassName="print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4"
+      dialogClassName="print-modal-dialog w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
     >
-      <div
-        className="print-modal-dialog w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
         {/* Non-printed Modal Header */}
         <div className="no-print px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/90">
           <div className="flex items-center gap-2.5">
@@ -186,8 +186,7 @@ export function StudySheetModal({
             </div>
           )}
         </div>
-      </div>
-    </div>,
+    </ModalShell>,
     document.body
   );
 }

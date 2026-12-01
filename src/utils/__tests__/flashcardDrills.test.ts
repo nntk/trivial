@@ -139,6 +139,12 @@ describe('flashcardDrills', () => {
     );
 
     expect(deriveAutoFormalNegation('f \\circ (g \\circ h) = (f \\circ g) \\circ h')).toBeNull();
+    // \exists! requires a curated negation (cannot be flipped to \forall)
+    expect(deriveAutoFormalNegation('\\exists! x \\in X:\\; P(x)')).toBeNull();
+    // \nexists unnegates cleanly without double-negating the predicate body
+    expect(deriveAutoFormalNegation('\\nexists x \\in X:\\; x > 0')).toBe(
+      '\\exists x \\in X:\\; x > 0'
+    );
   });
 
   it('safely parses and reconstructs cloze and mutation drills across all 285 course cards', () => {

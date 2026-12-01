@@ -1,5 +1,5 @@
-import React from 'react';
 import type { LeanVerification } from '../../types';
+import { ModalShell } from '../shared/ModalShell';
 
 export interface LeanReceiptModalProps {
   receipt: LeanVerification | null;
@@ -11,14 +11,13 @@ export function LeanReceiptModal({ receipt, t, onClose }: LeanReceiptModalProps)
   if (!receipt) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-      onClick={onClose}
+    <ModalShell
+      open={Boolean(receipt)}
+      onClose={onClose}
+      ariaLabel={t.leanModalTitle}
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      dialogClassName="animate-pop w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-slate-900 border border-teal-500/40 p-5 space-y-4 shadow-2xl"
     >
-      <div
-        className="animate-pop w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-slate-900 border border-teal-500/40 p-5 space-y-4 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/40">
@@ -81,7 +80,6 @@ export function LeanReceiptModal({ receipt, t, onClose }: LeanReceiptModalProps)
             {receipt.leanSource}
           </pre>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }

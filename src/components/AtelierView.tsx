@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type {
   ChapterStage,
@@ -320,7 +320,7 @@ export function AtelierView({
   };
 
   return (
-    <main className="flex-1 flex flex-col max-w-7xl w-full mx-auto min-h-[calc(100dvh-58px)] md:h-[calc(100dvh-58px)] md:overflow-hidden">
+    <main className="flex-1 flex flex-col max-w-7xl w-full mx-auto min-h-[calc(100dvh-var(--nav-height,58px))] md:h-[calc(100dvh-var(--nav-height,58px))] md:overflow-hidden">
       {/* NON-BLOCKING FIRST-VISIT WELCOME STRIP */}
       {showWelcomeBanner && (
         <div className="shrink-0 px-3 sm:px-5 pt-2.5">

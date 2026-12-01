@@ -4,11 +4,13 @@ Runs strictly offline using the project-local portable Lean 4 toolchain in
 ``.tools/lean/bin/`` (falling back to ``lean`` / ``lake`` on PATH).
 
 Gates enforced on every .lean proof file:
-  1. Zero-error compilation with `set_option linter.unusedVariables true`
-     and `set_option warningAsError true` (deterministic unused-hypothesis check).
-  2. Strict ban on `sorry`, `admit`, and custom `axiom` declarations.
-  3. `#print axioms <theoremName>` must contain ONLY standard Lean axioms:
-     {"propext", "Classical.choice", "Quot.sound"}.
+  1. Zero-error compilation with CLI flags `-Dlinter.unusedVariables=true`
+     and `-DwarningAsError=true` (cannot be overridden inside the proof file).
+  2. Strict ban (after comment stripping) on `sorry`, `sorryAx`, `admit`,
+     custom `axiom`, `native_decide`, `unsafe`, `#eval`, `@[implemented_by]`,
+     `@[extern]`, and `set_option` overrides for `warningAsError`/`linter.*`.
+  3. `#print axioms <theoremName>` (parsed after a random sentinel) must contain
+     ONLY standard Lean axioms: {"propext", "Classical.choice", "Quot.sound"}.
 
 Usage:
   # Verify a single proof and attach its receipt to an exercise JSON:
@@ -17,6 +19,9 @@ Usage:
 
   # Re-verify every .lean file under factory/lean_project/Generated/:
   python factory/verify_lean.py --check-all
+
+  # Verify that embedded JSON receipts match Generated/*.lean:
+  python factory/verify_lean.py --check-receipts
 """
 
 from __future__ import annotations
@@ -26,6 +31,7 @@ import datetime as dt
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
@@ -38,6 +44,65 @@ GENERATED_DIR = LEAN_PROJECT / "Generated"
 LOCAL_LEAN_BIN = ROOT / ".tools" / "lean" / "bin"
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+VALID_THM_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_'.]*$")
+
+BANNED_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("sorry / sorryAx / admit", re.compile(r"\b(?:sorry|sorryAx|admit)\b")),
+    ("native_decide", re.compile(r"\bnative_decide\b")),
+    ("unsafe declaration", re.compile(r"\bunsafe\b")),
+    ("custom axiom", re.compile(r"^\s*(?:(?:private|protected|local|noncomputable)\s+)*axiom\b", re.M)),
+    ("linter/warningAsError override", re.compile(r"\bset_option\s+(?:warningAsError|linter\.)")),
+    ("#eval command", re.compile(r"^\s*#eval\b", re.M)),
+    ("implemented_by / extern attribute", re.compile(r"@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b")),
+)
+
+
+def strip_lean_comments(source: str) -> str:
+    """Strip Lean 4 `--` line comments and nested `/- ... -/` block comments while preserving newlines."""
+    out: list[str] = []
+    i = 0
+    n = len(source)
+    depth = 0
+    in_string = False
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ""
+        if depth > 0:
+            if ch == "/" and nxt == "-":
+                depth += 1
+                i += 2
+            elif ch == "-" and nxt == "/":
+                depth -= 1
+                i += 2
+            else:
+                if ch == "\n":
+                    out.append("\n")
+                i += 1
+            continue
+        if in_string:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(nxt)
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+            i += 1
+            continue
+        if ch == '"':
+            in_string = True
+            out.append(ch)
+            i += 1
+        elif ch == "-" and nxt == "-":
+            while i < n and source[i] != "\n":
+                i += 1
+        elif ch == "/" and nxt == "-":
+            depth = 1
+            i += 2
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
 
 
 def _find_lean_env() -> tuple[str, str | None, dict[str, str]]:
@@ -54,47 +119,98 @@ def _find_lean_env() -> tuple[str, str | None, dict[str, str]]:
 
 
 def _lean_version(lean_exe: str, env: dict[str, str]) -> str:
-    proc = subprocess.run([lean_exe, "--version"], capture_output=True, text=True, env=env)
-    m = re.search(r"version\s+([0-9]+\.[0-9]+\.[0-9]+)", proc.stdout)
+    proc = subprocess.run(
+        [lean_exe, "--version"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        env=env,
+        timeout=15,
+    )
+    m = re.search(r"version\s+([0-9]+\.[0-9]+\.[0-9]+)", proc.stdout or "")
     ver = m.group(1) if m else "4"
     has_mathlib = (LEAN_PROJECT / ".lake" / "packages" / "mathlib").exists()
     return f"lean-{ver} + mathlib4" if has_mathlib else f"lean-{ver}"
 
 
-def _detect_theorem_name(source: str) -> str:
-    matches = re.findall(r"^\s*(?:theorem|lemma)\s+([A-Za-z0-9_'.]+)", source, re.M)
-    if not matches:
+def _detect_theorem_names(stripped_source: str) -> list[str]:
+    """Detect all top-level/namespaced theorem/lemma declarations."""
+    ns_stack: list[str] = []
+    found: list[str] = []
+    for line in stripped_source.splitlines():
+        m_ns = re.match(r"^\s*namespace\s+([A-Za-z_][A-Za-z0-9_'.]*)", line)
+        if m_ns:
+            ns_stack.append(m_ns.group(1))
+            continue
+        m_end = re.match(r"^\s*end(?:\s+([A-Za-z_][A-Za-z0-9_'.]*))?\s*$", line)
+        if m_end and ns_stack:
+            ns_stack.pop()
+            continue
+        m_thm = re.match(
+            r"^\s*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_'.]*)",
+            line,
+        )
+        if m_thm:
+            name = m_thm.group(1)
+            full = ".".join([*ns_stack, name]) if ns_stack else name
+            if full not in found:
+                found.append(full)
+    if not found:
         raise ValueError("No `theorem` or `lemma` declaration found in Lean source.")
-    return matches[-1]
+    return found
+
+
+def _find_import_end_line(source: str) -> int:
+    """Return 0-based line index strictly after all leading `import` statements (handling block comments)."""
+    stripped = strip_lean_comments(source)
+    lines = stripped.splitlines()
+    import_end = 0
+    for idx, ln in enumerate(lines):
+        s = ln.strip()
+        if s.startswith("import "):
+            import_end = idx + 1
+        elif s == "":
+            continue
+        else:
+            break
+    return import_end
 
 
 def verify_lean_file(lean_path: Path, theorem_name: str | None = None) -> dict:
     source = lean_path.read_text(encoding="utf-8")
+    stripped = strip_lean_comments(source)
 
-    # Gate 2 (static): ban sorry, admit, custom axiom
-    if re.search(r"\b(?:sorry|admit)\b|^\s*axiom\b", source, re.M):
-        raise ValueError(f"{lean_path.name}: contains banned sorry / admit / axiom declaration")
+    # Gate 2 (static, comment-stripped): ban sorry, admit, custom axioms, linter overrides, etc.
+    for label, pat in BANNED_PATTERNS:
+        if pat.search(stripped):
+            raise ValueError(f"{lean_path.name}: contains banned construct ({label})")
 
-    thm = theorem_name or _detect_theorem_name(source)
+    if theorem_name:
+        if not VALID_THM_RE.match(theorem_name):
+            raise ValueError(f"Invalid Lean theorem identifier: {theorem_name!r}")
+        theorems = [theorem_name]
+    else:
+        theorems = _detect_theorem_names(stripped)
+
+    primary_thm = theorems[-1]
     lean_exe, lake_exe, env = _find_lean_env()
     engine = _lean_version(lean_exe, env)
 
-    # Gate 1 + Gate 4 (linter.unusedVariables + warningAsError) + Gate 2 (#print axioms)
-    # Place `set_option` strictly AFTER all leading `import` statements (Lean 4 syntax requirement).
+    # Gate 1 + Gate 2: enforce options via CLI flags AND emit `#print axioms` after a random sentinel
+    sentinel = f"__TRIVIAL_AXIOM_SENTINEL_{secrets.token_hex(8)}__"
     lines = source.rstrip().splitlines()
-    import_end = 0
-    for idx, ln in enumerate(lines):
-        stripped = ln.strip()
-        if stripped.startswith("import "):
-            import_end = idx + 1
-        elif stripped == "" or stripped.startswith("--"):
-            continue
-        else:
-            break
+    import_end = _find_import_end_line(source)
     header = "\n".join(lines[:import_end])
     body = "\n".join(lines[import_end:])
     opts = "set_option linter.unusedVariables true\nset_option warningAsError true\n"
-    wrapper = (header + "\n\n" if header else "") + opts + body + f"\n\n#print axioms {thm}\n"
+    axiom_checks = "\n".join(f"#print axioms {t}" for t in theorems)
+    wrapper = (
+        (header + "\n\n" if header else "")
+        + opts
+        + body
+        + f'\n\n#eval IO.println "{sentinel}"\n{axiom_checks}\n'
+    )
 
     with tempfile.NamedTemporaryFile(
         mode="w", suffix=".lean", dir=str(LEAN_PROJECT), delete=False, encoding="utf-8"
@@ -104,7 +220,12 @@ def verify_lean_file(lean_path: Path, theorem_name: str | None = None) -> dict:
 
     try:
         use_lake = bool(lake_exe) and (LEAN_PROJECT / ".lake").exists()
-        cmd = [lake_exe, "env", "lean", str(tmp_path)] if use_lake else [lean_exe, str(tmp_path)]
+        lean_flags = ["-Dlinter.unusedVariables=true", "-DwarningAsError=true"]
+        cmd = (
+            [lake_exe, "env", "lean", *lean_flags, str(tmp_path)]
+            if use_lake
+            else [lean_exe, *lean_flags, str(tmp_path)]
+        )
         proc = subprocess.run(
             cmd,
             cwd=str(LEAN_PROJECT),
@@ -125,24 +246,33 @@ def verify_lean_file(lean_path: Path, theorem_name: str | None = None) -> dict:
     if proc.returncode != 0:
         raise RuntimeError(f"Lean 4 verification failed for {lean_path.name}:\n{out}")
 
-    # Parse `#print axioms <thm>` output
-    axioms: list[str] = []
-    if f"'{thm}' does not depend on any axioms" in out:
-        axioms = []
-    else:
-        m = re.search(rf"'{re.escape(thm)}'\s+depends on axioms:\s*\[([^\]]*)\]", out)
-        if not m:
-            raise RuntimeError(f"Could not parse `#print axioms {thm}` output:\n{out}")
-        axioms = [a.strip() for a in m.group(1).split(",") if a.strip()]
+    sentinel_idx = out.rfind(sentinel)
+    if sentinel_idx == -1:
+        raise RuntimeError(f"Missing verification sentinel in Lean output for {lean_path.name}:\n{out}")
+    axiom_section = out[sentinel_idx + len(sentinel) :]
 
-    disallowed = sorted(set(axioms) - ALLOWED_AXIOMS)
-    if disallowed:
-        raise RuntimeError(f"Disallowed axioms in {thm}: {disallowed}")
+    # Parse `#print axioms <thm>` for every verified theorem
+    primary_axioms: list[str] = []
+    for thm in theorems:
+        axioms: list[str] = []
+        if f"'{thm}' does not depend on any axioms" in axiom_section:
+            axioms = []
+        else:
+            m = re.search(rf"'{re.escape(thm)}'\s+depends on axioms:\s*\[([^\]]*)\]", axiom_section)
+            if not m:
+                raise RuntimeError(f"Could not parse `#print axioms {thm}` output:\n{axiom_section}")
+            axioms = [a.strip() for a in m.group(1).split(",") if a.strip()]
+
+        disallowed = sorted(set(axioms) - ALLOWED_AXIOMS)
+        if disallowed:
+            raise RuntimeError(f"Disallowed axioms in {thm}: {disallowed}")
+        if thm == primary_thm:
+            primary_axioms = axioms
 
     return {
         "engine": engine,
-        "theoremName": thm,
-        "axioms": axioms,
+        "theoremName": primary_thm,
+        "axioms": primary_axioms,
         "leanSource": source.strip(),
         "verifiedAt": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
@@ -156,7 +286,44 @@ def attach_receipt(json_path: Path, item_id: str, receipt: dict) -> None:
     if target is None:
         raise ValueError(f"Item id {item_id!r} not found in {json_path}")
     target["verification"] = receipt
-    json_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    with tempfile.NamedTemporaryFile(
+        mode="w", dir=str(json_path.parent), suffix=".tmp", delete=False, encoding="utf-8"
+    ) as tf:
+        tf.write(payload)
+        tmp_path = Path(tf.name)
+    os.replace(tmp_path, json_path)
+
+
+def check_receipts() -> int:
+    """Verify every embedded JSON verification.leanSource matches factory/lean_project/Generated/<id>.lean."""
+    errors: list[str] = []
+    checked = 0
+    for ex_file in sorted((ROOT / "content").glob("*/exercises/*.json")):
+        data = json.loads(ex_file.read_text(encoding="utf-8"))
+        for ex in data.get("exercises", []):
+            ver = ex.get("verification")
+            if not isinstance(ver, dict):
+                continue
+            checked += 1
+            ex_id = ex.get("id", "<missing>")
+            lean_file = GENERATED_DIR / f"{ex_id}.lean"
+            if not lean_file.exists():
+                errors.append(f"{ex_file.relative_to(ROOT)}#{ex_id}: missing {lean_file.relative_to(ROOT)}")
+                continue
+            disk_src = lean_file.read_text(encoding="utf-8").strip()
+            json_src = str(ver.get("leanSource", "")).strip()
+            if disk_src != json_src:
+                errors.append(
+                    f"{ex_file.relative_to(ROOT)}#{ex_id}: verification.leanSource drifted from {lean_file.name}"
+                )
+    if errors:
+        print(f"[FAIL] {len(errors)} Lean receipt drift error(s):", file=sys.stderr)
+        for e in errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+    print(f"[OK] Checked {checked} embedded Lean receipt(s) against Generated/*.lean with 0 drift")
+    return 0
 
 
 def main() -> int:
@@ -166,20 +333,37 @@ def main() -> int:
     ap.add_argument("--attach", type=Path, help="Exercise or bosses JSON file to attach receipt into")
     ap.add_argument("--id", help="Exercise or boss id inside --attach JSON")
     ap.add_argument("--check-all", action="store_true", help="Verify all .lean files in Generated/")
+    ap.add_argument("--check-receipts", action="store_true", help="Diff JSON receipts against Generated/*.lean")
     args = ap.parse_args()
+
+    exit_code = 0
+    if args.check_receipts:
+        rc = check_receipts()
+        if rc != 0:
+            exit_code = rc
+        if not args.check_all and not args.file:
+            return exit_code
 
     if args.check_all:
         files = sorted(GENERATED_DIR.glob("*.lean"))
         if not files:
             print("[OK] No .lean files in factory/lean_project/Generated/ yet")
-            return 0
+            return exit_code
+        failures: list[str] = []
         for p in files:
-            r = verify_lean_file(p)
-            print(f"[OK] {p.name}: {r['theoremName']} (axioms={r['axioms'] or 'none'}, {r['engine']})")
-        return 0
+            try:
+                r = verify_lean_file(p)
+                print(f"[OK] {p.name}: {r['theoremName']} (axioms={r['axioms'] or 'none'}, {r['engine']})")
+            except Exception as exc:
+                failures.append(f"{p.name}: {exc}")
+                print(f"[FAIL] {p.name}: {exc}", file=sys.stderr)
+        if failures:
+            print(f"\n[FAIL] {len(failures)}/{len(files)} Lean proof(s) failed verification.", file=sys.stderr)
+            return 1
+        return exit_code
 
     if not args.file:
-        ap.error("Provide --file or --check-all")
+        ap.error("Provide --file, --check-all, or --check-receipts")
 
     receipt = verify_lean_file(args.file, args.theorem)
     print(
@@ -191,7 +375,7 @@ def main() -> int:
             ap.error("--attach requires --id")
         attach_receipt(args.attach, args.id, receipt)
         print(f"[OK] Attached Lean receipt to {args.attach}#{args.id}")
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

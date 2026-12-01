@@ -19,7 +19,20 @@ import urllib.request
 from tornado.websocket import websocket_connect
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
-EDGE_EXE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+
+
+def _resolve_browser_exe() -> Path:
+    env_override = os.environ.get("EDGE_EXE") or os.environ.get("TRIVIAL_BROWSER_EXE")
+    if env_override:
+        return Path(env_override)
+    for name in ("msedge", "chromium", "google-chrome", "chrome"):
+        found = shutil.which(name)
+        if found:
+            return Path(found)
+    return Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+
+
+EDGE_EXE = _resolve_browser_exe()
 
 
 class _QuietHandler(SimpleHTTPRequestHandler):
@@ -46,13 +59,17 @@ class CdpClient:
         await self.send("Page.enable")
         await self.send("Log.enable")
 
-    async def send(self, method: str, params: dict | None = None) -> dict:
+    async def send(self, method: str, params: dict | None = None, timeout: float = 20.0) -> dict:
         self._msg_id += 1
         req_id = self._msg_id
         payload = {"id": req_id, "method": method, "params": params or {}}
         await self.ws.write_message(json.dumps(payload))
+        deadline = time.monotonic() + timeout
         while True:
-            raw = await self.ws.read_message()
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError(f"CDP call {method} timed out after {timeout:.1f}s")
+            raw = await asyncio.wait_for(self.ws.read_message(), timeout=remaining)
             if raw is None:
                 raise RuntimeError("CDP WebSocket closed unexpectedly")
             msg = json.loads(raw)

@@ -77,7 +77,9 @@ def check_latex_braces(latex: str) -> list[str]:
 
 def check_inline_math_braces(text: str) -> list[str]:
     issues: list[str] = []
-    for m in re.finditer(r"\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$", text):
+    # Mask escaped \$ so literal dollar signs don't mis-pair math delimiters
+    masked = text.replace("\\$", "\u0000")
+    for m in re.finditer(r"\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$", masked):
         tok = m.group(0)
         body = tok[2:-2] if tok.startswith("$$") else tok[1:-1]
         issues.extend(check_latex_braces(body))
@@ -108,11 +110,12 @@ def validate_ui_i18n() -> list[str]:
         for k, v in data.items():
             if not isinstance(v, str) or not v.strip():
                 errors.append(f"i18n.{loc}.{k}: empty string")
-            if "ß" in v:
-                errors.append(f"i18n.{loc}.{k}: contains Eszett 'ß' (use 'ss')")
+                continue
+            if "ß" in v or "ẞ" in v:
+                errors.append(f"i18n.{loc}.{k}: contains Eszett 'ß'/'ẞ' (use 'ss'/'SS')")
     if len(maps) == len(LOCALES):
         base = set(maps["de"].keys())
-        for loc in ("en", "fr", "it"):
+        for loc in [l for l in LOCALES if l != "de"]:
             missing = sorted(base - set(maps[loc].keys()))
             extra = sorted(set(maps[loc].keys()) - base)
             if missing:
@@ -499,8 +502,8 @@ def validate_course(name: str) -> tuple[list[str], dict[str, Any]]:
 
     # 5. Swiss German (no Eszett) & course-specific professor notation
     for path, val in _iter_strings(course):
-        if "ß" in val:
-            errors.append(f"{name}: Eszett 'ß' found at {path}")
+        if "ß" in val or "ẞ" in val:
+            errors.append(f"{name}: Eszett 'ß'/'ẞ' found at {path}")
         if meta.get("courseId") == "trivial_analysis1_v1":
             if re.search(r"\\ln\b", val):
                 errors.append(f"{name}: Schlein notation uses \\log, not \\ln (at {path})")
@@ -585,4 +588,5 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--course", action="append", help="Validate only the given course folder name (repeatable)")
     ap.add_argument("--stats", action="store_true", help="Print per-chapter card/recipe/locale stats")
-    sys.exit(validate_all(ap.parse_args().course, show_stats=ap.parse_args().stats))
+    cli_args = ap.parse_args()
+    sys.exit(validate_all(cli_args.course, show_stats=cli_args.stats))

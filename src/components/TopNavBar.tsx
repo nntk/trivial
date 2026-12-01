@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   BookOpen,
@@ -20,6 +20,7 @@ import type { AiTutorConfig, CourseData, Locale } from '../types';
 import { getLocalizedText } from '../utils/helpers';
 import { isAiConfigured } from '../utils/aiTutor';
 import type { ThemeId } from '../utils/theme';
+import { AnimatedXpCounter } from './shared/AnimatedXpCounter';
 
 // NOTE: When adding, removing, or renaming views/controls here, also update
 // OnboardingGuideModal.tsx, UiTourOverlay.tsx, and guide*/tour* keys in src/i18n/{de,en,fr,it}.json.
@@ -40,8 +41,7 @@ export interface TopNavBarProps {
   unlockedCollectible: number;
   totalCollectible: number;
   progressPct: number;
-  displayXp: number;
-  xpPopKey: number;
+  xp: number;
   comboMultiplier: number;
   aiConfig: AiTutorConfig;
   sfxMuted: boolean;
@@ -80,8 +80,7 @@ export function TopNavBar({
   unlockedCollectible,
   totalCollectible,
   progressPct,
-  displayXp,
-  xpPopKey,
+  xp,
   comboMultiplier,
   aiConfig,
   sfxMuted,
@@ -121,13 +120,16 @@ export function TopNavBar({
   }, []);
 
   useEffect(() => {
-    if (!courseMenuOpen) return;
+    if (!courseMenuOpen && !showSettingsMenu) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setCourseMenuOpen(false);
+      if (e.key === 'Escape') {
+        if (courseMenuOpen) setCourseMenuOpen(false);
+        if (showSettingsMenu) onCloseSettingsMenu();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [courseMenuOpen]);
+  }, [courseMenuOpen, showSettingsMenu, onCloseSettingsMenu]);
 
   return (
     <header
@@ -311,34 +313,14 @@ export function TopNavBar({
 
         {/* Right: XP/Mastery Pill + Hint + AI Tutor + Sound + Settings */}
         <div className="order-2 xl:order-3 flex items-center gap-1.5 sm:gap-2 relative shrink-0">
-          <motion.button
-            key={`xp-pill-${xpPopKey}`}
-            initial={xpPopKey > 0 ? { scale: 1.09 } : false}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 450, damping: 22 }}
-            onClick={() => onSelectView('progress')}
-            className={`hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border text-xs transition ${
-              comboMultiplier > 1
-                ? 'border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-                : 'border-slate-800'
-            }`}
+          <AnimatedXpCounter
+            xp={xp}
+            courseId={course.courseId}
+            comboMultiplier={comboMultiplier}
+            progressPct={progressPct}
             title={`${t.unlocked}: ${unlockedCollectible}/${totalCollectible} · ${swissGrade.toFixed(2)}/6.00`}
-          >
-            <span className="font-mono font-bold text-amber-300">
-              {displayXp.toLocaleString()} XP
-            </span>
-            {comboMultiplier > 1 && (
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                🔥 {comboMultiplier}×
-              </span>
-            )}
-            <div className="w-12 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-          </motion.button>
+            onClick={() => onSelectView('progress')}
+          />
 
           <div data-tour="header-helpers" className="inline-flex items-center gap-1.5 sm:gap-2">
             <button
@@ -391,6 +373,8 @@ export function TopNavBar({
           <button
             data-tour="header-settings"
             onClick={onToggleSettingsMenu}
+            aria-expanded={showSettingsMenu}
+            aria-haspopup="menu"
             className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center text-xs transition active:scale-95 ${
               showSettingsMenu
                 ? 'bg-slate-800 border-amber-400/60 text-amber-300'

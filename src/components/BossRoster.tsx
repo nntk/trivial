@@ -1,4 +1,3 @@
-import React from 'react';
 import type { CourseData, Locale, MathCard } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';

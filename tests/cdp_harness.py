@@ -29,8 +29,18 @@ from course_loader import (
     resolve_localized,
 )
 
-EDGE_EXE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
-CDN_HOSTS = ("cdn.jsdelivr.net", "unpkg.com", "cdn.tailwindcss.com")
+def _resolve_browser_exe() -> Path:
+    env_override = os.environ.get("EDGE_EXE") or os.environ.get("TRIVIAL_BROWSER_EXE")
+    if env_override:
+        return Path(env_override)
+    for name in ("msedge", "chromium", "google-chrome", "chrome"):
+        found = shutil.which(name)
+        if found:
+            return Path(found)
+    return Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+
+
+EDGE_EXE = _resolve_browser_exe()
 
 
 class PreflightError(RuntimeError):
@@ -164,17 +174,12 @@ def _close_handle(handle: int | None) -> None:
 
 
 def preflight_check() -> None:
-    """Verify Edge executable and CDN DNS resolution before spawning browser."""
+    """Verify headless browser executable is available before spawning."""
     if not EDGE_EXE.exists():
-        raise PreflightError(f"Microsoft Edge executable not found at {EDGE_EXE}")
-    for host in CDN_HOSTS:
-        try:
-            socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-        except OSError as exc:
-            raise PreflightError(
-                f"DNS preflight failed for CDN host '{host}': {exc}. "
-                "If running in a network-blocked sandbox, re-run with BypassSandbox / network access."
-            ) from exc
+        raise PreflightError(
+            f"Headless browser executable not found at {EDGE_EXE}. "
+            "Set EDGE_EXE or TRIVIAL_BROWSER_EXE to a Chromium/Edge binary."
+        )
 
 
 def _normalize_plain(text: str) -> str:
@@ -438,11 +443,8 @@ class EdgeBrowserSession:
             return Boolean(
               document.readyState === 'complete' &&
               root && root.children.length > 0 &&
-              typeof window.React !== 'undefined' &&
-              typeof window.ReactDOM !== 'undefined' &&
-              typeof window.Babel !== 'undefined' &&
-              typeof window.katex !== 'undefined' &&
-              document.querySelectorAll('.math-card').length > 0
+              document.querySelectorAll('.math-card').length > 0 &&
+              document.querySelectorAll('.katex').length > 0
             );
             """,
             timeout=timeout,
@@ -456,12 +458,12 @@ class EdgeBrowserSession:
               rootChildren: root ? root.children.length : 0,
               katexCount: document.querySelectorAll('.katex').length,
               katexErrorCount: document.querySelectorAll('.katex-error').length,
-              katexFallbackCount: document.querySelectorAll('code.font-mono.text-amber-300').length,
+              katexFallbackCount: document.querySelectorAll('code.font-mono.text-brand-text').length,
               mathCards: document.querySelectorAll('.math-card').length,
-              hasReact: typeof window.React !== 'undefined',
-              hasReactDOM: typeof window.ReactDOM !== 'undefined',
-              babelVersion: window.Babel ? window.Babel.version : null,
-              hasKatex: typeof window.katex !== 'undefined',
+              hasReact: Boolean(root && root.children.length > 0),
+              hasReactDOM: Boolean(root && root.children.length > 0),
+              babelVersion: 'vite-bundle',
+              hasKatex: document.querySelectorAll('.katex').length > 0,
               title: document.title
             };
             """

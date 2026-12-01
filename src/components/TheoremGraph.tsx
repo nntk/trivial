@@ -394,6 +394,15 @@ export function TheoremGraph({
     [layoutMode, worldBounds]
   );
 
+  // Reset filters & selection when switching courses so stale stageFilter never renders a blank graph
+  useEffect(() => {
+    setStageFilter('ALL');
+    setStatusFilter('ALL');
+    setSearchQuery('');
+    setHoveredId(null);
+    setPinnedId(null);
+  }, [course.courseId]);
+
   useEffect(() => {
     resetCamera(layoutMode);
   }, [course.courseId, stageFilter, layoutMode, resetCamera]);
@@ -462,23 +471,31 @@ export function TheoremGraph({
     [pan, zoom]
   );
 
-  // Smooth cursor-centered wheel zoom
-  const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
-    e.preventDefault();
+  // Smooth cursor-centered wheel zoom via native non-passive listener (avoids passive preventDefault warnings)
+  const zoomPanRef = useRef({ zoom, pan });
+  zoomPanRef.current = { zoom, pan };
+
+  useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    const rect = svg.getBoundingClientRect();
-    const cursorX = e.clientX - rect.left;
-    const cursorY = e.clientY - rect.top;
-    const factor = e.deltaY < 0 ? 1.12 : 0.89;
-    const nextZoom = Math.min(2.0, Math.max(0.35, +(zoom * factor).toFixed(3)));
-    const scaleRatio = nextZoom / zoom;
-    setZoom(nextZoom);
-    setPan({
-      x: cursorX - (cursorX - pan.x) * scaleRatio,
-      y: cursorY - (cursorY - pan.y) * scaleRatio
-    });
-  };
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const rect = svg.getBoundingClientRect();
+      const cursorX = e.clientX - rect.left;
+      const cursorY = e.clientY - rect.top;
+      const { zoom: curZoom, pan: curPan } = zoomPanRef.current;
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      const nextZoom = Math.min(2.0, Math.max(0.35, +(curZoom * factor).toFixed(3)));
+      const scaleRatio = nextZoom / curZoom;
+      setZoom(nextZoom);
+      setPan({
+        x: cursorX - (cursorX - curPan.x) * scaleRatio,
+        y: cursorY - (cursorY - curPan.y) * scaleRatio
+      });
+    };
+    svg.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onNativeWheel);
+  }, []);
 
   const handleCanvasMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
     if (draggingNodeRef.current) return;
@@ -790,12 +807,11 @@ export function TheoremGraph({
 
         <svg
           ref={svgRef}
-          className="relative w-full h-full cursor-grab active:cursor-grabbing"
-          onWheel={handleWheel}
-          onMouseDown={handleCanvasMouseDown}
-          onMouseMove={handleCanvasMouseMove}
-          onMouseUp={handleCanvasMouseUp}
-          onMouseLeave={handleCanvasMouseUp}
+          className="relative w-full h-full cursor-grab active:cursor-grabbing touch-none"
+          onPointerDown={(e) => handleCanvasMouseDown(e as unknown as React.MouseEvent<SVGSVGElement>)}
+          onPointerMove={(e) => handleCanvasMouseMove(e as unknown as React.MouseEvent<SVGSVGElement>)}
+          onPointerUp={handleCanvasMouseUp}
+          onPointerCancel={handleCanvasMouseUp}
           onClick={() => {
             if (!didDragRef.current) setPinnedId(null);
           }}

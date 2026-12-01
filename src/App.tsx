@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Compass } from 'lucide-react';
 import type {
@@ -218,28 +218,6 @@ export function App() {
       return next;
     });
   }, []);
-
-  // Rolling animated XP display
-  const [displayXp, setDisplayXp] = useState<number>(activeProgress.xp);
-  const [xpPopKey, setXpPopKey] = useState<number>(0);
-  useEffect(() => {
-    const target = activeProgress.xp;
-    if (displayXp === target) return;
-    if (target > displayXp) setXpPopKey((k) => k + 1);
-    const startVal = displayXp;
-    const diff = target - startVal;
-    const duration = 340;
-    const startTime = performance.now();
-    let rafId = 0;
-    const step = (now: number) => {
-      const tProg = Math.min(1, (now - startTime) / duration);
-      const eased = 1 - Math.pow(1 - tProg, 3);
-      setDisplayXp(Math.round(startVal + diff * eased));
-      if (tProg < 1) rafId = window.requestAnimationFrame(step);
-    };
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [activeProgress.xp]);
 
   // AI Tutor state
   const [aiConfig, setAiConfig] = useState<AiTutorConfig>(() => loadAiTutorConfig());
@@ -1180,8 +1158,7 @@ export function App() {
         unlockedCollectible={unlockedCollectible}
         totalCollectible={totalCollectible}
         progressPct={progressPct}
-        displayXp={displayXp}
-        xpPopKey={xpPopKey}
+        xp={activeProgress.xp}
         comboMultiplier={comboMultiplier}
         aiConfig={aiConfig}
         sfxMuted={sfxMuted}

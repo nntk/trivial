@@ -78,14 +78,14 @@ def _make_stage_agent(fn: str):
     st = json.loads(stage_path.read_text(encoding="utf-8"))
 
     if mode == "translate":
-        prompt = f"""Translate missing EN and FR entries in {stage_path}.
+        prompt = f"""Translate missing EN, FR, and IT entries in {stage_path}.
 
 Rules:
 - Read {stage_path}.
-- For every card in `cards` whose `text` is missing `en` or `fr`, add accurate university-level math translations (`title`, `shortDesc`, `intuition`) preserving all LaTeX formulas and professor notation verbatim.
-- For every recipe in `recipes` whose `reactionExplanation` is missing `en` or `fr`, add `en` and `fr`.
+- For every card in `cards` whose `text` is missing `en`, `fr`, or `it`, add accurate university-level math translations (`title`, `shortDesc`, `intuition`) preserving all LaTeX formulas and professor notation verbatim.
+- For every recipe in `recipes` whose `reactionExplanation` is missing `en`, `fr`, or `it`, add all missing locales.
 - Do NOT modify existing `de` text, card IDs, inputs, or `formulaLatex`.
-- Never use Eszett (ß). Keep JSON valid with 2-space indent and UTF-8.
+- Never use Eszett (ß/ẞ). Keep JSON valid with 2-space indent and UTF-8.
 - Edit ONLY {stage_path}. Return stage filename, count of items updated, and a brief note."""
         return agent(prompt, schema=RESULT_SCHEMA, role=f"Translate {fn}", model=model)
 
@@ -120,7 +120,18 @@ for cmd in (
     [sys.executable, str(ROOT / "tools" / "validate.py"), "--stats"],
     [sys.executable, str(ROOT / "tools" / "build.py")],
 ):
-    proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
-    log(proc.stdout.strip() or proc.stderr.strip())
+    proc = subprocess.run(
+        cmd,
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=300,
+    )
+    if proc.stdout.strip():
+        log(proc.stdout.strip())
+    if proc.stderr.strip():
+        log(proc.stderr.strip())
     if proc.returncode != 0:
         raise RuntimeError(f"Command failed ({proc.returncode}): {' '.join(cmd)}\n{proc.stderr}")

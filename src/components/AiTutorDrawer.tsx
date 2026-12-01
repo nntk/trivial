@@ -30,8 +30,10 @@ import {
   loadTutorThread,
   saveTutorThread,
   sendAiChat,
-  streamAiChat
+  streamAiChat,
+  validateCustomBaseUrl
 } from '../utils/aiTutor';
+import { downscaleImageFile } from '../utils/imageUtils';
 
 export interface AiTutorDrawerProps {
   isOpen: boolean;
@@ -245,19 +247,22 @@ export function AiTutorDrawer({
     }
   };
 
-  // Consume pending simple prompt
+  // Consume pending simple prompt (load thread explicitly to avoid stale closure on threadKey switch)
   useEffect(() => {
     if (isOpen && pendingPrompt) {
       onConsumePendingPrompt();
+      const existing = loadTutorThread(threadKey)?.messages || [];
+      setMessages(existing);
+      loadedKeyRef.current = threadKey;
       if (isAiConfigured(config)) {
         setShowSettings(false);
-        void handleSendText(pendingPrompt);
+        void handleSendText(pendingPrompt, null, existing);
       } else {
         setInput(pendingPrompt);
         setShowSettings(true);
       }
     }
-  }, [isOpen, pendingPrompt]);
+  }, [isOpen, pendingPrompt, threadKey]);
 
   // Consume pending handoff (e.g., from ProofWorkspace or GuidedProofBuilder)
   useEffect(() => {
@@ -283,14 +288,14 @@ export function AiTutorDrawer({
   }, [isOpen, pendingHandoff, threadKey]);
 
   const handleAttachFile = (file: File) => {
-    if (!file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setAttachedImage(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
+    void downscaleImageFile(file)
+      .then((dataUrl) => {
+        setAttachedImage(dataUrl);
+        setErrorMsg(null);
+      })
+      .catch((err) => {
+        setErrorMsg(err instanceof Error ? err.message : String(err));
+      });
   };
 
   const handlePaste = (e: React.ClipboardEvent) => {
@@ -335,6 +340,16 @@ export function AiTutorDrawer({
     } catch (_e) {}
   };
 
+  // Close overlay drawer with Escape key
+  useEffect(() => {
+    if (!isOpen || Boolean(config.docked)) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, config.docked, onClose]);
+
   if (!isOpen) return null;
 
   const activeContextLabel = context.activeExercise
@@ -363,6 +378,13 @@ export function AiTutorDrawer({
   };
 
   const handleTestConnection = async () => {
+    if (draftConfig.provider === 'custom') {
+      const urlErr = validateCustomBaseUrl(draftConfig.customBaseUrl || '');
+      if (urlErr) {
+        setTestStatus({ kind: 'err', msg: urlErr });
+        return;
+      }
+    }
     setTestStatus({ kind: 'testing' });
     try {
       const reply = await sendAiChat(
@@ -969,6 +991,9 @@ export function AiTutorDrawer({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.aiTutorTitle}
       className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
       onClick={onClose}
     >

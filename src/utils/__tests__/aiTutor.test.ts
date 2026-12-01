@@ -14,7 +14,8 @@ import {
   loadTutorThread,
   loadTutorThreads,
   parseDataUrl,
-  saveTutorThread
+  saveTutorThread,
+  validateCustomBaseUrl
 } from '../aiTutor';
 import { normalizeLatexDelimiters, renderRichMathHtml } from '../math';
 
@@ -266,5 +267,13 @@ describe('rich math & markdown rendering for AI tutor', () => {
     expect(html).toContain('katex');
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
+  });
+
+  it('validates custom endpoint URLs against safe http/https schemes', () => {
+    expect(validateCustomBaseUrl('https://api.example.com/v1/chat/completions')).toBeNull();
+    expect(validateCustomBaseUrl('http://localhost:11434/v1/chat/completions')).toBeNull();
+    expect(validateCustomBaseUrl('javascript:alert(1)')).not.toBeNull();
+    expect(validateCustomBaseUrl('not-a-url')).not.toBeNull();
+    expect(validateCustomBaseUrl('   ')).not.toBeNull();
   });
 });
