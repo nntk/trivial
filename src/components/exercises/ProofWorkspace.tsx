@@ -18,6 +18,7 @@ import type {
 } from '../../types';
 import { MathText } from '../../utils/math';
 import { evaluateProofWithAi, isAiConfigured } from '../../utils/aiTutor';
+import { useWakeLock } from '../../utils/pwa';
 
 interface StrokePoint {
   x: number;
@@ -166,6 +167,7 @@ export function ProofWorkspace({
   compact = false
 }: ProofWorkspaceProps) {
   const [activeTab, setActiveTab] = useState<'draw' | 'photo' | 'text'>('draw');
+  useWakeLock(activeTab === 'draw');
   const [strokes, setStrokes] = useState<CanvasStroke[]>([]);
   const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].hex);
   const [penSize, setPenSize] = useState<number>(2.6);

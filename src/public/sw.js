@@ -79,3 +79,134 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+/* Zero-backend spaced-repetition background check (Android Periodic Background Sync) */
+const PWA_IDB_NAME = 'trivial-pwa-meta';
+const PWA_IDB_STORE = 'kv';
+const PWA_IDB_KEY = 'srsSchedule';
+
+function openPwaMetaDb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(PWA_IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(PWA_IDB_STORE)) {
+        db.createObjectStore(PWA_IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function readSrsSchedule() {
+  try {
+    const db = await openPwaMetaDb();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(PWA_IDB_STORE, 'readonly');
+      const req = tx.objectStore(PWA_IDB_STORE).get(PWA_IDB_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+      tx.oncomplete = () => db.close();
+    });
+  } catch (_err) {
+    return null;
+  }
+}
+
+async function writeSrsSchedule(record) {
+  try {
+    const db = await openPwaMetaDb();
+    await new Promise((resolve) => {
+      const tx = db.transaction(PWA_IDB_STORE, 'readwrite');
+      tx.objectStore(PWA_IDB_STORE).put(record, PWA_IDB_KEY);
+      tx.oncomplete = () => {
+        db.close();
+        resolve();
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve();
+      };
+    });
+  } catch (_err) {
+    // Ignore storage errors in background worker
+  }
+}
+
+function getLocalTodayKey(now) {
+  const d = new Date(now);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+self.addEventListener('periodicsync', (event) => {
+  if (event.tag !== 'trivial-srs-check') return;
+  event.waitUntil(
+    (async () => {
+      const schedule = await readSrsSchedule();
+      if (!schedule || !Array.isArray(schedule.upcomingTimestamps)) return;
+
+      const now = Date.now();
+      const dueCount = schedule.upcomingTimestamps.filter((ts) => ts <= now).length;
+
+      if (self.navigator && typeof self.navigator.setAppBadge === 'function') {
+        try {
+          if (dueCount > 0) await self.navigator.setAppBadge(dueCount);
+          else if (typeof self.navigator.clearAppBadge === 'function') {
+            await self.navigator.clearAppBadge();
+          }
+        } catch (_e) {}
+      }
+
+      const todayKey = getLocalTodayKey(now);
+      const currentHour = new Date(now).getHours();
+      if (
+        schedule.reminderEnabled &&
+        dueCount > 0 &&
+        currentHour >= (schedule.reminderHour ?? 18) &&
+        schedule.lastNotifiedDay !== todayKey &&
+        self.Notification &&
+        self.Notification.permission === 'granted'
+      ) {
+        const title = schedule.notifTitle || 'Trivial — Reviews Due';
+        const body = (schedule.notifBodyTemplate || '{count} spaced-repetition items are ready for review.').replace(
+          '{count}',
+          String(dueCount)
+        );
+        await self.registration.showNotification(title, {
+          body,
+          icon: './icons/icon-192.png',
+          badge: './icons/icon-192.png',
+          tag: 'trivial-srs-due',
+          data: { url: './?view=exercises&onlyDue=1' }
+        });
+        await writeSrsSchedule({ ...schedule, lastNotifiedDay: todayKey });
+      }
+    })()
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl =
+    (event.notification.data && event.notification.data.url) || './?view=exercises&onlyDue=1';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.focus();
+          if ('navigate' in client) {
+            client.navigate(targetUrl).catch(() => {});
+          }
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+    })
+  );
+});

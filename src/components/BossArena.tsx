@@ -6,6 +6,7 @@ import { MathText } from '../utils/math';
 import { getCardText, getCategoryStyles, getLocalizedText, samePair } from '../utils/helpers';
 import { playBossVictory, playFizzle, playPhaseAdvance, playSlotClick } from '../utils/sfx';
 import { burstBossVictory } from '../utils/celebrate';
+import { useWakeLock } from '../utils/pwa';
 
 export interface BossArenaProps {
   boss: ProofBoss;
@@ -44,6 +45,9 @@ export function BossArena({
     () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches,
     []
   );
+
+  // Keep screen awake while actively battling a Proof Boss
+  useWakeLock(phase < 4);
 
   // Reset arena state when switching bosses
   useEffect(() => {

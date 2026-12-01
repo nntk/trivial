@@ -46,14 +46,18 @@ Trivial/
 │   │   ├── courseIndex.ts              # Pre-indexed O(1) lookup maps & DAG BFS lineage helper
 │   │   ├── synthesis.ts                # Pure synthesis evaluation & hint selection engine
 │   │   ├── guidedProof.ts              # Pure multi-step Guided Proof evaluator & expression normalizer
-│   │   ├── mastery.ts                  # Spaced repetition, 5-level mastery, XP/combos & Swiss grade
+│   │   ├── mastery.ts                  # Spaced repetition, 7-day forecast, 5-level mastery, XP/combos & Swiss grade
 │   │   ├── progress.ts                 # Pure progress sanitizer/migrator & localStorage persistence
+│   │   ├── pwa.ts                      # Zero-backend PWA APIs (badge, wake lock, share, haptics, install, IDB reminders, shortcuts)
 │   │   ├── math.tsx                    # Bounded LRU-cached KaTeX renderer & <MathText />
 │   │   ├── aiTutor.ts                  # BYOK multi-provider AI Tutor client & data-driven notation prompts
-│   │   ├── sfx.ts                      # Procedural Web Audio API sound effects (ON by default, mute toggle)
+│   │   ├── sfx.ts                      # Procedural Web Audio API sound effects + mobile haptics (ON by default, mute toggle)
 │   │   ├── celebrate.ts                # Reduced-motion-safe canvas-confetti celebration presets
 │   │   ├── helpers.ts                  # Pair matching, locale fallback, category styles
-│   │   └── __tests__/                  # Vitest unit tests (mastery, synthesis, progress)
+│   │   └── __tests__/                  # Vitest unit tests (mastery, synthesis, progress, guidedProof, aiTutor, flashcards, pwa)
+│   ├── public/
+│   │   ├── manifest.webmanifest        # PWA manifest with standalone display, icons & 4 home-screen shortcuts
+│   │   └── sw.js                       # Network-first navigation, offline cache, IndexedDB SRS periodicsync & notificationclick
 │   └── components/
 │       ├── TopNavBar.tsx               # Course switcher, animated 5-tab nav, rolling XP, sound & settings
 │       ├── AtelierView.tsx             # Sticky Synthesis Chamber + isolated searchable Grimoire deck

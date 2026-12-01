@@ -31,6 +31,7 @@ import { ProofWorkspace } from './exercises/ProofWorkspace';
 import { GuidedProofBuilder } from './exercises/GuidedProofBuilder';
 import { FlashcardSprint } from './exercises/FlashcardSprint';
 import { CounterexampleLab } from './exercises/CounterexampleLab';
+import { useWakeLock } from '../utils/pwa';
 
 export interface ExerciseAttemptPayload {
   exercise: PracticeExercise;
@@ -584,6 +585,9 @@ export function ExerciseLab({
   const [examSubmitted, setExamSubmitted] = useState<boolean>(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
   const [examTimerArmed, setExamTimerArmed] = useState<boolean>(false);
+
+  // Keep screen awake during active timed Mock Exams / Mastery Challenges
+  useWakeLock((subMode === 'exam' || subMode === 'mastery') && examQuestions.length > 0 && !examSubmitted);
 
   // Reset course-local state when switching courses
   useEffect(() => {

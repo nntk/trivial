@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   BookOpen,
   Compass,
+  Download,
   FlaskConical,
   HelpCircle,
   Lightbulb,
@@ -53,6 +54,8 @@ export interface TopNavBarProps {
   onExportProgress: () => void;
   onImportProgressFile: (file: File) => void;
   onRequestReset: () => void;
+  canInstallApp?: boolean;
+  onInstallApp?: () => void;
 }
 
 export function TopNavBar({
@@ -88,7 +91,9 @@ export function TopNavBar({
   onSetLocale,
   onExportProgress,
   onImportProgressFile,
-  onRequestReset
+  onRequestReset,
+  canInstallApp,
+  onInstallApp
 }: TopNavBarProps) {
   const importFileRef = useRef<HTMLInputElement | null>(null);
 
@@ -394,6 +399,21 @@ export function TopNavBar({
                   {t.guideStartTourBtn}
                 </button>
               </div>
+
+              {canInstallApp && onInstallApp && (
+                <div className="pt-1 border-t border-slate-800">
+                  <button
+                    onClick={() => {
+                      onCloseSettingsMenu();
+                      onInstallApp();
+                    }}
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{t.installAppBtn}</span>
+                  </button>
+                </div>
+              )}
 
               <div className="pt-1 border-t border-slate-800">
                 <button

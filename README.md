@@ -25,9 +25,9 @@ Built with React 18, TypeScript, Tailwind CSS, KaTeX, Framer Motion, and `d3-for
   - **Mastery Challenge** & timed weighted **Mock Exam** scored on the Swiss `1.00–6.00` grading scale.
   - Audited **Lean 4** proof receipts attached to verified exercises.
 - **Proof Bosses:** Multi-phase boss battles requiring hypothesis extraction and theorem chaining to break the boss's proof shield.
-- **Mastery Dashboard & Study Sheet:** Spaced-repetition review queue, 5-level mastery tracking, XP/combo streaks, 14-day activity chart, JSON progress export/import, and a Print-to-PDF 2-column LaTeX cheat sheet.
+- **Mastery Dashboard & Study Sheet:** Spaced-repetition review queue, **7-day review forecast** (exercises + flashcards) with configurable study reminders, 5-level mastery tracking, XP/combo streaks, 14-day activity chart, JSON progress export/import (via native Web Share on mobile), and a Print-to-PDF 2-column LaTeX cheat sheet.
 - **BYOK AI Math Tutor:** Optional Bring-Your-Own-Key Socratic or Direct AI tutor drawer aware of your active theorem/exercise, course notation rules, and weak prerequisites.
-- **Offline-First PWA & Single-File Portability:** Works both as an installable mobile/desktop PWA (with automatic network-first updates and offline fallback) and as a standalone single-file `index.html`.
+- **Offline-First PWA & Single-File Portability:** Works both as an installable edge-to-edge mobile/desktop PWA (with network-first updates, offline fallback, home-screen app shortcuts, live due-count icon badging, Android background periodic sync reminders, Screen Wake Lock during exams/bosses/drawing, persistent storage, subtle haptics, and an in-app install prompt) and as a standalone single-file `index.html`.
 
 ---
 

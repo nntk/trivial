@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { Bell, BellOff, CalendarClock, FileText } from 'lucide-react';
 import type {
   CourseData,
   CourseProgressState,
@@ -10,9 +10,11 @@ import type {
 import { getLocalizedText } from '../utils/helpers';
 import {
   computeCourseMasterySummary,
+  computeReviewForecast,
   getComboMultiplier,
   getTodayKey
 } from '../utils/mastery';
+import type { ReminderPermissionStatus, StudyReminderConfig } from '../utils/pwa';
 import { TheoremGraph } from './TheoremGraph';
 import { StudySheetModal } from './StudySheetModal';
 
@@ -31,6 +33,9 @@ export interface MasteryDashboardProps {
   onOpenAiTutor: (prompt?: string) => void;
   onLoadIntoAtelier?: (inputA: string, inputB?: string) => void;
   recentlyUnlockedId?: string | null;
+  reminderConfig?: StudyReminderConfig;
+  reminderStatus?: ReminderPermissionStatus | null;
+  onUpdateReminderConfig?: (next: StudyReminderConfig) => void;
 }
 
 function getSealMeta(seal: MasterySeal, t: Record<string, string>) {
@@ -82,7 +87,10 @@ export function MasteryDashboard({
   onInspectCard,
   onOpenAiTutor,
   onLoadIntoAtelier,
-  recentlyUnlockedId
+  recentlyUnlockedId,
+  reminderConfig,
+  reminderStatus,
+  onUpdateReminderConfig
 }: MasteryDashboardProps) {
   const [subTab, setSubTab] = useState<'overview' | 'graph'>('overview');
   const [showStudySheet, setShowStudySheet] = useState(false);
@@ -117,6 +125,14 @@ export function MasteryDashboard({
   }, [progress.dailyActivity]);
 
   const maxDailyXp = Math.max(50, ...recentDays.map((d) => d.xp));
+
+  // Build 7-day spaced-repetition forecast (Exercises + Flashcards)
+  const reviewForecast = useMemo(
+    () => computeReviewForecast(course, progress, 7),
+    [course, progress]
+  );
+  const maxForecastDue = Math.max(4, ...reviewForecast.map((d) => d.totalDue));
+  const totalWeekDue = reviewForecast.reduce((acc, d) => acc + d.totalDue, 0);
 
   // SVG Ring metrics
   const radius = 44;
@@ -447,8 +463,138 @@ export function MasteryDashboard({
               </div>
             </div>
 
-            {/* 14-Day XP Activity & Exam History (1 col) */}
+            {/* 7-Day Review Schedule, 14-Day XP Activity & Exam History (1 col) */}
             <div className="space-y-4">
+              {/* 7-Day Spaced-Repetition Forecast & Reminder Card */}
+              <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-xs uppercase tracking-wider font-bold text-slate-300 inline-flex items-center gap-1.5">
+                    <CalendarClock className="w-3.5 h-3.5 text-sky-300" />
+                    <span>{t.reviewForecastTitle}</span>
+                  </h2>
+                  {reviewForecast[0]?.totalDue > 0 && (
+                    <button
+                      onClick={onStartReviewQueue}
+                      className="px-2 py-0.5 rounded-md bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/45 text-[11px] font-semibold text-rose-200 transition"
+                    >
+                      ↻ {reviewForecast[0].totalDue} {t.forecastTodayLabel}
+                    </button>
+                  )}
+                </div>
+
+                {totalWeekDue === 0 ? (
+                  <p className="text-xs text-slate-400">{t.reviewForecastEmpty}</p>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-7 gap-1.5 items-end h-24 pt-2">
+                      {reviewForecast.map((day) => {
+                        const exH = Math.round((day.exercisesDue / maxForecastDue) * 64);
+                        const fcH = Math.round((day.flashcardsDue / maxForecastDue) * 64);
+                        return (
+                          <div
+                            key={day.dateKey}
+                            className="flex flex-col items-center gap-1"
+                            title={`${day.dayOffset === 0 ? t.forecastTodayLabel : day.label}: ${day.exercisesDue} ${t.forecastExercisesLabel}, ${day.flashcardsDue} ${t.forecastFlashcardsLabel}`}
+                          >
+                            <span className="text-[10px] font-mono text-slate-400">
+                              {day.totalDue > 0 ? day.totalDue : ''}
+                            </span>
+                            <div className="w-full max-w-[22px] h-16 flex flex-col justify-end rounded-md bg-slate-950/70 overflow-hidden border border-slate-800/80">
+                              {day.flashcardsDue > 0 && (
+                                <div
+                                  className="w-full bg-amber-400/85"
+                                  style={{ height: `${Math.max(4, fcH)}px` }}
+                                />
+                              )}
+                              {day.exercisesDue > 0 && (
+                                <div
+                                  className={`w-full ${day.dayOffset === 0 ? 'bg-rose-400/90' : 'bg-sky-400/85'}`}
+                                  style={{ height: `${Math.max(4, exH)}px` }}
+                                />
+                              )}
+                            </div>
+                            <span
+                              className={`text-[10px] font-mono ${
+                                day.dayOffset === 0 ? 'text-rose-300 font-bold' : 'text-slate-500'
+                              }`}
+                            >
+                              {day.dayOffset === 0 ? t.forecastTodayShort : day.label}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div className="flex items-center gap-3 text-[10px] text-slate-400">
+                      <span className="inline-flex items-center gap-1">
+                        <span className="w-2 h-2 rounded-sm bg-sky-400/85" />
+                        {t.forecastExercisesLabel}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <span className="w-2 h-2 rounded-sm bg-amber-400/85" />
+                        {t.forecastFlashcardsLabel}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {reminderConfig && onUpdateReminderConfig && (
+                  <div className="pt-2.5 border-t border-slate-800 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateReminderConfig({
+                            ...reminderConfig,
+                            enabled: !reminderConfig.enabled
+                          })
+                        }
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                          reminderConfig.enabled
+                            ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+                            : 'bg-slate-950/70 border-slate-700 text-slate-300 hover:text-white'
+                        }`}
+                      >
+                        {reminderConfig.enabled ? (
+                          <Bell className="w-3.5 h-3.5" />
+                        ) : (
+                          <BellOff className="w-3.5 h-3.5" />
+                        )}
+                        <span>{t.studyReminderToggle}</span>
+                      </button>
+
+                      <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+                        <span>{t.studyReminderTimeLabel}</span>
+                        <select
+                          value={reminderConfig.hour}
+                          onChange={(e) =>
+                            onUpdateReminderConfig({
+                              ...reminderConfig,
+                              hour: Number(e.target.value)
+                            })
+                          }
+                          className="rounded-md bg-slate-950 border border-slate-700 px-1.5 py-0.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-amber-400"
+                        >
+                          {Array.from({ length: 16 }, (_, i) => i + 7).map((h) => (
+                            <option key={h} value={h}>
+                              {String(h).padStart(2, '0')}:00
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    {reminderConfig.enabled && (
+                      <p className="text-[11px] text-slate-400 leading-snug">
+                        {reminderStatus === 'denied'
+                          ? t.studyReminderDeniedHint
+                          : reminderStatus === 'badge_only'
+                          ? t.studyReminderBadgeOnlyHint
+                          : t.studyReminderActiveHint}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+
               <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-4 space-y-3">
                 <h2 className="text-xs uppercase tracking-wider font-bold text-slate-300">
                   {t.activityChartTitle}

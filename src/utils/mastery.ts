@@ -531,3 +531,111 @@ export function isExerciseMistake(record: ExerciseMasteryRecord | undefined): bo
   if (!record || record.attempts === 0) return false;
   return record.level === 'attempted' || record.attempts > record.correctCount;
 }
+
+export interface ReviewForecastDay {
+  dayOffset: number;
+  dateKey: string;
+  label: string;
+  exercisesDue: number;
+  flashcardsDue: number;
+  totalDue: number;
+}
+
+/**
+ * Computes a multi-day spaced-repetition forecast (Day 0 = overdue + due today,
+ * Day 1..N-1 = upcoming days) across unlocked exercises and scheduled flashcards.
+ */
+export function computeReviewForecast(
+  course: CourseData,
+  progress: CourseProgressState,
+  days: number = 7,
+  now: number = Date.now()
+): ReviewForecastDay[] {
+  const startOfToday = new Date(now);
+  startOfToday.setHours(0, 0, 0, 0);
+  const todayStartMs = startOfToday.getTime();
+
+  const buckets: ReviewForecastDay[] = [];
+  for (let i = 0; i < days; i++) {
+    const dayTs = todayStartMs + i * DAY_MS;
+    const d = new Date(dayTs);
+    buckets.push({
+      dayOffset: i,
+      dateKey: getTodayKey(dayTs),
+      label: `${d.getDate()}.${d.getMonth() + 1}`,
+      exercisesDue: 0,
+      flashcardsDue: 0,
+      totalDue: 0
+    });
+  }
+
+  const unlockedSet = new Set(progress.unlockedIds);
+  const unlockedStageIds = getUnlockedStageIds(course, unlockedSet, progress.sandboxMode);
+
+  const bucketIndexFor = (ts: number): number => {
+    if (ts < todayStartMs + DAY_MS) return 0;
+    return Math.floor((ts - todayStartMs) / DAY_MS);
+  };
+
+  for (const ex of course.exercises) {
+    if (!unlockedStageIds.has(ex.stageId)) continue;
+    const rec = progress.exerciseMastery[ex.id];
+    if (!rec || rec.level === 'not_started') continue;
+    const idx = rec.level === 'attempted' ? 0 : bucketIndexFor(rec.nextReviewAt);
+    if (idx >= 0 && idx < days) {
+      buckets[idx].exercisesDue += 1;
+      buckets[idx].totalDue += 1;
+    }
+  }
+
+  const cardRecall = progress.cardRecall || {};
+  for (const card of course.cards) {
+    if (card.category === 'auxiliary' || !unlockedSet.has(card.id)) continue;
+    const rec = cardRecall[card.id];
+    if (!rec) continue;
+    const idx = bucketIndexFor(rec.nextReviewAt);
+    if (idx >= 0 && idx < days) {
+      buckets[idx].flashcardsDue += 1;
+      buckets[idx].totalDue += 1;
+    }
+  }
+
+  return buckets;
+}
+
+/**
+ * Collects all scheduled spaced-repetition review timestamps across all courses
+ * so the Service Worker can compute live due counts from IndexedDB offline.
+ */
+export function collectUpcomingReviewTimestamps(
+  courses: CourseData[],
+  progressByCourse: Record<string, CourseProgressState>,
+  now: number = Date.now()
+): { dueNow: number; upcomingTimestamps: number[] } {
+  const upcomingTimestamps: number[] = [];
+
+  for (const course of courses) {
+    const progress = progressByCourse[course.courseId];
+    if (!progress) continue;
+    const unlockedSet = new Set(progress.unlockedIds);
+    const unlockedStageIds = getUnlockedStageIds(course, unlockedSet, progress.sandboxMode);
+
+    for (const ex of course.exercises) {
+      if (!unlockedStageIds.has(ex.stageId)) continue;
+      const rec = progress.exerciseMastery[ex.id];
+      if (!rec || rec.level === 'not_started') continue;
+      upcomingTimestamps.push(rec.level === 'attempted' ? now : rec.nextReviewAt);
+    }
+
+    const cardRecall = progress.cardRecall || {};
+    for (const card of course.cards) {
+      if (card.category === 'auxiliary' || !unlockedSet.has(card.id)) continue;
+      const rec = cardRecall[card.id];
+      if (!rec) continue;
+      upcomingTimestamps.push(rec.nextReviewAt);
+    }
+  }
+
+  const dueNow = upcomingTimestamps.filter((ts) => ts <= now).length;
+  return { dueNow, upcomingTimestamps };
+}

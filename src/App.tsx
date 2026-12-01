@@ -31,6 +31,7 @@ import {
   saveCourseProgress
 } from './utils/progress';
 import {
+  collectUpcomingReviewTimestamps,
   computeCourseMasterySummary,
   computeWeightedExamScore,
   evaluateCardRecall,
@@ -38,6 +39,20 @@ import {
   getComboMultiplier,
   getTodayKey
 } from './utils/mastery';
+import {
+  disableStudyReminders,
+  enableStudyReminders,
+  loadStudyReminderConfig,
+  parseStartupShortcut,
+  requestPersistentStorage,
+  saveStudyReminderConfig,
+  shareOrDownloadJson,
+  syncReminderScheduleToIdb,
+  updateAppBadge,
+  useInstallPrompt,
+  type ReminderPermissionStatus,
+  type StudyReminderConfig
+} from './utils/pwa';
 import {
   clearCourseTutorThreads,
   computePrerequisiteDiagnostics,
@@ -108,14 +123,61 @@ export function App() {
     progressByCourse[course.courseId] || createEmptyCourseProgress(course, false);
   const { unlockedIds, defeatedBossIds, solvedExerciseIds, sandboxMode } = activeProgress;
 
-  const [view, setView] = useState<AppView>('atelier');
+  const startupShortcut = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? parseStartupShortcut(window.location.search)
+        : {},
+    []
+  );
+
+  const [view, setView] = useState<AppView>(startupShortcut.view || 'atelier');
   const [activeBossId, setActiveBossId] = useState<string | null>(null);
   const [exerciseNavSignal, setExerciseNavSignal] = useState<{
     subMode?: 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam';
     stageId?: string;
     onlyDue?: boolean;
     nonce: number;
-  } | null>(null);
+  } | null>(startupShortcut.exerciseNavSignal || null);
+
+  // Clean up startup shortcut query params after consuming them
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      (startupShortcut.view || startupShortcut.exerciseNavSignal) &&
+      window.location.search
+    ) {
+      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+    }
+  }, [startupShortcut]);
+
+  // PWA persistent storage, install prompt & local spaced-repetition reminders
+  useEffect(() => {
+    requestPersistentStorage();
+  }, []);
+
+  const { canInstall: canInstallApp, promptInstall: handleInstallApp } = useInstallPrompt();
+  const [reminderConfig, setReminderConfig] = useState<StudyReminderConfig>(() =>
+    loadStudyReminderConfig()
+  );
+  const [reminderStatus, setReminderStatus] = useState<ReminderPermissionStatus | null>(() => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'badge_only';
+    if (Notification.permission === 'granted') return 'granted';
+    if (Notification.permission === 'denied') return 'denied';
+    return null;
+  });
+
+  const handleUpdateReminderConfig = useCallback(async (next: StudyReminderConfig) => {
+    setReminderConfig(next);
+    saveStudyReminderConfig(next);
+    if (next.enabled) {
+      const status = await enableStudyReminders();
+      setReminderStatus(status);
+    } else {
+      await disableStudyReminders();
+    }
+  }, []);
 
   // Sound toggle (enabled by default)
   const [sfxMuted, setSfxMutedState] = useState<boolean>(() => isSfxMuted());
@@ -263,6 +325,23 @@ export function App() {
   );
 
   const t = UI_TEXT[locale] || UI_TEXT.de;
+
+  // Keep PWA home-screen App Badge and IndexedDB SRS schedule synced for background checks
+  useEffect(() => {
+    const { dueNow, upcomingTimestamps } = collectUpcomingReviewTimestamps(
+      COURSES,
+      progressByCourse
+    );
+    updateAppBadge(dueNow);
+    syncReminderScheduleToIdb({
+      upcomingTimestamps,
+      reminderEnabled: reminderConfig.enabled,
+      reminderHour: reminderConfig.hour,
+      locale,
+      notifTitle: t.studyReminderNotifTitle,
+      notifBodyTemplate: t.studyReminderNotifBody
+    });
+  }, [progressByCourse, reminderConfig, locale, t.studyReminderNotifTitle, t.studyReminderNotifBody]);
 
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
   const defeatedSet = useMemo(() => new Set(defeatedBossIds), [defeatedBossIds]);
@@ -883,17 +962,14 @@ export function App() {
     [course, pushXpToast]
   );
 
-  const handleExportProgress = () => {
+  const handleExportProgress = async () => {
     const json = exportAllProgressJson(COURSES, progressByCourse, locale);
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `trivial-progress-${getTodayKey()}.json`;
-    a.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    const filename = `trivial-progress-${getTodayKey()}.json`;
+    const outcome = await shareOrDownloadJson(filename, json, t.backupSectionTitle);
     setShowSettingsMenu(false);
-    pushXpToast(t.exportDoneToast);
+    if (outcome !== 'cancelled') {
+      pushXpToast(t.exportDoneToast);
+    }
   };
 
   const handleImportProgressFile = (file: File) => {
@@ -1032,6 +1108,10 @@ export function App() {
         onExportProgress={handleExportProgress}
         onImportProgressFile={handleImportProgressFile}
         onRequestReset={() => setShowResetModal(true)}
+        canInstallApp={canInstallApp}
+        onInstallApp={() => {
+          void handleInstallApp();
+        }}
       />
 
       {view === 'atelier' && (
@@ -1261,6 +1341,11 @@ export function App() {
               }}
               onLoadIntoAtelier={handleLoadFromConstellation}
               recentlyUnlockedId={recentlyUnlockedIds[0] || null}
+              reminderConfig={reminderConfig}
+              reminderStatus={reminderStatus}
+              onUpdateReminderConfig={(next) => {
+                void handleUpdateReminderConfig(next);
+              }}
             />
           </main>
         </ErrorBoundary>

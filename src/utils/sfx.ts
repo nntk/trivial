@@ -1,5 +1,6 @@
-// Procedural Web Audio API sound effects for Trivial
+// Procedural Web Audio API sound effects + subtle mobile haptics for Trivial
 // Enabled by default; respects mute toggle persisted in localStorage.
+import { triggerHaptic } from './pwa';
 
 const MUTE_KEY = 'trivial_sfx_muted';
 
@@ -73,6 +74,7 @@ function playTone(
 
 /** Crisp tactile click when placing a card into Slot A or Slot B. */
 export function playSlotClick(slot: 'A' | 'B' = 'A'): void {
+  triggerHaptic('tap');
   const ctx = getAudioContext();
   if (!ctx) return;
   const base = slot === 'A' ? 420 : 540;
@@ -82,6 +84,7 @@ export function playSlotClick(slot: 'A' | 'B' = 'A'): void {
 
 /** Warm rising pentatonic chime for discovering a new theorem. */
 export function playDiscovery(): void {
+  triggerHaptic('success');
   const ctx = getAudioContext();
   if (!ctx) return;
   const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
@@ -93,6 +96,7 @@ export function playDiscovery(): void {
 
 /** Triumphant crystalline chord sweep for chapter clear or boss victory. */
 export function playChapterClear(): void {
+  triggerHaptic('victory');
   const ctx = getAudioContext();
   if (!ctx) return;
   const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98]; // Cmaj9 + G6
@@ -108,6 +112,7 @@ export function playBossVictory(): void {
 
 /** Arcane unlock chime for Boss Arena phase transitions or hint activation. */
 export function playPhaseAdvance(): void {
+  triggerHaptic('tap');
   const ctx = getAudioContext();
   if (!ctx) return;
   playTone(ctx, 440, 0, 0.16, 'triangle', 0.075, 554.37);
@@ -116,6 +121,7 @@ export function playPhaseAdvance(): void {
 
 /** Soft low pitch-drop for near-miss counterexamples or non-reactions. */
 export function playFizzle(): void {
+  triggerHaptic('fizzle');
   const ctx = getAudioContext();
   if (!ctx) return;
   playTone(ctx, 210, 0, 0.16, 'sawtooth', 0.045, 118);
@@ -124,6 +130,7 @@ export function playFizzle(): void {
 
 /** Crisp combo-scaled ding for exercises, or muted double-thud on incorrect. */
 export function playExerciseResult(correct: boolean, comboStreak: number = 0): void {
+  triggerHaptic(correct ? 'success' : 'fizzle');
   const ctx = getAudioContext();
   if (!ctx) return;
   if (correct) {
