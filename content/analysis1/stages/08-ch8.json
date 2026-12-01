@@ -1,0 +1,711 @@
+{
+  "id": "ana_stage_8",
+  "key": "Ch. 8",
+  "chapterPrefixes": [
+    "Ch. 8"
+  ],
+  "shortTitle": {
+    "de": "Kap. 8 · Integral",
+    "en": "Ch. 8 · Integral",
+    "fr": "Ch. 8 · Intégrale",
+    "it": "Cap. 8 · Integrale"
+  },
+  "label": {
+    "de": "Kap. 8: Das Riemann’sche Integral",
+    "en": "Ch. 8: The Riemann Integral",
+    "fr": "Ch. 8 : L’intégrale de Riemann",
+    "it": "Cap. 8: L'integrale di Riemann"
+  },
+  "cards": [
+    {
+      "id": "ana_def_riemann",
+      "chapterRef": "Ch. 8.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\sup_{T} \\underline{S}(T) = \\inf_{T} \\overline{S}(T) =: \\int_a^b f(x)\\,dx",
+      "text": {
+        "de": {
+          "title": "Riemann-Summen $\\overline{S}(T), \\underline{S}(T)$",
+          "shortDesc": "Ober- und Untersummen über Teilungen $T$ von $[a; b]$ (Def. 8.2).",
+          "intuition": "Man klemmt die Fläche zwischen Rechtecken von innen ($\\underline{S}(T)$) und von aussen ($\\overline{S}(T)$) ein. Schrumpft die Lücke $\\overline{S}(T)-\\underline{S}(T)$ beliebig klein, ist der Flächeninhalt eindeutig."
+        },
+        "en": {
+          "title": "Riemann Sums $\\overline{S}(T), \\underline{S}(T)$",
+          "shortDesc": "Upper and lower sums over partitions $T$ of $[a; b]$ (Def. 8.2).",
+          "intuition": "Trap the area between inner rectangles $\\underline{S}(T)$ and outer rectangles $\\overline{S}(T)$. When the gap $\\overline{S}(T)-\\underline{S}(T)$ can be made arbitrarily small, the integral is uniquely pinned down."
+        },
+        "fr": {
+          "title": "Sommes de Riemann $\\overline{S}(T), \\underline{S}(T)$",
+          "shortDesc": "Sommes supérieures et inférieures sur les subdivisions $T$ de $[a; b]$ (Déf. 8.2).",
+          "intuition": "On encadre l’aire entre des rectangles intérieurs $\\underline{S}(T)$ et extérieurs $\\overline{S}(T)$. Si l’écart $\\overline{S}(T)-\\underline{S}(T)$ peut être rendu arbitrairement petit, la fonction est intégrable."
+        },
+        "it": {
+          "title": "Somme di Riemann $\\overline{S}(T), \\underline{S}(T)$",
+          "shortDesc": "Somme superiori e inferiori su partizioni $T$ di $[a; b]$ (Def. 8.2).",
+          "intuition": "Si racchiude l'area tra rettangoli dall'interno ($\\underline{S}(T)$) e dall'esterno ($\\overline{S}(T)$). Se lo scarto $\\overline{S}(T)-\\underline{S}(T)$ diventa arbitrariamente piccolo, l'area è determinata in modo univoco."
+        }
+      }
+    },
+    {
+      "id": "ana_def_8_14",
+      "chapterRef": "Ch. 8.6, Def. 8.14",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\int_a^b f(x)\\,dx := \\lim_{y \\uparrow b} \\int_a^y f(x)\\,dx, \\qquad \\int_a^{\\infty} f(x)\\,dx := \\lim_{R \\to \\infty} \\int_a^R f(x)\\,dx",
+      "text": {
+        "de": {
+          "title": "Uneigentliche Integrale",
+          "shortDesc": "Integration auf offenen oder unbeschränkten Intervallen über Grenzwerte eigentlicher Integrale (Def. 8.14).",
+          "intuition": "Wenn der Integrationsbereich ins Unendliche reicht oder $f$ am Rand explodiert, schneidet man das Problem zunächst bei $y < b$ bzw. $R < \\infty$ ab und lässt die Schnittstelle erst im zweiten Schritt an den Rand wandern."
+        },
+        "en": {
+          "title": "Improper Integrals",
+          "shortDesc": "Integration over open or unbounded intervals via limits of proper integrals (Def. 8.14).",
+          "intuition": "When the domain of integration extends to infinity or $f$ blows up at the boundary, one first truncates the problem at $y < b$ or $R < \\infty$, and only in a second step lets the cutoff approach the boundary."
+        },
+        "fr": {
+          "title": "Intégrales impropres",
+          "shortDesc": "Intégration sur des intervalles ouverts ou non bornés par limites d'intégrales propres (Déf. 8.14).",
+          "intuition": "Lorsque le domaine d'intégration s'étend à l'infini ou que $f$ explose au bord, on tronque d'abord le problème en $y < b$ ou $R < \\infty$, puis on fait tendre la coupure vers le bord dans un second temps."
+        },
+        "it": {
+          "title": "Integrali impropri",
+          "shortDesc": "Integrazione su intervalli aperti o illimitati tramite limiti di integrali propri (Def. 8.14).",
+          "intuition": "Quando il dominio di integrazione si estende all'infinito oppure $f$ esplode al bordo, si tronca inizialmente il problema in $y < b$ oppure $R < \\infty$ e solo in un secondo momento si fa tendere il punto di taglio al bordo."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_1",
+      "chapterRef": "Ch. 8.1, Lemma 8.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "T \\subset T' \\implies \\underline{S}(T) \\le \\underline{S}(T') \\le \\overline{S}(T') \\le \\overline{S}(T), \\qquad \\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)",
+      "text": {
+        "de": {
+          "title": "Verfeinerungsmonotonie von $\\overline{S}(T), \\underline{S}(T)$",
+          "shortDesc": "Verfeinern einer Teilung hebt Untersummen, senkt Obersummen und garantiert $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemma 8.1).",
+          "intuition": "Jeder zusätzliche Teilungspunkt erlaubt den Rechtecken, sich enger an den Graphen anzuschmiegen. Über die gemeinsame Verfeinerung $T_1 \\cup T_2$ bleibt deshalb jede Untersumme unterhalb jeder Obersumme."
+        },
+        "en": {
+          "title": "Monotonicity of $\\overline{S}(T), \\underline{S}(T)$ under Refinement",
+          "shortDesc": "Refining a partition raises lower sums, lowers upper sums, and guarantees $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemma 8.1).",
+          "intuition": "Each additional partition point allows the rectangles to hug the graph more closely. Via the common refinement $T_1 \\cup T_2$, every lower sum therefore remains below every upper sum."
+        },
+        "fr": {
+          "title": "Monotonie de $\\overline{S}(T), \\underline{S}(T)$ par raffinement",
+          "shortDesc": "Raffiner une subdivision augmente les sommes inférieures, diminue les sommes supérieures et garantit $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemme 8.1).",
+          "intuition": "Chaque point de subdivision supplémentaire permet aux rectangles d'épouser plus étroitement le graphe. Via le raffinement commun $T_1 \\cup T_2$, toute somme inférieure reste donc inférieure à toute somme supérieure."
+        },
+        "it": {
+          "title": "Monotonia rispetto al raffinamento di $\\overline{S}(T), \\underline{S}(T)$",
+          "shortDesc": "Raffinare una partizione aumenta le somme inferiori, diminuisce quelle superiori e garantisce $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemma 8.1).",
+          "intuition": "Ogni punto di suddivisione aggiuntivo permette ai rettangoli di aderire più strettamente al grafico. Tramite il raffinamento comune $T_1 \\cup T_2$, ogni somma inferiore resta quindi al di sotto di ogni somma superiore."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_3",
+      "chapterRef": "Ch. 8.1, Prop. 8.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\text{ Riemann-integrierbar auf } [a; b] \\iff \\inf_T \\bigl(\\overline{S}(T) - \\underline{S}(T)\\bigr) = 0",
+      "text": {
+        "de": {
+          "title": "Riemann-Kriterium für Integrierbarkeit",
+          "shortDesc": "Eine beschränkte Funktion ist genau dann integrierbar, wenn $\\overline{S}(T) - \\underline{S}(T)$ beliebig klein wird (Prop. 8.3).",
+          "intuition": "Statt Ober- und Unterintegral getrennt zu berechnen, genügt es, für jedes $\\varepsilon > 0$ eine einzige Teilung $T$ zu finden, deren Rechteckfehler-Streifen insgesamt Fläche kleiner als $\\varepsilon$ hat."
+        },
+        "en": {
+          "title": "Riemann Criterion for Integrability",
+          "shortDesc": "A bounded function is integrable if and only if $\\overline{S}(T) - \\underline{S}(T)$ becomes arbitrarily small (Prop. 8.3).",
+          "intuition": "Instead of computing the upper and lower integrals separately, it suffices to find for every $\\varepsilon > 0$ a single partition $T$ whose rectangular error strips have total area less than $\\varepsilon$."
+        },
+        "fr": {
+          "title": "Critère d'intégrabilité de Riemann",
+          "shortDesc": "Une fonction bornée est intégrable si et seulement si $\\overline{S}(T) - \\underline{S}(T)$ devient arbitrairement petit (Prop. 8.3).",
+          "intuition": "Plutôt que de calculer séparément les intégrales supérieure et inférieure, il suffit de trouver pour tout $\\varepsilon > 0$ une unique subdivision $T$ dont les bandes d'erreur rectangulaires ont une aire totale inférieure à $\\varepsilon$."
+        },
+        "it": {
+          "title": "Criterio di integrabilità di Riemann",
+          "shortDesc": "Una funzione limitata è integrabile se e solo se $\\overline{S}(T) - \\underline{S}(T)$ diventa arbitrariamente piccolo (Prop. 8.3).",
+          "intuition": "Invece di calcolare separatamente l'integrale superiore e quello inferiore, basta trovare per ogni $\\varepsilon > 0$ un'unica partizione $T$ le cui strisce rettangolari di errore abbiano area complessiva minore di $\\varepsilon$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_4",
+      "chapterRef": "Ch. 8.1, Prop. 8.4",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\|T_n\\| \\to 0 \\implies \\lim_{n\\to\\infty} \\sum_{j=1}^{k_n} f(\\xi_j^{(n)})\\,(x_j^{(n)} - x_{j-1}^{(n)}) = \\int_a^b f(x)\\,dx",
+      "text": {
+        "de": {
+          "title": "Konvergenz beliebiger Riemann-Summen",
+          "shortDesc": "Für integrierbares $f$ konvergieren alle Riemann-Summen gegen das Integral, sobald die Feinheit $\\|T_n\\| \\to 0$ geht (Prop. 8.4).",
+          "intuition": "Egal welche Stützstelle $\\xi_j$ man im Teilintervall wählt, liegt jede Riemann-Summe zwischen $\\underline{S}(T_n)$ und $\\overline{S}(T_n)$ — wird das Gitter fein genug, schnappt die Schere um das Integral zu."
+        },
+        "en": {
+          "title": "Convergence of Arbitrary Riemann Sums",
+          "shortDesc": "For integrable $f$, all Riemann sums converge to the integral as soon as the mesh $\\|T_n\\| \\to 0$ (Prop. 8.4).",
+          "intuition": "No matter which sample point $\\xi_j$ one chooses in each subinterval, every Riemann sum lies between $\\underline{S}(T_n)$ and $\\overline{S}(T_n)$ — once the grid is fine enough, the pinch closes around the integral."
+        },
+        "fr": {
+          "title": "Convergence des sommes de Riemann quelconques",
+          "shortDesc": "Pour $f$ intégrable, toutes les sommes de Riemann convergent vers l'intégrale dès que le pas $\\|T_n\\| \\to 0$ (Prop. 8.4).",
+          "intuition": "Quel que soit le point d'évaluation $\\xi_j$ choisi dans chaque sous-intervalle, toute somme de Riemann est encadrée entre $\\underline{S}(T_n)$ et $\\overline{S}(T_n)$ — dès que le maillage est assez fin, l'étau se referme sur l'intégrale."
+        },
+        "it": {
+          "title": "Convergenza di somme di Riemann arbitrarie",
+          "shortDesc": "Per una funzione $f$ integrabile, tutte le somme di Riemann convergono all'integrale non appena la finezza $\\|T_n\\| \\to 0$ (Prop. 8.4).",
+          "intuition": "Qualunque punto $\\xi_j$ si scelga in ciascun sottointervallo, ogni somma di Riemann è compresa tra $\\underline{S}(T_n)$ e $\\overline{S}(T_n)$: quando la griglia diventa abbastanza fine, la forbice si chiude attorno all'integrale."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_riem_cont",
+      "chapterRef": "Ch. 8.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\in C([a; b]) \\implies \\inf_T (\\overline{S}(T) - \\underline{S}(T)) = 0 \\implies f \\text{ Riemann-integrierbar}",
+      "text": {
+        "de": {
+          "title": "Integrierbarkeit stetiger Funktionen",
+          "shortDesc": "Jede auf $[a; b]$ stetige Funktion ist Riemann-integrierbar (Prop. 8.5).",
+          "intuition": "Dank gleichmässiger Stetigkeit lässt sich die Oszillation $\\sigma(f, I_j)$ auf jedem Teilintervall einer genügend feinen Teilung unter $\\varepsilon/(b-a)$ drücken — die Summe aller Rechteckfehler bleibt unter $\\varepsilon$."
+        },
+        "en": {
+          "title": "Integrability of Continuous Functions",
+          "shortDesc": "Every continuous function on $[a; b]$ is Riemann integrable (Prop. 8.5).",
+          "intuition": "Uniform continuity lets us make the oscillation $\\sigma(f, I_j) \\le \\varepsilon/(b-a)$ simultaneously across every subinterval of a fine partition, collapsing $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$."
+        },
+        "fr": {
+          "title": "Intégrabilité des fonctions continues",
+          "shortDesc": "Toute fonction continue sur $[a; b]$ est Riemann-intégrable (Prop. 8.5).",
+          "intuition": "La continuité uniforme borne l’oscillation $\\sigma(f, I_j)$ par $\\varepsilon/(b-a)$ sur chaque sous-intervalle d’une subdivision assez fine, ce qui écrase $\\overline{S}(T)-\\underline{S}(T) \\le \\varepsilon$."
+        },
+        "it": {
+          "title": "Integrabilità delle funzioni continue",
+          "shortDesc": "Ogni funzione continua su $[a; b]$ è integrabile secondo Riemann (Prop. 8.5).",
+          "intuition": "Grazie alla continuità uniforme, l'oscillazione $\\sigma(f, I_j)$ su ogni sottointervallo di una partizione sufficientemente fine può essere resa minore di $\\varepsilon/(b-a)$: la somma di tutti gli errori rettangolari rimane così inferiore a $\\varepsilon$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_6",
+      "chapterRef": "Ch. 8.1, Prop. 8.6",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a < b < c \\implies \\int_a^c f(x)\\,dx = \\int_a^b f(x)\\,dx + \\int_b^c f(x)\\,dx",
+      "text": {
+        "de": {
+          "title": "Gebietsadditivität des Integrals",
+          "shortDesc": "Integrierbarkeit auf $[a; c]$ ist äquivalent zur Integrierbarkeit auf $[a; b]$ und $[b; c]$ mit additivem Integral (Prop. 8.6).",
+          "intuition": "Nimmt man den Schnittpunkt $b$ in jede Teilung auf, zerfällt jede Rechtecksumme exakt in einen linken und einen rechten Teil — Flächen lassen sich nahtlos zerschneiden und wieder zusammensetzen."
+        },
+        "en": {
+          "title": "Additivity of the Integral over Intervals",
+          "shortDesc": "Integrability on $[a; c]$ is equivalent to integrability on $[a; b]$ and $[b; c]$ with an additive integral (Prop. 8.6).",
+          "intuition": "By including the cut point $b$ in every partition, every rectangular sum splits cleanly into a left and a right part — areas can be seamlessly cut apart and reassembled."
+        },
+        "fr": {
+          "title": "Relation de Chasles (additivité sur le domaine)",
+          "shortDesc": "L'intégrabilité sur $[a; c]$ équivaut à l'intégrabilité sur $[a; b]$ et $[b; c]$ avec additivité de l'intégrale (Prop. 8.6).",
+          "intuition": "En incluant le point de coupure $b$ dans chaque subdivision, toute somme de rectangles se décompose exactement en une partie gauche et une partie droite — les aires se découpent et se recollent sans perte."
+        },
+        "it": {
+          "title": "Additività dell'integrale rispetto al dominio",
+          "shortDesc": "L'integrabilità su $[a; c]$ è equivalente all'integrabilità su $[a; b]$ e $[b; c]$ con integrale additivo (Prop. 8.6).",
+          "intuition": "Includendo il punto di taglio $b$ in ogni partizione, ciascuna somma rettangolare si spezza esattamente in una parte sinistra e una destra: le aree possono essere suddivise e ricomposte senza soluzione di continuità."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_7",
+      "chapterRef": "Ch. 8.1, Prop. 8.7",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\text{ beschränkt auf } [a; b] \\text{ mit endlich vielen Unstetigkeitsstellen} \\implies f \\text{ Riemann-integrierbar}",
+      "text": {
+        "de": {
+          "title": "Integrierbarkeit bei endlich vielen Sprüngen",
+          "shortDesc": "Jede beschränkte Funktion mit endlich vielen Unstetigkeitsstellen auf $[a; b]$ ist Riemann-integrierbar (Prop. 8.7).",
+          "intuition": "Man sperrt jede einzelne Unstetigkeitsstelle in ein winziges Intervall ein: Weil $f$ beschränkt bleibt, tragen diese schmalen Streifen zusammen beliebig wenig zum Fehler bei, während $f$ dazwischen stetig ist."
+        },
+        "en": {
+          "title": "Integrability with Finitely Many Discontinuities",
+          "shortDesc": "Every bounded function with finitely many discontinuities on $[a; b]$ is Riemann integrable (Prop. 8.7).",
+          "intuition": "One traps each discontinuity inside a tiny interval: since $f$ remains bounded, these narrow strips together contribute arbitrarily little to the error, while $f$ is continuous in between."
+        },
+        "fr": {
+          "title": "Intégrabilité avec un nombre fini de discontinuités",
+          "shortDesc": "Toute fonction bornée ayant un nombre fini de points de discontinuité sur $[a; b]$ est intégrable au sens de Riemann (Prop. 8.7).",
+          "intuition": "On enferme chaque point de discontinuité dans un minuscule intervalle : comme $f$ reste bornée, ces bandes étroites contribuent ensemble de façon arbitrairement petite à l'erreur, tandis que $f$ est continue entre elles."
+        },
+        "it": {
+          "title": "Integrabilità con un numero finito di salti",
+          "shortDesc": "Ogni funzione limitata con un numero finito di punti di discontinuità su $[a; b]$ è integrabile secondo Riemann (Prop. 8.7).",
+          "intuition": "Si racchiude ogni singolo punto di discontinuità in un intervallo minuscolo: poiché $f$ rimane limitata, queste strisce sottili contribuiscono insieme in misura arbitrariamente piccola all'errore, mentre negli intervalli intermedi $f$ è continua."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_8",
+      "chapterRef": "Ch. 8.2, Prop. 8.8",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\int_a^b (\\alpha f + \\beta g) = \\alpha\\int_a^b f + \\beta\\int_a^b g, \\quad f \\le g \\implies \\int_a^b f \\le \\int_a^b g, \\quad \\left|\\int_a^b f\\right| \\le \\int_a^b |f|",
+      "text": {
+        "de": {
+          "title": "Linearität, Monotonie & Dreiecksungleichung",
+          "shortDesc": "Das Riemann-Integral ist linear, ordnungserhaltend und erfüllt die Integral-Dreiecksungleichung (Prop. 8.8).",
+          "intuition": "Weil Integrale Grenzwerte endlicher gewichteter Summen sind, vererben sich Linearität, Monotonie und die Dreiecksungleichung direkt von gewöhnlichen Summen auf das Integral."
+        },
+        "en": {
+          "title": "Linearity, Monotonicity & Triangle Inequality",
+          "shortDesc": "The Riemann integral is linear, order-preserving, and satisfies the integral triangle inequality (Prop. 8.8).",
+          "intuition": "Because integrals are limits of finite weighted sums, linearity, monotonicity, and the triangle inequality are inherited directly from ordinary sums."
+        },
+        "fr": {
+          "title": "Linéarité, monotonie & inégalité triangulaire",
+          "shortDesc": "L'intégrale de Riemann est linéaire, croissante et vérifie l'inégalité triangulaire intégrale (Prop. 8.8).",
+          "intuition": "Comme les intégrales sont des limites de sommes pondérées finies, la linéarité, la monotonie et l'inégalité triangulaire se transmettent directement des sommes ordinaires à l'intégrale."
+        },
+        "it": {
+          "title": "Linearità, monotonia e disuguaglianza triangolare",
+          "shortDesc": "L'integrale di Riemann è lineare, monotono e soddisfa la disuguaglianza triangolare integrale (Prop. 8.8).",
+          "intuition": "Poiché gli integrali sono limiti di somme finite pesate, linearità, monotonia e disuguaglianza triangolare si ereditano direttamente dalle somme ordinarie all'integrale."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_9",
+      "chapterRef": "Ch. 8.2, Satz 8.9",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a), \\qquad f \\in C([a; b]) \\implies \\exists\\,\\xi \\in [a; b] : \\int_a^b f(x)\\,dx = f(\\xi)(b-a)",
+      "text": {
+        "de": {
+          "title": "Integralschranken & Mittelwertsatz für Integrale",
+          "shortDesc": "Integral von Konstanten, Schranken durch $m, M$ sowie Mittelwertdarstellung $\\int_a^b f = f(\\xi)(b-a)$ (Satz 8.9).",
+          "intuition": "Die Fläche unter $f$ liegt zwischen dem kleinsten und grössten umschliessenden Rechteck; ist $f$ stetig, existiert mindestens eine mittlere Höhe $f(\\xi)$, die exakt dasselbe Flächenrechteck ergibt."
+        },
+        "en": {
+          "title": "Integral Bounds & Mean Value Theorem for Integrals",
+          "shortDesc": "Integral of constants, bounds via $m, M$, and the mean value representation $\\int_a^b f = f(\\xi)(b-a)$ (Theorem 8.9).",
+          "intuition": "The area under $f$ lies between the smallest and largest enclosing rectangles; if $f$ is continuous, there exists at least one average height $f(\\xi)$ that yields a rectangle of the exact same area."
+        },
+        "fr": {
+          "title": "Bornes d'intégrales & théorème de la moyenne",
+          "shortDesc": "Intégrale des constantes, encadrement par $m, M$ et formule de la moyenne $\\int_a^b f = f(\\xi)(b-a)$ (Théorème 8.9).",
+          "intuition": "L'aire sous $f$ est comprise entre le plus petit et le plus grand rectangle englobant ; si $f$ est continue, il existe au moins une hauteur moyenne $f(\\xi)$ donnant un rectangle d'aire exactement égale."
+        },
+        "it": {
+          "title": "Stime integrali e teorema della media integrale",
+          "shortDesc": "Integrale di costanti, stime tramite $m, M$ e rappresentazione del valor medio $\\int_a^b f = f(\\xi)(b-a)$ (Teorema 8.9).",
+          "intuition": "L'area sotto $f$ è compresa tra il rettangolo inscritto più piccolo e quello circoscritto più grande; se $f$ è continua, esiste almeno un'altezza media $f(\\xi)$ che produce un rettangolo con esattamente la stessa area."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_ftc",
+      "chapterRef": "Ch. 8.2",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\in C([a; b]),\\; F(x) := \\int_a^x f(t)\\,dt \\implies F' = f; \\qquad G' = f \\implies \\int_a^b f(t)\\,dt = G(b) - G(a)",
+      "text": {
+        "de": {
+          "title": "Hauptsatz der Integralrechnung",
+          "shortDesc": "Ableitung der Flächenfunktion liefert $f$; Berechnung über Stammfunktion $G$ (Satz 8.10).",
+          "intuition": "Die Krönung von Analysis 1: Ein schmaler Flächenstreifen $\\int_{x_0}^{x_0+h} f(t)\\,dt$ hat nach dem Mittelwertsatz für Integrale (Satz 8.9c) die Höhe $f(\\xi) \\to f(x_0)$, womit Ableiten und Integrieren exakt invers sind."
+        },
+        "en": {
+          "title": "Fundamental Theorem of Calculus",
+          "shortDesc": "Differentiating the area function recovers $f$; evaluate via antiderivative $G$ (Thm. 8.10).",
+          "intuition": "The crown jewel of Analysis 1: by the integral Mean Value Theorem (Thm. 8.9c), a thin area slice divided by $h$ equals $f(\\xi) \\to f(x_0)$, uniting differentiation and integration as inverses."
+        },
+        "fr": {
+          "title": "Théorème fondamental du calcul intégral",
+          "shortDesc": "La dérivée de l’aire redonne $f$ ; calcul via une primitive $G$ (Thm. 8.10).",
+          "intuition": "Le sommet de l’Analyse 1 : par la moyenne intégrale (Thm. 8.9c), un fin ruban d’aire divisé par $h$ vaut $f(\\xi)\\to f(x_0)$, faisant de la dérivation et de l’intégration des opérations inverses."
+        },
+        "it": {
+          "title": "Teorema fondamentale del calcolo integrale",
+          "shortDesc": "La derivata della funzione integrale fornisce $f$; calcolo tramite una primitiva $G$ (Teorema 8.10).",
+          "intuition": "Il culmine di Analisi 1: una striscia sottile di area $\\int_{x_0}^{x_0+h} f(t)\\,dt$ ha, per il teorema della media integrale (Teorema 8.9c), altezza $f(\\xi) \\to f(x_0)$, rendendo derivazione e integrazione operazioni esattamente inverse."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_11",
+      "chapterRef": "Ch. 8.3, Satz 8.11",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\int_a^b f(g(x))\\,g'(x)\\,dx = \\int_{g(a)}^{g(b)} f(t)\\,dt",
+      "text": {
+        "de": {
+          "title": "Substitutionsformel",
+          "shortDesc": "Koordinatenwechsel $t = g(x)$ im bestimmten Integral für $g \\in C^1([a; b])$ und stetiges $f$ (Satz 8.11).",
+          "intuition": "Die Substitutionsformel ist das integrale Gegenstück zur Kettenregel: Der Faktor $g'(x)$ misst genau die lokale Streckung der $x$-Achse unter $g$ und übersetzt $dx$ in $dt$."
+        },
+        "en": {
+          "title": "Substitution Formula",
+          "shortDesc": "Change of variables $t = g(x)$ in a definite integral for $g \\in C^1([a; b])$ and continuous $f$ (Theorem 8.11).",
+          "intuition": "The substitution formula is the integral counterpart of the chain rule: the factor $g'(x)$ measures precisely the local stretching of the $x$-axis under $g$ and translates $dx$ into $dt$."
+        },
+        "fr": {
+          "title": "Formule de changement de variable",
+          "shortDesc": "Changement de variable $t = g(x)$ dans une intégrale définie pour $g \\in C^1([a; b])$ et $f$ continue (Théorème 8.11).",
+          "intuition": "La formule de changement de variable est le pendant intégral de la dérivation composée : le facteur $g'(x)$ mesure précisément l'étirement local de l'axe des $x$ par $g$ et convertit $dx$ en $dt$."
+        },
+        "it": {
+          "title": "Formula di sostituzione",
+          "shortDesc": "Cambio di variabile $t = g(x)$ nell'integrale definito per $g \\in C^1([a; b])$ e $f$ continua (Teorema 8.11).",
+          "intuition": "La formula di sostituzione è la controparte integrale della regola della catena: il fattore $g'(x)$ misura esattamente lo stiramento locale dell'asse $x$ sotto $g$ e traduce $dx$ in $dt$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_12",
+      "chapterRef": "Ch. 8.4, Prop. 8.12",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\int_a^b u(x)v'(x)\\,dx = \\bigl[u(x)v(x)\\bigr]_a^b - \\int_a^b u'(x)v(x)\\,dx",
+      "text": {
+        "de": {
+          "title": "Partielle Integration",
+          "shortDesc": "Umwälzen der Ableitung von $v'$ auf $u'$ mit Randterm $[uv]_a^b$ für $u, v \\in C^1([a; b])$ (Prop. 8.12).",
+          "intuition": "Die partielle Integration kehrt die Produktregel um: Indem man die Ableitung von einem Faktor auf den anderen schiebt, lässt sich ein schwieriges Integral oft in ein einfacheres verwandeln."
+        },
+        "en": {
+          "title": "Integration by Parts",
+          "shortDesc": "Shifting the derivative from $v'$ onto $u'$ with boundary term $[uv]_a^b$ for $u, v \\in C^1([a; b])$ (Prop. 8.12).",
+          "intuition": "Integration by parts reverses the product rule: by transferring the derivative from one factor to the other, a difficult integral can often be turned into a simpler one."
+        },
+        "fr": {
+          "title": "Intégration par parties",
+          "shortDesc": "Transfert de la dérivée de $v'$ vers $u'$ avec le terme de bord $[uv]_a^b$ pour $u, v \\in C^1([a; b])$ (Prop. 8.12).",
+          "intuition": "L'intégration par parties inverse la règle du produit : en transférant la dérivée d'un facteur à l'autre, on transforme souvent une intégrale difficile en une intégrale plus simple."
+        },
+        "it": {
+          "title": "Integrazione per parti",
+          "shortDesc": "Trasferimento della derivata da $v'$ a $u'$ con termine al bordo $[uv]_a^b$ per $u, v \\in C^1([a; b])$ (Prop. 8.12).",
+          "intuition": "L'integrazione per parti inverte la regola del prodotto: spostando la derivata da un fattore all'altro, un integrale difficile può spesso essere trasformato in uno più semplice."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_lim_int",
+      "chapterRef": "Ch. 8.5",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f_n \\to f \\text{ gleichmässig auf } [a; b] \\implies \\lim_{n\\to\\infty} \\int_a^b f_n(x)\\,dx = \\int_a^b f(x)\\,dx",
+      "text": {
+        "de": {
+          "title": "Vertauschung von Grenzwert & Integral",
+          "shortDesc": "Gleichmässige Konvergenz erlaubt das Ziehen des Limes ins Integral (Satz 8.13).",
+          "intuition": "Der Integralfehler ist durch $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$ beschränkt — nur weil die Supremumsnorm gegen $0$ geht, kann kein schmaler hoher Peak Fläche verstecken."
+        },
+        "en": {
+          "title": "Limit-Integral Exchange",
+          "shortDesc": "Uniform convergence on $[a; b]$ allows passing limits inside the integral (Thm. 8.13).",
+          "intuition": "The integral gap is bounded by $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$: forcing the supremum error to zero prevents skinny tall spikes from smuggling hidden area out of the limit."
+        },
+        "fr": {
+          "title": "Interversion limite-intégrale",
+          "shortDesc": "La convergence uniforme sur $[a; b]$ autorise l’interversion de $\\lim$ et $\\int$ (Thm. 8.13).",
+          "intuition": "L’écart intégral est majoré par $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$ : la convergence uniforme empêche tout pic étroit de dissimuler une aire non nulle."
+        },
+        "it": {
+          "title": "Scambio tra limite e integrale",
+          "shortDesc": "La convergenza uniforme permette di portare il limite sotto il segno di integrale (Teorema 8.13).",
+          "intuition": "L'errore integrale è limitato da $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$: proprio perché la norma uniforme tende a $0$, nessun picco stretto e alto può nascondere area."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_15",
+      "chapterRef": "Ch. 8.6, Prop. 8.15",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "|f(x)| \\le g(x) \\;\\wedge\\; \\int_a^b g(x)\\,dx < \\infty \\implies \\int_a^b f(x)\\,dx \\text{ konvergiert (absolut)}",
+      "text": {
+        "de": {
+          "title": "Vergleichskriterium für uneigentliche Integrale",
+          "shortDesc": "Wird $|f|$ durch eine integrierbare Majorante $g$ dominiert, so existiert das uneigentliche Integral von $f$ (Prop. 8.15).",
+          "intuition": "Wie beim Majorantenkriterium für Reihen genügt eine bekannte, leichter integrierbare Obergrenze $g$, um die Schwanzstücke $\\int_{y_1}^{y_2} |f|$ beliebig klein zu halten."
+        },
+        "en": {
+          "title": "Comparison Test for Improper Integrals",
+          "shortDesc": "If $|f|$ is dominated by an integrable majorant $g$, then the improper integral of $f$ exists (Prop. 8.15).",
+          "intuition": "As with the comparison test for series, a known, more easily integrable upper bound $g$ suffices to keep the tails $\\int_{y_1}^{y_2} |f|$ arbitrarily small."
+        },
+        "fr": {
+          "title": "Critère de comparaison pour les intégrales impropres",
+          "shortDesc": "Si $|f|$ est dominée par une majorante intégrable $g$, alors l'intégrale impropre de $f$ existe (Prop. 8.15).",
+          "intuition": "Comme pour le critère de majoration des séries, une borne supérieure $g$ connue et plus facile à intégrer suffit à rendre les queues $\\int_{y_1}^{y_2} |f|$ arbitrairement petites."
+        },
+        "it": {
+          "title": "Criterio del confronto per integrali impropri",
+          "shortDesc": "Se $|f|$ è dominata da una maggiorante integrabile $g$, allora esiste l'integrale improprio di $f$ (Prop. 8.15).",
+          "intuition": "Come nel criterio del confronto per le serie, basta una maggiorante $g$ nota e più facile da integrare per rendere arbitrariamente piccole le code $\\int_{y_1}^{y_2} |f|$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_8_16",
+      "chapterRef": "Ch. 8.6, Prop. 8.16",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\ge 0 \\text{ monoton fallend auf } [1; \\infty) \\implies \\left(\\sum_{n=1}^{\\infty} f(n) < \\infty \\iff \\int_1^{\\infty} f(x)\\,dx < \\infty\\right)",
+      "text": {
+        "de": {
+          "title": "Integralkriterium für Reihen",
+          "shortDesc": "Für monoton fallendes $f \\ge 0$ konvergiert $\\sum_{n=1}^{\\infty} f(n)$ genau dann, wenn $\\int_1^{\\infty} f(x)\\,dx$ existiert (Prop. 8.16).",
+          "intuition": "Die Reihenglieder $f(n)$ bilden Einheitsbreiten-Rechtecke, die den Graphen von $f$ einmal von oben und einmal um $1$ verschoben von unten einrahmen — diskrete Summe und kontinuierliche Fläche teilen dasselbe Konvergenzschicksal."
+        },
+        "en": {
+          "title": "Integral Test for Series",
+          "shortDesc": "For monotonically decreasing $f \\ge 0$, $\\sum_{n=1}^{\\infty} f(n)$ converges if and only if $\\int_1^{\\infty} f(x)\\,dx$ exists (Prop. 8.16).",
+          "intuition": "The series terms $f(n)$ form unit-width rectangles that bracket the graph of $f$ from above and, shifted by $1$, from below — the discrete sum and the continuous area share the same convergence fate."
+        },
+        "fr": {
+          "title": "Critère intégral pour les séries",
+          "shortDesc": "Pour $f \\ge 0$ décroissante, $\\sum_{n=1}^{\\infty} f(n)$ converge si et seulement si $\\int_1^{\\infty} f(x)\\,dx$ existe (Prop. 8.16).",
+          "intuition": "Les termes $f(n)$ de la série forment des rectangles de largeur unité qui encadrent le graphe de $f$ par-dessus et, décalés de $1$, par-dessous — la somme discrète et l'aire continue partagent le même destin de convergence."
+        },
+        "it": {
+          "title": "Criterio integrale per le serie",
+          "shortDesc": "Per $f \\ge 0$ monotona decrescente, $\\sum_{n=1}^{\\infty} f(n)$ converge se e solo se esiste $\\int_1^{\\infty} f(x)\\,dx$ (Prop. 8.16).",
+          "intuition": "I termini della serie $f(n)$ formano rettangoli di base unitaria che racchiudono il grafico di $f$ una volta dall'alto e una volta, traslati di $1$, dal basso: somma discreta e area continua condividono lo stesso destino di convergenza."
+        }
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "ana_rec_riem_cont",
+      "inputs": [
+        "ana_def_riemann",
+        "ana_thm_unif_cont"
+      ],
+      "outputCardId": "ana_thm_riem_cont",
+      "reactionExplanation": {
+        "de": "Gleichmässige Stetigkeit auf $[a;b]$ liefert ein $\\delta > 0$ mit Oszillation $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ auf jeder Teilung mit $\\|T\\| < \\delta$, also $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$.",
+        "en": "Uniform continuity on $[a;b]$ gives $\\delta > 0$ so oscillation $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ whenever $\\|T\\| < \\delta$, forcing $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$.",
+        "fr": "La continuité uniforme sur $[a;b]$ fournit $\\delta > 0$ assurant $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ dès que $\\|T\\| < \\delta$, d’où $\\overline{S}(T)-\\underline{S}(T) \\le \\varepsilon$.",
+        "it": "L'uniforme continuità su $[a;b]$ fornisce un $\\delta > 0$ con oscillazione $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ per ogni partizione con $\\|T\\| < \\delta$, quindi $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$."
+      }
+    },
+    {
+      "id": "ana_rec_ftc",
+      "inputs": [
+        "ana_thm_riem_cont",
+        "ana_def_diff"
+      ],
+      "outputCardId": "ana_thm_ftc",
+      "reactionExplanation": {
+        "de": "Für stetiges $f$ existiert $F(x) = \\int_a^x f(t)\\,dt$. Der Differenzenquotient $\\frac{F(x_0+h)-F(x_0)}{h} = \\frac{1}{h}\\int_{x_0}^{x_0+h} f(t)\\,dt = f(\\xi)$ konvergiert gegen $f(x_0)$.",
+        "en": "For continuous $f$, $F(x) = \\int_a^x f(t)\\,dt$ exists. Its difference quotient $\\frac{F(x_0+h)-F(x_0)}{h} = f(\\xi)$ (by the integral MVT) converges to $f(x_0)$ as $h\\to 0$.",
+        "fr": "Pour $f$ continue, $F(x) = \\int_a^x f(t)\\,dt$ est bien définie. Son taux d’accroissement vaut $f(\\xi)$ (moyenne intégrale) et tend vers $f(x_0)$ quand $h\\to 0$.",
+        "it": "Per $f$ continua esiste $F(x) = \\int_a^x f(t)\\,dt$. Il rapporto incrementale $\\frac{F(x_0+h)-F(x_0)}{h} = \\frac{1}{h}\\int_{x_0}^{x_0+h} f(t)\\,dt = f(\\xi)$ converge a $f(x_0)$."
+      }
+    },
+    {
+      "id": "ana_rec_lim_int",
+      "inputs": [
+        "ana_def_riemann",
+        "ana_thm_unif_lim"
+      ],
+      "outputCardId": "ana_thm_lim_int",
+      "reactionExplanation": {
+        "de": "Die gleichmässige Schranke $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ kontrolliert Ober- und Untersummen gleichzeitig und ergibt $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup |f-f_n| \\to 0$.",
+        "en": "Uniform closeness $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ controls upper and lower Riemann sums simultaneously and bounds $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup|f-f_n| \\to 0$.",
+        "fr": "La proximité uniforme $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ contrôle simultanément $\\overline{S}$ et $\\underline{S}$, et majore $\\left|\\int_a^b f - \\int_a^b f_n\\right| \\le (b-a)\\sup|f-f_n| \\to 0$.",
+        "it": "La stima uniforme $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ controlla simultaneamente somme superiori e inferiori e fornisce $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup |f-f_n| \\to 0$."
+      }
+    },
+    {
+      "id": "ana_rec_8_1",
+      "inputs": [
+        "ana_def_riemann",
+        "ana_thm_monotone"
+      ],
+      "outputCardId": "ana_thm_8_1",
+      "reactionExplanation": {
+        "de": "Auf Teilintervallen einer Verfeinerung $T \\subset T'$ wächst das Infimum und schrumpft das Supremum monoton; über die gemeinsame Verfeinerung $T_1 \\cup T_2$ folgt $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ und damit $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$.",
+        "en": "On subintervals of a refinement $T \\subset T'$, the infimum increases monotonically and the supremum decreases monotonically; via the common refinement $T_1 \\cup T_2$, it follows that $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ and hence $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$.",
+        "fr": "Sur les sous-intervalles d'un raffinement $T \\subset T'$, l'infimum croît et le supremum décroît de manière monotone ; via le raffinement commun $T_1 \\cup T_2$, il s'ensuit que $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ et donc $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$.",
+        "it": "Sui sottointervalli di un raffinamento $T \\subset T'$ l'estremo inferiore cresce e l'estremo superiore decresce in modo monotono; tramite il raffinamento comune $T_1 \\cup T_2$ segue $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ e quindi $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$."
+      }
+    },
+    {
+      "id": "ana_rec_8_3",
+      "inputs": [
+        "ana_thm_8_1",
+        "ana_cat_eps"
+      ],
+      "outputCardId": "ana_thm_8_3",
+      "reactionExplanation": {
+        "de": "Ist $f$ integrierbar, liefern $\\varepsilon/2$-Approximationen Teilungen $T_1, T_2$, deren gemeinsame Verfeinerung $T = T_1 \\cup T_2$ nach Lemma 8.1 $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ erfüllt; umgekehrt erzwingt $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ die Gleichheit von Ober- und Unterintegral.",
+        "en": "If $f$ is integrable, $\\varepsilon/2$-approximations yield partitions $T_1, T_2$ whose common refinement $T = T_1 \\cup T_2$ satisfies $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ by Lemma 8.1; conversely, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ forces the upper and lower integrals to be equal.",
+        "fr": "Si $f$ est intégrable, des approximations à $\\varepsilon/2$ près fournissent des subdivisions $T_1, T_2$ dont le raffinement commun $T = T_1 \\cup T_2$ satisfait $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ d'après le lemme 8.1 ; réciproquement, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ impose l'égalité des intégrales supérieure et inférieure.",
+        "it": "Se $f$ è integrabile, approssimazioni a meno di $\\varepsilon/2$ forniscono partizioni $T_1, T_2$ il cui raffinamento comune $T = T_1 \\cup T_2$ soddisfa $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ per il Lemma 8.1; viceversa, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ impone l'uguaglianza tra integrale superiore e inferiore."
+      }
+    },
+    {
+      "id": "ana_rec_8_4",
+      "inputs": [
+        "ana_thm_8_3",
+        "ana_def_seq"
+      ],
+      "outputCardId": "ana_thm_8_4",
+      "reactionExplanation": {
+        "de": "Für jede Teilungsfolge $(T_n)$ mit $\\|T_n\\| \\to 0$ schliesst $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ alle Riemann-Summen ein; für Riemann-integrierbare Funktionen garantiert der Satz von Darboux, dass $\\overline{S}(T_n)$ und $\\underline{S}(T_n)$ entlang jeder solchen Folge gegen $\\int_a^b f(x)\\,dx$ konvergieren.",
+        "en": "For every sequence of partitions $(T_n)$ with $\\|T_n\\| \\to 0$, $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ sandwiches all Riemann sums; for Riemann-integrable functions, Darboux's theorem ensures that both $\\overline{S}(T_n)$ and $\\underline{S}(T_n)$ converge to $\\int_a^b f(x)\\,dx$ along every such sequence.",
+        "fr": "Pour toute suite de subdivisions $(T_n)$ vérifiant $\\|T_n\\| \\to 0$, l'encadrement $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ contient toutes les sommes de Riemann ; pour les fonctions Riemann-intégrables, le théorème de Darboux assure que $\\overline{S}(T_n)$ et $\\underline{S}(T_n)$ convergent vers $\\int_a^b f(x)\\,dx$ le long de toute telle suite.",
+        "it": "Per ogni successione di partizioni $(T_n)$ con $\\|T_n\\| \\to 0$, la disuguaglianza $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ racchiude tutte le somme di Riemann; per le funzioni integrabili secondo Riemann, il teorema di Darboux garantisce che $\\overline{S}(T_n)$ e $\\underline{S}(T_n)$ convergano a $\\int_a^b f(x)\\,dx$ lungo ogni tale successione."
+      }
+    },
+    {
+      "id": "ana_rec_8_6",
+      "inputs": [
+        "ana_thm_8_1",
+        "ana_thm_8_3"
+      ],
+      "outputCardId": "ana_thm_8_6",
+      "reactionExplanation": {
+        "de": "Durch Hinzufügen von $b$ verfeinert man jede Teilung $T$ von $[a; c]$ in $T_{[a;b]} \\cup T_{[b;c]}$. Sowohl Ober- und Untersummen als auch deren Differenz zerfallen additiv, sodass das Riemann-Kriterium auf $[a; c]$ genau dann gilt, wenn es auf $[a; b]$ und $[b; c]$ gilt.",
+        "en": "By adding $b$, any partition $T$ of $[a; c]$ is refined into $T_{[a;b]} \\cup T_{[b;c]}$. Both the upper and lower sums as well as their difference split additively, so the Riemann criterion holds on $[a; c]$ if and only if it holds on $[a; b]$ and $[b; c]$.",
+        "fr": "En ajoutant $b$, on raffine toute subdivision $T$ de $[a; c]$ en $T_{[a;b]} \\cup T_{[b;c]}$. Les sommes supérieures et inférieures ainsi que leur différence se décomposent de manière additive, de sorte que le critère de Riemann est vérifié sur $[a; c]$ si et seulement s'il l'est sur $[a; b]$ et $[b; c]$.",
+        "it": "Aggiungendo $b$ si raffina ogni partizione $T$ di $[a; c]$ in $T_{[a;b]} \\cup T_{[b;c]}$. Sia le somme superiori e inferiori sia la loro differenza si decompongono additivamente, cosicché il criterio di Riemann vale su $[a; c]$ se e solo se vale su $[a; b]$ e su $[b; c]$."
+      }
+    },
+    {
+      "id": "ana_rec_8_7",
+      "inputs": [
+        "ana_thm_riem_cont",
+        "ana_thm_8_6"
+      ],
+      "outputCardId": "ana_thm_8_7",
+      "reactionExplanation": {
+        "de": "Man schliesst die endlich vielen Unstetigkeitsstellen in kleinen Intervallen der Gesamtlänge $< \\frac{\\varepsilon}{4M}$ ein; dort trägt die Oszillation höchstens $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ zu $\\overline{S} - \\underline{S}$ bei. Auf den verbleibenden kompakten Stetigkeitsintervallen liefert Prop. 8.5 Teilungen mit $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, sodass das Riemann-Kriterium greift.",
+        "en": "One encloses the finitely many discontinuities in tiny intervals of total length $< \\frac{\\varepsilon}{4M}$, contributing at most $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ to $\\overline{S} - \\underline{S}$. On the remaining compact continuity intervals, Prop. 8.5 yields partitions with $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, so the Riemann criterion applies.",
+        "fr": "On enferme les points de discontinuité, en nombre fini, dans de petits intervalles de longueur totale $< \\frac{\\varepsilon}{4M}$, qui contribuent au plus à $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ dans $\\overline{S} - \\underline{S}$. Sur les segments compacts restants où $f$ est continue, la Prop. 8.5 donne $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, ce qui conclut par le critère de Riemann.",
+        "it": "Si racchiudono i punti di discontinuità, in numero finito, in piccoli intervalli di lunghezza complessiva $< \\frac{\\varepsilon}{4M}$, che contribuiscono al più per $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ a $\\overline{S} - \\underline{S}$. Sui restanti intervalli compatti di continuità la Prop. 8.5 fornisce partizioni con $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, applicando così il criterio di Riemann."
+      }
+    },
+    {
+      "id": "ana_rec_8_8",
+      "inputs": [
+        "ana_thm_8_3",
+        "ana_thm_8_4"
+      ],
+      "outputCardId": "ana_thm_8_8",
+      "reactionExplanation": {
+        "de": "Das Riemann-Kriterium sichert die Integrierbarkeit von $\\alpha f + \\beta g$ und $|f|$. Über den Grenzwert von Riemann-Summen übertragen sich Linearität, Monotonie und die Dreiecksungleichung unmittelbar von endlichen Summen auf das Integral.",
+        "en": "The Riemann criterion ensures the integrability of $\\alpha f + \\beta g$ and $|f|$. Via the limit of Riemann sums, linearity, monotonicity, and the triangle inequality carry over directly from finite sums to the integral.",
+        "fr": "Le critère de Riemann assure l'intégrabilité de $\\alpha f + \\beta g$ et $|f|$. En passant à la limite des sommes de Riemann, la linéarité, la monotonie et l'inégalité triangulaire se transfèrent directement des sommes finies à l'intégrale.",
+        "it": "Il criterio di Riemann assicura l'integrabilità di $\\alpha f + \\beta g$ e $|f|$. Passando al limite delle somme di Riemann, linearità, monotonia e disuguaglianza triangolare si trasferiscono immediatamente dalle somme finite all'integrale."
+      }
+    },
+    {
+      "id": "ana_rec_8_9",
+      "inputs": [
+        "ana_thm_8_8",
+        "ana_thm_ivt"
+      ],
+      "outputCardId": "ana_thm_8_9",
+      "reactionExplanation": {
+        "de": "Monotonie des Integrals liefert $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Für stetiges $f$ liegt der Mittelwert $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ zwischen Minimum und Maximum und wird nach dem Zwischenwertsatz an einer Stelle $\\xi \\in [a; b]$ angenommen.",
+        "en": "Monotonicity of the integral yields $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. For continuous $f$, the mean value $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ lies between the minimum and the maximum and is attained at some point $\\xi \\in [a; b]$ by the intermediate value theorem.",
+        "fr": "La monotonie de l'intégrale donne $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Pour $f$ continue, la valeur moyenne $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ est comprise entre le minimum et le maximum et est atteinte en un point $\\xi \\in [a; b]$ d'après le théorème des valeurs intermédiaires.",
+        "it": "La monotonia dell'integrale fornisce $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Per $f$ continua il valore medio $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ è compreso tra il minimo e il massimo e, per il Teorema dei valori intermedi, viene assunto in un punto $\\xi \\in [a; b]$."
+      }
+    },
+    {
+      "id": "ana_rec_8_11",
+      "inputs": [
+        "ana_thm_ftc",
+        "ana_def_diff"
+      ],
+      "outputCardId": "ana_thm_8_11",
+      "reactionExplanation": {
+        "de": "Sei $F$ eine Stammfunktion von $f$ gemäss Hauptsatz. Nach der Kettenregel gilt $(F \\circ g)'(x) = f(g(x))g'(x)$, also liefert nochmaliges Anwenden des Hauptsatzes $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$.",
+        "en": "Let $F$ be an antiderivative of $f$ given by the fundamental theorem of calculus. By the chain rule, $(F \\circ g)'(x) = f(g(x))g'(x)$, so applying the fundamental theorem of calculus again yields $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$.",
+        "fr": "Soit $F$ une primitive de $f$ donnée par le théorème fondamental du calcul intégral. D'après la règle de dérivation des fonctions composées, $(F \\circ g)'(x) = f(g(x))g'(x)$, si bien qu'une nouvelle application du théorème fondamental donne $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$.",
+        "it": "Sia $F$ una primitiva di $f$ secondo il Teorema fondamentale del calcolo. Per la regola della catena vale $(F \\circ g)'(x) = f(g(x))g'(x)$, quindi una nuova applicazione del Teorema fondamentale fornisce $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$."
+      }
+    },
+    {
+      "id": "ana_rec_8_12",
+      "inputs": [
+        "ana_thm_ftc",
+        "ana_thm_8_8"
+      ],
+      "outputCardId": "ana_thm_8_12",
+      "reactionExplanation": {
+        "de": "Integriert man die Produktregel $(uv)' = u'v + uv'$ mittels Linearität des Integrals und wertet $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ über den Hauptsatz aus, erhält man direkt die Formel der partiellen Integration.",
+        "en": "Integrating the product rule $(uv)' = u'v + uv'$ using the linearity of the integral and evaluating $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ via the fundamental theorem of calculus directly yields the integration by parts formula.",
+        "fr": "En intégrant la règle du produit $(uv)' = u'v + uv'$ par linéarité de l'intégrale et en évaluant $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ grâce au théorème fondamental du calcul intégral, on obtient directement la formule d'intégration par parties.",
+        "it": "Integrando la regola del prodotto $(uv)' = u'v + uv'$ mediante la linearità dell'integrale e valutando $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ tramite il Teorema fondamentale, si ottiene direttamente la formula di integrazione per parti."
+      }
+    },
+    {
+      "id": "ana_rec_8_15",
+      "inputs": [
+        "ana_def_8_14",
+        "ana_thm_cauchy"
+      ],
+      "outputCardId": "ana_thm_8_15",
+      "reactionExplanation": {
+        "de": "Aus $|f| \\le g$ folgt für beliebige Grenzen $y_1 < y_2$ nahe $b$ die Abschätzung $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Da das uneigentliche Integral von $g$ konvergiert, greift das Cauchy-Kriterium für $y \\uparrow b$.",
+        "en": "From $|f| \\le g$, it follows for any limits $y_1 < y_2$ close to $b$ that $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Since the improper integral of $g$ converges, the Cauchy criterion applies as $y \\uparrow b$.",
+        "fr": "De $|f| \\le g$, il découle pour toutes bornes $y_1 < y_2$ proches de $b$ l'estimation $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Comme l'intégrale impropre de $g$ converge, le critère de Cauchy s'applique lorsque $y \\uparrow b$.",
+        "it": "Da $|f| \\le g$ segue, per estremi arbitrari $y_1 < y_2$ vicini a $b$, la stima $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Poiché l'integrale improprio di $g$ converge, si applica il criterio di Cauchy per $y \\uparrow b$."
+      }
+    },
+    {
+      "id": "ana_rec_8_16",
+      "inputs": [
+        "ana_def_8_14",
+        "ana_def_series"
+      ],
+      "outputCardId": "ana_thm_8_16",
+      "reactionExplanation": {
+        "de": "Wegen der Monotonie von $f$ gilt $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ für alle $k \\ge 1$. Aufsummieren bis $N$ klemmt die Partialsummen der Reihe und das Integral $\\int_1^N f(x)\\,dx$ gegenseitig ein, sodass beide zugleich konvergieren oder divergieren.",
+        "en": "By the monotonicity of $f$, we have $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ for all $k \\ge 1$. Summing up to $N$ mutually bounds the partial sums of the series and the integral $\\int_1^N f(x)\\,dx$, so that both converge or diverge together.",
+        "fr": "Par monotonie de $f$, on a $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ pour tout $k \\ge 1$. En sommant jusqu'à $N$, on encadre mutuellement les sommes partielles de la série et l'intégrale $\\int_1^N f(x)\\,dx$, de sorte que les deux convergent ou divergent simultanément.",
+        "it": "Per la monotonia di $f$ vale $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ per ogni $k \\ge 1$. Sommando fino a $N$ si racchiudono reciprocamente le somme parziali della serie e l'integrale $\\int_1^N f(x)\\,dx$, sicché entrambi convergono o divergono simultaneamente."
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "inputs": [
+        "ana_def_riemann",
+        "ana_def_seq"
+      ],
+      "counterexampleLatex": "f_n(x) = \\max(0, n - n^2|x - \\tfrac{1}{n}|) \\xrightarrow{\\text{ptw.}} 0, \\quad \\int_0^1 f_n(x)\\,dx = 1 \\ne 0 \\;(n \\ge 2)",
+      "explanation": {
+        "de": "Punktweise Konvergenz allein erlaubt keinen Tausch von Limes und Integral! Wandernde Dreiecks-Peaks der Breite $2/n$ und Höhe $n$ (für $n \\ge 2$ vollständig in $[0; 1]$) haben stets Fläche $1$, obwohl sie punktweise gegen $0$ gehen.",
+        "en": "Pointwise convergence alone does NOT justify swapping limit and integral! Narrow tent spikes of width $2/n$ and height $n$ (supported in $[0; 1]$ for $n \\ge 2$) keep area $1$ forever while vanishing pointwise.",
+        "fr": "La convergence simple ne suffit pas pour intervertir limite et intégrale ! Des pics triangulaires de base $2/n$ et hauteur $n$ (inclus dans $[0; 1]$ pour $n \\ge 2$) gardent une aire $1$ tout en tendant simplement vers $0$.",
+        "it": "La sola convergenza puntuale non consente lo scambio tra limite e integrale! Picchi triangolari mobili di larghezza $2/n$ e altezza $n$ (contenuti in $[0; 1]$ per $n \\ge 2$) hanno sempre area $1$, pur convergendo puntualmente a $0$."
+      }
+    },
+    {
+      "inputs": [
+        "ana_def_riemann",
+        "ana_cat_eps"
+      ],
+      "counterexampleLatex": "D(x) = \\begin{cases} 1 & x \\in \\mathbb{Q} \\\\ 0 & x \\in \\mathbb{R}\\setminus\\mathbb{Q} \\end{cases} \\implies \\overline{S}(T) = 1 \\ne 0 = \\underline{S}(T)",
+      "explanation": {
+        "de": "Beschränktheit allein erzwingt keine Riemann-Integrierbarkeit! Da $\\mathbb{Q}$ und $\\mathbb{R}\\setminus\\mathbb{Q}$ dicht liegen, hat die Dirichlet-Funktion auf jedem Teilintervall Oszillation $1$.",
+        "en": "Boundedness alone does NOT guarantee Riemann integrability! Because both $\\mathbb{Q}$ and $\\mathbb{R}\\setminus\\mathbb{Q}$ are dense, the Dirichlet function oscillates by $1$ on every subinterval.",
+        "fr": "Être bornée ne suffit pas pour être Riemann-intégrable ! Par densité de $\\mathbb{Q}$ et $\\mathbb{R}\\setminus\\mathbb{Q}$, la fonction de Dirichlet a une oscillation de $1$ sur tout sous-intervalle.",
+        "it": "La sola limitatezza non implica l'integrabilità secondo Riemann! Poiché $\\mathbb{Q}$ e $\\mathbb{R}\\setminus\\mathbb{Q}$ sono densi, la funzione di Dirichlet ha oscillazione $1$ su ogni sottointervallo."
+      }
+    }
+  ]
+}

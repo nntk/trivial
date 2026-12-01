@@ -1,0 +1,1194 @@
+{
+  "exercises": [
+    {
+      "id": "ana_ex_3_1",
+      "stageId": "ana_stage_3",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_seq",
+        "ana_thm_3_2",
+        "ana_def_3_14"
+      ],
+      "title": {
+        "de": "Beschränktheit vs. Konvergenz",
+        "en": "Boundedness vs. Convergence",
+        "fr": "Suite bornée vs. suite convergente",
+        "it": "Limitatezza vs. convergenza"
+      },
+      "prompt": {
+        "de": "Wenn eine reelle Folge $(a_n)$ beschränkt ist und genau einen Häufungspunkt $a \\in \\mathbb{R}$ besitzt, dann konvergiert $(a_n)$ gegen $a$.",
+        "en": "If a real sequence $(a_n)$ is bounded and has exactly one accumulation point $a \\in \\mathbb{R}$, then $(a_n)$ converges to $a$.",
+        "fr": "Si une suite réelle $(a_n)$ est bornée et possède un unique point d’accumulation $a \\in \\mathbb{R}$, alors $(a_n)$ converge vers $a$.",
+        "it": "Se una successione reale $(a_n)$ è limitata e possiede esattamente un punto di accumulazione $a \\in \\mathbb{R}$, allora $(a_n)$ converge ad $a$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Wende den Satz von Bolzano-Weierstrass auf eine hypothetische Teilfolge ausserhalb von $(a - \\varepsilon; a + \\varepsilon)$ an (oder nutze $\\liminf a_n = \\limsup a_n$).",
+          "en": "Apply Bolzano-Weierstrass to a hypothetical subsequence outside $(a - \\varepsilon; a + \\varepsilon)$ (or use $\\liminf a_n = \\limsup a_n$).",
+          "fr": "Appliquez Bolzano-Weierstrass à une sous-suite hors de $(a - \\varepsilon; a + \\varepsilon)$ (ou utilisez $\\liminf a_n = \\limsup a_n$).",
+          "it": "Applica il Teorema di Bolzano-Weierstrass a un'ipotetica sottosuccessione esterna a $(a - \\varepsilon; a + \\varepsilon)$ (oppure usa $\\liminf a_n = \\limsup a_n$)."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Da $(a_n)$ beschränkt ist, sind $\\liminf_{n\\to\\infty} a_n$ und $\\limsup_{n\\to\\infty} a_n$ der kleinste bzw. grösste Häufungspunkt von $(a_n)$. Gibt es nur den einen Häufungspunkt $a$, so gilt $\\liminf a_n = \\limsup a_n = a$, also $\\lim_{n\\to\\infty} a_n = a$. (Ohne Beschränktheit wäre die Aussage falsch: $a_n = 0$ für gerade $n$, $a_n = n$ für ungerade $n$.)",
+        "en": "**True.** Because $(a_n)$ is bounded, $\\liminf a_n$ and $\\limsup a_n$ are its smallest and largest accumulation points. Having a unique accumulation point $a$ forces $\\liminf a_n = \\limsup a_n = a$, hence $a_n \\to a$. (Without boundedness it fails: e.g. $0, 1, 0, 3, 0, 5, \\dots$)",
+        "fr": "**Vrai.** Comme $(a_n)$ est bornée, $\\liminf a_n$ et $\\limsup a_n$ sont le plus petit et le plus grand point d’accumulation. L’unicité donne $\\liminf a_n = \\limsup a_n = a$, donc $a_n \\to a$.",
+        "it": "**Vero.** Poiché $(a_n)$ è limitata, $\\liminf_{n\\to\\infty} a_n$ e $\\limsup_{n\\to\\infty} a_n$ sono rispettivamente il minimo e il massimo punto di accumulazione di $(a_n)$. Se esiste un unico punto di accumulazione $a$, allora vale $\\liminf a_n = \\limsup a_n = a$, dunque $\\lim_{n\\to\\infty} a_n = a$. (Senza la limitatezza l'affermazione sarebbe falsa: $a_n = 0$ per $n$ pari, $a_n = n$ per $n$ dispari.)"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.MetricSpace.Sequences\n\nopen Filter Topology\n\ntheorem ana_ex_3_1 (u : ℕ → ℝ) (a : ℝ)\n    (hb : ∃ M : ℝ, ∀ n, |u n| ≤ M)\n    (huniq : ∀ b : ℝ, (∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (u ∘ φ) atTop (nhds b)) ↔ b = a) :\n    Tendsto u atTop (nhds a) := by\n  by_contra hnot\n  rw [Metric.tendsto_atTop] at hnot\n  push_neg at hnot\n  rcases hnot with ⟨ε, hε, hfreq⟩\n  have hfreq' : ∃ᶠ n in atTop, ε ≤ dist (u n) a := by\n    rw [Filter.frequently_atTop]\n    exact hfreq\n  rcases Filter.extraction_of_frequently_atTop hfreq' with ⟨ψ, hψ_mono, hψ_dist⟩\n  rcases hb with ⟨M, hM⟩\n  have hmem : ∀ k, (u ∘ ψ) k ∈ Set.Icc (-M) M := fun k => abs_le.mp (hM (ψ k))\n  rcases isCompact_Icc.tendsto_subseq hmem with ⟨b, _, τ, hτ_mono, hτ_tend⟩\n  have hb_eq : b = a := (huniq b).mp ⟨ψ ∘ τ, hψ_mono.comp hτ_mono, hτ_tend⟩\n  subst hb_eq\n  rw [Metric.tendsto_atTop] at hτ_tend\n  rcases hτ_tend ε hε with ⟨K, hK⟩\n  have hlt : dist (u (ψ (τ K))) b < ε := hK K le_rfl\n  have hge : ε ≤ dist (u (ψ (τ K))) b := hψ_dist (τ K)\n  linarith",
+        "verifiedAt": "2026-11-24T23:50:39Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_2",
+      "stageId": "ana_stage_3",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_def_3_18",
+        "ana_cat_subseq"
+      ],
+      "title": {
+        "de": "Limes superior und Limes inferior bestimmen",
+        "en": "Computing $\\limsup$ and $\\liminf$",
+        "fr": "Calcul de $\\limsup$ et $\\liminf$",
+        "it": "Determinare il limite superiore e il limite inferiore"
+      },
+      "prompt": {
+        "de": "Sei $a_n = (-1)^n \\left(2 - \\frac{3}{n+1}\\right)$ für $n \\in \\mathbb{N}$. Was sind $\\liminf_{n\\to\\infty} a_n$ und $\\limsup_{n\\to\\infty} a_n$?",
+        "en": "Let $a_n = (-1)^n \\left(2 - \\frac{3}{n+1}\\right)$ for $n \\in \\mathbb{N}$. What are $\\liminf_{n\\to\\infty} a_n$ and $\\limsup_{n\\to\\infty} a_n$?",
+        "fr": "Soit $a_n = (-1)^n \\left(2 - \\frac{3}{n+1}\\right)$ pour $n \\in \\mathbb{N}$. Que valent $\\liminf_{n\\to\\infty} a_n$ et $\\limsup_{n\\to\\infty} a_n$ ?",
+        "it": "Sia $a_n = (-1)^n \\left(2 - \\frac{3}{n+1}\\right)$ per $n \\in \\mathbb{N}$. Quali sono $\\liminf_{n\\to\\infty} a_n$ e $\\limsup_{n\\to\\infty} a_n$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\liminf = -2$, $\\limsup = 2$",
+            "en": "$\\liminf = -2$, $\\limsup = 2$",
+            "fr": "$\\liminf = -2$, $\\limsup = 2$",
+            "it": "$\\liminf = -2$, $\\limsup = 2$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\liminf = -1$, $\\limsup = 2$",
+            "en": "$\\liminf = -1$, $\\limsup = 2$",
+            "fr": "$\\liminf = -1$, $\\limsup = 2$",
+            "it": "$\\liminf = -1$, $\\limsup = 2$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\liminf = -2$, $\\limsup = 1$",
+            "en": "$\\liminf = -2$, $\\limsup = 1$",
+            "fr": "$\\liminf = -2$, $\\limsup = 1$",
+            "it": "$\\liminf = -2$, $\\limsup = 1$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Die Folge konvergiert gegen $0$.",
+            "en": "The sequence converges to $0$.",
+            "fr": "La suite converge vers $0$.",
+            "it": "La successione converge a $0$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Betrachte getrennt die Teilfolgen mit geradem $n = 2k$ und ungeradem $n = 2k + 1$.",
+          "en": "Consider the even ($n = 2k$) and odd ($n = 2k + 1$) subsequences separately.",
+          "fr": "Étudiez séparément les sous-suites paire ($n = 2k$) et impaire ($n = 2k + 1$).",
+          "it": "Considera separatamente le sottosuccessioni con $n = 2k$ pari e $n = 2k + 1$ dispari."
+        }
+      ],
+      "solution": {
+        "de": "Für gerade Indizes gilt $a_{2k} = 2 - \\frac{3}{2k+1} \\to 2$; für ungerade Indizes gilt $a_{2k+1} = -\\left(2 - \\frac{3}{2k+2}\\right) \\to -2$. Da diese zwei Teilfolgen alle Indizes abdecken, ist die Menge der Häufungspunkte $\\{-2, 2\\}$, also $\\liminf a_n = -2$ und $\\limsup a_n = 2$.",
+        "en": "For even indices $a_{2k} \\to 2$ and for odd indices $a_{2k+1} \\to -2$. Since these partition $\\mathbb{N}$, the set of accumulation points is $\\{-2, 2\\}$, so $\\liminf a_n = -2$ and $\\limsup a_n = 2$.",
+        "fr": "Pour $n$ pair $a_{2k} \\to 2$ et pour $n$ impair $a_{2k+1} \\to -2$. L’ensemble des valeurs d’adhérence est donc $\\{-2, 2\\}$, d’où $\\liminf a_n = -2$ et $\\limsup a_n = 2$.",
+        "it": "Per indici pari vale $a_{2k} = 2 - \\frac{3}{2k+1} \\to 2$; per indici dispari vale $a_{2k+1} = -\\left(2 - \\frac{3}{2k+2}\\right) \\to -2$. Poiché queste due sottosuccessioni coprono tutti gli indici, l'insieme dei punti di accumulazione è $\\{-2, 2\\}$, quindi $\\liminf a_n = -2$ e $\\limsup a_n = 2$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Order.LiminfLimsup\n\nopen Filter\n\nprivate noncomputable def seq_3_2 (n : ℕ) : ℝ := (-1 : ℝ) ^ n * (2 - 3 / ((n : ℝ) + 1))\n\nprivate lemma seq_3_2_bounds (n : ℕ) : -2 ≤ seq_3_2 n ∧ seq_3_2 n ≤ 2 := by\n  unfold seq_3_2\n  have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n  have h3 : 3 / ((n : ℝ) + 1) ≤ 3 := by\n    rw [div_le_iff₀ hn]\n    have : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n\n    linarith\n  have h3_pos : (0 : ℝ) < 3 / ((n : ℝ) + 1) := by positivity\n  rcases Nat.even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩\n  · subst hk\n    rw [show (-1 : ℝ) ^ (k + k) = 1 by rw [← two_mul, pow_mul]; norm_num]\n    constructor <;> linarith\n  · subst hk\n    rw [show (-1 : ℝ) ^ (2 * k + 1) = -1 by rw [pow_succ, pow_mul]; norm_num]\n    constructor <;> linarith\n\ntheorem ana_ex_3_2 :\n    Filter.liminf (fun n : ℕ => (-1 : ℝ) ^ n * (2 - 3 / ((n : ℝ) + 1))) atTop = -2 ∧\n    Filter.limsup (fun n : ℕ => (-1 : ℝ) ^ n * (2 - 3 / ((n : ℝ) + 1))) atTop = 2 := by\n  change Filter.liminf seq_3_2 atTop = -2 ∧ Filter.limsup seq_3_2 atTop = 2\n  have hbdd_above : IsBoundedUnder (· ≤ ·) atTop seq_3_2 :=\n    ⟨2, eventually_map.mpr (Eventually.of_forall fun n => (seq_3_2_bounds n).2)⟩\n  have hbdd_below : IsBoundedUnder (· ≥ ·) atTop seq_3_2 :=\n    ⟨-2, eventually_map.mpr (Eventually.of_forall fun n => (seq_3_2_bounds n).1)⟩\n  constructor\n  · apply le_antisymm\n    · refine le_of_forall_pos_le_add fun ε hε => ?_\n      refine Filter.liminf_le_of_frequently_le ?_ hbdd_below\n      rw [Filter.frequently_atTop]\n      intro N\n      obtain ⟨k, hk⟩ := exists_nat_gt (max (N : ℝ) (3 / ε))\n      refine ⟨2 * k + 1, ?_, ?_⟩\n      · have hNk : (N : ℝ) < k := lt_of_le_of_lt (le_max_left _ _) hk\n        have : N < k := by exact_mod_cast hNk\n        omega\n      · unfold seq_3_2\n        rw [show (-1 : ℝ) ^ (2 * k + 1) = -1 by rw [pow_succ, pow_mul]; norm_num]\n        have hεk : 3 / ε < k := lt_of_le_of_lt (le_max_right _ _) hk\n        have hpos : (0 : ℝ) < (2 * k + 1 : ℕ) + 1 := by positivity\n        have hlt : 3 / (((2 * k + 1 : ℕ) : ℝ) + 1) < ε := by\n          rw [div_lt_iff₀ hpos]\n          have h3 : 3 < k * ε := (div_lt_iff₀ hε).mp hεk\n          push_cast\n          nlinarith\n        linarith\n    · exact Filter.le_liminf_of_le hbdd_above.isCoboundedUnder_ge\n        (Eventually.of_forall fun n => (seq_3_2_bounds n).1)\n  · apply le_antisymm\n    · exact Filter.limsup_le_of_le hbdd_below.isCoboundedUnder_le\n        (Eventually.of_forall fun n => (seq_3_2_bounds n).2)\n    · refine le_of_forall_pos_le_add fun ε hε => ?_\n      have hle : 2 - ε ≤ Filter.limsup seq_3_2 atTop := by\n        refine Filter.le_limsup_of_frequently_le ?_ hbdd_above\n        rw [Filter.frequently_atTop]\n        intro N\n        obtain ⟨k, hk⟩ := exists_nat_gt (max (N : ℝ) (3 / ε))\n        refine ⟨2 * k, ?_, ?_⟩\n        · have hNk : (N : ℝ) < k := lt_of_le_of_lt (le_max_left _ _) hk\n          have : N < k := by exact_mod_cast hNk\n          omega\n        · unfold seq_3_2\n          rw [show (-1 : ℝ) ^ (2 * k) = 1 by rw [pow_mul]; norm_num]\n          have hεk : 3 / ε < k := lt_of_le_of_lt (le_max_right _ _) hk\n          have hpos : (0 : ℝ) < ((2 * k : ℕ) : ℝ) + 1 := by positivity\n          have hlt : 3 / (((2 * k : ℕ) : ℝ) + 1) < ε := by\n            rw [div_lt_iff₀ hpos]\n            have h3 : 3 < k * ε := (div_lt_iff₀ hε).mp hεk\n            push_cast\n            nlinarith\n          linarith\n      linarith",
+        "verifiedAt": "2026-11-24T23:53:57Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_3",
+      "stageId": "ana_stage_3",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_3_22",
+        "ana_thm_cauchy"
+      ],
+      "title": {
+        "de": "Benachbarte Differenzen vs. Cauchy-Folge",
+        "en": "Adjacent Differences vs. Cauchy Sequence",
+        "fr": "Différences consécutives vs. suite de Cauchy",
+        "it": "Differenze consecutive vs. successione di Cauchy"
+      },
+      "prompt": {
+        "de": "Wenn eine Folge $(a_n)$ die Bedingung $\\lim_{n\\to\\infty} |a_{n+1} - a_n| = 0$ erfüllt, dann ist $(a_n)$ eine Cauchy-Folge und somit konvergent.",
+        "en": "If a sequence $(a_n)$ satisfies $\\lim_{n\\to\\infty} |a_{n+1} - a_n| = 0$, then $(a_n)$ is a Cauchy sequence and hence convergent.",
+        "fr": "Si une suite $(a_n)$ vérifie $\\lim_{n\\to\\infty} |a_{n+1} - a_n| = 0$, alors $(a_n)$ est de Cauchy et donc convergente.",
+        "it": "Se una successione $(a_n)$ soddisfa la condizione $\\lim_{n\\to\\infty} |a_{n+1} - a_n| = 0$, allora $(a_n)$ è una successione di Cauchy e quindi convergente."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Teste $a_n = \\sqrt{n}$ oder die harmonischen Partialsummen $a_n = \\sum_{k=1}^n \\frac{1}{k}$.",
+          "en": "Test $a_n = \\sqrt{n}$ or the harmonic partial sums $a_n = \\sum_{k=1}^n \\frac{1}{k}$.",
+          "fr": "Testez $a_n = \\sqrt{n}$ ou les sommes partielles harmoniques.",
+          "it": "Prova $a_n = \\sqrt{n}$ oppure le somme parziali armoniche $a_n = \\sum_{k=1}^n \\frac{1}{k}$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Für $a_n = \\sqrt{n}$ gilt $|a_{n+1} - a_n| = \\frac{1}{\\sqrt{n+1} + \\sqrt{n}} \\to 0$, doch $a_n \\to +\\infty$. Bei einer Cauchy-Folge muss $|a_n - a_m| < \\varepsilon$ für **alle** $n, m > n_0$ gelten, nicht nur für $m = n + 1$.",
+        "en": "**False.** For $a_n = \\sqrt{n}$, $|a_{n+1} - a_n| = \\frac{1}{\\sqrt{n+1} + \\sqrt{n}} \\to 0$, yet $a_n \\to +\\infty$. A Cauchy sequence requires $|a_n - a_m| < \\varepsilon$ for **all** $n, m > n_0$, not merely $m = n + 1$.",
+        "fr": "**Faux.** Pour $a_n = \\sqrt{n}$, $|a_{n+1} - a_n| \\to 0$, mais $a_n \\to +\\infty$. La condition de Cauchy porte sur **tous** les couples $n, m > n_0$.",
+        "it": "**Falso.** Per $a_n = \\sqrt{n}$ vale $|a_{n+1} - a_n| = \\frac{1}{\\sqrt{n+1} + \\sqrt{n}} \\to 0$, ma $a_n \\to +\\infty$. Per una successione di Cauchy deve valere $|a_n - a_m| < \\varepsilon$ per **tutti** gli $n, m > n_0$, non solo per $m = n + 1$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.MetricSpace.Cauchy\n\nopen Filter Topology\n\ntheorem ana_ex_3_3 :\n    ¬ (∀ a : ℕ → ℝ, Tendsto (fun n => |a (n + 1) - a n|) atTop (nhds 0) → CauchySeq a) := by\n  intro h\n  have hdiff : Tendsto (fun n : ℕ => |Real.sqrt ((n + 1 : ℕ) : ℝ) - Real.sqrt (n : ℝ)|) atTop (nhds 0) := by\n    rw [Metric.tendsto_atTop]\n    intro ε hε\n    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε ^ 2)\n    refine ⟨max N 1, fun n hn => ?_⟩\n    have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn\n    have hnN : N ≤ n := le_trans (le_max_left _ _) hn\n    have hsqrt_pos : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (by positivity)\n    have hsqrt_le : Real.sqrt (n : ℝ) ≤ Real.sqrt ((n + 1 : ℕ) : ℝ) :=\n      Real.sqrt_le_sqrt (by push_cast; linarith)\n    have hnonneg : 0 ≤ Real.sqrt ((n + 1 : ℕ) : ℝ) - Real.sqrt (n : ℝ) := sub_nonneg.mpr hsqrt_le\n    rw [Real.dist_eq, sub_zero, abs_abs, abs_of_nonneg hnonneg]\n    have hsum_pos : 0 < Real.sqrt ((n + 1 : ℕ) : ℝ) + Real.sqrt (n : ℝ) := by linarith\n    have hmul : (Real.sqrt ((n + 1 : ℕ) : ℝ) - Real.sqrt (n : ℝ)) *\n        (Real.sqrt ((n + 1 : ℕ) : ℝ) + Real.sqrt (n : ℝ)) = 1 := by\n      have h1 : Real.sqrt ((n + 1 : ℕ) : ℝ) ^ 2 = (n : ℝ) + 1 := by\n        rw [Real.sq_sqrt (by positivity)]; push_cast; ring\n      have h2 : Real.sqrt (n : ℝ) ^ 2 = (n : ℝ) := Real.sq_sqrt (by positivity)\n      nlinarith\n    have hlt_inv : 1 / ε < Real.sqrt (n : ℝ) := by\n      have h1 : 1 / ε ^ 2 < (n : ℝ) := lt_of_lt_of_le hN (by exact_mod_cast hnN)\n      have h2 : (1 / ε) ^ 2 < Real.sqrt (n : ℝ) ^ 2 := by\n        rw [Real.sq_sqrt (by positivity), div_pow, one_pow]\n        exact h1\n      nlinarith [div_pos one_pos hε]\n    have hε_gt : 1 < ε * (Real.sqrt ((n + 1 : ℕ) : ℝ) + Real.sqrt (n : ℝ)) := by\n      have : 1 < ε * Real.sqrt (n : ℝ) := by\n        have := (div_lt_iff₀ hε).mp hlt_inv\n        linarith\n      nlinarith\n    nlinarith\n  have hcauchy : CauchySeq (fun n : ℕ => Real.sqrt (n : ℝ)) := h (fun n => Real.sqrt (n : ℝ)) hdiff\n  rw [Metric.cauchySeq_iff] at hcauchy\n  rcases hcauchy 1 zero_lt_one with ⟨N, hN⟩\n  let m : ℕ := (N + 2) ^ 2\n  have hm : N ≤ m := by dsimp [m]; nlinarith\n  have hdist : dist (Real.sqrt (m : ℝ)) (Real.sqrt (N : ℝ)) < 1 := hN m hm N le_rfl\n  rw [Real.dist_eq] at hdist\n  have hsqrt_m : Real.sqrt (m : ℝ) = (N : ℝ) + 2 := by\n    have : (m : ℝ) = ((N : ℝ) + 2) ^ 2 := by dsimp [m]; push_cast; ring\n    rw [this, Real.sqrt_sq (by positivity)]\n  have hsqrt_N : Real.sqrt (N : ℝ) ≤ (N : ℝ) := by\n    have hN0 : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N\n    rcases eq_or_lt_of_le hN0 with h0 | hpos\n    · rw [← h0, Real.sqrt_zero]\n    · have hN1 : (1 : ℝ) ≤ (N : ℝ) := by\n        have : 0 < N := by exact_mod_cast hpos\n        exact_mod_cast this\n      rw [Real.sqrt_le_iff]\n      exact ⟨hN0, by nlinarith⟩\n  have hge : 2 ≤ Real.sqrt (m : ℝ) - Real.sqrt (N : ℝ) := by linarith\n  have habs : 2 ≤ |Real.sqrt (m : ℝ) - Real.sqrt (N : ℝ)| := le_trans hge (le_abs_self _)\n  linarith",
+        "verifiedAt": "2026-11-24T23:52:06Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_4",
+      "stageId": "ana_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_monotone",
+        "ana_thm_3_6"
+      ],
+      "title": {
+        "de": "Rekursive Folge mit Monotonie und Beschränktheit",
+        "en": "Recursive Sequence via Monotone Convergence",
+        "fr": "Suite récurrente par convergence monotone",
+        "it": "Successione ricorsiva con monotonia e limitatezza"
+      },
+      "prompt": {
+        "de": "Sei $a_0 = 1$ und $a_{n+1} = \\sqrt{2 + a_n}$ für alle $n \\in \\mathbb{N}$. Zeige, dass $(a_n)$ konvergiert, und bestimme $\\lim_{n\\to\\infty} a_n$.",
+        "en": "Let $a_0 = 1$ and $a_{n+1} = \\sqrt{2 + a_n}$ for all $n \\in \\mathbb{N}$. Prove that $(a_n)$ converges and find $\\lim_{n\\to\\infty} a_n$.",
+        "fr": "Soient $a_0 = 1$ et $a_{n+1} = \\sqrt{2 + a_n}$ pour tout $n \\in \\mathbb{N}$. Montrer que $(a_n)$ converge et déterminer sa limite.",
+        "it": "Sia $a_0 = 1$ e $a_{n+1} = \\sqrt{2 + a_n}$ per ogni $n \\in \\mathbb{N}$. Dimostra che $(a_n)$ converge e determina $\\lim_{n\\to\\infty} a_n$."
+      },
+      "hints": [
+        {
+          "de": "Zeige per Induktion zuerst $0 < a_n < 2$, danach $a_{n+1} > a_n$.",
+          "en": "Prove by induction first $0 < a_n < 2$, then $a_{n+1} > a_n$.",
+          "fr": "Montrez par récurrence d’abord $0 < a_n < 2$, puis $a_{n+1} > a_n$.",
+          "it": "Dimostra per induzione prima $0 < a_n < 2$, poi $a_{n+1} > a_n$."
+        },
+        {
+          "de": "Ist $a = \\lim a_n$ existent, so liefert Grenzübergang $a = \\sqrt{2 + a}$, also $a^2 - a - 2 = 0$.",
+          "en": "Once $a = \\lim a_n$ exists, passing to the limit gives $a = \\sqrt{2 + a}$, i.e. $a^2 - a - 2 = 0$.",
+          "fr": "Une fois la limite $a$ assurée, $a = \\sqrt{2 + a}$ donne $a^2 - a - 2 = 0$.",
+          "it": "Se esiste $a = \\lim a_n$, il passaggio al limite fornisce $a = \\sqrt{2 + a}$, quindi $a^2 - a - 2 = 0$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Beschränktheit ($a_n < 2$):** $a_0 = 1 < 2$. Ist $a_n < 2$, so folgt $a_{n+1} = \\sqrt{2 + a_n} < \\sqrt{4} = 2$. Zudem ist $a_n > 0$.\n2. **Monotonie:** $a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n) > 0$ wegen $0 < a_n < 2$, also $a_{n+1} > a_n$.\n3. **Grenzwert:** Nach dem Satz über monotone Konvergenz existiert $a = \\lim_{n\\to\\infty} a_n \\in [1; 2]$. Wegen $a_{n+1}^2 = 2 + a_n$ folgt $a^2 = 2 + a \\implies (a - 2)(a + 1) = 0$. Da $a \\ge 1$, gilt $\\lim_{n\\to\\infty} a_n = 2$. $\\square$",
+        "en": "1. **Upper bound ($a_n < 2$):** $a_0 = 1 < 2$, and $a_n < 2 \\implies a_{n+1} = \\sqrt{2 + a_n} < 2$. Also $a_n > 0$.\n2. **Monotonicity:** $a_{n+1}^2 - a_n^2 = (2 - a_n)(1 + a_n) > 0$, so $a_{n+1} > a_n$.\n3. **Limit:** By Monotone Convergence, $a = \\lim a_n \\in [1; 2]$ exists and satisfies $a^2 = 2 + a$, so $(a-2)(a+1) = 0$. Since $a \\ge 1$, $a = 2$. $\\square$",
+        "fr": "1. **Majoration :** Par récurrence, $0 < a_n < 2$.\n2. **Croissance :** $a_{n+1}^2 - a_n^2 = (2 - a_n)(1 + a_n) > 0$, donc $a_{n+1} > a_n$.\n3. **Limite :** Par convergence monotone, $a = \\lim a_n \\in [1; 2]$ existe et vérifie $a^2 - a - 2 = 0$, d’où $a = 2$. $\\square$",
+        "it": "1. **Limitatezza ($a_n < 2$):** $a_0 = 1 < 2$. Se $a_n < 2$, segue $a_{n+1} = \\sqrt{2 + a_n} < \\sqrt{4} = 2$. Inoltre $a_n > 0$.\n2. **Monotonia:** $a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n) > 0$ poiché $0 < a_n < 2$, quindi $a_{n+1} > a_n$.\n3. **Limite:** Per il Teorema di convergenza monotona esiste $a = \\lim_{n\\to\\infty} a_n \\in [1; 2]$. Poiché $a_{n+1}^2 = 2 + a_n$, segue $a^2 = 2 + a \\implies (a - 2)(a + 1) = 0$. Poiché $a \\ge 1$, vale $\\lim_{n\\to\\infty} a_n = 2$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.Order.MonotoneConvergence\n\nopen Filter Topology\n\ntheorem ana_ex_3_4 (a : ℕ → ℝ) (h0 : a 0 = 1) (hrec : ∀ n, a (n + 1) = Real.sqrt (2 + a n)) :\n    Tendsto a atTop (nhds 2) := by\n  have hbnd : ∀ n, 1 ≤ a n ∧ a n < 2 := by\n    intro n\n    induction n with\n    | zero => rw [h0]; norm_num\n    | succ n ih =>\n      rw [hrec n]\n      constructor\n      · rw [Real.le_sqrt (by norm_num) (by linarith)]\n        linarith\n      · rw [Real.sqrt_lt' (by norm_num)]\n        linarith\n  have hmono : Monotone a := by\n    refine monotone_nat_of_le_succ fun n => ?_\n    rw [hrec n, Real.le_sqrt (by linarith [(hbnd n).1]) (by linarith [(hbnd n).1])]\n    nlinarith [(hbnd n).1, (hbnd n).2]\n  have hbdd : BddAbove (Set.range a) := by\n    refine ⟨2, ?_⟩\n    rintro _ ⟨n, rfl⟩\n    exact le_of_lt (hbnd n).2\n  have htend : Tendsto a atTop (nhds (⨆ n, a n)) := tendsto_atTop_ciSup hmono hbdd\n  set L : ℝ := ⨆ n, a n\n  have hL_ge : 1 ≤ L := ge_of_tendsto' htend fun n => (hbnd n).1\n  have htend_succ : Tendsto (fun n => a (n + 1)) atTop (nhds L) :=\n    (tendsto_add_atTop_iff_nat 1).mpr htend\n  have htend_rhs : Tendsto (fun n => Real.sqrt (2 + a n)) atTop (nhds (Real.sqrt (2 + L))) :=\n    (Real.continuous_sqrt.tendsto (2 + L)).comp (tendsto_const_nhds.add htend)\n  have hfun_eq : (fun n => a (n + 1)) = (fun n => Real.sqrt (2 + a n)) := funext hrec\n  rw [hfun_eq] at htend_succ\n  have hL_eq : L = Real.sqrt (2 + L) := tendsto_nhds_unique htend_succ htend_rhs\n  have hsq : L ^ 2 = 2 + L := by\n    calc L ^ 2 = (Real.sqrt (2 + L)) ^ 2 := by rw [← hL_eq]\n      _ = 2 + L := Real.sq_sqrt (by linarith)\n  have hL2 : L = 2 := by nlinarith\n  rwa [hL2] at htend",
+        "verifiedAt": "2026-11-24T23:54:24Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_5",
+      "stageId": "ana_stage_3",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_seq",
+        "ana_def_3_3",
+        "ana_thm_3_4"
+      ],
+      "title": {
+        "de": "Konvergenz impliziert Beschränktheit",
+        "en": "Convergence Implies Boundedness",
+        "fr": "Toute suite convergente est bornée",
+        "it": "La convergenza implica la limitatezza"
+      },
+      "prompt": {
+        "de": "Jede konvergente reelle Folge $(a_n)_{n\\in\\mathbb{N}}$ ist beschränkt.",
+        "en": "Every convergent real sequence $(a_n)_{n\\in\\mathbb{N}}$ is bounded.",
+        "fr": "Toute suite réelle convergente $(a_n)_{n\\in\\mathbb{N}}$ est bornée.",
+        "it": "Ogni successione reale convergente $(a_n)_{n\\in\\mathbb{N}}$ è limitata."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Wähle in der Konvergenzdefinition $\\varepsilon = 1$: Ab einem $n_0 \\in \\mathbb{N}$ liegen alle Glieder in $(a - 1; a + 1)$, und davor gibt es nur endlich viele Glieder.",
+          "en": "Choose $\\varepsilon = 1$ in the definition of convergence: past some $n_0 \\in \\mathbb{N}$ all terms lie in $(a - 1; a + 1)$, and only finitely many terms precede $n_0$.",
+          "fr": "Choisissez $\\varepsilon = 1$ dans la définition de la convergence : au-delà d’un rang $n_0 \\in \\mathbb{N}$, tous les termes sont dans $(a - 1; a + 1)$, et il n’y a qu’un nombre fini de termes avant $n_0$.",
+          "it": "Scegli $\\varepsilon = 1$ nella definizione di convergenza: a partire da un certo $n_0 \\in \\mathbb{N}$ tutti i termini si trovano in $(a - 1; a + 1)$, e prima ve ne sono solo un numero finito."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr** (Prop. 3.4). Sei $a = \\lim_{n\\to\\infty} a_n$. Für $\\varepsilon = 1$ existiert $n_0 \\in \\mathbb{N}$, sodass $|a_n - a| < 1$ für alle $n \\ge n_0$, also $|a_n| \\le |a| + 1$. Setzt man $B := \\max\\{|a_0|, \\dots, |a_{n_0 - 1}|, |a| + 1\\}$, so gilt $|a_n| \\le B$ für alle $n \\in \\mathbb{N}$.",
+        "en": "**True** (Prop. 3.4). Let $a = \\lim_{n\\to\\infty} a_n$. Taking $\\varepsilon = 1$ yields $n_0 \\in \\mathbb{N}$ such that $|a_n - a| < 1$ for all $n \\ge n_0$, hence $|a_n| \\le |a| + 1$. Setting $B := \\max\\{|a_0|, \\dots, |a_{n_0 - 1}|, |a| + 1\\}$ gives $|a_n| \\le B$ for all $n \\in \\mathbb{N}$.",
+        "fr": "**Vrai** (Prop. 3.4). Soit $a = \\lim_{n\\to\\infty} a_n$. Pour $\\varepsilon = 1$, il existe $n_0 \\in \\mathbb{N}$ tel que $|a_n - a| < 1$ pour tout $n \\ge n_0$, donc $|a_n| \\le |a| + 1$. En posant $B := \\max\\{|a_0|, \\dots, |a_{n_0 - 1}|, |a| + 1\\}$, on obtient $|a_n| \\le B$ pour tout $n \\in \\mathbb{N}$.",
+        "it": "**Vero** (Prop. 3.4). Sia $a = \\lim_{n\\to\\infty} a_n$. Per $\\varepsilon = 1$ esiste $n_0 \\in \\mathbb{N}$ tale che $|a_n - a| < 1$ per ogni $n \\ge n_0$, dunque $|a_n| \\le |a| + 1$. Ponendo $B := \\max\\{|a_0|, \\dots, |a_{n_0 - 1}|, |a| + 1\\}$, vale $|a_n| \\le B$ per ogni $n \\in \\mathbb{N}$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Topology\n\ntheorem ana_ex_3_5 (a : ℕ → ℝ) (L : ℝ) (h : Tendsto a atTop (nhds L)) :\n    ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ, |a n| ≤ B := by\n  rw [Metric.tendsto_atTop] at h\n  rcases h 1 zero_lt_one with ⟨N, hN⟩\n  have hfin : ∀ k : ℕ, ∃ M : ℝ, ∀ n < k, |a n| ≤ M := by\n    intro k\n    induction k with\n    | zero => exact ⟨0, fun n hn => absurd hn (Nat.not_lt_zero n)⟩\n    | succ k ih =>\n      rcases ih with ⟨M, hM⟩\n      refine ⟨max M |a k|, fun n hn => ?_⟩\n      rcases Nat.lt_succ_iff_lt_or_eq.mp hn with hlt | rfl\n      · exact le_trans (hM n hlt) (le_max_left _ _)\n      · exact le_max_right _ _\n  rcases hfin N with ⟨M, hM⟩\n  refine ⟨max M (|L| + 1), lt_of_lt_of_le (by positivity) (le_max_right _ _), fun n => ?_⟩\n  by_cases hn : n < N\n  · exact le_trans (hM n hn) (le_max_left _ _)\n  · have hge : N ≤ n := Nat.le_of_not_lt hn\n    have hdist : |a n - L| < 1 := by\n      simpa [Real.dist_eq] using hN n hge\n    have h1 := abs_lt.mp hdist\n    have habs : |a n| ≤ |L| + 1 := abs_le.mpr ⟨by linarith [neg_abs_le L], by linarith [le_abs_self L]⟩\n    exact le_trans habs (le_max_right _ _)",
+        "verifiedAt": "2026-11-25T00:36:42Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_6",
+      "stageId": "ana_stage_3",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_3_8",
+        "ana_thm_3_7",
+        "ana_def_seq"
+      ],
+      "title": {
+        "de": "Sandwich-Satz für $\\frac{\\sin n}{n+1}$",
+        "en": "Squeeze Theorem for $\\frac{\\sin n}{n+1}$",
+        "fr": "Théorème des gendarmes pour $\\frac{\\sin n}{n+1}$",
+        "it": "Teorema dei carabinieri per $\\frac{\\sin n}{n+1}$"
+      },
+      "prompt": {
+        "de": "Was ist der Grenzwert der Folge $c_n = \\frac{\\sin n}{n + 1}$ für $n \\in \\mathbb{N}$?",
+        "en": "What is the limit of the sequence $c_n = \\frac{\\sin n}{n + 1}$ for $n \\in \\mathbb{N}$?",
+        "fr": "Quelle est la limite de la suite $c_n = \\frac{\\sin n}{n + 1}$ pour $n \\in \\mathbb{N}$ ?",
+        "it": "Qual è il limite della successione $c_n = \\frac{\\sin n}{n + 1}$ per $n \\in \\mathbb{N}$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$",
+            "en": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$",
+            "fr": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$",
+            "it": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 1$",
+            "en": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 1$",
+            "fr": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 1$",
+            "it": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 1$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Die Folge divergiert, da $\\sin n$ oszilliert.",
+            "en": "The sequence diverges because $\\sin n$ oscillates.",
+            "fr": "La suite diverge car $\\sin n$ oscille.",
+            "it": "La successione diverge, poiché $\\sin n$ oscilla."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = \\frac{1}{\\pi}$",
+            "en": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = \\frac{1}{\\pi}$",
+            "fr": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = \\frac{1}{\\pi}$",
+            "it": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = \\frac{1}{\\pi}$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Nutze $-1 \\le \\sin n \\le 1$ und schliesse $c_n$ zwischen $-\\frac{1}{n+1}$ und $\\frac{1}{n+1}$ ein.",
+          "en": "Use $-1 \\le \\sin n \\le 1$ to sandwich $c_n$ between $-\\frac{1}{n+1}$ and $\\frac{1}{n+1}$.",
+          "fr": "Utilisez $-1 \\le \\sin n \\le 1$ pour encadrer $c_n$ entre $-\\frac{1}{n+1}$ et $\\frac{1}{n+1}$.",
+          "it": "Usa $-1 \\le \\sin n \\le 1$ e racchiudi $c_n$ tra $-\\frac{1}{n+1}$ e $\\frac{1}{n+1}$."
+        }
+      ],
+      "solution": {
+        "de": "Für alle $n \\in \\mathbb{N}$ gilt $-1 \\le \\sin n \\le 1$, also $$-\\frac{1}{n + 1} \\le \\frac{\\sin n}{n + 1} \\le \\frac{1}{n + 1}.$$ Da sowohl $-\\frac{1}{n+1} \\to 0$ als auch $\\frac{1}{n+1} \\to 0$, liefert der Sandwich-Satz (Prop. 3.8) sofort $\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$. (Alternativ: Nullfolge $\\frac{1}{n+1}$ mal beschränkte Folge $\\sin n$ nach Lemma 3.7.)",
+        "en": "For every $n \\in \\mathbb{N}$ we have $-1 \\le \\sin n \\le 1$, so $$-\\frac{1}{n + 1} \\le \\frac{\\sin n}{n + 1} \\le \\frac{1}{n + 1}.$$ Since both $-\\frac{1}{n+1} \\to 0$ and $\\frac{1}{n+1} \\to 0$, the Squeeze Theorem (Prop. 3.8) gives $\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$. (Alternatively, apply Lemma 3.7 to the null sequence $\\frac{1}{n+1}$ times the bounded sequence $\\sin n$.)",
+        "fr": "Pour tout $n \\in \\mathbb{N}$, on a $-1 \\le \\sin n \\le 1$, d’où $$-\\frac{1}{n + 1} \\le \\frac{\\sin n}{n + 1} \\le \\frac{1}{n + 1}.$$ Comme $-\\frac{1}{n+1} \\to 0$ et $\\frac{1}{n+1} \\to 0$, le théorème des gendarmes (Prop. 3.8) conclut que $\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$.",
+        "it": "Per ogni $n \\in \\mathbb{N}$ vale $-1 \\le \\sin n \\le 1$, quindi $$-\\frac{1}{n + 1} \\le \\frac{\\sin n}{n + 1} \\le \\frac{1}{n + 1}.$$ Poiché sia $-\\frac{1}{n+1} \\to 0$ sia $\\frac{1}{n+1} \\to 0$, il Teorema dei carabinieri (Prop. 3.8) fornisce subito $\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$. (In alternativa: successione infinitesima $\\frac{1}{n+1}$ per successione limitata $\\sin n$ secondo il Lemma 3.7.)"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Topology\n\ntheorem ana_ex_3_6 :\n    Tendsto (fun n : ℕ => Real.sin (n : ℝ) / ((n : ℝ) + 1)) atTop (nhds 0) := by\n  have hupper : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) atTop (nhds 0) :=\n    tendsto_one_div_add_atTop_nhds_zero_nat\n  have hlower : Tendsto (fun n : ℕ => -1 / ((n : ℝ) + 1)) atTop (nhds 0) := by\n    simpa [neg_div] using hupper.neg\n  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlower hupper ?_ ?_\n  · intro n\n    exact div_le_div_of_nonneg_right (Real.neg_one_le_sin (n : ℝ)) (by positivity)\n  · intro n\n    exact div_le_div_of_nonneg_right (Real.sin_le_one (n : ℝ)) (by positivity)",
+        "verifiedAt": "2026-11-25T00:35:28Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_7",
+      "stageId": "ana_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_3_9",
+        "ana_thm_3_8",
+        "ana_def_seq"
+      ],
+      "title": {
+        "de": "Geometrische Nullfolge",
+        "en": "Geometric Null Sequence",
+        "fr": "Suite géométrique tendant vers zéro",
+        "it": "Successione geometrica infinitesima"
+      },
+      "prompt": {
+        "de": "Sei $q \\in \\mathbb{R}$ mit $|q| < 1$. Beweise, dass $\\lim_{n\\to\\infty} q^n = 0$.",
+        "en": "Let $q \\in \\mathbb{R}$ satisfy $|q| < 1$. Prove that $\\lim_{n\\to\\infty} q^n = 0$.",
+        "fr": "Soit $q \\in \\mathbb{R}$ tel que $|q| < 1$. Montrer que $\\lim_{n\\to\\infty} q^n = 0$.",
+        "it": "Sia $q \\in \\mathbb{R}$ con $|q| < 1$. Dimostra che $\\lim_{n\\to\\infty} q^n = 0$."
+      },
+      "hints": [
+        {
+          "de": "Für $q = 0$ ist die Aussage trivial. Für $0 < |q| < 1$ schreibe $\\frac{1}{|q|} = 1 + r$ mit $r > 0$ und wende die Bernoulli-Ungleichung $(1 + r)^n \\ge 1 + nr$ an.",
+          "en": "For $q = 0$ the claim is trivial. For $0 < |q| < 1$, write $\\frac{1}{|q|} = 1 + r$ with $r > 0$ and apply Bernoulli’s inequality $(1 + r)^n \\ge 1 + nr$.",
+          "fr": "Pour $q = 0$, c’est trivial. Pour $0 < |q| < 1$, écrivez $\\frac{1}{|q|} = 1 + r$ avec $r > 0$ et appliquez l’inégalité de Bernoulli $(1 + r)^n \\ge 1 + nr$.",
+          "it": "Per $q = 0$ l'affermazione è banale. Per $0 < |q| < 1$ scrivi $\\frac{1}{|q|} = 1 + r$ con $r > 0$ e applica la disuguaglianza di Bernoulli $(1 + r)^n \\ge 1 + nr$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Fall $q = 0$:** Für alle $n \\ge 1$ gilt $q^n = 0$, also $q^n \\to 0$.\n2. **Fall $0 < |q| < 1$:** Setze $r := \\frac{1}{|q|} - 1 > 0$, sodass $|q| = \\frac{1}{1 + r}$. Nach der Bernoulli-Ungleichung gilt $(1 + r)^n \\ge 1 + nr > nr$ für alle $n \\ge 1$, also $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr}.$$ Da $\\frac{1}{1 + nr} \\to 0$ für $n \\to \\infty$, folgt nach dem Sandwich-Satz (Prop. 3.8) zuerst $|q^n| \\to 0$ und damit $\\lim_{n\\to\\infty} q^n = 0$. $\\square$",
+        "en": "1. **Case $q = 0$:** For all $n \\ge 1$, $q^n = 0$, so $q^n \\to 0$.\n2. **Case $0 < |q| < 1$:** Set $r := \\frac{1}{|q|} - 1 > 0$, so $|q| = \\frac{1}{1 + r}$. By Bernoulli’s inequality, $(1 + r)^n \\ge 1 + nr$, giving $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr}.$$ Since $\\frac{1}{1 + nr} \\to 0$ as $n \\to \\infty$, the Squeeze Theorem (Prop. 3.8) yields $|q^n| \\to 0$ and hence $\\lim_{n\\to\\infty} q^n = 0$. $\\square$",
+        "fr": "1. **Cas $q = 0$ :** Pour tout $n \\ge 1$, $q^n = 0$, donc $q^n \\to 0$.\n2. **Cas $0 < |q| < 1$ :** Posons $r := \\frac{1}{|q|} - 1 > 0$, d’où $|q| = \\frac{1}{1 + r}$. Par l’inégalité de Bernoulli, $(1 + r)^n \\ge 1 + nr$, donc $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr} \\to 0.$$ Par le théorème des gendarmes (Prop. 3.8), $|q^n| \\to 0$, d’où $\\lim_{n\\to\\infty} q^n = 0$. $\\square$",
+        "it": "1. **Caso $q = 0$:** Per ogni $n \\ge 1$ si ha $q^n = 0$, quindi $q^n \\to 0$.\n2. **Caso $0 < |q| < 1$:** Poniamo $r := \\frac{1}{|q|} - 1 > 0$, cosicché $|q| = \\frac{1}{1 + r}$. Per la disuguaglianza di Bernoulli vale $(1 + r)^n \\ge 1 + nr > nr$ per ogni $n \\ge 1$, dunque $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr}.$$ Poiché $\\frac{1}{1 + nr} \\to 0$ per $n \\to \\infty$, per il teorema del confronto (Prop. 3.8) segue dapprima $|q^n| \\to 0$ e quindi $\\lim_{n\\to\\infty} q^n = 0$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\ntheorem ana_ex_3_7 (q : ℝ) (hq : |q| < 1) :\n    Tendsto (fun n : ℕ => q ^ n) atTop (nhds 0) := by\n  have habs : Tendsto (fun n : ℕ => |q| ^ n) atTop (nhds 0) :=\n    tendsto_pow_atTop_nhds_zero_of_lt_one (abs_nonneg q) hq\n  have hneg : Tendsto (fun n : ℕ => -(|q| ^ n)) atTop (nhds 0) := by\n    simpa using habs.neg\n  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hneg habs ?_ ?_\n  · intro n\n    dsimp only\n    rw [← abs_pow]\n    exact neg_abs_le (q ^ n)\n  · intro n\n    dsimp only\n    rw [← abs_pow]\n    exact le_abs_self (q ^ n)",
+        "verifiedAt": "2026-11-25T00:37:46Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_8",
+      "stageId": "ana_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_seq",
+        "ana_thm_3_2",
+        "ana_thm_3_4",
+        "ana_thm_3_6"
+      ],
+      "title": {
+        "de": "Produktregel und Eindeutigkeit von Grenzwerten",
+        "en": "Limit Product Rule and Uniqueness",
+        "fr": "Règle du produit et unicité de la limite",
+        "it": "Regola del prodotto e unicità del limite"
+      },
+      "prompt": {
+        "de": "Seien $(a_n)_{n\\in\\mathbb{N}}$ und $(b_n)_{n\\in\\mathbb{N}}$ reelle Folgen mit $\\lim_{n\\to\\infty} a_n = a$ und $\\lim_{n\\to\\infty} b_n = b$. Beweise:\n1. $\\lim_{n\\to\\infty} (a_n b_n) = a b$.\n2. Der Grenzwert ist eindeutig: Gilt zusätzlich $\\lim_{n\\to\\infty} a_n = a'$, so folgt $a = a'$.",
+        "en": "Let $(a_n)_{n\\in\\mathbb{N}}$ and $(b_n)_{n\\in\\mathbb{N}}$ be real sequences with $\\lim_{n\\to\\infty} a_n = a$ and $\\lim_{n\\to\\infty} b_n = b$. Prove:\n1. $\\lim_{n\\to\\infty} (a_n b_n) = a b$.\n2. Limits in $\\mathbb{R}$ are unique: if also $\\lim_{n\\to\\infty} a_n = a'$, then $a = a'$.",
+        "fr": "Soient $(a_n)_{n\\in\\mathbb{N}}$ et $(b_n)_{n\\in\\mathbb{N}}$ deux suites réelles telles que $\\lim_{n\\to\\infty} a_n = a$ et $\\lim_{n\\to\\infty} b_n = b$. Montrer :\n1. $\\lim_{n\\to\\infty} (a_n b_n) = a b$.\n2. La limite est unique dans $\\mathbb{R}$ : si l’on a aussi $\\lim_{n\\to\\infty} a_n = a'$, alors $a = a'$.",
+        "it": "Siano $(a_n)_{n\\in\\mathbb{N}}$ e $(b_n)_{n\\in\\mathbb{N}}$ successioni reali con $\\lim_{n\\to\\infty} a_n = a$ e $\\lim_{n\\to\\infty} b_n = b$. Dimostra:\n1. $\\lim_{n\\to\\infty} (a_n b_n) = a b$.\n2. Il limite è unico: se vale inoltre $\\lim_{n\\to\\infty} a_n = a'$, allora segue $a = a'$."
+      },
+      "hints": [
+        {
+          "de": "Für die Produktregel füge eine Null ein: $a_n b_n - ab = a_n(b_n - b) + (a_n - a)b$, und nutze die Beschränktheit der konvergenten Folge $(a_n)$ (Prop. 3.4).",
+          "en": "For the product rule, add and subtract $a_n b$: $a_n b_n - ab = a_n(b_n - b) + (a_n - a)b$, and use that the convergent sequence $(a_n)$ is bounded (Prop. 3.4).",
+          "fr": "Pour le produit, écrivez $a_n b_n - ab = a_n(b_n - b) + (a_n - a)b$ et utilisez le fait que la suite convergente $(a_n)$ est bornée (Prop. 3.4).",
+          "it": "Per la regola del prodotto aggiungi e sottrai un termine opportuno: $a_n b_n - ab = a_n(b_n - b) + (a_n - a)b$, e usa la limitatezza della successione convergente $(a_n)$ (Prop. 3.4)."
+        },
+        {
+          "de": "Für die Eindeutigkeit schätze $|a - a'| \\le |a - a_n| + |a_n - a'|$ für beliebige $\\varepsilon > 0$ ab (oder führe einen Widerspruch mit $\\varepsilon = |a - a'|/2$).",
+          "en": "For uniqueness, bound $|a - a'| \\le |a - a_n| + |a_n - a'|$ for arbitrary $\\varepsilon > 0$ (or argue by contradiction with $\\varepsilon = |a - a'|/2$).",
+          "fr": "Pour l’unicité, majorez $|a - a'| \\le |a - a_n| + |a_n - a'|$ pour tout $\\varepsilon > 0$ (ou raisonnez par l’absurde avec $\\varepsilon = |a - a'|/2$).",
+          "it": "Per l'unicità stima $|a - a'| \\le |a - a_n| + |a_n - a'|$ per un arbitrario $\\varepsilon > 0$ (oppure procedi per assurdo con $\\varepsilon = |a - a'|/2$)."
+        }
+      ],
+      "solution": {
+        "de": "1. **Produktregel (Prop. 3.6):** Da $(a_n)$ konvergiert, ist sie nach Prop. 3.4 beschränkt, d.h. es existiert $M > 0$ mit $|a_n| \\le M$ für alle $n \\in \\mathbb{N}$. Sei $\\varepsilon > 0$ und setze $C := \\max\\{M, |b|\\} > 0$. Wähle $n_1, n_2 \\in \\mathbb{N}$ mit $|a_n - a| < \\frac{\\varepsilon}{2C}$ für $n > n_1$ und $|b_n - b| < \\frac{\\varepsilon}{2C}$ für $n > n_2$. Für alle $n > \\max\\{n_1, n_2\\}$ folgt mit der Dreiecksungleichung $$|a_n b_n - ab| = |a_n(b_n - b) + (a_n - a)b| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < M\\frac{\\varepsilon}{2C} + |b|\\frac{\\varepsilon}{2C} \\le \\varepsilon.$$ Also gilt $\\lim_{n\\to\\infty} (a_n b_n) = ab$.\n2. **Eindeutigkeit (Prop. 3.2):** Angenommen $a \\ne a'$. Setze $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Da $a_n \\to a$ und $a_n \\to a'$, existieren $n_1, n_2 \\in \\mathbb{N}$ mit $|a_n - a| < \\varepsilon$ für $n > n_1$ und $|a_n - a'| < \\varepsilon$ für $n > n_2$. Für $n = \\max\\{n_1, n_2\\} + 1$ ergibt die Dreiecksungleichung $$|a - a'| \\le |a - a_n| + |a_n - a'| < \\varepsilon + \\varepsilon = |a - a'|,$$ ein Widerspruch. Daher muss $a = a'$ gelten. $\\square$",
+        "en": "1. **Product rule (Prop. 3.6):** Since $(a_n)$ converges, it is bounded (Prop. 3.4): there exists $M > 0$ with $|a_n| \\le M$ for all $n \\in \\mathbb{N}$. Given $\\varepsilon > 0$, set $C := \\max\\{M, |b|\\} > 0$ and pick $n_1, n_2 \\in \\mathbb{N}$ such that $|a_n - a| < \\frac{\\varepsilon}{2C}$ for $n > n_1$ and $|b_n - b| < \\frac{\\varepsilon}{2C}$ for $n > n_2$. For all $n > \\max\\{n_1, n_2\\}$, $$|a_n b_n - ab| = |a_n(b_n - b) + (a_n - a)b| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < M\\frac{\\varepsilon}{2C} + |b|\\frac{\\varepsilon}{2C} \\le \\varepsilon,$$ so $\\lim_{n\\to\\infty} (a_n b_n) = ab$.\n2. **Uniqueness (Prop. 3.2):** Suppose $a \\ne a'$ and set $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Since $a_n \\to a$ and $a_n \\to a'$, there exist $n_1, n_2 \\in \\mathbb{N}$ with $|a_n - a| < \\varepsilon$ for $n > n_1$ and $|a_n - a'| < \\varepsilon$ for $n > n_2$. For $n = \\max\\{n_1, n_2\\} + 1$, $$|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|,$$ a contradiction. Hence $a = a'$. $\\square$",
+        "fr": "1. **Règle du produit (Prop. 3.6) :** Comme $(a_n)$ converge, elle est bornée (Prop. 3.4) : il existe $M > 0$ tel que $|a_n| \\le M$ pour tout $n \\in \\mathbb{N}$. Pour $\\varepsilon > 0$, posons $C := \\max\\{M, |b|\\} > 0$ et choisissons $n_1, n_2 \\in \\mathbb{N}$ tels que $|a_n - a| < \\frac{\\varepsilon}{2C}$ ($n > n_1$) et $|b_n - b| < \\frac{\\varepsilon}{2C}$ ($n > n_2$). Alors pour tout $n > \\max\\{n_1, n_2\\}$, $$|a_n b_n - ab| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon,$$ donc $a_n b_n \\to ab$.\n2. **Unicité (Prop. 3.2) :** Supposons $a \\ne a'$ et posons $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Pour un rang $n > \\max\\{n_1, n_2\\}$ assez grand, $$|a - a'| \\le |a - a_n| + |a_n - a'| < \\varepsilon + \\varepsilon = |a - a'|,$$ contradiction. Donc $a = a'$. $\\square$",
+        "it": "1. **Regola del prodotto (Prop. 3.6):** Poiché $(a_n)$ converge, per la Prop. 3.4 è limitata, cioè esiste $M > 0$ tale che $|a_n| \\le M$ per ogni $n \\in \\mathbb{N}$. Sia $\\varepsilon > 0$ e poniamo $C := \\max\\{M, |b|\\} > 0$. Scegliamo $n_1, n_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2C}$ per $n > n_1$ e $|b_n - b| < \\frac{\\varepsilon}{2C}$ per $n > n_2$. Per ogni $n > \\max\\{n_1, n_2\\}$ segue dalla disuguaglianza triangolare $$|a_n b_n - ab| = |a_n(b_n - b) + (a_n - a)b| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < M\\frac{\\varepsilon}{2C} + |b|\\frac{\\varepsilon}{2C} \\le \\varepsilon.$$ Pertanto $\\lim_{n\\to\\infty} (a_n b_n) = ab$.\n2. **Unicità (Prop. 3.2):** Supponiamo per assurdo $a \\ne a'$. Poniamo $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Poiché $a_n \\to a$ e $a_n \\to a'$, esistono $n_1, n_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\varepsilon$ per $n > n_1$ e $|a_n - a'| < \\varepsilon$ per $n > n_2$. Per $n = \\max\\{n_1, n_2\\} + 1$ la disuguaglianza triangolare fornisce $$|a - a'| \\le |a - a_n| + |a_n - a'| < \\varepsilon + \\varepsilon = |a - a'|,$$ che è assurdo. Dunque deve valere $a = a'$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Topology\n\ntheorem ana_ex_3_8 (a b : ℕ → ℝ) (L₁ L₂ L₁' : ℝ)\n    (ha : Tendsto a atTop (nhds L₁))\n    (hb : Tendsto b atTop (nhds L₂))\n    (ha' : Tendsto a atTop (nhds L₁')) :\n    Tendsto (fun n => a n * b n) atTop (nhds (L₁ * L₂)) ∧ L₁ = L₁' := by\n  exact ⟨ha.mul hb, tendsto_nhds_unique ha ha'⟩",
+        "verifiedAt": "2026-11-25T00:53:20Z"
+      }
+    },
+    {
+      "id": "ana_ex_3_9",
+      "stageId": "ana_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_3_22",
+        "ana_thm_cauchy",
+        "ana_thm_3_9"
+      ],
+      "title": {
+        "de": "Konvergenz einer Kontraktionsfolge",
+        "en": "Convergence of a Contraction Sequence",
+        "fr": "Convergence d’une suite contractante",
+        "it": "Convergenza di una successione contrattiva"
+      },
+      "prompt": {
+        "de": "Sei $(a_n)_{n\\in\\mathbb{N}}$ eine reelle Folge, und es gebe $q \\in [0; 1)$ sowie $C \\ge 0$ mit $$|a_{n+1} - a_n| \\le q^n C \\qquad \\text{für alle } n \\in \\mathbb{N}.$$ Beweise, dass $(a_n)$ eine Cauchy-Folge ist und somit in $\\mathbb{R}$ konvergiert.",
+        "en": "Let $(a_n)_{n\\in\\mathbb{N}}$ be a real sequence, and suppose there exist $q \\in [0; 1)$ and $C \\ge 0$ such that $$|a_{n+1} - a_n| \\le q^n C \\qquad \\text{for all } n \\in \\mathbb{N}.$$ Prove that $(a_n)$ is a Cauchy sequence and therefore converges in $\\mathbb{R}$.",
+        "fr": "Soit $(a_n)_{n\\in\\mathbb{N}}$ une suite réelle telle qu’il existe $q \\in [0; 1)$ et $C \\ge 0$ vérifiant $$|a_{n+1} - a_n| \\le q^n C \\qquad \\text{pour tout } n \\in \\mathbb{N}.$$ Montrer que $(a_n)$ est une suite de Cauchy et converge donc dans $\\mathbb{R}$.",
+        "it": "Sia $(a_n)_{n\\in\\mathbb{N}}$ una successione reale, ed esistano $q \\in [0; 1)$ e $C \\ge 0$ tali che $$|a_{n+1} - a_n| \\le q^n C \\qquad \\text{per ogni } n \\in \\mathbb{N}.$$ Dimostra che $(a_n)$ è una successione di Cauchy e quindi converge in $\\mathbb{R}$."
+      },
+      "hints": [
+        {
+          "de": "Schreibe für $m > n$ die Differenz als Teleskopsumme $a_m - a_n = \\sum_{j=n}^{m-1} (a_{j+1} - a_j)$ und wende die Dreiecksungleichung an.",
+          "en": "For $m > n$, write the difference as a telescoping sum $a_m - a_n = \\sum_{j=n}^{m-1} (a_{j+1} - a_j)$ and apply the triangle inequality.",
+          "fr": "Pour $m > n$, écrivez $a_m - a_n = \\sum_{j=n}^{m-1} (a_{j+1} - a_j)$ et appliquez l’inégalité triangulaire.",
+          "it": "Scrivi per $m > n$ la differenza come somma telescopica $a_m - a_n = \\sum_{j=n}^{m-1} (a_{j+1} - a_j)$ e applica la disuguaglianza triangolare."
+        },
+        {
+          "de": "Summiere die endliche geometrische Summe $\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q}$ und nutze $q^n \\to 0$ (Lemma 3.9) sowie das Cauchy-Kriterium (Satz 3.23).",
+          "en": "Evaluate the finite geometric sum $\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q}$, then use $q^n \\to 0$ (Lemma 3.9) and the Cauchy criterion (Thm. 3.23).",
+          "fr": "Calculez la somme géométrique finie $\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q}$, puis utilisez $q^n \\to 0$ (Lemme 3.9) et le critère de Cauchy (Thm. 3.23).",
+          "it": "Calcola la somma geometrica finita $\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q}$ e usa $q^n \\to 0$ (Lemma 3.9) nonché il criterio di Cauchy (Teorema 3.23)."
+        }
+      ],
+      "solution": {
+        "de": "1. **Teleskop-Abschätzung:** Seien $m \\ge n \\ge 0$. Mit der Teleskopdarstellung und der Dreiecksungleichung erhalten wir $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le \\sum_{j=n}^{m-1} |a_{j+1} - a_j| \\le C \\sum_{j=n}^{m-1} q^j.$$ Da $0 \\le q < 1$, liefert die endliche geometrische Summenformel $$\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q},$$ also $|a_m - a_n| \\le \\frac{C}{1 - q} q^n$.\n2. **Cauchy-Bedingung:** Sei $\\varepsilon > 0$. Wegen $0 \\le q < 1$ gilt $q^n \\to 0$ (Lemma 3.9) und somit $\\frac{C}{1 - q} q^n \\to 0$. Es existiert also $n_0 \\in \\mathbb{N}$ mit $\\frac{C}{1 - q} q^n < \\varepsilon$ für alle $n > n_0$. Für beliebige $m, n > n_0$ gilt o.B.d.A. $m \\ge n > n_0$, sodass $$|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon.$$ Damit ist $(a_n)$ eine Cauchy-Folge (Def. 3.22).\n3. **Konvergenz in $\\mathbb{R}$:** Nach dem Cauchy-Kriterium für Folgen (Satz 3.23, Vollständigkeit von $\\mathbb{R}$) existiert ein Grenzwert $L \\in \\mathbb{R}$ mit $\\lim_{n\\to\\infty} a_n = L$. $\\square$",
+        "en": "1. **Telescoping bound:** For any $m \\ge n \\ge 0$, the triangle inequality gives $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le \\sum_{j=n}^{m-1} |a_{j+1} - a_j| \\le C \\sum_{j=n}^{m-1} q^j.$$ Since $0 \\le q < 1$, the finite geometric sum satisfies $$\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q},$$ hence $|a_m - a_n| \\le \\frac{C}{1 - q} q^n$.\n2. **Cauchy property:** Given $\\varepsilon > 0$, since $0 \\le q < 1$ we have $q^n \\to 0$ (Lemma 3.9), so $\\frac{C}{1 - q} q^n \\to 0$. Choose $n_0 \\in \\mathbb{N}$ with $\\frac{C}{1 - q} q^n < \\varepsilon$ for all $n > n_0$. For any $m, n > n_0$, assuming without loss of generality $m \\ge n$, we obtain $$|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon,$$ so $(a_n)$ is a Cauchy sequence (Def. 3.22).\n3. **Convergence in $\\mathbb{R}$:** By the Cauchy Criterion (Thm. 3.23, completeness of $\\mathbb{R}$), there exists $L \\in \\mathbb{R}$ with $\\lim_{n\\to\\infty} a_n = L$. $\\square$",
+        "fr": "1. **Majoration télescopique :** Pour $m \\ge n \\ge 0$, l’inégalité triangulaire donne $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le C \\sum_{j=n}^{m-1} q^j = C q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{C}{1 - q} q^n.$$ \n2. **Suite de Cauchy :** Soit $\\varepsilon > 0$. Comme $0 \\le q < 1$, on a $q^n \\to 0$ (Lemme 3.9), donc $\\frac{C}{1 - q} q^n < \\varepsilon$ pour tout $n > n_0$. Pour tous $m, n > n_0$ (en supposant $m \\ge n$), on obtient $|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon$ : $(a_n)$ est de Cauchy (Déf. 3.22).\n3. **Convergence dans $\\mathbb{R}$ :** Par le critère de Cauchy (Thm. 3.23, complétude de $\\mathbb{R}$), il existe $L \\in \\mathbb{R}$ tel que $\\lim_{n\\to\\infty} a_n = L$. $\\square$",
+        "it": "1. **Stima telescopica:** Siano $m \\ge n \\ge 0$. Con la rappresentazione telescopica e la disuguaglianza triangolare otteniamo $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le \\sum_{j=n}^{m-1} |a_{j+1} - a_j| \\le C \\sum_{j=n}^{m-1} q^j.$$ Poiché $0 \\le q < 1$, la formula della somma geometrica finita fornisce $$\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q},$$ quindi $|a_m - a_n| \\le \\frac{C}{1 - q} q^n$.\n2. **Condizione di Cauchy:** Sia $\\varepsilon > 0$. Essendo $0 \\le q < 1$ si ha $q^n \\to 0$ (Lemma 3.9) e quindi $\\frac{C}{1 - q} q^n \\to 0$. Esiste dunque $n_0 \\in \\mathbb{N}$ tale che $\\frac{C}{1 - q} q^n < \\varepsilon$ per ogni $n > n_0$. Per arbitrari $m, n > n_0$ possiamo supporre senza perdita di generalità $m \\ge n > n_0$, cosicché $$|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon.$$ Pertanto $(a_n)$ è una successione di Cauchy (Def. 3.22).\n3. **Convergenza in $\\mathbb{R}$:** Per il criterio di Cauchy per le successioni (Teorema 3.23, completezza di $\\mathbb{R}$) esiste un limite $L \\in \\mathbb{R}$ tale che $\\lim_{n\\to\\infty} a_n = L$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\ntheorem ana_ex_3_9 (a : ℕ → ℝ) (q C : ℝ)\n    (hq0 : 0 ≤ q) (hq1 : q < 1) (hC : 0 ≤ C)\n    (hstep : ∀ n : ℕ, |a (n + 1) - a n| ≤ q ^ n * C) :\n    CauchySeq a ∧ ∃ L : ℝ, Tendsto a atTop (nhds L) := by\n  have h1q : 0 < 1 - q := by linarith\n  have htele : ∀ n k : ℕ, |a (n + k) - a n| ≤ (C / (1 - q)) * (q ^ n - q ^ (n + k)) := by\n    intro n k\n    induction k with\n    | zero => simp\n    | succ k ih =>\n      have htri : |a (n + (k + 1)) - a n| ≤ |a (n + k + 1) - a (n + k)| + |a (n + k) - a n| := by\n        simpa [Nat.add_assoc, sub_add_sub_cancel] using\n          abs_add_le (a (n + k + 1) - a (n + k)) (a (n + k) - a n)\n      have h1 : |a (n + k + 1) - a (n + k)| ≤ q ^ (n + k) * C := hstep (n + k)\n      have hident : q ^ (n + k) * C + (C / (1 - q)) * (q ^ n - q ^ (n + k)) =\n          (C / (1 - q)) * (q ^ n - q ^ (n + (k + 1))) := by\n        rw [show n + (k + 1) = (n + k) + 1 by omega, pow_succ]\n        have hne : 1 - q ≠ 0 := ne_of_gt h1q\n        field_simp [hne]\n        ring\n      linarith\n  have hbound : ∀ n m : ℕ, n ≤ m → |a m - a n| ≤ (C / (1 - q)) * q ^ n := by\n    intro n m hnm\n    have hm : n + (m - n) = m := Nat.add_sub_of_le hnm\n    have h1 := htele n (m - n)\n    rw [hm] at h1\n    have hq_nonneg : 0 ≤ q ^ m := pow_nonneg hq0 m\n    have hC_nonneg : 0 ≤ C / (1 - q) := div_nonneg hC (le_of_lt h1q)\n    have h2 : (C / (1 - q)) * (q ^ n - q ^ m) ≤ (C / (1 - q)) * q ^ n := by\n      nlinarith\n    exact le_trans h1 h2\n  have hcauchy : CauchySeq a := by\n    rw [Metric.cauchySeq_iff]\n    intro ε hε\n    have htend : Tendsto (fun n : ℕ => (C / (1 - q)) * q ^ n) atTop (nhds 0) := by\n      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul (C / (1 - q))\n    rw [Metric.tendsto_atTop] at htend\n    rcases htend ε hε with ⟨N, hN⟩\n    refine ⟨N, fun m hm n hn => ?_⟩\n    have hq_lt : ∀ k ≥ N, (C / (1 - q)) * q ^ k < ε := by\n      intro k hk\n      have hd := hN k hk\n      rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hd\n      exact hd\n    rcases le_total n m with hnm | hmn\n    · rw [Real.dist_eq]\n      exact lt_of_le_of_lt (hbound n m hnm) (hq_lt n hn)\n    · rw [dist_comm, Real.dist_eq]\n      exact lt_of_le_of_lt (hbound m n hmn) (hq_lt m hm)\n  exact ⟨hcauchy, cauchySeq_tendsto_of_complete hcauchy⟩",
+        "verifiedAt": "2026-11-25T00:53:47Z"
+      }
+    },
+    {
+      "id": "ana_gp_3_1",
+      "stageId": "ana_stage_3",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_seq",
+        "ana_thm_3_6",
+        "ana_cat_eps"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Summenregel $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$",
+        "en": "Guided Proof: Sum Limit Law $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$",
+        "fr": "Preuve guidée : Limite d'une somme $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$",
+        "it": "Dimostrazione guidata: regola della somma $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$"
+      },
+      "prompt": {
+        "de": "Seien $(a_n)$ und $(b_n)$ konvergente Folgen in $\\mathbb{R}$ mit $\\lim a_n = a$ und $\\lim b_n = b$. Beweise $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ direkt über die $\\varepsilon$-$N$-Definition.",
+        "en": "Let $(a_n)$ and $(b_n)$ converge in $\\mathbb{R}$ to $a$ and $b$. Prove $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ directly from the $\\varepsilon$-$N$ definition.",
+        "fr": "Soient $(a_n)$ et $(b_n)$ convergeant vers $a$ et $b$ dans $\\mathbb{R}$. Démontrez $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ par la définition en $\\varepsilon$-$N$.",
+        "it": "Siano $(a_n)$ e $(b_n)$ successioni convergenti in $\\mathbb{R}$ con $\\lim a_n = a$ e $\\lim b_n = b$. Dimostra $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ direttamente mediante la definizione $\\varepsilon$-$N$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Bausteine, die wir für diesen direkten $\\varepsilon$-$N$-Beweis brauchen.",
+            "en": "Select the two building blocks needed for this direct $\\varepsilon$-$N$ proof.",
+            "fr": "Sélectionnez les deux outils nécessaires à cette preuve directe en $\\varepsilon$-$N$.",
+            "it": "Seleziona i due elementi di cui abbiamo bisogno per questa dimostrazione diretta $\\varepsilon$-$N$."
+          },
+          "poolCardIds": [
+            "ana_def_seq",
+            "ana_cat_eps",
+            "ana_thm_bw",
+            "ana_def_3_10"
+          ],
+          "requiredCardIds": [
+            "ana_def_seq",
+            "ana_cat_eps"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze die $\\varepsilon$-$N$-Konvergenzdefinition und die Dreiecksungleichung.",
+            "en": "Use the $\\varepsilon$-$N$ definition of convergence and the triangle inequality.",
+            "fr": "Utilisons la définition en $\\varepsilon$-$N$ et l'inégalité triangulaire.",
+            "it": "Usa la definizione $\\varepsilon$-$N$ di convergenza e la disuguaglianza triangolare."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Passe $\\varepsilon'$ und den gemeinsamen Index $N$ an das Ziel $< \\varepsilon$ an.",
+            "en": "Adapt $\\varepsilon'$ and the common index $N$ to hit $< \\varepsilon$.",
+            "fr": "Adaptez $\\varepsilon'$ et l'indice commun $N$ pour obtenir $< \\varepsilon$.",
+            "it": "Adatta $\\varepsilon'$ e l'indice comune $N$ all'obiettivo $< \\varepsilon$."
+          },
+          "template": {
+            "de": "Sei $\\varepsilon > 0$. Wähle $N_1, N_2 \\in \\mathbb{N}$ zur Toleranz $\\varepsilon' =$ {{b1}} und setze $N =$ {{b2}}.",
+            "en": "Let $\\varepsilon > 0$. Choose $N_1, N_2 \\in \\mathbb{N}$ for tolerance $\\varepsilon' =$ {{b1}} and set $N =$ {{b2}}.",
+            "fr": "Soit $\\varepsilon > 0$. Choisissons $N_1, N_2 \\in \\mathbb{N}$ pour la tolérance $\\varepsilon' =$ {{b1}} et posons $N =$ {{b2}}.",
+            "it": "Sia $\\varepsilon > 0$. Scegli $N_1, N_2 \\in \\mathbb{N}$ per la tolleranza $\\varepsilon' =$ {{b1}} e poni $N =$ {{b2}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "eps'",
+              "acceptedTokenIds": [
+                "t_half"
+              ],
+              "wrongFeedback": {
+                "de": "Beide Terme addieren sich — jeder Term braucht $\\varepsilon/2$.",
+                "en": "Both errors add up — each term needs $\\varepsilon/2$.",
+                "fr": "Les deux erreurs s'additionnent : chaque terme a besoin de $\\varepsilon/2$.",
+                "it": "I due termini si sommano — ciascun termine necessita di $\\varepsilon/2$."
+              }
+            },
+            {
+              "id": "b2",
+              "placeholder": "N",
+              "acceptedTokenIds": [
+                "t_max"
+              ],
+              "wrongFeedback": {
+                "de": "Damit *beide* Schranken ab $N$ gleichzeitig gelten, brauchst du das Maximum!",
+                "en": "For *both* bounds to hold simultaneously from $N$ onward, you need the maximum!",
+                "fr": "Pour que les *deux* majorations valent simultanément, il faut le maximum !",
+                "it": "Affinché *entrambe* le stime valgano simultaneamente da $N$ in poi, hai bisogno del massimo!"
+              }
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_half",
+              "label": {
+                "de": "$\\varepsilon/2$",
+                "en": "$\\varepsilon/2$",
+                "fr": "$\\varepsilon/2$",
+                "it": "$\\varepsilon/2$"
+              }
+            },
+            {
+              "id": "t_eps",
+              "label": {
+                "de": "$\\varepsilon$",
+                "en": "$\\varepsilon$",
+                "fr": "$\\varepsilon$",
+                "it": "$\\varepsilon$"
+              }
+            },
+            {
+              "id": "t_max",
+              "label": {
+                "de": "$\\max(N_1, N_2)$",
+                "en": "$\\max(N_1, N_2)$",
+                "fr": "$\\max(N_1, N_2)$",
+                "it": "$\\max(N_1, N_2)$"
+              }
+            },
+            {
+              "id": "t_min",
+              "label": {
+                "de": "$\\min(N_1, N_2)$",
+                "en": "$\\min(N_1, N_2)$",
+                "fr": "$\\min(N_1, N_2)$",
+                "it": "$\\min(N_1, N_2)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Zu $\\varepsilon > 0$ wähle $N_1, N_2 \\in \\mathbb{N}$ mit $|a_n - a| < \\frac{\\varepsilon}{2}$ ($n \\ge N_1$) und $|b_n - b| < \\frac{\\varepsilon}{2}$ ($n \\ge N_2$), und setze $N = \\max(N_1, N_2)$.",
+            "en": "Given $\\varepsilon > 0$, pick $N_1, N_2 \\in \\mathbb{N}$ with $|a_n - a| < \\varepsilon/2$ ($n \\ge N_1$) and $|b_n - b| < \\varepsilon/2$ ($n \\ge N_2$), and set $N = \\max(N_1, N_2)$.",
+            "fr": "Pour $\\varepsilon > 0$, prenons $N_1, N_2$ associés à $\\varepsilon/2$ et posons $N = \\max(N_1, N_2)$.",
+            "it": "Dato $\\varepsilon > 0$, scegli $N_1, N_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2}$ ($n \\ge N_1$) e $|b_n - b| < \\frac{\\varepsilon}{2}$ ($n \\ge N_2$), e poni $N = \\max(N_1, N_2)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Schreibe für $n \\ge N$ die Abschätzungskette von $|(a_n + b_n) - (a + b)|$ bis $< \\varepsilon$ selbst auf.",
+            "en": "For $n \\ge N$, write out the inequality chain from $|(a_n + b_n) - (a + b)|$ to $< \\varepsilon$ yourself.",
+            "fr": "Pour $n \\ge N$, écrivez la chaîne d'inégalités de $|(a_n + b_n) - (a + b)|$ jusqu'à $< \\varepsilon$.",
+            "it": "Scrivi autonomamente per $n \\ge N$ la catena di stime da $|(a_n + b_n) - (a + b)|$ fino a $< \\varepsilon$."
+          },
+          "checklist": [
+            {
+              "de": "Du gruppierst um zu $|(a_n - a) + (b_n - b)|$.",
+              "en": "You regroup into $|(a_n - a) + (b_n - b)|$.",
+              "fr": "Vous regroupez en $|(a_n - a) + (b_n - b)|$.",
+              "it": "Raggruppi i termini come $|(a_n - a) + (b_n - b)|$."
+            },
+            {
+              "de": "Du wendest die Dreiecksungleichung an und schliesst mit $< \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$.",
+              "en": "You apply the triangle inequality and conclude $< \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
+              "fr": "Vous appliquez l'inégalité triangulaire et concluez $< \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
+              "it": "Applichi la disuguaglianza triangolare e concludi con $< \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Für $n \\ge N$ gilt $|(a_n+b_n)-(a+b)| = |(a_n-a)+(b_n-b)| \\le |a_n-a| + |b_n-b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$.",
+            "en": "For $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
+            "fr": "Pour $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
+            "it": "Per $n \\ge N$ si ha $|(a_n+b_n)-(a+b)| = |(a_n-a)+(b_n-b)| \\le |a_n-a| + |b_n-b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Wähle $\\varepsilon/2$ für beide Folgen und $N = \\max(N_1, N_2)$.",
+          "en": "Use $\\varepsilon/2$ for both sequences and $N = \\max(N_1, N_2)$.",
+          "fr": "Utilisez $\\varepsilon/2$ pour les deux suites et $N = \\max(N_1, N_2)$.",
+          "it": "Scegli $\\varepsilon/2$ per entrambe le successioni e $N = \\max(N_1, N_2)$."
+        }
+      ],
+      "solution": {
+        "de": "Mit $\\varepsilon/2$ und $N = \\max(N_1, N_2)$ ergibt die Dreiecksungleichung $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon$.",
+        "en": "With $\\varepsilon/2$ and $N = \\max(N_1, N_2)$, the triangle inequality gives $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon$.",
+        "fr": "Avec $\\varepsilon/2$ et $N = \\max(N_1, N_2)$, l'inégalité triangulaire donne $|(a_n+b_n)-(a+b)| < \\varepsilon$.",
+        "it": "Con $\\varepsilon/2$ e $N = \\max(N_1, N_2)$, la disuguaglianza triangolare fornisce $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon$."
+      }
+    },
+    {
+      "id": "ana_gp_3_2",
+      "stageId": "ana_stage_3",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_3_22",
+        "ana_thm_cauchy",
+        "ana_cat_eps"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Kontraktive Folge $|a_{n+1} - a_n| \\le C q^n$ konvergiert",
+        "en": "Guided Proof: Contractive Sequence $|a_{n+1} - a_n| \\le C q^n$ Converges",
+        "fr": "Preuve guidée : Suite contractante $|a_{n+1} - a_n| \\le C q^n$ converge",
+        "it": "Dimostrazione guidata: la successione contrattiva $|a_{n+1} - a_n| \\le C q^n$ converge"
+      },
+      "prompt": {
+        "de": "Sei $(a_n)$ eine reelle Folge mit $|a_{n+1} - a_n| \\le C q^n$ für alle $n \\in \\mathbb{N}$ ($C > 0$, $0 \\le q < 1$). Beweise schrittweise, dass $(a_n)$ konvergiert.",
+        "en": "Let $(a_n)$ be a real sequence with $|a_{n+1} - a_n| \\le C q^n$ for all $n \\in \\mathbb{N}$ ($C > 0$, $0 \\le q < 1$). Prove step by step that $(a_n)$ converges.",
+        "fr": "Soit $(a_n)$ réelle telle que $|a_{n+1} - a_n| \\le C q^n$ ($C > 0$, $0 \\le q < 1$). Démontrez qu'elle converge.",
+        "it": "Sia $(a_n)$ una successione reale tale che $|a_{n+1} - a_n| \\le C q^n$ per ogni $n \\in \\mathbb{N}$ ($C > 0$, $0 \\le q < 1$). Dimostra passo dopo passo che $(a_n)$ converge."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Welcher Satz erlaubt uns, Konvergenz ohne Kenntnis des Grenzwerts zu zeigen?",
+            "en": "Which theorem lets us prove convergence without knowing the limit in advance?",
+            "fr": "Quel théorème permet de prouver la convergence sans connaître la limite ?",
+            "it": "Quale teorema ci permette di dimostrare la convergenza senza conoscere il limite?"
+          },
+          "poolCardIds": [
+            "ana_def_3_22",
+            "ana_thm_cauchy",
+            "ana_thm_monotone",
+            "ana_thm_3_8"
+          ],
+          "requiredCardIds": [
+            "ana_def_3_22",
+            "ana_thm_cauchy"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir zeigen, dass $(a_n)$ eine Cauchy-Folge ist, und nutzen das Cauchy-Kriterium in $\\mathbb{R}$.",
+            "en": "We show $(a_n)$ is a Cauchy sequence and apply the Cauchy Criterion in $\\mathbb{R}$.",
+            "fr": "Montrons que $(a_n)$ est de Cauchy puis appliquons le critère de Cauchy dans $\\mathbb{R}$.",
+            "it": "Dimostriamo che $(a_n)$ è una successione di Cauchy e utilizziamo il criterio di Cauchy in $\\mathbb{R}$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Schätze $|a_m - a_n|$ für $m > n$ per Teleskopsumme und geometrischer Reihe durch eine von $m$ unabhängige Schranke ab, die für $n \\to \\infty$ gegen $0$ geht.",
+            "en": "Bound $|a_m - a_n|$ for $m > n$ via telescoping and the geometric series by a bound independent of $m$ that tends to $0$ as $n \\to \\infty$.",
+            "fr": "Majorez $|a_m - a_n|$ pour $m > n$ par télescopage et série géométrique par une borne indépendante de $m$ tendant vers $0$ quand $n \\to \\infty$.",
+            "it": "Stima $|a_m - a_n|$ per $m > n$ mediante somma telescopica e serie geometrica con una maggiorazione indipendente da $m$ che tende a $0$ per $n \\to \\infty$."
+          },
+          "template": {
+            "de": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
+            "en": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
+            "fr": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
+            "it": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_geom"
+              ],
+              "wrongFeedback": {
+                "de": "Für das Cauchy-Kriterium brauchen wir eine Schranke, die nicht von $m$ abhängt und für $n \\to \\infty$ gegen $0$ geht: $\\sum_{k=n}^{m-1} q^k < \\sum_{k=n}^{\\infty} q^k = \\frac{q^n}{1-q}$.",
+                "en": "For the Cauchy criterion we need a bound independent of $m$ that tends to $0$ as $n \\to \\infty$: $\\sum_{k=n}^{m-1} q^k < \\sum_{k=n}^{\\infty} q^k = \\frac{q^n}{1-q}$.",
+                "fr": "Pour le critère de Cauchy, il faut une borne indépendante de $m$ qui tende vers $0$ quand $n \\to \\infty$ : $\\sum_{k=n}^{m-1} q^k < \\sum_{k=n}^{\\infty} q^k = \\frac{q^n}{1-q}$.",
+                "it": "Per il criterio di Cauchy serve una stima indipendente da $m$ che tenda a $0$ per $n \\to \\infty$: $\\sum_{k=n}^{m-1} q^k < \\sum_{k=n}^{\\infty} q^k = \\frac{q^n}{1-q}$."
+              }
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_geom",
+              "label": {
+                "de": "$\\frac{C q^n}{1 - q}$",
+                "en": "$\\frac{C q^n}{1 - q}$",
+                "fr": "$\\frac{C q^n}{1 - q}$",
+                "it": "$\\frac{C q^n}{1 - q}$"
+              }
+            },
+            {
+              "id": "t_bad1",
+              "label": {
+                "de": "$C (m - n) q^n$",
+                "en": "$C (m - n) q^n$",
+                "fr": "$C (m - n) q^n$",
+                "it": "$C (m - n) q^n$"
+              }
+            },
+            {
+              "id": "t_bad2",
+              "label": {
+                "de": "$\\frac{C}{1 - q}$",
+                "en": "$\\frac{C}{1 - q}$",
+                "fr": "$\\frac{C}{1 - q}$",
+                "it": "$\\frac{C}{1 - q}$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Für $m > n$ liefert Teleskopieren $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$.",
+            "en": "For $m > n$, telescoping yields $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$.",
+            "fr": "Pour $m > n$, le télescopage donne $|a_m - a_n| \\le \\frac{C q^n}{1-q}$.",
+            "it": "Per $m > n$, la somma telescopica fornisce $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "unfold_def",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Erkläre, wie du zu gegebenem $\\varepsilon > 0$ ein $N \\in \\mathbb{N}$ wählst, sodass $|a_m - a_n| < \\varepsilon$ für alle $m, n \\ge N$.",
+            "en": "Explain how, given $\\varepsilon > 0$, you choose $N \\in \\mathbb{N}$ so that $|a_m - a_n| < \\varepsilon$ for all $m, n \\ge N$.",
+            "fr": "Expliquez comment choisir $N \\in \\mathbb{N}$ pour $\\varepsilon > 0$ afin que $|a_m - a_n| < \\varepsilon$ pour tous $m, n \\ge N$.",
+            "it": "Spiega come scegliere, dato $\\varepsilon > 0$, un $N \\in \\mathbb{N}$ tale che $|a_m - a_n| < \\varepsilon$ per tutti gli $m, n \\ge N$."
+          },
+          "checklist": [
+            {
+              "de": "Du nutzt $q^n \\to 0$ für $0 \\le q < 1$.",
+              "en": "You use $q^n \\to 0$ for $0 \\le q < 1$.",
+              "fr": "Vous utilisez $q^n \\to 0$ pour $0 \\le q < 1$.",
+              "it": "Sfrutti il fatto che $q^n \\to 0$ per $0 \\le q < 1$."
+            },
+            {
+              "de": "Du wählst $N$ so, dass $\\frac{C q^N}{1-q} < \\varepsilon$, und folgerst für $m > n \\ge N$ wegen $q^n \\le q^N$ die Cauchy-Bedingung.",
+              "en": "You pick $N$ so $\\frac{C q^N}{1-q} < \\varepsilon$, using $q^n \\le q^N$ for $m > n \\ge N$.",
+              "fr": "Vous choisissez $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$ et utilisez $q^n \\le q^N$.",
+              "it": "Scegli $N$ in modo che $\\frac{C q^N}{1-q} < \\varepsilon$, e deduci per $m > n \\ge N$ la condizione di Cauchy grazie a $q^n \\le q^N$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Da $q^n \\to 0$, existiert zu $\\varepsilon > 0$ ein $N \\in \\mathbb{N}$ mit $\\frac{C q^N}{1-q} < \\varepsilon$. Für $m > n \\ge N$ folgt $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$.",
+            "en": "Since $q^n \\to 0$, choose $N$ with $\\frac{C q^N}{1-q} < \\varepsilon$. For $m > n \\ge N$, $|a_m - a_n| \\le \\frac{C q^N}{1-q} < \\varepsilon$.",
+            "fr": "Comme $q^n \\to 0$, choisissons $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$. Alors $|a_m - a_n| < \\varepsilon$ pour $m > n \\ge N$.",
+            "it": "Poiché $q^n \\to 0$, per ogni $\\varepsilon > 0$ esiste $N \\in \\mathbb{N}$ con $\\frac{C q^N}{1-q} < \\varepsilon$. Per $m > n \\ge N$ segue $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
+          }
+        },
+        {
+          "id": "s4",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Welcher Satz verwandelt die Cauchy-Eigenschaft in Konvergenz?",
+            "en": "Which result turns the Cauchy property into convergence?",
+            "fr": "Quel résultat transforme la propriété de Cauchy en convergence ?",
+            "it": "Quale teorema trasforma la proprietà di Cauchy in convergenza?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Nach dem Cauchy-Kriterium (Vollständigkeit von $\\mathbb{R}$) konvergiert $(a_n)$.",
+                "en": "By the Cauchy Criterion (completeness of $\\mathbb{R}$), $(a_n)$ converges.",
+                "fr": "Par le critère de Cauchy (complétude de $\\mathbb{R}$), $(a_n)$ converge.",
+                "it": "Per il criterio di Cauchy (completezza di $\\mathbb{R}$), $(a_n)$ converge."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Nach dem Monotoniekriterium ist $(a_n)$ wachsend und beschränkt.",
+                "en": "By monotone convergence, $(a_n)$ is increasing and bounded.",
+                "fr": "Par convergence monotone, $(a_n)$ est croissante et majorée.",
+                "it": "Per il criterio di monotonia, $(a_n)$ è crescente e limitata."
+              },
+              "feedback": {
+                "de": "$(a_n)$ muss nicht monoton sein — die Vorzeichen von $a_{n+1} - a_n$ können wechseln!",
+                "en": "$(a_n)$ need not be monotone — the signs of $a_{n+1} - a_n$ can alternate!",
+                "fr": "$(a_n)$ n'est pas forcément monotone !",
+                "it": "$(a_n)$ non deve necessariamente essere monotona — i segni di $a_{n+1} - a_n$ possono cambiare!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Somit ist $(a_n)$ eine Cauchy-Folge und konvergiert nach dem Cauchy-Kriterium in $\\mathbb{R}$.",
+            "en": "Thus $(a_n)$ is Cauchy and converges in $\\mathbb{R}$ by the Cauchy Criterion.",
+            "fr": "Ainsi $(a_n)$ est de Cauchy, donc converge dans $\\mathbb{R}$.",
+            "it": "Pertanto $(a_n)$ è una successione di Cauchy e converge in $\\mathbb{R}$ per il criterio di Cauchy."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Teleskopiere $a_m - a_n = \\sum_{k=n}^{m-1} (a_{k+1} - a_k)$.",
+          "en": "Telescope $a_m - a_n = \\sum_{k=n}^{m-1} (a_{k+1} - a_k)$.",
+          "fr": "Télescopez $a_m - a_n = \\sum_{k=n}^{m-1} (a_{k+1} - a_k)$.",
+          "it": "Scrivi come somma telescopica $a_m - a_n = \\sum_{k=n}^{m-1} (a_{k+1} - a_k)$."
+        }
+      ],
+      "solution": {
+        "de": "Teleskopsumme + geometrische Reihe ergeben $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, also ist $(a_n)$ Cauchy und somit konvergent in $\\mathbb{R}$.",
+        "en": "Telescoping + geometric sum give $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, so $(a_n)$ is Cauchy and converges in $\\mathbb{R}$.",
+        "fr": "Le télescopage donne $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, donc $(a_n)$ est de Cauchy et converge.",
+        "it": "Somma telescopica + serie geometrica danno $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, quindi $(a_n)$ è di Cauchy e pertanto convergente in $\\mathbb{R}$."
+      }
+    },
+    {
+      "id": "ana_gp_3_3",
+      "stageId": "ana_stage_3",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_seq",
+        "ana_def_3_3",
+        "ana_thm_3_7"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Nullfolge mal beschränkte Folge",
+        "en": "Guided Proof: Null Sequence Times Bounded Sequence",
+        "fr": "Preuve guidée : produit d'une suite convergeant vers 0 et d'une suite bornée",
+        "it": "Dimostrazione guidata: successione infinitesima per successione limitata"
+      },
+      "prompt": {
+        "de": "Sei $(a_n)$ eine Nullfolge ($a_n \\to 0$) und $(b_n)$ beschränkt. Zeige direkt mittels $\\varepsilon$-$N$-Definition, dass $a_n b_n \\to 0$.",
+        "en": "Let $(a_n)$ be a null sequence ($a_n \\to 0$) and $(b_n)$ be bounded. Show directly using the $\\varepsilon$-$N$ definition that $a_n b_n \\to 0$.",
+        "fr": "Soit $(a_n)$ une suite convergeant vers 0 ($a_n \\to 0$) et $(b_n)$ une suite bornée. Montrez directement à l'aide de la définition en $\\varepsilon$-$N$ que $a_n b_n \\to 0$.",
+        "it": "Siano $(a_n)$ una successione infinitesima ($a_n \\to 0$) e $(b_n)$ limitata. Dimostra direttamente mediante la definizione $\\varepsilon$-$N$ che $a_n b_n \\to 0$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Definitionen, die du in diesem Beweis entfaltest.",
+            "en": "Choose the two definitions that you unpack in this proof.",
+            "fr": "Choisissez les deux définitions que vous développez dans cette preuve.",
+            "it": "Scegli le due definizioni che sviluppi in questa dimostrazione."
+          },
+          "poolCardIds": [
+            "ana_def_seq",
+            "ana_def_3_3",
+            "ana_thm_bw",
+            "ana_thm_monotone"
+          ],
+          "requiredCardIds": [
+            "ana_def_seq",
+            "ana_def_3_3"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir entfalten Beschränktheit von $(b_n)$ und die $\\varepsilon$-$N$-Konvergenz $a_n \\to 0$.",
+            "en": "We unpack the boundedness of $(b_n)$ and the $\\varepsilon$-$N$ convergence $a_n \\to 0$.",
+            "fr": "Nous développons le caractère borné de $(b_n)$ et la convergence en $\\varepsilon$-$N$ de $a_n \\to 0$.",
+            "it": "Sviluppiamo la limitatezza di $(b_n)$ e la convergenza $\\varepsilon$-$N$ di $a_n \\to 0$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Passe die Ziel-Toleranz für $|a_n|$ an die Schranke $M > 0$ (mit $|b_n| \\le M$ für alle $n$) an.",
+            "en": "Adjust the target tolerance for $|a_n|$ to the bound $M > 0$ (with $|b_n| \\le M$ for all $n$).",
+            "fr": "Adaptez la tolérance cible pour $|a_n|$ à la borne $M > 0$ (avec $|b_n| \\le M$ pour tout $n$).",
+            "it": "Adatta la tolleranza obiettivo per $|a_n|$ alla maggiorazione $M > 0$ (con $|b_n| \\le M$ per ogni $n$)."
+          },
+          "template": {
+            "de": "Da $(b_n)$ beschränkt ist, existiert $M > 0$ mit $|b_n| \\le M$. Zu $\\varepsilon > 0$ wähle $N$ so, dass für alle $n \\ge N$ gilt: $|a_n| <$ {{b1}}. Dann folgt $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
+            "en": "Since $(b_n)$ is bounded, there exists $M > 0$ such that $|b_n| \\le M$. Given $\\varepsilon > 0$, choose $N$ such that for all $n \\ge N$: $|a_n| <$ {{b1}}. Then it follows that $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
+            "fr": "Comme $(b_n)$ est bornée, il existe $M > 0$ tel que $|b_n| \\le M$. Pour $\\varepsilon > 0$, choisissez $N$ tel que pour tout $n \\ge N$, on ait : $|a_n| <$ {{b1}}. Il s'ensuit que $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
+            "it": "Poiché $(b_n)$ è limitata, esiste $M > 0$ con $|b_n| \\le M$. Dato $\\varepsilon > 0$, scegli $N$ in modo che per ogni $n \\ge N$ valga: $|a_n| <$ {{b1}}. Allora segue $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$\\varepsilon / M$",
+                "en": "$\\varepsilon / M$",
+                "fr": "$\\varepsilon / M$",
+                "it": "$\\varepsilon / M$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$\\varepsilon$",
+                "en": "$\\varepsilon$",
+                "fr": "$\\varepsilon$",
+                "it": "$\\varepsilon$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$\\varepsilon \\cdot M$",
+                "en": "$\\varepsilon \\cdot M$",
+                "fr": "$\\varepsilon \\cdot M$",
+                "it": "$\\varepsilon \\cdot M$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$1 / M$",
+                "en": "$1 / M$",
+                "fr": "$1 / M$",
+                "it": "$1 / M$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Mit $|b_n| \\le M$ ($M > 0$) existiert $N$ mit $|a_n| < \\varepsilon / M$ für $n \\ge N$, also $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$.",
+            "en": "With $|b_n| \\le M$ ($M > 0$), there exists $N$ such that $|a_n| < \\varepsilon / M$ for $n \\ge N$, and hence $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$.",
+            "fr": "Avec $|b_n| \\le M$ ($M > 0$), il existe $N$ tel que $|a_n| < \\varepsilon / M$ pour $n \\ge N$, d'où $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$.",
+            "it": "Con $|b_n| \\le M$ ($M > 0$) esiste $N$ tale che $|a_n| < \\varepsilon / M$ per $n \\ge N$, quindi $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Warum muss man $M > 0$ (und nicht nur $M \\ge 0$) wählen?",
+            "en": "Why must one choose $M > 0$ (and not merely $M \\ge 0$)?",
+            "fr": "Pourquoi doit-on choisir $M > 0$ (et pas seulement $M \\ge 0$) ?",
+            "it": "Perché si deve scegliere $M > 0$ (e non soltanto $M \\ge 0$)?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Damit wir im Nenner $\\varepsilon / M$ nicht durch $0$ teilen (falls $b_n \\equiv 0$, wähle z. B. $M = 1$).",
+                "en": "So that we do not divide by $0$ in the denominator of $\\varepsilon / M$ (if $b_n \\equiv 0$, choose e.g. $M = 1$).",
+                "fr": "Afin de ne pas diviser par $0$ au dénominateur de $\\varepsilon / M$ (si $b_n \\equiv 0$, choisissez par exemple $M = 1$).",
+                "it": "Affinché nel denominatore di $\\varepsilon / M$ non si divida per $0$ (se $b_n \\equiv 0$, scegli ad es. $M = 1$)."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil jede beschränkte Folge nur positive Glieder hat.",
+                "en": "Because every bounded sequence has only positive terms.",
+                "fr": "Parce que toute suite bornée n'a que des termes positifs.",
+                "it": "Perché ogni successione limitata ha solo termini positivi."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Weil sonst $a_n$ divergieren könnte.",
+                "en": "Because otherwise $a_n$ could diverge.",
+                "fr": "Parce que sinon $a_n$ pourrait diverger.",
+                "it": "Perché altrimenti $a_n$ potrebbe divergere."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Da $M > 0$ garantiert ist, ist $\\varepsilon / M > 0$ wohldefiniert; somit konvergiert $a_n b_n \\to 0$.",
+            "en": "Since $M > 0$ is guaranteed, $\\varepsilon / M > 0$ is well-defined; therefore $a_n b_n \\to 0$.",
+            "fr": "Comme $M > 0$ est garanti, $\\varepsilon / M > 0$ est bien défini ; ainsi, $a_n b_n \\to 0$.",
+            "it": "Poiché è garantito che $M > 0$, $\\varepsilon / M > 0$ è ben definito; pertanto $a_n b_n \\to 0$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Wenn $|b_n| \\le M$, wie klein muss $|a_n|$ sein, damit $|a_n| \\cdot M < \\varepsilon$ gilt?",
+          "en": "If $|b_n| \\le M$, how small must $|a_n|$ be so that $|a_n| \\cdot M < \\varepsilon$ holds?",
+          "fr": "Si $|b_n| \\le M$, à quel point $|a_n|$ doit-il être petit pour que $|a_n| \\cdot M < \\varepsilon$ soit vérifié ?",
+          "it": "Se $|b_n| \\le M$, quanto deve essere piccolo $|a_n|$ affinché valga $|a_n| \\cdot M < \\varepsilon$?"
+        }
+      ],
+      "solution": {
+        "de": "Wähle $M > 0$ mit $|b_n| \\le M$ für alle $n$. Zu $\\varepsilon > 0$ gibt es $N$ mit $|a_n| < \\varepsilon/M$ für alle $n \\ge N$. Dann gilt $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ für alle $n \\ge N$.",
+        "en": "Choose $M > 0$ with $|b_n| \\le M$ for all $n$. Given $\\varepsilon > 0$, there exists $N$ with $|a_n| < \\varepsilon/M$ for all $n \\ge N$. Then $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ holds for all $n \\ge N$.",
+        "fr": "Choisissez $M > 0$ tel que $|b_n| \\le M$ pour tout $n$. Pour $\\varepsilon > 0$, il existe $N$ tel que $|a_n| < \\varepsilon/M$ pour tout $n \\ge N$. On a alors $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ pour tout $n \\ge N$.",
+        "it": "Scegli $M > 0$ con $|b_n| \\le M$ per ogni $n$. Per $\\varepsilon > 0$ esiste $N$ con $|a_n| < \\varepsilon/M$ per ogni $n \\ge N$. Allora vale $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ per ogni $n \\ge N$."
+      }
+    },
+    {
+      "id": "ana_ex_3_triage",
+      "stageId": "ana_stage_3",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_3_8",
+        "ana_thm_monotone",
+        "ana_thm_cauchy"
+      ],
+      "title": {
+        "de": "Prüfungs-Triage: Welcher Satz beweist $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n} = 0$ am schnellsten?",
+        "en": "Exam Triage: Which theorem proves $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n} = 0$ the fastest?",
+        "fr": "Triage d'examen : quel théorème démontre le plus rapidement que $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n} = 0$ ?",
+        "it": "Triage d'esame: quale teorema dimostra più rapidamente $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n} = 0$?"
+      },
+      "prompt": {
+        "de": "Du hast an der Prüfung 30 Sekunden für $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n}$. Welches Werkzeug passt direkt?",
+        "en": "You have 30 seconds in the exam for $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n}$. Which tool applies directly?",
+        "fr": "Vous avez 30 secondes à l'examen pour $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n}$. Quel outil s'applique directement ?",
+        "it": "All'esame hai 30 secondi per $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n}$. Quale strumento si applica direttamente?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Sandwich-Satz / Nullfolge mal beschränkte Folge, da $|\\sin(n^2)| \\le 1$ und $1/n \\to 0$.",
+            "en": "Squeeze theorem / null sequence times bounded sequence, since $|\\sin(n^2)| \\le 1$ and $1/n \\to 0$.",
+            "fr": "Théorème des gendarmes / suite convergeant vers 0 multipliée par une suite bornée, car $|\\sin(n^2)| \\le 1$ et $1/n \\to 0$.",
+            "it": "Teorema dei carabinieri / successione infinitesima per successione limitata, poiché $|\\sin(n^2)| \\le 1$ e $1/n \\to 0$."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Monotone Konvergenz, da $\\sin(n^2)/n$ monoton fällt.",
+            "en": "Monotone convergence, since $\\sin(n^2)/n$ is monotonically decreasing.",
+            "fr": "Convergence monotone, car $\\sin(n^2)/n$ est décroissante.",
+            "it": "Convergenza monotona, poiché $\\sin(n^2)/n$ è monotona decrescente."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Bolzano-Weierstrass, da jede beschränkte Folge gegen $0$ konvergiert.",
+            "en": "Bolzano-Weierstrass, since every bounded sequence converges to $0$.",
+            "fr": "Bolzano-Weierstrass, car toute suite bornée converge vers $0$.",
+            "it": "Bolzano-Weierstrass, poiché ogni successione limitata converge a $0$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Quotientenkriterium für Reihen.",
+            "en": "Ratio test for series.",
+            "fr": "Critère de d'Alembert pour les séries.",
+            "it": "Criterio del rapporto per le serie."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Ist $\\sin(n^2)$ monoton? Nein — aber es ist beschränkt durch $\\pm 1$!",
+          "en": "Is $\\sin(n^2)$ monotone? No — but it is bounded by $\\pm 1$!",
+          "fr": "La suite $\\sin(n^2)$ est-elle monotone ? Non — mais elle est bornée par $\\pm 1$ !",
+          "it": "$\\sin(n^2)$ è monotona? No — ma è limitata da $\\pm 1$!"
+        }
+      ],
+      "solution": {
+        "de": "Wegen $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$ folgt der Grenzwert $0$ in einer Zeile aus dem Sandwich-Satz (oder Nullfolge $\\times$ beschränkte Folge).",
+        "en": "Since $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$, the limit $0$ follows in one line from the squeeze theorem (or null sequence $\\times$ bounded sequence).",
+        "fr": "Comme $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$, la limite $0$ découle en une ligne du théorème des gendarmes (ou suite convergeant vers 0 $\\times$ suite bornée).",
+        "it": "Poiché $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$, il limite $0$ segue in una riga dal Teorema dei carabinieri (o da successione infinitesima $\\times$ successione limitata)."
+      }
+    }
+  ]
+}

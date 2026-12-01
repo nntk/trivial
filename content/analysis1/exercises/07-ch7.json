@@ -1,0 +1,1061 @@
+{
+  "exercises": [
+    {
+      "id": "ana_ex_7_1",
+      "stageId": "ana_stage_7",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_diff",
+        "ana_thm_7_7",
+        "ana_thm_7_28"
+      ],
+      "title": {
+        "de": "Verschwindende Ableitung vs. lokales Extremum",
+        "en": "Zero Derivative vs. Local Extremum",
+        "fr": "Dérivée nulle vs. extremum local",
+        "it": "Derivata nulla vs. estremo locale"
+      },
+      "prompt": {
+        "de": "Wenn $f : \\mathbb{R} \\to \\mathbb{R}$ differenzierbar ist und $f'(x_0) = 0$ erfüllt, dann besitzt $f$ in $x_0$ stets ein lokales Minimum oder ein lokales Maximum.",
+        "en": "If $f : \\mathbb{R} \\to \\mathbb{R}$ is differentiable and satisfies $f'(x_0) = 0$, then $f$ always has a local minimum or local maximum at $x_0$.",
+        "fr": "Si $f : \\mathbb{R} \\to \\mathbb{R}$ est dérivable et $f'(x_0) = 0$, alors $f$ possède toujours un extremum local en $x_0$.",
+        "it": "Se $f : \\mathbb{R} \\to \\mathbb{R}$ è derivabile e soddisfa $f'(x_0) = 0$, allora $f$ possiede sempre un minimo locale o un massimo locale in $x_0$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Betrachte $f(x) = x^3$ bei $x_0 = 0$.",
+          "en": "Consider $f(x) = x^3$ at $x_0 = 0$.",
+          "fr": "Considérez $f(x) = x^3$ en $x_0 = 0$.",
+          "it": "Considera $f(x) = x^3$ in $x_0 = 0$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Für $f(x) = x^3$ gilt $f'(0) = 0$, aber $f(x) < 0 = f(0) < f(y)$ für $x < 0 < y$ — es liegt ein Sattelpunkt vor, kein Extremum. Der Satz von Fermat (Prop. 7.7) ist nur eine **notwendige**, keine hinreichende Bedingung.",
+        "en": "**False.** For $f(x) = x^3$, $f'(0) = 0$, yet $f$ changes sign around $0$ (an inflection/saddle point, not an extremum). Fermat’s theorem (Prop. 7.7) is necessary, not sufficient.",
+        "fr": "**Faux.** Pour $f(x) = x^3$, $f'(0) = 0$ mais $0$ est un point d’inflexion, pas un extremum. La condition de Fermat (Prop. 7.7) est nécessaire mais non suffisante.",
+        "it": "**Falso.** Per $f(x) = x^3$ vale $f'(0) = 0$, ma $f(x) < 0 = f(0) < f(y)$ per $x < 0 < y$ — si ha un punto di flesso a tangente orizzontale, non un estremo. Il Teorema di Fermat (Prop. 7.7) è solo una condizione **necessaria**, non sufficiente."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.Calculus.Deriv.Pow\nimport Mathlib.Analysis.Calculus.LocalExtr.Basic\n\n/-- Counterexample for Analysis 1 Exercise `ana_ex_7_1`:\n    It is FALSE that a differentiable function `f : ℝ → ℝ` with `f'(x₀) = 0`\n    always has a local minimum or local maximum at `x₀`.\n    Witness: `f(x) = x^3` at `x₀ = 0`. -/\ntheorem ana_ex_7_1 :\n    ¬ (∀ (f : ℝ → ℝ) (x₀ : ℝ),\n        Differentiable ℝ f → deriv f x₀ = 0 → IsLocalMin f x₀ ∨ IsLocalMax f x₀) := by\n  intro h\n  let f : ℝ → ℝ := fun x => x ^ 3\n  have hdiff : Differentiable ℝ f := differentiable_pow 3\n  have hderiv : deriv f 0 = 0 := by\n    rw [(hasDerivAt_pow 3 (0 : ℝ)).deriv]\n    norm_num\n  rcases h f 0 hdiff hderiv with hmin | hmax\n  · rw [IsLocalMin, IsMinFilter, Filter.Eventually, Metric.mem_nhds_iff] at hmin\n    rcases hmin with ⟨ε, hε, hball⟩\n    have hmem : -(ε / 2) ∈ Metric.ball (0 : ℝ) ε := by\n      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_neg, abs_of_pos (half_pos hε)]\n      linarith\n    have hle : f 0 ≤ f (-(ε / 2)) := hball hmem\n    simp only [f] at hle\n    have hpos : (0 : ℝ) < (ε / 2) ^ 3 := pow_pos (half_pos hε) 3\n    linarith [show (-(ε / 2)) ^ 3 = -((ε / 2) ^ 3) by ring]\n  · rw [IsLocalMax, IsMaxFilter, Filter.Eventually, Metric.mem_nhds_iff] at hmax\n    rcases hmax with ⟨ε, hε, hball⟩\n    have hmem : ε / 2 ∈ Metric.ball (0 : ℝ) ε := by\n      rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_of_pos (half_pos hε)]\n      linarith\n    have hle : f (ε / 2) ≤ f 0 := hball hmem\n    simp only [f] at hle\n    have hpos : (0 : ℝ) < (ε / 2) ^ 3 := pow_pos (half_pos hε) 3\n    linarith",
+        "verifiedAt": "2026-11-24T23:51:50Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_2",
+      "stageId": "ana_stage_7",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_7_14",
+        "ana_thm_taylor"
+      ],
+      "title": {
+        "de": "Grenzwert mit Bernoulli-de L’Hôpital oder Taylor",
+        "en": "Limit via L’Hôpital’s Rule or Taylor Expansion",
+        "fr": "Limite par L’Hôpital ou développement de Taylor",
+        "it": "Limite con Bernoulli-de L’Hôpital o Taylor"
+      },
+      "prompt": {
+        "de": "Berechne den Grenzwert $$\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}.$$",
+        "en": "Compute the limit $$\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}.$$",
+        "fr": "Calculer la limite $$\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}.$$",
+        "it": "Calcola il limite $$\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}.$$"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\frac{1}{2}$",
+            "en": "$\\frac{1}{2}$",
+            "fr": "$\\frac{1}{2}$",
+            "it": "$\\frac{1}{2}$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$1$",
+            "en": "$1$",
+            "fr": "$1$",
+            "it": "$1$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$0$",
+            "en": "$0$",
+            "fr": "$0$",
+            "it": "$0$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$+\\infty$",
+            "en": "$+\\infty$",
+            "fr": "$+\\infty$",
+            "it": "$+\\infty$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Wende Satz 7.14 (Bernoulli-de L’Hôpital) zweimal an oder entwickle $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$.",
+          "en": "Apply Thm. 7.14 (L’Hôpital) twice or expand $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$.",
+          "fr": "Appliquez L’Hôpital (Thm. 7.14) deux fois ou développez $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$.",
+          "it": "Applica due volte il Teorema 7.14 (Bernoulli-de L’Hôpital) oppure sviluppa $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$."
+        }
+      ],
+      "solution": {
+        "de": "Zweimaliges Anwenden von **Satz 7.14** (jeweils Typ $\\frac{0}{0}$) liefert $$\\lim_{x\\to 0} \\frac{e^x - 1 - x}{x^2} = \\lim_{x\\to 0} \\frac{e^x - 1}{2x} = \\lim_{x\\to 0} \\frac{e^x}{2} = \\frac{1}{2}.$$ Alternativ direkt aus dem Taylor-Polynom (Satz 7.25 / Kor. 7.27).",
+        "en": "Applying **Thm. 7.14** twice (both $0/0$ form) gives $\\lim_{x\\to 0} \\frac{e^x - 1}{2x} = \\lim_{x\\to 0} \\frac{e^x}{2} = \\frac{1}{2}$.",
+        "fr": "En appliquant deux fois la règle de L’Hôpital (**Thm. 7.14**), on obtient $\\lim_{x\\to 0} \\frac{e^x}{2} = \\frac{1}{2}$.",
+        "it": "Applicando due volte il **Teorema 7.14** (in entrambi i casi forma indeterminata $\\frac{0}{0}$) si ottiene $$\\lim_{x\\to 0} \\frac{e^x - 1 - x}{x^2} = \\lim_{x\\to 0} \\frac{e^x - 1}{2x} = \\lim_{x\\to 0} \\frac{e^x}{2} = \\frac{1}{2}.$$ In alternativa, direttamente dal polinomio di Taylor (Teorema 7.25 / Cor. 7.27)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.ExpDeriv\nimport Mathlib.Topology.MetricSpace.Basic\n\n/-- Analysis 1 Exercise `ana_ex_7_2`:\n    `lim_{x → 0} (e^x - 1 - x) / x^2 = 1 / 2`. -/\ntheorem ana_ex_7_2 :\n    Filter.Tendsto (fun x : ℝ => (Real.exp x - 1 - x) / x ^ 2)\n      (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds (1 / 2 : ℝ)) := by\n  rw [Metric.tendsto_nhdsWithin_nhds]\n  intro ε hε\n  refine ⟨min 1 ε, lt_min zero_lt_one hε, ?_⟩\n  intro x hx hdist\n  have hx0 : x ≠ 0 := hx\n  rw [Real.dist_eq, sub_zero] at hdist\n  have hx1 : |x| ≤ 1 := le_of_lt (lt_of_lt_of_le hdist (min_le_left _ _))\n  have hxε : |x| < ε := lt_of_lt_of_le hdist (min_le_right _ _)\n  have hbound := Real.exp_bound hx1 (show (0 : ℕ) < 3 by decide)\n  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at hbound\n  norm_num at hbound\n  have hdiff : (Real.exp x - 1 - x) / x ^ 2 - 1 / 2 =\n      (Real.exp x - (1 + x + x ^ 2 / 2)) / x ^ 2 := by\n    field_simp [hx0]\n    ring\n  rw [Real.dist_eq, hdiff, abs_div, abs_pow]\n  have hsq_pos : (0 : ℝ) < |x| ^ 2 := pow_pos (abs_pos.mpr hx0) 2\n  rw [div_lt_iff₀ hsq_pos]\n  have hbound' : |Real.exp x - (1 + x + x ^ 2 / 2)| ≤ |x| ^ 3 * (4 / 18) := by\n    have heq : 0 + 1 + x + x ^ 2 / 2 = 1 + x + x ^ 2 / 2 := by ring\n    linarith\n  have h1 : |x| ^ 3 * (4 / 18) < ε * |x| ^ 2 := by\n    have : |x| ^ 3 * (4 / 18) ≤ |x| ^ 3 := by\n      have h3 : (0 : ℝ) ≤ |x| ^ 3 := pow_nonneg (abs_nonneg x) 3\n      linarith\n    have : |x| ^ 3 < ε * |x| ^ 2 := by\n      calc |x| ^ 3 = |x| * |x| ^ 2 := by ring\n        _ < ε * |x| ^ 2 := mul_lt_mul_of_pos_right hxε hsq_pos\n    linarith\n  linarith",
+        "verifiedAt": "2026-11-24T23:52:56Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_3",
+      "stageId": "ana_stage_7",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_rolle",
+        "ana_thm_mvt",
+        "ana_thm_7_12"
+      ],
+      "title": {
+        "de": "Eindeutigkeit einer Nullstelle via Mittelwertsatz & Rolle",
+        "en": "Uniqueness of a Root via IVT & Rolle’s Theorem",
+        "fr": "Unicité d’une racine par TVI et Rolle",
+        "it": "Unicità di uno zero tramite Teorema del valor medio e Rolle"
+      },
+      "prompt": {
+        "de": "Beweise, dass die Gleichung $x^5 + 3x + 1 = 0$ genau eine reelle Lösung $x_0 \\in (-1; 0)$ besitzt.",
+        "en": "Prove that the equation $x^5 + 3x + 1 = 0$ has exactly one real solution $x_0 \\in (-1; 0)$.",
+        "fr": "Montrer que l’équation $x^5 + 3x + 1 = 0$ possède une unique solution réelle $x_0 \\in (-1; 0)$.",
+        "it": "Dimostra che l'equazione $x^5 + 3x + 1 = 0$ possiede esattamente una soluzione reale $x_0 \\in (-1; 0)$."
+      },
+      "hints": [
+        {
+          "de": "Existenz in $(-1; 0)$ folgt aus dem Zwischenwertsatz (Satz 5.16); für die Eindeutigkeit prüfe das Vorzeichen von $f'(x)$ (Satz von Rolle / Monotonie).",
+          "en": "Existence in $(-1; 0)$ comes from IVT (Thm. 5.16); for uniqueness, inspect the sign of $f'(x)$ (Rolle’s theorem).",
+          "fr": "L’existence vient du TVI (Thm. 5.16) ; pour l’unicité, étudiez le signe de $f'(x)$ (Rolle).",
+          "it": "L'esistenza in $(-1; 0)$ segue dal Teorema dei valori intermedi (Teorema 5.16); per l'unicità verifica il segno di $f'(x)$ (Teorema di Rolle / monotonia)."
+        }
+      ],
+      "solution": {
+        "de": "1. **Existenz:** $f(x) := x^5 + 3x + 1$ ist stetig mit $f(-1) = -3 < 0 < 1 = f(0)$. Nach dem **Zwischenwertsatz (Satz 5.16)** existiert mindestens ein $x_0 \\in (-1; 0)$ mit $f(x_0) = 0$.\n2. **Eindeutigkeit:** Gäbe es zwei verschiedene Nullstellen $x_1 < x_2$, so lieferte der **Satz von Rolle (Satz 7.8)** ein $\\xi \\in (x_1; x_2)$ mit $f'(\\xi) = 0$. Doch $f'(x) = 5x^4 + 3 \\ge 3 > 0$ für alle $x \\in \\mathbb{R}$ — Widerspruch! Also ist $x_0$ eindeutig. $\\square$",
+        "en": "1. **Existence:** $f(x) = x^5 + 3x + 1$ is continuous with $f(-1) = -3 < 0 < 1 = f(0)$, so **Thm. 5.16 (IVT)** gives $x_0 \\in (-1; 0)$ with $f(x_0) = 0$.\n2. **Uniqueness:** Two distinct roots would by **Thm. 7.8 (Rolle)** force $f'(\\xi) = 0$, contradicting $f'(x) = 5x^4 + 3 \\ge 3 > 0$. $\\square$",
+        "fr": "1. **Existence :** $f(-1) = -3 < 0 < 1 = f(0)$ donne $x_0 \\in (-1; 0)$ par le TVI.\n2. **Unicité :** Comme $f'(x) = 5x^4 + 3 \\ge 3 > 0$, le **théorème de Rolle (Thm. 7.8)** interdit deux zéros distincts. $\\square$",
+        "it": "1. **Esistenza:** $f(x) := x^5 + 3x + 1$ è continua con $f(-1) = -3 < 0 < 1 = f(0)$. Per il **Teorema dei valori intermedi (Teorema 5.16)** esiste almeno un $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$.\n2. **Unicità:** Se esistessero due zeri distinti $x_1 < x_2$, il **Teorema di Rolle (Teorema 7.8)** fornirebbe un $\\xi \\in (x_1; x_2)$ tale che $f'(\\xi) = 0$. Tuttavia $f'(x) = 5x^4 + 3 \\ge 3 > 0$ per ogni $x \\in \\mathbb{R}$ — contraddizione! Dunque $x_0$ è unico. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Analysis.Calculus.MeanValue\nimport Mathlib.Analysis.Calculus.Deriv.Pow\n\n/-- Analysis 1 Exercise `ana_ex_7_3`:\n    The equation `x^5 + 3x + 1 = 0` has a unique real solution `x₀`,\n    and it lies in the open interval `(-1, 0)`. -/\ntheorem ana_ex_7_3 :\n    ∃ x₀ : ℝ, x₀ ∈ Set.Ioo (-1 : ℝ) 0 ∧ x₀ ^ 5 + 3 * x₀ + 1 = 0 ∧\n      ∀ y : ℝ, y ^ 5 + 3 * y + 1 = 0 → y = x₀ := by\n  let f : ℝ → ℝ := fun x => x ^ 5 + 3 * x + 1\n  have hcont : Continuous f := by\n    unfold f\n    fun_prop\n  have hmem : (0 : ℝ) ∈ Set.Ioo (f (-1)) (f 0) := by\n    simp only [f, Set.mem_Ioo]\n    norm_num\n  rcases intermediate_value_Ioo (by norm_num : (-1 : ℝ) ≤ 0) hcont.continuousOn hmem with\n    ⟨x₀, hx₀_mem, hx₀_zero⟩\n  have hderiv : ∀ x : ℝ, HasDerivAt f (5 * x ^ 4 + 3) x := by\n    intro x\n    have h1 : HasDerivAt (fun t : ℝ => t ^ 5) (5 * x ^ 4) x := by\n      simpa using hasDerivAt_pow 5 x\n    have h2 : HasDerivAt (fun t : ℝ => 3 * t) 3 x := by\n      simpa using (hasDerivAt_id x).const_mul (3 : ℝ)\n    have h3 : HasDerivAt (fun _ : ℝ => (1 : ℝ)) 0 x := hasDerivAt_const x 1\n    simpa [f] using (h1.add h2).add h3\n  have hmono : StrictMono f := by\n    apply strictMono_of_deriv_pos\n    intro x\n    rw [(hderiv x).deriv]\n    positivity\n  refine ⟨x₀, hx₀_mem, hx₀_zero, ?_⟩\n  intro y hy\n  exact hmono.injective (hy.trans hx₀_zero.symm)",
+        "verifiedAt": "2026-11-24T23:53:22Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_4",
+      "stageId": "ana_stage_7",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_taylor",
+        "ana_thm_7_26",
+        "ana_def_7_18",
+        "ana_thm_7_21"
+      ],
+      "title": {
+        "de": "Taylor-Restgliedabschätzung für $\\log(1 + x)$",
+        "en": "Taylor Remainder Bound for $\\log(1 + x)$",
+        "fr": "Majoration du reste de Taylor pour $\\log(1 + x)$",
+        "it": "Stima del resto di Taylor per $\\log(1 + x)$"
+      },
+      "prompt": {
+        "de": "Beweise mithilfe des Satzes von Taylor (Satz 7.25), dass für alle $x > 0$ gilt: $$x - \\frac{x^2}{2} < \\log(1 + x) < x - \\frac{x^2}{2} + \\frac{x^3}{3}.$$",
+        "en": "Using Taylor’s theorem (Thm. 7.25), prove that for all $x > 0$: $$x - \\frac{x^2}{2} < \\log(1 + x) < x - \\frac{x^2}{2} + \\frac{x^3}{3}.$$",
+        "fr": "À l’aide de la formule de Taylor (Thm. 7.25), montrer que pour tout $x > 0$ : $$x - \\frac{x^2}{2} < \\log(1 + x) < x - \\frac{x^2}{2} + \\frac{x^3}{3}.$$",
+        "it": "Dimostra mediante il Teorema di Taylor (Teorema 7.25) che per ogni $x > 0$ vale: $$x - \\frac{x^2}{2} < \\log(1 + x) < x - \\frac{x^2}{2} + \\frac{x^3}{3}.$$"
+      },
+      "hints": [
+        {
+          "de": "Berechne die ersten 4 Ableitungen von $f(x) = \\log(1 + x)$ und betrachte das Vorzeichen des Lagrange-Restglieds für $m = 3$ und $m = 4$.",
+          "en": "Compute the first 4 derivatives of $f(x) = \\log(1 + x)$ and check the sign of the Lagrange remainder for $m = 3$ and $m = 4$.",
+          "fr": "Calculez les 4 premières dérivées de $\\log(1+x)$ et regardez le signe du reste de Lagrange pour $m = 3$ et $m = 4$.",
+          "it": "Calcola le prime 4 derivate di $f(x) = \\log(1 + x)$ e considera il segno del resto di Lagrange per $m = 3$ e $m = 4$."
+        }
+      ],
+      "solution": {
+        "de": "Für $f(x) = \\log(1+x)$ gilt $f(0)=0$, $f'(x) = (1+x)^{-1}$, $f''(x) = -(1+x)^{-2}$, $f'''(x) = 2(1+x)^{-3} > 0$ und $f^{(4)}(x) = -6(1+x)^{-4} < 0$ auf $(0; \\infty)$.\n1. **Satz 7.25 mit $m = 3$:** Es gibt $\\xi_1 \\in (0; x)$ mit $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{f'''(\\xi_1)}{3!} x^3 = x - \\frac{x^2}{2} + \\frac{x^3}{3(1+\\xi_1)^3} > x - \\frac{x^2}{2}.$$\n2. **Satz 7.25 mit $m = 4$:** Es gibt $\\xi_2 \\in (0; x)$ mit $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\frac{x^4}{4(1+\\xi_2)^4} < x - \\frac{x^2}{2} + \\frac{x^3}{3}.\\;\\square$$",
+        "en": "For $f(x) = \\log(1+x)$, $f'''(t) = 2(1+t)^{-3} > 0$ and $f^{(4)}(t) = -6(1+t)^{-4} < 0$ on $(0; \\infty)$. Applying **Thm. 7.25** at $m = 3$ gives a positive remainder $\\frac{x^3}{3(1+\\xi_1)^3} > 0$, while $m = 4$ gives a negative remainder $-\\frac{x^4}{4(1+\\xi_2)^4} < 0$. $\\square$",
+        "fr": "On a $f'''(t) = 2(1+t)^{-3} > 0$ et $f^{(4)}(t) = -6(1+t)^{-4} < 0$ sur $(0; \\infty)$. La formule de Taylor (**Thm. 7.25**) à l’ordre $m = 3$ donne un reste strictement positif, et à l’ordre $m = 4$ un reste strictement négatif. $\\square$",
+        "it": "Per $f(x) = \\log(1+x)$ si ha $f(0)=0$, $f'(x) = (1+x)^{-1}$, $f''(x) = -(1+x)^{-2}$, $f'''(x) = 2(1+x)^{-3} > 0$ e $f^{(4)}(x) = -6(1+x)^{-4} < 0$ su $(0; \\infty)$.\n1. **Teorema 7.25 con $m = 3$:** Esiste $\\xi_1 \\in (0; x)$ tale che $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{f'''(\\xi_1)}{3!} x^3 = x - \\frac{x^2}{2} + \\frac{x^3}{3(1+\\xi_1)^3} > x - \\frac{x^2}{2}.$$\n2. **Teorema 7.25 con $m = 4$:** Esiste $\\xi_2 \\in (0; x)$ tale che $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\frac{x^4}{4(1+\\xi_2)^4} < x - \\frac{x^2}{2} + \\frac{x^3}{3}.\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Log.Deriv\nimport Mathlib.Analysis.Calculus.MeanValue\n\n/-- Analysis 1 Exercise `ana_ex_7_4`:\n    For all `x > 0`, `x - x^2 / 2 < log(1 + x) < x - x^2 / 2 + x^3 / 3`. -/\ntheorem ana_ex_7_4 :\n    ∀ x : ℝ, 0 < x →\n      x - x ^ 2 / 2 < Real.log (1 + x) ∧\n      Real.log (1 + x) < x - x ^ 2 / 2 + x ^ 3 / 3 := by\n  intro x hx\n  have hlog_deriv : ∀ t : ℝ, 0 < t → HasDerivAt (fun u : ℝ => Real.log (1 + u)) (1 / (1 + t)) t := by\n    intro t ht\n    have h1 : HasDerivAt (fun u : ℝ => 1 + u) 1 t := by\n      simpa using (hasDerivAt_const t (1 : ℝ)).add (hasDerivAt_id t)\n    have hne : 1 + t ≠ 0 := by linarith\n    simpa using h1.log hne\n  have hlog_cont : ContinuousOn (fun u : ℝ => Real.log (1 + u)) (Set.Ici 0) := by\n    intro t ht\n    have hne : 1 + t ≠ 0 := by\n      have : (0 : ℝ) ≤ t := ht\n      linarith\n    exact ((continuousAt_const.add continuousAt_id).log hne).continuousWithinAt\n  constructor\n  · let g₁ : ℝ → ℝ := fun t => Real.log (1 + t) - (t - t ^ 2 / 2)\n    have hg₁_cont : ContinuousOn g₁ (Set.Ici 0) := by\n      refine hlog_cont.sub ?_\n      exact (continuous_id.sub ((continuous_pow 2).div_const 2)).continuousOn\n    have hg₁_mono : StrictMonoOn g₁ (Set.Ici 0) := by\n      apply strictMonoOn_of_deriv_pos (convex_Ici (0 : ℝ)) hg₁_cont\n      intro t ht\n      rw [interior_Ici] at ht\n      have htpos : 0 < t := ht\n      have hp : HasDerivAt (fun u : ℝ => u - u ^ 2 / 2) (1 - t) t := by\n        have h2 : HasDerivAt (fun u : ℝ => u ^ 2 / 2) t t := by\n          have := (hasDerivAt_pow 2 t).div_const (2 : ℝ)\n          convert this using 1\n          ring\n        exact (hasDerivAt_id t).sub h2\n      have hdg : HasDerivAt g₁ (1 / (1 + t) - (1 - t)) t := (hlog_deriv t htpos).sub hp\n      rw [hdg.deriv]\n      have h1t : (0 : ℝ) < 1 + t := by linarith\n      have heq : 1 / (1 + t) - (1 - t) = t ^ 2 / (1 + t) := by\n        field_simp [ne_of_gt h1t]\n        ring\n      rw [heq]\n      positivity\n    have hlt := hg₁_mono (Set.left_mem_Ici) (le_of_lt hx) hx\n    simp only [g₁, add_zero, Real.log_one, sub_zero, zero_pow (by decide : 2 ≠ 0), zero_div] at hlt\n    linarith\n  · let g₂ : ℝ → ℝ := fun t => (t - t ^ 2 / 2 + t ^ 3 / 3) - Real.log (1 + t)\n    have hg₂_cont : ContinuousOn g₂ (Set.Ici 0) := by\n      refine ContinuousOn.sub ?_ hlog_cont\n      exact ((continuous_id.sub ((continuous_pow 2).div_const 2)).add\n        ((continuous_pow 3).div_const 3)).continuousOn\n    have hg₂_mono : StrictMonoOn g₂ (Set.Ici 0) := by\n      apply strictMonoOn_of_deriv_pos (convex_Ici (0 : ℝ)) hg₂_cont\n      intro t ht\n      rw [interior_Ici] at ht\n      have htpos : 0 < t := ht\n      have hp : HasDerivAt (fun u : ℝ => u - u ^ 2 / 2 + u ^ 3 / 3) (1 - t + t ^ 2) t := by\n        have h2 : HasDerivAt (fun u : ℝ => u ^ 2 / 2) t t := by\n          have := (hasDerivAt_pow 2 t).div_const (2 : ℝ)\n          convert this using 1\n          ring\n        have h3 : HasDerivAt (fun u : ℝ => u ^ 3 / 3) (t ^ 2) t := by\n          have := (hasDerivAt_pow 3 t).div_const (3 : ℝ)\n          convert this using 1\n          ring\n        exact ((hasDerivAt_id t).sub h2).add h3\n      have hdg : HasDerivAt g₂ ((1 - t + t ^ 2) - 1 / (1 + t)) t := hp.sub (hlog_deriv t htpos)\n      rw [hdg.deriv]\n      have h1t : (0 : ℝ) < 1 + t := by linarith\n      have heq : (1 - t + t ^ 2) - 1 / (1 + t) = t ^ 3 / (1 + t) := by\n        field_simp [ne_of_gt h1t]\n        ring\n      rw [heq]\n      positivity\n    have hlt := hg₂_mono (Set.left_mem_Ici) (le_of_lt hx) hx\n    simp only [g₂, add_zero, Real.log_one, sub_zero, zero_pow (by decide : 2 ≠ 0),\n      zero_pow (by decide : 3 ≠ 0), zero_div] at hlt\n    linarith",
+        "verifiedAt": "2026-11-24T23:54:01Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_5",
+      "stageId": "ana_stage_7",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_thm_7_11",
+        "ana_thm_mvt",
+        "ana_def_diff"
+      ],
+      "title": {
+        "de": "Konstanzkriterium auf ganz $\\mathbb{R}$",
+        "en": "Constancy Criterion on $\\mathbb{R}$",
+        "fr": "Critère de constance sur $\\mathbb{R}$",
+        "it": "Criterio di costanza su tutto $\\mathbb{R}$"
+      },
+      "prompt": {
+        "de": "Ist $f : \\mathbb{R} \\to \\mathbb{R}$ überall differenzierbar mit $f'(x) = 0$ für alle $x \\in \\mathbb{R}$, so ist $f$ konstant auf $\\mathbb{R}$.",
+        "en": "If $f : \\mathbb{R} \\to \\mathbb{R}$ is differentiable everywhere with $f'(x) = 0$ for all $x \\in \\mathbb{R}$, then $f$ is constant on $\\mathbb{R}$.",
+        "fr": "Si $f : \\mathbb{R} \\to \\mathbb{R}$ est dérivable partout avec $f'(x) = 0$ pour tout $x \\in \\mathbb{R}$, alors $f$ est constante sur $\\mathbb{R}$.",
+        "it": "Se $f : \\mathbb{R} \\to \\mathbb{R}$ è derivabile ovunque con $f'(x) = 0$ per ogni $x \\in \\mathbb{R}$, allora $f$ è costante su $\\mathbb{R}$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Wende den Mittelwertsatz (Satz 7.9) bzw. das Konstanzkriterium (Kor. 7.11) auf das Intervall zwischen zwei beliebigen Punkten $x, y \\in \\mathbb{R}$ an.",
+          "en": "Apply the Mean Value Theorem (Thm. 7.9) or the Constancy Criterion (Cor. 7.11) on the interval between any two points $x, y \\in \\mathbb{R}$.",
+          "fr": "Appliquez le théorème des accroissements finis (Thm. 7.9) ou le critère de constance (Cor. 7.11) entre deux points quelconques $x, y \\in \\mathbb{R}$.",
+          "it": "Applica il Teorema del valor medio (Teorema 7.9) oppure il criterio di costanza (Cor. 7.11) all'intervallo compreso tra due punti arbitrari $x, y \\in \\mathbb{R}$."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Für beliebige $x < y$ in $\\mathbb{R}$ liefert der **Mittelwertsatz (Satz 7.9)** ein $\\xi \\in (x; y)$ mit $f(y) - f(x) = f'(\\xi)(y - x) = 0$, also $f(x) = f(y)$. Dies ist genau das **Konstanzkriterium (Kor. 7.11)** (entscheidend ist, dass $\\mathbb{R}$ ein zusammenhängendes Intervall ist).",
+        "en": "**True.** For any $x < y$ in $\\mathbb{R}$, the **Mean Value Theorem (Thm. 7.9)** gives $\\xi \\in (x; y)$ with $f(y) - f(x) = f'(\\xi)(y - x) = 0$, so $f(x) = f(y)$. This is the **Constancy Criterion (Cor. 7.11)**, which relies on $\\mathbb{R}$ being an interval.",
+        "fr": "**Vrai.** Pour tous $x < y$ dans $\\mathbb{R}$, le **théorème des accroissements finis (Thm. 7.9)** fournit $\\xi \\in (x; y)$ tel que $f(y) - f(x) = f'(\\xi)(y - x) = 0$, donc $f(x) = f(y)$ (**Cor. 7.11**).",
+        "it": "**Vero.** Per arbitrari $x < y$ in $\\mathbb{R}$, il **Teorema del valor medio (Teorema 7.9)** fornisce un $\\xi \\in (x; y)$ tale che $f(y) - f(x) = f'(\\xi)(y - x) = 0$, dunque $f(x) = f(y)$. Questo è esattamente il **criterio di costanza (Cor. 7.11)** (è decisivo il fatto che $\\mathbb{R}$ sia un intervallo connesso)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.Calculus.MeanValue\n\n/-- Analysis 1 Exercise `ana_ex_7_5`:\n    If `f : ℝ → ℝ` is differentiable everywhere with `f'(x) = 0` for all `x ∈ ℝ`,\n    then `f` is constant on `ℝ`. -/\ntheorem ana_ex_7_5 :\n    ∀ (f : ℝ → ℝ), Differentiable ℝ f → (∀ x : ℝ, deriv f x = 0) →\n      ∀ x y : ℝ, f x = f y := by\n  intro f hdiff hderiv x y\n  exact is_const_of_deriv_eq_zero hdiff hderiv x y",
+        "verifiedAt": "2026-11-25T00:36:06Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_6",
+      "stageId": "ana_stage_7",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_mvt",
+        "ana_thm_7_10",
+        "ana_def_diff"
+      ],
+      "title": {
+        "de": "Lipschitz-Abschätzung für $\\sin x$ mittels Mittelwertsatz",
+        "en": "Lipschitz Bound for $\\sin x$ via the Mean Value Theorem",
+        "fr": "Inégalité de Lipschitz pour $\\sin x$ via les accroissements finis",
+        "it": "Stima di Lipschitz per $\\sin x$ tramite il Teorema del valor medio"
+      },
+      "prompt": {
+        "de": "Welche globale Abschätzung für alle $x, y \\in \\mathbb{R}$ folgt unmittelbar aus dem Mittelwertsatz (Satz 7.9) für $f(x) = \\sin x$?",
+        "en": "Which global bound for all $x, y \\in \\mathbb{R}$ follows directly from the Mean Value Theorem (Thm. 7.9) applied to $f(x) = \\sin x$?",
+        "fr": "Quelle majoration globale valable pour tous $x, y \\in \\mathbb{R}$ découle directement du théorème des accroissements finis (Thm. 7.9) appliqué à $f(x) = \\sin x$ ?",
+        "it": "Quale stima globale per tutti gli $x, y \\in \\mathbb{R}$ segue immediatamente dal Teorema del valor medio (Teorema 7.9) per $f(x) = \\sin x$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$|\\sin x - \\sin y| \\le |x - y|$",
+            "en": "$|\\sin x - \\sin y| \\le |x - y|$",
+            "fr": "$|\\sin x - \\sin y| \\le |x - y|$",
+            "it": "$|\\sin x - \\sin y| \\le |x - y|$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$|\\sin x - \\sin y| \\le \\frac{1}{2}|x - y|$",
+            "en": "$|\\sin x - \\sin y| \\le \\frac{1}{2}|x - y|$",
+            "fr": "$|\\sin x - \\sin y| \\le \\frac{1}{2}|x - y|$",
+            "it": "$|\\sin x - \\sin y| \\le \\frac{1}{2}|x - y|$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$|\\sin x - \\sin y| \\ge |x - y|$",
+            "en": "$|\\sin x - \\sin y| \\ge |x - y|$",
+            "fr": "$|\\sin x - \\sin y| \\ge |x - y|$",
+            "it": "$|\\sin x - \\sin y| \\ge |x - y|$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$|\\sin x - \\sin y| \\le |x - y|^2$",
+            "en": "$|\\sin x - \\sin y| \\le |x - y|^2$",
+            "fr": "$|\\sin x - \\sin y| \\le |x - y|^2$",
+            "it": "$|\\sin x - \\sin y| \\le |x - y|^2$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Für $x \\ne y$ gibt es nach Satz 7.9 ein $\\xi$ zwischen $x$ und $y$ mit $\\sin x - \\sin y = \\cos(\\xi)(x - y)$. Wie gross ist $|\\cos \\xi|$ höchstens?",
+          "en": "For $x \\ne y$, Thm. 7.9 yields $\\xi$ between $x$ and $y$ with $\\sin x - \\sin y = \\cos(\\xi)(x - y)$. What is the sharp upper bound on $|\\cos \\xi|$?",
+          "fr": "Pour $x \\ne y$, le Thm. 7.9 donne $\\xi$ entre $x$ et $y$ tel que $\\sin x - \\sin y = \\cos(\\xi)(x - y)$. Par quoi majore-t-on $|\\cos \\xi|$ ?",
+          "it": "Per $x \\ne y$, per il Teorema 7.9 esiste un $\\xi$ tra $x$ e $y$ tale che $\\sin x - \\sin y = \\cos(\\xi)(x - y)$. Qual è il valore massimo di $|\\cos \\xi|$?"
+        }
+      ],
+      "solution": {
+        "de": "Für $x = y$ ist die Ungleichung trivial. Für $x \\ne y$ liefert der **Mittelwertsatz (Satz 7.9)** ein $\\xi$ zwischen $x$ und $y$ mit $$|\\sin x - \\sin y| = |\\cos \\xi| \\cdot |x - y| \\le 1 \\cdot |x - y| = |x - y|.$$ Da $\\cos(0) = 1$, ist die Lipschitz-Konstante $L = 1$ optimal (Optionen (b)–(d) scheitern nahe $0$).",
+        "en": "The case $x = y$ is trivial. For $x \\ne y$, the **Mean Value Theorem (Thm. 7.9)** gives $\\xi$ between $x$ and $y$ with $|\\sin x - \\sin y| = |\\cos \\xi|\\,|x - y| \\le |x - y|$ since $|\\cos \\xi| \\le 1$. Because $\\cos(0) = 1$, $L = 1$ is sharp.",
+        "fr": "Le cas $x = y$ est trivial. Pour $x \\ne y$, le **théorème des accroissements finis (Thm. 7.9)** donne $|\\sin x - \\sin y| = |\\cos \\xi|\\,|x - y| \\le |x - y|$ car $|\\cos \\xi| \\le 1$.",
+        "it": "Per $x = y$ la disuguaglianza è banale. Per $x \\ne y$ il **Teorema del valor medio (Teorema 7.9)** fornisce un $\\xi$ tra $x$ e $y$ tale che $$|\\sin x - \\sin y| = |\\cos \\xi| \\cdot |x - y| \\le 1 \\cdot |x - y| = |x - y|.$$ Poiché $\\cos(0) = 1$, la costante di Lipschitz $L = 1$ è ottimale (le opzioni (b)–(d) falliscono vicino a $0$)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv\nimport Mathlib.Analysis.Calculus.MeanValue\n\n/-- Analysis 1 Exercise `ana_ex_7_6`:\n    By the Mean Value Theorem, `|sin x - sin y| ≤ |x - y|` for all `x, y ∈ ℝ`. -/\ntheorem ana_ex_7_6 :\n    ∀ x y : ℝ, |Real.sin x - Real.sin y| ≤ |x - y| := by\n  intro x y\n  have h := Convex.norm_image_sub_le_of_norm_deriv_le (f := Real.sin) (s := Set.univ) (C := 1)\n    (fun _ _ => Real.differentiableAt_sin)\n    (fun z _ => by rw [Real.deriv_sin, Real.norm_eq_abs]; exact Real.abs_cos_le_one z)\n    convex_univ (Set.mem_univ y) (Set.mem_univ x)\n  simpa only [Real.norm_eq_abs, one_mul] using h",
+        "verifiedAt": "2026-11-25T00:36:33Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_7",
+      "stageId": "ana_stage_7",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_7_18",
+        "ana_thm_7_21",
+        "ana_def_7_22",
+        "ana_thm_7_23"
+      ],
+      "title": {
+        "de": "Konvexität von $x^2$ und Tangentenabschätzung $e^x \\ge 1 + x$",
+        "en": "Convexity of $x^2$ and Tangent Bound $e^x \\ge 1 + x$",
+        "fr": "Convexité de $x^2$ et inégalité de tangente $e^x \\ge 1 + x$",
+        "it": "Convessità di $x^2$ e disuguaglianza della tangente $e^x \\ge 1 + x$"
+      },
+      "prompt": {
+        "de": "Beweise:\n1. Die Funktion $f(x) = x^2$ ist konvex auf $\\mathbb{R}$.\n2. Für alle $x \\in \\mathbb{R}$ gilt die Tangentenungleichung $e^x \\ge 1 + x$.",
+        "en": "Prove:\n1. The function $f(x) = x^2$ is convex on $\\mathbb{R}$.\n2. For all $x \\in \\mathbb{R}$, the tangent inequality $e^x \\ge 1 + x$ holds.",
+        "fr": "Montrer :\n1. La fonction $f(x) = x^2$ est convexe sur $\\mathbb{R}$.\n2. Pour tout $x \\in \\mathbb{R}$, on a l’inégalité de tangente $e^x \\ge 1 + x$.",
+        "it": "Dimostra:\n1. La funzione $f(x) = x^2$ è convessa su $\\mathbb{R}$.\n2. Per ogni $x \\in \\mathbb{R}$ vale la disuguaglianza della tangente $e^x \\ge 1 + x$."
+      },
+      "hints": [
+        {
+          "de": "Prüfe für (1) direkt Def. 7.18 oder $f''(x) = 2 \\ge 0$ (Prop. 7.21). Für (2) nutze, dass $g(x) = e^x$ wegen $g''(x) = e^x > 0$ konvex ist, und wende die Stützfunktion (Prop. 7.23) im Punkt $x_0 = 0$ an.",
+          "en": "For (1), check Def. 7.18 directly or use $f''(x) = 2 \\ge 0$ (Prop. 7.21). For (2), $g(x) = e^x$ is convex since $g''(x) = e^x > 0$, so its tangent line at $x_0 = 0$ is a supporting line (Prop. 7.23).",
+          "fr": "Pour (1), vérifiez la Déf. 7.18 directement ou utilisez $f''(x) = 2 \\ge 0$ (Prop. 7.21). Pour (2), $g(x) = e^x$ est convexe ($g''(x) = e^x > 0$), donc sa tangente en $x_0 = 0$ est une droite d’appui (Prop. 7.23).",
+          "it": "Per (1) verifica direttamente la Def. 7.18 oppure $f''(x) = 2 \\ge 0$ (Prop. 7.21). Per (2) sfrutta il fatto che $g(x) = e^x$ è convessa poiché $g''(x) = e^x > 0$, e applica la retta di supporto (Prop. 7.23) nel punto $x_0 = 0$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Konvexität von $f(x) = x^2$:** Für alle $x, y \\in \\mathbb{R}$ und $\\lambda \\in [0; 1]$ gilt $$(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x - y)^2 \\ge 0,$$ also $f((1-\\lambda)x + \\lambda y) \\le (1-\\lambda)f(x) + \\lambda f(y)$ (**Def. 7.18**). Alternativ folgt dies sofort aus $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Tangentenungleichung $e^x \\ge 1 + x$:** Für $g(x) = e^x$ gilt $g''(x) = e^x > 0$ auf $\\mathbb{R}$, somit ist $g$ nach **Prop. 7.21** konvex. Nach **Prop. 7.23** ist die Tangente bei $x_0 = 0$ eine Stützfunktion (**Def. 7.22**), also $$e^x = g(x) \\ge g(0) + g'(0)(x - 0) = 1 + x \\quad \\forall x \\in \\mathbb{R}.\\;\\square$$",
+        "en": "1. **Convexity of $f(x) = x^2$:** For all $x, y \\in \\mathbb{R}$ and $\\lambda \\in [0; 1]$, $(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x-y)^2 \\ge 0$ (**Def. 7.18**); equivalently $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Tangent bound $e^x \\ge 1 + x$:** Since $g(x) = e^x$ satisfies $g''(x) = e^x > 0$, $g$ is convex (**Prop. 7.21**). By **Prop. 7.23**, its tangent at $x_0 = 0$ is a supporting line (**Def. 7.22**): $e^x \\ge g(0) + g'(0)x = 1 + x$ for all $x \\in \\mathbb{R}$. $\\square$",
+        "fr": "1. **Convexité de $f(x) = x^2$ :** $(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x-y)^2 \\ge 0$ (**Déf. 7.18**), ou directement $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Inégalité $e^x \\ge 1 + x$ :** Comme $(e^x)'' = e^x > 0$, $e^x$ est convexe (**Prop. 7.21**), donc située au-dessus de sa tangente en $0$ (**Prop. 7.23**) : $e^x \\ge 1 + x$ pour tout $x \\in \\mathbb{R}$. $\\square$",
+        "it": "1. **Convessità di $f(x) = x^2$:** Per tutti gli $x, y \\in \\mathbb{R}$ e $\\lambda \\in [0; 1]$ vale $$(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x - y)^2 \\ge 0,$$ quindi $f((1-\\lambda)x + \\lambda y) \\le (1-\\lambda)f(x) + \\lambda f(y)$ (**Def. 7.18**). In alternativa, ciò segue immediatamente da $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Disuguaglianza della tangente $e^x \\ge 1 + x$:** Per $g(x) = e^x$ vale $g''(x) = e^x > 0$ su $\\mathbb{R}$, pertanto $g$ è convessa per la **Prop. 7.21**. Per la **Prop. 7.23** la tangente in $x_0 = 0$ è una funzione di supporto (**Def. 7.22**), dunque $$e^x = g(x) \\ge g(0) + g'(0)(x - 0) = 1 + x \\quad \\forall x \\in \\mathbb{R}.\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.Convex.Function\nimport Mathlib.Analysis.SpecialFunctions.Exp\n\n/-- Analysis 1 Exercise `ana_ex_7_7`:\n    (1) `x ↦ x^2` is convex on `ℝ`, and\n    (2) `exp(x) ≥ 1 + x` for all `x ∈ ℝ`. -/\ntheorem ana_ex_7_7 :\n    ConvexOn ℝ Set.univ (fun x : ℝ => x ^ 2) ∧ ∀ x : ℝ, 1 + x ≤ Real.exp x := by\n  constructor\n  · refine ⟨convex_univ, ?_⟩\n    intro x _ y _ a b ha hb hab\n    simp only [smul_eq_mul]\n    have hsq : 0 ≤ a * b * (x - y) ^ 2 := by positivity\n    nlinarith [hab]\n  · intro x\n    linarith [Real.add_one_le_exp x]",
+        "verifiedAt": "2026-11-25T00:37:34Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_8",
+      "stageId": "ana_stage_7",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_7_3",
+        "ana_thm_mvt",
+        "ana_thm_7_12",
+        "ana_thm_7_13"
+      ],
+      "title": {
+        "de": "Strenge Monotonie und Injektivität von $f(x) = x + e^x$",
+        "en": "Strict Monotonicity and Injectivity of $f(x) = x + e^x$",
+        "fr": "Stricte monotonie et injectivité de $f(x) = x + e^x$",
+        "it": "Stretta monotonia e iniettività di $f(x) = x + e^x$"
+      },
+      "prompt": {
+        "de": "Betrachte die Funktion $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) := x + e^x$. Beweise:\n1. Für alle $x \\in \\mathbb{R}$ gilt $f'(x) = 1 + e^x > 0$.\n2. $f$ ist auf ganz $\\mathbb{R}$ streng monoton wachsend.\n3. Folgere, dass $f$ injektiv ist.",
+        "en": "Consider the function $f : \\mathbb{R} \\to \\mathbb{R}$ defined by $f(x) := x + e^x$. Prove:\n1. For all $x \\in \\mathbb{R}$, $f'(x) = 1 + e^x > 0$.\n2. $f$ is strictly increasing on all of $\\mathbb{R}$.\n3. Deduce that $f$ is injective.",
+        "fr": "Soit $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) := x + e^x$. Démontrer :\n1. Pour tout $x \\in \\mathbb{R}$, $f'(x) = 1 + e^x > 0$.\n2. $f$ est strictement croissante sur $\\mathbb{R}$.\n3. En déduire que $f$ est injective.",
+        "it": "Considera la funzione $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) := x + e^x$. Dimostra:\n1. Per ogni $x \\in \\mathbb{R}$ vale $f'(x) = 1 + e^x > 0$.\n2. $f$ è strettamente crescente su tutto $\\mathbb{R}$.\n3. Deduci che $f$ è iniettiva."
+      },
+      "hints": [
+        {
+          "de": "Berechne $f'(x)$ mit der Summenregel (Satz 7.3) und nutze $e^x > 0$ für alle $x \\in \\mathbb{R}$, um das Vorzeichen von $f'(x)$ zu bestimmen.",
+          "en": "Compute $f'(x)$ using the sum rule (Thm. 7.3) and use $e^x > 0$ for all $x \\in \\mathbb{R}$ to determine the sign of $f'(x)$.",
+          "fr": "Calculez $f'(x)$ par linéarité (Thm. 7.3) et utilisez $e^x > 0$ pour tout $x \\in \\mathbb{R}$ afin de déterminer le signe de $f'(x)$.",
+          "it": "Calcola $f'(x)$ con la regola della somma (Teorema 7.3) e usa $e^x > 0$ per ogni $x \\in \\mathbb{R}$ per determinare il segno di $f'(x)$."
+        },
+        {
+          "de": "Wende für beliebige $x_1 < x_2$ den Mittelwertsatz (Satz 7.9) bzw. Prop. 7.13 auf $[x_1; x_2]$ an. Für die Injektivität unterscheide die Fälle $x_1 < x_2$ und $x_2 < x_1$.",
+          "en": "For any $x_1 < x_2$, apply the Mean Value Theorem (Thm. 7.9) or Prop. 7.13 on $[x_1; x_2]$. For injectivity, split $x_1 \\ne x_2$ into $x_1 < x_2$ and $x_2 < x_1$.",
+          "fr": "Pour tous $x_1 < x_2$, appliquez le théorème des accroissements finis (Thm. 7.9) ou la Prop. 7.13 sur $[x_1; x_2]$. Pour l’injectivité, distinguez $x_1 < x_2$ et $x_2 < x_1$.",
+          "it": "Per arbitrari $x_1 < x_2$, applica il Teorema del valor medio (Teorema 7.9) oppure la Prop. 7.13 su $[x_1; x_2]$. Per l'iniettività distingui i casi $x_1 < x_2$ e $x_2 < x_1$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Ableitung und Vorzeichen:** Als Summe zweier auf $\\mathbb{R}$ differenzierbarer Funktionen ist $f$ nach **Satz 7.3** überall differenzierbar mit $$f'(x) = 1 + e^x.$$ Da $e^x > 0$ für alle $x \\in \\mathbb{R}$ gilt, folgt $f'(x) = 1 + e^x > 1 > 0$ für alle $x \\in \\mathbb{R}$.\n2. **Strenge Monotonie:** Seien $x_1, x_2 \\in \\mathbb{R}$ mit $x_1 < x_2$. Nach dem **Mittelwertsatz (Satz 7.9)** existiert ein $\\xi \\in (x_1; x_2)$ mit $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ also $f(x_1) < f(x_2)$. Somit ist $f$ streng monoton wachsend auf $\\mathbb{R}$ (vgl. **Prop. 7.13**).\n3. **Injektivität:** Seien $x_1, x_2 \\in \\mathbb{R}$ mit $x_1 \\ne x_2$. Ist $x_1 < x_2$, so gilt $f(x_1) < f(x_2)$; ist $x_2 < x_1$, so gilt $f(x_2) < f(x_1)$. In beiden Fällen ist $f(x_1) \\ne f(x_2)$, also ist $f$ injektiv. $\\square$",
+        "en": "1. **Derivative and sign:** As the sum of two differentiable functions on $\\mathbb{R}$, $f$ is differentiable everywhere by **Thm. 7.3** with $f'(x) = 1 + e^x$. Since $e^x > 0$ for all $x \\in \\mathbb{R}$, we have $f'(x) = 1 + e^x > 1 > 0$ for all $x \\in \\mathbb{R}$.\n2. **Strict monotonicity:** Let $x_1 < x_2$ in $\\mathbb{R}$. By the **Mean Value Theorem (Thm. 7.9)**, there exists $\\xi \\in (x_1; x_2)$ such that $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ hence $f(x_1) < f(x_2)$. Thus $f$ is strictly increasing on $\\mathbb{R}$ (cf. **Prop. 7.13**).\n3. **Injectivity:** If $x_1 \\ne x_2$, then either $x_1 < x_2$ (giving $f(x_1) < f(x_2)$) or $x_2 < x_1$ (giving $f(x_2) < f(x_1)$). In either case $f(x_1) \\ne f(x_2)$, so $f$ is injective. $\\square$",
+        "fr": "1. **Dérivée et signe :** Comme somme de fonctions dérivables sur $\\mathbb{R}$, $f$ est dérivable partout (**Thm. 7.3**) avec $f'(x) = 1 + e^x$. Comme $e^x > 0$ pour tout $x \\in \\mathbb{R}$, on a $f'(x) = 1 + e^x > 1 > 0$.\n2. **Stricte monotonie :** Pour tous $x_1 < x_2$, le **théorème des accroissements finis (Thm. 7.9)** fournit $\\xi \\in (x_1; x_2)$ tel que $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ d’où $f(x_1) < f(x_2)$ (cf. **Prop. 7.13**).\n3. **Injectivité :** Si $x_1 \\ne x_2$, alors $x_1 < x_2 \\implies f(x_1) < f(x_2)$ et $x_2 < x_1 \\implies f(x_2) < f(x_1)$, donc $f(x_1) \\ne f(x_2)$. Ainsi $f$ est injective. $\\square$",
+        "it": "1. **Derivata e segno:** In quanto somma di due funzioni derivabili su $\\mathbb{R}$, $f$ è ovunque derivabile per il **Teorema 7.3** con $$f'(x) = 1 + e^x.$$ Poiché $e^x > 0$ per ogni $x \\in \\mathbb{R}$, segue $f'(x) = 1 + e^x > 1 > 0$ per ogni $x \\in \\mathbb{R}$.\n2. **Stretta monotonia:** Siano $x_1, x_2 \\in \\mathbb{R}$ con $x_1 < x_2$. Per il **Teorema del valor medio (Teorema 7.9)** esiste un $\\xi \\in (x_1; x_2)$ tale che $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ quindi $f(x_1) < f(x_2)$. Pertanto $f$ è strettamente crescente su $\\mathbb{R}$ (cfr. **Prop. 7.13**).\n3. **Iniettività:** Siano $x_1, x_2 \\in \\mathbb{R}$ con $x_1 \\ne x_2$. Se $x_1 < x_2$, allora $f(x_1) < f(x_2)$; se $x_2 < x_1$, allora $f(x_2) < f(x_1)$. In entrambi i casi $f(x_1) \\ne f(x_2)$, dunque $f$ è iniettiva. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.ExpDeriv\nimport Mathlib.Analysis.Calculus.MeanValue\n\n/-- Analysis 1 Exercise `ana_ex_7_8`:\n    For `f(x) = x + exp(x)`, we have `f'(x) = 1 + exp(x) > 0` for all `x ∈ ℝ`,\n    `f` is strictly increasing on `ℝ`, and hence `f` is injective. -/\ntheorem ana_ex_7_8 :\n    let f : ℝ → ℝ := fun x => x + Real.exp x\n    (∀ x : ℝ, HasDerivAt f (1 + Real.exp x) x ∧ 0 < 1 + Real.exp x) ∧\n    StrictMono f ∧ Function.Injective f := by\n  intro f\n  have hderiv : ∀ x : ℝ, HasDerivAt f (1 + Real.exp x) x := fun x =>\n    (hasDerivAt_id x).add (Real.hasDerivAt_exp x)\n  have hpos : ∀ x : ℝ, 0 < 1 + Real.exp x := fun x => by\n    linarith [Real.exp_pos x]\n  have hmono : StrictMono f := by\n    apply strictMono_of_deriv_pos\n    intro x\n    rw [(hderiv x).deriv]\n    exact hpos x\n  exact ⟨fun x => ⟨hderiv x, hpos x⟩, hmono, hmono.injective⟩",
+        "verifiedAt": "2026-11-25T00:53:06Z"
+      }
+    },
+    {
+      "id": "ana_ex_7_9",
+      "stageId": "ana_stage_7",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_taylor",
+        "ana_thm_mvt",
+        "ana_thm_7_12"
+      ],
+      "title": {
+        "de": "Taylor-/Mittelwertsatz-Schranke zweiter Ordnung für $e^x$",
+        "en": "Second-Order Taylor/MVT Lower Bound for $e^x$",
+        "fr": "Minoration d’ordre $2$ de $e^x$ par Taylor ou accroissements finis",
+        "it": "Stima del secondo ordine tramite Taylor / Teorema del valor medio per $e^x$"
+      },
+      "prompt": {
+        "de": "Beweise mithilfe des Mittelwertsatzes (bzw. Monotoniekriteriums) oder des Satzes von Taylor, dass für alle $x \\ge 0$ gilt: $$e^x \\ge 1 + x + \\frac{x^2}{2}.$$",
+        "en": "Prove using the Mean Value Theorem (monotonicity criterion) or Taylor’s theorem that for all $x \\ge 0$: $$e^x \\ge 1 + x + \\frac{x^2}{2}.$$",
+        "fr": "Montrer à l’aide du théorème des accroissements finis (critère de monotonie) ou de la formule de Taylor que pour tout $x \\ge 0$ : $$e^x \\ge 1 + x + \\frac{x^2}{2}.$$",
+        "it": "Dimostra mediante il Teorema del valor medio (risp. il criterio di monotonia) oppure il Teorema di Taylor che per ogni $x \\ge 0$ vale: $$e^x \\ge 1 + x + \\frac{x^2}{2}.$$"
+      },
+      "hints": [
+        {
+          "de": "Definiere die Hilfsfunktion $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ auf $[0; \\infty)$ und berechne $g(0)$, $g'(x)$ und $g''(x)$ (oder entwickle $e^x$ um $a = 0$ mit Satz 7.25 für $m = 3$).",
+          "en": "Define the auxiliary function $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ on $[0; \\infty)$ and compute $g(0)$, $g'(x)$, and $g''(x)$ (or expand $e^x$ around $a = 0$ via Thm. 7.25 with $m = 3$).",
+          "fr": "Posez $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ sur $[0; \\infty)$ et calculez $g(0)$, $g'(x)$ et $g''(x)$ (ou appliquez la formule de Taylor, Thm. 7.25, en $a = 0$ avec $m = 3$).",
+          "it": "Definisci la funzione ausiliaria $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ su $[0; \\infty)$ e calcola $g(0)$, $g'(x)$ e $g''(x)$ (oppure sviluppa $e^x$ attorno ad $a = 0$ con il Teorema 7.25 per $m = 3$)."
+        },
+        {
+          "de": "Zeige zuerst $g'(x) = e^x - 1 - x \\ge 0$ für $x \\ge 0$ (über $g''(x) = e^x - 1 \\ge 0$ und $g'(0) = 0$) und schliesse anschliessend mit dem Monotoniekriterium (Prop. 7.12) auf $g(x) \\ge g(0) = 0$.",
+          "en": "First show $g'(x) = e^x - 1 - x \\ge 0$ for $x \\ge 0$ (using $g''(x) = e^x - 1 \\ge 0$ and $g'(0) = 0$), then apply the monotonicity criterion (Prop. 7.12) again to conclude $g(x) \\ge g(0) = 0$.",
+          "fr": "Montrez d’abord $g'(x) = e^x - 1 - x \\ge 0$ pour $x \\ge 0$ (via $g''(x) = e^x - 1 \\ge 0$ et $g'(0) = 0$), puis appliquez de nouveau le critère de monotonie (Prop. 7.12) pour conclure $g(x) \\ge g(0) = 0$.",
+          "it": "Mostra dapprima $g'(x) = e^x - 1 - x \\ge 0$ per $x \\ge 0$ (tramite $g''(x) = e^x - 1 \\ge 0$ e $g'(0) = 0$) e concludi successivamente con il criterio di monotonia (Prop. 7.12) che $g(x) \\ge g(0) = 0$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Hilfsfunktion und Ableitungen:** Definiere $g : [0; \\infty) \\to \\mathbb{R}$ durch $g(x) := e^x - 1 - x - \\frac{x^2}{2}$. Dann ist $g$ beliebig oft differenzierbar mit $g(0) = 0$, $g'(x) = e^x - 1 - x$ (also $g'(0) = 0$) und $g''(x) = e^x - 1$.\n2. **Erster Monotonieschritt:** Für alle $t \\ge 0$ gilt $e^t \\ge e^0 = 1$, also $g''(t) = e^t - 1 \\ge 0$. Nach dem **Monotoniekriterium (Prop. 7.12 / Satz 7.9)** ist $g'$ auf $[0; \\infty)$ monoton wachsend, sodass $g'(t) \\ge g'(0) = 0$ für alle $t \\ge 0$.\n3. **Zweiter Monotonieschritt:** Wegen $g'(t) \\ge 0$ auf $[0; \\infty)$ ist nach **Prop. 7.12** auch $g$ selbst monoton wachsend auf $[0; \\infty)$, also $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Alternative via Taylor, Satz 7.25 mit $m = 3$ um $a = 0$: Für $x > 0$ existiert $\\xi \\in (0; x)$ mit $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$, und für $x = 0$ gilt Gleichheit.)* $\\square$",
+        "en": "1. **Auxiliary function and derivatives:** Define $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ on $[0; \\infty)$. Then $g(0) = 0$, $g'(x) = e^x - 1 - x$ with $g'(0) = 0$, and $g''(x) = e^x - 1$.\n2. **First monotonicity step:** For all $t \\ge 0$, $e^t \\ge 1$, so $g''(t) = e^t - 1 \\ge 0$. By the **monotonicity criterion (Prop. 7.12 / Thm. 7.9)**, $g'$ is increasing on $[0; \\infty)$, hence $g'(t) \\ge g'(0) = 0$ for all $t \\ge 0$.\n3. **Second monotonicity step:** Applying **Prop. 7.12** once more to $g' \\ge 0$ shows $g$ is increasing on $[0; \\infty)$, yielding $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Alternative via Taylor’s theorem, Thm. 7.25 with $m = 3$ at $a = 0$: for $x > 0$ there is $\\xi \\in (0; x)$ with $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$, and $x = 0$ holds with equality.)* $\\square$",
+        "fr": "1. **Fonction auxiliaire et dérivées :** Posons $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ sur $[0; \\infty)$. On a $g(0) = 0$, $g'(x) = e^x - 1 - x$ avec $g'(0) = 0$, et $g''(x) = e^x - 1$.\n2. **Première étape de monotonie :** Pour tout $t \\ge 0$, $e^t \\ge 1$, donc $g''(t) \\ge 0$. Par le **critère de monotonie (Prop. 7.12 / Thm. 7.9)**, $g'$ est croissante sur $[0; \\infty)$, d’où $g'(t) \\ge g'(0) = 0$.\n3. **Seconde étape de monotonie :** Par une nouvelle application de la **Prop. 7.12**, $g$ est croissante sur $[0; \\infty)$, donc $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Variante via Taylor, Thm. 7.25 avec $m = 3$ en $0$ : pour $x > 0$, il existe $\\xi \\in (0; x)$ tel que $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$.)* $\\square$",
+        "it": "1. **Funzione ausiliaria e derivate:** Definisci $g : [0; \\infty) \\to \\mathbb{R}$ tramite $g(x) := e^x - 1 - x - \\frac{x^2}{2}$. Allora $g$ è derivabile infinite volte con $g(0) = 0$, $g'(x) = e^x - 1 - x$ (quindi $g'(0) = 0$) e $g''(x) = e^x - 1$.\n2. **Primo passo di monotonia:** Per ogni $t \\ge 0$ vale $e^t \\ge e^0 = 1$, quindi $g''(t) = e^t - 1 \\ge 0$. Per il **criterio di monotonia (Prop. 7.12 / Teorema 7.9)** $g'$ è crescente su $[0; \\infty)$, cosicché $g'(t) \\ge g'(0) = 0$ per ogni $t \\ge 0$.\n3. **Secondo passo di monotonia:** Poiché $g'(t) \\ge 0$ su $[0; \\infty)$, per la **Prop. 7.12** anche $g$ stessa è crescente su $[0; \\infty)$, dunque $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Alternativa tramite Taylor, Teorema 7.25 con $m = 3$ attorno ad $a = 0$: Per $x > 0$ esiste $\\xi \\in (0; x)$ tale che $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$, e per $x = 0$ vale l'uguaglianza.)* $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.ExpDeriv\nimport Mathlib.Analysis.Calculus.MeanValue\nimport Mathlib.Analysis.Calculus.Deriv.Pow\n\n/-- Analysis 1 Exercise `ana_ex_7_9`:\n    Second-order Taylor / MVT lower bound: for all `x ≥ 0`,\n    `exp(x) ≥ 1 + x + x^2 / 2`. -/\ntheorem ana_ex_7_9 :\n    ∀ x : ℝ, 0 ≤ x → 1 + x + x ^ 2 / 2 ≤ Real.exp x := by\n  intro x hx\n  let g : ℝ → ℝ := fun t => Real.exp t - (1 + t + t ^ 2 / 2)\n  have hg_deriv : ∀ t : ℝ, HasDerivAt g (Real.exp t - (1 + t)) t := by\n    intro t\n    have h1 : HasDerivAt (fun u : ℝ => Real.exp u) (Real.exp t) t := Real.hasDerivAt_exp t\n    have h2 : HasDerivAt (fun u : ℝ => 1 + u + u ^ 2 / 2) (1 + t) t := by\n      have hsq : HasDerivAt (fun u : ℝ => u ^ 2 / 2) t t := by\n        convert (hasDerivAt_pow 2 t).div_const (2 : ℝ) using 1\n        ring\n      simpa using ((hasDerivAt_const t (1 : ℝ)).add (hasDerivAt_id t)).add hsq\n    exact h1.sub h2\n  have hg_cont : ContinuousOn g (Set.Ici 0) :=\n    (continuous_iff_continuousAt.mpr fun t => (hg_deriv t).continuousAt).continuousOn\n  have hg_mono : MonotoneOn g (Set.Ici 0) := by\n    apply monotoneOn_of_deriv_nonneg (convex_Ici (0 : ℝ)) hg_cont\n    · intro t _\n      exact (hg_deriv t).differentiableAt.differentiableWithinAt\n    · intro t _\n      rw [(hg_deriv t).deriv]\n      linarith [Real.add_one_le_exp t]\n  have hle := hg_mono Set.left_mem_Ici hx hx\n  simp only [g, Real.exp_zero, zero_pow (by decide : 2 ≠ 0), zero_div, add_zero, sub_self] at hle\n  linarith",
+        "verifiedAt": "2026-11-25T00:55:12Z"
+      }
+    },
+    {
+      "id": "ana_gp_7_1",
+      "stageId": "ana_stage_7",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_mvt",
+        "ana_def_diff"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $|\\sin x - \\sin y| \\le |x - y|$ via Mittelwertsatz",
+        "en": "Guided Proof: $|\\sin x - \\sin y| \\le |x - y|$ via Mean Value Theorem",
+        "fr": "Preuve guidée : $|\\sin x - \\sin y| \\le |x - y|$ par le TAF",
+        "it": "Dimostrazione guidata: $|\\sin x - \\sin y| \\le |x - y|$ tramite il Teorema del valor medio"
+      },
+      "prompt": {
+        "de": "Beweise schrittweise mithilfe des Mittelwertsatzes, dass $|\\sin x - \\sin y| \\le |x - y|$ für alle $x, y \\in \\mathbb{R}$ gilt.",
+        "en": "Prove step by step using the Mean Value Theorem that $|\\sin x - \\sin y| \\le |x - y|$ for all $x, y \\in \\mathbb{R}$.",
+        "fr": "Démontrez à l'aide du théorème des accroissements finis que $|\\sin x - \\sin y| \\le |x - y|$ pour tous $x, y \\in \\mathbb{R}$.",
+        "it": "Dimostra passo dopo passo mediante il Teorema del valor medio che $|\\sin x - \\sin y| \\le |x - y|$ vale per tutti gli $x, y \\in \\mathbb{R}$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Hauptsatz der Differentialrechnung, der Differenzenquotienten mit Ableitungen verknüpft.",
+            "en": "Select the theorem linking difference quotients to derivatives.",
+            "fr": "Sélectionnez le théorème reliant taux d'accroissement et dérivée.",
+            "it": "Scegli il teorema fondamentale del calcolo differenziale che collega i rapporti incrementali alle derivate."
+          },
+          "poolCardIds": [
+            "ana_thm_mvt",
+            "ana_thm_7_7",
+            "ana_thm_7_14",
+            "ana_thm_7_24"
+          ],
+          "requiredCardIds": [
+            "ana_thm_mvt"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze den Mittelwertsatz für $f(t) = \\sin(t)$.",
+            "en": "Use the Mean Value Theorem for $f(t) = \\sin(t)$.",
+            "fr": "Utilisons le théorème des accroissements finis pour $f(t) = \\sin(t)$.",
+            "it": "Usa il Teorema del valor medio per $f(t) = \\sin(t)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Wende den Mittelwertsatz für $x < y$ auf $[x; y]$ an.",
+            "en": "Apply the Mean Value Theorem for $x < y$ on $[x; y]$.",
+            "fr": "Appliquez le TAF sur $[x; y]$ pour $x < y$.",
+            "it": "Applica il Teorema del valor medio per $x < y$ su $[x; y]$."
+          },
+          "template": {
+            "de": "Für $x = y$ ist die Aussage trivial. Für $x < y$ liefert der Mittelwertsatz ein $\\xi \\in (x; y)$ mit $\\sin y - \\sin x =$ {{b1}} $\\cdot (y - x)$.",
+            "en": "For $x = y$ it is trivial. For $x < y$, MVT yields $\\xi \\in (x; y)$ with $\\sin y - \\sin x =$ {{b1}} $\\cdot (y - x)$.",
+            "fr": "Pour $x < y$, le TAF donne $\\xi \\in (x; y)$ tel que $\\sin y - \\sin x =$ {{b1}} $\\cdot (y - x)$.",
+            "it": "Per $x = y$ l'affermazione è banale. Per $x < y$ il Teorema del valor medio fornisce un $\\xi \\in (x; y)$ tale che $\\sin y - \\sin x =$ {{b1}} $\\cdot (y - x)$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "f'(xi)",
+              "acceptedTokenIds": [
+                "t_cos"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_cos",
+              "label": {
+                "de": "$\\cos(\\xi)$",
+                "en": "$\\cos(\\xi)$",
+                "fr": "$\\cos(\\xi)$",
+                "it": "$\\cos(\\xi)$"
+              }
+            },
+            {
+              "id": "t_sin",
+              "label": {
+                "de": "$\\sin(\\xi)$",
+                "en": "$\\sin(\\xi)$",
+                "fr": "$\\sin(\\xi)$",
+                "it": "$\\sin(\\xi)$"
+              }
+            },
+            {
+              "id": "t_ncos",
+              "label": {
+                "de": "$-\\sin(\\xi)$",
+                "en": "$-\\sin(\\xi)$",
+                "fr": "$-\\sin(\\xi)$",
+                "it": "$-\\sin(\\xi)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Für $x < y$ liefert der Mittelwertsatz ein $\\xi \\in (x; y)$ mit $\\sin y - \\sin x = \\cos(\\xi)(y - x)$.",
+            "en": "For $x < y$, MVT gives $\\xi \\in (x; y)$ with $\\sin y - \\sin x = \\cos(\\xi)(y - x)$.",
+            "fr": "Pour $x < y$, le TAF donne $\\xi \\in (x; y)$ avec $\\sin y - \\sin x = \\cos(\\xi)(y - x)$.",
+            "it": "Per $x < y$ il Teorema del valor medio fornisce un $\\xi \\in (x; y)$ tale che $\\sin y - \\sin x = \\cos(\\xi)(y - x)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie schliessen wir die Abschätzung ab?",
+            "en": "How do we finish the estimate?",
+            "fr": "Comment terminer la majoration ?",
+            "it": "Come concludiamo la stima?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Wegen $|\\cos(\\xi)| \\le 1$ folgt $|\\sin y - \\sin x| = |\\cos(\\xi)|\\cdot|y - x| \\le |x - y|$ (analog für $y < x$).",
+                "en": "Since $|\\cos(\\xi)| \\le 1$, $|\\sin y - \\sin x| = |\\cos(\\xi)||y - x| \\le |x - y|$ (similarly for $y < x$).",
+                "fr": "Comme $|\\cos(\\xi)| \\le 1$, $|\\sin y - \\sin x| \\le |x - y|$ (de même pour $y < x$).",
+                "it": "Poiché $|\\cos(\\xi)| \\le 1$, segue $|\\sin y - \\sin x| = |\\cos(\\xi)|\\cdot|y - x| \\le |x - y|$ (analogamente per $y < x$)."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Wegen $\\cos(\\xi) \\ge 0$ gilt $\\sin y - \\sin x \\le y - x$.",
+                "en": "Since $\\cos(\\xi) \\ge 0$, $\\sin y - \\sin x \\le y - x$.",
+                "fr": "Comme $\\cos(\\xi) \\ge 0$, $\\sin y - \\sin x \\le y - x$.",
+                "it": "Poiché $\\cos(\\xi) \\ge 0$, vale $\\sin y - \\sin x \\le y - x$."
+              },
+              "feedback": {
+                "de": "$\\cos(\\xi)$ kann negativ sein! Wir brauchen den Betrag $|\\cos(\\xi)| \\le 1$.",
+                "en": "$\\cos(\\xi)$ can be negative! We need the absolute value $|\\cos(\\xi)| \\le 1$.",
+                "fr": "$\\cos(\\xi)$ peut être négatif : il faut $|\\cos(\\xi)| \\le 1$.",
+                "it": "$\\cos(\\xi)$ può essere negativo! Abbiamo bisogno del valore assoluto $|\\cos(\\xi)| \\le 1$."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Da $|\\cos(\\xi)| \\le 1$, folgt $|\\sin x - \\sin y| = |\\cos(\\xi)|\\cdot|x - y| \\le |x - y|$.",
+            "en": "Since $|\\cos(\\xi)| \\le 1$, $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$.",
+            "fr": "Comme $|\\cos(\\xi)| \\le 1$, $|\\sin x - \\sin y| \\le |x - y|$.",
+            "it": "Poiché $|\\cos(\\xi)| \\le 1$, segue $|\\sin x - \\sin y| = |\\cos(\\xi)|\\cdot|x - y| \\le |x - y|$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Verwende $(\\sin)' = \\cos$ und $|\\cos(\\xi)| \\le 1$.",
+          "en": "Use $(\\sin)' = \\cos$ and $|\\cos(\\xi)| \\le 1$.",
+          "fr": "Utilisez $(\\sin)' = \\cos$ et $|\\cos(\\xi)| \\le 1$.",
+          "it": "Usa $(\\sin)' = \\cos$ e $|\\cos(\\xi)| \\le 1$."
+        }
+      ],
+      "solution": {
+        "de": "Nach dem Mittelwertsatz existiert $\\xi$ zwischen $x$ und $y$ mit $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$.",
+        "en": "By MVT, $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$ for some $\\xi$ between $x$ and $y$.",
+        "fr": "Par le TAF, $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$.",
+        "it": "Per il Teorema del valor medio esiste $\\xi$ tra $x$ e $y$ tale che $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$."
+      }
+    },
+    {
+      "id": "ana_gp_7_2",
+      "stageId": "ana_stage_7",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_ivt",
+        "ana_thm_7_13",
+        "ana_thm_rolle"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Eindeutige Nullstelle von $x^5 + 3x + 1 = 0$ in $(-1; 0)$",
+        "en": "Guided Proof: Unique Root of $x^5 + 3x + 1 = 0$ in $(-1; 0)$",
+        "fr": "Preuve guidée : Racine unique de $x^5 + 3x + 1 = 0$ dans $(-1; 0)$",
+        "it": "Dimostrazione guidata: Unico zero di $x^5 + 3x + 1 = 0$ in $(-1; 0)$"
+      },
+      "prompt": {
+        "de": "Beweise schrittweise, dass $f(x) = x^5 + 3x + 1$ genau eine reelle Nullstelle besitzt und diese in $(-1; 0)$ liegt.",
+        "en": "Prove step by step that $f(x) = x^5 + 3x + 1$ has a unique real root and that it lies in $(-1; 0)$.",
+        "fr": "Démontrez que $f(x) = x^5 + 3x + 1$ possède une unique racine réelle, située dans $(-1; 0)$.",
+        "it": "Dimostra passo dopo passo che $f(x) = x^5 + 3x + 1$ possiede esattamente uno zero reale e che questo si trova in $(-1; 0)$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die Bausteine für Existenz (Vorzeichenwechsel) und Eindeutigkeit (strenge Monotonie).",
+            "en": "Select the building blocks for existence (sign change) and uniqueness (strict monotonicity).",
+            "fr": "Sélectionnez les outils pour l'existence et l'unicité.",
+            "it": "Scegli gli elementi per l'esistenza (cambio di segno) e l'unicità (stretta monotonia)."
+          },
+          "poolCardIds": [
+            "ana_thm_ivt",
+            "ana_thm_7_13",
+            "ana_thm_taylor",
+            "ana_thm_7_24"
+          ],
+          "requiredCardIds": [
+            "ana_thm_ivt",
+            "ana_thm_7_13"
+          ],
+          "canonicalProofLine": {
+            "de": "Existenz folgt über den Zwischenwertsatz, Eindeutigkeit über strenge Monotonie ($f' > 0$).",
+            "en": "Existence follows from IVT, uniqueness from strict monotonicity ($f' > 0$).",
+            "fr": "L'existence vient du TVI et l'unicité de la stricte monotonie ($f' > 0$).",
+            "it": "L'esistenza segue dal Teorema dei valori intermedi, l'unicità dalla stretta monotonia ($f' > 0$)."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Prüfe die Randwerte von $f(x) = x^5 + 3x + 1$ bei $-1$ und $0$.",
+            "en": "Check the endpoint values of $f(x) = x^5 + 3x + 1$ at $-1$ and $0$.",
+            "fr": "Évaluez $f(x) = x^5 + 3x + 1$ en $-1$ et $0$.",
+            "it": "Verifica i valori agli estremi di $f(x) = x^5 + 3x + 1$ in $-1$ e $0$."
+          },
+          "template": {
+            "de": "$f$ ist stetig mit $f(-1) =$ {{b1}} $< 0$ und $f(0) =$ {{b2}} $> 0$, also existiert nach dem Zwischenwertsatz ein $x_0 \\in (-1; 0)$ mit $f(x_0) = 0$.",
+            "en": "$f$ is continuous with $f(-1) =$ {{b1}} $< 0$ and $f(0) =$ {{b2}} $> 0$, so IVT yields $x_0 \\in (-1; 0)$ with $f(x_0) = 0$.",
+            "fr": "$f$ est continue avec $f(-1) =$ {{b1}} $< 0$ et $f(0) =$ {{b2}} $> 0$, donc le TVI donne $x_0 \\in (-1; 0)$.",
+            "it": "$f$ è continua con $f(-1) =$ {{b1}} $< 0$ e $f(0) =$ {{b2}} $> 0$, quindi per il Teorema dei valori intermedi esiste un $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$."
+          },
+          "inputMode": "freeform",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "f(-1)",
+              "acceptedExpressions": [
+                "-3"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "f(0)",
+              "acceptedExpressions": [
+                "1"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Existenz: $f$ ist stetig mit $f(-1) = -3 < 0 < 1 = f(0)$; der Zwischenwertsatz liefert $x_0 \\in (-1; 0)$ mit $f(x_0) = 0$.",
+            "en": "Existence: $f(-1) = -3 < 0 < 1 = f(0)$, so IVT yields $x_0 \\in (-1; 0)$ with $f(x_0) = 0$.",
+            "fr": "Existence : $f(-1) = -3 < 0 < 1 = f(0)$, donc le TVI donne $x_0 \\in (-1; 0)$.",
+            "it": "Esistenza: $f$ è continua con $f(-1) = -3 < 0 < 1 = f(0)$; il Teorema dei valori intermedi fornisce $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "unfold_def",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Berechne $f'(x)$ und begründe, warum $f$ auf ganz $\\mathbb{R}$ streng monoton wachsend ist.",
+            "en": "Compute $f'(x)$ and justify why $f$ is strictly increasing on all of $\\mathbb{R}$.",
+            "fr": "Calculez $f'(x)$ et justifiez pourquoi $f$ est strictement croissante sur $\\mathbb{R}$.",
+            "it": "Calcola $f'(x)$ e giustifica perché $f$ è strettamente crescente su tutto $\\mathbb{R}$."
+          },
+          "checklist": [
+            {
+              "de": "Du erhältst $f'(x) = 5x^4 + 3$.",
+              "en": "You compute $f'(x) = 5x^4 + 3$.",
+              "fr": "Vous obtenez $f'(x) = 5x^4 + 3$.",
+              "it": "Ottieni $f'(x) = 5x^4 + 3$."
+            },
+            {
+              "de": "Wegen $x^4 \\ge 0$ gilt $f'(x) \\ge 3 > 0$ für alle $x \\in \\mathbb{R}$, also ist $f$ streng monoton wachsend (injektiv).",
+              "en": "Since $x^4 \\ge 0$, $f'(x) \\ge 3 > 0$ everywhere, so $f$ is strictly increasing (injective).",
+              "fr": "Comme $x^4 \\ge 0$, $f'(x) \\ge 3 > 0$, donc $f$ est strictement croissante.",
+              "it": "Poiché $x^4 \\ge 0$, vale $f'(x) \\ge 3 > 0$ per ogni $x \\in \\mathbb{R}$, quindi $f$ è strettamente crescente (iniettiva)."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Eindeutigkeit: Für alle $x \\in \\mathbb{R}$ gilt $f'(x) = 5x^4 + 3 \\ge 3 > 0$. Damit ist $f$ streng monoton wachsend und injektiv, sodass $x_0$ die einzige reelle Nullstelle ist.",
+            "en": "Uniqueness: $f'(x) = 5x^4 + 3 \\ge 3 > 0$ on $\\mathbb{R}$, so $f$ is strictly increasing (injective) and $x_0$ is the unique real root.",
+            "fr": "Unicité : $f'(x) = 5x^4 + 3 \\ge 3 > 0$ sur $\\mathbb{R}$, donc $f$ est injective et $x_0$ est l'unique racine réelle.",
+            "it": "Unicità: per ogni $x \\in \\mathbb{R}$ vale $f'(x) = 5x^4 + 3 \\ge 3 > 0$. Pertanto $f$ è strettamente crescente e iniettiva, sicché $x_0$ è l'unico zero reale."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Kombiniere Vorzeichenwechsel auf $[-1; 0]$ mit $f'(x) = 5x^4 + 3 > 0$.",
+          "en": "Combine the sign change on $[-1; 0]$ with $f'(x) = 5x^4 + 3 > 0$.",
+          "fr": "Combinez le changement de signe sur $[-1; 0]$ avec $f'(x) = 5x^4 + 3 > 0$.",
+          "it": "Combina il cambio di segno su $[-1; 0]$ con $f'(x) = 5x^4 + 3 > 0$."
+        }
+      ],
+      "solution": {
+        "de": "$f(-1) = -3 < 0 < 1 = f(0)$ liefert per Zwischenwertsatz eine Nullstelle in $(-1; 0)$, und $f'(x) = 5x^4 + 3 > 0$ sichert die Eindeutigkeit auf ganz $\\mathbb{R}$.",
+        "en": "$f(-1) = -3 < 0 < 1 = f(0)$ gives a root in $(-1; 0)$ by IVT, while $f'(x) = 5x^4 + 3 > 0$ guarantees uniqueness on $\\mathbb{R}$.",
+        "fr": "$f(-1)=-3<0<1=f(0)$ donne l'existence par le TVI et $f'(x)=5x^4+3>0$ donne l'unicité.",
+        "it": "$f(-1) = -3 < 0 < 1 = f(0)$ fornisce, per il Teorema dei valori intermedi, uno zero in $(-1; 0)$, e $f'(x) = 5x^4 + 3 > 0$ ne garantisce l'unicità su tutto $\\mathbb{R}$."
+      }
+    },
+    {
+      "id": "ana_gp_7_3",
+      "stageId": "ana_stage_7",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_mvt",
+        "ana_thm_7_13"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $f' > 0 \\implies f$ streng monoton wachsend",
+        "en": "Guided proof: $f' > 0 \\implies f$ strictly increasing",
+        "fr": "Preuve guidée : $f' > 0 \\implies f$ strictement croissante",
+        "it": "Dimostrazione guidata: $f' > 0 \\implies f$ strettamente crescente"
+      },
+      "prompt": {
+        "de": "Sei $f : (a; b) \\to \\mathbb{R}$ differenzierbar mit $f'(x) > 0$ für alle $x \\in (a; b)$. Zeige mit dem Mittelwertsatz, dass $f$ streng monoton wachsend ist.",
+        "en": "Let $f : (a; b) \\to \\mathbb{R}$ be differentiable with $f'(x) > 0$ for all $x \\in (a; b)$. Show using the Mean Value Theorem that $f$ is strictly increasing.",
+        "fr": "Soit $f : (a; b) \\to \\mathbb{R}$ dérivable telle que $f'(x) > 0$ pour tout $x \\in (a; b)$. Montrer à l'aide du théorème des accroissements finis que $f$ est strictement croissante.",
+        "it": "Sia $f : (a; b) \\to \\mathbb{R}$ derivabile con $f'(x) > 0$ per ogni $x \\in (a; b)$. Mostra, mediante il Teorema del valor medio, che $f$ è strettamente crescente."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Welcher zentrale Satz verbindet den Differenzenquotienten $\\frac{f(y)-f(x)}{y-x}$ mit der Ableitung $f'(\\xi)$?",
+            "en": "Which central theorem relates the difference quotient $\\frac{f(y)-f(x)}{y-x}$ to the derivative $f'(\\xi)$?",
+            "fr": "Quel théorème central relie le taux d'accroissement $\\frac{f(y)-f(x)}{y-x}$ à la dérivée $f'(\\xi)$ ?",
+            "it": "Quale teorema fondamentale collega il rapporto incrementale $\\frac{f(y)-f(x)}{y-x}$ alla derivata $f'(\\xi)$?"
+          },
+          "poolCardIds": [
+            "ana_thm_mvt",
+            "ana_thm_ivt",
+            "ana_thm_7_7",
+            "ana_thm_taylor"
+          ],
+          "requiredCardIds": [
+            "ana_thm_mvt"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir wenden den Mittelwertsatz der Differentialrechnung auf beliebige $x < y$ in $(a; b)$ an.",
+            "en": "We apply the Mean Value Theorem of differential calculus to arbitrary $x < y$ in $(a; b)$.",
+            "fr": "Nous appliquons le théorème des accroissements finis à deux points quelconques $x < y$ dans $(a; b)$.",
+            "it": "Applichiamo il Teorema del valor medio del calcolo differenziale a due punti arbitrari $x < y$ in $(a; b)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Seien $a < x < y < b$. Wende den Mittelwertsatz auf $[x; y]$ an.",
+            "en": "Let $a < x < y < b$. Apply the Mean Value Theorem on $[x; y]$.",
+            "fr": "Soient $a < x < y < b$. Appliquer le théorème des accroissements finis sur $[x; y]$.",
+            "it": "Siano $a < x < y < b$. Applica il Teorema del valor medio su $[x; y]$."
+          },
+          "template": {
+            "de": "Da $f$ auf $[x; y]$ stetig und auf $(x; y)$ differenzierbar ist, existiert $\\xi \\in (x; y)$ mit $f(y) - f(x) =$ {{b1}} $\\cdot (y - x)$. Wegen $f'(\\xi) > 0$ und $y - x > 0$ folgt $f(y) - f(x)$ {{b2}} $0$.",
+            "en": "Since $f$ is continuous on $[x; y]$ and differentiable on $(x; y)$, there exists $\\xi \\in (x; y)$ such that $f(y) - f(x) =$ {{b1}} $\\cdot (y - x)$. Because $f'(\\xi) > 0$ and $y - x > 0$, it follows that $f(y) - f(x)$ {{b2}} $0$.",
+            "fr": "Comme $f$ est continue sur $[x; y]$ et dérivable sur $(x; y)$, il existe $\\xi \\in (x; y)$ tel que $f(y) - f(x) =$ {{b1}} $\\cdot (y - x)$. Puisque $f'(\\xi) > 0$ et $y - x > 0$, il s'ensuit que $f(y) - f(x)$ {{b2}} $0$.",
+            "it": "Poiché $f$ è continua su $[x; y]$ e derivabile su $(x; y)$, esiste $\\xi \\in (x; y)$ tale che $f(y) - f(x) =$ {{b1}} $\\cdot (y - x)$. Poiché $f'(\\xi) > 0$ e $y - x > 0$, segue $f(y) - f(x)$ {{b2}} $0$."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$f'(\\xi)$",
+                "en": "$f'(\\xi)$",
+                "fr": "$f'(\\xi)$",
+                "it": "$f'(\\xi)$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$>$",
+                "en": "$>$",
+                "fr": "$>$",
+                "it": "$>$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$\\ge$",
+                "en": "$\\ge$",
+                "fr": "$\\ge$",
+                "it": "$\\ge$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$f'(x)$",
+                "en": "$f'(x)$",
+                "fr": "$f'(x)$",
+                "it": "$f'(x)$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es existiert $\\xi \\in (x; y)$ mit $f(y) - f(x) = f'(\\xi)(y - x) > 0$.",
+            "en": "There exists $\\xi \\in (x; y)$ such that $f(y) - f(x) = f'(\\xi)(y - x) > 0$.",
+            "fr": "Il existe $\\xi \\in (x; y)$ tel que $f(y) - f(x) = f'(\\xi)(y - x) > 0$.",
+            "it": "Esiste $\\xi \\in (x; y)$ tale che $f(y) - f(x) = f'(\\xi)(y - x) > 0$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Gilt umgekehrt: jede streng monoton wachsende differenzierbare Funktion hat $f'(x) > 0$ überall?",
+            "en": "Does the converse hold: every strictly increasing differentiable function satisfies $f'(x) > 0$ everywhere?",
+            "fr": "La réciproque est-elle vraie : toute fonction dérivable strictement croissante vérifie-t-elle $f'(x) > 0$ partout ?",
+            "it": "Vale il viceversa: ogni funzione derivabile strettamente crescente ha $f'(x) > 0$ ovunque?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Nein — z. B. ist $f(x) = x^3$ streng monoton wachsend, aber $f'(0) = 0$.",
+                "en": "No — for example, $f(x) = x^3$ is strictly increasing, yet $f'(0) = 0$.",
+                "fr": "Non — par exemple, $f(x) = x^3$ est strictement croissante, mais $f'(0) = 0$.",
+                "it": "No — per esempio $f(x) = x^3$ è strettamente crescente, ma $f'(0) = 0$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Ja, streng monoton und $f' > 0$ sind äquivalent.",
+                "en": "Yes, being strictly increasing and $f' > 0$ are equivalent.",
+                "fr": "Oui, être strictement croissante et $f' > 0$ sont équivalents.",
+                "it": "Sì, la stretta monotonia e $f' > 0$ sono equivalenti."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Nur auf abgeschlossenen Intervallen.",
+                "en": "Only on closed intervals.",
+                "fr": "Seulement sur des intervalles fermés.",
+                "it": "Solo su intervalli chiusi."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Somit gilt $f(x) < f(y)$ für alle $x < y$, also ist $f$ streng monoton wachsend (die Umkehrung gilt nicht wegen $x^3$ bei $0$).",
+            "en": "Thus $f(x) < f(y)$ for all $x < y$, so $f$ is strictly increasing (the converse does not hold because of $x^3$ at $0$).",
+            "fr": "Ainsi, $f(x) < f(y)$ pour tous $x < y$, donc $f$ est strictement croissante (la réciproque est fausse à cause de $x^3$ en $0$).",
+            "it": "Pertanto vale $f(x) < f(y)$ per ogni $x < y$, quindi $f$ è strettamente crescente (il viceversa non vale a causa di $x^3$ in $0$)."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Fixiere zwei Punkte $x < y$ im Intervall und wende den Mittelwertsatz auf $[x; y]$ an.",
+          "en": "Fix two points $x < y$ in the interval and apply the Mean Value Theorem on $[x; y]$.",
+          "fr": "Fixer deux points $x < y$ dans l'intervalle et appliquer le théorème des accroissements finis sur $[x; y]$.",
+          "it": "Fissa due punti $x < y$ nell'intervallo e applica il Teorema del valor medio su $[x; y]$."
+        }
+      ],
+      "solution": {
+        "de": "Für beliebige $x < y$ in $(a; b)$ liefert der Mittelwertsatz ein $\\xi \\in (x; y)$ mit $f(y) - f(x) = f'(\\xi)(y - x) > 0$, also $f(x) < f(y)$.",
+        "en": "For arbitrary $x < y$ in $(a; b)$, the Mean Value Theorem yields a $\\xi \\in (x; y)$ with $f(y) - f(x) = f'(\\xi)(y - x) > 0$, hence $f(x) < f(y)$.",
+        "fr": "Pour tous $x < y$ dans $(a; b)$, le théorème des accroissements finis fournit un $\\xi \\in (x; y)$ tel que $f(y) - f(x) = f'(\\xi)(y - x) > 0$, donc $f(x) < f(y)$.",
+        "it": "Per arbitrari $x < y$ in $(a; b)$, il Teorema del valor medio fornisce un $\\xi \\in (x; y)$ tale che $f(y) - f(x) = f'(\\xi)(y - x) > 0$, quindi $f(x) < f(y)$."
+      }
+    },
+    {
+      "id": "ana_ex_7_triage",
+      "stageId": "ana_stage_7",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_thm_7_28",
+        "ana_thm_7_7"
+      ],
+      "title": {
+        "de": "Prüfungs-Falle: $f'(x_0) = 0$ und $f''(x_0) = 0$",
+        "en": "Exam trap: $f'(x_0) = 0$ and $f''(x_0) = 0$",
+        "fr": "Piège d'examen : $f'(x_0) = 0$ et $f''(x_0) = 0$",
+        "it": "Trappola d'esame: $f'(x_0) = 0$ e $f''(x_0) = 0$"
+      },
+      "prompt": {
+        "de": "Wahr oder falsch? Wenn für eine zweimal differenzierbare Funktion $f'(x_0) = 0$ und $f''(x_0) = 0$ gilt, besitzt $f$ bei $x_0$ **kein** lokales Extremum.",
+        "en": "True or false? If $f'(x_0) = 0$ and $f''(x_0) = 0$ for a twice differentiable function, then $f$ has **no** local extremum at $x_0$.",
+        "fr": "Vrai ou faux ? Si, pour une fonction deux fois dérivable, on a $f'(x_0) = 0$ et $f''(x_0) = 0$, alors $f$ n'admet **aucun** extremum local en $x_0$.",
+        "it": "Vero o falso? Se per una funzione derivabile due volte vale $f'(x_0) = 0$ e $f''(x_0) = 0$, allora $f$ **non** ha un estremo locale in $x_0$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Prüfe $f(x) = x^4$ bei $x_0 = 0$!",
+          "en": "Check $f(x) = x^4$ at $x_0 = 0$!",
+          "fr": "Tester $f(x) = x^4$ en $x_0 = 0$ !",
+          "it": "Verifica $f(x) = x^4$ in $x_0 = 0$!"
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Bei $f(x) = x^4$ gilt $f'(0) = f''(0) = 0$, dennoch hat $f$ bei $x_0 = 0$ ein striktes globales Minimum! ($x^3$ hat dagegen einen Sattelpunkt.)",
+        "en": "**False.** For $f(x) = x^4$, we have $f'(0) = f''(0) = 0$, yet $f$ has a strict global minimum at $x_0 = 0$! (By contrast, $x^3$ has a saddle point.)",
+        "fr": "**Faux.** Pour $f(x) = x^4$, on a $f'(0) = f''(0) = 0$, pourtant $f$ admet un minimum global strict en $x_0 = 0$ ! (En revanche, $x^3$ présente un point d'inflexion à tangente horizontale.)",
+        "it": "**Falso.** Per $f(x) = x^4$ vale $f'(0) = f''(0) = 0$, eppure $f$ ha in $x_0 = 0$ un minimo globale stretto! ($x^3$ ha invece un punto di flesso a tangente orizzontale.)"
+      }
+    }
+  ]
+}

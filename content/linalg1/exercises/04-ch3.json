@@ -1,0 +1,1116 @@
+{
+  "exercises": [
+    {
+      "id": "la_ex_3_1",
+      "stageId": "la_stage_3",
+      "difficulty": "warmup",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_det_mult"
+      ],
+      "title": {
+        "de": "Skalierung der Determinante $\\det(cA)$",
+        "en": "Scaling a Determinant $\\det(cA)$",
+        "fr": "Homogénéité du déterminant $\\det(cA)$",
+        "it": "Riscalamento del determinante $\\det(cA)$"
+      },
+      "prompt": {
+        "de": "Sei $A \\in \\mathrm{M}_4(\\mathbb{R})$ mit $\\det(A) = 3$. Welchen Wert hat $\\det(-2 A^t)$?",
+        "en": "Let $A \\in \\mathrm{M}_4(\\mathbb{R})$ satisfy $\\det(A) = 3$. What is $\\det(-2 A^t)$?",
+        "fr": "Soit $A \\in \\mathrm{M}_4(\\mathbb{R})$ avec $\\det(A) = 3$. Que vaut $\\det(-2 A^t)$ ?",
+        "it": "Sia $A \\in \\mathrm{M}_4(\\mathbb{R})$ con $\\det(A) = 3$. Qual è il valore di $\\det(-2 A^t)$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$48$",
+            "en": "$48$",
+            "fr": "$48$",
+            "it": "$48$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$-6$",
+            "en": "$-6$",
+            "fr": "$-6$",
+            "it": "$-6$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$-48$",
+            "en": "$-48$",
+            "fr": "$-48$",
+            "it": "$-48$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$24$",
+            "en": "$24$",
+            "fr": "$24$",
+            "it": "$24$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Nutze $\\det(cM) = c^n \\det(M)$ und $\\det(A^t) = \\det(A)$ (Prop. 3.5).",
+          "en": "Use $\\det(cM) = c^n \\det(M)$ and $\\det(A^t) = \\det(A)$ (Prop. 3.5).",
+          "fr": "Utilisez $\\det(cM) = c^n \\det(M)$ et $\\det(A^t) = \\det(A)$ (Prop. 3.5).",
+          "it": "Usa $\\det(cM) = c^n \\det(M)$ e $\\det(A^t) = \\det(A)$ (Prop. 3.5)."
+        }
+      ],
+      "solution": {
+        "de": "Nach **Prop. 3.5** zieht sich der Faktor $-2$ aus jeder der $n = 4$ Zeilen heraus und Transponieren ändert die Determinante nicht: $$\\det(-2 A^t) = (-2)^4 \\det(A^t) = 16 \\cdot 3 = 48.$$",
+        "en": "By **Prop. 3.5**, $\\det(-2A^t) = (-2)^4 \\det(A^t) = 16 \\cdot 3 = 48$.",
+        "fr": "Par la **Prop. 3.5**, $\\det(-2A^t) = (-2)^4 \\det(A) = 16 \\cdot 3 = 48$.",
+        "it": "Per la **Prop. 3.5**, il fattore $-2$ si estrae da ciascuna delle $n = 4$ righe e la trasposizione non modifica il determinante: $$\\det(-2 A^t) = (-2)^4 \\det(A^t) = 16 \\cdot 3 = 48.$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.NormNum\n\ntheorem la_ex_3_1 (A : Matrix (Fin 4) (Fin 4) ℝ) (h : A.det = 3) :\n    ((-2 : ℝ) • A.transpose).det = 48 := by\n  rw [Matrix.det_smul, Matrix.det_transpose, Fintype.card_fin, h]\n  norm_num",
+        "verifiedAt": "2026-11-25T00:04:57Z"
+      }
+    },
+    {
+      "id": "la_ex_3_2",
+      "stageId": "la_stage_3",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_thm_3_9",
+        "la_thm_adjugate"
+      ],
+      "title": {
+        "de": "Invertierbarkeit über $\\mathbb{Z}$",
+        "en": "Invertibility over $\\mathbb{Z}$",
+        "fr": "Inversibilité sur $\\mathbb{Z}$",
+        "it": "Invertibilità su $\\mathbb{Z}$"
+      },
+      "prompt": {
+        "de": "Eine Matrix $A \\in \\mathrm{M}_n(\\mathbb{Z})$ liegt genau dann in $GL_n(\\mathbb{Z})$, wenn $\\det(A) \\in \\{-1, 1\\}$ gilt.",
+        "en": "A matrix $A \\in \\mathrm{M}_n(\\mathbb{Z})$ belongs to $GL_n(\\mathbb{Z})$ if and only if $\\det(A) \\in \\{-1, 1\\}$.",
+        "fr": "Une matrice $A \\in \\mathrm{M}_n(\\mathbb{Z})$ appartient à $GL_n(\\mathbb{Z})$ si et seulement si $\\det(A) \\in \\{-1, 1\\}$.",
+        "it": "Una matrice $A \\in \\mathrm{M}_n(\\mathbb{Z})$ appartiene a $GL_n(\\mathbb{Z})$ se e solo se $\\det(A) \\in \\{-1, 1\\}$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Was ist die Einheitengruppe $\\mathbb{Z}^\\times$ in Kor. 3.9?",
+          "en": "What is the unit group $\\mathbb{Z}^\\times$ in Cor. 3.9?",
+          "fr": "Quel est le groupe des unités $\\mathbb{Z}^\\times$ dans le Cor. 3.9 ?",
+          "it": "Qual è il gruppo delle unità $\\mathbb{Z}^\\times$ nel Cor. 3.9?"
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Nach **Kor. 3.9** gilt $A \\in GL_n(R) \\iff \\det(A) \\in R^\\times$ für jeden kommutativen Ring $R$ mit Eins (da $A^{-1} = \\det(A)^{-1} A^\\#$ via Kor. 3.8). Für $R = \\mathbb{Z}$ ist $\\mathbb{Z}^\\times = \\{-1, 1\\}$.",
+        "en": "**True.** By **Cor. 3.9**, $A \\in GL_n(R) \\iff \\det(A) \\in R^\\times$ (with $A^{-1} = \\det(A)^{-1} A^\\#$ via Cor. 3.8), and $\\mathbb{Z}^\\times = \\{-1, 1\\}$.",
+        "fr": "**Vrai.** Par le **Cor. 3.9**, $A \\in GL_n(\\mathbb{Z}) \\iff \\det(A) \\in \\mathbb{Z}^\\times = \\{-1, 1\\}$.",
+        "it": "**Vero.** Per il **Cor. 3.9** vale $A \\in GL_n(R) \\iff \\det(A) \\in R^\\times$ per ogni anello commutativo $R$ con unità (poiché $A^{-1} = \\det(A)^{-1} A^\\#$ tramite il Cor. 3.8). Per $R = \\mathbb{Z}$ si ha $\\mathbb{Z}^\\times = \\{-1, 1\\}$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_2 {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) :\n    IsUnit A ↔ A.det ∈ ({-1, 1} : Set ℤ) := by\n  rw [Matrix.isUnit_iff_isUnit_det, Int.isUnit_iff, Set.mem_insert_iff, Set.mem_singleton_iff,\n    or_comm]",
+        "verifiedAt": "2026-11-25T00:03:33Z"
+      }
+    },
+    {
+      "id": "la_ex_3_3",
+      "stageId": "la_stage_3",
+      "difficulty": "standard",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_vandermonde"
+      ],
+      "title": {
+        "de": "Vandermonde-Determinante & Polynominterpolation",
+        "en": "Vandermonde Determinant & Polynomial Interpolation",
+        "fr": "Déterminant de Vandermonde & interpolation",
+        "it": "Determinante di Vandermonde e interpolazione polinomiale"
+      },
+      "prompt": {
+        "de": "Berechne die Determinante $$D := \\det \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 4 \\\\ 1 & 3 & 9 \\end{pmatrix}$$ und erkläre, warum es zu $n$ paarweise verschiedenen Stützstellen $x_1, \\dots, x_n \\in K$ und beliebigen Werten $y_1, \\dots, y_n \\in K$ ein eindeutiges Polynom $p \\in K[T]$ vom Grad $< n$ mit $p(x_i) = y_i$ gibt.",
+        "en": "Compute $$D := \\det \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 4 \\\\ 1 & 3 & 9 \\end{pmatrix}$$ and explain why for any $n$ distinct nodes $x_1, \\dots, x_n \\in K$ and values $y_1, \\dots, y_n \\in K$ there is a unique polynomial $p \\in K[T]$ of degree $< n$ with $p(x_i) = y_i$.",
+        "fr": "Calculer $$D := \\det \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 4 \\\\ 1 & 3 & 9 \\end{pmatrix}$$ et expliquer l’unicité du polynôme d’interpolation de degré $< n$.",
+        "it": "Calcola il determinante $$D := \\det \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 4 \\\\ 1 & 3 & 9 \\end{pmatrix}$$ e spiega perché, dati $n$ nodi a due a due distinti $x_1, \\dots, x_n \\in K$ e valori arbitrari $y_1, \\dots, y_n \\in K$, esiste un unico polinomio $p \\in K[T]$ di grado $< n$ tale che $p(x_i) = y_i$."
+      },
+      "hints": [
+        {
+          "de": "Wende Prop. 3.10 (Vandermonde) auf $x_1 = 1, x_2 = 2, x_3 = 3$ an.",
+          "en": "Apply Prop. 3.10 (Vandermonde) to $x_1 = 1, x_2 = 2, x_3 = 3$.",
+          "fr": "Appliquez la Prop. 3.10 (Vandermonde) avec $x_1=1, x_2=2, x_3=3$.",
+          "it": "Applica la Prop. 3.10 (Vandermonde) a $x_1 = 1, x_2 = 2, x_3 = 3$."
+        }
+      ],
+      "solution": {
+        "de": "1. Nach **Prop. 3.10** ist $D = (2 - 1)(3 - 1)(3 - 2) = 1 \\cdot 2 \\cdot 1 = 2$.\n2. Die Bedingungen $p(x_i) = \\sum_{j=0}^{n-1} c_j x_i^j = y_i$ bilden ein $n\\times n$-LGS mit der Vandermonde-Matrix $V(x_1, \\dots, x_n)$. Da $x_i \\ne x_j$ für $i \\ne j$, ist $\\det(V) = \\prod_{1\\le i < j \\le n}(x_j - x_i) \\ne 0$, also ist $V \\in GL_n(K)$ und der Koeffizientenvektor $(c_0, \\dots, c_{n-1})$ eindeutig bestimmt. $\\square$",
+        "en": "1. By **Prop. 3.10**, $D = (2-1)(3-1)(3-2) = 2$.\n2. $p(x_i) = y_i$ is a linear system with Vandermonde matrix $V$; since the $x_i$ are distinct, $\\det(V) = \\prod_{i<j}(x_j - x_i) \\ne 0$, so $V \\in GL_n(K)$ yields a unique solution. $\\square$",
+        "fr": "1. $D = (2-1)(3-1)(3-2) = 2$ (**Prop. 3.10**).\n2. Les $x_i$ étant distincts, $\\det(V) \\ne 0$, donc le système linéaire des coefficients de $p$ a une unique solution. $\\square$",
+        "it": "1. Per la **Prop. 3.10** si ha $D = (2 - 1)(3 - 1)(3 - 2) = 1 \\cdot 2 \\cdot 1 = 2$.\n2. Le condizioni $p(x_i) = \\sum_{j=0}^{n-1} c_j x_i^j = y_i$ formano un sistema lineare $n\\times n$ con la matrice di Vandermonde $V(x_1, \\dots, x_n)$. Poiché $x_i \\ne x_j$ per $i \\ne j$, si ha $\\det(V) = \\prod_{1\\le i < j \\le n}(x_j - x_i) \\ne 0$, quindi $V \\in GL_n(K)$ e il vettore dei coefficienti $(c_0, \\dots, c_{n-1})$ è univocamente determinato. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.LinearAlgebra.Lagrange\nimport Mathlib.Tactic.NormNum\n\ntheorem la_ex_3_3 :\n    (!![(1 : ℤ), 1, 1; 1, 2, 4; 1, 3, 9]).det = 2 ∧\n    (∀ {K : Type*} [Field K] {n : ℕ} (x y : Fin n → K),\n      Function.Injective x →\n      ∃! p : Polynomial K, p.degree < n ∧ ∀ i, p.eval (x i) = y i) := by\n  constructor\n  · rw [Matrix.det_fin_three]\n    norm_num\n  · intro K _ n x y hxj\n    refine ⟨Lagrange.interpolate Finset.univ x y, ⟨?_, ?_⟩, ?_⟩\n    · simpa [Finset.card_univ, Fintype.card_fin] using\n        Lagrange.degree_interpolate_lt y (s := Finset.univ) (fun a _ b _ h => hxj h)\n    · intro i\n      exact Lagrange.eval_interpolate_at_node y (fun a _ b _ h => hxj h) (Finset.mem_univ i)\n    · rintro p ⟨hdeg, heval⟩\n      have hp := Lagrange.eq_interpolate (s := Finset.univ) (f := p)\n        (fun a _ b _ h => hxj h)\n        (by simpa [Finset.card_univ, Fintype.card_fin] using hdeg)\n      rw [hp]\n      congr 1\n      ext i\n      exact heval i",
+        "verifiedAt": "2026-11-25T00:06:39Z"
+      }
+    },
+    {
+      "id": "la_ex_3_4",
+      "stageId": "la_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_adjugate",
+        "la_thm_det_mult"
+      ],
+      "title": {
+        "de": "Determinante der komplementären Matrix $\\det(A^\\#)$",
+        "en": "Determinant of the Complementary Matrix $\\det(A^\\#)$",
+        "fr": "Déterminant de la comatrice transposée $\\det(A^\\#)$",
+        "it": "Determinante della matrice aggiunta classica $\\det(A^\\#)$"
+      },
+      "prompt": {
+        "de": "Sei $A \\in \\mathrm{M}_n(K)$ ($n \\ge 2$) über einem Körper $K$. Beweise, dass $$\\det(A^\\#) = \\det(A)^{n-1}$$ gilt (behandle sowohl den Fall $\\det(A) \\ne 0$ als auch $\\det(A) = 0$!).",
+        "en": "Let $A \\in \\mathrm{M}_n(K)$ ($n \\ge 2$) over a field $K$. Prove that $$\\det(A^\\#) = \\det(A)^{n-1}$$ (covering both $\\det(A) \\ne 0$ and $\\det(A) = 0$!).",
+        "fr": "Soit $A \\in \\mathrm{M}_n(K)$ ($n \\ge 2$). Montrer que $$\\det(A^\\#) = \\det(A)^{n-1}$$ (en traitant les cas $\\det(A) \\ne 0$ et $\\det(A) = 0$).",
+        "it": "Sia $A \\in \\mathrm{M}_n(K)$ ($n \\ge 2$) su un campo $K$. Dimostra che vale $$\\det(A^\\#) = \\det(A)^{n-1}$$ (tratta sia il caso $\\det(A) \\ne 0$ sia il caso $\\det(A) = 0$!)."
+      },
+      "hints": [
+        {
+          "de": "Wende $\\det$ auf $A A^\\# = \\det(A) E_n$ (Kor. 3.8) an. Falls $\\det(A) = 0$, schliesse aus $A A^\\# = 0$, dass $A^\\#$ nicht invertierbar sein kann (sonst wäre $A = 0$ und $A^\\# = 0$).",
+          "en": "Take $\\det$ of $A A^\\# = \\det(A) E_n$ (Cor. 3.8). If $\\det(A) = 0$, show $A^\\#$ cannot be invertible (otherwise $A A^\\# = 0 \\implies A = 0 \\implies A^\\# = 0$).",
+          "fr": "Prenez le déterminant de $A A^\\# = \\det(A) E_n$ (Cor. 3.8). Si $\\det(A) = 0$, montrez que $A^\\#$ ne peut être inversible.",
+          "it": "Applica $\\det$ a $A A^\\# = \\det(A) E_n$ (Cor. 3.8). Se $\\det(A) = 0$, deduci da $A A^\\# = 0$ che $A^\\#$ non può essere invertibile (altrimenti si avrebbe $A = 0$ e $A^\\# = 0$)."
+        }
+      ],
+      "solution": {
+        "de": "Nach **Kor. 3.8** gilt $A A^\\# = \\det(A) E_n$.\n1. **Fall $\\det(A) \\ne 0$:** Mit **Prop. 3.5** folgt $\\det(A) \\det(A^\\#) = \\det(\\det(A) E_n) = \\det(A)^n$. Kürzen durch $\\det(A) \\ne 0$ ergibt $\\det(A^\\#) = \\det(A)^{n-1}$.\n2. **Fall $\\det(A) = 0$:** Wäre $\\det(A^\\#) \\ne 0$, so wäre $A^\\# \\in GL_n(K)$ und $A A^\\# = 0$ erzwänge $A = 0$. Dann wäre aber $A^\\# = 0$ (wegen $n \\ge 2$) — Widerspruch! Also ist $\\det(A^\\#) = 0 = 0^{n-1}$. $\\square$",
+        "en": "By **Cor. 3.8**, $AA^\\# = \\det(A)E_n$.\n1. If $\\det(A) \\ne 0$, **Prop. 3.5** gives $\\det(A)\\det(A^\\#) = \\det(A)^n \\implies \\det(A^\\#) = \\det(A)^{n-1}$.\n2. If $\\det(A) = 0$, $A^\\#$ cannot be invertible (else $AA^\\#=0 \\implies A=0 \\implies A^\\#=0$, contradiction since $n \\ge 2$), so $\\det(A^\\#) = 0 = 0^{n-1}$. $\\square$",
+        "fr": "1. Si $\\det(A) \\ne 0$, $\\det(A)\\det(A^\\#) = \\det(A)^n$ donne $\\det(A^\\#) = \\det(A)^{n-1}$.\n2. Si $\\det(A) = 0$, $A^\\#$ n’est pas inversible (sinon $A=0$, donc $A^\\#=0$), d’où $\\det(A^\\#) = 0$. $\\square$",
+        "it": "Per il **Cor. 3.8** vale $A A^\\# = \\det(A) E_n$.\n1. **Caso $\\det(A) \\ne 0$:** Dalla **Prop. 3.5** segue $\\det(A) \\det(A^\\#) = \\det(\\det(A) E_n) = \\det(A)^n$. Semplificando per $\\det(A) \\ne 0$ si ottiene $\\det(A^\\#) = \\det(A)^{n-1}$.\n2. **Caso $\\det(A) = 0$:** Se fosse $\\det(A^\\#) \\ne 0$, allora $A^\\# \\in GL_n(K)$ e $A A^\\# = 0$ implicherebbe $A = 0$. Ma allora si avrebbe $A^\\# = 0$ (poiché $n \\ge 2$) — contraddizione! Dunque $\\det(A^\\#) = 0 = 0^{n-1}$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Adjugate\nimport Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_4 {K : Type*} [Field K] {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) K) :\n    A.adjugate.det = A.det ^ (n - 1) := by\n  have hmul : A * A.adjugate = A.det • (1 : Matrix (Fin n) (Fin n) K) := Matrix.mul_adjugate A\n  by_cases hdet : A.det = 0\n  · have hpow : (0 : K) ^ (n - 1) = 0 := zero_pow (by omega)\n    rw [hdet, hpow]\n    by_contra hne\n    have hunit : IsUnit A.adjugate :=\n      (Matrix.isUnit_iff_isUnit_det A.adjugate).mpr (isUnit_iff_ne_zero.mpr hne)\n    have h0 : A * A.adjugate = 0 := by rw [hmul, hdet, zero_smul]\n    have hA0 : A = 0 := hunit.mul_left_eq_zero.mp h0\n    have hadj0 : A.adjugate = 0 := by\n      rw [hA0]\n      ext i j\n      rw [Matrix.adjugate_apply, Matrix.zero_apply]\n      have hne_idx : ∃ k : Fin n, k ≠ j := by\n        by_cases hj : j = ⟨0, by omega⟩\n        · exact ⟨⟨1, by omega⟩, by rw [hj]; intro h; simp [Fin.ext_iff] at h⟩\n        · exact ⟨⟨0, by omega⟩, Ne.symm hj⟩\n      rcases hne_idx with ⟨k, hk⟩\n      exact Matrix.det_eq_zero_of_row_eq_zero k (fun l => by simp [Matrix.updateRow_ne hk])\n    exact hne (by rw [hadj0, Matrix.det_zero ⟨⟨0, by omega⟩⟩])\n  · have hdetmul : A.det * A.adjugate.det = A.det ^ n := by\n      have h := congrArg Matrix.det hmul\n      rw [Matrix.det_mul, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at h\n      exact h\n    have hpow : A.det ^ n = A.det * A.det ^ (n - 1) := by\n      rw [← pow_succ', Nat.sub_add_cancel (by omega)]\n    rw [hpow] at hdetmul\n    exact mul_left_cancel₀ hdet hdetmul",
+        "verifiedAt": "2026-11-25T00:06:58Z"
+      }
+    },
+    {
+      "id": "la_ex_3_5",
+      "stageId": "la_stage_3",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_def_3_3",
+        "la_thm_det_exist"
+      ],
+      "title": {
+        "de": "Ist die Determinante additiv?",
+        "en": "Is the Determinant Additive?",
+        "fr": "Le déterminant est-il additif ?",
+        "it": "Il determinante è additivo?"
+      },
+      "prompt": {
+        "de": "Für alle Matrizen $A, B \\in \\mathrm{M}_2(\\mathbb{R})$ gilt $\\det(A + B) = \\det(A) + \\det(B)$.",
+        "en": "For all matrices $A, B \\in \\mathrm{M}_2(\\mathbb{R})$, we have $\\det(A + B) = \\det(A) + \\det(B)$.",
+        "fr": "Pour toutes matrices $A, B \\in \\mathrm{M}_2(\\mathbb{R})$, on a $\\det(A + B) = \\det(A) + \\det(B)$.",
+        "it": "Per tutte le matrici $A, B \\in \\mathrm{M}_2(\\mathbb{R})$ vale $\\det(A + B) = \\det(A) + \\det(B)$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Teste die Behauptung mit $A = B = E_2$.",
+          "en": "Test the statement with $A = B = E_2$.",
+          "fr": "Testez l'affirmation avec $A = B = E_2$.",
+          "it": "Verifica l'affermazione con $A = B = E_2$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Die Determinante ist multilinear in den einzelnen Zeilen, aber nicht linear auf $\\mathrm{M}_2(\\mathbb{R})$. Für $A = B = E_2$ gilt $$\\det(E_2 + E_2) = \\det(2 E_2) = 2^2 \\det(E_2) = 4 \\ne 2 = \\det(E_2) + \\det(E_2).$$",
+        "en": "**False.** The determinant is multilinear in the rows separately, not linear on $\\mathrm{M}_2(\\mathbb{R})$. Taking $A = B = E_2$ gives $$\\det(E_2 + E_2) = \\det(2 E_2) = 2^2 \\det(E_2) = 4 \\ne 2 = \\det(E_2) + \\det(E_2).$$",
+        "fr": "**Faux.** Le déterminant est multilinéaire en les lignes, mais pas linéaire sur $\\mathrm{M}_2(\\mathbb{R})$. Pour $A = B = E_2$, $$\\det(E_2 + E_2) = \\det(2 E_2) = 4 \\ne 2 = \\det(E_2) + \\det(E_2).$$",
+        "it": "**Falso.** Il determinante è multilineare rispetto alle singole righe, ma non è lineare su $\\mathrm{M}_2(\\mathbb{R})$. Per $A = B = E_2$ vale $$\\det(E_2 + E_2) = \\det(2 E_2) = 2^2 \\det(E_2) = 4 \\ne 2 = \\det(E_2) + \\det(E_2).$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.NormNum\n\ntheorem la_ex_3_5 :\n    ¬ (∀ A B : Matrix (Fin 2) (Fin 2) ℝ, (A + B).det = A.det + B.det) := by\n  intro h\n  have h1 := h 1 1\n  have h2 : ((1 : Matrix (Fin 2) (Fin 2) ℝ) + 1).det = 4 := by\n    rw [← two_smul ℝ (1 : Matrix (Fin 2) (Fin 2) ℝ), Matrix.det_smul, Matrix.det_one,\n      Fintype.card_fin]\n    norm_num\n  rw [h2, Matrix.det_one] at h1\n  norm_num at h1",
+        "verifiedAt": "2026-11-25T00:35:59Z"
+      }
+    },
+    {
+      "id": "la_ex_3_6",
+      "stageId": "la_stage_3",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_det_exist",
+        "la_thm_det_mult"
+      ],
+      "title": {
+        "de": "Determinante einer oberen Dreiecksmatrix",
+        "en": "Determinant of an Upper Triangular Matrix",
+        "fr": "Déterminant d'une matrice triangulaire supérieure",
+        "it": "Determinante di una matrice triangolare superiore"
+      },
+      "prompt": {
+        "de": "Sei $A = (a_{ij}) \\in \\mathrm{M}_n(K)$ eine obere Dreiecksmatrix (d.h. $a_{ij} = 0$ für alle $i > j$). Welchen Wert hat $\\det(A)$?",
+        "en": "Let $A = (a_{ij}) \\in \\mathrm{M}_n(K)$ be an upper triangular matrix (i.e., $a_{ij} = 0$ for all $i > j$). What is $\\det(A)$?",
+        "fr": "Soit $A = (a_{ij}) \\in \\mathrm{M}_n(K)$ une matrice triangulaire supérieure (c.-à-d. $a_{ij} = 0$ pour tout $i > j$). Que vaut $\\det(A)$ ?",
+        "it": "Sia $A = (a_{ij}) \\in \\mathrm{M}_n(K)$ una matrice triangolare superiore (cioè $a_{ij} = 0$ per ogni $i > j$). Qual è il valore di $\\det(A)$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\prod_{i=1}^{n} a_{ii}$",
+            "en": "$\\prod_{i=1}^{n} a_{ii}$",
+            "fr": "$\\prod_{i=1}^{n} a_{ii}$",
+            "it": "$\\prod_{i=1}^{n} a_{ii}$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\sum_{i=1}^{n} a_{ii}$",
+            "en": "$\\sum_{i=1}^{n} a_{ii}$",
+            "fr": "$\\sum_{i=1}^{n} a_{ii}$",
+            "it": "$\\sum_{i=1}^{n} a_{ii}$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$(-1)^n \\prod_{i=1}^{n} a_{ii}$",
+            "en": "$(-1)^n \\prod_{i=1}^{n} a_{ii}$",
+            "fr": "$(-1)^n \\prod_{i=1}^{n} a_{ii}$",
+            "it": "$(-1)^n \\prod_{i=1}^{n} a_{ii}$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\prod_{i=1}^{n} a_{i, n+1-i}$",
+            "en": "$\\prod_{i=1}^{n} a_{i, n+1-i}$",
+            "fr": "$\\prod_{i=1}^{n} a_{i, n+1-i}$",
+            "it": "$\\prod_{i=1}^{n} a_{i, n+1-i}$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Betrachte die Leibniz-Formel (Theorem 3.4): Welche Permutationen $\\sigma \\in S_n$ liefern einen möglicherweise von Null verschiedenen Summanden?",
+          "en": "Examine the Leibniz formula (Theorem 3.4): which permutations $\\sigma \\in S_n$ can yield a nonzero term?",
+          "fr": "Examinez la formule de Leibniz (Théorème 3.4) : quelles permutations $\\sigma \\in S_n$ donnent un terme éventuellement non nul ?",
+          "it": "Considera la formula di Leibniz (Teorema 3.4): quali permutazioni $\\sigma \\in S_n$ forniscono un addendo potenzialmente non nullo?"
+        }
+      ],
+      "solution": {
+        "de": "In der **Leibniz-Formel (Theorem 3.4)** verschwindet das Produkt $\\prod_{i=1}^{n} a_{i, \\sigma(i)}$ sobald ein $i$ mit $i > \\sigma(i)$ existiert. Da $\\sigma$ bijektiv ist, bleibt nur die Identität $\\sigma = \\mathrm{id}$ mit $\\operatorname{sgn}(\\mathrm{id}) = 1$, also $$\\det(A) = \\prod_{i=1}^{n} a_{ii}$$ (vgl. auch **Prop. 3.5** für Dreiecks- und Blockmatrizen).",
+        "en": "In the **Leibniz formula (Theorem 3.4)**, $\\prod_{i=1}^{n} a_{i,\\sigma(i)} = 0$ whenever $i > \\sigma(i)$ for some $i$. Only $\\sigma = \\mathrm{id}$ survives, giving $$\\det(A) = \\prod_{i=1}^{n} a_{ii}$$ (see also **Prop. 3.5**).",
+        "fr": "Dans la **formule de Leibniz (Théorème 3.4)**, le terme associé à $\\sigma$ est nul dès qu'il existe $i > \\sigma(i)$. Seule $\\sigma = \\mathrm{id}$ subsiste, d'où $$\\det(A) = \\prod_{i=1}^{n} a_{ii}$$ (cf. **Prop. 3.5**).",
+        "it": "Nella **formula di Leibniz (Teorema 3.4)** il prodotto $\\prod_{i=1}^{n} a_{i, \\sigma(i)}$ si annulla non appena esiste un $i$ tale che $i > \\sigma(i)$. Poiché $\\sigma$ è biiettiva, rimane solo l'identità $\\sigma = \\mathrm{id}$ con $\\operatorname{sgn}(\\mathrm{id}) = 1$, dunque $$\\det(A) = \\prod_{i=1}^{n} a_{ii}$$ (cfr. anche **Prop. 3.5** per matrici triangolari e a blocchi)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Block\n\ntheorem la_ex_3_6 {K : Type*} [Field K] {n : ℕ}\n    (A : Matrix (Fin n) (Fin n) K) (h : A.BlockTriangular id) :\n    A.det = ∏ i : Fin n, A i i :=\n  Matrix.det_of_upperTriangular h",
+        "verifiedAt": "2026-11-25T00:36:19Z"
+      }
+    },
+    {
+      "id": "la_ex_3_7",
+      "stageId": "la_stage_3",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_thm_3_6"
+      ],
+      "title": {
+        "de": "Ähnlichkeitsinvarianz der Determinante",
+        "en": "Similarity Invariance of the Determinant",
+        "fr": "Invariance du déterminant par similitude",
+        "it": "Invarianza del determinante per similitudine"
+      },
+      "prompt": {
+        "de": "Für alle $A \\in \\mathrm{M}_n(K)$ und jede invertierbare Matrix $B \\in GL_n(K)$ gilt $\\det(B A B^{-1}) = \\det(A)$.",
+        "en": "For all $A \\in \\mathrm{M}_n(K)$ and every invertible matrix $B \\in GL_n(K)$, we have $\\det(B A B^{-1}) = \\det(A)$.",
+        "fr": "Pour toute matrice $A \\in \\mathrm{M}_n(K)$ et toute matrice inversible $B \\in GL_n(K)$, on a $\\det(B A B^{-1}) = \\det(A)$.",
+        "it": "Per ogni $A \\in \\mathrm{M}_n(K)$ e ogni matrice invertibile $B \\in GL_n(K)$ vale $\\det(B A B^{-1}) = \\det(A)$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Wende die Multiplikativität der Determinante (Prop. 3.5) auf das Produkt $B A B^{-1}$ an.",
+          "en": "Apply multiplicativity of the determinant (Prop. 3.5) to $B A B^{-1}$.",
+          "fr": "Appliquez la multiplicativité du déterminant (Prop. 3.5) à $B A B^{-1}$.",
+          "it": "Applica la moltiplicatività del determinante (Prop. 3.5) al prodotto $B A B^{-1}$."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Nach **Prop. 3.5** und **Kor. 3.6** gilt $$\\det(B A B^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(B)\\det(B)^{-1}\\det(A) = \\det(A),$$ da die Multiplikation in $K$ kommutativ ist und $\\det(B)\\det(B^{-1}) = \\det(E_n) = 1$.",
+        "en": "**True.** By **Prop. 3.5** and **Cor. 3.6**, $$\\det(B A B^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(B)\\det(B)^{-1}\\det(A) = \\det(A).$$",
+        "fr": "**Vrai.** Par la **Prop. 3.5** et le **Cor. 3.6**, $$\\det(B A B^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A).$$",
+        "it": "**Vero.** Per la **Prop. 3.5** e il **Cor. 3.6** vale $$\\det(B A B^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(B)\\det(B)^{-1}\\det(A) = \\det(A),$$ poiché la moltiplicazione in $K$ è commutativa e $\\det(B)\\det(B^{-1}) = \\det(E_n) = 1$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_7 {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]\n    (A B : Matrix n n K) (hB : IsUnit B) :\n    (B * A * B⁻¹).det = A.det := by\n  have hdet : B.det ≠ 0 := isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det B).mp hB)\n  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv',\n    mul_assoc, mul_comm A.det, ← mul_assoc, mul_inv_cancel₀ hdet, one_mul]",
+        "verifiedAt": "2026-11-25T00:36:37Z"
+      }
+    },
+    {
+      "id": "la_ex_3_8",
+      "stageId": "la_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_thm_3_9"
+      ],
+      "title": {
+        "de": "Determinante der inversen Matrix $\\det(A^{-1})$",
+        "en": "Determinant of the Inverse Matrix $\\det(A^{-1})$",
+        "fr": "Déterminant de la matrice inverse $\\det(A^{-1})$",
+        "it": "Determinante della matrice inversa $\\det(A^{-1})$"
+      },
+      "prompt": {
+        "de": "Sei $A \\in GL_n(K)$ eine invertierbare Matrix über einem Körper $K$. Beweise, dass $\\det(A) \\ne 0$ und $$\\det(A^{-1}) = \\det(A)^{-1}.$$",
+        "en": "Let $A \\in GL_n(K)$ be an invertible matrix over a field $K$. Prove that $\\det(A) \\ne 0$ and $$\\det(A^{-1}) = \\det(A)^{-1}.$$",
+        "fr": "Soit $A \\in GL_n(K)$ une matrice inversible sur un corps $K$. Montrer que $\\det(A) \\ne 0$ et $$\\det(A^{-1}) = \\det(A)^{-1}.$$",
+        "it": "Sia $A \\in GL_n(K)$ una matrice invertibile su un campo $K$. Dimostra che $\\det(A) \\ne 0$ e $$\\det(A^{-1}) = \\det(A)^{-1}.$$"
+      },
+      "hints": [
+        {
+          "de": "Wende $\\det$ auf die Identität $A A^{-1} = E_n$ an und nutze Prop. 3.5 sowie $\\det(E_n) = 1$.",
+          "en": "Apply $\\det$ to $A A^{-1} = E_n$ using Prop. 3.5 and $\\det(E_n) = 1$.",
+          "fr": "Prenez le déterminant de $A A^{-1} = E_n$ à l'aide de la Prop. 3.5 et $\\det(E_n) = 1$.",
+          "it": "Applica $\\det$ all'identità $A A^{-1} = E_n$ e usa la Prop. 3.5 insieme a $\\det(E_n) = 1$."
+        }
+      ],
+      "solution": {
+        "de": "Da $A \\in GL_n(K)$, existiert $A^{-1} \\in \\mathrm{M}_n(K)$ mit $A A^{-1} = E_n$. Anwenden der Determinante liefert mit der Multiplikativität (**Prop. 3.5**) und der Normierung $\\det(E_n) = 1$: $$\\det(A)\\det(A^{-1}) = \\det(A A^{-1}) = \\det(E_n) = 1.$$ Insbesondere ist $\\det(A) \\ne 0$ (also eine Einheit in $K$, vgl. **Kor. 3.9**), und Division durch $\\det(A)$ ergibt $$\\det(A^{-1}) = \\det(A)^{-1}.\\;\\square$$",
+        "en": "Since $A \\in GL_n(K)$, $A A^{-1} = E_n$. Taking determinants and using multiplicativity (**Prop. 3.5**) with $\\det(E_n) = 1$ yields $$\\det(A)\\det(A^{-1}) = \\det(A A^{-1}) = \\det(E_n) = 1.$$ Hence $\\det(A) \\ne 0$ (**Cor. 3.9**) and $\\det(A^{-1}) = \\det(A)^{-1}$. $\\square$",
+        "fr": "Comme $A A^{-1} = E_n$, la multiplicativité (**Prop. 3.5**) et $\\det(E_n) = 1$ donnent $$\\det(A)\\det(A^{-1}) = \\det(A A^{-1}) = \\det(E_n) = 1.$$ Donc $\\det(A) \\ne 0$ (**Cor. 3.9**) et $\\det(A^{-1}) = \\det(A)^{-1}$. $\\square$",
+        "it": "Poiché $A \\in GL_n(K)$, esiste $A^{-1} \\in \\mathrm{M}_n(K)$ tale che $A A^{-1} = E_n$. Applicando il determinante, per la moltiplicatività (**Prop. 3.5**) e la normalizzazione $\\det(E_n) = 1$ si ottiene: $$\\det(A)\\det(A^{-1}) = \\det(A A^{-1}) = \\det(E_n) = 1.$$ In particolare, $\\det(A) \\ne 0$ (quindi è un elemento invertibile in $K$, cfr. **Cor. 3.9**), e dividendo per $\\det(A)$ si ricava $$\\det(A^{-1}) = \\det(A)^{-1}.\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_8 {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]\n    (A : Matrix n n K) (hA : IsUnit A) :\n    A⁻¹.det = A.det⁻¹ := by\n  have hmul : A * A⁻¹ = 1 := Matrix.mul_nonsing_inv A ((Matrix.isUnit_iff_isUnit_det A).mp hA)\n  have h : A.det * A⁻¹.det = 1 := by\n    rw [← Matrix.det_mul, hmul, Matrix.det_one]\n  exact eq_inv_of_mul_eq_one_right h",
+        "verifiedAt": "2026-11-25T00:36:54Z"
+      }
+    },
+    {
+      "id": "la_ex_3_9",
+      "stageId": "la_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_def_3_4"
+      ],
+      "title": {
+        "de": "Determinanten orthogonaler und ungerader schiefsymmetrischer Matrizen",
+        "en": "Determinants of Orthogonal and Odd Skew-Symmetric Matrices",
+        "fr": "Déterminants des matrices orthogonales et antisymétriques impaires",
+        "it": "Determinanti di matrici ortogonali e antisimmetriche di ordine dispari"
+      },
+      "prompt": {
+        "de": "Sei $K$ ein Körper mit $\\operatorname{char}(K) \\ne 2$ (z.B. $K = \\mathbb{R}$) und $A \\in \\mathrm{M}_n(K)$. Beweise:\n1. Ist $A$ orthogonal, d.h. $A^t A = E_n$, so gilt $\\det(A) \\in \\{-1, 1\\}$.\n2. Ist $n$ ungerade und $A$ schiefsymmetrisch, d.h. $A^t = -A$, so gilt $\\det(A) = 0$.",
+        "en": "Let $K$ be a field with $\\operatorname{char}(K) \\ne 2$ (e.g., $K = \\mathbb{R}$) and $A \\in \\mathrm{M}_n(K)$. Prove that:\n1. If $A$ is orthogonal, i.e. $A^t A = E_n$, then $\\det(A) \\in \\{-1, 1\\}$.\n2. If $n$ is odd and $A$ is skew-symmetric, i.e. $A^t = -A$, then $\\det(A) = 0$.",
+        "fr": "Soit $K$ un corps avec $\\operatorname{char}(K) \\ne 2$ (p. ex. $K = \\mathbb{R}$) et $A \\in \\mathrm{M}_n(K)$. Montrer que :\n1. Si $A$ est orthogonale, c.-à-d. $A^t A = E_n$, alors $\\det(A) \\in \\{-1, 1\\}$.\n2. Si $n$ est impair et $A$ est antisymétrique, c.-à-d. $A^t = -A$, alors $\\det(A) = 0$.",
+        "it": "Sia $K$ un campo con $\\operatorname{char}(K) \\ne 2$ (ad esempio $K = \\mathbb{R}$) e sia $A \\in \\mathrm{M}_n(K)$. Dimostra:\n1. Se $A$ è ortogonale, cioè $A^t A = E_n$, allora $\\det(A) \\in \\{-1, 1\\}$.\n2. Se $n$ è dispari e $A$ è antisimmetrica, cioè $A^t = -A$, allora $\\det(A) = 0$."
+      },
+      "hints": [
+        {
+          "de": "Wende die Rechenregeln aus Prop. 3.5 an: $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^t) = \\det(A)$ und $\\det(cA) = c^n \\det(A)$.",
+          "en": "Use the determinant rules from Prop. 3.5: $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^t) = \\det(A)$, and $\\det(cA) = c^n \\det(A)$.",
+          "fr": "Utilisez les règles de la Prop. 3.5 : $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^t) = \\det(A)$ et $\\det(cA) = c^n \\det(A)$.",
+          "it": "Applica le regole di calcolo della Prop. 3.5: $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^t) = \\det(A)$ e $\\det(cA) = c^n \\det(A)$."
+        },
+        {
+          "de": "Für Teil 1 führt dies auf $\\det(A)^2 = 1$; für Teil 2 ergibt $(-1)^n = -1$ bei ungeradem $n$ die Gleichung $2\\det(A) = 0$, woraus wegen $\\operatorname{char}(K) \\ne 2$ sofort $\\det(A) = 0$ folgt.",
+          "en": "For part 1, this yields $\\det(A)^2 = 1$; for part 2, $(-1)^n = -1$ when $n$ is odd gives $2\\det(A) = 0$, and $\\operatorname{char}(K) \\ne 2$ forces $\\det(A) = 0$.",
+          "fr": "Pour la partie 1, on obtient $\\det(A)^2 = 1$ ; pour la partie 2, $(-1)^n = -1$ pour $n$ impair donne $2\\det(A) = 0$, d'où $\\det(A) = 0$ puisque $\\operatorname{char}(K) \\ne 2$.",
+          "it": "Per la parte 1 ciò porta a $\\det(A)^2 = 1$; per la parte 2, poiché $(-1)^n = -1$ per $n$ dispari, si ottiene l'equazione $2\\det(A) = 0$, da cui segue subito $\\det(A) = 0$ dato che $\\operatorname{char}(K) \\ne 2$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Orthogonaler Fall ($A^t A = E_n$):** Anwenden von $\\det$ liefert nach **Prop. 3.5** (Multiplikativität und Transpositionsinvarianz) sowie $\\det(E_n) = 1$: $$1 = \\det(E_n) = \\det(A^t A) = \\det(A^t)\\det(A) = \\det(A)^2.$$ Im Körper $K$ folgt $(\\det(A) - 1)(\\det(A) + 1) = 0$, also $\\det(A) \\in \\{-1, 1\\}$.\n2. **Schiefsymmetrischer Fall ($A^t = -A$, $n$ ungerade):** Nach **Prop. 3.5** gilt $\\det(A^t) = \\det(A)$ und $\\det(-A) = (-1)^n \\det(A)$. Da $n$ ungerade ist, gilt $(-1)^n = -1$, also $$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A) = -\\det(A).$$ Umstellen liefert $2\\det(A) = 0$. Da $\\operatorname{char}(K) \\ne 2$ (also $2 \\ne 0$ in $K$), folgt $\\det(A) = 0$. $\\square$",
+        "en": "1. **Orthogonal case ($A^t A = E_n$):** Taking determinants and applying **Prop. 3.5** (multiplicativity and transpose invariance) with $\\det(E_n) = 1$ gives $$1 = \\det(E_n) = \\det(A^t A) = \\det(A^t)\\det(A) = \\det(A)^2.$$ Since $K$ is a field, $(\\det(A) - 1)(\\det(A) + 1) = 0$, so $\\det(A) \\in \\{-1, 1\\}$.\n2. **Skew-symmetric case ($A^t = -A$, $n$ odd):** By **Prop. 3.5**, $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A)$. Because $n$ is odd, $(-1)^n = -1$, hence $$\\det(A) = \\det(A^t) = \\det(-A) = -\\det(A),$$ so $2\\det(A) = 0$. Since $\\operatorname{char}(K) \\ne 2$, we conclude $\\det(A) = 0$. $\\square$",
+        "fr": "1. **Cas orthogonal ($A^t A = E_n$) :** Par la **Prop. 3.5** (multiplicativité et invariance par transposition) et $\\det(E_n) = 1$, $$1 = \\det(E_n) = \\det(A^t A) = \\det(A^t)\\det(A) = \\det(A)^2.$$ Dans le corps $K$, cela entraîne $\\det(A) \\in \\{-1, 1\\}$.\n2. **Cas antisymétrique ($A^t = -A$, $n$ impair) :** Par la **Prop. 3.5**, $\\det(A^t) = \\det(A)$ et $\\det(-A) = (-1)^n \\det(A) = -\\det(A)$ car $n$ est impair. On obtient $2\\det(A) = 0$, d'où $\\det(A) = 0$ puisque $\\operatorname{char}(K) \\ne 2$. $\\square$",
+        "it": "1. **Caso ortogonale ($A^t A = E_n$):** Applicando $\\det$, per la **Prop. 3.5** (moltiplicatività e invarianza per trasposizione) insieme a $\\det(E_n) = 1$ si ottiene: $$1 = \\det(E_n) = \\det(A^t A) = \\det(A^t)\\det(A) = \\det(A)^2.$$ Nel campo $K$ segue $(\\det(A) - 1)(\\det(A) + 1) = 0$, quindi $\\det(A) \\in \\{-1, 1\\}$.\n2. **Caso antisimmetrico ($A^t = -A$, $n$ dispari):** Per la **Prop. 3.5** vale $\\det(A^t) = \\det(A)$ e $\\det(-A) = (-1)^n \\det(A)$. Poiché $n$ è dispari, si ha $(-1)^n = -1$, quindi $$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A) = -\\det(A).$$ Riordinando si ottiene $2\\det(A) = 0$. Poiché $\\operatorname{char}(K) \\ne 2$ (cioè $2 \\ne 0$ in $K$), segue $\\det(A) = 0$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\n\ntheorem la_ex_3_9 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {n : ℕ}\n    (A : Matrix (Fin n) (Fin n) K) :\n    (A.transpose * A = 1 → A.det = 1 ∨ A.det = -1) ∧\n    (Odd n → A.transpose = -A → A.det = 0) := by\n  constructor\n  · intro horth\n    have hsq : A.det * A.det = 1 := by\n      have h := congrArg Matrix.det horth\n      rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at h\n      exact h\n    exact mul_self_eq_one_iff.mp hsq\n  · intro hodd hskew\n    have hdet : A.det = (-1 : K) ^ n * A.det := by\n      have h := congrArg Matrix.det hskew\n      rw [Matrix.det_transpose, Matrix.det_neg, Fintype.card_fin] at h\n      exact h\n    rw [hodd.neg_one_pow, neg_one_mul] at hdet\n    have htwo : (2 : K) * A.det = 0 := by\n      rw [two_mul]\n      exact eq_neg_iff_add_eq_zero.mp hdet\n    exact (mul_eq_zero.mp htwo).resolve_left h2",
+        "verifiedAt": "2026-11-25T00:54:32Z"
+      }
+    },
+    {
+      "id": "la_ex_3_10",
+      "stageId": "la_stage_3",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_thm_det_exist"
+      ],
+      "title": {
+        "de": "Determinante einer oberen Blockdreiecksmatrix",
+        "en": "Determinant of a Block Upper-Triangular Matrix",
+        "fr": "Déterminant d'une matrice triangulaire supérieure par blocs",
+        "it": "Determinante di una matrice triangolare superiore a blocchi"
+      },
+      "prompt": {
+        "de": "Seien $A \\in \\mathrm{M}_m(K)$, $D \\in \\mathrm{M}_n(K)$ und $B \\in \\operatorname{Mat}(m \\times n, K)$ über einem Körper $K$. Beweise für die $(m+n) \\times (m+n)$-Blockmatrix die Formel $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(A)\\det(D).$$",
+        "en": "Let $A \\in \\mathrm{M}_m(K)$, $D \\in \\mathrm{M}_n(K)$, and $B \\in \\operatorname{Mat}(m \\times n, K)$ over a field $K$. Prove that the $(m+n) \\times (m+n)$ block matrix satisfies $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(A)\\det(D).$$",
+        "fr": "Soient $A \\in \\mathrm{M}_m(K)$, $D \\in \\mathrm{M}_n(K)$ et $B \\in \\operatorname{Mat}(m \\times n, K)$ sur un corps $K$. Montrer que la matrice par blocs de taille $(m+n) \\times (m+n)$ vérifie $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(A)\\det(D).$$",
+        "it": "Siano $A \\in \\mathrm{M}_m(K)$, $D \\in \\mathrm{M}_n(K)$ e $B \\in \\operatorname{Mat}(m \\times n, K)$ su un campo $K$. Dimostra per la matrice a blocchi $(m+n) \\times (m+n)$ la formula $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(A)\\det(D).$$"
+      },
+      "hints": [
+        {
+          "de": "Zerlege die Blockmatrix als Produkt $\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ und wende die Multiplikativität der Determinante (Prop. 3.5) an.",
+          "en": "Factor the block matrix as $\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ and apply multiplicativity of the determinant (Prop. 3.5).",
+          "fr": "Factorisez la matrice par blocs sous la forme $\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ et appliquez la multiplicativité du déterminant (Prop. 3.5).",
+          "it": "Scomponi la matrice a blocchi nel prodotto $\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ e applica la moltiplicatività del determinante (Prop. 3.5)."
+        },
+        {
+          "de": "Eliminiere den Block $B$ in $\\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ durch elementare Zeilenumformungen (Addition von Vielfachen der letzten $n$ Zeilen zu den ersten $m$ Zeilen) und nutze die Eindeutigkeit der Determinante (Theorem 3.4) für die beiden Blockdiagonalmatrizen.",
+          "en": "Eliminate the block $B$ in $\\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ via elementary row operations (adding multiples of the last $n$ rows to the first $m$ rows) and apply uniqueness of the determinant (Theorem 3.4) to the two block-diagonal matrices.",
+          "fr": "Éliminez le bloc $B$ dans $\\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ par opérations élémentaires sur les lignes (ajout de multiples des $n$ dernières lignes aux $m$ premières) puis appliquez l'unicité du déterminant (Théorème 3.4) aux deux matrices diagonales par blocs.",
+          "it": "Elimina il blocco $B$ in $\\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ mediante operazioni elementari sulle righe (sommando multipli delle ultime $n$ righe alle prime $m$ righe) e utilizza l'unicità del determinante (Teorema 3.4) per le due matrici diagonali a blocchi."
+        }
+      ],
+      "solution": {
+        "de": "1. **Blockfaktorisierung:** Durch direkte Blockmultiplikation prüft man für beliebige Matrizen $A, B, D$ (auch wenn $A$ oder $D$ nicht invertierbar ist): $$\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$ Mit der Multiplikativität der Determinante (**Prop. 3.5**) folgt $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$\n2. **Elimination von $B$:** Subtrahiert man für jedes $i \\in \\{1,\\dots,m\\}$ und $j \\in \\{1,\\dots,n\\}$ das $b_{ij}$-Fache der $(m+j)$-ten Zeile von der $i$-ten Zeile, so bleibt $A$ unverändert (da die unteren Zeilen in den ersten $m$ Spalten Null sind) und $B$ wird zu $0$. Nach **Prop. 3.5** ändern diese elementaren Zeilenumformungen die Determinante nicht: $$\\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix} = \\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix}.$$\n3. **Eindeutigkeit auf den Diagonalblöcken:** Die Abbildung $X \\mapsto \\det \\begin{pmatrix} X & 0 \\\\ 0 & E_n \\end{pmatrix}$ auf $\\mathrm{M}_m(K)$ ist multilinear, alternierend in den Zeilen von $X$ und normiert ($E_m \\mapsto \\det(E_{m+n}) = 1$). Nach **Theorem 3.4** ist sie gleich $\\det(X)$. Analog ergibt sich $\\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} = \\det(D)$. Zusammen folgt $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(D)\\det(A) = \\det(A)\\det(D).\\;\\square$$",
+        "en": "1. **Block factorization:** Direct block multiplication shows that for all $A, B, D$ (without assuming invertibility), $$\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$ By multiplicativity of the determinant (**Prop. 3.5**), $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$\n2. **Eliminating $B$:** Subtracting $b_{ij}$ times row $(m+j)$ from row $i$ leaves $A$ unchanged (since the last $n$ rows vanish in the first $m$ columns) and turns $B$ into $0$. By **Prop. 3.5**, these elementary row operations preserve the determinant: $$\\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix} = \\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix}.$$\n3. **Uniqueness on the diagonal blocks:** The map $X \\mapsto \\det \\begin{pmatrix} X & 0 \\\\ 0 & E_n \\end{pmatrix}$ on $\\mathrm{M}_m(K)$ is multilinear, alternating in the rows of $X$, and normalized ($E_m \\mapsto \\det(E_{m+n}) = 1$). By **Theorem 3.4**, it equals $\\det(X)$. Analogously, $\\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} = \\det(D)$. Combining both factors yields $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(D)\\det(A) = \\det(A)\\det(D).\\;\\square$$",
+        "fr": "1. **Factorisation par blocs :** Par multiplication par blocs, pour toutes matrices $A, B, D$ (sans hypothèse d'inversibilité), $$\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$ La multiplicativité (**Prop. 3.5**) donne $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$\n2. **Élimination de $B$ :** En soustrayant $b_{ij}$ fois la $(m+j)$-ième ligne à la $i$-ième ligne, le bloc $A$ reste inchangé et $B$ s'annule sans modifier le déterminant (**Prop. 3.5**) : $$\\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix} = \\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix}.$$\n3. **Unicité sur les blocs diagonaux :** L'application $X \\mapsto \\det \\begin{pmatrix} X & 0 \\\\ 0 & E_n \\end{pmatrix}$ sur $\\mathrm{M}_m(K)$ est multilinéaire alternée en les lignes de $X$ et normée ($E_m \\mapsto \\det(E_{m+n}) = 1$), donc égale à $\\det(X)$ d'après le **Théorème 3.4**. De même, $\\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} = \\det(D)$, d'où $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(A)\\det(D).\\;\\square$$",
+        "it": "1. **Fattorizzazione a blocchi:** Mediante moltiplicazione diretta a blocchi si verifica per matrici arbitrarie $A, B, D$ (anche se $A$ o $D$ non è invertibile): $$\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$ Per la moltiplicatività del determinante (**Prop. 3.5**) segue $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$\n2. **Eliminazione di $B$:** Sottraendo per ogni $i \\in \\{1,\\dots,m\\}$ e $j \\in \\{1,\\dots,n\\}$ la $(m+j)$-esima riga moltiplicata per $b_{ij}$ dalla $i$-esima riga, $A$ rimane invariata (poiché le righe inferiori sono nulle nelle prime $m$ colonne) e $B$ diventa $0$. Per la **Prop. 3.5**, queste operazioni elementari sulle righe non alterano il determinante: $$\\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix} = \\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix}.$$\n3. **Unicità sui blocchi diagonali:** L'applicazione $X \\mapsto \\det \\begin{pmatrix} X & 0 \\\\ 0 & E_n \\end{pmatrix}$ su $\\mathrm{M}_m(K)$ è multilineare, alternante nelle righe di $X$ e normalizzata ($E_m \\mapsto \\det(E_{m+n}) = 1$). Per il **Teorema 3.4** essa coincide con $\\det(X)$. Analogamente si ottiene $\\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} = \\det(D)$. Combinando i risultati segue $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(D)\\det(A) = \\det(A)\\det(D).\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_10",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Block\n\ntheorem la_ex_3_10 {K : Type*} [Field K] {m n : Type*}\n    [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]\n    (A : Matrix m m K) (B : Matrix m n K) (D : Matrix n n K) :\n    (Matrix.fromBlocks A B 0 D).det = A.det * D.det :=\n  Matrix.det_fromBlocks_zero₂₁ A B D",
+        "verifiedAt": "2026-11-25T00:54:47Z"
+      }
+    },
+    {
+      "id": "la_gp_3_1",
+      "stageId": "la_stage_3",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_thm_3_6"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Ähnlichkeitsinvarianz $\\det(BAB^{-1}) = \\det(A)$",
+        "en": "Guided Proof: Similarity Invariance $\\det(BAB^{-1}) = \\det(A)$",
+        "fr": "Preuve guidée : Invariance par similitude $\\det(BAB^{-1}) = \\det(A)$",
+        "it": "Dimostrazione guidata: invarianza per similitudine $\\det(BAB^{-1}) = \\det(A)$"
+      },
+      "prompt": {
+        "de": "Seien $A \\in \\mathrm{M}_n(K)$ und $B \\in GL_n(K)$. Beweise schrittweise $\\det(BAB^{-1}) = \\det(A)$.",
+        "en": "Let $A \\in \\mathrm{M}_n(K)$ and $B \\in GL_n(K)$. Prove step by step that $\\det(BAB^{-1}) = \\det(A)$.",
+        "fr": "Soient $A \\in \\mathrm{M}_n(K)$ et $B \\in GL_n(K)$. Démontrez $\\det(BAB^{-1}) = \\det(A)$.",
+        "it": "Siano $A \\in \\mathrm{M}_n(K)$ e $B \\in GL_n(K)$. Dimostra passo dopo passo che $\\det(BAB^{-1}) = \\det(A)$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Determinantensatz zur Multiplikativität.",
+            "en": "Select the theorem for multiplicativity of the determinant.",
+            "fr": "Sélectionnez le théorème de multiplicativité du déterminant.",
+            "it": "Scegli il teorema sulla moltiplicatività del determinante."
+          },
+          "poolCardIds": [
+            "la_thm_det_mult",
+            "la_thm_vandermonde",
+            "la_thm_laplace",
+            "la_def_3_8"
+          ],
+          "requiredCardIds": [
+            "la_thm_det_mult"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze den Determinantenmultiplikationssatz $\\det(XY) = \\det(X)\\det(Y)$.",
+            "en": "Use multiplicativity $\\det(XY) = \\det(X)\\det(Y)$.",
+            "fr": "Utilisons $\\det(XY) = \\det(X)\\det(Y)$.",
+            "it": "Usa il teorema di moltiplicazione dei determinanti $\\det(XY) = \\det(X)\\det(Y)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Zerlege $\\det(BAB^{-1})$ und nutze die Kommutativität im Körper $K$.",
+            "en": "Expand $\\det(BAB^{-1})$ and use commutativity in the field $K$.",
+            "fr": "Développez $\\det(BAB^{-1})$ et utilisez la commutativité dans $K$.",
+            "it": "Scomponi $\\det(BAB^{-1})$ e usa la commutatività nel campo $K$."
+          },
+          "template": {
+            "de": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A) \\cdot$ {{b1}} $= \\det(A) \\cdot \\det(E_n) = \\det(A)$.",
+            "en": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A) \\cdot$ {{b1}} $= \\det(A) \\cdot \\det(E_n) = \\det(A)$.",
+            "fr": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A) \\cdot$ {{b1}} $= \\det(A)$.",
+            "it": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A) \\cdot$ {{b1}} $= \\det(A) \\cdot \\det(E_n) = \\det(A)$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_bb"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_bb",
+              "label": {
+                "de": "$\\det(B)\\det(B^{-1})$",
+                "en": "$\\det(B)\\det(B^{-1})$",
+                "fr": "$\\det(B)\\det(B^{-1})$",
+                "it": "$\\det(B)\\det(B^{-1})$"
+              }
+            },
+            {
+              "id": "t_b2",
+              "label": {
+                "de": "$\\det(B)^2$",
+                "en": "$\\det(B)^2$",
+                "fr": "$\\det(B)^2$",
+                "it": "$\\det(B)^2$"
+              }
+            },
+            {
+              "id": "t_0",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$.",
+            "en": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(E_n) = \\det(A)$.",
+            "fr": "$\\det(BAB^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$.",
+            "it": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Verwende $\\det(XY) = \\det(X)\\det(Y)$ und $\\det(B)\\det(B^{-1}) = \\det(E_n) = 1$.",
+          "en": "Use $\\det(XY) = \\det(X)\\det(Y)$ and $\\det(B)\\det(B^{-1}) = 1$.",
+          "fr": "Utilisez la multiplicativité et $\\det(B)\\det(B^{-1}) = 1$.",
+          "it": "Usa $\\det(XY) = \\det(X)\\det(Y)$ e $\\det(B)\\det(B^{-1}) = \\det(E_n) = 1$."
+        }
+      ],
+      "solution": {
+        "de": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$.",
+        "en": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(E_n) = \\det(A)$.",
+        "fr": "$\\det(BAB^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)$.",
+        "it": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$."
+      }
+    },
+    {
+      "id": "la_gp_3_2",
+      "stageId": "la_stage_3",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_def_3_4"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Ungerade schiefsymmetrische Matrix hat $\\det(A) = 0$",
+        "en": "Guided Proof: Odd Skew-Symmetric Matrix Has $\\det(A) = 0$",
+        "fr": "Preuve guidée : Une matrice antisymétrique d'ordre impair a $\\det(A) = 0$",
+        "it": "Dimostrazione guidata: una matrice antisimmetrica di ordine dispari ha $\\det(A) = 0$"
+      },
+      "prompt": {
+        "de": "Sei $A \\in \\mathrm{M}_n(\\mathbb{R})$ schiefsymmetrisch ($A^t = -A$) mit ungeradem $n$. Beweise schrittweise, dass $\\det(A) = 0$.",
+        "en": "Let $A \\in \\mathrm{M}_n(\\mathbb{R})$ be skew-symmetric ($A^t = -A$) with $n$ odd. Prove step by step that $\\det(A) = 0$.",
+        "fr": "Soit $A \\in \\mathrm{M}_n(\\mathbb{R})$ antisymétrique ($A^t = -A$) avec $n$ impair. Démontrez $\\det(A) = 0$.",
+        "it": "Sia $A \\in \\mathrm{M}_n(\\mathbb{R})$ antisimmetrica ($A^t = -A$) con $n$ dispari. Dimostra passo dopo passo che $\\det(A) = 0$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Baustein zu Determinantenregeln ($\\det(A^t)$ und Multilinearität).",
+            "en": "Select the building block for determinant rules ($\\det(A^t)$ and multilinearity).",
+            "fr": "Sélectionnez les règles du déterminant ($\\det(A^t)$ et multilinéarité).",
+            "it": "Scegli il blocco relativo alle regole del determinante ($\\det(A^t)$ e multilinearità)."
+          },
+          "poolCardIds": [
+            "la_thm_det_mult",
+            "la_thm_vandermonde",
+            "la_thm_3_11",
+            "la_def_3_7"
+          ],
+          "requiredCardIds": [
+            "la_thm_det_mult"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze $\\det(A^t) = \\det(A)$ und $\\det(\\lambda A) = \\lambda^n \\det(A)$.",
+            "en": "Use $\\det(A^t) = \\det(A)$ and $\\det(\\lambda A) = \\lambda^n \\det(A)$.",
+            "fr": "Utilisons $\\det(A^t) = \\det(A)$ et $\\det(\\lambda A) = \\lambda^n \\det(A)$.",
+            "it": "Usa $\\det(A^t) = \\det(A)$ e $\\det(\\lambda A) = \\lambda^n \\det(A)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Wende $\\det$ auf $A^t = -A$ an und ziehe $-1$ aus allen $n$ Spalten heraus.",
+            "en": "Apply $\\det$ to $A^t = -A$ and pull $-1$ out of all $n$ columns.",
+            "fr": "Appliquez $\\det$ à $A^t = -A$ et sortez $-1$ des $n$ colonnes.",
+            "it": "Applica $\\det$ a $A^t = -A$ e porta fuori $-1$ da tutte le $n$ colonne."
+          },
+          "template": {
+            "de": "$\\det(A) = \\det(A^t) = \\det(-A) =$ {{b1}} $\\cdot \\det(A)$.",
+            "en": "$\\det(A) = \\det(A^t) = \\det(-A) =$ {{b1}} $\\cdot \\det(A)$.",
+            "fr": "$\\det(A) = \\det(A^t) = \\det(-A) =$ {{b1}} $\\cdot \\det(A)$.",
+            "it": "$\\det(A) = \\det(A^t) = \\det(-A) =$ {{b1}} $\\cdot \\det(A)$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_m1n"
+              ],
+              "wrongFeedback": {
+                "de": "Das Minuszeichen wird aus jeder der $n$ Spalten gezogen: $(-1)^n$.",
+                "en": "The minus sign pulls out of each of the $n$ columns: $(-1)^n$.",
+                "fr": "Le signe moins sort de chacune des $n$ colonnes : $(-1)^n$.",
+                "it": "Il segno meno viene portato fuori da ciascuna delle $n$ colonne: $(-1)^n$."
+              }
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_m1n",
+              "label": {
+                "de": "$(-1)^n$",
+                "en": "$(-1)^n$",
+                "fr": "$(-1)^n$",
+                "it": "$(-1)^n$"
+              }
+            },
+            {
+              "id": "t_m1",
+              "label": {
+                "de": "$-1$",
+                "en": "$-1$",
+                "fr": "$-1$",
+                "it": "$-1$"
+              }
+            },
+            {
+              "id": "t_n",
+              "label": {
+                "de": "$-n$",
+                "en": "$-n$",
+                "fr": "$-n$",
+                "it": "$-n$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es gilt $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A)$.",
+            "en": "We have $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A)$.",
+            "fr": "On a $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A)$.",
+            "it": "Vale $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Nutze nun $n$ ungerade (und $2 \\ne 0$ in $\\mathbb{R}$), um $\\det(A) = 0$ zu folgern.",
+            "en": "Now use that $n$ is odd (and $2 \\ne 0$ in $\\mathbb{R}$) to deduce $\\det(A) = 0$.",
+            "fr": "Utilisez maintenant que $n$ est impair pour déduire $\\det(A) = 0$.",
+            "it": "Usa ora il fatto che $n$ è dispari (e $2 \\ne 0$ in $\\mathbb{R}$) per dedurre $\\det(A) = 0$."
+          },
+          "checklist": [
+            {
+              "de": "Da $n$ ungerade ist, gilt $(-1)^n = -1$, also $\\det(A) = -\\det(A)$.",
+              "en": "Since $n$ is odd, $(-1)^n = -1$, so $\\det(A) = -\\det(A)$.",
+              "fr": "Comme $n$ est impair, $(-1)^n = -1$, donc $\\det(A) = -\\det(A)$.",
+              "it": "Poiché $n$ è dispari, vale $(-1)^n = -1$, quindi $\\det(A) = -\\det(A)$."
+            },
+            {
+              "de": "Daraus folgt $2\\det(A) = 0$, also $\\det(A) = 0$ in $\\mathbb{R}$.",
+              "en": "Hence $2\\det(A) = 0$, so $\\det(A) = 0$ in $\\mathbb{R}$.",
+              "fr": "D'où $2\\det(A) = 0$ et $\\det(A) = 0$.",
+              "it": "Da ciò segue $2\\det(A) = 0$, quindi $\\det(A) = 0$ in $\\mathbb{R}$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Da $n$ ungerade ist, gilt $(-1)^n = -1$, also $\\det(A) = -\\det(A) \\implies 2\\det(A) = 0 \\implies \\det(A) = 0$.",
+            "en": "Since $n$ is odd, $(-1)^n = -1$, giving $2\\det(A) = 0 \\implies \\det(A) = 0$.",
+            "fr": "Comme $n$ est impair, $2\\det(A) = 0$, donc $\\det(A) = 0$.",
+            "it": "Poiché $n$ è dispari, vale $(-1)^n = -1$, quindi $\\det(A) = -\\det(A) \\implies 2\\det(A) = 0 \\implies \\det(A) = 0$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Nutze $\\det(A^t) = \\det(A)$ und $\\det(-A) = (-1)^n \\det(A)$.",
+          "en": "Use $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A)$.",
+          "fr": "Utilisez $\\det(A^t) = \\det(A)$ et $\\det(-A) = (-1)^n \\det(A)$.",
+          "it": "Usa $\\det(A^t) = \\det(A)$ e $\\det(-A) = (-1)^n \\det(A)$."
+        }
+      ],
+      "solution": {
+        "de": "$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A) = -\\det(A)$ für ungerades $n$, also $2\\det(A) = 0 \\implies \\det(A) = 0$.",
+        "en": "For odd $n$, $\\det(A) = \\det(A^t) = \\det(-A) = -\\det(A)$, so $2\\det(A) = 0 \\implies \\det(A) = 0$.",
+        "fr": "Pour $n$ impair, $\\det(A) = -\\det(A)$, donc $\\det(A) = 0$.",
+        "it": "$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A) = -\\det(A)$ per $n$ dispari, quindi $2\\det(A) = 0 \\implies \\det(A) = 0$."
+      }
+    },
+    {
+      "id": "la_gp_3_3",
+      "stageId": "la_stage_3",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_thm_3_6"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Ähnlichkeitsinvarianz der Determinante",
+        "en": "Guided Proof: Similarity Invariance of the Determinant",
+        "fr": "Preuve guidée : Invariance du déterminant par similitude",
+        "it": "Dimostrazione guidata: invarianza del determinante per similitudine"
+      },
+      "prompt": {
+        "de": "Seien $A \\in \\mathrm{M}_n(K)$ und $S \\in GL_n(K)$. Zeige schrittweise, dass $\\det(S^{-1} A S) = \\det(A)$.",
+        "en": "Let $A \\in \\mathrm{M}_n(K)$ and $S \\in GL_n(K)$. Show step by step that $\\det(S^{-1} A S) = \\det(A)$.",
+        "fr": "Soient $A \\in \\mathrm{M}_n(K)$ et $S \\in GL_n(K)$. Montrer étape par étape que $\\det(S^{-1} A S) = \\det(A)$.",
+        "it": "Siano $A \\in \\mathrm{M}_n(K)$ e $S \\in GL_n(K)$. Dimostra passo dopo passo che $\\det(S^{-1} A S) = \\det(A)$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Welcher zentrale Satz über $\\det(XY)$ trägt diesen Beweis?",
+            "en": "Which central theorem about $\\det(XY)$ underpins this proof?",
+            "fr": "Quel théorème central portant sur $\\det(XY)$ sous-tend cette preuve ?",
+            "it": "Quale teorema fondamentale su $\\det(XY)$ sorregge questa dimostrazione?"
+          },
+          "poolCardIds": [
+            "la_thm_det_mult",
+            "la_thm_vandermonde",
+            "la_thm_laplace",
+            "la_thm_3_14"
+          ],
+          "requiredCardIds": [
+            "la_thm_det_mult"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir wenden den Determinanten-Multiplikationssatz $\\det(XY) = \\det(X)\\det(Y)$ an.",
+            "en": "We apply the determinant multiplication theorem $\\det(XY) = \\det(X)\\det(Y)$.",
+            "fr": "Nous appliquons le théorème de multiplicativité du déterminant $\\det(XY) = \\det(X)\\det(Y)$.",
+            "it": "Applichiamo il teorema di Binet (moltiplicatività del determinante) $\\det(XY) = \\det(X)\\det(Y)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Zerlege $\\det(S^{-1} A S)$ und vereinfache $\\det(S^{-1})\\det(S)$.",
+            "en": "Expand $\\det(S^{-1} A S)$ and simplify $\\det(S^{-1})\\det(S)$.",
+            "fr": "Décomposer $\\det(S^{-1} A S)$ et simplifier $\\det(S^{-1})\\det(S)$.",
+            "it": "Scomponi $\\det(S^{-1} A S)$ e semplifica $\\det(S^{-1})\\det(S)$."
+          },
+          "template": {
+            "de": "$\\det(S^{-1} A S) = \\det(S^{-1}) \\cdot \\det(A) \\cdot \\det(S) =$ {{b1}} $\\cdot \\det(A) =$ {{b2}}.",
+            "en": "$\\det(S^{-1} A S) = \\det(S^{-1}) \\cdot \\det(A) \\cdot \\det(S) =$ {{b1}} $\\cdot \\det(A) =$ {{b2}}.",
+            "fr": "$\\det(S^{-1} A S) = \\det(S^{-1}) \\cdot \\det(A) \\cdot \\det(S) =$ {{b1}} $\\cdot \\det(A) =$ {{b2}}.",
+            "it": "$\\det(S^{-1} A S) = \\det(S^{-1}) \\cdot \\det(A) \\cdot \\det(S) =$ {{b1}} $\\cdot \\det(A) =$ {{b2}}."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$\\det(S^{-1} S)$",
+                "en": "$\\det(S^{-1} S)$",
+                "fr": "$\\det(S^{-1} S)$",
+                "it": "$\\det(S^{-1} S)$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$\\det(A)$",
+                "en": "$\\det(A)$",
+                "fr": "$\\det(A)$",
+                "it": "$\\det(A)$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$\\det(S)^2$",
+                "en": "$\\det(S)^2$",
+                "fr": "$\\det(S)^2$",
+                "it": "$\\det(S)^2$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Da $K$ kommutativ ist, gilt $\\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1} S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$.",
+            "en": "Since $K$ is commutative, $\\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1} S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$.",
+            "fr": "Comme $K$ est commutatif, on a $\\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1} S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$.",
+            "it": "Poiché $K$ è commutativo, vale $\\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1} S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Warum dürfen wir die Faktoren $\\det(A)$ und $\\det(S)$ vertauschen, obwohl Matrizen $A, S$ nicht kommutieren?",
+            "en": "Why are we allowed to swap the factors $\\det(A)$ and $\\det(S)$, even though the matrices $A, S$ do not commute?",
+            "fr": "Pourquoi peut-on permuter les facteurs $\\det(A)$ et $\\det(S)$, bien que les matrices $A, S$ ne commutent pas ?",
+            "it": "Perché possiamo scambiare i fattori $\\det(A)$ e $\\det(S)$, anche se le matrici $A, S$ non commutano?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Weil $\\det(A), \\det(S)$ Skalare im kommutativen Körper $K$ sind!",
+                "en": "Because $\\det(A), \\det(S)$ are scalars in the commutative field $K$!",
+                "fr": "Parce que $\\det(A), \\det(S)$ sont des scalaires dans le corps commutatif $K$ !",
+                "it": "Perché $\\det(A), \\det(S)$ sono scalari nel campo commutativo $K$!"
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil $S$ invertierbar ist und daher immer mit $A$ kommutiert.",
+                "en": "Because $S$ is invertible and therefore always commutes with $A$.",
+                "fr": "Parce que $S$ est inversible et commute donc toujours avec $A$.",
+                "it": "Perché $S$ è invertibile e quindi commuta sempre con $A$."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Weil alle Matrizen über $\\mathbb{R}$ kommutieren.",
+                "en": "Because all matrices over $\\mathbb{R}$ commute.",
+                "fr": "Parce que toutes les matrices sur $\\mathbb{R}$ commutent.",
+                "it": "Perché tutte le matrici su $\\mathbb{R}$ commutano."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Da Skalare in $K$ kommutieren, ist $\\det(S^{-1}AS) = \\det(A)$ und $\\det(f)$ damit basisunabhängig wohldefiniert.",
+            "en": "Since scalars in $K$ commute, $\\det(S^{-1}AS) = \\det(A)$, so $\\det(f)$ is well-defined independently of the choice of basis.",
+            "fr": "Comme les scalaires dans $K$ commutent, on a $\\det(S^{-1}AS) = \\det(A)$, et $\\det(f)$ est ainsi bien défini indépendamment du choix de la base.",
+            "it": "Poiché gli scalari in $K$ commutano, si ha $\\det(S^{-1}AS) = \\det(A)$ e quindi $\\det(f)$ è ben definito indipendentemente dalla base."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Die Matrizen $A$ und $S$ kommutieren nicht — ihre Determinanten sind aber Skalare in $K$!",
+          "en": "The matrices $A$ and $S$ do not commute — their determinants, however, are scalars in $K$!",
+          "fr": "Les matrices $A$ et $S$ ne commutent pas — leurs déterminants sont toutefois des scalaires dans $K$ !",
+          "it": "Le matrici $A$ e $S$ non commutano — i loro determinanti sono però scalari in $K$!"
+        }
+      ],
+      "solution": {
+        "de": "Nach der Multiplikativität gilt $\\det(S^{-1}AS) = \\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1})\\det(S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$.",
+        "en": "By multiplicativity, $\\det(S^{-1}AS) = \\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1})\\det(S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$.",
+        "fr": "Par multiplicativité, on a $\\det(S^{-1}AS) = \\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1})\\det(S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$.",
+        "it": "Per la moltiplicatività vale $\\det(S^{-1}AS) = \\det(S^{-1})\\det(A)\\det(S) = \\det(S^{-1})\\det(S)\\det(A) = \\det(E_n)\\det(A) = \\det(A)$."
+      }
+    },
+    {
+      "id": "la_ex_3_triage",
+      "stageId": "la_stage_3",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_det_mult",
+        "la_def_3_4"
+      ],
+      "title": {
+        "de": "Prüfungs-Triage: Schnelle Determinanten-Regel für schiefsymmetrische Matrizen",
+        "en": "Exam Triage: Quick Determinant Rule for Skew-Symmetric Matrices",
+        "fr": "Tri d'examen : Règle rapide du déterminant pour les matrices antisymétriques",
+        "it": "Triage d'esame: regola rapida del determinante per matrici antisimmetriche"
+      },
+      "prompt": {
+        "de": "Sei $A \\in \\mathrm{M}_5(\\mathbb{R})$ schiefsymmetrisch ($A^t = -A$). Was gilt für $\\det(A)$ ohne jede Rechnung?",
+        "en": "Let $A \\in \\mathrm{M}_5(\\mathbb{R})$ be skew-symmetric ($A^t = -A$). What holds for $\\det(A)$ without any calculation?",
+        "fr": "Soit $A \\in \\mathrm{M}_5(\\mathbb{R})$ antisymétrique ($A^t = -A$). Que vaut $\\det(A)$ sans aucun calcul ?",
+        "it": "Sia $A \\in \\mathrm{M}_5(\\mathbb{R})$ antisimmetrica ($A^t = -A$). Cosa vale per $\\det(A)$ senza alcun calcolo?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\det(A) = 0$, weil $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$.",
+            "en": "$\\det(A) = 0$, because $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$.",
+            "fr": "$\\det(A) = 0$, car $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$.",
+            "it": "$\\det(A) = 0$, poiché $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\det(A) = -1$.",
+            "en": "$\\det(A) = -1$.",
+            "fr": "$\\det(A) = -1$.",
+            "it": "$\\det(A) = -1$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\det(A) > 0$.",
+            "en": "$\\det(A) > 0$.",
+            "fr": "$\\det(A) > 0$.",
+            "it": "$\\det(A) > 0$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Hängt von den Einträgen ab.",
+            "en": "Depends on the entries.",
+            "fr": "Dépend des coefficients.",
+            "it": "Dipende dagli elementi della matrice."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Nutze $\\det(A^t) = \\det(A)$ und $\\det(-A) = (-1)^n \\det(A)$ für ungerades $n = 5$.",
+          "en": "Use $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A)$ for odd $n = 5$.",
+          "fr": "Utilisez $\\det(A^t) = \\det(A)$ et $\\det(-A) = (-1)^n \\det(A)$ pour $n = 5$ impair.",
+          "it": "Usa $\\det(A^t) = \\det(A)$ e $\\det(-A) = (-1)^n \\det(A)$ per $n = 5$ dispari."
+        }
+      ],
+      "solution": {
+        "de": "Es gilt $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$, also $2\\det(A) = 0$ und damit $\\det(A) = 0$ (über jedem Körper mit $\\operatorname{char}(K) \\ne 2$).",
+        "en": "We have $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$, so $2\\det(A) = 0$ and hence $\\det(A) = 0$ (over any field with $\\operatorname{char}(K) \\ne 2$).",
+        "fr": "On a $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$, donc $2\\det(A) = 0$ et par conséquent $\\det(A) = 0$ (sur tout corps tel que $\\operatorname{char}(K) \\ne 2$).",
+        "it": "Vale $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$, quindi $2\\det(A) = 0$ e dunque $\\det(A) = 0$ (su ogni campo con $\\operatorname{char}(K) \\ne 2$)."
+      }
+    }
+  ]
+}

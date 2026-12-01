@@ -1,0 +1,1148 @@
+{
+  "exercises": [
+    {
+      "id": "ana_ex_4_1",
+      "stageId": "ana_stage_4",
+      "difficulty": "warmup",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_def_series",
+        "ana_thm_4_2",
+        "ana_thm_4_11",
+        "ana_thm_4_12"
+      ],
+      "title": {
+        "de": "Konvergenzverhalten einer Reihe klassifizieren",
+        "en": "Classifying a Series",
+        "fr": "Nature d’une série",
+        "it": "Classificare il carattere di una serie"
+      },
+      "prompt": {
+        "de": "Untersuche das Konvergenzverhalten der Reihe $$\\sum_{k=1}^{\\infty} \\frac{k^2}{3^k}.$$ Welches Kriterium liefert sofort die Antwort?",
+        "en": "Determine the convergence of $$\\sum_{k=1}^{\\infty} \\frac{k^2}{3^k}.$$ Which statement is correct?",
+        "fr": "Étudier la convergence de $$\\sum_{k=1}^{\\infty} \\frac{k^2}{3^k}.$$ Quelle affirmation est correcte ?",
+        "it": "Studia il carattere della serie $$\\sum_{k=1}^{\\infty} \\frac{k^2}{3^k}.$$ Quale criterio fornisce immediatamente la risposta?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Absolut konvergent, da $\\lim_{k\\to\\infty} \\left|\\frac{a_{k+1}}{a_k}\\right| = \\frac{1}{3} < 1$ (Quotientenkriterium).",
+            "en": "Absolutely convergent, since $\\lim_{k\\to\\infty} \\left|\\frac{a_{k+1}}{a_k}\\right| = \\frac{1}{3} < 1$ (Ratio Test).",
+            "fr": "Absolument convergente, car $\\lim_{k\\to\\infty} \\left|\\frac{a_{k+1}}{a_k}\\right| = \\frac{1}{3} < 1$ (critère de d’Alembert).",
+            "it": "Assolutamente convergente, poiché $\\lim_{k\\to\\infty} \\left|\\frac{a_{k+1}}{a_k}\\right| = \\frac{1}{3} < 1$ (criterio del rapporto)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Divergent, da $k^2 \\to \\infty$.",
+            "en": "Divergent, since $k^2 \\to \\infty$.",
+            "fr": "Divergente, car $k^2 \\to \\infty$.",
+            "it": "Divergente, poiché $k^2 \\to \\infty$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Bedingt konvergent, aber nicht absolut konvergent.",
+            "en": "Conditionally convergent, not absolutely convergent.",
+            "fr": "Semi-convergente, non absolument convergente.",
+            "it": "Condizionatamente convergente, ma non assolutamente convergente."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Das Quotientenkriterium liefert den Grenzwert $1$ und ist unentscheidbar.",
+            "en": "The Ratio Test gives limit $1$ and is inconclusive.",
+            "fr": "Le critère du quotient donne la limite $1$ et ne conclut pas.",
+            "it": "Il criterio del rapporto fornisce il limite $1$ e non è conclusivo."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Berechne $\\frac{a_{k+1}}{a_k} = \\frac{(k+1)^2}{3^{k+1}} \\cdot \\frac{3^k}{k^2}$.",
+          "en": "Compute $\\frac{a_{k+1}}{a_k} = \\frac{(k+1)^2}{3^{k+1}} \\cdot \\frac{3^k}{k^2}$.",
+          "fr": "Calculez $\\frac{a_{k+1}}{a_k} = \\frac{(k+1)^2}{3^{k+1}} \\cdot \\frac{3^k}{k^2}$.",
+          "it": "Calcola $\\frac{a_{k+1}}{a_k} = \\frac{(k+1)^2}{3^{k+1}} \\cdot \\frac{3^k}{k^2}$."
+        }
+      ],
+      "solution": {
+        "de": "Es gilt $\\frac{a_{k+1}}{a_k} = \\frac{1}{3}\\left(1 + \\frac{1}{k}\\right)^2 \\to \\frac{1}{3} < 1$. Nach dem Quotientenkriterium (Satz 4.12) konvergiert die Reihe absolut (ebenso nach dem Wurzelkriterium, da $(k^2/3^k)^{1/k} = (k^{1/k})^2 / 3 \\to 1/3$).",
+        "en": "We have $\\frac{a_{k+1}}{a_k} = \\frac{1}{3}(1 + 1/k)^2 \\to \\frac{1}{3} < 1$, so by the Ratio Test (Satz 4.12) the series converges absolutely.",
+        "fr": "On a $\\frac{a_{k+1}}{a_k} = \\frac{1}{3}(1 + 1/k)^2 \\to \\frac{1}{3} < 1$, donc la série converge absolument.",
+        "it": "Vale $\\frac{a_{k+1}}{a_k} = \\frac{1}{3}\\left(1 + \\frac{1}{k}\\right)^2 \\to \\frac{1}{3} < 1$. Per il criterio del rapporto (Teorema 4.12) la serie converge assolutamente (così come per il criterio della radice, poiché $(k^2/3^k)^{1/k} = (k^{1/k})^2 / 3 \\to 1/3$)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate lemma sq_le_two_pow (k : ℕ) (hk : 4 ≤ k) : k ^ 2 ≤ 2 ^ k := by\n  induction k, hk using Nat.le_induction with\n  | base => norm_num\n  | succ m hm ih =>\n    have h2m : 2 * m + 1 ≤ m ^ 2 := by nlinarith\n    calc (m + 1) ^ 2 = m ^ 2 + (2 * m + 1) := by ring\n      _ ≤ m ^ 2 + m ^ 2 := Nat.add_le_add_left h2m _\n      _ = 2 * m ^ 2 := by ring\n      _ ≤ 2 * 2 ^ m := Nat.mul_le_mul_left 2 ih\n      _ = 2 ^ (m + 1) := by ring\n\ntheorem ana_ex_4_1 :\n    Tendsto (fun k : ℕ => |(((k + 1 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 1)) / ((k : ℝ) ^ 2 / (3 : ℝ) ^ k)|)\n      atTop (nhds (1 / 3 : ℝ)) ∧\n    Summable (fun k : ℕ => |(k : ℝ) ^ 2 / (3 : ℝ) ^ k|) := by\n  constructor\n  · have hlim : Tendsto (fun k : ℕ => (1 + 1 / (k : ℝ)) ^ 2 / 3) atTop (nhds (1 / 3 : ℝ)) := by\n      have h1 : Tendsto (fun k : ℕ => (1 : ℝ) / (k : ℝ)) atTop (nhds 0) :=\n        tendsto_one_div_atTop_nhds_zero_nat\n      have h2 : Tendsto (fun k : ℕ => (1 + 1 / (k : ℝ)) ^ 2 / 3) atTop (nhds ((1 + 0) ^ 2 / 3)) :=\n        ((tendsto_const_nhds.add h1).pow 2).div_const 3\n      simpa using h2\n    refine hlim.congr' ?_\n    filter_upwards [eventually_ge_atTop 1] with k hk\n    have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity\n    have h3_pos : (0 : ℝ) < (3 : ℝ) ^ k := by positivity\n    have hnonneg : 0 ≤ (((k + 1 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 1)) / ((k : ℝ) ^ 2 / (3 : ℝ) ^ k) := by\n      positivity\n    rw [abs_of_nonneg hnonneg, pow_succ]\n    push_cast\n    field_simp\n    ring\n  · rw [← summable_nat_add_iff 4]\n    refine Summable.of_nonneg_of_le (fun k => abs_nonneg _) (fun k => ?_)\n      ((summable_geometric_of_lt_one (by norm_num) (by norm_num : (2 / 3 : ℝ) < 1)).comp_injective\n        (add_left_injective 4))\n    have hnonneg : 0 ≤ ((k + 4 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 4) := by positivity\n    rw [abs_of_nonneg hnonneg]\n    have hsq : ((k + 4 : ℕ) : ℝ) ^ 2 ≤ (2 : ℝ) ^ (k + 4) := by\n      exact_mod_cast sq_le_two_pow (k + 4) (Nat.le_add_left 4 k)\n    calc ((k + 4 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 4)\n        ≤ (2 : ℝ) ^ (k + 4) / (3 : ℝ) ^ (k + 4) := by gcongr\n      _ = (2 / 3 : ℝ) ^ (k + 4) := by rw [div_pow]",
+        "verifiedAt": "2026-11-24T23:50:40Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_2",
+      "stageId": "ana_stage_4",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_thm_4_10",
+        "ana_def_4_6"
+      ],
+      "title": {
+        "de": "Leibniz-Kriterium ohne Monotonie",
+        "en": "Leibniz Test Without Monotonicity",
+        "fr": "Critère de Leibniz sans monotonie",
+        "it": "Criterio di Leibniz senza monotonia"
+      },
+      "prompt": {
+        "de": "Wenn $(b_k)$ eine positive Nullfolge ist ($b_k > 0$ und $b_k \\to 0$), dann konvergiert die alternierende Reihe $\\sum_{k=1}^{\\infty} (-1)^k b_k$ stets — auch ohne Monotonie von $(b_k)$.",
+        "en": "If $(b_k)$ is a positive sequence with $b_k \\to 0$, then the alternating series $\\sum_{k=1}^{\\infty} (-1)^k b_k$ always converges — even without monotonicity of $(b_k)$.",
+        "fr": "Si $b_k > 0$ et $b_k \\to 0$, alors la série alternée $\\sum_{k=1}^{\\infty} (-1)^k b_k$ converge toujours, même sans décroissance de $(b_k)$.",
+        "it": "Se $(b_k)$ è una successione infinitesima positiva ($b_k > 0$ e $b_k \\to 0$), allora la serie a segni alterni $\\sum_{k=1}^{\\infty} (-1)^k b_k$ converge sempre — anche senza la monotonia di $(b_k)$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Wähle auf geraden Indizes eine divergente positive Reihe (z.B. $1/k$) und auf ungeraden eine konvergente (z.B. $1/k^2$).",
+          "en": "Put a divergent positive series (like $1/k$) on even indices and a convergent one (like $1/k^2$) on odd indices.",
+          "fr": "Placez une série divergente ($1/k$) aux indices pairs et une convergente ($1/k^2$) aux indices impairs.",
+          "it": "Scegli sugli indici pari una serie positiva divergente (ad es. $1/k$) e su quelli dispari una serie convergente (ad es. $1/k^2$)."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Definiere $b_{2m} = \\frac{1}{m}$ und $b_{2m-1} = \\frac{1}{m^2}$ für $m \\ge 1$. Dann ist $b_k > 0$ und $b_k \\to 0$, aber die Partialsummen erfüllen $s_{2N} = \\sum_{m=1}^N \\left(\\frac{1}{m} - \\frac{1}{m^2}\\right) \\to +\\infty$, weil $\\sum \\frac{1}{m}$ divergiert und $\\sum \\frac{1}{m^2}$ konvergiert. Die Monotonie $b_{k+1} \\le b_k$ im Leibniz-Kriterium ist unverzichtbar!",
+        "en": "**False.** Take $b_{2m} = \\frac{1}{m}$ and $b_{2m-1} = \\frac{1}{m^2}$. Then $b_k > 0$ and $b_k \\to 0$, yet $s_{2N} = \\sum_{m=1}^N (1/m - 1/m^2) \\to +\\infty$. Monotonicity in Leibniz’s test is essential!",
+        "fr": "**Faux.** Avec $b_{2m} = 1/m$ et $b_{2m-1} = 1/m^2$, on a $b_k \\to 0$ mais $s_{2N} = \\sum_{m=1}^N (1/m - 1/m^2) \\to +\\infty$. La décroissance est indispensable !",
+        "it": "**Falso.** Definisci $b_{2m} = \\frac{1}{m}$ e $b_{2m-1} = \\frac{1}{m^2}$ per $m \\ge 1$. Allora $b_k > 0$ e $b_k \\to 0$, ma le somme parziali soddisfano $s_{2N} = \\sum_{m=1}^N \\left(\\frac{1}{m} - \\frac{1}{m^2}\\right) \\to +\\infty$, poiché $\\sum \\frac{1}{m}$ diverge e $\\sum \\frac{1}{m^2}$ converge. La monotonia $b_{k+1} \\le b_k$ nel criterio di Leibniz è indispensabile!"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\nimport Mathlib.Analysis.PSeries\n\nopen Filter Topology\n\nprivate noncomputable def counter_b (k : ℕ) : ℝ :=\n  if Even k then 1 / ((k / 2 : ℕ) + 1 : ℝ) else (1 / 2 : ℝ) ^ (k / 2 + 1)\n\nprivate lemma nat_add_one_le_two_pow (m : ℕ) : m + 1 ≤ 2 ^ (m + 1) := by\n  induction m with\n  | zero => norm_num\n  | succ m ih =>\n    calc m + 1 + 1 ≤ 2 ^ (m + 1) + 1 := Nat.add_le_add_right ih 1\n      _ ≤ 2 ^ (m + 1) + 2 ^ (m + 1) := Nat.add_le_add_left (Nat.one_le_two_pow) _\n      _ = 2 ^ (m + 2) := by ring\n\nprivate lemma sum_half_pow_le_one (N : ℕ) :\n    ∑ m ∈ Finset.range N, (1 / 2 : ℝ) ^ (m + 1) = 1 - (1 / 2 : ℝ) ^ N := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [Finset.sum_range_succ, ih, pow_succ]\n    ring\n\nprivate lemma counter_sum_even (N : ℕ) :\n    ∑ k ∈ Finset.range (2 * N), (-1 : ℝ) ^ (k + 1) * counter_b (k + 1) =\n      (∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 2)) -\n      (∑ m ∈ Finset.range N, (1 / 2 : ℝ) ^ (m + 1)) := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega]\n    rw [Finset.sum_range_succ, Finset.sum_range_succ, ih]\n    rw [Finset.sum_range_succ, Finset.sum_range_succ]\n    have hodd : ¬ Even (2 * n + 1) := by\n      intro ⟨r, hr⟩; omega\n    have heven : Even (2 * n + 1 + 1) := ⟨n + 1, by omega⟩\n    have hb1 : counter_b (2 * n + 1) = (1 / 2 : ℝ) ^ (n + 1) := by\n      unfold counter_b\n      rw [if_neg hodd]\n      have : (2 * n + 1) / 2 = n := by omega\n      rw [this]\n    have hb2 : counter_b (2 * n + 1 + 1) = 1 / ((n : ℝ) + 2) := by\n      unfold counter_b\n      rw [if_pos heven]\n      have : (2 * n + 1 + 1) / 2 = n + 1 := by omega\n      rw [this]\n      push_cast\n      ring\n    have hp1 : (-1 : ℝ) ^ (2 * n + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num\n    have hp2 : (-1 : ℝ) ^ (2 * n + 1 + 1) = 1 := by\n      rw [show 2 * n + 1 + 1 = 2 * (n + 1) by omega, pow_mul]; norm_num\n    rw [hb1, hb2, hp1, hp2]\n    ring\n\ntheorem ana_ex_4_2 :\n    ¬ (∀ b : ℕ → ℝ, (∀ k, 0 < b k) → Tendsto b atTop (nhds 0) →\n      ∃ S : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N, (-1 : ℝ) ^ (k + 1) * b (k + 1))\n        atTop (nhds S)) := by\n  intro h\n  have hpos : ∀ k, 0 < counter_b k := by\n    intro k\n    unfold counter_b\n    split_ifs <;> positivity\n  have hzero : Tendsto counter_b atTop (nhds 0) := by\n    refine squeeze_zero (fun k => le_of_lt (hpos k)) (g := fun k => 1 / ((k / 2 : ℕ) + 1 : ℝ)) ?_ ?_\n    · intro k\n      unfold counter_b\n      split_ifs\n      · exact le_rfl\n      · rw [one_div_pow]\n        have hle : ((k / 2 : ℕ) + 1 : ℝ) ≤ (2 : ℝ) ^ (k / 2 + 1) := by\n          exact_mod_cast nat_add_one_le_two_pow (k / 2)\n        exact one_div_le_one_div_of_le (by positivity) hle\n    · rw [Metric.tendsto_atTop]\n      intro ε hε\n      obtain ⟨M, hM⟩ := exists_nat_gt (1 / ε)\n      refine ⟨2 * M, fun k hk => ?_⟩\n      rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]\n      have hkm : M ≤ k / 2 := by omega\n      have hpos' : (0 : ℝ) < ((k / 2 : ℕ) : ℝ) + 1 := by positivity\n      rw [div_lt_iff₀ hpos']\n      have h1 : 1 < ε * (M : ℝ) := by\n        have := (div_lt_iff₀ hε).mp hM\n        linarith\n      have hMle : (M : ℝ) ≤ ((k / 2 : ℕ) : ℝ) := by exact_mod_cast hkm\n      nlinarith\n  rcases h counter_b hpos hzero with ⟨S, hS⟩\n  have heven_tend : Tendsto (fun N => ∑ k ∈ Finset.range (2 * N), (-1 : ℝ) ^ (k + 1) * counter_b (k + 1))\n      atTop (nhds S) :=\n    hS.comp (Filter.tendsto_atTop_mono (fun n => by dsimp; omega) tendsto_id)\n  rw [Metric.tendsto_atTop] at heven_tend\n  rcases heven_tend 1 zero_lt_one with ⟨N₀, hN₀⟩\n  have hbdd : ∀ N, ∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 2) ≤\n      max (∑ m ∈ Finset.range N₀, (1 : ℝ) / ((m : ℝ) + 2)) (S + 2) := by\n    intro N\n    by_cases hN : N₀ ≤ N\n    · refine le_trans ?_ (le_max_right _ _)\n      have hdist := hN₀ N hN\n      rw [Real.dist_eq, counter_sum_even, sum_half_pow_le_one] at hdist\n      have h1 : (∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 2)) - (1 - (1 / 2 : ℝ) ^ N) - S < 1 :=\n        (abs_lt.mp hdist).2\n      have hpow : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ N := by positivity\n      linarith\n    · refine le_trans ?_ (le_max_left _ _)\n      have hle : N ≤ N₀ := by omega\n      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hle) fun _ _ _ => by positivity\n  have hsum : Summable (fun m : ℕ => (1 : ℝ) / ((m : ℝ) + 2)) :=\n    summable_of_sum_range_le (fun m => by positivity) hbdd\n  have hharm : Summable (fun m : ℕ => (1 : ℝ) / (m : ℝ)) := by\n    rw [← summable_nat_add_iff 2]\n    simpa [Nat.cast_add] using hsum\n  exact Real.not_summable_one_div_natCast hharm",
+        "verifiedAt": "2026-11-24T23:54:15Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_3",
+      "stageId": "ana_stage_4",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_majorant",
+        "ana_thm_4_5",
+        "ana_cat_eps"
+      ],
+      "title": {
+        "de": "Quadrate konvergenter positiver Reihen",
+        "en": "Squares of Convergent Positive Series",
+        "fr": "Carrés d’une série positive convergente",
+        "it": "Quadrati di serie positive convergenti"
+      },
+      "prompt": {
+        "de": "Sei $(a_k)$ eine Folge mit $a_k \\ge 0$ und $\\sum_{k=0}^{\\infty} a_k < \\infty$. Beweise, dass dann auch $\\sum_{k=0}^{\\infty} a_k^2 < \\infty$ gilt. Bleibt die Aussage wahr, wenn man auf $a_k \\ge 0$ verzichtet?",
+        "en": "Let $a_k \\ge 0$ satisfy $\\sum_{k=0}^{\\infty} a_k < \\infty$. Prove that $\\sum_{k=0}^{\\infty} a_k^2 < \\infty$. Does the statement remain true if $a_k \\ge 0$ is dropped?",
+        "fr": "Soit $a_k \\ge 0$ telle que $\\sum_{k=0}^{\\infty} a_k < \\infty$. Montrer que $\\sum_{k=0}^{\\infty} a_k^2 < \\infty$. Cela reste-t-il vrai sans $a_k \\ge 0$ ?",
+        "it": "Sia $(a_k)$ una successione con $a_k \\ge 0$ e $\\sum_{k=0}^{\\infty} a_k < \\infty$. Dimostra che vale anche $\\sum_{k=0}^{\\infty} a_k^2 < \\infty$. L'enunciato rimane vero se si rinuncia all'ipotesi $a_k \\ge 0$?"
+      },
+      "hints": [
+        {
+          "de": "Nutze das Nullfolgenkriterium: Ab einem $k_0$ gilt $0 \\le a_k \\le 1$, also $a_k^2 \\le a_k$.",
+          "en": "Use the $k$-th term test: for $k \\ge k_0$ we have $0 \\le a_k \\le 1$, hence $a_k^2 \\le a_k$.",
+          "fr": "Utilisez $a_k \\to 0$ : à partir d’un rang $k_0$, $0 \\le a_k \\le 1$, donc $a_k^2 \\le a_k$.",
+          "it": "Usa la condizione necessaria di convergenza: da un certo $k_0$ in poi vale $0 \\le a_k \\le 1$, quindi $a_k^2 \\le a_k$."
+        },
+        {
+          "de": "Für den zweiten Teil teste $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ (Leibniz vs. harmonische Reihe).",
+          "en": "For the second part, test $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ (Leibniz vs. harmonic series).",
+          "fr": "Pour la seconde partie, testez $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ (Leibniz vs. série harmonique).",
+          "it": "Per la seconda parte prova $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ (Leibniz contro serie armonica)."
+        }
+      ],
+      "solution": {
+        "de": "1. **Mit $a_k \\ge 0$:** Da $\\sum a_k$ konvergiert, ist $(a_k)$ eine Nullfolge (Prop. 4.2). Es existiert $k_0 \\in \\mathbb{N}$ mit $0 \\le a_k \\le 1$ für alle $k \\ge k_0$. Daraus folgt $0 \\le a_k^2 \\le a_k$ für $k \\ge k_0$. Nach dem Majorantenkriterium konvergiert $\\sum_{k=k_0}^{\\infty} a_k^2$ und damit $\\sum_{k=0}^{\\infty} a_k^2$.\n2. **Ohne $a_k \\ge 0$ falsch:** Für $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ konvergiert $\\sum a_k$ nach dem Leibniz-Kriterium, aber $\\sum a_k^2 = \\sum \\frac{1}{k+1} = +\\infty$. $\\square$",
+        "en": "1. **With $a_k \\ge 0$:** Since $\\sum a_k$ converges, $a_k \\to 0$, so $0 \\le a_k \\le 1$ for $k \\ge k_0$. Hence $0 \\le a_k^2 \\le a_k$, and $\\sum a_k^2$ converges by the Comparison Test.\n2. **False without $a_k \\ge 0$:** Take $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$; $\\sum a_k$ converges by Leibniz, while $\\sum a_k^2 = \\sum \\frac{1}{k+1}$ diverges. $\\square$",
+        "fr": "1. **Avec $a_k \\ge 0$ :** Comme $a_k \\to 0$, on a $0 \\le a_k \\le 1$ pour $k \\ge k_0$, donc $a_k^2 \\le a_k$ et $\\sum a_k^2$ converge par comparaison.\n2. **Faux sans $a_k \\ge 0$ :** Pour $a_k = (-1)^k / \\sqrt{k+1}$, $\\sum a_k$ converge (Leibniz) mais $\\sum a_k^2 = \\sum 1/(k+1)$ diverge. $\\square$",
+        "it": "1. **Con $a_k \\ge 0$:** Poiché $\\sum a_k$ converge, $(a_k)$ è una successione infinitesima (Prop. 4.2). Esiste $k_0 \\in \\mathbb{N}$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge k_0$. Ne segue $0 \\le a_k^2 \\le a_k$ per $k \\ge k_0$. Per il criterio del confronto, $\\sum_{k=k_0}^{\\infty} a_k^2$ converge e dunque anche $\\sum_{k=0}^{\\infty} a_k^2$.\n2. **Falso senza $a_k \\ge 0$:** Per $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$, $\\sum a_k$ converge per il criterio di Leibniz, ma $\\sum a_k^2 = \\sum \\frac{1}{k+1} = +\\infty$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.Order.MonotoneConvergence\nimport Mathlib.Analysis.PSeries\n\nopen Filter Topology\n\nprivate noncomputable def alt_term (k : ℕ) : ℝ := (-1 : ℝ) ^ k / Real.sqrt ((k : ℝ) + 1)\n\nprivate noncomputable def alt_sum (N : ℕ) : ℝ := ∑ k ∈ Finset.range N, alt_term k\n\nprivate lemma alt_u_anti : Antitone (fun k : ℕ => 1 / Real.sqrt ((k : ℝ) + 1)) := by\n  intro a b hab\n  apply one_div_le_one_div_of_le (Real.sqrt_pos.mpr (by positivity))\n  apply Real.sqrt_le_sqrt\n  have : (a : ℝ) ≤ (b : ℝ) := by exact_mod_cast hab\n  linarith\n\nprivate lemma alt_sum_even_mono : Monotone (fun n => alt_sum (2 * n)) := by\n  refine monotone_nat_of_le_succ fun n => ?_\n  unfold alt_sum\n  rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega, Finset.sum_range_succ, Finset.sum_range_succ]\n  unfold alt_term\n  have hp1 : (-1 : ℝ) ^ (2 * n) = 1 := by rw [pow_mul]; norm_num\n  have hp2 : (-1 : ℝ) ^ (2 * n + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num\n  rw [hp1, hp2, neg_div]\n  have hanti : 1 / Real.sqrt (((2 * n + 1 : ℕ) : ℝ) + 1) ≤ 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1) :=\n    alt_u_anti (by omega)\n  linarith\n\nprivate lemma alt_sum_odd_anti : Antitone (fun n => alt_sum (2 * n + 1)) := by\n  refine antitone_nat_of_succ_le fun n => ?_\n  unfold alt_sum\n  rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 1 + 1 by omega, Finset.sum_range_succ, Finset.sum_range_succ]\n  unfold alt_term\n  have hp1 : (-1 : ℝ) ^ (2 * n + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num\n  have hp2 : (-1 : ℝ) ^ (2 * n + 1 + 1) = 1 := by\n    rw [show 2 * n + 1 + 1 = 2 * (n + 1) by omega, pow_mul]; norm_num\n  rw [hp1, hp2, neg_div]\n  have hanti : 1 / Real.sqrt (((2 * n + 1 + 1 : ℕ) : ℝ) + 1) ≤ 1 / Real.sqrt (((2 * n + 1 : ℕ) : ℝ) + 1) :=\n    alt_u_anti (by omega)\n  have hcast : ((2 * n + 1 + 1 : ℕ) : ℝ) = ((2 * n + 2 : ℕ) : ℝ) := by push_cast; ring\n  rw [hcast] at hanti\n  linarith\n\nprivate lemma alt_sum_even_le_one (n : ℕ) : alt_sum (2 * n) ≤ 1 := by\n  have h1 : alt_sum (2 * n) ≤ alt_sum (2 * n + 1) := by\n    unfold alt_sum\n    rw [Finset.sum_range_succ]\n    unfold alt_term\n    rw [show (-1 : ℝ) ^ (2 * n) = 1 by rw [pow_mul]; norm_num]\n    have : 0 ≤ 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1) := by positivity\n    linarith\n  have h2 : alt_sum (2 * n + 1) ≤ alt_sum (2 * 0 + 1) := alt_sum_odd_anti (Nat.zero_le n)\n  have h3 : alt_sum (2 * 0 + 1) = 1 := by\n    unfold alt_sum alt_term\n    simp\n  linarith\n\nprivate lemma inv_sqrt_tendsto_zero :\n    Tendsto (fun k : ℕ => 1 / Real.sqrt ((k : ℝ) + 1)) atTop (nhds 0) := by\n  rw [Metric.tendsto_atTop]\n  intro ε hε\n  obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε ^ 2)\n  refine ⟨N, fun k hk => ?_⟩\n  rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]\n  have hpos : 0 < Real.sqrt ((k : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)\n  rw [div_lt_iff₀ hpos]\n  have h1 : 1 / ε ^ 2 < (k : ℝ) + 1 := by\n    have : (N : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk\n    linarith\n  have h2 : (1 / ε) ^ 2 < Real.sqrt ((k : ℝ) + 1) ^ 2 := by\n    rw [Real.sq_sqrt (by positivity), div_pow, one_pow]\n    exact h1\n  have h3 : 1 / ε < Real.sqrt ((k : ℝ) + 1) := by nlinarith [div_pos one_pos hε]\n  have := (div_lt_iff₀ hε).mp h3\n  linarith\n\ntheorem ana_ex_4_3 :\n    (∀ a : ℕ → ℝ, (∀ k, 0 ≤ a k) → Summable a → Summable (fun k => (a k) ^ 2)) ∧\n    ¬ (∀ a : ℕ → ℝ,\n      (∃ S : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N, a k) atTop (nhds S)) →\n      Summable (fun k => (a k) ^ 2)) := by\n  constructor\n  · intro a hnonneg hsum\n    have hzero : Tendsto a atTop (nhds 0) := hsum.tendsto_atTop_zero\n    rw [Metric.tendsto_atTop] at hzero\n    rcases hzero 1 zero_lt_one with ⟨N, hN⟩\n    rw [← summable_nat_add_iff N]\n    refine Summable.of_nonneg_of_le (fun k => sq_nonneg _) (fun k => ?_)\n      ((summable_nat_add_iff N).mpr hsum)\n    have hle1 : a (k + N) ≤ 1 := by\n      have hd := hN (k + N) (Nat.le_add_left N k)\n      rw [Real.dist_eq, sub_zero, abs_of_nonneg (hnonneg (k + N))] at hd\n      exact le_of_lt hd\n    nlinarith [hnonneg (k + N)]\n  · intro hfalse\n    have hconv : ∃ S : ℝ, Tendsto alt_sum atTop (nhds S) := by\n      have hbdd : BddAbove (Set.range (fun n => alt_sum (2 * n))) := by\n        refine ⟨1, ?_⟩\n        rintro _ ⟨n, rfl⟩\n        exact alt_sum_even_le_one n\n      set L : ℝ := ⨆ n, alt_sum (2 * n)\n      have heven : Tendsto (fun n => alt_sum (2 * n)) atTop (nhds L) :=\n        tendsto_atTop_ciSup alt_sum_even_mono hbdd\n      have hodd : Tendsto (fun n => alt_sum (2 * n + 1)) atTop (nhds L) := by\n        have hsum_eq : (fun n => alt_sum (2 * n + 1)) =\n            (fun n => alt_sum (2 * n) + 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1)) := by\n          ext n\n          unfold alt_sum alt_term\n          rw [Finset.sum_range_succ, show (-1 : ℝ) ^ (2 * n) = 1 by rw [pow_mul]; norm_num]\n        rw [hsum_eq]\n        have hu : Tendsto (fun n => 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1)) atTop (nhds 0) :=\n          inv_sqrt_tendsto_zero.comp (Filter.tendsto_atTop_mono (fun n => by dsimp; omega) tendsto_id)\n        simpa using heven.add hu\n      refine ⟨L, ?_⟩\n      rw [Metric.tendsto_atTop] at heven hodd ⊢\n      intro ε hε\n      rcases heven ε hε with ⟨N₁, hN₁⟩\n      rcases hodd ε hε with ⟨N₂, hN₂⟩\n      refine ⟨2 * max N₁ N₂, fun N hN => ?_⟩\n      rcases Nat.even_or_odd N with ⟨m, hm⟩ | ⟨m, hm⟩\n      · subst hm\n        rw [← two_mul]\n        exact hN₁ m (by omega)\n      · subst hm\n        exact hN₂ m (by omega)\n    have hsq_sum : Summable (fun k => (alt_term k) ^ 2) := hfalse alt_term hconv\n    have hsq_eq : (fun k => (alt_term k) ^ 2) = (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) := by\n      ext k\n      unfold alt_term\n      rw [div_pow, ← pow_mul, mul_comm, pow_mul]\n      norm_num\n      rw [Real.sq_sqrt (by positivity)]\n    rw [hsq_eq] at hsq_sum\n    have hharm : Summable (fun k : ℕ => (1 : ℝ) / (k : ℝ)) := by\n      rw [← summable_nat_add_iff 1]\n      simpa [Nat.cast_add] using hsq_sum\n    exact Real.not_summable_one_div_natCast hharm",
+        "verifiedAt": "2026-11-24T23:58:47Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_4",
+      "stageId": "ana_stage_4",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_4_11",
+        "ana_thm_4_12"
+      ],
+      "title": {
+        "de": "Wurzelkriterium schlägt Quotientenkriterium",
+        "en": "Root Test Beats Ratio Test",
+        "fr": "Critère de Cauchy plus fin que d’Alembert",
+        "it": "Il criterio della radice batte il criterio del rapporto"
+      },
+      "prompt": {
+        "de": "Sei $a_{2m} = 2^{-m}$ und $a_{2m+1} = 3^{-m}$ für $m \\in \\mathbb{N}$. Zeige, dass das Wurzelkriterium die Konvergenz von $\\sum_{k=0}^{\\infty} a_k$ beweist, während das Quotientenkriterium keine Entscheidung liefert.",
+        "en": "Let $a_{2m} = 2^{-m}$ and $a_{2m+1} = 3^{-m}$ for $m \\in \\mathbb{N}$. Show that the Root Test proves convergence of $\\sum_{k=0}^{\\infty} a_k$, whereas the Ratio Test is inconclusive.",
+        "fr": "Soient $a_{2m} = 2^{-m}$ et $a_{2m+1} = 3^{-m}$ pour $m \\in \\mathbb{N}$. Montrer que le critère de la racine prouve la convergence de $\\sum a_k$, tandis que le critère du quotient ne conclut pas.",
+        "it": "Sia $a_{2m} = 2^{-m}$ e $a_{2m+1} = 3^{-m}$ per $m \\in \\mathbb{N}$. Dimostra che il criterio della radice prova la convergenza di $\\sum_{k=0}^{\\infty} a_k$, mentre il criterio del rapporto non è conclusivo."
+      },
+      "hints": [
+        {
+          "de": "Berechne $a_k^{1/k}$ getrennt für gerade $k = 2m$ und ungerade $k = 2m + 1$ und bilde $\\limsup_{k\\to\\infty} a_k^{1/k}$.",
+          "en": "Compute $a_k^{1/k}$ separately for $k = 2m$ and $k = 2m + 1$, then take $\\limsup_{k\\to\\infty} a_k^{1/k}$.",
+          "fr": "Calculez $a_k^{1/k}$ pour $k = 2m$ et $k = 2m + 1$, puis prenez le $\\limsup$.",
+          "it": "Calcola $a_k^{1/k}$ separatamente per $k = 2m$ pari e $k = 2m + 1$ dispari e determina $\\limsup_{k\\to\\infty} a_k^{1/k}$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Wurzelkriterium:** Für $k = 2m$ gilt $a_{2m}^{1/(2m)} = 2^{-1/2} = \\frac{1}{\\sqrt{2}}$; für $k = 2m + 1$ gilt $a_{2m+1}^{1/(2m+1)} = 3^{-m/(2m+1)} \\to \\frac{1}{\\sqrt{3}}$. Daher ist $\\limsup_{k\\to\\infty} a_k^{1/k} = \\max\\left(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{3}}\\right) = \\frac{1}{\\sqrt{2}} < 1$, also konvergiert die Reihe absolut.\n2. **Quotientenkriterium:** Es gilt $\\frac{a_{2m+1}}{a_{2m}} = \\left(\\frac{2}{3}\\right)^m \\to 0$, aber $\\frac{a_{2m+2}}{a_{2m+1}} = \\frac{2^{-m-1}}{3^{-m}} = \\frac{1}{2}\\left(\\frac{3}{2}\\right)^m \\to +\\infty$. Damit ist $\\liminf = 0 < 1 < +\\infty = \\limsup$: unentscheidbar! $\\square$",
+        "en": "1. **Root Test:** $a_{2m}^{1/(2m)} = 1/\\sqrt{2}$ and $a_{2m+1}^{1/(2m+1)} \\to 1/\\sqrt{3}$, so $\\limsup a_k^{1/k} = 1/\\sqrt{2} < 1$, proving absolute convergence.\n2. **Ratio Test:** $a_{2m+1}/a_{2m} = (2/3)^m \\to 0$, whereas $a_{2m+2}/a_{2m+1} = \\frac{1}{2}(3/2)^m \\to +\\infty$, so $\\liminf = 0 < 1 < \\limsup = +\\infty$: inconclusive! $\\square$",
+        "fr": "1. **Racine :** $\\limsup a_k^{1/k} = 1/\\sqrt{2} < 1$, donc la série converge absolument.\n2. **Quotient :** $a_{2m+1}/a_{2m} \\to 0$ tandis que $a_{2m+2}/a_{2m+1} \\to +\\infty$ : le critère du quotient ne permet pas de conclure. $\\square$",
+        "it": "1. **Criterio della radice:** Per $k = 2m$ vale $a_{2m}^{1/(2m)} = 2^{-1/2} = \\frac{1}{\\sqrt{2}}$; per $k = 2m + 1$ vale $a_{2m+1}^{1/(2m+1)} = 3^{-m/(2m+1)} \\to \\frac{1}{\\sqrt{3}}$. Pertanto $\\limsup_{k\\to\\infty} a_k^{1/k} = \\max\\left(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{3}}\\right) = \\frac{1}{\\sqrt{2}} < 1$, quindi la serie converge assolutamente.\n2. **Criterio del rapporto:** Vale $\\frac{a_{2m+1}}{a_{2m}} = \\left(\\frac{2}{3}\\right)^m \\to 0$, ma $\\frac{a_{2m+2}}{a_{2m+1}} = \\frac{2^{-m-1}}{3^{-m}} = \\frac{1}{2}\\left(\\frac{3}{2}\\right)^m \\to +\\infty$. Dunque $\\liminf = 0 < 1 < +\\infty = \\limsup$: non conclusivo! $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Order.LiminfLimsup\nimport Mathlib.Analysis.SpecialFunctions.Pow.Real\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate noncomputable def seq_4_4 (k : ℕ) : ℝ :=\n  if Even k then (1 / 2 : ℝ) ^ (k / 2) else (1 / 3 : ℝ) ^ (k / 2)\n\nprivate lemma seq_4_4_even (m : ℕ) : seq_4_4 (2 * m) = (1 / 2 : ℝ) ^ m := by\n  unfold seq_4_4\n  rw [if_pos ⟨m, by omega⟩]\n  have : 2 * m / 2 = m := by omega\n  rw [this]\n\nprivate lemma seq_4_4_odd (m : ℕ) : seq_4_4 (2 * m + 1) = (1 / 3 : ℝ) ^ m := by\n  unfold seq_4_4\n  rw [if_neg (fun ⟨r, hr⟩ => by omega)]\n  have : (2 * m + 1) / 2 = m := by omega\n  rw [this]\n\nprivate lemma seq_4_4_pos (k : ℕ) : 0 < seq_4_4 k := by\n  unfold seq_4_4\n  split_ifs <;> positivity\n\nprivate lemma rpow_even_eq (m : ℕ) (hm : 1 ≤ m) :\n    (seq_4_4 (2 * m)) ^ ((1 : ℝ) / ((2 * m : ℕ) : ℝ)) = 1 / Real.sqrt 2 := by\n  rw [seq_4_4_even, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 1 / 2)]\n  have hm0 : (m : ℝ) ≠ 0 := by positivity\n  have hexp : (m : ℝ) * (1 / ((2 * m : ℕ) : ℝ)) = 1 / 2 := by\n    push_cast\n    field_simp\n    ring\n  rw [hexp, Real.div_rpow (by norm_num) (by norm_num), Real.one_rpow, Real.sqrt_eq_rpow]\n\nprivate lemma rpow_odd_le (m : ℕ) (hm : 1 ≤ m) :\n    (seq_4_4 (2 * m + 1)) ^ ((1 : ℝ) / ((2 * m + 1 : ℕ) : ℝ)) ≤ 1 / Real.sqrt 2 := by\n  rw [seq_4_4_odd, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 1 / 3)]\n  have hexp : (1 / 3 : ℝ) ≤ (m : ℝ) * (1 / ((2 * m + 1 : ℕ) : ℝ)) := by\n    rw [mul_one_div, div_le_div_iff₀ (by norm_num) (by positivity)]\n    have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm\n    push_cast\n    linarith\n  have h1 : (1 / 3 : ℝ) ^ ((m : ℝ) * (1 / ((2 * m + 1 : ℕ) : ℝ))) ≤ (1 / 3 : ℝ) ^ (1 / 3 : ℝ) :=\n    Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hexp\n  have h2 : (1 / 3 : ℝ) ^ (1 / 3 : ℝ) ≤ 1 / Real.sqrt 2 := by\n    have hpow : ((1 / 3 : ℝ) ^ (1 / 3 : ℝ)) ^ (6 : ℝ) ≤ (1 / Real.sqrt 2) ^ (6 : ℝ) := by\n      rw [← Real.rpow_mul (by norm_num), show (1 / 3 : ℝ) * 6 = (2 : ℕ) by norm_num,\n        Real.rpow_natCast]\n      have h6 : (1 / Real.sqrt 2) ^ (6 : ℝ) = ((1 / Real.sqrt 2) ^ (2 : ℕ)) ^ (3 : ℕ) := by\n        rw [show (6 : ℝ) = (6 : ℕ) by norm_num, Real.rpow_natCast, ← pow_mul]\n      have hsq2 : (1 / Real.sqrt 2) ^ (2 : ℕ) = 1 / 2 := by\n        rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]\n      rw [h6, hsq2]\n      norm_num\n    have h6 : (0 : ℝ) < 6 := by norm_num\n    exact le_of_not_lt fun hlt => not_lt_of_ge hpow\n      (Real.rpow_lt_rpow (by positivity) hlt h6)\n  exact le_trans h1 h2\n\ntheorem ana_ex_4_4 :\n    Filter.limsup (fun k : ℕ => (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ))) atTop = 1 / Real.sqrt 2 ∧\n    Summable seq_4_4 ∧\n    Tendsto (fun m : ℕ => seq_4_4 (2 * m + 1) / seq_4_4 (2 * m)) atTop (nhds 0) ∧\n    Tendsto (fun m : ℕ => seq_4_4 (2 * m + 2) / seq_4_4 (2 * m + 1)) atTop atTop := by\n  have hev_le : ∀ᶠ k : ℕ in atTop, (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ)) ≤ 1 / Real.sqrt 2 := by\n    filter_upwards [eventually_ge_atTop 2] with k hk\n    rcases Nat.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩\n    · subst hm\n      rw [← two_mul]\n      exact le_of_eq (rpow_even_eq m (by omega))\n    · subst hm\n      exact rpow_odd_le m (by omega)\n  have hbdd_above : IsBoundedUnder (· ≤ ·) atTop (fun k : ℕ => (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ))) :=\n    ⟨1 / Real.sqrt 2, eventually_map.mpr hev_le⟩\n  have hbdd_below : IsBoundedUnder (· ≥ ·) atTop (fun k : ℕ => (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ))) :=\n    ⟨0, eventually_map.mpr (Eventually.of_forall fun k => Real.rpow_nonneg (le_of_lt (seq_4_4_pos k)) _)⟩\n  refine ⟨?_, ?_, ?_, ?_⟩\n  · apply le_antisymm\n    · exact Filter.limsup_le_of_le hbdd_below.isCoboundedUnder_le hev_le\n    · refine Filter.le_limsup_of_frequently_le ?_ hbdd_above\n      rw [Filter.frequently_atTop]\n      intro N\n      refine ⟨2 * max N 1, by omega, ?_⟩\n      exact ge_of_eq (rpow_even_eq (max N 1) (le_max_right _ _))\n  · have hgeom : Summable (fun k : ℕ => Real.sqrt 2 * (1 / Real.sqrt 2) ^ k) :=\n      (summable_geometric_of_lt_one (by positivity) (by\n        rw [div_lt_one (Real.sqrt_pos.mpr (by norm_num))]\n        rw [Real.lt_sqrt (by norm_num)]\n        norm_num)).mul_left _\n    refine Summable.of_nonneg_of_le (fun k => le_of_lt (seq_4_4_pos k)) (fun k => ?_) hgeom\n    have hle_half : seq_4_4 k ≤ (1 / 2 : ℝ) ^ (k / 2) := by\n      unfold seq_4_4\n      split_ifs\n      · exact le_rfl\n      · exact pow_le_pow_left₀ (by norm_num) (by norm_num) _\n    refine le_trans hle_half ?_\n    have hsq : (1 / Real.sqrt 2) ^ 2 = (1 / 2 : ℝ) := by\n      rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]\n    rcases Nat.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩\n    · subst hm\n      have hdiv : (m + m) / 2 = m := by omega\n      rw [hdiv, ← two_mul, pow_mul, hsq]\n      have h1 : (1 : ℝ) ≤ Real.sqrt 2 := by rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num\n      have hpos : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ m := by positivity\n      nlinarith\n    · subst hm\n      have hdiv : (2 * m + 1) / 2 = m := by omega\n      rw [hdiv, pow_succ, pow_mul, hsq]\n      have hne : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))\n      have heq : Real.sqrt 2 * ((1 / 2 : ℝ) ^ m * (1 / Real.sqrt 2)) = (1 / 2 : ℝ) ^ m := by\n        field_simp [hne]\n        ring\n      linarith\n  · have heq : (fun m : ℕ => seq_4_4 (2 * m + 1) / seq_4_4 (2 * m)) = (fun m : ℕ => (2 / 3 : ℝ) ^ m) := by\n      ext m\n      rw [seq_4_4_odd, seq_4_4_even, ← div_pow]\n      norm_num\n    rw [heq]\n    exact tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)\n  · have heq : (fun m : ℕ => seq_4_4 (2 * m + 2) / seq_4_4 (2 * m + 1)) =\n        (fun m : ℕ => (1 / 2 : ℝ) * (3 / 2 : ℝ) ^ m) := by\n      ext m\n      rw [show 2 * m + 2 = 2 * (m + 1) by omega, seq_4_4_even, seq_4_4_odd, pow_succ,\n        mul_div_right_comm, ← div_pow]\n      norm_num\n      ring\n    rw [heq]\n    exact (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 3 / 2)).const_mul_atTop\n      (by norm_num)",
+        "verifiedAt": "2026-11-24T23:59:18Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_5",
+      "stageId": "ana_stage_4",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_series",
+        "ana_thm_4_2",
+        "ana_thm_4_5"
+      ],
+      "title": {
+        "de": "Nullfolgenkriterium: hinreichend?",
+        "en": "Is the $k$-th Term Test Sufficient?",
+        "fr": "La condition $a_k \\to 0$ est-elle suffisante ?",
+        "it": "Condizione necessaria di convergenza: è sufficiente?"
+      },
+      "prompt": {
+        "de": "Gilt $\\lim_{k\\to\\infty} a_k = 0$, so konvergiert die Reihe $\\sum_{k=0}^{\\infty} a_k$ stets.",
+        "en": "If $\\lim_{k\\to\\infty} a_k = 0$, then the series $\\sum_{k=0}^{\\infty} a_k$ always converges.",
+        "fr": "Si $\\lim_{k\\to\\infty} a_k = 0$, alors la série $\\sum_{k=0}^{\\infty} a_k$ converge toujours.",
+        "it": "Se vale $\\lim_{k\\to\\infty} a_k = 0$, allora la serie $\\sum_{k=0}^{\\infty} a_k$ converge sempre."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Prüfe die harmonische Reihe $a_k = \\frac{1}{k+1}$ und schätze den Block $s_{2n} - s_n$ nach unten ab.",
+          "en": "Test the harmonic series $a_k = \\frac{1}{k+1}$ and bound the block $s_{2n} - s_n$ from below.",
+          "fr": "Testez la série harmonique $a_k = \\frac{1}{k+1}$ et minorez le bloc $s_{2n} - s_n$.",
+          "it": "Esamina la serie armonica $a_k = \\frac{1}{k+1}$ e stima dal basso il blocco $s_{2n} - s_n$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Die Bedingung $a_k \\to 0$ ist nur notwendig (Prop. 4.2), aber nicht hinreichend für Reihenkonvergenz. Gegenbeispiel ist die harmonische Reihe $\\sum_{k=0}^{\\infty} \\frac{1}{k+1}$: Zwar gilt $\\frac{1}{k+1} \\to 0$, doch für ihre Partialsummen $s_n = \\sum_{j=1}^n \\frac{1}{j}$ gilt $s_{2n} - s_n = \\sum_{j=n+1}^{2n} \\frac{1}{j} \\ge n \\cdot \\frac{1}{2n} = \\frac{1}{2}$, was das Cauchy-Kriterium (Satz 4.5) verletzt.",
+        "en": "**False.** Having $a_k \\to 0$ is necessary (Prop. 4.2) but not sufficient for convergence. The harmonic series $\\sum_{k=0}^{\\infty} \\frac{1}{k+1}$ is the classic counterexample: $\\frac{1}{k+1} \\to 0$, yet for its partial sums $s_n = \\sum_{j=1}^n \\frac{1}{j}$ we have $s_{2n} - s_n = \\sum_{j=n+1}^{2n} \\frac{1}{j} \\ge \\frac{1}{2}$, violating the Cauchy criterion (Thm. 4.5).",
+        "fr": "**Faux.** La condition $a_k \\to 0$ est nécessaire (Prop. 4.2) mais pas suffisante. Contre-exemple : la série harmonique $\\sum_{k=0}^{\\infty} \\frac{1}{k+1}$ vérifie $\\frac{1}{k+1} \\to 0$, mais pour ses sommes partielles $s_n = \\sum_{j=1}^n \\frac{1}{j}$ on a $s_{2n} - s_n = \\sum_{j=n+1}^{2n} \\frac{1}{j} \\ge \\frac{1}{2}$, ce qui contredit le critère de Cauchy (Thm. 4.5).",
+        "it": "**Falso.** La condizione $a_k \\to 0$ è solo necessaria (Prop. 4.2), ma non sufficiente per la convergenza della serie. Un controesempio è la serie armonica $\\sum_{k=0}^{\\infty} \\frac{1}{k+1}$: sebbene valga $\\frac{1}{k+1} \\to 0$, per le sue somme parziali $s_n = \\sum_{j=1}^n \\frac{1}{j}$ si ha $s_{2n} - s_n = \\sum_{j=n+1}^{2n} \\frac{1}{j} \\ge n \\cdot \\frac{1}{2n} = \\frac{1}{2}$, il che viola il criterio di Cauchy (Teorema 4.5)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.PSeries\n\nopen Filter Topology\n\ntheorem ana_ex_4_5 :\n    ¬ (∀ a : ℕ → ℝ, Tendsto a atTop (nhds 0) →\n      ∃ S : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N, a k) atTop (nhds S)) := by\n  intro h\n  have hzero : Tendsto (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) atTop (nhds 0) :=\n    tendsto_one_div_add_atTop_nhds_zero_nat\n  rcases h (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) hzero with ⟨S, hS⟩\n  have hsum : Summable (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) :=\n    ⟨S, (hasSum_iff_tendsto_nat_of_nonneg (fun k => by positivity) S).mpr hS⟩\n  have hharm : Summable (fun k : ℕ => (1 : ℝ) / (k : ℝ)) := by\n    rw [← summable_nat_add_iff 1]\n    simpa [Nat.cast_add] using hsum\n  exact Real.not_summable_one_div_natCast hharm",
+        "verifiedAt": "2026-11-25T00:35:30Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_6",
+      "stageId": "ana_stage_4",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_def_series",
+        "ana_thm_4_13",
+        "ana_def_seq"
+      ],
+      "title": {
+        "de": "Teleskopreihe $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$",
+        "en": "Telescoping Series $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$",
+        "fr": "Série télescopique $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$",
+        "it": "Serie telescopica $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$"
+      },
+      "prompt": {
+        "de": "Welchen Wert hat die konvergente Teleskopreihe $$\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}?$$",
+        "en": "What is the value of the telescoping series $$\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}?$$",
+        "fr": "Quelle est la somme de la série télescopique $$\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)} \\,?$$",
+        "it": "Qual è la somma della serie telescopica convergente $$\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}?$$"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$1$",
+            "en": "$1$",
+            "fr": "$1$",
+            "it": "$1$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\frac{1}{2}$",
+            "en": "$\\frac{1}{2}$",
+            "fr": "$\\frac{1}{2}$",
+            "it": "$\\frac{1}{2}$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$2$",
+            "en": "$2$",
+            "fr": "$2$",
+            "it": "$2$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Die Reihe divergiert gegen $+\\infty$.",
+            "en": "The series diverges to $+\\infty$.",
+            "fr": "La série diverge vers $+\\infty$.",
+            "it": "La serie diverge a $+\\infty$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Zerlege $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ und berechne die $N$-te Partialsumme $s_N$.",
+          "en": "Decompose $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ and compute the $N$-th partial sum $s_N$.",
+          "fr": "Décomposez $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ et calculez la somme partielle $s_N$.",
+          "it": "Scomponi $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ e calcola la $N$-esima somma parziale $s_N$."
+        }
+      ],
+      "solution": {
+        "de": "Mit der Partialbruchzerlegung $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ kollabiert die $N$-te Partialsumme nach Prop. 4.13 zu $$s_N = \\sum_{k=1}^{N} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right) = 1 - \\frac{1}{N+1}.$$ Für $N \\to \\infty$ folgt $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)} = \\lim_{N\\to\\infty} \\left(1 - \\frac{1}{N+1}\\right) = 1$.",
+        "en": "Using the partial fraction decomposition $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, the $N$-th partial sum telescopes (Prop. 4.13) to $$s_N = \\sum_{k=1}^{N} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right) = 1 - \\frac{1}{N+1}.$$ Letting $N \\to \\infty$ gives $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)} = 1$.",
+        "fr": "Par décomposition en éléments simples, $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, donc la somme partielle télescope (Prop. 4.13) en $$s_N = \\sum_{k=1}^{N} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right) = 1 - \\frac{1}{N+1} \\to 1.$$",
+        "it": "Con la scomposizione in fratti semplici $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, la $N$-esima somma parziale si semplifica secondo la Prop. 4.13 in $$s_N = \\sum_{k=1}^{N} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right) = 1 - \\frac{1}{N+1}.$$ Per $N \\to \\infty$ segue $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)} = \\lim_{N\\to\\infty} \\left(1 - \\frac{1}{N+1}\\right) = 1$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate lemma partial_sum_4_6 (N : ℕ) :\n    ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2)) =\n      1 - 1 / ((N : ℝ) + 1) := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [Finset.sum_range_succ, ih]\n    have h1 : (n : ℝ) + 1 ≠ 0 := by positivity\n    have h2 : (n : ℝ) + 2 ≠ 0 := by positivity\n    push_cast\n    field_simp [h1, h2]\n    ring\n\ntheorem ana_ex_4_6 :\n    Tendsto (fun N : ℕ => ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2)))\n      atTop (nhds 1) := by\n  have heq : (fun N : ℕ => ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2))) =\n      (fun N : ℕ => 1 - 1 / ((N : ℝ) + 1)) := funext partial_sum_4_6\n  rw [heq]\n  have h0 : Tendsto (fun N : ℕ => (1 : ℝ) / ((N : ℝ) + 1)) atTop (nhds 0) :=\n    tendsto_one_div_add_atTop_nhds_zero_nat\n  simpa using tendsto_const_nhds.sub h0",
+        "verifiedAt": "2026-11-25T00:37:24Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_7",
+      "stageId": "ana_stage_4",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_4_6",
+        "ana_thm_4_5",
+        "ana_thm_4_7"
+      ],
+      "title": {
+        "de": "Absolute Konvergenz impliziert Konvergenz",
+        "en": "Absolute Convergence Implies Convergence",
+        "fr": "La convergence absolue implique la convergence",
+        "it": "La convergenza assoluta implica la convergenza"
+      },
+      "prompt": {
+        "de": "Sei $(a_k)_{k\\in\\mathbb{N}}$ eine reelle Folge mit $\\sum_{k=0}^{\\infty} |a_k| < \\infty$. Beweise, dass $\\sum_{k=0}^{\\infty} a_k$ konvergiert und $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ gilt.",
+        "en": "Let $(a_k)_{k\\in\\mathbb{N}}$ be a real sequence with $\\sum_{k=0}^{\\infty} |a_k| < \\infty$. Prove that $\\sum_{k=0}^{\\infty} a_k$ converges and satisfies $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$.",
+        "fr": "Soit $(a_k)_{k\\in\\mathbb{N}}$ une suite réelle telle que $\\sum_{k=0}^{\\infty} |a_k| < \\infty$. Montrer que $\\sum_{k=0}^{\\infty} a_k$ converge et vérifie $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$.",
+        "it": "Sia $(a_k)_{k\\in\\mathbb{N}}$ una successione reale tale che $\\sum_{k=0}^{\\infty} |a_k| < \\infty$. Dimostra che $\\sum_{k=0}^{\\infty} a_k$ converge e che vale $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$."
+      },
+      "hints": [
+        {
+          "de": "Wende das Cauchy-Kriterium für Reihen (Satz 4.5) auf $\\sum |a_k|$ an und schätze $\\left|\\sum_{j=n+1}^m a_j\\right|$ mit der Dreiecksungleichung ab.",
+          "en": "Apply the Cauchy criterion for series (Thm. 4.5) to $\\sum |a_k|$ and bound $\\left|\\sum_{j=n+1}^m a_j\\right|$ using the triangle inequality.",
+          "fr": "Appliquez le critère de Cauchy pour les séries (Thm. 4.5) à $\\sum |a_k|$ et majorez $\\left|\\sum_{j=n+1}^m a_j\\right|$ par l’inégalité triangulaire.",
+          "it": "Applica il criterio di Cauchy per le serie (Teorema 4.5) a $\\sum |a_k|$ e stima $\\left|\\sum_{j=n+1}^m a_j\\right|$ tramite la disuguaglianza triangolare."
+        }
+      ],
+      "solution": {
+        "de": "1. **Konvergenz:** Sei $\\varepsilon > 0$. Da $\\sum_{k=0}^{\\infty} |a_k|$ konvergiert, existiert nach dem Cauchy-Kriterium (Satz 4.5) ein $n_0 \\in \\mathbb{N}$ mit $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ für alle $m > n > n_0$. Nach der Dreiecksungleichung folgt $$\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon.$$ Also erfüllt $\\sum a_k$ das Cauchy-Kriterium und konvergiert.\n2. **Verallgemeinerte Dreiecksungleichung:** Für jede Partialsumme gilt $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$. Grenzübergang $N \\to \\infty$ liefert $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$",
+        "en": "1. **Convergence:** Let $\\varepsilon > 0$. Since $\\sum |a_k|$ converges, the Cauchy criterion (Thm. 4.5) yields $n_0 \\in \\mathbb{N}$ such that $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ for all $m > n > n_0$. By the triangle inequality, $$\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon,$$ so $\\sum a_k$ is Cauchy and therefore converges.\n2. **Generalized triangle inequality:** Taking $N \\to \\infty$ in $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$ yields $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$",
+        "fr": "1. **Convergence :** Soit $\\varepsilon > 0$. Comme $\\sum |a_k|$ converge, le critère de Cauchy (Thm. 4.5) donne $n_0 \\in \\mathbb{N}$ tel que $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ pour $m > n > n_0$. Par l’inégalité triangulaire, $\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon$, donc $\\sum a_k$ converge.\n2. **Inégalité triangulaire généralisée :** En passant à la limite dans $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$, on obtient $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$",
+        "it": "1. **Convergenza:** Sia $\\varepsilon > 0$. Poiché $\\sum_{k=0}^{\\infty} |a_k|$ converge, per il criterio di Cauchy (Teorema 4.5) esiste un $n_0 \\in \\mathbb{N}$ tale che $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ per ogni $m > n > n_0$. Per la disuguaglianza triangolare segue $$\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon.$$ Pertanto $\\sum a_k$ soddisfa il criterio di Cauchy e converge.\n2. **Disuguaglianza triangolare generalizzata:** Per ogni somma parziale vale $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$. Il passaggio al limite $N \\to \\infty$ fornisce $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.Normed.Group.InfiniteSum\n\nopen Filter Topology\n\ntheorem ana_ex_4_7 (a : ℕ → ℝ) (habs : Summable (fun k => |a k|)) :\n    Summable a ∧ |∑' k, a k| ≤ ∑' k, |a k| := by\n  have hnorm : Summable (fun k => ‖a k‖) := by\n    simpa [Real.norm_eq_abs] using habs\n  have hsum : Summable a := Summable.of_norm hnorm\n  refine ⟨hsum, ?_⟩\n  simpa [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hnorm",
+        "verifiedAt": "2026-11-25T00:37:40Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_8",
+      "stageId": "ana_stage_4",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_series",
+        "ana_thm_4_4",
+        "ana_thm_4_13"
+      ],
+      "title": {
+        "de": "Geometrische Reihe: Partialsumme und Grenzwert",
+        "en": "Geometric Series: Partial Sum and Exact Value",
+        "fr": "Série géométrique : somme partielle et somme exacte",
+        "it": "Serie geometrica: somma parziale e limite"
+      },
+      "prompt": {
+        "de": "Sei $q \\in [0; 1)$. Beweise:\n1. Für jedes $N \\in \\mathbb{N}$ gilt die Partialsummenformel $$\\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. Die geometrische Reihe konvergiert mit dem exakten Wert $$\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}.$$",
+        "en": "Let $q \\in [0; 1)$. Prove:\n1. For every $N \\in \\mathbb{N}$, the partial sum satisfies $$\\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. The geometric series converges with exact sum $$\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}.$$",
+        "fr": "Soit $q \\in [0; 1)$. Montrer :\n1. Pour tout $N \\in \\mathbb{N}$, la somme partielle vaut $$\\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. La série géométrique converge et sa somme exacte est $$\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}.$$",
+        "it": "Sia $q \\in [0; 1)$. Dimostra:\n1. Per ogni $N \\in \\mathbb{N}$ vale la formula della somma parziale $$\\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. La serie geometrica converge al valore esatto $$\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}.$$"
+      },
+      "hints": [
+        {
+          "de": "Multipliziere $s_N = \\sum_{k=0}^{N-1} q^k$ mit $(1 - q)$ und beobachte die Teleskopsumme $\\sum_{k=0}^{N-1} (q^k - q^{k+1})$ (oder führe eine Induktion über $N$).",
+          "en": "Multiply $s_N = \\sum_{k=0}^{N-1} q^k$ by $(1 - q)$ to obtain a telescoping sum $\\sum_{k=0}^{N-1} (q^k - q^{k+1})$ (or prove the identity by induction on $N$).",
+          "fr": "Multipliez $s_N = \\sum_{k=0}^{N-1} q^k$ par $(1 - q)$ pour faire apparaître une somme télescopique $\\sum_{k=0}^{N-1} (q^k - q^{k+1})$ (ou procédez par récurrence sur $N$).",
+          "it": "Moltiplica $s_N = \\sum_{k=0}^{N-1} q^k$ per $(1 - q)$ e osserva la somma telescopica $\\sum_{k=0}^{N-1} (q^k - q^{k+1})$ (oppure procedi per induzione su $N$)."
+        },
+        {
+          "de": "Da $0 \\le q < 1$, gilt $q^N \\to 0$ für $N \\to \\infty$, und der nichtnegative Restterm $\\frac{q^N}{1 - q}$ verschwindet im Limes.",
+          "en": "Since $0 \\le q < 1$, we have $q^N \\to 0$ as $N \\to \\infty$, so the non-negative remainder $\\frac{q^N}{1 - q}$ vanishes in the limit.",
+          "fr": "Comme $0 \\le q < 1$, on a $q^N \\to 0$ lorsque $N \\to \\infty$, de sorte que le reste positif $\\frac{q^N}{1 - q}$ tend vers $0$.",
+          "it": "Poiché $0 \\le q < 1$, vale $q^N \\to 0$ per $N \\to \\infty$, e il termine di resto non negativo $\\frac{q^N}{1 - q}$ si annulla al limite."
+        }
+      ],
+      "solution": {
+        "de": "1. **Partialsummenformel:** Für jedes $N \\in \\mathbb{N}$ gilt (für $N = 0$ ist die leere Summe $0 = \\frac{1 - q^0}{1 - q}$): $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = q^0 - q^N = 1 - q^N$$ als Teleskopsumme (Prop. 4.13; alternativ direkt per Induktion über $N$). Da $q < 1$, ist $1 - q > 0$, sodass Division liefert $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Grenzübergang und exakte Summe:** Wegen $0 \\le q < 1$ gilt $q^N \\ge 0$ und $\\lim_{N\\to\\infty} q^N = 0$. Insbesondere ist $s_N = \\frac{1}{1 - q} - \\frac{q^N}{1 - q} \\le \\frac{1}{1 - q}$ (nichtnegatives Endstück $\\frac{q^N}{1 - q} \\ge 0$), und für $N \\to \\infty$ folgt nach Def. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1 - 0}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$",
+        "en": "1. **Partial sum formula:** For every $N \\in \\mathbb{N}$ (for $N = 0$ the empty sum is $0 = \\frac{1 - q^0}{1 - q}$), telescoping (Prop. 4.13; or induction on $N$) gives $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = 1 - q^N.$$ Since $1 - q > 0$, dividing by $1 - q$ yields $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Limit and exact sum:** Because $0 \\le q < 1$, we have $q^N \\ge 0$ and $\\lim_{N\\to\\infty} q^N = 0$. The non-negative tail $\\frac{q^N}{1 - q} \\ge 0$ vanishes as $N \\to \\infty$, so by Def. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$",
+        "fr": "1. **Formule de la somme partielle :** Pour tout $N \\in \\mathbb{N}$, la somme télescopique (Prop. 4.13, ou par récurrence sur $N$) donne $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = 1 - q^N.$$ Comme $1 - q > 0$, on obtient $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Passage à la limite :** Puisque $0 \\le q < 1$, on a $q^N \\ge 0$ et $\\lim_{N\\to\\infty} q^N = 0$. Le reste positif $\\frac{q^N}{1 - q}$ tend vers $0$, d’où par Déf. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$",
+        "it": "1. **Formula della somma parziale:** Per ogni $N \\in \\mathbb{N}$ vale (per $N = 0$ la somma vuota è $0 = \\frac{1 - q^0}{1 - q}$): $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = q^0 - q^N = 1 - q^N$$ come somma telescopica (Prop. 4.13; in alternativa direttamente per induzione su $N$). Poiché $q < 1$, si ha $1 - q > 0$, quindi dividendo si ottiene $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Passaggio al limite e somma esatta:** Poiché $0 \\le q < 1$, vale $q^N \\ge 0$ e $\\lim_{N\\to\\infty} q^N = 0$. In particolare, $s_N = \\frac{1}{1 - q} - \\frac{q^N}{1 - q} \\le \\frac{1}{1 - q}$ (coda non negativa $\\frac{q^N}{1 - q} \\ge 0$), e per $N \\to \\infty$ segue per la Def. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1 - 0}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\ntheorem ana_ex_4_8 (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q < 1) :\n    (∀ N : ℕ, ∑ k ∈ Finset.range N, q ^ k = (1 - q ^ N) / (1 - q)) ∧\n    HasSum (fun k : ℕ => q ^ k) (1 / (1 - q)) := by\n  have h1q : 1 - q ≠ 0 := by linarith\n  constructor\n  · intro N\n    induction N with\n    | zero => simp\n    | succ n ih =>\n      rw [Finset.sum_range_succ, ih, pow_succ]\n      field_simp [h1q]\n      ring\n  · simpa [one_div] using hasSum_geometric_of_lt_one hq0 hq1",
+        "verifiedAt": "2026-11-25T00:53:44Z"
+      }
+    },
+    {
+      "id": "ana_ex_4_9",
+      "stageId": "ana_stage_4",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_majorant",
+        "ana_thm_4_4",
+        "ana_thm_4_13"
+      ],
+      "title": {
+        "de": "Majorantenkriterium für $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$",
+        "en": "Comparison Test for $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$",
+        "fr": "Critère de majoration pour $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$",
+        "it": "Criterio del confronto per $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$"
+      },
+      "prompt": {
+        "de": "Beweise mithilfe des Majorantenkriteriums, dass die Reihe $$\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$$ konvergiert.",
+        "en": "Prove using the Comparison Test that the series $$\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$$ converges.",
+        "fr": "Montrer à l’aide du critère de majoration que la série $$\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$$ converge.",
+        "it": "Dimostra mediante il criterio del confronto che la serie $$\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$$ converge."
+      },
+      "hints": [
+        {
+          "de": "Vergleiche den Nenner $k^2 + k + 1$ mit $k(k + 1) = k^2 + k$ (oder mit $k^2$) für alle $k \\ge 1$.",
+          "en": "Compare the denominator $k^2 + k + 1$ with $k(k + 1) = k^2 + k$ (or with $k^2$) for all $k \\ge 1$.",
+          "fr": "Comparez le dénominateur $k^2 + k + 1$ à $k(k + 1) = k^2 + k$ (ou à $k^2$) pour tout $k \\ge 1$.",
+          "it": "Confronta il denominatore $k^2 + k + 1$ con $k(k + 1) = k^2 + k$ (oppure con $k^2$) per ogni $k \\ge 1$."
+        },
+        {
+          "de": "Zeige die Konvergenz der Majorante $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ als Teleskopsumme $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ und wende Prop. 4.8 an.",
+          "en": "Establish convergence of the majorant $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ via the telescoping identity $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, then apply Prop. 4.8.",
+          "fr": "Établissez la convergence de la majorante $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ par télescopage $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, puis appliquez la Prop. 4.8.",
+          "it": "Mostra la convergenza della maggiorante $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ come somma telescopica $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ e applica la Prop. 4.8."
+        }
+      ],
+      "solution": {
+        "de": "1. **Gliedweise Abschätzung:** Für jedes $k \\ge 1$ gilt $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, also $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Konvergenz der Majorante:** Mit der Partialbruchzerlegung $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ bildet $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ eine Teleskopreihe (Prop. 4.13) mit Partialsumme $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1.$$ Für $N \\to \\infty$ konvergiert die Majorante gegen $1$ (bzw. ist nach Satz 4.4 wegen beschränkter Partialsummen konvergent).\n3. **Schlussfolgerung:** Nach dem Majorantenkriterium (Prop. 4.8) konvergiert $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ (und ihre Summe ist höchstens $1$). $\\square$",
+        "en": "1. **Termwise bound:** For every $k \\ge 1$, we have $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, hence $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Convergence of the majorant:** By partial fractions, $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, so $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ telescopes (Prop. 4.13) with partial sum $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1,$$ which converges to $1$ as $N \\to \\infty$ (and is bounded above by $1$, Thm. 4.4).\n3. **Conclusion:** By the Comparison Test (Prop. 4.8), $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ converges (with sum at most $1$). $\\square$",
+        "fr": "1. **Majoration terme à terme :** Pour tout $k \\ge 1$, on a $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, donc $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Convergence de la majorante :** Par télescopage (Prop. 4.13), $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ donne $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1,$$ donc la majorante converge vers $1$ (Thm. 4.4).\n3. **Conclusion :** Par le critère de majoration (Prop. 4.8), la série $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ converge. $\\square$",
+        "it": "1. **Stima termine a termine:** Per ogni $k \\ge 1$ vale $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, dunque $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Convergenza della maggiorante:** Con la decomposizione in fratti semplici $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ forma una serie telescopica (Prop. 4.13) con somma parziale $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1.$$ Per $N \\to \\infty$ la maggiorante converge a $1$ (oppure è convergente per il Teorema 4.4 avendo somme parziali limitate).\n3. **Conclusione:** Per il criterio del confronto (Prop. 4.8) la serie $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ converge (e la sua somma è al più $1$). $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_4_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate lemma partial_sum_tele_4_9 (N : ℕ) :\n    ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2)) =\n      1 - 1 / ((N : ℝ) + 1) := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [Finset.sum_range_succ, ih]\n    have h1 : (n : ℝ) + 1 ≠ 0 := by positivity\n    have h2 : (n : ℝ) + 2 ≠ 0 := by positivity\n    push_cast\n    field_simp [h1, h2]\n    ring\n\ntheorem ana_ex_4_9 :\n    Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2 + ((k : ℝ) + 1) + 1)) := by\n  have htele_sum : Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2))) := by\n    refine summable_of_sum_range_le (c := 1) (fun k => by positivity) (fun N => ?_)\n    rw [partial_sum_tele_4_9]\n    have hpos : (0 : ℝ) ≤ 1 / ((N : ℝ) + 1) := by positivity\n    linarith\n  refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) htele_sum\n  have hpos : (0 : ℝ) < ((k : ℝ) + 1) * ((k : ℝ) + 2) := by positivity\n  have hle : ((k : ℝ) + 1) * ((k : ℝ) + 2) ≤ ((k : ℝ) + 1) ^ 2 + ((k : ℝ) + 1) + 1 := by\n    nlinarith\n  exact one_div_le_one_div_of_le hpos hle",
+        "verifiedAt": "2026-11-25T00:54:52Z"
+      }
+    },
+    {
+      "id": "ana_gp_4_1",
+      "stageId": "ana_stage_4",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_4_6",
+        "ana_thm_4_5",
+        "ana_thm_4_7"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Absolute Konvergenz impliziert Konvergenz",
+        "en": "Guided Proof: Absolute Convergence Implies Convergence",
+        "fr": "Preuve guidée : La convergence absolue implique la convergence",
+        "it": "Dimostrazione guidata: la convergenza assoluta implica la convergenza"
+      },
+      "prompt": {
+        "de": "Zeige schrittweise: Konvergiert $\\sum_{k=0}^\\infty |a_k|$, so konvergiert auch $\\sum_{k=0}^\\infty a_k$.",
+        "en": "Prove step by step: if $\\sum_{k=0}^\\infty |a_k|$ converges, then $\\sum_{k=0}^\\infty a_k$ converges as well.",
+        "fr": "Démontrez étape par étape : si $\\sum_{k=0}^\\infty |a_k|$ converge, alors $\\sum_{k=0}^\\infty a_k$ converge.",
+        "it": "Mostra passo dopo passo: se $\\sum_{k=0}^\\infty |a_k|$ converge, allora converge anche $\\sum_{k=0}^\\infty a_k$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Baustein, mit dem wir Konvergenz von Reihen über Restsummen prüfen.",
+            "en": "Select the building block used to test series convergence via tail sums.",
+            "fr": "Sélectionnez le critère permettant de tester la convergence d'une série via ses restes.",
+            "it": "Scegli lo strumento con cui verifichiamo la convergenza delle serie tramite le somme residue."
+          },
+          "poolCardIds": [
+            "ana_thm_4_5",
+            "ana_def_4_6",
+            "ana_thm_4_15",
+            "ana_thm_4_12"
+          ],
+          "requiredCardIds": [
+            "ana_thm_4_5",
+            "ana_def_4_6"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze die Definition absoluter Konvergenz und das Cauchy-Kriterium für Reihen.",
+            "en": "Use the definition of absolute convergence and the Cauchy Criterion for series.",
+            "fr": "Utilisons la convergence absolue et le critère de Cauchy pour les séries.",
+            "it": "Usa la definizione di convergenza assoluta e il criterio di Cauchy per le serie."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Verbinde die Restsumme von $\\sum a_k$ mit der Restsumme von $\\sum |a_k|$.",
+            "en": "Connect the tail sum of $\\sum a_k$ with that of $\\sum |a_k|$.",
+            "fr": "Reliez le reste de $\\sum a_k$ à celui de $\\sum |a_k|$.",
+            "it": "Collega la somma residua di $\\sum a_k$ con la somma residua di $\\sum |a_k|$."
+          },
+          "template": {
+            "de": "Zu $\\varepsilon > 0$ wähle $N$ so, dass $\\sum_{k=n}^m |a_k| < \\varepsilon$ für $m \\ge n \\ge N$. Dann gilt $\\left|\\sum_{k=n}^m a_k\\right| \\le$ {{b1}} $< \\varepsilon$.",
+            "en": "Given $\\varepsilon > 0$, choose $N$ so $\\sum_{k=n}^m |a_k| < \\varepsilon$ for $m \\ge n \\ge N$. Then $\\left|\\sum_{k=n}^m a_k\\right| \\le$ {{b1}} $< \\varepsilon$.",
+            "fr": "Pour $\\varepsilon > 0$, choisissons $N$ tel que $\\sum_{k=n}^m |a_k| < \\varepsilon$. Alors $\\left|\\sum_{k=n}^m a_k\\right| \\le$ {{b1}} $< \\varepsilon$.",
+            "it": "Dato $\\varepsilon > 0$, scegli $N$ tale che $\\sum_{k=n}^m |a_k| < \\varepsilon$ per $m \\ge n \\ge N$. Allora vale $\\left|\\sum_{k=n}^m a_k\\right| \\le$ {{b1}} $< \\varepsilon$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_abs"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_abs",
+              "label": {
+                "de": "$\\sum_{k=n}^m |a_k|$",
+                "en": "$\\sum_{k=n}^m |a_k|$",
+                "fr": "$\\sum_{k=n}^m |a_k|$",
+                "it": "$\\sum_{k=n}^m |a_k|$"
+              }
+            },
+            {
+              "id": "t_sq",
+              "label": {
+                "de": "$\\sum_{k=n}^m a_k^2$",
+                "en": "$\\sum_{k=n}^m a_k^2$",
+                "fr": "$\\sum_{k=n}^m a_k^2$",
+                "it": "$\\sum_{k=n}^m a_k^2$"
+              }
+            },
+            {
+              "id": "t_max",
+              "label": {
+                "de": "$\\max_{n \\le k \\le m} |a_k|$",
+                "en": "$\\max_{n \\le k \\le m} |a_k|$",
+                "fr": "$\\max_{n \\le k \\le m} |a_k|$",
+                "it": "$\\max_{n \\le k \\le m} |a_k|$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Per verallgemeinerter Dreiecksungleichung gilt $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ für alle $m \\ge n \\ge N$.",
+            "en": "By the triangle inequality, $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ for all $m \\ge n \\ge N$.",
+            "fr": "Par inégalité triangulaire, $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ pour $m \\ge n \\ge N$.",
+            "it": "Per la disuguaglianza triangolare generalizzata vale $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ per ogni $m \\ge n \\ge N$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie lautet der Abschluss?",
+            "en": "How do we conclude?",
+            "fr": "Comment conclure ?",
+            "it": "Qual è la conclusione?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Also erfüllt $\\sum a_k$ das Cauchy-Kriterium für Reihen und konvergiert.",
+                "en": "Hence $\\sum a_k$ satisfies the Cauchy Criterion for series and converges.",
+                "fr": "Donc $\\sum a_k$ vérifie le critère de Cauchy et converge.",
+                "it": "Pertanto $\\sum a_k$ soddisfa il criterio di Cauchy per le serie e converge."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Also gilt $\\sum a_k = \\sum |a_k|$.",
+                "en": "Hence $\\sum a_k = \\sum |a_k|$.",
+                "fr": "Donc $\\sum a_k = \\sum |a_k|$.",
+                "it": "Pertanto vale $\\sum a_k = \\sum |a_k|$."
+              },
+              "feedback": {
+                "de": "Nein — nur die *Konvergenz* folgt, im Allgemeinen ist $|\\sum a_k| \\le \\sum |a_k|$.",
+                "en": "No — only convergence follows; in general $|\\sum a_k| \\le \\sum |a_k|$.",
+                "fr": "Non — seule la convergence suit !",
+                "it": "No — segue solo la *convergenza*; in generale si ha $|\\sum a_k| \\le \\sum |a_k|$."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Damit erfüllt $\\sum_{k=0}^\\infty a_k$ das Cauchy-Kriterium und konvergiert.",
+            "en": "Thus $\\sum_{k=0}^\\infty a_k$ satisfies the Cauchy Criterion and converges.",
+            "fr": "Ainsi $\\sum_{k=0}^\\infty a_k$ vérifie le critère de Cauchy et converge.",
+            "it": "Così $\\sum_{k=0}^\\infty a_k$ soddisfa il criterio di Cauchy e converge."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Wende das Cauchy-Kriterium auf $\\sum |a_k|$ und danach die Dreiecksungleichung an.",
+          "en": "Apply the Cauchy Criterion to $\\sum |a_k|$ and then the triangle inequality.",
+          "fr": "Appliquez le critère de Cauchy à $\\sum |a_k|$ puis l'inégalité triangulaire.",
+          "it": "Applica il criterio di Cauchy a $\\sum |a_k|$ e successivamente la disuguaglianza triangolare."
+        }
+      ],
+      "solution": {
+        "de": "Wegen $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ überträgt sich das Cauchy-Kriterium sofort von $\\sum |a_k|$ auf $\\sum a_k$.",
+        "en": "Since $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$, the Cauchy Criterion transfers immediately from $\\sum |a_k|$ to $\\sum a_k$.",
+        "fr": "Comme $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$, le critère de Cauchy se transfère à $\\sum a_k$.",
+        "it": "Poiché $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$, il criterio di Cauchy si trasferisce immediatamente da $\\sum |a_k|$ a $\\sum a_k$."
+      }
+    },
+    {
+      "id": "ana_gp_4_2",
+      "stageId": "ana_stage_4",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_4_2",
+        "ana_thm_majorant"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $\\sum a_k < \\infty, a_k \\ge 0 \\implies \\sum a_k^2 < \\infty$",
+        "en": "Guided Proof: $\\sum a_k < \\infty, a_k \\ge 0 \\implies \\sum a_k^2 < \\infty$",
+        "fr": "Preuve guidée : $\\sum a_k < \\infty, a_k \\ge 0 \\implies \\sum a_k^2 < \\infty$",
+        "it": "Dimostrazione guidata: $\\sum a_k < \\infty, a_k \\ge 0 \\implies \\sum a_k^2 < \\infty$"
+      },
+      "prompt": {
+        "de": "Sei $a_k \\ge 0$ für alle $k \\in \\mathbb{N}$ und $\\sum_{k=0}^\\infty a_k < \\infty$. Beweise schrittweise, dass $\\sum_{k=0}^\\infty a_k^2 < \\infty$.",
+        "en": "Let $a_k \\ge 0$ for all $k \\in \\mathbb{N}$ and $\\sum_{k=0}^\\infty a_k < \\infty$. Prove step by step that $\\sum_{k=0}^\\infty a_k^2 < \\infty$.",
+        "fr": "Soit $a_k \\ge 0$ telle que $\\sum_{k=0}^\\infty a_k < \\infty$. Démontrez que $\\sum_{k=0}^\\infty a_k^2 < \\infty$.",
+        "it": "Sia $a_k \\ge 0$ per ogni $k \\in \\mathbb{N}$ e $\\sum_{k=0}^\\infty a_k < \\infty$. Dimostra passo dopo passo che $\\sum_{k=0}^\\infty a_k^2 < \\infty$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Sätze: Nullfolgenkriterium und Vergleichskriterium.",
+            "en": "Select the two theorems: Necessary Condition ($a_k \\to 0$) and Comparison Test.",
+            "fr": "Sélectionnez les deux théorèmes : condition nécessaire ($a_k \\to 0$) et critère de comparaison.",
+            "it": "Scegli i due teoremi: criterio della successione infinitesima e criterio del confronto."
+          },
+          "poolCardIds": [
+            "ana_thm_4_2",
+            "ana_thm_majorant",
+            "ana_thm_4_15",
+            "ana_thm_4_19"
+          ],
+          "requiredCardIds": [
+            "ana_thm_4_2",
+            "ana_thm_majorant"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze das notwendige Konvergenzkriterium ($a_k \\to 0$) und das Majorantenkriterium.",
+            "en": "Use the necessary convergence criterion ($a_k \\to 0$) and the Comparison Test.",
+            "fr": "Utilisons $a_k \\to 0$ et le critère de comparaison.",
+            "it": "Usa la condizione necessaria di convergenza ($a_k \\to 0$) e il criterio del confronto."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Wähle in $a_k \\to 0$ das passende $\\varepsilon$, damit wir $a_k^2 \\le a_k$ erhalten.",
+            "en": "Choose the right $\\varepsilon$ in $a_k \\to 0$ so that $a_k^2 \\le a_k$ holds.",
+            "fr": "Choisissez $\\varepsilon$ dans $a_k \\to 0$ pour obtenir $a_k^2 \\le a_k$.",
+            "it": "Scegli in $a_k \\to 0$ lo $\\varepsilon$ appropriato affinché si ottenga $a_k^2 \\le a_k$."
+          },
+          "template": {
+            "de": "Da $\\sum a_k$ konvergiert, gilt $a_k \\to 0$. Für $\\varepsilon =$ {{b1}} existiert $N \\in \\mathbb{N}$ mit $0 \\le a_k \\le 1$ für alle $k \\ge N$.",
+            "en": "Since $\\sum a_k$ converges, $a_k \\to 0$. Taking $\\varepsilon =$ {{b1}}, there is $N \\in \\mathbb{N}$ with $0 \\le a_k \\le 1$ for all $k \\ge N$.",
+            "fr": "Comme $\\sum a_k$ converge, $a_k \\to 0$. Pour $\\varepsilon =$ {{b1}}, il existe $N$ tel que $0 \\le a_k \\le 1$ pour $k \\ge N$.",
+            "it": "Poiché $\\sum a_k$ converge, vale $a_k \\to 0$. Per $\\varepsilon =$ {{b1}} esiste $N \\in \\mathbb{N}$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge N$."
+          },
+          "inputMode": "freeform",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "1",
+              "acceptedExpressions": [
+                "1",
+                "1/2",
+                "0.5",
+                "1/3",
+                "1/4",
+                "0.25",
+                "0.1",
+                "1/10"
+              ],
+              "wrongFeedback": {
+                "de": "Wir brauchen $a_k \\le 1$, damit Multiplikation mit $a_k \\ge 0$ genau $a_k^2 \\le a_k$ ergibt.",
+                "en": "We need $a_k \\le 1$ so multiplying by $a_k \\ge 0$ gives $a_k^2 \\le a_k$.",
+                "fr": "Il faut $a_k \\le 1$ pour obtenir $a_k^2 \\le a_k$.",
+                "it": "Ci serve $a_k \\le 1$ affinché la moltiplicazione per $a_k \\ge 0$ dia esattamente $a_k^2 \\le a_k$."
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Wegen $a_k \\to 0$ gibt es zu $\\varepsilon = 1$ ein $N \\in \\mathbb{N}$ mit $0 \\le a_k \\le 1$ für alle $k \\ge N$.",
+            "en": "Since $a_k \\to 0$, taking $\\varepsilon = 1$ gives $N \\in \\mathbb{N}$ with $0 \\le a_k \\le 1$ for all $k \\ge N$.",
+            "fr": "Comme $a_k \\to 0$, pour $\\varepsilon = 1$ il existe $N$ tel que $0 \\le a_k \\le 1$ pour $k \\ge N$.",
+            "it": "Poiché $a_k \\to 0$, per $\\varepsilon = 1$ esiste un $N \\in \\mathbb{N}$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge N$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "unfold_def",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Leite aus $0 \\le a_k \\le 1$ die Majoranten-Ungleichung für $a_k^2$ her.",
+            "en": "Deduce the comparison inequality for $a_k^2$ from $0 \\le a_k \\le 1$.",
+            "fr": "Déduisez de $0 \\le a_k \\le 1$ la majoration de $a_k^2$.",
+            "it": "Deduci da $0 \\le a_k \\le 1$ la disuguaglianza di maggiorazione per $a_k^2$."
+          },
+          "checklist": [
+            {
+              "de": "Du multiplizierst $a_k \\le 1$ mit $a_k \\ge 0$ und erhältst $0 \\le a_k^2 \\le a_k$ für $k \\ge N$.",
+              "en": "You multiply $a_k \\le 1$ by $a_k \\ge 0$ to get $0 \\le a_k^2 \\le a_k$ for $k \\ge N$.",
+              "fr": "Vous multipliez $a_k \\le 1$ par $a_k \\ge 0$ pour obtenir $0 \\le a_k^2 \\le a_k$.",
+              "it": "Moltiplichi $a_k \\le 1$ per $a_k \\ge 0$ e ottieni $0 \\le a_k^2 \\le a_k$ per $k \\ge N$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Für alle $k \\ge N$ folgt durch Multiplikation mit $a_k \\ge 0$ direkt $0 \\le a_k^2 \\le a_k$.",
+            "en": "For all $k \\ge N$, multiplying by $a_k \\ge 0$ yields $0 \\le a_k^2 \\le a_k$.",
+            "fr": "Pour $k \\ge N$, multiplier par $a_k \\ge 0$ donne $0 \\le a_k^2 \\le a_k$.",
+            "it": "Per ogni $k \\ge N$, moltiplicando per $a_k \\ge 0$ segue direttamente $0 \\le a_k^2 \\le a_k$."
+          }
+        },
+        {
+          "id": "s4",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Warum ändert der endliche Anfang $k < N$ nichts an der Konvergenz?",
+            "en": "Why do the finitely many initial terms $k < N$ not affect convergence?",
+            "fr": "Pourquoi les premiers termes $k < N$ ne changent-ils pas la convergence ?",
+            "it": "Perché la parte iniziale finita $k < N$ non influisce sulla convergenza?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Nach dem Majorantenkriterium konvergiert $\\sum_{k=N}^\\infty a_k^2$, und endlich viele Anfangsglieder ändern Konvergenz nicht.",
+                "en": "By the Comparison Test $\\sum_{k=N}^\\infty a_k^2$ converges, and finitely many initial terms do not affect convergence.",
+                "fr": "Par comparaison $\\sum_{k=N}^\\infty a_k^2$ converge, et un nombre fini de termes initiaux ne change pas la convergence.",
+                "it": "Per il criterio del confronto la serie $\\sum_{k=N}^\\infty a_k^2$ converge, e un numero finito di termini iniziali non altera la convergenza."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil $a_k^2 \\le a_k$ bereits für alle $k \\ge 0$ gelten muss.",
+                "en": "Because $a_k^2 \\le a_k$ must already hold for all $k \\ge 0$.",
+                "fr": "Car $a_k^2 \\le a_k$ vaut déjà pour tout $k \\ge 0$.",
+                "it": "Perché $a_k^2 \\le a_k$ deve valere già per ogni $k \\ge 0$."
+              },
+              "feedback": {
+                "de": "Falsch! Z.B. könnte $a_0 = 10$ sein, dann ist $a_0^2 = 100 > 10$.",
+                "en": "False! E.g. $a_0 = 10$ has $a_0^2 = 100 > 10$.",
+                "fr": "Faux ! Par exemple $a_0 = 10$ donne $a_0^2 = 100 > 10$.",
+                "it": "Falso! Ad esempio potrebbe essere $a_0 = 10$, nel qual caso $a_0^2 = 100 > 10$."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Nach dem Majorantenkriterium konvergiert $\\sum_{k=N}^\\infty a_k^2$ und damit auch $\\sum_{k=0}^\\infty a_k^2$.",
+            "en": "By the Comparison Test $\\sum_{k=N}^\\infty a_k^2$ converges, and hence so does $\\sum_{k=0}^\\infty a_k^2$.",
+            "fr": "Par comparaison $\\sum_{k=N}^\\infty a_k^2$ converge, donc $\\sum_{k=0}^\\infty a_k^2$ aussi.",
+            "it": "Per il criterio del confronto converge $\\sum_{k=N}^\\infty a_k^2$ e dunque anche $\\sum_{k=0}^\\infty a_k^2$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Wegen $a_k \\to 0$ gilt ab einem Index $N$ stets $0 \\le a_k \\le 1$.",
+          "en": "Since $a_k \\to 0$, eventually $0 \\le a_k \\le 1$.",
+          "fr": "Comme $a_k \\to 0$, on a $0 \\le a_k \\le 1$ à partir d'un rang $N$.",
+          "it": "Poiché $a_k \\to 0$, a partire da un certo indice $N$ vale sempre $0 \\le a_k \\le 1$."
+        }
+      ],
+      "solution": {
+        "de": "Aus $\\sum a_k < \\infty$ folgt $a_k \\to 0$, also $0 \\le a_k \\le 1$ für $k \\ge N$. Damit $0 \\le a_k^2 \\le a_k$, und das Majorantenkriterium liefert $\\sum a_k^2 < \\infty$.",
+        "en": "Since $a_k \\to 0$, $0 \\le a_k \\le 1$ for $k \\ge N$, so $0 \\le a_k^2 \\le a_k$ and the Comparison Test implies $\\sum a_k^2 < \\infty$.",
+        "fr": "Comme $a_k \\to 0$, $0 \\le a_k \\le 1$ pour $k \\ge N$, d'où $0 \\le a_k^2 \\le a_k$ et la comparaison conclut.",
+        "it": "Da $\\sum a_k < \\infty$ segue $a_k \\to 0$, quindi $0 \\le a_k \\le 1$ per $k \\ge N$. Pertanto $0 \\le a_k^2 \\le a_k$, e il criterio del confronto fornisce $\\sum a_k^2 < \\infty$."
+      }
+    },
+    {
+      "id": "ana_gp_4_3",
+      "stageId": "ana_stage_4",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_4_12",
+        "ana_def_4_6"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Konvergenz von $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$",
+        "en": "Guided proof: Convergence of $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$",
+        "fr": "Démonstration guidée : Convergence de $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$",
+        "it": "Dimostrazione guidata: convergenza di $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$"
+      },
+      "prompt": {
+        "de": "Beweise schrittweise mit dem Quotientenkriterium, dass die Reihe $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ absolut konvergiert.",
+        "en": "Prove step by step using the ratio test that the series $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converges absolutely.",
+        "fr": "Démontrez étape par étape à l'aide du critère de d'Alembert que la série $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge absolument.",
+        "it": "Dimostra passo dopo passo con il criterio del rapporto che la serie $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge assolutamente."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle das passende Konvergenzkriterium für Quotienten aus Potenzen und Exponentialtermen.",
+            "en": "Choose the appropriate convergence test for quotients of powers and exponential terms.",
+            "fr": "Choisissez le critère de convergence approprié pour les quotients de puissances et de termes exponentiels.",
+            "it": "Scegli il criterio di convergenza più adatto per quozienti di potenze e termini esponenziali."
+          },
+          "poolCardIds": [
+            "ana_thm_4_12",
+            "ana_thm_4_15",
+            "ana_thm_4_13",
+            "ana_thm_4_19"
+          ],
+          "requiredCardIds": [
+            "ana_thm_4_12"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir wenden das Quotientenkriterium auf $a_n = \\frac{n^2}{2^n} > 0$ an.",
+            "en": "We apply the ratio test to $a_n = \\frac{n^2}{2^n} > 0$.",
+            "fr": "Nous appliquons le critère de d'Alembert à $a_n = \\frac{n^2}{2^n} > 0$.",
+            "it": "Applichiamo il criterio del rapporto ad $a_n = \\frac{n^2}{2^n} > 0$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Berechne und vereinfache den Quotienten $|a_{n+1} / a_n|$.",
+            "en": "Compute and simplify the ratio $|a_{n+1} / a_n|$.",
+            "fr": "Calculez et simplifiez le quotient $|a_{n+1} / a_n|$.",
+            "it": "Calcola e semplifica il rapporto $|a_{n+1} / a_n|$."
+          },
+          "template": {
+            "de": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{(n+1)^2 / 2^{n+1}}{n^2 / 2^n} =$ {{b1}} $\\cdot \\left(1 + \\frac{1}{n}\\right)^2 \\xrightarrow{n\\to\\infty}$ {{b2}}.",
+            "en": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{(n+1)^2 / 2^{n+1}}{n^2 / 2^n} =$ {{b1}} $\\cdot \\left(1 + \\frac{1}{n}\\right)^2 \\xrightarrow{n\\to\\infty}$ {{b2}}.",
+            "fr": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{(n+1)^2 / 2^{n+1}}{n^2 / 2^n} =$ {{b1}} $\\cdot \\left(1 + \\frac{1}{n}\\right)^2 \\xrightarrow{n\\to\\infty}$ {{b2}}.",
+            "it": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{(n+1)^2 / 2^{n+1}}{n^2 / 2^n} =$ {{b1}} $\\cdot \\left(1 + \\frac{1}{n}\\right)^2 \\xrightarrow{n\\to\\infty}$ {{b2}}."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$\\frac{1}{2}$",
+                "en": "$\\frac{1}{2}$",
+                "fr": "$\\frac{1}{2}$",
+                "it": "$\\frac{1}{2}$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$2$",
+                "en": "$2$",
+                "fr": "$2$",
+                "it": "$2$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$1$",
+                "en": "$1$",
+                "fr": "$1$",
+                "it": "$1$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$.",
+            "en": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$.",
+            "fr": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$.",
+            "it": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Warum garantiert der Grenzwert $\\frac{1}{2}$ die absolute Konvergenz?",
+            "en": "Why does the limit $\\frac{1}{2}$ guarantee absolute convergence?",
+            "fr": "Pourquoi la limite $\\frac{1}{2}$ garantit-elle la convergence absolue ?",
+            "it": "Perché il limite $\\frac{1}{2}$ garantisce la convergenza assoluta?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Weil $q = \\frac{1}{2} < 1$ strikt kleiner als $1$ ist.",
+                "en": "Because $q = \\frac{1}{2} < 1$ is strictly less than $1$.",
+                "fr": "Parce que $q = \\frac{1}{2} < 1$ est strictement inférieur à $1$.",
+                "it": "Perché $q = \\frac{1}{2} < 1$ è strettamente minore di $1$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil $\\frac{1}{2} > 0$ positiv ist.",
+                "en": "Because $\\frac{1}{2} > 0$ is positive.",
+                "fr": "Parce que $\\frac{1}{2} > 0$ est positif.",
+                "it": "Perché $\\frac{1}{2} > 0$ è positivo."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Weil $a_n$ alternierend ist.",
+                "en": "Because $a_n$ is alternating.",
+                "fr": "Parce que $a_n$ est alternée.",
+                "it": "Perché $a_n$ è a segni alterni."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Da $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, konvergiert $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ absolut nach dem Quotientenkriterium.",
+            "en": "Since $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converges absolutely by the ratio test.",
+            "fr": "Comme $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge absolument d'après le critère de d'Alembert.",
+            "it": "Poiché $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, la serie $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge assolutamente per il criterio del rapporto."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Kürze $2^n / 2^{n+1} = \\frac{1}{2}$ und schreibe $\\frac{(n+1)^2}{n^2} = (1 + 1/n)^2$.",
+          "en": "Cancel $2^n / 2^{n+1} = \\frac{1}{2}$ and write $\\frac{(n+1)^2}{n^2} = (1 + 1/n)^2$.",
+          "fr": "Simplifiez $2^n / 2^{n+1} = \\frac{1}{2}$ et écrivez $\\frac{(n+1)^2}{n^2} = (1 + 1/n)^2$.",
+          "it": "Semplifica $2^n / 2^{n+1} = \\frac{1}{2}$ e riscrivi $\\frac{(n+1)^2}{n^2} = (1 + 1/n)^2$."
+        }
+      ],
+      "solution": {
+        "de": "Es gilt $\\frac{a_{n+1}}{a_n} = \\frac{1}{2}(1 + 1/n)^2 \\to \\frac{1}{2} < 1$, daher konvergiert die Reihe absolut nach dem Quotientenkriterium.",
+        "en": "We have $\\frac{a_{n+1}}{a_n} = \\frac{1}{2}(1 + 1/n)^2 \\to \\frac{1}{2} < 1$, so the series converges absolutely by the ratio test.",
+        "fr": "On a $\\frac{a_{n+1}}{a_n} = \\frac{1}{2}(1 + 1/n)^2 \\to \\frac{1}{2} < 1$, donc la série converge absolument d'après le critère de d'Alembert.",
+        "it": "Si ha $\\frac{a_{n+1}}{a_n} = \\frac{1}{2}(1 + 1/n)^2 \\to \\frac{1}{2} < 1$, pertanto la serie converge assolutamente per il criterio del rapporto."
+      }
+    },
+    {
+      "id": "ana_ex_4_triage",
+      "stageId": "ana_stage_4",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_4_11",
+        "ana_thm_4_12",
+        "ana_thm_4_15"
+      ],
+      "title": {
+        "de": "Prüfungs-Triage: Bestes Kriterium für $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$",
+        "en": "Exam triage: Best test for $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$",
+        "fr": "Triage d'examen : Meilleur critère pour $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$",
+        "it": "Triage d'esame: miglior criterio per $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$"
+      },
+      "prompt": {
+        "de": "Welches Konvergenzkriterium liefert die Konvergenz von $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$ am direktesten?",
+        "en": "Which convergence test yields the convergence of $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$ most directly?",
+        "fr": "Quel critère de convergence donne le plus directement la convergence de $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$ ?",
+        "it": "Quale criterio di convergenza fornisce nel modo più diretto la convergenza di $\\sum_{n=1}^\\infty \\left(\\frac{2n+1}{3n+5}\\right)^n$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Wurzelkriterium: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$.",
+            "en": "Root test: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$.",
+            "fr": "Critère de la racine : $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$.",
+            "it": "Criterio della radice: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Leibniz-Kriterium, da die Glieder gegen $0$ fallen.",
+            "en": "Leibniz test, since the terms decrease to $0$.",
+            "fr": "Critère de Leibniz, car les termes décroissent vers $0$.",
+            "it": "Criterio di Leibniz, poiché i termini decrescono verso $0$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Teleskopsumme.",
+            "en": "Telescoping sum.",
+            "fr": "Somme télescopique.",
+            "it": "Somma telescopica."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Riemannscher Umordnungssatz.",
+            "en": "Riemann rearrangement theorem.",
+            "fr": "Théorème de réarrangement de Riemann.",
+            "it": "Teorema di riordinamento di Riemann."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Die ganze Basis steht in der $n$-ten Potenz — was hebt $(\\cdot)^n$ sofort weg?",
+          "en": "The entire base is raised to the $n$-th power — what cancels out $(\\cdot)^n$ immediately?",
+          "fr": "Toute la base est élevée à la $n$-ième puissance — qu'est-ce qui annule immédiatement $(\\cdot)^n$ ?",
+          "it": "L'intera base è elevata alla $n$-esima potenza — cosa elimina subito $(\\cdot)^n$?"
+        }
+      ],
+      "solution": {
+        "de": "Bei einer $n$-ten Potenz im allgemeinen Glied ist das Wurzelkriterium ideal: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$, also absolute Konvergenz.",
+        "en": "With an $n$-th power in the general term, the root test is ideal: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$, hence absolute convergence.",
+        "fr": "Avec une $n$-ième puissance dans le terme général, le critère de la racine est idéal : $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$, donc convergence absolue.",
+        "it": "Con una $n$-esima potenza nel termine generale, il criterio della radice è ideale: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$, quindi convergenza assoluta."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1052 @@
+{
+  "id": "ana_stage_5",
+  "key": "Ch. 5",
+  "chapterPrefixes": [
+    "Ch. 5"
+  ],
+  "shortTitle": {
+    "de": "Kap. 5 · Stetigkeit",
+    "en": "Ch. 5 · Continuity",
+    "fr": "Ch. 5 · Continuité",
+    "it": "Cap. 5 · Continuità"
+  },
+  "label": {
+    "de": "Kap. 5: Stetigkeit",
+    "en": "Ch. 5: Continuity",
+    "fr": "Ch. 5 : Continuité",
+    "it": "Cap. 5: Continuità"
+  },
+  "cards": [
+    {
+      "id": "ana_def_cont",
+      "chapterRef": "Ch. 5.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\forall \\varepsilon > 0\\;\\exists \\delta > 0:\\; x \\in D \\wedge |x - a| < \\delta \\implies |f(x) - f(a)| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Stetigkeit ($\\varepsilon$-$\\delta$)",
+          "shortDesc": "Lokale Kontrolle der Funktionswerte ohne Sprünge (Def. 5.1).",
+          "intuition": "Stetigkeit ist ein Spiel: Ein Gegner gibt eine Zielgenauigkeit $\\varepsilon > 0$ vor, und du musst ein Eingabefenster $\\delta > 0$ um $a$ finden, das $f(x)$ im $\\varepsilon$-Korridor hält."
+        },
+        "en": {
+          "title": "Continuity ($\\varepsilon$-$\\delta$)",
+          "shortDesc": "Local output control without jumps (Def. 5.1).",
+          "intuition": "Continuity is a challenge-response game: an adversary picks any output tolerance $\\varepsilon > 0$, and you respond with an input radius $\\delta > 0$ around $a$ trapping $f(x)$ within $\\varepsilon$ of $f(a)$."
+        },
+        "fr": {
+          "title": "Continuité ($\\varepsilon$-$\\delta$)",
+          "shortDesc": "Contrôle local des valeurs sans saut (Déf. 5.1).",
+          "intuition": "La continuité est un défi : pour toute marge $\\varepsilon > 0$ sur les valeurs, on peut choisir un rayon $\\delta > 0$ autour de $a$ maintenant $f(x)$ à distance inférieure à $\\varepsilon$ de $f(a)$."
+        },
+        "it": {
+          "title": "Continuità ($\\varepsilon$-$\\delta$)",
+          "shortDesc": "Controllo locale dei valori della funzione senza salti (Def. 5.1).",
+          "intuition": "La continuità è un gioco: un avversario fissa una precisione desiderata $\\varepsilon > 0$ e devi trovare una finestra di ingresso $\\delta > 0$ attorno ad $a$ che mantenga $f(x)$ nel corridoio di ampiezza $\\varepsilon$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Sei $\\varepsilon > 0$ beliebig. Wähle $\\delta := \\dots > 0$ (darf von $\\varepsilon$ UND $x_0$ abhängen). Sei $x \\in D$ mit $|x - x_0| < \\delta$; dann gilt $|f(x) - f(x_0)| = \\dots < \\varepsilon$.»",
+          "en": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta := \\dots > 0$ (may depend on BOTH $\\varepsilon$ and $x_0$). Let $x \\in D$ with $|x - x_0| < \\delta$; then $|f(x) - f(x_0)| = \\dots < \\varepsilon$.\"",
+          "fr": "« Soit $\\varepsilon > 0$. Choisissons $\\delta := \\dots > 0$ (pouvant dépendre de $\\varepsilon$ ET de $x_0$). Pour tout $x \\in D$ tel que $|x - x_0| < \\delta$, on a $|f(x) - f(x_0)| < \\varepsilon$. »",
+          "it": "«Sia $\\varepsilon > 0$. Scegliamo $\\delta := \\dots > 0$ (può dipendere sia da $\\varepsilon$ che da $x_0$). Per ogni $x \\in D$ con $|x - x_0| < \\delta$ segue $|f(x) - f(x_0)| < \\varepsilon$.»"
+        },
+        "formalNegationLatex": "\\exists \\varepsilon > 0\\;\\forall \\delta > 0\\;\\exists x \\in D:\\; |x - x_0| < \\delta \\;\\wedge\\; |f(x) - f(x_0)| \\ge \\varepsilon",
+        "negationNote": {
+          "de": "Praktischer in Beweisen: Finde eine Folge $x_n \\in D$ mit $x_n \\to x_0$, aber $f(x_n) \\not\\to f(x_0)$.",
+          "en": "In practice, disprove continuity by finding a sequence $x_n \\in D$ with $x_n \\to x_0$ while $f(x_n) \\not\\to f(x_0)$.",
+          "fr": "En pratique, réfutez la continuité en exhibant une suite $x_n \\in D$ telle que $x_n \\to x_0$ mais $f(x_n) \\not\\to f(x_0)$.",
+          "it": "In pratica, confuta la continuità esibendo una successione $x_n \\in D$ con $x_n \\to x_0$ ma $f(x_n) \\not\\to f(x_0)$."
+        },
+        "boundaryExample": {
+          "de": "$f(x) = |x|$ ist bei $x_0 = 0$ stetig ($\\delta = \\varepsilon$), obwohl dort ein Knick (nicht differenzierbar) liegt.",
+          "en": "$f(x) = |x|$ is continuous at $x_0 = 0$ ($\\delta = \\varepsilon$) despite having a sharp corner there.",
+          "fr": "$f(x) = |x|$ est continue en $x_0 = 0$ ($\\delta = \\varepsilon$) malgré son point anguleux.",
+          "it": "$f(x) = |x|$ è continua in $x_0 = 0$ ($\\delta = \\varepsilon$) nonostante il punto angoloso."
+        },
+        "boundaryNonExample": {
+          "de": "Die Sprungfunktion $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) ist bei $x_0 = 0$ unstetig ($\\varepsilon = 1/2$, $x_n = -1/n$).",
+          "en": "The step function $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) is discontinuous at $0$ ($\\varepsilon = 1/2$, $x_n = -1/n$).",
+          "fr": "La fonction échelon $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) est discontinue en $0$ ($\\varepsilon = 1/2$, $x_n = -1/n$).",
+          "it": "La funzione gradino $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) è discontinua in $0$ ($\\varepsilon = 1/2$, $x_n = -1/n$)."
+        }
+      }
+    },
+    {
+      "id": "ana_def_5_6",
+      "chapterRef": "Ch. 5.2, Def. 5.6",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "a \\in \\mathbb{R} \\text{ HP von } D \\iff \\forall \\varepsilon > 0:\\; ((a - \\varepsilon; a + \\varepsilon) \\setminus \\{a\\}) \\cap D \\neq \\emptyset",
+      "text": {
+        "de": {
+          "title": "Häufungspunkt einer Menge",
+          "shortDesc": "Jede punktierte $\\varepsilon$-Umgebung von $a$ trifft $D$ (Def. 5.6).",
+          "intuition": "Ein Häufungspunkt $a$ muss selbst nicht in $D$ liegen, aber man kommt ihm aus $D \\setminus \\{a\\}$ beliebig nahe. Nur an Häufungspunkten von $D$ ist es sinnvoll, einen Funktionsgrenzwert für $x \\to a$ zu betrachten."
+        },
+        "en": {
+          "title": "Accumulation Point of a Set",
+          "shortDesc": "Every punctured $\\varepsilon$-neighborhood of $a$ intersects $D$ (Def. 5.6).",
+          "intuition": "An accumulation point $a$ need not itself belong to $D$, but one can get arbitrarily close to it from $D \\setminus \\{a\\}$. Only at accumulation points of $D$ does it make sense to consider the limit of a function as $x \\to a$."
+        },
+        "fr": {
+          "title": "Point d'accumulation d'un ensemble",
+          "shortDesc": "Tout $\\varepsilon$-voisinage épointé de $a$ rencontre $D$ (Déf. 5.6).",
+          "intuition": "Un point d'accumulation $a$ n'appartient pas nécessairement à $D$, mais on peut s'en approcher arbitrairement depuis $D \\setminus \\{a\\}$. Ce n'est qu'aux points d'accumulation de $D$ qu'il a un sens de considérer la limite d'une fonction pour $x \\to a$."
+        },
+        "it": {
+          "title": "Punto di accumulazione di un insieme",
+          "shortDesc": "Ogni $\\varepsilon$-intorno bucato di $a$ interseca $D$ (Def. 5.6).",
+          "intuition": "Un punto di accumulazione $a$ non deve necessariamente appartenere a $D$, ma ci si può avvicinare ad esso arbitrariamente da $D \\setminus \\{a\\}$. Solo nei punti di accumulazione di $D$ ha senso considerare il limite di una funzione per $x \\to a$."
+        }
+      }
+    },
+    {
+      "id": "ana_def_5_8",
+      "chapterRef": "Ch. 5.2, Def. 5.8",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\lim_{x \\to a} f(x) = b \\iff \\forall \\varepsilon > 0\\;\\exists \\delta > 0:\\; x \\in D \\wedge 0 < |x - a| < \\delta \\implies |f(x) - b| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Grenzwert einer Funktion",
+          "shortDesc": "$\\varepsilon$-$\\delta$-Definition des Funktionsgrenzwerts an einem Häufungspunkt $a$ (Def. 5.8).",
+          "intuition": "Der Wert $f(a)$ spielt keine Rolle und muss nicht einmal existieren — entscheidend ist nur das Verhalten von $f(x)$ für $x \\in D \\setminus \\{a\\}$ nahe bei $a$."
+        },
+        "en": {
+          "title": "Limit of a Function",
+          "shortDesc": "$\\varepsilon$-$\\delta$ definition of the limit of a function at an accumulation point $a$ (Def. 5.8).",
+          "intuition": "The value $f(a)$ plays no role and need not even exist — only the behavior of $f(x)$ for $x \\in D \\setminus \\{a\\}$ close to $a$ matters."
+        },
+        "fr": {
+          "title": "Limite d'une fonction",
+          "shortDesc": "Définition en $\\varepsilon$-$\\delta$ de la limite d'une fonction en un point d'accumulation $a$ (Déf. 5.8).",
+          "intuition": "La valeur $f(a)$ ne joue aucun rôle et n'a même pas besoin d'exister — seul compte le comportement de $f(x)$ pour $x \\in D \\setminus \\{a\\}$ proche de $a$."
+        },
+        "it": {
+          "title": "Limite di una funzione",
+          "shortDesc": "Definizione $\\varepsilon$-$\\delta$ del limite di una funzione in un punto di accumulazione $a$ (Def. 5.8).",
+          "intuition": "Il valore $f(a)$ non ha alcun ruolo e non deve nemmeno esistere — conta solo il comportamento di $f(x)$ per $x \\in D \\setminus \\{a\\}$ vicino ad $a$."
+        }
+      }
+    },
+    {
+      "id": "ana_def_5_12",
+      "chapterRef": "Ch. 5.2, Def. 5.12",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\lim_{x \\uparrow a} f(x) = b_- \\quad\\text{bzw.}\\quad \\lim_{x \\downarrow a} f(x) = b_+",
+      "text": {
+        "de": {
+          "title": "Einseitige Grenzwerte",
+          "shortDesc": "Linksseitiger ($x < a$) und rechtsseitiger ($x > a$) Funktionsgrenzwert (Def. 5.12).",
+          "intuition": "Nähert man sich $a$ nur von links ($a - \\delta < x < a$) oder nur von rechts ($a < x < a + \\delta$), lassen sich auch Sprungstellen präzise beschreiben."
+        },
+        "en": {
+          "title": "One-Sided Limits",
+          "shortDesc": "Left-hand ($x < a$) and right-hand ($x > a$) limits of a function (Def. 5.12).",
+          "intuition": "By approaching $a$ only from the left ($a - \\delta < x < a$) or only from the right ($a < x < a + \\delta$), jump discontinuities can also be described precisely."
+        },
+        "fr": {
+          "title": "Limites latérales",
+          "shortDesc": "Limite à gauche ($x < a$) et limite à droite ($x > a$) d'une fonction (Déf. 5.12).",
+          "intuition": "En s'approchant de $a$ uniquement par la gauche ($a - \\delta < x < a$) ou uniquement par la droite ($a < x < a + \\delta$), on peut aussi décrire avec précision les points de discontinuité par saut."
+        },
+        "it": {
+          "title": "Limiti unilaterali",
+          "shortDesc": "Limite sinistro ($x < a$) e limite destro ($x > a$) di una funzione (Def. 5.12).",
+          "intuition": "Avvicinandosi ad $a$ solo da sinistra ($a - \\delta < x < a$) o solo da destra ($a < x < a + \\delta$), è possibile descrivere con precisione anche i punti di discontinuità a salto."
+        }
+      }
+    },
+    {
+      "id": "ana_def_5_14",
+      "chapterRef": "Ch. 5.3, Def. 5.14",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "x < y \\implies f(x) \\le f(y) \\quad\\text{(bzw. } f(x) \\ge f(y)\\text{)}",
+      "text": {
+        "de": {
+          "title": "Monotone Funktionen",
+          "shortDesc": "Monoton wachsende, fallende und streng monotone Funktionen auf $[a; b]$ (Def. 5.14).",
+          "intuition": "Eine monotone Funktion kehrt ihre Richtung nie um; bei strenger Monotonie ($f(x) < f(y)$) sind verschiedene Eingaben garantiert verschiedenen Werten zugeordnet, was Injektivität sichert."
+        },
+        "en": {
+          "title": "Monotone Functions",
+          "shortDesc": "Monotonically increasing, decreasing, and strictly monotone functions on $[a; b]$ (Def. 5.14).",
+          "intuition": "A monotone function never reverses direction; with strict monotonicity ($f(x) < f(y)$), distinct inputs are guaranteed to map to distinct values, ensuring injectivity."
+        },
+        "fr": {
+          "title": "Fonctions monotones",
+          "shortDesc": "Fonctions croissantes, décroissantes et strictement monotones sur $[a; b]$ (Déf. 5.14).",
+          "intuition": "Une fonction monotone ne change jamais de sens de variation ; en cas de stricte monotonie ($f(x) < f(y)$), des entrées distinctes ont nécessairement des images distinctes, ce qui garantit l'injectivité."
+        },
+        "it": {
+          "title": "Funzioni monotone",
+          "shortDesc": "Funzioni monotone crescenti, decrescenti e strettamente monotone su $[a; b]$ (Def. 5.14).",
+          "intuition": "Una funzione monotona non inverte mai la propria direzione; in caso di monotonia stretta ($f(x) < f(y)$), ingressi distinti corrispondono certamente a valori distinti, il che garantisce l'iniettività."
+        }
+      }
+    },
+    {
+      "id": "ana_def_5_19",
+      "chapterRef": "Ch. 5.3, Def. 5.19",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\forall \\varepsilon > 0\\;\\exists \\delta > 0\\;\\forall x, y \\in D:\\; |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Gleichmässige & Lipschitz-Stetigkeit",
+          "shortDesc": "Globales $\\delta(\\varepsilon)$ unabhängig vom Ort sowie Lipschitz-Schranke $|f(x)-f(y)| \\le L|x-y|$ (Def. 5.19).",
+          "intuition": "Bei gewöhnlicher Stetigkeit darf $\\delta$ von $x$ abhängen; bei gleichmässiger Stetigkeit gilt dasselbe $\\delta$ überall auf $D$. Lipschitz-Stetigkeit mit fester Steigungsschranke $L$ ist noch stärker und impliziert gleichmässige Stetigkeit."
+        },
+        "en": {
+          "title": "Uniform & Lipschitz Continuity",
+          "shortDesc": "Global $\\delta(\\varepsilon)$ independent of position, as well as the Lipschitz bound $|f(x)-f(y)| \\le L|x-y|$ (Def. 5.19).",
+          "intuition": "For ordinary continuity, $\\delta$ may depend on $x$; for uniform continuity, the same $\\delta$ works everywhere on $D$. Lipschitz continuity with a fixed slope bound $L$ is even stronger and implies uniform continuity."
+        },
+        "fr": {
+          "title": "Continuité uniforme et lipschitzienne",
+          "shortDesc": "$\\delta(\\varepsilon)$ global indépendant du point, ainsi que la borne de Lipschitz $|f(x)-f(y)| \\le L|x-y|$ (Déf. 5.19).",
+          "intuition": "Pour la continuité ordinaire, $\\delta$ peut dépendre de $x$ ; pour la continuité uniforme, le même $\\delta$ vaut partout sur $D$. La continuité lipschitzienne avec une borne de pente fixe $L$ est encore plus forte et implique la continuité uniforme."
+        },
+        "it": {
+          "title": "Continuità uniforme e di Lipschitz",
+          "shortDesc": "Scelta globale di $\\delta(\\varepsilon)$ indipendente dal punto e stima di Lipschitz $|f(x)-f(y)| \\le L|x-y|$ (Def. 5.19).",
+          "intuition": "Nella continuità ordinaria $\\delta$ può dipendere da $x$; nella continuità uniforme lo stesso $\\delta$ vale ovunque su $D$. La continuità di Lipschitz, con una limitazione fissa $L$ sulla pendenza, è ancora più forte e implica la continuità uniforme."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Sei $\\varepsilon > 0$ beliebig. Wähle $\\delta := \\dots > 0$ (darf NUR von $\\varepsilon$ abhängen, NICHT von $x, y$!). Seien $x, y \\in D$ mit $|x - y| < \\delta$; dann gilt $|f(x) - f(y)| < \\varepsilon$.»",
+          "en": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta := \\dots > 0$ depending ONLY on $\\varepsilon$ (NOT on $x, y$!). For all $x, y \\in D$ with $|x - y| < \\delta$, show $|f(x) - f(y)| < \\varepsilon$.\"",
+          "fr": "« Soit $\\varepsilon > 0$. Choisissons $\\delta > 0$ dépendant UNIQUEMENT de $\\varepsilon$ (pas de $x, y$). Pour tous $x, y \\in D$ avec $|x - y| < \\delta$, montrons $|f(x) - f(y)| < \\varepsilon$. »",
+          "it": "«Sia $\\varepsilon > 0$. Scegliamo $\\delta > 0$ dipendente SOLO da $\\varepsilon$ (non da $x, y$). Per ogni $x, y \\in D$ con $|x - y| < \\delta$ mostriamo $|f(x) - f(y)| < \\varepsilon$.»"
+        },
+        "formalNegationLatex": "\\exists \\varepsilon > 0\\;\\forall \\delta > 0\\;\\exists x, y \\in D:\\; |x - y| < \\delta \\;\\wedge\\; |f(x) - f(y)| \\ge \\varepsilon",
+        "negationNote": {
+          "de": "Zum Widerlegen wähle zwei Folgen $x_n, y_n \\in D$ mit $|x_n - y_n| \\to 0$, aber $|f(x_n) - f(y_n)| \\ge \\varepsilon > 0$.",
+          "en": "To disprove uniform continuity, find two sequences $x_n, y_n \\in D$ with $|x_n - y_n| \\to 0$ yet $|f(x_n) - f(y_n)| \\ge \\varepsilon > 0$.",
+          "fr": "Pour réfuter la continuité uniforme, trouvez deux suites $x_n, y_n \\in D$ telles que $|x_n - y_n| \\to 0$ mais $|f(x_n) - f(y_n)| \\ge \\varepsilon > 0$.",
+          "it": "Per confutare la continuità uniforme trova due successioni $x_n, y_n \\in D$ con $|x_n - y_n| \\to 0$ ma $|f(x_n) - f(y_n)| \\ge \\varepsilon > 0$."
+        },
+        "boundaryExample": {
+          "de": "$f(x) = \\sqrt{x}$ auf $[0, \\infty)$ ist gleichmässig stetig ($\\delta = \\varepsilon^2$), aber NICHT Lipschitz-stetig (Steigung $\\to \\infty$ bei $0$).",
+          "en": "$f(x) = \\sqrt{x}$ on $[0, \\infty)$ is uniformly continuous ($\\delta = \\varepsilon^2$) even though it is NOT Lipschitz near $0$.",
+          "fr": "$f(x) = \\sqrt{x}$ sur $[0, \\infty)$ est uniformément continue ($\\delta = \\varepsilon^2$) sans être lipschitzienne près de $0$.",
+          "it": "$f(x) = \\sqrt{x}$ su $[0, \\infty)$ è uniformemente continua ($\\delta = \\varepsilon^2$) pur non essendo lipschitziana vicino a $0$."
+        },
+        "boundaryNonExample": {
+          "de": "$f(x) = x^2$ auf $\\mathbb{R}$ ist stetig, aber nicht gleichmässig stetig: mit $x_n = n$, $y_n = n + \\frac{1}{n}$ gilt $|x_n - y_n| \\to 0$, doch $|f(y_n) - f(x_n)| > 2$.",
+          "en": "$f(x) = x^2$ on $\\mathbb{R}$ is continuous but not uniformly continuous: $x_n = n, y_n = n + 1/n$ give $|x_n - y_n| \\to 0$ while $|f(y_n) - f(x_n)| > 2$.",
+          "fr": "$f(x) = x^2$ sur $\\mathbb{R}$ est continue mais non uniformément continue : $x_n = n, y_n = n + 1/n$ donnent $|f(y_n) - f(x_n)| > 2$.",
+          "it": "$f(x) = x^2$ su $\\mathbb{R}$ è continua ma non uniformemente continua: con $x_n = n, y_n = n + 1/n$ si ha $|f(y_n) - f(x_n)| > 2$."
+        }
+      }
+    },
+    {
+      "id": "ana_def_5_21",
+      "chapterRef": "Ch. 5.4, Def. 5.21",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "f_n \\rightrightarrows f \\text{ auf } D \\iff \\lim_{n \\to \\infty} \\sup_{x \\in D} |f_n(x) - f(x)| = 0",
+      "text": {
+        "de": {
+          "title": "Gleichmässige Konvergenz",
+          "shortDesc": "Funktionenfolge konvergiert mit gemeinsamem $N(\\varepsilon)$ für alle $x \\in D$ (Def. 5.21).",
+          "intuition": "Geometrisch liegt der gesamte Graph von $f_n$ ab einem $N(\\varepsilon)$ vollständig in einem $\\varepsilon$-Schlauch um den Graphen von $f$ — kein Ausreisser irgendwo in $D$ darf zurückbleiben."
+        },
+        "en": {
+          "title": "Uniform Convergence",
+          "shortDesc": "A sequence of functions converges with a common $N(\\varepsilon)$ for all $x \\in D$ (Def. 5.21).",
+          "intuition": "Geometrically, from some $N(\\varepsilon)$ onward, the entire graph of $f_n$ lies completely inside an $\\varepsilon$-tube around the graph of $f$ — no outlier anywhere in $D$ may lag behind."
+        },
+        "fr": {
+          "title": "Convergence uniforme",
+          "shortDesc": "Une suite de fonctions converge avec un $N(\\varepsilon)$ commun pour tout $x \\in D$ (Déf. 5.21).",
+          "intuition": "Géométriquement, à partir d'un rang $N(\\varepsilon)$, le graphe entier de $f_n$ est entièrement contenu dans un $\\varepsilon$-tube autour du graphe de $f$ — aucun point isolé de $D$ ne peut rester en retard."
+        },
+        "it": {
+          "title": "Convergenza uniforme",
+          "shortDesc": "Una successione di funzioni converge con un $N(\\varepsilon)$ comune per tutti gli $x \\in D$ (Def. 5.21).",
+          "intuition": "Geometricamente, a partire da un certo $N(\\varepsilon)$, l'intero grafico di $f_n$ giace completamente all'interno di un tubo di raggio $\\varepsilon$ attorno al grafico di $f$ — nessun punto anomalo in $D$ può rimanere indietro."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Berechne (oder schätze ab) $\\sup_{x \\in D} |f_n(x) - f(x)| \\le M_n$ unabhängig von $x$ und zeige $M_n \\to 0$ für $n \\to \\infty$.»",
+          "en": "\"Compute or bound $\\sup_{x \\in D} |f_n(x) - f(x)| \\le M_n$ independently of $x$, and prove $M_n \\to 0$ as $n \\to \\infty$.\"",
+          "fr": "« Calculez ou majorez $\\sup_{x \\in D} |f_n(x) - f(x)| \\le M_n$ indépendamment de $x$, puis montrez $M_n \\to 0$. »",
+          "it": "«Calcola o maggiora $\\sup_{x \\in D} |f_n(x) - f(x)| \\le M_n$ indipendentemente da $x$ e mostra che $M_n \\to 0$.»"
+        },
+        "formalNegationLatex": "\\exists \\varepsilon > 0\\;\\forall n_0 \\in \\mathbb{N}\\;\\exists n > n_0\\;\\exists x \\in D:\\; |f_n(x) - f(x)| \\ge \\varepsilon",
+        "negationNote": {
+          "de": "Zum Widerlegen wähle eine mitwandernde Stelle $x_n \\in D$ (z. B. das Maximum von $|f_n - f|$), sodass $|f_n(x_n) - f(x_n)| \\not\\to 0$.",
+          "en": "To disprove uniform convergence, pick a moving point $x_n \\in D$ where $|f_n(x_n) - f(x_n)|$ stays bounded away from $0$.",
+          "fr": "Pour réfuter la convergence uniforme, choisissez un point mobile $x_n \\in D$ où $|f_n(x_n) - f(x_n)|$ ne tend pas vers $0$.",
+          "it": "Per confutare la convergenza uniforme scegli un punto mobile $x_n \\in D$ in cui $|f_n(x_n) - f(x_n)|$ non tende a $0$."
+        },
+        "boundaryExample": {
+          "de": "$f_n(x) = x^n$ konvergiert gleichmässig gegen $0$ auf $[0, r]$ für jedes feste $r < 1$, da $\\sup_{[0,r]} |x^n| = r^n \\to 0$.",
+          "en": "$f_n(x) = x^n$ converges uniformly to $0$ on $[0, r]$ for any fixed $r < 1$ because $\\sup_{[0,r]} |x^n| = r^n \\to 0$.",
+          "fr": "$f_n(x) = x^n$ converge uniformément vers $0$ sur $[0, r]$ pour tout $r < 1$ fixé car $r^n \\to 0$.",
+          "it": "$f_n(x) = x^n$ converge uniformemente a $0$ su $[0, r]$ per ogni $r < 1$ fissato perché $r^n \\to 0$."
+        },
+        "boundaryNonExample": {
+          "de": "$f_n(x) = x^n$ auf $[0, 1]$ konvergiert nur punktweise (unstetige Grenzfunktion bei $x = 1$; oder mit $x_n = (1/2)^{1/n}$ bleibt $f_n(x_n) = 1/2$).",
+          "en": "$f_n(x) = x^n$ on $[0, 1]$ converges only pointwise: the limit jumps at $1$, and $x_n = (1/2)^{1/n}$ keeps $f_n(x_n) = 1/2$.",
+          "fr": "$f_n(x) = x^n$ sur $[0, 1]$ ne converge que simplement : la limite saute en $1$, et $x_n = (1/2)^{1/n}$ garde $f_n(x_n) = 1/2$.",
+          "it": "$f_n(x) = x^n$ su $[0, 1]$ converge solo puntualmente: il limite salta in $1$ e con $x_n = (1/2)^{1/n}$ resta $f_n(x_n) = 1/2$."
+        }
+      }
+    },
+    {
+      "id": "ana_cat_aux",
+      "chapterRef": "Ch. 5.3",
+      "category": "catalyst",
+      "isStarter": true,
+      "formulaLatex": "h(x) := f(x) - g(x)",
+      "text": {
+        "de": {
+          "title": "Hilfsfunktion-Konstruktion",
+          "shortDesc": "Ein Problem durch Subtraktion oder Skalierung auf eine Nullstelle reduzieren.",
+          "intuition": "Statt eine Gleichung oder Sekante direkt anzugreifen, baut man eine massgeschneiderte Hilfsfunktion $h(x)$, die an den Randpunkten verschwindet und Standardsätze auslöst."
+        },
+        "en": {
+          "title": "Auxiliary Function Construction",
+          "shortDesc": "Reframing a problem as finding a root via a custom helper function.",
+          "intuition": "Instead of attacking an inequality or secant directly, engineer a custom helper $h(x)$ whose boundary values vanish, unlocking standard existence theorems."
+        },
+        "fr": {
+          "title": "Construction de fonction auxiliaire",
+          "shortDesc": "Ramener une équation ou sécante à une recherche de zéro.",
+          "intuition": "Plutôt que d’attaquer le problème frontalement, on fabrique une fonction auxiliaire $h(x)$ qui s’annule aux bornes afin d’appliquer directement les grands théorèmes."
+        },
+        "it": {
+          "title": "Costruzione di una funzione ausiliaria",
+          "shortDesc": "Ridurre un problema alla ricerca di uno zero tramite sottrazione o riscalamento.",
+          "intuition": "Invece di affrontare direttamente un'equazione o una secante, si costruisce una funzione ausiliaria su misura $h(x)$ che si annulla agli estremi e permette di applicare i teoremi standard."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_seq_cont",
+      "chapterRef": "Ch. 5.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f\\text{ stetig in } a \\iff (\\forall (x_n)\\subset D:\\; x_n \\to a \\implies f(x_n) \\to f(a))",
+      "text": {
+        "de": {
+          "title": "Folgenstetigkeit",
+          "shortDesc": "Äquivalenz von $\\varepsilon$-$\\delta$-Stetigkeit und Folgenkriterium (Prop. 5.2).",
+          "intuition": "Brücke zwischen Kapitel 3 und 5: Stetige Funktionen vertauschen mit Grenzwerten. Um Unstetigkeit zu zeigen, genügt eine einzige Gegenbeispiel-Folge $x_n \\to a$ mit $f(x_n) \\not\\to f(a)$."
+        },
+        "en": {
+          "title": "Sequential Continuity",
+          "shortDesc": "Equivalence of $\\varepsilon$-$\\delta$ continuity and sequence preservation (Prop. 5.2).",
+          "intuition": "The bridge between sequences and functions: continuous maps commute with limits. To disprove continuity, just exhibit one sequence $x_n \\to a$ whose images fail to approach $f(a)$."
+        },
+        "fr": {
+          "title": "Caractérisation séquentielle de la continuité",
+          "shortDesc": "Équivalence entre continuité $\\varepsilon$-$\\delta$ et préservation des limites (Prop. 5.2).",
+          "intuition": "Pont entre suites et fonctions : une fonction continue commute avec $\\lim$. Pour montrer une discontinuité, il suffit d’une suite $x_n \\to a$ telle que $f(x_n) \\not\\to f(a)$."
+        },
+        "it": {
+          "title": "Continuità sequenziale",
+          "shortDesc": "Equivalenza tra la continuità $\\varepsilon$-$\\delta$ e il criterio delle successioni (Prop. 5.2).",
+          "intuition": "Ponte tra i capitoli 3 e 5: le funzioni continue commutano con i limiti. Per dimostrare la discontinuità basta una singola successione controesempio $x_n \\to a$ con $f(x_n) \\not\\to f(a)$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_3",
+      "chapterRef": "Ch. 5.1, Prop. 5.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f, g \\text{ stetig in } a \\implies f + g,\\; f \\cdot g,\\; \\frac{f}{g}\\; (g(a) \\neq 0) \\text{ stetig in } a",
+      "text": {
+        "de": {
+          "title": "Algebra stetiger Funktionen",
+          "shortDesc": "Summe, Produkt und Quotient (bei $g(a) \\neq 0$) stetiger Funktionen sind stetig (Prop. 5.3).",
+          "intuition": "Über das Folgenkriterium übertragen sich die Grenzwert-Rechenregeln direkt auf stetige Funktionen: Aus $f(x_n) \\to f(a)$ und $g(x_n) \\to g(a)$ folgt sofort die Konvergenz für Summe, Produkt und Quotient."
+        },
+        "en": {
+          "title": "Algebra of Continuous Functions",
+          "shortDesc": "The sum, product, and quotient (when $g(a) \\neq 0$) of continuous functions are continuous (Prop. 5.3).",
+          "intuition": "Via the sequential criterion, the arithmetic rules for limits carry over directly to continuous functions: from $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, convergence immediately follows for the sum, product, and quotient."
+        },
+        "fr": {
+          "title": "Algèbre des fonctions continues",
+          "shortDesc": "La somme, le produit et le quotient (si $g(a) \\neq 0$) de fonctions continues sont continus (Prop. 5.3).",
+          "intuition": "Grâce à la caractérisation séquentielle, les règles de calcul sur les limites se transfèrent directement aux fonctions continues : de $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$ découle aussitôt la convergence pour la somme, le produit et le quotient."
+        },
+        "it": {
+          "title": "Algebra delle funzioni continue",
+          "shortDesc": "Somma, prodotto e quoziente (con $g(a) \\neq 0$) di funzioni continue sono continui (Prop. 5.3).",
+          "intuition": "Tramite il criterio delle successioni le regole di calcolo dei limiti si trasferiscono direttamente alle funzioni continue: da $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$ segue subito la convergenza per somma, prodotto e quoziente."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_4",
+      "chapterRef": "Ch. 5.1, Kor. 5.4",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "p(x) = \\sum_{k=0}^n c_k x^k \\in C(\\mathbb{R}), \\qquad \\frac{p(x)}{q(x)} \\in C(\\{x \\in \\mathbb{R} : q(x) \\neq 0\\})",
+      "text": {
+        "de": {
+          "title": "Stetigkeit von Polynomen & rationalen Funktionen",
+          "shortDesc": "Jedes Polynom ist auf $\\mathbb{R}$ stetig, jede rationale Funktion ausserhalb der Nennernullstellen (Kor. 5.4).",
+          "intuition": "Konstante Funktionen und die Identität $x \\mapsto x$ sind offensichtlich stetig. Induktive Anwendung von Produkt- und Summenregel baut daraus jedes Polynom, und die Quotientenregel liefert alle rationalen Funktionen."
+        },
+        "en": {
+          "title": "Continuity of Polynomials & Rational Functions",
+          "shortDesc": "Every polynomial is continuous on $\\mathbb{R}$, and every rational function is continuous away from the zeros of its denominator (Cor. 5.4).",
+          "intuition": "Constant functions and the identity $x \\mapsto x$ are obviously continuous. Inductive application of the product and sum rules builds every polynomial from them, and the quotient rule yields all rational functions."
+        },
+        "fr": {
+          "title": "Continuité des polynômes et des fonctions rationnelles",
+          "shortDesc": "Tout polynôme est continu sur $\\mathbb{R}$, et toute fonction rationnelle est continue hors des zéros de son dénominateur (Cor. 5.4).",
+          "intuition": "Les fonctions constantes et l'identité $x \\mapsto x$ sont manifestement continues. L'application par récurrence des règles du produit et de la somme permet d'en construire tout polynôme, et la règle du quotient fournit toutes les fonctions rationnelles."
+        },
+        "it": {
+          "title": "Continuità di polinomi e funzioni razionali",
+          "shortDesc": "Ogni polinomio è continuo su $\\mathbb{R}$, ogni funzione razionale lo è al di fuori degli zeri del denominatore (Cor. 5.4).",
+          "intuition": "Le funzioni costanti e l'identità $x \\mapsto x$ sono chiaramente continue. Applicando induttivamente le regole del prodotto e della somma si costruisce ogni polinomio, e la regola del quoziente fornisce tutte le funzioni razionali."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_5",
+      "chapterRef": "Ch. 5.1, Prop. 5.5",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\text{ stetig in } a,\\; g \\text{ stetig in } f(a) \\implies g \\circ f \\text{ stetig in } a",
+      "text": {
+        "de": {
+          "title": "Stetigkeit der Verknüpfung",
+          "shortDesc": "Die Komposition $g \\circ f$ zweier stetiger Funktionen ist wieder stetig (Prop. 5.5).",
+          "intuition": "Wenn kleine Änderungen von $x$ nur kleine Änderungen von $y = f(x)$ bewirken, und kleine Änderungen von $y$ nur kleine Änderungen von $g(y)$ bewirken, bleibt die gesamte Kette $x \\mapsto g(f(x))$ stabil."
+        },
+        "en": {
+          "title": "Continuity of Composition",
+          "shortDesc": "The composition $g \\circ f$ of two continuous functions is again continuous (Prop. 5.5).",
+          "intuition": "If small changes in $x$ cause only small changes in $y = f(x)$, and small changes in $y$ cause only small changes in $g(y)$, then the entire chain $x \\mapsto g(f(x))$ remains stable."
+        },
+        "fr": {
+          "title": "Continuité de la composition",
+          "shortDesc": "La composée $g \\circ f$ de deux fonctions continues est encore continue (Prop. 5.5).",
+          "intuition": "Si de petites variations de $x$ n'entraînent que de petites variations de $y = f(x)$, et que de petites variations de $y$ n'entraînent que de petites variations de $g(y)$, alors toute la chaîne $x \\mapsto g(f(x))$ reste stable."
+        },
+        "it": {
+          "title": "Continuità della composizione",
+          "shortDesc": "La composizione $g \\circ f$ di due funzioni continue è ancora continua (Prop. 5.5).",
+          "intuition": "Se piccole variazioni di $x$ provocano solo piccole variazioni di $y = f(x)$, e piccole variazioni di $y$ provocano solo piccole variazioni di $g(y)$, l'intera catena $x \\mapsto g(f(x))$ rimane stabile."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_7",
+      "chapterRef": "Ch. 5.2, Prop. 5.7",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a \\text{ HP von } D \\iff \\exists (x_n)_{n \\in \\mathbb{N}} \\subset D \\setminus \\{a\\}:\\; \\lim_{n \\to \\infty} x_n = a",
+      "text": {
+        "de": {
+          "title": "Folgenkriterium für Häufungspunkte",
+          "shortDesc": "Ein Punkt $a$ ist genau dann Häufungspunkt von $D$, wenn eine Folge in $D \\setminus \\{a\\}$ gegen $a$ konvergiert (Prop. 5.7).",
+          "intuition": "Wähle zu jedem Radius $\\varepsilon = \\frac{1}{n+1}$ einen Punkt $x_n \\in D \\setminus \\{a\\}$ im punktierten Intervall um $a$ — so erhält man explizit eine Annäherungsfolge gegen $a$."
+        },
+        "en": {
+          "title": "Sequential Criterion for Accumulation Points",
+          "shortDesc": "A point $a$ is an accumulation point of $D$ if and only if there is a sequence in $D \\setminus \\{a\\}$ converging to $a$ (Prop. 5.7).",
+          "intuition": "For each radius $\\varepsilon = \\frac{1}{n+1}$, choose a point $x_n \\in D \\setminus \\{a\\}$ in the punctured interval around $a$ — this explicitly produces an approximating sequence converging to $a$."
+        },
+        "fr": {
+          "title": "Caractérisation séquentielle des points d'accumulation",
+          "shortDesc": "Un point $a$ est un point d'accumulation de $D$ si et seulement s'il existe une suite dans $D \\setminus \\{a\\}$ convergeant vers $a$ (Prop. 5.7).",
+          "intuition": "Pour chaque rayon $\\varepsilon = \\frac{1}{n+1}$, on choisit un point $x_n \\in D \\setminus \\{a\\}$ dans l'intervalle épointé autour de $a$ — on obtient ainsi explicitement une suite qui s'approche de $a$."
+        },
+        "it": {
+          "title": "Criterio delle successioni per punti di accumulazione",
+          "shortDesc": "Un punto $a$ è punto di accumulazione di $D$ se e solo se esiste una successione in $D \\setminus \\{a\\}$ convergente ad $a$ (Prop. 5.7).",
+          "intuition": "Per ogni raggio $\\varepsilon = \\frac{1}{n+1}$ si sceglie un punto $x_n \\in D \\setminus \\{a\\}$ nell'intorno bucato di $a$ — si ottiene così esplicitamente una successione che tende ad $a$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_9",
+      "chapterRef": "Ch. 5.2, Prop. 5.9",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\lim_{x \\to a} f(x) = b \\iff \\forall (x_n) \\subset D \\setminus \\{a\\}:\\; x_n \\to a \\implies f(x_n) \\to b",
+      "text": {
+        "de": {
+          "title": "Folgenkriterium für Funktionsgrenzwerte",
+          "shortDesc": "Äquivalenz von $\\varepsilon$-$\\delta$-Funktionsgrenzwert und Konvergenz längs aller Folgen in $D \\setminus \\{a\\}$ (Prop. 5.9).",
+          "intuition": "Wie bei der Folgenstetigkeit übersetzt dieses Kriterium Funktionsgrenzwerte in Folgengrenzwerte — diesmal ausdrücklich für Folgen in $D \\setminus \\{a\\}$, sodass der Punkt $a$ selbst ausgespart bleibt."
+        },
+        "en": {
+          "title": "Sequential Criterion for Function Limits",
+          "shortDesc": "Equivalence between the $\\varepsilon$-$\\delta$ limit of a function and convergence along all sequences in $D \\setminus \\{a\\}$ (Prop. 5.9).",
+          "intuition": "Just as with sequential continuity, this criterion translates function limits into sequence limits — this time explicitly for sequences in $D \\setminus \\{a\\}$, so that the point $a$ itself is excluded."
+        },
+        "fr": {
+          "title": "Caractérisation séquentielle des limites de fonctions",
+          "shortDesc": "Équivalence entre la limite d'une fonction en $\\varepsilon$-$\\delta$ et la convergence le long de toute suite dans $D \\setminus \\{a\\}$ (Prop. 5.9).",
+          "intuition": "Comme pour la continuité séquentielle, ce critère traduit les limites de fonctions en limites de suites — cette fois explicitement pour les suites dans $D \\setminus \\{a\\}$, afin d'exclure le point $a$ lui-même."
+        },
+        "it": {
+          "title": "Criterio delle successioni per i limiti di funzioni",
+          "shortDesc": "Equivalenza tra il limite $\\varepsilon$-$\\delta$ di una funzione e la convergenza lungo tutte le successioni in $D \\setminus \\{a\\}$ (Prop. 5.9).",
+          "intuition": "Come nella continuità sequenziale, questo criterio traduce i limiti di funzioni in limiti di successioni — questa volta espressamente per successioni in $D \\setminus \\{a\\}$, così che il punto $a$ stesso rimanga escluso."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_10",
+      "chapterRef": "Ch. 5.2, Prop. 5.10",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\text{ stetig in } a \\iff \\lim_{x \\to a} f(x) = f(a) \\quad (a \\in D \\text{ HP von } D)",
+      "text": {
+        "de": {
+          "title": "Stetigkeit als Funktionsgrenzwert",
+          "shortDesc": "An einem Häufungspunkt $a \\in D$ ist $f$ genau dann stetig, wenn $\\lim_{x \\to a} f(x) = f(a)$ gilt (Prop. 5.10).",
+          "intuition": "Stetigkeit an einem Häufungspunkt bedeutet, dass der aus der Umgebung erwartete Grenzwert $\\lim_{x \\to a} f(x)$ existiert und exakt mit dem tatsächlichen Funktionswert $f(a)$ übereinstimmt."
+        },
+        "en": {
+          "title": "Continuity as a Function Limit",
+          "shortDesc": "At an accumulation point $a \\in D$, $f$ is continuous if and only if $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
+          "intuition": "Continuity at an accumulation point means that the limit $\\lim_{x \\to a} f(x)$ expected from the neighborhood exists and matches the actual function value $f(a)$ exactly."
+        },
+        "fr": {
+          "title": "Continuité comme limite d'une fonction",
+          "shortDesc": "En un point d'accumulation $a \\in D$, $f$ est continue si et seulement si $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
+          "intuition": "La continuité en un point d'accumulation signifie que la limite $\\lim_{x \\to a} f(x)$ attendue d'après le voisinage existe et coïncide exactement avec la valeur effective $f(a)$."
+        },
+        "it": {
+          "title": "Continuità come limite di funzione",
+          "shortDesc": "In un punto di accumulazione $a \\in D$, $f$ è continua se e solo se vale $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
+          "intuition": "La continuità in un punto di accumulazione significa che il limite $\\lim_{x \\to a} f(x)$ atteso dall'intorno esiste e coincide esattamente con il valore effettivo $f(a)$ della funzione."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_11",
+      "chapterRef": "Ch. 5.2, Prop. 5.11",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\lim_{x \\to a} f(x) = b \\implies \\tilde{f}(x) := \\begin{cases} f(x) & x \\in D \\setminus \\{a\\} \\\\ b & x = a \\end{cases} \\text{ ist stetig in } a",
+      "text": {
+        "de": {
+          "title": "Stetige Fortsetzung",
+          "shortDesc": "Existiert $\\lim_{x \\to a} f(x) = b$, lässt sich $f$ durch $\\tilde{f}(a) := b$ stetig auf $D \\cup \\{a\\}$ fortsetzen (Prop. 5.11).",
+          "intuition": "Eine hebbare Definitionslücke bei $a$ (wie bei $\\frac{\\sin x}{x}$ bei $x = 0$) lässt sich eindeutig schliessen, indem man genau den Grenzwert $b$ als neuen Funktionswert einsetzt."
+        },
+        "en": {
+          "title": "Continuous Extension",
+          "shortDesc": "If $\\lim_{x \\to a} f(x) = b$ exists, $f$ can be continuously extended to $D \\cup \\{a\\}$ by setting $\\tilde{f}(a) := b$ (Prop. 5.11).",
+          "intuition": "A removable discontinuity at $a$ (such as for $\\frac{\\sin x}{x}$ at $x = 0$) can be uniquely filled by assigning precisely the limit $b$ as the new function value."
+        },
+        "fr": {
+          "title": "Prolongement par continuité",
+          "shortDesc": "Si $\\lim_{x \\to a} f(x) = b$ existe, $f$ se prolonge continûment à $D \\cup \\{a\\}$ en posant $\\tilde{f}(a) := b$ (Prop. 5.11).",
+          "intuition": "Une discontinuité effaçable en $a$ (comme pour $\\frac{\\sin x}{x}$ en $x = 0$) se comble de manière unique en attribuant précisément la limite $b$ comme nouvelle valeur de la fonction."
+        },
+        "it": {
+          "title": "Prolungamento per continuità",
+          "shortDesc": "Se esiste $\\lim_{x \\to a} f(x) = b$, allora $f$ si può prolungare con continuità a $D \\cup \\{a\\}$ ponendo $\\tilde{f}(a) := b$ (Prop. 5.11).",
+          "intuition": "Una discontinuità eliminabile in $a$ (come per $\\frac{\\sin x}{x}$ in $x = 0$) può essere colmata in modo univoco assegnando proprio il limite $b$ come nuovo valore della funzione."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_13",
+      "chapterRef": "Ch. 5.2, Prop. 5.13",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\lim_{x \\to a} f(x) = b \\iff \\lim_{x \\uparrow a} f(x) = b = \\lim_{x \\downarrow a} f(x)",
+      "text": {
+        "de": {
+          "title": "Existenz des Grenzwerts über einseitige Grenzwerte",
+          "shortDesc": "Der zweiseitige Grenzwert existiert genau dann, wenn links- und rechtsseitiger Grenzwert existieren und übereinstimmen (Prop. 5.13).",
+          "intuition": "Der beidseitige Grenzwert verlangt Einigkeit beider Seiten: Existieren $\\lim_{x \\uparrow a} f(x)$ und $\\lim_{x \\downarrow a} f(x)$ mit demselben Wert $b$, genügt $\\delta = \\min(\\delta_-, \\delta_+)$ für das ganze punktierte Intervall."
+        },
+        "en": {
+          "title": "Existence of the Limit via One-Sided Limits",
+          "shortDesc": "The two-sided limit exists if and only if both the left-hand and right-hand limits exist and agree (Prop. 5.13).",
+          "intuition": "The two-sided limit requires both sides to agree: if $\\lim_{x \\uparrow a} f(x)$ and $\\lim_{x \\downarrow a} f(x)$ both exist with the same value $b$, then $\\delta = \\min(\\delta_-, \\delta_+)$ works for the entire punctured interval."
+        },
+        "fr": {
+          "title": "Existence de la limite via les limites latérales",
+          "shortDesc": "La limite bilatérale existe si et seulement si les limites à gauche et à droite existent et coïncident (Prop. 5.13).",
+          "intuition": "La limite bilatérale exige l'accord des deux côtés : si $\\lim_{x \\uparrow a} f(x)$ et $\\lim_{x \\downarrow a} f(x)$ existent avec la même valeur $b$, alors $\\delta = \\min(\\delta_-, \\delta_+)$ convient pour tout l'intervalle épointé."
+        },
+        "it": {
+          "title": "Esistenza del limite tramite limiti unilaterali",
+          "shortDesc": "Il limite bilaterale esiste se e solo se esistono il limite sinistro e il limite destro e coincidono (Prop. 5.13).",
+          "intuition": "Il limite bilaterale richiede l'accordo di entrambi i lati: se $\\lim_{x \\uparrow a} f(x)$ e $\\lim_{x \\downarrow a} f(x)$ esistono con lo stesso valore $b$, allora $\\delta = \\min(\\delta_-, \\delta_+)$ è sufficiente per l'intero intervallo bucato."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_15",
+      "chapterRef": "Ch. 5.3, Prop. 5.15",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\text{ monoton wachsend auf } [a; b] \\implies \\lim_{x \\uparrow c} f(x) = \\sup_{a \\le x < c} f(x) \\le f(c) \\le \\inf_{c < x \\le b} f(x) = \\lim_{x \\downarrow c} f(x)",
+      "text": {
+        "de": {
+          "title": "Einseitige Grenzwerte monotoner Funktionen",
+          "shortDesc": "Monotone Funktionen auf $[a; b]$ besitzen in jedem Punkt beide einseitigen Grenzwerte als Supremum bzw. Infimum (Prop. 5.15).",
+          "intuition": "Eine monoton wachsende Funktion kann nicht wild oszillieren — ihre einzige mögliche Unstetigkeit ist ein Sprung von $\\sup_{x < c} f(x)$ auf $\\inf_{x > c} f(x)$."
+        },
+        "en": {
+          "title": "One-Sided Limits of Monotone Functions",
+          "shortDesc": "Monotone functions on $[a; b]$ possess both one-sided limits at every point, given as a supremum or infimum (Prop. 5.15).",
+          "intuition": "A monotonically increasing function cannot oscillate wildly — its only possible discontinuity is a jump from $\\sup_{x < c} f(x)$ to $\\inf_{x > c} f(x)$."
+        },
+        "fr": {
+          "title": "Limites unilatérales des fonctions monotones",
+          "shortDesc": "Les fonctions monotones sur $[a; b]$ admettent en tout point les deux limites unilatérales comme borne supérieure ou borne inférieure (Prop. 5.15).",
+          "intuition": "Une fonction croissante ne peut pas osciller sauvagement — sa seule discontinuité possible est un saut de $\\sup_{x < c} f(x)$ à $\\inf_{x > c} f(x)$."
+        },
+        "it": {
+          "title": "Limiti unilaterali di funzioni monotone",
+          "shortDesc": "Le funzioni monotone su $[a; b]$ ammettono in ogni punto entrambi i limiti unilaterali come estremo superiore o inferiore (Prop. 5.15).",
+          "intuition": "Una funzione monotona crescente non può oscillare selvaggiamente — la sua unica possibile discontinuità è un salto da $\\sup_{x < c} f(x)$ a $\\inf_{x > c} f(x)$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_ivt",
+      "chapterRef": "Ch. 5.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\in C([a; b]),\\; f(a) < 0 < f(b) \\implies \\exists c \\in (a; b):\\; f(c) = 0",
+      "text": {
+        "de": {
+          "title": "Zwischenwertsatz",
+          "shortDesc": "Vorzeichenwechsel einer stetigen Funktion auf $[a; b]$ erzwingt eine Nullstelle (Satz 5.16).",
+          "intuition": "Eine ununterbrochene Kurve von unterhalb nach oberhalb der $x$-Achse muss sie schneiden. Der Beweis nimmt das letzte $c = \\sup\\{x \\in [a;b] : f(x) < 0\\}$ und schliesst $f(c) \\ne 0$ per Stetigkeit aus."
+        },
+        "en": {
+          "title": "Intermediate Value Theorem",
+          "shortDesc": "A sign change of a continuous function on $[a; b]$ forces a root (Thm. 5.16).",
+          "intuition": "An unbroken path crossing from below to above the $x$-axis cannot teleport past zero. Taking $c = \\sup\\{x\\in[a;b] : f(x)<0\\}$, continuity rules out both $f(c)>0$ and $f(c)<0$."
+        },
+        "fr": {
+          "title": "Théorème des valeurs intermédiaires",
+          "shortDesc": "Un changement de signe d’une fonction continue sur $[a; b]$ impose un zéro (Thm. 5.16).",
+          "intuition": "Une courbe continue ne peut passer du négatif au positif sans couper l’axe. En posant $c = \\sup\\{x\\in[a;b] : f(x)<0\\}$, la continuité exclut $f(c)>0$ et $f(c)<0$."
+        },
+        "it": {
+          "title": "Teorema dei valori intermedi",
+          "shortDesc": "Un cambio di segno di una funzione continua su $[a; b]$ impone l'esistenza di uno zero (Teor. 5.16).",
+          "intuition": "Una curva ininterrotta che passa da sotto a sopra l'asse $x$ deve intersecarlo. La dimostrazione considera l'ultimo $c = \\sup\\{x \\in [a;b] : f(x) < 0\\}$ ed esclude $f(c) \\ne 0$ per continuità."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_17",
+      "chapterRef": "Ch. 5.3, Prop. 5.17",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\in C([a; b]) \\text{ streng monoton} \\implies f([a; b]) = [c; d] \\;\\wedge\\; f^{-1} \\in C([c; d])",
+      "text": {
+        "de": {
+          "title": "Stetigkeit der Umkehrfunktion",
+          "shortDesc": "Eine stetige, streng monotone Funktion auf $[a; b]$ ist bijektiv auf ihr Bildintervall mit stetiger Umkehrfunktion $f^{-1}$ (Prop. 5.17).",
+          "intuition": "Strenge Monotonie liefert Injektivität, der Zwischenwertsatz füllt das Bildintervall lückenlos aus, und die Umkehrfunktion $f^{-1}$ ist wieder streng monoton ohne Sprünge, weil ihr Bild $\\operatorname{Ran} f^{-1} = [a; b]$ zusammenhängend ist."
+        },
+        "en": {
+          "title": "Continuity of the Inverse Function",
+          "shortDesc": "A continuous, strictly monotone function on $[a; b]$ is a bijection onto its image interval with a continuous inverse function $f^{-1}$ (Prop. 5.17).",
+          "intuition": "Strict monotonicity yields injectivity, the Intermediate Value Theorem fills the image interval without gaps, and the inverse function $f^{-1}$ is again strictly monotone without jumps because its range $\\operatorname{Ran} f^{-1} = [a; b]$ is connected."
+        },
+        "fr": {
+          "title": "Continuité de la fonction réciproque",
+          "shortDesc": "Une fonction continue et strictement monotone sur $[a; b]$ est bijective sur son intervalle image, avec une fonction réciproque $f^{-1}$ continue (Prop. 5.17).",
+          "intuition": "La stricte monotonie assure l'injectivité, le théorème des valeurs intermédiaires remplit l'intervalle image sans lacune, et la fonction réciproque $f^{-1}$ est à nouveau strictement monotone sans saut car son image $\\operatorname{Ran} f^{-1} = [a; b]$ est connexe."
+        },
+        "it": {
+          "title": "Continuità della funzione inversa",
+          "shortDesc": "Una funzione continua e strettamente monotona su $[a; b]$ è biiettiva sul proprio intervallo immagine, con funzione inversa $f^{-1}$ continua (Prop. 5.17).",
+          "intuition": "La monotonia stretta fornisce l'iniettività, il teorema dei valori intermedi riempie senza lacune l'intervallo immagine, e la funzione inversa $f^{-1}$ è a sua volta strettamente monotona senza salti perché la sua immagine $\\operatorname{Ran} f^{-1} = [a; b]$ è connessa."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_max",
+      "chapterRef": "Ch. 5.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\in C([a; b]) \\implies \\exists x_{\\min}, x_{\\max} \\in [a; b]:\\; f(x_{\\min}) \\le f(x) \\le f(x_{\\max})",
+      "text": {
+        "de": {
+          "title": "Satz vom Maximum",
+          "shortDesc": "Stetige Funktionen auf $[a; b]$ sind beschränkt und nehmen Minimum & Maximum an (Satz 5.18).",
+          "intuition": "Wähle eine Folge $x_n \\in [a;b]$, deren Werte gegen $\\sup f$ streben. Bolzano-Weierstrass liefert eine konvergente Teilfolge $x_{n_j} \\to x_{\\max} \\in [a;b]$, und Folgenstetigkeit fixiert $f(x_{\\max}) = \\sup f$."
+        },
+        "en": {
+          "title": "Extreme Value Theorem",
+          "shortDesc": "Continuous functions on $[a; b]$ are bounded and attain their min and max (Thm. 5.18).",
+          "intuition": "Pick $x_n \\in [a;b]$ approaching $\\sup f$. Bolzano-Weierstrass extracts a convergent subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$, and sequential continuity locks in $f(x_{\\max}) = \\sup f$."
+        },
+        "fr": {
+          "title": "Théorème des bornes atteintes",
+          "shortDesc": "Une fonction continue sur $[a; b]$ est bornée et atteint son minimum et son maximum (Thm. 5.18).",
+          "intuition": "On choisit $x_n\\in[a;b]$ telle que $f(x_n)\\to\\sup f$. Bolzano-Weierstrass extrait $x_{n_j}\\to x_{\\max}\\in[a;b]$, et la continuité séquentielle donne $f(x_{\\max})=\\sup f$."
+        },
+        "it": {
+          "title": "Teorema del massimo",
+          "shortDesc": "Le funzioni continue su $[a; b]$ sono limitate e assumono minimo e massimo (Teorema 5.18).",
+          "intuition": "Scegli una successione $x_n \\in [a;b]$ i cui valori tendano a $\\sup f$. Il teorema di Bolzano-Weierstrass fornisce una sottosuccessione convergente $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fissa $f(x_{\\max}) = \\sup f$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_unif_cont",
+      "chapterRef": "Ch. 5.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f \\in C([a; b]) \\implies \\forall \\varepsilon > 0\\;\\exists \\delta > 0\\;\\forall x,y \\in [a; b]:\\; |x-y| < \\delta \\implies |f(x)-f(y)| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Gleichmässige Stetigkeit auf $[a; b]$",
+          "shortDesc": "Auf kompakten Intervallen hängt $\\delta$ nur von $\\varepsilon$, nicht vom Ort $x$ ab (Satz 5.20).",
+          "intuition": "Auf $[a; b]$ kann die Steilheit nirgends gegen Unendlich entkommen: Gäbe es beliebig nahe Gegenbeispielpaare $(x_n, y_n)$ mit $|f(x_n)-f(y_n)| > \\varepsilon$, hätten sie nach Bolzano-Weierstrass einen gemeinsamen Grenzwert $c$, was der Stetigkeit in $c$ widerspricht."
+        },
+        "en": {
+          "title": "Uniform Continuity on $[a; b]$",
+          "shortDesc": "On closed bounded intervals, one $\\delta(\\varepsilon)$ works globally (Thm. 5.20).",
+          "intuition": "On $[a; b]$ there is nowhere to blow up: if arbitrarily close pairs $(x_n, y_n)$ kept $|f(x_n)-f(y_n)| > \\varepsilon$, Bolzano-Weierstrass forces both subsequences to a shared limit $c$, contradicting continuity at $c$."
+        },
+        "fr": {
+          "title": "Théorème de Heine (continuité uniforme sur $[a; b]$)",
+          "shortDesc": "Sur un segment $[a; b]$, le même $\\delta(\\varepsilon)$ fonctionne partout (Thm. 5.20).",
+          "intuition": "Sur $[a;b]$, la pente ne peut exploser nulle part : deux suites $(x_n,y_n)$ avec $|x_n-y_n|<1/n$ et $|f(x_n)-f(y_n)|>\\varepsilon$ auraient par Bolzano-Weierstrass une même limite $c$, contredisant la continuité en $c$."
+        },
+        "it": {
+          "title": "Continuità uniforme su $[a; b]$",
+          "shortDesc": "Sugli intervalli compatti $\\delta$ dipende solo da $\\varepsilon$ e non dal punto $x$ (Teorema 5.20).",
+          "intuition": "Su $[a; b]$ la pendenza non può sfuggire all'infinito da nessuna parte: se esistessero coppie di controesempi arbitrariamente vicine $(x_n, y_n)$ con $|f(x_n)-f(y_n)| > \\varepsilon$, per Bolzano-Weierstrass avrebbero un limite comune $c$, in contraddizione con la continuità in $c$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_unif_lim",
+      "chapterRef": "Ch. 5.4",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f_n \\in C(D) \\;\\wedge\\; \\sup_{x \\in D} |f_n(x) - f(x)| \\to 0 \\implies f \\in C(D)",
+      "text": {
+        "de": {
+          "title": "Stetigkeit bei gleichmässiger Konvergenz",
+          "shortDesc": "Der gleichmässige Grenzwert stetiger Funktionen bleibt stetig (Prop. 5.22).",
+          "intuition": "Der klassische $\\varepsilon/3$-Dreiklang: Springe von $f(x)$ auf eine nahe Approximante $f_{n_0}(x)$, bewege dich stetig nach $f_{n_0}(x_0)$ und springe zurück zu $f(x_0)$."
+        },
+        "en": {
+          "title": "Continuity of Uniform Limits",
+          "shortDesc": "A uniform limit of continuous functions remains continuous (Prop. 5.22).",
+          "intuition": "The classic $\\varepsilon/3$ three-step bridge: hop from $f(x)$ to a uniformly close approximant $f_{n_0}(x)$, slide continuously to $f_{n_0}(x_0)$, and hop back to $f(x_0)$."
+        },
+        "fr": {
+          "title": "Continuité de la limite uniforme",
+          "shortDesc": "La limite uniforme de fonctions continues est continue (Prop. 5.22).",
+          "intuition": "Le pont en $\\varepsilon/3$ : passer de $f(x)$ à une approximante uniforme $f_{n_0}(x)$, utiliser la continuité de $f_{n_0}$ jusqu’à $f_{n_0}(x_0)$, puis revenir à $f(x_0)$."
+        },
+        "it": {
+          "title": "Continuità nella convergenza uniforme",
+          "shortDesc": "Il limite uniforme di funzioni continue rimane continuo (Prop. 5.22).",
+          "intuition": "Il classico argomento $\\varepsilon/3$: salta da $f(x)$ a una funzione approssimante vicina $f_{n_0}(x)$, spostati con continuità verso $f_{n_0}(x_0)$ e salta indietro a $f(x_0)$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_5_23",
+      "chapterRef": "Ch. 5.4, Prop. 5.23",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(f_n) \\text{ konvergiert gleichmässig auf } D \\iff \\forall \\varepsilon > 0\\;\\exists N \\in \\mathbb{N}\\;\\forall n, m \\ge N:\\; \\sup_{x \\in D} |f_n(x) - f_m(x)| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Cauchy-Kriterium für gleichmässige Konvergenz",
+          "shortDesc": "Eine Funktionenfolge konvergiert genau dann gleichmässig auf $D$, wenn sie gleichmässig Cauchy ist (Prop. 5.23).",
+          "intuition": "Man muss die Grenzfunktion $f$ gar nicht vorab kennen: Punktweise liefert das Cauchy-Kriterium in $\\mathbb{R}$ den Grenzwert $f(x)$, und der Grenzübergang $m \\to \\infty$ vererbt die gleichmässige Schranke $\\varepsilon$ auf $|f_n(x) - f(x)|$."
+        },
+        "en": {
+          "title": "Cauchy Criterion for Uniform Convergence",
+          "shortDesc": "A sequence of functions converges uniformly on $D$ if and only if it is uniformly Cauchy (Prop. 5.23).",
+          "intuition": "One does not need to know the limit function $f$ in advance: pointwise, the Cauchy criterion in $\\mathbb{R}$ yields the limit $f(x)$, and passing to the limit $m \\to \\infty$ transfers the uniform bound $\\varepsilon$ to $|f_n(x) - f(x)|$."
+        },
+        "fr": {
+          "title": "Critère de Cauchy pour la convergence uniforme",
+          "shortDesc": "Une suite de fonctions converge uniformément sur $D$ si et seulement si elle est uniformément de Cauchy (Prop. 5.23).",
+          "intuition": "Il n'est pas nécessaire de connaître la fonction limite $f$ à l'avance : ponctuellement, le critère de Cauchy dans $\\mathbb{R}$ fournit la limite $f(x)$, et le passage à la limite $m \\to \\infty$ transmet la borne uniforme $\\varepsilon$ à $|f_n(x) - f(x)|$."
+        },
+        "it": {
+          "title": "Criterio di Cauchy per la convergenza uniforme",
+          "shortDesc": "Una successione di funzioni converge uniformemente su $D$ se e solo se è uniformemente di Cauchy (Prop. 5.23).",
+          "intuition": "Non occorre conoscere in anticipo la funzione limite $f$: puntualmente il criterio di Cauchy in $\\mathbb{R}$ fornisce il limite $f(x)$, e il passaggio al limite per $m \\to \\infty$ trasferisce la stima uniforme $\\varepsilon$ su $|f_n(x) - f(x)|$."
+        }
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "ana_rec_seq_cont",
+      "inputs": [
+        "ana_def_cont",
+        "ana_def_seq"
+      ],
+      "outputCardId": "ana_thm_seq_cont",
+      "reactionExplanation": {
+        "de": "Setzt man $x_n \\to a$ in die $\\varepsilon$-$\\delta$-Definition ein, folgt $f(x_n) \\to f(a)$; umgekehrt konstruiert man bei Unstetigkeit mit $\\delta = 1/n$ eine Gegenbeispiel-Folge.",
+        "en": "Feeding $x_n \\to a$ into $\\varepsilon$-$\\delta$ continuity yields $f(x_n) \\to f(a)$; conversely, failure of continuity at $\\delta = 1/n$ builds a counterexample sequence.",
+        "fr": "En injectant $x_n\\to a$ dans la définition $\\varepsilon$-$\\delta$, on obtient $f(x_n)\\to f(a)$ ; réciproquement, une discontinuité produit une suite témoin avec $\\delta = 1/n$.",
+        "it": "Sostituendo $x_n \\to a$ nella definizione $\\varepsilon$-$\\delta$, segue $f(x_n) \\to f(a)$; viceversa, in caso di discontinuità, con $\\delta = 1/n$ si costruisce una successione controesempio."
+      }
+    },
+    {
+      "id": "ana_rec_5_3",
+      "inputs": [
+        "ana_thm_seq_cont",
+        "ana_thm_3_6"
+      ],
+      "outputCardId": "ana_thm_5_3",
+      "reactionExplanation": {
+        "de": "Wendet man die Rechenregeln für Folgengrenzwerte auf $f(x_n) \\to f(a)$ und $g(x_n) \\to g(a)$ an, liefert die Folgenstetigkeit unmittelbar die Stetigkeit von $f+g$, $fg$ und $f/g$ (sofern $g(a) \\neq 0$).",
+        "en": "Applying the limit laws for sequences to $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, sequential continuity immediately yields the continuity of $f+g$, $fg$, and $f/g$ (provided $g(a) \\neq 0$).",
+        "fr": "En appliquant les règles de calcul sur les limites de suites à $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$, la continuité séquentielle donne immédiatement la continuité de $f+g$, $fg$ et $f/g$ (pourvu que $g(a) \\neq 0$).",
+        "it": "Applicando le regole di calcolo per i limiti di successioni a $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$, la continuità sequenziale fornisce immediatamente la continuità di $f+g$, $fg$ e $f/g$ (purché $g(a) \\neq 0$)."
+      }
+    },
+    {
+      "id": "ana_rec_5_4",
+      "inputs": [
+        "ana_thm_5_3",
+        "ana_thm_2_3"
+      ],
+      "outputCardId": "ana_thm_5_4",
+      "reactionExplanation": {
+        "de": "Da Konstanten und $x \\mapsto x$ stetig sind, zeigt vollständige Induktion mit der Algebra stetiger Funktionen zunächst die Stetigkeit aller Monome $x^k$ und Polynome $p(x)$, und der Quotient $p/q$ bleibt ausserhalb der Nullstellen von $q$ stetig.",
+        "en": "Since constants and $x \\mapsto x$ are continuous, mathematical induction together with the algebra of continuous functions first shows the continuity of all monomials $x^k$ and polynomials $p(x)$, and the quotient $p/q$ remains continuous away from the zeros of $q$.",
+        "fr": "Comme les fonctions constantes et $x \\mapsto x$ sont continues, une récurrence utilisant l'algèbre des fonctions continues montre d'abord la continuité de tous les monômes $x^k$ et polynômes $p(x)$, et le quotient $p/q$ reste continu en dehors des zéros de $q$.",
+        "it": "Poiché le costanti e $x \\mapsto x$ sono continue, il principio di induzione insieme all'algebra delle funzioni continue mostra innanzitutto la continuità di tutti i monomi $x^k$ e dei polinomi $p(x)$, e il quoziente $p/q$ rimane continuo al di fuori degli zeri di $q$."
+      }
+    },
+    {
+      "id": "ana_rec_5_5",
+      "inputs": [
+        "ana_thm_seq_cont",
+        "ana_def_1_3"
+      ],
+      "outputCardId": "ana_thm_5_5",
+      "reactionExplanation": {
+        "de": "Für jede Folge $x_n \\to a$ liefert die Folgenstetigkeit von $f$ zuerst $f(x_n) \\to f(a)$ und anschliessend die von $g$ direkt $g(f(x_n)) \\to g(f(a))$, also ist $g \\circ f$ stetig in $a$.",
+        "en": "For any sequence $x_n \\to a$, the sequential continuity of $f$ first yields $f(x_n) \\to f(a)$, and then that of $g$ directly yields $g(f(x_n)) \\to g(f(a))$; hence $g \\circ f$ is continuous at $a$.",
+        "fr": "Pour toute suite $x_n \\to a$, la continuité séquentielle de $f$ donne d'abord $f(x_n) \\to f(a)$, puis celle de $g$ donne directement $g(f(x_n)) \\to g(f(a))$ ; ainsi $g \\circ f$ est continue en $a$.",
+        "it": "Per ogni successione $x_n \\to a$, la continuità sequenziale di $f$ fornisce prima $f(x_n) \\to f(a)$ e poi quella di $g$ direttamente $g(f(x_n)) \\to g(f(a))$, quindi $g \\circ f$ è continua in $a$."
+      }
+    },
+    {
+      "id": "ana_rec_5_7",
+      "inputs": [
+        "ana_def_5_6",
+        "ana_def_seq"
+      ],
+      "outputCardId": "ana_thm_5_7",
+      "reactionExplanation": {
+        "de": "Ist $a$ Häufungspunkt von $D$, findet man für jedes $n \\in \\mathbb{N}$ ein $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, sodass $x_n \\to a$; umgekehrt trifft jede konvergente Folge aus $D \\setminus \\{a\\}$ jede punktierte $\\varepsilon$-Umgebung.",
+        "en": "If $a$ is an accumulation point of $D$, then for every $n \\in \\mathbb{N}$ one finds an $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, so that $x_n \\to a$; conversely, every convergent sequence in $D \\setminus \\{a\\}$ meets every punctured $\\varepsilon$-neighborhood.",
+        "fr": "Si $a$ est un point d'accumulation de $D$, on trouve pour tout $n \\in \\mathbb{N}$ un élément $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, de sorte que $x_n \\to a$ ; réciproquement, toute suite convergente de $D \\setminus \\{a\\}$ rencontre tout $\\varepsilon$-voisinage épointé.",
+        "it": "Se $a$ è un punto di accumulazione di $D$, per ogni $n \\in \\mathbb{N}$ si trova un $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, cosicché $x_n \\to a$; viceversa, ogni successione convergente in $D \\setminus \\{a\\}$ incontra ogni intorno bucato di raggio $\\varepsilon$."
+      }
+    },
+    {
+      "id": "ana_rec_5_9",
+      "inputs": [
+        "ana_def_5_8",
+        "ana_thm_5_7"
+      ],
+      "outputCardId": "ana_thm_5_9",
+      "reactionExplanation": {
+        "de": "Kombiniert man die $\\varepsilon$-$\\delta$-Definition des Funktionsgrenzwerts mit dem Folgenkriterium für Häufungspunkte, folgt $f(x_n) \\to b$ für jede Folge $x_n \\in D \\setminus \\{a\\}$ mit $x_n \\to a$, und umgekehrt liefert eine Verletzung bei $\\delta = \\frac{1}{n+1}$ eine Gegenbeispiel-Folge.",
+        "en": "Combining the $\\varepsilon$-$\\delta$ definition of the limit of a function with the sequential criterion for accumulation points yields $f(x_n) \\to b$ for every sequence $x_n \\in D \\setminus \\{a\\}$ with $x_n \\to a$; conversely, a violation at $\\delta = \\frac{1}{n+1}$ produces a counterexample sequence.",
+        "fr": "En combinant la définition en $\\varepsilon$-$\\delta$ de la limite d'une fonction avec le critère séquentiel des points d'accumulation, on obtient $f(x_n) \\to b$ pour toute suite $x_n \\in D \\setminus \\{a\\}$ telle que $x_n \\to a$, et réciproquement, une violation pour $\\delta = \\frac{1}{n+1}$ fournit une suite contre-exemple.",
+        "it": "Combinando la definizione $\\varepsilon$-$\\delta$ di limite di funzione con la caratterizzazione sequenziale dei punti di accumulazione, segue $f(x_n) \\to b$ per ogni successione $x_n \\in D \\setminus \\{a\\}$ con $x_n \\to a$, e viceversa una violazione per $\\delta = \\frac{1}{n+1}$ fornisce una successione controesempio."
+      }
+    },
+    {
+      "id": "ana_rec_5_10",
+      "inputs": [
+        "ana_def_cont",
+        "ana_def_5_8"
+      ],
+      "outputCardId": "ana_thm_5_10",
+      "reactionExplanation": {
+        "de": "Für $x = a$ ist $|f(x) - f(a)| = 0 < \\varepsilon$ trivialerweise erfüllt; daher stimmt die $\\varepsilon$-$\\delta$-Stetigkeit in einem Häufungspunkt $a \\in D$ exakt mit der Definition von $\\lim_{x \\to a} f(x) = f(a)$ überein.",
+        "en": "For $x = a$, $|f(x) - f(a)| = 0 < \\varepsilon$ holds trivially; therefore, $\\varepsilon$-$\\delta$ continuity at an accumulation point $a \\in D$ coincides exactly with the definition of $\\lim_{x \\to a} f(x) = f(a)$.",
+        "fr": "Pour $x = a$, l'inégalité $|f(x) - f(a)| = 0 < \\varepsilon$ est trivialement vérifiée ; par conséquent, la continuité en $\\varepsilon$-$\\delta$ en un point d'accumulation $a \\in D$ coïncide exactement avec la définition de $\\lim_{x \\to a} f(x) = f(a)$.",
+        "it": "Per $x = a$ la disuguaglianza $|f(x) - f(a)| = 0 < \\varepsilon$ è banalmente soddisfatta; pertanto la continuità $\\varepsilon$-$\\delta$ in un punto di accumulazione $a \\in D$ coincide esattamente con la definizione di $\\lim_{x \\to a} f(x) = f(a)$."
+      }
+    },
+    {
+      "id": "ana_rec_5_11",
+      "inputs": [
+        "ana_thm_5_10",
+        "ana_cat_aux"
+      ],
+      "outputCardId": "ana_thm_5_11",
+      "reactionExplanation": {
+        "de": "Definiert man die Hilfsfunktion $\\tilde{f}$ auf $D \\cup \\{a\\}$ durch $\\tilde{f}(a) := b$, so gilt $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, was nach der Grenzwert-Charakterisierung genau Stetigkeit in $a$ bedeutet.",
+        "en": "If one defines the auxiliary function $\\tilde{f}$ on $D \\cup \\{a\\}$ by $\\tilde{f}(a) := b$, then $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, which by the limit characterization means precisely continuity at $a$.",
+        "fr": "Si l'on définit la fonction auxiliaire $\\tilde{f}$ sur $D \\cup \\{a\\}$ par $\\tilde{f}(a) := b$, alors $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, ce qui, d'après la caractérisation par la limite, signifie exactement la continuité en $a$.",
+        "it": "Definendo la funzione ausiliaria $\\tilde{f}$ su $D \\cup \\{a\\}$ tramite $\\tilde{f}(a) := b$, vale $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, il che, per la caratterizzazione tramite limite, equivale esattamente alla continuità in $a$."
+      }
+    },
+    {
+      "id": "ana_rec_5_13",
+      "inputs": [
+        "ana_def_5_8",
+        "ana_def_5_12"
+      ],
+      "outputCardId": "ana_thm_5_13",
+      "reactionExplanation": {
+        "de": "Gilt $\\lim_{x \\to a} f(x) = b$, funktioniert dasselbe $\\delta$ für $x < a$ und $x > a$; umgekehrt deckt $\\delta := \\min(\\delta_-, \\delta_+)$ aus links- und rechtsseitiger Definition sofort die gesamte punktierte $\\delta$-Umgebung ab.",
+        "en": "If $\\lim_{x \\to a} f(x) = b$, the same $\\delta$ works for both $x < a$ and $x > a$; conversely, $\\delta := \\min(\\delta_-, \\delta_+)$ from the left- and right-hand definitions immediately covers the entire punctured $\\delta$-neighborhood.",
+        "fr": "Si $\\lim_{x \\to a} f(x) = b$, le même $\\delta$ convient pour $x < a$ et pour $x > a$ ; réciproquement, $\\delta := \\min(\\delta_-, \\delta_+)$ issu des définitions à gauche et à droite couvre immédiatement tout le $\\delta$-voisinage épointé.",
+        "it": "Se vale $\\lim_{x \\to a} f(x) = b$, lo stesso $\\delta$ funziona per $x < a$ e $x > a$; viceversa, $\\delta := \\min(\\delta_-, \\delta_+)$ ricavato dalle definizioni di limite sinistro e destro copre immediatamente l'intero intorno bucato di raggio $\\delta$."
+      }
+    },
+    {
+      "id": "ana_rec_5_15",
+      "inputs": [
+        "ana_def_5_14",
+        "ana_thm_2_11"
+      ],
+      "outputCardId": "ana_thm_5_15",
+      "reactionExplanation": {
+        "de": "Für eine monoton wachsende Funktion ist $\\{f(x) : a \\le x < c\\}$ nach oben durch $f(c)$ beschränkt; nach dem Supremumprinzip existiert $L = \\sup_{x<c} f(x)$, und Monotonie drängt $f(x)$ für $x \\uparrow c$ in jedes $(L-\\varepsilon; L]$. Analog liefert das Infimum $\\lim_{x \\downarrow c} f(x)$.",
+        "en": "For a monotonically increasing function, $\\{f(x) : a \\le x < c\\}$ is bounded above by $f(c)$; by the supremum property, $L = \\sup_{x<c} f(x)$ exists, and monotonicity forces $f(x)$ into every interval $(L-\\varepsilon; L]$ as $x \\uparrow c$. Analogously, the infimum yields $\\lim_{x \\downarrow c} f(x)$.",
+        "fr": "Pour une fonction croissante, l'ensemble $\\{f(x) : a \\le x < c\\}$ est majoré par $f(c)$ ; d'après la propriété de la borne supérieure, $L = \\sup_{x<c} f(x)$ existe, et la monotonie contraint $f(x)$ à appartenir à tout intervalle $(L-\\varepsilon; L]$ lorsque $x \\uparrow c$. De manière analogue, la borne inférieure donne $\\lim_{x \\downarrow c} f(x)$.",
+        "it": "Per una funzione monotona crescente, $\\{f(x) : a \\le x < c\\}$ è limitato superiormente da $f(c)$; per l'assioma dell'estremo superiore esiste $L = \\sup_{x<c} f(x)$, e la monotonia costringe $f(x)$ per $x \\uparrow c$ in ogni $(L-\\varepsilon; L]$. Analogamente, l'estremo inferiore fornisce $\\lim_{x \\downarrow c} f(x)$."
+      }
+    },
+    {
+      "id": "ana_rec_ivt",
+      "inputs": [
+        "ana_def_cont",
+        "ana_thm_2_11"
+      ],
+      "outputCardId": "ana_thm_ivt",
+      "reactionExplanation": {
+        "de": "Setze $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. Wäre $f(c) > 0$ oder $f(c) < 0$, würde die $\\varepsilon$-$\\delta$-Stetigkeit das Vorzeichen auf einem Intervall $[c-\\eta; c+\\eta]$ halten — Widerspruch zu $c = \\sup A$.",
+        "en": "Set $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. If $f(c) \\ne 0$, continuity preserves its sign on $[c-\\eta; c+\\eta]$, contradicting $c = \\sup A$. Hence $f(c) = 0$.",
+        "fr": "Posons $c := \\sup\\{x\\in[a;b] : f(x)<0\\}$. Si $f(c)\\ne 0$, la continuité conserve ce signe sur $[c-\\eta; c+\\eta]$, ce qui contredit $c = \\sup A$. Donc $f(c)=0$.",
+        "it": "Si ponga $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. Se fosse $f(c) > 0$ oppure $f(c) < 0$, la continuità $\\varepsilon$-$\\delta$ manterrebbe il segno su un intervallo $[c-\\eta; c+\\eta]$ — contraddizione con $c = \\sup A$."
+      }
+    },
+    {
+      "id": "ana_rec_5_17",
+      "inputs": [
+        "ana_thm_ivt",
+        "ana_def_5_14"
+      ],
+      "outputCardId": "ana_thm_5_17",
+      "reactionExplanation": {
+        "de": "Strenge Monotonie macht $f$ injektiv und der Zwischenwertsatz garantiert, dass $f([a; b])$ ein abgeschlossenes Intervall ist; die Umkehrfunktion $f^{-1}$ ist selbst streng monoton und kann keine Sprünge haben, da $\\operatorname{Ran} f^{-1} = [a; b]$ keine Lücken enthält.",
+        "en": "Strict monotonicity makes $f$ injective, and the Intermediate Value Theorem guarantees that $f([a; b])$ is a closed interval; the inverse function $f^{-1}$ is itself strictly monotonic and cannot have jumps, since $\\operatorname{Ran} f^{-1} = [a; b]$ contains no gaps.",
+        "fr": "La stricte monotonie rend $f$ injective et le théorème des valeurs intermédiaires garantit que $f([a; b])$ est un intervalle fermé ; la fonction réciproque $f^{-1}$ est elle-même strictement monotone et ne peut pas présenter de sauts, car $\\operatorname{Ran} f^{-1} = [a; b]$ ne contient aucune lacune.",
+        "it": "La stretta monotonia rende $f$ iniettiva e il Teorema dei valori intermedi garantisce che $f([a; b])$ sia un intervallo chiuso; la funzione inversa $f^{-1}$ è a sua volta strettamente monotona e non può avere salti, poiché $\\operatorname{Ran} f^{-1} = [a; b]$ non contiene lacune."
+      }
+    },
+    {
+      "id": "ana_rec_max",
+      "inputs": [
+        "ana_thm_seq_cont",
+        "ana_thm_bw"
+      ],
+      "outputCardId": "ana_thm_max",
+      "reactionExplanation": {
+        "de": "Eine maximierende Folge $x_n \\in [a;b]$ ist beschränkt, hat nach Bolzano-Weierstrass eine Teilfolge $x_{n_j} \\to x_{\\max} \\in [a;b]$, und Folgenstetigkeit liefert $f(x_{\\max}) = \\sup_{[a;b]} f$.",
+        "en": "A maximizing sequence $x_n \\in [a;b]$ is bounded, yields a subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$ via Bolzano-Weierstrass, and sequential continuity gives $f(x_{\\max}) = \\sup_{[a;b]} f$.",
+        "fr": "Une suite maximisante $x_n\\in[a;b]$ est bornée, possède une sous-suite $x_{n_j}\\to x_{\\max}\\in[a;b]$ par Bolzano-Weierstrass, et la continuité séquentielle donne $f(x_{\\max}) = \\sup_{[a;b]} f$.",
+        "it": "Una successione massimizzante $x_n \\in [a;b]$ è limitata, ammette per Bolzano-Weierstrass una sottosuccessione $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fornisce $f(x_{\\max}) = \\sup_{[a;b]} f$."
+      }
+    },
+    {
+      "id": "ana_rec_unif_cont",
+      "inputs": [
+        "ana_def_cont",
+        "ana_thm_bw"
+      ],
+      "outputCardId": "ana_thm_unif_cont",
+      "reactionExplanation": {
+        "de": "Wäre $f$ auf $[a;b]$ nicht gleichmässig stetig, gäbe es $|x_n - y_n| < 1/n$ mit $|f(x_n)-f(y_n)| > \\varepsilon$. Bolzano-Weierstrass zwingt eine Teilfolge beider Folgen zum selben Punkt $c \\in [a;b]$ — Widerspruch zur Stetigkeit in $c$.",
+        "en": "If $f$ were not uniformly continuous on $[a;b]$, pairs $|x_n-y_n|<1/n$ with $|f(x_n)-f(y_n)|>\\varepsilon$ would by Bolzano-Weierstrass share a subsequential limit $c \\in [a;b]$, contradicting continuity at $c$.",
+        "fr": "Si $f$ n’était pas uniformément continue sur $[a;b]$, des paires $|x_n-y_n|<1/n$ avec $|f(x_n)-f(y_n)|>\\varepsilon$ convergeraient par Bolzano-Weierstrass vers un même $c\\in[a;b]$, contredisant la continuité en $c$.",
+        "it": "Se $f$ non fosse uniformemente continua su $[a;b]$, esisterebbero $|x_n - y_n| < 1/n$ con $|f(x_n)-f(y_n)| > \\varepsilon$. Bolzano-Weierstrass costringe una sottosuccessione di entrambe le successioni a convergere allo stesso punto $c \\in [a;b]$ — contraddizione con la continuità in $c$."
+      }
+    },
+    {
+      "id": "ana_rec_unif_lim",
+      "inputs": [
+        "ana_def_cont",
+        "ana_cat_eps"
+      ],
+      "outputCardId": "ana_thm_unif_lim",
+      "reactionExplanation": {
+        "de": "Mit $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ und Stetigkeit von $f_{n_0}$ liefert die Dreiecksungleichung $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$.",
+        "en": "Choosing $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ and using continuity of $f_{n_0}$, the triangle inequality gives $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$.",
+        "fr": "Avec $\\sup_D |f_{n_0}-f| < \\varepsilon/3$ et la continuité de $f_{n_0}$, l’inégalité triangulaire donne $|f(x)-f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$.",
+        "it": "Con $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ e la continuità di $f_{n_0}$, la disuguaglianza triangolare fornisce $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+      }
+    },
+    {
+      "id": "ana_rec_5_23",
+      "inputs": [
+        "ana_def_5_21",
+        "ana_thm_cauchy"
+      ],
+      "outputCardId": "ana_thm_5_23",
+      "reactionExplanation": {
+        "de": "Ist $(f_n)$ gleichmässig Cauchy, so ist $(f_n(x))$ für jedes $x \\in D$ eine Cauchy-Folge in $\\mathbb{R}$ und konvergiert nach dem Cauchy-Kriterium gegen ein $f(x)$; der Grenzübergang $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ liefert $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$.",
+        "en": "If $(f_n)$ is uniformly Cauchy, then for each $x \\in D$ the sequence $(f_n(x))$ is a Cauchy sequence in $\\mathbb{R}$ and converges by the Cauchy criterion to some $f(x)$; passing to the limit $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ yields $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$.",
+        "fr": "Si $(f_n)$ est uniformément de Cauchy, alors pour tout $x \\in D$, $(f_n(x))$ est une suite de Cauchy dans $\\mathbb{R}$ et converge d'après le critère de Cauchy vers un réel $f(x)$ ; le passage à la limite $m \\to \\infty$ dans $|f_n(x) - f_m(x)| < \\varepsilon$ donne $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$.",
+        "it": "Se $(f_n)$ è uniformemente di Cauchy, allora $(f_n(x))$ è per ogni $x \\in D$ una successione di Cauchy in $\\mathbb{R}$ e converge per il criterio di Cauchy a un $f(x)$; il passaggio al limite $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ fornisce $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "inputs": [
+        "ana_def_cont",
+        "ana_cat_aux"
+      ],
+      "counterexampleLatex": "f_n(x) = x^n \\text{ auf } [0;1] \\xrightarrow{\\text{pktw.}} f(x) = \\begin{cases} 0 & 0 \\le x < 1 \\\\ 1 & x = 1 \\end{cases}",
+      "explanation": {
+        "de": "Punktweise Konvergenz stetiger Funktionen erhält Stetigkeit NICHT! Ohne gleichmässige Konvergenz ($\\varepsilon$-Kontrolle) kann im Limes ein Sprung entstehen.",
+        "en": "Pointwise limits of continuous functions need NOT be continuous! Without uniform control ($\\varepsilon$-bound independent of $x$), a jump discontinuity can emerge in the limit.",
+        "fr": "La limite simple de fonctions continues n’est pas forcément continue ! Sans convergence uniforme, une discontinuité par saut peut apparaître à la limite.",
+        "it": "La convergenza puntuale di funzioni continue NON preserva la continuità! Senza convergenza uniforme (controllo in $\\varepsilon$), al limite può comparire un salto."
+      }
+    },
+    {
+      "inputs": [
+        "ana_def_cont",
+        "ana_cat_contra"
+      ],
+      "counterexampleLatex": "f(x) = \\frac{1}{x} \\text{ auf } (0; 1): \\text{ stetig, aber unbeschränkt und nicht gleichmässig stetig}",
+      "explanation": {
+        "de": "Ohne abgeschlossenes beschränktes Intervall $[a; b]$ scheitern Satz vom Maximum und gleichmässige Stetigkeit: $1/x$ ist auf $(0; 1)$ stetig, schiesst aber bei $x \\downarrow 0$ gegen $+\\infty$.",
+        "en": "Drop the closed bounded interval $[a; b]$ and both the Extreme Value Theorem and uniform continuity collapse: $1/x$ is continuous on $(0; 1)$ yet unbounded near $0$.",
+        "fr": "Sans l’hypothèse de segment fermé borné $[a; b]$, le théorème des bornes atteintes et celui de Heine tombent en défaut : $1/x$ est continue sur $(0;1)$ mais non bornée.",
+        "it": "Senza un intervallo chiuso e limitato $[a; b]$ falliscono il Teorema del massimo e la continuità uniforme: $1/x$ è continua su $(0; 1)$, ma diverge a $+\\infty$ per $x \\downarrow 0$."
+      }
+    }
+  ]
+}

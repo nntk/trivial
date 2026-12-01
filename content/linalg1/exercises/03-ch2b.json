@@ -1,0 +1,1124 @@
+{
+  "exercises": [
+    {
+      "id": "la_ex_2b_1",
+      "stageId": "la_stage_2b",
+      "difficulty": "warmup",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_rank_nullity",
+        "la_thm_2_13"
+      ],
+      "title": {
+        "de": "Schnitt zweier 3-dimensionaler Unterräume im $\\mathbb{R}^5$",
+        "en": "Intersection of Two 3-Dimensional Subspaces in $\\mathbb{R}^5$",
+        "fr": "Intersection de deux sous-espaces de dimension 3 dans $\\mathbb{R}^5$",
+        "it": "Intersezione di due sottospazi di dimensione 3 in $\\mathbb{R}^5$"
+      },
+      "prompt": {
+        "de": "Seien $U, W \\subset \\mathbb{R}^5$ zwei Untervektorräume mit $\\dim(U) = 3$ und $\\dim(W) = 3$. Was ist die **kleinstmögliche** Dimension von $U \\cap W$?",
+        "en": "Let $U, W \\subset \\mathbb{R}^5$ be two subspaces with $\\dim(U) = 3$ and $\\dim(W) = 3$. What is the **smallest possible** dimension of $U \\cap W$?",
+        "fr": "Soient $U, W \\subset \\mathbb{R}^5$ deux sous-espaces de dimension $3$. Quelle est la **plus petite** dimension possible de $U \\cap W$ ?",
+        "it": "Siano $U, W \\subset \\mathbb{R}^5$ due sottospazi vettoriali con $\\dim(U) = 3$ e $\\dim(W) = 3$. Qual è la dimensione **minima** possibile di $U \\cap W$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$1$",
+            "en": "$1$",
+            "fr": "$1$",
+            "it": "$1$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$0$",
+            "en": "$0$",
+            "fr": "$0$",
+            "it": "$0$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$2$",
+            "en": "$2$",
+            "fr": "$2$",
+            "it": "$2$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$3$",
+            "en": "$3$",
+            "fr": "$3$",
+            "it": "$3$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Nutze die Dimensionsformel (Kor. 2.13) und $\\dim(U + W) \\le \\dim(\\mathbb{R}^5) = 5$.",
+          "en": "Apply Grassmann’s formula (Cor. 2.13) together with $\\dim(U + W) \\le 5$.",
+          "fr": "Utilisez la formule de Grassmann (Cor. 2.13) et $\\dim(U + W) \\le 5$.",
+          "it": "Usa la formula delle dimensioni (Cor. 2.13) e $\\dim(U + W) \\le \\dim(\\mathbb{R}^5) = 5$."
+        }
+      ],
+      "solution": {
+        "de": "Nach **Kor. 2.13** gilt $\\dim(U \\cap W) = \\dim(U) + \\dim(W) - \\dim(U + W) \\ge 3 + 3 - 5 = 1$. Der Wert $1$ wird z.B. für $U = \\operatorname{span}(e_1, e_2, e_3)$ und $W = \\operatorname{span}(e_3, e_4, e_5)$ erreicht.",
+        "en": "By **Cor. 2.13**, $\\dim(U \\cap W) = 3 + 3 - \\dim(U + W) \\ge 6 - 5 = 1$, attained by $U = \\operatorname{span}(e_1, e_2, e_3)$ and $W = \\operatorname{span}(e_3, e_4, e_5)$.",
+        "fr": "Par le **Cor. 2.13**, $\\dim(U \\cap W) = 3 + 3 - \\dim(U + W) \\ge 1$, valeur atteinte pour $U = \\operatorname{span}(e_1,e_2,e_3)$ et $W = \\operatorname{span}(e_3,e_4,e_5)$.",
+        "it": "Per il **Cor. 2.13** si ha $\\dim(U \\cap W) = \\dim(U) + \\dim(W) - \\dim(U + W) \\ge 3 + 3 - 5 = 1$. Il valore $1$ è raggiunto, ad esempio, per $U = \\operatorname{span}(e_1, e_2, e_3)$ e $W = \\operatorname{span}(e_3, e_4, e_5)$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.FinCases\n\ntheorem la_ex_2b_1 :\n    (∀ U W : Submodule ℝ (Fin 5 → ℝ),\n      Module.finrank ℝ U = 3 → Module.finrank ℝ W = 3 →\n      1 ≤ Module.finrank ℝ (U ⊓ W : Submodule ℝ (Fin 5 → ℝ))) ∧\n    (∃ U W : Submodule ℝ (Fin 5 → ℝ),\n      Module.finrank ℝ U = 3 ∧ Module.finrank ℝ W = 3 ∧\n      Module.finrank ℝ (U ⊓ W : Submodule ℝ (Fin 5 → ℝ)) = 1) := by\n  constructor\n  · intro U W hU hW\n    have hsum := Submodule.finrank_sup_add_finrank_inf_eq U W\n    have hle : Module.finrank ℝ (U ⊔ W : Submodule ℝ (Fin 5 → ℝ)) ≤ 5 := by\n      simpa using Submodule.finrank_le (U ⊔ W)\n    omega\n  · let f : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 5 → ℝ) :=\n      { toFun := fun x => ![x 0, x 1, x 2, 0, 0]\n        map_add' := fun x y => by ext i; fin_cases i <;> simp\n        map_smul' := fun c x => by ext i; fin_cases i <;> simp }\n    let g : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 5 → ℝ) :=\n      { toFun := fun x => ![0, 0, x 0, x 1, x 2]\n        map_add' := fun x y => by ext i; fin_cases i <;> simp\n        map_smul' := fun c x => by ext i; fin_cases i <;> simp }\n    let h : (Fin 1 → ℝ) →ₗ[ℝ] (Fin 5 → ℝ) :=\n      { toFun := fun x => ![0, 0, x 0, 0, 0]\n        map_add' := fun x y => by ext i; fin_cases i <;> simp\n        map_smul' := fun c x => by ext i; fin_cases i <;> simp }\n    have hf : Function.Injective f := by\n      intro x y hxy\n      ext i\n      fin_cases i\n      · exact congrFun hxy 0\n      · exact congrFun hxy 1\n      · exact congrFun hxy 2\n    have hg : Function.Injective g := by\n      intro x y hxy\n      ext i\n      fin_cases i\n      · exact congrFun hxy 2\n      · exact congrFun hxy 3\n      · exact congrFun hxy 4\n    have hh : Function.Injective h := by\n      intro x y hxy\n      ext i\n      fin_cases i\n      exact congrFun hxy 2\n    refine ⟨LinearMap.range f, LinearMap.range g, ?_, ?_, ?_⟩\n    · rw [LinearMap.finrank_range_of_inj hf, Module.finrank_fin_fun]\n    · rw [LinearMap.finrank_range_of_inj hg, Module.finrank_fin_fun]\n    · have hinf : LinearMap.range f ⊓ LinearMap.range g = LinearMap.range h := by\n        ext v\n        simp only [Submodule.mem_inf, LinearMap.mem_range]\n        constructor\n        · rintro ⟨⟨x, rfl⟩, ⟨y, hy⟩⟩\n          refine ⟨fun _ => x 2, ?_⟩\n          have h0 : (0 : ℝ) = x 0 := congrFun hy 0\n          have h1 : (0 : ℝ) = x 1 := congrFun hy 1\n          ext i\n          fin_cases i <;> simp [f, h, ← h0, ← h1]\n        · rintro ⟨z, rfl⟩\n          refine ⟨⟨![0, 0, z 0], ?_⟩, ⟨![z 0, 0, 0], ?_⟩⟩\n          · ext i; fin_cases i <;> simp [f, h]\n          · ext i; fin_cases i <;> simp [g, h]\n      rw [hinf, LinearMap.finrank_range_of_inj hh, Module.finrank_fin_fun]",
+        "verifiedAt": "2026-11-25T00:07:19Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_2",
+      "stageId": "la_stage_2b",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_thm_bij_crit",
+        "la_thm_invertible"
+      ],
+      "title": {
+        "de": "Einseitiges Inverses bei quadratischen Matrizen",
+        "en": "One-Sided Inverse for Square Matrices",
+        "fr": "Inverse unilatéral pour les matrices carrées",
+        "it": "Inversa unilatera per matrici quadrate"
+      },
+      "prompt": {
+        "de": "Wenn $A, B \\in \\mathrm{M}_n(K)$ über einem Körper $K$ die Gleichung $BA = E_n$ erfüllen, dann gilt automatisch auch $AB = E_n$.",
+        "en": "If $A, B \\in \\mathrm{M}_n(K)$ over a field $K$ satisfy $BA = E_n$, then $AB = E_n$ holds automatically.",
+        "fr": "Si $A, B \\in \\mathrm{M}_n(K)$ sur un corps $K$ vérifient $BA = E_n$, alors $AB = E_n$ automatiquement.",
+        "it": "Se $A, B \\in \\mathrm{M}_n(K)$ su un campo $K$ soddisfano l'equazione $BA = E_n$, allora vale automaticamente anche $AB = E_n$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Folgere aus $BA = E_n$, dass $A$ injektiv ist, und wende Prop. 2.10 (bzw. Prop. 2.17) an.",
+          "en": "Deduce from $BA = E_n$ that $A$ is injective, then invoke Prop. 2.10 (or Prop. 2.17).",
+          "fr": "Déduisez de $BA = E_n$ que $A$ est injective, puis appliquez la Prop. 2.10.",
+          "it": "Deduci da $BA = E_n$ che $A$ è iniettiva e applica la Prop. 2.10 (risp. Prop. 2.17)."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Aus $BA = E_n$ folgt $\\ker(A) = \\{0\\}$, also ist $f_A : K^n \\to K^n$ injektiv. Da $\\dim(K^n) = n < \\infty$, ist $f_A$ nach **Prop. 2.10** (und **Prop. 2.17**) bijektiv und besitzt ein zweiseitiges Inverses $A^{-1}$. Dann folgt $B = B(A A^{-1}) = (BA) A^{-1} = A^{-1}$, also $AB = E_n$.",
+        "en": "**True.** $BA = E_n$ forces $f_A : K^n \\to K^n$ to be injective; by **Prop. 2.10** / **Prop. 2.17**, $A$ is invertible with $B = B(AA^{-1}) = A^{-1}$, so $AB = E_n$.",
+        "fr": "**Vrai.** $BA = E_n$ implique l’injectivité de $A$ donc son inversibilité (**Prop. 2.10 / 2.17**), d’où $B = A^{-1}$ et $AB = E_n$.",
+        "it": "**Vero.** Da $BA = E_n$ segue $\\ker(A) = \\{0\\}$, quindi $f_A : K^n \\to K^n$ è iniettiva. Poiché $\\dim(K^n) = n < \\infty$, per la **Prop. 2.10** (e la **Prop. 2.17**) $f_A$ è biettiva e possiede un'inversa bilatera $A^{-1}$. Ne segue $B = B(A A^{-1}) = (BA) A^{-1} = A^{-1}$, e dunque $AB = E_n$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_2b_2 {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]\n    (A B : Matrix n n K) (h : B * A = 1) : A * B = 1 :=\n  Matrix.mul_eq_one_comm.mp h",
+        "verifiedAt": "2026-11-25T00:03:04Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_3",
+      "stageId": "la_stage_2b",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_rank_nullity",
+        "la_thm_normalform",
+        "la_thm_2_16"
+      ],
+      "title": {
+        "de": "Rangungleichung für Matrixprodukte $\\operatorname{rk}(AB)$",
+        "en": "Rank Inequality for Matrix Products $\\operatorname{rk}(AB)$",
+        "fr": "Inégalité de rang pour un produit $\\operatorname{rk}(AB)$",
+        "it": "Disuguaglianza del rango per prodotti di matrici $\\operatorname{rk}(AB)$"
+      },
+      "prompt": {
+        "de": "Seien $A \\in \\operatorname{Mat}(m\\times n, K)$ und $B \\in \\operatorname{Mat}(n\\times p, K)$. Beweise: $$\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B)).$$",
+        "en": "Let $A \\in \\operatorname{Mat}(m\\times n, K)$ and $B \\in \\operatorname{Mat}(n\\times p, K)$. Prove that $$\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B)).$$",
+        "fr": "Soient $A \\in \\operatorname{Mat}(m\\times n, K)$ et $B \\in \\operatorname{Mat}(n\\times p, K)$. Montrer que $$\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B)).$$",
+        "it": "Siano $A \\in \\operatorname{Mat}(m\\times n, K)$ e $B \\in \\operatorname{Mat}(n\\times p, K)$. Dimostra che: $$\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B)).$$"
+      },
+      "hints": [
+        {
+          "de": "Vergleiche einerseits $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ und andererseits wende den Rangsatz auf $f_A|_{\\operatorname{im}(B)}$ an (oder transponiere mit Prop. 2.15).",
+          "en": "Use $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ for the first bound, and either $f_A|_{\\operatorname{im}(B)}$ or transpose $\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$ (Prop. 2.15) for the second.",
+          "fr": "Utilisez $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ puis la restriction à $\\operatorname{im}(B)$ (ou la transposée, Prop. 2.15).",
+          "it": "Confronta da un lato $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ e dall'altro applica il teorema del rango a $f_A|_{\\operatorname{im}(B)}$ (oppure trasponi tramite la Prop. 2.15)."
+        }
+      ],
+      "solution": {
+        "de": "1. **$\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$:** Es gilt $\\operatorname{im}(AB) = A(\\operatorname{im}(B)) \\subset \\operatorname{im}(A)$, also nach Prop. 2.11 sofort $\\operatorname{rk}(AB) = \\dim(\\operatorname{im}(AB)) \\le \\dim(\\operatorname{im}(A)) = \\operatorname{rk}(A)$.\n2. **$\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$:** Nach **Prop. 2.15** gilt $\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$, also $\\operatorname{rk}(AB) = \\operatorname{rk}((AB)^t) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. (Alternativ via Rangsatz auf $f_A|_{\\operatorname{im}(B)}$.) $\\square$",
+        "en": "1. $\\operatorname{im}(AB) \\subset \\operatorname{im}(A) \\implies \\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$.\n2. By **Prop. 2.15** ($\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$), $\\operatorname{rk}(AB) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. $\\square$",
+        "fr": "1. $\\operatorname{im}(AB) \\subset \\operatorname{im}(A) \\implies \\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$.\n2. Par la **Prop. 2.15**, $\\operatorname{rk}(AB) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. $\\square$",
+        "it": "1. **$\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$:** Vale $\\operatorname{im}(AB) = A(\\operatorname{im}(B)) \\subset \\operatorname{im}(A)$, quindi per la Prop. 2.11 segue immediatamente $\\operatorname{rk}(AB) = \\dim(\\operatorname{im}(AB)) \\le \\dim(\\operatorname{im}(A)) = \\operatorname{rk}(A)$.\n2. **$\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$:** Per la **Prop. 2.15** si ha $\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$, dunque $\\operatorname{rk}(AB) = \\operatorname{rk}((AB)^t) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. (In alternativa, tramite il teorema del rango applicato a $f_A|_{\\operatorname{im}(B)}$.) $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Matrix.Rank\n\ntheorem la_ex_2b_3 {K : Type*} [Field K] {m n p : Type*}\n    [Fintype m] [Fintype n] [Fintype p]\n    (A : Matrix m n K) (B : Matrix n p K) :\n    (A * B).rank ≤ min A.rank B.rank :=\n  le_min (Matrix.rank_mul_le_left A B) (Matrix.rank_mul_le_right A B)",
+        "verifiedAt": "2026-11-25T00:04:35Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_4",
+      "stageId": "la_stage_2b",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_rank_nullity",
+        "la_thm_2_11"
+      ],
+      "title": {
+        "de": "Kriterium für $\\operatorname{im}(f) \\subset \\ker(f)$ via Rangsatz",
+        "en": "Rank Bound for $f \\circ f = 0$",
+        "fr": "Borne de rang pour $f \\circ f = 0$",
+        "it": "Criterio per $\\operatorname{im}(f) \\subset \\ker(f)$ tramite il teorema del rango"
+      },
+      "prompt": {
+        "de": "Sei $V$ ein $n$-dimensionaler $K$-Vektorraum und $f \\in \\operatorname{End}_K(V)$ mit $f \\circ f = 0$. Beweise, dass $\\operatorname{rk}(f) \\le \\frac{n}{2}$ gilt.",
+        "en": "Let $V$ be an $n$-dimensional $K$-vector space and $f \\in \\operatorname{End}_K(V)$ satisfy $f \\circ f = 0$. Prove that $\\operatorname{rk}(f) \\le \\frac{n}{2}$.",
+        "fr": "Soit $V$ un $K$-espace de dimension $n$ et $f \\in \\operatorname{End}_K(V)$ tel que $f \\circ f = 0$. Montrer que $\\operatorname{rk}(f) \\le \\frac{n}{2}$.",
+        "it": "Sia $V$ un $K$-spazio vettoriale di dimensione $n$ e sia $f \\in \\operatorname{End}_K(V)$ tale che $f \\circ f = 0$. Dimostra che vale $\\operatorname{rk}(f) \\le \\frac{n}{2}$."
+      },
+      "hints": [
+        {
+          "de": "Übersetze $f \\circ f = 0$ in eine Inklusion zwischen $\\operatorname{im}(f)$ und $\\ker(f)$, dann wende den Rangsatz (Prop. 2.12) an.",
+          "en": "Translate $f \\circ f = 0$ into an inclusion between $\\operatorname{im}(f)$ and $\\ker(f)$, then apply Rank-Nullity (Prop. 2.12).",
+          "fr": "Traduisez $f \\circ f = 0$ en $\\operatorname{im}(f) \\subset \\ker(f)$, puis appliquez le théorème du rang (Prop. 2.12).",
+          "it": "Traduci $f \\circ f = 0$ in un'inclusione tra $\\operatorname{im}(f)$ e $\\ker(f)$, quindi applica il teorema del rango (Prop. 2.12)."
+        }
+      ],
+      "solution": {
+        "de": "Für jedes $w = f(v) \\in \\operatorname{im}(f)$ gilt $f(w) = f(f(v)) = 0$, also $\\operatorname{im}(f) \\subset \\ker(f)$ und somit $\\operatorname{rk}(f) = \\dim(\\operatorname{im}(f)) \\le \\dim(\\ker(f))$. Der **Rangsatz (Prop. 2.12)** liefert $$n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f) \\implies \\operatorname{rk}(f) \\le \\frac{n}{2}.\\;\\square$$",
+        "en": "Since $f(f(v)) = 0$, $\\operatorname{im}(f) \\subset \\ker(f)$, so $\\operatorname{rk}(f) \\le \\dim(\\ker(f))$. By **Prop. 2.12 (Rank-Nullity)**, $n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, hence $\\operatorname{rk}(f) \\le n/2$. $\\square$",
+        "fr": "De $f \\circ f = 0$ on déduit $\\operatorname{im}(f) \\subset \\ker(f)$, d’où $\\operatorname{rk}(f) \\le \\dim(\\ker(f))$. Par la **Prop. 2.12**, $n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$. $\\square$",
+        "it": "Per ogni $w = f(v) \\in \\operatorname{im}(f)$ si ha $f(w) = f(f(v)) = 0$, quindi $\\operatorname{im}(f) \\subset \\ker(f)$ e pertanto $\\operatorname{rk}(f) = \\dim(\\operatorname{im}(f)) \\le \\dim(\\ker(f))$. Il **teorema del rango (Prop. 2.12)** fornisce $$n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f) \\implies \\operatorname{rk}(f) \\le \\frac{n}{2}.\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_4 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    [Module.Finite K V] {n : ℕ} (hn : Module.finrank K V = n)\n    (f : V →ₗ[K] V) (hf : f.comp f = 0) :\n    Module.finrank K (LinearMap.range f) ≤ n / 2 := by\n  have hsub : LinearMap.range f ≤ LinearMap.ker f := by\n    rintro _ ⟨v, rfl⟩\n    rw [LinearMap.mem_ker]\n    have h0 := LinearMap.congr_fun hf v\n    simpa [LinearMap.comp_apply] using h0\n  have hle : Module.finrank K (LinearMap.range f) ≤ Module.finrank K (LinearMap.ker f) :=\n    Submodule.finrank_mono hsub\n  have hrn := LinearMap.finrank_range_add_finrank_ker f\n  omega",
+        "verifiedAt": "2026-11-25T00:07:34Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_5",
+      "stageId": "la_stage_2b",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_def_2_12",
+        "la_thm_normalform"
+      ],
+      "title": {
+        "de": "Transponierte eines Matrixprodukts $(AB)^t$",
+        "en": "Transpose of a Matrix Product $(AB)^t$",
+        "fr": "Transposée d'un produit matriciel $(AB)^t$",
+        "it": "Trasposta di un prodotto di matrici $(AB)^t$"
+      },
+      "prompt": {
+        "de": "Für alle Matrizen $A \\in \\operatorname{Mat}(m\\times n, K)$ und $B \\in \\operatorname{Mat}(n\\times p, K)$ über einem Körper $K$ gilt $(AB)^t = B^t A^t$.",
+        "en": "For all matrices $A \\in \\operatorname{Mat}(m\\times n, K)$ and $B \\in \\operatorname{Mat}(n\\times p, K)$ over a field $K$, we have $(AB)^t = B^t A^t$.",
+        "fr": "Pour toutes matrices $A \\in \\operatorname{Mat}(m\\times n, K)$ et $B \\in \\operatorname{Mat}(n\\times p, K)$ sur un corps $K$, on a $(AB)^t = B^t A^t$.",
+        "it": "Per tutte le matrici $A \\in \\operatorname{Mat}(m\\times n, K)$ e $B \\in \\operatorname{Mat}(n\\times p, K)$ su un campo $K$ vale $(AB)^t = B^t A^t$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Vergleiche den $(i,j)$-ten Eintrag beider Seiten mithilfe von $(M^t)_{ij} = M_{ji}$.",
+          "en": "Compare the $(i,j)$-entry of both sides using $(M^t)_{ij} = M_{ji}$.",
+          "fr": "Comparez le coefficient $(i,j)$ des deux membres avec $(M^t)_{ij} = M_{ji}$.",
+          "it": "Confronta l'elemento di posto $(i,j)$ di entrambi i membri usando $(M^t)_{ij} = M_{ji}$."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Für alle $i, j$ gilt $$((AB)^t)_{ij} = (AB)_{ji} = \\sum_{k=1}^{n} a_{jk} b_{ki} = \\sum_{k=1}^{n} (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij},$$ da die Multiplikation im Körper $K$ kommutativ ist.",
+        "en": "**True.** For all $i, j$, $$((AB)^t)_{ij} = (AB)_{ji} = \\sum_{k=1}^{n} a_{jk} b_{ki} = \\sum_{k=1}^{n} (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij}$$ by commutativity of $K$.",
+        "fr": "**Vrai.** Pour tous $i, j$, $$((AB)^t)_{ij} = (AB)_{ji} = \\sum_{k=1}^{n} a_{jk} b_{ki} = \\sum_{k=1}^{n} (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij}$$ par commutativité de $K$.",
+        "it": "**Vero.** Per ogni $i, j$ si ha $$((AB)^t)_{ij} = (AB)_{ji} = \\sum_{k=1}^{n} a_{jk} b_{ki} = \\sum_{k=1}^{n} (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij},$$ poiché la moltiplicazione nel campo $K$ è commutativa."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_5",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Matrix.Mul\n\ntheorem la_ex_2b_5 {K : Type*} [Field K] {m n p : Type*} [Fintype n]\n    (A : Matrix m n K) (B : Matrix n p K) :\n    (A * B).transpose = B.transpose * A.transpose :=\n  Matrix.transpose_mul A B",
+        "verifiedAt": "2026-11-25T00:35:38Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_6",
+      "stageId": "la_stage_2b",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_def_2_10",
+        "la_thm_2_13"
+      ],
+      "title": {
+        "de": "Dimension einer direkten Summe $V = U \\oplus W$",
+        "en": "Dimension of a Direct Sum $V = U \\oplus W$",
+        "fr": "Dimension d'une somme directe $V = U \\oplus W$",
+        "it": "Dimensione di una somma diretta $V = U \\oplus W$"
+      },
+      "prompt": {
+        "de": "Sei $V$ ein endlichdimensionaler $K$-Vektorraum mit Unterräumen $U, W \\subset V$, sodass $V = U \\oplus W$ (d.h. $U \\cap W = \\{0\\}$ und $U + W = V$). Welche Gleichung gilt für $\\dim(V)$?",
+        "en": "Let $V$ be a finite-dimensional $K$-vector space with subspaces $U, W \\subset V$ such that $V = U \\oplus W$ (i.e., $U \\cap W = \\{0\\}$ and $U + W = V$). Which equation holds for $\\dim(V)$?",
+        "fr": "Soit $V$ un $K$-espace vectoriel de dimension finie et $U, W \\subset V$ deux sous-espaces tels que $V = U \\oplus W$ (c.-à-d. $U \\cap W = \\{0\\}$ et $U + W = V$). Quelle égalité vaut pour $\\dim(V)$ ?",
+        "it": "Sia $V$ un $K$-spazio vettoriale di dimensione finita con sottospazi $U, W \\subset V$ tali che $V = U \\oplus W$ (cioè $U \\cap W = \\{0\\}$ e $U + W = V$). Quale equazione vale per $\\dim(V)$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\dim(V) = \\dim(U) + \\dim(W)$",
+            "en": "$\\dim(V) = \\dim(U) + \\dim(W)$",
+            "fr": "$\\dim(V) = \\dim(U) + \\dim(W)$",
+            "it": "$\\dim(V) = \\dim(U) + \\dim(W)$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\dim(V) = \\dim(U) \\cdot \\dim(W)$",
+            "en": "$\\dim(V) = \\dim(U) \\cdot \\dim(W)$",
+            "fr": "$\\dim(V) = \\dim(U) \\cdot \\dim(W)$",
+            "it": "$\\dim(V) = \\dim(U) \\cdot \\dim(W)$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\dim(V) = \\max(\\dim(U), \\dim(W))$",
+            "en": "$\\dim(V) = \\max(\\dim(U), \\dim(W))$",
+            "fr": "$\\dim(V) = \\max(\\dim(U), \\dim(W))$",
+            "it": "$\\dim(V) = \\max(\\dim(U), \\dim(W))$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\dim(V) = \\dim(U) + \\dim(W) - 1$",
+            "en": "$\\dim(V) = \\dim(U) + \\dim(W) - 1$",
+            "fr": "$\\dim(V) = \\dim(U) + \\dim(W) - 1$",
+            "it": "$\\dim(V) = \\dim(U) + \\dim(W) - 1$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Wende die Dimensionsformel für Unterräume (Kor. 2.13) auf $U + W = V$ und $U \\cap W = \\{0\\}$ an.",
+          "en": "Apply the subspace dimension formula (Cor. 2.13) with $U + W = V$ and $U \\cap W = \\{0\\}$.",
+          "fr": "Appliquez la formule de Grassmann (Cor. 2.13) avec $U + W = V$ et $U \\cap W = \\{0\\}$.",
+          "it": "Applica la formula delle dimensioni per sottospazi (Cor. 2.13) a $U + W = V$ e $U \\cap W = \\{0\\}$."
+        }
+      ],
+      "solution": {
+        "de": "Nach **Kor. 2.13** gilt $\\dim(U + W) + \\dim(U \\cap W) = \\dim(U) + \\dim(W)$. Wegen $U + W = V$ und $\\dim(U \\cap W) = \\dim(\\{0\\}) = 0$ folgt unmittelbar $$\\dim(V) = \\dim(U) + \\dim(W).$$",
+        "en": "By **Cor. 2.13**, $\\dim(U + W) + \\dim(U \\cap W) = \\dim(U) + \\dim(W)$. Since $U + W = V$ and $\\dim(U \\cap W) = \\dim(\\{0\\}) = 0$, we obtain $$\\dim(V) = \\dim(U) + \\dim(W).$$",
+        "fr": "Par le **Cor. 2.13**, $\\dim(U + W) + \\dim(U \\cap W) = \\dim(U) + \\dim(W)$. Comme $U + W = V$ et $\\dim(U \\cap W) = 0$, on obtient $$\\dim(V) = \\dim(U) + \\dim(W).$$",
+        "it": "Per il **Cor. 2.13** vale $\\dim(U + W) + \\dim(U \\cap W) = \\dim(U) + \\dim(W)$. Poiché $U + W = V$ e $\\dim(U \\cap W) = \\dim(\\{0\\}) = 0$, segue immediatamente $$\\dim(V) = \\dim(U) + \\dim(W).$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_6 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    [Module.Finite K V] (U W : Submodule K V)\n    (hinf : U ⊓ W = ⊥) (hsup : U ⊔ W = ⊤) :\n    Module.finrank K V = Module.finrank K U + Module.finrank K W := by\n  have h := Submodule.finrank_sup_add_finrank_inf_eq U W\n  rw [hsup, hinf, finrank_top, finrank_bot, add_zero] at h\n  exact h",
+        "verifiedAt": "2026-11-25T00:35:56Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_7",
+      "stageId": "la_stage_2b",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_exchange",
+        "la_thm_2_7",
+        "la_thm_2_11"
+      ],
+      "title": {
+        "de": "Maximale Grösse linear unabhängiger Familien in $K^n$",
+        "en": "Maximum Cardinality of Linearly Independent Families in $K^n$",
+        "fr": "Cardinal maximal d'une famille libre dans $K^n$",
+        "it": "Cardinalità massima di famiglie linearmente indipendenti in $K^n$"
+      },
+      "prompt": {
+        "de": "Beweise, dass jede linear unabhängige Familie $(v_1, \\dots, v_m)$ von Vektoren in $K^n$ höchstens $n$ Elemente enthält, also $m \\le n$.",
+        "en": "Prove that every linearly independent family $(v_1, \\dots, v_m)$ of vectors in $K^n$ has cardinality at most $n$, i.e., $m \\le n$.",
+        "fr": "Montrer que toute famille libre $(v_1, \\dots, v_m)$ de vecteurs de $K^n$ vérifie $m \\le n$.",
+        "it": "Dimostra che ogni famiglia linearmente indipendente $(v_1, \\dots, v_m)$ di vettori in $K^n$ contiene al più $n$ elementi, ossia $m \\le n$."
+      },
+      "hints": [
+        {
+          "de": "Wende das Austauschlemma (Lemma 2.6) iterativ auf die Standardbasis $(e_1, \\dots, e_n)$ von $K^n$ an oder benutze die Basisergänzung (Prop. 2.11).",
+          "en": "Apply the Steinitz Exchange Lemma (Lemma 2.6) iteratively to the standard basis $(e_1, \\dots, e_n)$ of $K^n$, or use basis extension (Prop. 2.11).",
+          "fr": "Appliquez itérativement le lemme d'échange de Steinitz (Lemme 2.6) à la base canonique $(e_1, \\dots, e_n)$ de $K^n$, ou utilisez la Prop. 2.11.",
+          "it": "Applica iterativamente il lemma di scambio (Lemma 2.6) alla base canonica $(e_1, \\dots, e_n)$ di $K^n$ oppure usa il teorema di completamento a una base (Prop. 2.11)."
+        }
+      ],
+      "solution": {
+        "de": "Sei $(e_1, \\dots, e_n)$ die Standardbasis von $K^n$. Wir tauschen schrittweise $v_1, v_2, \\dots$ mithilfe des **Austauschlemmas (Lemma 2.6)** gegen Standardbasisvektoren ein: Nach $k$ Schritten bilden $v_1, \\dots, v_k$ zusammen mit $n - k$ verbleibenden Standardbasisvektoren eine Basis von $K^n$. Wäre $m > n$, so wäre bereits $(v_1, \\dots, v_n)$ eine Basis von $K^n$, also $v_{n+1} \\in \\operatorname{span}(v_1, \\dots, v_n)$ — Widerspruch zur linearen Unabhängigkeit. Somit gilt $m \\le n$. (Alternativ: Nach **Prop. 2.11** lässt sich $(v_1, \\dots, v_m)$ zu einer Basis von $K^n$ ergänzen, die nach **Prop. 2.7** genau $\\dim(K^n) = n$ Elemente hat.) $\\square$",
+        "en": "Let $(e_1, \\dots, e_n)$ be the standard basis of $K^n$. Iterating the **Steinitz Exchange Lemma (Lemma 2.6)** replaces $k$ standard basis vectors by $v_1, \\dots, v_k$ while preserving a basis of $K^n$. If $m > n$, then $(v_1, \\dots, v_n)$ already spans $K^n$, contradicting linear independence of $(v_1, \\dots, v_m)$. Hence $m \\le n$. (Equivalently, extend to a basis by **Prop. 2.11** and apply **Prop. 2.7**.) $\\square$",
+        "fr": "En appliquant itérativement le **lemme d'échange de Steinitz (Lemme 2.6)** à la base canonique $(e_1, \\dots, e_n)$ de $K^n$, si $m > n$, alors $(v_1, \\dots, v_n)$ serait déjà une base de $K^n$, contredisant la liberté de $(v_1, \\dots, v_m)$. D'où $m \\le n$ (ou par complétion en une base, **Prop. 2.11** et **Prop. 2.7**). $\\square$",
+        "it": "Sia $(e_1, \\dots, e_n)$ la base canonica di $K^n$. Sostituiamo passo dopo passo $v_1, v_2, \\dots$ ai vettori della base canonica mediante il **lemma di scambio (Lemma 2.6)**: dopo $k$ passi, $v_1, \\dots, v_k$ insieme ai rimanenti $n - k$ vettori della base canonica formano una base di $K^n$. Se fosse $m > n$, allora già $(v_1, \\dots, v_n)$ sarebbe una base di $K^n$, quindi $v_{n+1} \\in \\operatorname{span}(v_1, \\dots, v_n)$ — contraddizione con l'indipendenza lineare. Pertanto vale $m \\le n$. (In alternativa: per la **Prop. 2.11**, $(v_1, \\dots, v_m)$ si può completare a una base di $K^n$, la quale per la **Prop. 2.7** ha esattamente $\\dim(K^n) = n$ elementi.) $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_7 {K : Type*} [Field K] {n : ℕ} {ι : Type*} [Fintype ι]\n    (v : ι → (Fin n → K)) (hv : LinearIndependent K v) :\n    Fintype.card ι ≤ n := by\n  simpa [Module.finrank_fin_fun] using hv.fintype_card_le_finrank",
+        "verifiedAt": "2026-11-25T00:36:15Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_8",
+      "stageId": "la_stage_2b",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_2_7",
+        "la_thm_rank_nullity",
+        "la_thm_bij_crit"
+      ],
+      "title": {
+        "de": "Dimensionserhaltung und Bild eines Isomorphismus $f : V \\xrightarrow{\\sim} W$",
+        "en": "Dimension Preservation and Image of an Isomorphism $f : V \\xrightarrow{\\sim} W$",
+        "fr": "Conservation de la dimension et image d'un isomorphisme $f : V \\xrightarrow{\\sim} W$",
+        "it": "Conservazione della dimensione e immagine di un isomorfismo $f : V \\xrightarrow{\\sim} W$"
+      },
+      "prompt": {
+        "de": "Seien $V, W$ endlichdimensionale $K$-Vektorräume und $f : V \\xrightarrow{\\sim} W$ ein $K$-linearer Isomorphismus (d.h. eine bijektive lineare Abbildung). Beweise:\n1. $\\operatorname{im}(f) = W$, und\n2. $\\dim(V) = \\dim(W)$.",
+        "en": "Let $V, W$ be finite-dimensional $K$-vector spaces and $f : V \\xrightarrow{\\sim} W$ a $K$-linear isomorphism (i.e., a bijective linear map). Prove that:\n1. $\\operatorname{im}(f) = W$, and\n2. $\\dim(V) = \\dim(W)$.",
+        "fr": "Soient $V, W$ deux $K$-espaces vectoriels de dimension finie et $f : V \\xrightarrow{\\sim} W$ un isomorphisme $K$-linéaire (c.-à-d. une application linéaire bijective). Montrer que :\n1. $\\operatorname{im}(f) = W$, et\n2. $\\dim(V) = \\dim(W)$.",
+        "it": "Siano $V, W$ spazi vettoriali su $K$ di dimensione finita e $f : V \\xrightarrow{\\sim} W$ un isomorfismo $K$-lineare (cioè un'applicazione lineare biiettiva). Dimostra:\n1. $\\operatorname{im}(f) = W$, e\n2. $\\dim(V) = \\dim(W)$."
+      },
+      "hints": [
+        {
+          "de": "Schritt 1: Nutze die Surjektivität von $f$ für $\\operatorname{im}(f) = W$ und die Injektivität von $f$ für $\\ker(f) = \\{0\\}$.",
+          "en": "Step 1: Use surjectivity of $f$ to get $\\operatorname{im}(f) = W$, and injectivity of $f$ to get $\\ker(f) = \\{0\\}$.",
+          "fr": "Étape 1 : Utilisez la surjectivité de $f$ pour $\\operatorname{im}(f) = W$ et l'injectivité de $f$ pour $\\ker(f) = \\{0\\}$.",
+          "it": "Passo 1: Usa la suriettività di $f$ per $\\operatorname{im}(f) = W$ e l'iniettività di $f$ per $\\ker(f) = \\{0\\}$."
+        },
+        {
+          "de": "Schritt 2: Wende den Rangsatz (Prop. 2.12) an, um $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ auszuwerten (alternativ bilde eine Basis von $V$ auf eine Basis von $W$ ab und wende Prop. 2.7 an).",
+          "en": "Step 2: Apply the Rank-Nullity Theorem (Prop. 2.12) to evaluate $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (or map a basis of $V$ to a basis of $W$ and invoke Prop. 2.7).",
+          "fr": "Étape 2 : Appliquez le théorème du rang (Prop. 2.12) à $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (ou transportez une base de $V$ en une base de $W$ via la Prop. 2.7).",
+          "it": "Passo 2: Applica il teorema del rango (Prop. 2.12) per valutare $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (in alternativa manda una base di $V$ in una base di $W$ e applica la Prop. 2.7)."
+        }
+      ],
+      "solution": {
+        "de": "1. **Bild gleich Zielraum:** Da $f : V \\to W$ als Isomorphismus insbesondere surjektiv ist, existiert zu jedem $w \\in W$ ein $v \\in V$ mit $f(v) = w$. Somit gilt $\\operatorname{im}(f) = W$.\n2. **Trivialer Kern:** Da $f$ injektiv und linear ist, folgt aus $f(v) = 0 = f(0)$ sofort $v = 0$, also $\\ker(f) = \\{0\\}$ und $\\dim(\\ker(f)) = 0$.\n3. **Dimensionsgleichheit:** Nach dem **Rangsatz (Prop. 2.12)** gilt $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (Alternativ bildet $f$ jede Basis $(v_1, \\dots, v_n)$ von $V$ auf eine Basis $(f(v_1), \\dots, f(v_n))$ von $W$ ab, was nach **Prop. 2.7** ebenfalls $\\dim(V) = \\dim(W)$ liefert.) $\\square$",
+        "en": "1. **Full image:** Since $f : V \\to W$ is an isomorphism, it is surjective: for every $w \\in W$ there exists $v \\in V$ with $f(v) = w$, hence $\\operatorname{im}(f) = W$.\n2. **Trivial kernel:** Because $f$ is injective and linear, $f(v) = 0 = f(0)$ implies $v = 0$, so $\\ker(f) = \\{0\\}$ and $\\dim(\\ker(f)) = 0$.\n3. **Equal dimension:** By the **Rank-Nullity Theorem (Prop. 2.12)**, $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (Alternatively, $f$ carries any basis of $V$ to a basis of $W$, yielding $\\dim(V) = \\dim(W)$ by **Prop. 2.7**.) $\\square$",
+        "fr": "1. **Image totale :** Comme $f : V \\to W$ est bijective, elle est en particulier surjective : tout $w \\in W$ possède un antécédent $v \\in V$, donc $\\operatorname{im}(f) = W$.\n2. **Noyau trivial :** Par injectivité et linéarité de $f$, $f(v) = 0 = f(0)$ entraîne $v = 0$, d'où $\\ker(f) = \\{0\\}$ et $\\dim(\\ker(f)) = 0$.\n3. **Égalité des dimensions :** Le **théorème du rang (Prop. 2.12)** donne $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (De manière équivalente, $f$ envoie toute base de $V$ sur une base de $W$, d'où $\\dim(V) = \\dim(W)$ par la **Prop. 2.7**.) $\\square$",
+        "it": "1. **Immagine uguale al codominio:** Poiché $f : V \\to W$, essendo un isomorfismo, è in particolare suriettiva, per ogni $w \\in W$ esiste un $v \\in V$ tale che $f(v) = w$. Pertanto vale $\\operatorname{im}(f) = W$.\n2. **Nucleo banale:** Poiché $f$ è iniettiva e lineare, da $f(v) = 0 = f(0)$ segue subito $v = 0$, quindi $\\ker(f) = \\{0\\}$ e $\\dim(\\ker(f)) = 0$.\n3. **Uguaglianza delle dimensioni:** Per il **teorema del rango (Prop. 2.12)** vale $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (In alternativa $f$ manda ogni base $(v_1, \\dots, v_n)$ di $V$ in una base $(f(v_1), \\dots, f(v_n))$ di $W$, il che per la **Prop. 2.7** fornisce analogamente $\\dim(V) = \\dim(W)$.) $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_8 {K : Type*} [Field K] {V W : Type*}\n    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]\n    (f : V ≃ₗ[K] W) :\n    Module.finrank K V = Module.finrank K W ∧ LinearMap.range f.toLinearMap = ⊤ := by\n  constructor\n  · exact f.finrank_eq\n  · exact LinearMap.range_eq_top.mpr f.surjective",
+        "verifiedAt": "2026-11-25T00:54:09Z"
+      }
+    },
+    {
+      "id": "la_ex_2b_9",
+      "stageId": "la_stage_2b",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_def_2_10",
+        "la_thm_rank_nullity",
+        "la_thm_2_8"
+      ],
+      "title": {
+        "de": "Direkte Summenzerlegung einer Projektion ($p \\circ p = p$)",
+        "en": "Direct Sum Decomposition of a Projection ($p \\circ p = p$)",
+        "fr": "Décomposition en somme directe d'un projecteur ($p \\circ p = p$)",
+        "it": "Decomposizione in somma diretta di una proiezione ($p \\circ p = p$)"
+      },
+      "prompt": {
+        "de": "Sei $V$ ein $K$-Vektorraum und $p \\in \\operatorname{End}_K(V)$ eine Projektion (d.h. $p \\circ p = p$). Beweise, dass $V = \\ker(p) \\oplus \\operatorname{im}(p)$ gilt, also:\n1. $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, und\n2. $\\ker(p) + \\operatorname{im}(p) = V$.",
+        "en": "Let $V$ be a $K$-vector space and $p \\in \\operatorname{End}_K(V)$ a projection (i.e., $p \\circ p = p$). Prove that $V = \\ker(p) \\oplus \\operatorname{im}(p)$, meaning:\n1. $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, and\n2. $\\ker(p) + \\operatorname{im}(p) = V$.",
+        "fr": "Soit $V$ un $K$-espace vectoriel et $p \\in \\operatorname{End}_K(V)$ un projecteur (c.-à-d. $p \\circ p = p$). Montrer que $V = \\ker(p) \\oplus \\operatorname{im}(p)$, autrement dit :\n1. $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, et\n2. $\\ker(p) + \\operatorname{im}(p) = V$.",
+        "it": "Sia $V$ uno spazio vettoriale su $K$ e $p \\in \\operatorname{End}_K(V)$ una proiezione (cioè $p \\circ p = p$). Dimostra che vale $V = \\ker(p) \\oplus \\operatorname{im}(p)$, ossia:\n1. $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, e\n2. $\\ker(p) + \\operatorname{im}(p) = V$."
+      },
+      "hints": [
+        {
+          "de": "Für $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$: Schreibe ein Element $v \\in \\ker(p) \\cap \\operatorname{im}(p)$ als $v = p(u)$ und wende $p$ unter Verwendung von $p(p(u)) = p(u)$ an.",
+          "en": "For $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$: write $v \\in \\ker(p) \\cap \\operatorname{im}(p)$ as $v = p(u)$ and apply $p$ using $p(p(u)) = p(u)$.",
+          "fr": "Pour $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ : écrivez $v = p(u)$ et appliquez $p$ en utilisant $p(p(u)) = p(u)$.",
+          "it": "Per $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$: scrivi un elemento $v \\in \\ker(p) \\cap \\operatorname{im}(p)$ come $v = p(u)$ e applica $p$ usando $p(p(u)) = p(u)$."
+        },
+        {
+          "de": "Für $\\ker(p) + \\operatorname{im}(p) = V$: Zerlege einen beliebigen Vektor $v \\in V$ als $v = (v - p(v)) + p(v)$ und prüfe, dass der erste Summand in $\\ker(p)$ liegt.",
+          "en": "For $\\ker(p) + \\operatorname{im}(p) = V$: decompose an arbitrary vector $v \\in V$ as $v = (v - p(v)) + p(v)$ and verify that the first summand belongs to $\\ker(p)$.",
+          "fr": "Pour $\\ker(p) + \\operatorname{im}(p) = V$ : décomposez tout $v \\in V$ sous la forme $v = (v - p(v)) + p(v)$ et vérifiez que $v - p(v) \\in \\ker(p)$.",
+          "it": "Per $\\ker(p) + \\operatorname{im}(p) = V$: decomponi un vettore arbitrario $v \\in V$ come $v = (v - p(v)) + p(v)$ e verifica che il primo addendo appartenga a $\\ker(p)$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Trivialer Schnitt $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$:** Sei $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Wegen $v \\in \\operatorname{im}(p)$ existiert $u \\in V$ mit $v = p(u)$. Wegen $v \\in \\ker(p)$ und $p \\circ p = p$ folgt $$0 = p(v) = p(p(u)) = p(u) = v.$$ Also gilt $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Summe gleich $V$:** Sei $v \\in V$ beliebig. Wir schreiben $$v = (v - p(v)) + p(v).$$ Offensichtlich ist $p(v) \\in \\operatorname{im}(p)$. Ausserdem liefert die Linearität von $p$ zusammen mit $p \\circ p = p$: $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ also $v - p(v) \\in \\ker(p)$. Damit gilt $v \\in \\ker(p) + \\operatorname{im}(p)$ für alle $v \\in V$, folglich $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Fazit:** Nach Definition der direkten Summe ist $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$",
+        "en": "1. **Trivial intersection $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$:** Let $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Since $v \\in \\operatorname{im}(p)$, there exists $u \\in V$ with $v = p(u)$. Since $v \\in \\ker(p)$ and $p \\circ p = p$, $$0 = p(v) = p(p(u)) = p(u) = v.$$ Hence $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Spanning sum $\\ker(p) + \\operatorname{im}(p) = V$:** For any $v \\in V$, write $$v = (v - p(v)) + p(v).$$ Clearly $p(v) \\in \\operatorname{im}(p)$. By linearity of $p$ and $p \\circ p = p$, $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ so $v - p(v) \\in \\ker(p)$. Thus $v \\in \\ker(p) + \\operatorname{im}(p)$ for all $v \\in V$, giving $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusion:** By definition of direct sum, $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$",
+        "fr": "1. **Intersection triviale $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ :** Soit $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Comme $v \\in \\operatorname{im}(p)$, il existe $u \\in V$ tel que $v = p(u)$. Puisque $v \\in \\ker(p)$ et $p \\circ p = p$, $$0 = p(v) = p(p(u)) = p(u) = v.$$ Donc $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Somme égale à $V$ :** Pour tout $v \\in V$, écrivons $$v = (v - p(v)) + p(v).$$ On a $p(v) \\in \\operatorname{im}(p)$, et par linéarité jointe à $p \\circ p = p$, $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ d'où $v - p(v) \\in \\ker(p)$. Ainsi $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusion :** Par définition de la somme directe, $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$",
+        "it": "1. **Intersezione banale $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$:** Sia $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Poiché $v \\in \\operatorname{im}(p)$, esiste $u \\in V$ tale che $v = p(u)$. Poiché $v \\in \\ker(p)$ e $p \\circ p = p$, segue $$0 = p(v) = p(p(u)) = p(u) = v.$$ Dunque vale $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Somma uguale a $V$:** Sia $v \\in V$ arbitrario. Scriviamo $$v = (v - p(v)) + p(v).$$ Ovviamente $p(v) \\in \\operatorname{im}(p)$. Inoltre, la linearità di $p$ insieme a $p \\circ p = p$ fornisce: $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ quindi $v - p(v) \\in \\ker(p)$. Pertanto $v \\in \\ker(p) + \\operatorname{im}(p)$ per ogni $v \\in V$, da cui $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusione:** Per definizione di somma diretta si ha $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Span.Basic\n\ntheorem la_ex_2b_9 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    (p : V →ₗ[K] V) (hp : p.comp p = p) :\n    LinearMap.ker p ⊓ LinearMap.range p = ⊥ ∧\n    LinearMap.ker p ⊔ LinearMap.range p = ⊤ := by\n  have hp_apply : ∀ v : V, p (p v) = p v := fun v => LinearMap.congr_fun hp v\n  constructor\n  · rw [eq_bot_iff]\n    intro v hv\n    rcases Submodule.mem_inf.mp hv with ⟨hker, ⟨u, rfl⟩⟩\n    have h0 : p (p u) = 0 := LinearMap.mem_ker.mp hker\n    rw [hp_apply] at h0\n    exact (Submodule.mem_bot K).mpr h0\n  · rw [eq_top_iff]\n    intro v _\n    rw [← sub_add_cancel v (p v)]\n    refine Submodule.add_mem_sup ?_ ⟨v, rfl⟩\n    rw [LinearMap.mem_ker, map_sub, hp_apply, sub_self]",
+        "verifiedAt": "2026-11-25T00:56:44Z"
+      }
+    },
+    {
+      "id": "la_gp_2b_1",
+      "stageId": "la_stage_2b",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_rank_nullity",
+        "la_thm_2_11"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $f \\circ f = 0 \\implies \\operatorname{rk}(f) \\le n/2$",
+        "en": "Guided Proof: $f \\circ f = 0 \\implies \\operatorname{rk}(f) \\le n/2$",
+        "fr": "Preuve guidée : $f \\circ f = 0 \\implies \\operatorname{rk}(f) \\le n/2$",
+        "it": "Dimostrazione guidata: $f \\circ f = 0 \\implies \\operatorname{rk}(f) \\le n/2$"
+      },
+      "prompt": {
+        "de": "Sei $V$ ein $K$-Vektorraum mit $\\dim(V) = n$ und $f : V \\to V$ linear mit $f \\circ f = 0$. Beweise $\\operatorname{rk}(f) \\le n/2$.",
+        "en": "Let $\\dim(V) = n$ and $f : V \\to V$ be linear with $f \\circ f = 0$. Prove that $\\operatorname{rk}(f) \\le n/2$.",
+        "fr": "Soit $\\dim(V) = n$ et $f : V \\to V$ linéaire telle que $f \\circ f = 0$. Montrez $\\operatorname{rk}(f) \\le n/2$.",
+        "it": "Sia $V$ uno spazio vettoriale su $K$ con $\\dim(V) = n$ e $f : V \\to V$ lineare con $f \\circ f = 0$. Dimostra che $\\operatorname{rk}(f) \\le n/2$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den zentralen Dimensionssatz für lineare Abbildungen.",
+            "en": "Select the core dimension theorem for linear maps.",
+            "fr": "Sélectionnez le théorème du rang.",
+            "it": "Scegli il teorema fondamentale delle dimensioni per le applicazioni lineari."
+          },
+          "poolCardIds": [
+            "la_thm_rank_nullity",
+            "la_thm_exchange",
+            "la_thm_normalform",
+            "la_def_2_15"
+          ],
+          "requiredCardIds": [
+            "la_thm_rank_nullity"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze den Rangsatz $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$.",
+            "en": "Use the Rank-Nullity Theorem $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$.",
+            "fr": "Utilisons le théorème du rang $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$.",
+            "it": "Usa il teorema del rango $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Übersetze $f \\circ f = 0$ in eine Unterraum-Inklusion zwischen Bild und Kern.",
+            "en": "Translate $f \\circ f = 0$ into a subspace inclusion between image and kernel.",
+            "fr": "Traduisez $f \\circ f = 0$ en une inclusion entre image et noyau.",
+            "it": "Traduci $f \\circ f = 0$ in un'inclusione tra sottospazi riguardante immagine e nucleo."
+          },
+          "template": {
+            "de": "Für jedes $y = f(x) \\in \\operatorname{im}(f)$ gilt $f(y) = f(f(x)) = 0$, also {{b1}} $\\subset$ {{b2}} und damit $\\operatorname{rk}(f) \\le \\dim(\\ker f)$.",
+            "en": "For every $y = f(x) \\in \\operatorname{im}(f)$, $f(y) = f(f(x)) = 0$, so {{b1}} $\\subset$ {{b2}} and hence $\\operatorname{rk}(f) \\le \\dim(\\ker f)$.",
+            "fr": "Pour tout $y = f(x) \\in \\operatorname{im}(f)$, $f(y) = 0$, donc {{b1}} $\\subset$ {{b2}}.",
+            "it": "Per ogni $y = f(x) \\in \\operatorname{im}(f)$ vale $f(y) = f(f(x)) = 0$, quindi {{b1}} $\\subset$ {{b2}} e pertanto $\\operatorname{rk}(f) \\le \\dim(\\ker f)$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_im"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_ker"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_im",
+              "label": {
+                "de": "$\\operatorname{im}(f)$",
+                "en": "$\\operatorname{im}(f)$",
+                "fr": "$\\operatorname{im}(f)$",
+                "it": "$\\operatorname{im}(f)$"
+              }
+            },
+            {
+              "id": "t_ker",
+              "label": {
+                "de": "$\\ker(f)$",
+                "en": "$\\ker(f)$",
+                "fr": "$\\ker(f)$",
+                "it": "$\\ker(f)$"
+              }
+            },
+            {
+              "id": "t_v",
+              "label": {
+                "de": "$V$",
+                "en": "$V$",
+                "fr": "$V$",
+                "it": "$V$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Aus $f \\circ f = 0$ folgt $\\operatorname{im}(f) \\subset \\ker(f)$, also $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f) \\le \\dim(\\ker f)$.",
+            "en": "From $f \\circ f = 0$, we get $\\operatorname{im}(f) \\subset \\ker(f)$, hence $\\operatorname{rk}(f) \\le \\dim(\\ker f)$.",
+            "fr": "De $f \\circ f = 0$ on tire $\\operatorname{im}(f) \\subset \\ker(f)$, donc $\\operatorname{rk}(f) \\le \\dim(\\ker f)$.",
+            "it": "Da $f \\circ f = 0$ segue $\\operatorname{im}(f) \\subset \\ker(f)$, quindi $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f) \\le \\dim(\\ker f)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Kombiniere mit dem Rangsatz zum Abschluss:",
+            "en": "Combine with Rank-Nullity to finish:",
+            "fr": "Combinez avec le théorème du rang pour conclure :",
+            "it": "Combina con il teorema del rango per concludere:"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge \\operatorname{rk}(f) + \\operatorname{rk}(f) = 2\\operatorname{rk}(f)$, also $\\operatorname{rk}(f) \\le n/2$.",
+                "en": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, so $\\operatorname{rk}(f) \\le n/2$.",
+                "fr": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, donc $\\operatorname{rk}(f) \\le n/2$.",
+                "it": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge \\operatorname{rk}(f) + \\operatorname{rk}(f) = 2\\operatorname{rk}(f)$, quindi $\\operatorname{rk}(f) \\le n/2$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\le 2\\operatorname{rk}(f)$, also $\\operatorname{rk}(f) \\ge n/2$.",
+                "en": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\le 2\\operatorname{rk}(f)$, so $\\operatorname{rk}(f) \\ge n/2$.",
+                "fr": "$n \\le 2\\operatorname{rk}(f)$, donc $\\operatorname{rk}(f) \\ge n/2$.",
+                "it": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\le 2\\operatorname{rk}(f)$, quindi $\\operatorname{rk}(f) \\ge n/2$."
+              },
+              "feedback": {
+                "de": "Die Ungleichung zeigt in die andere Richtung: $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$!",
+                "en": "The inequality goes the other way: $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$!",
+                "fr": "L'inégalité est dans l'autre sens : $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$ !",
+                "it": "La disuguaglianza va nel verso opposto: $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Der Rangsatz liefert $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, also $\\operatorname{rk}(f) \\le n/2$.",
+            "en": "Rank-Nullity gives $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, hence $\\operatorname{rk}(f) \\le n/2$.",
+            "fr": "Le théorème du rang donne $n \\ge 2\\operatorname{rk}(f)$, donc $\\operatorname{rk}(f) \\le n/2$.",
+            "it": "Il teorema del rango fornisce $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, quindi $\\operatorname{rk}(f) \\le n/2$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Zeige zuerst $\\operatorname{im}(f) \\subset \\ker(f)$ und wende dann den Rangsatz an.",
+          "en": "First show $\\operatorname{im}(f) \\subset \\ker(f)$, then apply Rank-Nullity.",
+          "fr": "Montrez $\\operatorname{im}(f) \\subset \\ker(f)$ puis appliquez le théorème du rang.",
+          "it": "Mostra prima $\\operatorname{im}(f) \\subset \\ker(f)$ e poi applica il teorema del rango."
+        }
+      ],
+      "solution": {
+        "de": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies \\operatorname{rk}(f) \\le \\dim(\\ker f)$, und $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$.",
+        "en": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies 2\\operatorname{rk}(f) \\le \\dim(\\ker f) + \\operatorname{rk}(f) = n$.",
+        "fr": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies 2\\operatorname{rk}(f) \\le n$.",
+        "it": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies \\operatorname{rk}(f) \\le \\dim(\\ker f)$, e $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$."
+      }
+    },
+    {
+      "id": "la_gp_2b_2",
+      "stageId": "la_stage_2b",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_def_2_10",
+        "la_def_linmap"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Projektionszerlegung $p^2 = p \\implies V = \\ker(p) \\oplus \\operatorname{im}(p)$",
+        "en": "Guided Proof: Projection Decomposition $p^2 = p \\implies V = \\ker(p) \\oplus \\operatorname{im}(p)$",
+        "fr": "Preuve guidée : Projecteur $p^2 = p \\implies V = \\ker(p) \\oplus \\operatorname{im}(p)$",
+        "it": "Dimostrazione guidata: decomposizione di una proiezione $p^2 = p \\implies V = \\ker(p) \\oplus \\operatorname{im}(p)$"
+      },
+      "prompt": {
+        "de": "Sei $p : V \\to V$ linear mit $p \\circ p = p$. Beweise schrittweise die direkte Summenzerlegung $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+        "en": "Let $p : V \\to V$ be linear with $p \\circ p = p$. Prove step by step that $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+        "fr": "Soit $p : V \\to V$ linéaire telle que $p \\circ p = p$. Démontrez $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+        "it": "Sia $p : V \\to V$ lineare con $p \\circ p = p$. Dimostra passo dopo passo la decomposizione in somma diretta $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die Definition der direkten Summe $U \\oplus W$.",
+            "en": "Select the definition of direct sum $U \\oplus W$.",
+            "fr": "Sélectionnez la définition de la somme directe $U \\oplus W$.",
+            "it": "Scegli la definizione della somma diretta $U \\oplus W$."
+          },
+          "poolCardIds": [
+            "la_def_2_10",
+            "la_thm_exchange",
+            "la_thm_invertible",
+            "la_def_2_14"
+          ],
+          "requiredCardIds": [
+            "la_def_2_10"
+          ],
+          "canonicalProofLine": {
+            "de": "Zeige $V = \\ker(p) + \\operatorname{im}(p)$ und $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+            "en": "Show $V = \\ker(p) + \\operatorname{im}(p)$ and $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+            "fr": "Montrons $V = \\ker(p) + \\operatorname{im}(p)$ et $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+            "it": "Mostra che $V = \\ker(p) + \\operatorname{im}(p)$ e $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Zerlege einen beliebigen Vektor $v \\in V$ in einen Anteil aus $\\ker(p)$ und einen aus $\\operatorname{im}(p)$.",
+            "en": "Decompose an arbitrary vector $v \\in V$ into a part in $\\ker(p)$ and a part in $\\operatorname{im}(p)$.",
+            "fr": "Décomposez un vecteur $v \\in V$ en une partie dans $\\ker(p)$ et une dans $\\operatorname{im}(p)$.",
+            "it": "Decomponi un vettore arbitrario $v \\in V$ in una componente in $\\ker(p)$ e una in $\\operatorname{im}(p)$."
+          },
+          "template": {
+            "de": "Schreibe $v =$ {{b1}} $+$ {{b2}}, wobei der erste Summand in $\\ker(p)$ und der zweite in $\\operatorname{im}(p)$ liegt.",
+            "en": "Write $v =$ {{b1}} $+$ {{b2}}, with the first term in $\\ker(p)$ and the second in $\\operatorname{im}(p)$.",
+            "fr": "Écrivons $v =$ {{b1}} $+$ {{b2}}, le premier terme dans $\\ker(p)$ et le second dans $\\operatorname{im}(p)$.",
+            "it": "Scrivi $v =$ {{b1}} $+$ {{b2}}, dove il primo addendo appartiene a $\\ker(p)$ e il secondo a $\\operatorname{im}(p)$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "in ker(p)",
+              "acceptedTokenIds": [
+                "t_vmp"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "in im(p)",
+              "acceptedTokenIds": [
+                "t_pv"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_vmp",
+              "label": {
+                "de": "$(v - p(v))$",
+                "en": "$(v - p(v))$",
+                "fr": "$(v - p(v))$",
+                "it": "$(v - p(v))$"
+              }
+            },
+            {
+              "id": "t_pv",
+              "label": {
+                "de": "$p(v)$",
+                "en": "$p(v)$",
+                "fr": "$p(v)$",
+                "it": "$p(v)$"
+              }
+            },
+            {
+              "id": "t_vpp",
+              "label": {
+                "de": "$(v + p(v))$",
+                "en": "$(v + p(v))$",
+                "fr": "$(v + p(v))$",
+                "it": "$(v + p(v))$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Für jedes $v \\in V$ schreibe $v = (v - p(v)) + p(v)$; hier ist $p(v) \\in \\operatorname{im}(p)$.",
+            "en": "For every $v \\in V$, write $v = (v - p(v)) + p(v)$; here $p(v) \\in \\operatorname{im}(p)$.",
+            "fr": "Pour tout $v \\in V$, $v = (v - p(v)) + p(v)$ avec $p(v) \\in \\operatorname{im}(p)$.",
+            "it": "Per ogni $v \\in V$, scrivi $v = (v - p(v)) + p(v)$; qui $p(v) \\in \\operatorname{im}(p)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "unfold_def",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Verifiziere nun selbst mit $p^2 = p$: (a) $v - p(v) \\in \\ker(p)$, und (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
+            "en": "Verify both yourself using $p^2 = p$: (a) $v - p(v) \\in \\ker(p)$, and (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
+            "fr": "Vérifiez avec $p^2 = p$ : (a) $v - p(v) \\in \\ker(p)$ et (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
+            "it": "Verifica ora autonomamente usando $p^2 = p$: (a) $v - p(v) \\in \\ker(p)$, e (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$."
+          },
+          "checklist": [
+            {
+              "de": "(a) $p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0$.",
+              "en": "(a) $p(v - p(v)) = p(v) - p(p(v)) = 0$.",
+              "fr": "(a) $p(v - p(v)) = p(v) - p^2(v) = 0$.",
+              "it": "(a) $p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0$."
+            },
+            {
+              "de": "(b) Aus $w = p(x)$ und $p(w) = 0$ folgt $w = p(x) = p(p(x)) = p(w) = 0$.",
+              "en": "(b) From $w = p(x)$ and $p(w) = 0$, $w = p(x) = p^2(x) = p(w) = 0$.",
+              "fr": "(b) De $w = p(x)$ et $p(w) = 0$, on obtient $w = p^2(x) = p(w) = 0$.",
+              "it": "(b) Da $w = p(x)$ e $p(w) = 0$ segue $w = p(x) = p(p(x)) = p(w) = 0$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es gilt $p(v - p(v)) = p(v) - p^2(v) = 0 \\implies v - p(v) \\in \\ker(p)$. Ist $w = p(x) \\in \\ker(p)$, so folgt $w = p(x) = p^2(x) = p(w) = 0$, also $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+            "en": "$p(v - p(v)) = p(v) - p^2(v) = 0$, and if $w = p(x) \\in \\ker(p)$ then $w = p^2(x) = p(w) = 0$, proving $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+            "fr": "$p(v - p(v)) = 0$, et si $w = p(x) \\in \\ker(p)$ alors $w = p^2(x) = p(w) = 0$, d'où $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+            "it": "Vale $p(v - p(v)) = p(v) - p^2(v) = 0 \\implies v - p(v) \\in \\ker(p)$. Se $w = p(x) \\in \\ker(p)$, allora segue $w = p(x) = p^2(x) = p(w) = 0$, quindi $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Nutze die Zerlegung $v = (v - p(v)) + p(v)$.",
+          "en": "Use the decomposition $v = (v - p(v)) + p(v)$.",
+          "fr": "Utilisez $v = (v - p(v)) + p(v)$.",
+          "it": "Usa la decomposizione $v = (v - p(v)) + p(v)$."
+        }
+      ],
+      "solution": {
+        "de": "$v = (v - p(v)) + p(v)$ zeigt $V = \\ker(p) + \\operatorname{im}(p)$ wegen $p(v - p(v)) = 0$. Für $w = p(x) \\in \\ker(p)$ gilt $w = p^2(x) = p(w) = 0$.",
+        "en": "$v = (v - p(v)) + p(v)$ gives $V = \\ker(p) + \\operatorname{im}(p)$, and $w = p(x) \\in \\ker(p)$ implies $w = p^2(x) = p(w) = 0$.",
+        "fr": "$v = (v-p(v)) + p(v)$ donne la somme, et $w = p(x) \\in \\ker(p) \\implies w = p^2(x) = 0$ donne la somme directe.",
+        "it": "$v = (v - p(v)) + p(v)$ mostra che $V = \\ker(p) + \\operatorname{im}(p)$ poiché $p(v - p(v)) = 0$. Per $w = p(x) \\in \\ker(p)$ vale $w = p^2(x) = p(w) = 0$."
+      }
+    },
+    {
+      "id": "la_gp_2b_3",
+      "stageId": "la_stage_2b",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_def_linmap"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $f$ injektiv $\\iff \\ker(f) = \\{0\\}$",
+        "en": "Guided proof: $f$ injective $\\iff \\ker(f) = \\{0\\}$",
+        "fr": "Preuve guidée : $f$ injective $\\iff \\ker(f) = \\{0\\}$",
+        "it": "Dimostrazione guidata: $f$ iniettiva $\\iff \\ker(f) = \\{0\\}$"
+      },
+      "prompt": {
+        "de": "Sei $f : V \\to W$ eine lineare Abbildung. Beweise die fundamentale Äquivalenz: $f$ ist injektiv genau dann, wenn $\\ker(f) = \\{0\\}$.",
+        "en": "Let $f : V \\to W$ be a linear map. Prove the fundamental equivalence: $f$ is injective if and only if $\\ker(f) = \\{0\\}$.",
+        "fr": "Soit $f : V \\to W$ une application linéaire. Démontrez l'équivalence fondamentale : $f$ est injective si et seulement si $\\ker(f) = \\{0\\}$.",
+        "it": "Sia $f : V \\to W$ un'applicazione lineare. Dimostra l'equivalenza fondamentale: $f$ è iniettiva se e solo se $\\ker(f) = \\{0\\}$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Grundbaustein, der Linearität und Kern definiert.",
+            "en": "Choose the fundamental building block that defines linearity and the kernel.",
+            "fr": "Choisissez l'élément fondamental qui définit la linéarité et le noyau.",
+            "it": "Scegli l'elemento di base che definisce linearità e nucleo."
+          },
+          "poolCardIds": [
+            "la_def_linmap",
+            "la_thm_exchange",
+            "la_thm_normalform",
+            "la_def_basis"
+          ],
+          "requiredCardIds": [
+            "la_def_linmap"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir nutzen $f(0) = 0$ sowie die Linearität $f(x) - f(y) = f(x - y)$.",
+            "en": "We use $f(0) = 0$ as well as linearity $f(x) - f(y) = f(x - y)$.",
+            "fr": "Nous utilisons $f(0) = 0$ ainsi que la linéarité $f(x) - f(y) = f(x - y)$.",
+            "it": "Usiamo $f(0) = 0$ e la linearità $f(x) - f(y) = f(x - y)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Zeige die Rückrichtung ($\\ker(f) = \\{0\\} \\implies f$ injektiv): Seien $x, y \\in V$ mit $f(x) = f(y)$.",
+            "en": "Prove the reverse implication ($\\ker(f) = \\{0\\} \\implies f$ injective): Let $x, y \\in V$ with $f(x) = f(y)$.",
+            "fr": "Montrez la réciproque ($\\ker(f) = \\{0\\} \\implies f$ injective) : soient $x, y \\in V$ tels que $f(x) = f(y)$.",
+            "it": "Mostra l'implicazione inversa ($\\ker(f) = \\{0\\} \\implies f$ iniettiva): siano $x, y \\in V$ tali che $f(x) = f(y)$."
+          },
+          "template": {
+            "de": "Aus $f(x) = f(y)$ folgt wegen Linearität $f($ {{b1}} $) = f(x) - f(y) = 0$. Also liegt $x - y \\in$ {{b2}} $= \\{0\\}$, woraus $x = y$ folgt.",
+            "en": "From $f(x) = f(y)$, linearity yields $f($ {{b1}} $) = f(x) - f(y) = 0$. Hence $x - y \\in$ {{b2}} $= \\{0\\}$, which implies $x = y$.",
+            "fr": "De $f(x) = f(y)$, la linéarité donne $f($ {{b1}} $) = f(x) - f(y) = 0$. Ainsi $x - y \\in$ {{b2}} $= \\{0\\}$, d'où $x = y$.",
+            "it": "Da $f(x) = f(y)$ segue per linearità $f($ {{b1}} $) = f(x) - f(y) = 0$. Quindi $x - y \\in$ {{b2}} $= \\{0\\}$, da cui segue $x = y$."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$x - y$",
+                "en": "$x - y$",
+                "fr": "$x - y$",
+                "it": "$x - y$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$\\ker(f)$",
+                "en": "$\\ker(f)$",
+                "fr": "$\\ker(f)$",
+                "it": "$\\ker(f)$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$\\operatorname{im}(f)$",
+                "en": "$\\operatorname{im}(f)$",
+                "fr": "$\\operatorname{im}(f)$",
+                "it": "$\\operatorname{im}(f)$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$x + y$",
+                "en": "$x + y$",
+                "fr": "$x + y$",
+                "it": "$x + y$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Aus $f(x) = f(y)$ folgt $f(x - y) = 0$, also $x - y \\in \\ker(f) = \\{0\\}$ und damit $x = y$.",
+            "en": "From $f(x) = f(y)$ it follows that $f(x - y) = 0$, so $x - y \\in \\ker(f) = \\{0\\}$ and therefore $x = y$.",
+            "fr": "De $f(x) = f(y)$ il découle que $f(x - y) = 0$, donc $x - y \\in \\ker(f) = \\{0\\}$ et par conséquent $x = y$.",
+            "it": "Da $f(x) = f(y)$ segue $f(x - y) = 0$, quindi $x - y \\in \\ker(f) = \\{0\\}$ e dunque $x = y$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie zeigt man die Hinrichtung ($f$ injektiv $\\implies \\ker(f) = \\{0\\}$)?",
+            "en": "How do we prove the forward implication ($f$ injective $\\implies \\ker(f) = \\{0\\}$)?",
+            "fr": "Comment montre-t-on le sens direct ($f$ injective $\\implies \\ker(f) = \\{0\\}$) ?",
+            "it": "Come si dimostra l'implicazione diretta ($f$ iniettiva $\\implies \\ker(f) = \\{0\\}$)?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Ist $v \\in \\ker(f)$, so gilt $f(v) = 0 = f(0)$; Injektivität erzwingt sofort $v = 0$.",
+                "en": "If $v \\in \\ker(f)$, then $f(v) = 0 = f(0)$; injectivity immediately forces $v = 0$.",
+                "fr": "Si $v \\in \\ker(f)$, alors $f(v) = 0 = f(0)$ ; l'injectivité impose immédiatement $v = 0$.",
+                "it": "Se $v \\in \\ker(f)$, allora vale $f(v) = 0 = f(0)$; l'iniettività impone immediatamente $v = 0$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil jede lineare Abbildung $f(v) = v$ erfüllt.",
+                "en": "Because every linear map satisfies $f(v) = v$.",
+                "fr": "Parce que toute application linéaire vérifie $f(v) = v$.",
+                "it": "Perché ogni applicazione lineare soddisfa $f(v) = v$."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Nur über den Rangsatz für endliche Dimensionen.",
+                "en": "Only via the rank-nullity theorem for finite dimensions.",
+                "fr": "Uniquement grâce au théorème du rang en dimension finie.",
+                "it": "Solo tramite il teorema del rango per dimensioni finite."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Umgekehrt erzwingt $f(v) = 0 = f(0)$ bei Injektivität $v = 0$, also $\\ker(f) = \\{0\\}$ (gilt in beliebiger Dimension!).",
+            "en": "Conversely, under injectivity, $f(v) = 0 = f(0)$ forces $v = 0$, so $\\ker(f) = \\{0\\}$ (holds in arbitrary dimension!).",
+            "fr": "Réciproquement, par injectivité, $f(v) = 0 = f(0)$ impose $v = 0$, donc $\\ker(f) = \\{0\\}$ (valable en dimension quelconque !).",
+            "it": "Viceversa, $f(v) = 0 = f(0)$ implica per iniettività $v = 0$, quindi $\\ker(f) = \\{0\\}$ (vale in dimensione arbitraria!)."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Schreibe $f(x) = f(y)$ als $f(x - y) = 0$ um.",
+          "en": "Rewrite $f(x) = f(y)$ as $f(x - y) = 0$.",
+          "fr": "Réécrivez $f(x) = f(y)$ sous la forme $f(x - y) = 0$.",
+          "it": "Riscrivi $f(x) = f(y)$ come $f(x - y) = 0$."
+        }
+      ],
+      "solution": {
+        "de": "($\\Rightarrow$) Für $v \\in \\ker(f)$ gilt $f(v) = 0 = f(0)$, also $v = 0$ wegen Injektivität. ($\\Leftarrow$) Aus $f(x) = f(y)$ folgt $f(x - y) = 0$, also $x - y \\in \\ker(f) = \\{0\\}$, somit $x = y$.",
+        "en": "($\\Rightarrow$) For $v \\in \\ker(f)$ we have $f(v) = 0 = f(0)$, hence $v = 0$ by injectivity. ($\\Leftarrow$) From $f(x) = f(y)$ it follows that $f(x - y) = 0$, hence $x - y \\in \\ker(f) = \\{0\\}$, so $x = y$.",
+        "fr": "($\\Rightarrow$) Pour $v \\in \\ker(f)$, on a $f(v) = 0 = f(0)$, donc $v = 0$ par injectivité. ($\\Leftarrow$) De $f(x) = f(y)$ on déduit $f(x - y) = 0$, donc $x - y \\in \\ker(f) = \\{0\\}$, d'où $x = y$.",
+        "it": "($\\Rightarrow$) Per $v \\in \\ker(f)$ vale $f(v) = 0 = f(0)$, quindi $v = 0$ per iniettività. ($\\Leftarrow$) Da $f(x) = f(y)$ segue $f(x - y) = 0$, quindi $x - y \\in \\ker(f) = \\{0\\}$, pertanto $x = y$."
+      }
+    },
+    {
+      "id": "la_ex_2b_triage",
+      "stageId": "la_stage_2b",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_rank_nullity",
+        "la_thm_2_16"
+      ],
+      "title": {
+        "de": "Prüfungs-Triage: Rangsatz für eine $3 \\times 5$-Matrix",
+        "en": "Exam triage: rank-nullity theorem for a $3 \\times 5$ matrix",
+        "fr": "Triage d'examen : théorème du rang pour une matrice $3 \\times 5$",
+        "it": "Triage d'esame: teorema del rango per una matrice $3 \\times 5$"
+      },
+      "prompt": {
+        "de": "Sei $A \\in \\mathrm{M}_{3 \\times 5}(\\mathbb{R})$ mit $\\operatorname{rk}(A) = 3$. Was gilt für den Lösungsraum des homogenen Systems $Ax = 0$?",
+        "en": "Let $A \\in \\mathrm{M}_{3 \\times 5}(\\mathbb{R})$ with $\\operatorname{rk}(A) = 3$. What holds for the solution space of the homogeneous system $Ax = 0$?",
+        "fr": "Soit $A \\in \\mathrm{M}_{3 \\times 5}(\\mathbb{R})$ avec $\\operatorname{rk}(A) = 3$. Que peut-on dire de l'espace des solutions du système homogène $Ax = 0$ ?",
+        "it": "Sia $A \\in \\mathrm{M}_{3 \\times 5}(\\mathbb{R})$ con $\\operatorname{rk}(A) = 3$. Cosa vale per lo spazio delle soluzioni del sistema omogeneo $Ax = 0$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\dim(\\ker(A)) = 5 - 3 = 2$ (und $x \\mapsto Ax$ ist surjektiv nach $\\mathbb{R}^3$).",
+            "en": "$\\dim(\\ker(A)) = 5 - 3 = 2$ (and $x \\mapsto Ax$ is surjective onto $\\mathbb{R}^3$).",
+            "fr": "$\\dim(\\ker(A)) = 5 - 3 = 2$ (et $x \\mapsto Ax$ est surjective sur $\\mathbb{R}^3$).",
+            "it": "$\\dim(\\ker(A)) = 5 - 3 = 2$ (e $x \\mapsto Ax$ è suriettiva su $\\mathbb{R}^3$)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\dim(\\ker(A)) = 3 - 3 = 0$, also ist $x = 0$ die einzige Lösung.",
+            "en": "$\\dim(\\ker(A)) = 3 - 3 = 0$, so $x = 0$ is the unique solution.",
+            "fr": "$\\dim(\\ker(A)) = 3 - 3 = 0$, donc $x = 0$ est l'unique solution.",
+            "it": "$\\dim(\\ker(A)) = 3 - 3 = 0$, quindi $x = 0$ è l'unica soluzione."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\dim(\\ker(A)) = 3$.",
+            "en": "$\\dim(\\ker(A)) = 3$.",
+            "fr": "$\\dim(\\ker(A)) = 3$.",
+            "it": "$\\dim(\\ker(A)) = 3$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Ohne weitere Angaben unbestimmt.",
+            "en": "Undetermined without further information.",
+            "fr": "Indéterminé sans informations supplémentaires.",
+            "it": "Indeterminato senza ulteriori informazioni."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Wende $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ an — was ist $n$ (Anzahl Spalten = Definitionsbereich $\\mathbb{R}^5$)?",
+          "en": "Apply $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ — what is $n$ (number of columns = domain $\\mathbb{R}^5$)?",
+          "fr": "Appliquez $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ — que vaut $n$ (nombre de colonnes = ensemble de départ $\\mathbb{R}^5$) ?",
+          "it": "Applica $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ — cos'è $n$ (numero di colonne = dominio $\\mathbb{R}^5$)?"
+        }
+      ],
+      "solution": {
+        "de": "Die Abbildung $x \\mapsto Ax$ geht von $\\mathbb{R}^5 \\to \\mathbb{R}^3$. Nach dem Rangsatz gilt $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$.",
+        "en": "The map $x \\mapsto Ax$ is a map $\\mathbb{R}^5 \\to \\mathbb{R}^3$. By the rank-nullity theorem, $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$.",
+        "fr": "L'application $x \\mapsto Ax$ est une application $\\mathbb{R}^5 \\to \\mathbb{R}^3$. D'après le théorème du rang, $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$.",
+        "it": "L'applicazione $x \\mapsto Ax$ va da $\\mathbb{R}^5 \\to \\mathbb{R}^3$. Per il teorema del rango vale $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$."
+      }
+    }
+  ]
+}

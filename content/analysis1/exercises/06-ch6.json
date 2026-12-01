@@ -1,0 +1,1138 @@
+{
+  "exercises": [
+    {
+      "id": "ana_ex_6_1",
+      "stageId": "ana_stage_6",
+      "difficulty": "warmup",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_3"
+      ],
+      "title": {
+        "de": "Konvergenzradius einer Potenzreihe bestimmen",
+        "en": "Finding the Radius of Convergence",
+        "fr": "Rayon de convergence d’une série entière",
+        "it": "Determinare il raggio di convergenza di una serie di potenze"
+      },
+      "prompt": {
+        "de": "Bestimme den Konvergenzradius $\\rho$ der Potenzreihe $$\\sum_{k=1}^{\\infty} \\frac{2^k}{k^3} z^k.$$",
+        "en": "Find the radius of convergence $\\rho$ of the power series $$\\sum_{k=1}^{\\infty} \\frac{2^k}{k^3} z^k.$$",
+        "fr": "Déterminer le rayon de convergence $\\rho$ de la série entière $$\\sum_{k=1}^{\\infty} \\frac{2^k}{k^3} z^k.$$",
+        "it": "Determina il raggio di convergenza $\\rho$ della serie di potenze $$\\sum_{k=1}^{\\infty} \\frac{2^k}{k^3} z^k.$$"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\rho = \\frac{1}{2}$",
+            "en": "$\\rho = \\frac{1}{2}$",
+            "fr": "$\\rho = \\frac{1}{2}$",
+            "it": "$\\rho = \\frac{1}{2}$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\rho = 2$",
+            "en": "$\\rho = 2$",
+            "fr": "$\\rho = 2$",
+            "it": "$\\rho = 2$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\rho = 1$",
+            "en": "$\\rho = 1$",
+            "fr": "$\\rho = 1$",
+            "it": "$\\rho = 1$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\rho = \\infty$",
+            "en": "$\\rho = \\infty$",
+            "fr": "$\\rho = \\infty$",
+            "it": "$\\rho = \\infty$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Nutze $\\rho = 1 / \\limsup |a_k|^{1/k}$ (Satz 6.2) oder $\\rho = \\lim |a_k| / |a_{k+1}|$ (Prop. 6.3).",
+          "en": "Use $\\rho = 1 / \\limsup |a_k|^{1/k}$ (Thm. 6.2) or $\\rho = \\lim |a_k| / |a_{k+1}|$ (Prop. 6.3).",
+          "fr": "Utilisez $\\rho = 1/\\limsup |a_k|^{1/k}$ (Thm. 6.2) ou $\\rho = \\lim |a_k|/|a_{k+1}|$ (Prop. 6.3).",
+          "it": "Usa $\\rho = 1 / \\limsup |a_k|^{1/k}$ (Teorema 6.2) oppure $\\rho = \\lim |a_k| / |a_{k+1}|$ (Prop. 6.3)."
+        }
+      ],
+      "solution": {
+        "de": "Mit $a_k = \\frac{2^k}{k^3}$ gilt $|a_k|^{1/k} = \\frac{2}{(k^{1/k})^3} \\to 2$, also $\\rho = \\frac{1}{2}$ nach Satz 6.2. (Sogar auf dem Rand $|z| = \\frac{1}{2}$ konvergiert die Reihe absolut, da $\\sum k^{-3} < \\infty$.)",
+        "en": "With $a_k = 2^k/k^3$, $|a_k|^{1/k} = 2/(k^{1/k})^3 \\to 2$, giving $\\rho = 1/2$ by Thm. 6.2.",
+        "fr": "Avec $a_k = 2^k/k^3$, $|a_k|^{1/k} \\to 2$, d’où $\\rho = 1/2$ par le Thm. 6.2.",
+        "it": "Con $a_k = \\frac{2^k}{k^3}$ si ha $|a_k|^{1/k} = \\frac{2}{(k^{1/k})^3} \\to 2$, quindi $\\rho = \\frac{1}{2}$ per il Teorema 6.2. (La serie converge assolutamente persino sul bordo $|z| = \\frac{1}{2}$, poiché $\\sum k^{-3} < \\infty$.)"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecificLimits.Normed\nimport Mathlib.Analysis.Complex.Basic\n\nopen Filter\n\ntheorem ana_ex_6_1 :\n    (∀ z : ℂ, ‖z‖ < 1 / 2 →\n      Summable (fun k : ℕ => ((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1))) ∧\n    (∀ z : ℂ, 1 / 2 < ‖z‖ →\n      ¬ Summable (fun k : ℕ => ((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1))) := by\n  have hnorm_term : ∀ (z : ℂ) (k : ℕ),\n      ‖((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1)‖ =\n        (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3 := by\n    intro z k\n    rw [norm_mul, norm_div, norm_pow, norm_pow, norm_pow, Complex.norm_ofNat, Complex.norm_natCast,\n      mul_pow, div_mul_eq_mul_div]\n  constructor\n  · intro z hz\n    have hr_nonneg : 0 ≤ 2 * ‖z‖ := by positivity\n    have hr_lt : 2 * ‖z‖ < 1 := by linarith\n    have hgeom : Summable (fun k : ℕ => (2 * ‖z‖) ^ (k + 1)) :=\n      (summable_geometric_of_lt_one hr_nonneg hr_lt).comp_injective Nat.succ_injective\n    refine Summable.of_norm_bounded (fun k : ℕ => (2 * ‖z‖) ^ (k + 1)) hgeom ?_\n    intro k\n    have hk_ge1 : (1 : ℝ) ≤ (k + 1 : ℕ) := by exact_mod_cast Nat.succ_pos k\n    have hk3_ge1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) ^ 3 := one_le_pow₀ hk_ge1\n    rw [hnorm_term]\n    calc\n      (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3\n          ≤ (2 * ‖z‖) ^ (k + 1) / 1 :=\n            div_le_div_of_nonneg_left (pow_nonneg hr_nonneg _) zero_lt_one hk3_ge1\n      _ = (2 * ‖z‖) ^ (k + 1) := div_one _\n  · intro z hz hsum\n    have hr_gt1 : 1 < 2 * ‖z‖ := by linarith\n    have htend0 :\n        Tendsto (fun k : ℕ => ‖((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1)‖)\n          atTop (nhds 0) := by\n      simpa using hsum.tendsto_atTop_zero.norm\n    have htend0_eq :\n        Tendsto (fun k : ℕ => (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3) atTop (nhds 0) :=\n      htend0.congr (fun k => hnorm_term z k)\n    have h0 : Tendsto (fun n : ℕ => (n : ℝ) ^ 3 / (2 * ‖z‖) ^ n) atTop (nhds 0) :=\n      tendsto_pow_const_div_const_pow_of_one_lt 3 hr_gt1\n    have h0_succ : Tendsto (fun k : ℕ => ((k + 1 : ℕ) : ℝ) ^ 3 / (2 * ‖z‖) ^ (k + 1)) atTop (nhds 0) :=\n      h0.comp (tendsto_add_atTop_nat 1)\n    have hle1 : ∀ᶠ k : ℕ in atTop, ((k + 1 : ℕ) : ℝ) ^ 3 / (2 * ‖z‖) ^ (k + 1) < 1 :=\n      h0_succ.eventually (gt_mem_nhds zero_lt_one)\n    have hlt1 : ∀ᶠ k : ℕ in atTop, (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3 < 1 :=\n      htend0_eq.eventually (gt_mem_nhds zero_lt_one)\n    obtain ⟨k, hk1, hk2⟩ := (hle1.and hlt1).exists\n    have hpos1 : (0 : ℝ) < (2 * ‖z‖) ^ (k + 1) := by positivity\n    have hpos2 : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 3 := by positivity\n    rw [div_lt_one hpos1] at hk1\n    rw [div_lt_one hpos2] at hk2\n    linarith",
+        "verifiedAt": "2026-11-24T23:57:06Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_2",
+      "stageId": "ana_stage_6",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_1"
+      ],
+      "title": {
+        "de": "Gleichmässige Konvergenz auf der gesamten offenen Scheibe",
+        "en": "Uniform Convergence on the Entire Open Disk",
+        "fr": "Convergence uniforme sur tout le disque ouvert",
+        "it": "Convergenza uniforme sull'intero disco aperto"
+      },
+      "prompt": {
+        "de": "Jede Potenzreihe $\\sum_{k=0}^{\\infty} a_k z^k$ mit Konvergenzradius $\\rho = 1$ konvergiert gleichmässig auf der gesamten offenen Kreisscheibe $\\{z \\in \\mathbb{C} : |z| < 1\\}$.",
+        "en": "Every power series $\\sum_{k=0}^{\\infty} a_k z^k$ with radius of convergence $\\rho = 1$ converges uniformly on the entire open disk $\\{z \\in \\mathbb{C} : |z| < 1\\}$.",
+        "fr": "Toute série entière $\\sum_{k=0}^{\\infty} a_k z^k$ de rayon $\\rho = 1$ converge uniformément sur tout le disque ouvert $\\{|z| < 1\\}$.",
+        "it": "Ogni serie di potenze $\\sum_{k=0}^{\\infty} a_k z^k$ con raggio di convergenza $\\rho = 1$ converge uniformemente sull'intero disco aperto $\\{z \\in \\mathbb{C} : |z| < 1\\}$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Teste die geometrische Reihe $\\sum_{k=0}^{\\infty} z^k$ mit Restglied $\\left|\\frac{z^{N+1}}{1-z}\\right|$ für $z \\uparrow 1$.",
+          "en": "Test the geometric series $\\sum_{k=0}^{\\infty} z^k$ and its tail $\\left|\\frac{z^{N+1}}{1-z}\\right|$ as $z \\uparrow 1$.",
+          "fr": "Testez la série géométrique $\\sum z^k$ et son reste $|z^{N+1}/(1-z)|$ quand $z \\uparrow 1$.",
+          "it": "Verifica la serie geometrica $\\sum_{k=0}^{\\infty} z^k$ con resto $\\left|\\frac{z^{N+1}}{1-z}\\right|$ per $z \\uparrow 1$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Für $\\sum_{k=0}^{\\infty} z^k$ gilt $\\rho = 1$, aber für jedes feste $N$ ist $\\sup_{|z|<1} \\left|\\sum_{k=N+1}^{\\infty} z^k\\right| = \\sup_{|z|<1} \\frac{|z|^{N+1}}{|1-z|} = +\\infty$. Satz 6.2 garantiert gleichmässige Konvergenz nur auf **kleineren abgeschlossenen Scheiben** $|z| \\le r < \\rho$.",
+        "en": "**False.** For $\\sum z^k$ ($\\rho = 1$), $\\sup_{|z|<1} |\\sum_{k=N+1}^{\\infty} z^k| = \\sup_{|z|<1} \\frac{|z|^{N+1}}{|1-z|} = +\\infty$. Thm. 6.2 only guarantees uniform convergence on **compact subdisks** $|z| \\le r < \\rho$.",
+        "fr": "**Faux.** Pour $\\sum z^k$ ($\\rho = 1$), le reste a un supremum infini sur $|z| < 1$. La convergence est uniforme seulement sur chaque disque fermé $|z| \\le r < \\rho$.",
+        "it": "**Falso.** Per $\\sum_{k=0}^{\\infty} z^k$ si ha $\\rho = 1$, ma per ogni $N$ fissato vale $\\sup_{|z|<1} \\left|\\sum_{k=N+1}^{\\infty} z^k\\right| = \\sup_{|z|<1} \\frac{|z|^{N+1}}{|1-z|} = +\\infty$. Il Teorema 6.2 garantisce la convergenza uniforme solo su **dischi chiusi più piccoli** $|z| \\le r < \\rho$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecificLimits.Normed\nimport Mathlib.Analysis.Complex.Basic\nimport Mathlib.Topology.UniformSpace.UniformConvergence\n\nopen Filter Set Metric\n\ntheorem ana_ex_6_2 :\n    ¬ (∀ a : ℕ → ℂ,\n        ((∀ z : ℂ, ‖z‖ < 1 → Summable (fun k => a k * z ^ k)) ∧\n         (∀ z : ℂ, 1 < ‖z‖ → ¬ Summable (fun k => a k * z ^ k))) →\n        TendstoUniformlyOn\n          (fun N (z : ℂ) => ∑ k ∈ Finset.range N, a k * z ^ k)\n          (fun z : ℂ => ∑' k, a k * z ^ k)\n          atTop {z : ℂ | ‖z‖ < 1}) := by\n  intro h\n  have ha_rad :\n      (∀ z : ℂ, ‖z‖ < 1 → Summable (fun k => (1 : ℂ) * z ^ k)) ∧\n      (∀ z : ℂ, 1 < ‖z‖ → ¬ Summable (fun k => (1 : ℂ) * z ^ k)) := by\n    constructor\n    · intro z hz\n      simpa using summable_geometric_of_norm_lt_one hz\n    · intro z hz hsum\n      have htend : Tendsto (fun k : ℕ => ‖(1 : ℂ) * z ^ k‖) atTop (nhds 0) := by\n        simpa using hsum.tendsto_atTop_zero.norm\n      have hge1 : ∀ k : ℕ, (1 : ℝ) ≤ ‖(1 : ℂ) * z ^ k‖ := fun k => by\n        rw [one_mul, norm_pow]\n        exact one_le_pow₀ hz.le\n      have hlt1 : ∀ᶠ k : ℕ in atTop, ‖(1 : ℂ) * z ^ k‖ < 1 :=\n        htend.eventually (gt_mem_nhds zero_lt_one)\n      obtain ⟨k, hk⟩ := hlt1.exists\n      linarith [hge1 k]\n  have hunif := h (fun _ => 1) ha_rad\n  rw [Metric.tendstoUniformlyOn_iff] at hunif\n  obtain ⟨N, hN⟩ := (hunif 1 zero_lt_one).exists_forall_of_atTop\n  let r : ℝ := 1 - 1 / (2 * (N + 1 : ℝ))\n  have hr_pos : 0 < r := by\n    dsimp only [r]\n    have : 1 / (2 * (N + 1 : ℝ)) ≤ 1 / 2 := by\n      rw [div_le_div_iff₀ (by positivity) (by norm_num)]\n      linarith\n    linarith\n  have hr_lt1 : r < 1 := by\n    dsimp only [r]\n    have : (0 : ℝ) < 1 / (2 * (N + 1 : ℝ)) := by positivity\n    linarith\n  let z : ℂ := (r : ℂ)\n  have hz_mem : z ∈ {w : ℂ | ‖w‖ < 1} := by\n    simp only [mem_setOf_eq, z, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos]\n    exact hr_lt1\n  have hz_ne1 : z ≠ 1 := by\n    intro heq\n    have : r = 1 := Complex.ofReal_injective (by simpa [z] using heq)\n    linarith\n  have h1z : (1 : ℂ) - z ≠ 0 := sub_ne_zero.mpr hz_ne1.symm\n  have hcontra := hN N le_rfl z hz_mem\n  have htsum : (∑' k : ℕ, (1 : ℂ) * z ^ k) = (1 - z)⁻¹ := by\n    simpa using tsum_geometric_of_norm_lt_one hz_mem\n  have hpart : (∑ k ∈ Finset.range N, (1 : ℂ) * z ^ k) = (z ^ N - 1) / (z - 1) := by\n    simpa using geom_sum_eq hz_ne1 N\n  have hdiff : (∑' k : ℕ, (1 : ℂ) * z ^ k) - (∑ k ∈ Finset.range N, (1 : ℂ) * z ^ k) =\n      z ^ N / (1 - z) := by\n    rw [htsum, hpart]\n    have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr hz_ne1\n    field_simp [h1z, hz1]\n    ring\n  rw [dist_eq_norm, hdiff] at hcontra\n  have hnorm_eq : ‖z ^ N / (1 - z)‖ = r ^ N / (1 - r) := by\n    have h1r_pos : 0 < 1 - r := sub_pos.mpr hr_lt1\n    have h1z_cast : (1 : ℂ) - z = ((1 - r : ℝ) : ℂ) := by simp [z]\n    rw [norm_div, norm_pow, h1z_cast, Complex.norm_real, Complex.norm_real,\n      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hr_pos, abs_of_pos h1r_pos]\n  rw [hnorm_eq] at hcontra\n  have hbern : 1 - (N : ℝ) / (2 * (N + 1 : ℝ)) ≤ r ^ N := by\n    have hneg : (-2 : ℝ) ≤ -(1 / (2 * (N + 1 : ℝ))) := by\n      have : 1 / (2 * (N + 1 : ℝ)) ≤ 1 := by\n        rw [div_le_one (by positivity)]\n        linarith\n      linarith\n    have h0 := one_add_mul_le_pow hneg N\n    have hsub : 1 + -(1 / (2 * (N + 1 : ℝ))) = r := by dsimp only [r]; ring\n    rw [hsub] at h0\n    have hmul : 1 + (N : ℝ) * -(1 / (2 * (N + 1 : ℝ))) = 1 - (N : ℝ) / (2 * (N + 1 : ℝ)) := by ring\n    linarith\n  have hrN_ge : (1 / 2 : ℝ) ≤ r ^ N := by\n    have : (N : ℝ) / (2 * (N + 1 : ℝ)) ≤ 1 / 2 := by\n      rw [div_le_div_iff₀ (by positivity) (by norm_num)]\n      linarith\n    linarith\n  have h1r_eq : 1 - r = 1 / (2 * (N + 1 : ℝ)) := by dsimp only [r]; ring\n  have hge1 : (1 : ℝ) ≤ r ^ N / (1 - r) := by\n    rw [h1r_eq, le_div_iff₀ (by positivity)]\n    have : 1 / (2 * (N + 1 : ℝ)) ≤ 1 / 2 := by\n      rw [div_le_div_iff₀ (by positivity) (by norm_num)]\n      linarith\n    linarith\n  linarith",
+        "verifiedAt": "2026-11-24T23:57:59Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_3",
+      "stageId": "ana_stage_6",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_6_5",
+        "ana_thm_6_6",
+        "ana_def_6_7"
+      ],
+      "title": {
+        "de": "Komplexe Exponentialgleichung lösen",
+        "en": "Solving a Complex Exponential Equation",
+        "fr": "Résoudre une équation exponentielle complexe",
+        "it": "Risolvere un'equazione esponenziale complessa"
+      },
+      "prompt": {
+        "de": "Welche Menge besteht aus **allen** Lösungen $z \\in \\mathbb{C}$ der Gleichung $e^z = -1$?",
+        "en": "Which set consists of **all** solutions $z \\in \\mathbb{C}$ to $e^z = -1$?",
+        "fr": "Quel ensemble contient **toutes** les solutions $z \\in \\mathbb{C}$ de $e^z = -1$ ?",
+        "it": "Quale insieme è costituito da **tutte** le soluzioni $z \\in \\mathbb{C}$ dell'equazione $e^z = -1$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\{i(\\pi + 2\\pi k) : k \\in \\mathbb{Z}\\}$",
+            "en": "$\\{i(\\pi + 2\\pi k) : k \\in \\mathbb{Z}\\}$",
+            "fr": "$\\{i(\\pi + 2\\pi k) : k \\in \\mathbb{Z}\\}$",
+            "it": "$\\{i(\\pi + 2\\pi k) : k \\in \\mathbb{Z}\\}$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\{i\\pi\\}$ (eindeutige Lösung)",
+            "en": "$\\{i\\pi\\}$ (unique solution)",
+            "fr": "$\\{i\\pi\\}$ (solution unique)",
+            "it": "$\\{i\\pi\\}$ (soluzione unica)"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\{2\\pi i k : k \\in \\mathbb{Z}\\}$",
+            "en": "$\\{2\\pi i k : k \\in \\mathbb{Z}\\}$",
+            "fr": "$\\{2\\pi i k : k \\in \\mathbb{Z}\\}$",
+            "it": "$\\{2\\pi i k : k \\in \\mathbb{Z}\\}$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Keine Lösung in $\\mathbb{C}$",
+            "en": "No solution in $\\mathbb{C}$",
+            "fr": "Aucune solution dans $\\mathbb{C}$",
+            "it": "Nessuna soluzione in $\\mathbb{C}$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Schreibe $z = x + iy$ mit $x, y \\in \\mathbb{R}$, also $e^z = e^x(\\cos y + i\\sin y)$, und vergleiche Betrag und Argument (Prop. 6.6).",
+          "en": "Write $z = x + iy$ so $e^z = e^x(\\cos y + i\\sin y)$, and match modulus and argument (Prop. 6.6).",
+          "fr": "Écrivez $z = x + iy$ et comparez module et argument (Prop. 6.6).",
+          "it": "Scrivi $z = x + iy$ con $x, y \\in \\mathbb{R}$, quindi $e^z = e^x(\\cos y + i\\sin y)$, e confronta modulo e argomento (Prop. 6.6)."
+        }
+      ],
+      "solution": {
+        "de": "Für $z = x + iy$ gilt $|e^z| = e^x = |-1| = 1 \\implies x = 0$. Dann bleibt $e^{iy} = -1 = e^{i\\pi}$. Nach Satz 6.5 und Prop. 6.6 hat $e^{iy}$ die Fundamentalperiode $2\\pi$, also $y = \\pi + 2\\pi k$ mit $k \\in \\mathbb{Z}$.",
+        "en": "Writing $z = x + iy$, $|e^z| = e^x = 1 \\implies x = 0$, leaving $e^{iy} = -1 = e^{i\\pi}$. By $2\\pi$-periodicity (Thm. 6.5, Prop. 6.6), $y = \\pi + 2\\pi k$ ($k \\in \\mathbb{Z}$).",
+        "fr": "Avec $z = x + iy$, $|e^z| = e^x = 1 \\implies x = 0$, puis $e^{iy} = e^{i\\pi} \\iff y = \\pi + 2\\pi k$ ($k \\in \\mathbb{Z}$).",
+        "it": "Per $z = x + iy$ si ha $|e^z| = e^x = |-1| = 1 \\implies x = 0$. Rimane quindi $e^{iy} = -1 = e^{i\\pi}$. Per il Teorema 6.5 e la Prop. 6.6, $e^{iy}$ ha periodo fondamentale $2\\pi$, quindi $y = \\pi + 2\\pi k$ con $k \\in \\mathbb{Z}$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Complex.Log\n\ntheorem ana_ex_6_3 (z : ℂ) :\n    Complex.exp z = -1 ↔ ∃ k : ℤ, z = Complex.I * (Real.pi + 2 * Real.pi * k) := by\n  rw [← Complex.exp_pi_mul_I, Complex.exp_eq_exp_iff_exists_int]\n  constructor\n  · rintro ⟨k, hk⟩\n    exact ⟨k, by rw [hk]; ring⟩\n  · rintro ⟨k, hk⟩\n    exact ⟨k, by rw [hk]; ring⟩",
+        "verifiedAt": "2026-11-24T23:51:29Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_4",
+      "stageId": "ana_stage_6",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_6_1",
+        "ana_thm_pow_series",
+        "ana_thm_unif_lim"
+      ],
+      "title": {
+        "de": "Stetigkeit einer Funktionenreihe mit Weierstrass M-Test",
+        "en": "Continuity of a Functional Series via Weierstrass M-Test",
+        "fr": "Continuité d’une série de fonctions via Weierstrass",
+        "it": "Continuità di una serie di funzioni con il criterio M di Weierstrass"
+      },
+      "prompt": {
+        "de": "Zeige, dass die Funktionenreihe $$f(x) := \\sum_{k=1}^{\\infty} \\frac{\\cos(kx)}{k^2 + x^2}$$ auf ganz $\\mathbb{R}$ gleichmässig konvergiert und eine stetige Funktion $f : \\mathbb{R} \\to \\mathbb{R}$ definiert.",
+        "en": "Prove that the series $$f(x) := \\sum_{k=1}^{\\infty} \\frac{\\cos(kx)}{k^2 + x^2}$$ converges uniformly on all of $\\mathbb{R}$ and defines a continuous function $f : \\mathbb{R} \\to \\mathbb{R}$.",
+        "fr": "Montrer que $$f(x) := \\sum_{k=1}^{\\infty} \\frac{\\cos(kx)}{k^2 + x^2}$$ converge uniformément sur tout $\\mathbb{R}$ et définit une fonction continue.",
+        "it": "Dimostra che la serie di funzioni $$f(x) := \\sum_{k=1}^{\\infty} \\frac{\\cos(kx)}{k^2 + x^2}$$ converge uniformemente su tutto $\\mathbb{R}$ e definisce una funzione continua $f : \\mathbb{R} \\to \\mathbb{R}$."
+      },
+      "hints": [
+        {
+          "de": "Schätze den Summanden unabhängig von $x \\in \\mathbb{R}$ durch $M_k := \\frac{1}{k^2}$ ab und wende Satz 6.1 sowie Prop. 5.22 an.",
+          "en": "Bound the $k$-th term independently of $x \\in \\mathbb{R}$ by $M_k := 1/k^2$, then invoke Thm. 6.1 and Prop. 5.22.",
+          "fr": "Majorez le terme général indépendamment de $x$ par $M_k := 1/k^2$, puis appliquez le Thm. 6.1 et la Prop. 5.22.",
+          "it": "Maggiora il termine generale indipendentemente da $x \\in \\mathbb{R}$ con $M_k := \\frac{1}{k^2}$ e applica il Teorema 6.1 nonché la Prop. 5.22."
+        }
+      ],
+      "solution": {
+        "de": "Für alle $x \\in \\mathbb{R}$ und $k \\ge 1$ gilt $$\\left|\\frac{\\cos(kx)}{k^2 + x^2}\\right| \\le \\frac{1}{k^2} =: M_k.$$ Da $\\sum_{k=1}^{\\infty} \\frac{1}{k^2} < \\infty$, konvergiert die Reihe nach dem **Majorantenkriterium für Funktionenreihen (Satz 6.1)** gleichmässig auf ganz $\\mathbb{R}$. Jede Partialsumme $S_N(x) = \\sum_{k=1}^N \\frac{\\cos(kx)}{k^2 + x^2}$ ist stetig auf $\\mathbb{R}$, also ist nach **Prop. 5.22** auch der gleichmässige Grenzwert $f$ stetig auf $\\mathbb{R}$. $\\square$",
+        "en": "For all $x \\in \\mathbb{R}$ and $k \\ge 1$, $\\left|\\frac{\\cos(kx)}{k^2+x^2}\\right| \\le \\frac{1}{k^2}$. Since $\\sum 1/k^2 < \\infty$, the **Weierstrass M-Test (Thm. 6.1)** yields uniform convergence on $\\mathbb{R}$. Each partial sum is continuous, so by **Prop. 5.22**, $f$ is continuous on $\\mathbb{R}$. $\\square$",
+        "fr": "Pour tout $x \\in \\mathbb{R}$, $|\\cos(kx)/(k^2+x^2)| \\le 1/k^2$ et $\\sum 1/k^2 < \\infty$. Par le **Thm. 6.1**, la série converge uniformément sur $\\mathbb{R}$ ; chaque somme partielle étant continue, $f$ est continue par la **Prop. 5.22**. $\\square$",
+        "it": "Per ogni $x \\in \\mathbb{R}$ e $k \\ge 1$ vale $$\\left|\\frac{\\cos(kx)}{k^2 + x^2}\\right| \\le \\frac{1}{k^2} =: M_k.$$ Poiché $\\sum_{k=1}^{\\infty} \\frac{1}{k^2} < \\infty$, per il **criterio della maggiorante per serie di funzioni (Teorema 6.1)** la serie converge uniformemente su tutto $\\mathbb{R}$. Ogni somma parziale $S_N(x) = \\sum_{k=1}^N \\frac{\\cos(kx)}{k^2 + x^2}$ è continua su $\\mathbb{R}$, quindi per la **Prop. 5.22** anche il limite uniforme $f$ è continuo su $\\mathbb{R}$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Analysis.PSeries\nimport Mathlib.Topology.UniformSpace.UniformConvergence\nimport Mathlib.Analysis.Normed.Group.InfiniteSum\n\nopen Filter Metric\n\ntheorem ana_ex_6_4 :\n    TendstoUniformly\n      (fun N (x : ℝ) => ∑ k ∈ Finset.range N, Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2))\n      (fun x : ℝ => ∑' k : ℕ, Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2))\n      atTop ∧\n    Continuous (fun x : ℝ => ∑' k : ℕ, Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2)) := by\n  let f : ℕ → ℝ → ℝ := fun k x => Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2)\n  let u : ℕ → ℝ := fun k => (1 : ℝ) / ((k + 1 : ℕ) : ℝ) ^ 2\n  have hu : Summable u := by\n    have h2 : Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) :=\n      Real.summable_nat_pow_inv.mpr (by norm_num)\n    have hshift := h2.comp_injective Nat.succ_injective\n    simpa [u, one_div, Function.comp_def, Nat.cast_succ] using hshift\n  have hbound : ∀ (k : ℕ) (x : ℝ), ‖f k x‖ ≤ u k := by\n    intro k x\n    have hk_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 2 := by positivity\n    have hden_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2 := by positivity\n    simp only [f, u, Real.norm_eq_abs, abs_div, abs_of_pos hden_pos]\n    calc\n      |Real.cos ((k + 1 : ℕ) * x)| / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2)\n          ≤ 1 / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2) :=\n            div_le_div_of_nonneg_right (Real.abs_cos_le_one _) hden_pos.le\n      _ ≤ 1 / ((k + 1 : ℕ) : ℝ) ^ 2 :=\n            div_le_div_of_nonneg_left zero_le_one hk_pos (le_add_of_nonneg_right (sq_nonneg x))\n  have hunif :\n      TendstoUniformly\n        (fun N (x : ℝ) => ∑ k ∈ Finset.range N, f k x)\n        (fun x : ℝ => ∑' k : ℕ, f k x)\n        atTop := by\n    rw [Metric.tendstoUniformly_iff]\n    intro ε hε\n    have hsum_u := hu.hasSum.tendsto_sum_nat\n    rw [Metric.tendsto_atTop] at hsum_u\n    obtain ⟨N, hN⟩ := hsum_u ε hε\n    filter_upwards [eventually_ge_atTop N] with n hn x\n    have hfx_sum : Summable (fun k => f k x) :=\n      Summable.of_norm_bounded u hu (fun k => hbound k x)\n    have htail_f : (∑' k : ℕ, f k x) - (∑ k ∈ Finset.range n, f k x) = ∑' k : ℕ, f (k + n) x := by\n      have := sum_add_tsum_nat_add n hfx_sum\n      linarith\n    have htail_u : (∑' k : ℕ, u k) - (∑ k ∈ Finset.range n, u k) = ∑' k : ℕ, u (k + n) := by\n      have := sum_add_tsum_nat_add n hu\n      linarith\n    have hu_shift : Summable (fun k : ℕ => u (k + n)) :=\n      (summable_nat_add_iff n).mpr hu\n    have hf_shift_norm : Summable (fun k : ℕ => ‖f (k + n) x‖) :=\n      Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => hbound (k + n) x) hu_shift\n    have hdist_u : dist (∑ k ∈ Finset.range n, u k) (∑' k : ℕ, u k) < ε := hN n hn\n    have htail_u_nonneg : 0 ≤ ∑' k : ℕ, u (k + n) :=\n      tsum_nonneg (fun k => by simp only [u]; positivity)\n    have htail_u_lt : (∑' k : ℕ, u (k + n)) < ε := by\n      rw [Real.dist_eq, abs_sub_comm, htail_u, abs_of_nonneg htail_u_nonneg] at hdist_u\n      exact hdist_u\n    calc\n      dist (∑' k : ℕ, f k x) (∑ k ∈ Finset.range n, f k x)\n          = ‖(∑' k : ℕ, f k x) - (∑ k ∈ Finset.range n, f k x)‖ := dist_eq_norm _ _\n      _ = ‖∑' k : ℕ, f (k + n) x‖ := by rw [htail_f]\n      _ ≤ ∑' k : ℕ, ‖f (k + n) x‖ := norm_tsum_le_tsum_norm hf_shift_norm\n      _ ≤ ∑' k : ℕ, u (k + n) := tsum_le_tsum (fun k => hbound (k + n) x) hf_shift_norm hu_shift\n      _ < ε := htail_u_lt\n  have hcont : Continuous (fun x : ℝ => ∑' k : ℕ, f k x) := by\n    refine hunif.continuous (Eventually.of_forall (fun N => ?_))\n    refine continuous_finset_sum _ (fun k _ => ?_)\n    refine (Real.continuous_cos.comp (continuous_const.mul continuous_id)).div\n      (continuous_const.add (continuous_id.pow 2)) ?_\n    intro x\n    positivity\n  exact ⟨hunif, hcont⟩",
+        "verifiedAt": "2026-11-24T23:58:20Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_5",
+      "stageId": "ana_stage_6",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_3"
+      ],
+      "title": {
+        "de": "Funktionalgleichung und Positivität von $\\exp$",
+        "en": "Functional Equation and Positivity of $\\exp$",
+        "fr": "Équation fonctionnelle et positivité de $\\exp$",
+        "it": "Equazione funzionale e positività di $\\exp$"
+      },
+      "prompt": {
+        "de": "Für alle $x, y \\in \\mathbb{R}$ gilt sowohl die Funktionalgleichung $\\exp(x + y) = \\exp(x) \\cdot \\exp(y)$ als auch die strikte Ungleichung $\\exp(x) > 0$.",
+        "en": "For all $x, y \\in \\mathbb{R}$, both the functional equation $\\exp(x + y) = \\exp(x) \\cdot \\exp(y)$ and the strict inequality $\\exp(x) > 0$ hold.",
+        "fr": "Pour tous $x, y \\in \\mathbb{R}$, on a à la fois l’équation fonctionnelle $\\exp(x + y) = \\exp(x) \\cdot \\exp(y)$ et l’inégalité stricte $\\exp(x) > 0$.",
+        "it": "Per tutti gli $x, y \\in \\mathbb{R}$ valgono sia l'equazione funzionale $\\exp(x + y) = \\exp(x) \\cdot \\exp(y)$ sia la disuguaglianza stretta $\\exp(x) > 0$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Das Cauchy-Produkt absolut konvergenter Potenzreihen liefert $\\exp(x+y) = \\exp(x)\\exp(y)$; nutze $\\exp(x) = \\exp(x/2)^2$ und $\\exp(x)\\exp(-x) = 1$ für die Positivität.",
+          "en": "The Cauchy product of absolutely convergent power series gives $\\exp(x+y) = \\exp(x)\\exp(y)$; use $\\exp(x) = \\exp(x/2)^2$ and $\\exp(x)\\exp(-x) = 1$ for positivity.",
+          "fr": "Le produit de Cauchy des séries absolument convergentes donne $\\exp(x+y) = \\exp(x)\\exp(y)$ ; utilisez $\\exp(x) = \\exp(x/2)^2$ et $\\exp(x)\\exp(-x) = 1$ pour la positivité.",
+          "it": "Il prodotto di Cauchy di serie di potenze assolutamente convergenti fornisce $\\exp(x+y) = \\exp(x)\\exp(y)$; usa $\\exp(x) = \\exp(x/2)^2$ e $\\exp(x)\\exp(-x) = 1$ per la positività."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Die Potenzreihe $\\exp(z) = \\sum_{k=0}^{\\infty} \\frac{z^k}{k!}$ konvergiert absolut auf ganz $\\mathbb{C}$ ($\\rho = \\infty$ nach Prop. 6.3). Über das Cauchy-Produkt und den binomischen Lehrsatz folgt $\\exp(x + y) = \\exp(x)\\exp(y)$. Für jedes $x \\in \\mathbb{R}$ ergibt sich daraus $\\exp(x) = \\exp(x/2)^2 \\ge 0$ sowie $\\exp(x)\\exp(-x) = \\exp(0) = 1 \\neq 0$, also $\\exp(x) > 0$.",
+        "en": "**True.** The power series $\\exp(z) = \\sum_{k=0}^{\\infty} \\frac{z^k}{k!}$ converges absolutely on all of $\\mathbb{C}$ ($\\rho = \\infty$ by Prop. 6.3). Taking the Cauchy product and applying the binomial theorem yields $\\exp(x + y) = \\exp(x)\\exp(y)$. Consequently, for every $x \\in \\mathbb{R}$, $\\exp(x) = \\exp(x/2)^2 \\ge 0$ and $\\exp(x)\\exp(-x) = \\exp(0) = 1 \\neq 0$, so $\\exp(x) > 0$.",
+        "fr": "**Vrai.** La série entière $\\exp(z) = \\sum_{k=0}^{\\infty} \\frac{z^k}{k!}$ converge absolument sur $\\mathbb{C}$ ($\\rho = \\infty$ par la Prop. 6.3). Le produit de Cauchy et la formule du binôme donnent $\\exp(x + y) = \\exp(x)\\exp(y)$. Pour tout $x \\in \\mathbb{R}$, on en déduit $\\exp(x) = \\exp(x/2)^2 \\ge 0$ et $\\exp(x)\\exp(-x) = 1 \\neq 0$, donc $\\exp(x) > 0$.",
+        "it": "**Vero.** La serie di potenze $\\exp(z) = \\sum_{k=0}^{\\infty} \\frac{z^k}{k!}$ converge assolutamente su tutto $\\mathbb{C}$ ($\\rho = \\infty$ per la Prop. 6.3). Tramite il prodotto di Cauchy e il teorema binomiale segue $\\exp(x + y) = \\exp(x)\\exp(y)$. Per ogni $x \\in \\mathbb{R}$ ne deriva $\\exp(x) = \\exp(x/2)^2 \\ge 0$ nonché $\\exp(x)\\exp(-x) = \\exp(0) = 1 \\neq 0$, quindi $\\exp(x) > 0$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Complex.Log\n\ntheorem ana_ex_6_5 :\n    (∀ x y : ℝ, Real.exp (x + y) = Real.exp x * Real.exp y) ∧\n    (∀ x : ℝ, 0 < Real.exp x) :=\n  ⟨Real.exp_add, Real.exp_pos⟩",
+        "verifiedAt": "2026-11-25T00:37:58Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_6",
+      "stageId": "ana_stage_6",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_3"
+      ],
+      "title": {
+        "de": "Potenzreihe mit Konvergenzradius $\\rho = 0$",
+        "en": "Power Series with Radius of Convergence $\\rho = 0$",
+        "fr": "Série entière de rayon de convergence $\\rho = 0$",
+        "it": "Serie di potenze con raggio di convergenza $\\rho = 0$"
+      },
+      "prompt": {
+        "de": "Welchen Konvergenzradius $\\rho$ besitzt die Potenzreihe $$\\sum_{k=0}^{\\infty} k!\\, z^k?$$",
+        "en": "What is the radius of convergence $\\rho$ of the power series $$\\sum_{k=0}^{\\infty} k!\\, z^k?$$",
+        "fr": "Quel est le rayon de convergence $\\rho$ de la série entière $$\\sum_{k=0}^{\\infty} k!\\, z^k \\text{ ?}$$",
+        "it": "Quale raggio di convergenza $\\rho$ possiede la serie di potenze $$\\sum_{k=0}^{\\infty} k!\\, z^k?$$"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\rho = 0$ (konvergiert nur für $z = 0$ und divergiert für jedes $z \\neq 0$).",
+            "en": "$\\rho = 0$ (converges only at $z = 0$ and diverges for every $z \\neq 0$).",
+            "fr": "$\\rho = 0$ (converge uniquement pour $z = 0$ et diverge pour tout $z \\neq 0$).",
+            "it": "$\\rho = 0$ (converge solo per $z = 0$ e diverge per ogni $z \\neq 0$)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\rho = 1$",
+            "en": "$\\rho = 1$",
+            "fr": "$\\rho = 1$",
+            "it": "$\\rho = 1$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\rho = e$",
+            "en": "$\\rho = e$",
+            "fr": "$\\rho = e$",
+            "it": "$\\rho = e$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\rho = \\infty$",
+            "en": "$\\rho = \\infty$",
+            "fr": "$\\rho = \\infty$",
+            "it": "$\\rho = \\infty$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Berechne das Verhältnis $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ gemäss Prop. 6.3.",
+          "en": "Compute the ratio $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ using Prop. 6.3.",
+          "fr": "Calculez le quotient $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ d’après la Prop. 6.3.",
+          "it": "Calcola il rapporto $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ secondo la Prop. 6.3."
+        }
+      ],
+      "solution": {
+        "de": "Mit $a_k = k!$ gilt nach **Prop. 6.3** $$\\rho = \\lim_{k \\to \\infty} \\frac{|a_k|}{|a_{k+1}|} = \\lim_{k \\to \\infty} \\frac{k!}{(k+1)!} = \\lim_{k \\to \\infty} \\frac{1}{k+1} = 0.$$ Für $z = 0$ hat die Reihe nur den Summanden $0! \\cdot 0^0 = 1$ und konvergiert; für jedes $z \\neq 0$ wächst $|k!\\, z^k|$ ab $k \\ge 1/|z|$ monoton und bildet keine Nullfolge, sodass die Reihe divergiert.",
+        "en": "With $a_k = k!$, **Prop. 6.3** gives $$\\rho = \\lim_{k \\to \\infty} \\frac{|a_k|}{|a_{k+1}|} = \\lim_{k \\to \\infty} \\frac{1}{k+1} = 0.$$ At $z = 0$ the series reduces to $1$ and converges; for every $z \\neq 0$, $|k!\\, z^k|$ is non-decreasing for $k \\ge 1/|z|$ and fails to tend to $0$, so the series diverges.",
+        "fr": "Avec $a_k = k!$, la **Prop. 6.3** donne $\\rho = \\lim_{k \\to \\infty} \\frac{k!}{(k+1)!} = \\lim_{k \\to \\infty} \\frac{1}{k+1} = 0$. Pour $z = 0$ la série vaut $1$ et converge ; pour tout $z \\neq 0$, $|k!\\, z^k|$ ne tend pas vers $0$, donc la série diverge.",
+        "it": "Con $a_k = k!$, per la **Prop. 6.3** si ha $$\\rho = \\lim_{k \\to \\infty} \\frac{|a_k|}{|a_{k+1}|} = \\lim_{k \\to \\infty} \\frac{k!}{(k+1)!} = \\lim_{k \\to \\infty} \\frac{1}{k+1} = 0.$$ Per $z = 0$ la serie ha solo il termine $0! \\cdot 0^0 = 1$ e converge; per ogni $z \\neq 0$, $|k!\\, z^k|$ cresce monotonicamente a partire da $k \\ge 1/|z|$ e non forma una successione infinitesima, per cui la serie diverge."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecificLimits.Normed\nimport Mathlib.Analysis.Complex.Basic\n\nopen Filter\n\ntheorem ana_ex_6_6 :\n    Summable (fun k : ℕ => ((k.factorial : ℕ) : ℂ) * (0 : ℂ) ^ k) ∧\n    (∀ z : ℂ, z ≠ 0 → ¬ Summable (fun k : ℕ => ((k.factorial : ℕ) : ℂ) * z ^ k)) := by\n  constructor\n  · refine summable_of_ne_finset_zero (s := {0}) ?_\n    intro k hk\n    simp only [Finset.mem_singleton] at hk\n    rw [zero_pow hk, mul_zero]\n  · intro z hz hsum\n    have hr_pos : 0 < ‖z‖ := norm_pos_iff.mpr hz\n    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ‖z‖)\n    have hNr : (1 : ℝ) ≤ ((N + 1 : ℕ) : ℝ) * ‖z‖ := by\n      have h1 : 1 < (N : ℝ) * ‖z‖ := (div_lt_iff₀ hr_pos).mp hN\n      have h2 : (N : ℝ) * ‖z‖ ≤ ((N + 1 : ℕ) : ℝ) * ‖z‖ := by\n        apply mul_le_mul_of_nonneg_right _ hr_pos.le\n        exact_mod_cast Nat.le_succ N\n      linarith\n    have hmono : ∀ m : ℕ, (N.factorial : ℝ) * ‖z‖ ^ N ≤\n        ((N + m).factorial : ℝ) * ‖z‖ ^ (N + m) := by\n      intro m\n      induction m with\n      | zero => simp\n      | succ m ih =>\n        have hstep : (1 : ℝ) ≤ ((N + m + 1 : ℕ) : ℝ) * ‖z‖ := by\n          have : ((N + 1 : ℕ) : ℝ) ≤ ((N + m + 1 : ℕ) : ℝ) := by\n            exact_mod_cast (by omega : N + 1 ≤ N + m + 1)\n          have := mul_le_mul_of_nonneg_right this hr_pos.le\n          linarith\n        have hpos_ih : 0 ≤ ((N + m).factorial : ℝ) * ‖z‖ ^ (N + m) := by positivity\n        have hfac : ((N + (m + 1)).factorial : ℝ) * ‖z‖ ^ (N + (m + 1)) =\n            (((N + m + 1 : ℕ) : ℝ) * ‖z‖) * (((N + m).factorial : ℝ) * ‖z‖ ^ (N + m)) := by\n          have h1 : N + (m + 1) = (N + m) + 1 := by omega\n          rw [h1, Nat.factorial_succ, pow_succ]\n          push_cast\n          ring\n        rw [hfac]\n        calc\n          (N.factorial : ℝ) * ‖z‖ ^ N\n              ≤ 1 * (((N + m).factorial : ℝ) * ‖z‖ ^ (N + m)) := by linarith\n          _ ≤ (((N + m + 1 : ℕ) : ℝ) * ‖z‖) * (((N + m).factorial : ℝ) * ‖z‖ ^ (N + m)) :=\n                mul_le_mul_of_nonneg_right hstep hpos_ih\n    have hc_pos : 0 < (N.factorial : ℝ) * ‖z‖ ^ N := by\n      have hfac_pos : (0 : ℝ) < N.factorial := Nat.cast_pos.mpr (Nat.factorial_pos N)\n      positivity\n    have htend : Tendsto (fun k : ℕ => ‖((k.factorial : ℕ) : ℂ) * z ^ k‖) atTop (nhds 0) := by\n      simpa using hsum.tendsto_atTop_zero.norm\n    have hev : ∀ᶠ k : ℕ in atTop, ‖((k.factorial : ℕ) : ℂ) * z ^ k‖ < (N.factorial : ℝ) * ‖z‖ ^ N :=\n      htend.eventually (gt_mem_nhds hc_pos)\n    obtain ⟨k, hk_ge, hk_lt⟩ := (eventually_ge_atTop N |>.and hev).exists\n    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk_ge\n    have hnorm : ‖(((N + m).factorial : ℕ) : ℂ) * z ^ (N + m)‖ =\n        ((N + m).factorial : ℝ) * ‖z‖ ^ (N + m) := by\n      rw [norm_mul, norm_pow, Complex.norm_natCast]\n    rw [hnorm] at hk_lt\n    linarith [hmono m]",
+        "verifiedAt": "2026-11-25T00:36:31Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_7",
+      "stageId": "ana_stage_6",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_5",
+        "ana_thm_6_6"
+      ],
+      "title": {
+        "de": "Pythagoras-Identität und elementare Sinus-Abschätzung",
+        "en": "Pythagorean Identity and Elementary Sine Bound",
+        "fr": "Identité de Pythagore et majoration élémentaire du sinus",
+        "it": "Identità pitagorica e stima elementare del seno"
+      },
+      "prompt": {
+        "de": "Zeige, dass für alle $x \\in \\mathbb{R}$ gilt: $$\\sin^2(x) + \\cos^2(x) = 1 \\qquad\\text{und}\\qquad |\\sin(x)| \\le |x|.$$",
+        "en": "Prove that for all $x \\in \\mathbb{R}$, $$\\sin^2(x) + \\cos^2(x) = 1 \\qquad\\text{and}\\qquad |\\sin(x)| \\le |x|.$$",
+        "fr": "Montrer que pour tout $x \\in \\mathbb{R}$, $$\\sin^2(x) + \\cos^2(x) = 1 \\qquad\\text{et}\\qquad |\\sin(x)| \\le |x|.$$",
+        "it": "Dimostra che per ogni $x \\in \\mathbb{R}$ vale: $$\\sin^2(x) + \\cos^2(x) = 1 \\qquad\\text{e}\\qquad |\\sin(x)| \\le |x|.$$"
+      },
+      "hints": [
+        {
+          "de": "Nutze für den ersten Teil $e^{ix} e^{-ix} = 1$ mit $e^{ix} = \\cos x + i\\sin x$. Für $|\\sin x| \\le |x|$ genügt wegen Symmetrie $x \\ge 0$; für $x \\ge 1$ ist $|\\sin x| \\le 1 \\le x$, und für $x \\in [0; 1]$ vergleiche man aufeinanderfolgende Paare der alternierenden Potenzreihe von $\\sin x$.",
+          "en": "For the first part, use $e^{ix} e^{-ix} = 1$ with $e^{ix} = \\cos x + i\\sin x$. For $|\\sin x| \\le |x|$, symmetry reduces to $x \\ge 0$; for $x \\ge 1$ note $|\\sin x| \\le 1 \\le x$, and for $x \\in [0; 1]$ pair terms in the alternating power series for $\\sin x$.",
+          "fr": "Pour la première identité, utilisez $e^{ix} e^{-ix} = 1$. Pour $|\\sin x| \\le |x|$, la parité ramène à $x \\ge 0$ : pour $x \\ge 1$, $|\\sin x| \\le 1 \\le x$, et pour $x \\in [0; 1]$, regroupez par paires les termes de la série alternée de $\\sin x$.",
+          "it": "Per la prima parte usa $e^{ix} e^{-ix} = 1$ con $e^{ix} = \\cos x + i\\sin x$. Per $|\\sin x| \\le |x|$, per simmetria è sufficiente considerare $x \\ge 0$; per $x \\ge 1$ si ha $|\\sin x| \\le 1 \\le x$, mentre per $x \\in [0; 1]$ si confrontino coppie consecutive della serie di potenze a segni alterni di $\\sin x$."
+        }
+      ],
+      "solution": {
+        "de": "**Teil 1:** Aus $e^{ix} = \\cos x + i\\sin x$ und $\\overline{e^{ix}} = e^{-ix}$ für $x \\in \\mathbb{R}$ folgt mit der Funktionalgleichung $$\\cos^2(x) + \\sin^2(x) = |e^{ix}|^2 = e^{ix} e^{-ix} = e^0 = 1.$$ **Teil 2:** Da beide Seiten gerade sind, genügt $x \\ge 0$. Für $x \\ge 1$ folgt aus Teil 1 sofort $|\\sin x| \\le 1 \\le x$. Für $x \\in [0; 1]$ ist $\\sin x = x - \\sum_{m=1}^{\\infty} \\left(\\frac{x^{4m-1}}{(4m-1)!} - \\frac{x^{4m+1}}{(4m+1)!}\\right) \\le x$, da jeder Klammerausdruck für $0 \\le x \\le 1$ nichtnegativ ist; ebenso zeigt Paarung ab dem ersten Term $\\sin x \\ge 0$, also $|\\sin x| = \\sin x \\le x = |x|$. $\\square$",
+        "en": "**Part 1:** Since $e^{ix} = \\cos x + i\\sin x$ and $\\overline{e^{ix}} = e^{-ix}$ for $x \\in \\mathbb{R}$, the functional equation gives $$\\cos^2(x) + \\sin^2(x) = |e^{ix}|^2 = e^{ix} e^{-ix} = e^0 = 1.$$ **Part 2:** By symmetry, assume $x \\ge 0$. If $x \\ge 1$, Part 1 immediately gives $|\\sin x| \\le 1 \\le x$. For $x \\in [0; 1]$, grouping consecutive terms in the alternating power series yields $0 \\le \\sin x \\le x$, hence $|\\sin x| \\le |x|$ for all $x \\in \\mathbb{R}$. $\\square$",
+        "fr": "**Partie 1 :** Comme $e^{ix} = \\cos x + i\\sin x$ et $\\overline{e^{ix}} = e^{-ix}$ pour $x \\in \\mathbb{R}$, on a $\\cos^2(x) + \\sin^2(x) = e^{ix} e^{-ix} = 1$. **Partie 2 :** Par parité, supposons $x \\ge 0$. Si $x \\ge 1$, alors $|\\sin x| \\le 1 \\le x$. Si $x \\in [0; 1]$, le regroupement par paires dans la série alternée de $\\sin x$ donne $0 \\le \\sin x \\le x$, d’où $|\\sin x| \\le |x|$ pour tout $x \\in \\mathbb{R}$. $\\square$",
+        "it": "**Parte 1:** Da $e^{ix} = \\cos x + i\\sin x$ e $\\overline{e^{ix}} = e^{-ix}$ per $x \\in \\mathbb{R}$, segue tramite l'equazione funzionale che $$\\cos^2(x) + \\sin^2(x) = |e^{ix}|^2 = e^{ix} e^{-ix} = e^0 = 1.$$ **Parte 2:** Poiché entrambi i membri sono pari, è sufficiente $x \\ge 0$. Per $x \\ge 1$ dalla Parte 1 segue subito $|\\sin x| \\le 1 \\le x$. Per $x \\in [0; 1]$ si ha $\\sin x = x - \\sum_{m=1}^{\\infty} \\left(\\frac{x^{4m-1}}{(4m-1)!} - \\frac{x^{4m+1}}{(4m+1)!}\\right) \\le x$, poiché ogni espressione tra parentesi è non negativa per $0 \\le x \\le 1$; analogamente, raggruppando a coppie a partire dal primo termine si ottiene $\\sin x \\ge 0$, dunque $|\\sin x| = \\sin x \\le x = |x|$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds\n\ntheorem ana_ex_6_7 :\n    (∀ x : ℝ, Real.sin x ^ 2 + Real.cos x ^ 2 = 1) ∧\n    (∀ x : ℝ, |Real.sin x| ≤ |x|) :=\n  ⟨Real.sin_sq_add_cos_sq, fun _ => Real.abs_sin_le_abs⟩",
+        "verifiedAt": "2026-11-25T00:38:18Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_8",
+      "stageId": "ana_stage_6",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_3"
+      ],
+      "title": {
+        "de": "Hyperbolische Grundidentität und Abschätzung $\\cosh(x) \\ge 1$",
+        "en": "Hyperbolic Identity and Lower Bound $\\cosh(x) \\ge 1$",
+        "fr": "Identité hyperbolique et minoration $\\cosh(x) \\ge 1$",
+        "it": "Identità iperbolica fondamentale e stima $\\cosh(x) \\ge 1$"
+      },
+      "prompt": {
+        "de": "Für $x \\in \\mathbb{R}$ seien die Hyperbelfunktionen definiert durch $$\\cosh(x) := \\frac{e^x + e^{-x}}{2} \\qquad\\text{und}\\qquad \\sinh(x) := \\frac{e^x - e^{-x}}{2}.$$ Beweise für alle $x \\in \\mathbb{R}$: (1) $\\cosh^2(x) - \\sinh^2(x) = 1$ und (2) $\\cosh(x) \\ge 1$.",
+        "en": "For $x \\in \\mathbb{R}$, define the hyperbolic functions by $$\\cosh(x) := \\frac{e^x + e^{-x}}{2} \\qquad\\text{and}\\qquad \\sinh(x) := \\frac{e^x - e^{-x}}{2}.$$ Prove for all $x \\in \\mathbb{R}$ that (1) $\\cosh^2(x) - \\sinh^2(x) = 1$ and (2) $\\cosh(x) \\ge 1$.",
+        "fr": "Pour $x \\in \\mathbb{R}$, on définit les fonctions hyperboliques par $$\\cosh(x) := \\frac{e^x + e^{-x}}{2} \\qquad\\text{et}\\qquad \\sinh(x) := \\frac{e^x - e^{-x}}{2}.$$ Montrer que pour tout $x \\in \\mathbb{R}$ : (1) $\\cosh^2(x) - \\sinh^2(x) = 1$ et (2) $\\cosh(x) \\ge 1$.",
+        "it": "Per $x \\in \\mathbb{R}$, siano definite le funzioni iperboliche tramite $$\\cosh(x) := \\frac{e^x + e^{-x}}{2} \\qquad\\text{e}\\qquad \\sinh(x) := \\frac{e^x - e^{-x}}{2}.$$ Dimostra che per ogni $x \\in \\mathbb{R}$: (1) $\\cosh^2(x) - \\sinh^2(x) = 1$ e (2) $\\cosh(x) \\ge 1$."
+      },
+      "hints": [
+        {
+          "de": "Schritt 1: Multipliziere $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ aus oder quadriere direkt und verwende die Funktionalgleichung $e^x e^{-x} = e^0 = 1$.",
+          "en": "Step 1: Factor $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ or expand the squares directly, then use the functional equation $e^x e^{-x} = e^0 = 1$.",
+          "fr": "Étape 1 : Factorisez $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ ou développez les carrés, puis utilisez $e^x e^{-x} = e^0 = 1$.",
+          "it": "Passo 1: Sviluppa $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ oppure eleva direttamente al quadrato e utilizza l'equazione funzionale $e^x e^{-x} = e^0 = 1$."
+        },
+        {
+          "de": "Schritt 2: Folgere aus (1) zunächst $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$ und begründe mithilfe von $e^x > 0$ und $e^{-x} > 0$, warum $\\cosh(x) > 0$ gilt.",
+          "en": "Step 2: Deduce $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$ from (1), and use $e^x > 0$ and $e^{-x} > 0$ to justify $\\cosh(x) > 0$.",
+          "fr": "Étape 2 : Déduisez de (1) que $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$, puis utilisez $e^x > 0$ et $e^{-x} > 0$ pour justifier $\\cosh(x) > 0$.",
+          "it": "Passo 2: Deduci dapprima da (1) che $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$ e giustifica, usando $e^x > 0$ e $e^{-x} > 0$, perché vale $\\cosh(x) > 0$."
+        }
+      ],
+      "solution": {
+        "de": "**1. Identität $\\cosh^2(x) - \\sinh^2(x) = 1$:** Nach der Potenzreihendefinition von $\\exp$ (**Satz 6.2**, **Prop. 6.3**) erfüllt die Exponentialfunktion die Funktionalgleichung $e^x e^{-x} = e^{x - x} = e^0 = 1$. Einsetzen liefert $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = \\frac{4\\, e^x e^{-x}}{4} = e^x e^{-x} = 1.$$ **2. Abschätzung $\\cosh(x) \\ge 1$:** Aus (1) folgt unmittelbar $$\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1.$$ Da $e^x > 0$ und $e^{-x} > 0$ für alle $x \\in \\mathbb{R}$, gilt ausserdem $\\cosh(x) = \\frac{e^x + e^{-x}}{2} > 0$. Wäre $\\cosh(x) < 1$, so wäre $\\cosh^2(x) < 1$ im Widerspruch zu $\\cosh^2(x) \\ge 1$. Somit gilt $\\cosh(x) \\ge 1$ für alle $x \\in \\mathbb{R}$. $\\square$",
+        "en": "**1. Identity $\\cosh^2(x) - \\sinh^2(x) = 1$:** From the power series definition of $\\exp$ (**Thm. 6.2**, **Prop. 6.3**), the exponential satisfies $e^x e^{-x} = e^{x - x} = e^0 = 1$. Substituting into the definitions gives $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = \\frac{4\\, e^x e^{-x}}{4} = e^x e^{-x} = 1.$$ **2. Bound $\\cosh(x) \\ge 1$:** From (1) we immediately obtain $$\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1.$$ Since $e^x > 0$ and $e^{-x} > 0$ for all $x \\in \\mathbb{R}$, we also have $\\cosh(x) = \\frac{e^x + e^{-x}}{2} > 0$. If $\\cosh(x) < 1$ held, then $\\cosh^2(x) < 1$, contradicting $\\cosh^2(x) \\ge 1$. Hence $\\cosh(x) \\ge 1$ for all $x \\in \\mathbb{R}$. $\\square$",
+        "fr": "**1. Identité $\\cosh^2(x) - \\sinh^2(x) = 1$ :** Par l’équation fonctionnelle de $\\exp$ (**Thm. 6.2**, **Prop. 6.3**), $e^x e^{-x} = e^0 = 1$. On obtient $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = e^x e^{-x} = 1.$$ **2. Minoration $\\cosh(x) \\ge 1$ :** D’après (1), $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$. Or $e^x > 0$ et $e^{-x} > 0$ impliquent $\\cosh(x) > 0$. Si $\\cosh(x) < 1$, alors $\\cosh^2(x) < 1$, contradiction. Donc $\\cosh(x) \\ge 1$ pour tout $x \\in \\mathbb{R}$. $\\square$",
+        "it": "**1. Identità $\\cosh^2(x) - \\sinh^2(x) = 1$:** Secondo la definizione di $\\exp$ tramite serie di potenze (**Teorema 6.2**, **Prop. 6.3**), la funzione esponenziale soddisfa l'equazione funzionale $e^x e^{-x} = e^{x - x} = e^0 = 1$. Sostituendo si ottiene $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = \\frac{4\\, e^x e^{-x}}{4} = e^x e^{-x} = 1.$$ **2. Stima $\\cosh(x) \\ge 1$:** Da (1) segue immediatamente $$\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1.$$ Poiché $e^x > 0$ e $e^{-x} > 0$ per ogni $x \\in \\mathbb{R}$, vale inoltre $\\cosh(x) = \\frac{e^x + e^{-x}}{2} > 0$. Se fosse $\\cosh(x) < 1$, si avrebbe $\\cosh^2(x) < 1$, in contraddizione con $\\cosh^2(x) \\ge 1$. Pertanto $\\cosh(x) \\ge 1$ per ogni $x \\in \\mathbb{R}$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\n\ntheorem ana_ex_6_8 :\n    (∀ x : ℝ, Real.cosh x ^ 2 - Real.sinh x ^ 2 = 1) ∧\n    (∀ x : ℝ, 1 ≤ Real.cosh x) := by\n  have hid : ∀ x : ℝ, Real.cosh x ^ 2 - Real.sinh x ^ 2 = 1 := by\n    intro x\n    rw [Real.cosh_eq, Real.sinh_eq]\n    have hmul : Real.exp x * Real.exp (-x) = 1 := by\n      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]\n    linear_combination hmul\n  refine ⟨hid, fun x => ?_⟩\n  have hsq : Real.cosh x ^ 2 = 1 + Real.sinh x ^ 2 := by linarith [hid x]\n  have hcosh_pos : 0 < Real.cosh x := Real.cosh_pos x\n  have h1 : 1 ≤ Real.cosh x ^ 2 := by nlinarith [sq_nonneg (Real.sinh x)]\n  nlinarith",
+        "verifiedAt": "2026-11-25T00:53:09Z"
+      }
+    },
+    {
+      "id": "ana_ex_6_9",
+      "stageId": "ana_stage_6",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_5_17"
+      ],
+      "title": {
+        "de": "Funktionalgleichung und Monotonie des Logarithmus",
+        "en": "Functional Equation and Monotonicity of the Logarithm",
+        "fr": "Équation fonctionnelle et monotonie du logarithme",
+        "it": "Equazione funzionale e monotonia del logaritmo"
+      },
+      "prompt": {
+        "de": "Der natürliche Logarithmus $\\log : (0; \\infty) \\to \\mathbb{R}$ sei als Umkehrfunktion der streng monoton wachsenden Bijektion $\\exp : \\mathbb{R} \\to (0; \\infty)$ definiert. Beweise für alle $x, y \\in (0; \\infty)$: (1) $\\log(x \\cdot y) = \\log x + \\log y$ und (2) $x \\le y \\implies \\log x \\le \\log y$.",
+        "en": "Let the natural logarithm $\\log : (0; \\infty) \\to \\mathbb{R}$ be defined as the inverse of the strictly increasing bijection $\\exp : \\mathbb{R} \\to (0; \\infty)$. Prove for all $x, y \\in (0; \\infty)$ that (1) $\\log(x \\cdot y) = \\log x + \\log y$ and (2) $x \\le y \\implies \\log x \\le \\log y$.",
+        "fr": "Soit le logarithme naturel $\\log : (0; \\infty) \\to \\mathbb{R}$ défini comme la réciproque de la bijection strictement croissante $\\exp : \\mathbb{R} \\to (0; \\infty)$. Montrer que pour tous $x, y \\in (0; \\infty)$ : (1) $\\log(x \\cdot y) = \\log x + \\log y$ et (2) $x \\le y \\implies \\log x \\le \\log y$.",
+        "it": "Sia il logaritmo naturale $\\log : (0; \\infty) \\to \\mathbb{R}$ definito come funzione inversa della biiezione strettamente crescente $\\exp : \\mathbb{R} \\to (0; \\infty)$. Dimostra che per ogni $x, y \\in (0; \\infty)$: (1) $\\log(x \\cdot y) = \\log x + \\log y$ e (2) $x \\le y \\implies \\log x \\le \\log y$."
+      },
+      "hints": [
+        {
+          "de": "Schritt 1: Setze $u := \\log x$ und $v := \\log y$ (also $e^u = x$ und $e^v = y$), wende die Funktionalgleichung von $\\exp$ auf $u + v$ an und nimm beidseitig $\\log$.",
+          "en": "Step 1: Set $u := \\log x$ and $v := \\log y$ (so $e^u = x$ and $e^v = y$), apply the functional equation of $\\exp$ to $u + v$, and apply $\\log$ to both sides.",
+          "fr": "Étape 1 : Posez $u := \\log x$ et $v := \\log y$ (donc $e^u = x$ et $e^v = y$), appliquez l’équation fonctionnelle de $\\exp$ à $u + v$, puis prenez $\\log$ des deux côtés.",
+          "it": "Passo 1: Poni $u := \\log x$ e $v := \\log y$ (dunque $e^u = x$ e $e^v = y$), applica l'equazione funzionale di $\\exp$ a $u + v$ e applica $\\log$ a entrambi i membri."
+        },
+        {
+          "de": "Schritt 2: Führe einen Widerspruchsbeweis: Wäre $\\log x > \\log y$, was liefert die strenge Monotonie von $\\exp$ für $x = \\exp(\\log x)$ und $y = \\exp(\\log y)$?",
+          "en": "Step 2: Argue by contradiction: if $\\log x > \\log y$, what does the strict monotonicity of $\\exp$ imply for $x = \\exp(\\log x)$ and $y = \\exp(\\log y)$?",
+          "fr": "Étape 2 : Raisonnez par l’absurde : si $\\log x > \\log y$, qu’implique la stricte croissance de $\\exp$ pour $x = \\exp(\\log x)$ et $y = \\exp(\\log y)$ ?",
+          "it": "Passo 2: Procedi per assurdo: se fosse $\\log x > \\log y$, cosa implica la stretta monotonia di $\\exp$ per $x = \\exp(\\log x)$ e $y = \\exp(\\log y)$?"
+        }
+      ],
+      "solution": {
+        "de": "**1. Funktionalgleichung $\\log(x \\cdot y) = \\log x + \\log y$:** Da $\\exp : \\mathbb{R} \\to (0; \\infty)$ bijektiv mit Umkehrfunktion $\\log$ ist (**Prop. 5.17**, **Satz 6.2**), existieren eindeutig $u := \\log x$ und $v := \\log y$ mit $\\exp(u) = x$ und $\\exp(v) = y$. Mit der Funktionalgleichung von $\\exp$ gilt $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ Anwendung von $\\log$ auf beiden Seiten liefert $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonie $x \\le y \\implies \\log x \\le \\log y$:** Angenommen, es wäre $\\log x > \\log y$. Da $\\exp$ auf $\\mathbb{R}$ streng monoton wachsend ist, folgte daraus $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ im Widerspruch zur Voraussetzung $x \\le y$. Also gilt $\\log x \\le \\log y$. $\\square$",
+        "en": "**1. Functional equation $\\log(x \\cdot y) = \\log x + \\log y$:** Since $\\exp : \\mathbb{R} \\to (0; \\infty)$ is a bijection with inverse $\\log$ (**Prop. 5.17**, **Thm. 6.2**), set $u := \\log x$ and $v := \\log y$, so $\\exp(u) = x$ and $\\exp(v) = y$. By the functional equation of $\\exp$, $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ Applying $\\log$ to both sides yields $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonicity $x \\le y \\implies \\log x \\le \\log y$:** Suppose for contradiction that $\\log x > \\log y$. Because $\\exp$ is strictly increasing on $\\mathbb{R}$, it follows that $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ contradicting $x \\le y$. Therefore $\\log x \\le \\log y$. $\\square$",
+        "fr": "**1. Équation fonctionnelle $\\log(x \\cdot y) = \\log x + \\log y$ :** Comme $\\exp : \\mathbb{R} \\to (0; \\infty)$ est bijective de réciproque $\\log$ (**Prop. 5.17**, **Thm. 6.2**), posons $u := \\log x$ et $v := \\log y$, de sorte que $\\exp(u) = x$ et $\\exp(v) = y$. Par l’équation fonctionnelle de $\\exp$, $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ En appliquant $\\log$, on obtient $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonie $x \\le y \\implies \\log x \\le \\log y$ :** Supposons par l’absurde que $\\log x > \\log y$. Par stricte croissance de $\\exp$, il vient $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ ce qui contredit $x \\le y$. Donc $\\log x \\le \\log y$. $\\square$",
+        "it": "**1. Equazione funzionale $\\log(x \\cdot y) = \\log x + \\log y$:** Poiché $\\exp : \\mathbb{R} \\to (0; \\infty)$ è biiettiva con funzione inversa $\\log$ (**Prop. 5.17**, **Teorema 6.2**), esistono unici $u := \\log x$ e $v := \\log y$ tali che $\\exp(u) = x$ e $\\exp(v) = y$. Per l'equazione funzionale di $\\exp$ si ha $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ Applicando $\\log$ a entrambi i membri si ottiene $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonia $x \\le y \\implies \\log x \\le \\log y$:** Supponiamo per assurdo che $\\log x > \\log y$. Poiché $\\exp$ è strettamente crescente su $\\mathbb{R}$, ne seguirebbe $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ in contraddizione con l'ipotesi $x \\le y$. Dunque vale $\\log x \\le \\log y$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Log.Basic\n\ntheorem ana_ex_6_9 (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :\n    Real.log (x * y) = Real.log x + Real.log y ∧\n    (x ≤ y → Real.log x ≤ Real.log y) := by\n  constructor\n  · exact Real.log_mul (ne_of_gt hx) (ne_of_gt hy)\n  · intro hxy\n    exact Real.log_le_log hx hxy",
+        "verifiedAt": "2026-11-25T00:53:32Z"
+      }
+    },
+    {
+      "id": "ana_gp_6_1",
+      "stageId": "ana_stage_6",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_6_1",
+        "ana_thm_unif_lim"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Stetigkeit von $\\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$",
+        "en": "Guided Proof: Continuity of $\\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$",
+        "fr": "Preuve guidée : Continuité de $\\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$",
+        "it": "Dimostrazione guidata: Continuità di $\\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$"
+      },
+      "prompt": {
+        "de": "Zeige schrittweise, dass $F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$ auf ganz $\\mathbb{R}$ wohldefiniert und stetig ist.",
+        "en": "Prove step by step that $F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$ is well-defined and continuous on all of $\\mathbb{R}$.",
+        "fr": "Démontrez que $F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$ est bien définie et continue sur tout $\\mathbb{R}$.",
+        "it": "Dimostra passo dopo passo che $F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$ è ben definita e continua su tutto $\\mathbb{R}$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle das Kriterium für gleichmässige Konvergenz von Funktionenreihen.",
+            "en": "Select the criterion for uniform convergence of function series.",
+            "fr": "Sélectionnez le critère de convergence uniforme des séries de fonctions.",
+            "it": "Scegli il criterio per la convergenza uniforme di serie di funzioni."
+          },
+          "poolCardIds": [
+            "ana_thm_6_1",
+            "ana_thm_6_3",
+            "ana_thm_6_4",
+            "ana_def_6_7"
+          ],
+          "requiredCardIds": [
+            "ana_thm_6_1"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze das Weierstrass'sche Majorantenkriterium für Funktionenreihen.",
+            "en": "Use the Weierstrass M-Test for function series.",
+            "fr": "Utilisons le critère M de Weierstrass.",
+            "it": "Usa il criterio di convergenza totale (M-test) di Weierstrass per le serie di funzioni."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Finde eine $x$-unabhängige Majorante $M_k$ für $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
+            "en": "Find an $x$-independent bound $M_k$ for $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
+            "fr": "Trouvez un majorant $M_k$ indépendant de $x$ pour $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
+            "it": "Trova una maggiorante $M_k$ indipendente da $x$ per $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$."
+          },
+          "template": {
+            "de": "Für alle $x \\in \\mathbb{R}$ gilt $|\\cos(kx)| \\le 1$ und $k^2 + x^2 \\ge k^2$, also $|f_k(x)| \\le$ {{b1}}, mit konvergenter Reihe $\\sum_{k=1}^\\infty M_k < \\infty$.",
+            "en": "For all $x \\in \\mathbb{R}$, $|\\cos(kx)| \\le 1$ and $k^2 + x^2 \\ge k^2$, so $|f_k(x)| \\le$ {{b1}}, with $\\sum_{k=1}^\\infty M_k < \\infty$.",
+            "fr": "Pour tout $x \\in \\mathbb{R}$, $|\\cos(kx)| \\le 1$ et $k^2 + x^2 \\ge k^2$, donc $|f_k(x)| \\le$ {{b1}}.",
+            "it": "Per ogni $x \\in \\mathbb{R}$ vale $|\\cos(kx)| \\le 1$ e $k^2 + x^2 \\ge k^2$, quindi $|f_k(x)| \\le$ {{b1}}, con serie convergente $\\sum_{k=1}^\\infty M_k < \\infty$."
+          },
+          "inputMode": "freeform",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "1/k^2",
+              "acceptedExpressions": [
+                "1/k^2",
+                "\\frac{1}{k^2}",
+                "(1)/(k^2)"
+              ],
+              "wrongFeedback": {
+                "de": "Da $x^2 \\ge 0$, lässt sich der Nenner nach unten durch $k^2$ abschätzen: $M_k = 1/k^2$.",
+                "en": "Since $x^2 \\ge 0$, bound the denominator below by $k^2$: $M_k = 1/k^2$.",
+                "fr": "Comme $x^2 \\ge 0$, on minore le dénominateur par $k^2$ : $M_k = 1/k^2$.",
+                "it": "Poiché $x^2 \\ge 0$, il denominatore si può minorare con $k^2$: $M_k = 1/k^2$."
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Für alle $x \\in \\mathbb{R}$ gilt $\\left|\\frac{\\cos(kx)}{k^2 + x^2}\\right| \\le \\frac{1}{k^2} =: M_k$, und $\\sum_{k=1}^\\infty \\frac{1}{k^2} < \\infty$.",
+            "en": "For all $x \\in \\mathbb{R}$, $|f_k(x)| \\le 1/k^2 =: M_k$ and $\\sum 1/k^2 < \\infty$.",
+            "fr": "Pour tout $x \\in \\mathbb{R}$, $|f_k(x)| \\le 1/k^2 =: M_k$ et $\\sum 1/k^2 < \\infty$.",
+            "it": "Per ogni $x \\in \\mathbb{R}$ vale $\\left|\\frac{\\cos(kx)}{k^2 + x^2}\\right| \\le \\frac{1}{k^2} =: M_k$, e $\\sum_{k=1}^\\infty \\frac{1}{k^2} < \\infty$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Warum ist die Grenzfunktion $F$ stetig auf $\\mathbb{R}$?",
+            "en": "Why is the limit function $F$ continuous on $\\mathbb{R}$?",
+            "fr": "Pourquoi la fonction limite $F$ est-elle continue sur $\\mathbb{R}$ ?",
+            "it": "Perché la funzione limite $F$ è continua su $\\mathbb{R}$?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Nach dem Weierstrass M-Test konvergiert die Reihe gleichmässig auf $\\mathbb{R}$, und der gleichmässige Grenzwert stetiger Partialsummen ist stetig.",
+                "en": "By the Weierstrass M-Test the series converges uniformly on $\\mathbb{R}$, and the uniform limit of continuous partial sums is continuous.",
+                "fr": "Par le test M de Weierstrass la série converge uniformément sur $\\mathbb{R}$, donc la somme de fonctions continues est continue.",
+                "it": "Per il criterio M di Weierstrass la serie converge uniformemente su $\\mathbb{R}$, e il limite uniforme di somme parziali continue è continuo."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil jede punktweise konvergente Reihe stetiger Funktionen stetig ist.",
+                "en": "Because every pointwise convergent series of continuous functions is continuous.",
+                "fr": "Car toute série simplement convergente de fonctions continues est continue.",
+                "it": "Perché ogni serie di funzioni continue convergente puntualmente è continua."
+              },
+              "feedback": {
+                "de": "Falsch! Punktweise Konvergenz genügt für Stetigkeit nicht — man braucht *gleichmässige* Konvergenz.",
+                "en": "False! Pointwise convergence is not enough — *uniform* convergence is essential.",
+                "fr": "Faux ! La convergence simple ne suffit pas, il faut la convergence *uniforme*.",
+                "it": "Falso! La convergenza puntuale non è sufficiente per la continuità — serve la convergenza *uniforme*."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Somit konvergiert die Reihe gleichmässig auf $\\mathbb{R}$; da alle Summanden stetig sind, ist $F$ stetig auf $\\mathbb{R}$.",
+            "en": "Hence the series converges uniformly on $\\mathbb{R}$, so $F$ is continuous on $\\mathbb{R}$.",
+            "fr": "La série converge donc uniformément sur $\\mathbb{R}$, d'où la continuité de $F$.",
+            "it": "Pertanto la serie converge uniformemente su $\\mathbb{R}$; poiché tutti gli addendi sono continui, $F$ è continua su $\\mathbb{R}$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Schätze $|\\cos(kx)| \\le 1$ und $k^2 + x^2 \\ge k^2$ ab.",
+          "en": "Bound $|\\cos(kx)| \\le 1$ and $k^2 + x^2 \\ge k^2$.",
+          "fr": "Majorez $|\\cos(kx)| \\le 1$ et minorez $k^2 + x^2 \\ge k^2$.",
+          "it": "Stima $|\\cos(kx)| \\le 1$ e $k^2 + x^2 \\ge k^2$."
+        }
+      ],
+      "solution": {
+        "de": "Es gilt $|f_k(x)| \\le 1/k^2$ für alle $x \\in \\mathbb{R}$. Da $\\sum 1/k^2 < \\infty$, liefert der Weierstrass M-Test gleichmässige Konvergenz und somit Stetigkeit von $F$.",
+        "en": "$|f_k(x)| \\le 1/k^2$ on $\\mathbb{R}$ with $\\sum 1/k^2 < \\infty$, so Weierstrass M-Test gives uniform convergence and continuity of $F$.",
+        "fr": "$|f_k(x)| \\le 1/k^2$ sur $\\mathbb{R}$ avec $\\sum 1/k^2 < \\infty$, donc convergence uniforme et continuité de $F$.",
+        "it": "Vale $|f_k(x)| \\le 1/k^2$ per ogni $x \\in \\mathbb{R}$. Poiché $\\sum 1/k^2 < \\infty$, il criterio M di Weierstrass fornisce la convergenza uniforme e quindi la continuità di $F$."
+      }
+    },
+    {
+      "id": "ana_gp_6_2",
+      "stageId": "ana_stage_6",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_6"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Logarithmusgesetz $\\log(xy) = \\log x + \\log y$",
+        "en": "Guided Proof: Logarithm Law $\\log(xy) = \\log x + \\log y$",
+        "fr": "Preuve guidée : Loi du logarithme $\\log(xy) = \\log x + \\log y$",
+        "it": "Dimostrazione guidata: Proprietà del logaritmo $\\log(xy) = \\log x + \\log y$"
+      },
+      "prompt": {
+        "de": "Sei $\\log : (0; \\infty) \\to \\mathbb{R}$ die Umkehrfunktion von $\\exp : \\mathbb{R} \\to (0; \\infty)$. Beweise $\\log(xy) = \\log x + \\log y$ für alle $x, y > 0$.",
+        "en": "Let $\\log : (0; \\infty) \\to \\mathbb{R}$ be the inverse of $\\exp : \\mathbb{R} \\to (0; \\infty)$. Prove $\\log(xy) = \\log x + \\log y$ for all $x, y > 0$.",
+        "fr": "Soit $\\log : (0; \\infty) \\to \\mathbb{R}$ la réciproque de $\\exp$. Démontrez $\\log(xy) = \\log x + \\log y$ pour tous $x, y > 0$.",
+        "it": "Sia $\\log : (0; \\infty) \\to \\mathbb{R}$ la funzione inversa di $\\exp : \\mathbb{R} \\to (0; \\infty)$. Dimostra $\\log(xy) = \\log x + \\log y$ per ogni $x, y > 0$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Baustein zur Exponentialfunktion / Potenzreihe.",
+            "en": "Select the building block for the exponential power series.",
+            "fr": "Sélectionnez la brique sur la série entière exponentielle.",
+            "it": "Scegli l'elemento relativo alla funzione esponenziale / serie di potenze."
+          },
+          "poolCardIds": [
+            "ana_thm_pow_series",
+            "ana_thm_6_4",
+            "ana_thm_6_5",
+            "ana_def_6_7"
+          ],
+          "requiredCardIds": [
+            "ana_thm_pow_series"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze die Funktionalgleichung $\\exp(u + v) = \\exp(u)\\exp(v)$ und die Bijektivität von $\\exp : \\mathbb{R} \\to (0; \\infty)$.",
+            "en": "Use $\\exp(u + v) = \\exp(u)\\exp(v)$ and bijectivity of $\\exp : \\mathbb{R} \\to (0; \\infty)$.",
+            "fr": "Utilisons $\\exp(u+v) = \\exp(u)\\exp(v)$ et la bijectivité de $\\exp$.",
+            "it": "Usa l'equazione funzionale $\\exp(u + v) = \\exp(u)\\exp(v)$ e la biiettività di $\\exp : \\mathbb{R} \\to (0; \\infty)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Übersetze $x, y > 0$ über die Umkehrfunktion $\\log$ in Exponentialdarstellungen.",
+            "en": "Rewrite $x, y > 0$ in exponential form using the inverse $\\log$.",
+            "fr": "Réécrivez $x, y > 0$ sous forme exponentielle via $\\log$.",
+            "it": "Esprimi $x, y > 0$ in forma esponenziale tramite la funzione inversa $\\log$."
+          },
+          "template": {
+            "de": "Setze $u =$ {{b1}} und $v =$ {{b2}}. Nach Definition der Umkehrfunktion gilt $x = e^u$ und $y = e^v$.",
+            "en": "Set $u =$ {{b1}} and $v =$ {{b2}}. By definition of the inverse, $x = e^u$ and $y = e^v$.",
+            "fr": "Posons $u =$ {{b1}} et $v =$ {{b2}}. Alors $x = e^u$ et $y = e^v$.",
+            "it": "Poni $u =$ {{b1}} e $v =$ {{b2}}. Per definizione di funzione inversa vale $x = e^u$ e $y = e^v$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "u",
+              "acceptedTokenIds": [
+                "t_lx"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "v",
+              "acceptedTokenIds": [
+                "t_ly"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_lx",
+              "label": {
+                "de": "$\\log x$",
+                "en": "$\\log x$",
+                "fr": "$\\log x$",
+                "it": "$\\log x$"
+              }
+            },
+            {
+              "id": "t_ly",
+              "label": {
+                "de": "$\\log y$",
+                "en": "$\\log y$",
+                "fr": "$\\log y$",
+                "it": "$\\log y$"
+              }
+            },
+            {
+              "id": "t_ex",
+              "label": {
+                "de": "$e^x$",
+                "en": "$e^x$",
+                "fr": "$e^x$",
+                "it": "$e^x$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Setze $u = \\log x$ und $v = \\log y$, sodass $e^u = x$ und $e^v = y$.",
+            "en": "Set $u = \\log x$ and $v = \\log y$, so $e^u = x$ and $e^v = y$.",
+            "fr": "Posons $u = \\log x$ et $v = \\log y$, d'où $e^u = x$ et $e^v = y$.",
+            "it": "Poni $u = \\log x$ e $v = \\log y$, cosicché $e^u = x$ e $e^v = y$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "adapt_step",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Berechne $xy$ mithilfe von $e^u e^v = e^{u+v}$ und wende $\\log$ auf beide Seiten an.",
+            "en": "Compute $xy$ via $e^u e^v = e^{u+v}$ and apply $\\log$ to both sides.",
+            "fr": "Calculez $xy$ via $e^u e^v = e^{u+v}$ et appliquez $\\log$ aux deux membres.",
+            "it": "Calcola $xy$ utilizzando $e^u e^v = e^{u+v}$ e applica $\\log$ a entrambi i membri."
+          },
+          "checklist": [
+            {
+              "de": "Du schreibst $xy = e^u e^v = e^{u+v}$.",
+              "en": "You write $xy = e^u e^v = e^{u+v}$.",
+              "fr": "Vous écrivez $xy = e^u e^v = e^{u+v}$.",
+              "it": "Scrivi $xy = e^u e^v = e^{u+v}$."
+            },
+            {
+              "de": "Du wendest $\\log$ an und nutzt $\\log(e^{u+v}) = u + v = \\log x + \\log y$.",
+              "en": "You apply $\\log$ and use $\\log(e^{u+v}) = u + v = \\log x + \\log y$.",
+              "fr": "Vous appliquez $\\log$ pour obtenir $\\log(xy) = u + v = \\log x + \\log y$.",
+              "it": "Applichi $\\log$ e utilizzi $\\log(e^{u+v}) = u + v = \\log x + \\log y$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es folgt $xy = e^u e^v = e^{u+v}$, und Anwenden von $\\log$ liefert $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$.",
+            "en": "Hence $xy = e^u e^v = e^{u+v}$, so $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$.",
+            "fr": "D'où $xy = e^{u+v}$ et $\\log(xy) = u + v = \\log x + \\log y$.",
+            "it": "Ne segue $xy = e^u e^v = e^{u+v}$, e applicando $\\log$ si ottiene $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Schreibe $x = e^{\\log x}$ und $y = e^{\\log y}$.",
+          "en": "Write $x = e^{\\log x}$ and $y = e^{\\log y}$.",
+          "fr": "Écrivez $x = e^{\\log x}$ et $y = e^{\\log y}$.",
+          "it": "Scrivi $x = e^{\\log x}$ e $y = e^{\\log y}$."
+        }
+      ],
+      "solution": {
+        "de": "Mit $x = e^{\\log x}$ und $y = e^{\\log y}$ folgt $xy = e^{\\log x + \\log y}$, also $\\log(xy) = \\log x + \\log y$.",
+        "en": "With $x = e^{\\log x}$ and $y = e^{\\log y}$, $xy = e^{\\log x + \\log y}$, hence $\\log(xy) = \\log x + \\log y$.",
+        "fr": "Avec $x = e^{\\log x}$ et $y = e^{\\log y}$, $xy = e^{\\log x + \\log y}$, donc $\\log(xy) = \\log x + \\log y$.",
+        "it": "Con $x = e^{\\log x}$ e $y = e^{\\log y}$ segue $xy = e^{\\log x + \\log y}$, quindi $\\log(xy) = \\log x + \\log y$."
+      }
+    },
+    {
+      "id": "ana_gp_6_3",
+      "stageId": "ana_stage_6",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_4_11",
+        "ana_thm_4_15"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Konvergenzbereich von $\\sum_{n=1}^\\infty \\frac{x^n}{n}$",
+        "en": "Guided Proof: Domain of Convergence of $\\sum_{n=1}^\\infty \\frac{x^n}{n}$",
+        "fr": "Preuve guidée : domaine de convergence de $\\sum_{n=1}^\\infty \\frac{x^n}{n}$",
+        "it": "Dimostrazione guidata: insieme di convergenza di $\\sum_{n=1}^\\infty \\frac{x^n}{n}$"
+      },
+      "prompt": {
+        "de": "Bestimme schrittweise den Konvergenzradius $\\rho$ von $\\sum_{n=1}^\\infty \\frac{x^n}{n}$ und untersuche beide Randpunkte $x = \\pm \\rho$.",
+        "en": "Determine step by step the radius of convergence $\\rho$ of $\\sum_{n=1}^\\infty \\frac{x^n}{n}$ and examine both endpoints $x = \\pm \\rho$.",
+        "fr": "Déterminez étape par étape le rayon de convergence $\\rho$ de $\\sum_{n=1}^\\infty \\frac{x^n}{n}$ et étudiez les deux extrémités $x = \\pm \\rho$.",
+        "it": "Determina passo dopo passo il raggio di convergenza $\\rho$ di $\\sum_{n=1}^\\infty \\frac{x^n}{n}$ e studia entrambi gli estremi $x = \\pm \\rho$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die Potenzreihen-Theorie und das Kriterium für den alternierenden Randpunkt.",
+            "en": "Select the power series theory and the criterion for the alternating endpoint.",
+            "fr": "Choisissez la théorie des séries entières et le critère pour l'extrémité alternée.",
+            "it": "Scegli la teoria delle serie di potenze e il criterio per l'estremo a segni alterni."
+          },
+          "poolCardIds": [
+            "ana_thm_pow_series",
+            "ana_thm_4_15",
+            "ana_thm_6_4",
+            "ana_thm_6_6"
+          ],
+          "requiredCardIds": [
+            "ana_thm_pow_series",
+            "ana_thm_4_15"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir bestimmen $\\rho$ mittels Potenzreihen-Formel und testen die Randpunkte (u. a. mit dem Leibniz-Kriterium).",
+            "en": "We determine $\\rho$ using the power series formula and test the endpoints (including with the Leibniz criterion).",
+            "fr": "Nous déterminons $\\rho$ à l'aide de la formule des séries entières et testons les extrémités (notamment avec le critère de Leibniz).",
+            "it": "Determiniamo $\\rho$ mediante la formula per le serie di potenze e verifichiamo gli estremi (tra l'altro con il criterio di Leibniz)."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Bestimme $\\rho$ über $\\sqrt[n]{1/n} \\to 1$ und werte die Reihe an den Rändern $x = 1$ und $x = -1$ aus.",
+            "en": "Determine $\\rho$ via $\\sqrt[n]{1/n} \\to 1$ and evaluate the series at the endpoints $x = 1$ and $x = -1$.",
+            "fr": "Déterminez $\\rho$ à l'aide de $\\sqrt[n]{1/n} \\to 1$ et évaluez la série aux bornes $x = 1$ et $x = -1$.",
+            "it": "Determina $\\rho$ tramite $\\sqrt[n]{1/n} \\to 1$ e valuta la serie agli estremi $x = 1$ e $x = -1$."
+          },
+          "template": {
+            "de": "Es gilt $\\rho = \\left(\\limsup_{n\\to\\infty} \\sqrt[n]{1/n}\\right)^{-1} =$ {{b1}}. Für $x = 1$ entsteht die harmonische Reihe $\\sum \\frac{1}{n}$ (divergent), für $x = -1$ die Reihe $\\sum \\frac{(-1)^n}{n}$ ({{b2}}).",
+            "en": "We have $\\rho = \\left(\\limsup_{n\\to\\infty} \\sqrt[n]{1/n}\\right)^{-1} =$ {{b1}}. For $x = 1$, we obtain the harmonic series $\\sum \\frac{1}{n}$ (divergent), and for $x = -1$, the series $\\sum \\frac{(-1)^n}{n}$ ({{b2}}).",
+            "fr": "On a $\\rho = \\left(\\limsup_{n\\to\\infty} \\sqrt[n]{1/n}\\right)^{-1} =$ {{b1}}. Pour $x = 1$, on obtient la série harmonique $\\sum \\frac{1}{n}$ (divergente), et pour $x = -1$, la série $\\sum \\frac{(-1)^n}{n}$ ({{b2}}).",
+            "it": "Vale $\\rho = \\left(\\limsup_{n\\to\\infty} \\sqrt[n]{1/n}\\right)^{-1} =$ {{b1}}. Per $x = 1$ si ottiene la serie armonica $\\sum \\frac{1}{n}$ (divergente), per $x = -1$ la serie $\\sum \\frac{(-1)^n}{n}$ ({{b2}})."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$1$",
+                "en": "$1$",
+                "fr": "$1$",
+                "it": "$1$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "konvergent nach Leibniz",
+                "en": "convergent by Leibniz",
+                "fr": "convergente d'après Leibniz",
+                "it": "convergente per il criterio di Leibniz"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "divergent",
+                "en": "divergent",
+                "fr": "divergente",
+                "it": "divergente"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$\\infty$",
+                "en": "$\\infty$",
+                "fr": "$\\infty$",
+                "it": "$\\infty$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es ist $\\rho = 1$; bei $x = 1$ divergiert $\\sum 1/n$, bei $x = -1$ konvergiert $\\sum (-1)^n/n$ nach Leibniz.",
+            "en": "We have $\\rho = 1$; at $x = 1$, $\\sum 1/n$ diverges, and at $x = -1$, $\\sum (-1)^n/n$ converges by the Leibniz criterion.",
+            "fr": "On a $\\rho = 1$ ; en $x = 1$, $\\sum 1/n$ diverge, et en $x = -1$, $\\sum (-1)^n/n$ converge d'après le critère de Leibniz.",
+            "it": "Si ha $\\rho = 1$; per $x = 1$ la serie $\\sum 1/n$ diverge, mentre per $x = -1$ la serie $\\sum (-1)^n/n$ converge per il criterio di Leibniz."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie lautet damit die exakte Menge aller $x \\in \\mathbb{R}$, für die die Reihe konvergiert?",
+            "en": "What is therefore the exact set of all $x \\in \\mathbb{R}$ for which the series converges?",
+            "fr": "Quel est alors l'ensemble exact de tous les $x \\in \\mathbb{R}$ pour lesquels la série converge ?",
+            "it": "Qual è dunque l'insieme esatto di tutti gli $x \\in \\mathbb{R}$ per i quali la serie converge?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "$[-1; 1)$",
+                "en": "$[-1; 1)$",
+                "fr": "$[-1; 1)$",
+                "it": "$[-1; 1)$"
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "$(-1; 1)$",
+                "en": "$(-1; 1)$",
+                "fr": "$(-1; 1)$",
+                "it": "$(-1; 1)$"
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "$[-1; 1]$",
+                "en": "$[-1; 1]$",
+                "fr": "$[-1; 1]$",
+                "it": "$[-1; 1]$"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Der exakte reelle Konvergenzbereich ist somit das halboffene Intervall $[-1; 1)$.",
+            "en": "The exact real domain of convergence is therefore the half-open interval $[-1; 1)$.",
+            "fr": "Le domaine de convergence réel exact est donc l'intervalle semi-ouvert $[-1; 1)$.",
+            "it": "L'insieme di convergenza reale esatto è quindi l'intervallo semiaperto $[-1; 1)$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Nutze $\\sqrt[n]{n} \\to 1$ für $\\rho$ und prüfe $x = 1$ sowie $x = -1$ separat.",
+          "en": "Use $\\sqrt[n]{n} \\to 1$ for $\\rho$ and check $x = 1$ as well as $x = -1$ separately.",
+          "fr": "Utilisez $\\sqrt[n]{n} \\to 1$ pour $\\rho$ et vérifiez séparément $x = 1$ ainsi que $x = -1$.",
+          "it": "Usa $\\sqrt[n]{n} \\to 1$ per $\\rho$ e verifica separatamente $x = 1$ e $x = -1$."
+        }
+      ],
+      "solution": {
+        "de": "Aus $\\sqrt[n]{1/n} \\to 1$ folgt $\\rho = 1$. Für $x=1$ divergiert $\\sum 1/n$; für $x=-1$ konvergiert $\\sum (-1)^n/n$ nach dem Leibniz-Kriterium. Der Konvergenzbereich ist $[-1; 1)$.",
+        "en": "From $\\sqrt[n]{1/n} \\to 1$ it follows that $\\rho = 1$. For $x=1$, $\\sum 1/n$ diverges; for $x=-1$, $\\sum (-1)^n/n$ converges by the Leibniz criterion. The domain of convergence is $[-1; 1)$.",
+        "fr": "De $\\sqrt[n]{1/n} \\to 1$, il découle que $\\rho = 1$. Pour $x=1$, $\\sum 1/n$ diverge ; pour $x=-1$, $\\sum (-1)^n/n$ converge d'après le critère de Leibniz. Le domaine de convergence est $[-1; 1)$.",
+        "it": "Da $\\sqrt[n]{1/n} \\to 1$ segue $\\rho = 1$. Per $x=1$ diverge $\\sum 1/n$; per $x=-1$ converge $\\sum (-1)^n/n$ per il criterio di Leibniz. L'insieme di convergenza è $[-1; 1)$."
+      }
+    },
+    {
+      "id": "ana_ex_6_triage",
+      "stageId": "ana_stage_6",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_pow_series",
+        "ana_thm_6_3"
+      ],
+      "title": {
+        "de": "Prüfungs-Triage: Konvergenzradius einer Lückenreihe",
+        "en": "Exam Triage: Radius of Convergence of a Lacunary Series",
+        "fr": "Tri d'examen : rayon de convergence d'une série lacunaire",
+        "it": "Triage d'esame: raggio di convergenza di una serie lacunare"
+      },
+      "prompt": {
+        "de": "Welchen Konvergenzradius $\\rho$ besitzt die Potenzreihe $\\sum_{k=0}^\\infty 4^k x^{2k}$?",
+        "en": "What is the radius of convergence $\\rho$ of the power series $\\sum_{k=0}^\\infty 4^k x^{2k}$?",
+        "fr": "Quel est le rayon de convergence $\\rho$ de la série entière $\\sum_{k=0}^\\infty 4^k x^{2k}$ ?",
+        "it": "Qual è il raggio di convergenza $\\rho$ della serie di potenze $\\sum_{k=0}^\\infty 4^k x^{2k}$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\rho = \\frac{1}{2}$ (geometrische Reihe $\\sum (4x^2)^k$ konvergiert g.d.w. $4|x|^2 < 1 \\iff |x| < \\frac{1}{2}$)",
+            "en": "$\\rho = \\frac{1}{2}$ (geometric series $\\sum (4x^2)^k$ converges iff $4|x|^2 < 1 \\iff |x| < \\frac{1}{2}$)",
+            "fr": "$\\rho = \\frac{1}{2}$ (la série géométrique $\\sum (4x^2)^k$ converge ssi $4|x|^2 < 1 \\iff |x| < \\frac{1}{2}$)",
+            "it": "$\\rho = \\frac{1}{2}$ (la serie geometrica $\\sum (4x^2)^k$ converge sse $4|x|^2 < 1 \\iff |x| < \\frac{1}{2}$)"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\rho = \\frac{1}{4}$",
+            "en": "$\\rho = \\frac{1}{4}$",
+            "fr": "$\\rho = \\frac{1}{4}$",
+            "it": "$\\rho = \\frac{1}{4}$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\rho = 2$",
+            "en": "$\\rho = 2$",
+            "fr": "$\\rho = 2$",
+            "it": "$\\rho = 2$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\rho = 0$",
+            "en": "$\\rho = 0$",
+            "fr": "$\\rho = 0$",
+            "it": "$\\rho = 0$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Achtung auf den Exponenten $2k$! Setze $a_{2k} = 4^k$ und berechne $\\sqrt[2k]{4^k}$.",
+          "en": "Pay attention to the exponent $2k$! Set $a_{2k} = 4^k$ and compute $\\sqrt[2k]{4^k}$.",
+          "fr": "Attention à l'exposant $2k$ ! Posez $a_{2k} = 4^k$ et calculez $\\sqrt[2k]{4^k}$.",
+          "it": "Attenzione all'esponente $2k$! Poni $a_{2k} = 4^k$ e calcola $\\sqrt[2k]{4^k}$."
+        }
+      ],
+      "solution": {
+        "de": "Für $n = 2k$ ist $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (und für ungerades $n$ ist $a_n = 0$), also $\\limsup \\sqrt[n]{|a_n|} = 2$ und $\\rho = \\frac{1}{2}$.",
+        "en": "For $n = 2k$, we have $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (and for odd $n$, $a_n = 0$), so $\\limsup \\sqrt[n]{|a_n|} = 2$ and $\\rho = \\frac{1}{2}$.",
+        "fr": "Pour $n = 2k$, on a $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (et pour $n$ impair, $a_n = 0$), donc $\\limsup \\sqrt[n]{|a_n|} = 2$ et $\\rho = \\frac{1}{2}$.",
+        "it": "Per $n = 2k$ si ha $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (e per $n$ dispari si ha $a_n = 0$), quindi $\\limsup \\sqrt[n]{|a_n|} = 2$ e $\\rho = \\frac{1}{2}$."
+      }
+    }
+  ]
+}

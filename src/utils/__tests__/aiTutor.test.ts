@@ -1,0 +1,270 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { CourseData, PracticeExercise } from '../../types';
+import {
+  MAX_MESSAGES_PER_THREAD,
+  MAX_STORED_THREADS,
+  THREAD_TTL_MS,
+  buildTutorSystemPrompt,
+  clearAllTutorThreads,
+  clearCourseTutorThreads,
+  computePrerequisiteDiagnostics,
+  createChatMessage,
+  extractSseDelta,
+  getTutorThreadKey,
+  loadTutorThread,
+  loadTutorThreads,
+  parseDataUrl,
+  saveTutorThread
+} from '../aiTutor';
+import { normalizeLatexDelimiters, renderRichMathHtml } from '../math';
+
+function createMockLocalStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (key: string) => (store.has(key) ? store.get(key)! : null),
+    setItem: (key: string, value: string) => {
+      store.set(key, String(value));
+    },
+    removeItem: (key: string) => {
+      store.delete(key);
+    },
+    clear: () => {
+      store.clear();
+    }
+  };
+}
+
+function makeMinimalCourse(): CourseData {
+  const ex1: PracticeExercise = {
+    id: 'ex_limit',
+    stageId: 'ch1',
+    difficulty: 'standard',
+    kind: 'self_check',
+    relatedCardIds: ['c_limit'],
+    title: { de: 'Grenzwertbeweis', en: 'Limit Proof' },
+    prompt: { de: 'Zeige lim a_n = 0.', en: 'Show lim a_n = 0.' },
+    hints: [],
+    solution: { de: 'Wähle N > 1/eps.', en: 'Pick N > 1/eps.' }
+  };
+  return {
+    courseId: 'test_course',
+    defaultLocale: 'en',
+    shortLabel: { de: 'Test', en: 'Test' },
+    title: { de: 'Test Analysis', en: 'Test Analysis' },
+    subtitle: { de: 'Sub', en: 'Sub' },
+    chapters: [{ key: 'ch1', label: { de: 'Kap 1', en: 'Ch 1' } }],
+    chapterStages: [
+      {
+        id: 'ch1',
+        key: 'ch1',
+        chapterPrefixes: ['1'],
+        shortTitle: { de: 'Kap 1', en: 'Ch 1' },
+        label: { de: 'Kapitel 1', en: 'Chapter 1' },
+        starterCardIds: ['c_axiom', 'c_arch'],
+        theoremIds: ['c_limit']
+      }
+    ],
+    cards: [
+      {
+        id: 'c_axiom',
+        chapterRef: '1.1',
+        category: 'axiom',
+        isStarter: true,
+        text: { de: { title: 'Supremum', shortDesc: 'S', intuition: 'I' }, en: { title: 'Supremum', shortDesc: 'S', intuition: 'I' } }
+      },
+      {
+        id: 'c_arch',
+        chapterRef: '1.2',
+        category: 'theorem',
+        isStarter: true,
+        text: { de: { title: 'Archimedes', shortDesc: 'S', intuition: 'I' }, en: { title: 'Archimedean Property', shortDesc: 'S', intuition: 'I' } }
+      },
+      {
+        id: 'c_limit',
+        chapterRef: '1.3',
+        category: 'theorem',
+        isStarter: false,
+        text: { de: { title: 'Grenzwert', shortDesc: 'S', intuition: 'I' }, en: { title: 'Sequence Limit', shortDesc: 'S', intuition: 'I' } }
+      }
+    ],
+    recipes: [
+      {
+        id: 'r1',
+        inputs: ['c_axiom', 'c_arch'],
+        outputCardId: 'c_limit',
+        reactionExplanation: { de: 'E', en: 'E' }
+      }
+    ],
+    nearMisses: [],
+    bosses: [],
+    exercises: [ex1]
+  };
+}
+
+describe('aiTutor multimodal & SSE helpers', () => {
+  it('parses valid base64 PNG and JPEG data URLs', () => {
+    expect(parseDataUrl('data:image/png;base64,iVBORw0KGgo=')).toEqual({
+      mimeType: 'image/png',
+      base64: 'iVBORw0KGgo='
+    });
+    expect(parseDataUrl('data:image/jpeg;base64,/9j/4AAQ')).toEqual({
+      mimeType: 'image/jpeg',
+      base64: '/9j/4AAQ'
+    });
+  });
+
+  it('rejects non-image or malformed data URLs', () => {
+    expect(parseDataUrl('https://example.com/test.png')).toBeNull();
+    expect(parseDataUrl('data:text/plain;base64,SGVsbG8=')).toBeNull();
+  });
+
+  it('extracts SSE text deltas across Gemini, OpenAI, and Anthropic', () => {
+    expect(
+      extractSseDelta('gemini', {
+        candidates: [{ content: { parts: [{ text: 'Hello ' }, { text: '$x$' }] } }]
+      })
+    ).toBe('Hello $x$');
+
+    expect(
+      extractSseDelta('openai', {
+        choices: [{ delta: { content: 'Step 1' } }]
+      })
+    ).toBe('Step 1');
+
+    expect(
+      extractSseDelta('anthropic', {
+        type: 'content_block_delta',
+        delta: { type: 'text_delta', text: 'By Bolzano-Weierstrass' }
+      })
+    ).toBe('By Bolzano-Weierstrass');
+
+    expect(extractSseDelta('anthropic', { type: 'ping' })).toBe('');
+  });
+});
+
+describe('aiTutor DAG prerequisite diagnostics & Socratic prompt', () => {
+  it('classifies locked, weak, and known prerequisites upstream in the recipe DAG', () => {
+    const course = makeMinimalCourse();
+    const diags = computePrerequisiteDiagnostics({
+      course,
+      locale: 'en',
+      unlockedSet: new Set(['c_limit', 'c_arch']), // c_axiom is locked!
+      cardRecall: {
+        c_arch: {
+          streak: 0,
+          intervalDays: 1,
+          lastReviewedAt: Date.now(),
+          nextReviewAt: Date.now(),
+          lastRating: 'again'
+        }
+      },
+      activeExercise: course.exercises[0]
+    });
+
+    const byId = Object.fromEntries(diags.map((d) => [d.cardId, d.status]));
+    expect(byId.c_axiom).toBe('locked');
+    expect(byId.c_arch).toBe('weak');
+    expect(byId.c_limit).toBe('known');
+    // Priority ordering: locked first, then weak, then known
+    expect(diags[0].status).toBe('locked');
+    expect(diags[1].status).toBe('weak');
+  });
+
+  it('injects Socratic protocol, unlocked toolkit, prerequisites, and workspace snapshot into prompt', () => {
+    const course = makeMinimalCourse();
+    const prompt = buildTutorSystemPrompt(
+      {
+        course,
+        locale: 'en',
+        view: 'exercises',
+        activeExercise: course.exercises[0],
+        masteryPct: 45,
+        weakChapterLabels: ['Ch 1'],
+        unlockedCardIds: ['c_arch', 'c_limit'],
+        prerequisites: [
+          { cardId: 'c_axiom', title: 'Supremum', chapterRef: '1.1', status: 'locked' },
+          { cardId: 'c_arch', title: 'Archimedean Property', chapterRef: '1.2', status: 'weak' }
+        ],
+        recentMistakeTitles: ['Limit Proof'],
+        workspaceSnapshot: 'Synthesis Atelier slots: Slot A = Supremum, Slot B = empty'
+      },
+      true
+    );
+
+    expect(prompt).toContain('SOCRATIC TUTORING PROTOCOL');
+    expect(prompt).toContain('[LOCKED] Supremum (1.1)');
+    expect(prompt).toContain('[WEAK] Archimedean Property (1.2)');
+    expect(prompt).toContain("Student's unlocked toolkit");
+    expect(prompt).toContain('Recent exercises where student struggled: Limit Proof');
+    expect(prompt).toContain('Live workspace state: Synthesis Atelier slots');
+  });
+});
+
+describe('aiTutor scoped thread persistence & eviction', () => {
+  beforeEach(() => {
+    (globalThis as unknown as { localStorage: Storage }).localStorage =
+      createMockLocalStorage() as unknown as Storage;
+    clearAllTutorThreads();
+  });
+
+  it('strips base64 imageDataUrl on save while preserving hadImage flag', () => {
+    const course = makeMinimalCourse();
+    const key = getTutorThreadKey({ course, activeExercise: course.exercises[0] });
+    expect(key).toBe('exercise:test_course:ex_limit');
+
+    const msg = createChatMessage('user', 'Check this', 'data:image/png;base64,AAAA');
+    saveTutorThread(key, course.courseId, [msg], 1000);
+
+    const loaded = loadTutorThread(key, 2000);
+    expect(loaded).not.toBeNull();
+    expect(loaded!.messages[0].imageDataUrl).toBeUndefined();
+    expect(loaded!.messages[0].hadImage).toBe(true);
+  });
+
+  it('prunes threads older than 14 days (TTL) and caps messages & LRU thread count', () => {
+    const now = 1_000_000_000;
+    const oldTime = now - THREAD_TTL_MS - 1000;
+    saveTutorThread('general:old', 'old', [createChatMessage('user', 'stale')], oldTime);
+    expect(loadTutorThread('general:old', now)).toBeNull();
+
+    // Cap messages per thread
+    const manyMsgs = Array.from({ length: MAX_MESSAGES_PER_THREAD + 10 }, (_, i) =>
+      createChatMessage('user', `msg ${i}`)
+    );
+    saveTutorThread('general:cap', 'cap', manyMsgs, now);
+    expect(loadTutorThread('general:cap', now)!.messages.length).toBe(MAX_MESSAGES_PER_THREAD);
+
+    // Cap total threads via LRU
+    for (let i = 0; i < MAX_STORED_THREADS + 5; i++) {
+      saveTutorThread(`general:c${i}`, `c${i}`, [createChatMessage('user', `hi ${i}`)], now + i * 10);
+    }
+    const all = loadTutorThreads(now + 1000);
+    expect(Object.keys(all).length).toBeLessThanOrEqual(MAX_STORED_THREADS);
+    expect(all['general:c0']).toBeUndefined(); // oldest evicted
+    expect(all[`general:c${MAX_STORED_THREADS + 4}`]).toBeDefined();
+
+    // Course-specific clearing
+    clearCourseTutorThreads(`c${MAX_STORED_THREADS + 4}`);
+    expect(loadTutorThread(`general:c${MAX_STORED_THREADS + 4}`, now + 1000)).toBeNull();
+  });
+});
+
+describe('rich math & markdown rendering for AI tutor', () => {
+  it('normalizes \\(...\\) and \\[...\\] delimiters into $ and $$', () => {
+    expect(normalizeLatexDelimiters('Let \\(x > 0\\) and \\[a_n \\to 0\\]')).toBe(
+      'Let $x > 0$ and $$a_n \\to 0$$'
+    );
+  });
+
+  it('renders lists, inline code, italics, and escapes HTML safely', () => {
+    const html = renderRichMathHtml(
+      '### Hint\n- Use `Cauchy` with *strict* $\\varepsilon > 0$\n- <script>alert(1)</script>'
+    );
+    expect(html).toContain('<ul');
+    expect(html).toContain('<code');
+    expect(html).toContain('<em');
+    expect(html).toContain('katex');
+    expect(html).not.toContain('<script>');
+    expect(html).toContain('&lt;script&gt;');
+  });
+});

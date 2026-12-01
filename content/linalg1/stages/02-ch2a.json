@@ -1,0 +1,555 @@
+{
+  "id": "la_stage_2a",
+  "key": "Ch. 2",
+  "chapterPrefixes": [
+    "Ch. 2.1",
+    "Ch. 2.2",
+    "Ch. 2.3"
+  ],
+  "shortTitle": {
+    "de": "Kap. 2a · Matrizen & Gauss",
+    "en": "Ch. 2a · Matrices & Gauss",
+    "fr": "Ch. 2a · Matrices & Gauss",
+    "it": "Cap. 2a · Matrici & Gauss"
+  },
+  "label": {
+    "de": "Kap. 2a: Lineare Abbildungen, Matrizen & Gauss",
+    "en": "Ch. 2a: Linear Maps, Matrices & Gauss",
+    "fr": "Ch. 2a : Applications linéaires, matrices & Gauss",
+    "it": "Cap. 2a: Applicazioni lineari, matrici & Gauss"
+  },
+  "cards": [
+    {
+      "id": "la_def_vs",
+      "chapterRef": "Ch. 2.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "U \\subset V\\text{ Untervektorraum} \\iff 0 \\in U \\wedge (\\forall u, v \\in U,\\; c \\in K:\\; u + v,\\; c u \\in U)",
+      "text": {
+        "de": {
+          "title": "Vektorraum & Untervektorraum",
+          "shortDesc": "$K$-Vektorraum $V$ und Untervektorraum $U \\subset V$ (abgeschlossen unter Summe und Skalarmultiplikation).",
+          "intuition": "Ein Vektorraum bündelt lineare Kombinationen über einem Körper $K$; ein Untervektorraum ist eine nichtleere Teilmenge, die selbst unter Addition und Skalierung abgeschlossen bleibt."
+        },
+        "en": {
+          "title": "Vector Space & Subspace",
+          "shortDesc": "$K$-vector space $V$ and subspace $U \\subset V$ closed under addition and scalar multiplication.",
+          "intuition": "A vector space is the arena for linear combinations over $K$; a subspace is a nonempty subset that stays closed under linear operations."
+        },
+        "fr": {
+          "title": "Espace et sous-espace vectoriel",
+          "shortDesc": "$K$-espace vectoriel $V$ et sous-espace $U \\subset V$ stable par combinaison linéaire.",
+          "intuition": "Un espace vectoriel est le cadre des combinaisons linéaires sur $K$ ; un sous-espace est une partie non vide stable par addition et multiplication scalaire."
+        },
+        "it": {
+          "title": "Spazio vettoriale & Sottospazio vettoriale",
+          "shortDesc": "$K$-spazio vettoriale $V$ e sottospazio vettoriale $U \\subset V$ (chiuso rispetto a somma e moltiplicazione per scalare).",
+          "intuition": "Uno spazio vettoriale racchiude le combinazioni lineari su un campo $K$; un sottospazio vettoriale è un sottoinsieme non vuoto che rimane chiuso rispetto ad addizione e moltiplicazione per scalare."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Unterraum-Kriterium für $U \\subset V$: «(1) Zeige $0 \\in U$ (nichtleer!), (2) Seien $u, w \\in U$ und $\\lambda \\in K$ beliebig; zeige $u + \\lambda w \\in U$.»",
+          "en": "Subspace test for $U \\subset V$: \"(1) Show $0 \\in U$ (nonempty!), (2) Let $u, w \\in U$ and $\\lambda \\in K$ be arbitrary; prove $u + \\lambda w \\in U$.\"",
+          "fr": "Test de sous-espace pour $U \\subset V$ : « (1) Montrons $0 \\in U$ (non vide !), (2) Soient $u, w \\in U$ et $\\lambda \\in K$ ; montrons $u + \\lambda w \\in U$. »",
+          "it": "Criterio di sottospazio per $U \\subset V$: «(1) Mostriamo $0 \\in U$ (non vuoto!), (2) Siano $u, w \\in U$ e $\\lambda \\in K$; dimostriamo $u + \\lambda w \\in U$.»"
+        },
+        "formalNegationLatex": "0 \\notin U \\;\\vee\\; (\\exists u, w \\in U,\\; \\lambda \\in K:\\; u + \\lambda w \\notin U)",
+        "negationNote": {
+          "de": "Schnellster Check bei Prüfungen: Teste zuerst $0 \\in U$! Wenn $0 \\notin U$, bist du in 1 Zeile fertig.",
+          "en": "Fastest exam check: test $0 \\in U$ first! If $0 \\notin U$, you have disproved subspace in one line.",
+          "fr": "Vérification éclair : testez d’abord $0 \\in U$ ! Si $0 \\notin U$, la réfutation tient en une ligne.",
+          "it": "Controllo lampo all’esame: verifica prima $0 \\in U$! Se $0 \\notin U$, hai confutato in una riga."
+        },
+        "boundaryExample": {
+          "de": "$U = \\{(x, y) \\in \\mathbb{R}^2 : 2x - 3y = 0\\}$ ist ein Unterraum (homogene lineare Gleichung durch den Ursprung).",
+          "en": "$U = \\{(x, y) \\in \\mathbb{R}^2 : 2x - 3y = 0\\}$ is a subspace (homogeneous linear equation through the origin).",
+          "fr": "$U = \\{(x, y) \\in \\mathbb{R}^2 : 2x - 3y = 0\\}$ est un sous-espace (équation linéaire homogène).",
+          "it": "$U = \\{(x, y) \\in \\mathbb{R}^2 : 2x - 3y = 0\\}$ è un sottospazio (equazione lineare omogenea)."
+        },
+        "boundaryNonExample": {
+          "de": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ enthält $(0,0)$ und alle skalaren Vielfachen, ist aber nicht abgeschlossen unter Addition: $(1,0) + (0,1) = (1,1) \\notin U$.",
+          "en": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ contains $0$ and is closed under scaling, yet fails addition: $(1,0) + (0,1) = (1,1) \\notin U$.",
+          "fr": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ contient $0$ et est stable par produit scalaire, mais $(1,0) + (0,1) = (1,1) \\notin U$.",
+          "it": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ contiene $0$ ed è chiuso per prodotto scalare, ma $(1,0) + (0,1) = (1,1) \\notin U$."
+        }
+      }
+    },
+    {
+      "id": "la_def_linmap",
+      "chapterRef": "Ch. 2.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "f \\in \\operatorname{Hom}_K(V, W) \\iff f(u+v) = f(u)+f(v),\\; f(cv) = cf(v); \\quad \\ker(f) = f^{-1}(0),\\; \\operatorname{im}(f) = f(V)",
+      "text": {
+        "de": {
+          "title": "Lineare Abbildung, Kern & Bild",
+          "shortDesc": "Strukturerhaltende Abbildungen $\\operatorname{Hom}_K(V, W)$ mit Kern $\\ker(f)$ und Bild $\\operatorname{im}(f)$.",
+          "intuition": "Lineare Abbildungen respektieren Addition und Skalierung. Ihr Kern misst, was auf $0$ kollabiert, und ihr Bild zeigt den erreichbaren Unterraum im Zielraum."
+        },
+        "en": {
+          "title": "Linear Map, Kernel & Image",
+          "shortDesc": "Structure-preserving maps $\\operatorname{Hom}_K(V, W)$ with kernel $\\ker(f)$ and image $\\operatorname{im}(f)$.",
+          "intuition": "Linear maps respect vector addition and scaling. The kernel measures what collapses to $0$, while the image is the reachable subspace in the codomain."
+        },
+        "fr": {
+          "title": "Application linéaire, noyau & image",
+          "shortDesc": "Applications linéaires $\\operatorname{Hom}_K(V, W)$, noyau $\\ker(f)$ et image $\\operatorname{im}(f)$.",
+          "intuition": "Les applications linéaires préservent les combinaisons linéaires. Le noyau mesure ce qui s’annule et l’image donne le sous-espace atteint."
+        },
+        "it": {
+          "title": "Applicazione lineare, nucleo & immagine",
+          "shortDesc": "Applicazioni che preservano la struttura $\\operatorname{Hom}_K(V, W)$ con nucleo $\\ker(f)$ e immagine $\\operatorname{im}(f)$.",
+          "intuition": "Le applicazioni lineari rispettano addizione e moltiplicazione per scalare. Il loro nucleo misura ciò che collassa su $0$, mentre l'immagine mostra il sottospazio raggiungibile nel codominio."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Seien $v, w \\in V$ und $\\lambda \\in K$ beliebig. Zeige $f(v + \\lambda w) = f(v) + \\lambda f(w)$.» (In einem Schritt für Additivität + Homogenität!)",
+          "en": "\"Let $v, w \\in V$ and $\\lambda \\in K$ be arbitrary. Compute $f(v + \\lambda w)$ and show it equals $f(v) + \\lambda f(w)$.\"",
+          "fr": "« Soient $v, w \\in V$ et $\\lambda \\in K$. Calculons $f(v + \\lambda w)$ et montrons qu’il vaut $f(v) + \\lambda f(w)$. »",
+          "it": "«Siano $v, w \\in V$ e $\\lambda \\in K$. Calcoliamo $f(v + \\lambda w)$ e mostriamo che coincide con $f(v) + \\lambda f(w)$.»"
+        },
+        "formalNegationLatex": "\\exists v, w \\in V,\\; \\lambda \\in K:\\; f(v + \\lambda w) \\neq f(v) + \\lambda f(w)",
+        "negationNote": {
+          "de": "Schnelltest: Prüfe zuerst $f(0) = 0$ (schliesst affine Verschiebungen sofort aus) und Skalierung $f(2v) = 2f(v)$ (schliesst quadratische Terme aus).",
+          "en": "Quick checks: test $f(0) = 0$ first (kills affine shifts) and $f(2v) = 2f(v)$ (kills nonlinear powers).",
+          "fr": "Tests rapides : vérifiez $f(0) = 0$ (élimine les translations) puis $f(2v) = 2f(v)$ (élimine les termes non linéaires).",
+          "it": "Test rapidi: verifica $f(0) = 0$ (elimina traslazioni affini) e $f(2v) = 2f(v)$ (elimina termini non lineari)."
+        },
+        "boundaryExample": {
+          "de": "Die Ableitung $D: K[T] \\to K[T],\\; p \\mapsto p'$ ist eine lineare Abbildung (auf einem unendlichdimensionalen Raum!).",
+          "en": "Differentiation $D: K[T] \\to K[T],\\; p \\mapsto p'$ is a linear map (on an infinite-dimensional vector space!).",
+          "fr": "La dérivation $D: K[T] \\to K[T],\\; p \\mapsto p'$ est une application linéaire (en dimension infinie !).",
+          "it": "La derivazione $D: K[T] \\to K[T],\\; p \\mapsto p'$ è un’applicazione lineare (in dimensione infinita!)."
+        },
+        "boundaryNonExample": {
+          "de": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ ist $\\mathbb{R}$-linear, aber NICHT $\\mathbb{C}$-linear, da $f(i \\cdot 1) = -i \\neq i = i f(1)$.",
+          "en": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ is $\\mathbb{R}$-linear yet NOT $\\mathbb{C}$-linear, since $f(i \\cdot 1) = -i \\neq i f(1)$.",
+          "fr": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ est $\\mathbb{R}$-linéaire mais PAS $\\mathbb{C}$-linéaire : $f(i \\cdot 1) = -i \\neq i f(1)$.",
+          "it": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ è $\\mathbb{R}$-lineare ma NON $\\mathbb{C}$-lineare: $f(i \\cdot 1) = -i \\neq i f(1)$."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_1",
+      "chapterRef": "Ch. 2.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "f^{-1}(w) = \\{v \\in V : f(v) = w\\} = x^* + \\ker(f) \\quad (\\text{falls } f(x^*) = w)",
+      "text": {
+        "de": {
+          "title": "Faser einer linearen Abbildung",
+          "shortDesc": "Urbild $f^{-1}(w)$ eines Zielvektors $w \\in W$; ist entweder leer oder ein verschobener Kern $x^* + \\ker(f)$.",
+          "intuition": "Kennt man eine einzige partikuläre Lösung $x^*$ von $f(x) = w$, erhält man alle Lösungen durch Addition beliebiger Vektoren aus $\\ker(f)$."
+        },
+        "en": {
+          "title": "Fiber of a Linear Map",
+          "shortDesc": "Preimage $f^{-1}(w)$ of a target vector $w \\in W$; either empty or a shifted kernel $x^* + \\ker(f)$.",
+          "intuition": "Once a single particular solution $x^*$ of $f(x) = w$ is known, all solutions are obtained by adding arbitrary vectors from $\\ker(f)$."
+        },
+        "fr": {
+          "title": "Fibre d'une application linéaire",
+          "shortDesc": "Image réciproque $f^{-1}(w)$ d'un vecteur cible $w \\in W$ ; elle est soit vide, soit un translaté du noyau $x^* + \\ker(f)$.",
+          "intuition": "Dès que l'on connaît une unique solution particulière $x^*$ de $f(x) = w$, on obtient toutes les solutions en ajoutant des vecteurs quelconques de $\\ker(f)$."
+        },
+        "it": {
+          "title": "Fibra di un'applicazione lineare",
+          "shortDesc": "Controimmagine $f^{-1}(w)$ di un vettore del codominio $w \\in W$; è vuota oppure un nucleo traslato $x^* + \\ker(f)$.",
+          "intuition": "Se si conosce una singola soluzione particolare $x^*$ di $f(x) = w$, si ottengono tutte le soluzioni aggiungendo vettori arbitrari di $\\ker(f)$."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_2",
+      "chapterRef": "Ch. 2.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "V/U := \\{v + U : v \\in V\\}, \\qquad \\operatorname{coker}(f) := W / \\operatorname{im}(f)",
+      "text": {
+        "de": {
+          "title": "Quotientenvektorraum & Kokern",
+          "shortDesc": "Restklassenraum $V/U$ modulo Unterraum $U$ sowie Kokern $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
+          "intuition": "Im Quotienten $V/U$ identifiziert man Vektoren, deren Differenz in $U$ liegt; der Kokern misst dual zum Kern, wie weit $f$ von Surjektivität entfernt ist."
+        },
+        "en": {
+          "title": "Quotient Vector Space & Cokernel",
+          "shortDesc": "Coset space $V/U$ modulo a subspace $U$ and the cokernel $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
+          "intuition": "In the quotient $V/U$, one identifies vectors whose difference lies in $U$; dually to the kernel, the cokernel measures how far $f$ is from being surjective."
+        },
+        "fr": {
+          "title": "Espace vectoriel quotient & conoyau",
+          "shortDesc": "Espace quotient $V/U$ modulo un sous-espace $U$ et conoyau $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
+          "intuition": "Dans le quotient $V/U$, on identifie les vecteurs dont la différence appartient à $U$ ; de manière duale au noyau, le conoyau mesure à quel point $f$ s'écarte de la surjectivité."
+        },
+        "it": {
+          "title": "Spazio vettoriale quoziente & Conucleo",
+          "shortDesc": "Spazio delle classi laterali $V/U$ modulo il sottospazio $U$ e conucleo $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
+          "intuition": "Nel quoziente $V/U$ si identificano i vettori la cui differenza appartiene a $U$; in modo duale rispetto al nucleo, il conucleo misura quanto $f$ sia lontana dalla suriettività."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_3",
+      "chapterRef": "Ch. 2.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "A = (a_{ij}) \\in \\operatorname{Mat}(m \\times n, K), \\qquad v \\in K^n = \\operatorname{Mat}(n \\times 1, K)",
+      "text": {
+        "de": {
+          "title": "Spaltenvektor & Matrix",
+          "shortDesc": "Rechteckiges Schema $A \\in \\operatorname{Mat}(m\\times n, K)$ mit $m$ Zeilen und $n$ Spalten sowie Spaltenvektoren in $K^n$.",
+          "intuition": "Eine $m\\times n$-Matrix speichert $n$ Spaltenvektoren aus $K^m$ nebeneinander — genau die Daten für eine lineare Abbildung $K^n \\to K^m$."
+        },
+        "en": {
+          "title": "Column Vector & Matrix",
+          "shortDesc": "Rectangular array $A \\in \\operatorname{Mat}(m\\times n, K)$ with $m$ rows and $n$ columns, together with column vectors in $K^n$.",
+          "intuition": "An $m\\times n$ matrix stores $n$ column vectors from $K^m$ side by side — precisely the data of a linear map $K^n \\to K^m$."
+        },
+        "fr": {
+          "title": "Vecteur colonne & matrice",
+          "shortDesc": "Tableau rectangulaire $A \\in \\operatorname{Mat}(m\\times n, K)$ à $m$ lignes et $n$ colonnes, ainsi que les vecteurs colonnes dans $K^n$.",
+          "intuition": "Une matrice $m\\times n$ juxtapose $n$ vecteurs colonnes de $K^m$ — exactement les données d'une application linéaire $K^n \\to K^m$."
+        },
+        "it": {
+          "title": "Vettore colonna & Matrice",
+          "shortDesc": "Tabella rettangolare $A \\in \\operatorname{Mat}(m\\times n, K)$ con $m$ righe e $n$ colonne, nonché vettori colonna in $K^n$.",
+          "intuition": "Una matrice $m\\times n$ dispone affiancati $n$ vettori colonna di $K^m$: esattamente i dati necessari per definire un'applicazione lineare $K^n \\to K^m$."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_4",
+      "chapterRef": "Ch. 2.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "(AB)_{ik} = \\sum_{j=1}^n a_{ij} b_{jk}, \\qquad \\mathrm{M}_n(K) := \\operatorname{Mat}(n \\times n, K)",
+      "text": {
+        "de": {
+          "title": "Matrixmultiplikation & Ring $\\mathrm{M}_n(K)$",
+          "shortDesc": "Assoziatives Matrixprodukt Zeile-mal-Spalte und quadratischer Matrizenring $\\mathrm{M}_n(K)$.",
+          "intuition": "Das Matrixprodukt ist genau so definiert, dass es der Hintereinanderausführung linearer Abbildungen entspricht — daher ist es assoziativ, aber für $n \\ge 2$ nicht kommutativ."
+        },
+        "en": {
+          "title": "Matrix Multiplication & Ring $\\mathrm{M}_n(K)$",
+          "shortDesc": "Associative row-by-column matrix product and the ring of square matrices $\\mathrm{M}_n(K)$.",
+          "intuition": "Matrix multiplication is defined precisely so that it corresponds to the composition of linear maps — hence it is associative, but non-commutative for $n \\ge 2$."
+        },
+        "fr": {
+          "title": "Multiplication matricielle & anneau $\\mathrm{M}_n(K)$",
+          "shortDesc": "Produit matriciel associatif ligne par colonne et anneau des matrices carrées $\\mathrm{M}_n(K)$.",
+          "intuition": "Le produit matriciel est défini précisément pour correspondre à la composition des applications linéaires — il est donc associatif, mais non commutatif pour $n \\ge 2$."
+        },
+        "it": {
+          "title": "Prodotto tra matrici & Anello $\\mathrm{M}_n(K)$",
+          "shortDesc": "Prodotto matriciale associativo riga per colonna e anello delle matrici quadrate $\\mathrm{M}_n(K)$.",
+          "intuition": "Il prodotto tra matrici è definito esattamente in modo da corrispondere alla composizione di applicazioni lineari: per questo è associativo, ma non commutativo per $n \\ge 2$."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_5",
+      "chapterRef": "Ch. 2.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "E_n = (\\delta_{ij})_{1\\le i,j\\le n}, \\qquad GL_n(K) := \\mathrm{M}_n(K)^{\\times}",
+      "text": {
+        "de": {
+          "title": "Einheitsmatrix $E_n$ & Gruppe $GL_n(K)$",
+          "shortDesc": "Neutrales Element $E_n$ der Matrixmultiplikation und allgemeine lineare Gruppe $GL_n(K)$ der invertierbaren Matrizen.",
+          "intuition": "$E_n$ entspricht der Identitätsabbildung $\\operatorname{id}_{K^n}$, und $GL_n(K)$ versammelt alle umkehrbaren linearen Transformationen des $K^n$."
+        },
+        "en": {
+          "title": "Identity Matrix $E_n$ & Group $GL_n(K)$",
+          "shortDesc": "Identity element $E_n$ for matrix multiplication and the general linear group $GL_n(K)$ of invertible matrices.",
+          "intuition": "$E_n$ corresponds to the identity map $\\operatorname{id}_{K^n}$, and $GL_n(K)$ collects all invertible linear transformations of $K^n$."
+        },
+        "fr": {
+          "title": "Matrice identité $E_n$ & groupe $GL_n(K)$",
+          "shortDesc": "Élément neutre $E_n$ de la multiplication matricielle et groupe linéaire général $GL_n(K)$ des matrices inversibles.",
+          "intuition": "$E_n$ correspond à l'application identité $\\operatorname{id}_{K^n}$, et $GL_n(K)$ rassemble toutes les transformations linéaires inversibles de $K^n$."
+        },
+        "it": {
+          "title": "Matrice identità $E_n$ & Gruppo $GL_n(K)$",
+          "shortDesc": "Elemento neutro $E_n$ del prodotto tra matrici e gruppo lineare generale $GL_n(K)$ delle matrici invertibili.",
+          "intuition": "$E_n$ corrisponde all'applicazione identità $\\operatorname{id}_{K^n}$, mentre $GL_n(K)$ raccoglie tutte le trasformazioni lineari invertibili di $K^n$."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_6",
+      "chapterRef": "Ch. 2.3",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "Ax = 0 \\iff x \\in \\ker(A); \\qquad E_{ij}(c),\\; P_{ij},\\; D_i(\\lambda) \\in GL_m(K)",
+      "text": {
+        "de": {
+          "title": "Homogenes LGS & Elementarmatrizen",
+          "shortDesc": "Homogenes lineares Gleichungssystem $Ax = 0$ sowie die drei Typen elementarer Umformungsmatrizen.",
+          "intuition": "Zeilenvertauschung, Skalierung einer Zeile und Addition eines Vielfachen einer Zeile zu einer anderen lassen sich alle als invertierbare Matrizen kodieren."
+        },
+        "en": {
+          "title": "Homogeneous Linear System & Elementary Matrices",
+          "shortDesc": "Homogeneous system of linear equations $Ax = 0$ and the three types of elementary transformation matrices.",
+          "intuition": "Swapping two rows, scaling a row, and adding a multiple of one row to another can all be encoded as invertible matrices."
+        },
+        "fr": {
+          "title": "Système linéaire homogène & matrices élémentaires",
+          "shortDesc": "Système d'équations linéaires homogène $Ax = 0$ ainsi que les trois types de matrices d'opérations élémentaires.",
+          "intuition": "L'échange de deux lignes, la multiplication d'une ligne par un scalaire et l'ajout d'un multiple d'une ligne à une autre se codent tous par des matrices inversibles."
+        },
+        "it": {
+          "title": "Sistema lineare omogeneo & Matrici elementari",
+          "shortDesc": "Sistema di equazioni lineari omogeneo $Ax = 0$ e i tre tipi di matrici di trasformazione elementari.",
+          "intuition": "Lo scambio di righe, la moltiplicazione di una riga per uno scalare non nullo e l'aggiunta di un multiplo di una riga a un'altra possono tutti essere codificati come matrici invertibili."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_7",
+      "chapterRef": "Ch. 2.3",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "j_1 < j_2 < \\dots < j_r,\\quad a_{i, j_i} \\ne 0,\\quad a_{i, j} = 0\\text{ für } j < j_i\\text{ und } i > r",
+      "text": {
+        "de": {
+          "title": "Zeilenstufenform & Pivot",
+          "shortDesc": "Treppenförmige Matrixstruktur mit strikt nach rechts wandernden Pivot-Spalten $j_1 < \\dots < j_r$.",
+          "intuition": "In Zeilenstufenform löst sich jedes Gleichungssystem mechanisch von unten nach oben durch Rückwärtseinsetzen."
+        },
+        "en": {
+          "title": "Row Echelon Form & Pivot",
+          "shortDesc": "Staircase-shaped matrix structure with pivot columns moving strictly to the right, $j_1 < \\dots < j_r$.",
+          "intuition": "In row echelon form, every linear system is solved mechanically from bottom to top by back-substitution."
+        },
+        "fr": {
+          "title": "Forme échelonnée en lignes & pivot",
+          "shortDesc": "Structure matricielle en escalier dont les colonnes pivots progressent strictement vers la droite, $j_1 < \\dots < j_r$.",
+          "intuition": "Sous forme échelonnée en lignes, tout système d'équations se résout mécaniquement de bas en haut par remontée."
+        },
+        "it": {
+          "title": "Forma a scalini per righe & Pivot",
+          "shortDesc": "Struttura matriciale a scalini con colonne pivot che avanzano strettamente verso destra $j_1 < \\dots < j_r$.",
+          "intuition": "In forma a scalini per righe ogni sistema lineare si risolve meccanicamente dal basso verso l'alto per sostituzione all'indietro."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_8",
+      "chapterRef": "Ch. 2.3",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "a_{i, j_i} = 1,\\quad a_{k, j_i} = 0\\; (k \\ne i),\\qquad \\operatorname{rk}(A) := r",
+      "text": {
+        "de": {
+          "title": "Reduzierte Zeilenstufenform & Rang $\\operatorname{rk}(A)$",
+          "shortDesc": "Normierte Pivots gleich $1$ mit Nullen darüber und darunter; Anzahl der Pivots definiert den Rang $\\operatorname{rk}(A)$.",
+          "intuition": "Die reduzierte Zeilenstufenform beseitigt alle Wahlfreiheiten der Zeilenstufenform und macht die Lösungsbasis von $Ax = 0$ direkt ablesbar."
+        },
+        "en": {
+          "title": "Reduced Row Echelon Form & Rank $\\operatorname{rk}(A)$",
+          "shortDesc": "Normalized pivots equal to $1$ with zeros above and below; the number of pivots defines the rank $\\operatorname{rk}(A)$.",
+          "intuition": "The reduced row echelon form removes all arbitrary choices from row echelon form and makes a basis of the solution space of $Ax = 0$ directly readable."
+        },
+        "fr": {
+          "title": "Forme échelonnée réduite & rang $\\operatorname{rk}(A)$",
+          "shortDesc": "Pivots normalisés égaux à $1$ avec des zéros au-dessus et en dessous ; le nombre de pivots définit le rang $\\operatorname{rk}(A)$.",
+          "intuition": "La forme échelonnée réduite élimine tous les choix arbitraires de la forme échelonnée et rend directement lisible une base des solutions de $Ax = 0$."
+        },
+        "it": {
+          "title": "Forma a scalini ridotta & Rango $\\operatorname{rk}(A)$",
+          "shortDesc": "Pivot normalizzati uguali a $1$ con zeri sopra e sotto; il numero dei pivot definisce il rango $\\operatorname{rk}(A)$.",
+          "intuition": "La forma a scalini ridotta per righe elimina ogni arbitrarietà della forma a scalini e permette di leggere direttamente una base delle soluzioni di $Ax = 0$."
+        }
+      }
+    },
+    {
+      "id": "la_cat_gauss",
+      "chapterRef": "Ch. 2.3",
+      "category": "catalyst",
+      "isStarter": true,
+      "formulaLatex": "A \\rightsquigarrow S A \\quad (S \\in GL_m(K)\\text{ Produkt von Elementarmatrizen})",
+      "text": {
+        "de": {
+          "title": "Elementare Zeilen-/Spaltenumformung",
+          "shortDesc": "Links- bzw. Rechtsmultiplikation mit Elementarmatrizen aus $GL_m(K), GL_n(K)$.",
+          "intuition": "Jede Zeilenoperation ist eine invertierbare Linksmultiplikation: Sie vereinfacht $A$ zu Stufenform, ohne jemals die Lösungsmenge $\\ker(A)$ zu verändern."
+        },
+        "en": {
+          "title": "Elementary Row & Column Operations",
+          "shortDesc": "Left or right multiplication by elementary matrices in $GL_m(K), GL_n(K)$.",
+          "intuition": "Every row operation is left-multiplication by an invertible matrix: it carves $A$ into echelon form while keeping $\\ker(A)$ untouched."
+        },
+        "fr": {
+          "title": "Opérations élémentaires (lignes/colonnes)",
+          "shortDesc": "Multiplication à gauche/droite par des matrices élémentaires de $GL_m(K), GL_n(K)$.",
+          "intuition": "Chaque opération sur les lignes est une multiplication à gauche inversible : elle échelonne $A$ tout en préservant exactement $\\ker(A)$."
+        },
+        "it": {
+          "title": "Operazioni elementari su righe e colonne",
+          "shortDesc": "Moltiplicazione a sinistra o a destra per matrici elementari di $GL_m(K), GL_n(K)$.",
+          "intuition": "Ogni operazione elementare sulle righe è una moltiplicazione a sinistra invertibile: semplifica $A$ portandola in forma a scalini senza mai modificare l'insieme delle soluzioni $\\ker(A)$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_1",
+      "chapterRef": "Ch. 2.2, Prop. 2.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\operatorname{Hom}_K(K^n, K^m) \\xrightarrow{\\sim} \\operatorname{Mat}(m\\times n, K),\\qquad f \\mapsto (f(e_1) \\mid \\dots \\mid f(e_n))",
+      "text": {
+        "de": {
+          "title": "Matrix-Isomorphismus für $\\operatorname{Hom}_K(K^n, K^m)$",
+          "shortDesc": "Auswertung an der Standardbasis liefert einen Isomorphismus $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
+          "intuition": "Da jeder Vektor in $K^n$ eine eindeutige Linearkombination von $e_1, \\dots, e_n$ ist, legt die Matrix aus den Bildspalten $f(e_j)$ die lineare Abbildung $f$ umkehrbar eindeutig fest."
+        },
+        "en": {
+          "title": "Matrix Isomorphism for $\\operatorname{Hom}_K(K^n, K^m)$",
+          "shortDesc": "Evaluation on the standard basis yields an isomorphism $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
+          "intuition": "Since every vector in $K^n$ is a unique linear combination of $e_1, \\dots, e_n$, the matrix formed by the image columns $f(e_j)$ uniquely and bijectively determines the linear map $f$."
+        },
+        "fr": {
+          "title": "Isomorphisme matriciel pour $\\operatorname{Hom}_K(K^n, K^m)$",
+          "shortDesc": "L'évaluation sur la base canonique fournit un isomorphisme $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
+          "intuition": "Comme tout vecteur de $K^n$ est une combinaison linéaire unique de $e_1, \\dots, e_n$, la matrice formée des colonnes images $f(e_j)$ détermine de manière bijective l'application linéaire $f$."
+        },
+        "it": {
+          "title": "Isomorfismo matriciale per $\\operatorname{Hom}_K(K^n, K^m)$",
+          "shortDesc": "La valutazione sulla base canonica fornisce un isomorfismo $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
+          "intuition": "Poiché ogni vettore in $K^n$ è una combinazione lineare unica di $e_1, \\dots, e_n$, la matrice formata dalle colonne immagine $f(e_j)$ determina biunivocamente l'applicazione lineare $f$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_2",
+      "chapterRef": "Ch. 2.3, Prop. 2.2",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\forall A \\in \\operatorname{Mat}(m\\times n, K)\\;\\exists S \\in GL_m(K):\\; SA \\text{ in Zeilenstufenform}",
+      "text": {
+        "de": {
+          "title": "Gauss-Verfahren (Zeilenstufenform)",
+          "shortDesc": "Jede Matrix über $K$ lässt sich durch elementare Zeilenumformungen in Zeilenstufenform überführen (Prop. 2.2).",
+          "intuition": "Spalte für Spalte wählt man einen von Null verschiedenen Pivot, tauscht ihn nach oben und räumt alle Einträge darunter weg — nach endlich vielen Schritten steht die Stufenform."
+        },
+        "en": {
+          "title": "Gaussian Elimination (Row Echelon Form)",
+          "shortDesc": "Every matrix over $K$ can be brought into row echelon form by elementary row operations (Prop. 2.2).",
+          "intuition": "Column by column, one picks a nonzero pivot, swaps it upward, and eliminates all entries below it — after finitely many steps, the echelon form is reached."
+        },
+        "fr": {
+          "title": "Pivot de Gauss (forme échelonnée en lignes)",
+          "shortDesc": "Toute matrice sur $K$ peut être ramenée sous forme échelonnée en lignes par des opérations élémentaires sur les lignes (Prop. 2.2).",
+          "intuition": "Colonne par colonne, on choisit un pivot non nul, on l'échange vers le haut et on annule tous les coefficients en dessous — après un nombre fini d'étapes, on obtient la forme échelonnée."
+        },
+        "it": {
+          "title": "Metodo di Gauss (forma a scalini per righe)",
+          "shortDesc": "Ogni matrice su $K$ può essere ricondotta in forma a scalini per righe mediante operazioni elementari sulle righe (Prop. 2.2).",
+          "intuition": "Colonna per colonna si sceglie un pivot non nullo, lo si porta in alto tramite scambio e si azzerano tutti gli elementi sottostanti: dopo un numero finito di passi si ottiene la forma a scalini."
+        }
+      }
+    },
+    {
+      "id": "la_thm_rref",
+      "chapterRef": "Ch. 2.3, Prop. 2.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "SA,\\; S'A\\text{ in reduzierter Zeilenstufenform } (S, S' \\in GL_m(K)) \\implies SA = S'A",
+      "text": {
+        "de": {
+          "title": "Gauss-Jordan & Eindeutigkeit der RREF",
+          "shortDesc": "Jede Matrix über $K$ besitzt eine eindeutige reduzierte Zeilenstufenform (Prop. 2.3).",
+          "intuition": "Egal welchen Weg der Zeilenumformungen man wählt: Da $\\ker(A)$ invariant bleibt und zwei verschiedene reduzierte Stufenformen verschiedene Kerne hätten, ist das Endergebnis eindeutig."
+        },
+        "en": {
+          "title": "Gauss-Jordan & Unique RREF",
+          "shortDesc": "Every matrix over $K$ has a unique reduced row echelon form (Prop. 2.3).",
+          "intuition": "Regardless of row-operation choices, $\\ker(A)$ never changes, and distinct reduced echelon matrices must have different kernels—forcing uniqueness."
+        },
+        "fr": {
+          "title": "Gauss-Jordan et forme échelonnée réduite unique",
+          "shortDesc": "Toute matrice sur $K$ a une unique forme échelonnée réduite (Prop. 2.3).",
+          "intuition": "Quel que soit le chemin d’opérations, $\\ker(A)$ reste inchangé, et deux formes échelonnées réduites distinctes ont des noyaux distincts — garantissant l’unicité."
+        },
+        "it": {
+          "title": "Gauss-Jordan & Unicità della forma a scalini ridotta",
+          "shortDesc": "Ogni matrice su $K$ ammette un'unica forma a scalini ridotta per righe (Prop. 2.3).",
+          "intuition": "Qualunque sia la sequenza di operazioni sulle righe scelta, poiché $\\ker(A)$ rimane invariato e due diverse forme a scalini ridotte avrebbero nuclei diversi, il risultato finale è unico."
+        }
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "la_rec_2_1",
+      "inputs": [
+        "la_def_linmap",
+        "la_def_2_3"
+      ],
+      "outputCardId": "la_thm_2_1",
+      "reactionExplanation": {
+        "de": "Wertet man eine lineare Abbildung $f \\in \\operatorname{Hom}_K(K^n, K^m)$ auf den Standardbasisvektoren $e_1, \\dots, e_n$ aus, bilden die Spalten $f(e_j)$ die eindeutige Darstellungsmatrix $A \\in \\operatorname{Mat}(m\\times n, K)$.",
+        "en": "When a linear map $f \\in \\operatorname{Hom}_K(K^n, K^m)$ is evaluated on the standard basis vectors $e_1, \\dots, e_n$, the columns $f(e_j)$ form the unique representing matrix $A \\in \\operatorname{Mat}(m\\times n, K)$.",
+        "fr": "Si l'on évalue une application linéaire $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sur les vecteurs de la base canonique $e_1, \\dots, e_n$, les colonnes $f(e_j)$ forment l'unique matrice représentative $A \\in \\operatorname{Mat}(m\\times n, K)$.",
+        "it": "Valutando un'applicazione lineare $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sui vettori della base canonica $e_1, \\dots, e_n$, le colonne $f(e_j)$ formano l'unica matrice rappresentativa $A \\in \\operatorname{Mat}(m\\times n, K)$."
+      }
+    },
+    {
+      "id": "la_rec_2_2",
+      "inputs": [
+        "la_def_2_7",
+        "la_cat_gauss"
+      ],
+      "outputCardId": "la_thm_2_2",
+      "reactionExplanation": {
+        "de": "Induktive Anwendung elementarer Zeilenumformungen eliminiert schrittweise alle Einträge unter jedem Pivot und liefert $SA$ in Zeilenstufenform.",
+        "en": "Inductive application of elementary row operations successively eliminates all entries below each pivot and yields $SA$ in row echelon form.",
+        "fr": "L'application par récurrence d'opérations élémentaires sur les lignes élimine progressivement toutes les entrées sous chaque pivot et donne $SA$ sous forme échelonnée en lignes.",
+        "it": "L'applicazione induttiva di operazioni elementari sulle righe elimina passo dopo passo tutte le entrate sotto ciascun pivot e fornisce $SA$ in forma a scala per righe."
+      }
+    },
+    {
+      "id": "la_rec_rref",
+      "inputs": [
+        "la_def_linmap",
+        "la_cat_gauss"
+      ],
+      "outputCardId": "la_thm_rref",
+      "reactionExplanation": {
+        "de": "Elementare Zeilenumformungen (Linksmultiplikation mit $S\\in GL_m(K)$) erhalten $\\ker(A)$ und überführen jede Matrix in ihre eindeutige reduzierte Zeilenstufenform.",
+        "en": "Elementary row operations (left multiplication by $S\\in GL_m(K)$) preserve $\\ker(A)$ and bring every matrix to its unique reduced row echelon form.",
+        "fr": "Les opérations élémentaires sur les lignes ($S\\in GL_m(K)$) préservent $\\ker(A)$ et mènent à une unique forme échelonnée réduite.",
+        "it": "Le operazioni elementari sulle righe (moltiplicazione a sinistra per $S\\in GL_m(K)$) preservano $\\ker(A)$ e riducono ogni matrice alla sua unica forma ridotta a scala per righe."
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "inputs": [
+        "la_def_linmap",
+        "la_def_vs"
+      ],
+      "counterexampleLatex": "f: \\mathbb{R}^2 \\to \\mathbb{R},\\; f(x,y) = x \\implies f^{-1}(1) = \\{(1, y) : y \\in \\mathbb{R}\\} \\not\\ni (0,0)",
+      "explanation": {
+        "de": "Vorsicht bei Fasern! Während $\\ker(f) = f^{-1}(0)$ immer ein Untervektorraum ist, enthält die Faser $f^{-1}(w)$ für $w \\ne 0$ niemals den Nullvektor und ist nur ein affiner Unterraum $x^* + \\ker(f)$.",
+        "en": "Watch out for non-zero fibers! While $\\ker(f) = f^{-1}(0)$ is always a subspace, the fiber $f^{-1}(w)$ for $w \\ne 0$ never contains $0$—it is a shifted coset $x^* + \\ker(f)$.",
+        "fr": "Attention aux fibres non nulles ! Si $\\ker(f) = f^{-1}(0)$ est un sous-espace vectoriel, la fibre $f^{-1}(w)$ pour $w \\ne 0$ ne contient jamais $0$ : c’est un sous-espace affine $x^* + \\ker(f)$.",
+        "it": "Attenzione alle fibre! Mentre $\\ker(f) = f^{-1}(0)$ è sempre un sottospazio vettoriale, la fibra $f^{-1}(w)$ per $w \\ne 0$ non contiene mai il vettore nullo ed è soltanto un sottospazio affine $x^* + \\ker(f)$."
+      }
+    },
+    {
+      "inputs": [
+        "la_def_ring_field",
+        "la_cat_gauss"
+      ],
+      "counterexampleLatex": "A = (2) \\in \\mathrm{M}_1(\\mathbb{Z}):\\; \\det(A) = 2 \\ne 0,\\; \\text{aber } 2 \\notin \\mathbb{Z}^{\\times} = \\{\\pm 1\\} \\implies A \\notin GL_1(\\mathbb{Z})",
+      "explanation": {
+        "de": "Das Gauss-Verfahren und $\\det(A) \\ne 0 \\implies$ invertierbar versagen über allgemeinen Ringen! Über $\\mathbb{Z}$ ist $a \\mapsto 2a$ injektiv, aber nicht surjektiv, weil $2$ keine Einheit in $\\mathbb{Z}$ ist.",
+        "en": "Gaussian elimination and \"$\\det(A) \\ne 0 \\implies$ invertible\" fail over non-field rings! Over $\\mathbb{Z}$, multiplication by $2$ is injective yet not invertible because $2 \\notin \\mathbb{Z}^\\times$.",
+        "fr": "L’élimination de Gauss échoue sur un anneau non-corps ! Sur $\\mathbb{Z}$, $a \\mapsto 2a$ est injective avec $\\det(2)=2\\ne 0$, mais non inversible car $2 \\notin \\mathbb{Z}^\\times$.",
+        "it": "Il metodo di Gauss e $\\det(A) \\ne 0 \\implies$ invertibile falliscono su anelli generali! Su $\\mathbb{Z}$ l'applicazione $a \\mapsto 2a$ è iniettiva, ma non suriettiva, perché $2$ non è un'unità in $\\mathbb{Z}$."
+      }
+    }
+  ]
+}

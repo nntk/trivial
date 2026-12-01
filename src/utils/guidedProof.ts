@@ -1,0 +1,148 @@
+import type {
+  GuidedChoiceStep,
+  GuidedFillTemplateStep,
+  GuidedSelectBlocksStep
+} from '../types';
+
+/**
+ * Normalizes a short mathematical expression so trivial LaTeX / spacing variants
+ * (e.g., `\varepsilon/2`, `\epsilon / 2`, `eps/2`, `$\varepsilon/2$`) match reliably.
+ */
+export function normalizeMathExpression(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^\$+|\$+$/g, '')
+    .replace(/\\left|\\right/g, '')
+    .replace(/\\varepsilon/g, 'eps')
+    .replace(/\\epsilon/g, 'eps')
+    .replace(/ε/g, 'eps')
+    .replace(/\\delta/g, 'delta')
+    .replace(/δ/g, 'delta')
+    .replace(/\\leq/g, '<=')
+    .replace(/\\le\b/g, '<=')
+    .replace(/≤/g, '<=')
+    .replace(/\\geq/g, '>=')
+    .replace(/\\ge\b/g, '>=')
+    .replace(/≥/g, '>=')
+    .replace(/\\cdot/g, '*')
+    .replace(/\\times/g, '*')
+    .replace(/\\operatorname\{([^}]+)\}/g, '$1')
+    .replace(/\\(max|min|sup|inf|abs|ker|im|dim|det|rk|log|exp|sin|cos)\b/g, '$1')
+    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+}
+
+export interface SelectBlocksResult {
+  passed: boolean;
+  missingIds: string[];
+  extraIds: string[];
+}
+
+export function evaluateSelectBlocks(
+  step: GuidedSelectBlocksStep,
+  selectedCardIds: string[]
+): SelectBlocksResult {
+  const req = new Set(step.requiredCardIds);
+  const sel = new Set(selectedCardIds);
+  const missingIds = step.requiredCardIds.filter((id) => !sel.has(id));
+  const extraIds = selectedCardIds.filter((id) => !req.has(id));
+  return {
+    passed: missingIds.length === 0 && extraIds.length === 0,
+    missingIds,
+    extraIds
+  };
+}
+
+export interface FillTemplateResult {
+  passed: boolean;
+  blankResults: Record<string, boolean>;
+  firstWrongBlankId: string | null;
+}
+
+export function evaluateFillTemplate(
+  step: GuidedFillTemplateStep,
+  answersByBlankId: Record<string, string>
+): FillTemplateResult {
+  const blankResults: Record<string, boolean> = {};
+  let firstWrongBlankId: string | null = null;
+
+  for (const blank of step.blanks) {
+    const raw = (answersByBlankId[blank.id] ?? '').trim();
+    let ok = false;
+    if (step.inputMode === 'tokens') {
+      ok = Boolean(raw && blank.acceptedTokenIds?.includes(raw));
+    } else {
+      const norm = normalizeMathExpression(raw);
+      const accepted = (blank.acceptedExpressions || []).map(normalizeMathExpression);
+      ok = Boolean(norm && accepted.includes(norm));
+    }
+    blankResults[blank.id] = ok;
+    if (!ok && firstWrongBlankId === null) {
+      firstWrongBlankId = blank.id;
+    }
+  }
+
+  return {
+    passed: firstWrongBlankId === null,
+    blankResults,
+    firstWrongBlankId
+  };
+}
+
+export interface ChoiceStepResult {
+  passed: boolean;
+  selectedOption?: GuidedChoiceStep['options'][number];
+}
+
+export function evaluateChoiceStep(
+  step: GuidedChoiceStep,
+  selectedOptionId: string
+): ChoiceStepResult {
+  const selectedOption = step.options.find((o) => o.id === selectedOptionId);
+  return {
+    passed: selectedOptionId === step.correctOptionId,
+    selectedOption
+  };
+}
+
+export type TemplateSegment =
+  | { kind: 'text'; text: string }
+  | { kind: 'blank'; blankId: string };
+
+/** Splits a localized template string containing `{{blankId}}` markers into renderable segments. */
+export function splitTemplateSegments(template: string): TemplateSegment[] {
+  const out: TemplateSegment[] = [];
+  const regex = /\{\{([a-zA-Z0-9_-]+)\}\}/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(template)) !== null) {
+    if (match.index > lastIndex) {
+      out.push({ kind: 'text', text: template.slice(lastIndex, match.index) });
+    }
+    out.push({ kind: 'blank', blankId: match[1] });
+    lastIndex = regex.lastIndex;
+  }
+  if (lastIndex < template.length) {
+    out.push({ kind: 'text', text: template.slice(lastIndex) });
+  }
+  return out;
+}
+
+/**
+ * Maps multi-step Guided Proof performance to ExerciseAttemptPayload fields:
+ * - Clean completion (0 mistakes, 0 hints) -> proficient/mastered eligible (hintsUsed = 0)
+ * - Completion with mistakes or hints -> familiar credit (effectiveHintsUsed >= 1)
+ */
+export function computeGuidedProofOutcome(params: {
+  totalSteps: number;
+  mistakes: number;
+  hintsUsed: number;
+  selfRatedAgainCount?: number;
+}): { correct: boolean; effectiveHintsUsed: number } {
+  const { totalSteps, mistakes, hintsUsed, selfRatedAgainCount = 0 } = params;
+  const maxToleratedMistakes = Math.max(2, totalSteps * 2);
+  const correct = selfRatedAgainCount === 0 && mistakes <= maxToleratedMistakes;
+  const effectiveHintsUsed = hintsUsed + mistakes + selfRatedAgainCount;
+  return { correct, effectiveHintsUsed };
+}

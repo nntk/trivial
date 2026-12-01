@@ -1,0 +1,655 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Eraser,
+  ImagePlus,
+  PenTool,
+  Sparkles,
+  Trash2,
+  Type,
+  Undo2,
+  X
+} from 'lucide-react';
+import type {
+  AiTutorConfig,
+  AiTutorContext,
+  AiTutorHandoffPayload,
+  PracticeExercise,
+  SelfCheckConfidence
+} from '../../types';
+import { MathText } from '../../utils/math';
+import { evaluateProofWithAi, isAiConfigured } from '../../utils/aiTutor';
+
+interface StrokePoint {
+  x: number;
+  y: number;
+  p: number;
+}
+
+interface CanvasStroke {
+  points: StrokePoint[];
+  color: string;
+  size: number;
+  isEraser: boolean;
+}
+
+const PEN_COLORS = [
+  { id: 'chalk', hex: '#f8fafc', label: 'Chalk' },
+  { id: 'gold', hex: '#fbbf24', label: 'Amber' },
+  { id: 'sky', hex: '#38bdf8', label: 'Sky' },
+  { id: 'emerald', hex: '#34d399', label: 'Emerald' }
+];
+
+const LATEX_CHIPS = [
+  { label: '∀', insert: '$\\forall $' },
+  { label: '∃', insert: '$\\exists $' },
+  { label: 'ε', insert: '$\\varepsilon$' },
+  { label: '⇒', insert: '$\\Rightarrow$' },
+  { label: '⇔', insert: '$\\iff$' },
+  { label: '∈', insert: '$\\in$' },
+  { label: '≤', insert: '$\\le$' },
+  { label: '∑', insert: '$\\sum_{k=1}^{n} $' },
+  { label: 'lim', insert: '$\\lim_{n \\to \\infty} $' },
+  { label: 'ℝ', insert: '$\\mathbb{R}$' }
+];
+
+const CANVAS_BG = '#090f1d';
+
+function downscaleImageFile(file: File, maxEdge = 1600): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.onload = () => {
+        const scale = Math.min(1, maxEdge / Math.max(img.width, img.height, 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const ctx = off.getContext('2d');
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(off.toDataURL('image/jpeg', 0.86));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function drawStrokesOnContext(
+  ctx: CanvasRenderingContext2D,
+  strokes: CanvasStroke[],
+  width: number,
+  height: number,
+  drawGrid: boolean
+) {
+  ctx.fillStyle = CANVAS_BG;
+  ctx.fillRect(0, 0, width, height);
+
+  if (drawGrid) {
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.lineWidth = 1;
+    const step = 28;
+    ctx.beginPath();
+    for (let x = step; x < width; x += step) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    for (let y = step; y < height; y += step) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+  }
+
+  for (const stroke of strokes) {
+    if (stroke.points.length === 0) continue;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = stroke.isEraser ? CANVAS_BG : stroke.color;
+
+    if (stroke.points.length === 1) {
+      const pt = stroke.points[0];
+      ctx.fillStyle = stroke.isEraser ? CANVAS_BG : stroke.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, Math.max(1, stroke.size * 0.6), 0, Math.PI * 2);
+      ctx.fill();
+      continue;
+    }
+
+    for (let i = 1; i < stroke.points.length; i++) {
+      const prev = stroke.points[i - 1];
+      const cur = stroke.points[i];
+      const midX = (prev.x + cur.x) / 2;
+      const midY = (prev.y + cur.y) / 2;
+      const pressureScale = stroke.isEraser ? 1 : 0.65 + cur.p * 0.85;
+      ctx.lineWidth = Math.max(1.2, stroke.size * pressureScale);
+      ctx.beginPath();
+      ctx.moveTo(prev.x, prev.y);
+      ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+      ctx.lineTo(cur.x, cur.y);
+      ctx.stroke();
+    }
+  }
+}
+
+export interface ProofWorkspaceProps {
+  exercise: PracticeExercise;
+  aiConfig: AiTutorConfig;
+  aiContext: AiTutorContext;
+  t: Record<string, string>;
+  onAskAiExercise: (
+    exercise: PracticeExercise,
+    prompt?: string,
+    handoff?: Omit<AiTutorHandoffPayload, 'nonce'>
+  ) => void;
+  onAiEvaluationComplete?: (result: {
+    feedback: string;
+    suggestedRating: SelfCheckConfidence;
+  }) => void;
+  compact?: boolean;
+}
+
+export function ProofWorkspace({
+  exercise,
+  aiConfig,
+  aiContext,
+  t,
+  onAskAiExercise,
+  onAiEvaluationComplete,
+  compact = false
+}: ProofWorkspaceProps) {
+  const [activeTab, setActiveTab] = useState<'draw' | 'photo' | 'text'>('draw');
+  const [strokes, setStrokes] = useState<CanvasStroke[]>([]);
+  const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].hex);
+  const [penSize, setPenSize] = useState<number>(2.6);
+  const [eraserOn, setEraserOn] = useState<boolean>(false);
+  const [stylusOnly, setStylusOnly] = useState<boolean>(false);
+
+  const [uploadedImage, setUploadedImage] = useState<string | null>(null);
+  const [proofDraft, setProofDraft] = useState<string>('');
+  const [proofChecking, setProofChecking] = useState<boolean>(false);
+  const [proofResult, setProofResult] = useState<{
+    feedback: string;
+    suggestedRating: SelfCheckConfidence;
+    imageDataUrl?: string;
+    submittedDraft?: string;
+  } | null>(null);
+  const [proofError, setProofError] = useState<string | null>(null);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const strokesRef = useRef<CanvasStroke[]>([]);
+  const activeStrokeRef = useRef<CanvasStroke | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  strokesRef.current = strokes;
+
+  const redrawCanvas = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(rect.width * dpr);
+    const targetH = Math.round(rect.height * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const allStrokes = activeStrokeRef.current
+      ? [...strokesRef.current, activeStrokeRef.current]
+      : strokesRef.current;
+    drawStrokesOnContext(ctx, allStrokes, rect.width, rect.height, true);
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== 'draw') return;
+    redrawCanvas();
+    const onResize = () => redrawCanvas();
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [activeTab, strokes, redrawCanvas]);
+
+  const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): StrokePoint => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pressure =
+      e.pointerType === 'pen' && e.pressure > 0 ? Math.min(1, e.pressure) : 0.5;
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      p: pressure
+    };
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (stylusOnly && e.pointerType === 'touch') return;
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const pt = getCanvasPoint(e);
+    activeStrokeRef.current = {
+      points: [pt],
+      color: penColor,
+      size: eraserOn ? 18 : penSize,
+      isEraser: eraserOn
+    };
+    redrawCanvas();
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const active = activeStrokeRef.current;
+    if (!active) return;
+    if (stylusOnly && e.pointerType === 'touch') return;
+    const pt = getCanvasPoint(e);
+    const last = active.points[active.points.length - 1];
+    if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 1.2) return;
+    active.points.push(pt);
+    redrawCanvas();
+  };
+
+  const finishStroke = () => {
+    const finished = activeStrokeRef.current;
+    if (!finished) return;
+    activeStrokeRef.current = null;
+    setStrokes((prev) => [...prev, finished]);
+  };
+
+  const exportCanvasPng = (): string | undefined => {
+    if (strokes.length === 0) return undefined;
+    const canvas = canvasRef.current;
+    const width = canvas ? Math.max(600, Math.round(canvas.getBoundingClientRect().width || 720)) : 720;
+    const height = compact ? 220 : 280;
+    const off = document.createElement('canvas');
+    const scale = 2;
+    off.width = width * scale;
+    off.height = height * scale;
+    const ctx = off.getContext('2d');
+    if (!ctx) return undefined;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    drawStrokesOnContext(ctx, strokes, width, height, false);
+    return off.toDataURL('image/png');
+  };
+
+  const handleImageFile = async (file: File) => {
+    if (!file.type.startsWith('image/')) return;
+    try {
+      const dataUrl = await downscaleImageFile(file);
+      setUploadedImage(dataUrl);
+      setProofError(null);
+    } catch (err) {
+      setProofError(err instanceof Error ? err.message : String(err));
+    }
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith('image/')) {
+        const f = items[i].getAsFile();
+        if (f) {
+          e.preventDefault();
+          void handleImageFile(f);
+          setActiveTab('photo');
+          break;
+        }
+      }
+    }
+  };
+
+  const insertLatexChip = (snippet: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setProofDraft((prev) => `${prev}${snippet}`);
+      return;
+    }
+    const start = el.selectionStart ?? proofDraft.length;
+    const end = el.selectionEnd ?? proofDraft.length;
+    const next = proofDraft.slice(0, start) + snippet + proofDraft.slice(end);
+    setProofDraft(next);
+    window.requestAnimationFrame(() => {
+      el.focus();
+      const pos = start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    });
+  };
+
+  const hasContent = strokes.length > 0 || Boolean(uploadedImage) || Boolean(proofDraft.trim());
+
+  const handleCheckProof = async () => {
+    if (!hasContent || proofChecking) return;
+    if (!isAiConfigured(aiConfig)) {
+      onAskAiExercise(exercise);
+      return;
+    }
+    setProofChecking(true);
+    setProofError(null);
+    try {
+      const imageDataUrl = uploadedImage || exportCanvasPng();
+      const res = await evaluateProofWithAi(
+        aiConfig,
+        aiContext,
+        exercise,
+        proofDraft,
+        imageDataUrl
+      );
+      setProofResult({ ...res, imageDataUrl, submittedDraft: proofDraft.trim() });
+      onAiEvaluationComplete?.(res);
+    } catch (err) {
+      setProofError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setProofChecking(false);
+    }
+  };
+
+  return (
+    <div
+      onPaste={handlePaste}
+      className="mt-3 mb-3 rounded-xl bg-slate-950/75 border border-slate-800/95 p-3 space-y-2.5"
+    >
+      {/* Header + Mode Tabs */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+          <button
+            type="button"
+            onClick={() => setActiveTab('draw')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+              activeTab === 'draw'
+                ? 'bg-sky-500/20 text-sky-200 border border-sky-400/45'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <PenTool className="w-3 h-3" />
+            <span>{t.proofTabDraw}</span>
+            {strokes.length > 0 && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('photo')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+              activeTab === 'photo'
+                ? 'bg-sky-500/20 text-sky-200 border border-sky-400/45'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <ImagePlus className="w-3 h-3" />
+            <span>{t.proofTabPhoto}</span>
+            {uploadedImage && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('text')}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+              activeTab === 'text'
+                ? 'bg-sky-500/20 text-sky-200 border border-sky-400/45'
+                : 'text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <Type className="w-3 h-3" />
+            <span>{t.proofTabText}</span>
+            {proofDraft.trim() && (
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            )}
+          </button>
+        </div>
+
+        <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-500 hidden sm:inline">
+          {t.proofWorkspaceTitle}
+        </span>
+      </div>
+
+      {/* TAB 1: Stylus / Drawing Canvas */}
+      {activeTab === 'draw' && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex items-center gap-1.5">
+              {PEN_COLORS.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => {
+                    setEraserOn(false);
+                    setPenColor(c.hex);
+                  }}
+                  title={c.label}
+                  className={`w-5 h-5 rounded-full border-2 transition ${
+                    !eraserOn && penColor === c.hex
+                      ? 'border-white scale-110 shadow-sm'
+                      : 'border-slate-700 opacity-75 hover:opacity-100'
+                  }`}
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+              <button
+                type="button"
+                onClick={() => setPenSize((s) => (s === 2.6 ? 4.4 : 2.6))}
+                className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-300 hover:text-white"
+              >
+                {penSize === 2.6 ? '1×' : '2×'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setEraserOn((e) => !e)}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${
+                  eraserOn
+                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
+                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                }`}
+              >
+                <Eraser className="w-3 h-3" />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setStylusOnly((s) => !s)}
+                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${
+                  stylusOnly
+                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                }`}
+              >
+                ✍ {t.proofStylusOnly}
+              </button>
+              <button
+                type="button"
+                disabled={strokes.length === 0}
+                onClick={() => setStrokes((prev) => prev.slice(0, -1))}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-slate-300 border border-slate-800 text-[11px]"
+                title={t.proofUndo}
+              >
+                <Undo2 className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                disabled={strokes.length === 0}
+                onClick={() => setStrokes([])}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 hover:bg-rose-950/60 disabled:opacity-40 text-slate-300 hover:text-rose-300 border border-slate-800 text-[11px]"
+                title={t.proofClear}
+              >
+                <Trash2 className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
+
+          <canvas
+            ref={canvasRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={finishStroke}
+            onPointerCancel={finishStroke}
+            className={`w-full rounded-xl border border-slate-800 cursor-crosshair block touch-none ${
+              compact ? 'h-[200px]' : 'h-[260px]'
+            }`}
+            style={{ touchAction: 'none' }}
+          />
+        </div>
+      )}
+
+      {/* TAB 2: Photo / Image Upload or Paste */}
+      {activeTab === 'photo' && (
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const f = e.dataTransfer.files?.[0];
+            if (f) void handleImageFile(f);
+          }}
+          className="rounded-xl border-2 border-dashed border-slate-700/90 bg-slate-900/50 p-4 text-center space-y-2.5"
+        >
+          {uploadedImage ? (
+            <div className="relative inline-block max-w-full">
+              <img
+                src={uploadedImage}
+                alt="Uploaded proof"
+                className="max-h-64 rounded-lg border border-slate-700 mx-auto object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => setUploadedImage(null)}
+                className="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-950/90 hover:bg-rose-600 text-white flex items-center justify-center border border-slate-700 transition"
+                aria-label={t.proofClear}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <>
+              <ImagePlus className="w-7 h-7 text-sky-400/80 mx-auto" />
+              <p className="text-xs text-slate-400 max-w-md mx-auto">{t.proofUploadHint}</p>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-200 transition"
+              >
+                📷 {t.proofTabPhoto}
+              </button>
+            </>
+          )}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleImageFile(f);
+              e.target.value = '';
+            }}
+          />
+        </div>
+      )}
+
+      {/* TAB 3: Visible Text / LaTeX Scratchpad with Live KaTeX Preview */}
+      {activeTab === 'text' && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap gap-1">
+            {LATEX_CHIPS.map((chip) => (
+              <button
+                key={chip.label}
+                type="button"
+                onClick={() => insertLatexChip(chip.insert)}
+                className="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-amber-200 transition active:scale-95"
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+          <textarea
+            ref={textareaRef}
+            rows={compact ? 3 : 4}
+            value={proofDraft}
+            onChange={(e) => setProofDraft(e.target.value)}
+            placeholder={t.aiProofPlaceholder}
+            className="w-full rounded-xl bg-slate-900/90 border border-slate-700 p-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
+          />
+          {proofDraft.trim() && (
+            <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-2.5 space-y-1">
+              <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
+                {t.proofPreviewLabel}
+              </div>
+              <div className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <MathText content={proofDraft} />
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* AI Proof Evaluation Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={proofChecking || !hasContent}
+            onClick={() => void handleCheckProof()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold transition active:scale-95"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{proofChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
+          </button>
+          {!isAiConfigured(aiConfig) && (
+            <span className="text-[11px] text-amber-300/90">{t.aiKeyNeededShort}</span>
+          )}
+        </div>
+        {proofResult && (
+          <span className="text-[11px] text-sky-300">
+            {t.aiSuggestedRating}: <b className="uppercase">{proofResult.suggestedRating}</b>
+          </span>
+        )}
+      </div>
+
+      {proofError && (
+        <div className="text-xs text-rose-300 bg-rose-950/40 border border-rose-500/40 rounded-lg px-3 py-2">
+          ✕ {proofError}
+        </div>
+      )}
+
+      {proofResult && (
+        <div className="rounded-xl bg-slate-900/90 border border-sky-500/35 p-3 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2.5 animate-pop">
+          <MathText content={proofResult.feedback} rich />
+          <div className="pt-1.5 border-t border-slate-800 flex justify-end">
+            <button
+              type="button"
+              onClick={() =>
+                onAskAiExercise(exercise, undefined, {
+                  seedMessages: [
+                    {
+                      role: 'user',
+                      content:
+                        proofResult.submittedDraft ||
+                        t.aiImageOnlyPrompt ||
+                        'Please review my proof attempt.',
+                      imageDataUrl: proofResult.imageDataUrl
+                    },
+                    {
+                      role: 'assistant',
+                      content: proofResult.feedback
+                    }
+                  ]
+                })
+              }
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-semibold transition"
+            >
+              ✦ {t.aiDiscussFeedbackBtn}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

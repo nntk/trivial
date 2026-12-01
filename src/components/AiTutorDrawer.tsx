@@ -1,0 +1,978 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Check,
+  Copy,
+  ImagePlus,
+  PanelRightClose,
+  PanelRightOpen,
+  RotateCcw,
+  Square,
+  X
+} from 'lucide-react';
+import type {
+  AiChatMessage,
+  AiProvider,
+  AiTutorConfig,
+  AiTutorContext,
+  AiTutorHandoffPayload
+} from '../types';
+import { MathText } from '../utils/math';
+import { getCardText, getLocalizedText } from '../utils/helpers';
+import {
+  PROVIDER_DEFAULTS,
+  buildTutorSystemPrompt,
+  clearAllTutorThreads,
+  clearTutorThread,
+  createChatMessage,
+  getSavedTutorThreadCount,
+  getTutorThreadKey,
+  isAiConfigured,
+  loadTutorThread,
+  saveTutorThread,
+  sendAiChat,
+  streamAiChat
+} from '../utils/aiTutor';
+
+export interface AiTutorDrawerProps {
+  isOpen: boolean;
+  config: AiTutorConfig;
+  context: AiTutorContext;
+  pendingPrompt?: string | null;
+  pendingHandoff?: AiTutorHandoffPayload | null;
+  t: Record<string, string>;
+  onClose: () => void;
+  onUpdateConfig: (next: AiTutorConfig) => void;
+  onConsumePendingPrompt: () => void;
+  onConsumePendingHandoff?: () => void;
+  onInspectCard?: (cardId: string) => void;
+}
+
+const LATEX_CHIPS = [
+  { label: '∀', snippet: '\\forall ' },
+  { label: '∃', snippet: '\\exists ' },
+  { label: 'ε', snippet: '\\varepsilon' },
+  { label: 'δ', snippet: '\\delta' },
+  { label: '∈', snippet: '\\in ' },
+  { label: '⇒', snippet: '\\implies ' },
+  { label: '∑', snippet: '\\sum_{k=1}^{n} ' },
+  { label: 'lim', snippet: '\\lim_{n \\to \\infty} ' },
+  { label: 'a/b', snippet: '\\frac{}{}' },
+  { label: '$…$', snippet: '$$' }
+];
+
+const SESSION_DIVIDER_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+export function AiTutorDrawer({
+  isOpen,
+  config,
+  context,
+  pendingPrompt,
+  pendingHandoff,
+  t,
+  onClose,
+  onUpdateConfig,
+  onConsumePendingPrompt,
+  onConsumePendingHandoff,
+  onInspectCard
+}: AiTutorDrawerProps) {
+  const configured = isAiConfigured(config);
+  const threadKey = useMemo(() => getTutorThreadKey(context), [
+    context.course.courseId,
+    context.activeExercise?.id,
+    context.activeCard?.id,
+    context.activeBoss?.id
+  ]);
+
+  const [showSettings, setShowSettings] = useState<boolean>(!configured);
+  const [showKey, setShowKey] = useState<boolean>(false);
+  const [draftConfig, setDraftConfig] = useState<AiTutorConfig>(config);
+  const [testStatus, setTestStatus] = useState<{ kind: 'idle' | 'testing' | 'ok' | 'err'; msg?: string }>({
+    kind: 'idle'
+  });
+
+  const [messages, setMessages] = useState<AiChatMessage[]>([]);
+  const [loadedThreadUpdatedAt, setLoadedThreadUpdatedAt] = useState<number | null>(null);
+  const [savedThreadCount, setSavedThreadCount] = useState<number>(() => getSavedTutorThreadCount());
+
+  const [input, setInput] = useState<string>('');
+  const [attachedImage, setAttachedImage] = useState<string | null>(null);
+  const [showLatexBar, setShowLatexBar] = useState<boolean>(false);
+  const [isSending, setIsSending] = useState<boolean>(false);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lastFailedAttempt, setLastFailedAttempt] = useState<{
+    text: string;
+    imageDataUrl?: string;
+  } | null>(null);
+  const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
+
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const loadedKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    setDraftConfig(config);
+  }, [config]);
+
+  useEffect(() => {
+    if (isOpen && !configured) {
+      setShowSettings(true);
+    }
+  }, [isOpen, configured]);
+
+  // Load scoped thread whenever threadKey changes
+  useEffect(() => {
+    if (loadedKeyRef.current === threadKey) return;
+    // Abort any in-flight stream from previous context
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+      setIsSending(false);
+      setStreamingMsgId(null);
+    }
+    const existing = loadTutorThread(threadKey);
+    setMessages(existing ? existing.messages : []);
+    setLoadedThreadUpdatedAt(existing ? existing.updatedAt : null);
+    setErrorMsg(null);
+    setLastFailedAttempt(null);
+    loadedKeyRef.current = threadKey;
+  }, [threadKey]);
+
+  // Persist thread whenever messages settle (not mid-stream)
+  useEffect(() => {
+    if (loadedKeyRef.current !== threadKey || isSending) return;
+    saveTutorThread(threadKey, context.course.courseId, messages);
+    setSavedThreadCount(getSavedTutorThreadCount());
+  }, [messages, isSending, threadKey, context.course.courseId]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, isSending]);
+
+  // Cleanup abort controller on unmount
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  const handleStopStreaming = () => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    setIsSending(false);
+    setStreamingMsgId(null);
+  };
+
+  const handleSendText = async (
+    rawText: string,
+    overrideImage?: string | null,
+    baseHistory?: AiChatMessage[]
+  ) => {
+    const trimmed = rawText.trim();
+    const imgToSend = overrideImage !== undefined ? overrideImage : attachedImage;
+    if ((!trimmed && !imgToSend) || isSending) return;
+    if (!isAiConfigured(config)) {
+      setShowSettings(true);
+      return;
+    }
+
+    const effectiveText = trimmed || t.aiImageOnlyPrompt || 'Please review my attached work.';
+    setErrorMsg(null);
+    setLastFailedAttempt(null);
+
+    const userMsg = createChatMessage('user', effectiveText, imgToSend || undefined);
+    const assistantPlaceholder = createChatMessage('assistant', '');
+    const sourceHistory = baseHistory ?? messages;
+    const historyForApi = [...sourceHistory, userMsg];
+
+    setMessages([...historyForApi, assistantPlaceholder]);
+    setLoadedThreadUpdatedAt(null);
+    setInput('');
+    setAttachedImage(null);
+    setIsSending(true);
+    setStreamingMsgId(assistantPlaceholder.id);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const sysPrompt = buildTutorSystemPrompt(context, config.socraticMode);
+      const reply = await streamAiChat(
+        config,
+        sysPrompt,
+        historyForApi.slice(-12).map((m) => ({
+          role: m.role,
+          content: m.content,
+          imageDataUrl: m.imageDataUrl
+        })),
+        {
+          signal: controller.signal,
+          onDelta: (_chunk, accumulated) => {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantPlaceholder.id ? { ...m, content: accumulated } : m
+              )
+            );
+          }
+        }
+      );
+      setMessages((prev) =>
+        prev.map((m) => (m.id === assistantPlaceholder.id ? { ...m, content: reply } : m))
+      );
+    } catch (err) {
+      if (controller.signal.aborted) {
+        // Keep partial content if any was streamed; remove empty placeholder otherwise
+        setMessages((prev) =>
+          prev.filter((m) => !(m.id === assistantPlaceholder.id && !m.content.trim()))
+        );
+      } else {
+        setMessages((prev) => prev.filter((m) => m.id !== assistantPlaceholder.id));
+        setErrorMsg(err instanceof Error ? err.message : String(err));
+        setLastFailedAttempt({ text: effectiveText, imageDataUrl: imgToSend || undefined });
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      setIsSending(false);
+      setStreamingMsgId(null);
+    }
+  };
+
+  // Consume pending simple prompt
+  useEffect(() => {
+    if (isOpen && pendingPrompt) {
+      onConsumePendingPrompt();
+      if (isAiConfigured(config)) {
+        setShowSettings(false);
+        void handleSendText(pendingPrompt);
+      } else {
+        setInput(pendingPrompt);
+        setShowSettings(true);
+      }
+    }
+  }, [isOpen, pendingPrompt]);
+
+  // Consume pending handoff (e.g., from ProofWorkspace or GuidedProofBuilder)
+  useEffect(() => {
+    if (!isOpen || !pendingHandoff) return;
+    onConsumePendingHandoff?.();
+    const seeded: AiChatMessage[] = (pendingHandoff.seedMessages || []).map((sm) =>
+      createChatMessage(sm.role, sm.content, sm.imageDataUrl)
+    );
+    const existing = loadTutorThread(threadKey)?.messages || [];
+    const merged = seeded.length > 0 ? [...existing, ...seeded] : existing;
+    setMessages(merged);
+    setLoadedThreadUpdatedAt(null);
+    loadedKeyRef.current = threadKey;
+    if (isAiConfigured(config)) {
+      setShowSettings(false);
+      if (pendingHandoff.prompt) {
+        void handleSendText(pendingHandoff.prompt, null, merged);
+      }
+    } else {
+      if (pendingHandoff.prompt) setInput(pendingHandoff.prompt);
+      setShowSettings(true);
+    }
+  }, [isOpen, pendingHandoff, threadKey]);
+
+  const handleAttachFile = (file: File) => {
+    if (!file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAttachedImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePaste = (e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i].type.startsWith('image/')) {
+        const file = items[i].getAsFile();
+        if (file) {
+          e.preventDefault();
+          handleAttachFile(file);
+          return;
+        }
+      }
+    }
+  };
+
+  const insertLatexSnippet = (snippet: string) => {
+    const el = textareaRef.current;
+    if (!el) {
+      setInput((prev) => prev + snippet);
+      return;
+    }
+    const start = el.selectionStart ?? input.length;
+    const end = el.selectionEnd ?? input.length;
+    const next = input.slice(0, start) + snippet + input.slice(end);
+    setInput(next);
+    window.requestAnimationFrame(() => {
+      el.focus();
+      const pos = snippet === '$$' ? start + 1 : snippet === '\\frac{}{}' ? start + 6 : start + snippet.length;
+      el.setSelectionRange(pos, pos);
+    });
+  };
+
+  const handleCopyMessage = async (id: string, content: string) => {
+    try {
+      await navigator.clipboard.writeText(content);
+      setCopiedMsgId(id);
+      window.setTimeout(() => {
+        setCopiedMsgId((cur) => (cur === id ? null : cur));
+      }, 1600);
+    } catch (_e) {}
+  };
+
+  if (!isOpen) return null;
+
+  const activeContextLabel = context.activeExercise
+    ? `📝 ${getLocalizedText(context.activeExercise.title, context.locale)}`
+    : context.activeCard
+    ? `★ ${getCardText(context.activeCard, context.locale).title}`
+    : context.activeBoss
+    ? `⚔ ${getLocalizedText(context.activeBoss.title, context.locale)}`
+    : `📚 ${getLocalizedText(context.course.shortLabel, context.locale)}`;
+
+  const flaggedPrereqs = (context.prerequisites || []).filter(
+    (p) => p.status === 'locked' || p.status === 'weak'
+  );
+
+  const handleProviderChange = (provider: AiProvider) => {
+    setDraftConfig((prev) => ({
+      ...prev,
+      provider,
+      model: PROVIDER_DEFAULTS[provider].defaultModel,
+      customBaseUrl:
+        provider === 'custom'
+          ? prev.customBaseUrl || PROVIDER_DEFAULTS.custom.defaultBaseUrl
+          : prev.customBaseUrl
+    }));
+    setTestStatus({ kind: 'idle' });
+  };
+
+  const handleTestConnection = async () => {
+    setTestStatus({ kind: 'testing' });
+    try {
+      const reply = await sendAiChat(
+        draftConfig,
+        'You are a test responder. Reply with "OK" and one short math symbol.',
+        [{ role: 'user', content: 'Say OK.' }]
+      );
+      onUpdateConfig(draftConfig);
+      setTestStatus({ kind: 'ok', msg: `${t.aiTestOk}: ${reply.slice(0, 40)}` });
+    } catch (err) {
+      setTestStatus({
+        kind: 'err',
+        msg: err instanceof Error ? err.message : String(err)
+      });
+    }
+  };
+
+  // Context-adaptive quick prompts
+  const quickChips = context.activeExercise
+    ? [t.aiQuickHint, t.aiQuickCheckStrategy, t.aiQuickMissingPrereq, t.aiQuickPitfall]
+    : context.activeCard
+    ? [t.aiQuickIntuition, t.aiQuickPitfall, t.aiQuickCardExample, t.aiQuickMissingPrereq]
+    : context.activeBoss
+    ? [t.aiQuickBossPhase, t.aiQuickHint, t.aiQuickMissingPrereq]
+    : [t.aiQuizWeakSpotsPrompt, t.aiQuickIntuition, t.aiQuickPitfall];
+
+  const isOldSession =
+    loadedThreadUpdatedAt !== null && Date.now() - loadedThreadUpdatedAt > SESSION_DIVIDER_MS;
+
+  const lastMessage = messages[messages.length - 1];
+  const showNudgeLadder =
+    config.socraticMode &&
+    !isSending &&
+    lastMessage &&
+    lastMessage.role === 'assistant' &&
+    lastMessage.content.trim().length > 0;
+
+  const isDocked = Boolean(config.docked);
+
+  const drawerContent = (
+    <div
+      className={`w-full h-full bg-slate-950 border-l border-slate-800 shadow-2xl flex flex-col ${
+        isDocked ? 'lg:w-[420px]' : 'max-w-md'
+      }`}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Top Bar */}
+      <div className="shrink-0 px-4 py-3 border-b border-slate-800 bg-slate-900/90 space-y-2">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-sky-500 text-slate-950 font-black flex items-center justify-center text-xs shrink-0">
+              AI
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold text-slate-100 truncate">{t.aiTutorTitle}</h2>
+              <div className="text-[10px] text-slate-400 truncate">
+                {PROVIDER_DEFAULTS[config.provider].label} · {config.model}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              onClick={() => onUpdateConfig({ ...config, socraticMode: !config.socraticMode })}
+              className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+                config.socraticMode
+                  ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                  : 'bg-slate-800 text-slate-400 border-slate-700'
+              }`}
+              title={t.aiSocraticTooltip}
+            >
+              {config.socraticMode ? `🏛 ${t.aiSocraticOn}` : t.aiSocraticOff}
+            </button>
+            <button
+              onClick={() => onUpdateConfig({ ...config, docked: !isDocked })}
+              className={`hidden lg:flex w-7 h-7 rounded-lg border text-xs items-center justify-center transition ${
+                isDocked
+                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+              }`}
+              title={isDocked ? t.aiUndockBtn : t.aiDockBtn}
+            >
+              {isDocked ? (
+                <PanelRightClose className="w-3.5 h-3.5" />
+              ) : (
+                <PanelRightOpen className="w-3.5 h-3.5" />
+              )}
+            </button>
+            <button
+              onClick={() => setShowSettings((s) => !s)}
+              className={`w-7 h-7 rounded-lg border text-xs flex items-center justify-center transition ${
+                showSettings
+                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
+                  : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+              }`}
+              title={t.aiSettingsBtn}
+            >
+              ⚙
+            </button>
+            {messages.length > 0 && !showSettings && (
+              <button
+                onClick={() => {
+                  handleStopStreaming();
+                  setMessages([]);
+                  setErrorMsg(null);
+                  setLastFailedAttempt(null);
+                  clearTutorThread(threadKey);
+                  setSavedThreadCount(getSavedTutorThreadCount());
+                }}
+                className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 hover:text-rose-300 text-xs flex items-center justify-center"
+                title={t.aiClearChat}
+              >
+                🗑
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs flex items-center justify-center"
+              aria-label="Close AI Tutor"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        {/* Active Context Pill */}
+        <div className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-sky-300 truncate">
+          <span className="text-slate-500 mr-1">{t.aiContextLabel}:</span>
+          <span>{activeContextLabel}</span>
+        </div>
+
+        {/* Flagged Prerequisite Concepts Bar (Locked / Weak from DAG) */}
+        {!showSettings && flaggedPrereqs.length > 0 && (
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <span className="text-[10px] font-semibold text-amber-300/90 shrink-0">
+              {t.aiPrereqWatchLabel}:
+            </span>
+            {flaggedPrereqs.slice(0, 4).map((p) => (
+              <button
+                key={p.cardId}
+                type="button"
+                onClick={() => {
+                  if (p.status === 'weak' && onInspectCard) {
+                    onInspectCard(p.cardId);
+                  } else {
+                    void handleSendText(
+                      `${t.aiReviewPrereqPrefix} "${p.title}" (${p.chapterRef}).`
+                    );
+                  }
+                }}
+                className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full border transition ${
+                  p.status === 'locked'
+                    ? 'bg-rose-950/50 border-rose-500/40 text-rose-200 hover:bg-rose-900/50'
+                    : 'bg-amber-950/50 border-amber-500/40 text-amber-200 hover:bg-amber-900/50'
+                }`}
+                title={`${p.status === 'locked' ? t.aiPrereqLocked : t.aiPrereqWeak} · ${p.chapterRef}`}
+              >
+                {p.status === 'locked' ? '🔒' : '⚠'} {p.title}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Settings Panel */}
+      {showSettings ? (
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="rounded-xl bg-amber-950/25 border border-amber-500/30 p-3 text-xs text-amber-200/90 leading-relaxed">
+            🔒 {t.aiPrivacyNotice}
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-300">{t.aiProviderLabel}</label>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(['gemini', 'openai', 'anthropic', 'custom'] as AiProvider[]).map((prov) => (
+                <button
+                  key={prov}
+                  onClick={() => handleProviderChange(prov)}
+                  className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left ${
+                    draftConfig.provider === prov
+                      ? 'bg-amber-500/20 text-amber-200 border-amber-400/60'
+                      : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                  }`}
+                >
+                  {PROVIDER_DEFAULTS[prov].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {draftConfig.provider === 'custom' && (
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-300">{t.aiBaseUrlLabel}</label>
+              <input
+                type="text"
+                value={draftConfig.customBaseUrl || ''}
+                onChange={(e) =>
+                  setDraftConfig((prev) => ({ ...prev, customBaseUrl: e.target.value }))
+                }
+                placeholder="http://localhost:11434/v1/chat/completions"
+                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+              />
+              <p className="text-[10px] text-slate-400 leading-relaxed">{t.aiOllamaCorsHint}</p>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-300">{t.aiApiKeyLabel}</label>
+            <div className="flex gap-1.5">
+              <input
+                type={showKey ? 'text' : 'password'}
+                value={draftConfig.apiKey}
+                onChange={(e) =>
+                  setDraftConfig((prev) => ({ ...prev, apiKey: e.target.value }))
+                }
+                placeholder={PROVIDER_DEFAULTS[draftConfig.provider].placeholderKey}
+                className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-amber-400 font-mono"
+              />
+              <button
+                onClick={() => setShowKey((s) => !s)}
+                className="px-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300"
+              >
+                {showKey ? '🙈' : '👁'}
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-300">{t.aiModelLabel}</label>
+            {/* Model Presets */}
+            <div className="flex flex-wrap gap-1.5">
+              {PROVIDER_DEFAULTS[draftConfig.provider].presets.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setDraftConfig((prev) => ({ ...prev, model: preset.id }))}
+                  className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${
+                    draftConfig.model === preset.id
+                      ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
+                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {preset.tier === 'reasoning' ? '🧠' : '⚡'} {preset.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={draftConfig.model}
+              onChange={(e) => setDraftConfig((prev) => ({ ...prev, model: e.target.value }))}
+              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-amber-400 font-mono"
+            />
+          </div>
+
+          {testStatus.kind !== 'idle' && (
+            <div
+              className={`rounded-xl px-3 py-2 text-xs border ${
+                testStatus.kind === 'ok'
+                  ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
+                  : testStatus.kind === 'err'
+                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
+                  : 'bg-slate-900 border-slate-700 text-slate-300'
+              }`}
+            >
+              {testStatus.kind === 'testing' ? t.aiTesting : testStatus.msg}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2 pt-2">
+            <button
+              onClick={() => {
+                onUpdateConfig(draftConfig);
+                setShowSettings(false);
+              }}
+              className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+            >
+              {t.aiSaveBtn}
+            </button>
+            <button
+              onClick={handleTestConnection}
+              disabled={testStatus.kind === 'testing'}
+              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-semibold transition"
+            >
+              {t.aiTestBtn}
+            </button>
+            {draftConfig.apiKey && (
+              <button
+                onClick={() => {
+                  const cleared = { ...draftConfig, apiKey: '' };
+                  setDraftConfig(cleared);
+                  onUpdateConfig(cleared);
+                }}
+                className="px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
+              >
+                {t.aiClearKeyBtn}
+              </button>
+            )}
+          </div>
+
+          {/* Thread Storage Management */}
+          <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
+            <div className="text-[11px] text-slate-400">
+              {t.aiSavedThreadsLabel}: <span className="font-mono text-slate-200">{savedThreadCount}</span>
+            </div>
+            <button
+              type="button"
+              disabled={savedThreadCount === 0}
+              onClick={() => {
+                clearAllTutorThreads();
+                setMessages([]);
+                setSavedThreadCount(0);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/50 disabled:opacity-40 border border-slate-700 hover:border-rose-500/40 text-[11px] text-slate-300 hover:text-rose-200 transition"
+            >
+              {t.aiClearAllChatsBtn}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* Chat Messages */}
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+            {messages.length === 0 && (
+              <div className="space-y-3 py-4">
+                <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 text-xs text-slate-300 leading-relaxed">
+                  {t.aiWelcomeMsg}
+                </div>
+                <div className="space-y-1.5">
+                  <div className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
+                    {t.aiQuickPromptsLabel}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {quickChips.map((chip, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => void handleSendText(chip)}
+                        className="text-left text-xs px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-sky-300 transition"
+                      >
+                        ✦ {chip}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {isOldSession && messages.length > 0 && (
+              <div className="flex items-center gap-2 text-[10px] text-slate-500">
+                <div className="flex-1 h-px bg-slate-800" />
+                <span>{t.aiPrevSessionLabel}</span>
+                <div className="flex-1 h-px bg-slate-800" />
+              </div>
+            )}
+
+            {messages.map((m) => {
+              const isStreamingThis = m.id === streamingMsgId;
+              return (
+                <div
+                  key={m.id}
+                  className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                >
+                  <div
+                    className={`group relative max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                      m.role === 'user'
+                        ? 'bg-sky-600/30 border border-sky-500/45 text-slate-100'
+                        : 'bg-slate-900 border border-slate-800 text-slate-200'
+                    }`}
+                  >
+                    {m.imageDataUrl ? (
+                      <img
+                        src={m.imageDataUrl}
+                        alt="Attached work"
+                        className="mb-2 max-h-40 rounded-lg border border-slate-700/80 object-contain bg-slate-950"
+                      />
+                    ) : m.hadImage ? (
+                      <div className="mb-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-950/70 border border-slate-700 text-[10px] text-slate-400">
+                        🖼 {t.aiImageAttachedBadge}
+                      </div>
+                    ) : null}
+
+                    {m.content ? (
+                      <div className="break-words">
+                        <MathText content={m.content} rich />
+                        {isStreamingThis && (
+                          <span className="inline-block w-1.5 h-3.5 ml-1 bg-amber-400 align-middle animate-pulse" />
+                        )}
+                      </div>
+                    ) : isStreamingThis ? (
+                      <span className="text-xs text-amber-300 animate-pulse">✦ {t.aiThinking}</span>
+                    ) : null}
+
+                    {m.role === 'assistant' && !isStreamingThis && m.content && (
+                      <div className="mt-1.5 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyMessage(m.id, m.content)}
+                          className="inline-flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-200 transition"
+                          title={t.aiCopyBtn}
+                        >
+                          {copiedMsgId === m.id ? (
+                            <>
+                              <Check className="w-3 h-3 text-emerald-400" />
+                              <span className="text-emerald-400">{t.aiCopiedBtn}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>{t.aiCopyBtn}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Socratic Nudge Ladder */}
+            {showNudgeLadder && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => void handleSendText(t.aiNudgeHintPrompt)}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-amber-950/40 hover:bg-amber-900/50 border border-amber-500/35 text-amber-200 transition"
+                >
+                  💡 {t.aiNudgeHintLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSendText(t.aiNudgeTheoremPrompt)}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-sky-950/40 hover:bg-sky-900/50 border border-sky-500/35 text-sky-200 transition"
+                >
+                  🧭 {t.aiNudgeTheoremLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSendText(t.aiNudgePrereqPrompt)}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-violet-950/40 hover:bg-violet-900/50 border border-violet-500/35 text-violet-200 transition"
+                >
+                  🔗 {t.aiNudgePrereqLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSendText(t.aiNudgeStepPrompt)}
+                  className="text-[11px] px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition"
+                >
+                  🔓 {t.aiNudgeStepLabel}
+                </button>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="rounded-xl bg-rose-950/50 border border-rose-500/50 p-3 text-xs text-rose-200 space-y-2">
+                <div>✕ {errorMsg}</div>
+                {lastFailedAttempt && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleSendText(
+                        lastFailedAttempt.text,
+                        lastFailedAttempt.imageDataUrl || null
+                      )
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-900/60 hover:bg-rose-800/70 border border-rose-400/40 text-rose-100 text-[11px] font-semibold transition"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>{t.aiRetryBtn}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Composer */}
+          <div
+            onPaste={handlePaste}
+            className="shrink-0 p-3 border-t border-slate-800 bg-slate-900/80 space-y-2"
+          >
+            {attachedImage && (
+              <div className="relative inline-block">
+                <img
+                  src={attachedImage}
+                  alt="Preview"
+                  className="max-h-20 rounded-lg border border-sky-500/50 bg-slate-950"
+                />
+                <button
+                  type="button"
+                  onClick={() => setAttachedImage(null)}
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 border border-slate-600 text-slate-200 hover:text-rose-300 flex items-center justify-center"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            )}
+
+            {showLatexBar && (
+              <div className="flex flex-wrap gap-1">
+                {LATEX_CHIPS.map((c) => (
+                  <button
+                    key={c.label}
+                    type="button"
+                    onClick={() => insertLatexSnippet(c.snippet)}
+                    className="px-2 py-0.5 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-amber-200 transition"
+                  >
+                    {c.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex gap-1.5 items-end">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) handleAttachFile(f);
+                  e.target.value = '';
+                }}
+              />
+              <div className="flex flex-col gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-7 h-7 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-sky-300 flex items-center justify-center transition"
+                  title={t.aiAttachImageBtn}
+                >
+                  <ImagePlus className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLatexBar((s) => !s)}
+                  className={`w-7 h-7 rounded-lg border text-[10px] font-mono font-bold flex items-center justify-center transition ${
+                    showLatexBar
+                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                      : 'bg-slate-950 hover:bg-slate-800 border-slate-700 text-slate-400 hover:text-amber-300'
+                  }`}
+                  title="LaTeX"
+                >
+                  ∑
+                </button>
+              </div>
+
+              <textarea
+                ref={textareaRef}
+                rows={2}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    void handleSendText(input);
+                  }
+                }}
+                placeholder={t.aiInputPlaceholder}
+                className="flex-1 resize-none rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              />
+
+              {isSending ? (
+                <button
+                  type="button"
+                  onClick={handleStopStreaming}
+                  className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition flex items-center gap-1"
+                  title={t.aiStopBtn}
+                >
+                  <Square className="w-3 h-3 fill-current" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!input.trim() && !attachedImage}
+                  onClick={() => void handleSendText(input)}
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 text-xs font-black transition"
+                >
+                  →
+                </button>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+
+  if (isDocked) {
+    return (
+      <>
+        {/* Mobile/tablet still uses overlay; desktop lg+ docks non-modally on the right */}
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px] lg:hidden"
+          onClick={onClose}
+        >
+          {drawerContent}
+        </div>
+        <aside className="hidden lg:flex fixed top-0 right-0 bottom-0 z-40 w-[420px]">
+          {drawerContent}
+        </aside>
+      </>
+    );
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      onClick={onClose}
+    >
+      {drawerContent}
+    </div>
+  );
+}

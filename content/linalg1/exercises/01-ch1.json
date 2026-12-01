@@ -1,0 +1,1007 @@
+{
+  "exercises": [
+    {
+      "id": "la_ex_1_1",
+      "stageId": "la_stage_1",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_thm_1_14",
+        "la_def_ring_field"
+      ],
+      "title": {
+        "de": "Restklassenring $\\mathbb{Z}/n\\mathbb{Z}$ als Integritätsbereich",
+        "en": "Quotient Ring $\\mathbb{Z}/n\\mathbb{Z}$ as an Integral Domain",
+        "fr": "Anneau quotient $\\mathbb{Z}/n\\mathbb{Z}$ et anneau intègre",
+        "it": "Anello delle classi di resto $\\mathbb{Z}/n\\mathbb{Z}$ come dominio di integrità"
+      },
+      "prompt": {
+        "de": "Für jedes $n \\ge 2$ ist der Restklassenring $\\mathbb{Z}/n\\mathbb{Z}$ ein Integritätsbereich (also frei von Nullteilern).",
+        "en": "For every integer $n \\ge 2$, the quotient ring $\\mathbb{Z}/n\\mathbb{Z}$ is an integral domain (free of zero divisors).",
+        "fr": "Pour tout entier $n \\ge 2$, l’anneau quotient $\\mathbb{Z}/n\\mathbb{Z}$ est un anneau intègre.",
+        "it": "Per ogni $n \\ge 2$, l'anello delle classi di resto $\\mathbb{Z}/n\\mathbb{Z}$ è un dominio di integrità (ovvero privo di divisori dello zero)."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Teste $n = 6$ und multipliziere $\\bar{2} \\cdot \\bar{3}$ in $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14).",
+          "en": "Test $n = 6$ and multiply $\\bar{2} \\cdot \\bar{3}$ in $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14).",
+          "fr": "Testez $n = 6$ avec $\\bar{2} \\cdot \\bar{3}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14).",
+          "it": "Prova con $n = 6$ e moltiplica $\\bar{2} \\cdot \\bar{3}$ in $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14)."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** In $\\mathbb{Z}/6\\mathbb{Z}$ gilt $\\bar{2} \\ne \\bar{0}$ und $\\bar{3} \\ne \\bar{0}$, aber $\\bar{2} \\cdot \\bar{3} = \\bar{6} = \\bar{0}$. Nach **Prop. 1.14** ist $\\mathbb{Z}/n\\mathbb{Z}$ genau dann ein Integritätsbereich (und zugleich ein Körper), wenn $n$ prim (irreduzibel in $\\mathbb{Z}$) ist.",
+        "en": "**False.** In $\\mathbb{Z}/6\\mathbb{Z}$, $\\bar{2} \\ne \\bar{0}$ and $\\bar{3} \\ne \\bar{0}$, yet $\\bar{2} \\cdot \\bar{3} = \\bar{0}$. By **Prop. 1.14**, $\\mathbb{Z}/n\\mathbb{Z}$ is an integral domain (and a field) if and only if $n$ is prime.",
+        "fr": "**Faux.** Dans $\\mathbb{Z}/6\\mathbb{Z}$, $\\bar{2} \\cdot \\bar{3} = \\bar{0}$ bien que $\\bar{2}, \\bar{3} \\ne \\bar{0}$. Par la **Prop. 1.14**, $\\mathbb{Z}/n\\mathbb{Z}$ est intègre (et est un corps) si et seulement si $n$ est premier.",
+        "it": "**Falso.** In $\\mathbb{Z}/6\\mathbb{Z}$ si ha $\\bar{2} \\ne \\bar{0}$ e $\\bar{3} \\ne \\bar{0}$, ma $\\bar{2} \\cdot \\bar{3} = \\bar{6} = \\bar{0}$. Per la **Prop. 1.14**, $\\mathbb{Z}/n\\mathbb{Z}$ è un dominio di integrità (e al contempo un campo) se e solo se $n$ è primo (irriducibile in $\\mathbb{Z}$)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.ZMod.Basic\n\n/-- Counterexample: `ℤ/6ℤ` is not an integral domain, since `2 ≠ 0`, `3 ≠ 0`, yet `2 * 3 = 0`. -/\ntheorem la_ex_1_1 : ¬ (∀ n : ℕ, 2 ≤ n → IsDomain (ZMod n)) := by\n  intro h\n  have hdom : IsDomain (ZMod 6) := h 6 (by decide)\n  have hmul : (2 : ZMod 6) * (3 : ZMod 6) = 0 := by decide\n  have h2 : (2 : ZMod 6) ≠ 0 := by decide\n  have h3 : (3 : ZMod 6) ≠ 0 := by decide\n  exact (mul_eq_zero.mp hmul).elim h2 h3",
+        "verifiedAt": "2026-11-25T00:02:42Z"
+      }
+    },
+    {
+      "id": "la_ex_1_2",
+      "stageId": "la_stage_1",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_1_18"
+      ],
+      "title": {
+        "de": "Charakteristik eines Körpers $K$",
+        "en": "Characteristic of a Field $K$",
+        "fr": "Caractéristique d’un corps $K$",
+        "it": "Caratteristica di un campo $K$"
+      },
+      "prompt": {
+        "de": "Welche Werte kann die Charakteristik $\\operatorname{char}(K)$ eines Körpers $K$ annehmen?",
+        "en": "Which values can the characteristic $\\operatorname{char}(K)$ of a field $K$ take?",
+        "fr": "Quelles valeurs la caractéristique $\\operatorname{char}(K)$ d’un corps $K$ peut-elle prendre ?",
+        "it": "Quali valori può assumere la caratteristica $\\operatorname{char}(K)$ di un campo $K$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Nur $0$ oder eine Primzahl $p$.",
+            "en": "Only $0$ or a prime number $p$.",
+            "fr": "Uniquement $0$ ou un nombre premier $p$.",
+            "it": "Solo $0$ oppure un numero primo $p$."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Jede ganze Zahl $n \\ge 0$.",
+            "en": "Any integer $n \\ge 0$.",
+            "fr": "Tout entier $n \\ge 0$.",
+            "it": "Ogni numero intero $n \\ge 0$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Nur $0$ oder jede Primzahlpotenz $p^k$ ($k \\ge 1$).",
+            "en": "Only $0$ or any prime power $p^k$ ($k \\ge 1$).",
+            "fr": "Uniquement $0$ ou une puissance de nombre premier $p^k$ ($k \\ge 1$).",
+            "it": "Solo $0$ oppure una qualsiasi potenza di un numero primo $p^k$ ($k \\ge 1$)."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Immer $0$, da jeder Körper $\\mathbb{Q}$ enthält.",
+            "en": "Always $0$, since every field contains $\\mathbb{Q}$.",
+            "fr": "Toujours $0$, car tout corps contient $\\mathbb{Q}$.",
+            "it": "Sempre $0$, poiché ogni campo contiene $\\mathbb{Q}$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Betrachte den Kern des eindeutigen Ringhomomorphismus $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 und Prop. 1.18).",
+          "en": "Inspect the kernel of the unique ring homomorphism $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 and Prop. 1.18).",
+          "fr": "Regardez le noyau de l’unique morphisme $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 et 1.18).",
+          "it": "Considera il nucleo dell'unico omomorfismo di anelli $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 e Prop. 1.18)."
+        }
+      ],
+      "solution": {
+        "de": "Nach **Prop. 1.18** ist $\\mathbb{Z}/\\ker(\\varphi)$ isomorph zu einem Unterring des Körpers $K$, also ein Integritätsbereich. Daher ist $\\ker(\\varphi) = \\{0\\}$ ($\\operatorname{char}(K) = 0$) oder $\\ker(\\varphi) = p\\mathbb{Z}$ mit einer Primzahl $p$ ($\\operatorname{char}(K) = p$). (Achtung: Ein endlicher Körper hat zwar Primzahlpotenz-Grösse $p^k$, aber seine Charakteristik ist stets die Primzahl $p$!)",
+        "en": "By **Prop. 1.18**, $\\mathbb{Z}/\\ker(\\varphi)$ embeds in the field $K$ and is therefore an integral domain, forcing $\\ker(\\varphi) = \\{0\\}$ ($\\operatorname{char} = 0$) or $p\\mathbb{Z}$ for a prime $p$.",
+        "fr": "Par la **Prop. 1.18**, $\\mathbb{Z}/\\ker(\\varphi)$ s’injecte dans le corps $K$ et est donc intègre, d’où $\\operatorname{char}(K) = 0$ ou $p$ premier.",
+        "it": "Per la **Prop. 1.18**, $\\mathbb{Z}/\\ker(\\varphi)$ è isomorfo a un sottoanello del campo $K$, quindi è un dominio di integrità. Pertanto si ha $\\ker(\\varphi) = \\{0\\}$ ($\\operatorname{char}(K) = 0$) oppure $\\ker(\\varphi) = p\\mathbb{Z}$ con $p$ numero primo ($\\operatorname{char}(K) = p$). (Attenzione: un campo finito ha bensì cardinalità uguale a una potenza di primo $p^k$, ma la sua caratteristica è sempre il numero primo $p$!)"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Algebra.Field.Defs\nimport Mathlib.Algebra.CharP.Basic\n\n/-- The characteristic of any field `K` is either `0` or a prime number. -/\ntheorem la_ex_1_2 (K : Type*) [Field K] :\n    ringChar K = 0 ∨ Nat.Prime (ringChar K) := by\n  exact (CharP.char_is_prime_or_zero K (ringChar K)).symm",
+        "verifiedAt": "2026-11-25T00:06:52Z"
+      }
+    },
+    {
+      "id": "la_ex_1_3",
+      "stageId": "la_stage_1",
+      "difficulty": "standard",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_1_12",
+        "la_thm_euclid_ggt"
+      ],
+      "title": {
+        "de": "Euklidischer Algorithmus & Bézout in $\\mathbb{Q}[T]$",
+        "en": "Euclidean Algorithm & Bézout in $\\mathbb{Q}[T]$",
+        "fr": "Algorithme d’Euclide & Bézout dans $\\mathbb{Q}[T]$",
+        "it": "Algoritmo di Euclide e identità di Bézout in $\\mathbb{Q}[T]$"
+      },
+      "prompt": {
+        "de": "Berechne den normierten $\\operatorname{ggT}$ von $a(T) = T^3 - 1$ und $b(T) = T^2 - 1$ in $\\mathbb{Q}[T]$ und bestimme Polynome $s(T), t(T) \\in \\mathbb{Q}[T]$ mit $s a + t b = \\operatorname{ggT}(a, b)$.",
+        "en": "Compute the monic $\\operatorname{ggT}$ of $a(T) = T^3 - 1$ and $b(T) = T^2 - 1$ in $\\mathbb{Q}[T]$, and find $s(T), t(T) \\in \\mathbb{Q}[T]$ such that $s a + t b = \\operatorname{ggT}(a, b)$.",
+        "fr": "Calculer le pgcd unitaire de $a(T) = T^3 - 1$ et $b(T) = T^2 - 1$ dans $\\mathbb{Q}[T]$, ainsi qu’une relation de Bézout $s a + t b = \\operatorname{ggT}(a, b)$.",
+        "it": "Calcola il massimo comune divisore monico $\\operatorname{ggT}$ di $a(T) = T^3 - 1$ e $b(T) = T^2 - 1$ in $\\mathbb{Q}[T]$ e determina due polinomi $s(T), t(T) \\in \\mathbb{Q}[T]$ tali che $s a + t b = \\operatorname{ggT}(a, b)$."
+      },
+      "hints": [
+        {
+          "de": "Führe eine Polynomdivision durch: $T^3 - 1 = T(T^2 - 1) + (T - 1)$.",
+          "en": "Perform polynomial division: $T^3 - 1 = T(T^2 - 1) + (T - 1)$.",
+          "fr": "Effectuez la division euclidienne : $T^3 - 1 = T(T^2 - 1) + (T - 1)$.",
+          "it": "Esegui una divisione polinomiale: $T^3 - 1 = T(T^2 - 1) + (T - 1)$."
+        }
+      ],
+      "solution": {
+        "de": "1. Division mit Rest: $T^3 - 1 = T(T^2 - 1) + (T - 1)$.\n2. Nächster Schritt: $T^2 - 1 = (T + 1)(T - 1) + 0$.\nDamit ist der normierte $\\operatorname{ggT}$ gleich $d(T) = T - 1$. Aus Schritt 1 lesen wir sofort die Bézout-Darstellung (Prop. 1.13) ab: $$1 \\cdot (T^3 - 1) + (-T) \\cdot (T^2 - 1) = T - 1,$$ also $s(T) = 1$, $t(T) = -T$. $\\square$",
+        "en": "1. $T^3 - 1 = T(T^2 - 1) + (T - 1)$.\n2. $T^2 - 1 = (T + 1)(T - 1) + 0$.\nHence the monic gcd is $T - 1$, and step 1 directly gives the Bézout identity (**Prop. 1.13**): $1\\cdot(T^3-1) + (-T)\\cdot(T^2-1) = T - 1$. $\\square$",
+        "fr": "$T^3 - 1 = T(T^2 - 1) + (T - 1)$ et $T^2 - 1 = (T+1)(T-1)$, donc le pgcd unitaire est $T - 1 = 1\\cdot a(T) - T\\cdot b(T)$. $\\square$",
+        "it": "1. Divisione con resto: $T^3 - 1 = T(T^2 - 1) + (T - 1)$.\n2. Passo successivo: $T^2 - 1 = (T + 1)(T - 1) + 0$.\nPertanto il massimo comune divisore monico $\\operatorname{ggT}$ è $d(T) = T - 1$. Dal passo 1 leggiamo immediatamente la rappresentazione di Bézout (Prop. 1.13): $$1 \\cdot (T^3 - 1) + (-T) \\cdot (T^2 - 1) = T - 1,$$ quindi $s(T) = 1$, $t(T) = -T$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Algebra.Polynomial.Basic\nimport Mathlib.Algebra.Polynomial.Monic\nimport Mathlib.Data.Rat.Defs\n\nopen Polynomial\n\n/-- In `ℚ[T]`, `T - 1` is the monic gcd of `T^3 - 1` and `T^2 - 1`,\n    with Bézout identity `1 * (T^3 - 1) + (-T) * (T^2 - 1) = T - 1`. -/\ntheorem la_ex_1_3 :\n    let a : ℚ[X] := X ^ 3 - 1\n    let b : ℚ[X] := X ^ 2 - 1\n    let d : ℚ[X] := X - 1\n    let s : ℚ[X] := 1\n    let t : ℚ[X] := -X\n    d.Monic ∧ d ∣ a ∧ d ∣ b ∧ (∀ c : ℚ[X], c ∣ a → c ∣ b → c ∣ d) ∧ s * a + t * b = d := by\n  intro a b d s t\n  have hbez : s * a + t * b = d := by\n    dsimp [a, b, d, s, t]\n    ring\n  refine ⟨?_, ?_, ?_, ?_, hbez⟩\n  · exact monic_X_sub_C 1\n  · refine ⟨X ^ 2 + X + 1, ?_⟩\n    dsimp [a, d]\n    ring\n  · refine ⟨X + 1, ?_⟩\n    dsimp [b, d]\n    ring\n  · intro c hca hcb\n    rw [← hbez]\n    exact dvd_add (dvd_mul_of_dvd_right hca s) (dvd_mul_of_dvd_right hcb t)",
+        "verifiedAt": "2026-11-25T00:03:05Z"
+      }
+    },
+    {
+      "id": "la_ex_1_4",
+      "stageId": "la_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_1_14",
+        "la_thm_ufd"
+      ],
+      "title": {
+        "de": "Endlicher Körper $\\mathbb{F}_2[T]/(T^2 + T + 1)$ mit 4 Elementen",
+        "en": "Constructing the 4-Element Field $\\mathbb{F}_2[T]/(T^2 + T + 1)$",
+        "fr": "Construction du corps $\\mathbb{F}_2[T]/(T^2 + T + 1)$ à 4 éléments",
+        "it": "Campo finito $\\mathbb{F}_2[T]/(T^2 + T + 1)$ con 4 elementi"
+      },
+      "prompt": {
+        "de": "Zeige mithilfe von Prop. 1.14, dass $K := \\mathbb{F}_2[T]/(T^2 + T + 1)$ ein Körper mit genau $4$ Elementen ist, und bestimme das multiplikative Inverse von $\\bar{T}$ in $K$.",
+        "en": "Using Prop. 1.14, prove that $K := \\mathbb{F}_2[T]/(T^2 + T + 1)$ is a field with exactly $4$ elements, and find the multiplicative inverse of $\\bar{T}$ in $K$.",
+        "fr": "À l’aide de la Prop. 1.14, montrer que $K := \\mathbb{F}_2[T]/(T^2 + T + 1)$ est un corps à $4$ éléments, et déterminer l’inverse de $\\bar{T}$.",
+        "it": "Mostra mediante la Prop. 1.14 che $K := \\mathbb{F}_2[T]/(T^2 + T + 1)$ è un campo con esattamente $4$ elementi e determina l'inverso moltiplicativo di $\\bar{T}$ in $K$."
+      },
+      "hints": [
+        {
+          "de": "Ein Polynom vom Grad $2$ über $\\mathbb{F}_2$ ist genau dann irreduzibel, wenn es weder $0$ noch $1$ als Nullstelle hat.",
+          "en": "A degree-$2$ polynomial over $\\mathbb{F}_2$ is irreducible iff neither $0$ nor $1$ is a root.",
+          "fr": "Un polynôme de degré $2$ sur $\\mathbb{F}_2$ est irréductible s’il n’a ni $0$ ni $1$ comme racine.",
+          "it": "Un polinomio di grado $2$ su $\\mathbb{F}_2$ è irriducibile se e solo se non ha né $0$ né $1$ come radice."
+        }
+      ],
+      "solution": {
+        "de": "1. Für $p(T) = T^2 + T + 1 \\in \\mathbb{F}_2[T]$ gilt $p(0) = 1 \\ne 0$ und $p(1) = 1 + 1 + 1 = 1 \\ne 0$. Da $\\deg(p) = 2$, hat $p$ keinen Linearfaktor und ist somit irreduzibel in $\\mathbb{F}_2[T]$.\n2. Nach **Prop. 1.14** ist $K = \\mathbb{F}_2[T]/(p)$ ein Körper. Jede Restklasse hat durch Division mit Rest einen eindeutigen Repräsentanten $aT + b$ ($a, b \\in \\mathbb{F}_2$), also $|K| = 2^2 = 4$.\n3. In $K$ gilt $\\bar{T}^2 + \\bar{T} + 1 = 0 \\implies \\bar{T}(\\bar{T} + 1) = -1 = 1$, also $\\bar{T}^{-1} = \\bar{T} + 1$. $\\square$",
+        "en": "1. $p(0) = 1 \\ne 0$ and $p(1) = 1 \\ne 0$ in $\\mathbb{F}_2$, so degree-$2$ polynomial $p$ is irreducible.\n2. By **Prop. 1.14**, $K$ is a field with $4$ unique remainders $aT + b$ ($a,b \\in \\mathbb{F}_2$).\n3. Since $\\bar{T}^2 + \\bar{T} = -1 = 1$, $\\bar{T}(\\bar{T} + 1) = 1$, so $\\bar{T}^{-1} = \\bar{T} + 1$. $\\square$",
+        "fr": "1. $p(0) = p(1) = 1 \\ne 0$ dans $\\mathbb{F}_2$, donc $p$ est irréductible de degré $2$.\n2. Par la **Prop. 1.14**, $K$ est un corps à $4$ éléments.\n3. Comme $\\bar{T}(\\bar{T} + 1) = 1$, on a $\\bar{T}^{-1} = \\bar{T} + 1$. $\\square$",
+        "it": "1. Per $p(T) = T^2 + T + 1 \\in \\mathbb{F}_2[T]$ si ha $p(0) = 1 \\ne 0$ e $p(1) = 1 + 1 + 1 = 1 \\ne 0$. Poiché $\\deg(p) = 2$, $p$ non possiede alcun fattore lineare ed è quindi irriducibile in $\\mathbb{F}_2[T]$.\n2. Per la **Prop. 1.14**, $K = \\mathbb{F}_2[T]/(p)$ è un campo. Tramite la divisione con resto, ogni classe di resto ammette un unico rappresentante $aT + b$ ($a, b \\in \\mathbb{F}_2$), dunque $|K| = 2^2 = 4$.\n3. In $K$ vale $\\bar{T}^2 + \\bar{T} + 1 = 0 \\implies \\bar{T}(\\bar{T} + 1) = -1 = 1$, quindi $\\bar{T}^{-1} = \\bar{T} + 1$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.ZMod.Basic\nimport Mathlib.Algebra.Polynomial.Degree.Definitions\nimport Mathlib.RingTheory.AdjoinRoot\nimport Mathlib.RingTheory.Polynomial.Quotient\nimport Mathlib.SetTheory.Cardinal.Finite\n\nopen Polynomial\n\n/-- `K = 𝔽₂[T] / (T^2 + T + 1)` is a field with 4 elements, and `T̄ * (T̄ + 1) = 1` in `K`. -/\ntheorem la_ex_1_4 :\n    let p : (ZMod 2)[X] := X ^ 2 + X + 1\n    let I : Ideal (ZMod 2)[X] := Ideal.span {p}\n    let K := (ZMod 2)[X] ⧸ I\n    Irreducible p ∧\n    IsField K ∧\n    Nat.card K = 4 ∧\n    (Ideal.Quotient.mk I X) * (Ideal.Quotient.mk I (X + 1)) = 1 := by\n  intro p I K\n  have hdeg : p.natDegree = 2 := by\n    dsimp [p]\n    compute_degree!\n  have hmonic : p.Monic := by\n    dsimp [p]\n    monicity!\n  have hne : p ≠ 0 := hmonic.ne_zero\n  have hz2 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide\n  have hirr : Irreducible p := by\n    refine ⟨?_, ?_⟩\n    · intro hu\n      have h0 : p.natDegree = 0 := Polynomial.natDegree_eq_zero_of_isUnit hu\n      omega\n    · intro a b hab\n      have ha0 : a ≠ 0 := by\n        intro h; rw [h, zero_mul] at hab; exact hne hab\n      have hb0 : b ≠ 0 := by\n        intro h; rw [h, mul_zero] at hab; exact hne hab\n      have hsum : a.natDegree + b.natDegree = 2 := by\n        rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, hdeg]\n      by_cases ha : a.natDegree = 0\n      · left\n        rw [Polynomial.eq_C_of_natDegree_eq_zero ha]\n        have hc : a.coeff 0 ≠ 0 := by\n          intro h\n          apply ha0\n          rw [Polynomial.eq_C_of_natDegree_eq_zero ha, h, map_zero]\n        exact (IsUnit.mk0 (a.coeff 0) hc).map C\n      · by_cases hb : b.natDegree = 0\n        · right\n          rw [Polynomial.eq_C_of_natDegree_eq_zero hb]\n          have hc : b.coeff 0 ≠ 0 := by\n            intro h\n            apply hb0\n            rw [Polynomial.eq_C_of_natDegree_eq_zero hb, h, map_zero]\n          exact (IsUnit.mk0 (b.coeff 0) hc).map C\n        · exfalso\n          have ha1 : a.natDegree = 1 := by omega\n          have hlc : a.leadingCoeff = 1 := by\n            have hne' : a.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr ha0\n            rcases hz2 a.leadingCoeff with h0 | h1\n            · exact (hne' h0).elim\n            · exact h1\n          have ha_eq : a = X + C (a.coeff 0) := by\n            ext n\n            match n with\n            | 0 => simp\n            | 1 =>\n              have h1 : a.coeff 1 = a.leadingCoeff := by\n                rw [← ha1]; rfl\n              simp [h1, hlc]\n            | n + 2 =>\n              have hgt : a.natDegree < n + 2 := by omega\n              simp [Polynomial.coeff_eq_zero_of_natDegree_lt hgt, Polynomial.coeff_X]\n          have hroot : p.eval (a.coeff 0) = 0 := by\n            rw [hab, Polynomial.eval_mul, ha_eq]\n            have hchar : a.coeff 0 + a.coeff 0 = 0 :=\n              (by decide : ∀ x : ZMod 2, x + x = 0) (a.coeff 0)\n            simp [hchar]\n          rcases hz2 (a.coeff 0) with hc | hc\n          · rw [hc] at hroot\n            have h0 : p.eval 0 = 1 := by dsimp [p]; simp\n            rw [hroot] at h0\n            exact zero_ne_one h0\n          · rw [hc] at hroot\n            have h1 : p.eval 1 = 1 := by dsimp [p]; simp; decide\n            rw [hroot] at h1\n            exact zero_ne_one h1\n  have hmax : I.IsMaximal := PrincipalIdealRing.isMaximal_of_irreducible hirr\n  have hfield : IsField K := (Ideal.Quotient.maximal_ideal_iff_isField_quotient I).mp hmax\n  have hinv : (Ideal.Quotient.mk I X) * (Ideal.Quotient.mk I (X + 1)) = 1 := by\n    rw [← map_mul, ← map_one (Ideal.Quotient.mk I), Ideal.Quotient.eq]\n    rw [Ideal.mem_span_singleton]\n    refine ⟨1, ?_⟩\n    dsimp [p]\n    have h2 : (2 : (ZMod 2)[X]) = 0 := by\n      have : (2 : ZMod 2) = 0 := by decide\n      rw [← map_ofNat C 2, this, map_zero]\n    calc\n      (X * (X + 1) - 1 : (ZMod 2)[X]) = (X ^ 2 + X + 1) - (2 : (ZMod 2)[X]) := by ring\n      _ = (X ^ 2 + X + 1) - 0 := by rw [h2]\n      _ = (X ^ 2 + X + 1) * 1 := by ring\n  have hcard : Nat.card K = 4 := by\n    let pb := AdjoinRoot.powerBasis hne\n    change Nat.card (AdjoinRoot p) = 4\n    rw [Nat.card_congr pb.basis.equivFun.toEquiv]\n    simp [pb, hdeg, Nat.card_eq_fintype_card]\n  exact ⟨hirr, hfield, hcard, hinv⟩",
+        "verifiedAt": "2026-11-25T00:08:00Z"
+      }
+    },
+    {
+      "id": "la_ex_1_5",
+      "stageId": "la_stage_1",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_def_1_6",
+        "la_def_1_9"
+      ],
+      "title": {
+        "de": "Kern eines Gruppenhomomorphismus als Untergruppe",
+        "en": "Kernel of a Group Homomorphism as a Subgroup",
+        "fr": "Noyau d’un morphisme de groupes comme sous-groupe",
+        "it": "Nucleo di un omomorfismo di gruppi come sottogruppo"
+      },
+      "prompt": {
+        "de": "Für jeden Gruppenhomomorphismus $f : G \\to H$ bildet der Kern $\\ker(f) = \\{g \\in G : f(g) = e_H\\}$ eine Untergruppe von $G$.",
+        "en": "For every group homomorphism $f : G \\to H$, the kernel $\\ker(f) = \\{g \\in G : f(g) = e_H\\}$ is a subgroup of $G$.",
+        "fr": "Pour tout morphisme de groupes $f : G \\to H$, le noyau $\\ker(f) = \\{g \\in G : f(g) = e_H\\}$ est un sous-groupe de $G$.",
+        "it": "Per ogni omomorfismo di gruppi $f : G \\to H$, il nucleo $\\ker(f) = \\{g \\in G : f(g) = e_H\\}$ costituisce un sottogruppo di $G$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Prüfe die drei Untergruppen-Kriterien: $e_G \\in \\ker(f)$, Abgeschlossenheit unter der Verknüpfung $a, b \\in \\ker(f) \\implies ab \\in \\ker(f)$ und unter Inversen $a \\in \\ker(f) \\implies a^{-1} \\in \\ker(f)$.",
+          "en": "Check the three subgroup criteria: $e_G \\in \\ker(f)$, closure under multiplication ($a, b \\in \\ker(f) \\implies ab \\in \\ker(f)$), and closure under inverses ($a \\in \\ker(f) \\implies a^{-1} \\in \\ker(f)$).",
+          "fr": "Vérifiez les trois axiomes d’un sous-groupe : $e_G \\in \\ker(f)$, stabilité par produit ($ab \\in \\ker(f)$) et stabilité par inverse ($a^{-1} \\in \\ker(f)$).",
+          "it": "Verifica i tre criteri per i sottogruppi: $e_G \\in \\ker(f)$, chiusura rispetto all'operazione $a, b \\in \\ker(f) \\implies ab \\in \\ker(f)$ e chiusura rispetto agli inversi $a \\in \\ker(f) \\implies a^{-1} \\in \\ker(f)$."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Da $f : G \\to H$ ein Gruppenhomomorphismus ist, gilt:\n1. $f(e_G) = e_H$, also $e_G \\in \\ker(f)$.\n2. Für $a, b \\in \\ker(f)$ ist $f(ab) = f(a)f(b) = e_H e_H = e_H$, also $ab \\in \\ker(f)$.\n3. Für $a \\in \\ker(f)$ ist $f(a^{-1}) = f(a)^{-1} = e_H^{-1} = e_H$, also $a^{-1} \\in \\ker(f)$.\nSomit ist $\\ker(f)$ stets eine Untergruppe von $G$.",
+        "en": "**True.** Since $f : G \\to H$ is a group homomorphism:\n1. $f(e_G) = e_H$, so $e_G \\in \\ker(f)$.\n2. For $a, b \\in \\ker(f)$, $f(ab) = f(a)f(b) = e_H e_H = e_H$, so $ab \\in \\ker(f)$.\n3. For $a \\in \\ker(f)$, $f(a^{-1}) = f(a)^{-1} = e_H^{-1} = e_H$, so $a^{-1} \\in \\ker(f)$.\nHence $\\ker(f)$ is always a subgroup of $G$.",
+        "fr": "**Vrai.** Comme $f : G \\to H$ est un morphisme de groupes :\n1. $f(e_G) = e_H$, donc $e_G \\in \\ker(f)$.\n2. Pour $a, b \\in \\ker(f)$, $f(ab) = f(a)f(b) = e_H$, donc $ab \\in \\ker(f)$.\n3. Pour $a \\in \\ker(f)$, $f(a^{-1}) = f(a)^{-1} = e_H$, donc $a^{-1} \\in \\ker(f)$.\nAinsi $\\ker(f)$ est toujours un sous-groupe de $G$.",
+        "it": "**Vero.** Poiché $f : G \\to H$ è un omomorfismo di gruppi, vale:\n1. $f(e_G) = e_H$, quindi $e_G \\in \\ker(f)$.\n2. Per $a, b \\in \\ker(f)$ si ha $f(ab) = f(a)f(b) = e_H e_H = e_H$, quindi $ab \\in \\ker(f)$.\n3. Per $a \\in \\ker(f)$ si ha $f(a^{-1}) = f(a)^{-1} = e_H^{-1} = e_H$, quindi $a^{-1} \\in \\ker(f)$.\nPertanto $\\ker(f)$ è sempre un sottogruppo di $G$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_5",
+        "axioms": [
+          "propext"
+        ],
+        "leanSource": "import Mathlib.Algebra.Group.Subgroup.Ker\n\n/-- The kernel of any group homomorphism `f : G →* H` is a subgroup of `G`:\n    it contains `1`, is closed under multiplication and inverses, and characterizes `f g = 1`. -/\ntheorem la_ex_1_5 {G H : Type*} [Group G] [Group H] (f : G →* H) :\n    (1 : G) ∈ f.ker ∧\n    (∀ a b : G, a ∈ f.ker → b ∈ f.ker → a * b ∈ f.ker) ∧\n    (∀ a : G, a ∈ f.ker → a⁻¹ ∈ f.ker) ∧\n    (∀ g : G, g ∈ f.ker ↔ f g = 1) := by\n  refine ⟨f.ker.one_mem, fun _ _ ha hb => f.ker.mul_mem ha hb,\n    fun _ ha => f.ker.inv_mem ha, fun _ => MonoidHom.mem_ker⟩",
+        "verifiedAt": "2026-11-25T00:35:45Z"
+      }
+    },
+    {
+      "id": "la_ex_1_6",
+      "stageId": "la_stage_1",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_def_1_13",
+        "la_def_1_14"
+      ],
+      "title": {
+        "de": "Gradformel für Polynome über einem Integritätsbereich",
+        "en": "Degree Formula for Polynomials over an Integral Domain",
+        "fr": "Formule du degré pour les polynômes sur un anneau intègre",
+        "it": "Formula del grado per polinomi su un dominio di integrità"
+      },
+      "prompt": {
+        "de": "Sei $R$ ein Integritätsbereich und seien $p, q \\in R[T]$ zwei Polynome mit $p \\ne 0$ und $q \\ne 0$. Welche Aussage gilt stets für den Grad des Produkts $p \\cdot q$?",
+        "en": "Let $R$ be an integral domain and let $p, q \\in R[T]$ be nonzero polynomials. Which statement always holds for the degree of the product $p \\cdot q$?",
+        "fr": "Soit $R$ un anneau intègre et soient $p, q \\in R[T]$ deux polynômes non nuls. Quelle formule est toujours vraie pour le degré du produit $p \\cdot q$ ?",
+        "it": "Sia $R$ un dominio di integrità e siano $p, q \\in R[T]$ due polinomi con $p \\ne 0$ e $q \\ne 0$. Quale affermazione vale sempre per il grado del prodotto $p \\cdot q$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$",
+            "en": "$\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$",
+            "fr": "$\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$",
+            "it": "$\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\deg(p \\cdot q) = \\deg(p) \\cdot \\deg(q)$",
+            "en": "$\\deg(p \\cdot q) = \\deg(p) \\cdot \\deg(q)$",
+            "fr": "$\\deg(p \\cdot q) = \\deg(p) \\cdot \\deg(q)$",
+            "it": "$\\deg(p \\cdot q) = \\deg(p) \\cdot \\deg(q)$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\deg(p \\cdot q) = \\max(\\deg(p), \\deg(q))$",
+            "en": "$\\deg(p \\cdot q) = \\max(\\deg(p), \\deg(q))$",
+            "fr": "$\\deg(p \\cdot q) = \\max(\\deg(p), \\deg(q))$",
+            "it": "$\\deg(p \\cdot q) = \\max(\\deg(p), \\deg(q))$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\deg(p \\cdot q)$ kann echt kleiner als $\\deg(p) + \\deg(q)$ sein.",
+            "en": "$\\deg(p \\cdot q)$ can be strictly smaller than $\\deg(p) + \\deg(q)$.",
+            "fr": "$\\deg(p \\cdot q)$ peut être strictement inférieur à $\\deg(p) + \\deg(q)$.",
+            "it": "$\\deg(p \\cdot q)$ può essere strettamente minore di $\\deg(p) + \\deg(q)$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Betrachte den Leitkoeffizienten von $p \\cdot q$: Ist $a_m \\ne 0$ der Leitkoeffizient von $p$ und $b_n \\ne 0$ jener von $q$, warum ist $a_m b_n \\ne 0$?",
+          "en": "Inspect the leading coefficient of $p \\cdot q$: if $a_m \\ne 0$ is the leading coefficient of $p$ and $b_n \\ne 0$ that of $q$, why is $a_m b_n \\ne 0$?",
+          "fr": "Regardez le coefficient dominant de $p \\cdot q$ : si $a_m \\ne 0$ et $b_n \\ne 0$ sont les coefficients dominants de $p$ et $q$, pourquoi a-t-on $a_m b_n \\ne 0$ ?",
+          "it": "Considera il coefficiente direttivo di $p \\cdot q$: se $a_m \\ne 0$ è il coefficiente direttivo di $p$ e $b_n \\ne 0$ quello di $q$, perché $a_m b_n \\ne 0$?"
+        }
+      ],
+      "solution": {
+        "de": "Seien $m = \\deg(p)$ und $n = \\deg(q)$ mit Leitkoeffizienten $a_m \\ne 0$ und $b_n \\ne 0$. Der Koeffizient von $T^{m+n}$ in $p \\cdot q$ ist genau $a_m b_n$, und alle höheren Koeffizienten verschwinden. Da $R$ ein Integritätsbereich (also nullteilerfrei) ist, gilt $a_m b_n \\ne 0$, und somit $\\deg(p \\cdot q) = m + n = \\deg(p) + \\deg(q)$.",
+        "en": "Let $m = \\deg(p)$ and $n = \\deg(q)$ with leading coefficients $a_m \\ne 0$ and $b_n \\ne 0$. The coefficient of $T^{m+n}$ in $p \\cdot q$ is $a_m b_n$, and all higher terms vanish. Because $R$ is an integral domain (no zero divisors), $a_m b_n \\ne 0$, so $\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$.",
+        "fr": "Soient $m = \\deg(p)$ et $n = \\deg(q)$ de coefficients dominants $a_m \\ne 0$ et $b_n \\ne 0$. Le coefficient de $T^{m+n}$ dans $p \\cdot q$ vaut $a_m b_n \\ne 0$ car $R$ est intègre (sans diviseurs de zéro). On obtient donc $\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$.",
+        "it": "Siano $m = \\deg(p)$ e $n = \\deg(q)$ con coefficienti direttivi $a_m \\ne 0$ e $b_n \\ne 0$. Il coefficiente di $T^{m+n}$ in $p \\cdot q$ è esattamente $a_m b_n$, e tutti i coefficienti di grado superiore sono nulli. Poiché $R$ è un dominio di integrità (ovvero privo di divisori dello zero), si ha $a_m b_n \\ne 0$, e dunque $\\deg(p \\cdot q) = m + n = \\deg(p) + \\deg(q)$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Algebra.Polynomial.Degree.Lemmas\n\nopen Polynomial\n\n/-- Over an integral domain `R`, for nonzero polynomials `p, q ∈ R[T]`,\n    `deg(p * q) = deg(p) + deg(q)`. -/\ntheorem la_ex_1_6 {R : Type*} [CommRing R] [IsDomain R]\n    (p q : R[X]) (hp : p ≠ 0) (hq : q ≠ 0) :\n    (p * q).natDegree = p.natDegree + q.natDegree ∧\n    (p * q).degree = p.degree + q.degree := by\n  exact ⟨Polynomial.natDegree_mul hp hq, Polynomial.degree_mul⟩",
+        "verifiedAt": "2026-11-25T00:36:01Z"
+      }
+    },
+    {
+      "id": "la_ex_1_7",
+      "stageId": "la_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_1_14",
+        "la_thm_euclid_ggt",
+        "la_def_ring_field"
+      ],
+      "title": {
+        "de": "Multiplikative Inverse in $\\mathbb{Z}/p\\mathbb{Z}$ für Primzahlen $p$",
+        "en": "Multiplicative Inverses in $\\mathbb{Z}/p\\mathbb{Z}$ for Prime $p$",
+        "fr": "Inverses multiplicatifs dans $\\mathbb{Z}/p\\mathbb{Z}$ pour $p$ premier",
+        "it": "Inversi moltiplicativi in $\\mathbb{Z}/p\\mathbb{Z}$ per numeri primi $p$"
+      },
+      "prompt": {
+        "de": "Sei $p$ eine Primzahl. Zeige, dass jedes Element $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ mit $\\bar{a} \\ne \\bar{0}$ ein multiplikatives Inverses $\\bar{b} \\in \\mathbb{Z}/p\\mathbb{Z}$ mit $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ besitzt.",
+        "en": "Let $p$ be a prime number. Prove that every nonzero element $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ has a multiplicative inverse $\\bar{b} \\in \\mathbb{Z}/p\\mathbb{Z}$ satisfying $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$.",
+        "fr": "Soit $p$ un nombre premier. Montrer que tout élément non nul $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ admet un inverse multiplicatif $\\bar{b} \\in \\mathbb{Z}/p\\mathbb{Z}$ tel que $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$.",
+        "it": "Sia $p$ un numero primo. Mostra che ogni elemento $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ con $\\bar{a} \\ne \\bar{0}$ possiede un inverso moltiplicativo $\\bar{b} \\in \\mathbb{Z}/p\\mathbb{Z}$ tale che $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$."
+      },
+      "hints": [
+        {
+          "de": "Wenn $p$ prim ist und $p \\nmid a$, was ist $\\operatorname{ggT}(a, p)$? Verwende die Bézout-Darstellung aus Prop. 1.13.",
+          "en": "If $p$ is prime and $p \\nmid a$, what is $\\operatorname{ggT}(a, p)$? Apply Bézout’s identity (Prop. 1.13).",
+          "fr": "Si $p$ est premier et $p \\nmid a$, que vaut $\\operatorname{ggT}(a, p)$ ? Utilisez l’identité de Bézout (Prop. 1.13).",
+          "it": "Se $p$ è primo e $p \\nmid a$, quanto vale $\\operatorname{ggT}(a, p)$? Usa la rappresentazione di Bézout della Prop. 1.13."
+        }
+      ],
+      "solution": {
+        "de": "Sei $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ mit $\\bar{a} \\ne \\bar{0}$, also $p \\nmid a$. Da $p$ eine Primzahl ist, sind die einzigen positiven Teiler von $p$ die Zahlen $1$ und $p$, also gilt $\\operatorname{ggT}(a, p) = 1$. Nach **Prop. 1.13** (Bézout) existieren $b, k \\in \\mathbb{Z}$ mit $$a b + p k = 1.$$ Reduktion modulo $p$ liefert $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ in $\\mathbb{Z}/p\\mathbb{Z}$. Insbesondere ist $\\mathbb{Z}/p\\mathbb{Z}$ ein Körper (**Prop. 1.14**). $\\square$",
+        "en": "Let $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ with $\\bar{a} \\ne \\bar{0}$, so $p \\nmid a$. Since $p$ is prime, $\\operatorname{ggT}(a, p) = 1$. By **Prop. 1.13** (Bézout), there exist integers $b, k \\in \\mathbb{Z}$ such that $ab + pk = 1$. Reducing modulo $p$ gives $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ in $\\mathbb{Z}/p\\mathbb{Z}$. Hence $\\mathbb{Z}/p\\mathbb{Z}$ is a field (**Prop. 1.14**). $\\square$",
+        "fr": "Soit $\\bar{a} \\ne \\bar{0}$ dans $\\mathbb{Z}/p\\mathbb{Z}$, donc $p \\nmid a$. Comme $p$ est premier, $\\operatorname{ggT}(a, p) = 1$. Par la **Prop. 1.13** (Bézout), il existe $b, k \\in \\mathbb{Z}$ tels que $ab + pk = 1$. En réduisant modulo $p$, on obtient $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$. Ainsi $\\mathbb{Z}/p\\mathbb{Z}$ est un corps (**Prop. 1.14**). $\\square$",
+        "it": "Sia $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ con $\\bar{a} \\ne \\bar{0}$, quindi $p \\nmid a$. Poiché $p$ è un numero primo, gli unici divisori positivi di $p$ sono $1$ e $p$, quindi vale $\\operatorname{ggT}(a, p) = 1$. Per la **Prop. 1.13** (Bézout) esistono $b, k \\in \\mathbb{Z}$ tali che $$a b + p k = 1.$$ Riducendo modulo $p$ si ottiene $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ in $\\mathbb{Z}/p\\mathbb{Z}$. In particolare, $\\mathbb{Z}/p\\mathbb{Z}$ è un campo (**Prop. 1.14**). $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.ZMod.Basic\n\n/-- For every prime `p`, every nonzero element `a ∈ ℤ/pℤ` has a multiplicative inverse `b`\n    satisfying `a * b = 1` and `b * a = 1`. -/\ntheorem la_ex_1_7 (p : ℕ) (hp : Nat.Prime p) (a : ZMod p) (ha : a ≠ 0) :\n    ∃ b : ZMod p, a * b = 1 ∧ b * a = 1 := by\n  haveI : Fact p.Prime := ⟨hp⟩\n  exact ⟨a⁻¹, mul_inv_cancel₀ ha, inv_mul_cancel₀ ha⟩",
+        "verifiedAt": "2026-11-25T00:36:18Z"
+      }
+    },
+    {
+      "id": "la_ex_1_8",
+      "stageId": "la_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_def_1_6",
+        "la_def_1_9"
+      ],
+      "title": {
+        "de": "Rechenregeln und Injektivitätskriterium für Gruppenhomomorphismen",
+        "en": "Group Homomorphism Laws & Injectivity Criterion",
+        "fr": "Propriétés des morphismes de groupes et critère d’injectivité",
+        "it": "Regole di calcolo e criterio di iniettività per omomorfismi di gruppi"
+      },
+      "prompt": {
+        "de": "Sei $f : G \\to H$ ein Gruppenhomomorphismus zwischen Gruppen $(G, \\cdot, e_G)$ und $(H, \\cdot, e_H)$. Zeige schrittweise:\n1. $f(e_G) = e_H$.\n2. Für alle $g \\in G$ gilt $f(g^{-1}) = f(g)^{-1}$.\n3. $f$ ist genau dann injektiv, wenn $\\ker(f) = \\{e_G\\}$.",
+        "en": "Let $f : G \\to H$ be a group homomorphism between groups $(G, \\cdot, e_G)$ and $(H, \\cdot, e_H)$. Prove step by step:\n1. $f(e_G) = e_H$.\n2. For every $g \\in G$, $f(g^{-1}) = f(g)^{-1}$.\n3. $f$ is injective if and only if $\\ker(f) = \\{e_G\\}$.",
+        "fr": "Soit $f : G \\to H$ un morphisme entre deux groupes $(G, \\cdot, e_G)$ et $(H, \\cdot, e_H)$. Montrer étape par étape :\n1. $f(e_G) = e_H$.\n2. Pour tout $g \\in G$, $f(g^{-1}) = f(g)^{-1}$.\n3. $f$ est injectif si et seulement si $\\ker(f) = \\{e_G\\}$.",
+        "it": "Sia $f : G \\to H$ un omomorfismo di gruppi tra i gruppi $(G, \\cdot, e_G)$ e $(H, \\cdot, e_H)$. Dimostra passo dopo passo:\n1. $f(e_G) = e_H$.\n2. Per ogni $g \\in G$ vale $f(g^{-1}) = f(g)^{-1}$.\n3. $f$ è iniettivo se e solo se $\\ker(f) = \\{e_G\\}$."
+      },
+      "hints": [
+        {
+          "de": "Für (1) nutze $e_G = e_G \\cdot e_G$ und kürze $f(e_G)$ in $H$. Für (2) berechne $f(g) \\cdot f(g^{-1})$ und verwende (1) sowie die Eindeutigkeit des Inversen.",
+          "en": "For (1), use $e_G = e_G \\cdot e_G$ and cancel $f(e_G)$ in $H$. For (2), compute $f(g) \\cdot f(g^{-1})$ and apply (1) together with uniqueness of inverses.",
+          "fr": "Pour (1), utilisez $e_G = e_G \\cdot e_G$ et simplifiez par $f(e_G)$ dans $H$. Pour (2), calculez $f(g) \\cdot f(g^{-1})$ et utilisez (1) ainsi que l’unicité de l’inverse.",
+          "it": "Per (1) usa $e_G = e_G \\cdot e_G$ e semplifica $f(e_G)$ in $H$. Per (2) calcola $f(g) \\cdot f(g^{-1})$ e utilizza (1) insieme all'unicità dell'inverso."
+        },
+        {
+          "de": "Für (3) schreibe die Gleichung $f(a) = f(b)$ mithilfe von (2) um zu $f(a b^{-1}) = e_H$, also $a b^{-1} \\in \\ker(f)$.",
+          "en": "For (3), rewrite $f(a) = f(b)$ using (2) as $f(a b^{-1}) = e_H$, which means $a b^{-1} \\in \\ker(f)$.",
+          "fr": "Pour (3), réécrivez $f(a) = f(b)$ à l’aide de (2) sous la forme $f(a b^{-1}) = e_H$, soit $a b^{-1} \\in \\ker(f)$.",
+          "it": "Per (3) riscrivi l'equazione $f(a) = f(b)$ mediante (2) come $f(a b^{-1}) = e_H$, quindi $a b^{-1} \\in \\ker(f)$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Neutrales Element:** Da $e_G = e_G \\cdot e_G$ und $f$ ein Gruppenhomomorphismus ist, gilt $$f(e_G) = f(e_G \\cdot e_G) = f(e_G) \\cdot f(e_G).$$ Multiplikation mit $f(e_G)^{-1}$ in $H$ ergibt $e_H = f(e_G)$.\n2. **Inverse:** Für jedes $g \\in G$ gilt nach (1): $$f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(e_G) = e_H$$ und analog $f(g^{-1}) \\cdot f(g) = e_H$. Wegen der Eindeutigkeit des Inversen in $H$ folgt $f(g^{-1}) = f(g)^{-1}$.\n3. **Injektivitätskriterium:**\n- ($\\Rightarrow$) Sei $f$ injektiv und $g \\in \\ker(f)$. Dann ist $f(g) = e_H = f(e_G)$ nach (1), also $g = e_G$. Mit $e_G \\in \\ker(f)$ folgt $\\ker(f) = \\{e_G\\}$.\n- ($\\Leftarrow$) Sei $\\ker(f) = \\{e_G\\}$ und gelte $f(a) = f(b)$ für $a, b \\in G$. Nach (2) folgt $$f(a b^{-1}) = f(a) f(b^{-1}) = f(a) f(b)^{-1} = e_H,$$ also $a b^{-1} \\in \\ker(f) = \\{e_G\\}$. Somit ist $a b^{-1} = e_G$, d. h. $a = b$. Daher ist $f$ injektiv. $\\square$",
+        "en": "1. **Identity element:** Since $e_G = e_G \\cdot e_G$ and $f$ is a homomorphism, $$f(e_G) = f(e_G \\cdot e_G) = f(e_G) \\cdot f(e_G).$$ Multiplying by $f(e_G)^{-1}$ in $H$ yields $e_H = f(e_G)$.\n2. **Inverses:** For any $g \\in G$, part (1) gives $$f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(e_G) = e_H$$ and similarly $f(g^{-1}) \\cdot f(g) = e_H$. By uniqueness of inverses in $H$, $f(g^{-1}) = f(g)^{-1}$.\n3. **Injectivity criterion:**\n- ($\\Rightarrow$) Suppose $f$ is injective and $g \\in \\ker(f)$. Then $f(g) = e_H = f(e_G)$ by (1), so $g = e_G$; since $e_G \\in \\ker(f)$, we obtain $\\ker(f) = \\{e_G\\}$.\n- ($\\Leftarrow$) Suppose $\\ker(f) = \\{e_G\\}$ and $f(a) = f(b)$. By (2), $$f(a b^{-1}) = f(a) f(b)^{-1} = e_H,$$ so $a b^{-1} \\in \\ker(f) = \\{e_G\\}$, giving $a b^{-1} = e_G$ and hence $a = b$. Thus $f$ is injective. $\\square$",
+        "fr": "1. **Élément neutre :** Comme $e_G = e_G \\cdot e_G$, on a $$f(e_G) = f(e_G \\cdot e_G) = f(e_G) \\cdot f(e_G).$$ En multipliant par $f(e_G)^{-1}$ dans $H$, on obtient $e_H = f(e_G)$.\n2. **Inverses :** Pour tout $g \\in G$, d’après (1), $$f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(e_G) = e_H$$ et de même $f(g^{-1}) \\cdot f(g) = e_H$. Par unicité de l’inverse dans $H$, $f(g^{-1}) = f(g)^{-1}$.\n3. **Critère d’injectivité :**\n- ($\\Rightarrow$) Si $f$ est injectif et $g \\in \\ker(f)$, alors $f(g) = e_H = f(e_G)$ donc $g = e_G$, d’où $\\ker(f) = \\{e_G\\}$.\n- ($\\Leftarrow$) Si $\\ker(f) = \\{e_G\\}$ et $f(a) = f(b)$, alors par (2), $$f(a b^{-1}) = f(a) f(b)^{-1} = e_H,$$ donc $a b^{-1} \\in \\ker(f) = \\{e_G\\}$, d’où $a = b$. Ainsi $f$ est injectif. $\\square$",
+        "it": "1. **Elemento neutro:** Poiché $e_G = e_G \\cdot e_G$ e $f$ è un omomorfismo di gruppi, vale $$f(e_G) = f(e_G \\cdot e_G) = f(e_G) \\cdot f(e_G).$$ Moltiplicando per $f(e_G)^{-1}$ in $H$ si ottiene $e_H = f(e_G)$.\n2. **Inverso:** Per ogni $g \\in G$, per (1) vale: $$f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(e_G) = e_H$$ e analogamente $f(g^{-1}) \\cdot f(g) = e_H$. Per l'unicità dell'inverso in $H$ segue $f(g^{-1}) = f(g)^{-1}$.\n3. **Criterio di iniettività:**\n- ($\\Rightarrow$) Sia $f$ iniettivo e sia $g \\in \\ker(f)$. Allora $f(g) = e_H = f(e_G)$ per (1), quindi $g = e_G$. Poiché $e_G \\in \\ker(f)$, segue $\\ker(f) = \\{e_G\\}$.\n- ($\\Leftarrow$) Sia $\\ker(f) = \\{e_G\\}$ e valga $f(a) = f(b)$ per $a, b \\in G$. Per (2) segue $$f(a b^{-1}) = f(a) f(b^{-1}) = f(a) f(b)^{-1} = e_H,$$ quindi $a b^{-1} \\in \\ker(f) = \\{e_G\\}$. Pertanto $a b^{-1} = e_G$, ossia $a = b$. Dunque $f$ è iniettivo. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_8",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Algebra.Group.Subgroup.Ker\n\n/-- For any group homomorphism `f : G →* H`, `f 1 = 1`, `f (g⁻¹) = (f g)⁻¹` for all `g`,\n    and `f` is injective if and only if `ker(f) = ⊥`. -/\ntheorem la_ex_1_8 {G H : Type*} [Group G] [Group H] (f : G →* H) :\n    f 1 = 1 ∧\n    (∀ g : G, f g⁻¹ = (f g)⁻¹) ∧\n    (Function.Injective f ↔ f.ker = ⊥) := by\n  refine ⟨map_one f, fun g => map_inv f g, ?_⟩\n  constructor\n  · intro hinj\n    rw [Subgroup.eq_bot_iff_forall]\n    intro g hg\n    apply hinj\n    rw [MonoidHom.mem_ker.mp hg, map_one]\n  · intro hker a b hab\n    have hmem : a * b⁻¹ ∈ f.ker := by\n      rw [MonoidHom.mem_ker, map_mul, map_inv, hab, mul_inv_cancel]\n    rw [hker, Subgroup.mem_bot] at hmem\n    exact mul_inv_eq_one.mp hmem",
+        "verifiedAt": "2026-11-25T00:53:11Z"
+      }
+    },
+    {
+      "id": "la_ex_1_9",
+      "stageId": "la_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_def_1_15",
+        "la_thm_euclid_ggt"
+      ],
+      "title": {
+        "de": "Lemma von Euklid via Bézout in $\\mathbb{Z}$",
+        "en": "Euclid’s Lemma via Bézout’s Identity in $\\mathbb{Z}$",
+        "fr": "Lemme d’Euclide via l’identité de Bézout dans $\\mathbb{Z}$",
+        "it": "Lemma di Euclide tramite Bézout in $\\mathbb{Z}$"
+      },
+      "prompt": {
+        "de": "Seien $a, b, c \\in \\mathbb{Z}$ mit $\\operatorname{ggT}(a, b) = 1$ und $a \\mid bc$. Beweise mithilfe der Bézout-Darstellung (Prop. 1.13), dass $a \\mid c$ gilt.",
+        "en": "Let $a, b, c \\in \\mathbb{Z}$ satisfy $\\gcd(a, b) = 1$ and $a \\mid bc$. Using Bézout’s identity (Prop. 1.13), prove that $a \\mid c$.",
+        "fr": "Soient $a, b, c \\in \\mathbb{Z}$ tels que $\\operatorname{pgcd}(a, b) = 1$ et $a \\mid bc$. Démontrer à l’aide de l’identité de Bézout (Prop. 1.13) que $a \\mid c$.",
+        "it": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{ggT}(a, b) = 1$ e $a \\mid bc$. Dimostra mediante l'identità di Bézout (Prop. 1.13) che vale $a \\mid c$."
+      },
+      "hints": [
+        {
+          "de": "Wende Prop. 1.13 auf $\\operatorname{ggT}(a, b) = 1$ an: Es existieren ganze Zahlen $s, t \\in \\mathbb{Z}$ mit $sa + tb = 1$.",
+          "en": "Apply Prop. 1.13 to $\\gcd(a, b) = 1$: there exist integers $s, t \\in \\mathbb{Z}$ such that $sa + tb = 1$.",
+          "fr": "Appliquez la Prop. 1.13 à $\\operatorname{pgcd}(a, b) = 1$ : il existe $s, t \\in \\mathbb{Z}$ tels que $sa + tb = 1$.",
+          "it": "Applica la Prop. 1.13 a $\\operatorname{ggT}(a, b) = 1$: esistono numeri interi $s, t \\in \\mathbb{Z}$ tali che $sa + tb = 1$."
+        },
+        {
+          "de": "Multipliziere die Gleichung $sa + tb = 1$ mit $c$ und prüfe, dass jeder Summand der rechten Seite durch $a$ teilbar ist.",
+          "en": "Multiply the equation $sa + tb = 1$ by $c$ and check that each summand on the resulting expression for $c$ is divisible by $a$.",
+          "fr": "Multipliez l’équation $sa + tb = 1$ par $c$ et vérifiez que chaque terme de la somme obtenue est divisible par $a$.",
+          "it": "Moltiplica l'equazione $sa + tb = 1$ per $c$ e verifica che ciascun addendo del membro destro sia divisibile per $a$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Bézout-Darstellung:** Da $\\operatorname{ggT}(a, b) = 1$, existieren nach **Prop. 1.13** ganze Zahlen $s, t \\in \\mathbb{Z}$ mit $$sa + tb = 1.$$\n2. **Multiplikation mit $c$:** Multiplizieren beider Seiten mit $c$ liefert $$c = 1 \\cdot c = (sa + tb) c = a(sc) + (bc)t.$$\n3. **Teilbarkeit schliessen:** Offensichtlich gilt $a \\mid a(sc)$. Nach Voraussetzung gilt $a \\mid bc$, also gibt es $k \\in \\mathbb{Z}$ mit $bc = ak$, und damit $(bc)t = a(kt)$, also $a \\mid (bc)t$.\n4. **Zusammenfassung:** Als Summe zweier Vielfacher von $a$ ist $c = a(sc + kt)$ selbst durch $a$ teilbar, also $a \\mid c$. $\\square$",
+        "en": "1. **Bézout’s identity:** Since $\\gcd(a, b) = 1$, **Prop. 1.13** provides integers $s, t \\in \\mathbb{Z}$ such that $$sa + tb = 1.$$\n2. **Multiply by $c$:** Multiplying both sides by $c$ gives $$c = (sa + tb)c = a(sc) + (bc)t.$$\n3. **Divisibility of each term:** Clearly $a \\mid a(sc)$. By hypothesis $a \\mid bc$, so $bc = ak$ for some $k \\in \\mathbb{Z}$, giving $(bc)t = a(kt)$ and hence $a \\mid (bc)t$.\n4. **Conclusion:** Therefore $c = a(sc + kt)$, so $a \\mid c$. $\\square$",
+        "fr": "1. **Identité de Bézout :** Comme $\\operatorname{pgcd}(a, b) = 1$, la **Prop. 1.13** fournit $s, t \\in \\mathbb{Z}$ tels que $$sa + tb = 1.$$\n2. **Multiplication par $c$ :** En multipliant par $c$, on obtient $$c = (sa + tb)c = a(sc) + (bc)t.$$\n3. **Divisibilité des termes :** On a clairement $a \\mid a(sc)$. De plus, comme $a \\mid bc$, il existe $k \\in \\mathbb{Z}$ tel que $bc = ak$, d’où $(bc)t = a(kt)$.\n4. **Conclusion :** On en déduit $c = a(sc + kt)$, c’est-à-dire $a \\mid c$. $\\square$",
+        "it": "1. **Identità di Bézout:** Poiché $\\operatorname{ggT}(a, b) = 1$, per la **Prop. 1.13** esistono numeri interi $s, t \\in \\mathbb{Z}$ tali che $$sa + tb = 1.$$\n2. **Moltiplicazione per $c$:** Moltiplicando entrambi i membri per $c$ si ottiene $$c = 1 \\cdot c = (sa + tb) c = a(sc) + (bc)t.$$\n3. **Deduzione della divisibilità:** Ovviamente vale $a \\mid a(sc)$. Per ipotesi vale $a \\mid bc$, quindi esiste $k \\in \\mathbb{Z}$ tale che $bc = ak$, e perciò $(bc)t = a(kt)$, ossia $a \\mid (bc)t$.\n4. **Conclusione:** Come somma di due multipli di $a$, $c = a(sc + kt)$ è esso stesso divisibile per $a$, dunque $a \\mid c$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_1_9",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Int.GCD\nimport Mathlib.Tactic.Ring\n\n/-- Euclid's lemma via Bézout's identity in `ℤ`:\n    if `gcd(a, b) = 1` and `a ∣ b * c`, then `a ∣ c`. -/\ntheorem la_ex_1_9 (a b c : ℤ) (hcop : Int.gcd a b = 1) (hdvd : a ∣ b * c) :\n    a ∣ c := by\n  have hbez : (1 : ℤ) = a * Int.gcdA a b + b * Int.gcdB a b := by\n    have h := Int.gcd_eq_gcd_ab a b\n    rw [hcop] at h\n    exact_mod_cast h\n  rcases hdvd with ⟨k, hk⟩\n  refine ⟨Int.gcdA a b * c + k * Int.gcdB a b, ?_⟩\n  calc\n    c = 1 * c := (one_mul c).symm\n    _ = (a * Int.gcdA a b + b * Int.gcdB a b) * c := by rw [← hbez]\n    _ = a * (Int.gcdA a b * c) + (b * c) * Int.gcdB a b := by ring\n    _ = a * (Int.gcdA a b * c) + (a * k) * Int.gcdB a b := by rw [hk]\n    _ = a * (Int.gcdA a b * c + k * Int.gcdB a b) := by ring",
+        "verifiedAt": "2026-11-25T00:54:24Z"
+      }
+    },
+    {
+      "id": "la_gp_1_1",
+      "stageId": "la_stage_1",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_def_1_6",
+        "la_def_1_9"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Gruppenhomomorphismus $f(1) = 1$ und $f(g^{-1}) = f(g)^{-1}$",
+        "en": "Guided Proof: Group Homomorphism $f(1) = 1$ and $f(g^{-1}) = f(g)^{-1}$",
+        "fr": "Preuve guidée : Morphisme de groupes $f(1) = 1$ et $f(g^{-1}) = f(g)^{-1}$",
+        "it": "Dimostrazione guidata: omomorfismo di gruppi $f(1) = 1$ e $f(g^{-1}) = f(g)^{-1}$"
+      },
+      "prompt": {
+        "de": "Sei $f : (G, \\cdot) \\to (H, \\cdot)$ ein Gruppenhomomorphismus. Beweise schrittweise $f(1_G) = 1_H$ und $f(g^{-1}) = f(g)^{-1}$ für alle $g \\in G$.",
+        "en": "Let $f : (G, \\cdot) \\to (H, \\cdot)$ be a group homomorphism. Prove step by step that $f(1_G) = 1_H$ and $f(g^{-1}) = f(g)^{-1}$ for all $g \\in G$.",
+        "fr": "Soit $f : (G, \\cdot) \\to (H, \\cdot)$ un morphisme de groupes. Démontrez $f(1_G) = 1_H$ et $f(g^{-1}) = f(g)^{-1}$.",
+        "it": "Sia $f : (G, \\cdot) \\to (H, \\cdot)$ un omomorfismo di gruppi. Dimostra passo dopo passo che $f(1_G) = 1_H$ e $f(g^{-1}) = f(g)^{-1}$ per ogni $g \\in G$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Definitionen für Gruppen und Gruppenhomomorphismen.",
+            "en": "Select the two definitions for groups and group homomorphisms.",
+            "fr": "Sélectionnez les définitions de groupe et de morphisme de groupes.",
+            "it": "Seleziona le due definizioni di gruppo e di omomorfismo di gruppi."
+          },
+          "poolCardIds": [
+            "la_def_1_6",
+            "la_def_1_9",
+            "la_def_1_14",
+            "la_thm_ufd"
+          ],
+          "requiredCardIds": [
+            "la_def_1_6",
+            "la_def_1_9"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze die Gruppenaxiome und die Homomorphieeigenschaft $f(xy) = f(x)f(y)$.",
+            "en": "Use the group axioms and $f(xy) = f(x)f(y)$.",
+            "fr": "Utilisons les axiomes de groupe et $f(xy) = f(x)f(y)$.",
+            "it": "Usa gli assiomi di gruppo e la proprietà di omomorfismo $f(xy) = f(x)f(y)$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Wende $f$ auf $1_G = 1_G \\cdot 1_G$ an und kürze in $H$.",
+            "en": "Apply $f$ to $1_G = 1_G \\cdot 1_G$ and cancel in $H$.",
+            "fr": "Appliquez $f$ à $1_G = 1_G \\cdot 1_G$ et simplifiez dans $H$.",
+            "it": "Applica $f$ a $1_G = 1_G \\cdot 1_G$ e semplifica in $H$."
+          },
+          "template": {
+            "de": "$f(1_G) = f(1_G \\cdot 1_G) =$ {{b1}}. Multiplikation mit $f(1_G)^{-1}$ in $H$ ergibt $f(1_G) =$ {{b2}}.",
+            "en": "$f(1_G) = f(1_G \\cdot 1_G) =$ {{b1}}. Multiplying by $f(1_G)^{-1}$ in $H$ gives $f(1_G) =$ {{b2}}.",
+            "fr": "$f(1_G) = f(1_G \\cdot 1_G) =$ {{b1}}. En multipliant par $f(1_G)^{-1}$ dans $H$, on obtient $f(1_G) =$ {{b2}}.",
+            "it": "$f(1_G) = f(1_G \\cdot 1_G) =$ {{b1}}. Moltiplicando per $f(1_G)^{-1}$ in $H$ si ottiene $f(1_G) =$ {{b2}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_prod"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_1h"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_prod",
+              "label": {
+                "de": "$f(1_G) \\cdot f(1_G)$",
+                "en": "$f(1_G) \\cdot f(1_G)$",
+                "fr": "$f(1_G) \\cdot f(1_G)$",
+                "it": "$f(1_G) \\cdot f(1_G)$"
+              }
+            },
+            {
+              "id": "t_1h",
+              "label": {
+                "de": "$1_H$",
+                "en": "$1_H$",
+                "fr": "$1_H$",
+                "it": "$1_H$"
+              }
+            },
+            {
+              "id": "t_0",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Aus $f(1_G) \\cdot 1_H = f(1_G) = f(1_G \\cdot 1_G) = f(1_G)f(1_G)$ folgt durch Kürzen $f(1_G) = 1_H$.",
+            "en": "From $f(1_G) \\cdot 1_H = f(1_G)f(1_G)$, cancellation in $H$ yields $f(1_G) = 1_H$.",
+            "fr": "De $f(1_G) \\cdot 1_H = f(1_G)f(1_G)$, on déduit $f(1_G) = 1_H$.",
+            "it": "Da $f(1_G) \\cdot 1_H = f(1_G) = f(1_G \\cdot 1_G) = f(1_G)f(1_G)$ segue per semplificazione che $f(1_G) = 1_H$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie folgt nun $f(g^{-1}) = f(g)^{-1}$?",
+            "en": "How does $f(g^{-1}) = f(g)^{-1}$ follow now?",
+            "fr": "Comment en déduire $f(g^{-1}) = f(g)^{-1}$ ?",
+            "it": "Come segue ora $f(g^{-1}) = f(g)^{-1}$?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "$f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (und analog $f(g^{-1})f(g) = 1_H$); wegen Eindeutigkeit des Inversen gilt $f(g^{-1}) = f(g)^{-1}$.",
+                "en": "$f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (and $f(g^{-1})f(g) = 1_H$); by uniqueness of inverses, $f(g^{-1}) = f(g)^{-1}$.",
+                "fr": "$f(g)f(g^{-1}) = f(1_G) = 1_H$ (et symétriquement) ; par unicité de l'inverse, $f(g^{-1}) = f(g)^{-1}$.",
+                "it": "$f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (e analogamente $f(g^{-1})f(g) = 1_H$); per l'unicità dell'inverso vale $f(g^{-1}) = f(g)^{-1}$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil $f$ bijektiv ist, besitzt $f$ eine Umkehrfunktion $f^{-1}$.",
+                "en": "Because $f$ is bijective, $f$ has an inverse function $f^{-1}$.",
+                "fr": "Car $f$ est bijective.",
+                "it": "Poiché $f$ è biiettivo, $f$ possiede una funzione inversa $f^{-1}$."
+              },
+              "feedback": {
+                "de": "$f$ muss gar nicht bijektiv sein — hier geht es um das *Gruppeninverse* $g^{-1}$, nicht um $f^{-1}$!",
+                "en": "$f$ need not be bijective — this is about the *group inverse* $g^{-1}$, not $f^{-1}$!",
+                "fr": "$f$ n'est pas supposée bijective !",
+                "it": "$f$ non deve affatto essere biiettivo — qui si tratta dell'*inverso nel gruppo* $g^{-1}$, non di $f^{-1}$!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Wegen $f(g)f(g^{-1}) = f(1_G) = 1_H = f(g^{-1})f(g)$ folgt nach Eindeutigkeit des Inversen $f(g^{-1}) = f(g)^{-1}$.",
+            "en": "Since $f(g)f(g^{-1}) = 1_H = f(g^{-1})f(g)$, uniqueness of inverses gives $f(g^{-1}) = f(g)^{-1}$.",
+            "fr": "Comme $f(g)f(g^{-1}) = 1_H = f(g^{-1})f(g)$, on obtient $f(g^{-1}) = f(g)^{-1}$.",
+            "it": "Poiché $f(g)f(g^{-1}) = f(1_G) = 1_H = f(g^{-1})f(g)$, per l'unicità dell'inverso segue $f(g^{-1}) = f(g)^{-1}$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Starte mit $f(1_G) = f(1_G \\cdot 1_G)$ und nutze Kürzbarkeit in der Gruppe $H$.",
+          "en": "Start with $f(1_G) = f(1_G \\cdot 1_G)$ and cancel in $H$.",
+          "fr": "Partez de $f(1_G) = f(1_G \\cdot 1_G)$ et simplifiez dans $H$.",
+          "it": "Inizia con $f(1_G) = f(1_G \\cdot 1_G)$ e sfrutta la legge di cancellazione nel gruppo $H$."
+        }
+      ],
+      "solution": {
+        "de": "$f(1_G) = f(1_G)f(1_G) \\implies f(1_G) = 1_H$, und $f(g)f(g^{-1}) = f(1_G) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$.",
+        "en": "$f(1_G) = f(1_G)^2 \\implies f(1_G) = 1_H$, and $f(g)f(g^{-1}) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$.",
+        "fr": "$f(1_G) = f(1_G)^2 \\implies f(1_G) = 1_H$, puis $f(g)f(g^{-1}) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$.",
+        "it": "$f(1_G) = f(1_G)f(1_G) \\implies f(1_G) = 1_H$, e $f(g)f(g^{-1}) = f(1_G) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$."
+      }
+    },
+    {
+      "id": "la_gp_1_2",
+      "stageId": "la_stage_1",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_euclid_ggt",
+        "la_def_1_15"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Lemma von Euklid ($\\operatorname{ggT}(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
+        "en": "Guided Proof: Euclid's Lemma ($\\gcd(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
+        "fr": "Preuve guidée : Lemme d'Euclide ($\\operatorname{pgcd}(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
+        "it": "Dimostrazione guidata: Lemma di Euclide ($\\operatorname{ggT}(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)"
+      },
+      "prompt": {
+        "de": "Seien $a, b, c \\in \\mathbb{Z}$ mit $\\operatorname{ggT}(a, b) = 1$ und $a \\mid bc$. Beweise schrittweise mithilfe des Lemmas von Bézout, dass $a \\mid c$.",
+        "en": "Let $a, b, c \\in \\mathbb{Z}$ with $\\gcd(a, b) = 1$ and $a \\mid bc$. Prove step by step using Bézout's Identity that $a \\mid c$.",
+        "fr": "Soient $a, b, c \\in \\mathbb{Z}$ tels que $\\operatorname{pgcd}(a, b) = 1$ et $a \\mid bc$. Démontrez via Bézout que $a \\mid c$.",
+        "it": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{ggT}(a, b) = 1$ e $a \\mid bc$. Dimostra passo dopo passo mediante il Lemma di Bézout che $a \\mid c$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Satz, der $\\operatorname{ggT}(a, b) = 1$ in eine Linearkombination übersetzt.",
+            "en": "Select the theorem that turns $\\gcd(a, b) = 1$ into a linear combination.",
+            "fr": "Sélectionnez le théorème traduisant $\\operatorname{pgcd}(a, b) = 1$ en combinaison linéaire.",
+            "it": "Seleziona il teorema che traduce $\\operatorname{ggT}(a, b) = 1$ in una combinazione lineare."
+          },
+          "poolCardIds": [
+            "la_thm_euclid_ggt",
+            "la_def_1_15",
+            "la_thm_1_14",
+            "la_def_1_9"
+          ],
+          "requiredCardIds": [
+            "la_thm_euclid_ggt"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze den Euklidischen Algorithmus / das Lemma von Bézout.",
+            "en": "Use the Euclidean Algorithm / Bézout's Identity.",
+            "fr": "Utilisons l'identité de Bézout.",
+            "it": "Usa l'algoritmo di Euclide / il Lemma di Bézout."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Multipliziere die Bézout-Gleichung $ua + vb = 1$ mit der richtigen Variable, um $c$ zu isolieren.",
+            "en": "Multiply Bézout's identity $ua + vb = 1$ by the right variable to isolate $c$.",
+            "fr": "Multipliez l'identité de Bézout $ua + vb = 1$ par la bonne variable pour isoler $c$.",
+            "it": "Moltiplica l'equazione di Bézout $ua + vb = 1$ per la variabile corretta al fine di isolare $c$."
+          },
+          "template": {
+            "de": "Es gibt $u, v \\in \\mathbb{Z}$ mit $ua + vb = 1$. Multipliziere mit {{b1}}: $c = uac + v(bc)$.",
+            "en": "There exist $u, v \\in \\mathbb{Z}$ with $ua + vb = 1$. Multiply by {{b1}}: $c = uac + v(bc)$.",
+            "fr": "Il existe $u, v \\in \\mathbb{Z}$ tels que $ua + vb = 1$. Multiplions par {{b1}} : $c = uac + v(bc)$.",
+            "it": "Esistono $u, v \\in \\mathbb{Z}$ tali che $ua + vb = 1$. Moltiplica per {{b1}}: $c = uac + v(bc)$."
+          },
+          "inputMode": "freeform",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "c",
+              "acceptedExpressions": [
+                "c"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Nach Bézout existieren $u, v \\in \\mathbb{Z}$ mit $ua + vb = 1$; Multiplikation mit $c$ ergibt $c = uac + v(bc)$.",
+            "en": "By Bézout, $ua + vb = 1$ for some $u, v \\in \\mathbb{Z}$; multiplying by $c$ gives $c = uac + v(bc)$.",
+            "fr": "Par Bézout, $ua + vb = 1$, d'où $c = uac + v(bc)$.",
+            "it": "Per Bézout esistono $u, v \\in \\mathbb{Z}$ tali che $ua + vb = 1$; la moltiplicazione per $c$ dà $c = uac + v(bc)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "unfold_def",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Entfalte $a \\mid bc$ (als $bc = ak$) und klammere $a$ aus $c = uac + v(bc)$ aus.",
+            "en": "Unfold $a \\mid bc$ (as $bc = ak$) and factor $a$ out of $c = uac + v(bc)$.",
+            "fr": "Dépliez $a \\mid bc$ (en $bc = ak$) et factorisez $a$ dans $c = uac + v(bc)$.",
+            "it": "Esplicita $a \\mid bc$ (come $bc = ak$) e raccogli $a$ in $c = uac + v(bc)$."
+          },
+          "checklist": [
+            {
+              "de": "Du schreibst $bc = ak$ für ein $k \\in \\mathbb{Z}$.",
+              "en": "You write $bc = ak$ for some $k \\in \\mathbb{Z}$.",
+              "fr": "Vous écrivez $bc = ak$ pour un $k \\in \\mathbb{Z}$.",
+              "it": "Scrivi $bc = ak$ per un certo $k \\in \\mathbb{Z}$."
+            },
+            {
+              "de": "Du erhältst $c = a(uc + vk)$ mit $uc + vk \\in \\mathbb{Z}$, also $a \\mid c$.",
+              "en": "You obtain $c = a(uc + vk)$ with $uc + vk \\in \\mathbb{Z}$, hence $a \\mid c$.",
+              "fr": "Vous obtenez $c = a(uc + vk)$, donc $a \\mid c$.",
+              "it": "Ottieni $c = a(uc + vk)$ con $uc + vk \\in \\mathbb{Z}$, dunque $a \\mid c$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Wegen $a \\mid bc$ gilt $bc = ak$ ($k \\in \\mathbb{Z}$), also $c = uac + vak = a(uc + vk)$, d.h. $a \\mid c$.",
+            "en": "Since $a \\mid bc$, $bc = ak$ for some $k \\in \\mathbb{Z}$, so $c = a(uc + vk)$, hence $a \\mid c$.",
+            "fr": "Comme $bc = ak$, on obtient $c = a(uc + vk)$, donc $a \\mid c$.",
+            "it": "Poiché $a \\mid bc$, si ha $bc = ak$ ($k \\in \\mathbb{Z}$), dunque $c = uac + vak = a(uc + vk)$, ossia $a \\mid c$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Multipliziere $ua + vb = 1$ mit $c$.",
+          "en": "Multiply $ua + vb = 1$ by $c$.",
+          "fr": "Multipliez $ua + vb = 1$ par $c$.",
+          "it": "Moltiplica $ua + vb = 1$ per $c$."
+        }
+      ],
+      "solution": {
+        "de": "Mit $ua + vb = 1$ und $bc = ak$ folgt $c = uac + vbc = a(uc + vk)$, also $a \\mid c$.",
+        "en": "With $ua + vb = 1$ and $bc = ak$, $c = uac + vbc = a(uc + vk)$, so $a \\mid c$.",
+        "fr": "Avec $ua + vb = 1$ et $bc = ak$, $c = a(uc + vk)$, donc $a \\mid c$.",
+        "it": "Da $ua + vb = 1$ e $bc = ak$ segue $c = uac + vbc = a(uc + vk)$, quindi $a \\mid c$."
+      }
+    },
+    {
+      "id": "la_gp_1_3",
+      "stageId": "la_stage_1",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_def_1_6"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Eindeutigkeit des Inversen in einer Gruppe",
+        "en": "Guided Proof: Uniqueness of the Inverse in a Group",
+        "fr": "Preuve guidée : Unicité de l'inverse dans un groupe",
+        "it": "Dimostrazione guidata: unicità dell'inverso in un gruppo"
+      },
+      "prompt": {
+        "de": "Sei $(G, \\cdot)$ eine Gruppe mit neutralem Element $e$. Zeige, dass zu jedem $g \\in G$ das inverse Element eindeutig bestimmt ist.",
+        "en": "Let $(G, \\cdot)$ be a group with identity element $e$. Show that for every $g \\in G$, the inverse element is uniquely determined.",
+        "fr": "Soit $(G, \\cdot)$ un groupe d'élément neutre $e$. Montrez que pour tout $g \\in G$, l'élément inverse est uniquement déterminé.",
+        "it": "Sia $(G, \\cdot)$ un gruppo con elemento neutro $e$. Dimostra che per ogni $g \\in G$ l'elemento inverso è determinato in modo unico."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Welcher Grundbaustein enthält die Gruppenaxiome (Assoziativität, neutrales & inverses Element)?",
+            "en": "Which fundamental building block contains the group axioms (associativity, identity & inverse element)?",
+            "fr": "Quel bloc fondamental contient les axiomes de groupe (associativité, élément neutre et élément inverse) ?",
+            "it": "Quale nozione fondamentale contiene gli assiomi di gruppo (associatività, elemento neutro e inverso)?"
+          },
+          "poolCardIds": [
+            "la_def_1_6",
+            "la_def_1_10",
+            "la_thm_euclid_ggt",
+            "la_thm_ufd"
+          ],
+          "requiredCardIds": [
+            "la_def_1_6"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir verwenden die Gruppenaxiome (neutrales Element, Inverses und Assoziativität).",
+            "en": "We use the group axioms (identity element, inverse, and associativity).",
+            "fr": "Nous utilisons les axiomes de groupe (élément neutre, inverse et associativité).",
+            "it": "Usiamo gli assiomi di gruppo (elemento neutro, inverso e associatività)."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Seien $h_1, h_2 \\in G$ zwei Inverse zu $g$, also $h_1 \\cdot g = e$ und $g \\cdot h_2 = e$. Vervollständige die Gleichungskette.",
+            "en": "Let $h_1, h_2 \\in G$ be two inverses of $g$, so $h_1 \\cdot g = e$ and $g \\cdot h_2 = e$. Complete the chain of equalities.",
+            "fr": "Soient $h_1, h_2 \\in G$ deux inverses de $g$, donc $h_1 \\cdot g = e$ et $g \\cdot h_2 = e$. Complétez la chaîne d'égalités.",
+            "it": "Siano $h_1, h_2 \\in G$ due inversi di $g$, ossia $h_1 \\cdot g = e$ e $g \\cdot h_2 = e$. Completa la catena di uguaglianze."
+          },
+          "template": {
+            "de": "$h_1 = h_1 \\cdot e = h_1 \\cdot ($ {{b1}} $) = ($ {{b2}} $) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+            "en": "$h_1 = h_1 \\cdot e = h_1 \\cdot ($ {{b1}} $) = ($ {{b2}} $) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+            "fr": "$h_1 = h_1 \\cdot e = h_1 \\cdot ($ {{b1}} $) = ($ {{b2}} $) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+            "it": "$h_1 = h_1 \\cdot e = h_1 \\cdot ($ {{b1}} $) = ($ {{b2}} $) \\cdot h_2 = e \\cdot h_2 = h_2$."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$g \\cdot h_2$",
+                "en": "$g \\cdot h_2$",
+                "fr": "$g \\cdot h_2$",
+                "it": "$g \\cdot h_2$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$h_1 \\cdot g$",
+                "en": "$h_1 \\cdot g$",
+                "fr": "$h_1 \\cdot g$",
+                "it": "$h_1 \\cdot g$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$h_2 \\cdot g$",
+                "en": "$h_2 \\cdot g$",
+                "fr": "$h_2 \\cdot g$",
+                "it": "$h_2 \\cdot g$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$g \\cdot h_1$",
+                "en": "$g \\cdot h_1$",
+                "fr": "$g \\cdot h_1$",
+                "it": "$g \\cdot h_1$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+            "en": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+            "fr": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+            "it": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Welches Gruppenaxiom rechtfertigt genau den mittleren Schritt $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$?",
+            "en": "Which group axiom specifically justifies the middle step $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$?",
+            "fr": "Quel axiome de groupe justifie précisément l'étape intermédiaire $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$ ?",
+            "it": "Quale assioma di gruppo giustifica esattamente il passaggio centrale $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Das Assoziativgesetz (Kommutativität wird NICHT gebraucht!).",
+                "en": "The associative law (commutativity is NOT needed!).",
+                "fr": "La loi d'associativité (la commutativité n'est PAS nécessaire !).",
+                "it": "La proprietà associativa (la commutatività NON serve!)."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Das Kommutativgesetz.",
+                "en": "The commutative law.",
+                "fr": "La loi de commutativité.",
+                "it": "La proprietà commutativa."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Das Distributivgesetz.",
+                "en": "The distributive law.",
+                "fr": "La loi de distributivité.",
+                "it": "La proprietà distributiva."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Dank der Assoziativität folgt $h_1 = h_2$ in jeder (auch nicht-abelschen) Gruppe.",
+            "en": "By associativity, $h_1 = h_2$ follows in every (even non-abelian) group.",
+            "fr": "Grâce à l'associativité, on obtient $h_1 = h_2$ dans tout groupe (même non abélien).",
+            "it": "Grazie all'associatività segue $h_1 = h_2$ in ogni gruppo (anche non abeliano)."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Starte mit $h_1 = h_1 \\cdot e$ und ersetze $e$ durch $g \\cdot h_2$.",
+          "en": "Start with $h_1 = h_1 \\cdot e$ and replace $e$ with $g \\cdot h_2$.",
+          "fr": "Commencez par $h_1 = h_1 \\cdot e$ et remplacez $e$ par $g \\cdot h_2$.",
+          "it": "Parti da $h_1 = h_1 \\cdot e$ e sostituisci $e$ con $g \\cdot h_2$."
+        }
+      ],
+      "solution": {
+        "de": "Sind $h_1, h_2$ Inverse zu $g$, so gilt $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. Das Inverse ist also eindeutig.",
+        "en": "If $h_1, h_2$ are inverses of $g$, then $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. Thus the inverse is unique.",
+        "fr": "Si $h_1, h_2$ sont des inverses de $g$, alors $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. L'inverse est donc unique.",
+        "it": "Se $h_1, h_2$ sono inversi di $g$, allora vale $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. L'inverso è dunque unico."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1082 @@
+{
+  "id": "ana_stage_3",
+  "key": "Ch. 3",
+  "chapterPrefixes": [
+    "Ch. 3"
+  ],
+  "shortTitle": {
+    "de": "Kap. 3 · Folgen",
+    "en": "Ch. 3 · Sequences",
+    "fr": "Ch. 3 · Suites",
+    "it": "Cap. 3 · Successioni"
+  },
+  "label": {
+    "de": "Kap. 3: Konvergenz von Folgen",
+    "en": "Ch. 3: Convergence of Sequences",
+    "fr": "Ch. 3 : Convergence des suites",
+    "it": "Cap. 3: Convergenza di successioni"
+  },
+  "cards": [
+    {
+      "id": "ana_def_seq",
+      "chapterRef": "Ch. 3.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "a_n \\to a \\iff \\forall \\varepsilon > 0\\;\\exists n_0 \\in \\mathbb{N}:\\; n > n_0 \\implies |a_n - a| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Folgenkonvergenz",
+          "shortDesc": "Grenzwert einer Folge $(a_n)_{n\\in\\mathbb{N}}$ mit $0\\in\\mathbb{N}$ (Def. 3.1).",
+          "intuition": "Für jede noch so schmale Toleranz $\\varepsilon > 0$ verlässt die Folge ab einem Index $n_0(\\varepsilon)$ das offene Intervall $(a-\\varepsilon; a+\\varepsilon)$ nie wieder."
+        },
+        "en": {
+          "title": "Sequence Convergence",
+          "shortDesc": "Limit of a sequence $(a_n)_{n\\in\\mathbb{N}}$ with $0\\in\\mathbb{N}$ (Def. 3.1).",
+          "intuition": "No matter how tight a tolerance $\\varepsilon > 0$ you demand, beyond some cutoff $n_0(\\varepsilon)$ every remaining term stays permanently inside $(a-\\varepsilon; a+\\varepsilon)$."
+        },
+        "fr": {
+          "title": "Convergence d’une suite",
+          "shortDesc": "Limite d’une suite $(a_n)_{n\\in\\mathbb{N}}$ avec $0\\in\\mathbb{N}$ (Déf. 3.1).",
+          "intuition": "Quelle que soit la tolérance $\\varepsilon > 0$, à partir d’un rang $n_0(\\varepsilon)$ tous les termes restent définitivement confinés dans $(a-\\varepsilon; a+\\varepsilon)$."
+        },
+        "it": {
+          "title": "Convergenza di una successione",
+          "shortDesc": "Limite di una successione $(a_n)_{n\\in\\mathbb{N}}$ con $0\\in\\mathbb{N}$ (Def. 3.1).",
+          "intuition": "Per ogni tolleranza $\\varepsilon > 0$, per quanto piccola, a partire da un certo indice $n_0(\\varepsilon)$ la successione non esce mai più dall'intervallo aperto $(a-\\varepsilon; a+\\varepsilon)$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Sei $\\varepsilon > 0$ beliebig. Wähle $n_0 \\in \\mathbb{N}$ so gross, dass $n_0 > \\dots$ (in Abhängigkeit von $\\varepsilon$). Dann gilt für alle $n > n_0$: $|a_n - a| = \\dots < \\varepsilon$.»",
+          "en": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $n_0 \\in \\mathbb{N}$ (depending on $\\varepsilon$) such that $n_0 > \\dots$. Then for every $n > n_0$, $|a_n - a| = \\dots < \\varepsilon$.\"",
+          "fr": "« Soit $\\varepsilon > 0$ quelconque. Choisissons $n_0 \\in \\mathbb{N}$ (dépendant de $\\varepsilon$) tel que $n_0 > \\dots$. Alors pour tout $n > n_0$, $|a_n - a| = \\dots < \\varepsilon$. »",
+          "it": "«Sia $\\varepsilon > 0$ arbitrario. Scegliamo $n_0 \\in \\mathbb{N}$ (dipendente da $\\varepsilon$) tale che $n_0 > \\dots$. Allora per ogni $n > n_0$, $|a_n - a| = \\dots < \\varepsilon$.»"
+        },
+        "formalNegationLatex": "\\exists \\varepsilon > 0\\;\\forall n_0 \\in \\mathbb{N}\\;\\exists n > n_0:\\; |a_n - a| \\ge \\varepsilon",
+        "negationNote": {
+          "de": "Es gibt ein festes $\\varepsilon > 0$, sodass die Folge unendlich oft mindestens den Abstand $\\varepsilon$ von $a$ behält.",
+          "en": "There is a fixed barrier $\\varepsilon > 0$ that the sequence stays at least $\\varepsilon$ away from $a$ infinitely often.",
+          "fr": "Il existe un seuil fixe $\\varepsilon > 0$ tel que la suite reste à distance au moins $\\varepsilon$ de $a$ une infinité de fois.",
+          "it": "Esiste una soglia fissa $\\varepsilon > 0$ tale che la successione resta distante almeno $\\varepsilon$ da $a$ infinite volte."
+        },
+        "boundaryExample": {
+          "de": "$a_n = (-1)^n / n$ oszilliert um $0$, konvergiert aber trotzdem gegen $0$ (wähle $n_0 > 1/\\varepsilon$).",
+          "en": "$a_n = (-1)^n / n$ oscillates around $0$ yet still converges to $0$ (choose $n_0 > 1/\\varepsilon$).",
+          "fr": "$a_n = (-1)^n / n$ oscille autour de $0$ mais converge tout de même vers $0$ (prendre $n_0 > 1/\\varepsilon$).",
+          "it": "$a_n = (-1)^n / n$ oscilla intorno a $0$ ma converge comunque a $0$ (scegli $n_0 > 1/\\varepsilon$)."
+        },
+        "boundaryNonExample": {
+          "de": "$a_n = (-1)^n$ ist beschränkt, aber nicht konvergent: für jedes $a \\in \\mathbb{R}$ gilt mit $\\varepsilon = 1/2$ unendlich oft $|a_n - a| \\ge 1/2$.",
+          "en": "$a_n = (-1)^n$ is bounded yet diverges: for any candidate $a \\in \\mathbb{R}$, taking $\\varepsilon = 1/2$ gives $|a_n - a| \\ge 1/2$ infinitely often.",
+          "fr": "$a_n = (-1)^n$ est bornée mais diverge : pour tout $a \\in \\mathbb{R}$, $\\varepsilon = 1/2$ donne $|a_n - a| \\ge 1/2$ une infinité de fois.",
+          "it": "$a_n = (-1)^n$ è limitata ma diverge: per ogni $a \\in \\mathbb{R}$, con $\\varepsilon = 1/2$ si ha $|a_n - a| \\ge 1/2$ infinite volte."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_3",
+      "chapterRef": "Ch. 3.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\exists b > 0\\;\\forall n \\in \\mathbb{N}:\\; |a_n| < b",
+      "text": {
+        "de": {
+          "title": "Beschränkte Folge",
+          "shortDesc": "Nach unten, nach oben und beidseitig beschränkte Folgen (Def. 3.3).",
+          "intuition": "Eine Folge ist nach unten bzw. oben beschränkt, wenn ein festes $b \\in \\mathbb{R}$ unter bzw. über allen Gliedern liegt; insgesamt beschränkt heisst sie, wenn alle $|a_n|$ unter einer gemeinsamen Schranke $b > 0$ bleiben."
+        },
+        "en": {
+          "title": "Bounded Sequence",
+          "shortDesc": "Sequences bounded below, bounded above, and bounded on both sides (Def. 3.3).",
+          "intuition": "A sequence is bounded below or above if a fixed $b \\in \\mathbb{R}$ lies below or above all its terms, respectively; it is called bounded overall if all $|a_n|$ remain below a common bound $b > 0$."
+        },
+        "fr": {
+          "title": "Suite bornée",
+          "shortDesc": "Suites minorées, majorées et bornées (Déf. 3.3).",
+          "intuition": "Une suite est minorée (resp. majorée) lorsqu'un réel fixé $b \\in \\mathbb{R}$ se situe au-dessous (resp. au-dessus) de tous ses termes ; elle est dite bornée lorsque tous les $|a_n|$ restent inférieurs à une borne commune $b > 0$."
+        },
+        "it": {
+          "title": "Successione limitata",
+          "shortDesc": "Successioni limitate inferiormente, superiormente e da entrambi i lati (Def. 3.3).",
+          "intuition": "Una successione è limitata inferiormente o superiormente se esiste un $b \\in \\mathbb{R}$ fisso che sta al di sotto o al di sopra di tutti i termini; si dice complessivamente limitata se tutti i moduli $|a_n|$ restano al di sotto di un medesimo maggiorante $b > 0$."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_10",
+      "chapterRef": "Ch. 3.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "m > n \\implies a_m \\ge a_n \\quad\\text{(bzw. } a_m \\le a_n\\text{)}",
+      "text": {
+        "de": {
+          "title": "Monotone Folge",
+          "shortDesc": "(Streng) monoton wachsende und fallende Folgen auf $\\mathbb{R}$ (Def. 3.10).",
+          "intuition": "Eine monotone Folge kennt nur eine Richtung: Sie steigt (bzw. fällt) Schritt für Schritt ohne Richtungswechsel — bei strikter Ungleichung heisst sie streng monoton."
+        },
+        "en": {
+          "title": "Monotone Sequence",
+          "shortDesc": "(Strictly) monotonically increasing and decreasing sequences in $\\mathbb{R}$ (Def. 3.10).",
+          "intuition": "A monotone sequence moves in only one direction: it increases (or decreases) step by step without reversing — when the inequality is strict, it is called strictly monotone."
+        },
+        "fr": {
+          "title": "Suite monotone",
+          "shortDesc": "Suites (strictement) croissantes et décroissantes dans $\\mathbb{R}$ (Déf. 3.10).",
+          "intuition": "Une suite monotone ne connaît qu'une seule direction : elle croît (resp. décroît) pas à pas sans changer de sens — en cas d'inégalité stricte, elle est dite strictement monotone."
+        },
+        "it": {
+          "title": "Successione monotona",
+          "shortDesc": "Successioni (strettamente) crescenti e decrescenti su $\\mathbb{R}$ (Def. 3.10).",
+          "intuition": "Una successione monotona procede in un'unica direzione: cresce (o decresce) passo dopo passo senza mai invertire rotta; se la disuguaglianza è stretta, si dice strettamente monotona."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_12",
+      "chapterRef": "Ch. 3.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\limsup_{n\\to\\infty} a_n := \\lim_{n\\to\\infty} \\sup_{j \\ge n} a_j, \\qquad \\liminf_{n\\to\\infty} a_n := \\lim_{n\\to\\infty} \\inf_{j \\ge n} a_j",
+      "text": {
+        "de": {
+          "title": "Limessuperior & Limesinferior",
+          "shortDesc": "Grenzwerte der Endstück-Suprema $\\overline{a}_n$ und -Infima $\\underline{a}_n$ beschränkter Folgen (Def. 3.12).",
+          "intuition": "Für jede beschränkte Folge fallen die Restsuprema $\\overline{a}_n = \\sup_{j \\ge n} a_j$ monoton und die Restinfima $\\underline{a}_n = \\inf_{j \\ge n} a_j$ wachsen monoton — darum existieren $\\limsup$ und $\\liminf$ immer."
+        },
+        "en": {
+          "title": "Limit Superior & Limit Inferior",
+          "shortDesc": "Limits of the tail suprema $\\overline{a}_n$ and tail infima $\\underline{a}_n$ of bounded sequences (Def. 3.12).",
+          "intuition": "For every bounded sequence, the tail suprema $\\overline{a}_n = \\sup_{j \\ge n} a_j$ decrease monotonically and the tail infima $\\underline{a}_n = \\inf_{j \\ge n} a_j$ increase monotonically — therefore $\\limsup$ and $\\liminf$ always exist."
+        },
+        "fr": {
+          "title": "Limite supérieure & limite inférieure",
+          "shortDesc": "Limites des bornes supérieures $\\overline{a}_n$ et inférieures $\\underline{a}_n$ des queues d'une suite bornée (Déf. 3.12).",
+          "intuition": "Pour toute suite bornée, les bornes supérieures résiduelles $\\overline{a}_n = \\sup_{j \\ge n} a_j$ décroissent de façon monotone et les bornes inférieures résiduelles $\\underline{a}_n = \\inf_{j \\ge n} a_j$ croissent de façon monotone — c'est pourquoi $\\limsup$ et $\\liminf$ existent toujours."
+        },
+        "it": {
+          "title": "Limite superiore e limite inferiore",
+          "shortDesc": "Limiti degli estremi superiori $\\overline{a}_n$ e inferiori $\\underline{a}_n$ delle code di successioni limitate (Def. 3.12).",
+          "intuition": "Per ogni successione limitata, gli estremi superiori delle code $\\overline{a}_n = \\sup_{j \\ge n} a_j$ decrescono monotonamente e gli estremi inferiori delle code $\\underline{a}_n = \\inf_{j \\ge n} a_j$ crescono monotonamente: per questo $\\limsup$ e $\\liminf$ esistono sempre."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_14",
+      "chapterRef": "Ch. 3.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\{n \\in \\mathbb{N} : \\neg A(n)\\}\\text{ ist endlich}",
+      "text": {
+        "de": {
+          "title": "Für fast alle $n \\in \\mathbb{N}$",
+          "shortDesc": "Eine Aussageform $A(n)$ gilt bis auf höchstens endlich viele Ausnahmen (Def. 3.14).",
+          "intuition": "Konvergenz schert sich nicht um endlich viele Anfangsglieder: Gilt $|a_n - a| < \\varepsilon$ für fast alle $n$, bleiben höchstens endlich viele Ausreisser übrig."
+        },
+        "en": {
+          "title": "For Almost All $n \\in \\mathbb{N}$",
+          "shortDesc": "A predicate $A(n)$ holds with at most finitely many exceptions (Def. 3.14).",
+          "intuition": "Convergence does not care about finitely many initial terms: if $|a_n - a| < \\varepsilon$ holds for almost all $n$, at most finitely many outliers remain."
+        },
+        "fr": {
+          "title": "Pour presque tout $n \\in \\mathbb{N}$",
+          "shortDesc": "Un prédicat $A(n)$ est vérifié à un nombre au plus fini d'exceptions près (Déf. 3.14).",
+          "intuition": "La convergence ne se soucie pas d'un nombre fini de premiers termes : si $|a_n - a| < \\varepsilon$ vaut pour presque tout $n$, il ne subsiste au plus qu'un nombre fini d'exceptions."
+        },
+        "it": {
+          "title": "Per quasi tutti gli $n \\in \\mathbb{N}$",
+          "shortDesc": "Un predicato $A(n)$ vale salvo al più un numero finito di eccezioni (Def. 3.14).",
+          "intuition": "La convergenza non dipende da un numero finito di termini iniziali: se $|a_n - a| < \\varepsilon$ vale per quasi tutti gli $n$, restano fuori al più un numero finito di termini."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_16",
+      "chapterRef": "Ch. 3.3",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\forall \\varepsilon > 0:\\; |a_n - b| < \\varepsilon\\text{ für unendlich viele } n \\in \\mathbb{N}",
+      "text": {
+        "de": {
+          "title": "Häufungspunkt einer Folge",
+          "shortDesc": "Punkt $b \\in \\mathbb{R}$, in dessen $\\varepsilon$-Umgebung unendlich viele Glieder liegen (Def. 3.16).",
+          "intuition": "Während ein Grenzwert fast alle Folgenglieder anzieht, genügt für einen Häufungspunkt, dass die Folge immer wieder (unendlich oft) beliebig nahe an $b$ vorbeikommt — wie $(-1)^n$ bei $\\pm 1$."
+        },
+        "en": {
+          "title": "Accumulation Point of a Sequence",
+          "shortDesc": "A point $b \\in \\mathbb{R}$ whose $\\varepsilon$-neighborhood contains infinitely many terms of the sequence (Def. 3.16).",
+          "intuition": "While a limit attracts almost all terms of a sequence, an accumulation point only requires the sequence to pass arbitrarily close to $b$ again and again (infinitely often) — like $(-1)^n$ at $\\pm 1$."
+        },
+        "fr": {
+          "title": "Valeur d'adhérence d'une suite",
+          "shortDesc": "Point $b \\in \\mathbb{R}$ dont tout $\\varepsilon$-voisinage contient une infinité de termes de la suite (Déf. 3.16).",
+          "intuition": "Alors qu'une limite attire presque tous les termes de la suite, il suffit pour une valeur d'adhérence que la suite repasse sans cesse (une infinité de fois) arbitrairement près de $b$ — comme $(-1)^n$ en $\\pm 1$."
+        },
+        "it": {
+          "title": "Punto di accumulazione di una successione",
+          "shortDesc": "Punto $b \\in \\mathbb{R}$ nel cui intorno di raggio $\\varepsilon$ cadono infiniti termini (Def. 3.16).",
+          "intuition": "Mentre un limite attira quasi tutti i termini della successione, per un punto di accumulazione basta che la successione ritorni sempre (infinite volte) arbitrariamente vicino a $b$, come $(-1)^n$ per $\\pm 1$."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_18",
+      "chapterRef": "Ch. 3.3",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "a_{n_j} = (a \\circ \\phi)(j), \\qquad 1 \\le n_1 < n_2 < \\dots",
+      "text": {
+        "de": {
+          "title": "Teilfolge",
+          "shortDesc": "Ausdünnung $a_{n_j} = a(\\phi(j))$ entlang streng wachsender Indizes (Def. 3.18).",
+          "intuition": "Mit einer strikt monotonen Indexwahl $\\phi : \\mathbb{N} \\to \\mathbb{N}$ greift man eine unendliche Auswahl aus der Folge heraus, ohne ihre Reihenfolge zu vertauschen."
+        },
+        "en": {
+          "title": "Subsequence",
+          "shortDesc": "Thinning $a_{n_j} = a(\\phi(j))$ along strictly increasing indices (Def. 3.18).",
+          "intuition": "Using a strictly increasing index map $\\phi : \\mathbb{N} \\to \\mathbb{N}$, one extracts an infinite selection from the sequence without changing its order."
+        },
+        "fr": {
+          "title": "Suite extraite",
+          "shortDesc": "Extraction $a_{n_j} = a(\\phi(j))$ le long d'indices strictement croissants (Déf. 3.18).",
+          "intuition": "Au moyen d'une extractrice strictement croissante $\\phi : \\mathbb{N} \\to \\mathbb{N}$, on prélève une sélection infinie de termes de la suite sans en modifier l'ordre."
+        },
+        "it": {
+          "title": "Sottosuccessione",
+          "shortDesc": "Estrazione $a_{n_j} = a(\\phi(j))$ lungo indici strettamente crescenti (Def. 3.18).",
+          "intuition": "Mediante una scelta strettamente monotona degli indici $\\phi : \\mathbb{N} \\to \\mathbb{N}$ si estrae una selezione infinita dalla successione senza alterarne l'ordine."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_22",
+      "chapterRef": "Ch. 3.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\forall \\varepsilon > 0\\;\\exists n_0 \\in \\mathbb{N}:\\; n, m > n_0 \\implies |a_n - a_m| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Cauchy-Folge",
+          "shortDesc": "Folgenglieder rücken ab $n_0(\\varepsilon)$ paarweise beliebig nahe zusammen (Def. 3.22).",
+          "intuition": "Statt den Abstand zu einem unbekannten Grenzwert zu messen, verlangt man nur, dass späte Glieder untereinander beliebig nahe beieinander liegen."
+        },
+        "en": {
+          "title": "Cauchy Sequence",
+          "shortDesc": "Terms of the sequence become pairwise arbitrarily close from some $n_0(\\varepsilon)$ onward (Def. 3.22).",
+          "intuition": "Instead of measuring the distance to an unknown limit, one only requires that sufficiently late terms lie arbitrarily close to one another."
+        },
+        "fr": {
+          "title": "Suite de Cauchy",
+          "shortDesc": "Les termes de la suite se rapprochent deux à deux arbitrairement à partir d'un rang $n_0(\\varepsilon)$ (Déf. 3.22).",
+          "intuition": "Plutôt que de mesurer la distance à une limite inconnue, on exige seulement que les termes de rang élevé soient arbitrairement proches les uns des autres."
+        },
+        "it": {
+          "title": "Successione di Cauchy",
+          "shortDesc": "I termini della successione si avvicinano arbitrariamente a coppie a partire da $n_0(\\varepsilon)$ (Def. 3.22).",
+          "intuition": "Invece di misurare la distanza da un limite ignoto, si richiede soltanto che i termini sufficientemente avanzati siano arbitrariamente vicini tra loro."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Sei $\\varepsilon > 0$ beliebig. Wähle $n_0 \\in \\mathbb{N}$ so, dass für alle $n, m > n_0$ (o. B. d. A. $m > n > n_0$) gilt: $|a_m - a_n| \\le \\dots < \\varepsilon$.»",
+          "en": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $n_0 \\in \\mathbb{N}$ such that for all $n, m > n_0$ (WLOG $m > n > n_0$), $|a_m - a_n| \\le \\dots < \\varepsilon$.\"",
+          "fr": "« Soit $\\varepsilon > 0$. Choisissons $n_0 \\in \\mathbb{N}$ tel que pour tous $m > n > n_0$, $|a_m - a_n| \\le \\dots < \\varepsilon$. »",
+          "it": "«Sia $\\varepsilon > 0$. Scegliamo $n_0 \\in \\mathbb{N}$ tale che per ogni $m > n > n_0$ valga $|a_m - a_n| \\le \\dots < \\varepsilon$.»"
+        },
+        "formalNegationLatex": "\\exists \\varepsilon > 0\\;\\forall n_0 \\in \\mathbb{N}\\;\\exists n, m > n_0:\\; |a_n - a_m| \\ge \\varepsilon",
+        "negationNote": {
+          "de": "Achtung Falle: $|a_{n+1} - a_n| \\to 0$ reicht NICHT! Für Nicht-Cauchy wählt man oft $m = 2n$ (wie bei der harmonischen Reihe).",
+          "en": "Classic trap: $|a_{n+1} - a_n| \\to 0$ is NOT enough! To disprove Cauchy, pair $n$ with $m = 2n$ (as in the harmonic series).",
+          "fr": "Piège classique : $|a_{n+1} - a_n| \\to 0$ ne suffit PAS ! Pour réfuter Cauchy, couplez souvent $n$ avec $m = 2n$.",
+          "it": "Trappola classica: $|a_{n+1} - a_n| \\to 0$ NON basta! Per confutare Cauchy si accoppia spesso $n$ con $m = 2n$."
+        },
+        "boundaryExample": {
+          "de": "Die Partialsummen von $\\sum_{k=1}^\\infty \\frac{1}{k^2}$ bilden eine Cauchy-Folge, weil $\\sum_{k=n+1}^m \\frac{1}{k^2} < \\frac{1}{n}$.",
+          "en": "Partial sums of $\\sum_{k=1}^\\infty \\frac{1}{k^2}$ are Cauchy since $\\sum_{k=n+1}^m \\frac{1}{k^2} < \\frac{1}{n}$.",
+          "fr": "Les sommes partielles de $\\sum_{k=1}^\\infty \\frac{1}{k^2}$ sont de Cauchy car $\\sum_{k=n+1}^m \\frac{1}{k^2} < \\frac{1}{n}$.",
+          "it": "Le somme parziali di $\\sum_{k=1}^\\infty \\frac{1}{k^2}$ sono di Cauchy poiché $\\sum_{k=n+1}^m \\frac{1}{k^2} < \\frac{1}{n}$."
+        },
+        "boundaryNonExample": {
+          "de": "$s_n = \\sum_{k=1}^n \\frac{1}{k}$ erfüllt $|s_{n+1} - s_n| = \\frac{1}{n+1} \\to 0$, ist aber nicht Cauchy, da $|s_{2n} - s_n| \\ge \\frac{1}{2}$ für alle $n$.",
+          "en": "$s_n = \\sum_{k=1}^n \\frac{1}{k}$ has $|s_{n+1} - s_n| \\to 0$ yet is not Cauchy because $|s_{2n} - s_n| \\ge \\frac{1}{2}$ for every $n$.",
+          "fr": "$s_n = \\sum_{k=1}^n \\frac{1}{k}$ vérifie $|s_{n+1} - s_n| \\to 0$ mais n’est pas de Cauchy car $|s_{2n} - s_n| \\ge \\frac{1}{2}$.",
+          "it": "$s_n = \\sum_{k=1}^n \\frac{1}{k}$ soddisfa $|s_{n+1} - s_n| \\to 0$ ma non è di Cauchy perché $|s_{2n} - s_n| \\ge \\frac{1}{2}$."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_24",
+      "chapterRef": "Ch. 3.5",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\overline{\\mathbb{R}} := \\mathbb{R} \\cup \\{-\\infty, +\\infty\\}, \\qquad -\\infty < a < +\\infty\\;(\\forall a \\in \\mathbb{R})",
+      "text": {
+        "de": {
+          "title": "Abgeschlossene reelle Achse $\\overline{\\mathbb{R}}$",
+          "shortDesc": "Erweiterung von $\\mathbb{R}$ um $-\\infty$ und $+\\infty$ samt Ordnung (Def. 3.24).",
+          "intuition": "Durch Hinzunahme der beiden Endpunkte $\\pm\\infty$ erhält jede Teilmenge von $\\mathbb{R}$ ein Supremum und Infimum in $\\overline{\\mathbb{R}}$ — allerdings ist $\\overline{\\mathbb{R}}$ kein Körper mehr."
+        },
+        "en": {
+          "title": "Extended Real Line $\\overline{\\mathbb{R}}$",
+          "shortDesc": "Extension of $\\mathbb{R}$ by $-\\infty$ and $+\\infty$ together with its order relation (Def. 3.24).",
+          "intuition": "By adjoining the two endpoints $\\pm\\infty$, every subset of $\\mathbb{R}$ acquires a supremum and an infimum in $\\overline{\\mathbb{R}}$ — however, $\\overline{\\mathbb{R}}$ is no longer a field."
+        },
+        "fr": {
+          "title": "Droite réelle achevée $\\overline{\\mathbb{R}}$",
+          "shortDesc": "Extension de $\\mathbb{R}$ par $-\\infty$ et $+\\infty$ munie de sa relation d'ordre (Déf. 3.24).",
+          "intuition": "En adjoignant les deux extrémités $\\pm\\infty$, toute partie de $\\mathbb{R}$ admet une borne supérieure et une borne inférieure dans $\\overline{\\mathbb{R}}$ — en revanche, $\\overline{\\mathbb{R}}$ n'est plus un corps."
+        },
+        "it": {
+          "title": "Retta reale estesa $\\overline{\\mathbb{R}}$",
+          "shortDesc": "Estensione di $\\mathbb{R}$ con $-\\infty$ e $+\\infty$ insieme alla relazione d'ordine (Def. 3.24).",
+          "intuition": "Aggiungendo i due estremi $\\pm\\infty$, ogni sottoinsieme di $\\mathbb{R}$ possiede un estremo superiore e un estremo inferiore in $\\overline{\\mathbb{R}}$, tuttavia $\\overline{\\mathbb{R}}$ non è più un campo."
+        }
+      }
+    },
+    {
+      "id": "ana_def_3_25",
+      "chapterRef": "Ch. 3.5",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "a_n \\to +\\infty \\iff \\forall M \\in \\mathbb{R}\\;\\exists n_0 \\in \\mathbb{N}:\\; n > n_0 \\implies a_n > M",
+      "text": {
+        "de": {
+          "title": "Uneigentliche Grenzwerte",
+          "shortDesc": "Bestimmte Divergenz gegen $+\\infty$ oder $-\\infty$ in $\\overline{\\mathbb{R}}$ (Def. 3.25).",
+          "intuition": "Übertrifft eine Folge dauerhaft jede noch so grosse Schranke $M \\in \\mathbb{R}$, konvergiert sie im erweiterten Sinn in $\\overline{\\mathbb{R}}$ gegen $+\\infty$ (analog gegen $-\\infty$)."
+        },
+        "en": {
+          "title": "Improper Limits",
+          "shortDesc": "Definite divergence to $+\\infty$ or $-\\infty$ in $\\overline{\\mathbb{R}}$ (Def. 3.25).",
+          "intuition": "If a sequence eventually exceeds every bound $M \\in \\mathbb{R}$, no matter how large, it converges in the extended sense in $\\overline{\\mathbb{R}}$ to $+\\infty$ (analogously to $-\\infty$)."
+        },
+        "fr": {
+          "title": "Limites infinies",
+          "shortDesc": "Divergence vers $+\\infty$ ou $-\\infty$ dans $\\overline{\\mathbb{R}}$ (Déf. 3.25).",
+          "intuition": "Si une suite dépasse durablement toute borne $M \\in \\mathbb{R}$, aussi grande soit-elle, elle converge au sens élargi dans $\\overline{\\mathbb{R}}$ vers $+\\infty$ (et de manière analogue vers $-\\infty$)."
+        },
+        "it": {
+          "title": "Limiti impropri",
+          "shortDesc": "Divergenza determinata verso $+\\infty$ o $-\\infty$ in $\\overline{\\mathbb{R}}$ (Def. 3.25).",
+          "intuition": "Se una successione supera definitivamente qualsiasi soglia $M \\in \\mathbb{R}$, per quanto grande, converge in senso esteso in $\\overline{\\mathbb{R}}$ verso $+\\infty$ (analogamente verso $-\\infty$)."
+        }
+      }
+    },
+    {
+      "id": "ana_cat_subseq",
+      "chapterRef": "Ch. 3.3",
+      "category": "catalyst",
+      "isStarter": true,
+      "formulaLatex": "a_{n_j}\\;(n_1 < n_2 < \\dots), \\qquad \\limsup_{n\\to\\infty} a_n := \\lim_{n\\to\\infty} \\sup_{j \\ge n} a_j",
+      "text": {
+        "de": {
+          "title": "Teilfolgen & $\\limsup / \\liminf$",
+          "shortDesc": "Ausdünnen einer Folge auf konvergente Muster und Grenzverhalten.",
+          "intuition": "Selbst wild oszillierende Folgen besitzen geordnete Schatten: $\\limsup$ misst die obere Einhüllende und jede Häufungsstelle lässt sich durch eine Teilfolge $a_{n_j}$ einfangen."
+        },
+        "en": {
+          "title": "Subsequence Extraction & $\\limsup / \\liminf$",
+          "shortDesc": "Thinning a sequence to isolate convergent behavior and asymptotic envelopes.",
+          "intuition": "Even wildly oscillating sequences hide orderly shadows: $\\limsup$ tracks the upper envelope, and every accumulation point can be captured by a subsequence $a_{n_j}$."
+        },
+        "fr": {
+          "title": "Extraction de sous-suites & $\\limsup / \\liminf$",
+          "shortDesc": "Extraire une sous-suite pour isoler un comportement convergent.",
+          "intuition": "Même une suite oscillante recèle des sous-structures ordonnées : $\\limsup$ suit son enveloppe supérieure et chaque valeur d’adhérence est limite d’une sous-suite $a_{n_j}$."
+        },
+        "it": {
+          "title": "Sottosuccessioni e $\\limsup / \\liminf$",
+          "shortDesc": "Estrazione di andamenti convergenti da una successione e comportamento asintotico.",
+          "intuition": "Perfino le successioni fortemente oscillanti possiedono strutture ordinate: il $\\limsup$ misura l'inviluppo superiore e ogni punto di accumulazione può essere catturato da una sottosuccessione $a_{n_j}$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_2",
+      "chapterRef": "Ch. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a_n \\to a \\;\\wedge\\; a_n \\to a' \\implies a = a'",
+      "text": {
+        "de": {
+          "title": "Eindeutigkeit des Grenzwerts",
+          "shortDesc": "Jede Folge auf $\\mathbb{R}$ hat höchstens einen Grenzwert (Prop. 3.2).",
+          "intuition": "Gäbe es zwei verschiedene Grenzwerte $a \\ne a'$, müsste die Folge für $\\varepsilon = |a-a'|/2$ schliesslich gleichzeitig in zwei disjunkten $\\varepsilon$-Bällen um $a$ und $a'$ liegen — unmöglich per Dreiecksungleichung."
+        },
+        "en": {
+          "title": "Uniqueness of the Limit",
+          "shortDesc": "Every sequence in $\\mathbb{R}$ has at most one limit (Prop. 3.2).",
+          "intuition": "If there were two distinct limits $a \\ne a'$, then for $\\varepsilon = |a-a'|/2$ the sequence would eventually have to lie simultaneously in two disjoint $\\varepsilon$-balls around $a$ and $a'$ — impossible by the triangle inequality."
+        },
+        "fr": {
+          "title": "Unicité de la limite",
+          "shortDesc": "Toute suite dans $\\mathbb{R}$ admet au plus une limite (Prop. 3.2).",
+          "intuition": "S'il existait deux limites distinctes $a \\ne a'$, alors pour $\\varepsilon = |a-a'|/2$ la suite devrait finir par appartenir simultanément à deux $\\varepsilon$-boules disjointes centrées en $a$ et $a'$ — ce qui est impossible par l'inégalité triangulaire."
+        },
+        "it": {
+          "title": "Unicità del limite",
+          "shortDesc": "Ogni successione in $\\mathbb{R}$ ha al più un limite (Prop. 3.2).",
+          "intuition": "Se esistessero due limiti distinti $a \\ne a'$, per $\\varepsilon = |a-a'|/2$ la successione dovrebbe giacere definitivamente contemporaneamente in due intorni sferici disgiunti di raggio $\\varepsilon$ attorno ad $a$ e $a'$, cosa impossibile per la disuguaglianza triangolare."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_4",
+      "chapterRef": "Ch. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a_n \\to a \\implies \\exists b > 0\\;\\forall n \\in \\mathbb{N}:\\; |a_n| \\le b",
+      "text": {
+        "de": {
+          "title": "Konvergenz impliziert Beschränktheit",
+          "shortDesc": "Jede konvergente Folge auf $\\mathbb{R}$ ist beschränkt (Prop. 3.4).",
+          "intuition": "Für $\\varepsilon = 1$ bleiben ab $n_0$ alle Glieder in $(a-1; a+1)$, und die endlich vielen Anfangsglieder bis $n_0$ haben ein Maximum."
+        },
+        "en": {
+          "title": "Convergence Implies Boundedness",
+          "shortDesc": "Every convergent sequence in $\\mathbb{R}$ is bounded (Prop. 3.4).",
+          "intuition": "For $\\varepsilon = 1$, all terms from $n_0$ onward stay inside $(a-1; a+1)$, and the finitely many initial terms up to $n_0$ have a maximum."
+        },
+        "fr": {
+          "title": "La convergence implique le caractère borné",
+          "shortDesc": "Toute suite convergente dans $\\mathbb{R}$ est bornée (Prop. 3.4).",
+          "intuition": "Pour $\\varepsilon = 1$, tous les termes à partir de $n_0$ restent dans $(a-1; a+1)$, et les premiers termes en nombre fini jusqu'à $n_0$ admettent un maximum."
+        },
+        "it": {
+          "title": "La convergenza implica la limitatezza",
+          "shortDesc": "Ogni successione convergente in $\\mathbb{R}$ è limitata (Prop. 3.4).",
+          "intuition": "Per $\\varepsilon = 1$, a partire da $n_0$ tutti i termini rimangono in $(a-1; a+1)$, e i termini iniziali in numero finito fino a $n_0$ ammettono un massimo."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_5",
+      "chapterRef": "Ch. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a_n \\to a,\\; b_n \\to b,\\; a_n \\le b_n\\;(\\forall n > n_0) \\implies a \\le b",
+      "text": {
+        "de": {
+          "title": "Ordnungserhaltung im Limes",
+          "shortDesc": "Schwache Ungleichungen $a_n \\le b_n$ übertragen sich auf Grenzwerte (Lemma 3.5).",
+          "intuition": "Strikte Ungleichungen $a_n < b_n$ können im Limes zu Gleichheit kollabieren (wie $0 < 1/n \\to 0$), aber $a_n \\le b_n$ verhindert sicher $a > b$."
+        },
+        "en": {
+          "title": "Preservation of Order in the Limit",
+          "shortDesc": "Weak inequalities $a_n \\le b_n$ are preserved in the limit (Lemma 3.5).",
+          "intuition": "Strict inequalities $a_n < b_n$ can collapse to equality in the limit (as in $0 < 1/n \\to 0$), but $a_n \\le b_n$ reliably rules out $a > b$."
+        },
+        "fr": {
+          "title": "Passage à la limite dans les inégalités",
+          "shortDesc": "Les inégalités larges $a_n \\le b_n$ se conservent par passage à la limite (Lemme 3.5).",
+          "intuition": "Les inégalités strictes $a_n < b_n$ peuvent dégénérer en égalité à la limite (comme $0 < 1/n \\to 0$), mais $a_n \\le b_n$ exclut à coup sûr $a > b$."
+        },
+        "it": {
+          "title": "Permanenza dell'ordine al limite",
+          "shortDesc": "Le disuguaglianze deboli $a_n \\le b_n$ si conservano passando al limite (Lemma 3.5).",
+          "intuition": "Le disuguaglianze strette $a_n < b_n$ possono collassare in un'uguaglianza al limite (come $0 < 1/n \\to 0$), ma $a_n \\le b_n$ esclude certamente $a > b$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_6",
+      "chapterRef": "Ch. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a_n \\to a,\\; b_n \\to b \\implies a_n\\pm b_n \\to a\\pm b,\\; a_n b_n \\to ab,\\; \\frac{a_n}{b_n}\\to\\frac{a}{b}\\;(b_n, b\\ne 0),\\; a_n^{p/q}\\to a^{p/q}\\;(a_n\\ge 0;\\; a_n, a>0\\text{ if }p<0)",
+      "text": {
+        "de": {
+          "title": "Rechenregeln für Grenzwerte",
+          "shortDesc": "Verträglichkeit konvergenter Folgen mit $+, -, \\cdot, /$ ($b_n, b \\ne 0$) und rationalen Potenzen ($a_n \\ge 0$) (Prop. 3.6).",
+          "intuition": "Der Limes vertauscht mit den Körperoperationen (für $b_n, b \\ne 0$ beim Quotienten) und Potenzen $a_n^{p/q}$ ($a_n \\ge 0$): Weil konvergente Folgen beschränkt sind, lassen sich Produkt- und Quotientenabstände sauber durch $\\varepsilon$-Schranken kontrollieren."
+        },
+        "en": {
+          "title": "Algebraic Limit Rules",
+          "shortDesc": "Compatibility of convergent sequences with $+, -, \\cdot, /$ ($b_n, b \\ne 0$) and rational powers ($a_n \\ge 0$) (Prop. 3.6).",
+          "intuition": "The limit commutes with the field operations (with $b_n, b \\ne 0$ for quotients) and rational powers $a_n^{p/q}$ ($a_n \\ge 0$): because convergent sequences are bounded, product and quotient distances can be cleanly controlled by $\\varepsilon$-bounds."
+        },
+        "fr": {
+          "title": "Opérations sur les limites",
+          "shortDesc": "Compatibilité des suites convergentes avec $+, -, \\cdot, /$ ($b_n, b \\ne 0$) et les puissances rationnelles ($a_n \\ge 0$) (Prop. 3.6).",
+          "intuition": "La limite commute avec les opérations du corps (avec $b_n, b \\ne 0$ pour le quotient) et les puissances $a_n^{p/q}$ ($a_n \\ge 0$) : comme les suites convergentes sont bornées, les écarts des produits et quotients se contrôlent proprement par des majorations en $\\varepsilon$."
+        },
+        "it": {
+          "title": "Regole algebriche per i limiti",
+          "shortDesc": "Compatibilità delle successioni convergenti con $+, -, \\cdot, /$ ($b_n, b \\ne 0$) e potenze razionali ($a_n \\ge 0$) (Prop. 3.6).",
+          "intuition": "Il limite commuta con le operazioni di campo (con $b_n, b \\ne 0$ per il quoziente) e con le potenze $a_n^{p/q}$ ($a_n \\ge 0$): poiché le successioni convergenti sono limitate, le distanze di prodotti e quozienti si controllano agevolmente tramite stime in $\\varepsilon$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_7",
+      "chapterRef": "Ch. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a_n \\to 0 \\;\\wedge\\; (b_n)\\text{ beschränkt} \\implies a_n b_n \\to 0",
+      "text": {
+        "de": {
+          "title": "Nullfolge mal beschränkte Folge",
+          "shortDesc": "Das Produkt einer Nullfolge mit einer beschränkten Folge strebt gegen $0$ (Lemma 3.7).",
+          "intuition": "Selbst wenn $(b_n)$ wild oszilliert wie $(-1)^n$: Solange $|b_n| < B$ bleibt, erstickt $a_n \\to 0$ jedes Aufbäumen zu $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
+        },
+        "en": {
+          "title": "Null Sequence Times Bounded Sequence",
+          "shortDesc": "The product of a null sequence and a bounded sequence converges to $0$ (Lemma 3.7).",
+          "intuition": "Even if $(b_n)$ oscillates wildly like $(-1)^n$: as long as $|b_n| < B$ holds, $a_n \\to 0$ suppresses every oscillation down to $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
+        },
+        "fr": {
+          "title": "Suite convergeant vers 0 fois suite bornée",
+          "shortDesc": "Le produit d'une suite convergeant vers $0$ par une suite bornée tend vers $0$ (Lemme 3.7).",
+          "intuition": "Même si $(b_n)$ oscille violemment comme $(-1)^n$ : tant que $|b_n| < B$, la convergence $a_n \\to 0$ écrase toute oscillation jusqu'à $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
+        },
+        "it": {
+          "title": "Successione infinitesima per successione limitata",
+          "shortDesc": "Il prodotto di una successione infinitesima per una successione limitata tende a $0$ (Lemma 3.7).",
+          "intuition": "Anche se $(b_n)$ oscilla violentemente come $(-1)^n$, finché $|b_n| < B$ rimane valido, $a_n \\to 0$ smorza ogni oscillazione rendendo $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_8",
+      "chapterRef": "Ch. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a_n \\le c_n \\le b_n\\;(\\forall n > n_0),\\; a_n \\to a,\\; b_n \\to a \\implies c_n \\to a",
+      "text": {
+        "de": {
+          "title": "Sandwich-Satz (Einschnürungssatz)",
+          "shortDesc": "Eine zwischen zwei Folgen mit demselben Limes $a$ eingeklemmte Folge strebt gegen $a$ (Prop. 3.8).",
+          "intuition": "Wandern untere und obere Schrankenfolge gemeinsam in das $\\varepsilon$-Fenster $(a-\\varepsilon; a+\\varepsilon)$, bleibt der eingezwängten Folge $c_n$ kein Ausweg."
+        },
+        "en": {
+          "title": "Squeeze Theorem (Sandwich Theorem)",
+          "shortDesc": "A sequence trapped between two sequences with the same limit $a$ converges to $a$ (Prop. 3.8).",
+          "intuition": "Once both the lower and upper bounding sequences enter the $\\varepsilon$-window $(a-\\varepsilon; a+\\varepsilon)$, the squeezed sequence $c_n$ has nowhere else to go."
+        },
+        "fr": {
+          "title": "Théorème des gendarmes (théorème d'encadrement)",
+          "shortDesc": "Une suite encadrée par deux suites ayant la même limite $a$ converge vers $a$ (Prop. 3.8).",
+          "intuition": "Lorsque les suites minorante et majorante entrent toutes deux dans la fenêtre de rayon $\\varepsilon$, $(a-\\varepsilon; a+\\varepsilon)$, la suite encadrée $c_n$ n'a plus aucune échappatoire."
+        },
+        "it": {
+          "title": "Teorema dei carabinieri (del confronto)",
+          "shortDesc": "Una successione compresa tra due successioni con lo stesso limite $a$ tende ad $a$ (Prop. 3.8).",
+          "intuition": "Quando le successioni che fungono da minorante e maggiorante entrano insieme nella fascia $(a-\\varepsilon; a+\\varepsilon)$, la successione $c_n$ stretta in mezzo non ha via di scampo."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_9",
+      "chapterRef": "Ch. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "|q| < 1,\\; p \\in \\mathbb{N} \\implies n^p q^n \\to 0",
+      "text": {
+        "de": {
+          "title": "Exponentieller Abfall schlägt Potenzen",
+          "shortDesc": "Für $|q| < 1$ und $p \\in \\mathbb{N}$ gilt $n^p q^n \\to 0$ (Lemma 3.9).",
+          "intuition": "Schreibt man $1/|q| = 1+r$ ($r > 0$), wächst der Nenner $(1+r)^n$ mindestens quadratisch im Binom und drückt $n |q|^n$ unter $2/(r^2(n-1)) \\to 0$; über $r = |q|^{1/p}$ gilt dies für jede Potenz $n^p$."
+        },
+        "en": {
+          "title": "Exponential Decay Beats Powers",
+          "shortDesc": "For $|q| < 1$ and $p \\in \\mathbb{N}$, we have $n^p q^n \\to 0$ (Lemma 3.9).",
+          "intuition": "Writing $1/|q| = 1+r$ ($r > 0$), the denominator $(1+r)^n$ grows at least quadratically by the binomial theorem and pushes $n |q|^n$ below $2/(r^2(n-1)) \\to 0$; using $r = |q|^{1/p}$, this extends to every power $n^p$."
+        },
+        "fr": {
+          "title": "La décroissance exponentielle l'emporte sur les puissances",
+          "shortDesc": "Pour $|q| < 1$ et $p \\in \\mathbb{N}$, on a $n^p q^n \\to 0$ (Lemme 3.9).",
+          "intuition": "En écrivant $1/|q| = 1+r$ ($r > 0$), le dénominateur $(1+r)^n$ croît au moins quadratiquement par la formule du binôme et majore $n |q|^n$ par $2/(r^2(n-1)) \\to 0$ ; via $r = |q|^{1/p}$, cela reste vrai pour toute puissance $n^p$."
+        },
+        "it": {
+          "title": "Il decadimento esponenziale domina le potenze",
+          "shortDesc": "Per $|q| < 1$ e $p \\in \\mathbb{N}$ vale $n^p q^n \\to 0$ (Lemma 3.9).",
+          "intuition": "Scrivendo $1/|q| = 1+r$ ($r > 0$), il denominatore $(1+r)^n$ cresce almeno quadraticamente nello sviluppo binomiale e schiaccia $n |q|^n$ sotto $2/(r^2(n-1)) \\to 0$; ponendo $r = |q|^{1/p}$ il risultato vale per ogni potenza $n^p$."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_monotone",
+      "chapterRef": "Ch. 3.2",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(a_n)\\text{ monoton wachsend und nach oben beschränkt} \\implies a_n \\to \\sup_{n\\in\\mathbb{N}} a_n",
+      "text": {
+        "de": {
+          "title": "Monotone Konvergenz",
+          "shortDesc": "Jede monotone beschränkte Folge konvergiert gegen ihr Supremum/Infimum (Prop. 3.11).",
+          "intuition": "Eine Folge, die nur in eine Richtung klettert und an eine Decke stösst, kann weder fliehen noch oszillieren — sie muss gegen ihre kleinste obere Schranke konvergieren."
+        },
+        "en": {
+          "title": "Monotone Convergence Theorem",
+          "shortDesc": "Every bounded monotone sequence converges to its supremum/infimum (Prop. 3.11).",
+          "intuition": "A sequence that only climbs upward beneath a ceiling cannot escape and cannot oscillate—it has no choice but to settle at its least upper bound."
+        },
+        "fr": {
+          "title": "Théorème de convergence monotone",
+          "shortDesc": "Toute suite monotone bornée converge vers sa borne sup/inf (Prop. 3.11).",
+          "intuition": "Une suite qui croît sans jamais dépasser un plafond ne peut ni fuir ni osciller : elle converge nécessairement vers sa borne supérieure."
+        },
+        "it": {
+          "title": "Convergenza monotona",
+          "shortDesc": "Ogni successione monotona limitata converge al proprio estremo superiore o inferiore (Prop. 3.11).",
+          "intuition": "Una successione che sale in un'unica direzione e incontra un soffitto non può né sfuggire né oscillare: deve necessariamente convergere al proprio estremo superiore."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_13",
+      "chapterRef": "Ch. 3.2",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(a_n)\\text{ beschränkt} \\implies \\liminf_{n\\to\\infty} a_n \\le \\limsup_{n\\to\\infty} a_n; \\quad (a_n)\\text{ konv.} \\iff \\liminf_{n\\to\\infty} a_n = \\limsup_{n\\to\\infty} a_n",
+      "text": {
+        "de": {
+          "title": "Konvergenz via $\\liminf = \\limsup$",
+          "shortDesc": "Für beschränkte Folgen gilt $\\liminf a_n \\le \\limsup a_n$; Gleichheit charakterisiert Konvergenz (Satz 3.13).",
+          "intuition": "Untere und obere Einhüllende nähern sich genau dann demselben Wert, wenn die Oszillation der Folge am Ende komplett abklingt."
+        },
+        "en": {
+          "title": "Convergence via $\\liminf = \\limsup$",
+          "shortDesc": "For bounded sequences, $\\liminf a_n \\le \\limsup a_n$; equality characterizes convergence (Theorem 3.13).",
+          "intuition": "The lower and upper envelopes approach the same value if and only if the oscillations of the sequence eventually die out completely."
+        },
+        "fr": {
+          "title": "Convergence via $\\liminf = \\limsup$",
+          "shortDesc": "Pour toute suite bornée, $\\liminf a_n \\le \\limsup a_n$ ; l'égalité caractérise la convergence (Théorème 3.13).",
+          "intuition": "Les enveloppes inférieure et supérieure tendent vers la même valeur si et seulement si les oscillations de la suite s'éteignent complètement à l'infini."
+        },
+        "it": {
+          "title": "Convergenza tramite $\\liminf = \\limsup$",
+          "shortDesc": "Per le successioni limitate vale $\\liminf a_n \\le \\limsup a_n$; l'uguaglianza caratterizza la convergenza (Teorema 3.13).",
+          "intuition": "L'inviluppo inferiore e quello superiore si avvicinano allo stesso valore se e solo se l'oscillazione della successione si smorza completamente all'infinito."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_15",
+      "chapterRef": "Ch. 3.2",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(a_n)\\text{ beschränkt}:\\; \\overline{a} = \\limsup_{n\\to\\infty} a_n \\iff \\forall \\varepsilon > 0:\\; (a_n \\le \\overline{a}+\\varepsilon\\text{ f.a. }n) \\wedge (a_n > \\overline{a}-\\varepsilon\\text{ unendl. oft})",
+      "text": {
+        "de": {
+          "title": "$\\varepsilon$-Charakterisierung von $\\limsup$",
+          "shortDesc": "Für beschränkte $(a_n)$ gilt $\\overline{a} = \\limsup a_n$ genau dann, wenn für jedes $\\varepsilon > 0$ f.a. $n$ $a_n \\le \\overline{a}+\\varepsilon$ und unendlich oft $a_n > \\overline{a}-\\varepsilon$ gilt (Satz 3.15).",
+          "intuition": "Der Limessuperior ist die genau kleinste obere Asymptote: Über $\\overline{a}+\\varepsilon$ liegen nur endlich viele Ausreisser, aber oberhalb von $\\overline{a}-\\varepsilon$ taucht die Folge immer wieder auf."
+        },
+        "en": {
+          "title": "$\\varepsilon$-Characterization of $\\limsup$",
+          "shortDesc": "For a bounded sequence $(a_n)$, $\\overline{a} = \\limsup a_n$ if and only if for every $\\varepsilon > 0$ we have $a_n \\le \\overline{a}+\\varepsilon$ for all but finitely many $n$ and $a_n > \\overline{a}-\\varepsilon$ infinitely often (Theorem 3.15).",
+          "intuition": "The limit superior is the smallest upper asymptote: only finitely many outliers lie above $\\overline{a}+\\varepsilon$, whereas the sequence repeatedly rises above $\\overline{a}-\\varepsilon$."
+        },
+        "fr": {
+          "title": "Caractérisation en $\\varepsilon$ de $\\limsup$",
+          "shortDesc": "Pour une suite bornée $(a_n)$, on a $\\overline{a} = \\limsup a_n$ si et seulement si, pour tout $\\varepsilon > 0$, $a_n \\le \\overline{a}+\\varepsilon$ pour presque tout $n$ et $a_n > \\overline{a}-\\varepsilon$ une infinité de fois (Théorème 3.15).",
+          "intuition": "La limite supérieure est la plus petite asymptote supérieure : seul un nombre fini de termes dépassent $\\overline{a}+\\varepsilon$, mais la suite repasse sans cesse au-dessus de $\\overline{a}-\\varepsilon$."
+        },
+        "it": {
+          "title": "Caratterizzazione con $\\varepsilon$ di $\\limsup$",
+          "shortDesc": "Per una successione limitata $(a_n)$ si ha $\\overline{a} = \\limsup a_n$ se e solo se per ogni $\\varepsilon > 0$ vale $a_n \\le \\overline{a}+\\varepsilon$ definitivamente e $a_n > \\overline{a}-\\varepsilon$ per infiniti $n$ (Teorema 3.15).",
+          "intuition": "Il limite superiore è esattamente il più piccolo asintoto superiore: al di sopra di $\\overline{a}+\\varepsilon$ vi sono solo un numero finito di eccezioni, mentre al di sopra di $\\overline{a}-\\varepsilon$ la successione ricompare continuamente."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_17",
+      "chapterRef": "Ch. 3.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(a_n)\\text{ beschränkt} \\implies \\exists\\text{ Häufungspunkt} \\;\\wedge\\; ((a_n)\\text{ konv.} \\iff \\text{genau } 1\\text{ Häufungspunkt})",
+      "text": {
+        "de": {
+          "title": "Existenz von Häufungspunkten",
+          "shortDesc": "Jede beschränkte Folge auf $\\mathbb{R}$ hat mindestens einen Häufungspunkt und konvergiert genau dann, wenn sie genau einen besitzt (Kor. 3.17).",
+          "intuition": "Bei einer beschränkten Folge sind $\\limsup a_n$ und $\\liminf a_n$ stets Häufungspunkte; besitzt sie nur einen einzigen Häufungspunkt, fallen beide zusammen und die Folge konvergiert."
+        },
+        "en": {
+          "title": "Existence of Accumulation Points",
+          "shortDesc": "Every bounded sequence in $\\mathbb{R}$ has at least one accumulation point and converges if and only if it has a unique one (Cor. 3.17).",
+          "intuition": "For a bounded sequence, $\\limsup a_n$ and $\\liminf a_n$ are always accumulation points; if there is only one accumulation point, the two coincide and the sequence converges."
+        },
+        "fr": {
+          "title": "Existence de valeurs d'adhérence",
+          "shortDesc": "Toute suite bornée dans $\\mathbb{R}$ admet au moins une valeur d'adhérence et converge si et seulement si elle en admet une unique (Cor. 3.17).",
+          "intuition": "Pour une suite bornée, $\\limsup a_n$ et $\\liminf a_n$ sont toujours des valeurs d'adhérence ; s'il n'en existe qu'une seule, elles coïncident et la suite converge."
+        },
+        "it": {
+          "title": "Esistenza di punti di accumulazione",
+          "shortDesc": "Ogni successione limitata in $\\mathbb{R}$ ha almeno un punto di accumulazione e converge se e solo se ne possiede esattamente uno (Cor. 3.17).",
+          "intuition": "Per una successione limitata, $\\limsup a_n$ e $\\liminf a_n$ sono sempre punti di accumulazione; se essa possiede un unico punto di accumulazione, i due coincidono e la successione converge."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_19",
+      "chapterRef": "Ch. 3.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "a_n \\to a \\implies \\forall\\text{ Teilfolge }(a_{n_j}):\\; a_{n_j} \\to a",
+      "text": {
+        "de": {
+          "title": "Konvergenz von Teilfolgen",
+          "shortDesc": "Jede Teilfolge einer konvergenten Folge konvergiert gegen denselben Grenzwert (Prop. 3.19).",
+          "intuition": "Weil für streng wachsende Indizes stets $n_i \\ge i$ gilt, überschreitet die Teilfolge den Schwellenwert $n_0(\\varepsilon)$ mindestens so schnell wie die Ausgangsfolge."
+        },
+        "en": {
+          "title": "Convergence of Subsequences",
+          "shortDesc": "Every subsequence of a convergent sequence converges to the same limit (Prop. 3.19).",
+          "intuition": "Since strictly increasing indices always satisfy $n_i \\ge i$, the subsequence passes the threshold $n_0(\\varepsilon)$ at least as fast as the original sequence."
+        },
+        "fr": {
+          "title": "Convergence des suites extraites",
+          "shortDesc": "Toute suite extraite d'une suite convergente converge vers la même limite (Prop. 3.19).",
+          "intuition": "Comme des indices strictement croissants vérifient toujours $n_i \\ge i$, la suite extraite franchit le seuil $n_0(\\varepsilon)$ au moins aussi vite que la suite initiale."
+        },
+        "it": {
+          "title": "Convergenza delle sottosuccessioni",
+          "shortDesc": "Ogni sottosuccessione di una successione convergente converge allo stesso limite (Prop. 3.19).",
+          "intuition": "Poiché per indici strettamente crescenti vale sempre $n_i \\ge i$, la sottosuccessione supera la soglia $n_0(\\varepsilon)$ almeno altrettanto rapidamente della successione originale."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_3_20",
+      "chapterRef": "Ch. 3.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "b\\text{ Häufungspunkt von }(a_n) \\iff \\exists\\text{ Teilfolge } (a_{n_j})\\text{ mit } a_{n_j} \\to b",
+      "text": {
+        "de": {
+          "title": "Teilfolgen-Kriterium für Häufungspunkte",
+          "shortDesc": "$b$ ist genau dann Häufungspunkt von $a_n$, wenn eine Teilfolge gegen $b$ konvergiert (Prop. 3.20).",
+          "intuition": "Man pickt rekursiv einen Index $n_j > n_{j-1}$ mit $|a_{n_j} - b| < 1/j$: Weil jede $\\varepsilon$-Umgebung unendlich viele Indizes bietet, läuft die Suche nie leer."
+        },
+        "en": {
+          "title": "Subsequence Criterion for Accumulation Points",
+          "shortDesc": "$b$ is an accumulation point of $a_n$ if and only if some subsequence converges to $b$ (Prop. 3.20).",
+          "intuition": "One recursively picks an index $n_j > n_{j-1}$ with $|a_{n_j} - b| < 1/j$: since every $\\varepsilon$-neighborhood contains infinitely many indices, the search never runs dry."
+        },
+        "fr": {
+          "title": "Caractérisation séquentielle des valeurs d'adhérence",
+          "shortDesc": "$b$ est une valeur d'adhérence de $a_n$ si et seulement s'il existe une suite extraite qui converge vers $b$ (Prop. 3.20).",
+          "intuition": "On choisit récursivement un indice $n_j > n_{j-1}$ tel que $|a_{n_j} - b| < 1/j$ : comme tout $\\varepsilon$-voisinage contient une infinité d'indices, la sélection ne tombe jamais à court."
+        },
+        "it": {
+          "title": "Criterio delle sottosuccessioni per i punti di accumulazione",
+          "shortDesc": "$b$ è un punto di accumulazione di $a_n$ se e solo se esiste una sottosuccessione che converge a $b$ (Prop. 3.20).",
+          "intuition": "Si sceglie ricorsivamente un indice $n_j > n_{j-1}$ tale che $|a_{n_j} - b| < 1/j$: poiché ogni $\\varepsilon$-intorno contiene infiniti indici, la ricerca non va mai a vuoto."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_bw",
+      "chapterRef": "Ch. 3.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(a_n)\\text{ beschränkt in }\\mathbb{R} \\implies \\exists\\text{ Teilfolge } (a_{n_j})\\text{ mit } a_{n_j} \\to b \\in \\mathbb{R}",
+      "text": {
+        "de": {
+          "title": "Satz von Bolzano-Weierstrass",
+          "shortDesc": "Jede beschränkte reelle Folge besitzt eine konvergente Teilfolge (Kor. 3.21).",
+          "intuition": "Unendlich viele Punkte in einem endlichen Käfig müssen sich irgendwo drängen. Die monotone Folge $\\bar{a}_n = \\sup_{j\\ge n} a_j$ konvergiert gegen $\\limsup a_n$, das als Grenzwert einer Teilfolge auftritt."
+        },
+        "en": {
+          "title": "Bolzano-Weierstrass Theorem",
+          "shortDesc": "Every bounded real sequence has a convergent subsequence (Cor. 3.21).",
+          "intuition": "Infinitely many points trapped in a finite cage must crowd somewhere. The decreasing tail-suprema $\\bar{a}_n = \\sup_{j\\ge n} a_j$ converge to $\\limsup a_n$, which is hit by a subsequence."
+        },
+        "fr": {
+          "title": "Théorème de Bolzano-Weierstrass",
+          "shortDesc": "Toute suite réelle bornée possède une sous-suite convergente (Cor. 3.21).",
+          "intuition": "Une infinité de points enfermés dans un intervalle borné finissent par s’accumuler. La suite décroissante $\\bar{a}_n = \\sup_{j\\ge n} a_j$ converge vers $\\limsup a_n$, limite d’une sous-suite."
+        },
+        "it": {
+          "title": "Teorema di Bolzano-Weierstrass",
+          "shortDesc": "Ogni successione reale limitata possiede una sottosuccessione convergente (Cor. 3.21).",
+          "intuition": "Infiniti punti in una gabbia finita devono addensarsi da qualche parte. La successione monotona $\\bar{a}_n = \\sup_{j\\ge n} a_j$ converge a $\\limsup a_n$, che compare come limite di una sottosuccessione."
+        }
+      }
+    },
+    {
+      "id": "ana_thm_cauchy",
+      "chapterRef": "Ch. 3.4",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(a_n)\\text{ konvergent in }\\mathbb{R} \\iff \\forall \\varepsilon > 0\\;\\exists n_0:\\; n,m > n_0 \\implies |a_n - a_m| < \\varepsilon",
+      "text": {
+        "de": {
+          "title": "Cauchy-Kriterium für Folgen",
+          "shortDesc": "Konvergenz in $\\mathbb{R}$ ohne Kenntnis des Grenzwerts nachweisen (Satz 3.23).",
+          "intuition": "Wenn die Folgenglieder irgendwann alle eng beieinander bleiben, ist die Folge beschränkt, hat per Bolzano-Weierstrass einen Häufungspunkt $b$ und die Dreiecksungleichung zieht die ganze Folge nach $b$."
+        },
+        "en": {
+          "title": "Cauchy Criterion for Sequences",
+          "shortDesc": "Prove convergence in $\\mathbb{R}$ without knowing the limit beforehand (Thm. 3.23).",
+          "intuition": "Once terms huddle arbitrarily close to each other, the sequence is bounded, gets an accumulation point $b$ via Bolzano-Weierstrass, and the triangle inequality pulls the entire tail to $b$."
+        },
+        "fr": {
+          "title": "Critère de Cauchy pour les suites",
+          "shortDesc": "Établir la convergence dans $\\mathbb{R}$ sans connaître la limite (Thm. 3.23).",
+          "intuition": "Une suite de Cauchy est bornée, donc possède une valeur d’adhérence $b$ par Bolzano-Weierstrass ; l’inégalité triangulaire force alors toute la suite à converger vers $b$."
+        },
+        "it": {
+          "title": "Criterio di Cauchy per le successioni",
+          "shortDesc": "Dimostrare la convergenza in $\\mathbb{R}$ senza conoscere il limite (Teorema 3.23).",
+          "intuition": "Se a partire da un certo indice tutti i termini della successione restano molto vicini tra loro, la successione è limitata, ha un punto di accumulazione $b$ per Bolzano-Weierstrass e la disuguaglianza triangolare attira l'intera successione verso $b$."
+        }
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "ana_rec_3_2",
+      "inputs": [
+        "ana_def_seq",
+        "ana_cat_eps"
+      ],
+      "outputCardId": "ana_thm_3_2",
+      "reactionExplanation": {
+        "de": "Mit $\\varepsilon = |a - a'|/2$ liefert die Konvergenzdefinition (Def. 3.1) ein $n > \\max\\{n_0, n_1\\}$ und die Dreiecksungleichung den Widerspruch $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$.",
+        "en": "With $\\varepsilon = |a - a'|/2$, the definition of convergence (Def. 3.1) yields an $n > \\max\\{n_0, n_1\\}$, and the triangle inequality gives the contradiction $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$.",
+        "fr": "Avec $\\varepsilon = |a - a'|/2$, la définition de la convergence (Déf. 3.1) fournit un $n > \\max\\{n_0, n_1\\}$ et l'inégalité triangulaire donne la contradiction $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$.",
+        "it": "Con $\\varepsilon = |a - a'|/2$, la definizione di convergenza (Def. 3.1) fornisce un $n > \\max\\{n_0, n_1\\}$ e la disuguaglianza triangolare porta alla contraddizione $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$."
+      }
+    },
+    {
+      "id": "ana_rec_3_4",
+      "inputs": [
+        "ana_def_seq",
+        "ana_def_3_3"
+      ],
+      "outputCardId": "ana_thm_3_4",
+      "reactionExplanation": {
+        "de": "Wählt man $\\varepsilon = 1$ in Def. 3.1, gilt $|a_n| \\le |a| + 1$ für $n > n_0$; das Maximum mit $|a_0|, \\dots, |a_{n_0}|$ liefert die Schranke aus Def. 3.3.",
+        "en": "Choosing $\\varepsilon = 1$ in Def. 3.1 gives $|a_n| \\le |a| + 1$ for $n > n_0$; taking the maximum with $|a_0|, \\dots, |a_{n_0}|$ yields the bound from Def. 3.3.",
+        "fr": "En choisissant $\\varepsilon = 1$ dans la Déf. 3.1, on obtient $|a_n| \\le |a| + 1$ pour $n > n_0$ ; le maximum avec $|a_0|, \\dots, |a_{n_0}|$ fournit la borne de la Déf. 3.3.",
+        "it": "Scegliendo $\\varepsilon = 1$ nella Def. 3.1, vale $|a_n| \\le |a| + 1$ per $n > n_0$; il massimo con $|a_0|, \\dots, |a_{n_0}|$ fornisce la limitazione della Def. 3.3."
+      }
+    },
+    {
+      "id": "ana_rec_3_5",
+      "inputs": [
+        "ana_def_seq",
+        "ana_cat_contra"
+      ],
+      "outputCardId": "ana_thm_3_5",
+      "reactionExplanation": {
+        "de": "Wäre $a > b$, gäbe es für $\\varepsilon = (a-b)/2$ ein grosses $n$ mit $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — ein Widerspruch zu $a_n \\le b_n$.",
+        "en": "If $a > b$, then for $\\varepsilon = (a-b)/2$ there would exist a large $n$ with $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — contradicting $a_n \\le b_n$.",
+        "fr": "Si l'on avait $a > b$, il existerait pour $\\varepsilon = (a-b)/2$ un grand $n$ tel que $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — une contradiction avec $a_n \\le b_n$.",
+        "it": "Se fosse $a > b$, per $\\varepsilon = (a-b)/2$ esisterebbe un $n$ grande tale che $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — una contraddizione con $a_n \\le b_n$."
+      }
+    },
+    {
+      "id": "ana_rec_3_6",
+      "inputs": [
+        "ana_thm_3_4",
+        "ana_cat_eps"
+      ],
+      "outputCardId": "ana_thm_3_6",
+      "reactionExplanation": {
+        "de": "Die Beschränktheit konvergenter Folgen (Prop. 3.4) liefert $|a_n| \\le c$, während $b_n \\to b \\ne 0$ für hinreichend grosse $n$ die untere Schranke $|b_n| \\ge |b|/2$ ergibt; zusammen mit der $\\varepsilon$-Abschätzung folgen Summe, Differenz, Produkt, Quotient und Wurzelpotenzen.",
+        "en": "The boundedness of convergent sequences (Prop. 3.4) gives $|a_n| \\le c$, while $b_n \\to b \\ne 0$ yields $|b_n| \\ge |b|/2$ for sufficiently large $n$; together with the $\\varepsilon$-estimate, the rules for sums, differences, products, quotients, and root powers follow.",
+        "fr": "Le caractère borné des suites convergentes (Prop. 3.4) fournit $|a_n| \\le c$, tandis que $b_n \\to b \\ne 0$ assure $|b_n| \\ge |b|/2$ pour $n$ assez grand ; combiné à l'estimation en $\\varepsilon$, cela entraîne les règles pour la somme, la différence, le produit, le quotient et les puissances fractionnaires.",
+        "it": "La limitatezza delle successioni convergenti (Prop. 3.4) fornisce $|a_n| \\le c$, mentre $b_n \\to b \\ne 0$ implica $|b_n| \\ge |b|/2$ per $n$ sufficientemente grande; insieme alla stima con $\\varepsilon$ seguono somma, differenza, prodotto, quoziente e potenze razionali."
+      }
+    },
+    {
+      "id": "ana_rec_3_7",
+      "inputs": [
+        "ana_def_3_3",
+        "ana_cat_eps"
+      ],
+      "outputCardId": "ana_thm_3_7",
+      "reactionExplanation": {
+        "de": "Mit $|b_n| < B$ (Def. 3.3) genügt die $\\varepsilon$-Wahl $|a_n| < \\varepsilon/B$, um sofort $|a_n b_n| < \\varepsilon$ zu erzwingen.",
+        "en": "With $|b_n| < B$ (Def. 3.3), the $\\varepsilon$-choice $|a_n| < \\varepsilon/B$ suffices to immediately force $|a_n b_n| < \\varepsilon$.",
+        "fr": "Avec $|b_n| < B$ (Déf. 3.3), le choix en $\\varepsilon$ donné par $|a_n| < \\varepsilon/B$ suffit à imposer immédiatement $|a_n b_n| < \\varepsilon$.",
+        "it": "Con $|b_n| < B$ (Def. 3.3), è sufficiente la scelta $|a_n| < \\varepsilon/B$ per ottenere immediatamente $|a_n b_n| < \\varepsilon$."
+      }
+    },
+    {
+      "id": "ana_rec_3_8",
+      "inputs": [
+        "ana_def_seq",
+        "ana_def_2_7"
+      ],
+      "outputCardId": "ana_thm_3_8",
+      "reactionExplanation": {
+        "de": "Aus $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Def. 3.1 und Ordnungsaxiome Def. 2.7) folgt $|c_n - a| < \\varepsilon$ für alle hinreichend grossen $n$.",
+        "en": "From $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Def. 3.1 and order axioms Def. 2.7), it follows that $|c_n - a| < \\varepsilon$ for all sufficiently large $n$.",
+        "fr": "De $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Déf. 3.1 et axiomes d'ordre Déf. 2.7), il découle $|c_n - a| < \\varepsilon$ pour tout $n$ assez grand.",
+        "it": "Da $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Def. 3.1 e assiomi d'ordine Def. 2.7) segue $|c_n - a| < \\varepsilon$ per tutti gli $n$ sufficientemente grandi."
+      }
+    },
+    {
+      "id": "ana_rec_3_9",
+      "inputs": [
+        "ana_thm_3_7",
+        "ana_thm_3_8"
+      ],
+      "outputCardId": "ana_thm_3_9",
+      "reactionExplanation": {
+        "de": "Der Sandwich-Satz (Prop. 3.8) mit dem Binomialterm $\\frac{n(n-1)}{2}r^2$ zeigt $n s^n \\to 0$ für $0 \\le s < 1$; angewandt auf $s = |q|^{1/p}$ und in die $p$-te Potenz erhoben folgt $(n s^n)^p = n^p |q|^n \\to 0$, und Lemma 3.7 erledigt das Vorzeichen $(-1)^n$.",
+        "en": "The Squeeze Theorem (Prop. 3.8) with the binomial term $\\frac{n(n-1)}{2}r^2$ shows $n s^n \\to 0$ for $0 \\le s < 1$; applying this to $s = |q|^{1/p}$ and raising to the $p$-th power yields $(n s^n)^p = n^p |q|^n \\to 0$, and Lemma 3.7 handles the sign $(-1)^n$.",
+        "fr": "Le théorème des gendarmes (Prop. 3.8) avec le terme binomial $\\frac{n(n-1)}{2}r^2$ montre que $n s^n \\to 0$ pour $0 \\le s < 1$ ; appliqué à $s = |q|^{1/p}$ puis élevé à la puissance $p$, on obtient $(n s^n)^p = n^p |q|^n \\to 0$, et le Lemme 3.7 règle le signe $(-1)^n$.",
+        "it": "Il teorema del confronto (Prop. 3.8) con il termine binomiale $\\frac{n(n-1)}{2}r^2$ mostra $n s^n \\to 0$ per $0 \\le s < 1$; applicandolo a $s = |q|^{1/p}$ ed elevando alla potenza $p$ si ottiene $(n s^n)^p = n^p |q|^n \\to 0$, e il Lemma 3.7 gestisce il segno $(-1)^n$."
+      }
+    },
+    {
+      "id": "ana_rec_monotone",
+      "inputs": [
+        "ana_thm_2_12",
+        "ana_def_3_10"
+      ],
+      "outputCardId": "ana_thm_monotone",
+      "reactionExplanation": {
+        "de": "Nach dem $\\varepsilon$-Kriterium für das Supremum (Prop. 2.12) existiert zu $a = \\sup\\{a_n\\}$ ein $n_0$ mit $a - \\varepsilon < a_{n_0} \\le a$; Monotonie (Def. 3.10) hält dann alle $a_n$ ($n \\ge n_0$) in $(a - \\varepsilon; a]$.",
+        "en": "By the $\\varepsilon$-criterion for the supremum (Prop. 2.12), for $a = \\sup\\{a_n\\}$ there exists an $n_0$ with $a - \\varepsilon < a_{n_0} \\le a$; monotonicity (Def. 3.10) then keeps all $a_n$ ($n \\ge n_0$) in $(a - \\varepsilon; a]$.",
+        "fr": "D'après le critère en $\\varepsilon$ pour le supremum (Prop. 2.12), il existe pour $a = \\sup\\{a_n\\}$ un $n_0$ tel que $a - \\varepsilon < a_{n_0} \\le a$ ; la monotonie (Déf. 3.10) maintient alors tous les $a_n$ ($n \\ge n_0$) dans $(a - \\varepsilon; a]$.",
+        "it": "Per il criterio con $\\varepsilon$ per l'estremo superiore (Prop. 2.12), per $a = \\sup\\{a_n\\}$ esiste un $n_0$ con $a - \\varepsilon < a_{n_0} \\le a$; la monotonia (Def. 3.10) mantiene quindi tutti gli $a_n$ ($n \\ge n_0$) in $(a - \\varepsilon; a]$."
+      }
+    },
+    {
+      "id": "ana_rec_3_13",
+      "inputs": [
+        "ana_def_3_12",
+        "ana_thm_3_5"
+      ],
+      "outputCardId": "ana_thm_3_13",
+      "reactionExplanation": {
+        "de": "Aus $\\underline{a}_n \\le \\overline{a}_n$ (Def. 3.12) folgt mit der Ordnungserhaltung (Lemma 3.5) sofort $\\liminf a_n \\le \\limsup a_n$; bei Gleichheit schliesst der Sandwich-Vergleich auf $\\lim a_n$.",
+        "en": "From $\\underline{a}_n \\le \\overline{a}_n$ (Def. 3.12), order preservation (Lemma 3.5) immediately yields $\\liminf a_n \\le \\limsup a_n$; in case of equality, the squeeze comparison yields $\\lim a_n$.",
+        "fr": "De $\\underline{a}_n \\le \\overline{a}_n$ (Déf. 3.12), la conservation de l'ordre (Lemme 3.5) entraîne immédiatement $\\liminf a_n \\le \\limsup a_n$ ; en cas d'égalité, l'encadrement permet de conclure à l'existence de $\\lim a_n$.",
+        "it": "Da $\\underline{a}_n \\le \\overline{a}_n$ (Def. 3.12) segue immediatamente, per la conservazione dell'ordine (Lemma 3.5), $\\liminf a_n \\le \\limsup a_n$; in caso di uguaglianza il teorema del confronto permette di concludere l'esistenza di $\\lim a_n$."
+      }
+    },
+    {
+      "id": "ana_rec_3_15",
+      "inputs": [
+        "ana_def_3_12",
+        "ana_def_3_14"
+      ],
+      "outputCardId": "ana_thm_3_15",
+      "reactionExplanation": {
+        "de": "Übersetzt die Konvergenz von $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Def. 3.12) mit der Sprache „für fast alle $n$“ (Def. 3.14) in direkte Ungleichungen für $a_n$.",
+        "en": "Translates the convergence of $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Def. 3.12), using the language \"for almost all $n$\" (Def. 3.14), into direct inequalities for $a_n$.",
+        "fr": "Traduit la convergence $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Déf. 3.12), dans le langage « pour presque tout $n$ » (Déf. 3.14), en inégalités directes pour $a_n$.",
+        "it": "Traduce la convergenza di $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Def. 3.12), usando il linguaggio «per quasi tutti gli $n$» (Def. 3.14), in disuguaglianze dirette per $a_n$."
+      }
+    },
+    {
+      "id": "ana_rec_3_17",
+      "inputs": [
+        "ana_thm_3_15",
+        "ana_def_3_16"
+      ],
+      "outputCardId": "ana_thm_3_17",
+      "reactionExplanation": {
+        "de": "Für beschränkte Folgen liegen nach der $\\varepsilon$-Charakterisierung von $\\limsup a_n$ (Satz 3.15) unendlich viele Glieder in $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — das macht $\\limsup a_n$ (und analog $\\liminf a_n$) zum Häufungspunkt (Def. 3.16); bei nur einem Häufungspunkt folgt $\\liminf = \\limsup$.",
+        "en": "For bounded sequences, by the $\\varepsilon$-characterization of $\\limsup a_n$ (Theorem 3.15), infinitely many terms lie in $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — making $\\limsup a_n$ (and analogously $\\liminf a_n$) an accumulation point (Def. 3.16); if there is only one accumulation point, $\\liminf = \\limsup$ follows.",
+        "fr": "Pour les suites bornées, d'après la caractérisation en $\\varepsilon$ de $\\limsup a_n$ (Théorème 3.15), une infinité de termes se trouvent dans $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — ce qui fait de $\\limsup a_n$ (et de manière analogue de $\\liminf a_n$) une valeur d'adhérence (Déf. 3.16) ; s'il n'y a qu'une seule valeur d'adhérence, il s'ensuit $\\liminf = \\limsup$.",
+        "it": "Per successioni limitate, per la caratterizzazione con $\\varepsilon$ di $\\limsup a_n$ (Teorema 3.15), infiniti termini cadono in $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — ciò rende $\\limsup a_n$ (e analogamente $\\liminf a_n$) un punto di accumulazione (Def. 3.16); con un unico punto di accumulazione segue $\\liminf = \\limsup$."
+      }
+    },
+    {
+      "id": "ana_rec_3_19",
+      "inputs": [
+        "ana_def_seq",
+        "ana_def_3_18"
+      ],
+      "outputCardId": "ana_thm_3_19",
+      "reactionExplanation": {
+        "de": "Aus Def. 3.18 folgt $n_i \\ge i$ für alle $i$, sodass für $i > n_0(\\varepsilon)$ automatisch $n_i > n_0$ und damit $|a_{n_i} - a| < \\varepsilon$ nach Def. 3.1 gilt.",
+        "en": "From Def. 3.18 it follows that $n_i \\ge i$ for all $i$, so for $i > n_0(\\varepsilon)$ we automatically have $n_i > n_0$ and hence $|a_{n_i} - a| < \\varepsilon$ by Def. 3.1.",
+        "fr": "De la Déf. 3.18 découle $n_i \\ge i$ pour tout $i$, de sorte que pour $i > n_0(\\varepsilon)$ on a automatiquement $n_i > n_0$ et donc $|a_{n_i} - a| < \\varepsilon$ d'après la Déf. 3.1.",
+        "it": "Dalla Def. 3.18 segue $n_i \\ge i$ per ogni $i$, cosicché per $i > n_0(\\varepsilon)$ vale automaticamente $n_i > n_0$ e quindi $|a_{n_i} - a| < \\varepsilon$ per la Def. 3.1."
+      }
+    },
+    {
+      "id": "ana_rec_3_20",
+      "inputs": [
+        "ana_def_3_16",
+        "ana_cat_subseq"
+      ],
+      "outputCardId": "ana_thm_3_20",
+      "reactionExplanation": {
+        "de": "Die Häufungspunkt-Eigenschaft (Def. 3.16) erlaubt es, per Teilfolgen-Extraktion rekursiv $n_j > n_{j-1}$ mit $|a_{n_j} - b| < 1/j$ zu wählen; umgekehrt liegen bei $a_{n_j} \\to b$ unendlich viele Glieder nahe $b$.",
+        "en": "The accumulation point property (Def. 3.16) allows us to recursively choose $n_j > n_{j-1}$ with $|a_{n_j} - b| < 1/j$ by subsequence extraction; conversely, if $a_{n_j} \\to b$, infinitely many terms lie close to $b$.",
+        "fr": "La propriété de valeur d'adhérence (Déf. 3.16) permet de choisir récursivement, par extraction de sous-suite, $n_j > n_{j-1}$ tel que $|a_{n_j} - b| < 1/j$ ; réciproquement, si $a_{n_j} \\to b$, une infinité de termes sont proches de $b$.",
+        "it": "La proprietà di punto di accumulazione (Def. 3.16) permette di scegliere ricorsivamente, estraendo una sottosuccessione, $n_j > n_{j-1}$ con $|a_{n_j} - b| < 1/j$; viceversa, se $a_{n_j} \\to b$, infiniti termini si trovano vicino a $b$."
+      }
+    },
+    {
+      "id": "ana_rec_bw",
+      "inputs": [
+        "ana_thm_3_17",
+        "ana_thm_3_20"
+      ],
+      "outputCardId": "ana_thm_bw",
+      "reactionExplanation": {
+        "de": "Jede beschränkte Folge besitzt mindestens einen Häufungspunkt $b$ (Kor. 3.17), und nach Prop. 3.20 lässt sich jeder Häufungspunkt als Grenzwert einer konvergenten Teilfolge $a_{n_j} \\to b$ realisieren.",
+        "en": "Every bounded sequence has at least one accumulation point $b$ (Cor. 3.17), and by Prop. 3.20 every accumulation point can be realized as the limit of a convergent subsequence $a_{n_j} \\to b$.",
+        "fr": "Toute suite bornée possède au moins une valeur d'adhérence $b$ (Cor. 3.17), et d'après la Prop. 3.20 toute valeur d'adhérence peut être réalisée comme limite d'une sous-suite convergente $a_{n_j} \\to b$.",
+        "it": "Ogni successione limitata possiede almeno un punto di accumulazione $b$ (Cor. 3.17), e per la Prop. 3.20 ogni punto di accumulazione può essere realizzato come limite di una sottosuccessione convergente $a_{n_j} \\to b$."
+      }
+    },
+    {
+      "id": "ana_rec_cauchy",
+      "inputs": [
+        "ana_def_3_22",
+        "ana_thm_bw"
+      ],
+      "outputCardId": "ana_thm_cauchy",
+      "reactionExplanation": {
+        "de": "Jede Cauchy-Folge (Def. 3.22) ist beschränkt, besitzt nach Bolzano-Weierstrass (Kor. 3.21) eine konvergente Teilfolge $a_{n_j} \\to b$, und die Dreiecksungleichung $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ zieht die gesamte Folge nach $b$.",
+        "en": "Every Cauchy sequence (Def. 3.22) is bounded, has a convergent subsequence $a_{n_j} \\to b$ by Bolzano-Weierstrass (Cor. 3.21), and the triangle inequality $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ pulls the entire sequence to $b$.",
+        "fr": "Toute suite de Cauchy (Déf. 3.22) est bornée, possède d'après Bolzano-Weierstrass (Cor. 3.21) une sous-suite convergente $a_{n_j} \\to b$, et l'inégalité triangulaire $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ entraîne toute la suite vers $b$.",
+        "it": "Ogni successione di Cauchy (Def. 3.22) è limitata, possiede per Bolzano-Weierstrass (Cor. 3.21) una sottosuccessione convergente $a_{n_j} \\to b$, e la disuguaglianza triangolare $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ porta l'intera successione a convergere a $b$."
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "inputs": [
+        "ana_def_3_3",
+        "ana_def_3_18"
+      ],
+      "explanation": {
+        "de": "Beschränktheit erzwingt zwar eine konvergente Teilfolge (Bolzano-Weierstrass), aber die gesamte Folge muss NICHT konvergieren — oszillierende Folgen haben mehrere Häufungspunkte.",
+        "en": "Boundedness does guarantee a convergent subsequence (Bolzano-Weierstrass), but the entire sequence does NOT have to converge — oscillating sequences have multiple accumulation points.",
+        "fr": "Le caractère borné garantit certes une sous-suite convergente (Bolzano-Weierstrass), mais la suite entière ne converge PAS nécessairement — les suites oscillantes ont plusieurs valeurs d'adhérence.",
+        "it": "La limitatezza garantisce sì una sottosuccessione convergente (Bolzano-Weierstrass), ma l'intera successione NON deve necessariamente convergere — le successioni oscillanti hanno più punti di accumulazione."
+      },
+      "counterexampleLatex": "a_n = (-1)^n \\text{ ist beschränkt, divergiert aber}"
+    },
+    {
+      "inputs": [
+        "ana_def_3_10",
+        "ana_def_seq"
+      ],
+      "explanation": {
+        "de": "Monotonie ohne Beschränktheit liefert keine Konvergenz! Eine streng wachsende Folge kann bestimmt gegen $+\\infty$ divergieren.",
+        "en": "Monotonicity without boundedness does not yield convergence! A strictly increasing sequence can diverge to $+\\infty$.",
+        "fr": "La monotonie sans caractère borné ne donne pas la convergence ! Une suite strictement croissante peut diverger vers $+\\infty$.",
+        "it": "La monotonia senza limitatezza non implica la convergenza! Una successione strettamente crescente può divergere a $+\\infty$."
+      },
+      "counterexampleLatex": "a_n = n \\text{ ist monoton wachsend, aber } a_n \\to +\\infty"
+    },
+    {
+      "inputs": [
+        "ana_def_3_22",
+        "ana_def_3_3"
+      ],
+      "explanation": {
+        "de": "Dass benachbarte Glieder immer näher zusammenrücken ($|a_{n+1} - a_n| \\to 0$), genügt NICHT für die Cauchy-Eigenschaft — die harmonischen Partialsummen divergieren!",
+        "en": "The fact that consecutive terms get arbitrarily close ($|a_{n+1} - a_n| \\to 0$) is NOT sufficient for the Cauchy property — the harmonic partial sums diverge!",
+        "fr": "Le fait que les termes consécutifs se rapprochent indéfiniment ($|a_{n+1} - a_n| \\to 0$) ne suffit PAS pour la propriété de Cauchy — les sommes partielles harmoniques divergent !",
+        "it": "Il fatto che termini consecutivi si avvicinino sempre di più ($|a_{n+1} - a_n| \\to 0$) NON è sufficiente per la proprietà di Cauchy — le somme parziali armoniche divergono!"
+      },
+      "counterexampleLatex": "H_n = \\sum_{k=1}^n \\frac{1}{k}:\\; H_{n+1} - H_n = \\frac{1}{n+1} \\to 0,\\; \\text{aber } H_n \\to \\infty"
+    }
+  ]
+}

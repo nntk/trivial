@@ -1,0 +1,936 @@
+{
+  "exercises": [
+    {
+      "id": "la_ex_b_1",
+      "stageId": "la_stage_appb",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_thm_b_1",
+        "la_thm_3_12"
+      ],
+      "title": {
+        "de": "Surjektivität über $\\mathbb{Z}$ via $1$-Minoren",
+        "en": "Surjectivity over $\\mathbb{Z}$ via $1$-Minors",
+        "fr": "Surjectivité sur $\\mathbb{Z}$ par les $1$-mineurs",
+        "it": "Suriettività su $\\mathbb{Z}$ tramite i $1$-minori"
+      },
+      "prompt": {
+        "de": "Die $\\mathbb{Z}$-lineare Abbildung $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, ist surjektiv.",
+        "en": "The $\\mathbb{Z}$-linear map $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, is surjective.",
+        "fr": "L’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, est surjective.",
+        "it": "L'applicazione $\\mathbb{Z}$-lineare $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, è suriettiva."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Die $1$-Minoren von $A = (6 \\; 10)$ sind $6$ und $10$. Erzeugen sie das Einheitsideal $\\mathbb{Z}$ (Prop. B.1)?",
+          "en": "The $1$-minors of $A = (6 \\; 10)$ are $6$ and $10$. Do they generate the unit ideal $\\mathbb{Z}$ (Prop. B.1)?",
+          "fr": "Les $1$-mineurs de $(6 \\; 10)$ sont $6$ et $10$. Engendrent-ils $\\mathbb{Z}$ (Prop. B.1) ?",
+          "it": "I $1$-minori di $A = (6 \\; 10)$ sono $6$ e $10$. Generano l'ideale unitario $\\mathbb{Z}$ (Prop. B.1)?"
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Die $1$-Minoren sind $6$ und $10$, deren Ideal $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$ ist (da $\\operatorname{ggT}(6, 10) = 2$). Nach **Prop. B.1** (und direkt weil $6x + 10y$ stets gerade ist, also $1 \\notin \\operatorname{im}(f)$) ist $f$ nicht surjektiv.",
+        "en": "**False.** The $1$-minors $6$ and $10$ generate $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$, so $1 \\notin \\operatorname{im}(f)$ and $f$ is not surjective (**Prop. B.1**).",
+        "fr": "**Faux.** Les $1$-mineurs $6$ et $10$ engendrent $2\\mathbb{Z} \\ne \\mathbb{Z}$, donc $1 \\notin \\operatorname{im}(f)$ (**Prop. B.1**).",
+        "it": "**Falso.** I $1$-minori sono $6$ e $10$, il cui ideale è $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$ (poiché $\\operatorname{ggT}(6, 10) = 2$). Per la **Prop. B.1** (e direttamente poiché $6x + 10y$ è sempre pari, quindi $1 \\notin \\operatorname{im}(f)$) $f$ non è suriettiva."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_b_1",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Logic.Function.Basic\n\ntheorem la_ex_b_1 : ¬ Function.Surjective (fun p : Int × Int => 6 * p.1 + 10 * p.2) := by\n  intro h\n  obtain ⟨⟨x, y⟩, hxy⟩ := h 1\n  dsimp at hxy\n  omega",
+        "verifiedAt": "2026-11-25T00:10:49Z"
+      }
+    },
+    {
+      "id": "la_ex_b_2",
+      "stageId": "la_stage_appb",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_b_1"
+      ],
+      "title": {
+        "de": "Injektivität über $\\mathbb{Z}/6\\mathbb{Z}$ mit Prop. B.1 prüfen",
+        "en": "Testing Injectivity over $\\mathbb{Z}/6\\mathbb{Z}$ via Prop. B.1",
+        "fr": "Tester l’injectivité sur $\\mathbb{Z}/6\\mathbb{Z}$ via la Prop. B.1",
+        "it": "Verificare l'iniettività su $\\mathbb{Z}/6\\mathbb{Z}$ con la Prop. B.1"
+      },
+      "prompt": {
+        "de": "Entscheide mithilfe von Prop. B.1, ob die Matrix $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ eine injektive und/oder surjektive $\\mathbb{Z}/6\\mathbb{Z}$-lineare Abbildung $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$ definiert.",
+        "en": "Using Prop. B.1, decide whether $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ defines an injective and/or surjective $\\mathbb{Z}/6\\mathbb{Z}$-linear map $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$.",
+        "fr": "À l’aide de la Prop. B.1, déterminer si $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix}$ sur $\\mathbb{Z}/6\\mathbb{Z}$ est injective et/ou surjective.",
+        "it": "Decidi mediante la Prop. B.1 se la matrice $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ definisce un'applicazione $\\mathbb{Z}/6\\mathbb{Z}$-lineare $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$ iniettiva e/o suriettiva."
+      },
+      "hints": [
+        {
+          "de": "Die $1$-Minoren sind $\\bar{2}$ und $\\bar{3}$. Gibt es ein $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$ mit $r \\cdot \\bar{2} = \\bar{0}$ UND $r \\cdot \\bar{3} = \\bar{0}$?",
+          "en": "The $1$-minors are $\\bar{2}$ and $\\bar{3}$. Is there any nonzero $r \\in \\mathbb{Z}/6\\mathbb{Z}$ annihilating both $\\bar{2}$ and $\\bar{3}$?",
+          "fr": "Les $1$-mineurs sont $\\bar{2}$ et $\\bar{3}$. Existe-t-il un $r \\ne \\bar{0}$ annulant simultanément $\\bar{2}$ et $\\bar{3}$ ?",
+          "it": "I $1$-minori sono $\\bar{2}$ e $\\bar{3}$. Esiste un $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$ tale che $r \\cdot \\bar{2} = \\bar{0}$ E $r \\cdot \\bar{3} = \\bar{0}$?"
+        }
+      ],
+      "solution": {
+        "de": "1. **Injektiv:** Die $1$-Minoren sind $\\bar{2}$ und $\\bar{3}$. Gilt $r \\cdot \\bar{2} = \\bar{0}$ und $r \\cdot \\bar{3} = \\bar{0}$, so folgt $r = r(\\bar{3} - \\bar{2}) = \\bar{0}$. Der Annulator ist $\\{\\bar{0}\\}$, also ist $f_A$ nach **Prop. B.1** **injektiv** (obwohl jeder einzelne Eintrag ein Nullteiler ist!).\n2. **Nicht surjektiv:** Da $m = 2 > 1 = n$, existieren keine $2$-Minoren (und $|(\\mathbb{Z}/6\\mathbb{Z})^1| = 6 < 36 = |(\\mathbb{Z}/6\\mathbb{Z})^2|$). $\\square$",
+        "en": "1. **Injective:** If $r\\bar{2} = \\bar{0}$ and $r\\bar{3} = \\bar{0}$, then $r = r(\\bar{3} - \\bar{2}) = \\bar{0}$. The annihilator of the $1$-minors is $\\{\\bar{0}\\}$, so $f_A$ is **injective** by **Prop. B.1**.\n2. **Not surjective:** $m = 2 > 1 = n$ (no $2$-minors, and $6 < 36$). $\\square$",
+        "fr": "1. **Injective :** Si $r\\bar{2} = r\\bar{3} = \\bar{0}$, alors $r = r(\\bar{3}-\\bar{2}) = \\bar{0}$ ; l’annulateur est $\\{\\bar{0}\\}$ (**Prop. B.1**).\n2. **Non surjective :** $6 < 36$ (aucun $2$-mineur). $\\square$",
+        "it": "1. **Iniettiva:** I $1$-minori sono $\\bar{2}$ e $\\bar{3}$. Se vale $r \\cdot \\bar{2} = \\bar{0}$ e $r \\cdot \\bar{3} = \\bar{0}$, allora segue $r = r(\\bar{3} - \\bar{2}) = \\bar{0}$. L'annullatore è $\\{\\bar{0}\\}$, quindi per la **Prop. B.1** $f_A$ è **iniettiva** (sebbene ogni singolo coefficiente sia un divisore dello zero!).\n2. **Non suriettiva:** Poiché $m = 2 > 1 = n$, non esistono $2$-minori (e $|(\\mathbb{Z}/6\\mathbb{Z})^1| = 6 < 36 = |(\\mathbb{Z}/6\\mathbb{Z})^2|$). $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_b_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.ZMod.Basic\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Data.Matrix.Mul\n\nopen Matrix\n\ntheorem la_ex_b_2 :\n    let A : Matrix (Fin 2) (Fin 1) (ZMod 6) := ![![2], ![3]]\n    Function.Injective A.mulVec ∧ ¬ Function.Surjective A.mulVec := by\n  intro A\n  constructor\n  · intro x y hxy\n    have h0 : (2 : ZMod 6) * x 0 = 2 * y 0 := by\n      have := congr_fun hxy 0\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    have h1 : (3 : ZMod 6) * x 0 = 3 * y 0 := by\n      have := congr_fun hxy 1\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    ext i\n    fin_cases i\n    calc\n      x 0 = 3 * x 0 - 2 * x 0 := by ring\n      _ = 3 * y 0 - 2 * y 0 := by rw [h1, h0]\n      _ = y 0 := by ring\n  · intro hsurj\n    obtain ⟨x, hx⟩ := hsurj ![0, 1]\n    have h0 : (2 : ZMod 6) * x 0 = 0 := by\n      have := congr_fun hx 0\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    have h1 : (3 : ZMod 6) * x 0 = 1 := by\n      have := congr_fun hx 1\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    have hx0 : x 0 = 1 := by\n      calc\n        x 0 = 3 * x 0 - 2 * x 0 := by ring\n        _ = 1 - 0 := by rw [h1, h0]\n        _ = 1 := by ring\n    rw [hx0, mul_one] at h0\n    exact (by decide : (2 : ZMod 6) ≠ 0) h0",
+        "verifiedAt": "2026-11-25T00:09:43Z"
+      }
+    },
+    {
+      "id": "la_ex_b_3",
+      "stageId": "la_stage_appb",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_thm_b_1"
+      ],
+      "title": {
+        "de": "Surjektivität von $(x, y) \\mapsto 2x + 3y$ über $\\mathbb{Z}$",
+        "en": "Surjectivity of $(x, y) \\mapsto 2x + 3y$ over $\\mathbb{Z}$",
+        "fr": "Surjectivité de $(x, y) \\mapsto 2x + 3y$ sur $\\mathbb{Z}$",
+        "it": "Suriettività di $(x, y) \\mapsto 2x + 3y$ su $\\mathbb{Z}$"
+      },
+      "prompt": {
+        "de": "Die $\\mathbb{Z}$-lineare Abbildung $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, ist surjektiv.",
+        "en": "The $\\mathbb{Z}$-linear map $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, is surjective.",
+        "fr": "L’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, est surjective.",
+        "it": "L'applicazione $\\mathbb{Z}$-lineare $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, è suriettiva."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Berechne den grössten gemeinsamen Teiler $\\operatorname{ggT}(2, 3)$ der $1$-Minoren $2$ und $3$ und wende Prop. B.1 an.",
+          "en": "Compute $\\gcd(2, 3)$ for the $1$-minors $2$ and $3$ and apply Prop. B.1.",
+          "fr": "Calculez $\\operatorname{pgcd}(2, 3)$ pour les $1$-mineurs $2$ et $3$ et appliquez la Prop. B.1.",
+          "it": "Calcola il massimo comune divisore $\\operatorname{ggT}(2, 3)$ dei $1$-minori $2$ e $3$ e applica la Prop. B.1."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Die $1$-Minoren der Matrix $(2 \\; 3)$ sind $2$ und $3$. Wegen $\\operatorname{ggT}(2, 3) = 1$ (explizit $2(-1) + 3(1) = 1$) erzeugen sie das Einheitsideal $(2, 3) = \\mathbb{Z}$. Nach **Prop. B.1** (und direkt via $f(-z, z) = 2(-z) + 3z = z$ für alle $z \\in \\mathbb{Z}$) ist $f$ surjektiv.",
+        "en": "**True.** The $1$-minors of $(2 \\; 3)$ are $2$ and $3$. Since $\\gcd(2, 3) = 1$ (explicitly $2(-1) + 3(1) = 1$), they generate the unit ideal $(2, 3) = \\mathbb{Z}$. By **Prop. B.1** (and directly via $f(-z, z) = z$ for all $z \\in \\mathbb{Z}$), $f$ is surjective.",
+        "fr": "**Vrai.** Les $1$-mineurs de $(2 \\; 3)$ sont $2$ et $3$. Comme $\\operatorname{pgcd}(2, 3) = 1$ ($2(-1) + 3(1) = 1$), ils engendrent $\\mathbb{Z}$. Par la **Prop. B.1** (et directement via $f(-z, z) = z$), $f$ est surjective.",
+        "it": "**Vero.** I $1$-minori della matrice $(2 \\; 3)$ sono $2$ e $3$. Poiché $\\operatorname{ggT}(2, 3) = 1$ (esplicitamente $2(-1) + 3(1) = 1$), essi generano l'ideale unitario $(2, 3) = \\mathbb{Z}$. Per la **Prop. B.1** (e direttamente tramite $f(-z, z) = 2(-z) + 3z = z$ per ogni $z \\in \\mathbb{Z}$) $f$ è suriettiva."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_b_3",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Logic.Function.Basic\n\ntheorem la_ex_b_3 : Function.Surjective (fun p : Int × Int => 2 * p.1 + 3 * p.2) := by\n  intro z\n  refine ⟨(-z, z), ?_⟩\n  dsimp\n  omega",
+        "verifiedAt": "2026-11-25T00:36:51Z"
+      }
+    },
+    {
+      "id": "la_ex_b_4",
+      "stageId": "la_stage_appb",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_b_1"
+      ],
+      "title": {
+        "de": "Nicht-Injektivität über $\\mathbb{Z}/6\\mathbb{Z}$ via Annulator der $1$-Minoren",
+        "en": "Non-Injectivity over $\\mathbb{Z}/6\\mathbb{Z}$ via Annihilator of $1$-Minors",
+        "fr": "Non-injectivité sur $\\mathbb{Z}/6\\mathbb{Z}$ par l’annulateur des $1$-mineurs",
+        "it": "Non iniettività su $\\mathbb{Z}/6\\mathbb{Z}$ tramite l'annullatore dei $1$-minori"
+      },
+      "prompt": {
+        "de": "Zeige mithilfe von Prop. B.1, dass die Matrix $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ **keine** injektive $\\mathbb{Z}/6\\mathbb{Z}$-lineare Abbildung $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$ definiert, und gib einen nichttrivialen Vektor im Kern an.",
+        "en": "Using Prop. B.1, show that the matrix $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ does **not** define an injective $\\mathbb{Z}/6\\mathbb{Z}$-linear map $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$, and exhibit a nonzero vector in its kernel.",
+        "fr": "À l’aide de la Prop. B.1, montrer que la matrice $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ ne définit **pas** une application $\\mathbb{Z}/6\\mathbb{Z}$-linéaire injective $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$, et donner un vecteur non nul dans son noyau.",
+        "it": "Mostra mediante la Prop. B.1 che la matrice $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ **non** definisce un'applicazione $\\mathbb{Z}/6\\mathbb{Z}$-lineare iniettiva $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$, e indica un vettore non banale nel nucleo."
+      },
+      "hints": [
+        {
+          "de": "Die $1$-Minoren von $A$ sind $\\bar{2}$ und $\\bar{4}$. Finde ein $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$, das beide annulliert.",
+          "en": "The $1$-minors of $A$ are $\\bar{2}$ and $\\bar{4}$. Find a nonzero $r \\in \\mathbb{Z}/6\\mathbb{Z}$ that annihilates both.",
+          "fr": "Les $1$-mineurs de $A$ sont $\\bar{2}$ et $\\bar{4}$. Trouvez un $r \\ne \\bar{0}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ qui les annule tous les deux.",
+          "it": "I $1$-minori di $A$ sono $\\bar{2}$ e $\\bar{4}$. Trova un $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$ che li annulli entrambi."
+        }
+      ],
+      "solution": {
+        "de": "Die $1$-Minoren von $A$ sind $\\bar{2}$ und $\\bar{4}$. Für $r = \\bar{3} \\ne \\bar{0}$ in $\\mathbb{Z}/6\\mathbb{Z}$ gilt $\\bar{3} \\cdot \\bar{2} = \\bar{6} = \\bar{0}$ und $\\bar{3} \\cdot \\bar{4} = \\bar{12} = \\bar{0}$. Damit ist $\\bar{3} \\in \\operatorname{Ann}_{\\mathbb{Z}/6\\mathbb{Z}}(\\bar{2}, \\bar{4}) \\ne \\{\\bar{0}\\}$, sodass $f_A$ nach **Prop. B.1** **nicht injektiv** ist. Direkt liegt $(\\bar{3}) \\ne (\\bar{0})$ in $\\ker(f_A)$, denn $A \\cdot (\\bar{3}) = \\begin{pmatrix} \\bar{0} \\\\ \\bar{0} \\end{pmatrix}$. $\\square$",
+        "en": "The $1$-minors of $A$ are $\\bar{2}$ and $\\bar{4}$. For $r = \\bar{3} \\ne \\bar{0}$ in $\\mathbb{Z}/6\\mathbb{Z}$, we have $\\bar{3} \\cdot \\bar{2} = \\bar{0}$ and $\\bar{3} \\cdot \\bar{4} = \\bar{0}$. Hence $\\bar{3} \\in \\operatorname{Ann}_{\\mathbb{Z}/6\\mathbb{Z}}(\\bar{2}, \\bar{4}) \\ne \\{\\bar{0}\\}$, so $f_A$ is **not injective** by **Prop. B.1**. Directly, $(\\bar{3}) \\ne (\\bar{0})$ lies in $\\ker(f_A)$ since $A \\cdot (\\bar{3}) = \\begin{pmatrix} \\bar{0} \\\\ \\bar{0} \\end{pmatrix}$. $\\square$",
+        "fr": "Les $1$-mineurs de $A$ sont $\\bar{2}$ et $\\bar{4}$. Comme $\\bar{3} \\ne \\bar{0}$ vérifie $\\bar{3}\\cdot\\bar{2} = \\bar{0}$ et $\\bar{3}\\cdot\\bar{4} = \\bar{0}$, l’annulateur des $1$-mineurs est non nul, donc $f_A$ n’est **pas injective** par la **Prop. B.1**. Directement, $(\\bar{3}) \\in \\ker(f_A) \\setminus \\{(\\bar{0})\\}$. $\\square$",
+        "it": "I $1$-minori di $A$ sono $\\bar{2}$ e $\\bar{4}$. Per $r = \\bar{3} \\ne \\bar{0}$ in $\\mathbb{Z}/6\\mathbb{Z}$ vale $\\bar{3} \\cdot \\bar{2} = \\bar{6} = \\bar{0}$ e $\\bar{3} \\cdot \\bar{4} = \\bar{12} = \\bar{0}$. Quindi $\\bar{3} \\in \\operatorname{Ann}_{\\mathbb{Z}/6\\mathbb{Z}}(\\bar{2}, \\bar{4}) \\ne \\{\\bar{0}\\}$, per cui per la **Prop. B.1** $f_A$ **non è iniettiva**. Direttamente, $(\\bar{3}) \\ne (\\bar{0})$ appartiene a $\\ker(f_A)$, poiché $A \\cdot (\\bar{3}) = \\begin{pmatrix} \\bar{0} \\\\ \\bar{0} \\end{pmatrix}$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_b_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.ZMod.Basic\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Data.Matrix.Mul\nimport Mathlib.Tactic.FinCases\n\nopen Matrix\n\ntheorem la_ex_b_4 :\n    let A : Matrix (Fin 2) (Fin 1) (ZMod 6) := ![![2], ![4]]\n    ((3 : ZMod 6) ≠ 0 ∧ (3 : ZMod 6) * 2 = 0 ∧ (3 : ZMod 6) * 4 = 0) ∧\n    ¬ Function.Injective A.mulVec := by\n  intro A\n  refine ⟨by decide, ?_⟩\n  intro hinj\n  have hmul : A.mulVec ![3] = A.mulVec ![0] := by\n    ext i\n    fin_cases i <;> decide\n  have h30 : (![3] : Fin 1 → ZMod 6) = ![0] := hinj hmul\n  have hval : (3 : ZMod 6) = 0 := congr_fun h30 0\n  exact (by decide : (3 : ZMod 6) ≠ 0) hval",
+        "verifiedAt": "2026-11-25T00:37:05Z"
+      }
+    },
+    {
+      "id": "la_ex_b_5",
+      "stageId": "la_stage_appb",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_b_1"
+      ],
+      "title": {
+        "de": "Surjektivität von $2\\times 2$-Matrizen über $\\mathbb{Z}$ via Determinante",
+        "en": "Surjectivity of $2\\times 2$ Matrices over $\\mathbb{Z}$ via Determinant",
+        "fr": "Surjectivité des matrices $2\\times 2$ sur $\\mathbb{Z}$ via le déterminant",
+        "it": "Suriettività delle matrici $2\\times 2$ su $\\mathbb{Z}$ tramite il determinante"
+      },
+      "prompt": {
+        "de": "Sei $A \\in \\mathrm{M}_2(\\mathbb{Z})$ eine ganzzahlige $2\\times 2$-Matrix und $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, die zugehörige $\\mathbb{Z}$-lineare Abbildung. Beweise direkt (ohne Prop. B.1 als Blackbox vorauszusetzen):\n$$f_A \\text{ ist surjektiv} \\iff \\det(A) \\in \\{1, -1\\}.$$",
+        "en": "Let $A \\in \\mathrm{M}_2(\\mathbb{Z})$ be an integer $2\\times 2$ matrix and $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, the associated $\\mathbb{Z}$-linear map. Prove directly (without using Prop. B.1 as a black box) that\n$$f_A \\text{ is surjective} \\iff \\det(A) \\in \\{1, -1\\}.$$",
+        "fr": "Soit $A \\in \\mathrm{M}_2(\\mathbb{Z})$ et $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, l’application $\\mathbb{Z}$-linéaire associée. Montrer directement (sans invoquer la Prop. B.1 comme boîte noire) que\n$$f_A \\text{ est surjective} \\iff \\det(A) \\in \\{1, -1\\}.$$",
+        "it": "Sia $A \\in \\mathrm{M}_2(\\mathbb{Z})$ una matrice $2\\times 2$ a coefficienti interi e $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, l'applicazione $\\mathbb{Z}$-lineare associata. Dimostra direttamente (senza assumere la Prop. B.1 come scatola nera):\n$$f_A \\text{ è suriettiva} \\iff \\det(A) \\in \\{1, -1\\}.$$"
+      },
+      "hints": [
+        {
+          "de": "Für «$\\Rightarrow$»: Wähle Urbilder $u_1, u_2 \\in \\mathbb{Z}^2$ der Standardbasisvektoren $e_1, e_2$, bilde die Matrix $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ mit $AB = E_2$ und wende die Determinante an.",
+          "en": "For “$\\Rightarrow$”: pick preimages $u_1, u_2 \\in \\mathbb{Z}^2$ of the standard basis vectors $e_1, e_2$, assemble $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ with $AB = E_2$, and take determinants.",
+          "fr": "Pour « $\\Rightarrow$ » : choisissez des antécédents $u_1, u_2 \\in \\mathbb{Z}^2$ de $e_1, e_2$, formez $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifiant $AB = E_2$ et passez au déterminant.",
+          "it": "Per «$\\Rightarrow$»: scegli controimmagini $u_1, u_2 \\in \\mathbb{Z}^2$ dei vettori della base canonica $e_1, e_2$, forma la matrice $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ con $AB = E_2$ e applica il determinante."
+        },
+        {
+          "de": "Für «$\\Leftarrow$»: Verwende die komplementäre Matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ mit $A A^\\# = \\det(A) E_2$, um für jedes $w \\in \\mathbb{Z}^2$ ein explizites Urbild anzugeben.",
+          "en": "For “$\\Leftarrow$”: use the complementary matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ satisfying $A A^\\# = \\det(A) E_2$ to construct an explicit preimage for every $w \\in \\mathbb{Z}^2$.",
+          "fr": "Pour « $\\Leftarrow$ » : utilisez la comatrice $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifiant $A A^\\# = \\det(A) E_2$ pour exhiber un antécédent de tout $w \\in \\mathbb{Z}^2$.",
+          "it": "Per «$\\Leftarrow$»: utilizza la matrice aggiunta classica $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ con $A A^\\# = \\det(A) E_2$ per indicare una controimmagine esplicita per ogni $w \\in \\mathbb{Z}^2$."
+        }
+      ],
+      "solution": {
+        "de": "1. **«$\\Rightarrow$»:** Ist $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$ surjektiv, so existieren $u_1, u_2 \\in \\mathbb{Z}^2$ mit $A u_1 = e_1$ und $A u_2 = e_2$. Die Matrix $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ erfüllt $AB = E_2$. Nach dem Determinantenmultiplikationssatz folgt $$\\det(A) \\det(B) = \\det(AB) = \\det(E_2) = 1.$$ Da $\\det(A), \\det(B) \\in \\mathbb{Z}$ gilt, ist $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **«$\\Leftarrow$»:** Gelte umgekehrt $\\det(A) = \\varepsilon \\in \\{1, -1\\}$. Die komplementäre Matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ hat ganzzahlige Einträge und erfüllt $A A^\\# = \\det(A) E_2 = \\varepsilon E_2$. Setzen wir $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$, so gilt wegen $\\varepsilon^2 = 1$ die Gleichung $AB = E_2$. Für jedes $w \\in \\mathbb{Z}^2$ liefert $v := B w \\in \\mathbb{Z}^2$ also $f_A(v) = A(Bw) = E_2 w = w$, weshalb $f_A$ surjektiv ist (in Übereinstimmung mit **Prop. B.1**, da der einzige $2$-Minor $\\det(A)$ genau dann $\\mathbb{Z}$ erzeugt, wenn $\\det(A) = \\pm 1$). $\\square$",
+        "en": "1. **“$\\Rightarrow$”:** If $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$ is surjective, pick $u_1, u_2 \\in \\mathbb{Z}^2$ with $A u_1 = e_1$ and $A u_2 = e_2$. The matrix $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ satisfies $AB = E_2$. Taking determinants yields $$\\det(A)\\det(B) = \\det(AB) = \\det(E_2) = 1.$$ Since $\\det(A), \\det(B) \\in \\mathbb{Z}$, it follows that $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **“$\\Leftarrow$”:** Conversely, suppose $\\det(A) = \\varepsilon \\in \\{1, -1\\}$. The complementary matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ has integer entries and satisfies $A A^\\# = \\det(A) E_2 = \\varepsilon E_2$. Setting $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ gives $AB = \\varepsilon^2 E_2 = E_2$. Hence for every $w \\in \\mathbb{Z}^2$, $v := Bw \\in \\mathbb{Z}^2$ satisfies $f_A(v) = A(Bw) = w$, so $f_A$ is surjective (matching **Prop. B.1**, as the unique $2$-minor $\\det(A)$ generates $\\mathbb{Z}$ iff $\\det(A) = \\pm 1$). $\\square$",
+        "fr": "1. **« $\\Rightarrow$ » :** Si $f_A$ est surjective, il existe $u_1, u_2 \\in \\mathbb{Z}^2$ tels que $A u_1 = e_1$ et $A u_2 = e_2$. La matrice $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$, d’où $$\\det(A)\\det(B) = \\det(E_2) = 1.$$ Comme $\\det(A), \\det(B) \\in \\mathbb{Z}$, on obtient $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **« $\\Leftarrow$ » :** Réciproquement, si $\\det(A) = \\varepsilon \\in \\{1, -1\\}$, la comatrice $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $A A^\\# = \\varepsilon E_2$, donc $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$. Pour tout $w \\in \\mathbb{Z}^2$, $v := Bw \\in \\mathbb{Z}^2$ satisfait $f_A(v) = w$, donc $f_A$ est surjective (en accord avec la **Prop. B.1**). $\\square$",
+        "it": "1. **«$\\Rightarrow$»:** Se $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$ è suriettiva, allora esistono $u_1, u_2 \\in \\mathbb{Z}^2$ tali che $A u_1 = e_1$ e $A u_2 = e_2$. La matrice $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ soddisfa $AB = E_2$. Per il teorema di Binet segue $$\\det(A) \\det(B) = \\det(AB) = \\det(E_2) = 1.$$ Poiché $\\det(A), \\det(B) \\in \\mathbb{Z}$, si ha $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **«$\\Leftarrow$»:** Valga viceversa $\\det(A) = \\varepsilon \\in \\{1, -1\\}$. La matrice aggiunta classica $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ ha coefficienti interi e soddisfa $A A^\\# = \\det(A) E_2 = \\varepsilon E_2$. Ponendo $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$, poiché $\\varepsilon^2 = 1$ vale l'uguaglianza $AB = E_2$. Per ogni $w \\in \\mathbb{Z}^2$, $v := B w \\in \\mathbb{Z}^2$ fornisce quindi $f_A(v) = A(Bw) = E_2 w = w$, per cui $f_A$ è suriettiva (in accordo con la **Prop. B.1**, poiché l'unico $2$-minore $\\det(A)$ genera $\\mathbb{Z}$ se e solo se $\\det(A) = \\pm 1$). $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_b_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Adjugate\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Tactic.FinCases\n\nopen Matrix\n\ntheorem la_ex_b_5 (A : Matrix (Fin 2) (Fin 2) ℤ) :\n    Function.Surjective A.mulVec ↔ (A.det = 1 ∨ A.det = -1) := by\n  constructor\n  · intro hsurj\n    obtain ⟨u0, hu0⟩ := hsurj ![1, 0]\n    obtain ⟨u1, hu1⟩ := hsurj ![0, 1]\n    let B : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of (fun i j => if j = 0 then u0 i else u1 i)\n    have hAB : A * B = 1 := by\n      ext i j\n      fin_cases j\n      · have h0 := congr_fun hu0 i\n        fin_cases i <;>\n          simpa [B, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.one_apply] using h0\n      · have h1 := congr_fun hu1 i\n        fin_cases i <;>\n          simpa [B, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.one_apply] using h1\n    have hdet : A.det * B.det = 1 := by\n      rw [← Matrix.det_mul, hAB, Matrix.det_one]\n    exact Int.isUnit_iff.mp (isUnit_of_mul_eq_one A.det B.det hdet)\n  · intro hdet w\n    rcases hdet with h1 | hm1\n    · refine ⟨A.adjugate.mulVec w, ?_⟩\n      rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, h1, one_smul, Matrix.one_mulVec]\n    · refine ⟨(-A.adjugate).mulVec w, ?_⟩\n      rw [Matrix.mulVec_mulVec, Matrix.mul_neg, Matrix.mul_adjugate, hm1, neg_smul, one_smul,\n        neg_neg, Matrix.one_mulVec]",
+        "verifiedAt": "2026-11-25T00:55:13Z"
+      }
+    },
+    {
+      "id": "la_ex_b_6",
+      "stageId": "la_stage_appb",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_b_1"
+      ],
+      "title": {
+        "de": "Injektivität und $\\mathbb{Z}$-lineare Linksinverse via Bézout-Identität",
+        "en": "Injectivity and $\\mathbb{Z}$-Linear Left Inverse via Bézout’s Identity",
+        "fr": "Injectivité et inverse à gauche $\\mathbb{Z}$-linéaire via Bézout",
+        "it": "Iniettività e inversa sinistra $\\mathbb{Z}$-lineare tramite l'identità di Bézout"
+      },
+      "prompt": {
+        "de": "Betrachte die $\\mathbb{Z}$-lineare Abbildung $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. Konstruiere mithilfe der Bézout-Identität $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ eine explizite $\\mathbb{Z}$-lineare Abbildung $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ mit $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. Folgere daraus, dass $f$ injektiv ist, und vergleiche dies mit dem Kriterium aus Prop. B.1.",
+        "en": "Consider the $\\mathbb{Z}$-linear map $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. Using Bézout’s identity $(-1)\\cdot 2 + 1 \\cdot 3 = 1$, construct an explicit $\\mathbb{Z}$-linear map $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ satisfying $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. Deduce that $f$ is injective, and compare this with the criterion in Prop. B.1.",
+        "fr": "Considérons l’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. À l’aide de l’identité de Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$, construire une application $\\mathbb{Z}$-linéaire explicite $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ telle que $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. En déduire que $f$ est injective, et comparer avec le critère de la Prop. B.1.",
+        "it": "Considera l'applicazione $\\mathbb{Z}$-lineare $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. Costruisci mediante l'identità di Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ un'applicazione $\\mathbb{Z}$-lineare esplicita $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ tale che $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. Deduci da ciò che $f$ è iniettiva e confronta questo risultato con il criterio della Prop. B.1."
+      },
+      "hints": [
+        {
+          "de": "Setze $g(y, z) := -y + z$ und prüfe zunächst, dass $g$ eine $\\mathbb{Z}$-lineare Abbildung $\\mathbb{Z}^2 \\to \\mathbb{Z}$ ist.",
+          "en": "Define $g(y, z) := -y + z$ and first verify that $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ is $\\mathbb{Z}$-linear.",
+          "fr": "Posez $g(y, z) := -y + z$ et vérifiez d’abord que $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est $\\mathbb{Z}$-linéaire.",
+          "it": "Poni $g(y, z) := -y + z$ e verifica dapprima che $g$ è un'applicazione $\\mathbb{Z}$-lineare $\\mathbb{Z}^2 \\to \\mathbb{Z}$."
+        },
+        {
+          "de": "Berechne $g(f(x)) = g(2x, 3x)$ für alle $x \\in \\mathbb{Z}$. Jede Abbildung mit einer Linksinversen ist automatisch injektiv.",
+          "en": "Evaluate $g(f(x)) = g(2x, 3x)$ for all $x \\in \\mathbb{Z}$. Any map admitting a left inverse is automatically injective.",
+          "fr": "Calculez $g(f(x)) = g(2x, 3x)$ pour tout $x \\in \\mathbb{Z}$. Toute application admettant un inverse à gauche est automatiquement injective.",
+          "it": "Calcola $g(f(x)) = g(2x, 3x)$ per ogni $x \\in \\mathbb{Z}$. Ogni applicazione dotata di un'inversa sinistra è automaticamente iniettiva."
+        }
+      ],
+      "solution": {
+        "de": "1. **Konstruktion der $\\mathbb{Z}$-linearen Linksinversen:** Definiere $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ durch $g(y, z) := -y + z$. Offenbar ist $g$ eine $\\mathbb{Z}$-lineare Abbildung (dargestellt durch die Zeilenmatrix $(-1 \\; 1)$). Für jedes $x \\in \\mathbb{Z}$ liefert die Bézout-Identität $(-1)\\cdot 2 + 1 \\cdot 3 = 1$: $$g(f(x)) = g(2x, 3x) = -2x + 3x = ((-1)\\cdot 2 + 1 \\cdot 3)x = x.$$ Damit gilt $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injektivität und Vergleich mit Prop. B.1:** Gilt $f(x_1) = f(x_2)$ für $x_1, x_2 \\in \\mathbb{Z}$, so folgt $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, also ist $f$ injektiv. Nach **Prop. B.1** ist $f$ bereits dann injektiv, wenn der Annulator der $1$-Minoren $2$ und $3$ trivial ist (was in $\\mathbb{Z}$ schon für $x \\mapsto (2x, 4x)$ gilt); hier erzeugen die $1$-Minoren sogar das Einheitsideal $(2, 3) = \\mathbb{Z}$, was die stärkere Existenz einer $\\mathbb{Z}$-linearen Linksinversen $g$ garantiert. $\\square$",
+        "en": "1. **Constructing the $\\mathbb{Z}$-linear left inverse:** Define $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ by $g(y, z) := -y + z$. Clearly $g$ is $\\mathbb{Z}$-linear (represented by the row matrix $(-1 \\; 1)$). For every $x \\in \\mathbb{Z}$, Bézout’s identity $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ gives $$g(f(x)) = g(2x, 3x) = -2x + 3x = ((-1)\\cdot 2 + 1 \\cdot 3)x = x,$$ so $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injectivity and comparison with Prop. B.1:** If $f(x_1) = f(x_2)$, applying $g$ yields $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, so $f$ is injective. By **Prop. B.1**, injectivity only requires the annihilator of the $1$-minors $2, 3$ to be $\\{0\\}$ (which already holds for $x \\mapsto (2x, 4x)$ over $\\mathbb{Z}$); here the $1$-minors generate the unit ideal $(2, 3) = \\mathbb{Z}$, which additionally guarantees a $\\mathbb{Z}$-linear left inverse $g$. $\\square$",
+        "fr": "1. **Construction de l’inverse à gauche $\\mathbb{Z}$-linéaire :** Posons $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $g(y, z) := -y + z$, qui est clairement $\\mathbb{Z}$-linéaire (matrice $(-1 \\; 1)$). Pour tout $x \\in \\mathbb{Z}$, l’identité de Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ donne $$g(f(x)) = g(2x, 3x) = -2x + 3x = x,$$ donc $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injectivité et comparaison avec la Prop. B.1 :** Si $f(x_1) = f(x_2)$, alors $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, d’où l’injectivité de $f$. D’après la **Prop. B.1**, l’injectivité demande seulement que l’annulateur des $1$-mineurs $2, 3$ soit nul ; ici les $1$-mineurs engendrent même $\\mathbb{Z}$, ce qui assure en plus l’existence d’un inverse à gauche $\\mathbb{Z}$-linéaire $g$. $\\square$",
+        "it": "1. **Costruzione dell'inversa sinistra $\\mathbb{Z}$-lineare:** Definiamo $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ mediante $g(y, z) := -y + z$. Chiaramente $g$ è un'applicazione $\\mathbb{Z}$-lineare (rappresentata dalla matrice riga $(-1 \\; 1)$). Per ogni $x \\in \\mathbb{Z}$, l'identità di Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ fornisce: $$g(f(x)) = g(2x, 3x) = -2x + 3x = ((-1)\\cdot 2 + 1 \\cdot 3)x = x.$$ Pertanto vale $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Iniettività e confronto con la Prop. B.1:** Se vale $f(x_1) = f(x_2)$ per $x_1, x_2 \\in \\mathbb{Z}$, segue $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, quindi $f$ è iniettiva. Per la **Prop. B.1**, $f$ è già iniettiva quando l'annullatore dei $1$-minori $2$ e $3$ è banale (il che in $\\mathbb{Z}$ vale già per $x \\mapsto (2x, 4x)$); qui i $1$-minori generano addirittura l'ideale unitario $(2, 3) = \\mathbb{Z}$, il che garantisce la proprietà più forte dell'esistenza di un'inversa sinistra $\\mathbb{Z}$-lineare $g$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_b_6",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Algebra.Module.LinearMap.Defs\nimport Mathlib.Algebra.Module.Prod\nimport Mathlib.Tactic.Ring\n\ntheorem la_ex_b_6 :\n    let f : ℤ →ₗ[ℤ] (ℤ × ℤ) :=\n      { toFun := fun x => (2 * x, 3 * x)\n        map_add' := fun x y => by ext <;> dsimp <;> ring\n        map_smul' := fun r x => by ext <;> simp <;> ring }\n    let g : (ℤ × ℤ) →ₗ[ℤ] ℤ :=\n      { toFun := fun p => -p.1 + p.2\n        map_add' := fun p q => by dsimp; ring\n        map_smul' := fun r p => by simp; ring }\n    Function.Injective f ∧ g.comp f = LinearMap.id := by\n  intro f g\n  have hcomp : g.comp f = LinearMap.id := by\n    apply LinearMap.ext\n    intro x\n    change -(2 * x) + 3 * x = x\n    ring\n  refine ⟨?_, hcomp⟩\n  intro x y hxy\n  have hgx := congr_arg g hxy\n  have h1 : g (f x) = x := LinearMap.congr_fun hcomp x\n  have h2 : g (f y) = y := LinearMap.congr_fun hcomp y\n  rw [← h1, ← h2, hgx]",
+        "verifiedAt": "2026-11-25T00:55:24Z"
+      }
+    },
+    {
+      "id": "la_gp_b_1",
+      "stageId": "la_stage_appb",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_b_1",
+        "la_thm_euclid_ggt"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ ist surjektiv",
+        "en": "Guided Proof: $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ Is Surjective",
+        "fr": "Preuve guidée : $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est surjective",
+        "it": "Dimostrazione guidata: $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ è suriettiva"
+      },
+      "prompt": {
+        "de": "Beweise schrittweise, dass die $\\mathbb{Z}$-lineare Abbildung $f(x, y) = 2x + 3y$ von $\\mathbb{Z}^2$ nach $\\mathbb{Z}$ surjektiv ist.",
+        "en": "Prove step by step that the $\\mathbb{Z}$-linear map $f(x, y) = 2x + 3y$ from $\\mathbb{Z}^2$ to $\\mathbb{Z}$ is surjective.",
+        "fr": "Démontrez que l'application $\\mathbb{Z}$-linéaire $f(x, y) = 2x + 3y$ de $\\mathbb{Z}^2$ dans $\\mathbb{Z}$ est surjective.",
+        "it": "Dimostra passo dopo passo che l'applicazione $\\mathbb{Z}$-lineare $f(x, y) = 2x + 3y$ da $\\mathbb{Z}^2$ a $\\mathbb{Z}$ è suriettiva."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle das Minoren-Kriterium über Ringen (Prop. B.1).",
+            "en": "Select the Minor Criterion over rings (Prop. B.1).",
+            "fr": "Sélectionnez le critère des mineurs sur les anneaux (Prop. B.1).",
+            "it": "Scegli il criterio dei minori sugli anelli (Prop. B.1)."
+          },
+          "poolCardIds": [
+            "la_thm_b_1",
+            "la_thm_euclid_ggt",
+            "la_thm_det_mult",
+            "la_def_eigen"
+          ],
+          "requiredCardIds": [
+            "la_thm_b_1"
+          ],
+          "canonicalProofLine": {
+            "de": "Nach Prop. B.1 ist $(2\\;3)$ surjektiv genau dann, wenn die $1$-Minoren $2, 3$ das Ideal $\\mathbb{Z}$ erzeugen (d.h. $1$ darstellen).",
+            "en": "By Prop. B.1, $(2\\;3)$ is surjective iff its $1$-minors $2, 3$ generate $\\mathbb{Z}$ (represent $1$).",
+            "fr": "D'après la Prop. B.1, $(2\\;3)$ est surjective ssi ses $1$-mineurs engendrent $\\mathbb{Z}$.",
+            "it": "Per la Prop. B.1, $(2\\;3)$ è suriettiva se e solo se i $1$-minori $2, 3$ generano l'ideale $\\mathbb{Z}$ (cioè rappresentano $1$)."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Gib eine konkrete Bézout-Darstellung $2x_0 + 3y_0 = 1$ in $\\mathbb{Z}$ an.",
+            "en": "Give a concrete Bézout combination $2x_0 + 3y_0 = 1$ in $\\mathbb{Z}$.",
+            "fr": "Donnez une combinaison de Bézout $2x_0 + 3y_0 = 1$ dans $\\mathbb{Z}$.",
+            "it": "Indica una rappresentazione di Bézout concreta $2x_0 + 3y_0 = 1$ in $\\mathbb{Z}$."
+          },
+          "template": {
+            "de": "Wähle $x_0 =$ {{b1}} und $y_0 =$ {{b2}}, sodass $2x_0 + 3y_0 = 1$.",
+            "en": "Choose $x_0 =$ {{b1}} and $y_0 =$ {{b2}} so that $2x_0 + 3y_0 = 1$.",
+            "fr": "Choisissons $x_0 =$ {{b1}} et $y_0 =$ {{b2}} tels que $2x_0 + 3y_0 = 1$.",
+            "it": "Scegli $x_0 =$ {{b1}} e $y_0 =$ {{b2}}, in modo che $2x_0 + 3y_0 = 1$."
+          },
+          "inputMode": "freeform",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "-1",
+              "acceptedExpressions": [
+                "-1"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "1",
+              "acceptedExpressions": [
+                "1"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Mit $(x_0, y_0) = (-1, 1)$ gilt $2(-1) + 3(1) = 1$, also $(2, 3) = \\mathbb{Z}$.",
+            "en": "With $(x_0, y_0) = (-1, 1)$, we have $2(-1) + 3(1) = 1$, so $(2, 3) = \\mathbb{Z}$.",
+            "fr": "Avec $(-1, 1)$, $2(-1) + 3(1) = 1$, donc $(2, 3) = \\mathbb{Z}$.",
+            "it": "Con $(x_0, y_0) = (-1, 1)$ vale $2(-1) + 3(1) = 1$, quindi $(2, 3) = \\mathbb{Z}$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Welches Urbild trifft ein beliebiges $m \\in \\mathbb{Z}$?",
+            "en": "Which preimage hits an arbitrary $m \\in \\mathbb{Z}$?",
+            "fr": "Quel antécédent atteint un $m \\in \\mathbb{Z}$ quelconque ?",
+            "it": "Quale controimmagine ha come immagine un arbitrario $m \\in \\mathbb{Z}$?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "$(x, y) = (-m, m) \\in \\mathbb{Z}^2$, denn $2(-m) + 3m = m$.",
+                "en": "$(x, y) = (-m, m) \\in \\mathbb{Z}^2$, since $2(-m) + 3m = m$.",
+                "fr": "$(x, y) = (-m, m) \\in \\mathbb{Z}^2$, car $2(-m) + 3m = m$.",
+                "it": "$(x, y) = (-m, m) \\in \\mathbb{Z}^2$, poiché $2(-m) + 3m = m$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "$(x, y) = (m/2, 0)$, denn $2(m/2) + 3 \\cdot 0 = m$.",
+                "en": "$(x, y) = (m/2, 0)$, since $2(m/2) + 0 = m$.",
+                "fr": "$(x, y) = (m/2, 0)$.",
+                "it": "$(x, y) = (m/2, 0)$, poiché $2(m/2) + 3 \\cdot 0 = m$."
+              },
+              "feedback": {
+                "de": "$m/2$ liegt für ungerades $m$ nicht in $\\mathbb{Z}$!",
+                "en": "$m/2$ is not in $\\mathbb{Z}$ when $m$ is odd!",
+                "fr": "$m/2$ n'est pas dans $\\mathbb{Z}$ si $m$ est impair !",
+                "it": "Per $m$ dispari, $m/2$ non appartiene a $\\mathbb{Z}$!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Für jedes $m \\in \\mathbb{Z}$ liefert $(-m, m) \\in \\mathbb{Z}^2$ das Bild $2(-m) + 3m = m$; also ist $(2\\;3)$ surjektiv.",
+            "en": "For any $m \\in \\mathbb{Z}$, $f(-m, m) = m$, so $(2\\;3)$ is surjective.",
+            "fr": "Pour tout $m \\in \\mathbb{Z}$, $f(-m, m) = m$, donc $(2\\;3)$ est surjective.",
+            "it": "Per ogni $m \\in \\mathbb{Z}$, $(-m, m) \\in \\mathbb{Z}^2$ fornisce l'immagine $2(-m) + 3m = m$; quindi $(2\\;3)$ è suriettiva."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Nutze $2(-1) + 3(1) = 1$ und skaliere mit $m \\in \\mathbb{Z}$.",
+          "en": "Use $2(-1) + 3(1) = 1$ and scale by $m \\in \\mathbb{Z}$.",
+          "fr": "Utilisez $2(-1) + 3(1) = 1$ et multipliez par $m$.",
+          "it": "Usa $2(-1) + 3(1) = 1$ e moltiplica per $m \\in \\mathbb{Z}$."
+        }
+      ],
+      "solution": {
+        "de": "Da $2(-1) + 3(1) = 1$, erfüllt $(-m, m) \\in \\mathbb{Z}^2$ stets $2(-m) + 3m = m$, also ist $(2\\;3)$ surjektiv.",
+        "en": "Since $2(-1) + 3(1) = 1$, $(-m, m) \\in \\mathbb{Z}^2$ maps to $m$ for all $m \\in \\mathbb{Z}$.",
+        "fr": "Comme $2(-1) + 3(1) = 1$, $(-m, m)$ a pour image $m$.",
+        "it": "Poiché $2(-1) + 3(1) = 1$, $(-m, m) \\in \\mathbb{Z}^2$ soddisfa sempre $2(-m) + 3m = m$, quindi $(2\\;3)$ è suriettiva."
+      }
+    },
+    {
+      "id": "la_gp_b_2",
+      "stageId": "la_stage_appb",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_b_1",
+        "la_thm_euclid_ggt"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $\\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$ besitzt $\\mathbb{Z}$-lineares Linksinverses",
+        "en": "Guided Proof: $\\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$ Has a $\\mathbb{Z}$-Linear Left Inverse",
+        "fr": "Preuve guidée : $\\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$ admet un inverse à gauche sur $\\mathbb{Z}$",
+        "it": "Dimostrazione guidata: $\\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$ ammette un'inversa sinistra $\\mathbb{Z}$-lineare"
+      },
+      "prompt": {
+        "de": "Sei $A = \\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$. Beweise schrittweise, dass $A$ ein $\\mathbb{Z}$-lineares Linksinverses $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ besitzt und daher injektiv ist.",
+        "en": "Let $A = \\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$. Prove step by step that $A$ has a $\\mathbb{Z}$-linear left inverse $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ and is therefore injective.",
+        "fr": "Soit $A = \\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$. Démontrez que $A$ possède un inverse à gauche $L$ sur $\\mathbb{Z}$ et est donc injective.",
+        "it": "Sia $A = \\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$. Dimostra passo dopo passo che $A$ ammette un'inversa sinistra $\\mathbb{Z}$-lineare $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ ed è quindi iniettiva."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Bausteine: Minoren-Kriterium (Prop. B.1) und Bézout.",
+            "en": "Select the two building blocks: Minor Criterion (Prop. B.1) and Bézout.",
+            "fr": "Sélectionnez le critère des mineurs (Prop. B.1) et Bézout.",
+            "it": "Scegli i due elementi chiave: criterio dei minori (Prop. B.1) e identità di Bézout."
+          },
+          "poolCardIds": [
+            "la_thm_b_1",
+            "la_thm_euclid_ggt",
+            "la_thm_3_9",
+            "la_def_eigen"
+          ],
+          "requiredCardIds": [
+            "la_thm_b_1",
+            "la_thm_euclid_ggt"
+          ],
+          "canonicalProofLine": {
+            "de": "Da $\\operatorname{ggT}(2, 3) = 1$, lässt sich $1$ als $\\mathbb{Z}$-Linearkombination der Einträge von $A$ schreiben.",
+            "en": "Since $\\gcd(2, 3) = 1$, $1$ is a $\\mathbb{Z}$-linear combination of the entries of $A$.",
+            "fr": "Comme $\\operatorname{pgcd}(2, 3) = 1$, $1$ est combinaison $\\mathbb{Z}$-linéaire de $2$ et $3$.",
+            "it": "Poiché $\\operatorname{ggT}(2, 3) = 1$, $1$ si può scrivere come combinazione $\\mathbb{Z}$-lineare degli elementi di $A$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Wähle die Zeilenmatrix $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ mit $L \\binom{2}{3} = (1)$.",
+            "en": "Choose the row matrix $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ such that $L \\binom{2}{3} = (1)$.",
+            "fr": "Choisissez la matrice ligne $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ telle que $L \\binom{2}{3} = (1)$.",
+            "it": "Scegli la matrice riga $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ tale che $L \\binom{2}{3} = (1)$."
+          },
+          "template": {
+            "de": "Setze $L =$ {{b1}} $\\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+            "en": "Set $L =$ {{b1}} $\\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+            "fr": "Posons $L =$ {{b1}} $\\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+            "it": "Poni $L =$ {{b1}} $\\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "L",
+              "acceptedTokenIds": [
+                "t_l"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_l",
+              "label": {
+                "de": "$(-1\\;\\;1)$",
+                "en": "$(-1\\;\\;1)$",
+                "fr": "$(-1\\;\\;1)$",
+                "it": "$(-1\\;\\;1)$"
+              }
+            },
+            {
+              "id": "t_bad1",
+              "label": {
+                "de": "$(1\\;\\;-1)$",
+                "en": "$(1\\;\\;-1)$",
+                "fr": "$(1\\;\\;-1)$",
+                "it": "$(1\\;\\;-1)$"
+              }
+            },
+            {
+              "id": "t_bad2",
+              "label": {
+                "de": "$(1/2\\;\\;0)$",
+                "en": "$(1/2\\;\\;0)$",
+                "fr": "$(1/2\\;\\;0)$",
+                "it": "$(1/2\\;\\;0)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Wähle $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+            "en": "Choose $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+            "fr": "Choisissons $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+            "it": "Scegli $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Verifiziere $L A = (1)$ und begründe, warum daraus sofort Injektivität von $A$ folgt.",
+            "en": "Verify $L A = (1)$ and explain why injectivity of $A$ follows immediately.",
+            "fr": "Vérifiez $L A = (1)$ et expliquez pourquoi l'injectivité de $A$ en découle immédiatement.",
+            "it": "Verifica che $L A = (1)$ e spiega perché ne segue immediatamente l'iniettività di $A$."
+          },
+          "checklist": [
+            {
+              "de": "Du rechnest $L \\binom{2}{3} = (-1)\\cdot 2 + 1 \\cdot 3 = 1$, also $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$.",
+              "en": "You compute $L \\binom{2}{3} = (-1)\\cdot 2 + 1\\cdot 3 = 1$, so $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$.",
+              "fr": "Vous vérifiez $L \\binom{2}{3} = 1$, donc $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$.",
+              "it": "Si calcola $L \\binom{2}{3} = (-1)\\cdot 2 + 1 \\cdot 3 = 1$, dunque $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$."
+            },
+            {
+              "de": "Aus $Ax = Ay$ folgt $x = L(Ax) = L(Ay) = y$, also ist $A$ injektiv.",
+              "en": "From $Ax = Ay$ we get $x = L(Ax) = L(Ay) = y$, so $A$ is injective.",
+              "fr": "De $Ax = Ay$ on tire $x = L(Ax) = L(Ay) = y$, donc $A$ est injective.",
+              "it": "Da $Ax = Ay$ segue $x = L(Ax) = L(Ay) = y$, quindi $A$ è iniettiva."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es gilt $LA = (-1)\\cdot 2 + 1\\cdot 3 = (1)$, also $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$; somit folgt aus $Ax = Ay$ sofort $x = LAx = LAy = y$, d.h. $A$ ist injektiv.",
+            "en": "$LA = (1)$ so $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$; hence $Ax = Ay \\implies x = y$, so $A$ is injective.",
+            "fr": "$LA = (1)$ donc $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$, d'où l'injectivité de $A$.",
+            "it": "Vale $LA = (-1)\\cdot 2 + 1\\cdot 3 = (1)$, dunque $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$; pertanto da $Ax = Ay$ segue immediatamente $x = LAx = LAy = y$, cioè $A$ è iniettiva."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Wähle $L = (-1\\;\\;1)$ und berechne $L\\binom{2}{3}$.",
+          "en": "Pick $L = (-1\\;\\;1)$ and compute $L\\binom{2}{3}$.",
+          "fr": "Prenez $L = (-1\\;\\;1)$ et calculez $L\\binom{2}{3}$.",
+          "it": "Scegli $L = (-1\\;\\;1)$ e calcola $L\\binom{2}{3}$."
+        }
+      ],
+      "solution": {
+        "de": "Für $L = (-1\\;\\;1) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ gilt $L\\binom{2}{3} = (1)$, also ist $L$ ein $\\mathbb{Z}$-lineares Linksinverses und $A$ injektiv.",
+        "en": "With $L = (-1\\;\\;1)$, $L\\binom{2}{3} = (1)$, so $L$ is a $\\mathbb{Z}$-linear left inverse and $A$ is injective.",
+        "fr": "Pour $L = (-1\\;\\;1)$, $L\\binom{2}{3} = (1)$, donc $L$ est un inverse à gauche et $A$ est injective.",
+        "it": "Per $L = (-1\\;\\;1) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ vale $L\\binom{2}{3} = (1)$, quindi $L$ è un'inversa sinistra $\\mathbb{Z}$-lineare e $A$ è iniettiva."
+      }
+    },
+    {
+      "id": "la_gp_b_3",
+      "stageId": "la_stage_appb",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_thm_b_1",
+        "la_thm_3_12",
+        "la_thm_adjugate"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Warum ein einzelner Einheit-Minor für Surjektivität $R^n \\to R^m$ genügt",
+        "en": "Guided Proof: Why a Single Unit Minor Suffices for Surjectivity of $R^n \\to R^m$",
+        "fr": "Preuve guidée : pourquoi un seul mineur inversible suffit pour la surjectivité de $R^n \\to R^m$",
+        "it": "Dimostrazione guidata: perché un singolo minore invertibile basta per la suriettività $R^n \\to R^m$"
+      },
+      "prompt": {
+        "de": "Sei $R$ ein kommutativer Ring mit Eins und $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Zeige: Besitzt $A$ eine $m \\times m$-Teilmatrix $B$ mit $\\det(B) \\in R^\\times$, so ist $f_A : R^n \\to R^m$ surjektiv.",
+        "en": "Let $R$ be a commutative ring with unity and $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Show that if $A$ has an $m \\times m$ submatrix $B$ with $\\det(B) \\in R^\\times$, then $f_A : R^n \\to R^m$ is surjective.",
+        "fr": "Soit $R$ un anneau commutatif unitaire et $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Montrer que si $A$ possède une sous-matrice $B$ de taille $m \\times m$ telle que $\\det(B) \\in R^\\times$, alors $f_A : R^n \\to R^m$ est surjective.",
+        "it": "Sia $R$ un anello commutativo con unità e $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Mostra che se $A$ possiede una sottomatrice $B$ di dimensioni $m \\times m$ con $\\det(B) \\in R^\\times$, allora $f_A : R^n \\to R^m$ è suriettiva."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Satz über die komplementäre Matrix $B^\\#$, der die Inverse $B^{-1}$ über einem Ring liefert.",
+            "en": "Select the theorem on the adjugate matrix $B^\\#$ that yields the inverse $B^{-1}$ over a ring.",
+            "fr": "Choisir le théorème sur la comatrice transposée $B^\\#$ qui fournit l'inverse $B^{-1}$ sur un anneau.",
+            "it": "Scegli il teorema sulla matrice aggiunta $B^\\#$ che fornisce l'inversa $B^{-1}$ su un anello."
+          },
+          "poolCardIds": [
+            "la_thm_adjugate",
+            "la_thm_b_1",
+            "la_thm_vandermonde",
+            "la_thm_4_5"
+          ],
+          "requiredCardIds": [
+            "la_thm_adjugate"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir nutzen $B B^\\# = \\det(B) E_m$ und die Invertierbarkeit von $\\det(B)$ in $R^\\times$.",
+            "en": "We use $B B^\\# = \\det(B) E_m$ and the invertibility of $\\det(B)$ in $R^\\times$.",
+            "fr": "Nous utilisons $B B^\\# = \\det(B) E_m$ et l'inversibilité de $\\det(B)$ dans $R^\\times$.",
+            "it": "Utilizziamo $B B^\\# = \\det(B) E_m$ e l'invertibilità di $\\det(B)$ in $R^\\times$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Konstruiere zu beliebigem $y \\in R^m$ ein Urbild $x \\in R^n$ mit $Ax = y$.",
+            "en": "For an arbitrary $y \\in R^m$, construct a preimage $x \\in R^n$ with $Ax = y$.",
+            "fr": "Pour tout $y \\in R^m$, construire une image réciproque $x \\in R^n$ telle que $Ax = y$.",
+            "it": "Per un arbitrario $y \\in R^m$, costruisci una controimmagine $x \\in R^n$ con $Ax = y$."
+          },
+          "template": {
+            "de": "Da $\\det(B) \\in R^\\times$, ist $B^{-1} =$ {{b1}} $\\cdot B^\\# \\in \\mathrm{M}_m(R)$. Setze die $m$ zu $B$ gehörenden Koordinaten von $x$ auf $B^{-1} y$ und die übrigen $n - m$ Koordinaten auf {{b2}}.",
+            "en": "Since $\\det(B) \\in R^\\times$, we have $B^{-1} =$ {{b1}} $\\cdot B^\\# \\in \\mathrm{M}_m(R)$. Set the $m$ coordinates of $x$ corresponding to $B$ to $B^{-1} y$ and the remaining $n - m$ coordinates to {{b2}}.",
+            "fr": "Comme $\\det(B) \\in R^\\times$, on a $B^{-1} =$ {{b1}} $\\cdot B^\\# \\in \\mathrm{M}_m(R)$. Fixer les $m$ coordonnées de $x$ correspondant à $B$ à $B^{-1} y$ et les $n - m$ autres coordonnées à {{b2}}.",
+            "it": "Poiché $\\det(B) \\in R^\\times$, si ha $B^{-1} =$ {{b1}} $\\cdot B^\\# \\in \\mathrm{M}_m(R)$. Poni le $m$ coordinate di $x$ corrispondenti a $B$ uguali a $B^{-1} y$ e le restanti $n - m$ coordinate uguali a {{b2}}."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$\\det(B)^{-1}$",
+                "en": "$\\det(B)^{-1}$",
+                "fr": "$\\det(B)^{-1}$",
+                "it": "$\\det(B)^{-1}$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$\\det(B)$",
+                "en": "$\\det(B)$",
+                "fr": "$\\det(B)$",
+                "it": "$\\det(B)$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$1$",
+                "en": "$1$",
+                "fr": "$1$",
+                "it": "$1$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Mit $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ wählen wir auf den $B$-Spalten den Vektor $B^{-1} y$ und sonst $0$.",
+            "en": "With $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$, we choose the vector $B^{-1} y$ on the columns of $B$ and $0$ elsewhere.",
+            "fr": "Avec $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$, nous choisissons le vecteur $B^{-1} y$ sur les colonnes de $B$ et $0$ ailleurs.",
+            "it": "Con $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ scegliamo sulle colonne di $B$ il vettore $B^{-1} y$ e altrove $0$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Welchen Wert liefert $Ax$ für dieses $x \\in R^n$?",
+            "en": "What value does $Ax$ yield for this $x \\in R^n$?",
+            "fr": "Quelle valeur donne $Ax$ pour ce $x \\in R^n$ ?",
+            "it": "Quale valore fornisce $Ax$ per questo $x \\in R^n$?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "$Ax = B(B^{-1} y) + 0 = y$, also ist $f_A : R^n \\to R^m$ surjektiv.",
+                "en": "$Ax = B(B^{-1} y) + 0 = y$, so $f_A : R^n \\to R^m$ is surjective.",
+                "fr": "$Ax = B(B^{-1} y) + 0 = y$, donc $f_A : R^n \\to R^m$ est surjective.",
+                "it": "$Ax = B(B^{-1} y) + 0 = y$, quindi $f_A : R^n \\to R^m$ è suriettiva."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "$Ax = \\det(B) \\cdot y$, aber $\\det(B)$ lässt sich nicht wegkürzen.",
+                "en": "$Ax = \\det(B) \\cdot y$, but $\\det(B)$ cannot be cancelled.",
+                "fr": "$Ax = \\det(B) \\cdot y$, mais $\\det(B)$ ne peut pas être simplifié.",
+                "it": "$Ax = \\det(B) \\cdot y$, ma $\\det(B)$ non si può semplificare."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "$Ax = 0$.",
+                "en": "$Ax = 0$.",
+                "fr": "$Ax = 0$.",
+                "it": "$Ax = 0$."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Dann gilt $Ax = B(B^{-1} y) = y$ für jedes $y \\in R^m$, also ist $f_A$ surjektiv.",
+            "en": "Then $Ax = B(B^{-1} y) = y$ holds for every $y \\in R^m$, so $f_A$ is surjective.",
+            "fr": "Alors $Ax = B(B^{-1} y) = y$ pour tout $y \\in R^m$, donc $f_A$ est surjective.",
+            "it": "Allora vale $Ax = B(B^{-1} y) = y$ per ogni $y \\in R^m$, quindi $f_A$ è suriettiva."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Die übrigen $n - m$ Spalten von $A$ kannst du durch Nullsetzen der zugehörigen Koordinaten von $x$ einfach ausschalten.",
+          "en": "You can simply eliminate the remaining $n - m$ columns of $A$ by setting the corresponding coordinates of $x$ to zero.",
+          "fr": "Tu peux simplement neutraliser les $n - m$ autres colonnes de $A$ en fixant à zéro les coordonnées correspondantes de $x$.",
+          "it": "Puoi semplicemente escludere le restanti $n - m$ colonne di $A$ ponendo uguali a zero le corrispondenti coordinate di $x$."
+        }
+      ],
+      "solution": {
+        "de": "Da $\\det(B) \\in R^\\times$, existiert $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$. Für jedes $y \\in R^m$ setzt man $x$ auf den zu $B$ gehörenden Indizes gleich $B^{-1} y$ und sonst gleich $0$; dann ist $Ax = B B^{-1} y = y$.",
+        "en": "Since $\\det(B) \\in R^\\times$, the inverse $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ exists. For every $y \\in R^m$, one sets $x$ equal to $B^{-1} y$ on the indices corresponding to $B$ and equal to $0$ elsewhere; then $Ax = B B^{-1} y = y$.",
+        "fr": "Comme $\\det(B) \\in R^\\times$, la matrice inverse $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ existe. Pour tout $y \\in R^m$, on pose $x$ égal à $B^{-1} y$ sur les indices correspondant à $B$ et égal à $0$ ailleurs ; on a alors $Ax = B B^{-1} y = y$.",
+        "it": "Poiché $\\det(B) \\in R^\\times$, esiste $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$. Per ogni $y \\in R^m$ si pone $x$ uguale a $B^{-1} y$ sugli indici corrispondenti a $B$ e uguale a $0$ altrove; allora si ha $Ax = B B^{-1} y = y$."
+      }
+    },
+    {
+      "id": "la_ex_b_mc1",
+      "stageId": "la_stage_appb",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_b_1",
+        "la_thm_3_12"
+      ],
+      "title": {
+        "de": "Minoren-Kriterium über $\\mathbb{Z}$: Surjektivität von $\\mathbb{Z}^2 \\to \\mathbb{Z}$",
+        "en": "Minor Criterion over $\\mathbb{Z}$: Surjectivity of $\\mathbb{Z}^2 \\to \\mathbb{Z}$",
+        "fr": "Critère des mineurs sur $\\mathbb{Z}$ : surjectivité de $\\mathbb{Z}^2 \\to \\mathbb{Z}$",
+        "it": "Criterio dei minori su $\\mathbb{Z}$: suriettività di $\\mathbb{Z}^2 \\to \\mathbb{Z}$"
+      },
+      "prompt": {
+        "de": "Für welche Matrix $A \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ ist $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}$ surjektiv (obwohl kein einzelner Eintrag eine Einheit ist)?",
+        "en": "For which matrix $A \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ is $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}$ surjective (even though no single entry is a unit)?",
+        "fr": "Pour quelle matrice $A \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ l'application $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est-elle surjective (bien qu'aucun coefficient pris isolément ne soit inversible) ?",
+        "it": "Per quale matrice $A \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ l'applicazione $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}$ è suriettiva (sebbene nessun singolo elemento sia un'unità)?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$A = (2 \\quad 3)$, weil das Ideal $(2, 3) = \\mathbb{Z}$ die $1$ enthält ($3 - 2 = 1$).",
+            "en": "$A = (2 \\quad 3)$, because the ideal $(2, 3) = \\mathbb{Z}$ contains $1$ ($3 - 2 = 1$).",
+            "fr": "$A = (2 \\quad 3)$, car l'idéal $(2, 3) = \\mathbb{Z}$ contient $1$ ($3 - 2 = 1$).",
+            "it": "$A = (2 \\quad 3)$, perché l'ideale $(2, 3) = \\mathbb{Z}$ contiene $1$ ($3 - 2 = 1$)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$A = (2 \\quad 4)$, weil $2$ und $4$ nicht null sind.",
+            "en": "$A = (2 \\quad 4)$, because $2$ and $4$ are nonzero.",
+            "fr": "$A = (2 \\quad 4)$, car $2$ et $4$ sont non nuls.",
+            "it": "$A = (2 \\quad 4)$, perché $2$ e $4$ sono diversi da zero."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$A = (6 \\quad 9)$, weil $9 - 6 = 3$.",
+            "en": "$A = (6 \\quad 9)$, because $9 - 6 = 3$.",
+            "fr": "$A = (6 \\quad 9)$, car $9 - 6 = 3$.",
+            "it": "$A = (6 \\quad 9)$, perché $9 - 6 = 3$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Für keine Matrix ohne $\\pm 1$-Eintrag.",
+            "en": "For no matrix without a $\\pm 1$ entry.",
+            "fr": "Pour aucune matrice sans coefficient $\\pm 1$.",
+            "it": "Per nessuna matrice priva di un elemento uguale a $\\pm 1$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Die $1$-Minoren von $(a \\quad b)$ sind $a$ und $b$; wann enthält das von ihnen erzeugte Ideal die $1$?",
+          "en": "The $1$-minors of $(a \\quad b)$ are $a$ and $b$; when does the ideal they generate contain $1$?",
+          "fr": "Les $1$-mineurs de $(a \\quad b)$ sont $a$ et $b$ ; quand l'idéal qu'ils engendrent contient-il $1$ ?",
+          "it": "I $1$-minori di $(a \\quad b)$ sono $a$ e $b$; quando l'ideale da essi generato contiene $1$?"
+        }
+      ],
+      "solution": {
+        "de": "Nach dem Minoren-Kriterium (Bézout) ist $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ genau dann surjektiv, wenn $\\operatorname{ggT}(a, b) = 1$, d. h. $(a, b) = \\mathbb{Z}$. Für $(2 \\quad 3)$ gilt $2(-1) + 3(1) = 1$.",
+        "en": "By the minors criterion (Bézout), $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ is surjective if and only if $\\operatorname{ggT}(a, b) = 1$, i.e., $(a, b) = \\mathbb{Z}$. For $(2 \\quad 3)$, we have $2(-1) + 3(1) = 1$.",
+        "fr": "D'après le critère des mineurs (Bézout), $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est surjective si et seulement si $\\operatorname{ggT}(a, b) = 1$, c.-à-d. $(a, b) = \\mathbb{Z}$. Pour $(2 \\quad 3)$, on a $2(-1) + 3(1) = 1$.",
+        "it": "Per il criterio dei minori (Bézout), $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ è suriettiva se e solo se $\\operatorname{ggT}(a, b) = 1$, cioè $(a, b) = \\mathbb{Z}$. Per $(2 \\quad 3)$ vale $2(-1) + 3(1) = 1$."
+      }
+    },
+    {
+      "id": "la_ex_b_mc2",
+      "stageId": "la_stage_appb",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_b_1",
+        "la_thm_3_9"
+      ],
+      "title": {
+        "de": "Prüfungs-Triage: Wann gilt die Umkehrung über Ringen?",
+        "en": "Exam triage: When does the converse hold over rings?",
+        "fr": "Triage d'examen : Quand la réciproque est-elle vraie sur les anneaux ?",
+        "it": "Triage d'esame: quando vale il viceversa sugli anelli?"
+      },
+      "prompt": {
+        "de": "Sei $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Welche Bedingung ist nach dem Minoren-Kriterium (Anhang B) **äquivalent** zur Surjektivität von $f_A : R^n \\to R^m$?",
+        "en": "Let $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). According to the minors criterion (Appendix B), which condition is **equivalent** to the surjectivity of $f_A : R^n \\to R^m$?",
+        "fr": "Soit $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). D'après le critère des mineurs (Annexe B), quelle condition est **équivalente** à la surjectivité de $f_A : R^n \\to R^m$ ?",
+        "it": "Sia $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Quale condizione è **equivalente** alla suriettività di $f_A : R^n \\to R^m$ secondo il criterio dei minori (Appendice B)?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Die $m$-Minoren von $A$ erzeugen zusammen das gesamte Einheitsideal $R$ (d. h. es gibt eine $R$-Linearkombination der $m$-Minoren gleich $1$).",
+            "en": "The $m$-minors of $A$ together generate the entire unit ideal $R$ (i.e., there exists an $R$-linear combination of the $m$-minors equal to $1$).",
+            "fr": "Les $m$-mineurs de $A$ engendrent ensemble tout l'idéal unité $R$ (c.-à-d. qu'il existe une combinaison $R$-linéaire des $m$-mineurs égale à $1$).",
+            "it": "Gli $m$-minori di $A$ generano insieme l'intero ideale unità $R$ (cioè esiste una $R$-combinazione lineare degli $m$-minori uguale a $1$)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Mindestens ein $m$-Minor ist ungleich $0$.",
+            "en": "At least one $m$-minor is not equal to $0$.",
+            "fr": "Au moins un $m$-mineur est différent de $0$.",
+            "it": "Almeno un $m$-minore è diverso da $0$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Alle $m$-Minoren liegen in $R^\\times$.",
+            "en": "All $m$-minors lie in $R^\\times$.",
+            "fr": "Tous les $m$-mineurs appartiennent à $R^\\times$.",
+            "it": "Tutti gli $m$-minori appartengono a $R^\\times$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$A$ hat $m$ linear unabhängige Zeilen über dem Quotientenkörper.",
+            "en": "$A$ has $m$ linearly independent rows over the field of fractions.",
+            "fr": "$A$ possède $m$ lignes linéairement indépendantes sur le corps des fractions.",
+            "it": "$A$ ha $m$ righe linearmente indipendenti sul campo delle frazioni."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Denke an $A = (2 \\quad 3)$ über $\\mathbb{Z}$: kein einzelner Minor ist in $\\mathbb{Z}^\\times$, aber zusammen erzeugen sie $1$!",
+          "en": "Think of $A = (2 \\quad 3)$ over $\\mathbb{Z}$: no single minor is in $\\mathbb{Z}^\\times$, yet together they generate $1$!",
+          "fr": "Pensez à $A = (2 \\quad 3)$ sur $\\mathbb{Z}$ : aucun mineur pris individuellement n'est dans $\\mathbb{Z}^\\times$, mais ensemble ils engendrent $1$ !",
+          "it": "Pensa a $A = (2 \\quad 3)$ su $\\mathbb{Z}$: nessun singolo minore è in $\\mathbb{Z}^\\times$, ma insieme generano $1$!"
+        }
+      ],
+      "solution": {
+        "de": "Anhang B zeigt: $f_A : R^n \\to R^m$ ist genau dann surjektiv, wenn die $m \\times m$-Minoren von $A$ das Einheitsideal $R$ erzeugen ($\\sum c_I \\det(A_I) = 1$).",
+        "en": "Appendix B shows: $f_A : R^n \\to R^m$ is surjective if and only if the $m \\times m$-minors of $A$ generate the unit ideal $R$ ($\\sum c_I \\det(A_I) = 1$).",
+        "fr": "L'Annexe B montre que $f_A : R^n \\to R^m$ est surjective si et seulement si les mineurs $m \\times m$ de $A$ engendrent l'idéal unité $R$ ($\\sum c_I \\det(A_I) = 1$).",
+        "it": "L'Appendice B mostra che $f_A : R^n \\to R^m$ è suriettiva se e solo se gli $m \\times m$-minori di $A$ generano l'ideale unità $R$ ($\\sum c_I \\det(A_I) = 1$)."
+      }
+    }
+  ]
+}

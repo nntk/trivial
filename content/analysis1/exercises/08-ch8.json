@@ -1,0 +1,1149 @@
+{
+  "exercises": [
+    {
+      "id": "ana_ex_8_1",
+      "stageId": "ana_stage_8",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_riemann",
+        "ana_thm_riem_cont",
+        "ana_thm_8_7"
+      ],
+      "title": {
+        "de": "Riemann-Integrierbarkeit bei endlich vielen Sprüngen",
+        "en": "Riemann Integrability with Finitely Many Jumps",
+        "fr": "Intégrabilité avec un nombre fini de sauts",
+        "it": "Integrabilità secondo Riemann con un numero finito di salti"
+      },
+      "prompt": {
+        "de": "Eine beschränkte Funktion $f : [a; b] \\to \\mathbb{R}$, die an genau $5$ Stellen in $[a; b]$ unstetig ist, ist stets Riemann-integrierbar.",
+        "en": "A bounded function $f : [a; b] \\to \\mathbb{R}$ that is discontinuous at exactly $5$ points in $[a; b]$ is always Riemann integrable.",
+        "fr": "Une fonction bornée $f : [a; b] \\to \\mathbb{R}$ discontinue en exactement $5$ points de $[a; b]$ est toujours Riemann-intégrable.",
+        "it": "Una funzione limitata $f : [a; b] \\to \\mathbb{R}$ che è discontinua in esattamente $5$ punti di $[a; b]$ è sempre integrabile secondo Riemann."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Isoliere die $5$ Unstetigkeitsstellen in winzigen Teilintervallen der Gesamtlänge $< \\frac{\\varepsilon}{2(M-m)}$ (Prop. 8.7).",
+          "en": "Isolate the $5$ discontinuity points in tiny subintervals of total length $< \\frac{\\varepsilon}{2(M-m)}$ (Prop. 8.7).",
+          "fr": "Isolez les $5$ points de discontinuité dans de très petits sous-intervalles (Prop. 8.7).",
+          "it": "Isola i $5$ punti di discontinuità in piccolissimi sottointervalli di lunghezza complessiva $< \\frac{\\varepsilon}{2(M-m)}$ (Prop. 8.7)."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Nach **Prop. 8.7** ist jede beschränkte Funktion auf $[a; b]$ mit endlich vielen Unstetigkeitsstellen Riemann-integrierbar: Man schliesst die Sprungstellen in beliebig schmale Teilintervalle ein und nutzt auf den dazwischenliegenden kompakten Stetigkeitsintervallen Prop. 8.5.",
+        "en": "**True.** By **Prop. 8.7**, any bounded function on $[a; b]$ with finitely many discontinuities is Riemann integrable: isolate the jumps in arbitrarily thin intervals and apply Prop. 8.5 on the remaining closed subintervals.",
+        "fr": "**Vrai.** Par la **Prop. 8.7**, toute fonction bornée sur $[a; b]$ n’ayant qu’un nombre fini de discontinuités est Riemann-intégrable.",
+        "it": "**Vero.** Per la **Prop. 8.7**, ogni funzione limitata su $[a; b]$ con un numero finito di punti di discontinuità è integrabile secondo Riemann: si racchiudono i punti di salto in sottointervalli arbitrariamente stretti e si applica la Prop. 8.5 sugli intervalli compatti di continuità compresi tra essi."
+      }
+    },
+    {
+      "id": "ana_ex_8_2",
+      "stageId": "ana_stage_8",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_ftc",
+        "ana_thm_7_5"
+      ],
+      "title": {
+        "de": "Hauptsatz mit variabler oberer Grenze",
+        "en": "Fundamental Theorem with Variable Upper Limit",
+        "fr": "Théorème fondamental avec borne variable",
+        "it": "Teorema fondamentale con estremo superiore variabile"
+      },
+      "prompt": {
+        "de": "Sei $F(x) := \\int_0^{x^2} \\cos(t^2)\\,dt$ für $x \\in \\mathbb{R}$. Was ist $F'(x)$?",
+        "en": "Let $F(x) := \\int_0^{x^2} \\cos(t^2)\\,dt$ for $x \\in \\mathbb{R}$. What is $F'(x)$?",
+        "fr": "Soit $F(x) := \\int_0^{x^2} \\cos(t^2)\\,dt$ pour $x \\in \\mathbb{R}$. Que vaut $F'(x)$ ?",
+        "it": "Sia $F(x) := \\int_0^{x^2} \\cos(t^2)\\,dt$ per $x \\in \\mathbb{R}$. Quanto vale $F'(x)$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$2x \\cos(x^4)$",
+            "en": "$2x \\cos(x^4)$",
+            "fr": "$2x \\cos(x^4)$",
+            "it": "$2x \\cos(x^4)$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\cos(x^4)$",
+            "en": "$\\cos(x^4)$",
+            "fr": "$\\cos(x^4)$",
+            "it": "$\\cos(x^4)$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$2x \\cos(x^2)$",
+            "en": "$2x \\cos(x^2)$",
+            "fr": "$2x \\cos(x^2)$",
+            "it": "$2x \\cos(x^2)$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$-2x \\sin(x^4)$",
+            "en": "$-2x \\sin(x^4)$",
+            "fr": "$-2x \\sin(x^4)$",
+            "it": "$-2x \\sin(x^4)$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Schreibe $F(x) = H(g(x))$ mit $H(u) = \\int_0^u \\cos(t^2)\\,dt$ und $g(x) = x^2$, dann wende Kettenregel (Prop. 7.5) und Hauptsatz (Satz 8.10) an.",
+          "en": "Write $F(x) = H(g(x))$ with $H(u) = \\int_0^u \\cos(t^2)\\,dt$ and $g(x) = x^2$, then apply the Chain Rule (Prop. 7.5) and FTC (Thm. 8.10).",
+          "fr": "Écrivez $F(x) = H(x^2)$ avec $H(u) = \\int_0^u \\cos(t^2)\\,dt$, puis appliquez la règle de la chaîne et le Thm. 8.10.",
+          "it": "Scrivi $F(x) = H(g(x))$ con $H(u) = \\int_0^u \\cos(t^2)\\,dt$ e $g(x) = x^2$, quindi applica la regola della catena (Prop. 7.5) e il Teorema fondamentale (Teorema 8.10)."
+        }
+      ],
+      "solution": {
+        "de": "Mit $H(u) := \\int_0^u \\cos(t^2)\\,dt$ gilt nach dem **Hauptsatz (Satz 8.10)** $H'(u) = \\cos(u^2)$. Die **Kettenregel (Prop. 7.5)** auf $F(x) = H(x^2)$ liefert $$F'(x) = H'(x^2) \\cdot 2x = 2x \\cos(x^4).$$",
+        "en": "Setting $H(u) := \\int_0^u \\cos(t^2)\\,dt$, **Thm. 8.10 (FTC)** gives $H'(u) = \\cos(u^2)$. By the **Chain Rule (Prop. 7.5)**, $F'(x) = H'(x^2) \\cdot 2x = 2x \\cos(x^4)$.",
+        "fr": "Avec $H(u) := \\int_0^u \\cos(t^2)\\,dt$, on a $H'(u) = \\cos(u^2)$ (Thm. 8.10), puis par la règle de la chaîne $F'(x) = 2x\\cos(x^4)$.",
+        "it": "Posto $H(u) := \\int_0^u \\cos(t^2)\\,dt$, per il **Teorema fondamentale (Teorema 8.10)** si ha $H'(u) = \\cos(u^2)$. La **regola della catena (Prop. 7.5)** applicata a $F(x) = H(x^2)$ fornisce $$F'(x) = H'(x^2) \\cdot 2x = 2x \\cos(x^4).$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Analysis.Calculus.Deriv.Pow\n\n/-- Analysis 1 Exercise `ana_ex_8_2`:\n    For `F(x) = ∫_0^{x^2} cos(t^2) dt`, `F'(x) = 2x cos(x^4)` for all `x ∈ ℝ`. -/\ntheorem ana_ex_8_2 :\n    ∀ x : ℝ,\n      HasDerivAt (fun u : ℝ => ∫ t in (0 : ℝ)..(u ^ 2), Real.cos (t ^ 2))\n        (2 * x * Real.cos (x ^ 4)) x := by\n  intro x\n  let g : ℝ → ℝ := fun t => Real.cos (t ^ 2)\n  have hg : Continuous g := Real.continuous_cos.comp (continuous_pow 2)\n  have hH : HasDerivAt (fun u : ℝ => ∫ t in (0 : ℝ)..u, g t) (g (x ^ 2)) (x ^ 2) :=\n    intervalIntegral.integral_hasDerivAt_right\n      (hg.intervalIntegrable 0 (x ^ 2))\n      (hg.stronglyMeasurableAtFilter MeasureTheory.volume (nhds (x ^ 2)))\n      hg.continuousAt\n  have hsq : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x) x := by\n    simpa using hasDerivAt_pow 2 x\n  have hcomp : HasDerivAt (fun u : ℝ => ∫ t in (0 : ℝ)..(u ^ 2), g t) (g (x ^ 2) * (2 * x)) x :=\n    HasDerivAt.comp (h₂ := fun u : ℝ => ∫ t in (0 : ℝ)..u, g t) (h := fun u : ℝ => u ^ 2) x hH hsq\n  convert hcomp using 1\n  simp only [g]\n  have hpow : (x ^ 2) ^ 2 = x ^ 4 := by ring\n  rw [hpow]\n  ring",
+        "verifiedAt": "2026-11-24T23:59:37Z"
+      }
+    },
+    {
+      "id": "ana_ex_8_3",
+      "stageId": "ana_stage_8",
+      "difficulty": "standard",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_8_12",
+        "ana_thm_ftc"
+      ],
+      "title": {
+        "de": "Stammfunktion von $\\log x$ mittels partieller Integration",
+        "en": "Antiderivative of $\\log x$ via Integration by Parts",
+        "fr": "Primitive de $\\log x$ par intégration par parties",
+        "it": "Primitiva di $\\log x$ mediante integrazione per parti"
+      },
+      "prompt": {
+        "de": "Berechne $$\\int_1^e \\log x\\,dx$$ mittels partieller Integration (Prop. 8.12).",
+        "en": "Evaluate $$\\int_1^e \\log x\\,dx$$ using integration by parts (Prop. 8.12).",
+        "fr": "Calculer $$\\int_1^e \\log x\\,dx$$ par intégration par parties (Prop. 8.12).",
+        "it": "Calcola $$\\int_1^e \\log x\\,dx$$ mediante integrazione per parti (Prop. 8.12)."
+      },
+      "hints": [
+        {
+          "de": "Schreibe $\\log x = 1 \\cdot \\log x$ mit $v'(x) = 1$ (also $v(x) = x$) und $u(x) = \\log x$ ($u'(x) = 1/x$).",
+          "en": "Write $\\log x = 1 \\cdot \\log x$ with $v'(x) = 1$ ($v(x) = x$) and $u(x) = \\log x$ ($u'(x) = 1/x$).",
+          "fr": "Écrivez $\\log x = 1 \\cdot \\log x$ avec $v'(x) = 1$ et $u(x) = \\log x$.",
+          "it": "Scrivi $\\log x = 1 \\cdot \\log x$ con $v'(x) = 1$ (dunque $v(x) = x$) e $u(x) = \\log x$ ($u'(x) = 1/x$)."
+        }
+      ],
+      "solution": {
+        "de": "Mit $u(x) = \\log x$ und $v'(x) = 1$ liefert **Prop. 8.12**: $$\\int_1^e 1 \\cdot \\log x\\,dx = \\Big[x \\log x\\Big]_1^e - \\int_1^e x \\cdot \\frac{1}{x}\\,dx = (e \\cdot 1 - 1 \\cdot 0) - (e - 1) = 1.\\;\\square$$",
+        "en": "Taking $u(x) = \\log x$ and $v'(x) = 1$, **Prop. 8.12** gives $\\int_1^e \\log x\\,dx = [x \\log x]_1^e - \\int_1^e 1\\,dx = e - (e - 1) = 1$. $\\square$",
+        "fr": "Avec $u(x) = \\log x$ et $v'(x) = 1$, la **Prop. 8.12** donne $[x\\log x]_1^e - \\int_1^e 1\\,dx = e - (e - 1) = 1$. $\\square$",
+        "it": "Con $u(x) = \\log x$ e $v'(x) = 1$, la **Prop. 8.12** fornisce: $$\\int_1^e 1 \\cdot \\log x\\,dx = \\Big[x \\log x\\Big]_1^e - \\int_1^e x \\cdot \\frac{1}{x}\\,dx = (e \\cdot 1 - 1 \\cdot 0) - (e - 1) = 1.\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.SpecialFunctions.Log.Deriv\n\n/-- Analysis 1 Exercise `ana_ex_8_3`:\n    `∫_1^e log(x) dx = 1`. -/\ntheorem ana_ex_8_3 :\n    (∫ x in (1 : ℝ)..Real.exp 1, Real.log x) = 1 := by\n  have he : (1 : ℝ) ≤ Real.exp 1 := by\n    linarith [Real.add_one_le_exp (1 : ℝ)]\n  have hpos : ∀ x ∈ Set.uIcc (1 : ℝ) (Real.exp 1), (0 : ℝ) < x := by\n    intro x hx\n    rw [Set.uIcc_of_le he] at hx\n    linarith [hx.1]\n  let F : ℝ → ℝ := fun x => x * Real.log x - x\n  have hderiv : ∀ x ∈ Set.uIcc (1 : ℝ) (Real.exp 1), HasDerivAt F (Real.log x) x := by\n    intro x hx\n    have hx0 : x ≠ 0 := ne_of_gt (hpos x hx)\n    have h1 : HasDerivAt (fun t : ℝ => t * Real.log t) (1 * Real.log x + x * x⁻¹) x :=\n      (hasDerivAt_id x).mul (Real.hasDerivAt_log hx0)\n    have h2 : HasDerivAt (fun t : ℝ => t) 1 x := hasDerivAt_id x\n    convert h1.sub h2 using 1\n    field_simp [hx0]\n  have hint : IntervalIntegrable Real.log MeasureTheory.volume 1 (Real.exp 1) := by\n    apply ContinuousOn.intervalIntegrable\n    intro x hx\n    exact (Real.continuousAt_log (ne_of_gt (hpos x hx))).continuousWithinAt\n  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]\n  simp [F, Real.log_exp, Real.log_one]",
+        "verifiedAt": "2026-11-24T23:58:18Z"
+      }
+    },
+    {
+      "id": "ana_ex_8_4",
+      "stageId": "ana_stage_8",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_8_14",
+        "ana_thm_8_16",
+        "ana_thm_8_11"
+      ],
+      "title": {
+        "de": "Integralkriterium für $\\sum \\frac{1}{n (\\log n)^\\alpha}$",
+        "en": "Integral Test for $\\sum \\frac{1}{n (\\log n)^\\alpha}$",
+        "fr": "Critère intégral pour $\\sum \\frac{1}{n (\\log n)^\\alpha}$",
+        "it": "Criterio integrale per $\\sum \\frac{1}{n (\\log n)^\\alpha}$"
+      },
+      "prompt": {
+        "de": "Bestimme alle $\\alpha > 0$, für welche die Reihe $$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\log n)^\\alpha}$$ konvergiert.",
+        "en": "Determine all $\\alpha > 0$ for which the series $$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\log n)^\\alpha}$$ converges.",
+        "fr": "Déterminer tous les $\\alpha > 0$ tels que la série $$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\log n)^\\alpha}$$ converge.",
+        "it": "Determina tutti gli $\\alpha > 0$ per i quali la serie $$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\log n)^\\alpha}$$ converge."
+      },
+      "hints": [
+        {
+          "de": "Die Funktion $f(x) = \\frac{1}{x (\\log x)^\\alpha}$ ist positiv und monoton fallend auf $[2; \\infty)$. Wende Prop. 8.16 und die Substitution $t = \\log x$ (Satz 8.11) an.",
+          "en": "$f(x) = \\frac{1}{x(\\log x)^\\alpha}$ is positive and decreasing on $[2; \\infty)$. Apply Prop. 8.16 and substitute $t = \\log x$ (Thm. 8.11).",
+          "fr": "$f(x) = \\frac{1}{x(\\log x)^\\alpha}$ est positive et décroissante sur $[2; \\infty)$. Appliquez la Prop. 8.16 puis le changement $t = \\log x$.",
+          "it": "La funzione $f(x) = \\frac{1}{x (\\log x)^\\alpha}$ è positiva e monotona decrescente su $[2; \\infty)$. Applica la Prop. 8.16 e la sostituzione $t = \\log x$ (Teorema 8.11)."
+        }
+      ],
+      "solution": {
+        "de": "Da $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ auf $[2; \\infty)$ positiv, stetig und monoton fallend ist, konvergiert die Reihe nach dem **Integralkriterium (Prop. 8.16)** genau dann, wenn $\\int_2^{\\infty} \\frac{dx}{x(\\log x)^\\alpha}$ existiert. Mit der **Substitution (Satz 8.11)** $t = \\log x$, $dt = \\frac{dx}{x}$ gilt $$\\int_2^R \\frac{dx}{x(\\log x)^\\alpha} = \\int_{\\log 2}^{\\log R} \\frac{dt}{t^\\alpha}.$$ Für $\\alpha = 1$ ergibt dies $\\log(\\log R) - \\log(\\log 2) \\to +\\infty$ (Divergenz). Für $\\alpha \\ne 1$ ergibt dies $\\frac{(\\log R)^{1-\\alpha} - (\\log 2)^{1-\\alpha}}{1-\\alpha}$, was genau für **$\\alpha > 1$** einen endlichen Grenzwert für $R \\to \\infty$ besitzt. $\\square$",
+        "en": "Since $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ is positive, continuous, and decreasing on $[2; \\infty)$, **Prop. 8.16 (Integral Test)** reduces convergence to $\\int_2^{\\infty} \\frac{dx}{x(\\log x)^\\alpha}$. Substituting $t = \\log x$ (**Thm. 8.11**) yields $\\int_{\\log 2}^{\\log R} t^{-\\alpha}\\,dt$, which converges as $R \\to \\infty$ if and only if **$\\alpha > 1$**. $\\square$",
+        "fr": "Par le **critère intégral (Prop. 8.16)** et le changement de variable $t = \\log x$ (**Thm. 8.11**), la série a même nature que $\\int_{\\log 2}^{+\\infty} t^{-\\alpha}\\,dt$, qui converge si et seulement si **$\\alpha > 1$**. $\\square$",
+        "it": "Poiché $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ è positiva, continua e monotona decrescente su $[2; \\infty)$, per il **criterio integrale (Prop. 8.16)** la serie converge se e solo se esiste $\\int_2^{\\infty} \\frac{dx}{x(\\log x)^\\alpha}$. Con la **sostituzione (Teorema 8.11)** $t = \\log x$, $dt = \\frac{dx}{x}$, si ha $$\\int_2^R \\frac{dx}{x(\\log x)^\\alpha} = \\int_{\\log 2}^{\\log R} \\frac{dt}{t^\\alpha}.$$ Per $\\alpha = 1$ questo dà $\\log(\\log R) - \\log(\\log 2) \\to +\\infty$ (divergenza). Per $\\alpha \\ne 1$ questo dà $\\frac{(\\log R)^{1-\\alpha} - (\\log 2)^{1-\\alpha}}{1-\\alpha}$, che ammette limite finito per $R \\to \\infty$ se e solo se **$\\alpha > 1$**. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.PSeries\nimport Mathlib.Analysis.SpecialFunctions.Log.Basic\n\n/-- Analysis 1 Exercise `ana_ex_8_4`:\n    For `α > 0`, the series `∑_{n=2}^∞ 1 / (n (log n)^α)` converges iff `α > 1`. -/\ntheorem ana_ex_8_4 :\n    ∀ α : ℝ, 0 < α →\n      (Summable (fun n : ℕ => 1 / (((n + 2 : ℕ) : ℝ) * (Real.log (n + 2 : ℕ)) ^ α)) ↔ 1 < α) := by\n  intro α hα\n  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)\n  let g : ℕ → ℝ := fun n =>\n    if n < 2 then 1 / (2 * (Real.log 2) ^ α)\n    else 1 / ((n : ℝ) * (Real.log n) ^ α)\n  have hshift :\n      Summable (fun n : ℕ => 1 / (((n + 2 : ℕ) : ℝ) * (Real.log (n + 2 : ℕ)) ^ α)) ↔\n        Summable g := by\n    rw [← summable_nat_add_iff (f := g) 2]\n    refine summable_congr (fun n => ?_)\n    have hge : ¬ (n + 2 < 2) := by omega\n    simp only [g, if_neg hge]\n  have hg_nonneg : ∀ n : ℕ, 0 ≤ g n := by\n    intro n\n    simp only [g]\n    split_ifs with h\n    · positivity\n    · have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 2 ≤ n by omega)\n      have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos (by linarith)\n      positivity\n  have hg_anti : Antitone g := by\n    intro m n hmn\n    simp only [g]\n    split_ifs with hn hm hm\n    · exact le_rfl\n    · omega\n    · have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 2 ≤ n by omega)\n      have hlog_le : Real.log 2 ≤ Real.log (n : ℝ) :=\n        Real.log_le_log (by norm_num) hn2\n      have hrpow : (Real.log 2) ^ α ≤ (Real.log (n : ℝ)) ^ α :=\n        Real.rpow_le_rpow (le_of_lt hlog2_pos) hlog_le (le_of_lt hα)\n      have hden_pos : 0 < 2 * (Real.log 2) ^ α := by positivity\n      have hden_le : 2 * (Real.log 2) ^ α ≤ (n : ℝ) * (Real.log (n : ℝ)) ^ α :=\n        mul_le_mul hn2 hrpow (by positivity) (by linarith)\n      exact one_div_le_one_div_of_le hden_pos hden_le\n    · have hm2 : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (show 2 ≤ m by omega)\n      have hmnR : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hmn\n      have hlogm_pos : 0 < Real.log (m : ℝ) := Real.log_pos (by linarith)\n      have hlog_le : Real.log (m : ℝ) ≤ Real.log (n : ℝ) :=\n        Real.log_le_log (by linarith) hmnR\n      have hrpow : (Real.log (m : ℝ)) ^ α ≤ (Real.log (n : ℝ)) ^ α :=\n        Real.rpow_le_rpow (le_of_lt hlogm_pos) hlog_le (le_of_lt hα)\n      have hden_pos : 0 < (m : ℝ) * (Real.log (m : ℝ)) ^ α := by positivity\n      have hden_le : (m : ℝ) * (Real.log (m : ℝ)) ^ α ≤ (n : ℝ) * (Real.log (n : ℝ)) ^ α :=\n        mul_le_mul hmnR hrpow (by positivity) (by linarith)\n      exact one_div_le_one_div_of_le hden_pos hden_le\n  rw [hshift, ← summable_condensed_iff_of_nonneg hg_nonneg (fun _ _ _ h => hg_anti h)]\n  rw [← summable_nat_add_iff 1]\n  have hcond_eq :\n      (fun k : ℕ => (2 : ℝ) ^ (k + 1) * g (2 ^ (k + 1))) =\n        (fun k : ℕ => ((Real.log 2) ^ α)⁻¹ * (1 / (((k + 1 : ℕ) : ℝ) ^ α))) := by\n    funext k\n    have h2k : ¬ (2 ^ (k + 1) < 2) := by\n      have : 2 ≤ 2 ^ (k + 1) := Nat.le_self_pow (Nat.succ_ne_zero k) 2\n      omega\n    simp only [g, if_neg h2k]\n    have hcast : ((2 ^ (k + 1) : ℕ) : ℝ) = (2 : ℝ) ^ (k + 1) := by push_cast; rfl\n    rw [hcast, Real.log_pow]\n    have hmul_rpow : (((k + 1 : ℕ) : ℝ) * Real.log 2) ^ α =\n        ((k + 1 : ℕ) : ℝ) ^ α * (Real.log 2) ^ α :=\n      Real.mul_rpow (by positivity) (le_of_lt hlog2_pos)\n    have h2ne : (2 : ℝ) ^ (k + 1) ≠ 0 := by positivity\n    rw [show ((k + 1 : ℕ) : ℝ) * Real.log 2 = (↑(k + 1) : ℝ) * Real.log 2 by rfl]\n    rw [hmul_rpow]\n    field_simp [h2ne]\n    ring\n  rw [hcond_eq]\n  have hc_ne : ((Real.log 2) ^ α)⁻¹ ≠ 0 := by positivity\n  rw [summable_mul_left_iff hc_ne]\n  rw [summable_nat_add_iff (f := fun n : ℕ => 1 / (n : ℝ) ^ α) 1]\n  exact Real.summable_one_div_nat_rpow",
+        "verifiedAt": "2026-11-25T00:00:00Z"
+      }
+    },
+    {
+      "id": "ana_ex_8_5",
+      "stageId": "ana_stage_8",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_thm_8_8",
+        "ana_def_riemann",
+        "ana_thm_8_4"
+      ],
+      "title": {
+        "de": "Monotonie des Riemann-Integrals",
+        "en": "Monotonicity of the Riemann Integral",
+        "fr": "Monotonie de l’intégrale de Riemann",
+        "it": "Monotonia dell'integrale di Riemann"
+      },
+      "prompt": {
+        "de": "Seien $a \\le b$ und $f, g : [a; b] \\to \\mathbb{R}$ Riemann-integrierbar mit $f(x) \\le g(x)$ für alle $x \\in [a; b]$. Dann gilt stets $$\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx.$$",
+        "en": "Let $a \\le b$ and let $f, g : [a; b] \\to \\mathbb{R}$ be Riemann integrable with $f(x) \\le g(x)$ for all $x \\in [a; b]$. Then $$\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$$ always holds.",
+        "fr": "Soient $a \\le b$ et $f, g : [a; b] \\to \\mathbb{R}$ Riemann-intégrables telles que $f(x) \\le g(x)$ pour tout $x \\in [a; b]$. Alors $$\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx.$$",
+        "it": "Siano $a \\le b$ e $f, g : [a; b] \\to \\mathbb{R}$ integrabili secondo Riemann con $f(x) \\le g(x)$ per ogni $x \\in [a; b]$. Allora vale sempre $$\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx.$$"
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Vergleiche die Riemann-Summen bzw. Ober- und Untersummen von $f$ und $g$ (Prop. 8.8) oder wende Positivität auf $g - f \\ge 0$ an.",
+          "en": "Compare the Riemann sums (or upper/lower sums) of $f$ and $g$ (Prop. 8.8), or use positivity on $g - f \\ge 0$.",
+          "fr": "Comparez les sommes de Riemann de $f$ et $g$ (Prop. 8.8), ou appliquez la positivité à $g - f \\ge 0$.",
+          "it": "Confronta le somme di Riemann oppure le somme superiori e inferiori di $f$ e $g$ (Prop. 8.8), o applica la positività a $g - f \\ge 0$."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Nach **Prop. 8.8** ist das Riemann-Integral monoton: Für jede Teilung $T$ von $[a; b]$ gilt $g(x) - f(x) \\ge 0$ und $x_j - x_{j-1} \\ge 0$, sodass jede Riemann-Summe von $g - f$ nichtnegativ ist. Im Grenzübergang folgt $\\int_a^b (g(x) - f(x))\\,dx \\ge 0$ und per Linearität $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$.",
+        "en": "**True.** By **Prop. 8.8**, the Riemann integral is monotone: for every partition $T$ of $[a; b]$, $g - f \\ge 0$ gives nonnegative Riemann sums, so $\\int_a^b (g - f) \\ge 0$, hence $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$.",
+        "fr": "**Vrai.** Par la **Prop. 8.8**, l’intégrale est croissante : comme $g - f \\ge 0$ sur $[a; b]$ avec $a \\le b$, toute somme de Riemann de $g - f$ est positive ou nulle, d’où $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$.",
+        "it": "**Vero.** Per la **Prop. 8.8** l'integrale di Riemann è monotono: per ogni partizione $T$ di $[a; b]$ si ha $g(x) - f(x) \\ge 0$ e $x_j - x_{j-1} \\ge 0$, cosicché ogni somma di Riemann di $g - f$ è non negativa. Passando al limite segue $\\int_a^b (g(x) - f(x))\\,dx \\ge 0$ e, per linearità, $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Analysis 1 Exercise `ana_ex_8_5`:\n    Monotonicity of the interval integral: if `a ≤ b`, `f` and `g` are integrable on `[a, b]`,\n    and `f x ≤ g x` for all `x ∈ [a, b]`, then `∫_a^b f(x) dx ≤ ∫_a^b g(x) dx`. -/\ntheorem ana_ex_8_5 :\n    ∀ (a b : ℝ) (f g : ℝ → ℝ), a ≤ b →\n      IntervalIntegrable f MeasureTheory.volume a b →\n      IntervalIntegrable g MeasureTheory.volume a b →\n      (∀ x ∈ Set.Icc a b, f x ≤ g x) →\n      (∫ x in a..b, f x) ≤ ∫ x in a..b, g x := by\n  intro a b f g hab hf hg hle\n  exact intervalIntegral.integral_mono_on hab hf hg hle",
+        "verifiedAt": "2026-11-25T00:36:30Z"
+      }
+    },
+    {
+      "id": "ana_ex_8_6",
+      "stageId": "ana_stage_8",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_ftc",
+        "ana_thm_riem_cont"
+      ],
+      "title": {
+        "de": "Potenzintegral $\\int_0^1 x^n\\,dx$",
+        "en": "Power Integral $\\int_0^1 x^n\\,dx$",
+        "fr": "Intégrale d’une puissance $\\int_0^1 x^n\\,dx$",
+        "it": "Integrale di una potenza $\\int_0^1 x^n\\,dx$"
+      },
+      "prompt": {
+        "de": "Welchen Wert hat für jedes $n \\in \\mathbb{N}$ das bestimmte Integral $$\\int_0^1 x^n\\,dx\\,?$$",
+        "en": "For every $n \\in \\mathbb{N}$, what is the value of the definite integral $$\\int_0^1 x^n\\,dx\\,?$$",
+        "fr": "Pour tout $n \\in \\mathbb{N}$, quelle est la valeur de l’intégrale définie $$\\int_0^1 x^n\\,dx\\,?$$",
+        "it": "Quale valore assume, per ogni $n \\in \\mathbb{N}$, l'integrale definito $$\\int_0^1 x^n\\,dx\\,?$$"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\frac{1}{n + 1}$",
+            "en": "$\\frac{1}{n + 1}$",
+            "fr": "$\\frac{1}{n + 1}$",
+            "it": "$\\frac{1}{n + 1}$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\frac{1}{n}$",
+            "en": "$\\frac{1}{n}$",
+            "fr": "$\\frac{1}{n}$",
+            "it": "$\\frac{1}{n}$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\frac{1}{n + 2}$",
+            "en": "$\\frac{1}{n + 2}$",
+            "fr": "$\\frac{1}{n + 2}$",
+            "it": "$\\frac{1}{n + 2}$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$n + 1$",
+            "en": "$n + 1$",
+            "fr": "$n + 1$",
+            "it": "$n + 1$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Bestimme eine Stammfunktion $G(x)$ von $x^n$ und wende den Hauptsatz der Integralrechnung (Satz 8.10) an. Beachte, dass $0 \\in \\mathbb{N}$.",
+          "en": "Find an antiderivative $G(x)$ of $x^n$ and apply the Fundamental Theorem of Calculus (Thm. 8.10). Remember $0 \\in \\mathbb{N}$.",
+          "fr": "Trouvez une primitive $G(x)$ de $x^n$ et appliquez le théorème fondamental (Thm. 8.10). Rappel : $0 \\in \\mathbb{N}$.",
+          "it": "Determina una primitiva $G(x)$ di $x^n$ e applica il Teorema fondamentale del calcolo integrale (Teorema 8.10). Nota che $0 \\in \\mathbb{N}$."
+        }
+      ],
+      "solution": {
+        "de": "Die Funktion $G(x) := \\frac{x^{n+1}}{n+1}$ ist für jedes $n \\in \\mathbb{N}$ (insbesondere auch für $n = 0$) eine Stammfunktion von $f(x) = x^n$, da $G'(x) = x^n$. Nach dem **Hauptsatz der Integralrechnung (Satz 8.10)** gilt $$\\int_0^1 x^n\\,dx = \\left[\\frac{x^{n+1}}{n+1}\\right]_0^1 = \\frac{1^{n+1} - 0^{n+1}}{n+1} = \\frac{1}{n+1}.$$",
+        "en": "For every $n \\in \\mathbb{N}$ (including $n = 0$), $G(x) = \\frac{x^{n+1}}{n+1}$ satisfies $G'(x) = x^n$. By the **Fundamental Theorem of Calculus (Thm. 8.10)**, $\\int_0^1 x^n\\,dx = G(1) - G(0) = \\frac{1}{n+1}$.",
+        "fr": "Pour tout $n \\in \\mathbb{N}$ (y compris $n = 0$), $G(x) = \\frac{x^{n+1}}{n+1}$ est une primitive de $x^n$. Par le **théorème fondamental (Thm. 8.10)**, $\\int_0^1 x^n\\,dx = G(1) - G(0) = \\frac{1}{n+1}$.",
+        "it": "La funzione $G(x) := \\frac{x^{n+1}}{n+1}$ è, per ogni $n \\in \\mathbb{N}$ (in particolare anche per $n = 0$), una primitiva di $f(x) = x^n$, poiché $G'(x) = x^n$. Per il **Teorema fondamentale del calcolo integrale (Teorema 8.10)** si ha $$\\int_0^1 x^n\\,dx = \\left[\\frac{x^{n+1}}{n+1}\\right]_0^1 = \\frac{1^{n+1} - 0^{n+1}}{n+1} = \\frac{1}{n+1}.$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.Calculus.Deriv.Pow\n\n/-- Analysis 1 Exercise `ana_ex_8_6`:\n    For every `n ∈ ℕ`, `∫_0^1 x^n dx = 1 / (n + 1)`. -/\ntheorem ana_ex_8_6 :\n    ∀ n : ℕ, (∫ x in (0 : ℝ)..(1 : ℝ), x ^ n) = 1 / ((n : ℝ) + 1) := by\n  intro n\n  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) 1,\n      HasDerivAt (fun t : ℝ => t ^ (n + 1) / ((n : ℝ) + 1)) (x ^ n) x := by\n    intro x _\n    have h1 := (hasDerivAt_pow (n + 1) x).div_const ((n : ℝ) + 1)\n    convert h1 using 1\n    have hne : ((n : ℝ) + 1) ≠ 0 := by positivity\n    push_cast\n    field_simp [hne]\n  have hint : IntervalIntegrable (fun x : ℝ => x ^ n) MeasureTheory.volume 0 1 :=\n    (continuous_pow n).intervalIntegrable 0 1\n  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]\n  simp",
+        "verifiedAt": "2026-11-25T00:37:00Z"
+      }
+    },
+    {
+      "id": "ana_ex_8_7",
+      "stageId": "ana_stage_8",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_8_8",
+        "ana_thm_riem_cont",
+        "ana_thm_8_4"
+      ],
+      "title": {
+        "de": "Dreiecksungleichung für Integrale",
+        "en": "Triangle Inequality for Integrals",
+        "fr": "Inégalité triangulaire pour les intégrales",
+        "it": "Disuguaglianza triangolare per gli integrali"
+      },
+      "prompt": {
+        "de": "Sei $f \\in C([a; b])$ mit $a \\le b$. Beweise die Integral-Dreiecksungleichung $$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx.$$",
+        "en": "Let $f \\in C([a; b])$ with $a \\le b$. Prove the triangle inequality for integrals: $$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx.$$",
+        "fr": "Soit $f \\in C([a; b])$ avec $a \\le b$. Démontrer l’inégalité triangulaire pour les intégrales : $$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx.$$",
+        "it": "Sia $f \\in C([a; b])$ con $a \\le b$. Dimostra la disuguaglianza triangolare integrale $$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx.$$"
+      },
+      "hints": [
+        {
+          "de": "Nutze $-|f(x)| \\le f(x) \\le |f(x)|$ für alle $x \\in [a; b]$ zusammen mit der Stetigkeit von $|f|$ (Prop. 8.5) sowie Linearität und Monotonie des Integrals (Prop. 8.8).",
+          "en": "Combine $-|f(x)| \\le f(x) \\le |f(x)|$ on $[a; b]$ with continuity of $|f|$ (Prop. 8.5) and linearity/monotonicity of the integral (Prop. 8.8).",
+          "fr": "Utilisez $-|f(x)| \\le f(x) \\le |f(x)|$ sur $[a; b]$, la continuité de $|f|$ (Prop. 8.5) et la linéarité/monotonie de l’intégrale (Prop. 8.8).",
+          "it": "Usa $-|f(x)| \\le f(x) \\le |f(x)|$ per ogni $x \\in [a; b]$ insieme alla continuità di $|f|$ (Prop. 8.5) nonché alla linearità e alla monotonia dell'integrale (Prop. 8.8)."
+        }
+      ],
+      "solution": {
+        "de": "Da $f$ stetig auf $[a; b]$ ist, ist auch $|f|$ stetig auf $[a; b]$; nach **Prop. 8.5** sind daher sowohl $f$ als auch $|f|$ Riemann-integrierbar auf $[a; b]$. Für alle $x \\in [a; b]$ gilt $$-|f(x)| \\le f(x) \\le |f(x)|.$$ Wegen $a \\le b$ liefert die **Monotonie und Linearität des Integrals (Prop. 8.8)** $$-\\int_a^b |f(x)|\\,dx = \\int_a^b (-|f(x)|)\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx,$$ was genau $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$ bedeutet. $\\square$",
+        "en": "Since $f$ is continuous on $[a; b]$, so is $|f|$, hence both are Riemann integrable (**Prop. 8.5**). From $-|f(x)| \\le f(x) \\le |f(x)|$ on $[a; b]$ and $a \\le b$, **monotonicity and linearity (Prop. 8.8)** yield $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$, i.e., $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$. $\\square$",
+        "fr": "Comme $f$ est continue sur $[a; b]$, $|f|$ l’est aussi, donc $f$ et $|f|$ sont Riemann-intégrables (**Prop. 8.5**). De $-|f(x)| \\le f(x) \\le |f(x)|$ et $a \\le b$, la **monotonie et la linéarité (Prop. 8.8)** donnent $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$, soit $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$. $\\square$",
+        "it": "Poiché $f$ è continua su $[a; b]$, anche $|f|$ è continua su $[a; b]$; per la **Prop. 8.5**, sia $f$ sia $|f|$ sono quindi integrabili secondo Riemann su $[a; b]$. Per ogni $x \\in [a; b]$ vale $$-|f(x)| \\le f(x) \\le |f(x)|.$$ Poiché $a \\le b$, la **monotonia e linearità dell'integrale (Prop. 8.8)** fornisce $$-\\int_a^b |f(x)|\\,dx = \\int_a^b (-|f(x)|)\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx,$$ che significa esattamente $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Analysis 1 Exercise `ana_ex_8_7`:\n    Triangle inequality for integrals: for any continuous `f` on `[a, b]` with `a ≤ b`,\n    `|∫_a^b f(x) dx| ≤ ∫_a^b |f(x)| dx`. -/\ntheorem ana_ex_8_7 :\n    ∀ (a b : ℝ) (f : ℝ → ℝ), a ≤ b → ContinuousOn f (Set.Icc a b) →\n      |∫ x in a..b, f x| ≤ ∫ x in a..b, |f x| := by\n  intro a b f hab hf\n  have hf_int : IntervalIntegrable f MeasureTheory.volume a b :=\n    hf.intervalIntegrable_of_Icc hab\n  have habs_int : IntervalIntegrable (fun x => |f x|) MeasureTheory.volume a b :=\n    (continuous_abs.comp_continuousOn hf).intervalIntegrable_of_Icc hab\n  have h1 : (∫ x in a..b, f x) ≤ ∫ x in a..b, |f x| :=\n    intervalIntegral.integral_mono_on hab hf_int habs_int (fun x _ => le_abs_self (f x))\n  have h2 : -(∫ x in a..b, |f x|) ≤ ∫ x in a..b, f x := by\n    rw [← intervalIntegral.integral_neg]\n    exact intervalIntegral.integral_mono_on hab habs_int.neg hf_int (fun x _ => neg_abs_le (f x))\n  exact abs_le.mpr ⟨h2, h1⟩",
+        "verifiedAt": "2026-11-25T00:37:24Z"
+      }
+    },
+    {
+      "id": "ana_ex_8_8",
+      "stageId": "ana_stage_8",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_riem_cont",
+        "ana_thm_8_8",
+        "ana_thm_8_9"
+      ],
+      "title": {
+        "de": "Integralschranken (Mittelwertabschätzung für Integrale)",
+        "en": "Integral Mean-Value Bounds",
+        "fr": "Encadrement d’une intégrale (inégalités de la moyenne)",
+        "it": "Stime integrali (disuguaglianza della media per integrali)"
+      },
+      "prompt": {
+        "de": "Sei $a \\le b$, sei $f \\in C([a; b])$ und seien $m, M \\in \\mathbb{R}$ mit $m \\le f(x) \\le M$ für alle $x \\in [a; b]$. Beweise die Integralabschätzung $$m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a).$$",
+        "en": "Let $a \\le b$, let $f \\in C([a; b])$, and let $m, M \\in \\mathbb{R}$ satisfy $m \\le f(x) \\le M$ for all $x \\in [a; b]$. Prove the integral mean-value bounds: $$m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a).$$",
+        "fr": "Soient $a \\le b$, $f \\in C([a; b])$ et $m, M \\in \\mathbb{R}$ tels que $m \\le f(x) \\le M$ pour tout $x \\in [a; b]$. Démontrer l’encadrement $$m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a).$$",
+        "it": "Siano $a \\le b$, $f \\in C([a; b])$ e $m, M \\in \\mathbb{R}$ tali che $m \\le f(x) \\le M$ per ogni $x \\in [a; b]$. Dimostra la stima integrale $$m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a).$$"
+      },
+      "hints": [
+        {
+          "de": "Begründe zuerst mithilfe von Prop. 8.5, dass $f$ sowie die konstanten Funktionen $x \\mapsto m$ und $x \\mapsto M$ auf $[a; b]$ Riemann-integrierbar sind, und berechne $\\int_a^b c\\,dx$ für eine Konstante $c \\in \\mathbb{R}$.",
+          "en": "First justify via Prop. 8.5 that $f$ and the constant functions $x \\mapsto m$ and $x \\mapsto M$ are Riemann integrable on $[a; b]$, and recall $\\int_a^b c\\,dx = c(b - a)$.",
+          "fr": "Justifiez d’abord par la Prop. 8.5 que $f$ ainsi que les fonctions constantes $x \\mapsto m$ et $x \\mapsto M$ sont Riemann-intégrables sur $[a; b]$, puis rappelez que $\\int_a^b c\\,dx = c(b - a)$.",
+          "it": "Giustifica innanzitutto mediante la Prop. 8.5 che $f$ e le funzioni costanti $x \\mapsto m$ e $x \\mapsto M$ sono integrabili secondo Riemann su $[a; b]$, e calcola $\\int_a^b c\\,dx$ per una costante $c \\in \\mathbb{R}$."
+        },
+        {
+          "de": "Wende die Monotonie des Riemann-Integrals (Prop. 8.8) wegen $a \\le b$ auf die punktweisen Ungleichungen $m \\le f(x) \\le M$ auf $[a; b]$ an.",
+          "en": "Apply monotonicity of the Riemann integral (Prop. 8.8), using $a \\le b$, to the pointwise inequalities $m \\le f(x) \\le M$ on $[a; b]$.",
+          "fr": "Appliquez la monotonie de l’intégrale (Prop. 8.8), en utilisant $a \\le b$, aux inégalités ponctuelles $m \\le f(x) \\le M$ sur $[a; b]$.",
+          "it": "Applica la monotonia dell'integrale di Riemann (Prop. 8.8), poiché $a \\le b$, alle disuguaglianze puntuali $m \\le f(x) \\le M$ su $[a; b]$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Integrierbarkeit:** Da $f$ auf $[a; b]$ stetig ist, ist $f$ nach **Prop. 8.5** Riemann-integrierbar auf $[a; b]$. Ebenso sind die konstanten Funktionen $g_m(x) := m$ und $g_M(x) := M$ stetig und daher Riemann-integrierbar auf $[a; b]$.\n2. **Integral konstanter Funktionen:** Für jede Konstante $c \\in \\mathbb{R}$ und jede Teilung $T$ von $[a; b]$ sind Ober- und Untersumme gleich $c(b - a)$, sodass $\\int_a^b c\\,dx = c(b - a)$ (**Satz 8.9**).\n3. **Monotonie des Integrals:** Da $a \\le b$ und $m \\le f(x) \\le M$ für alle $x \\in [a; b]$ gilt, liefert die **Monotonie des Integrals (Prop. 8.8)** $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$",
+        "en": "1. **Integrability:** Since $f$ is continuous on $[a; b]$, $f$ is Riemann integrable on $[a; b]$ by **Prop. 8.5**. Likewise, the constant functions $g_m(x) := m$ and $g_M(x) := M$ are continuous and hence Riemann integrable on $[a; b]$.\n2. **Integral of constants:** For any constant $c \\in \\mathbb{R}$, every upper and lower sum over $[a; b]$ equals $c(b - a)$, giving $\\int_a^b c\\,dx = c(b - a)$ (**Thm. 8.9**).\n3. **Monotonicity:** Since $a \\le b$ and $m \\le f(x) \\le M$ for all $x \\in [a; b]$, **monotonicity of the integral (Prop. 8.8)** yields $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$",
+        "fr": "1. **Intégrabilité :** Comme $f$ est continue sur $[a; b]$, elle est Riemann-intégrable (**Prop. 8.5**). Les fonctions constantes $g_m(x) := m$ et $g_M(x) := M$ le sont également.\n2. **Intégrale d’une constante :** Pour toute constante $c \\in \\mathbb{R}$, toutes les sommes supérieures et inférieures valent $c(b - a)$, d’où $\\int_a^b c\\,dx = c(b - a)$ (**Thm. 8.9**).\n3. **Monotonie :** Comme $a \\le b$ et $m \\le f(x) \\le M$ sur $[a; b]$, la **monotonie de l’intégrale (Prop. 8.8)** donne $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$",
+        "it": "1. **Integrabilità:** Poiché $f$ è continua su $[a; b]$, per la **Prop. 8.5** $f$ è integrabile secondo Riemann su $[a; b]$. Analogamente, le funzioni costanti $g_m(x) := m$ e $g_M(x) := M$ sono continue e quindi integrabili secondo Riemann su $[a; b]$.\n2. **Integrale di funzioni costanti:** Per ogni costante $c \\in \\mathbb{R}$ e ogni partizione $T$ di $[a; b]$, la somma superiore e la somma inferiore sono uguali a $c(b - a)$, cosicché $\\int_a^b c\\,dx = c(b - a)$ (**Teorema 8.9**).\n3. **Monotonia dell'integrale:** Poiché $a \\le b$ e $m \\le f(x) \\le M$ per ogni $x \\in [a; b]$, la **monotonia dell'integrale (Prop. 8.8)** fornisce $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Analysis 1 Exercise `ana_ex_8_8`:\n    Integral mean-value bounds: if `f` is continuous on `[a, b]` (`a ≤ b`) and\n    `m ≤ f(x) ≤ M` for all `x ∈ [a, b]`, then `m * (b - a) ≤ ∫_a^b f(x) dx ≤ M * (b - a)`. -/\ntheorem ana_ex_8_8 :\n    ∀ (a b m M : ℝ) (f : ℝ → ℝ), a ≤ b →\n      ContinuousOn f (Set.Icc a b) →\n      (∀ x ∈ Set.Icc a b, m ≤ f x ∧ f x ≤ M) →\n      m * (b - a) ≤ (∫ x in a..b, f x) ∧ (∫ x in a..b, f x) ≤ M * (b - a) := by\n  intro a b m M f hab hf hbound\n  have hf_int : IntervalIntegrable f MeasureTheory.volume a b :=\n    hf.intervalIntegrable_of_Icc hab\n  have hm_int : IntervalIntegrable (fun _ : ℝ => m) MeasureTheory.volume a b :=\n    intervalIntegrable_const\n  have hM_int : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume a b :=\n    intervalIntegrable_const\n  constructor\n  · have h1 := intervalIntegral.integral_mono_on hab hm_int hf_int (fun x hx => (hbound x hx).1)\n    rw [intervalIntegral.integral_const, smul_eq_mul] at h1\n    linarith\n  · have h2 := intervalIntegral.integral_mono_on hab hf_int hM_int (fun x hx => (hbound x hx).2)\n    rw [intervalIntegral.integral_const, smul_eq_mul] at h2\n    linarith",
+        "verifiedAt": "2026-11-25T00:53:34Z"
+      }
+    },
+    {
+      "id": "ana_ex_8_9",
+      "stageId": "ana_stage_8",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_ftc",
+        "ana_thm_riem_cont"
+      ],
+      "title": {
+        "de": "Auswertung zweier Standardintegrale mit dem Hauptsatz",
+        "en": "FTC Evaluation Pair: Exponential and Sine Integrals",
+        "fr": "Calcul de deux intégrales usuelles par le théorème fondamental",
+        "it": "Calcolo di due integrali elementari mediante il Teorema fondamentale"
+      },
+      "prompt": {
+        "de": "Beweise mithilfe des Hauptsatzes der Integralrechnung (Satz 8.10) beide Identitäten:\n1. Für alle $x \\in \\mathbb{R}$ gilt $$\\int_0^x e^t\\,dt = e^x - 1.$$\n2. Es gilt $$\\int_0^{\\pi} \\sin t\\,dt = 2.$$",
+        "en": "Using the Fundamental Theorem of Calculus (Thm. 8.10), prove both identities:\n1. For all $x \\in \\mathbb{R}$, $$\\int_0^x e^t\\,dt = e^x - 1.$$\n2. $$\\int_0^{\\pi} \\sin t\\,dt = 2.$$",
+        "fr": "À l’aide du théorème fondamental du calcul intégral (Thm. 8.10), démontrer les deux identités :\n1. Pour tout $x \\in \\mathbb{R}$, $$\\int_0^x e^t\\,dt = e^x - 1.$$\n2. $$\\int_0^{\\pi} \\sin t\\,dt = 2.$$",
+        "it": "Dimostra mediante il Teorema fondamentale del calcolo integrale (Teorema 8.10) entrambe le identità:\n1. Per ogni $x \\in \\mathbb{R}$ vale $$\\int_0^x e^t\\,dt = e^x - 1.$$\n2. Vale $$\\int_0^{\\pi} \\sin t\\,dt = 2.$$"
+      },
+      "hints": [
+        {
+          "de": "Bestimme für beide stetigen Integranden (Prop. 8.5) jeweils eine Stammfunktion $G_1$ bzw. $G_2$ mit $G_1'(t) = e^t$ und $G_2'(t) = \\sin t$.",
+          "en": "For both continuous integrands (Prop. 8.5), find an antiderivative $G_1$ with $G_1'(t) = e^t$ and $G_2$ with $G_2'(t) = \\sin t$.",
+          "fr": "Pour chacun des deux intégrandes continus (Prop. 8.5), trouvez une primitive $G_1$ telle que $G_1'(t) = e^t$ et $G_2$ telle que $G_2'(t) = \\sin t$.",
+          "it": "Determina per entrambe le funzioni integrande continue (Prop. 8.5) una primitiva $G_1$ rispettivamente $G_2$ tale che $G_1'(t) = e^t$ e $G_2'(t) = \\sin t$."
+        },
+        {
+          "de": "Wende Satz 8.10 in der Form $\\int_a^b f(t)\\,dt = G(b) - G(a)$ an; beachte bei (1) für $x < 0$ die Orientierung $\\int_0^x = -\\int_x^0$, und bei (2) die Werte $\\cos(\\pi) = -1$ und $\\cos(0) = 1$.",
+          "en": "Apply Thm. 8.10 as $\\int_a^b f(t)\\,dt = G(b) - G(a)$; in (1) note that for $x < 0$, $\\int_0^x = -\\int_x^0$ yields the same formula, and in (2) use $\\cos(\\pi) = -1$ and $\\cos(0) = 1$.",
+          "fr": "Appliquez le Thm. 8.10 sous la forme $\\int_a^b f(t)\\,dt = G(b) - G(a)$ ; pour (1) si $x < 0$, $\\int_0^x = -\\int_x^0$ donne la même formule, et pour (2) utilisez $\\cos(\\pi) = -1$ et $\\cos(0) = 1$.",
+          "it": "Applica il Teorema 8.10 nella forma $\\int_a^b f(t)\\,dt = G(b) - G(a)$; in (1), per $x < 0$, tieni conto dell'orientamento $\\int_0^x = -\\int_x^0$, e in (2) dei valori $\\cos(\\pi) = -1$ e $\\cos(0) = 1$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Exponentialintegral:** Der Integrand $t \\mapsto e^t$ ist auf $\\mathbb{R}$ stetig (also auf jedem kompakten Intervall Riemann-integrierbar nach **Prop. 8.5**), und $G_1(t) := e^t$ erfüllt $G_1'(t) = e^t$ für alle $t \\in \\mathbb{R}$. Nach dem **Hauptsatz der Integralrechnung (Satz 8.10)** (für $x < 0$ mittels $\\int_0^x = -\\int_x^0$, für $x = 0$ trivial) gilt für alle $x \\in \\mathbb{R}$: $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - e^0 = e^x - 1.$$\n2. **Sinusintegral:** Der Integrand $t \\mapsto \\sin t$ ist auf $[0; \\pi]$ stetig (**Prop. 8.5**), und $G_2(t) := -\\cos t$ ist eine Stammfunktion wegen $G_2'(t) = -(-\\sin t) = \\sin t$. Nach **Satz 8.10** folgt $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) - (-\\cos(0)) = -(-1) + 1 = 2.\\;\\square$$",
+        "en": "1. **Exponential integral:** The integrand $t \\mapsto e^t$ is continuous on $\\mathbb{R}$ (hence Riemann integrable on every compact interval by **Prop. 8.5**), and $G_1(t) := e^t$ satisfies $G_1'(t) = e^t$ on $\\mathbb{R}$. By the **Fundamental Theorem of Calculus (Thm. 8.10)** (using $\\int_0^x = -\\int_x^0$ when $x < 0$, and trivial for $x = 0$), for every $x \\in \\mathbb{R}$: $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - e^0 = e^x - 1.$$\n2. **Sine integral:** The integrand $t \\mapsto \\sin t$ is continuous on $[0; \\pi]$ (**Prop. 8.5**), and $G_2(t) := -\\cos t$ satisfies $G_2'(t) = \\sin t$. By **Thm. 8.10**, $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) + \\cos(0) = -(-1) + 1 = 2.\\;\\square$$",
+        "fr": "1. **Intégrale de l’exponentielle :** La fonction $t \\mapsto e^t$ est continue sur $\\mathbb{R}$ (**Prop. 8.5**) et admet pour primitive $G_1(t) := e^t$. Par le **théorème fondamental (Thm. 8.10)** (avec $\\int_0^x = -\\int_x^0$ si $x < 0$), pour tout $x \\in \\mathbb{R}$ : $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - 1.$$\n2. **Intégrale du sinus :** La fonction $t \\mapsto \\sin t$ est continue sur $[0; \\pi]$ (**Prop. 8.5**) et admet pour primitive $G_2(t) := -\\cos t$. Par le **Thm. 8.10**, $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) + \\cos(0) = 1 + 1 = 2.\\;\\square$$",
+        "it": "1. **Integrale esponenziale:** La funzione integranda $t \\mapsto e^t$ è continua su $\\mathbb{R}$ (quindi integrabile secondo Riemann su ogni intervallo compatto per la **Prop. 8.5**), e $G_1(t) := e^t$ soddisfa $G_1'(t) = e^t$ per ogni $t \\in \\mathbb{R}$. Per il **Teorema fondamentale del calcolo integrale (Teorema 8.10)** (per $x < 0$ tramite $\\int_0^x = -\\int_x^0$, per $x = 0$ banale) vale per ogni $x \\in \\mathbb{R}$: $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - e^0 = e^x - 1.$$\n2. **Integrale del seno:** La funzione integranda $t \\mapsto \\sin t$ è continua su $[0; \\pi]$ (**Prop. 8.5**), e $G_2(t) := -\\cos t$ è una primitiva poiché $G_2'(t) = -(-\\sin t) = \\sin t$. Dal **Teorema 8.10** segue $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) - (-\\cos(0)) = -(-1) + 1 = 2.\\;\\square$$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.SpecialFunctions.ExpDeriv\nimport Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv\n\n/-- Analysis 1 Exercise `ana_ex_8_9`:\n    FTC evaluation pair:\n    (1) `∫_0^x exp(t) dt = exp(x) - 1` for all `x ∈ ℝ`, and\n    (2) `∫_0^π sin(t) dt = 2`. -/\ntheorem ana_ex_8_9 :\n    (∀ x : ℝ, (∫ t in (0 : ℝ)..x, Real.exp t) = Real.exp x - 1) ∧\n    (∫ t in (0 : ℝ)..Real.pi, Real.sin t) = 2 := by\n  constructor\n  · intro x\n    have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) x, HasDerivAt Real.exp (Real.exp t) t :=\n      fun t _ => Real.hasDerivAt_exp t\n    have hint : IntervalIntegrable Real.exp MeasureTheory.volume 0 x :=\n      Real.continuous_exp.intervalIntegrable 0 x\n    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint, Real.exp_zero]\n  · have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) Real.pi,\n        HasDerivAt (fun u : ℝ => -Real.cos u) (Real.sin t) t := by\n      intro t _\n      simpa using (Real.hasDerivAt_cos t).neg\n    have hint : IntervalIntegrable Real.sin MeasureTheory.volume 0 Real.pi :=\n      Real.continuous_sin.intervalIntegrable 0 Real.pi\n    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]\n    rw [Real.cos_pi, Real.cos_zero]\n    norm_num",
+        "verifiedAt": "2026-11-25T00:54:04Z"
+      }
+    },
+    {
+      "id": "ana_gp_8_1",
+      "stageId": "ana_stage_8",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_8_8",
+        "ana_thm_8_9"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Integralschranken $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$",
+        "en": "Guided Proof: Integral Bounds $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$",
+        "fr": "Preuve guidée : Encadrement $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$",
+        "it": "Dimostrazione guidata: Stime integrali $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$"
+      },
+      "prompt": {
+        "de": "Sei $f : [a; b] \\to \\mathbb{R}$ Riemann-integrierbar ($a < b$) mit $m \\le f(x) \\le M$ für alle $x \\in [a; b]$. Beweise $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+        "en": "Let $f : [a; b] \\to \\mathbb{R}$ be Riemann integrable ($a < b$) with $m \\le f(x) \\le M$ on $[a; b]$. Prove $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+        "fr": "Soit $f : [a; b] \\to \\mathbb{R}$ Riemann-intégrable ($a < b$) telle que $m \\le f(x) \\le M$. Montrez $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+        "it": "Sia $f : [a; b] \\to \\mathbb{R}$ integrabile secondo Riemann ($a < b$) con $m \\le f(x) \\le M$ per ogni $x \\in [a; b]$. Dimostra che $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Baustein zur Monotonie des Riemann-Integrals.",
+            "en": "Select the building block for monotonicity of the Riemann integral.",
+            "fr": "Sélectionnez la propriété de monotonie de l'intégrale de Riemann.",
+            "it": "Seleziona il passo relativo alla monotonia dell'integrale di Riemann."
+          },
+          "poolCardIds": [
+            "ana_thm_8_8",
+            "ana_thm_8_11",
+            "ana_thm_8_12",
+            "ana_thm_8_16"
+          ],
+          "requiredCardIds": [
+            "ana_thm_8_8"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze die Monotonie des Riemann-Integrals.",
+            "en": "Use monotonicity of the Riemann integral.",
+            "fr": "Utilisons la monotonie de l'intégrale de Riemann.",
+            "it": "Utilizza la monotonia dell'integrale di Riemann."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Wende Monotonie auf die konstanten Vergleichsfunktionen $m$ und $M$ an.",
+            "en": "Apply monotonicity to the constant bounding functions $m$ and $M$.",
+            "fr": "Appliquez la monotonie aux fonctions constantes $m$ et $M$.",
+            "it": "Applica la monotonia alle funzioni costanti di confronto $m$ e $M$."
+          },
+          "template": {
+            "de": "Aus $m \\le f(x) \\le M$ auf $[a; b]$ folgt $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, und $\\int_a^b c\\,dx =$ {{b1}}.",
+            "en": "From $m \\le f(x) \\le M$ on $[a; b]$, $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, where $\\int_a^b c\\,dx =$ {{b1}}.",
+            "fr": "De $m \\le f(x) \\le M$ on tire $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, avec $\\int_a^b c\\,dx =$ {{b1}}.",
+            "it": "Da $m \\le f(x) \\le M$ su $[a; b]$ segue $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, e $\\int_a^b c\\,dx =$ {{b1}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_cba"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_cba",
+              "label": {
+                "de": "$c(b - a)$",
+                "en": "$c(b - a)$",
+                "fr": "$c(b - a)$",
+                "it": "$c(b - a)$"
+              }
+            },
+            {
+              "id": "t_c",
+              "label": {
+                "de": "$c$",
+                "en": "$c$",
+                "fr": "$c$",
+                "it": "$c$"
+              }
+            },
+            {
+              "id": "t_cb",
+              "label": {
+                "de": "$c(b + a)$",
+                "en": "$c(b + a)$",
+                "fr": "$c(b + a)$",
+                "it": "$c(b + a)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Monotonie liefert $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, und für Konstanten gilt $\\int_a^b c\\,dx = c(b - a)$.",
+            "en": "Monotonicity gives $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, with $\\int_a^b c\\,dx = c(b - a)$.",
+            "fr": "La monotonie donne $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, avec $\\int_a^b c\\,dx = c(b - a)$.",
+            "it": "La monotonia fornisce $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, e per le costanti vale $\\int_a^b c\\,dx = c(b - a)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Welcher Schluss vollendet den Beweis?",
+            "en": "Which conclusion finishes the proof?",
+            "fr": "Quelle conclusion termine la preuve ?",
+            "it": "Quale conclusione completa la dimostrazione?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Einsetzen von $c = m$ und $c = M$ ergibt unmittelbar $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+                "en": "Substituting $c = m$ and $c = M$ yields $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+                "fr": "En remplaçant $c$ par $m$ et $M$, on obtient $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+                "it": "Sostituendo $c = m$ e $c = M$ si ottiene immediatamente $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Es folgt sogar $\\int_a^b f(x)\\,dx = \\frac{m+M}{2}(b-a)$.",
+                "en": "In fact $\\int_a^b f(x)\\,dx = \\frac{m+M}{2}(b-a)$.",
+                "fr": "On a même $\\int_a^b f(x)\\,dx = \\frac{m+M}{2}(b-a)$.",
+                "it": "Segue addirittura che $\\int_a^b f(x)\\,dx = \\frac{m+M}{2}(b-a)$."
+              },
+              "feedback": {
+                "de": "Nein — das gilt nicht allgemein (und selbst bei affinen Funktionen nur dann, wenn $m$ und $M$ das exakte Minimum bzw. Maximum sind)!",
+                "en": "No — that does not hold in general (and even for affine functions only when $m$ and $M$ are the exact minimum and maximum)!",
+                "fr": "Non — cela ne vaut pas en général (et même pour une fonction affine, uniquement si $m$ et $M$ sont exactement le minimum et le maximum) !",
+                "it": "No — ciò non vale in generale (e persino per le funzioni affini solo quando $m$ e $M$ sono esattamente il minimo e il massimo)!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Folglich gilt $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$.",
+            "en": "Consequently, $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$.",
+            "fr": "Par conséquent, $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$.",
+            "it": "Di conseguenza vale $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Integriere die Konstanten $m$ und $M$ über $[a; b]$.",
+          "en": "Integrate the constants $m$ and $M$ over $[a; b]$.",
+          "fr": "Intégrez les constantes $m$ et $M$ sur $[a; b]$.",
+          "it": "Integra le costanti $m$ e $M$ su $[a; b]$."
+        }
+      ],
+      "solution": {
+        "de": "Monotonie angewandt auf $m \\le f \\le M$ liefert $m(b-a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b-a)$.",
+        "en": "Monotonicity on $m \\le f \\le M$ gives $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+        "fr": "La monotonie sur $m \\le f \\le M$ donne $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+        "it": "La monotonia applicata a $m \\le f \\le M$ fornisce $m(b-a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b-a)$."
+      }
+    },
+    {
+      "id": "ana_gp_8_2",
+      "stageId": "ana_stage_8",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_8_8",
+        "ana_def_riemann"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Dreiecksungleichung $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$",
+        "en": "Guided Proof: Integral Triangle Inequality $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$",
+        "fr": "Preuve guidée : Inégalité triangulaire $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$",
+        "it": "Dimostrazione guidata: Disuguaglianza triangolare $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$"
+      },
+      "prompt": {
+        "de": "Sei $f : [a; b] \\to \\mathbb{R}$ ($a < b$) Riemann-integrierbar (mit $|f|$ ebenfalls integrierbar). Beweise $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+        "en": "Let $f : [a; b] \\to \\mathbb{R}$ ($a < b$) be Riemann integrable (with $|f|$ also integrable). Prove $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+        "fr": "Soit $f : [a; b] \\to \\mathbb{R}$ ($a < b$) Riemann-intégrable (ainsi que $|f|$). Démontrez $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+        "it": "Sia $f : [a; b] \\to \\mathbb{R}$ ($a < b$) integrabile secondo Riemann (con $|f|$ anch'essa integrabile). Dimostra che $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die Integraleigenschaften, die wir zum Integrieren einer Doppelungleichung brauchen.",
+            "en": "Select the integral properties needed to integrate a two-sided inequality.",
+            "fr": "Sélectionnez les propriétés de l'intégrale nécessaires pour intégrer un encadrement.",
+            "it": "Seleziona le proprietà dell'integrale necessarie per integrare una doppia disuguaglianza."
+          },
+          "poolCardIds": [
+            "ana_thm_8_8",
+            "ana_thm_ftc",
+            "ana_thm_lim_int",
+            "ana_thm_8_12"
+          ],
+          "requiredCardIds": [
+            "ana_thm_8_8"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze Linearität und Monotonie des Riemann-Integrals.",
+            "en": "Use linearity and monotonicity of the Riemann integral.",
+            "fr": "Utilisons la linéarité et la monotonie de l'intégrale.",
+            "it": "Utilizza la linearità e la monotonia dell'integrale di Riemann."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Schreibe die punktweise Schranke für $f(x)$ durch $|f(x)|$ auf.",
+            "en": "Write the pointwise two-sided bound on $f(x)$ in terms of $|f(x)|$.",
+            "fr": "Écrivez l'encadrement ponctuel de $f(x)$ par $|f(x)|$.",
+            "it": "Scrivi la stima puntuale per $f(x)$ mediante $|f(x)|$."
+          },
+          "template": {
+            "de": "Für jedes $x \\in [a; b]$ gilt {{b1}} $\\le f(x) \\le$ {{b2}}.",
+            "en": "For every $x \\in [a; b]$, {{b1}} $\\le f(x) \\le$ {{b2}}.",
+            "fr": "Pour tout $x \\in [a; b]$, {{b1}} $\\le f(x) \\le$ {{b2}}.",
+            "it": "Per ogni $x \\in [a; b]$ vale {{b1}} $\\le f(x) \\le$ {{b2}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_neg"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_pos"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_neg",
+              "label": {
+                "de": "$-|f(x)|$",
+                "en": "$-|f(x)|$",
+                "fr": "$-|f(x)|$",
+                "it": "$-|f(x)|$"
+              }
+            },
+            {
+              "id": "t_pos",
+              "label": {
+                "de": "$|f(x)|$",
+                "en": "$|f(x)|$",
+                "fr": "$|f(x)|$",
+                "it": "$|f(x)|$"
+              }
+            },
+            {
+              "id": "t_zero",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Für alle $x \\in [a; b]$ gilt $-|f(x)| \\le f(x) \\le |f(x)|$.",
+            "en": "For all $x \\in [a; b]$, $-|f(x)| \\le f(x) \\le |f(x)|$.",
+            "fr": "Pour tout $x \\in [a; b]$, $-|f(x)| \\le f(x) \\le |f(x)|$.",
+            "it": "Per ogni $x \\in [a; b]$ vale $-|f(x)| \\le f(x) \\le |f(x)|$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "adapt_step",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Integriere alle drei Seiten über $[a; b]$ und nutze Linearität, um das Minuszeichen aus dem Integral zu ziehen.",
+            "en": "Integrate all three sides over $[a; b]$ and use linearity to pull out the minus sign.",
+            "fr": "Intégrez les trois membres sur $[a; b]$ et sortez le signe moins par linéarité.",
+            "it": "Integra tutti e tre i membri su $[a; b]$ e usa la linearità per portare il segno meno fuori dall'integrale."
+          },
+          "checklist": [
+            {
+              "de": "Du erhältst $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$.",
+              "en": "You obtain $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$.",
+              "fr": "Vous obtenez $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$.",
+              "it": "Ottieni $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Monotonie und Linearität liefern $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$.",
+            "en": "Monotonicity and linearity give $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$.",
+            "fr": "Par monotonie et linéarité, $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$.",
+            "it": "La monotonia e la linearità forniscono $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          }
+        },
+        {
+          "id": "s4",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie fasst du diese Doppelungleichung zusammen?",
+            "en": "How do you combine this two-sided inequality?",
+            "fr": "Comment résumer ce double encadrement ?",
+            "it": "Come riassumi questa doppia disuguaglianza?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Da $-R \\le I \\le R \\iff |I| \\le R$, folgt $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+                "en": "Since $-R \\le I \\le R \\iff |I| \\le R$, we conclude $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+                "fr": "Comme $-R \\le I \\le R \\iff |I| \\le R$, on conclut $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+                "it": "Poiché $-R \\le I \\le R \\iff |I| \\le R$, segue $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Nur wenn $f(x) \\ge 0$ gilt, darf man den Betrag aussen setzen.",
+                "en": "Only when $f(x) \\ge 0$ may we put the absolute value outside.",
+                "fr": "Seulement si $f(x) \\ge 0$.",
+                "it": "Solo se vale $f(x) \\ge 0$ si può mettere il valore assoluto all'esterno."
+              },
+              "feedback": {
+                "de": "Nein — gerade für beliebig vorzeichenwechselnde $f$ ist die Doppelungleichung $-|f| \\le f \\le |f|$ gemacht!",
+                "en": "No — the sandwich $-|f| \\le f \\le |f|$ works for sign-changing $f$!",
+                "fr": "Non — l'encadrement $-|f| \\le f \\le |f|$ fonctionne pour tout $f$ !",
+                "it": "No — la doppia disuguaglianza $-|f| \\le f \\le |f|$ è fatta proprio per funzioni $f$ che cambiano segno arbitrariamente!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Dies ist äquivalent zu $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+            "en": "This is equivalent to $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+            "fr": "Cela équivaut à $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+            "it": "Questo è equivalente a $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Starte mit $-|f(x)| \\le f(x) \\le |f(x)|$ und integriere.",
+          "en": "Start with $-|f(x)| \\le f(x) \\le |f(x)|$ and integrate.",
+          "fr": "Partez de $-|f(x)| \\le f(x) \\le |f(x)|$ puis intégrez.",
+          "it": "Parti da $-|f(x)| \\le f(x) \\le |f(x)|$ e integra."
+        }
+      ],
+      "solution": {
+        "de": "Integrieren von $-|f(x)| \\le f(x) \\le |f(x)|$ ergibt $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, also $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$.",
+        "en": "Integrating $-|f(x)| \\le f(x) \\le |f(x)|$ yields $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, i.e., $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$.",
+        "fr": "Intégrer $-|f| \\le f \\le |f|$ donne $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, soit $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$.",
+        "it": "Integrando $-|f(x)| \\le f(x) \\le |f(x)|$ si ottiene $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, dunque $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$."
+      }
+    },
+    {
+      "id": "ana_gp_8_3",
+      "stageId": "ana_stage_8",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_8_9",
+        "ana_thm_max",
+        "ana_thm_ivt"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Mittelwertsatz der Integralrechnung",
+        "en": "Guided Proof: Mean Value Theorem for Integrals",
+        "fr": "Démonstration guidée : théorème de la moyenne pour les intégrales",
+        "it": "Dimostrazione guidata: Teorema della media integrale"
+      },
+      "prompt": {
+        "de": "Sei $f : [a; b] \\to \\mathbb{R}$ stetig mit $a < b$. Beweise die Existenz von $\\xi \\in [a; b]$ mit $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+        "en": "Let $f : [a; b] \\to \\mathbb{R}$ be continuous with $a < b$. Prove the existence of $\\xi \\in [a; b]$ such that $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+        "fr": "Soit $f : [a; b] \\to \\mathbb{R}$ continue avec $a < b$. Démontrez l'existence de $\\xi \\in [a; b]$ tel que $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+        "it": "Sia $f : [a; b] \\to \\mathbb{R}$ continua con $a < b$. Dimostra l'esistenza di $\\xi \\in [a; b]$ tale che $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Stetigkeitssätze auf $[a; b]$, die Minimum/Maximum liefern und den Mittelwert treffen.",
+            "en": "Choose the two continuity theorems on $[a; b]$ that yield the minimum/maximum and hit the mean value.",
+            "fr": "Choisissez les deux théorèmes de continuité sur $[a; b]$ qui fournissent le minimum/maximum et atteignent la valeur moyenne.",
+            "it": "Scegli i due teoremi sulla continuità su $[a; b]$ che forniscono minimo/massimo e raggiungono il valore medio."
+          },
+          "poolCardIds": [
+            "ana_thm_max",
+            "ana_thm_ivt",
+            "ana_thm_8_12",
+            "ana_thm_8_16"
+          ],
+          "requiredCardIds": [
+            "ana_thm_max",
+            "ana_thm_ivt"
+          ],
+          "canonicalProofLine": {
+            "de": "Nach dem Satz vom Maximum nimmt $f$ auf $[a; b]$ sein Minimum $m$ und Maximum $M$ an; später wenden wir den Zwischenwertsatz an.",
+            "en": "By the Extreme Value Theorem, $f$ attains its minimum $m$ and maximum $M$ on $[a; b]$; later we apply the Intermediate Value Theorem.",
+            "fr": "D'après le théorème des bornes atteintes, $f$ atteint son minimum $m$ et son maximum $M$ sur $[a; b]$ ; nous appliquerons ensuite le théorème des valeurs intermédiaires.",
+            "it": "Per il Teorema di Weierstrass, $f$ assume su $[a; b]$ il suo minimo $m$ e il suo massimo $M$; in seguito applichiamo il Teorema dei valori intermedi."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Schätze das Integral durch $m$ und $M$ ab und dividiere durch $b - a > 0$.",
+            "en": "Bound the integral using $m$ and $M$ and divide by $b - a > 0$.",
+            "fr": "Encadrez l'intégrale par $m$ et $M$ et divisez par $b - a > 0$.",
+            "it": "Stima l'integrale mediante $m$ e $M$ e dividi per $b - a > 0$."
+          },
+          "template": {
+            "de": "Aus $m \\le f(x) \\le M$ auf $[a; b]$ folgt mittels Monotonie des Integrals: {{b1}} $\\le \\int_a^b f(x)\\,dx \\le$ {{b2}}, also $m \\le \\frac{1}{b-a} \\int_a^b f(x)\\,dx \\le M$.",
+            "en": "From $m \\le f(x) \\le M$ on $[a; b]$, monotonicity of the integral gives: {{b1}} $\\le \\int_a^b f(x)\\,dx \\le$ {{b2}}, hence $m \\le \\frac{1}{b-a} \\int_a^b f(x)\\,dx \\le M$.",
+            "fr": "De $m \\le f(x) \\le M$ sur $[a; b]$, la croissance de l'intégrale entraîne : {{b1}} $\\le \\int_a^b f(x)\\,dx \\le$ {{b2}}, donc $m \\le \\frac{1}{b-a} \\int_a^b f(x)\\,dx \\le M$.",
+            "it": "Da $m \\le f(x) \\le M$ su $[a; b]$ segue, per la monotonia dell'integrale: {{b1}} $\\le \\int_a^b f(x)\\,dx \\le$ {{b2}}, quindi $m \\le \\frac{1}{b-a} \\int_a^b f(x)\\,dx \\le M$."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$m(b - a)$",
+                "en": "$m(b - a)$",
+                "fr": "$m(b - a)$",
+                "it": "$m(b - a)$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$M(b - a)$",
+                "en": "$M(b - a)$",
+                "fr": "$M(b - a)$",
+                "it": "$M(b - a)$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$m$",
+                "en": "$m$",
+                "fr": "$m$",
+                "it": "$m$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$M$",
+                "en": "$M$",
+                "fr": "$M$",
+                "it": "$M$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Monotonie des Integrals liefert $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, also $m \\le \\mu \\le M$ für $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.",
+            "en": "Monotonicity of the integral yields $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, hence $m \\le \\mu \\le M$ for $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.",
+            "fr": "La croissance de l'intégrale donne $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, donc $m \\le \\mu \\le M$ pour $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.",
+            "it": "La monotonia dell'integrale fornisce $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, quindi $m \\le \\mu \\le M$ per $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie liefert der Zwischenwertsatz schliesslich $\\xi \\in [a; b]$?",
+            "en": "How does the Intermediate Value Theorem finally yield $\\xi \\in [a; b]$?",
+            "fr": "Comment le théorème des valeurs intermédiaires fournit-il finalement $\\xi \\in [a; b]$ ?",
+            "it": "Come fornisce infine il Teorema dei valori intermedi un punto $\\xi \\in [a; b]$?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Da $m = f(x_{\\min})$ und $M = f(x_{\\max})$ von $f$ angenommen werden und $m \\le \\mu \\le M$, liefert der ZWS ein $\\xi$ zwischen $x_{\\min}$ und $x_{\\max}$ mit $f(\\xi) = \\mu$.",
+                "en": "Since $m = f(x_{\\min})$ and $M = f(x_{\\max})$ are attained by $f$ and $m \\le \\mu \\le M$, the IVT yields a $\\xi$ between $x_{\\min}$ and $x_{\\max}$ with $f(\\xi) = \\mu$.",
+                "fr": "Comme $m = f(x_{\\min})$ et $M = f(x_{\\max})$ sont atteints par $f$ et $m \\le \\mu \\le M$, le TVI fournit un $\\xi$ compris entre $x_{\\min}$ et $x_{\\max}$ tel que $f(\\xi) = \\mu$.",
+                "it": "Poiché $m = f(x_{\\min})$ e $M = f(x_{\\max})$ sono assunti da $f$ e $m \\le \\mu \\le M$, il Teorema dei valori intermedi fornisce un $\\xi$ compreso tra $x_{\\min}$ e $x_{\\max}$ tale che $f(\\xi) = \\mu$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Weil $\\mu = f(a)$ immer gilt.",
+                "en": "Because $\\mu = f(a)$ always holds.",
+                "fr": "Parce que $\\mu = f(a)$ est toujours vrai.",
+                "it": "Perché vale sempre $\\mu = f(a)$."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Indem man $f$ differenziert.",
+                "en": "By differentiating $f$.",
+                "fr": "En dérivant $f$.",
+                "it": "Derivando $f$."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Nach dem Zwischenwertsatz existiert $\\xi \\in [a; b]$ mit $f(\\xi) = \\mu$, d. h. $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+            "en": "By the Intermediate Value Theorem, there exists $\\xi \\in [a; b]$ with $f(\\xi) = \\mu$, i.e., $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+            "fr": "D'après le théorème des valeurs intermédiaires, il existe $\\xi \\in [a; b]$ tel que $f(\\xi) = \\mu$, c.-à-d. $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+            "it": "Per il Teorema dei valori intermedi esiste $\\xi \\in [a; b]$ tale che $f(\\xi) = \\mu$, cioè $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Schliesse den Mittelwert $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ zwischen $\\min f$ und $\\max f$ ein.",
+          "en": "Bound the mean value $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ between $\\min f$ and $\\max f$.",
+          "fr": "Encadrez la valeur moyenne $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ entre $\\min f$ et $\\max f$.",
+          "it": "Racchiudi il valore medio $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ tra $\\min f$ e $\\max f$."
+        }
+      ],
+      "solution": {
+        "de": "Nach dem Satz vom Maximum existieren $x_{\\min}, x_{\\max} \\in [a; b]$ mit $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. Integration liefert $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, und der Zwischenwertsatz gibt $\\xi \\in [a; b]$ mit $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.",
+        "en": "By the Extreme Value Theorem, there exist $x_{\\min}, x_{\\max} \\in [a; b]$ such that $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. Integration yields $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, and the Intermediate Value Theorem gives $\\xi \\in [a; b]$ with $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.",
+        "fr": "D'après le théorème des bornes atteintes, il existe $x_{\\min}, x_{\\max} \\in [a; b]$ tels que $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. L'intégration donne $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, et le théorème des valeurs intermédiaires fournit $\\xi \\in [a; b]$ tel que $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.",
+        "it": "Per il Teorema di Weierstrass esistono $x_{\\min}, x_{\\max} \\in [a; b]$ tali che $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. L'integrazione fornisce $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, e il Teorema dei valori intermedi dà $\\xi \\in [a; b]$ tale che $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+      }
+    },
+    {
+      "id": "ana_ex_8_triage",
+      "stageId": "ana_stage_8",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_def_8_14",
+        "ana_thm_8_15"
+      ],
+      "title": {
+        "de": "Prüfungs-Triage: Uneigentliche Integrale $\\int_1^\\infty x^{-p}\\,dx$ vs. $\\int_0^1 x^{-p}\\,dx$",
+        "en": "Exam Triage: Improper Integrals $\\int_1^\\infty x^{-p}\\,dx$ vs. $\\int_0^1 x^{-p}\\,dx$",
+        "fr": "Triage d'examen : intégrales impropres $\\int_1^\\infty x^{-p}\\,dx$ vs $\\int_0^1 x^{-p}\\,dx$",
+        "it": "Triage d'esame: integrali impropri $\\int_1^\\infty x^{-p}\\,dx$ vs. $\\int_0^1 x^{-p}\\,dx$"
+      },
+      "prompt": {
+        "de": "Für welche $p \\in \\mathbb{R}$ konvergiert das uneigentliche Integral $\\int_0^1 \\frac{1}{x^p}\\,dx$?",
+        "en": "For which $p \\in \\mathbb{R}$ does the improper integral $\\int_0^1 \\frac{1}{x^p}\\,dx$ converge?",
+        "fr": "Pour quels $p \\in \\mathbb{R}$ l'intégrale impropre $\\int_0^1 \\frac{1}{x^p}\\,dx$ converge-t-elle ?",
+        "it": "Per quali $p \\in \\mathbb{R}$ converge l'integrale improprio $\\int_0^1 \\frac{1}{x^p}\\,dx$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Genau für $p < 1$ (umgekehrt zu $\\int_1^\\infty x^{-p}\\,dx$, das für $p > 1$ konvergiert!).",
+            "en": "Precisely for $p < 1$ (the opposite of $\\int_1^\\infty x^{-p}\\,dx$, which converges for $p > 1$!).",
+            "fr": "Exactement pour $p < 1$ (à l'inverse de $\\int_1^\\infty x^{-p}\\,dx$, qui converge pour $p > 1$ !).",
+            "it": "Esattamente per $p < 1$ (al contrario di $\\int_1^\\infty x^{-p}\\,dx$, che converge per $p > 1$!)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Genau für $p > 1$.",
+            "en": "Precisely for $p > 1$.",
+            "fr": "Exactement pour $p > 1$.",
+            "it": "Esattamente per $p > 1$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Für alle $p \\ge 0$.",
+            "en": "For all $p \\ge 0$.",
+            "fr": "Pour tout $p \\ge 0$.",
+            "it": "Per ogni $p \\ge 0$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Für kein $p \\in \\mathbb{R}$.",
+            "en": "For no $p \\in \\mathbb{R}$.",
+            "fr": "Pour aucun $p \\in \\mathbb{R}$.",
+            "it": "Per nessun $p \\in \\mathbb{R}$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Integriere $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (für $p \\ne 1$) und lasse $\\varepsilon \\searrow 0$.",
+          "en": "Integrate $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (for $p \\ne 1$) and let $\\varepsilon \\searrow 0$.",
+          "fr": "Intégrez $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (pour $p \\ne 1$) et faites tendre $\\varepsilon \\searrow 0$.",
+          "it": "Integra $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (per $p \\ne 1$) e fai tendere $\\varepsilon \\searrow 0$."
+        }
+      ],
+      "solution": {
+        "de": "Für $p \\ne 1$ gilt $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$; dies bleibt für $\\varepsilon \\searrow 0$ genau dann endlich, wenn $1 - p > 0$, also $p < 1$ (und bei $p = 1$ divergiert $-\\log\\varepsilon \\to \\infty$).",
+        "en": "For $p \\ne 1$, we have $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$; as $\\varepsilon \\searrow 0$, this remains finite if and only if $1 - p > 0$, i.e. $p < 1$ (and for $p = 1$, $-\\log\\varepsilon \\to \\infty$ diverges).",
+        "fr": "Pour $p \\ne 1$, on a $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ ; ceci reste fini lorsque $\\varepsilon \\searrow 0$ si et seulement si $1 - p > 0$, c'est-à-dire $p < 1$ (et pour $p = 1$, $-\\log\\varepsilon \\to \\infty$ diverge).",
+        "it": "Per $p \\ne 1$ si ha $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$; ciò rimane finito per $\\varepsilon \\searrow 0$ se e solo se $1 - p > 0$, ovvero $p < 1$ (e per $p = 1$ diverge $-\\log\\varepsilon \\to \\infty$)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,998 @@
+{
+  "id": "la_stage_2b",
+  "key": "Ch. 2",
+  "chapterPrefixes": [
+    "Ch. 2.4",
+    "Ch. 2.5",
+    "Ch. 2.6",
+    "Ch. 2.7"
+  ],
+  "shortTitle": {
+    "de": "Kap. 2b · Basis & Rang",
+    "en": "Ch. 2b · Basis & Rank",
+    "fr": "Ch. 2b · Base & Rang",
+    "it": "Cap. 2b · Base e rango"
+  },
+  "label": {
+    "de": "Kap. 2b: Basis, Dimension, Rang & Moduln",
+    "en": "Ch. 2b: Basis, Dimension, Rank & Modules",
+    "fr": "Ch. 2b : Base, dimension, rang & modules",
+    "it": "Cap. 2b: Base, dimensione, rango e moduli"
+  },
+  "cards": [
+    {
+      "id": "la_def_basis",
+      "chapterRef": "Ch. 2.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\sum_{i\\in I} a_i v_i = 0 \\implies \\forall i: a_i = 0, \\qquad \\operatorname{span}(v_i)_{i\\in I} = V",
+      "text": {
+        "de": {
+          "title": "Lineare Unabhängigkeit & Basis",
+          "shortDesc": "Linear unabhängiges Erzeugendensystem $(v_i)_{i\\in I}$ eines $K$-Vektorraums $V$.",
+          "intuition": "Linear unabhängig heisst: keine Redundanz. Erzeugend heisst: keine Lücken. Beides zusammen macht eine Familie zu einer Basis von $V$."
+        },
+        "en": {
+          "title": "Linear Independence & Basis",
+          "shortDesc": "Linearly independent spanning family $(v_i)_{i\\in I}$ of a $K$-vector space $V$.",
+          "intuition": "Linear independence means zero redundancy; spanning means zero blind spots. Together they form a basis of $V$."
+        },
+        "fr": {
+          "title": "Liberté et base",
+          "shortDesc": "Famille libre et génératrice $(v_i)_{i\\in I}$ d’un $K$-espace vectoriel $V$.",
+          "intuition": "Libre signifie aucune redondance ; génératrice signifie aucune zone morte. Ensemble, elles forment une base de $V$."
+        },
+        "it": {
+          "title": "Indipendenza lineare e base",
+          "shortDesc": "Sistema di generatori linearmente indipendente $(v_i)_{i\\in I}$ di un $K$-spazio vettoriale $V$.",
+          "intuition": "Linearmente indipendente significa: nessuna ridondanza. Sistema di generatori significa: nessuna lacuna. Insieme, queste due proprietà rendono una famiglia una base di $V$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Lineare Unabhängigkeit: «Seien $\\lambda_1, \\dots, \\lambda_n \\in K$ mit $\\sum_{i=1}^n \\lambda_i v_i = 0$. Zu zeigen: $\\lambda_1 = \\dots = \\lambda_n = 0$.» — Basis: zusätzlich «Sei $v \\in V$; finde $\\lambda_i$ mit $v = \\sum \\lambda_i v_i$.»",
+          "en": "Linear independence: \"Suppose $\\sum_{i=1}^n \\lambda_i v_i = 0$ with $\\lambda_i \\in K$. We prove $\\lambda_1 = \\dots = \\lambda_n = 0$.\" — Basis: also show every $v \\in V$ is a linear combination.",
+          "fr": "Indépendance linéaire : « Supposons $\\sum_{i=1}^n \\lambda_i v_i = 0$. Montrons $\\lambda_1 = \\dots = \\lambda_n = 0$. » — Base : montrez en plus que tout $v \\in V$ est combinaison linéaire.",
+          "it": "Indipendenza lineare: «Supponiamo $\\sum_{i=1}^n \\lambda_i v_i = 0$. Dimostriamo $\\lambda_1 = \\dots = \\lambda_n = 0$.» — Base: mostra inoltre che ogni $v \\in V$ è combinazione lineare."
+        },
+        "formalNegationLatex": "\\exists (\\lambda_1, \\dots, \\lambda_n) \\neq (0, \\dots, 0):\\; \\sum_{i=1}^n \\lambda_i v_i = 0",
+        "negationNote": {
+          "de": "Lineare Abhängigkeit zeigt man durch eine konkrete NICHT-TRIVIALE Linearkombination der Null (mindestens ein $\\lambda_i \\neq 0$).",
+          "en": "Prove linear dependence by exhibiting one concrete NON-TRIVIAL combination equaling $0$ (at least one $\\lambda_i \\neq 0$).",
+          "fr": "Montrez la dépendance linéaire en exhibant une combinaison NON TRIVIALE égale à $0$ (au moins un $\\lambda_i \\neq 0$).",
+          "it": "Mostra la dipendenza lineare esibendo una combinazione NON BANALE uguale a $0$ (almeno un $\\lambda_i \\neq 0$)."
+        },
+        "boundaryExample": {
+          "de": "Die leere Menge $\\emptyset$ ist linear unabhängig und bildet die eindeutige Basis des Nullraums $\\{0\\}$ (daher $\\dim\\{0\\} = 0$).",
+          "en": "The empty set $\\emptyset$ is linearly independent and is the unique basis of the zero space $\\{0\\}$ (so $\\dim\\{0\\} = 0$).",
+          "fr": "L’ensemble vide $\\emptyset$ est libre et constitue l’unique base de $\\{0\\}$ (d’où $\\dim\\{0\\} = 0$).",
+          "it": "L’insieme vuoto $\\emptyset$ è linearmente indipendente ed è l’unica base di $\\{0\\}$ (quindi $\\dim\\{0\\} = 0$)."
+        },
+        "boundaryNonExample": {
+          "de": "Jede Familie, die den Nullvektor $0$ enthält, ist sofort linear abhängig: $1 \\cdot 0 = 0$ mit $\\lambda_1 = 1 \\neq 0$.",
+          "en": "Any family containing the zero vector $0$ is immediately linearly dependent: $1 \\cdot 0 = 0$ with $\\lambda_1 = 1 \\neq 0$.",
+          "fr": "Toute famille contenant le vecteur nul $0$ est immédiatement liée : $1 \\cdot 0 = 0$ avec $\\lambda_1 = 1 \\neq 0$.",
+          "it": "Ogni famiglia contenente il vettore nullo $0$ è subito linearmente dipendente: $1 \\cdot 0 = 0$ con $\\lambda_1 = 1 \\neq 0$."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_9",
+      "chapterRef": "Ch. 2.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\operatorname{span}(v_i)_{i\\in I} := \\left\\{\\sum_{i\\in I} a_i v_i : a_i \\in K,\\text{ fast alle } a_i = 0\\right\\}",
+      "text": {
+        "de": {
+          "title": "Erzeugendensystem & Lineare Hülle $\\operatorname{span}$",
+          "shortDesc": "Kleinster Unterraum $\\operatorname{span}(v_i)_{i\\in I}$, der alle Vektoren $v_i$ enthält; Erzeugendensystem falls gleich $V$.",
+          "intuition": "Die lineare Hülle sammelt alles, was sich durch endliche Linearkombinationen aus den gegebenen Vektoren bauen lässt."
+        },
+        "en": {
+          "title": "Spanning Set & Linear Span $\\operatorname{span}$",
+          "shortDesc": "Smallest subspace $\\operatorname{span}(v_i)_{i\\in I}$ containing all vectors $v_i$; spanning set if equal to $V$.",
+          "intuition": "The linear span collects everything that can be built from the given vectors via finite linear combinations."
+        },
+        "fr": {
+          "title": "Famille génératrice et sous-espace engendré $\\operatorname{span}$",
+          "shortDesc": "Plus petit sous-espace $\\operatorname{span}(v_i)_{i\\in I}$ contenant tous les vecteurs $v_i$ ; famille génératrice s'il est égal à $V$.",
+          "intuition": "Le sous-espace engendré rassemble tout ce que l'on peut construire par combinaisons linéaires finies à partir des vecteurs donnés."
+        },
+        "it": {
+          "title": "Sistema di generatori e sottospazio generato $\\operatorname{span}$",
+          "shortDesc": "Il più piccolo sottospazio $\\operatorname{span}(v_i)_{i\\in I}$ contenente tutti i vettori $v_i$; sistema di generatori se coincide con $V$.",
+          "intuition": "Il sottospazio generato raccoglie tutto ciò che si può costruire tramite combinazioni lineari finite dei vettori dati."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_10",
+      "chapterRef": "Ch. 2.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "U + W := \\{u + w : u \\in U, w \\in W\\}, \\qquad V = U \\oplus W \\iff V = U + W \\wedge U \\cap W = \\{0\\}",
+      "text": {
+        "de": {
+          "title": "Summe, Direkte Summe $\\bigoplus$ & Komplement",
+          "shortDesc": "Unterraumsumme $U + W$, direkte Summe $\\bigoplus$, direktes Produkt $\\prod$ und Komplementärraum.",
+          "intuition": "Bei einer direkten Summe $U \\oplus W$ zerfällt jeder Vektor eindeutig in einen $U$-Anteil und einen $W$-Anteil — genau weil $U \\cap W = \\{0\\}$."
+        },
+        "en": {
+          "title": "Sum, Direct Sum $\\bigoplus$ & Complement",
+          "shortDesc": "Sum of subspaces $U + W$, direct sum $\\bigoplus$, direct product $\\prod$, and complementary subspace.",
+          "intuition": "In a direct sum $U \\oplus W$, every vector decomposes uniquely into a $U$-component and a $W$-component—precisely because $U \\cap W = \\{0\\}$."
+        },
+        "fr": {
+          "title": "Somme, somme directe $\\bigoplus$ et supplémentaire",
+          "shortDesc": "Somme de sous-espaces $U + W$, somme directe $\\bigoplus$, produit direct $\\prod$ et sous-espace supplémentaire.",
+          "intuition": "Dans une somme directe $U \\oplus W$, chaque vecteur se décompose de manière unique en une composante dans $U$ et une composante dans $W$ — précisément parce que $U \\cap W = \\{0\\}$."
+        },
+        "it": {
+          "title": "Somma, somma diretta $\\bigoplus$ e complementare",
+          "shortDesc": "Somma di sottospazi $U + W$, somma diretta $\\bigoplus$, prodotto diretto $\\prod$ e sottospazio complementare.",
+          "intuition": "In una somma diretta $U \\oplus W$ ogni vettore si decompone in modo unico in una componente in $U$ e una componente in $W$ — proprio perché $U \\cap W = \\{0\\}$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Für $V = U \\oplus W$ zeige genau zwei Dinge: (1) «$U \\cap W = \\{0\\}$» (sei $v \\in U \\cap W$, zeige $v = 0$) und (2) «$U + W = V$» (zerlege beliebiges $v \\in V$ als $v = u + w$).",
+          "en": "To prove $V = U \\oplus W$, verify two conditions: (1) \"$U \\cap W = \\{0\\}$\" (take $v \\in U \\cap W$, show $v = 0$) and (2) \"$U + W = V$\" (decompose any $v \\in V$ as $v = u + w$).",
+          "fr": "Pour montrer $V = U \\oplus W$, vérifiez : (1) « $U \\cap W = \\{0\\}$ » et (2) « $U + W = V$ » (décomposez tout $v \\in V$ en $u + w$).",
+          "it": "Per dimostrare $V = U \\oplus W$, verifica: (1) «$U \\cap W = \\{0\\}$» e (2) «$U + W = V$» (scomponi ogni $v \\in V$ come $u + w$)."
+        },
+        "formalNegationLatex": "U \\cap W \\neq \\{0\\} \\;\\vee\\; U + W \\neq V",
+        "negationNote": {
+          "de": "Achtung bei drei Unterräumen $U_1 + U_2 + U_3$: Paarweise $U_i \\cap U_j = \\{0\\}$ reicht NICHT für direkte Summe! Man braucht $U_i \\cap \\sum_{j \\neq i} U_j = \\{0\\}$.",
+          "en": "Watch out for 3 subspaces $U_1 + U_2 + U_3$: pairwise $U_i \\cap U_j = \\{0\\}$ is NOT enough! You need $U_i \\cap \\sum_{j \\neq i} U_j = \\{0\\}$.",
+          "fr": "Attention avec 3 sous-espaces : $U_i \\cap U_j = \\{0\\}$ deux à deux ne suffit PAS ! Il faut $U_i \\cap \\sum_{j \\neq i} U_j = \\{0\\}$.",
+          "it": "Attenzione con 3 sottospazi: $U_i \\cap U_j = \\{0\\}$ a coppie NON basta! Serve $U_i \\cap \\sum_{j \\neq i} U_j = \\{0\\}$."
+        },
+        "boundaryExample": {
+          "de": "$\\mathrm{M}_n(\\mathbb{R}) = \\mathrm{Sym}_n(\\mathbb{R}) \\oplus \\mathrm{Skew}_n(\\mathbb{R})$ via $A = \\frac{1}{2}(A + A^t) + \\frac{1}{2}(A - A^t)$.",
+          "en": "$\\mathrm{M}_n(\\mathbb{R}) = \\mathrm{Sym}_n(\\mathbb{R}) \\oplus \\mathrm{Skew}_n(\\mathbb{R})$ via $A = \\frac{1}{2}(A + A^t) + \\frac{1}{2}(A - A^t)$.",
+          "fr": "$\\mathrm{M}_n(\\mathbb{R}) = \\mathrm{Sym}_n(\\mathbb{R}) \\oplus \\mathrm{Skew}_n(\\mathbb{R})$ via $A = \\frac{1}{2}(A + A^t) + \\frac{1}{2}(A - A^t)$.",
+          "it": "$\\mathrm{M}_n(\\mathbb{R}) = \\mathrm{Sym}_n(\\mathbb{R}) \\oplus \\mathrm{Skew}_n(\\mathbb{R})$ tramite $A = \\frac{1}{2}(A + A^t) + \\frac{1}{2}(A - A^t)$."
+        },
+        "boundaryNonExample": {
+          "de": "In $\\mathbb{R}^2$ haben die drei Geraden $\\operatorname{span}(e_1), \\operatorname{span}(e_2), \\operatorname{span}(e_1 + e_2)$ paarweise Schnitt $\\{0\\}$, bilden aber keine direkte Summe.",
+          "en": "In $\\mathbb{R}^2$, the three lines $\\operatorname{span}(e_1), \\operatorname{span}(e_2), \\operatorname{span}(e_1 + e_2)$ intersect pairwise in $\\{0\\}$ yet do not form a direct sum.",
+          "fr": "Dans $\\mathbb{R}^2$, les trois droites $\\operatorname{span}(e_1), \\operatorname{span}(e_2), \\operatorname{span}(e_1 + e_2)$ ont des intersections deux à deux nulles sans former de somme directe.",
+          "it": "In $\\mathbb{R}^2$, le tre rette $\\operatorname{span}(e_1), \\operatorname{span}(e_2), \\operatorname{span}(e_1 + e_2)$ hanno intersezione nulla a coppie ma non formano somma diretta."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_11",
+      "chapterRef": "Ch. 2.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\dim(V) := |B| \\quad (B\\text{ endliche Basis von } V); \\qquad \\text{Lemma von Zorn}",
+      "text": {
+        "de": {
+          "title": "Endlichdimensional, $\\dim(V)$ & Lemma von Zorn",
+          "shortDesc": "Endlichdimensionale Räume mit Dimension $\\dim(V)$ sowie das Lemma von Zorn für unendlichdimensionale Räume.",
+          "intuition": "Endlichdimensionale Räume tragen eine endliche Koordinatenzahl $\\dim(V)$; im unendlichdimensionalen Fall ersetzt das Lemma von Zorn die endliche Induktion."
+        },
+        "en": {
+          "title": "Finite-Dimensional, $\\dim(V)$ & Zorn's Lemma",
+          "shortDesc": "Finite-dimensional spaces with dimension $\\dim(V)$, as well as Zorn's lemma for infinite-dimensional spaces.",
+          "intuition": "Finite-dimensional spaces have a finite number of coordinates $\\dim(V)$; in the infinite-dimensional case, Zorn's lemma replaces finite induction."
+        },
+        "fr": {
+          "title": "Dimension finie, $\\dim(V)$ et lemme de Zorn",
+          "shortDesc": "Espaces de dimension finie de dimension $\\dim(V)$ ainsi que le lemme de Zorn pour les espaces de dimension infinie.",
+          "intuition": "Les espaces de dimension finie possèdent un nombre fini de coordonnées $\\dim(V)$ ; en dimension infinie, le lemme de Zorn remplace la récurrence finie."
+        },
+        "it": {
+          "title": "Dimensione finita, $\\dim(V)$ e Lemma di Zorn",
+          "shortDesc": "Spazi di dimensione finita con dimensione $\\dim(V)$ e Lemma di Zorn per gli spazi di dimensione infinita.",
+          "intuition": "Gli spazi di dimensione finita hanno un numero finito di coordinate $\\dim(V)$; nel caso di dimensione infinita il Lemma di Zorn sostituisce l'induzione finita."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_12",
+      "chapterRef": "Ch. 2.5",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "SR(A) = \\operatorname{im}(A),\\quad ZR(A) = SR(A^t),\\quad (A^t)_{ij} = a_{ji},\\quad V^* = \\operatorname{Hom}_K(V, K)",
+      "text": {
+        "de": {
+          "title": "Spalten-/Zeilenraum, Transponierte $A^t$ & Dualraum $V^*$",
+          "shortDesc": "Spaltenraum $SR(A)$, Zeilenraum $ZR(A)$, transponierte Matrix $A^t$ und Dualraum $V^* = \\operatorname{Hom}_K(V, K)$.",
+          "intuition": "Transponieren spiegelt eine Matrix an der Hauptdiagonale und tauscht Zeilen- und Spaltenraum — konzeptuell entspricht das dem Übergang zur dualen Abbildung $f^*$."
+        },
+        "en": {
+          "title": "Column/Row Space, Transpose $A^t$ & Dual Space $V^*$",
+          "shortDesc": "Column space $SR(A)$, row space $ZR(A)$, transpose matrix $A^t$, and dual space $V^* = \\operatorname{Hom}_K(V, K)$.",
+          "intuition": "Transposing reflects a matrix across its main diagonal and swaps row and column spaces—conceptually, this corresponds to passing to the dual map $f^*$."
+        },
+        "fr": {
+          "title": "Espaces des colonnes/lignes, transposée $A^t$ et dual $V^*$",
+          "shortDesc": "Espace des colonnes $SR(A)$, espace des lignes $ZR(A)$, matrice transposée $A^t$ et espace dual $V^* = \\operatorname{Hom}_K(V, K)$.",
+          "intuition": "La transposition reflète une matrice par rapport à sa diagonale principale et échange espace des lignes et espace des colonnes — conceptuellement, cela correspond au passage à l'application duale $f^*$."
+        },
+        "it": {
+          "title": "Spazio delle colonne/righe, trasposta $A^t$ e spazio duale $V^*$",
+          "shortDesc": "Spazio delle colonne $SR(A)$, spazio delle righe $ZR(A)$, matrice trasposta $A^t$ e spazio duale $V^* = \\operatorname{Hom}_K(V, K)$.",
+          "intuition": "La trasposizione riflette una matrice rispetto alla diagonale principale e scambia lo spazio delle righe con quello delle colonne — concettualmente ciò corrisponde al passaggio all'applicazione duale $f^*$."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_13",
+      "chapterRef": "Ch. 2.5",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "B = SAT \\; (S \\in GL_m(K),\\; T \\in GL_n(K)),\\qquad \\operatorname{rk}(f) := \\dim(\\operatorname{im}(f))",
+      "text": {
+        "de": {
+          "title": "Matrixäquivalenz, $\\operatorname{rk}(f)$ & Invertierbarkeit",
+          "shortDesc": "Äquivalenz von Matrizen $SAT = B$, Rang einer linearen Abbildung $\\operatorname{rk}(f)$ und invertierbare Matrix.",
+          "intuition": "Zwei Matrizen sind genau dann äquivalent, wenn sie dieselbe lineare Abbildung bezüglich verschiedener Basen in Definitions- und Zielraum beschreiben."
+        },
+        "en": {
+          "title": "Matrix Equivalence, $\\operatorname{rk}(f)$ & Invertibility",
+          "shortDesc": "Equivalence of matrices $SAT = B$, rank of a linear map $\\operatorname{rk}(f)$, and invertible matrix.",
+          "intuition": "Two matrices are equivalent if and only if they represent the same linear map with respect to different bases of the domain and codomain."
+        },
+        "fr": {
+          "title": "Équivalence de matrices, $\\operatorname{rk}(f)$ et inversibilité",
+          "shortDesc": "Équivalence de matrices $SAT = B$, rang d'une application linéaire $\\operatorname{rk}(f)$ et matrice inversible.",
+          "intuition": "Deux matrices sont équivalentes si et seulement si elles représentent la même application linéaire par rapport à des bases différentes de l'espace de départ et de l'espace d'arrivée."
+        },
+        "it": {
+          "title": "Equivalenza tra matrici, $\\operatorname{rk}(f)$ e invertibilità",
+          "shortDesc": "Equivalenza tra matrici $SAT = B$, rango di un'applicazione lineare $\\operatorname{rk}(f)$ e matrice invertibile.",
+          "intuition": "Due matrici sono equivalenti se e solo se descrivono la stessa applicazione lineare rispetto a basi diverse nel dominio e nel codominio."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_14",
+      "chapterRef": "Ch. 2.6",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "B = SAS^{-1} \\; (S \\in GL_n(K));\\qquad \\text{Dreiecksmatrix, diagonalisierbar, trigonalisierbar}",
+      "text": {
+        "de": {
+          "title": "Ähnlichkeit, Diagonalisierbarkeit & Trigonalisierbarkeit",
+          "shortDesc": "Ähnliche Matrizen $B = SAS^{-1}$, obere/untere Dreiecksmatrizen sowie diagonalisierbare und trigonalisierbare Matrizen.",
+          "intuition": "Ähnlichkeit bedeutet Basiswechsel im selben Raum $V$ (Endomorphismus): Diagonalisierbarkeit heisst, eine Basis aus Eigenvektoren macht die Matrix diagonal."
+        },
+        "en": {
+          "title": "Similarity, Diagonalizability & Triangularizability",
+          "shortDesc": "Similar matrices $B = SAS^{-1}$, upper/lower triangular matrices, and diagonalizable and triangularizable matrices.",
+          "intuition": "Similarity means a change of basis in the same space $V$ (an endomorphism): diagonalizability means a basis of eigenvectors makes the matrix diagonal."
+        },
+        "fr": {
+          "title": "Similitude, diagonalisabilité et trigonalisabilité",
+          "shortDesc": "Matrices semblables $B = SAS^{-1}$, matrices triangulaires supérieures/inférieures, ainsi que matrices diagonalisables et trigonalisables.",
+          "intuition": "La similitude correspond à un changement de base dans le même espace $V$ (endomorphisme) : la diagonalisabilité signifie qu'une base de vecteurs propres rend la matrice diagonale."
+        },
+        "it": {
+          "title": "Similitudine, diagonalizzabilità e triangolarizzabilità",
+          "shortDesc": "Matrici simili $B = SAS^{-1}$, matrici triangolari superiori/inferiori nonché matrici diagonalizzabili e triangolarizzabili.",
+          "intuition": "La similitudine corrisponde a un cambio di base nello stesso spazio $V$ (endomorfismo): la diagonalizzabilità significa che una base di autovettori rende la matrice diagonale."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Ähnlichkeit $A \\sim B$: «Konstruiere eine invertierbare Matrix $S \\in GL_n(K)$ mit $B = S^{-1} A S$ (oder äquivalent $SB = AS$).» — Diagonalisierbarkeit: «Finde eine Basis aus Eigenvektoren von $f$.»",
+          "en": "Similarity $A \\sim B$: \"Construct an invertible matrix $S \\in GL_n(K)$ with $B = S^{-1} A S$ (equivalently $SB = AS$).\" — Diagonalizability: \"Exhibit a basis of eigenvectors.\"",
+          "fr": "Similitude $A \\sim B$ : « Construisons $S \\in GL_n(K)$ telle que $B = S^{-1} A S$ (ou $SB = AS$). » — Diagonalisabilité : « Exhibons une base de vecteurs propres. »",
+          "it": "Similitudine $A \\sim B$: «Costruiamo $S \\in GL_n(K)$ tale che $B = S^{-1} A S$ (o $SB = AS$).» — Diagonalizzabilità: «Esibiamo una base di autovettori.»"
+        },
+        "formalNegationLatex": "\\forall S \\in GL_n(K):\\; S^{-1} A S \\text{ nicht diagonal}",
+        "negationNote": {
+          "de": "Zum Widerlegen der Diagonalisierbarkeit zeige, dass ein Eigenwert $\\lambda$ eine kleinere geometrische als algebraische Vielfachheit hat (oder dass $\\chi_A$ über $K$ nicht in Linearfaktoren zerfällt).",
+          "en": "Disprove diagonalizability by showing some eigenvalue has geometric multiplicity strictly less than algebraic multiplicity (or $\\chi_A$ does not split over $K$).",
+          "fr": "Réfutez la diagonalisabilité en montrant qu’une valeur propre a une multiplicité géométrique strictement inférieure à sa multiplicité algébrique.",
+          "it": "Confuta la diagonalizzabilità mostrando che un autovalore ha molteplicità geometrica strettamente minore di quella algebrica."
+        },
+        "boundaryExample": {
+          "de": "Eine Matrix $A$ mit $n$ paarweise verschiedenen Eigenwerten in $K$ ist automatisch diagonalisierbar.",
+          "en": "Any $n \\times n$ matrix with $n$ distinct eigenvalues in $K$ is automatically diagonalizable.",
+          "fr": "Toute matrice $n \\times n$ ayant $n$ valeurs propres distinctes dans $K$ est automatiquement diagonalisable.",
+          "it": "Ogni matrice $n \\times n$ con $n$ autovalori distinti in $K$ è automaticamente diagonalizzabile."
+        },
+        "boundaryNonExample": {
+          "de": "Der Jordanblock $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ ist trigonalisierbar, aber NICHT diagonalisierbar (Eigenraum zu $1$ ist nur 1-dimensional).",
+          "en": "The Jordan block $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ is triangularizable yet NOT diagonalizable (its eigenspace for $1$ is only 1D).",
+          "fr": "Le bloc de Jordan $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ est trigonalisable mais PAS diagonalisable (espace propre de dimension 1).",
+          "it": "Il blocco di Jordan $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ è triangolarizzabile ma NON diagonalizzabile (autospazio di dimensione 1)."
+        }
+      }
+    },
+    {
+      "id": "la_def_2_15",
+      "chapterRef": "Ch. 2.7",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "M\\text{ ist } R\\text{-Modul},\\qquad \\operatorname{Hom}_R(M, N),\\qquad M/N,\\qquad GL_n(R) = \\mathrm{M}_n(R)^\\times",
+      "text": {
+        "de": {
+          "title": "$R$-Modul, Untermodul, Quotient & $GL_n(R)$",
+          "shortDesc": "Verallgemeinerung von Vektorräumen auf kommutative Ringe $R$ mit Eins: $R$-Moduln, Homomorphismen und $GL_n(R)$.",
+          "intuition": "Ein $R$-Modul erfüllt genau die Vektorraumaxiome, aber Skalare stammen nur aus einem Ring $R$ — ohne Division durch beliebige Nichtnull-Elemente."
+        },
+        "en": {
+          "title": "$R$-Module, Submodule, Quotient & $GL_n(R)$",
+          "shortDesc": "Generalization of vector spaces to commutative rings $R$ with unity: $R$-modules, homomorphisms, and $GL_n(R)$.",
+          "intuition": "An $R$-module satisfies the exact same axioms as a vector space, except scalars come only from a ring $R$—without division by arbitrary nonzero elements."
+        },
+        "fr": {
+          "title": "$R$-module, sous-module, quotient et $GL_n(R)$",
+          "shortDesc": "Généralisation des espaces vectoriels aux anneaux commutatifs unitaires $R$ : $R$-modules, homomorphismes et $GL_n(R)$.",
+          "intuition": "Un $R$-module vérifie exactement les axiomes d'un espace vectoriel, mais les scalaires proviennent seulement d'un anneau $R$ — sans division par des éléments non nuls quelconques."
+        },
+        "it": {
+          "title": "$R$-modulo, sottomodulo, quoziente e $GL_n(R)$",
+          "shortDesc": "Generalizzazione degli spazi vettoriali ad anelli commutativi $R$ con unità: $R$-moduli, omomorfismi e $GL_n(R)$.",
+          "intuition": "Un $R$-modulo soddisfa esattamente gli assiomi di spazio vettoriale, ma gli scalari provengono solo da un anello $R$ — senza poter dividere per arbitrari elementi non nulli."
+        }
+      }
+    },
+    {
+      "id": "la_cat_dim_count",
+      "chapterRef": "Ch. 2.4",
+      "category": "catalyst",
+      "isStarter": true,
+      "formulaLatex": "v_1,\\dots,v_n \\xrightarrow{\\text{Austausch}} w_1,\\dots,w_n, \\qquad \\dim(U \\oplus V) = \\dim(U) + \\dim(V)",
+      "text": {
+        "de": {
+          "title": "Basis- & Dimensionszählung",
+          "shortDesc": "Iterierter Basisaustausch, Basiserweiterung und Dimensionsvergleich.",
+          "intuition": "In endlichdimensionalen Räumen sind Dimensionen wie Buchhaltung: Zu viele Vektoren kollidieren linear, zu wenige spannen nicht auf — genau $n$ unabhängige Vektoren sind automatisch eine Basis."
+        },
+        "en": {
+          "title": "Basis & Dimension Counting",
+          "shortDesc": "Iterative basis exchange, basis extension, and dimension bookkeeping.",
+          "intuition": "In finite dimensions, counting beats calculation: too many vectors force a dependency, too few fail to span, and exactly $n$ independent vectors automatically form a basis."
+        },
+        "fr": {
+          "title": "Échange de base & comptage de dimension",
+          "shortDesc": "Échange itéré, théorème de la base incomplète et comparaison de dimensions.",
+          "intuition": "En dimension finie, compter les dimensions tranche tout : trop de vecteurs créent une liaison, pas assez ne suffisent pas, et exactement $n$ vecteurs libres forment une base."
+        },
+        "it": {
+          "title": "Conteggio di basi e dimensioni",
+          "shortDesc": "Scambio iterato di base, completamento a base e confronto delle dimensioni.",
+          "intuition": "Negli spazi di dimensione finita le dimensioni funzionano come una contabilità: troppi vettori risultano linearmente dipendenti, troppo pochi non generano lo spazio — esattamente $n$ vettori indipendenti formano automaticamente una base."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_4",
+      "chapterRef": "Ch. 2.4, Prop. 2.4",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "(v_i)_{i\\in I}\\text{ Basis von } V \\iff \\forall w \\in V\\;\\exists! (a_i)_{i\\in I}\\text{ (fast alle } 0\\text{)}:\\; w = \\sum_{i\\in I} a_i v_i",
+      "text": {
+        "de": {
+          "title": "Eindeutige Koordinatendarstellung in einer Basis",
+          "shortDesc": "Eine Familie ist genau dann eine Basis, wenn jeder Vektor $w \\in V$ eine eindeutige Linearkombination ist (Prop. 2.4).",
+          "intuition": "Erzeugend garantiert die Existenz einer Darstellung, lineare Unabhängigkeit deren Eindeutigkeit — zusammen liefern sie ein perfektes Koordinatensystem."
+        },
+        "en": {
+          "title": "Unique Coordinate Representation in a Basis",
+          "shortDesc": "A family is a basis if and only if every vector $w \\in V$ has a unique expression as a linear combination (Prop. 2.4).",
+          "intuition": "Spanning guarantees the existence of a representation, and linear independence guarantees its uniqueness—together they provide a perfect coordinate system."
+        },
+        "fr": {
+          "title": "Représentation unique en coordonnées dans une base",
+          "shortDesc": "Une famille est une base si et seulement si tout vecteur $w \\in V$ s'écrit de manière unique comme combinaison linéaire (Prop. 2.4).",
+          "intuition": "Le caractère générateur garantit l'existence d'une représentation, l'indépendance linéaire son unicité — ensemble, ils fournissent un système de coordonnées parfait."
+        },
+        "it": {
+          "title": "Rappresentazione unica in coordinate rispetto a una base",
+          "shortDesc": "Una famiglia è una base se e solo se ogni vettore $w \\in V$ si scrive in modo unico come combinazione lineare (Prop. 2.4).",
+          "intuition": "Generare garantisce l'esistenza di una rappresentazione, l'indipendenza lineare ne garantisce l'unicità — insieme forniscono un sistema di coordinate perfetto."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_5",
+      "chapterRef": "Ch. 2.4, Lemma 2.5",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "w \\notin \\operatorname{span}(v_i) \\implies (v_i, w)\\text{ lin. unabh.}; \\qquad v_{i_0} \\in \\operatorname{span}(v_i)_{i\\ne i_0} \\implies \\text{streichbar}",
+      "text": {
+        "de": {
+          "title": "Erweitern & Kürzen von Vektorfamilien",
+          "shortDesc": "Hinzufügen ausserhalb des Spanns erhält Unabhängigkeit; redundante Vektoren lassen sich aus Erzeugendensystemen streichen (Lemma 2.5).",
+          "intuition": "Die beiden elementaren Züge beim Bauen einer Basis: von unten wachsen lassen, ohne Abhängigkeit zu erzeugen, oder von oben Überflüssiges abwerfen."
+        },
+        "en": {
+          "title": "Extending & Pruning Families of Vectors",
+          "shortDesc": "Adding a vector outside the span preserves independence; redundant vectors can be removed from spanning sets (Lemma 2.5).",
+          "intuition": "The two elementary moves for building a basis: growing from below without creating dependence, or shedding redundant vectors from above."
+        },
+        "fr": {
+          "title": "Extension et réduction de familles de vecteurs",
+          "shortDesc": "Ajouter un vecteur hors du sous-espace engendré préserve l'indépendance ; on peut retirer les vecteurs redondants d'une famille génératrice (Lemme 2.5).",
+          "intuition": "Les deux gestes élémentaires pour construire une base : agrandir par le bas sans créer de dépendance, ou éliminer le superflu par le haut."
+        },
+        "it": {
+          "title": "Estensione e riduzione di famiglie di vettori",
+          "shortDesc": "Aggiungere un vettore esterno allo span preserva l'indipendenza; i vettori ridondanti possono essere rimossi da un sistema di generatori (Lemma 2.5).",
+          "intuition": "Le due mosse elementari per costruire una base: crescere dal basso senza introdurre dipendenze, oppure eliminare dall'alto ciò che è superfluo."
+        }
+      }
+    },
+    {
+      "id": "la_thm_exchange",
+      "chapterRef": "Ch. 2.4, Lemma 2.6",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "w = \\sum_{i\\in I} a_i v_i,\\; a_{i_0} \\ne 0 \\implies (v_i)_{i\\ne i_0} \\cup \\{w\\}\\text{ ist Basis von } V",
+      "text": {
+        "de": {
+          "title": "Austauschlemma (Steinitz)",
+          "shortDesc": "Ein Basisvektor $v_{i_0}$ mit $a_{i_0} \\ne 0$ kann gegen $w$ ausgetauscht werden, ohne die Basiseigenschaft zu verlieren (Lemma 2.6).",
+          "intuition": "Weil $a_{i_0} \\ne 0$ im Körper $K$ invertierbar ist, lässt sich $v_{i_0}$ aus der Darstellung von $w$ zurückgewinnen — der Spann bleibt unverändert."
+        },
+        "en": {
+          "title": "Steinitz Exchange Lemma",
+          "shortDesc": "A basis vector $v_{i_0}$ with nonzero coefficient $a_{i_0}$ in $w$ can be swapped for $w$ while preserving the basis (Lemma 2.6).",
+          "intuition": "Because $a_{i_0} \\ne 0$ is invertible in $K$, $v_{i_0}$ can be solved back in terms of $w$ and the remaining basis vectors."
+        },
+        "fr": {
+          "title": "Lemme d’échange de Steinitz",
+          "shortDesc": "Un vecteur de base $v_{i_0}$ de coefficient $a_{i_0} \\ne 0$ dans $w$ peut être remplacé par $w$ (Lemme 2.6).",
+          "intuition": "Comme $a_{i_0} \\ne 0$ est inversible dans $K$, on réexprime $v_{i_0}$ à l’aide de $w$ et des autres vecteurs de base."
+        },
+        "it": {
+          "title": "Lemma di scambio (Steinitz)",
+          "shortDesc": "Un vettore di base $v_{i_0}$ con $a_{i_0} \\ne 0$ può essere scambiato con $w$ senza perdere la proprietà di base (Lemma 2.6).",
+          "intuition": "Poiché $a_{i_0} \\ne 0$ è invertibile nel campo $K$, si può ricavare $v_{i_0}$ dalla rappresentazione di $w$ — lo span rimane invariato."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_7",
+      "chapterRef": "Ch. 2.4, Prop. 2.7",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "K^n \\cong V \\cong K^m \\implies n = m =: \\dim(V)",
+      "text": {
+        "de": {
+          "title": "Wohldefiniertheit der Dimension $\\dim(V)$",
+          "shortDesc": "Alle endlichen Basen eines Vektorraums $V$ besitzen dieselbe Elementzahl $\\dim(V)$ (Prop. 2.7).",
+          "intuition": "Durch wiederholtes Anwenden des Austauschlemmas kann keine linear unabhängige Familie mehr Elemente haben als eine Basis — also stimmen alle Basisgrössen überein."
+        },
+        "en": {
+          "title": "Well-Definedness of Dimension $\\dim(V)$",
+          "shortDesc": "All finite bases of a vector space $V$ have the same number of elements $\\dim(V)$ (Prop. 2.7).",
+          "intuition": "By repeatedly applying the exchange lemma, no linearly independent family can have more elements than a basis—hence all bases have the same size."
+        },
+        "fr": {
+          "title": "Bonne définition de la dimension $\\dim(V)$",
+          "shortDesc": "Toutes les bases finies d'un espace vectoriel $V$ possèdent le même nombre d'éléments $\\dim(V)$ (Prop. 2.7).",
+          "intuition": "Par applications répétées du lemme d'échange, aucune famille libre ne peut contenir plus d'éléments qu'une base — toutes les bases ont donc le même cardinal."
+        },
+        "it": {
+          "title": "Buona definizione della dimensione $\\dim(V)$",
+          "shortDesc": "Tutte le basi finite di uno spazio vettoriale $V$ hanno lo stesso numero di elementi $\\dim(V)$ (Prop. 2.7).",
+          "intuition": "Applicando ripetutamente il lemma di scambio, nessuna famiglia linearmente indipendente può avere più elementi di una base — quindi tutte le basi hanno la stessa cardinalità."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_8",
+      "chapterRef": "Ch. 2.4, Lemma 2.8",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "U \\subset W \\text{ Unterraum} \\implies \\exists V \\subset W:\\; W = U \\oplus V",
+      "text": {
+        "de": {
+          "title": "Existenz eines Komplements",
+          "shortDesc": "Zu jedem Untervektorraum $U \\subset W$ existiert ein Komplementärraum $V$ mit $W = U \\oplus V$ (Lemma 2.8).",
+          "intuition": "Ergänzt man eine Basis von $U$ zu einer Basis von $W$, spannen die neu hinzugefügten Basisvektoren ein direktes Komplement $V$ auf."
+        },
+        "en": {
+          "title": "Existence of a Complement",
+          "shortDesc": "For every subspace $U \\subset W$, there exists a complementary subspace $V$ such that $W = U \\oplus V$ (Lemma 2.8).",
+          "intuition": "If you extend a basis of $U$ to a basis of $W$, the newly added basis vectors span a direct complement $V$."
+        },
+        "fr": {
+          "title": "Existence d'un supplémentaire",
+          "shortDesc": "Pour tout sous-espace vectoriel $U \\subset W$, il existe un sous-espace supplémentaire $V$ tel que $W = U \\oplus V$ (Lemme 2.8).",
+          "intuition": "En complétant une base de $U$ en une base de $W$, les vecteurs de base nouvellement ajoutés engendrent un supplémentaire $V$."
+        },
+        "it": {
+          "title": "Esistenza di un complementare",
+          "shortDesc": "Per ogni sottospazio vettoriale $U \\subset W$ esiste un sottospazio complementare $V$ tale che $W = U \\oplus V$ (Lemma 2.8).",
+          "intuition": "Completando una base di $U$ a una base di $W$, i vettori di base aggiunti generano un complementare diretto $V$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_9",
+      "chapterRef": "Ch. 2.4, Prop. 2.9",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "V\\text{ unendlichdim.} \\iff \\exists\\text{ unendl. lin. unabh. Familie} \\iff \\exists f \\in \\operatorname{End}_K(V)\\text{ inj., nicht surj.}",
+      "text": {
+        "de": {
+          "title": "Charakterisierung unendlichdimensionaler Räume",
+          "shortDesc": "Ein Raum ist genau dann unendlichdimensional, wenn er eine injektive, nicht surjektive Selbstabbildung besitzt (Prop. 2.9).",
+          "intuition": "Wie Hilberts Hotel bei Mengen: Genau in unendlicher Dimension lässt sich eine unendliche unabhängige Folge um eins nach rechts verschieben, ohne Surjektivität zu behalten."
+        },
+        "en": {
+          "title": "Characterization of Infinite-Dimensional Spaces",
+          "shortDesc": "A space is infinite-dimensional if and only if it admits an injective, non-surjective linear self-map (Prop. 2.9).",
+          "intuition": "Like Hilbert's hotel for sets: precisely in infinite dimension can an infinite linearly independent sequence be shifted one step to the right without preserving surjectivity."
+        },
+        "fr": {
+          "title": "Caractérisation des espaces de dimension infinie",
+          "shortDesc": "Un espace est de dimension infinie si et seulement s'il admet un endomorphisme injectif non surjectif (Prop. 2.9).",
+          "intuition": "Comme l'hôtel de Hilbert pour les ensembles : c'est précisément en dimension infinie qu'on peut décaler d'un cran vers la droite une suite libre infinie sans conserver la surjectivité."
+        },
+        "it": {
+          "title": "Caratterizzazione degli spazi di dimensione infinita",
+          "shortDesc": "Uno spazio ha dimensione infinita se e solo se ammette un'applicazione in sé iniettiva ma non suriettiva (Prop. 2.9).",
+          "intuition": "Come l'albergo di Hilbert per gli insiemi: esattamente in dimensione infinita una successione infinita di vettori indipendenti può essere traslata di un posto a destra perdendo la suriettività."
+        }
+      }
+    },
+    {
+      "id": "la_thm_bij_crit",
+      "chapterRef": "Ch. 2.4, Prop. 2.10",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\dim(V) = \\dim(W) < \\infty \\implies (f\\text{ injektiv} \\iff f\\text{ surjektiv} \\iff f\\text{ bijektiv})",
+      "text": {
+        "de": {
+          "title": "Bijektivitäts-Äquivalenz ($\\dim V = \\dim W$)",
+          "shortDesc": "Zwischen gleichdimensionalen Räumen genügt Injektivität oder Surjektivität für Bijektivität (Prop. 2.10).",
+          "intuition": "Das lineare Schubfachprinzip: Eine injektive Abbildung sendet eine $n$-Basis auf $n$ unabhängige Vektoren im $n$-Raum, die per Austauschlemma sofort den gesamten Zielraum aufspannen."
+        },
+        "en": {
+          "title": "Bijectivity Equivalence ($\\dim V = \\dim W$)",
+          "shortDesc": "Between finite spaces of equal dimension, injectivity, surjectivity, and bijectivity coincide (Prop. 2.10).",
+          "intuition": "The linear pigeonhole principle: an injective map sends an $n$-vector basis to $n$ independent vectors in an $n$-dimensional target, which automatically form a basis."
+        },
+        "fr": {
+          "title": "Équivalence de bijectivité ($\\dim V = \\dim W$)",
+          "shortDesc": "En dimension finie égale, injectif $\\iff$ surjectif $\\iff$ bijectif (Prop. 2.10).",
+          "intuition": "Principe des tiroirs linéaire : une application injective envoie une base de taille $n$ sur $n$ vecteurs libres d’un espace de dimension $n$, qui forment donc automatiquement une base."
+        },
+        "it": {
+          "title": "Equivalenza per la biiettività ($\\dim V = \\dim W$)",
+          "shortDesc": "Tra spazi della stessa dimensione, l'iniettività o la suriettività è sufficiente per la biiettività (Prop. 2.10).",
+          "intuition": "Il principio dei cassetti lineare: un'applicazione iniettiva manda una base di $n$ elementi in $n$ vettori indipendenti in uno spazio di dimensione $n$, che per il lemma di scambio generano subito l'intero codominio."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_11",
+      "chapterRef": "Ch. 2.4, Prop. 2.11",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "U \\subset V\\text{ endl.-dim.} \\implies \\dim(U) \\le \\dim(V),\\quad \\text{jede lin. unabh. Familie in } V\\text{ zu Basis ergänzbar}",
+      "text": {
+        "de": {
+          "title": "Unterraumdimension & Basisergänzung",
+          "shortDesc": "Unterräume endlichdimensionaler Räume sind endlichdimensional mit $\\dim(U) \\le \\dim(V)$ und Basisergänzung (Prop. 2.11).",
+          "intuition": "In einem $n$-dimensionalen Raum bricht das Hinzufügen unabhängiger Vektoren spätestens nach $n$ Schritten bei einer vollständigen Basis ab."
+        },
+        "en": {
+          "title": "Subspace Dimension & Basis Extension",
+          "shortDesc": "Subspaces of finite-dimensional spaces are finite-dimensional with $\\dim(U) \\le \\dim(V)$ and admit basis extension (Prop. 2.11).",
+          "intuition": "In an $n$-dimensional space, adding linearly independent vectors terminates after at most $n$ steps at a complete basis."
+        },
+        "fr": {
+          "title": "Dimension d'un sous-espace et théorème de la base incomplète",
+          "shortDesc": "Les sous-espaces d'un espace de dimension finie sont de dimension finie avec $\\dim(U) \\le \\dim(V)$ et complétion de base (Prop. 2.11).",
+          "intuition": "Dans un espace de dimension $n$, l'ajout de vecteurs linéairement indépendants s'arrête au plus tard après $n$ étapes sur une base complète."
+        },
+        "it": {
+          "title": "Dimensione di un sottospazio e completamento a base",
+          "shortDesc": "I sottospazi di spazi di dimensione finita hanno dimensione finita con $\\dim(U) \\le \\dim(V)$ e ammettono il completamento a base (Prop. 2.11).",
+          "intuition": "In uno spazio di dimensione $n$, l'aggiunta di vettori linearmente indipendenti termina al più dopo $n$ passi raggiungendo una base completa."
+        }
+      }
+    },
+    {
+      "id": "la_thm_rank_nullity",
+      "chapterRef": "Ch. 2.4, Prop. 2.12",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\dim(V) = \\dim(U) + \\dim(V/U), \\qquad \\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))",
+      "text": {
+        "de": {
+          "title": "Rangsatz & Quotienten-Dimensionsformel",
+          "shortDesc": "Dimensionserhaltung $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ für lineare Abbildungen (Prop. 2.12).",
+          "intuition": "Jede Dimension von $V$ wird entweder von $f$ im Kern $\\ker(f)$ vernichtet oder überlebt im Quotienten $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+        },
+        "en": {
+          "title": "Rank-Nullity Theorem",
+          "shortDesc": "Dimension conservation $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ for linear maps (Prop. 2.12).",
+          "intuition": "Every dimension of $V$ is either crushed into $\\ker(f)$ or survives faithfully inside $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+        },
+        "fr": {
+          "title": "Théorème du rang",
+          "shortDesc": "Conservation de la dimension $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (Prop. 2.12).",
+          "intuition": "Chaque dimension de $V$ est soit écrasée dans $\\ker(f)$, soit conservée dans $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+        },
+        "it": {
+          "title": "Teorema del rango e formula della dimensione per il quoziente",
+          "shortDesc": "Conservazione della dimensione $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ per applicazioni lineari (Prop. 2.12).",
+          "intuition": "Ogni dimensione di $V$ viene o annullata da $f$ nel nucleo $\\ker(f)$ oppure sopravvive nel quoziente $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_13",
+      "chapterRef": "Ch. 2.4, Kor. 2.13",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\dim(U) + \\dim(W) = \\dim(U + W) + \\dim(U \\cap W)",
+      "text": {
+        "de": {
+          "title": "Dimensionsformel für Unterräume (Grassmann)",
+          "shortDesc": "Summe der Dimensionen zweier Unterräume gleich Dimension von Summe plus Schnitt (Kor. 2.13).",
+          "intuition": "Wendet man den Rangsatz auf $(u, w) \\mapsto u - w$ auf $U \\oplus W \\to U + W$ an, zählt der Schnitt $U \\cap W$ genau den Kern."
+        },
+        "en": {
+          "title": "Dimension Formula for Subspaces (Grassmann)",
+          "shortDesc": "The sum of the dimensions of two subspaces equals the dimension of their sum plus their intersection (Cor. 2.13).",
+          "intuition": "Applying the rank-nullity theorem to $(u, w) \\mapsto u - w$ on $U \\oplus W \\to U + W$, the intersection $U \\cap W$ accounts for exactly the kernel."
+        },
+        "fr": {
+          "title": "Formule de Grassmann pour les sous-espaces",
+          "shortDesc": "La somme des dimensions de deux sous-espaces est égale à la dimension de leur somme plus celle de leur intersection (Cor. 2.13).",
+          "intuition": "En appliquant le théorème du rang à $(u, w) \\mapsto u - w$ de $U \\oplus W \\to U + W$, l'intersection $U \\cap W$ correspond exactement au noyau."
+        },
+        "it": {
+          "title": "Formula di Grassmann per i sottospazi",
+          "shortDesc": "La somma delle dimensioni di due sottospazi è uguale alla dimensione della somma più quella dell'intersezione (Cor. 2.13).",
+          "intuition": "Applicando il teorema del rango a $(u, w) \\mapsto u - w$ su $U \\oplus W \\to U + W$, l'intersezione $U \\cap W$ corrisponde esattamente al nucleo."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_14",
+      "chapterRef": "Ch. 2.4, Prop. 2.14",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\forall V\\; K\\text{-Vektorraum}:\\; \\text{jede lin. unabh. Teilmenge lässt sich zu einer Basis von } V\\text{ ergänzen}",
+      "text": {
+        "de": {
+          "title": "Allgemeiner Basisexistenz- & Ergänzungssatz",
+          "shortDesc": "Jeder (auch unendlichdimensionale) $K$-Vektorraum besitzt eine Basis mittels Lemma von Zorn (Prop. 2.14).",
+          "intuition": "Die Vereinigung einer Kette linear unabhängiger Teilmengen bleibt linear unabhängig, sodass das Lemma von Zorn ein maximales Element — also eine Basis — liefert."
+        },
+        "en": {
+          "title": "General Basis Existence & Extension Theorem",
+          "shortDesc": "Every $K$-vector space (even infinite-dimensional) has a basis by Zorn's Lemma (Prop. 2.14).",
+          "intuition": "The union of a chain of linearly independent subsets remains linearly independent, so Zorn's Lemma yields a maximal element — that is, a basis."
+        },
+        "fr": {
+          "title": "Théorème général d'existence et d'extension de base",
+          "shortDesc": "Tout $K$-espace vectoriel (même de dimension infinie) possède une base grâce au lemme de Zorn (Prop. 2.14).",
+          "intuition": "L'union d'une chaîne de parties linéairement indépendantes reste linéairement indépendante, de sorte que le lemme de Zorn fournit un élément maximal — c'est-à-dire une base."
+        },
+        "it": {
+          "title": "Teorema generale di esistenza e completamento della base",
+          "shortDesc": "Ogni $K$-spazio vettoriale (anche di dimensione infinita) ammette una base tramite il Lemma di Zorn (Prop. 2.14).",
+          "intuition": "L'unione di una catena di sottoinsiemi linearmente indipendenti rimane linearmente indipendente, cosicché il Lemma di Zorn fornisce un elemento massimale — cioè una base."
+        }
+      }
+    },
+    {
+      "id": "la_thm_normalform",
+      "chapterRef": "Ch. 2.5, Prop. 2.15",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\exists S\\in GL_m(K),\\; T\\in GL_n(K):\\; SAT = \\begin{pmatrix} E_r & 0 \\\\ 0 & 0 \\end{pmatrix}, \\quad \\dim SR(A) = \\dim ZR(A) = \\operatorname{rk}(A)",
+      "text": {
+        "de": {
+          "title": "Äquivalenz-Normalform $SAT$ & Zeilen-/Spaltenrang",
+          "shortDesc": "Jede Matrix vom Rang $r$ ist äquivalent zu $\\operatorname{diag}(E_r, 0)$ und erfüllt $\\dim SR(A) = \\dim ZR(A) = \\operatorname{rk}(A)$ (Prop. 2.15).",
+          "intuition": "Mit Zeilen- UND Spaltenumformungen (Basiswechsel in Definitions- und Zielraum) schrumpft jede Matrix auf einen $r\\times r$-Einheitsblock $E_r$ — dort sind Zeilen- und Spaltenraum offensichtlich beide $r$-dimensional."
+        },
+        "en": {
+          "title": "Equivalence Normal Form $SAT$ & Row/Column Rank",
+          "shortDesc": "Every rank-$r$ matrix reduces to $\\operatorname{diag}(E_r, 0)$ with $\\dim SR(A) = \\dim ZR(A) = \\operatorname{rk}(A)$ (Prop. 2.15).",
+          "intuition": "Allowing both row and column operations strips any matrix down to an $r\\times r$ identity block $E_r$, where row and column ranks trivially equal $r$."
+        },
+        "fr": {
+          "title": "Forme normale $SAT$ & égalité rang lignes/colonnes",
+          "shortDesc": "Toute matrice de rang $r$ est équivalente à $\\operatorname{diag}(E_r, 0)$ ; $\\dim SR(A) = \\dim ZR(A) = r$ (Prop. 2.15).",
+          "intuition": "En combinant opérations sur les lignes et colonnes, toute matrice se réduit à un bloc identité $E_r$, où rangs des lignes et des colonnes valent manifestement $r$."
+        },
+        "it": {
+          "title": "Forma normale di equivalenza $SAT$ e rango per righe/colonne",
+          "shortDesc": "Ogni matrice di rango $r$ è equivalente a $\\operatorname{diag}(E_r, 0)$ e soddisfa $\\dim SR(A) = \\dim ZR(A) = \\operatorname{rk}(A)$ (Prop. 2.15).",
+          "intuition": "Con operazioni elementari su righe E colonne (cambi di base nel dominio e nel codominio), ogni matrice si riduce a un blocco identità $r\\times r$, cioè $E_r$ — lì lo spazio delle righe e lo spazio delle colonne hanno entrambi ovviamente dimensione $r$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_2_16",
+      "chapterRef": "Ch. 2.5, Kor. 2.16",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "A \\in \\operatorname{Mat}(m\\times n, K) \\implies \\dim(\\ker(A)) = n - \\operatorname{rk}(A)",
+      "text": {
+        "de": {
+          "title": "Lösungsraumdimension $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
+          "shortDesc": "Die Dimension des Lösungsraums von $Ax = 0$ ist gleich Spaltenzahl minus Rang (Kor. 2.16).",
+          "intuition": "Jede Pivot-Spalte bindet eine Variable, jede der $n - \\operatorname{rk}(A)$ Nicht-Pivot-Spalten liefert genau einen freien Parameter im Lösungsraum."
+        },
+        "en": {
+          "title": "Dimension of the Solution Space $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
+          "shortDesc": "The dimension of the solution space of $Ax = 0$ equals the number of columns minus the rank (Cor. 2.16).",
+          "intuition": "Each pivot column binds one variable, while each of the $n - \\operatorname{rk}(A)$ non-pivot columns yields exactly one free parameter in the solution space."
+        },
+        "fr": {
+          "title": "Dimension de l'espace des solutions $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
+          "shortDesc": "La dimension de l'espace des solutions de $Ax = 0$ est égale au nombre de colonnes moins le rang (Cor. 2.16).",
+          "intuition": "Chaque colonne pivot fixe une variable, tandis que chacune des $n - \\operatorname{rk}(A)$ colonnes sans pivot fournit exactement un paramètre libre dans l'espace des solutions."
+        },
+        "it": {
+          "title": "Dimensione dello spazio delle soluzioni $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
+          "shortDesc": "La dimensione dello spazio delle soluzioni di $Ax = 0$ è uguale al numero di colonne meno il rango (Cor. 2.16).",
+          "intuition": "Ogni colonna pivot vincola una variabile, mentre ciascuna delle $n - \\operatorname{rk}(A)$ colonne non pivot fornisce esattamente un parametro libero nello spazio delle soluzioni."
+        }
+      }
+    },
+    {
+      "id": "la_thm_invertible",
+      "chapterRef": "Ch. 2.5, Prop. 2.17",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "A \\in GL_n(K) \\iff \\operatorname{rk}(A) = n \\iff BA = E_n \\iff AC = E_n \\iff A\\text{ Produkt von Elementarmatrizen}",
+      "text": {
+        "de": {
+          "title": "Invertierbarkeitskriterium ($GL_n(K)$)",
+          "shortDesc": "Äquivalente Charakterisierungen invertierbarer Matrizen; Elementarmatrizen erzeugen $GL_n(K)$ (Prop. 2.17).",
+          "intuition": "Bei quadratischen Matrizen über einem Körper reicht ein einseitiges Inverses oder voller Rang $n$: Gauss-Jordan überführt $(A \\mid E_n)$ direkt in $(E_n \\mid A^{-1})$."
+        },
+        "en": {
+          "title": "Invertibility Criteria ($GL_n(K)$)",
+          "shortDesc": "Equivalent conditions for invertibility; elementary matrices generate $GL_n(K)$ (Prop. 2.17).",
+          "intuition": "For square matrices over a field, a one-sided inverse or full rank $n$ suffices: Gauss-Jordan transforms $(A \\mid E_n)$ directly into $(E_n \\mid A^{-1})$."
+        },
+        "fr": {
+          "title": "Critères d’inversibilité ($GL_n(K)$)",
+          "shortDesc": "Caractérisations équivalentes de $GL_n(K)$ ; engendrement par les matrices élémentaires (Prop. 2.17).",
+          "intuition": "Pour une matrice carrée sur un corps, un inverse à gauche ou un rang plein $n$ suffit : Gauss-Jordan transforme $(A \\mid E_n)$ en $(E_n \\mid A^{-1})$."
+        },
+        "it": {
+          "title": "Criterio di invertibilità ($GL_n(K)$)",
+          "shortDesc": "Caratterizzazioni equivalenti delle matrici invertibili; le matrici elementari generano $GL_n(K)$ (Prop. 2.17).",
+          "intuition": "Per le matrici quadrate su un campo è sufficiente un'inversa unilaterale o il rango massimo $n$: l'algoritmo di Gauss-Jordan trasforma direttamente $(A \\mid E_n)$ in $(E_n \\mid A^{-1})$."
+        }
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "la_rec_2_4",
+      "inputs": [
+        "la_def_basis",
+        "la_def_2_9"
+      ],
+      "outputCardId": "la_thm_2_4",
+      "reactionExplanation": {
+        "de": "Erzeugend liefert mindestens eine Darstellung jedes Vektors $w \\in V$, und lineare Unabhängigkeit erzwingt, dass die Differenz zweier Darstellungen nur verschwindende Koeffizienten hat.",
+        "en": "The spanning property yields at least one representation of every vector $w \\in V$, and linear independence forces the difference of two representations to have all zero coefficients.",
+        "fr": "Le caractère générateur fournit au moins une représentation de chaque vecteur $w \\in V$, et l'indépendance linéaire impose que la différence de deux représentations n'ait que des coefficients nuls.",
+        "it": "Essere un sistema di generatori fornisce almeno una rappresentazione di ogni vettore $w \\in V$, mentre l'indipendenza lineare impone che la differenza di due rappresentazioni abbia solo coefficienti nulli."
+      }
+    },
+    {
+      "id": "la_rec_2_5",
+      "inputs": [
+        "la_def_2_9",
+        "la_cat_dim_count"
+      ],
+      "outputCardId": "la_thm_2_5",
+      "reactionExplanation": {
+        "de": "Liegt $w$ ausserhalb von $\\operatorname{span}(v_i)$, kann sein Koeffizient in einer Nulllinearkombination nicht von Null verschieden sein; umgekehrt ändert das Streichen eines abhängigen Vektors den Spann nicht.",
+        "en": "If $w$ lies outside $\\operatorname{span}(v_i)$, its coefficient in a linear combination equal to zero cannot be nonzero; conversely, removing a dependent vector does not change the span.",
+        "fr": "Si $w$ n'appartient pas à $\\operatorname{span}(v_i)$, son coefficient dans une combinaison linéaire nulle ne peut pas être non nul ; réciproquement, supprimer un vecteur dépendant ne modifie pas le sous-espace engendré.",
+        "it": "Se $w$ non appartiene a $\\operatorname{span}(v_i)$, il suo coefficiente in una combinazione lineare nulla non può essere diverso da zero; viceversa, l'eliminazione di un vettore dipendente non modifica il sottospazio generato."
+      }
+    },
+    {
+      "id": "la_rec_exchange",
+      "inputs": [
+        "la_def_basis",
+        "la_cat_dim_count"
+      ],
+      "outputCardId": "la_thm_exchange",
+      "reactionExplanation": {
+        "de": "Durch Auflösen von $w = \\sum a_i v_i$ nach $v_{i_0}$ (da $a_{i_0} \\ne 0$ in $K$ invertierbar ist) bleibt die Familie nach dem Austausch sowohl linear unabhängig als auch erzeugend.",
+        "en": "Solving $w = \\sum a_i v_i$ for $v_{i_0}$ (since $a_{i_0} \\ne 0$ is invertible in $K$) keeps the swapped family both linearly independent and spanning.",
+        "fr": "En isolant $v_{i_0}$ dans $w = \\sum a_i v_i$ (car $a_{i_0} \\ne 0$ est inversible dans $K$), la famille échangée reste libre et génératrice.",
+        "it": "Risolvendo $w = \\sum a_i v_i$ rispetto a $v_{i_0}$ (poiché $a_{i_0} \\ne 0$ è invertibile in $K$), dopo lo scambio la famiglia rimane sia linearmente indipendente sia un sistema di generatori."
+      }
+    },
+    {
+      "id": "la_rec_2_7",
+      "inputs": [
+        "la_thm_exchange",
+        "la_def_2_11"
+      ],
+      "outputCardId": "la_thm_2_7",
+      "reactionExplanation": {
+        "de": "Iteriertes Anwenden des Austauschlemmas zeigt, dass jede linear unabhängige Familie höchstens so viele Elemente wie eine endliche Basis hat — daher haben alle Basen dieselbe Kardinalität $\\dim(V)$.",
+        "en": "Iterated application of the exchange lemma shows that every linearly independent family has at most as many elements as a finite basis — hence all bases have the same cardinality $\\dim(V)$.",
+        "fr": "L'application itérée du lemme d'échange montre que toute famille libre possède au plus autant d'éléments qu'une base finie — toutes les bases ont donc le même cardinal $\\dim(V)$.",
+        "it": "L'applicazione iterata del lemma di scambio mostra che ogni famiglia linearmente indipendente ha al più tanti elementi quanti una base finita — pertanto tutte le basi hanno la stessa cardinalità $\\dim(V)$."
+      }
+    },
+    {
+      "id": "la_rec_2_8",
+      "inputs": [
+        "la_thm_exchange",
+        "la_def_2_10"
+      ],
+      "outputCardId": "la_thm_2_8",
+      "reactionExplanation": {
+        "de": "Ergänzt man eine Basis von $U$ zu einer Basis von $W$, spannen die ergänzten Vektoren einen Unterraum $V$ mit $U \\cap V = \\{0\\}$ und $U + V = W$ auf.",
+        "en": "Extending a basis of $U$ to a basis of $W$, the added vectors span a subspace $V$ with $U \\cap V = \\{0\\}$ and $U + V = W$.",
+        "fr": "En complétant une base de $U$ en une base de $W$, les vecteurs ajoutés engendrent un sous-espace vectoriel $V$ tel que $U \\cap V = \\{0\\}$ et $U + V = W$.",
+        "it": "Completando una base di $U$ a una base di $W$, i vettori aggiunti generano un sottospazio $V$ con $U \\cap V = \\{0\\}$ e $U + V = W$."
+      }
+    },
+    {
+      "id": "la_rec_2_9",
+      "inputs": [
+        "la_thm_2_5",
+        "la_def_2_11"
+      ],
+      "outputCardId": "la_thm_2_9",
+      "reactionExplanation": {
+        "de": "Besitzt $V$ kein endliches Erzeugendensystem, liefert Lemma 2.5 induktiv eine unendliche linear unabhängige Folge $v_0, v_1, \\dots$; auf $\\operatorname{span}(v_0, v_1, \\dots)$ definiert man den Rechtsshift $v_k \\mapsto v_{k+1}$ und setzt ihn (via Komplementärraum/Basisergänzung) als Identität auf ganz $V$ zu einem injektiven, aber nicht surjektiven Endomorphismus fort.",
+        "en": "If $V$ has no finite spanning set, Lemma 2.5 inductively yields an infinite linearly independent sequence $v_0, v_1, \\dots$; defining the right shift $v_k \\mapsto v_{k+1}$ on $\\operatorname{span}(v_0, v_1, \\dots)$ and extending it (via a complementary subspace / basis extension) as the identity to all of $V$ gives an injective but non-surjective endomorphism.",
+        "fr": "Si $V$ ne possède pas de famille génératrice finie, le lemme 2.5 fournit par récurrence une suite infinie libre $v_0, v_1, \\dots$ ; on définit le décalage à droite $v_k \\mapsto v_{k+1}$ sur $\\operatorname{span}(v_0, v_1, \\dots)$ puis on le prolonge (via un supplémentaire / théorème de la base incomplète) par l'identité sur tout $V$ en un endomorphisme injectif mais non surjectif.",
+        "it": "Se $V$ non ammette un sistema finito di generatori, il Lemma 2.5 fornisce induttivamente una successione infinita linearmente indipendente $v_0, v_1, \\dots$; definendo lo shift a destra $v_k \\mapsto v_{k+1}$ su $\\operatorname{span}(v_0, v_1, \\dots)$ ed estendendolo (tramite un sottospazio complementare / completamento a base) come identità su tutto $V$ si ottiene un endomorfismo iniettivo ma non suriettivo."
+      }
+    },
+    {
+      "id": "la_rec_bij_crit",
+      "inputs": [
+        "la_def_linmap",
+        "la_thm_exchange"
+      ],
+      "outputCardId": "la_thm_bij_crit",
+      "reactionExplanation": {
+        "de": "Bei $\\dim(V) = \\dim(W) = n$ bildet ein injektives $f$ eine Basis auf $n$ linear unabhängige Vektoren ab, die per Austauschlemma eine Basis von $W$ bilden — also ist $f$ surjektiv (und umgekehrt).",
+        "en": "When $\\dim(V) = \\dim(W) = n$, an injective $f$ maps a basis to $n$ independent vectors, which by the Exchange Lemma form a basis of $W$—making $f$ surjective (and vice versa).",
+        "fr": "Si $\\dim(V) = \\dim(W) = n$, une $f$ injective envoie une base sur $n$ vecteurs libres qui forment par échange une base de $W$, donc $f$ est surjective (et réciproquement).",
+        "it": "Quando $\\dim(V) = \\dim(W) = n$, un'applicazione iniettiva $f$ manda una base in $n$ vettori linearmente indipendenti, che per il lemma di scambio formano una base di $W$ — dunque $f$ è suriettiva (e viceversa)."
+      }
+    },
+    {
+      "id": "la_rec_2_11",
+      "inputs": [
+        "la_thm_2_7",
+        "la_cat_dim_count"
+      ],
+      "outputCardId": "la_thm_2_11",
+      "reactionExplanation": {
+        "de": "Da jede linear unabhängige Familie in $V$ höchstens $\\dim(V)$ Elemente enthält, terminiert das schrittweise Erweitern in jedem Unterraum $U \\subset V$ bei einer Basis mit $\\dim(U) \\le \\dim(V)$.",
+        "en": "Since every linearly independent family in $V$ contains at most $\\dim(V)$ elements, stepwise extension in any subspace $U \\subset V$ terminates at a basis with $\\dim(U) \\le \\dim(V)$.",
+        "fr": "Comme toute famille libre de $V$ contient au plus $\\dim(V)$ éléments, l'extension étape par étape dans tout sous-espace vectoriel $U \\subset V$ se termine sur une base avec $\\dim(U) \\le \\dim(V)$.",
+        "it": "Poiché ogni famiglia linearmente indipendente in $V$ contiene al più $\\dim(V)$ elementi, l'estensione passo dopo passo in ogni sottospazio $U \\subset V$ termina con una base tale che $\\dim(U) \\le \\dim(V)$."
+      }
+    },
+    {
+      "id": "la_rec_rank_nullity",
+      "inputs": [
+        "la_def_vs",
+        "la_thm_exchange"
+      ],
+      "outputCardId": "la_thm_rank_nullity",
+      "reactionExplanation": {
+        "de": "Ergänzt man eine Basis von $U = \\ker(f)$ zu einer Basis von $V$, bilden die Restklassen eine Basis von $V/\\ker(f) \\cong \\operatorname{im}(f)$, also $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
+        "en": "Extending a basis of $U = \\ker(f)$ to $V$ gives cosets forming a basis of $V/\\ker(f) \\cong \\operatorname{im}(f)$, proving $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
+        "fr": "En complétant une base de $U = \\ker(f)$ en une base de $V$, les classes forment une base de $V/\\ker(f) \\cong \\operatorname{im}(f)$, d’où $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
+        "it": "Completando una base di $U = \\ker(f)$ a una base di $V$, le classi laterali formano una base di $V/\\ker(f) \\cong \\operatorname{im}(f)$, quindi $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$."
+      }
+    },
+    {
+      "id": "la_rec_2_13",
+      "inputs": [
+        "la_thm_rank_nullity",
+        "la_def_2_10"
+      ],
+      "outputCardId": "la_thm_2_13",
+      "reactionExplanation": {
+        "de": "Der Rangsatz auf die surjektive Abbildung $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ mit Kern $\\cong U \\cap W$ liefert sofort $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$.",
+        "en": "Applying the rank-nullity theorem to the surjective map $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ with kernel $\\cong U \\cap W$ immediately yields $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$.",
+        "fr": "Le théorème du rang appliqué à l'application surjective $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ de noyau $\\cong U \\cap W$ donne immédiatement $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$.",
+        "it": "Il teorema del rango applicato all'applicazione suriettiva $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$, con nucleo $\\cong U \\cap W$, fornisce immediatamente $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."
+      }
+    },
+    {
+      "id": "la_rec_2_14",
+      "inputs": [
+        "la_def_basis",
+        "la_def_2_11"
+      ],
+      "outputCardId": "la_thm_2_14",
+      "reactionExplanation": {
+        "de": "In der inklusionsgeordneten Menge aller linear unabhängigen Erweiterungen hat jede Kette ihre Vereinigung als obere Schranke; das Lemma von Zorn liefert eine maximale linear unabhängige Menge, also eine Basis.",
+        "en": "In the set of all linearly independent extensions ordered by inclusion, every chain has its union as an upper bound; Zorn's lemma yields a maximal linearly independent set, hence a basis.",
+        "fr": "Dans l'ensemble ordonné par inclusion de toutes les extensions libres, toute chaîne admet sa réunion comme majorant ; le lemme de Zorn fournit un ensemble libre maximal, donc une base.",
+        "it": "Nell'insieme, ordinato per inclusione, di tutte le estensioni linearmente indipendenti, ogni catena ha la propria unione come maggiorante; il lemma di Zorn fornisce un insieme linearmente indipendente massimale, ovvero una base."
+      }
+    },
+    {
+      "id": "la_rec_normalform",
+      "inputs": [
+        "la_thm_rref",
+        "la_thm_rank_nullity"
+      ],
+      "outputCardId": "la_thm_normalform",
+      "reactionExplanation": {
+        "de": "Zeilenstufenform plus Spaltenumformungen liefern $SAT = \\operatorname{diag}(E_r, 0)$; da $S, T$ invertierbar sind, bleiben Spalten- und Zeilenraumdimension erhalten und gleich $r = \\operatorname{rk}(A)$.",
+        "en": "Row echelon reduction followed by column operations gives $SAT = \\operatorname{diag}(E_r, 0)$; invertible $S, T$ preserve column and row space dimensions, proving both equal $r = \\operatorname{rk}(A)$.",
+        "fr": "L’échelonnement suivi d’opérations sur les colonnes donne $SAT = \\operatorname{diag}(E_r, 0)$ ; $S$ et $T$ inversibles conservent $\\dim SR(A) = \\dim ZR(A) = r$.",
+        "it": "La forma a scalini per righe insieme alle operazioni elementari sulle colonne forniscono $SAT = \\operatorname{diag}(E_r, 0)$; poiché $S, T$ sono invertibili, le dimensioni dello spazio delle colonne e dello spazio delle righe si conservano e sono uguali a $r = \\operatorname{rk}(A)$."
+      }
+    },
+    {
+      "id": "la_rec_2_16",
+      "inputs": [
+        "la_thm_normalform",
+        "la_def_2_12"
+      ],
+      "outputCardId": "la_thm_2_16",
+      "reactionExplanation": {
+        "de": "Aus $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ und dem Rangsatz auf $K^n \\to K^m$ folgt unmittelbar $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$.",
+        "en": "From $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ and the rank-nullity theorem on $K^n \\to K^m$, it immediately follows that $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$.",
+        "fr": "De $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ et du théorème du rang sur $K^n \\to K^m$, il découle immédiatement que $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$.",
+        "it": "Da $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ e dal teorema del rango applicato a $K^n \\to K^m$ segue immediatamente $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$."
+      }
+    },
+    {
+      "id": "la_rec_invertible",
+      "inputs": [
+        "la_thm_normalform",
+        "la_thm_bij_crit"
+      ],
+      "outputCardId": "la_thm_invertible",
+      "reactionExplanation": {
+        "de": "Für $A \\in \\mathrm{M}_n(K)$ bedeutet $\\operatorname{rk}(A) = n$, dass $SAT = E_n$ mit Produkten von Elementarmatrizen $S, T$ gilt; mit Prop. 2.10 reicht auch ein einseitiges Inverses.",
+        "en": "For $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A) = n$ gives $SAT = E_n$ with elementary products $S, T$; combined with Prop. 2.10, even a one-sided inverse ensures $A \\in GL_n(K)$.",
+        "fr": "Pour $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A)=n$ entraîne $SAT=E_n$ avec $S,T$ produits de matrices élémentaires ; avec Prop. 2.10, un inverse unilatéral suffit pour $A \\in GL_n(K)$.",
+        "it": "Per $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A) = n$ significa che $SAT = E_n$ per opportuni prodotti di matrici elementari $S, T$; per la Prop. 2.10 è sufficiente anche un'inversa unilaterale."
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "inputs": [
+        "la_def_linmap",
+        "la_cat_dim_count"
+      ],
+      "counterexampleLatex": "f: K[T] \\to K[T],\\; f(p) := T \\cdot p \\implies \\ker(f) = \\{0\\},\\; \\text{aber } 1 \\notin \\operatorname{im}(f)",
+      "explanation": {
+        "de": "Ohne endliche Dimension gilt „injektiv $\\iff$ surjektiv“ NICHT (Prop. 2.9)! Auf dem unendlichdimensionalen Raum $K[T]$ ist die Verschiebung $p \\mapsto Tp$ injektiv, verfehlt aber alle konstanten Polynome $\\ne 0$.",
+        "en": "Without finite dimension, \"injective $\\iff$ surjective\" breaks down (Prop. 2.9)! On infinite-dimensional $K[T]$, the shift $p \\mapsto Tp$ has trivial kernel yet misses $1$.",
+        "fr": "En dimension infinie, injectif n’implique plus surjectif (Prop. 2.9) ! Sur $K[T]$, le décalage $p \\mapsto Tp$ est injectif mais $1 \\notin \\operatorname{im}(f)$.",
+        "it": "Senza la dimensione finita, «iniettiva $\\iff$ suriettiva» NON vale (Prop. 2.9)! Sullo spazio di dimensione infinita $K[T]$, la traslazione $p \\mapsto Tp$ è iniettiva, ma non raggiunge alcun polinomio costante $\\ne 0$."
+      }
+    },
+    {
+      "inputs": [
+        "la_thm_euclid_ggt",
+        "la_def_basis"
+      ],
+      "counterexampleLatex": "M = \\mathbb{Z}/2\\mathbb{Z} \\text{ als } \\mathbb{Z}\\text{-Modul}:\\; \\operatorname{span}(\\bar{1}) = M,\\; \\text{aber } 2 \\cdot \\bar{1} = \\bar{0}",
+      "explanation": {
+        "de": "Anders als jeder Vektorraum über einem Körper besitzt ein endlich erzeugter $R$-Modul im Allgemeinen KEINE Basis! In $\\mathbb{Z}/2\\mathbb{Z}$ verhindert die Torsion $2 \\cdot \\bar{1} = \\bar{0}$ jede lineare Unabhängigkeit.",
+        "en": "Unlike vector spaces over a field, a finitely generated $R$-module need NOT possess a basis! In $\\mathbb{Z}/2\\mathbb{Z}$, torsion $2 \\cdot \\bar{1} = \\bar{0}$ prevents any non-empty subset from being linearly independent.",
+        "fr": "Contrairement aux espaces vectoriels sur un corps, un $R$-module de type fini n’a pas toujours de base ! Dans $\\mathbb{Z}/2\\mathbb{Z}$, la torsion $2\\cdot\\bar{1}=\\bar{0}$ interdit toute famille libre non vide.",
+        "it": "A differenza di ogni spazio vettoriale su un campo, un $R$-modulo finitamente generato in generale NON possiede alcuna base! In $\\mathbb{Z}/2\\mathbb{Z}$, la torsione $2 \\cdot \\bar{1} = \\bar{0}$ impedisce qualsiasi indipendenza lineare."
+      }
+    }
+  ]
+}

@@ -1,0 +1,928 @@
+{
+  "id": "la_stage_3",
+  "key": "Ch. 3",
+  "chapterPrefixes": [
+    "Ch. 3"
+  ],
+  "shortTitle": {
+    "de": "Kap. 3 · Determinante",
+    "en": "Ch. 3 · Determinant",
+    "fr": "Ch. 3 · Déterminant",
+    "it": "Cap. 3 · Determinante"
+  },
+  "label": {
+    "de": "Kap. 3: Die Determinante",
+    "en": "Ch. 3: The Determinant",
+    "fr": "Ch. 3 : Le Déterminant",
+    "it": "Cap. 3: Il determinante"
+  },
+  "cards": [
+    {
+      "id": "la_def_perm_multi",
+      "chapterRef": "Ch. 3.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\operatorname{inv}(\\sigma) := \\{(i,j) : i < j,\\; \\sigma(i) > \\sigma(j)\\}, \\qquad \\operatorname{sgn}(\\sigma) := (-1)^{|\\operatorname{inv}(\\sigma)|}",
+      "text": {
+        "de": {
+          "title": "Symmetrische Gruppe $S_n$, Fehlstände & Signum",
+          "shortDesc": "Permutationen $\\sigma \\in S_n$, Fehlstandsmenge $\\operatorname{inv}(\\sigma)$ und Vorzeichen $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
+          "intuition": "Eine Permutation ordnet $\\{1,\\dots,n\\}$ bijektiv um; jeder Fehlstand $(i,j)$ mit $i<j$ und $\\sigma(i)>\\sigma(j)$ zählt eine vertauschte Reihenfolge, und $\\operatorname{sgn}(\\sigma)$ misst deren Parität."
+        },
+        "en": {
+          "title": "Symmetric Group $S_n$, Inversions & Sign",
+          "shortDesc": "Permutations $\\sigma \\in S_n$, inversion set $\\operatorname{inv}(\\sigma)$, and sign $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
+          "intuition": "A permutation bijectively reorders $\\{1,\\dots,n\\}$; each inversion $(i,j)$ with $i<j$ and $\\sigma(i)>\\sigma(j)$ counts a reversed pair, and $\\operatorname{sgn}(\\sigma)$ records the parity."
+        },
+        "fr": {
+          "title": "Groupe symétrique $S_n$, inversions et signature",
+          "shortDesc": "Permutations $\\sigma \\in S_n$, ensemble des inversions $\\operatorname{inv}(\\sigma)$ et signature $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
+          "intuition": "Une permutation réordonne bijectivement $\\{1,\\dots,n\\}$ ; chaque inversion $(i,j)$ avec $i<j$ et $\\sigma(i)>\\sigma(j)$ compte une paire renversée, et $\\operatorname{sgn}(\\sigma)$ en mesure la parité."
+        },
+        "it": {
+          "title": "Gruppo simmetrico $S_n$, inversioni e segno",
+          "shortDesc": "Permutazioni $\\sigma \\in S_n$, insieme delle inversioni $\\operatorname{inv}(\\sigma)$ e segno $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
+          "intuition": "Una permutazione riordina biettivamente $\\{1,\\dots,n\\}$; ogni inversione $(i,j)$ con $i<j$ e $\\sigma(i)>\\sigma(j)$ conta una coppia in ordine invertito, e $\\operatorname{sgn}(\\sigma)$ ne misura la parità."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_1",
+      "chapterRef": "Ch. 3.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "A_n := \\{\\sigma \\in S_n : \\operatorname{sgn}(\\sigma) = 1\\}, \\qquad \\text{Abstieg an } k : \\sigma(k) > \\sigma(k+1)",
+      "text": {
+        "de": {
+          "title": "Zyklus, alternierende Gruppe $A_n$ & Abstieg",
+          "shortDesc": "Zyklen $(i_1 \\; i_2 \\; \\dots \\; i_r)$ in $S_n$, Untergruppe $A_n$ der geraden Permutationen und Abstieg $\\sigma(k) > \\sigma(k+1)$.",
+          "intuition": "Ein $r$-Zyklus schiebt $r$ Elemente zyklisch weiter; Transpositionen sind $2$-Zyklen. Ein Abstieg an Position $k$ zeigt genau an, wo eine Nachbarvertauschung die Unordnung abbaut."
+        },
+        "en": {
+          "title": "Cycle, Alternating Group $A_n$ & Descent",
+          "shortDesc": "Cycles $(i_1 \\; i_2 \\; \\dots \\; i_r)$ in $S_n$, the subgroup $A_n$ of even permutations, and a descent $\\sigma(k) > \\sigma(k+1)$.",
+          "intuition": "An $r$-cycle cyclically shifts $r$ elements; transpositions are $2$-cycles. A descent at position $k$ pinpoints exactly where swapping adjacent entries reduces disorder."
+        },
+        "fr": {
+          "title": "Cycle, groupe alterné $A_n$ & descente",
+          "shortDesc": "Cycles $(i_1 \\; i_2 \\; \\dots \\; i_r)$ dans $S_n$, sous-groupe $A_n$ des permutations paires et descente $\\sigma(k) > \\sigma(k+1)$.",
+          "intuition": "Un $r$-cycle décale cycliquement $r$ éléments ; les transpositions sont des $2$-cycles. Une descente en position $k$ indique précisément où l'échange de deux éléments adjacents réduit le désordre."
+        },
+        "it": {
+          "title": "Ciclo, gruppo alterno $A_n$ e discesa",
+          "shortDesc": "Cicli $(i_1 \\; i_2 \\; \\dots \\; i_r)$ in $S_n$, sottogruppo $A_n$ delle permutazioni pari e discesa $\\sigma(k) > \\sigma(k+1)$.",
+          "intuition": "Un $r$-ciclo sposta ciclicamente $r$ elementi; le trasposizioni sono $2$-cicli. Una discesa in posizione $k$ indica esattamente dove uno scambio di elementi adiacenti riduce il disordine."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_2",
+      "chapterRef": "Ch. 3.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "(P_\\sigma)_{i,j} := \\delta_{\\sigma(i), j} \\quad (i\\text{-te Zeile ist } e_{\\sigma(i)})",
+      "text": {
+        "de": {
+          "title": "Permutationsmatrix $P_\\sigma$",
+          "shortDesc": "Matrix $P_\\sigma \\in \\mathrm{M}_n(R)$, deren $i$-te Zeile der Standardbasisvektor $e_{\\sigma(i)}$ ist.",
+          "intuition": "Permutationsmatrizen kodieren Elemente von $S_n$ als $0$-$1$-Matrizen mit genau einer $1$ pro Zeile und Spalte — sie bilden das Grundgerüst für die Leibniz-Formel."
+        },
+        "en": {
+          "title": "Permutation Matrix $P_\\sigma$",
+          "shortDesc": "Matrix $P_\\sigma \\in \\mathrm{M}_n(R)$ whose $i$-th row is the standard basis vector $e_{\\sigma(i)}$.",
+          "intuition": "Permutation matrices encode elements of $S_n$ as $0$-$1$ matrices with exactly one $1$ in each row and column — they form the backbone of the Leibniz formula."
+        },
+        "fr": {
+          "title": "Matrice de permutation $P_\\sigma$",
+          "shortDesc": "Matrice $P_\\sigma \\in \\mathrm{M}_n(R)$ dont la $i$-ème ligne est le vecteur de la base canonique $e_{\\sigma(i)}$.",
+          "intuition": "Les matrices de permutation codent les éléments de $S_n$ comme des matrices $0$-$1$ comportant exactement un $1$ par ligne et par colonne — elles constituent l'ossature de la formule de Leibniz."
+        },
+        "it": {
+          "title": "Matrice di permutazione $P_\\sigma$",
+          "shortDesc": "Matrice $P_\\sigma \\in \\mathrm{M}_n(R)$ la cui $i$-esima riga è il vettore della base canonica $e_{\\sigma(i)}$.",
+          "intuition": "Le matrici di permutazione codificano gli elementi di $S_n$ come matrici $0$-$1$ con esattamente un $1$ per riga e per colonna — costituiscono l'impalcatura fondamentale della formula di Leibniz."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_3",
+      "chapterRef": "Ch. 3.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "f(\\dots, a v + b w, \\dots) = a\\, f(\\dots, v, \\dots) + b\\, f(\\dots, w, \\dots)",
+      "text": {
+        "de": {
+          "title": "Bilineare & multilineare Abbildungen",
+          "shortDesc": "Abbildung $f : V_1 \\times \\dots \\times V_n \\to W$, die in jedem Argument einzeln linear ist (für $n=2$: bilinear).",
+          "intuition": "Hält man alle Argumente bis auf eines fest, entsteht eine lineare Abbildung. So verhält sich das Volumen eines Spats linear in jeder einzelnen Kante, aber nicht in der Summe zweier Matrizen."
+        },
+        "en": {
+          "title": "Bilinear & Multilinear Maps",
+          "shortDesc": "Map $f : V_1 \\times \\dots \\times V_n \\to W$ that is linear in each argument separately (for $n=2$: bilinear).",
+          "intuition": "Holding all arguments fixed except one yields a linear map. Thus the volume of a parallelepiped behaves linearly in each individual edge, but not in the sum of two matrices."
+        },
+        "fr": {
+          "title": "Applications bilinéaires & multilinéaires",
+          "shortDesc": "Application $f : V_1 \\times \\dots \\times V_n \\to W$ qui est linéaire par rapport à chaque variable séparément (pour $n=2$ : bilinéaire).",
+          "intuition": "En fixant tous les arguments sauf un, on obtient une application linéaire. Ainsi, le volume d'un parallélépipède varie linéairement en fonction de chaque arête prise individuellement, mais pas pour la somme de deux matrices."
+        },
+        "it": {
+          "title": "Applicazioni bilineari e multilineari",
+          "shortDesc": "Applicazione $f : V_1 \\times \\dots \\times V_n \\to W$ lineare separatamente in ciascun argomento (per $n=2$: bilineare).",
+          "intuition": "Fissando tutti gli argomenti tranne uno si ottiene un'applicazione lineare. Così il volume di un parallelepipedo è lineare rispetto a ciascuno spigolo, ma non rispetto alla somma di due matrici."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Halte alle Argumente ausser dem $i$-ten fest und prüfe Linearität in der $i$-ten Komponente: $\\beta(\\dots, v + \\lambda w, \\dots) = \\beta(\\dots, v, \\dots) + \\lambda \\beta(\\dots, w, \\dots)$.»",
+          "en": "\"Freeze all arguments except the $i$-th slot and verify linearity in that slot: $\\beta(\\dots, v + \\lambda w, \\dots) = \\beta(\\dots, v, \\dots) + \\lambda \\beta(\\dots, w, \\dots)$.\"",
+          "fr": "« Fixons tous les arguments sauf le $i$-ème et vérifions la linéarité par rapport à la $i$-ème variable. »",
+          "it": "«Fissiamo tutti gli argomenti tranne l’$i$-esimo e verifichiamo la linearità nella $i$-esima componente.»"
+        },
+        "formalNegationLatex": "\\exists i:\\; \\beta(\\dots, v + \\lambda w, \\dots) \\neq \\beta(\\dots, v, \\dots) + \\lambda \\beta(\\dots, w, \\dots)",
+        "negationNote": {
+          "de": "Häufiger Denkfehler: Eine bilineare Abbildung $\\beta: V \\times W \\to U$ ist im Allgemeinen NICHT linear auf $V \\times W$ (z. B. $\\beta(2v, 2w) = 4\\beta(v, w) \\neq 2\\beta(v, w)$)!",
+          "en": "Common misconception: a bilinear map $V \\times W \\to U$ is NOT linear on $V \\times W$ (since $\\beta(2v, 2w) = 4\\beta(v, w) \\neq 2\\beta(v, w)$)!",
+          "fr": "Erreur fréquente : une application bilinéaire sur $V \\times W$ n’est PAS linéaire sur $V \\times W$ ($\\beta(2v, 2w) = 4\\beta(v, w)$) !",
+          "it": "Errore comune: un’applicazione bilineare su $V \\times W$ NON è lineare su $V \\times W$ ($\\beta(2v, 2w) = 4\\beta(v, w)$)!"
+        },
+        "boundaryExample": {
+          "de": "Die Determinante $\\det: (K^n)^n \\to K$ (als Funktion der $n$ Spalten) ist $n$-linear und alternierend.",
+          "en": "The determinant $\\det: (K^n)^n \\to K$ (viewed as a function of its $n$ columns) is $n$-linear and alternating.",
+          "fr": "Le déterminant $\\det: (K^n)^n \\to K$ (en fonction des $n$ colonnes) est $n$-linéaire et alterné.",
+          "it": "Il determinante $\\det: (K^n)^n \\to K$ (in funzione delle $n$ colonne) è $n$-lineare e alternante."
+        },
+        "boundaryNonExample": {
+          "de": "Das hermitesche Skalarprodukt $\\langle z, w \\rangle = \\bar{z}^t w$ auf $\\mathbb{C}^n$ ist NICHT $\\mathbb{C}$-bilinear (im ersten Argument konjugiert-linear, also sesquilinear).",
+          "en": "The Hermitian inner product $\\langle z, w \\rangle = \\bar{z}^t w$ on $\\mathbb{C}^n$ is NOT $\\mathbb{C}$-bilinear (conjugate-linear in the first slot).",
+          "fr": "Le produit hermitien $\\langle z, w \\rangle = \\bar{z}^t w$ sur $\\mathbb{C}^n$ n’est PAS $\\mathbb{C}$-bilinéaire (semi-linéaire en la première variable).",
+          "it": "Il prodotto hermitiano $\\langle z, w \\rangle = \\bar{z}^t w$ su $\\mathbb{C}^n$ NON è $\\mathbb{C}$-bilineare (sesquilineare)."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_4",
+      "chapterRef": "Ch. 3.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "f(\\dots, v_i, \\dots, v_j, \\dots) = -f(\\dots, v_j, \\dots, v_i, \\dots), \\qquad v_i = v_j \\implies f(\\dots) = 0",
+      "text": {
+        "de": {
+          "title": "Symmetrisch, schiefsymmetrisch & alternierend",
+          "shortDesc": "Multilineare Abbildungen, die bei Vertauschung zweier Argumente invariant (symmetrisch) oder vorzeichenwechselnd (schiefsymmetrisch) sind bzw. bei gleichen Argumenten verschwinden (alternierend).",
+          "intuition": "Jede alternierende Abbildung ist schiefsymmetrisch; über Ringen mit $2 \\in R^\\times$ fallen beide Begriffe zusammen, über allgemeinem $R$ ist «alternierend» die stärkere und genau richtige Bedingung."
+        },
+        "en": {
+          "title": "Symmetric, Skew-Symmetric & Alternating",
+          "shortDesc": "Multilinear maps that remain invariant (symmetric) or change sign (skew-symmetric) when swapping two arguments, or vanish when two arguments coincide (alternating).",
+          "intuition": "Every alternating map is skew-symmetric; over rings with $2 \\in R^\\times$ both notions coincide, whereas over a general ring $R$, \"alternating\" is the stronger and exact right condition."
+        },
+        "fr": {
+          "title": "Symétrique, antisymétrique & alternée",
+          "shortDesc": "Applications multilinéaires qui sont invariantes (symétriques) ou changent de signe (antisymétriques) lors de l'échange de deux arguments, ou s'annulent lorsque deux arguments sont égaux (alternées).",
+          "intuition": "Toute application alternée est antisymétrique ; sur un anneau tel que $2 \\in R^\\times$, les deux notions coïncident, mais sur un anneau $R$ quelconque, « alternée » est la condition la plus forte et exactement celle qu'il faut."
+        },
+        "it": {
+          "title": "Simmetrica, antisimmetrica e alternante",
+          "shortDesc": "Applicazioni multilineari che, scambiando due argomenti, restano invarianti (simmetriche) o cambiano segno (antisimmetriche), oppure si annullano quando due argomenti coincidono (alternanti).",
+          "intuition": "Ogni applicazione alternante è antisimmetrica; su anelli con $2 \\in R^\\times$ le due nozioni coincidono, mentre su un anello generale $R$ «alternante» è la condizione più forte ed esattamente quella adeguata."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_5",
+      "chapterRef": "Ch. 3.3",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "f(E_n) = 1, \\qquad \\det(f) := \\det(A_f), \\qquad GL(V) := \\operatorname{Aut}(V)",
+      "text": {
+        "de": {
+          "title": "Normierte Abbildung, $\\det(f)$ & $GL(V)$",
+          "shortDesc": "Normierungsbedingung $f(E_n) = 1$, Determinante eines Endomorphismus $f \\in \\operatorname{End}(V)$ und allgemeine lineare Gruppe $GL(V)$.",
+          "intuition": "Die Normierung $f(E_n)=1$ fixiert die Skalierung der Determinante (Einheitswürfel hat Volumen $1$). $GL(V)$ umfasst alle invertierbaren Endomorphismen von $V$."
+        },
+        "en": {
+          "title": "Normalized Map, $\\det(f)$ & $GL(V)$",
+          "shortDesc": "Normalization condition $f(E_n) = 1$, determinant of an endomorphism $f \\in \\operatorname{End}(V)$, and general linear group $GL(V)$.",
+          "intuition": "The normalization $f(E_n)=1$ fixes the scaling of the determinant (the unit cube has volume $1$). $GL(V)$ consists of all invertible endomorphisms of $V$."
+        },
+        "fr": {
+          "title": "Application normalisée, $\\det(f)$ & $GL(V)$",
+          "shortDesc": "Condition de normalisation $f(E_n) = 1$, déterminant d'un endomorphisme $f \\in \\operatorname{End}(V)$ et groupe linéaire général $GL(V)$.",
+          "intuition": "La normalisation $f(E_n)=1$ fixe l'échelle du déterminant (le cube unité a un volume égal à $1$). $GL(V)$ regroupe tous les endomorphismes inversibles de $V$."
+        },
+        "it": {
+          "title": "Applicazione normalizzata, $\\det(f)$ e $GL(V)$",
+          "shortDesc": "Condizione di normalizzazione $f(E_n) = 1$, determinante di un endomorfismo $f \\in \\operatorname{End}(V)$ e gruppo lineare generale $GL(V)$.",
+          "intuition": "La normalizzazione $f(E_n)=1$ fissa la scala del determinante (il cubo unitario ha volume $1$). $GL(V)$ comprende tutti gli endomorfismi invertibili di $V$."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_6",
+      "chapterRef": "Ch. 3.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "(A^\\#)_{ij} := (-1)^{i+j} \\det(A'_{ji}), \\qquad k\\text{-Minor } \\det(A_{I,J})",
+      "text": {
+        "de": {
+          "title": "Minoren $k$-ter Ordnung & komplementäre Matrix $A^\\#$",
+          "shortDesc": "Determinanten von $k \\times k$-Untermatrizen ($k$-Minoren) sowie die komplementäre Matrix $A^\\#$ aus transponierten Kofaktoren.",
+          "intuition": "Streicht man Zeile $j$ und Spalte $i$ von $A$, erhält man den $(n-1)$-Minor $\\det(A'_{ji})$. Mit dem Schachbrettvorzeichen $(-1)^{i+j}$ transponiert angeordnet entsteht die komplementäre Matrix $A^\\#$."
+        },
+        "en": {
+          "title": "$k$-th Order Minors & Adjugate Matrix $A^\\#$",
+          "shortDesc": "Determinants of $k \\times k$ submatrices ($k$-minors) and the adjugate matrix $A^\\#$ formed from transposed cofactors.",
+          "intuition": "Deleting row $j$ and column $i$ of $A$ yields the $(n-1)$-minor $\\det(A'_{ji})$. Arranging these with the checkerboard sign $(-1)^{i+j}$ and transposing produces the adjugate matrix $A^\\#$."
+        },
+        "fr": {
+          "title": "Mineurs d'ordre $k$ & matrice complémentaire $A^\\#$",
+          "shortDesc": "Déterminants des sous-matrices $k \\times k$ ($k$-mineurs) ainsi que la matrice complémentaire $A^\\#$ formée des cofacteurs transposés.",
+          "intuition": "En supprimant la ligne $j$ et la colonne $i$ de $A$, on obtient le $(n-1)$-mineur $\\det(A'_{ji})$. Disposés avec le signe en damier $(-1)^{i+j}$ puis transposés, ils donnent la matrice complémentaire $A^\\#$."
+        },
+        "it": {
+          "title": "Minori di ordine $k$ e matrice complementare $A^\\#$",
+          "shortDesc": "Determinanti di sottomatrici $k \\times k$ ($k$-minori) e matrice complementare $A^\\#$ formata dai cofattori trasposti.",
+          "intuition": "Sopprimendo la riga $j$ e la colonna $i$ di $A$ si ottiene il $(n-1)$-minore $\\det(A'_{ji})$. Disponendo questi valori in forma trasposta con il segno a scacchiera $(-1)^{i+j}$ si ottiene la matrice complementare $A^\\#$."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_7",
+      "chapterRef": "Ch. 3.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "x_j = \\frac{\\det(A_j)}{\\det(A)}, \\qquad M \\cong R^n \\text{ (endlich erzeugter freier } R\\text{-Modul)}",
+      "text": {
+        "de": {
+          "title": "Cramersche Regel & endlich erzeugte freie $R$-Moduln",
+          "shortDesc": "Determinantenformel für Lösungen von $Ax=b$ bei $\\det(A) \\in R^\\times$ sowie endlich erzeugte und freie Moduln über einem kommutativen Ring $R$.",
+          "intuition": "Ersetzt man die $j$-te Spalte von $A$ durch $b$, liefert $\\det(A_j)/\\det(A)$ direkt die $j$-te Koordinate der Lösung. Freie $R$-Moduln verallgemeinern Vektorräume auf kommutative Ringe $R$."
+        },
+        "en": {
+          "title": "Cramer's Rule & Finitely Generated Free $R$-Modules",
+          "shortDesc": "Determinant formula for solutions of $Ax=b$ when $\\det(A) \\in R^\\times$, together with finitely generated and free modules over a commutative ring $R$.",
+          "intuition": "Replacing the $j$-th column of $A$ by $b$, $\\det(A_j)/\\det(A)$ directly gives the $j$-th coordinate of the solution. Free $R$-modules generalize vector spaces to commutative rings $R$."
+        },
+        "fr": {
+          "title": "Règle de Cramer & $R$-modules libres de type fini",
+          "shortDesc": "Formule par déterminants pour les solutions de $Ax=b$ lorsque $\\det(A) \\in R^\\times$, ainsi que les modules de type fini et libres sur un anneau commutatif $R$.",
+          "intuition": "En remplaçant la $j$-ème colonne de $A$ par $b$, le quotient $\\det(A_j)/\\det(A)$ fournit directement la $j$-ème coordonnée de la solution. Les $R$-modules libres généralisent les espaces vectoriels aux anneaux commutatifs $R$."
+        },
+        "it": {
+          "title": "Regola di Cramer e $R$-moduli liberi finitamente generati",
+          "shortDesc": "Formula con determinanti per le soluzioni di $Ax=b$ quando $\\det(A) \\in R^\\times$, insieme a moduli finitamente generati e liberi su un anello commutativo $R$.",
+          "intuition": "Sostituendo la $j$-esima colonna di $A$ con $b$, il rapporto $\\det(A_j)/\\det(A)$ fornisce direttamente la $j$-esima coordinata della soluzione. Gli $R$-moduli liberi generalizzano gli spazi vettoriali agli anelli commutativi $R$."
+        }
+      }
+    },
+    {
+      "id": "la_def_3_8",
+      "chapterRef": "Ch. 3.5",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\gamma : [0,1] \\to X \\text{ stetig}, \\qquad \\mathcal{B} \\sim \\mathcal{B}' \\iff \\det(T_{\\mathcal{B}'}^{\\mathcal{B}}) > 0",
+      "text": {
+        "de": {
+          "title": "Wegzusammenhang, Orientierung & 2-zu-1-Abdeckung",
+          "shortDesc": "Wegzusammenhangskomponenten, Orientierung und Standardorientierung von $\\mathbb{R}^n$ sowie die $2$-zu-$1$-Orientierungsabdeckung.",
+          "intuition": "Zwei Basen eines reellen Vektorraums definieren genau dann dieselbe Orientierung, wenn ihre Basiswechselmatrix positive Determinante hat — dadurch entstehen exakt zwei Orientierungen."
+        },
+        "en": {
+          "title": "Path-Connectedness, Orientation & 2-to-1 Cover",
+          "shortDesc": "Path-connected components, orientation and standard orientation of $\\mathbb{R}^n$, as well as the $2$-to-$1$ orientation cover.",
+          "intuition": "Two bases of a real vector space define the same orientation if and only if their change-of-basis matrix has positive determinant — this yields exactly two orientations."
+        },
+        "fr": {
+          "title": "Connexité par arcs, orientation & revêtement 2-à-1",
+          "shortDesc": "Composantes connexes par arcs, orientation et orientation canonique de $\\mathbb{R}^n$, ainsi que le revêtement d'orientation $2$-à-$1$.",
+          "intuition": "Deux bases d'un espace vectoriel réel définissent la même orientation si et seulement si leur matrice de passage a un déterminant positif — cela engendre exactement deux orientations."
+        },
+        "it": {
+          "title": "Connessione per archi, orientazione e rivestimento 2 a 1",
+          "shortDesc": "Componenti connesse per archi, orientazione e orientazione canonica di $\\mathbb{R}^n$, nonché il rivestimento di orientazione $2$-a-$1$.",
+          "intuition": "Due basi di uno spazio vettoriale reale definiscono la stessa orientazione se e solo se la loro matrice di cambiamento di base ha determinante positivo — si ottengono così esattamente due orientazioni."
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_1",
+      "chapterRef": "Ch. 3.1, Prop. 3.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\operatorname{sgn}(\\sigma \\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau) \\quad (\\sigma, \\tau \\in S_n)",
+      "text": {
+        "de": {
+          "title": "Signum als Gruppenhomomorphismus",
+          "shortDesc": "Die Signumabbildung $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ ist ein Gruppenhomomorphismus (Prop. 3.1).",
+          "intuition": "Über das Produkt $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$ kürzt sich das Vorzeichen bei Komposition multiplikativ — jede Transposition hat Signum $-1$, und $A_n = \\ker(\\operatorname{sgn})$ ist eine Untergruppe."
+        },
+        "en": {
+          "title": "Sign as a Group Homomorphism",
+          "shortDesc": "The sign map $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ is a group homomorphism (Prop. 3.1).",
+          "intuition": "Via the product $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$, signs cancel multiplicatively under composition — every transposition has sign $-1$, and $A_n = \\ker(\\operatorname{sgn})$ is a subgroup."
+        },
+        "fr": {
+          "title": "La signature comme morphisme de groupes",
+          "shortDesc": "L'application signature $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ est un morphisme de groupes (Prop. 3.1).",
+          "intuition": "Grâce au produit $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$, le signe se simplifie multiplicativement par composition — toute transposition a pour signature $-1$, et $A_n = \\ker(\\operatorname{sgn})$ est un sous-groupe."
+        },
+        "it": {
+          "title": "Il segno come omomorfismo di gruppi",
+          "shortDesc": "L'applicazione segno $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ è un omomorfismo di gruppi (Prop. 3.1).",
+          "intuition": "Tramite il prodotto $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$ il segno si semplifica in modo moltiplicativo nella composizione — ogni trasposizione ha segno $-1$, e $A_n = \\ker(\\operatorname{sgn})$ è un sottogruppo."
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_2",
+      "chapterRef": "Ch. 3.1, Lemma 3.2",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\sigma(k) > \\sigma(k+1) \\implies |\\operatorname{inv}(\\sigma(k, k+1))| = |\\operatorname{inv}(\\sigma)| - 1",
+      "text": {
+        "de": {
+          "title": "Abstiegs-Lemma für Fehlstände",
+          "shortDesc": "Hat $\\sigma \\in S_n$ einen Abstieg an $k$, so verringert die Nachbartransposition $(k, k+1)$ die Fehlstandszahl genau um $1$ (Lemma 3.2).",
+          "intuition": "Vertauscht man zwei benachbarte Einträge, die falsch herum stehen, verschwindet exakt das Fehlstandspaar $(k, k+1)$, während alle übrigen Paare unberührt bleiben — perfekt für Induktion nach $|\\operatorname{inv}(\\sigma)|$."
+        },
+        "en": {
+          "title": "Descent Lemma for Inversions",
+          "shortDesc": "If $\\sigma \\in S_n$ has a descent at $k$, then the adjacent transposition $(k, k+1)$ decreases the number of inversions by exactly $1$ (Lemma 3.2).",
+          "intuition": "Swapping two adjacent out-of-order entries eliminates precisely the inversion pair $(k, k+1)$ while leaving all other pairs unaffected — ideal for induction on $|\\operatorname{inv}(\\sigma)|$."
+        },
+        "fr": {
+          "title": "Lemme de descente pour les inversions",
+          "shortDesc": "Si $\\sigma \\in S_n$ possède une descente en $k$, la transposition adjacente $(k, k+1)$ diminue le nombre d'inversions exactement de $1$ (Lemme 3.2).",
+          "intuition": "Échanger deux éléments adjacents dans le mauvais ordre supprime exactement la paire d'inversion $(k, k+1)$ tout en laissant toutes les autres paires inchangées — idéal pour une récurrence sur $|\\operatorname{inv}(\\sigma)|$."
+        },
+        "it": {
+          "title": "Lemma della discesa per le inversioni",
+          "shortDesc": "Se $\\sigma \\in S_n$ ha una discesa in $k$, la trasposizione adiacente $(k, k+1)$ diminuisce il numero di inversioni esattamente di $1$ (Lemma 3.2).",
+          "intuition": "Scambiando due elementi adiacenti in ordine inverso, scompare esattamente la coppia di inversione $(k, k+1)$ mentre tutte le altre coppie restano inalterate — ideale per l'induzione su $|\\operatorname{inv}(\\sigma)|$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_3",
+      "chapterRef": "Ch. 3.2, Lemma 3.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f(P_\\sigma) = \\operatorname{sgn}(\\sigma)\\, f(E_n) \\quad (\\forall\\, \\sigma \\in S_n)",
+      "text": {
+        "de": {
+          "title": "Schiefsymmetrische Abbildung auf $P_\\sigma$",
+          "shortDesc": "Jede schiefsymmetrische multilineare Abbildung $f : \\mathrm{M}_n(R) \\to R$ erfüllt $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemma 3.3).",
+          "intuition": "Induktion nach $|\\operatorname{inv}(\\sigma)|$: Ein Abstieg erlaubt es, zwei benachbarte Zeilen von $P_\\sigma$ zu tauschen; das zieht ein Minuszeichen heraus und senkt die Fehlstandszahl um $1$, bis $E_n$ erreicht ist."
+        },
+        "en": {
+          "title": "Skew-Symmetric Map on $P_\\sigma$",
+          "shortDesc": "Every skew-symmetric multilinear map $f : \\mathrm{M}_n(R) \\to R$ satisfies $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemma 3.3).",
+          "intuition": "Induction on $|\\operatorname{inv}(\\sigma)|$: a descent allows swapping two adjacent rows of $P_\\sigma$; this pulls out a minus sign and decreases the number of inversions by $1$ until $E_n$ is reached."
+        },
+        "fr": {
+          "title": "Application antisymétrique sur $P_\\sigma$",
+          "shortDesc": "Toute application multilinéaire antisymétrique $f : \\mathrm{M}_n(R) \\to R$ vérifie $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemme 3.3).",
+          "intuition": "Récurrence sur $|\\operatorname{inv}(\\sigma)|$ : une descente permet d'échanger deux lignes adjacentes de $P_\\sigma$ ; cela fait sortir un signe moins et diminue le nombre d'inversions de $1$, jusqu'à atteindre $E_n$."
+        },
+        "it": {
+          "title": "Applicazione antisimmetrica su $P_\\sigma$",
+          "shortDesc": "Ogni applicazione multilineare antisimmetrica $f : \\mathrm{M}_n(R) \\to R$ soddisfa $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemma 3.3).",
+          "intuition": "Induzione su $|\\operatorname{inv}(\\sigma)|$: una discesa consente di scambiare due righe adiacenti di $P_\\sigma$; ciò estrae un segno meno e riduce di $1$ il numero di inversioni, fino a raggiungere $E_n$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_det_exist",
+      "chapterRef": "Ch. 3.3, Theorem 3.4",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\det(A) = \\sum_{\\sigma \\in S_n} \\operatorname{sgn}(\\sigma)\\, a_{1,\\sigma(1)} a_{2,\\sigma(2)} \\cdots a_{n,\\sigma(n)}",
+      "text": {
+        "de": {
+          "title": "Existenz & Leibniz-Formel der Determinante",
+          "shortDesc": "Eindeutige normierte alternierende multilineare Abbildung $\\det : \\mathrm{M}_n(R) \\to R$ (Theorem 3.4).",
+          "intuition": "Zerlegt man jede Zeile in die Standardbasis, überleben wegen der alternierenden Eigenschaft nur Permutationsmatrizen $P_\\sigma$ mit Wert $\\operatorname{sgn}(\\sigma)\\det(E_n)$ — das erzwingt die Leibniz-Formel eindeutig."
+        },
+        "en": {
+          "title": "Existence & Leibniz Formula for $\\det$",
+          "shortDesc": "Unique normalized alternating multilinear map $\\det : \\mathrm{M}_n(R) \\to R$ (Theorem 3.4).",
+          "intuition": "Expanding each row in the standard basis kills every repeated-row term, leaving only permutation matrices $P_\\sigma$ weighted by $\\operatorname{sgn}(\\sigma)\\det(E_n)$—uniquely fixing the Leibniz sum."
+        },
+        "fr": {
+          "title": "Existence et formule de Leibniz du déterminant",
+          "shortDesc": "Unique forme multilinéaire alternée normée $\\det : \\mathrm{M}_n(R) \\to R$ (Théorème 3.4).",
+          "intuition": "En décomposant chaque ligne dans la base canonique, l’alternance élimine les doublons et ne laisse que les matrices $P_\\sigma$ pondérées par $\\operatorname{sgn}(\\sigma)$, imposant la formule de Leibniz."
+        },
+        "it": {
+          "title": "Esistenza e formula di Leibniz del determinante",
+          "shortDesc": "Unica applicazione multilineare alternante e normalizzata $\\det : \\mathrm{M}_n(R) \\to R$ (Teorema 3.4).",
+          "intuition": "Scomponendo ciascuna riga nella base canonica, per la proprietà alternante sopravvivono solo le matrici di permutazione $P_\\sigma$ con valore $\\operatorname{sgn}(\\sigma)\\det(E_n)$ — ciò impone univocamente la formula di Leibniz."
+        }
+      }
+    },
+    {
+      "id": "la_thm_det_mult",
+      "chapterRef": "Ch. 3.3, Prop. 3.5",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\det(AB) = \\det(A)\\det(B), \\quad \\det(A^t) = \\det(A), \\quad \\det(cA) = c^n \\det(A)",
+      "text": {
+        "de": {
+          "title": "Rechenregeln & Multiplikativität von $\\det$",
+          "shortDesc": "Produktformel, Transponierte, Dreiecks-/Blockmatrizen, Ringhomomorphismen, $P_\\sigma$, Zeilenumformungen und $cA$ (Prop. 3.5).",
+          "intuition": "Da $A \\mapsto \\det(AB)$ alternierend multilinear ist und $E_n$ auf $\\det(B)$ schickt, erzwingt die Eindeutigkeit sofort $\\det(AB) = \\det(A)\\det(B)$. Auch Transposition, Blockdreiecksmatrizen und elementare Zeilenumformungen folgen direkt."
+        },
+        "en": {
+          "title": "Rules & Multiplicativity of $\\det$",
+          "shortDesc": "Product rule, transpose invariance, triangular/block matrices, ring homomorphisms, $P_\\sigma$, row operations, and $cA$ (Prop. 3.5).",
+          "intuition": "Because $A \\mapsto \\det(AB)$ is alternating multilinear and sends $E_n$ to $\\det(B)$, uniqueness instantly yields $\\det(AB) = \\det(A)\\det(B)$, along with transpose, block-triangular, and row-operation rules."
+        },
+        "fr": {
+          "title": "Règles de calcul et multiplicativité de $\\det$",
+          "shortDesc": "Formule du produit, transposée, matrices triangulaires/par blocs, morphismes d’anneaux, $P_\\sigma$, opérations sur les lignes et $cA$ (Prop. 3.5).",
+          "intuition": "Comme $A \\mapsto \\det(AB)$ est multilinéaire alternée et vaut $\\det(B)$ en $E_n$, l’unicité donne aussitôt $\\det(AB)=\\det(A)\\det(B)$, ainsi que les règles pour la transposée, les blocs triangulaires et les opérations sur les lignes."
+        },
+        "it": {
+          "title": "Regole di calcolo e moltiplicatività di $\\det$",
+          "shortDesc": "Formula del prodotto, trasposta, matrici triangolari/a blocchi, omomorfismi di anelli, $P_\\sigma$, operazioni elementari sulle righe e $cA$ (Prop. 3.5).",
+          "intuition": "Poiché $A \\mapsto \\det(AB)$ è multilineare alternante e manda $E_n$ in $\\det(B)$, l'unicità implica subito $\\det(AB) = \\det(A)\\det(B)$. Anche trasposizione, matrici triangolari a blocchi e operazioni elementari sulle righe seguono direttamente."
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_6",
+      "chapterRef": "Ch. 3.3, Kor. 3.6",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\det(BAB^{-1}) = \\det(A) \\quad (\\forall\\, B \\in GL_n(R))",
+      "text": {
+        "de": {
+          "title": "Ähnlichkeitsinvarianz & Wohldefiniertheit von $\\det(f)$",
+          "shortDesc": "Ähnliche Matrizen haben dieselbe Determinante $\\det(BAB^{-1}) = \\det(A)$, wodurch $\\det(f)$ für Endomorphismen basisunabhängig definiert ist (Kor. 3.6).",
+          "intuition": "Multiplikativität liefert $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Damit hängt die Determinante eines Endomorphismus $f \\in \\operatorname{End}(V)$ nicht von der gewählten Basis ab."
+        },
+        "en": {
+          "title": "Similarity Invariance & Well-Definedness of $\\det(f)$",
+          "shortDesc": "Similar matrices have the same determinant $\\det(BAB^{-1}) = \\det(A)$, so $\\det(f)$ is defined independently of the basis for endomorphisms (Cor. 3.6).",
+          "intuition": "Multiplicativity gives $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Hence the determinant of an endomorphism $f \\in \\operatorname{End}(V)$ does not depend on the choice of basis."
+        },
+        "fr": {
+          "title": "Invariance par similitude & bonne définition de $\\det(f)$",
+          "shortDesc": "Deux matrices semblables ont le même déterminant $\\det(BAB^{-1}) = \\det(A)$, ce qui permet de définir $\\det(f)$ pour les endomorphismes indépendamment de la base (Cor. 3.6).",
+          "intuition": "La multiplicativité donne $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Le déterminant d'un endomorphisme $f \\in \\operatorname{End}(V)$ ne dépend donc pas de la base choisie."
+        },
+        "it": {
+          "title": "Invarianza per similitudine e buona definizione di $\\det(f)$",
+          "shortDesc": "Matrici simili hanno lo stesso determinante $\\det(BAB^{-1}) = \\det(A)$, per cui $\\det(f)$ è definito per gli endomorfismi indipendentemente dalla base (Cor. 3.6).",
+          "intuition": "La moltiplicatività fornisce $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Il determinante di un endomorfismo $f \\in \\operatorname{End}(V)$ non dipende quindi dalla base scelta."
+        }
+      }
+    },
+    {
+      "id": "la_thm_laplace",
+      "chapterRef": "Ch. 3.4, Prop. 3.7",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\det(A) = \\sum_{j=1}^{n} (-1)^{c+j} a_{cj} \\det(A'_{cj}) = \\sum_{i=1}^{n} (-1)^{i+d} a_{id} \\det(A'_{id})",
+      "text": {
+        "de": {
+          "title": "Laplacescher Entwicklungssatz",
+          "shortDesc": "Rekursive Entwicklung der Determinante nach einer beliebigen Zeile $c$ oder Spalte $d$ (Prop. 3.7).",
+          "intuition": "Entwickle die $c$-te Zeile in Standardbasisvektoren $e_j$ und schiebe Zeile $c$ sowie Spalte $j$ mit Permutationsmatrizen an Position $(1,1)$ — das Vorzeichen $(-1)^{c+j}$ zählt exakt die nötigen Vertauschungen."
+        },
+        "en": {
+          "title": "Laplace Cofactor Expansion",
+          "shortDesc": "Recursive determinant expansion along any row $c$ or column $d$ (Prop. 3.7).",
+          "intuition": "Split row $c$ into standard basis vectors $e_j$, then permute row $c$ and column $j$ to the top-left corner—$(-1)^{c+j}$ counts the exact sign of those row/column shifts."
+        },
+        "fr": {
+          "title": "Développement de Laplace",
+          "shortDesc": "Développement récursif du déterminant suivant une ligne $c$ ou une colonne $d$ (Prop. 3.7).",
+          "intuition": "On décompose la ligne $c$ sur la base canonique puis on déplace la ligne $c$ et la colonne $j$ en $(1,1)$ par permutations : $(-1)^{c+j}$ comptabilise le signe exact."
+        },
+        "it": {
+          "title": "Teorema di sviluppo di Laplace",
+          "shortDesc": "Sviluppo ricorsivo del determinante rispetto a una riga $c$ o colonna $d$ arbitraria (Prop. 3.7).",
+          "intuition": "Sviluppando la $c$-esima riga nei vettori della base canonica $e_j$ e spostando la riga $c$ e la colonna $j$ in posizione $(1,1)$ tramite matrici di permutazione, il segno $(-1)^{c+j}$ conta esattamente gli scambi necessari."
+        }
+      }
+    },
+    {
+      "id": "la_thm_adjugate",
+      "chapterRef": "Ch. 3.4, Kor. 3.8",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "A^{\\#} A = A A^{\\#} = \\det(A) E_n",
+      "text": {
+        "de": {
+          "title": "Komplementäre Matrix $A^\\#$",
+          "shortDesc": "Grundidentität $A^\\# A = A A^\\# = \\det(A) E_n$ über jedem kommutativen Ring $R$ mit Eins (Kor. 3.8).",
+          "intuition": "Auf der Diagonalen von $AA^\\#$ entsteht nach Laplace $\\det(A)$, abseits der Diagonalen Determinanten mit zwei gleichen Zeilen ($=0$). Damit funktioniert $A^\\#$ sogar über Ringen wie $R[T]$!"
+        },
+        "en": {
+          "title": "Complementary Matrix $A^\\#$",
+          "shortDesc": "Fundamental identity $A^\\# A = A A^\\# = \\det(A) E_n$ over any commutative ring $R$ with unity (Cor. 3.8).",
+          "intuition": "Laplace expansion puts $\\det(A)$ on the diagonal of $AA^\\#$ and repeated-row determinants ($0$) off-diagonal—making $A^\\#$ work over general rings like $R[T]$ where Gauss fails!"
+        },
+        "fr": {
+          "title": "Matrice complémentaire $A^\\#$",
+          "shortDesc": "Identité fondamentale $A^\\# A = A A^\\# = \\det(A) E_n$ sur tout anneau commutatif unitaire $R$ (Cor. 3.8).",
+          "intuition": "Laplace place $\\det(A)$ sur la diagonale de $AA^\\#$ et des déterminants à deux lignes égales ($0$) ailleurs : l’outil fonctionne même sur $R[T]$, là où Gauss échoue !"
+        },
+        "it": {
+          "title": "Matrice complementare $A^\\#$",
+          "shortDesc": "Identità fondamentale $A^\\# A = A A^\\# = \\det(A) E_n$ su ogni anello commutativo unitario $R$ (Cor. 3.8).",
+          "intuition": "Sulla diagonale di $AA^\\#$ si ottiene $\\det(A)$ per Laplace, mentre fuori diagonale compaiono determinanti con due righe uguali ($=0$). Così $A^\\#$ funziona persino su anelli come $R[T]$!"
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_9",
+      "chapterRef": "Ch. 3.4, Kor. 3.9",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "A \\in GL_n(R) \\iff \\exists B: BA = E_n \\iff \\exists C: AC = E_n \\iff \\det(A) \\in R^\\times",
+      "text": {
+        "de": {
+          "title": "Invertierbarkeitskriterium über Ringen",
+          "shortDesc": "Für $A \\in \\mathrm{M}_n(R)$ sind Invertierbarkeit, Links-/Rechtsinvertierbarkeit und $\\det(A) \\in R^\\times$ äquivalent (Kor. 3.9).",
+          "intuition": "Ist $\\det(A)$ eine Einheit in $R$, liefert $A^{-1} = \\det(A)^{-1} A^\\#$ sofort das beidseitige Inverse. Umgekehrt erzwingt schon $BA=E_n$ die Gleichung $\\det(B)\\det(A)=1$ und damit $\\det(A) \\in R^\\times$."
+        },
+        "en": {
+          "title": "Invertibility Criterion over Rings",
+          "shortDesc": "For $A \\in \\mathrm{M}_n(R)$, invertibility, left/right invertibility, and $\\det(A) \\in R^\\times$ are equivalent (Cor. 3.9).",
+          "intuition": "If $\\det(A)$ is a unit in $R$, then $A^{-1} = \\det(A)^{-1} A^\\#$ immediately gives the two-sided inverse. Conversely, $BA=E_n$ alone already forces $\\det(B)\\det(A)=1$ and thus $\\det(A) \\in R^\\times$."
+        },
+        "fr": {
+          "title": "Critère d'inversibilité sur un anneau",
+          "shortDesc": "Pour $A \\in \\mathrm{M}_n(R)$, l'inversibilité, l'inversibilité à gauche/droite et la condition $\\det(A) \\in R^\\times$ sont équivalentes (Cor. 3.9).",
+          "intuition": "Si $\\det(A)$ est inversible dans $R$, alors $A^{-1} = \\det(A)^{-1} A^\\#$ fournit immédiatement l'inverse bilatère. Réciproquement, $BA=E_n$ impose déjà $\\det(B)\\det(A)=1$, et donc $\\det(A) \\in R^\\times$."
+        },
+        "it": {
+          "title": "Criterio di invertibilità sugli anelli",
+          "shortDesc": "Per $A \\in \\mathrm{M}_n(R)$, l'invertibilità, l'invertibilità a sinistra/destra e la condizione $\\det(A) \\in R^\\times$ sono equivalenti (Cor. 3.9).",
+          "intuition": "Se $\\det(A)$ è un elemento invertibile in $R$, allora $A^{-1} = \\det(A)^{-1} A^\\#$ fornisce subito l'inversa bilatera. Viceversa, già $BA=E_n$ implica $\\det(B)\\det(A)=1$ e quindi $\\det(A) \\in R^\\times$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_vandermonde",
+      "chapterRef": "Ch. 3.4, Prop. 3.10",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\det\\bigl(x_i^{j-1}\\bigr)_{1\\le i,j\\le n} = \\prod_{1 \\le i < j \\le n} (x_j - x_i)",
+      "text": {
+        "de": {
+          "title": "Vandermonde-Determinante",
+          "shortDesc": "Geschlossene Produktformel für Potenzmatrizen; über einem Körper $K$ invertierbar g.d.w. alle $x_i$ verschieden sind (Prop. 3.10).",
+          "intuition": "Durch sukzessive Spaltenumformungen $C_k \\leftarrow C_k - x_1 C_{k-1}$ klammert man $(x_2-x_1)\\cdots(x_n-x_1)$ aus und reduziert auf Grösse $n-1$. Garantiert Polynominterpolation und Eigenvektor-Unabhängigkeit!"
+        },
+        "en": {
+          "title": "Vandermonde Determinant",
+          "shortDesc": "Closed product formula for power matrices; over a field $K$, invertible iff all $x_i$ are distinct (Prop. 3.10).",
+          "intuition": "Column reductions $C_k \\leftarrow C_k - x_1 C_{k-1}$ factor out $(x_2-x_1)\\cdots(x_n-x_1)$ and drop the size to $n-1$—driving both polynomial interpolation and eigenvector independence!"
+        },
+        "fr": {
+          "title": "Déterminant de Vandermonde",
+          "shortDesc": "Formule close pour les matrices de puissances ; sur un corps $K$, inversible ssi les $x_i$ sont distincts (Prop. 3.10).",
+          "intuition": "Les opérations $C_k \\leftarrow C_k - x_1 C_{k-1}$ factorisent $(x_2-x_1)\\cdots(x_n-x_1)$ et ramènent à la taille $n-1$, clé de l’interpolation et de la liberté des vecteurs propres."
+        },
+        "it": {
+          "title": "Determinante di Vandermonde",
+          "shortDesc": "Formula chiusa a prodotto per matrici di potenze; su un campo $K$ è invertibile se e solo se tutti gli $x_i$ sono distinti (Prop. 3.10).",
+          "intuition": "Con successive operazioni sulle colonne $C_k \\leftarrow C_k - x_1 C_{k-1}$ si raccoglie $(x_2-x_1)\\cdots(x_n-x_1)$ e ci si riduce alla dimensione $n-1$. Garantisce l'interpolazione polinomiale e l'indipendenza degli autovettori!"
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_11",
+      "chapterRef": "Ch. 3.4, Prop. 3.11",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\det(AB^t) = \\sum_{\\substack{I \\subseteq \\{1,\\dots,n\\} \\\\ |I| = m}} \\det(A_I)\\det(B_I) \\quad (A, B \\in \\mathrm{M}_{m\\times n}(R))",
+      "text": {
+        "de": {
+          "title": "Satz von Binet-Cauchy",
+          "shortDesc": "Die Determinante von $AB^t$ für $m \\times n$-Matrizen ist die Summe der Produkte entsprechender $m$-Minoren $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
+          "intuition": "Verallgemeinert den Multiplikationssatz $\\det(AB)=\\det(A)\\det(B)$ auf rechteckige Matrizen: Für $m > n$ ist die Summe leer (also $0$), für $m=n$ bleibt der einzige Term $\\det(A)\\det(B)$, und für $A=B$ über $\\mathbb{R}$ entsteht eine Quadratsumme."
+        },
+        "en": {
+          "title": "Cauchy–Binet Formula",
+          "shortDesc": "The determinant of $AB^t$ for $m \\times n$ matrices is the sum of products of corresponding $m$-minors $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
+          "intuition": "Generalizes the multiplication theorem $\\det(AB)=\\det(A)\\det(B)$ to rectangular matrices: for $m > n$ the sum is empty (hence $0$), for $m=n$ only the single term $\\det(A)\\det(B)$ remains, and for $A=B$ over $\\mathbb{R}$ it yields a sum of squares."
+        },
+        "fr": {
+          "title": "Formule de Binet-Cauchy",
+          "shortDesc": "Le déterminant de $AB^t$ pour des matrices $m \\times n$ est la somme des produits des $m$-mineurs correspondants $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
+          "intuition": "Généralise la multiplicativité $\\det(AB)=\\det(A)\\det(B)$ aux matrices rectangulaires : pour $m > n$, la somme est vide (donc égale à $0$), pour $m=n$, il ne reste que l'unique terme $\\det(A)\\det(B)$, et pour $A=B$ sur $\\mathbb{R}$, on obtient une somme de carrés."
+        },
+        "it": {
+          "title": "Teorema di Binet-Cauchy",
+          "shortDesc": "Il determinante di $AB^t$ per matrici $m \\times n$ è la somma dei prodotti dei corrispondenti $m$-minori $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
+          "intuition": "Generalizza il teorema di moltiplicazione $\\det(AB)=\\det(A)\\det(B)$ alle matrici rettangolari: per $m > n$ la somma è vuota (dunque $0$), per $m=n$ resta l'unico termine $\\det(A)\\det(B)$, e per $A=B$ su $\\mathbb{R}$ si ottiene una somma di quadrati."
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_12",
+      "chapterRef": "Ch. 3.4, Prop. 3.12",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "R^n \\twoheadrightarrow R^m \\implies 1 = \\sum_{|I|=m} r_I \\det(A_I) \\quad (r_I \\in R)",
+      "text": {
+        "de": {
+          "title": "Surjektion $R^n \\to R^m$ & $m$-Minoren",
+          "shortDesc": "Ist $f : R^n \\to R^m$ eine surjektive $R$-lineare Abbildung mit Matrix $A$, so ist $1$ eine $R$-Linearkombination der $m$-Minoren von $A$ (Prop. 3.12).",
+          "intuition": "Da $f$ surjektiv ist, lassen sich Urbilder der Standardbasis von $R^m$ zu einer Matrix $B^t$ mit $AB^t = E_m$ zusammensetzen. Binet-Cauchy liefert sofort $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+        },
+        "en": {
+          "title": "Surjection $R^n \\to R^m$ & $m$-Minors",
+          "shortDesc": "If $f : R^n \\to R^m$ is a surjective $R$-linear map with matrix $A$, then $1$ is an $R$-linear combination of the $m$-minors of $A$ (Prop. 3.12).",
+          "intuition": "Since $f$ is surjective, preimages of the standard basis of $R^m$ can be assembled into a matrix $B^t$ with $AB^t = E_m$. The Cauchy–Binet formula immediately yields $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+        },
+        "fr": {
+          "title": "Surjection $R^n \\to R^m$ & mineurs d'ordre $m$",
+          "shortDesc": "Si $f : R^n \\to R^m$ est une application $R$-linéaire surjective de matrice $A$, alors $1$ est une combinaison $R$-linéaire des mineurs d'ordre $m$ de $A$ (Prop. 3.12).",
+          "intuition": "Comme $f$ est surjective, on peut assembler des images réciproques de la base canonique de $R^m$ en une matrice $B^t$ telle que $AB^t = E_m$. La formule de Cauchy-Binet donne immédiatement $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+        },
+        "it": {
+          "title": "Suriezione $R^n \\to R^m$ e $m$-minori",
+          "shortDesc": "Se $f : R^n \\to R^m$ è un'applicazione $R$-lineare suriettiva con matrice $A$, allora $1$ è una combinazione $R$-lineare degli $m$-minori di $A$ (Prop. 3.12).",
+          "intuition": "Poiché $f$ è suriettiva, le controimmagini della base canonica di $R^m$ possono essere riunite in una matrice $B^t$ tale che $AB^t = E_m$. La formula di Binet-Cauchy fornisce immediatamente $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_13",
+      "chapterRef": "Ch. 3.4, Kor. 3.13",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "R^n \\cong R^m \\;\\text{ mit } 1 \\ne 0 \\text{ in } R \\implies n = m",
+      "text": {
+        "de": {
+          "title": "Wohldefiniertheit der Basiskardinalität freier $R$-Moduln",
+          "shortDesc": "Über einem kommutativen Ring $R$ mit $1 \\ne 0$ besitzen alle Basen eines endlich erzeugten freien $R$-Moduls dieselbe Kardinalität (Kor. 3.13).",
+          "intuition": "Wäre $R^n \\cong R^m$ mit $n < m$, gäbe es eine surjektive Abbildung $R^n \\to R^m$. Da eine $m \\times n$-Matrix für $n < m$ keine $m$-Minoren hat, würde $1 = 0$ in $R$ folgen — Widerspruch!"
+        },
+        "en": {
+          "title": "Well-Definedness of Basis Cardinality of Free $R$-Modules",
+          "shortDesc": "Over a commutative ring $R$ with $1 \\ne 0$, all bases of a finitely generated free $R$-module have the same cardinality (Cor. 3.13).",
+          "intuition": "If $R^n \\cong R^m$ with $n < m$, there would be a surjective map $R^n \\to R^m$. Since an $m \\times n$ matrix for $n < m$ has no $m$-minors, it would follow that $1 = 0$ in $R$ — contradiction!"
+        },
+        "fr": {
+          "title": "Bonne définition du cardinal des bases de $R$-modules libres",
+          "shortDesc": "Sur un anneau commutatif $R$ tel que $1 \\ne 0$, toutes les bases d'un $R$-module libre de type fini ont le même cardinal (Cor. 3.13).",
+          "intuition": "Si l'on avait $R^n \\cong R^m$ avec $n < m$, il existerait une application surjective $R^n \\to R^m$. Comme une matrice de taille $m \\times n$ pour $n < m$ n'a aucun mineur d'ordre $m$, on en déduirait $1 = 0$ dans $R$ — contradiction !"
+        },
+        "it": {
+          "title": "Buona definizione della cardinalità delle basi di $R$-moduli liberi",
+          "shortDesc": "Su un anello commutativo $R$ con $1 \\ne 0$, tutte le basi di un $R$-modulo libero finitamente generato hanno la stessa cardinalità (Cor. 3.13).",
+          "intuition": "Se fosse $R^n \\cong R^m$ con $n < m$, esisterebbe un'applicazione suriettiva $R^n \\to R^m$. Poiché una matrice $m \\times n$ per $n < m$ non possiede $m$-minori, ne seguirebbe $1 = 0$ in $R$ — contraddizione!"
+        }
+      }
+    },
+    {
+      "id": "la_thm_3_14",
+      "chapterRef": "Ch. 3.5, Prop. 3.14",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "GL_n(\\mathbb{R}) = GL_n^+(\\mathbb{R}) \\sqcup GL_n^-(\\mathbb{R})",
+      "text": {
+        "de": {
+          "title": "Wegzusammenhangskomponenten von $GL_n(\\mathbb{R})$",
+          "shortDesc": "$GL_n(\\mathbb{R})$ besteht aus genau zwei Wegzusammenhangskomponenten: den Matrizen mit $\\det > 0$ und denen mit $\\det < 0$ (Prop. 3.14).",
+          "intuition": "Da $\\det$ stetig ist, kann kein Weg in $GL_n(\\mathbb{R})$ das Vorzeichen wechseln. Umgekehrt verbindet man jede Matrix mittels stetiger Skalierung elementarer Zeilenumformungen mit $E_n$ (bei $\\det > 0$) oder $\\operatorname{diag}(-1,1,\\dots,1)$ (bei $\\det < 0$)."
+        },
+        "en": {
+          "title": "Path-Connected Components of $GL_n(\\mathbb{R})$",
+          "shortDesc": "$GL_n(\\mathbb{R})$ consists of exactly two path-connected components: the matrices with $\\det > 0$ and those with $\\det < 0$ (Prop. 3.14).",
+          "intuition": "Since $\\det$ is continuous, no path in $GL_n(\\mathbb{R})$ can change sign. Conversely, continuously scaling elementary row operations connects every matrix to $E_n$ (when $\\det > 0$) or to $\\operatorname{diag}(-1,1,\\dots,1)$ (when $\\det < 0$)."
+        },
+        "fr": {
+          "title": "Composantes connexes par arcs de $GL_n(\\mathbb{R})$",
+          "shortDesc": "$GL_n(\\mathbb{R})$ possède exactement deux composantes connexes par arcs : les matrices telles que $\\det > 0$ et celles telles que $\\det < 0$ (Prop. 3.14).",
+          "intuition": "Comme $\\det$ est continue, aucun chemin dans $GL_n(\\mathbb{R})$ ne peut changer de signe. Réciproquement, en faisant varier continûment les opérations élémentaires sur les lignes, on relie toute matrice à $E_n$ (si $\\det > 0$) ou à $\\operatorname{diag}(-1,1,\\dots,1)$ (si $\\det < 0$)."
+        },
+        "it": {
+          "title": "Componenti connesse per archi di $GL_n(\\mathbb{R})$",
+          "shortDesc": "$GL_n(\\mathbb{R})$ è costituito da esattamente due componenti connesse per archi: le matrici con $\\det > 0$ e quelle con $\\det < 0$ (Prop. 3.14).",
+          "intuition": "Poiché $\\det$ è continuo, nessun cammino in $GL_n(\\mathbb{R})$ può cambiare segno. Viceversa, si può collegare ogni matrice, tramite riscalamento continuo di operazioni elementari sulle righe, a $E_n$ (se $\\det > 0$) oppure a $\\operatorname{diag}(-1,1,\\dots,1)$ (se $\\det < 0$)."
+        }
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "la_rec_3_1",
+      "inputs": [
+        "la_def_perm_multi",
+        "la_def_3_1"
+      ],
+      "outputCardId": "la_thm_3_1",
+      "reactionExplanation": {
+        "de": "Aus der Fehlstandsdefinition von $\\operatorname{sgn}(\\sigma)$ und der Zerlegung in Zyklen bzw. Transpositionen folgt die Multiplikativität $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$.",
+        "en": "From the inversion definition of $\\operatorname{sgn}(\\sigma)$ and the decomposition into cycles or transpositions, we obtain the multiplicativity $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$.",
+        "fr": "De la définition de $\\operatorname{sgn}(\\sigma)$ par les inversions et de la décomposition en cycles ou en transpositions découle la multiplicativité $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$.",
+        "it": "Dalla definizione di $\\operatorname{sgn}(\\sigma)$ tramite le inversioni e dalla decomposizione in cicli o in trasposizioni segue la moltiplicatività $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$."
+      }
+    },
+    {
+      "id": "la_rec_3_2",
+      "inputs": [
+        "la_def_3_1",
+        "la_cat_induction"
+      ],
+      "outputCardId": "la_thm_3_2",
+      "reactionExplanation": {
+        "de": "Ein Abstieg $\\sigma(k) > \\sigma(k+1)$ liefert den Induktionsschritt über die Fehlstandszahl: Die Nachbarvertauschung $(k, k+1)$ entfernt genau den Fehlstand $(k, k+1)$.",
+        "en": "A descent $\\sigma(k) > \\sigma(k+1)$ provides the induction step on the inversion number: the adjacent transposition $(k, k+1)$ removes precisely the inversion $(k, k+1)$.",
+        "fr": "Une descente $\\sigma(k) > \\sigma(k+1)$ fournit l'étape de récurrence sur le nombre d'inversions : la transposition adjacente $(k, k+1)$ supprime exactement l'inversion $(k, k+1)$.",
+        "it": "Una discesa $\\sigma(k) > \\sigma(k+1)$ fornisce il passo induttivo sul numero di inversioni: la trasposizione adiacente $(k, k+1)$ rimuove esattamente l'inversione $(k, k+1)$."
+      }
+    },
+    {
+      "id": "la_rec_3_3",
+      "inputs": [
+        "la_thm_3_2",
+        "la_def_3_4"
+      ],
+      "outputCardId": "la_thm_3_3",
+      "reactionExplanation": {
+        "de": "Das Abstiegs-Lemma erlaubt Induktion nach $|\\operatorname{inv}(\\sigma)|$: Jeder Nachbarzeilentausch in $P_\\sigma$ wechselt wegen Schiefsymmetrie das Vorzeichen und führt schliesslich auf $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$.",
+        "en": "The descent lemma allows induction on $|\\operatorname{inv}(\\sigma)|$: each swap of adjacent rows in $P_\\sigma$ flips the sign by skew-symmetry and ultimately yields $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$.",
+        "fr": "Le lemme de descente permet une récurrence sur $|\\operatorname{inv}(\\sigma)|$ : chaque échange de deux lignes adjacentes dans $P_\\sigma$ change le signe par antisymétrie et conduit finalement à $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$.",
+        "it": "Il lemma di discesa consente l'induzione su $|\\operatorname{inv}(\\sigma)|$: ogni scambio di righe adiacenti in $P_\\sigma$ cambia il segno per antisimmetria e porta infine a $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$."
+      }
+    },
+    {
+      "id": "la_rec_det_exist",
+      "inputs": [
+        "la_def_perm_multi",
+        "la_cat_induction"
+      ],
+      "outputCardId": "la_thm_det_exist",
+      "reactionExplanation": {
+        "de": "Induktion nach der Fehlstandszahl $|\\operatorname{inv}(\\sigma)|$ fixiert $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, und Multilinearität erzwingt die Leibniz-Formel eindeutig.",
+        "en": "Induction on inversion count $|\\operatorname{inv}(\\sigma)|$ fixes $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, and row-by-row multilinearity forces the Leibniz sum uniquely.",
+        "fr": "Une récurrence sur $|\\operatorname{inv}(\\sigma)|$ fixe $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, et la multilinéarité impose l’unicité de la formule de Leibniz.",
+        "it": "L'induzione sul numero di inversioni $|\\operatorname{inv}(\\sigma)|$ fissa $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, e la multilinearità impone univocamente la formula di Leibniz."
+      }
+    },
+    {
+      "id": "la_rec_det_mult",
+      "inputs": [
+        "la_thm_det_exist",
+        "la_cat_gauss"
+      ],
+      "outputCardId": "la_thm_det_mult",
+      "reactionExplanation": {
+        "de": "Da $A \\mapsto \\det(AB)$ alternierend multilinear ist, folgt $\\det(AB) = \\det(A)\\det(B)$; mit Elementarmatrizen lassen sich Determinanten über das Gauss-Verfahren effizient berechnen.",
+        "en": "Since $A \\mapsto \\det(AB)$ is alternating multilinear, uniqueness gives $\\det(AB)=\\det(A)\\det(B)$; combined with elementary matrices, Gauss reduction computes $\\det(A)$ as the pivot product.",
+        "fr": "Comme $A \\mapsto \\det(AB)$ est multilinéaire alternée, l’unicité donne $\\det(AB)=\\det(A)\\det(B)$ ; les opérations de Gauss calculent alors $\\det(A)$ par produit des pivots.",
+        "it": "Poiché $A \\mapsto \\det(AB)$ è multilineare alternante, segue $\\det(AB) = \\det(A)\\det(B)$; mediante matrici elementari i determinanti possono essere calcolati in modo efficiente con il metodo di eliminazione di Gauss."
+      }
+    },
+    {
+      "id": "la_rec_3_6",
+      "inputs": [
+        "la_thm_det_mult",
+        "la_def_3_5"
+      ],
+      "outputCardId": "la_thm_3_6",
+      "reactionExplanation": {
+        "de": "Die Produktformel liefert $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; damit ist $\\det(f)$ für jeden Endomorphismus unabhängig von der Basiswahl wohldefiniert.",
+        "en": "The product formula gives $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; hence $\\det(f)$ is well-defined for every endomorphism independently of the choice of basis.",
+        "fr": "La formule du produit donne $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$ ; ainsi, $\\det(f)$ est bien défini pour tout endomorphisme, indépendamment du choix de la base.",
+        "it": "La formula del prodotto fornisce $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; pertanto $\\det(f)$ è ben definito per ogni endomorfismo, indipendentemente dalla scelta della base."
+      }
+    },
+    {
+      "id": "la_rec_laplace",
+      "inputs": [
+        "la_thm_det_mult",
+        "la_def_perm_multi"
+      ],
+      "outputCardId": "la_thm_laplace",
+      "reactionExplanation": {
+        "de": "Multilineares Aufspalten einer Zeile, Multiplikation mit Permutationsmatrizen $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$ und die Blockdeterminante liefern den Laplaceschen Entwicklungssatz.",
+        "en": "Expanding one row by multilinearity, multiplying by permutation matrices $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$, and applying block determinants yields Laplace expansion.",
+        "fr": "Développer une ligne par multilinéarité, déplacer par permutations $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$ et appliquer le déterminant par blocs fournit le développement de Laplace.",
+        "it": "La scomposizione multilineare di una riga, la moltiplicazione per le matrici di permutazione $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$ e il determinante a blocchi forniscono il teorema di sviluppo di Laplace."
+      }
+    },
+    {
+      "id": "la_rec_adjugate",
+      "inputs": [
+        "la_thm_laplace",
+        "la_def_ring_field"
+      ],
+      "outputCardId": "la_thm_adjugate",
+      "reactionExplanation": {
+        "de": "Die Einträge von $AA^\\#$ und $A^\\# A$ sind nach dem Laplaceschen Entwicklungssatz gleich $\\det(A)$ auf der Diagonalen und $0$ sonst — gültig über jedem kommutativen Ring $R$ mit Eins.",
+        "en": "Laplace expansion evaluates the entries of $AA^\\#$ and $A^\\# A$ as $\\det(A)$ on the diagonal and $0$ elsewhere, holding over any commutative ring $R$ with unity.",
+        "fr": "Laplace évalue les entrées de $AA^\\#$ et $A^\\# A$ à $\\det(A)$ sur la diagonale et $0$ ailleurs, sur tout anneau commutatif unitaire $R$.",
+        "it": "Per il teorema di sviluppo di Laplace, gli elementi di $AA^\\#$ e $A^\\# A$ sono uguali a $\\det(A)$ sulla diagonale e a $0$ altrove — risultato valido su ogni anello commutativo $R$ con unità."
+      }
+    },
+    {
+      "id": "la_rec_3_9",
+      "inputs": [
+        "la_thm_adjugate",
+        "la_def_ring_field"
+      ],
+      "outputCardId": "la_thm_3_9",
+      "reactionExplanation": {
+        "de": "Mit $A^\\# A = AA^\\# = \\det(A)E_n$ über einem kommutativen Ring $R$ liefert $\\det(A) \\in R^\\times$ direkt das Inverse $\\det(A)^{-1}A^\\#$, und umgekehrt folgt aus $BA=E_n$ oder $AC=E_n$ sofort $\\det(A) \\in R^\\times$.",
+        "en": "Using $A^\\# A = AA^\\# = \\det(A)E_n$ over a commutative ring $R$, $\\det(A) \\in R^\\times$ directly yields the inverse $\\det(A)^{-1}A^\\#$, and conversely $BA=E_n$ or $AC=E_n$ immediately implies $\\det(A) \\in R^\\times$.",
+        "fr": "Avec $A^\\# A = AA^\\# = \\det(A)E_n$ sur un anneau commutatif $R$, $\\det(A) \\in R^\\times$ donne directement l'inverse $\\det(A)^{-1}A^\\#$, et réciproquement $BA=E_n$ ou $AC=E_n$ entraîne immédiatement $\\det(A) \\in R^\\times$.",
+        "it": "Con $A^\\# A = AA^\\# = \\det(A)E_n$ su un anello commutativo $R$, la condizione $\\det(A) \\in R^\\times$ fornisce direttamente l'inversa $\\det(A)^{-1}A^\\#$, e viceversa da $BA=E_n$ oppure $AC=E_n$ segue subito $\\det(A) \\in R^\\times$."
+      }
+    },
+    {
+      "id": "la_rec_vandermonde",
+      "inputs": [
+        "la_thm_det_mult",
+        "la_cat_poly"
+      ],
+      "outputCardId": "la_thm_vandermonde",
+      "reactionExplanation": {
+        "de": "Elementare Spaltenumformungen ziehen die Polynomdifferenzen $(x_j - x_1)$ aus der Potenzmatrix heraus und liefern rekursiv $\\prod_{i<j}(x_j - x_i)$.",
+        "en": "Column operations factor out the polynomial differences $(x_j - x_1)$ from the power matrix, yielding $\\prod_{i<j}(x_j - x_i)$ recursively.",
+        "fr": "Des opérations sur les colonnes factorisent les différences $(x_j - x_1)$ dans la matrice de puissances, donnant récursivement $\\prod_{i<j}(x_j - x_i)$.",
+        "it": "Le operazioni elementari sulle colonne mettono in evidenza le differenze polinomiali $(x_j - x_1)$ dalla matrice delle potenze e forniscono ricorsivamente $\\prod_{i<j}(x_j - x_i)$."
+      }
+    },
+    {
+      "id": "la_rec_3_11",
+      "inputs": [
+        "la_thm_det_mult",
+        "la_def_3_6"
+      ],
+      "outputCardId": "la_thm_3_11",
+      "reactionExplanation": {
+        "de": "Multilineares Zerlegen der Zeilen von $AB^t$ und Sortieren nach $m$-elementigen Spaltenindexmengen $I$ führt direkt auf die Minorensumme $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+        "en": "Multilinear expansion of the rows of $AB^t$ and grouping by $m$-element column index sets $I$ leads directly to the sum of minors $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+        "fr": "Le développement multilinéaire des lignes de $AB^t$ et le regroupement selon les ensembles $I$ de $m$ indices de colonnes conduisent directement à la somme de mineurs $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+        "it": "La scomposizione multilineare delle righe di $AB^t$ e il raggruppamento secondo gli insiemi $I$ di $m$ indici di colonna conducono direttamente alla somma di minori $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      }
+    },
+    {
+      "id": "la_rec_3_12",
+      "inputs": [
+        "la_thm_3_11",
+        "la_def_3_7"
+      ],
+      "outputCardId": "la_thm_3_12",
+      "reactionExplanation": {
+        "de": "Eine surjektive $R$-lineare Abbildung $R^n \\to R^m$ mit Matrix $A$ besitzt eine Rechtsinverse $B^t$ ($AB^t = E_m$); der Satz von Binet-Cauchy liefert $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+        "en": "A surjective $R$-linear map $R^n \\to R^m$ with matrix $A$ admits a right inverse $B^t$ ($AB^t = E_m$); the Binet-Cauchy theorem gives $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+        "fr": "Une application $R$-linéaire surjective $R^n \\to R^m$ de matrice $A$ admet un inverse à droite $B^t$ ($AB^t = E_m$) ; le théorème de Binet-Cauchy donne $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+        "it": "Un'applicazione $R$-lineare suriettiva $R^n \\to R^m$ con matrice $A$ ammette un'inversa destra $B^t$ ($AB^t = E_m$); il teorema di Binet-Cauchy fornisce $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      }
+    },
+    {
+      "id": "la_rec_3_13",
+      "inputs": [
+        "la_thm_3_12",
+        "la_def_ring_field"
+      ],
+      "outputCardId": "la_thm_3_13",
+      "reactionExplanation": {
+        "de": "Gäbe es einen Isomorphismus $R^n \\cong R^m$ mit $n < m$, lieferte Prop. 3.12 die Darstellung von $1$ als leere Summe von $m$-Minoren — Widerspruch zu $1 \\ne 0$ in $R$.",
+        "en": "If there were an isomorphism $R^n \\cong R^m$ with $n < m$, Prop. 3.12 would represent $1$ as an empty sum of $m$-minors — contradicting $1 \\ne 0$ in $R$.",
+        "fr": "S'il existait un isomorphisme $R^n \\cong R^m$ avec $n < m$, la Prop. 3.12 exprimerait $1$ comme une somme vide de mineurs d'ordre $m$ — contradiction avec $1 \\ne 0$ dans $R$.",
+        "it": "Se esistesse un isomorfismo $R^n \\cong R^m$ con $n < m$, la Prop. 3.12 fornirebbe la rappresentazione di $1$ come somma vuota di minori di ordine $m$ — in contraddizione con $1 \\ne 0$ in $R$."
+      }
+    },
+    {
+      "id": "la_rec_3_14",
+      "inputs": [
+        "la_thm_det_mult",
+        "la_def_3_8"
+      ],
+      "outputCardId": "la_thm_3_14",
+      "reactionExplanation": {
+        "de": "Stetigkeit von $\\det$ trennt $GL_n^+(\\mathbb{R})$ und $GL_n^-(\\mathbb{R})$, während stetige Deformation elementarer Zeilenumformungen jede Matrix wegzusammenhängend mit $E_n$ oder $\\operatorname{diag}(-1,1,\\dots,1)$ verbindet.",
+        "en": "Continuity of $\\det$ separates $GL_n^+(\\mathbb{R})$ and $GL_n^-(\\mathbb{R})$, while continuous deformation of elementary row operations connects every matrix by a continuous path to $E_n$ or $\\operatorname{diag}(-1,1,\\dots,1)$.",
+        "fr": "La continuité de $\\det$ sépare $GL_n^+(\\mathbb{R})$ et $GL_n^-(\\mathbb{R})$, tandis que la déformation continue des opérations élémentaires sur les lignes relie chaque matrice par un chemin continu à $E_n$ ou à $\\operatorname{diag}(-1,1,\\dots,1)$.",
+        "it": "La continuità di $\\det$ separa $GL_n^+(\\mathbb{R})$ e $GL_n^-(\\mathbb{R})$, mentre la deformazione continua delle operazioni elementari sulle righe collega ogni matrice, per connessione per archi, a $E_n$ oppure a $\\operatorname{diag}(-1,1,\\dots,1)$."
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "inputs": [
+        "la_thm_det_exist",
+        "la_def_vs"
+      ],
+      "counterexampleLatex": "\\det(E_2 + E_2) = \\det(2E_2) = 2^2 \\det(E_2) = 4 \\ne 2 = \\det(E_2) + \\det(E_2)",
+      "explanation": {
+        "de": "Die Determinante ist multilinear in den einzelnen Zeilen, aber NICHT linear auf dem Matrixraum $\\mathrm{M}_n(K)$! Es gilt $\\det(cA) = c^n \\det(A)$ und im Allgemeinen $\\det(A+B) \\ne \\det(A)+\\det(B)$.",
+        "en": "The determinant is multilinear in each row separately, NOT linear on $\\mathrm{M}_n(K)$! Scaling multiplies by $c^n$, and in general $\\det(A+B) \\ne \\det(A)+\\det(B)$.",
+        "fr": "Le déterminant est multilinéaire en les lignes, mais PAS linéaire sur $\\mathrm{M}_n(K)$ ! On a $\\det(cA) = c^n\\det(A)$ et en général $\\det(A+B) \\ne \\det(A)+\\det(B)$.",
+        "it": "Il determinante è multilineare nelle singole righe, ma NON lineare sullo spazio delle matrici $\\mathrm{M}_n(K)$! Vale $\\det(cA) = c^n \\det(A)$ e in generale $\\det(A+B) \\ne \\det(A)+\\det(B)$."
+      }
+    }
+  ]
+}

@@ -1,0 +1,1106 @@
+{
+  "exercises": [
+    {
+      "id": "ana_ex_5_1",
+      "stageId": "ana_stage_5",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_cont",
+        "ana_def_5_19",
+        "ana_thm_unif_cont"
+      ],
+      "title": {
+        "de": "Stetigkeit vs. gleichmässige Stetigkeit auf $(0; 1)$",
+        "en": "Continuity vs. Uniform Continuity on $(0; 1)$",
+        "fr": "Continuité vs. continuité uniforme sur $(0; 1)$",
+        "it": "Continuità vs. continuità uniforme su $(0; 1)$"
+      },
+      "prompt": {
+        "de": "Jede auf dem beschränkten offenen Intervall $(0; 1)$ stetige und beschränkte Funktion $f : (0; 1) \\to \\mathbb{R}$ ist automatisch gleichmässig stetig auf $(0; 1)$.",
+        "en": "Every continuous and bounded function $f : (0; 1) \\to \\mathbb{R}$ on the bounded open interval $(0; 1)$ is automatically uniformly continuous on $(0; 1)$.",
+        "fr": "Toute fonction continue et bornée $f : (0; 1) \\to \\mathbb{R}$ sur l’intervalle ouvert borné $(0; 1)$ est automatiquement uniformément continue sur $(0; 1)$.",
+        "it": "Ogni funzione $f : (0; 1) \\to \\mathbb{R}$ continua e limitata sull'intervallo aperto e limitato $(0; 1)$ è automaticamente uniformemente continua su $(0; 1)$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Kann eine beschränkte Funktion nahe $0$ beliebig schnell oszillieren?",
+          "en": "Can a bounded function oscillate arbitrarily fast near $0$?",
+          "fr": "Une fonction bornée peut-elle osciller arbitrairement vite près de $0$ ?",
+          "it": "Può una funzione limitata oscillare arbitrariamente velocemente vicino a $0$?"
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Die Funktion $f(x) = \\sin\\left(\\frac{1}{x}\\right)$ ist auf $(0; 1)$ stetig und durch $1$ beschränkt, aber nicht gleichmässig stetig: Für $x_n = \\frac{1}{2\\pi n}$ und $y_n = \\frac{1}{2\\pi n + \\pi/2}$ gilt $|x_n - y_n| \\to 0$, doch $|f(x_n) - f(y_n)| = 1$. Satz 5.20 benötigt zwingend ein **abgeschlossenes** beschränktes Intervall $[a; b]$.",
+        "en": "**False.** $f(x) = \\sin(1/x)$ is continuous and bounded by $1$ on $(0; 1)$, yet not uniformly continuous: taking $x_n = \\frac{1}{2\\pi n}$ and $y_n = \\frac{1}{2\\pi n + \\pi/2}$ gives $|x_n - y_n| \\to 0$ while $|f(x_n) - f(y_n)| = 1$. Thm. 5.20 requires a **closed** bounded interval $[a; b]$.",
+        "fr": "**Faux.** $f(x) = \\sin(1/x)$ est continue et bornée sur $(0; 1)$, mais non uniformément continue : avec $x_n = \\frac{1}{2\\pi n}$ et $y_n = \\frac{1}{2\\pi n + \\pi/2}$, $|x_n - y_n| \\to 0$ mais $|f(x_n) - f(y_n)| = 1$.",
+        "it": "**Falso.** La funzione $f(x) = \\sin\\left(\\frac{1}{x}\\right)$ è continua su $(0; 1)$ e limitata da $1$, ma non è uniformemente continua: per $x_n = \\frac{1}{2\\pi n}$ e $y_n = \\frac{1}{2\\pi n + \\pi/2}$ si ha $|x_n - y_n| \\to 0$, ma $|f(x_n) - f(y_n)| = 1$. Il Teorema 5.20 richiede necessariamente un intervallo **chiuso** e limitato $[a; b]$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Topology.MetricSpace.Basic\n\nopen Set Metric Real\n\ntheorem ana_ex_5_1 :\n    ¬ (∀ f : ℝ → ℝ,\n        ContinuousOn f (Ioo 0 1) →\n        (∃ M : ℝ, ∀ x ∈ Ioo (0 : ℝ) 1, |f x| ≤ M) →\n        UniformContinuousOn f (Ioo 0 1)) := by\n  intro h\n  let f : ℝ → ℝ := fun x => Real.sin (1 / x)\n  have hf_cont : ContinuousOn f (Ioo 0 1) := by\n    refine Real.continuous_sin.comp_continuousOn ?_\n    exact continuousOn_const.div continuousOn_id (fun x hx => ne_of_gt hx.1)\n  have hf_bdd : ∃ M : ℝ, ∀ x ∈ Ioo (0 : ℝ) 1, |f x| ≤ M :=\n    ⟨1, fun x _ => Real.abs_sin_le_one (1 / x)⟩\n  have hf_unif : UniformContinuousOn f (Ioo 0 1) := h f hf_cont hf_bdd\n  rw [Metric.uniformContinuousOn_iff] at hf_unif\n  obtain ⟨δ, hδ_pos, hδ⟩ := hf_unif (1 / 2) (by norm_num)\n  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos\n  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity\n  obtain ⟨n, hn⟩ := exists_nat_gt (1 / (2 * Real.pi * δ) + 1 / (2 * Real.pi))\n  let a : ℝ := 2 * Real.pi * n\n  let b : ℝ := 2 * Real.pi * n + Real.pi / 2\n  have ha_gt1 : 1 < a := by\n    have h1 : 1 / (2 * Real.pi) < (n : ℝ) := by\n      have : (0 : ℝ) < 1 / (2 * Real.pi * δ) := by positivity\n      linarith\n    have h2 : 1 < (n : ℝ) * (2 * Real.pi) := (div_lt_iff₀ h2pi_pos).mp h1\n    dsimp only [a]\n    linarith\n  have ha_gt_inv_delta : 1 / δ < a := by\n    have h1 : 1 / (2 * Real.pi * δ) < (n : ℝ) := by\n      have : (0 : ℝ) < 1 / (2 * Real.pi) := by positivity\n      linarith\n    have h2 : 1 < (n : ℝ) * (2 * Real.pi * δ) := (div_lt_iff₀ (by positivity)).mp h1\n    rw [div_lt_iff₀ hδ_pos]\n    dsimp only [a]\n    linarith\n  have hb_gt1 : 1 < b := by\n    dsimp only [b]\n    have : 0 < Real.pi / 2 := half_pos hpi\n    dsimp only [a] at ha_gt1\n    linarith\n  have ha_pos : 0 < a := by linarith\n  have hb_pos : 0 < b := by linarith\n  let x : ℝ := 1 / a\n  let y : ℝ := 1 / b\n  have hx_mem : x ∈ Ioo (0 : ℝ) 1 := ⟨one_div_pos.mpr ha_pos, (div_lt_one ha_pos).mpr ha_gt1⟩\n  have hy_mem : y ∈ Ioo (0 : ℝ) 1 := ⟨one_div_pos.mpr hb_pos, (div_lt_one hb_pos).mpr hb_gt1⟩\n  have hdist : dist x y < δ := by\n    have hab : a < b := by\n      dsimp only [a, b]\n      have : 0 < Real.pi / 2 := half_pos hpi\n      linarith\n    have hxy_pos : 0 < x - y := sub_pos.mpr (one_div_lt_one_div_of_lt ha_pos hab)\n    rw [Real.dist_eq, abs_of_pos hxy_pos]\n    have h1b : 0 < 1 / b := one_div_pos.mpr hb_pos\n    have h1a : 1 / a < δ := by\n      rw [div_lt_iff₀ ha_pos]\n      have := (div_lt_iff₀ hδ_pos).mp ha_gt_inv_delta\n      linarith\n    dsimp only [x, y]\n    linarith\n  have hfx : f x = 0 := by\n    simp only [f, x, one_div_one_div, a]\n    have : 2 * Real.pi * (n : ℝ) = 0 + (n : ℝ) * (2 * Real.pi) := by ring\n    rw [this, Real.sin_add_nat_mul_two_pi, Real.sin_zero]\n  have hfy : f y = 1 := by\n    simp only [f, y, one_div_one_div, b]\n    have : 2 * Real.pi * (n : ℝ) + Real.pi / 2 = Real.pi / 2 + (n : ℝ) * (2 * Real.pi) := by ring\n    rw [this, Real.sin_add_nat_mul_two_pi, Real.sin_pi_div_two]\n  have hcontra := hδ x hx_mem y hy_mem hdist\n  rw [hfx, hfy, Real.dist_eq, zero_sub, abs_neg, abs_one] at hcontra\n  norm_num at hcontra",
+        "verifiedAt": "2026-11-24T23:57:19Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_2",
+      "stageId": "ana_stage_5",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_def_5_21",
+        "ana_thm_unif_lim"
+      ],
+      "title": {
+        "de": "Gleichmässige Konvergenz auf $[0; 1]$ prüfen",
+        "en": "Testing Uniform Convergence on $[0; 1]$",
+        "fr": "Tester la convergence uniforme sur $[0; 1]$",
+        "it": "Verificare la convergenza uniforme su $[0; 1]$"
+      },
+      "prompt": {
+        "de": "Betrachte die Funktionenfolge $f_n(x) = \\frac{nx}{1 + n^2 x^2}$ auf $[0; 1]$. Welches Konvergenzverhalten liegt vor?",
+        "en": "Consider the sequence of functions $f_n(x) = \\frac{nx}{1 + n^2 x^2}$ on $[0; 1]$. How does $(f_n)$ converge?",
+        "fr": "Considérons la suite de fonctions $f_n(x) = \\frac{nx}{1 + n^2 x^2}$ sur $[0; 1]$. Quel est son mode de convergence ?",
+        "it": "Considera la successione di funzioni $f_n(x) = \\frac{nx}{1 + n^2 x^2}$ su $[0; 1]$. Qual è il comportamento di convergenza?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Punktweise gegen $0$, aber **nicht** gleichmässig auf $[0; 1]$ (da $f_n(1/n) = \\frac{1}{2}$).",
+            "en": "Pointwise to $0$, but **not** uniformly on $[0; 1]$ (since $f_n(1/n) = \\frac{1}{2}$).",
+            "fr": "Simplement vers $0$, mais **pas** uniformément sur $[0; 1]$ (car $f_n(1/n) = \\frac{1}{2}$).",
+            "it": "Puntuale verso $0$, ma **non** uniforme su $[0; 1]$ (poiché $f_n(1/n) = \\frac{1}{2}$)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Gleichmässig gegen $0$ auf $[0; 1]$, da die Grenzfunktion $f \\equiv 0$ stetig ist.",
+            "en": "Uniformly to $0$ on $[0; 1]$, because the limit $f \\equiv 0$ is continuous.",
+            "fr": "Uniformément vers $0$ sur $[0; 1]$, car la limite $f \\equiv 0$ est continue.",
+            "it": "Uniforme verso $0$ su $[0; 1]$, poiché la funzione limite $f \\equiv 0$ è continua."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Konvergiert punktweise gegen $\\frac{1}{2}$ für alle $x \\in (0; 1]$.",
+            "en": "Converges pointwise to $\\frac{1}{2}$ for all $x \\in (0; 1]$.",
+            "fr": "Converge simplement vers $\\frac{1}{2}$ pour tout $x \\in (0; 1]$.",
+            "it": "Converge puntualmente verso $\\frac{1}{2}$ per ogni $x \\in (0; 1]$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Konvergiert für $x = 0$ nicht.",
+            "en": "Does not converge at $x = 0$.",
+            "fr": "Ne converge pas en $x = 0$.",
+            "it": "Non converge per $x = 0$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Werte $f_n$ an der wandernden Stelle $x_n = \\frac{1}{n} \\in [0; 1]$ aus.",
+          "en": "Evaluate $f_n$ at the moving point $x_n = \\frac{1}{n} \\in [0; 1]$.",
+          "fr": "Évaluez $f_n$ au point mobile $x_n = \\frac{1}{n} \\in [0; 1]$.",
+          "it": "Valuta $f_n$ nel punto mobile $x_n = \\frac{1}{n} \\in [0; 1]$."
+        }
+      ],
+      "solution": {
+        "de": "Für $x = 0$ ist $f_n(0) = 0$; für jedes feste $x > 0$ gilt $f_n(x) = \\frac{1/n}{1/(n^2 x) + x} \\to 0$. Also konvergiert $f_n \\to 0$ punktweise. Aber $\\sup_{x\\in[0;1]} |f_n(x) - 0| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$: keine gleichmässige Konvergenz (und zugleich ein Gegenbeispiel zur Umkehrung von Prop. 5.22!).",
+        "en": "At $x = 0$, $f_n(0) = 0$; for any fixed $x > 0$, $f_n(x) \\to 0$. Thus $f_n \\to 0$ pointwise. However, $\\sup_{x\\in[0;1]} |f_n(x)| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$, so convergence is not uniform (showing the converse of Prop. 5.22 is false).",
+        "fr": "Pour tout $x \\in [0; 1]$, $f_n(x) \\to 0$ simplement. Mais $\\sup_{[0;1]} |f_n| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$ : la convergence n’est pas uniforme.",
+        "it": "Per $x = 0$ si ha $f_n(0) = 0$; per ogni $x > 0$ fissato vale $f_n(x) = \\frac{1/n}{1/(n^2 x) + x} \\to 0$. Dunque $f_n \\to 0$ puntualmente. Tuttavia $\\sup_{x\\in[0;1]} |f_n(x) - 0| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$: nessuna convergenza uniforme (e allo stesso tempo un controesempio all'inverso della Prop. 5.22!)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.UniformSpace.UniformConvergence\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Set Metric\n\ntheorem ana_ex_5_2 :\n    (∀ x ∈ Icc (0 : ℝ) 1,\n      Tendsto (fun n : ℕ => (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2)) atTop (nhds 0)) ∧\n    ¬ TendstoUniformlyOn\n        (fun (n : ℕ) (x : ℝ) => (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2))\n        (fun _ => 0) atTop (Icc 0 1) := by\n  constructor\n  · intro x hx\n    rcases eq_or_lt_of_le hx.1 with rfl | hx_pos\n    · simp\n    · have hinv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (nhds 0) :=\n        tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop\n      have h_upper : Tendsto (fun n : ℕ => (1 / x) * (n : ℝ)⁻¹) atTop (nhds 0) := by\n        have h := hinv.const_mul (1 / x)\n        rwa [mul_zero] at h\n      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_upper ?_ ?_\n      · filter_upwards with n\n        positivity\n      · filter_upwards [eventually_ge_atTop 1] with n hn\n        have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hn)\n        have hnx_pos : 0 < (n : ℝ) * x := mul_pos hn_pos hx_pos\n        have hnx2_pos : 0 < ((n : ℝ) * x) ^ 2 := sq_pos_of_pos hnx_pos\n        calc\n          (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2)\n              ≤ (n : ℝ) * x / ((n : ℝ) * x) ^ 2 :=\n                div_le_div_of_nonneg_left hnx_pos.le hnx2_pos (by linarith)\n          _ = (1 / x) * (n : ℝ)⁻¹ := by\n                have hne_n : (n : ℝ) ≠ 0 := ne_of_gt hn_pos\n                have hne_x : x ≠ 0 := ne_of_gt hx_pos\n                field_simp [hne_n, hne_x]\n                ring\n  · intro hunif\n    rw [Metric.tendstoUniformlyOn_iff] at hunif\n    obtain ⟨N, hN⟩ := (hunif (1 / 4) (by norm_num)).exists_forall_of_atTop\n    let n : ℕ := max N 1\n    have hn_ge : N ≤ n := le_max_left N 1\n    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (le_max_right N 1))\n    have hn_ge1 : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr (le_max_right N 1)\n    let x : ℝ := 1 / (n : ℝ)\n    have hx_mem : x ∈ Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one hn_pos).mpr hn_ge1⟩\n    have hcontra := hN n hn_ge x hx_mem\n    have hval : (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2) = 1 / 2 := by\n      simp only [x]\n      have hne : (n : ℝ) ≠ 0 := ne_of_gt hn_pos\n      field_simp [hne]\n      norm_num\n    rw [hval, Real.dist_eq, zero_sub, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hcontra\n    norm_num at hcontra",
+        "verifiedAt": "2026-11-24T23:57:38Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_3",
+      "stageId": "ana_stage_5",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_ivt",
+        "ana_cat_aux"
+      ],
+      "title": {
+        "de": "Sehnen-Satz auf $[0; 1]$ via Zwischenwertsatz",
+        "en": "Horizontal Chord via Intermediate Value Theorem",
+        "fr": "Corde horizontale par valeurs intermédiaires",
+        "it": "Teorema delle corde su $[0; 1]$ tramite il Teorema dei valori intermedi"
+      },
+      "prompt": {
+        "de": "Sei $f : [0; 1] \\to \\mathbb{R}$ stetig mit $f(0) = f(1)$. Beweise, dass ein $c \\in \\left[0; \\frac{1}{2}\\right]$ existiert mit $f\\left(c + \\frac{1}{2}\\right) = f(c)$.",
+        "en": "Let $f : [0; 1] \\to \\mathbb{R}$ be continuous with $f(0) = f(1)$. Prove that there exists $c \\in \\left[0; \\frac{1}{2}\\right]$ such that $f\\left(c + \\frac{1}{2}\\right) = f(c)$.",
+        "fr": "Soit $f : [0; 1] \\to \\mathbb{R}$ continue telle que $f(0) = f(1)$. Montrer qu’il existe $c \\in \\left[0; \\frac{1}{2}\\right]$ vérifiant $f\\left(c + \\frac{1}{2}\\right) = f(c)$.",
+        "it": "Sia $f : [0; 1] \\to \\mathbb{R}$ continua con $f(0) = f(1)$. Dimostra che esiste un $c \\in \\left[0; \\frac{1}{2}\\right]$ tale che $f\\left(c + \\frac{1}{2}\\right) = f(c)$."
+      },
+      "hints": [
+        {
+          "de": "Definiere die Hilfsfunktion $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ auf $\\left[0; \\frac{1}{2}\\right]$ und vergleiche $g(0)$ mit $g\\left(\\frac{1}{2}\\right)$.",
+          "en": "Define $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ on $\\left[0; \\frac{1}{2}\\right]$ and compare $g(0)$ with $g\\left(\\frac{1}{2}\\right)$.",
+          "fr": "Posez $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ sur $\\left[0; \\frac{1}{2}\\right]$ et comparez $g(0)$ et $g\\left(\\frac{1}{2}\\right)$.",
+          "it": "Definisci la funzione ausiliaria $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ su $\\left[0; \\frac{1}{2}\\right]$ e confronta $g(0)$ con $g\\left(\\frac{1}{2}\\right)$."
+        }
+      ],
+      "solution": {
+        "de": "Definiere $g : \\left[0; \\frac{1}{2}\\right] \\to \\mathbb{R}$ durch $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$. Dann ist $g$ stetig und wegen $f(0) = f(1)$ gilt $$g(0) = f\\left(\\tfrac{1}{2}\\right) - f(0) = -\\left(f(1) - f\\left(\\tfrac{1}{2}\\right)\\right) = -g\\left(\\tfrac{1}{2}\\right).$$ Ist $g(0) = 0$, wähle $c = 0$. Andernfalls haben $g(0)$ und $g\\left(\\frac{1}{2}\\right)$ entgegengesetztes Vorzeichen, sodass der **Zwischenwertsatz (Satz 5.16)** ein $c \\in \\left(0; \\frac{1}{2}\\right)$ mit $g(c) = 0$ liefert. $\\square$",
+        "en": "Define $g(x) := f(x + 1/2) - f(x)$ on $[0; 1/2]$. Then $g$ is continuous and $g(0) = f(1/2) - f(0) = -(f(1) - f(1/2)) = -g(1/2)$. If $g(0)=0$, pick $c=0$; otherwise $g(0)$ and $g(1/2)$ have opposite signs, so the **Intermediate Value Theorem (Thm. 5.16)** gives $c \\in (0; 1/2)$ with $g(c)=0$. $\\square$",
+        "fr": "Posons $g(x) := f(x+1/2) - f(x)$ sur $[0; 1/2]$. Alors $g$ est continue et $g(0) = -g(1/2)$. Si $g(0)=0$, $c=0$ convient ; sinon le **théorème des valeurs intermédiaires (Thm. 5.16)** donne $c \\in (0; 1/2)$ tel que $g(c)=0$. $\\square$",
+        "it": "Definiamo $g : \\left[0; \\frac{1}{2}\\right] \\to \\mathbb{R}$ tramite $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$. Allora $g$ è continua e, poiché $f(0) = f(1)$, vale $$g(0) = f\\left(\\tfrac{1}{2}\\right) - f(0) = -\\left(f(1) - f\\left(\\tfrac{1}{2}\\right)\\right) = -g\\left(\\tfrac{1}{2}\\right).$$ Se $g(0) = 0$, scegliamo $c = 0$. Altrimenti $g(0)$ e $g\\left(\\frac{1}{2}\\right)$ hanno segno opposto, cosicché il **Teorema dei valori intermedi (Teorema 5.16)** fornisce un $c \\in \\left(0; \\frac{1}{2}\\right)$ con $g(c) = 0$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Set\n\ntheorem ana_ex_5_3 (f : ℝ → ℝ) (hf : ContinuousOn f (Icc 0 1)) (h01 : f 0 = f 1) :\n    ∃ c ∈ Icc (0 : ℝ) (1 / 2), f (c + 1 / 2) = f c := by\n  let g : ℝ → ℝ := fun x => f (x + 1 / 2) - f x\n  have hg_cont : ContinuousOn g (Icc 0 (1 / 2)) := by\n    have h1 : ContinuousOn (fun x => f (x + 1 / 2)) (Icc 0 (1 / 2)) := by\n      refine hf.comp (continuousOn_id.add continuousOn_const) ?_\n      intro x hx\n      exact ⟨by linarith [hx.1], by linarith [hx.2]⟩\n    have h2 : ContinuousOn f (Icc 0 (1 / 2)) :=\n      hf.mono (fun x hx => ⟨hx.1, by linarith [hx.2]⟩)\n    exact h1.sub h2\n  have hg_opp : g (1 / 2) = -g 0 := by\n    simp only [g]\n    have h12 : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num\n    rw [h12, zero_add, h01]\n    ring\n  rcases le_total (g 0) 0 with hle | hge\n  · have hmem : (0 : ℝ) ∈ Icc (g 0) (g (1 / 2)) := ⟨hle, by rw [hg_opp]; linarith⟩\n    obtain ⟨c, hc, hgc⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1 / 2) hg_cont hmem\n    exact ⟨c, hc, sub_eq_zero.mp hgc⟩\n  · have hmem : (0 : ℝ) ∈ Icc (g (1 / 2)) (g 0) := ⟨by rw [hg_opp]; linarith, hge⟩\n    obtain ⟨c, hc, hgc⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1 / 2) hg_cont hmem\n    exact ⟨c, hc, sub_eq_zero.mp hgc⟩",
+        "verifiedAt": "2026-11-24T23:55:00Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_4",
+      "stageId": "ana_stage_5",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_max",
+        "ana_def_5_19",
+        "ana_thm_unif_cont"
+      ],
+      "title": {
+        "de": "Stetige Funktion mit Grenzwert im Unendlichen ist gleichmässig stetig",
+        "en": "Continuous Function with Finite Limit at $\\infty$ Is Uniformly Continuous",
+        "fr": "Fonction continue admettant une limite en $+\\infty$",
+        "it": "Una funzione continua con limite all'infinito è uniformemente continua"
+      },
+      "prompt": {
+        "de": "Sei $f : [0; \\infty) \\to \\mathbb{R}$ stetig und es existiere $L := \\lim_{x\\to\\infty} f(x) \\in \\mathbb{R}$. Beweise, dass $f$ auf ganz $[0; \\infty)$ gleichmässig stetig ist.",
+        "en": "Let $f : [0; \\infty) \\to \\mathbb{R}$ be continuous with finite limit $L := \\lim_{x\\to\\infty} f(x) \\in \\mathbb{R}$. Prove that $f$ is uniformly continuous on all of $[0; \\infty)$.",
+        "fr": "Soit $f : [0; \\infty) \\to \\mathbb{R}$ continue telle que $L := \\lim_{x\\to\\infty} f(x) \\in \\mathbb{R}$ existe. Montrer que $f$ est uniformément continue sur $[0; \\infty)$.",
+        "it": "Sia $f : [0; \\infty) \\to \\mathbb{R}$ continua ed esista $L := \\lim_{x\\to\\infty} f(x) \\in \\mathbb{R}$. Dimostra che $f$ è uniformemente continua su tutto $[0; \\infty)$."
+      },
+      "hints": [
+        {
+          "de": "Spalte $[0; \\infty)$ bei einem $R > 0$ auf, ab dem $|f(x) - L| < \\varepsilon/2$ gilt, und wende Satz 5.20 auf $[0; R + 1]$ an (mit Überlappung der Länge $1$!).",
+          "en": "Split $[0; \\infty)$ at $R > 0$ where $|f(x) - L| < \\varepsilon/2$ for $x \\ge R$, and apply Thm. 5.20 on $[0; R + 1]$ (note the overlap of width $1$!).",
+          "fr": "Découpez $[0; \\infty)$ en un $R > 0$ tel que $|f(x) - L| < \\varepsilon/2$ pour $x \\ge R$, et appliquez le Thm. 5.20 sur $[0; R+1]$.",
+          "it": "Suddividi $[0; \\infty)$ in corrispondenza di un $R > 0$ a partire dal quale vale $|f(x) - L| < \\varepsilon/2$, e applica il Teorema 5.20 a $[0; R + 1]$ (con una sovrapposizione di lunghezza $1$!)."
+        }
+      ],
+      "solution": {
+        "de": "Sei $\\varepsilon > 0$. Wegen $\\lim_{x\\to\\infty} f(x) = L$ existiert $R > 0$ mit $|f(x) - L| < \\frac{\\varepsilon}{2}$ für alle $x \\ge R$. Auf dem kompakten Intervall $[0; R + 1]$ ist $f$ nach **Satz 5.20** gleichmässig stetig, also gibt es $\\delta_1 > 0$ mit $|f(x)-f(y)| < \\varepsilon$ für alle $x,y \\in [0; R+1]$ mit $|x-y| < \\delta_1$. Setze $\\delta := \\min(\\delta_1, 1)$. Für beliebige $x, y \\in [0; \\infty)$ mit $|x-y| < \\delta$ gilt entweder $x, y \\in [0; R+1]$ (dann $|f(x)-f(y)| < \\varepsilon$) oder $x, y \\ge R$ (dann $|f(x)-f(y)| \\le |f(x)-L| + |L-f(y)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$). $\\square$",
+        "en": "Given $\\varepsilon > 0$, choose $R > 0$ so $|f(x) - L| < \\varepsilon/2$ for all $x \\ge R$. By **Thm. 5.20**, $f$ is uniformly continuous on $[0; R + 1]$, giving $\\delta_1 > 0$. Set $\\delta := \\min(\\delta_1, 1)$. Any $x, y \\ge 0$ with $|x - y| < \\delta$ lie either both in $[0; R + 1]$ or both in $[R; \\infty)$; in both cases $|f(x) - f(y)| < \\varepsilon$. $\\square$",
+        "fr": "Pour $\\varepsilon > 0$, choisissons $R > 0$ tel que $|f(x)-L| < \\varepsilon/2$ pour $x \\ge R$. Par le **Thm. 5.20**, $f$ est uniformément continue sur $[0; R+1]$ (module $\\delta_1$). Avec $\\delta := \\min(\\delta_1, 1)$, deux points $x, y$ à distance $< \\delta$ sont soit tous deux dans $[0; R+1]$, soit tous deux dans $[R; \\infty)$ ; dans les deux cas $|f(x)-f(y)| < \\varepsilon$. $\\square$",
+        "it": "Sia $\\varepsilon > 0$. Poiché $\\lim_{x\\to\\infty} f(x) = L$, esiste $R > 0$ tale che $|f(x) - L| < \\frac{\\varepsilon}{2}$ per ogni $x \\ge R$. Sull'intervallo compatto $[0; R + 1]$ la funzione $f$ è uniformemente continua per il **Teorema 5.20**, quindi esiste $\\delta_1 > 0$ tale che $|f(x)-f(y)| < \\varepsilon$ per ogni $x,y \\in [0; R+1]$ con $|x-y| < \\delta_1$. Poniamo $\\delta := \\min(\\delta_1, 1)$. Per ogni $x, y \\in [0; \\infty)$ con $|x-y| < \\delta$ vale o $x, y \\in [0; R+1]$ (allora $|f(x)-f(y)| < \\varepsilon$) oppure $x, y \\ge R$ (allora $|f(x)-f(y)| \\le |f(x)-L| + |L-f(y)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$). $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.MetricSpace.Basic\nimport Mathlib.Topology.Compactness.Compact\nimport Mathlib.Topology.UniformSpace.HeineCantor\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Set Metric\n\ntheorem ana_ex_5_4 (f : ℝ → ℝ) (L : ℝ)\n    (hf : ContinuousOn f (Ici 0))\n    (hlim : Tendsto f atTop (nhds L)) :\n    UniformContinuousOn f (Ici 0) := by\n  rw [Metric.uniformContinuousOn_iff]\n  intro ε hε\n  rw [Metric.tendsto_atTop] at hlim\n  obtain ⟨R₀, hR₀⟩ := hlim (ε / 2) (half_pos hε)\n  let R : ℝ := max R₀ 0\n  have hR_ge : ∀ x, R ≤ x → dist (f x) L < ε / 2 := fun x hx =>\n    hR₀ x (le_trans (le_max_left R₀ 0) hx)\n  have hf_icc : ContinuousOn f (Icc 0 (R + 1)) :=\n    hf.mono (fun x hx => hx.1)\n  have hf_unif : UniformContinuousOn f (Icc 0 (R + 1)) :=\n    isCompact_Icc.uniformContinuousOn_of_continuous hf_icc\n  rw [Metric.uniformContinuousOn_iff] at hf_unif\n  obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := hf_unif ε hε\n  refine ⟨min δ₁ 1, lt_min hδ₁_pos zero_lt_one, ?_⟩\n  intro x hx y hy hxy\n  have hxy_δ₁ : dist x y < δ₁ := lt_of_lt_of_le hxy (min_le_left _ _)\n  have hxy_1 : |x - y| < 1 := by\n    rw [← Real.dist_eq]\n    exact lt_of_lt_of_le hxy (min_le_right _ _)\n  by_cases hxr : x ≤ R\n  · have hyr : y ≤ R + 1 := by\n      have := (abs_lt.mp hxy_1).1\n      linarith\n    exact hδ₁ x ⟨hx, by linarith⟩ y ⟨hy, hyr⟩ hxy_δ₁\n  · push_neg at hxr\n    by_cases hyr : y ≤ R\n    · have hxr1 : x ≤ R + 1 := by\n        have := (abs_lt.mp hxy_1).2\n        linarith\n      exact hδ₁ x ⟨hx, hxr1⟩ y ⟨hy, by linarith⟩ hxy_δ₁\n    · push_neg at hyr\n      calc\n        dist (f x) (f y) ≤ dist (f x) L + dist L (f y) := dist_triangle _ _ _\n        _ = dist (f x) L + dist (f y) L := by rw [dist_comm L (f y)]\n        _ < ε / 2 + ε / 2 := add_lt_add (hR_ge x hxr.le) (hR_ge y hyr.le)\n        _ = ε := add_halves ε",
+        "verifiedAt": "2026-11-24T23:57:55Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_5",
+      "stageId": "ana_stage_5",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_5_19",
+        "ana_def_cont"
+      ],
+      "title": {
+        "de": "Lipschitz-Stetigkeit impliziert gleichmässige Stetigkeit",
+        "en": "Lipschitz Continuity Implies Uniform Continuity",
+        "fr": "La continuité lipschitzienne implique la continuité uniforme",
+        "it": "La lipschitzianità implica la continuità uniforme"
+      },
+      "prompt": {
+        "de": "Jede Lipschitz-stetige Funktion $f : \\mathbb{R} \\to \\mathbb{R}$ (d. h. es existiert $L \\ge 0$ mit $|f(x) - f(y)| \\le L|x - y|$ für alle $x, y \\in \\mathbb{R}$) ist gleichmässig stetig auf $\\mathbb{R}$.",
+        "en": "Every Lipschitz continuous function $f : \\mathbb{R} \\to \\mathbb{R}$ (i.e. there exists $L \\ge 0$ such that $|f(x) - f(y)| \\le L|x - y|$ for all $x, y \\in \\mathbb{R}$) is uniformly continuous on $\\mathbb{R}$.",
+        "fr": "Toute fonction lipschitzienne $f : \\mathbb{R} \\to \\mathbb{R}$ (c.-à-d. il existe $L \\ge 0$ tel que $|f(x) - f(y)| \\le L|x - y|$ pour tous $x, y \\in \\mathbb{R}$) est uniformément continue sur $\\mathbb{R}$.",
+        "it": "Ogni funzione lipschitziana $f : \\mathbb{R} \\to \\mathbb{R}$ (cioè tale che esista $L \\ge 0$ con $|f(x) - f(y)| \\le L|x - y|$ per ogni $x, y \\in \\mathbb{R}$) è uniformemente continua su $\\mathbb{R}$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Wähle zu gegebenem $\\varepsilon > 0$ einfach $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — dies funktioniert auch für $L = 0$.",
+          "en": "Given $\\varepsilon > 0$, choose $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — this also handles the case $L = 0$.",
+          "fr": "Pour $\\varepsilon > 0$ donné, choisissez $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — ce choix fonctionne aussi pour $L = 0$.",
+          "it": "Per un dato $\\varepsilon > 0$, scegli semplicemente $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — questo funziona anche per $L = 0$."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Sei $\\varepsilon > 0$ und setze $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ (unabhängig von $x, y$). Für alle $x, y \\in \\mathbb{R}$ mit $|x - y| < \\delta$ gilt dann $$|f(x) - f(y)| \\le L|x - y| \\le (L + 1)|x - y| < (L + 1)\\delta = \\varepsilon.$$ Nach Def. 5.19 ist $f$ somit gleichmässig stetig auf $\\mathbb{R}$.",
+        "en": "**True.** Given $\\varepsilon > 0$, set $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ (independent of $x, y$). For all $x, y \\in \\mathbb{R}$ with $|x - y| < \\delta$, $$|f(x) - f(y)| \\le L|x - y| \\le (L + 1)|x - y| < (L + 1)\\delta = \\varepsilon.$$ By Def. 5.19, $f$ is uniformly continuous on $\\mathbb{R}$.",
+        "fr": "**Vrai.** Pour $\\varepsilon > 0$, posons $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ (indépendant de $x, y$). Alors pour tous $x, y \\in \\mathbb{R}$ tels que $|x - y| < \\delta$, $$|f(x) - f(y)| \\le L|x - y| \\le (L + 1)|x - y| < \\varepsilon,$$ donc $f$ est uniformément continue sur $\\mathbb{R}$ (Déf. 5.19).",
+        "it": "**Vero.** Sia $\\varepsilon > 0$ e poniamo $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ (indipendente da $x, y$). Per ogni $x, y \\in \\mathbb{R}$ con $|x - y| < \\delta$ vale allora $$|f(x) - f(y)| \\le L|x - y| \\le (L + 1)|x - y| < (L + 1)\\delta = \\varepsilon.$$ Per la Def. 5.19, $f$ è quindi uniformemente continua su $\\mathbb{R}$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.MetricSpace.Basic\n\nopen Metric\n\ntheorem ana_ex_5_5 (f : ℝ → ℝ) (L : ℝ) (hL : 0 ≤ L)\n    (hlip : ∀ x y : ℝ, |f x - f y| ≤ L * |x - y|) :\n    UniformContinuous f := by\n  rw [Metric.uniformContinuous_iff]\n  intro ε hε\n  have hL1 : 0 < L + 1 := by linarith [hL]\n  refine ⟨ε / (L + 1), div_pos hε hL1, ?_⟩\n  intro x y hxy\n  rw [Real.dist_eq] at hxy ⊢\n  have h1 : (L + 1) * |x - y| < ε := by\n    have := (lt_div_iff₀ hL1).mp hxy\n    linarith\n  have h2 : L * |x - y| ≤ (L + 1) * |x - y| :=\n    mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)\n  linarith [hlip x y]",
+        "verifiedAt": "2026-11-25T00:35:15Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_6",
+      "stageId": "ana_stage_5",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_thm_5_5",
+        "ana_def_cont",
+        "ana_thm_seq_cont"
+      ],
+      "title": {
+        "de": "Stetigkeit der Verknüpfung $g \\circ f$",
+        "en": "Continuity of the Composition $g \\circ f$",
+        "fr": "Continuité de la composée $g \\circ f$",
+        "it": "Continuità della composizione $g \\circ f$"
+      },
+      "prompt": {
+        "de": "Seien $f, g : \\mathbb{R} \\to \\mathbb{R}$ Funktionen und $a \\in \\mathbb{R}$. Welche Bedingung garantiert die Stetigkeit der Verknüpfung $g \\circ f$ im Punkt $a$?",
+        "en": "Let $f, g : \\mathbb{R} \\to \\mathbb{R}$ be functions and $a \\in \\mathbb{R}$. Which condition guarantees that the composition $g \\circ f$ is continuous at $a$?",
+        "fr": "Soient $f, g : \\mathbb{R} \\to \\mathbb{R}$ deux fonctions et $a \\in \\mathbb{R}$. Quelle condition garantit que la composée $g \\circ f$ est continue en $a$ ?",
+        "it": "Siano $f, g : \\mathbb{R} \\to \\mathbb{R}$ funzioni e $a \\in \\mathbb{R}$. Quale condizione garantisce la continuità della composizione $g \\circ f$ nel punto $a$?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$f$ ist stetig in $a$ und $g$ ist stetig in $a$.",
+            "en": "$f$ is continuous at $a$ and $g$ is continuous at $a$.",
+            "fr": "$f$ est continue en $a$ et $g$ est continue en $a$.",
+            "it": "$f$ è continua in $a$ e $g$ è continua in $a$."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$f$ ist stetig in $a$ und $g$ ist stetig in $f(a)$.",
+            "en": "$f$ is continuous at $a$ and $g$ is continuous at $f(a)$.",
+            "fr": "$f$ est continue en $a$ et $g$ est continue en $f(a)$.",
+            "it": "$f$ è continua in $a$ e $g$ è continua in $f(a)$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$f$ ist stetig in $g(a)$ und $g$ ist stetig in $a$.",
+            "en": "$f$ is continuous at $g(a)$ and $g$ is continuous at $a$.",
+            "fr": "$f$ est continue en $g(a)$ et $g$ est continue en $a$.",
+            "it": "$f$ è continua in $g(a)$ e $g$ è continua in $a$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$f$ ist stetig in $a$ und $g$ ist beschränkt auf $\\mathbb{R}$.",
+            "en": "$f$ is continuous at $a$ and $g$ is bounded on $\\mathbb{R}$.",
+            "fr": "$f$ est continue en $a$ et $g$ est bornée sur $\\mathbb{R}$.",
+            "it": "$f$ è continua in $a$ e $g$ è limitata su $\\mathbb{R}$."
+          }
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        {
+          "de": "Bei $g(f(x))$ wird $g$ nahe beim Bildpunkt $f(a)$ ausgewertet — wo muss $g$ also stetig sein?",
+          "en": "In $g(f(x))$, the outer map $g$ is evaluated near $f(a)$ — where must $g$ be continuous?",
+          "fr": "Dans $g(f(x))$, $g$ est évaluée près de $f(a)$ : en quel point $g$ doit-elle être continue ?",
+          "it": "In $g(f(x))$, la funzione $g$ viene valutata vicino al punto immagine $f(a)$ — dove deve quindi essere continua $g$?"
+        }
+      ],
+      "solution": {
+        "de": "Nach **Prop. 5.5** ist $g \\circ f$ stetig in $a$, wenn $f$ stetig in $a$ und $g$ stetig in $f(a)$ ist. Beweis via $\\varepsilon$-$\\delta$: Zu $\\varepsilon > 0$ liefert die Stetigkeit von $g$ in $f(a)$ ein $\\eta > 0$ mit $|y - f(a)| < \\eta \\implies |g(y) - g(f(a))| < \\varepsilon$; die Stetigkeit von $f$ in $a$ liefert dann $\\delta > 0$ mit $|x - a| < \\delta \\implies |f(x) - f(a)| < \\eta$, also $|g(f(x)) - g(f(a))| < \\varepsilon$.",
+        "en": "By **Prop. 5.5**, $g \\circ f$ is continuous at $a$ whenever $f$ is continuous at $a$ and $g$ is continuous at $f(a)$. Proof via $\\varepsilon$-$\\delta$: given $\\varepsilon > 0$, continuity of $g$ at $f(a)$ gives $\\eta > 0$ such that $|y - f(a)| < \\eta \\implies |g(y) - g(f(a))| < \\varepsilon$; continuity of $f$ at $a$ then gives $\\delta > 0$ such that $|x - a| < \\delta \\implies |f(x) - f(a)| < \\eta$, hence $|g(f(x)) - g(f(a))| < \\varepsilon$.",
+        "fr": "Par la **Prop. 5.5**, $g \\circ f$ est continue en $a$ dès que $f$ est continue en $a$ et $g$ est continue en $f(a)$. Pour $\\varepsilon > 0$, la continuité de $g$ en $f(a)$ fournit $\\eta > 0$, puis celle de $f$ en $a$ fournit $\\delta > 0$ tel que $|x - a| < \\delta \\implies |f(x) - f(a)| < \\eta \\implies |g(f(x)) - g(f(a))| < \\varepsilon$.",
+        "it": "Per la **Prop. 5.5**, $g \\circ f$ è continua in $a$ se $f$ è continua in $a$ e $g$ è continua in $f(a)$. Dimostrazione tramite $\\varepsilon$-$\\delta$: dato $\\varepsilon > 0$, la continuità di $g$ in $f(a)$ fornisce un $\\eta > 0$ tale che $|y - f(a)| < \\eta \\implies |g(y) - g(f(a))| < \\varepsilon$; la continuità di $f$ in $a$ fornisce quindi un $\\delta > 0$ tale che $|x - a| < \\delta \\implies |f(x) - f(a)| < \\eta$, e dunque $|g(f(x)) - g(f(a))| < \\varepsilon$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_6",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.MetricSpace.Basic\n\ntheorem ana_ex_5_6 (f g : ℝ → ℝ) (a : ℝ)\n    (hf : ContinuousAt f a) (hg : ContinuousAt g (f a)) :\n    ContinuousAt (fun x => g (f x)) a := by\n  rw [Metric.continuousAt_iff] at hf hg ⊢\n  intro ε hε\n  obtain ⟨η, hη, hgη⟩ := hg ε hε\n  obtain ⟨δ, hδ, hfδ⟩ := hf η hη\n  refine ⟨δ, hδ, ?_⟩\n  intro x hx\n  exact hgη (hfδ hx)",
+        "verifiedAt": "2026-11-25T00:35:30Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_7",
+      "stageId": "ana_stage_5",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_ivt",
+        "ana_thm_5_4"
+      ],
+      "title": {
+        "de": "Reelle Nullstelle jedes kubischen Polynoms via Zwischenwertsatz",
+        "en": "Real Root of Every Cubic Polynomial via IVT",
+        "fr": "Racine réelle de tout polynôme cubique par le TVI",
+        "it": "Radice reale di ogni polinomio cubico tramite il Teorema dei valori intermedi"
+      },
+      "prompt": {
+        "de": "Seien $a, b, c \\in \\mathbb{R}$. Beweise mithilfe des Zwischenwertsatzes, dass das kubische Polynom $$p(x) := x^3 + ax^2 + bx + c$$ mindestens eine reelle Nullstelle $x_0 \\in \\mathbb{R}$ besitzt.",
+        "en": "Let $a, b, c \\in \\mathbb{R}$. Prove using the Intermediate Value Theorem that the cubic polynomial $$p(x) := x^3 + ax^2 + bx + c$$ has at least one real root $x_0 \\in \\mathbb{R}$.",
+        "fr": "Soient $a, b, c \\in \\mathbb{R}$. Montrer à l’aide du théorème des valeurs intermédiaires que le polynôme cubique $$p(x) := x^3 + ax^2 + bx + c$$ possède au moins une racine réelle $x_0 \\in \\mathbb{R}$.",
+        "it": "Siano $a, b, c \\in \\mathbb{R}$. Dimostra mediante il Teorema dei valori intermedi che il polinomio cubico $$p(x) := x^3 + ax^2 + bx + c$$ possiede almeno una radice reale $x_0 \\in \\mathbb{R}$."
+      },
+      "hints": [
+        {
+          "de": "Wähle $M := |a| + |b| + |c| + 1 \\ge 1$ und zeige $p(-M) \\le 0 \\le p(M)$, indem du $|ax^2 + bx + c|$ für $|x| = M$ gegen $M^3$ abschätzt.",
+          "en": "Set $M := |a| + |b| + |c| + 1 \\ge 1$ and show $p(-M) \\le 0 \\le p(M)$ by bounding $|ax^2 + bx + c|$ against $M^3$ for $|x| = M$.",
+          "fr": "Posez $M := |a| + |b| + |c| + 1 \\ge 1$ et montrez $p(-M) \\le 0 \\le p(M)$ en majorant $|ax^2 + bx + c|$ par rapport à $M^3$ pour $|x| = M$.",
+          "it": "Scegli $M := |a| + |b| + |c| + 1 \\ge 1$ e mostra che $p(-M) \\le 0 \\le p(M)$, stimando $|ax^2 + bx + c|$ per $|x| = M$ rispetto a $M^3$."
+        }
+      ],
+      "solution": {
+        "de": "Nach **Kor. 5.4** ist das Polynom $p$ auf ganz $\\mathbb{R}$ stetig. Setze $M := |a| + |b| + |c| + 1 \\ge 1$. Da $1 \\le M \\le M^2$, gilt für $|x| = M$: $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Folglich ist $p(M) \\ge M^3 - (M - 1)M^2 = M^2 > 0$ und $p(-M) \\le -M^3 + (M - 1)M^2 = -M^2 < 0$. Auf dem kompakten Intervall $[-M; M]$ liefert der **Zwischenwertsatz (Satz 5.16)** eine Nullstelle $x_0 \\in [-M; M]$ mit $p(x_0) = 0$. $\\square$",
+        "en": "By **Cor. 5.4**, the polynomial $p$ is continuous on $\\mathbb{R}$. Set $M := |a| + |b| + |c| + 1 \\ge 1$. Since $1 \\le M \\le M^2$, for $|x| = M$ we have $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Thus $p(M) \\ge M^2 > 0$ and $p(-M) \\le -M^2 < 0$. By the **Intermediate Value Theorem (Thm. 5.16)** on $[-M; M]$, there exists $x_0 \\in [-M; M]$ with $p(x_0) = 0$. $\\square$",
+        "fr": "Par le **Cor. 5.4**, le polynôme $p$ est continu sur $\\mathbb{R}$. Posons $M := |a| + |b| + |c| + 1 \\ge 1$. Comme $1 \\le M \\le M^2$, on a pour $|x| = M$ : $|ax^2 + bx + c| \\le (M - 1)M^2 < M^3$, d’où $p(M) \\ge M^2 > 0$ et $p(-M) \\le -M^2 < 0$. Le **théorème des valeurs intermédiaires (Thm. 5.16)** sur $[-M; M]$ donne alors $x_0 \\in [-M; M]$ tel que $p(x_0) = 0$. $\\square$",
+        "it": "Per il **Cor. 5.4**, il polinomio $p$ è continuo su tutto $\\mathbb{R}$. Poniamo $M := |a| + |b| + |c| + 1 \\ge 1$. Poiché $1 \\le M \\le M^2$, per $|x| = M$ vale: $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Di conseguenza, $p(M) \\ge M^3 - (M - 1)M^2 = M^2 > 0$ e $p(-M) \\le -M^3 + (M - 1)M^2 = -M^2 < 0$. Sull'intervallo compatto $[-M; M]$, il **Teorema dei valori intermedi (Teorema 5.16)** fornisce uno zero $x_0 \\in [-M; M]$ tale che $p(x_0) = 0$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Set\n\ntheorem ana_ex_5_7 (a b c : ℝ) :\n    ∃ x : ℝ, x ^ 3 + a * x ^ 2 + b * x + c = 0 := by\n  let p : ℝ → ℝ := fun x => x ^ 3 + a * x ^ 2 + b * x + c\n  have hp_cont : Continuous p := by\n    refine (((continuous_id.pow 3).add (continuous_const.mul (continuous_id.pow 2))).add\n      (continuous_const.mul continuous_id)).add continuous_const\n  let M : ℝ := |a| + |b| + |c| + 1\n  have hM_ge1 : 1 ≤ M := by\n    dsimp only [M]\n    linarith [abs_nonneg a, abs_nonneg b, abs_nonneg c]\n  have hM_nonneg : 0 ≤ M := by linarith\n  have hM_le_sq : M ≤ M ^ 2 := by\n    nlinarith\n  have h1_le_sq : 1 ≤ M ^ 2 := by linarith\n  have hbound : ∀ s : ℝ, |s| = M → |a * s ^ 2 + b * s + c| ≤ (|a| + |b| + |c|) * M ^ 2 := by\n    intro s hs\n    have hs2 : |s ^ 2| = M ^ 2 := by rw [abs_pow, hs]\n    have h_tri : |a * s ^ 2 + b * s + c| ≤ |a| * M ^ 2 + |b| * M + |c| := by\n      calc\n        |a * s ^ 2 + b * s + c|\n            ≤ |a * s ^ 2 + b * s| + |c| := abs_add_le _ _\n        _ ≤ (|a * s ^ 2| + |b * s|) + |c| := by linarith [abs_add_le (a * s ^ 2) (b * s)]\n        _ = |a| * M ^ 2 + |b| * M + |c| := by rw [abs_mul, abs_mul, hs2, hs]\n    have hb_le : |b| * M ≤ |b| * M ^ 2 := mul_le_mul_of_nonneg_left hM_le_sq (abs_nonneg b)\n    have hc_le : |c| ≤ |c| * M ^ 2 := by\n      calc |c| = |c| * 1 := (mul_one _).symm\n        _ ≤ |c| * M ^ 2 := mul_le_mul_of_nonneg_left h1_le_sq (abs_nonneg c)\n    linarith\n  have hpos : 0 ≤ p M := by\n    have hb := hbound M (abs_of_nonneg hM_nonneg)\n    have hle := (abs_le.mp hb).1\n    have hM3 : M ^ 3 = (|a| + |b| + |c|) * M ^ 2 + M ^ 2 := by dsimp only [M]; ring\n    dsimp only [p]\n    linarith\n  have hneg : p (-M) ≤ 0 := by\n    have hb := hbound (-M) (by rw [abs_neg, abs_of_nonneg hM_nonneg])\n    have hle := (abs_le.mp hb).2\n    have hM3 : (-M) ^ 3 = -((|a| + |b| + |c|) * M ^ 2 + M ^ 2) := by dsimp only [M]; ring\n    dsimp only [p]\n    linarith\n  have hmem : (0 : ℝ) ∈ Icc (p (-M)) (p M) := ⟨hneg, hpos⟩\n  obtain ⟨x, _, hx⟩ := intermediate_value_Icc (by linarith : -M ≤ M) hp_cont.continuousOn hmem\n  exact ⟨x, hx⟩",
+        "verifiedAt": "2026-11-25T00:35:59Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_8",
+      "stageId": "ana_stage_5",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_cont",
+        "ana_def_5_19"
+      ],
+      "title": {
+        "de": "Kontraktion auf $\\mathbb{R}$: Stetigkeit und Eindeutigkeit des Fixpunkts",
+        "en": "Contraction Mapping on $\\mathbb{R}$: Continuity and Fixed-Point Uniqueness",
+        "fr": "Application contractante sur $\\mathbb{R}$ : continuité et unicité du point fixe",
+        "it": "Contrazione su $\\mathbb{R}$: continuità e unicità del punto fisso"
+      },
+      "prompt": {
+        "de": "Sei $f : \\mathbb{R} \\to \\mathbb{R}$ eine Kontraktion, d. h. es existiere $q \\in [0; 1)$ mit $$|f(x) - f(y)| \\le q|x - y| \\qquad \\forall x, y \\in \\mathbb{R}.$$ Beweise in zwei Schritten, dass (1) $f$ auf ganz $\\mathbb{R}$ stetig ist und (2) $f$ höchstens einen Fixpunkt besitzt (d. h. aus $f(x) = x$ und $f(y) = y$ folgt $x = y$).",
+        "en": "Let $f : \\mathbb{R} \\to \\mathbb{R}$ be a contraction, i.e. there exists $q \\in [0; 1)$ such that $$|f(x) - f(y)| \\le q|x - y| \\qquad \\forall x, y \\in \\mathbb{R}.$$ Prove in two steps that (1) $f$ is continuous on all of $\\mathbb{R}$ and (2) $f$ has at most one fixed point (i.e. $f(x) = x$ and $f(y) = y$ imply $x = y$).",
+        "fr": "Soit $f : \\mathbb{R} \\to \\mathbb{R}$ une contraction, c.-à-d. qu’il existe $q \\in [0; 1)$ tel que $$|f(x) - f(y)| \\le q|x - y| \\qquad \\forall x, y \\in \\mathbb{R}.$$ Montrer en deux étapes que (1) $f$ est continue sur tout $\\mathbb{R}$ et (2) $f$ possède au plus un point fixe (c.-à-d. $f(x) = x$ et $f(y) = y$ impliquent $x = y$).",
+        "it": "Sia $f : \\mathbb{R} \\to \\mathbb{R}$ una contrazione, ossia esista $q \\in [0; 1)$ tale che $$|f(x) - f(y)| \\le q|x - y| \\qquad \\forall x, y \\in \\mathbb{R}.$$ Dimostra in due passi che (1) $f$ è continua su tutto $\\mathbb{R}$ e (2) $f$ possiede al più un punto fisso (cioè da $f(x) = x$ e $f(y) = y$ segue $x = y$)."
+      },
+      "hints": [
+        {
+          "de": "Schritt 1 (Stetigkeit): Wähle zu beliebigem $x \\in \\mathbb{R}$ und $\\varepsilon > 0$ das Eingabefenster $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (funktioniert auch für $q = 0$) und nutze Def. 5.1 bzw. Def. 5.19.",
+          "en": "Step 1 (Continuity): For any $x \\in \\mathbb{R}$ and $\\varepsilon > 0$, choose $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (which also works when $q = 0$) and apply Def. 5.1 / Def. 5.19.",
+          "fr": "Étape 1 (Continuité) : Pour tout $x \\in \\mathbb{R}$ et $\\varepsilon > 0$, choisissez $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (valable même pour $q = 0$) et appliquez la Déf. 5.1 / Déf. 5.19.",
+          "it": "Passo 1 (Continuità): Per qualsiasi $x \\in \\mathbb{R}$ e $\\varepsilon > 0$, scegli il raggio $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (funziona anche per $q = 0$) e utilizza la Def. 5.1 oppure la Def. 5.19."
+        },
+        {
+          "de": "Schritt 2 (Eindeutigkeit): Setze zwei Fixpunkte $x = f(x)$ und $y = f(y)$ in die Kontraktionsungleichung ein und forme zu $(1 - q)|x - y| \\le 0$ um.",
+          "en": "Step 2 (Uniqueness): Substitute two fixed points $x = f(x)$ and $y = f(y)$ into the contraction inequality and rearrange to $(1 - q)|x - y| \\le 0$.",
+          "fr": "Étape 2 (Unicité) : Injectez deux points fixes $x = f(x)$ et $y = f(y)$ dans l’inégalité de contraction et réécrivez-la sous la forme $(1 - q)|x - y| \\le 0$.",
+          "it": "Passo 2 (Unicità): Sostituisci due punti fissi $x = f(x)$ e $y = f(y)$ nella disuguaglianza di contrazione e riscrivila come $(1 - q)|x - y| \\le 0$."
+        }
+      ],
+      "solution": {
+        "de": "**1. Stetigkeit auf $\\mathbb{R}$:** Sei $x \\in \\mathbb{R}$ und $\\varepsilon > 0$. Wähle $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (wegen $q \\ge 0$ ist $q + 1 \\ge 1 > 0$). Für jedes $y \\in \\mathbb{R}$ mit $|y - x| < \\delta$ gilt $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Damit ist $f$ nach **Def. 5.1** in jedem $x \\in \\mathbb{R}$ stetig (sogar Lipschitz- und gleichmässig stetig nach **Def. 5.19**). **2. Höchstens ein Fixpunkt:** Seien $x, y \\in \\mathbb{R}$ mit $f(x) = x$ und $f(y) = y$. Die Kontraktionsbedingung liefert $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ also $(1 - q)|x - y| \\le 0$. Da $q < 1$, gilt $1 - q > 0$, folglich $|x - y| \\le 0$. Zusammen mit $|x - y| \\ge 0$ ergibt sich $|x - y| = 0$, also $x = y$. $\\square$",
+        "en": "**1. Continuity on $\\mathbb{R}$:** Let $x \\in \\mathbb{R}$ and $\\varepsilon > 0$. Set $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (since $q \\ge 0$, $q + 1 \\ge 1 > 0$). For every $y \\in \\mathbb{R}$ with $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Thus $f$ is continuous at every $x \\in \\mathbb{R}$ by **Def. 5.1** (in fact Lipschitz and uniformly continuous by **Def. 5.19**). **2. At most one fixed point:** Suppose $x, y \\in \\mathbb{R}$ satisfy $f(x) = x$ and $f(y) = y$. The contraction bound yields $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ hence $(1 - q)|x - y| \\le 0$. Since $q < 1$, we have $1 - q > 0$, so $|x - y| \\le 0$. Combined with $|x - y| \\ge 0$, this forces $|x - y| = 0$, i.e. $x = y$. $\\square$",
+        "fr": "**1. Continuité sur $\\mathbb{R}$ :** Soient $x \\in \\mathbb{R}$ et $\\varepsilon > 0$. Posons $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (car $q + 1 \\ge 1 > 0$). Pour tout $y \\in \\mathbb{R}$ tel que $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Ainsi $f$ est continue en tout $x \\in \\mathbb{R}$ (Déf. 5.1, et même lipschitzienne par la Déf. 5.19). **2. Unicité du point fixe :** Si $f(x) = x$ et $f(y) = y$, alors $$|x - y| = |f(x) - f(y)| \\le q|x - y| \\implies (1 - q)|x - y| \\le 0.$$ Comme $1 - q > 0$, on obtient $|x - y| \\le 0$, d’où $|x - y| = 0$ et donc $x = y$. $\\square$",
+        "it": "**1. Continuità su $\\mathbb{R}$:** Siano $x \\in \\mathbb{R}$ e $\\varepsilon > 0$. Scegliamo $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (poiché $q \\ge 0$, si ha $q + 1 \\ge 1 > 0$). Per ogni $y \\in \\mathbb{R}$ con $|y - x| < \\delta$ vale $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Pertanto, per la **Def. 5.1**, $f$ è continua in ogni $x \\in \\mathbb{R}$ (anzi, lipschitziana e uniformemente continua per la **Def. 5.19**). **2. Al più un punto fisso:** Siano $x, y \\in \\mathbb{R}$ tali che $f(x) = x$ e $f(y) = y$. La condizione di contrazione fornisce $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ ovvero $(1 - q)|x - y| \\le 0$. Poiché $q < 1$, vale $1 - q > 0$, da cui $|x - y| \\le 0$. Insieme a $|x - y| \\ge 0$ si ottiene $|x - y| = 0$, ossia $x = y$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.MetricSpace.Basic\n\nopen Metric\n\ntheorem ana_ex_5_8 (f : ℝ → ℝ) (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q < 1)\n    (hcontr : ∀ x y : ℝ, |f x - f y| ≤ q * |x - y|) :\n    Continuous f ∧ ∀ x y : ℝ, f x = x → f y = y → x = y := by\n  constructor\n  · rw [Metric.continuous_iff]\n    intro x ε hε\n    have hq1_pos : 0 < q + 1 := by linarith\n    refine ⟨ε / (q + 1), div_pos hε hq1_pos, ?_⟩\n    intro y hy\n    rw [Real.dist_eq] at hy ⊢\n    have h1 : (q + 1) * |y - x| < ε := by\n      have := (lt_div_iff₀ hq1_pos).mp hy\n      linarith\n    have h2 : q * |y - x| ≤ (q + 1) * |y - x| :=\n      mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)\n    linarith [hcontr y x]\n  · intro x y hx hy\n    have hle : |x - y| ≤ q * |x - y| := by\n      have h := hcontr x y\n      rwa [hx, hy] at h\n    have hmul : (1 - q) * |x - y| ≤ 0 := by linarith\n    have h1q : 0 < 1 - q := sub_pos.mpr hq1\n    have habs_le : |x - y| ≤ 0 := nonpos_of_mul_nonpos_right hmul h1q\n    have habs_eq : |x - y| = 0 := le_antisymm habs_le (abs_nonneg _)\n    exact sub_eq_zero.mp (abs_eq_zero.mp habs_eq)",
+        "verifiedAt": "2026-11-25T00:52:43Z"
+      }
+    },
+    {
+      "id": "ana_ex_5_9",
+      "stageId": "ana_stage_5",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_thm_max",
+        "ana_def_cont"
+      ],
+      "title": {
+        "de": "Gleichmässige positive untere Schranke auf $[a; b]$",
+        "en": "Uniform Positive Lower Bound on Compact $[a; b]$",
+        "fr": "Minoration uniforme strictement positive sur $[a; b]$",
+        "it": "Minorante positivo uniforme su $[a; b]$"
+      },
+      "prompt": {
+        "de": "Seien $a, b \\in \\mathbb{R}$ mit $a \\le b$, und sei $f : [a; b] \\to \\mathbb{R}$ stetig mit $f(x) > 0$ für alle $x \\in [a; b]$. Beweise, dass eine gleichmässige positive untere Schranke $m > 0$ existiert mit $$f(x) \\ge m \\qquad \\forall x \\in [a; b].$$",
+        "en": "Let $a, b \\in \\mathbb{R}$ with $a \\le b$, and let $f : [a; b] \\to \\mathbb{R}$ be continuous with $f(x) > 0$ for all $x \\in [a; b]$. Prove that there exists a uniform positive lower bound $m > 0$ such that $$f(x) \\ge m \\qquad \\forall x \\in [a; b].$$",
+        "fr": "Soient $a, b \\in \\mathbb{R}$ avec $a \\le b$, et $f : [a; b] \\to \\mathbb{R}$ continue telle que $f(x) > 0$ pour tout $x \\in [a; b]$. Montrer qu’il existe une borne inférieure uniforme $m > 0$ telle que $$f(x) \\ge m \\qquad \\forall x \\in [a; b].$$",
+        "it": "Siano $a, b \\in \\mathbb{R}$ con $a \\le b$, e sia $f : [a; b] \\to \\mathbb{R}$ continua con $f(x) > 0$ per ogni $x \\in [a; b]$. Dimostra che esiste un minorante positivo uniforme $m > 0$ tale che $$f(x) \\ge m \\qquad \\forall x \\in [a; b].$$"
+      },
+      "hints": [
+        {
+          "de": "Warum genügt $\\inf_{x \\in [a; b]} f(x) \\ge 0$ allein noch nicht? Überlege, welcher Satz aus Kapitel 5 garantiert, dass das Infimum tatsächlich an einer Stelle $x_0 \\in [a; b]$ angenommen wird.",
+          "en": "Why is $\\inf_{x \\in [a; b]} f(x) \\ge 0$ alone not enough? Recall which theorem from Chapter 5 guarantees that the infimum is actually attained at some point $x_0 \\in [a; b]$.",
+          "fr": "Pourquoi $\\inf_{x \\in [a; b]} f(x) \\ge 0$ ne suffit-il pas ? Quel théorème du chapitre 5 garantit que l’infimum est effectivement atteint en un point $x_0 \\in [a; b]$ ?",
+          "it": "Perché $\\inf_{x \\in [a; b]} f(x) \\ge 0$ da solo non è ancora sufficiente? Rifletti su quale teorema del capitolo 5 garantisca che l'estremo inferiore venga effettivamente assunto in un punto $x_0 \\in [a; b]$."
+        },
+        {
+          "de": "Wende den Satz vom Maximum und Minimum (Satz 5.18) auf das nichtleere kompakte Intervall $[a; b]$ an und setze $m := f(x_0)$ für die Minimalstelle $x_0 \\in [a; b]$.",
+          "en": "Apply the Extreme Value Theorem (Thm. 5.18) to the non-empty compact interval $[a; b]$ and set $m := f(x_0)$ for the minimizer $x_0 \\in [a; b]$.",
+          "fr": "Appliquez le théorème des bornes atteintes (Thm. 5.18) au segment non vide $[a; b]$ et posez $m := f(x_0)$ où $x_0 \\in [a; b]$ est un point de minimum.",
+          "it": "Applica il Teorema di Weierstrass sul massimo e minimo (Teorema 5.18) all'intervallo compatto non vuoto $[a; b]$ e poni $m := f(x_0)$ per il punto di minimo $x_0 \\in [a; b]$."
+        }
+      ],
+      "solution": {
+        "de": "**1. Existenz einer Minimalstelle:** Wegen $a \\le b$ ist $[a; b]$ ein nichtleeres abgeschlossenes und beschränktes Intervall. Da $f$ auf $[a; b]$ stetig ist, garantiert der **Satz vom Maximum (Satz 5.18)** die Existenz einer Stelle $x_0 \\in [a; b]$ mit $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Strikte Positivität der Schranke:** Setze $m := f(x_0)$. Weil $x_0 \\in [a; b]$ liegt, folgt aus der Voraussetzung unmittelbar $m = f(x_0) > 0$. **3. Schlussfolgerung:** Damit gilt $m > 0$ und $f(x) \\ge m$ für alle $x \\in [a; b]$. (Auf einem offenen Intervall wie $(0; 1)$ scheitert die Aussage, z. B. für $f(x) = x$.) $\\square$",
+        "en": "**1. Existence of a minimizer:** Since $a \\le b$, the interval $[a; b]$ is non-empty, closed, and bounded. Because $f$ is continuous on $[a; b]$, the **Extreme Value Theorem (Thm. 5.18)** guarantees a point $x_0 \\in [a; b]$ such that $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Strict positivity of the bound:** Define $m := f(x_0)$. Since $x_0 \\in [a; b]$, the hypothesis immediately yields $m = f(x_0) > 0$. **3. Conclusion:** We have $m > 0$ and $f(x) \\ge m$ for all $x \\in [a; b]$. (On an open interval such as $(0; 1)$ the claim fails, e.g. for $f(x) = x$.) $\\square$",
+        "fr": "**1. Existence d’un minimum atteint :** Comme $a \\le b$, $[a; b]$ est un segment non vide. Puisque $f$ est continue sur $[a; b]$, le **théorème des bornes atteintes (Thm. 5.18)** assure l’existence d’un point $x_0 \\in [a; b]$ tel que $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Positivité stricte :** Posons $m := f(x_0)$. Comme $x_0 \\in [a; b]$, l’hypothèse donne directement $m = f(x_0) > 0$. **3. Conclusion :** On obtient bien $m > 0$ et $f(x) \\ge m$ pour tout $x \\in [a; b]$. (Sur un intervalle ouvert comme $(0; 1)$, l’énoncé est faux, p. ex. pour $f(x) = x$.) $\\square$",
+        "it": "**1. Esistenza di un punto di minimo:** Poiché $a \\le b$, $[a; b]$ è un intervallo chiuso e limitato non vuoto. Poiché $f$ è continua su $[a; b]$, il **Teorema di Weierstrass (Teorema 5.18)** garantisce l'esistenza di un punto $x_0 \\in [a; b]$ tale che $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Stretta positività del minorante:** Poniamo $m := f(x_0)$. Poiché $x_0 \\in [a; b]$, dall'ipotesi segue immediatamente che $m = f(x_0) > 0$. **3. Conclusione:** Pertanto vale $m > 0$ e $f(x) \\ge m$ per ogni $x \\in [a; b]$. (Su un intervallo aperto come $(0; 1)$ l'enunciato fallisce, ad esempio per $f(x) = x$.) $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_5_9",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Order.Compact\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Set\n\ntheorem ana_ex_5_9 (a b : ℝ) (hab : a ≤ b) (f : ℝ → ℝ)\n    (hf : ContinuousOn f (Icc a b)) (hpos : ∀ x ∈ Icc a b, 0 < f x) :\n    ∃ m : ℝ, 0 < m ∧ ∀ x ∈ Icc a b, m ≤ f x := by\n  have hne : (Icc a b).Nonempty := nonempty_Icc.mpr hab\n  obtain ⟨x₀, hx₀_mem, hx₀_min⟩ := isCompact_Icc.exists_isMinOn hne hf\n  refine ⟨f x₀, hpos x₀ hx₀_mem, ?_⟩\n  intro x hx\n  exact hx₀_min hx",
+        "verifiedAt": "2026-11-25T00:53:01Z"
+      }
+    },
+    {
+      "id": "ana_gp_5_1",
+      "stageId": "ana_stage_5",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_5_19",
+        "ana_def_cont"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Lipschitz-Stetigkeit impliziert gleichmässige Stetigkeit",
+        "en": "Guided Proof: Lipschitz Continuity Implies Uniform Continuity",
+        "fr": "Preuve guidée : Lipschitz implique uniformément continue",
+        "it": "Dimostrazione guidata: la lipschitzianità implica la continuità uniforme"
+      },
+      "prompt": {
+        "de": "Sei $f : I \\to \\mathbb{R}$ Lipschitz-stetig mit Konstante $L > 0$: $|f(x) - f(y)| \\le L|x - y|$ für alle $x, y \\in I$. Beweise, dass $f$ gleichmässig stetig auf $I$ ist.",
+        "en": "Let $f : I \\to \\mathbb{R}$ be $L$-Lipschitz ($L > 0$): $|f(x) - f(y)| \\le L|x - y|$ for all $x, y \\in I$. Prove that $f$ is uniformly continuous on $I$.",
+        "fr": "Soit $f : I \\to \\mathbb{R}$ $L$-lipschitzienne ($L > 0$). Démontrez que $f$ est uniformément continue sur $I$.",
+        "it": "Sia $f : I \\to \\mathbb{R}$ lipschitziana con costante $L > 0$: $|f(x) - f(y)| \\le L|x - y|$ per ogni $x, y \\in I$. Dimostra che $f$ è uniformemente continua su $I$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die Definition, die gleichmässige und Lipschitz-Stetigkeit enthält.",
+            "en": "Select the definition card covering uniform and Lipschitz continuity.",
+            "fr": "Sélectionnez la définition de la continuité uniforme et lipschitzienne.",
+            "it": "Scegli la definizione che comprende la continuità uniforme e la lipschitzianità."
+          },
+          "poolCardIds": [
+            "ana_def_5_19",
+            "ana_thm_ivt",
+            "ana_thm_max",
+            "ana_def_5_21"
+          ],
+          "requiredCardIds": [
+            "ana_def_5_19"
+          ],
+          "canonicalProofLine": {
+            "de": "Entfalte die Definitionen von Lipschitz- und gleichmässiger Stetigkeit.",
+            "en": "Unfold the definitions of Lipschitz and uniform continuity.",
+            "fr": "Déplions les définitions de continuité lipschitzienne et uniforme.",
+            "it": "Esplicita le definizioni di lipschitzianità e continuità uniforme."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Wähle zu gegebenem $\\varepsilon > 0$ das passende $\\delta$ (frei eintippen, z.B. eps/L).",
+            "en": "Given $\\varepsilon > 0$, choose the right $\\delta$ (type it yourself, e.g. eps/L).",
+            "fr": "Pour $\\varepsilon > 0$, choisissez le bon $\\delta$ (ex. eps/L).",
+            "it": "Per un dato $\\varepsilon > 0$, scegli il $\\delta$ appropriato (inserimento libero, ad es. eps/L)."
+          },
+          "template": {
+            "de": "Sei $\\varepsilon > 0$. Setze $\\delta =$ {{b1}} $> 0$ (unabhängig von $x, y \\in I$).",
+            "en": "Let $\\varepsilon > 0$. Set $\\delta =$ {{b1}} $> 0$ (independent of $x, y \\in I$).",
+            "fr": "Soit $\\varepsilon > 0$. Posons $\\delta =$ {{b1}} $> 0$ (indépendant de $x, y \\in I$).",
+            "it": "Sia $\\varepsilon > 0$. Poniamo $\\delta =$ {{b1}} $> 0$ (indipendente da $x, y \\in I$)."
+          },
+          "inputMode": "freeform",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "eps/L",
+              "acceptedExpressions": [
+                "eps/l",
+                "\\varepsilon/l",
+                "\\epsilon/l",
+                "\\frac{\\varepsilon}{l}",
+                "(eps)/(l)"
+              ],
+              "wrongFeedback": {
+                "de": "Mit $|x-y| < \\delta$ wollen wir $L|x-y| < L\\delta = \\varepsilon$ erreichen.",
+                "en": "With $|x-y| < \\delta$, we want $L|x-y| < L\\delta = \\varepsilon$.",
+                "fr": "Avec $|x-y| < \\delta$, on veut $L|x-y| < L\\delta = \\varepsilon$.",
+                "it": "Con $|x-y| < \\delta$ vogliamo ottenere $L|x-y| < L\\delta = \\varepsilon$."
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Sei $\\varepsilon > 0$ und wähle $\\delta = \\frac{\\varepsilon}{L} > 0$, unabhängig von $x, y \\in I$.",
+            "en": "Let $\\varepsilon > 0$ and set $\\delta = \\varepsilon / L > 0$, independent of $x, y \\in I$.",
+            "fr": "Soit $\\varepsilon > 0$ et posons $\\delta = \\varepsilon / L > 0$, indépendant de $x, y \\in I$.",
+            "it": "Sia $\\varepsilon > 0$ e scegliamo $\\delta = \\frac{\\varepsilon}{L} > 0$, indipendente da $x, y \\in I$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Vervollständige die Abschätzung für alle $x, y \\in I$ mit $|x - y| < \\delta$.",
+            "en": "Complete the estimate for all $x, y \\in I$ with $|x - y| < \\delta$.",
+            "fr": "Complétez la majoration pour tous $x, y \\in I$ tels que $|x - y| < \\delta$.",
+            "it": "Completa la stima per tutti gli $x, y \\in I$ con $|x - y| < \\delta$."
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "$|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$.",
+                "en": "$|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$.",
+                "fr": "$|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$.",
+                "it": "$|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "$|f(x) - f(y)| \\le |x - y| < \\varepsilon$.",
+                "en": "$|f(x) - f(y)| \\le |x - y| < \\varepsilon$.",
+                "fr": "$|f(x) - f(y)| \\le |x - y| < \\varepsilon$.",
+                "it": "$|f(x) - f(y)| \\le |x - y| < \\varepsilon$."
+              },
+              "feedback": {
+                "de": "Das vergisst den Faktor $L$!",
+                "en": "That omits the Lipschitz constant $L$!",
+                "fr": "Cela oublie la constante $L$ !",
+                "it": "Questo dimentica il fattore $L$!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Für alle $x, y \\in I$ mit $|x - y| < \\delta$ gilt $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$.",
+            "en": "For all $x, y \\in I$ with $|x - y| < \\delta$, $|f(x) - f(y)| \\le L|x - y| < L(\\varepsilon/L) = \\varepsilon$.",
+            "fr": "Pour $|x - y| < \\delta$, $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$.",
+            "it": "Per ogni $x, y \\in I$ con $|x - y| < \\delta$ vale $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Setze $\\delta = \\varepsilon / L$.",
+          "en": "Set $\\delta = \\varepsilon / L$.",
+          "fr": "Posez $\\delta = \\varepsilon / L$.",
+          "it": "Poni $\\delta = \\varepsilon / L$."
+        }
+      ],
+      "solution": {
+        "de": "Zu $\\varepsilon > 0$ wähle $\\delta = \\varepsilon / L > 0$. Dann folgt aus $|x - y| < \\delta$ sofort $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$.",
+        "en": "Given $\\varepsilon > 0$, set $\\delta = \\varepsilon/L$. Then $|x - y| < \\delta \\implies |f(x) - f(y)| \\le L|x - y| < \\varepsilon$.",
+        "fr": "Pour $\\varepsilon > 0$, $\\delta = \\varepsilon/L$ donne $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$.",
+        "it": "Per $\\varepsilon > 0$ scegli $\\delta = \\varepsilon / L > 0$. Allora da $|x - y| < \\delta$ segue immediatamente $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$."
+      }
+    },
+    {
+      "id": "ana_gp_5_2",
+      "stageId": "ana_stage_5",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_ivt",
+        "ana_cat_aux"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Sehnen-Satz $f(c + 1/2) = f(c)$",
+        "en": "Guided Proof: Chord Theorem $f(c + 1/2) = f(c)$",
+        "fr": "Preuve guidée : Théorème des cordes $f(c + 1/2) = f(c)$",
+        "it": "Dimostrazione guidata: teorema della corda $f(c + 1/2) = f(c)$"
+      },
+      "prompt": {
+        "de": "Sei $f : [0; 1] \\to \\mathbb{R}$ stetig mit $f(0) = f(1)$. Zeige schrittweise, dass ein $c \\in [0; 1/2]$ existiert mit $f(c + 1/2) = f(c)$.",
+        "en": "Let $f : [0; 1] \\to \\mathbb{R}$ be continuous with $f(0) = f(1)$. Prove step by step that there exists $c \\in [0; 1/2]$ with $f(c + 1/2) = f(c)$.",
+        "fr": "Soit $f : [0; 1] \\to \\mathbb{R}$ continue avec $f(0) = f(1)$. Montrez qu'il existe $c \\in [0; 1/2]$ tel que $f(c + 1/2) = f(c)$.",
+        "it": "Sia $f : [0; 1] \\to \\mathbb{R}$ continua con $f(0) = f(1)$. Dimostra passo dopo passo che esiste un $c \\in [0; 1/2]$ tale che $f(c + 1/2) = f(c)$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Satz und den Katalysator für dieses Fixpunkt-/Sehnenproblem.",
+            "en": "Select the theorem and catalyst for this chord problem.",
+            "fr": "Sélectionnez le théorème et le catalyseur adaptés.",
+            "it": "Scegli il teorema e il catalizzatore per questo problema di punto fisso/corda."
+          },
+          "poolCardIds": [
+            "ana_thm_ivt",
+            "ana_cat_aux",
+            "ana_thm_max",
+            "ana_thm_unif_cont"
+          ],
+          "requiredCardIds": [
+            "ana_thm_ivt",
+            "ana_cat_aux"
+          ],
+          "canonicalProofLine": {
+            "de": "Konstruiere eine Hilfsfunktion $g$ und wende den Zwischenwertsatz an.",
+            "en": "Construct an auxiliary function $g$ and apply the Intermediate Value Theorem.",
+            "fr": "Construisons une fonction auxiliaire $g$ et appliquons le TVI.",
+            "it": "Costruisci una funzione ausiliaria $g$ e applica il Teorema dei valori intermedi."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Definiere die passende Hilfsfunktion $g$ auf $[0; 1/2]$, deren Nullstelle genau $f(c+1/2) = f(c)$ liefert.",
+            "en": "Define the auxiliary function $g$ on $[0; 1/2]$ whose zero gives $f(c+1/2) = f(c)$.",
+            "fr": "Définissez la fonction auxiliaire $g$ sur $[0; 1/2]$ dont un zéro donne $f(c+1/2) = f(c)$.",
+            "it": "Definisci l'opportuna funzione ausiliaria $g$ su $[0; 1/2]$, il cui zero fornisce esattamente $f(c+1/2) = f(c)$."
+          },
+          "template": {
+            "de": "Definiere $g : [0; 1/2] \\to \\mathbb{R}$ durch $g(x) =$ {{b1}}. Als Differenz stetiger Funktionen ist $g$ stetig.",
+            "en": "Define $g : [0; 1/2] \\to \\mathbb{R}$ by $g(x) =$ {{b1}}. As a difference of continuous functions, $g$ is continuous.",
+            "fr": "Définissons $g : [0; 1/2] \\to \\mathbb{R}$ par $g(x) =$ {{b1}}, continue sur $[0; 1/2]$.",
+            "it": "Definisci $g : [0; 1/2] \\to \\mathbb{R}$ tramite $g(x) =$ {{b1}}. Come differenza di funzioni continue, $g$ è continua."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "g(x)",
+              "acceptedTokenIds": [
+                "t_g"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_g",
+              "label": {
+                "de": "$f(x + 1/2) - f(x)$",
+                "en": "$f(x + 1/2) - f(x)$",
+                "fr": "$f(x + 1/2) - f(x)$",
+                "it": "$f(x + 1/2) - f(x)$"
+              }
+            },
+            {
+              "id": "t_bad1",
+              "label": {
+                "de": "$f(x) - x$",
+                "en": "$f(x) - x$",
+                "fr": "$f(x) - x$",
+                "it": "$f(x) - x$"
+              }
+            },
+            {
+              "id": "t_bad2",
+              "label": {
+                "de": "$f(x + 1/2) + f(x)$",
+                "en": "$f(x + 1/2) + f(x)$",
+                "fr": "$f(x + 1/2) + f(x)$",
+                "it": "$f(x + 1/2) + f(x)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Setze $g(x) = f(x + 1/2) - f(x)$ für $x \\in [0; 1/2]$; $g$ ist stetig auf $[0; 1/2]$.",
+            "en": "Set $g(x) = f(x + 1/2) - f(x)$ on $[0; 1/2]$; $g$ is continuous on $[0; 1/2]$.",
+            "fr": "Posons $g(x) = f(x + 1/2) - f(x)$ sur $[0; 1/2]$, continue sur $[0; 1/2]$.",
+            "it": "Poni $g(x) = f(x + 1/2) - f(x)$ per $x \\in [0; 1/2]$; $g$ è continua su $[0; 1/2]$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "unfold_def",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Berechne $g(0)$ und $g(1/2)$ unter Verwendung von $f(0) = f(1)$ und zeige $g(0) + g(1/2) = 0$.",
+            "en": "Compute $g(0)$ and $g(1/2)$ using $f(0) = f(1)$ and show $g(0) + g(1/2) = 0$.",
+            "fr": "Calculez $g(0)$ et $g(1/2)$ en utilisant $f(0) = f(1)$ et montrez $g(0) + g(1/2) = 0$.",
+            "it": "Calcola $g(0)$ e $g(1/2)$ usando $f(0) = f(1)$ e mostra che $g(0) + g(1/2) = 0$."
+          },
+          "checklist": [
+            {
+              "de": "Du berechnest $g(0) = f(1/2) - f(0)$ und $g(1/2) = f(1) - f(1/2)$.",
+              "en": "You compute $g(0) = f(1/2) - f(0)$ and $g(1/2) = f(1) - f(1/2)$.",
+              "fr": "Vous calculez $g(0) = f(1/2) - f(0)$ et $g(1/2) = f(1) - f(1/2)$.",
+              "it": "Calcoli $g(0) = f(1/2) - f(0)$ e $g(1/2) = f(1) - f(1/2)$."
+            },
+            {
+              "de": "Mit $f(0) = f(1)$ folgerst du $g(1/2) = -g(0)$, also $g(0) \\cdot g(1/2) \\le 0$.",
+              "en": "Using $f(0) = f(1)$, you deduce $g(1/2) = -g(0)$, so $g(0)g(1/2) \\le 0$.",
+              "fr": "Avec $f(0) = f(1)$, vous déduisez $g(1/2) = -g(0)$, donc $g(0)g(1/2) \\le 0$.",
+              "it": "Con $f(0) = f(1)$ deduci che $g(1/2) = -g(0)$, quindi $g(0) \\cdot g(1/2) \\le 0$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es gilt $g(0) = f(1/2) - f(0)$ und $g(1/2) = f(1) - f(1/2) = f(0) - f(1/2) = -g(0)$, also $g(0)g(1/2) = -g(0)^2 \\le 0$.",
+            "en": "We have $g(0) = f(1/2) - f(0)$ and $g(1/2) = f(1) - f(1/2) = -g(0)$, hence $g(0)g(1/2) \\le 0$.",
+            "fr": "On a $g(0) = f(1/2) - f(0)$ et $g(1/2) = f(1) - f(1/2) = -g(0)$, donc $g(0)g(1/2) \\le 0$.",
+            "it": "Vale $g(0) = f(1/2) - f(0)$ e $g(1/2) = f(1) - f(1/2) = f(0) - f(1/2) = -g(0)$, quindi $g(0)g(1/2) = -g(0)^2 \\le 0$."
+          }
+        },
+        {
+          "id": "s4",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie schliesst der Zwischenwertsatz den Beweis ab?",
+            "en": "How does the Intermediate Value Theorem close the proof?",
+            "fr": "Comment le TVI conclut-il la preuve ?",
+            "it": "Come conclude la dimostrazione il Teorema dei valori intermedi?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "$0$ liegt zwischen $g(0)$ und $g(1/2)$; der Zwischenwertsatz liefert $c \\in [0; 1/2]$ mit $g(c) = 0$, also $f(c+1/2) = f(c)$.",
+                "en": "$0$ lies between $g(0)$ and $g(1/2)$; IVT gives $c \\in [0; 1/2]$ with $g(c) = 0$, i.e. $f(c+1/2) = f(c)$.",
+                "fr": "$0$ est entre $g(0)$ et $g(1/2)$ ; le TVI donne $c \\in [0; 1/2]$ tel que $g(c) = 0$, soit $f(c+1/2) = f(c)$.",
+                "it": "$0$ è compreso tra $g(0)$ e $g(1/2)$; il Teorema dei valori intermedi fornisce $c \\in [0; 1/2]$ con $g(c) = 0$, quindi $f(c+1/2) = f(c)$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Nach dem Satz von Rolle existiert ein $c$ mit $g'(c) = 0$.",
+                "en": "By Rolle's Theorem there is $c$ with $g'(c) = 0$.",
+                "fr": "Par le théorème de Rolle il existe $c$ avec $g'(c) = 0$.",
+                "it": "Per il Teorema di Rolle esiste un $c$ con $g'(c) = 0$."
+              },
+              "feedback": {
+                "de": "$f$ ist nur stetig, nicht differenzierbar!",
+                "en": "$f$ is only continuous, not differentiable!",
+                "fr": "$f$ est seulement continue, pas dérivable !",
+                "it": "$f$ è solo continua, non derivabile!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Nach dem Zwischenwertsatz existiert $c \\in [0; 1/2]$ mit $g(c) = 0$, also $f(c + 1/2) = f(c)$.",
+            "en": "By IVT, there exists $c \\in [0; 1/2]$ with $g(c) = 0$, i.e., $f(c + 1/2) = f(c)$.",
+            "fr": "Par le TVI, il existe $c \\in [0; 1/2]$ avec $g(c) = 0$, donc $f(c + 1/2) = f(c)$.",
+            "it": "Per il Teorema dei valori intermedi esiste $c \\in [0; 1/2]$ con $g(c) = 0$, quindi $f(c + 1/2) = f(c)$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Betrachte $g(x) = f(x+1/2) - f(x)$ auf $[0; 1/2]$ und vergleiche $g(0)$ mit $g(1/2)$.",
+          "en": "Consider $g(x) = f(x+1/2) - f(x)$ on $[0; 1/2]$ and compare $g(0)$ and $g(1/2)$.",
+          "fr": "Considérez $g(x) = f(x+1/2) - f(x)$ sur $[0; 1/2]$ et comparez $g(0)$ et $g(1/2)$.",
+          "it": "Considera $g(x) = f(x+1/2) - f(x)$ su $[0; 1/2]$ e confronta $g(0)$ con $g(1/2)$."
+        }
+      ],
+      "solution": {
+        "de": "Setze $g(x) = f(x+1/2) - f(x)$ auf $[0; 1/2]$. Dann ist $g(1/2) = -g(0)$, also hat $g$ nach dem Zwischenwertsatz eine Nullstelle $c \\in [0; 1/2]$.",
+        "en": "Let $g(x) = f(x+1/2) - f(x)$ on $[0; 1/2]$. Then $g(1/2) = -g(0)$, so IVT yields $c \\in [0; 1/2]$ with $g(c) = 0$.",
+        "fr": "Pour $g(x) = f(x+1/2) - f(x)$, on a $g(1/2) = -g(0)$, donc le TVI donne $c \\in [0; 1/2]$ avec $g(c) = 0$.",
+        "it": "Poni $g(x) = f(x+1/2) - f(x)$ su $[0; 1/2]$. Allora $g(1/2) = -g(0)$, quindi per il Teorema dei valori intermedi $g$ ha uno zero $c \\in [0; 1/2]$."
+      }
+    },
+    {
+      "id": "ana_gp_5_3",
+      "stageId": "ana_stage_5",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_thm_ivt",
+        "ana_cat_aux"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Fixpunktsatz auf $[0; 1]$ via Zwischenwertsatz",
+        "en": "Guided Proof: Fixed-Point Theorem on $[0; 1]$ via the Intermediate Value Theorem",
+        "fr": "Preuve guidée : théorème du point fixe sur $[0; 1]$ via le théorème des valeurs intermédiaires",
+        "it": "Dimostrazione guidata: Teorema del punto fisso su $[0; 1]$ tramite il Teorema dei valori intermedi"
+      },
+      "prompt": {
+        "de": "Sei $f : [0; 1] \\to [0; 1]$ stetig. Beweise, dass ein Fixpunkt $c \\in [0; 1]$ mit $f(c) = c$ existiert.",
+        "en": "Let $f : [0; 1] \\to [0; 1]$ be continuous. Prove that there exists a fixed point $c \\in [0; 1]$ such that $f(c) = c$.",
+        "fr": "Soit $f : [0; 1] \\to [0; 1]$ une fonction continue. Démontrer qu'il existe un point fixe $c \\in [0; 1]$ tel que $f(c) = c$.",
+        "it": "Sia $f : [0; 1] \\to [0; 1]$ continua. Dimostra che esiste un punto fisso $c \\in [0; 1]$ con $f(c) = c$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Hauptsatz und die Beweisstrategie, die eine Fixpunktgleichung in ein Nullstellenproblem verwandelt.",
+            "en": "Choose the main theorem and proof strategy that turns a fixed-point equation into a root-finding problem.",
+            "fr": "Choisissez le théorème principal et la stratégie de démonstration qui transforment une équation de point fixe en un problème de recherche de zéro.",
+            "it": "Scegli il teorema principale e la strategia di dimostrazione che trasforma un'equazione di punto fisso in un problema di ricerca di zeri."
+          },
+          "poolCardIds": [
+            "ana_thm_ivt",
+            "ana_cat_aux",
+            "ana_thm_max",
+            "ana_thm_unif_cont"
+          ],
+          "requiredCardIds": [
+            "ana_thm_ivt",
+            "ana_cat_aux"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir konstruieren eine stetige Hilfsfunktion und wenden den Zwischenwertsatz an.",
+            "en": "We construct a continuous auxiliary function and apply the Intermediate Value Theorem.",
+            "fr": "On construit une fonction auxiliaire continue et on applique le théorème des valeurs intermédiaires.",
+            "it": "Costruiamo una funzione ausiliaria continua e applichiamo il Teorema dei valori intermedi."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "adapt_step",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Definiere die Hilfsfunktion $g$ und prüfe die Vorzeichen an den Randpunkten $0$ und $1$.",
+            "en": "Define the auxiliary function $g$ and check its signs at the endpoints $0$ and $1$.",
+            "fr": "Définissez la fonction auxiliaire $g$ et vérifiez ses signes aux bornes $0$ et $1$.",
+            "it": "Definisci la funzione ausiliaria $g$ e verifica i segni agli estremi $0$ e $1$."
+          },
+          "template": {
+            "de": "Setze $g(x) :=$ {{b1}} für $x \\in [0; 1]$. Da $f(x) \\in [0; 1]$, gilt $g(0) = f(0) \\ge$ {{b2}} und $g(1) = f(1) - 1 \\le$ {{b3}}.",
+            "en": "Set $g(x) :=$ {{b1}} for $x \\in [0; 1]$. Since $f(x) \\in [0; 1]$, we have $g(0) = f(0) \\ge$ {{b2}} and $g(1) = f(1) - 1 \\le$ {{b3}}.",
+            "fr": "Posons $g(x) :=$ {{b1}} pour $x \\in [0; 1]$. Comme $f(x) \\in [0; 1]$, on a $g(0) = f(0) \\ge$ {{b2}} et $g(1) = f(1) - 1 \\le$ {{b3}}.",
+            "it": "Poni $g(x) :=$ {{b1}} per $x \\in [0; 1]$. Poiché $f(x) \\in [0; 1]$, vale $g(0) = f(0) \\ge$ {{b2}} e $g(1) = f(1) - 1 \\le$ {{b3}}."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$f(x) - x$",
+                "en": "$f(x) - x$",
+                "fr": "$f(x) - x$",
+                "it": "$f(x) - x$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$f(x) + x$",
+                "en": "$f(x) + x$",
+                "fr": "$f(x) + x$",
+                "it": "$f(x) + x$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$1$",
+                "en": "$1$",
+                "fr": "$1$",
+                "it": "$1$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            },
+            {
+              "id": "b3",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Setze $g(x) := f(x) - x$; dann ist $g$ stetig auf $[0; 1]$ mit $g(0) = f(0) \\ge 0$ und $g(1) = f(1) - 1 \\le 0$.",
+            "en": "Set $g(x) := f(x) - x$; then $g$ is continuous on $[0; 1]$ with $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$.",
+            "fr": "Posons $g(x) := f(x) - x$ ; alors $g$ est continue sur $[0; 1]$ avec $g(0) = f(0) \\ge 0$ et $g(1) = f(1) - 1 \\le 0$.",
+            "it": "Poni $g(x) := f(x) - x$; allora $g$ è continua su $[0; 1]$ con $g(0) = f(0) \\ge 0$ e $g(1) = f(1) - 1 \\le 0$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie liefert der Zwischenwertsatz den Fixpunkt?",
+            "en": "How does the Intermediate Value Theorem yield the fixed point?",
+            "fr": "Comment le théorème des valeurs intermédiaires fournit-il le point fixe ?",
+            "it": "In che modo il Teorema dei valori intermedi fornisce il punto fisso?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Ist $g(0)=0$ oder $g(1)=0$, sind wir fertig; sonst gilt $g(1) < 0 < g(0)$ und der ZWS liefert $c \\in (0; 1)$ mit $g(c) = 0$, also $f(c) = c$.",
+                "en": "If $g(0)=0$ or $g(1)=0$, we are done; otherwise $g(1) < 0 < g(0)$ and the IVT yields $c \\in (0; 1)$ with $g(c) = 0$, hence $f(c) = c$.",
+                "fr": "Si $g(0)=0$ ou $g(1)=0$, c'est terminé ; sinon on a $g(1) < 0 < g(0)$ et le TVI fournit $c \\in (0; 1)$ tel que $g(c) = 0$, donc $f(c) = c$.",
+                "it": "Se $g(0)=0$ oppure $g(1)=0$, abbiamo finito; altrimenti vale $g(1) < 0 < g(0)$ e il Teorema dei valori intermedi fornisce $c \\in (0; 1)$ con $g(c) = 0$, quindi $f(c) = c$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Aus $g(0) \\ge 0$ folgt $f(x) = x$ für alle $x \\in [0; 1]$.",
+                "en": "From $g(0) \\ge 0$ it follows that $f(x) = x$ for all $x \\in [0; 1]$.",
+                "fr": "De $g(0) \\ge 0$ il découle que $f(x) = x$ pour tout $x \\in [0; 1]$.",
+                "it": "Da $g(0) \\ge 0$ segue $f(x) = x$ per ogni $x \\in [0; 1]$."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Man muss zusätzlich Differenzierbarkeit von $f$ voraussetzen.",
+                "en": "One must additionally assume that $f$ is differentiable.",
+                "fr": "Il faut en outre supposer que $f$ est dérivable.",
+                "it": "Occorre assumere inoltre la derivabilità di $f$."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Nach dem Zwischenwertsatz existiert $c \\in [0; 1]$ mit $g(c) = 0$, also $f(c) = c$.",
+            "en": "By the Intermediate Value Theorem, there exists $c \\in [0; 1]$ with $g(c) = 0$, i.e., $f(c) = c$.",
+            "fr": "D'après le théorème des valeurs intermédiaires, il existe $c \\in [0; 1]$ tel que $g(c) = 0$, donc $f(c) = c$.",
+            "it": "Per il Teorema dei valori intermedi esiste $c \\in [0; 1]$ con $g(c) = 0$, quindi $f(c) = c$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Bringe $f(c) = c$ auf Nullstellenform: $g(x) := f(x) - x$.",
+          "en": "Rewrite $f(c) = c$ as a root-finding problem: $g(x) := f(x) - x$.",
+          "fr": "Ramenez $f(c) = c$ à la recherche d'un zéro : $g(x) := f(x) - x$.",
+          "it": "Riscrivi $f(c) = c$ come problema di ricerca di zeri: $g(x) := f(x) - x$."
+        }
+      ],
+      "solution": {
+        "de": "Die Hilfsfunktion $g(x) = f(x) - x$ ist stetig auf $[0; 1]$ mit $g(0) = f(0) \\ge 0$ und $g(1) = f(1) - 1 \\le 0$. Nach dem Zwischenwertsatz existiert $c \\in [0; 1]$ mit $g(c) = 0$, d. h. $f(c) = c$.",
+        "en": "The auxiliary function $g(x) = f(x) - x$ is continuous on $[0; 1]$ with $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$. By the Intermediate Value Theorem, there exists $c \\in [0; 1]$ with $g(c) = 0$, i.e., $f(c) = c$.",
+        "fr": "La fonction auxiliaire $g(x) = f(x) - x$ est continue sur $[0; 1]$ avec $g(0) = f(0) \\ge 0$ et $g(1) = f(1) - 1 \\le 0$. D'après le théorème des valeurs intermédiaires, il existe $c \\in [0; 1]$ tel que $g(c) = 0$, c'est-à-dire $f(c) = c$.",
+        "it": "La funzione ausiliaria $g(x) = f(x) - x$ è continua su $[0; 1]$ con $g(0) = f(0) \\ge 0$ e $g(1) = f(1) - 1 \\le 0$. Per il Teorema dei valori intermedi esiste $c \\in [0; 1]$ con $g(c) = 0$, cioè $f(c) = c$."
+      }
+    },
+    {
+      "id": "ana_ex_5_triage",
+      "stageId": "ana_stage_5",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_thm_unif_cont",
+        "ana_def_5_19"
+      ],
+      "title": {
+        "de": "Prüfungs-Falle: Gleichmässige Stetigkeit auf $(0; 1)$",
+        "en": "Exam Trap: Uniform Continuity on $(0; 1)$",
+        "fr": "Piège d'examen : continuité uniforme sur $(0; 1)$",
+        "it": "Trappola d'esame: Continuità uniforme su $(0; 1)$"
+      },
+      "prompt": {
+        "de": "Wahr oder falsch? Jede stetige und **beschränkte** Funktion $f : (0; 1) \\to \\mathbb{R}$ ist auf $(0; 1)$ gleichmässig stetig.",
+        "en": "True or false? Every continuous and **bounded** function $f : (0; 1) \\to \\mathbb{R}$ is uniformly continuous on $(0; 1)$.",
+        "fr": "Vrai ou faux ? Toute fonction continue et **bornée** $f : (0; 1) \\to \\mathbb{R}$ est uniformément continue sur $(0; 1)$.",
+        "it": "Vero o falso? Ogni funzione continua e **limitata** $f : (0; 1) \\to \\mathbb{R}$ è uniformemente continua su $(0; 1)$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Denke an eine Funktion, die nahe $x = 0$ immer schneller oszilliert, obwohl sie zwischen $-1$ und $1$ bleibt.",
+          "en": "Think of a function that oscillates faster and faster near $x = 0$, even though it remains between $-1$ and $1$.",
+          "fr": "Pensez à une fonction qui oscille de plus en plus vite au voisinage de $x = 0$, bien qu'elle reste comprise entre $-1$ et $1$.",
+          "it": "Pensa a una funzione che vicino a $x = 0$ oscilla sempre più velocemente, pur rimanendo tra $-1$ e $1$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Gegenbeispiel: $f(x) = \\sin(1/x)$ auf $(0; 1)$ ist stetig und durch $1$ beschränkt, aber nicht gleichmässig stetig (nahe $0$ wechselt $f$ beliebig rasch zwischen $-1$ und $+1$). Auf dem *kompakten* Intervall $[a; b]$ gilt hingegen Heine-Cantor.",
+        "en": "**False.** Counterexample: $f(x) = \\sin(1/x)$ on $(0; 1)$ is continuous and bounded by $1$, yet not uniformly continuous (near $0$, $f$ oscillates arbitrarily fast between $-1$ and $+1$). On the *compact* interval $[a; b]$, however, the Heine–Cantor theorem applies.",
+        "fr": "**Faux.** Contre-exemple : $f(x) = \\sin(1/x)$ sur $(0; 1)$ est continue et bornée par $1$, mais n'est pas uniformément continue (au voisinage de $0$, $f$ alterne arbitrairement vite entre $-1$ et $+1$). En revanche, sur l'intervalle *compact* $[a; b]$, le théorème de Heine-Cantor s'applique.",
+        "it": "**Falso.** Controesempio: $f(x) = \\sin(1/x)$ su $(0; 1)$ è continua e limitata da $1$, ma non è uniformemente continua (vicino a $0$, $f$ oscilla arbitrariamente in fretta tra $-1$ e $+1$). Sull'intervallo *compatto* $[a; b]$ vale invece il teorema di Heine-Cantor."
+      }
+    }
+  ]
+}

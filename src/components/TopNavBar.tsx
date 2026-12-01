@@ -1,0 +1,415 @@
+import React, { useRef } from 'react';
+import { motion } from 'framer-motion';
+import {
+  BookOpen,
+  Compass,
+  FlaskConical,
+  HelpCircle,
+  Lightbulb,
+  Settings,
+  Sparkles,
+  Volume2,
+  VolumeX
+} from 'lucide-react';
+import type { AiTutorConfig, CourseData, Locale } from '../types';
+import { getLocalizedText } from '../utils/helpers';
+import { isAiConfigured } from '../utils/aiTutor';
+
+// NOTE: When adding, removing, or renaming views/controls here, also update
+// OnboardingGuideModal.tsx, UiTourOverlay.tsx, and guide*/tour* keys in src/i18n/{de,en,fr,it}.json.
+export type AppView = 'atelier' | 'constellation' | 'exercises' | 'bosses' | 'progress';
+
+export interface TopNavBarProps {
+  courses: CourseData[];
+  course: CourseData;
+  view: AppView;
+  locale: Locale;
+  t: Record<string, string>;
+  craftableNowCount: number;
+  dueCount: number;
+  solvedExerciseCount: number;
+  defeatedBossCount: number;
+  overallMasteryPct: number;
+  swissGrade: number;
+  unlockedCollectible: number;
+  totalCollectible: number;
+  progressPct: number;
+  displayXp: number;
+  xpPopKey: number;
+  comboMultiplier: number;
+  aiConfig: AiTutorConfig;
+  sfxMuted: boolean;
+  showSettingsMenu: boolean;
+  onSelectCourse: (courseId: string) => void;
+  onSelectView: (view: AppView) => void;
+  onHint: () => void;
+  onOpenAiTutor: () => void;
+  onOpenGuide: () => void;
+  onStartTour: () => void;
+  onToggleSfx: () => void;
+  onToggleSettingsMenu: () => void;
+  onCloseSettingsMenu: () => void;
+  onSetLocale: (locale: Locale) => void;
+  onExportProgress: () => void;
+  onImportProgressFile: (file: File) => void;
+  onRequestReset: () => void;
+}
+
+export function TopNavBar({
+  courses,
+  course,
+  view,
+  locale,
+  t,
+  craftableNowCount,
+  dueCount,
+  solvedExerciseCount,
+  defeatedBossCount,
+  overallMasteryPct,
+  swissGrade,
+  unlockedCollectible,
+  totalCollectible,
+  progressPct,
+  displayXp,
+  xpPopKey,
+  comboMultiplier,
+  aiConfig,
+  sfxMuted,
+  showSettingsMenu,
+  onSelectCourse,
+  onSelectView,
+  onHint,
+  onOpenAiTutor,
+  onOpenGuide,
+  onStartTour,
+  onToggleSfx,
+  onToggleSettingsMenu,
+  onCloseSettingsMenu,
+  onSetLocale,
+  onExportProgress,
+  onImportProgressFile,
+  onRequestReset
+}: TopNavBarProps) {
+  const importFileRef = useRef<HTMLInputElement | null>(null);
+
+  return (
+    <header className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        {/* Left: Brand + Course Switcher */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5">
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-emerald-500 text-slate-950 font-black flex items-center justify-center text-sm shadow-md shadow-amber-500/20">
+              ∀
+            </span>
+            <span className="font-display font-bold text-base sm:text-lg tracking-wide text-slate-100 hidden xs:inline">
+              {t.appTitle}
+            </span>
+          </div>
+
+          <div
+            data-tour="course-switcher"
+            className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/80"
+          >
+            {courses.map((c) => {
+              const active = c.courseId === course.courseId;
+              return (
+                <button
+                  key={c.courseId}
+                  onClick={() => onSelectCourse(c.courseId)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                    active
+                      ? 'bg-slate-800 text-amber-300 shadow-sm border border-amber-500/30'
+                      : 'text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {getLocalizedText(c.shortLabel, locale)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Center: View Toggle (5 views) */}
+        <div className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/80 overflow-x-auto">
+          {(
+            [
+              {
+                id: 'atelier',
+                label: t.atelierTab,
+                icon: <FlaskConical className="w-3.5 h-3.5" />,
+                activeCls: 'text-emerald-300',
+                pillCls: 'bg-emerald-600/25 border-emerald-500/45'
+              },
+              {
+                id: 'constellation',
+                label: t.constellationNavTab,
+                icon: <Compass className="w-3.5 h-3.5" />,
+                badge:
+                  craftableNowCount > 0 ? (
+                    <span className="text-[10px] px-1.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/45 font-bold">
+                      ✦ {craftableNowCount}
+                    </span>
+                  ) : null,
+                activeCls: 'text-cyan-200',
+                pillCls: 'bg-cyan-500/20 border-cyan-400/45'
+              },
+              {
+                id: 'exercises',
+                label: `📝 ${t.exercisesTab}`,
+                badge:
+                  dueCount > 0 ? (
+                    <span className="text-[10px] px-1.5 rounded-full bg-rose-500/30 text-rose-200 border border-rose-400/40 font-bold">
+                      ↻ {dueCount}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] px-1.5 rounded-full bg-slate-800 text-slate-300">
+                      {solvedExerciseCount}/{course.exercises.length}
+                    </span>
+                  ),
+                activeCls: 'text-sky-300',
+                pillCls: 'bg-sky-600/25 border-sky-500/45'
+              },
+              {
+                id: 'bosses',
+                label: `⚔ ${t.bossesTab}`,
+                badge: (
+                  <span className="text-[10px] px-1.5 rounded-full bg-slate-800 text-slate-300">
+                    {defeatedBossCount}/{course.bosses.length}
+                  </span>
+                ),
+                activeCls: 'text-fuchsia-300',
+                pillCls: 'bg-fuchsia-600/25 border-fuchsia-500/45'
+              },
+              {
+                id: 'progress',
+                label: `📊 ${t.progressTab}`,
+                badge: (
+                  <span className="text-[10px] px-1.5 rounded-full bg-amber-500/15 text-amber-300 font-mono">
+                    {overallMasteryPct}%
+                  </span>
+                ),
+                activeCls: 'text-amber-200',
+                pillCls: 'bg-amber-500/25 border-amber-400/50'
+              }
+            ] as const
+          ).map((tab) => {
+            const active = view === tab.id;
+            return (
+              <button
+                key={tab.id}
+                data-tour={`nav-${tab.id}`}
+                onClick={() => onSelectView(tab.id)}
+                className={`relative px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold transition flex items-center gap-1.5 shrink-0 ${
+                  active ? tab.activeCls : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="active-nav-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    className={`absolute inset-0 rounded-md border ${tab.pillCls}`}
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  {'icon' in tab && tab.icon}
+                  <span>{tab.label}</span>
+                  {'badge' in tab && tab.badge}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Right: XP/Mastery Pill + Hint + AI Tutor + Sound + Settings */}
+        <div className="flex items-center gap-1.5 sm:gap-2 relative">
+          <motion.button
+            key={`xp-pill-${xpPopKey}`}
+            initial={xpPopKey > 0 ? { scale: 1.09 } : false}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+            onClick={() => onSelectView('progress')}
+            className={`hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border text-xs transition ${
+              comboMultiplier > 1
+                ? 'border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
+                : 'border-slate-800'
+            }`}
+            title={`${t.unlocked}: ${unlockedCollectible}/${totalCollectible} · ${swissGrade.toFixed(2)}/6.00`}
+          >
+            <span className="font-mono font-bold text-amber-300">
+              {displayXp.toLocaleString()} XP
+            </span>
+            {comboMultiplier > 1 && (
+              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                🔥 {comboMultiplier}×
+              </span>
+            )}
+            <div className="w-12 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </motion.button>
+
+          <div data-tour="header-helpers" className="inline-flex items-center gap-1.5 sm:gap-2">
+            <button
+              onClick={onHint}
+              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-400/35 text-xs font-semibold transition inline-flex items-center gap-1"
+              title={`${t.hintBtn} (H)`}
+            >
+              <Lightbulb className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t.hintBtn}</span>
+            </button>
+
+            <button
+              onClick={onOpenAiTutor}
+              className="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-200 border border-sky-400/40 text-xs font-semibold transition flex items-center gap-1.5"
+              title={t.aiTutorTitle}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  isAiConfigured(aiConfig) ? 'bg-emerald-400' : 'bg-amber-400'
+                }`}
+              />
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>AI</span>
+            </button>
+          </div>
+
+          <button
+            onClick={onOpenGuide}
+            className="w-7 h-7 rounded-lg border bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-cyan-300 hover:text-cyan-200 flex items-center justify-center transition active:scale-95"
+            title={`${t.guideBtn} (?)`}
+            aria-label={t.guideBtn}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            onClick={onToggleSfx}
+            className={`w-7 h-7 rounded-lg border flex items-center justify-center transition active:scale-95 ${
+              sfxMuted
+                ? 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300'
+                : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-emerald-300'
+            }`}
+            title={sfxMuted ? t.soundOff : t.soundOn}
+            aria-label={sfxMuted ? t.soundOff : t.soundOn}
+          >
+            {sfxMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          </button>
+
+          <button
+            data-tour="header-settings"
+            onClick={onToggleSettingsMenu}
+            className={`w-7 h-7 rounded-lg border flex items-center justify-center text-xs transition active:scale-95 ${
+              showSettingsMenu
+                ? 'bg-slate-800 border-amber-400/60 text-amber-300'
+                : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300'
+            }`}
+            title={t.settingsMenuTitle}
+            aria-label={t.settingsMenuTitle}
+          >
+            <Settings className="w-3.5 h-3.5" />
+          </button>
+
+          {showSettingsMenu && (
+            <div className="absolute right-0 top-10 z-50 w-64 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop">
+              <div className="flex items-center justify-between text-xs font-bold text-slate-200 border-b border-slate-800 pb-2">
+                <span>⚙ {t.settingsMenuTitle}</span>
+                <button onClick={onCloseSettingsMenu} className="text-slate-400 hover:text-white">
+                  ✕
+                </button>
+              </div>
+
+              <div className="space-y-1">
+                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                  {t.languageLabel}
+                </div>
+                <div className="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                  {(['de', 'en', 'fr', 'it'] as Locale[]).map((loc) => (
+                    <button
+                      key={loc}
+                      onClick={() => onSetLocale(loc)}
+                      className={`py-1 rounded text-[11px] font-bold uppercase transition ${
+                        locale === loc
+                          ? 'bg-slate-700 text-white'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {loc}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-1 border-t border-slate-800">
+                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                  {t.backupSectionTitle}
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  <button
+                    onClick={onExportProgress}
+                    className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition"
+                  >
+                    ⬇ {t.exportSaveBtn}
+                  </button>
+                  <button
+                    onClick={() => importFileRef.current?.click()}
+                    className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition"
+                  >
+                    ⬆ {t.importSaveBtn}
+                  </button>
+                </div>
+                <input
+                  ref={importFileRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onImportProgressFile(f);
+                    e.target.value = '';
+                  }}
+                />
+              </div>
+
+              <div className="pt-1 border-t border-slate-800 grid grid-cols-2 gap-1.5">
+                <button
+                  onClick={() => {
+                    onCloseSettingsMenu();
+                    onOpenGuide();
+                  }}
+                  className="py-1.5 px-2 rounded-lg bg-cyan-950/50 hover:bg-cyan-900/50 border border-cyan-500/35 text-cyan-200 text-[11px] font-semibold transition inline-flex items-center justify-center gap-1"
+                >
+                  <BookOpen className="w-3 h-3" />
+                  <span>{t.guideOpenBtn}</span>
+                </button>
+                <button
+                  onClick={() => {
+                    onCloseSettingsMenu();
+                    onStartTour();
+                  }}
+                  className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition"
+                >
+                  {t.guideStartTourBtn}
+                </button>
+              </div>
+
+              <div className="pt-1 border-t border-slate-800">
+                <button
+                  onClick={() => {
+                    onCloseSettingsMenu();
+                    onRequestReset();
+                  }}
+                  className="w-full py-1.5 px-2.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
+                >
+                  ↺ {t.resetBtn}
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}

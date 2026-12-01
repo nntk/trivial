@@ -1,0 +1,242 @@
+import React, { useMemo, useState } from 'react';
+import { Flame, ShieldAlert } from 'lucide-react';
+import type { CourseData, Locale, MathCard } from '../../types';
+import { COUNTEREXAMPLE_DRILLS } from '../../data/counterexampleDrills';
+import { MathText } from '../../utils/math';
+import { getCardText, getLocalizedText } from '../../utils/helpers';
+import { playDiscovery, playFizzle, playSlotClick } from '../../utils/sfx';
+
+export interface CounterexampleLabProps {
+  course: CourseData;
+  cardMap: Record<string, MathCard>;
+  solvedCounterexampleKeys: Set<string>;
+  locale: Locale;
+  t: Record<string, string>;
+  onInspectCard: (cardId: string) => void;
+  onSolveCounterexample: (key: string, xp: number, label: string) => void;
+}
+
+export function CounterexampleLab({
+  course,
+  cardMap,
+  solvedCounterexampleKeys,
+  locale,
+  t,
+  onInspectCard,
+  onSolveCounterexample
+}: CounterexampleLabProps) {
+  const drills = useMemo(
+    () => COUNTEREXAMPLE_DRILLS.filter((d) => d.courseId === course.courseId),
+    [course.courseId]
+  );
+
+  const [droppedByDrill, setDroppedByDrill] = useState<Record<string, string>>({});
+  const [selectedOptByKey, setSelectedOptByKey] = useState<Record<string, string>>({});
+
+  const solvedCountForCourse = useMemo(
+    () =>
+      drills.reduce(
+        (sum, d) =>
+          sum + d.hypotheses.filter((h) => solvedCounterexampleKeys.has(`${d.id}:${h.id}`)).length,
+        0
+      ),
+    [drills, solvedCounterexampleKeys]
+  );
+
+  const handleSelectOption = (
+    drillId: string,
+    hypId: string,
+    optId: string,
+    isCorrect: boolean
+  ) => {
+    const key = `${drillId}:${hypId}`;
+    setSelectedOptByKey((prev) => ({ ...prev, [key]: optId }));
+    if (isCorrect) {
+      playDiscovery();
+      if (!solvedCounterexampleKeys.has(key)) {
+        onSolveCounterexample(key, 15, t.ceSolvedToast);
+      }
+    } else {
+      playFizzle();
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/25 border border-rose-500/35 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-300">
+            <ShieldAlert className="w-4 h-4" />
+            <span>{t.ceLabTitle}</span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-300">{t.ceLabSubtitle}</p>
+        </div>
+        <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-amber-300">
+          {solvedCountForCourse} / {drills.reduce((sum, d) => sum + d.hypotheses.length, 0)}{' '}
+          {t.solvedBadge}
+        </span>
+      </div>
+
+      {/* Interactive Drop-a-Hypothesis Drill Cards */}
+      <div className="space-y-4">
+        {drills.map((drill) => {
+          const activeHypId = droppedByDrill[drill.id] || drill.hypotheses[0]?.id;
+          const activeHyp =
+            drill.hypotheses.find((h) => h.id === activeHypId) || drill.hypotheses[0];
+          const answerKey = activeHyp ? `${drill.id}:${activeHyp.id}` : '';
+          const pickedId = selectedOptByKey[answerKey];
+          const pickedOpt = activeHyp?.options.find((o) => o.id === pickedId);
+
+          return (
+            <div
+              key={drill.id}
+              className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 space-y-3.5"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                    {drill.chapterRef}
+                  </span>
+                  <h3 className="text-base sm:text-lg font-bold text-white">
+                    <MathText content={getLocalizedText(drill.theoremTitle, locale)} />
+                  </h3>
+                </div>
+                {cardMap[drill.cardId] && (
+                  <button
+                    onClick={() => onInspectCard(drill.cardId)}
+                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition"
+                  >
+                    {t.inspectBtn} →
+                  </button>
+                )}
+              </div>
+
+              <div className="rounded-xl bg-slate-950/90 border border-slate-700/85 px-4 py-3 text-sm sm:text-base text-slate-100 leading-relaxed">
+                <MathText content={getLocalizedText(drill.theoremStatement, locale)} />
+              </div>
+
+              {/* Clickable Hypothesis Pills to Drop */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] uppercase tracking-wider font-semibold text-rose-300/90">
+                  ⚡ {t.ceDropPrompt}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {drill.hypotheses.map((hyp) => {
+                    const isDropped = hyp.id === activeHyp?.id;
+                    const isDone = solvedCounterexampleKeys.has(`${drill.id}:${hyp.id}`);
+                    return (
+                      <button
+                        key={hyp.id}
+                        onClick={() => {
+                          playSlotClick('A');
+                          setDroppedByDrill((prev) => ({ ...prev, [drill.id]: hyp.id }));
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition active:scale-95 ${
+                          isDropped
+                            ? 'bg-rose-500/20 text-rose-200 border-rose-400/70 line-through decoration-rose-400 decoration-2'
+                            : isDone
+                            ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/40'
+                            : 'bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-700'
+                        }`}
+                      >
+                        <MathText content={getLocalizedText(hyp.hypothesisLabel, locale)} />
+                        {isDone && !isDropped ? ' ✓' : ''}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {activeHyp && (
+                <div className="rounded-xl bg-slate-950/75 border border-slate-700/85 p-4 space-y-3">
+                  <div className="text-sm sm:text-base font-semibold text-amber-200 leading-relaxed">
+                    <MathText content={getLocalizedText(activeHyp.prompt, locale)} />
+                  </div>
+                  <div className="space-y-2">
+                    {activeHyp.options.map((opt) => {
+                      const isSelected = pickedId === opt.id;
+                      let cls =
+                        'w-full text-left px-3.5 py-2.5 rounded-xl border text-sm sm:text-[15px] leading-relaxed transition ';
+                      if (isSelected) {
+                        cls += opt.isCorrect
+                          ? 'bg-emerald-950/60 border-emerald-400 text-emerald-50'
+                          : 'bg-rose-950/60 border-rose-400 text-rose-50';
+                      } else {
+                        cls +=
+                          'bg-slate-900/90 hover:bg-slate-800 border-slate-700 hover:border-amber-400/60 text-slate-100';
+                      }
+                      return (
+                        <button
+                          key={opt.id}
+                          onClick={() =>
+                            handleSelectOption(drill.id, activeHyp.id, opt.id, opt.isCorrect)
+                          }
+                          className={cls}
+                        >
+                          <MathText content={getLocalizedText(opt.text, locale)} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {pickedOpt && (
+                    <div
+                      className={`rounded-lg px-3.5 py-2.5 text-sm leading-relaxed animate-pop border ${
+                        pickedOpt.isCorrect
+                          ? 'bg-emerald-950/50 border-emerald-400/50 text-emerald-100'
+                          : 'bg-rose-950/50 border-rose-400/50 text-rose-100'
+                      }`}
+                    >
+                      <MathText content={getLocalizedText(pickedOpt.explanation, locale)} />
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Existing Course Near-Miss Counterexamples Gallery */}
+      {course.nearMisses.length > 0 && (
+        <div className="space-y-2.5 pt-2">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-bold text-amber-300">
+            <Flame className="w-4 h-4" />
+            <span>
+              {t.ceNearMissGalleryTitle} ({course.nearMisses.length})
+            </span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {course.nearMisses.map((nm, idx) => {
+              const cA = cardMap[nm.inputs[0]];
+              const cB = cardMap[nm.inputs[1]];
+              return (
+                <div
+                  key={`${nm.inputs[0]}-${nm.inputs[1]}-${idx}`}
+                  className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-2"
+                >
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+                    <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-200 border border-slate-700">
+                      <MathText content={cA ? getCardText(cA, locale).title : nm.inputs[0]} />
+                    </span>
+                    <span className="text-rose-400 font-bold">✕</span>
+                    <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-200 border border-slate-700">
+                      <MathText content={cB ? getCardText(cB, locale).title : nm.inputs[1]} />
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    <MathText content={getLocalizedText(nm.explanation, locale)} />
+                  </p>
+                  {nm.counterexampleLatex && (
+                    <div className="rounded-lg bg-slate-950/90 border border-rose-500/25 px-2.5 py-1.5 text-xs text-rose-200 overflow-x-auto">
+                      <MathText content={`$${nm.counterexampleLatex}$`} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

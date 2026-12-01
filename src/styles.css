@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background-color: #090d16;
+  color: #f8fafc;
+  margin: 0;
+  padding: 0;
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Respect Android/iOS notch & gesture bar safe areas when launched as a standalone PWA */
+@media (display-mode: standalone) {
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* Subtle chalkboard grid background */
+.chalkboard-bg {
+  background-color: #090d16;
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.055), transparent 45%),
+    radial-gradient(circle at 80% 10%, rgba(16, 185, 129, 0.055), transparent 45%),
+    linear-gradient(rgba(148, 163, 184, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.022) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+}
+
+@keyframes crimsonShake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-7px) rotate(-0.6deg); }
+  30% { transform: translateX(7px) rotate(0.6deg); }
+  45% { transform: translateX(-5px) rotate(-0.4deg); }
+  60% { transform: translateX(5px) rotate(0.4deg); }
+  75% { transform: translateX(-2px); }
+}
+
+@keyframes arcanePop {
+  0% { transform: scale(0.94); opacity: 0.5; }
+  55% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes hintRing {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85), 0 0 18px rgba(251, 191, 36, 0.35); }
+  50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 1), 0 0 28px rgba(251, 191, 36, 0.65); }
+}
+
+@keyframes slotInvite {
+  0%, 100% { border-color: rgba(52, 211, 153, 0.45); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.15); }
+  50% { border-color: rgba(52, 211, 153, 0.9); box-shadow: 0 0 18px rgba(52, 211, 153, 0.25); }
+}
+
+@keyframes newlyUnlockedShimmer {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.65), 0 0 18px rgba(52, 211, 153, 0.22); }
+  50% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85), 0 0 26px rgba(52, 211, 153, 0.45); }
+}
+
+/* Living Dependency Constellation keyframes */
+@keyframes edgeFlow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes starPulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.22); }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.85; }
+}
+
+.animate-shake {
+  animation: crimsonShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.animate-pop {
+  animation: arcanePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hint-glow {
+  animation: hintRing 1.3s ease-in-out infinite;
+}
+
+.slot-invite {
+  animation: slotInvite 1.6s ease-in-out infinite;
+}
+
+.new-card-shimmer {
+  animation: newlyUnlockedShimmer 2s ease-in-out infinite;
+}
+
+.constellation-edge-flow {
+  stroke-dasharray: 6 22;
+  animation: edgeFlow 1.8s linear infinite;
+}
+
+.constellation-edge-flow-fast {
+  stroke-dasharray: 8 16;
+  animation: edgeFlow 0.95s linear infinite;
+}
+
+.constellation-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starPulse 2.1s ease-in-out infinite;
+}
+
+.constellation-twinkle {
+  animation: starTwinkle 4.5s ease-in-out infinite;
+}
+
+/* Tactile Balatro-inspired card hover & press detent */
+.math-card {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+  will-change: transform;
+}
+.math-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7), 0 0 18px -6px rgba(251, 191, 36, 0.18);
+}
+.math-card:active {
+  transform: scale(0.965);
+}
+
+/* KaTeX overflow safety & high-contrast legibility on desktop and mobile */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.45rem 0;
+  margin: 0.5rem 0 !important;
+  font-size: 1.1em;
+}
+.katex {
+  font-size: 1.09em;
+  line-height: 1.45;
+  color: inherit;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .constellation-edge-flow,
+  .constellation-edge-flow-fast,
+  .constellation-pulse,
+  .constellation-twinkle,
+  .hint-glow,
+  .slot-invite,
+  .new-card-shimmer {
+    animation: none !important;
+  }
+}
+
+/* Crisp black-on-white Print-to-PDF layout for Weak-Spot Cheat Sheet */
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  #root {
+    display: none !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-modal-root {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+  }
+  .print-modal-dialog {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+  .print-sheet {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    height: auto !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 10mm !important;
+  }
+  .print-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .print-sheet h1,
+  .print-sheet h2,
+  .print-sheet div,
+  .print-sheet p,
+  .print-sheet span {
+    color: #0f172a !important;
+    background-color: transparent !important;
+  }
+}

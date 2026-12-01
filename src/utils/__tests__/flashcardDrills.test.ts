@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+import { COURSES } from '../../data/courses';
+import {
+  buildClozeDrill,
+  buildMutationDrill,
+  buildReverseChoices,
+  deriveAutoFormalNegation,
+  formatScratchpadPreview,
+  normalizeLatexChip
+} from '../flashcardDrills';
+import type { MathCard } from '../../types';
+
+function reconstructCloze(drill: NonNullable<ReturnType<typeof buildClozeDrill>>): string {
+  return drill.segments.map((s) => (s.kind === 'text' ? s.latex : s.answer)).join('');
+}
+
+function reconstructOriginalFromMutation(
+  drill: NonNullable<ReturnType<typeof buildMutationDrill>>
+): string {
+  return drill.segments.map((s) => (s.isMutated ? s.originalLatex || '' : s.latex)).join('');
+}
+
+describe('flashcardDrills', () => {
+  it('extracts quantifier-order blanks for epsilon-n0 convergence', () => {
+    const formula =
+      'a_n \\to a \\iff \\forall \\varepsilon > 0\\;\\exists n_0 \\in \\mathbb{N}:\\; n > n_0 \\implies |a_n - a| < \\varepsilon';
+    const drill = buildClozeDrill('ana_def_seq', formula, 0);
+    expect(drill).not.toBeNull();
+    expect(drill!.hasQuantifierOrder).toBe(true);
+    expect(drill!.blanks.length).toBe(2);
+    expect(drill!.blanks[0].answer).toBe('\\forall \\varepsilon > 0');
+    expect(drill!.blanks[1].answer).toBe('\\exists n_0 \\in \\mathbb{N}');
+    expect(reconstructCloze(drill!)).toBe(formula);
+    const chipTexts = drill!.chips.map((c) => normalizeLatexChip(c.latex));
+    expect(chipTexts).toContain('\\exists \\varepsilon > 0');
+    expect(chipTexts).toContain('\\forall n_0 \\in \\mathbb{N}');
+  });
+
+  it('scales blank count progressively with recall streak', () => {
+    const formula =
+      '\\emptyset \\ne A, B \\subset M,\\; (\\forall a\\in A,\\, \\forall b\\in B:\\; a \\preceq b) \\implies \\exists c\\in M\\; \\forall a\\in A,\\, \\forall b\\in B:\\; a \\preceq c \\preceq b';
+    const low = buildClozeDrill('ana_def_2_9', formula, 0);
+    const mid = buildClozeDrill('ana_def_2_9', formula, 2);
+    const high = buildClozeDrill('ana_def_2_9', formula, 4);
+
+    expect(low?.blanks.length).toBe(2);
+    expect(mid?.blanks.length).toBe(3);
+    expect(high?.blanks.length).toBe(4);
+    expect(reconstructCloze(high!)).toBe(formula);
+  });
+
+  it('never splits inside braces or \\left...\\right delimiters', () => {
+    const formula =
+      'V\\text{ über }\\mathbb{R}: (V,+),\\; \\cdot:\\mathbb{R}\\times V \\to V; \\quad \\|x\\| := \\left(\\sum_{j=1}^m x_j^2\\right)^{1/2}';
+    const drill = buildClozeDrill('ana_def_2_32', formula, 0);
+    if (drill) {
+      expect(reconstructCloze(drill)).toBe(formula);
+      for (const seg of drill.segments) {
+        const text = seg.kind === 'text' ? seg.latex : seg.answer;
+        const leftCount = (text.match(/\\left(?![a-zA-Z])/g) || []).length;
+        const rightCount = (text.match(/\\right(?![a-zA-Z])/g) || []).length;
+        expect(leftCount).toBe(rightCount);
+      }
+    }
+  });
+
+  it('builds 4 reverse choices with exactly 1 correct option prioritizing same category', () => {
+    const mkCard = (id: string, chapterRef: string, category: 'axiom' | 'theorem'): MathCard => ({
+      id,
+      chapterRef,
+      category,
+      isStarter: true,
+      formulaLatex: 'x = x',
+      text: {
+        de: { title: `Title ${id}`, shortDesc: 'desc', intuition: 'int' },
+        en: { title: `Title ${id}`, shortDesc: 'desc', intuition: 'int' }
+      }
+    });
+
+    const cards = [
+      mkCard('a1', 'Ch. 2.1, Def. 2.1', 'axiom'),
+      mkCard('a2', 'Ch. 2.1, Def. 2.2', 'axiom'),
+      mkCard('a3', 'Ch. 2.1, Def. 2.3', 'axiom'),
+      mkCard('a4', 'Ch. 3.1, Def. 3.1', 'axiom'),
+      mkCard('t1', 'Ch. 2.1, Thm. 2.1', 'theorem')
+    ];
+
+    const choices = buildReverseChoices(cards[0], cards, 'en');
+    expect(choices.length).toBe(4);
+    expect(choices.filter((c) => c.isCorrect).length).toBe(1);
+    expect(choices.find((c) => c.isCorrect)?.cardId).toBe('a1');
+    expect(choices.some((c) => c.cardId === 't1')).toBe(false);
+  });
+
+  it('auto-wraps raw LaTeX and Unicode math in scratchpad preview', () => {
+    expect(formatScratchpadPreview('')).toBe('');
+    expect(formatScratchpadPreview('\\forall \\varepsilon > 0')).toBe('$$\\forall \\varepsilon > 0$$');
+    expect(formatScratchpadPreview('∀ ε > 0 ⇒ x ∈ ℝ')).toBe(
+      '$$\\forall  \\varepsilon  > 0 \\implies  x \\in  \\mathbb{R}$$'
+    );
+    expect(formatScratchpadPreview('Let $\\varepsilon > 0$')).toBe('Let $\\varepsilon > 0$');
+    expect(formatScratchpadPreview('plain words only')).toBe('plain words only');
+  });
+
+  it('generates quantifier-swap mutations and reverses cleanly to original formula', () => {
+    const formula =
+      'a_n \\to a \\iff \\forall \\varepsilon > 0\\;\\exists n_0 \\in \\mathbb{N}:\\; n > n_0 \\implies |a_n - a| < \\varepsilon';
+    // Try streaks 0..9 to verify both valid and quantifier_swap cases occur deterministically
+    let sawSwap = false;
+    let sawValid = false;
+    for (let s = 0; s < 10; s++) {
+      const drill = buildMutationDrill('ana_def_seq', formula, s);
+      expect(drill).not.toBeNull();
+      expect(reconstructOriginalFromMutation(drill!)).toBe(formula);
+      if (drill!.isValidStatement) {
+        sawValid = true;
+        expect(drill!.mutatedSegmentIds.length).toBe(0);
+      } else {
+        expect(drill!.mutationKind).toBe('quantifier_swap');
+        expect(drill!.mutatedSegmentIds.length).toBe(2);
+        sawSwap = true;
+      }
+    }
+    expect(sawSwap).toBe(true);
+    expect(sawValid).toBe(true);
+  });
+
+  it('derives clean auto formal negation for quantifier-headed definitions', () => {
+    const seqFormula =
+      'a_n \\to a \\iff \\forall \\varepsilon > 0\\;\\exists n_0 \\in \\mathbb{N}:\\; n > n_0 \\implies |a_n - a| < \\varepsilon';
+    const neg = deriveAutoFormalNegation(seqFormula);
+    expect(neg).toBe(
+      '\\exists \\varepsilon > 0\\;\\forall n_0 \\in \\mathbb{N}:\\; n > n_0 \\;\\wedge\\; |a_n - a| \\ge \\varepsilon'
+    );
+
+    const bddFormula = '\\exists b > 0\\;\\forall n \\in \\mathbb{N}:\\; |a_n| < b';
+    expect(deriveAutoFormalNegation(bddFormula)).toBe(
+      '\\forall b > 0\\;\\exists n \\in \\mathbb{N}:\\; |a_n| \\ge b'
+    );
+
+    expect(deriveAutoFormalNegation('f \\circ (g \\circ h) = (f \\circ g) \\circ h')).toBeNull();
+  });
+
+  it('safely parses and reconstructs cloze and mutation drills across all 285 course cards', () => {
+    let checkedCards = 0;
+
+    for (const course of COURSES) {
+      for (const card of course.cards) {
+        if ((card.category !== 'axiom' && card.category !== 'theorem') || !card.formulaLatex) {
+          continue;
+        }
+        checkedCards++;
+        const cloze = buildClozeDrill(card.id, card.formulaLatex, 2);
+        if (cloze) {
+          expect(reconstructCloze(cloze)).toBe(card.formulaLatex);
+        }
+        const mut = buildMutationDrill(card.id, card.formulaLatex, 0);
+        if (mut) {
+          expect(reconstructOriginalFromMutation(mut)).toBe(card.formulaLatex);
+        }
+      }
+    }
+
+    expect(checkedCards).toBeGreaterThanOrEqual(250);
+  });
+});

@@ -1,0 +1,1129 @@
+{
+  "exercises": [
+    {
+      "id": "ana_ex_1_1",
+      "stageId": "ana_stage_1",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_1_3",
+        "ana_def_1_5"
+      ],
+      "title": {
+        "de": "Bild eines Durchschnitts",
+        "en": "Image of an Intersection",
+        "fr": "Image d’une intersection",
+        "it": "Immagine di un'intersezione"
+      },
+      "prompt": {
+        "de": "Für jede Funktion $f : M \\to N$ und alle Teilmengen $A, B \\subset M$ gilt stets $f(A \\cap B) = f(A) \\cap f(B)$.",
+        "en": "For every function $f : M \\to N$ and all subsets $A, B \\subset M$, we always have $f(A \\cap B) = f(A) \\cap f(B)$.",
+        "fr": "Pour toute fonction $f : M \\to N$ et toutes parties $A, B \\subset M$, on a toujours $f(A \\cap B) = f(A) \\cap f(B)$.",
+        "it": "Per ogni funzione $f : M \\to N$ e per tutti i sottoinsiemi $A, B \\subset M$ vale sempre $f(A \\cap B) = f(A) \\cap f(B)$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Die Inklusion $f(A \\cap B) \\subset f(A) \\cap f(B)$ gilt immer. Wann kann die umgekehrte Inklusion scheitern?",
+          "en": "The inclusion $f(A \\cap B) \\subset f(A) \\cap f(B)$ always holds. When can the reverse inclusion fail?",
+          "fr": "L’inclusion $f(A \\cap B) \\subset f(A) \\cap f(B)$ est toujours vraie. Quand l’inclusion réciproque échoue-t-elle ?",
+          "it": "L'inclusione $f(A \\cap B) \\subset f(A) \\cap f(B)$ vale sempre. Quando può fallire l'inclusione inversa?"
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Wähle $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$, $A = \\{-1\\}$ und $B = \\{1\\}$. Dann ist $A \\cap B = \\emptyset$, also $f(A \\cap B) = \\emptyset$, aber $f(A) \\cap f(B) = \\{1\\}$. Gleichheit für alle $A, B$ gilt genau dann, wenn $f$ injektiv ist.",
+        "en": "**False.** Take $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$, $A = \\{-1\\}$, $B = \\{1\\}$. Then $f(A \\cap B) = \\emptyset$, whereas $f(A) \\cap f(B) = \\{1\\}$. Equality for all $A, B$ holds if and only if $f$ is injective.",
+        "fr": "**Faux.** Prenons $f(x) = x^2$, $A = \\{-1\\}$ et $B = \\{1\\}$. Alors $f(A \\cap B) = \\emptyset$, mais $f(A) \\cap f(B) = \\{1\\}$. L’égalité pour tous $A, B$ équivaut à l’injectivité de $f$.",
+        "it": "**Falso.** Scegli $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$, $A = \\{-1\\}$ e $B = \\{1\\}$. Allora $A \\cap B = \\emptyset$, quindi $f(A \\cap B) = \\emptyset$, ma $f(A) \\cap f(B) = \\{1\\}$. L'uguaglianza per tutti gli $A, B$ vale se e solo se $f$ è iniettiva."
+      },
+      "verification": {
+        "engine": "lean-4.16.0",
+        "theoremName": "ana_ex_1_1",
+        "axioms": [],
+        "leanSource": "/-- Counterexample for Analysis 1 Exercise `ana_ex_1_1`:\n    It is FALSE that `f(A ∩ B) = f(A) ∩ f(B)` for all functions `f` and sets `A, B`.\n    Witness: `f(x) = x * x` on `Int`, `A = {-1}`, `B = {1}`.\n    Then `1 ∈ f(A) ∩ f(B)` since `f(-1) = 1 = f(1)`, while `A ∩ B = ∅`. -/\ntheorem ana_ex_1_1 :\n    ¬ (∀ (f : Int → Int) (A B : Int → Prop) (y : Int),\n        ((∃ x, A x ∧ f x = y) ∧ (∃ x, B x ∧ f x = y)) →\n        (∃ x, (A x ∧ B x) ∧ f x = y)) := by\n  intro h\n  have h1 := h (fun x => x * x) (fun x => x = -1) (fun x => x = 1) 1\n    ⟨⟨-1, rfl, rfl⟩, ⟨1, rfl, rfl⟩⟩\n  rcases h1 with ⟨x, ⟨hx1, hx2⟩, _⟩\n  rw [hx1] at hx2\n  exact absurd hx2 (by decide)",
+        "verifiedAt": "2026-11-24T23:31:03Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_2",
+      "stageId": "ana_stage_1",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_def_1_5",
+        "ana_thm_1_4"
+      ],
+      "title": {
+        "de": "Verkettung und Injektivität",
+        "en": "Composition and Injectivity",
+        "fr": "Composition et injectivité",
+        "it": "Composizione e iniettività"
+      },
+      "prompt": {
+        "de": "Seien $f : X \\to Y$ und $g : Y \\to Z$ Funktionen derart, dass $g \\circ f$ injektiv ist. Welche Aussage folgt **zwingend**?",
+        "en": "Let $f : X \\to Y$ and $g : Y \\to Z$ be functions such that $g \\circ f$ is injective. Which statement **must** hold?",
+        "fr": "Soient $f : X \\to Y$ et $g : Y \\to Z$ telles que $g \\circ f$ soit injective. Quelle affirmation est **nécessairement** vraie ?",
+        "it": "Siano $f : X \\to Y$ e $g : Y \\to Z$ funzioni tali che $g \\circ f$ sia iniettiva. Quale affermazione segue **necessariamente**?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$f$ ist injektiv (aber $g$ muss nicht injektiv sein).",
+            "en": "$f$ is injective (but $g$ need not be injective).",
+            "fr": "$f$ est injective (mais $g$ n’a pas besoin d’être injective).",
+            "it": "$f$ è iniettiva (ma $g$ non deve necessariamente essere iniettiva)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$g$ ist injektiv (aber $f$ muss nicht injektiv sein).",
+            "en": "$g$ is injective (but $f$ need not be injective).",
+            "fr": "$g$ est injective (mais $f$ n’a pas besoin d’être injective).",
+            "it": "$g$ è iniettiva (ma $f$ non deve necessariamente essere iniettiva)."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Sowohl $f$ als auch $g$ sind injektiv.",
+            "en": "Both $f$ and $g$ are injective.",
+            "fr": "$f$ et $g$ sont toutes deux injectives.",
+            "it": "Sia $f$ sia $g$ sono iniettive."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$f$ ist surjektiv auf $Y$.",
+            "en": "$f$ is surjective onto $Y$.",
+            "fr": "$f$ est surjective sur $Y$.",
+            "it": "$f$ è suriettiva su $Y$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Starte mit $f(x_1) = f(x_2)$ und wende $g$ auf beiden Seiten an.",
+          "en": "Start from $f(x_1) = f(x_2)$ and apply $g$ to both sides.",
+          "fr": "Partez de $f(x_1) = f(x_2)$ et appliquez $g$ aux deux membres.",
+          "it": "Parti da $f(x_1) = f(x_2)$ e applica $g$ a entrambi i membri."
+        }
+      ],
+      "solution": {
+        "de": "Aus $f(x_1) = f(x_2)$ folgt $g(f(x_1)) = g(f(x_2))$, also wegen der Injektivität von $g \\circ f$ sofort $x_1 = x_2$. Dagegen muss $g$ ausserhalb von $\\operatorname{Ran} f$ nicht injektiv sein (z.B. $f(x) = x$ auf $\\{0\\} \\to \\{0,1,2\\}$ und $g(y)=0$ auf $\\{1,2\\}$, $g(0)=1$).",
+        "en": "If $f(x_1) = f(x_2)$, then $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, so $x_1 = x_2$; hence $f$ is injective. However, $g$ need not be injective outside $\\operatorname{Ran} f$.",
+        "fr": "Si $f(x_1) = f(x_2)$, alors $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, donc $x_1 = x_2$ : $f$ est injective. En revanche, $g$ peut ne pas être injective hors de $\\operatorname{Ran} f$.",
+        "it": "Da $f(x_1) = f(x_2)$ segue $g(f(x_1)) = g(f(x_2))$, quindi per l'iniettività di $g \\circ f$ si ottiene subito $x_1 = x_2$. Al contrario, $g$ non deve necessariamente essere iniettiva al di fuori di $\\operatorname{Ran} f$ (ad es. $f(x) = x$ su $\\{0\\} \\to \\{0,1,2\\}$ e $g(y)=0$ su $\\{1,2\\}$, $g(0)=1$)."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_2",
+        "axioms": [],
+        "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_2` (Composition and Injectivity):\n    If `g ∘ f` is injective, then `f` must be injective,\n    whereas `g` need not be injective. -/\ntheorem ana_ex_1_2 :\n    (∀ {X Y Z : Type} (f : X → Y) (g : Y → Z),\n      Function.Injective (g ∘ f) → Function.Injective f) ∧\n    ¬ (∀ (X Y Z : Type) (f : X → Y) (g : Y → Z),\n      Function.Injective (g ∘ f) → Function.Injective g) := by\n  constructor\n  · intro X Y Z f g hgf x₁ x₂ hfx\n    apply hgf\n    exact congrArg g hfx\n  · intro h\n    have hg : Function.Injective (fun _ : Bool => ()) :=\n      h Unit Bool Unit (fun _ => true) (fun _ => ()) (fun a b _ => Subsingleton.elim a b)\n    have htf : true = false := hg rfl\n    exact Bool.noConfusion htf",
+        "verifiedAt": "2026-11-24T23:52:09Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_3",
+      "stageId": "ana_stage_1",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_1_10",
+        "ana_def_1_11",
+        "ana_def_1_12"
+      ],
+      "title": {
+        "de": "Maximales Element vs. Maximum",
+        "en": "Maximal Element vs. Maximum",
+        "fr": "Élément maximal vs. maximum",
+        "it": "Elemento massimale vs. massimo"
+      },
+      "prompt": {
+        "de": "In einer (nicht notwendig total) geordneten Menge $(M, \\preceq)$ ist jedes maximale Element automatisch das Maximum von $M$.",
+        "en": "In a partially (not necessarily totally) ordered set $(M, \\preceq)$, every maximal element is automatically the maximum of $M$.",
+        "fr": "Dans un ensemble partiellement ordonné $(M, \\preceq)$, tout élément maximal est automatiquement le maximum de $M$.",
+        "it": "In un insieme (non necessariamente totalmente) ordinato $(M, \\preceq)$, ogni elemento massimale è automaticamente il massimo di $M$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Betrachte die Inklusionsordnung $\\subset$ auf $M = \\{\\{1\\}, \\{2\\}\\}$.",
+          "en": "Consider inclusion $\\subset$ on $M = \\{\\{1\\}, \\{2\\}\\}$.",
+          "fr": "Considérez l’inclusion $\\subset$ sur $M = \\{\\{1\\}, \\{2\\}\\}$.",
+          "it": "Considera l'ordinamento per inclusione $\\subset$ su $M = \\{\\{1\\}, \\{2\\}\\}$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** In $M = \\{\\{1\\}, \\{2\\}\\}$ mit der Inklusion $\\subset$ sind sowohl $\\{1\\}$ als auch $\\{2\\}$ maximale Elemente (es gibt kein echt grösseres Element), aber keines ist ein Maximum, da $\\{1\\}$ und $\\{2\\}$ unvergleichbar sind. In einer **total** geordneten Menge fallen beide Begriffe zusammen.",
+        "en": "**False.** In $M = \\{\\{1\\}, \\{2\\}\\}$ ordered by $\\subset$, both $\\{1\\}$ and $\\{2\\}$ are maximal, yet neither is a maximum because they are incomparable. In a **totally** ordered set, maximal elements are indeed maxima.",
+        "fr": "**Faux.** Dans $M = \\{\\{1\\}, \\{2\\}\\}$ muni de $\\subset$, $\\{1\\}$ et $\\{2\\}$ sont tous deux maximaux sans être des maxima. Dans un ordre **total**, les deux notions coïncident.",
+        "it": "**Falso.** In $M = \\{\\{1\\}, \\{2\\}\\}$ con l'inclusione $\\subset$, sia $\\{1\\}$ sia $\\{2\\}$ sono elementi massimali (non esiste alcun elemento strettamente maggiore), ma nessuno dei due è un massimo, poiché $\\{1\\}$ e $\\{2\\}$ non sono confrontabili. In un insieme **totalmente** ordinato i due concetti coincidono."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_3",
+        "axioms": [],
+        "leanSource": "import Mathlib.Order.Defs.PartialOrder\n\n/-- Counterexample for Analysis 1 Exercise `ana_ex_1_3` (Maximal Element vs. Maximum):\n    It is FALSE that in every partially ordered set `(M, ≤)`, every maximal element\n    is automatically the maximum of `M`.\n    Witness: a two-element antichain (isomorphic to `{{1}, {2}}` under inclusion `⊆`),\n    modeled on `Bool` with the discrete partial order `a ≤ b ↔ a = b`.\n    `true` is maximal, yet `false` is not `≤ true`, so `true` is not the maximum. -/\ntheorem ana_ex_1_3 :\n    ¬ (∀ (M : Type) [PartialOrder M] (m : M),\n        (∀ x : M, m ≤ x → x = m) → (∀ x : M, x ≤ m)) := by\n  intro h\n  let po : PartialOrder Bool :=\n    { le := Eq\n      lt := fun _ _ => False\n      le_refl := fun _ => rfl\n      le_trans := fun _ _ _ h1 h2 => h1.trans h2\n      lt_iff_le_not_le := fun _ _ => ⟨False.elim, fun ⟨h1, h2⟩ => h2 h1.symm⟩\n      le_antisymm := fun _ _ h1 _ => h1 }\n  have hmax : ∀ x : Bool, po.le true x → x = true := fun _ hx => hx.symm\n  have hft : po.le false true := @h Bool po true hmax false\n  exact Bool.noConfusion hft",
+        "verifiedAt": "2026-11-24T23:54:04Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_4",
+      "stageId": "ana_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_1_7",
+        "ana_def_1_8",
+        "ana_thm_1_9"
+      ],
+      "title": {
+        "de": "Quotientenmenge einer Fasern-Relation",
+        "en": "Quotient Set of a Fiber Relation",
+        "fr": "Ensemble quotient d’une relation de fibres",
+        "it": "Insieme quoziente della relazione delle fibre"
+      },
+      "prompt": {
+        "de": "Sei $f : M \\to N$ eine Funktion. Definiere auf $M$ die Relation $x \\sim y \\iff f(x) = f(y)$. Zeige, dass $\\sim$ eine Äquivalenzrelation ist, und konstruiere eine Bijektion zwischen $M/{\\sim}$ und $\\operatorname{Ran} f$.",
+        "en": "Let $f : M \\to N$ be a function and define $x \\sim y \\iff f(x) = f(y)$ on $M$. Prove that $\\sim$ is an equivalence relation and construct a bijection between $M/{\\sim}$ and $\\operatorname{Ran} f$.",
+        "fr": "Soit $f : M \\to N$ une fonction, et définissons $x \\sim y \\iff f(x) = f(y)$. Montrer que $\\sim$ est une relation d’équivalence et construire une bijection entre $M/{\\sim}$ et $\\operatorname{Ran} f$.",
+        "it": "Sia $f : M \\to N$ una funzione. Definisci su $M$ la relazione $x \\sim y \\iff f(x) = f(y)$. Dimostra che $\\sim$ è una relazione di equivalenza e costruisci una biiezione tra $M/{\\sim}$ e $\\operatorname{Ran} f$."
+      },
+      "hints": [
+        {
+          "de": "Definiere $\\tilde{f}([x]) := f(x)$. Prüfe zuerst die Wohldefiniertheit: Hängt der Wert vom Repräsentanten $x$ ab?",
+          "en": "Define $\\tilde{f}([x]) := f(x)$. First verify well-definedness: does the value depend on the representative $x$?",
+          "fr": "Définissez $\\tilde{f}([x]) := f(x)$. Vérifiez d’abord la bonne définition.",
+          "it": "Definisci $\\tilde{f}([x]) := f(x)$. Verifica prima la buona definizione: il valore dipende dal rappresentante $x$?"
+        },
+        {
+          "de": "Injektivität von $\\tilde{f}$ ist genau die Umkehrung der Wohldefiniertheit; Surjektivität auf $\\operatorname{Ran} f$ folgt direkt aus der Definition von $\\operatorname{Ran} f$.",
+          "en": "Injectivity of $\\tilde{f}$ is the exact converse of well-definedness; surjectivity onto $\\operatorname{Ran} f$ follows directly from the definition of $\\operatorname{Ran} f$.",
+          "fr": "L’injectivité de $\\tilde{f}$ est la réciproque exacte de la bonne définition ; la surjectivité sur $\\operatorname{Ran} f$ est immédiate.",
+          "it": "L'iniettività di $\\tilde{f}$ è esattamente l'inverso della buona definizione; la suriettività su $\\operatorname{Ran} f$ segue direttamente dalla definizione di $\\operatorname{Ran} f$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Äquivalenzrelation:** Reflexivität ($f(x)=f(x)$), Symmetrie und Transitivität folgen unmittelbar aus den Eigenschaften der Gleichheit in $N$.\n2. **Wohldefiniertheit & Injektivität:** Setze $\\tilde{f} : M/{\\sim} \\to \\operatorname{Ran} f$, $\\tilde{f}([x]) := f(x)$. Es gilt $[x] = [y] \\iff x \\sim y \\iff f(x) = f(y) \\iff \\tilde{f}([x]) = \\tilde{f}([y])$. Die Richtung $\\Rightarrow$ zeigt Wohldefiniertheit, $\\Leftarrow$ zeigt Injektivität.\n3. **Surjektivität:** Jedes $z \\in \\operatorname{Ran} f$ hat die Form $z = f(x) = \\tilde{f}([x])$ für ein $x \\in M$. Also ist $\\tilde{f}$ bijektiv. $\\square$",
+        "en": "1. **Equivalence relation:** Reflexivity, symmetry, and transitivity follow directly from equality in $N$.\n2. **Well-defined & injective:** Set $\\tilde{f}([x]) := f(x)$. Then $[x] = [y] \\iff x \\sim y \\iff f(x) = f(y)$, giving well-definedness ($\\Rightarrow$) and injectivity ($\\Leftarrow$).\n3. **Surjective:** Every $z \\in \\operatorname{Ran} f$ equals $f(x) = \\tilde{f}([x])$ for some $x \\in M$. Thus $\\tilde{f}$ is bijective. $\\square$",
+        "fr": "1. **Relation d’équivalence :** Réflexivité, symétrie et transitivité découlent de l’égalité dans $N$.\n2. **Bonne définition et injectivité :** Posons $\\tilde{f}([x]) := f(x)$. On a $[x] = [y] \\iff f(x) = f(y)$, d’où la bonne définition ($\\Rightarrow$) et l’injectivité ($\\Leftarrow$).\n3. **Surjectivité :** Tout $z \\in \\operatorname{Ran} f$ s’écrit $f(x) = \\tilde{f}([x])$. Ainsi $\\tilde{f}$ est bijective. $\\square$",
+        "it": "1. **Relazione di equivalenza:** Riflessività ($f(x)=f(x)$), simmetria e transitività seguono immediatamente dalle proprietà dell'uguaglianza in $N$.\n2. **Buona definizione e iniettività:** Poni $\\tilde{f} : M/{\\sim} \\to \\operatorname{Ran} f$, $\\tilde{f}([x]) := f(x)$. Vale $[x] = [y] \\iff x \\sim y \\iff f(x) = f(y) \\iff \\tilde{f}([x]) = \\tilde{f}([y])$. La direzione $\\Rightarrow$ mostra la buona definizione, $\\Leftarrow$ mostra l'iniettività.\n3. **Suriettività:** Ogni $z \\in \\operatorname{Ran} f$ ha la forma $z = f(x) = \\tilde{f}([x])$ per un $x \\in M$. Dunque $\\tilde{f}$ è biiettiva. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_4",
+        "axioms": [
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_4` (Quotient Set of a Fiber Relation):\n    For any function `f : M → N`, the fiber relation `x ~ y ↔ f x = f y` is an\n    equivalence relation on `M`, and the induced map `[x] ↦ f x` is a bijection\n    between the quotient `M / ~` and the range `{y : N // ∃ x : M, f x = y}`. -/\ntheorem ana_ex_1_4 {M N : Type} (f : M → N) :\n    let rel : M → M → Prop := fun x y => f x = f y\n    ∃ hEq : Equivalence rel,\n      ∃ g : Quotient (Setoid.mk rel hEq) → {y : N // ∃ x : M, f x = y},\n        Function.Bijective g := by\n  intro rel\n  have hEq : Equivalence rel :=\n    ⟨fun _ => rfl, fun h => h.symm, fun h1 h2 => h1.trans h2⟩\n  refine ⟨hEq, ?_⟩\n  let s : Setoid M := ⟨rel, hEq⟩\n  refine ⟨Quotient.lift (fun x => ⟨f x, x, rfl⟩) (fun _ _ h => Subtype.ext h), ?_, ?_⟩\n  · intro q₁ q₂ hq\n    refine Quotient.inductionOn₂ q₁ q₂ ?_ hq\n    intro x y hxy\n    exact Quotient.sound (congrArg Subtype.val hxy)\n  · rintro ⟨y, x, rfl⟩\n    exact ⟨Quotient.mk s x, rfl⟩",
+        "verifiedAt": "2026-11-24T23:52:18Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_5",
+      "stageId": "ana_stage_1",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "ana_def_1_3"
+      ],
+      "title": {
+        "de": "Urbild eines Durchschnitts",
+        "en": "Preimage of an Intersection",
+        "fr": "Image réciproque d’une intersection",
+        "it": "Controimmagine di un'intersezione"
+      },
+      "prompt": {
+        "de": "Für jede Funktion $f : M \\to N$ und alle Teilmengen $A, B \\subset N$ gilt stets $f^{-1}(A \\cap B) = f^{-1}(A) \\cap f^{-1}(B)$.",
+        "en": "For every function $f : M \\to N$ and all subsets $A, B \\subset N$, we always have $f^{-1}(A \\cap B) = f^{-1}(A) \\cap f^{-1}(B)$.",
+        "fr": "Pour toute fonction $f : M \\to N$ et toutes parties $A, B \\subset N$, on a toujours $f^{-1}(A \\cap B) = f^{-1}(A) \\cap f^{-1}(B)$.",
+        "it": "Per ogni funzione $f : M \\to N$ e per tutti i sottoinsiemi $A, B \\subset N$ vale sempre $f^{-1}(A \\cap B) = f^{-1}(A) \\cap f^{-1}(B)$."
+      },
+      "correctBool": true,
+      "hints": [
+        {
+          "de": "Übersetze $x \\in f^{-1}(A \\cap B)$ direkt mit der Definition des Urbilds $f(x) \\in A \\cap B$.",
+          "en": "Rewrite $x \\in f^{-1}(A \\cap B)$ directly using the definition of preimage, $f(x) \\in A \\cap B$.",
+          "fr": "Traduisez $x \\in f^{-1}(A \\cap B)$ directement par la définition de l’image réciproque : $f(x) \\in A \\cap B$.",
+          "it": "Traduci $x \\in f^{-1}(A \\cap B)$ direttamente tramite la definizione di controimmagine $f(x) \\in A \\cap B$."
+        }
+      ],
+      "solution": {
+        "de": "**Wahr.** Für jedes $x \\in M$ gilt die Äquivalenzkette $$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\cap B \\iff (f(x) \\in A \\wedge f(x) \\in B) \\iff x \\in f^{-1}(A) \\cap f^{-1}(B).$$ Im Gegensatz zum Bild $f(A \\cap B)$ verträgt sich das Urbild $f^{-1}$ ohne jede Zusatzvoraussetzung mit Durchschnitten.",
+        "en": "**True.** For every $x \\in M$, we have $$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\cap B \\iff (f(x) \\in A \\wedge f(x) \\in B) \\iff x \\in f^{-1}(A) \\cap f^{-1}(B).$$ Unlike forward images, preimages always commute with intersections.",
+        "fr": "**Vrai.** Pour tout $x \\in M$, $$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\cap B \\iff (f(x) \\in A \\wedge f(x) \\in B) \\iff x \\in f^{-1}(A) \\cap f^{-1}(B).$$ Contrairement à l’image directe, l’image réciproque commute toujours avec l’intersection.",
+        "it": "**Vero.** Per ogni $x \\in M$ vale la catena di equivalenze $$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\cap B \\iff (f(x) \\in A \\wedge f(x) \\in B) \\iff x \\in f^{-1}(A) \\cap f^{-1}(B).$$ A differenza dell'immagine $f(A \\cap B)$, la controimmagine $f^{-1}$ è compatibile con le intersezioni senza alcuna ipotesi aggiuntiva."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_5",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Set.Basic\n\n/-- Analysis 1 Exercise `ana_ex_1_5` (Preimage of an Intersection):\n    For every function `f : M → N` and all subsets `A, B ⊆ N`,\n    `f ⁻¹' (A ∩ B) = f ⁻¹' A ∩ f ⁻¹' B`. -/\ntheorem ana_ex_1_5 {M N : Type*} (f : M → N) (A B : Set N) :\n    f ⁻¹' (A ∩ B) = f ⁻¹' A ∩ f ⁻¹' B := by\n  ext x\n  rfl",
+        "verifiedAt": "2026-11-25T00:34:54Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_6",
+      "stageId": "ana_stage_1",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "ana_def_1_5",
+        "ana_thm_1_4"
+      ],
+      "title": {
+        "de": "Verkettung und Surjektivität",
+        "en": "Composition and Surjectivity",
+        "fr": "Composition et surjectivité",
+        "it": "Composizione e suriettività"
+      },
+      "prompt": {
+        "de": "Seien $f : X \\to Y$ und $g : Y \\to Z$ Funktionen derart, dass $g \\circ f$ surjektiv ist. Welche Aussage folgt **zwingend**?",
+        "en": "Let $f : X \\to Y$ and $g : Y \\to Z$ be functions such that $g \\circ f$ is surjective. Which statement **must** hold?",
+        "fr": "Soient $f : X \\to Y$ et $g : Y \\to Z$ telles que $g \\circ f$ soit surjective. Quelle affirmation est **nécessairement** vraie ?",
+        "it": "Siano $f : X \\to Y$ e $g : Y \\to Z$ funzioni tali che $g \\circ f$ sia suriettiva. Quale affermazione segue **necessariamente**?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$f$ ist surjektiv (aber $g$ muss nicht surjektiv sein).",
+            "en": "$f$ is surjective (but $g$ need not be surjective).",
+            "fr": "$f$ est surjective (mais $g$ n’a pas besoin d’être surjective).",
+            "it": "$f$ è suriettiva (ma $g$ non deve necessariamente essere suriettiva)."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$g$ ist surjektiv (aber $f$ muss nicht surjektiv sein).",
+            "en": "$g$ is surjective (but $f$ need not be surjective).",
+            "fr": "$g$ est surjective (mais $f$ n’a pas besoin d’être surjective).",
+            "it": "$g$ è suriettiva (ma $f$ non deve necessariamente essere suriettiva)."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Sowohl $f$ als auch $g$ sind surjektiv.",
+            "en": "Both $f$ and $g$ are surjective.",
+            "fr": "$f$ et $g$ sont toutes deux surjectives.",
+            "it": "Sia $f$ sia $g$ sono suriettive."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$g$ ist injektiv auf $Y$.",
+            "en": "$g$ is injective on $Y$.",
+            "fr": "$g$ est injective sur $Y$.",
+            "it": "$g$ è iniettiva su $Y$."
+          }
+        }
+      ],
+      "correctOptionId": "b",
+      "hints": [
+        {
+          "de": "Wähle ein beliebiges $z \\in Z$. Da $g \\circ f$ surjektiv ist, existiert $x \\in X$ mit $g(f(x)) = z$. Welches Element in $Y$ wird von $g$ auf $z$ abgebildet?",
+          "en": "Pick any $z \\in Z$. Since $g \\circ f$ is surjective, there exists $x \\in X$ with $g(f(x)) = z$. Which element of $Y$ maps to $z$ under $g$?",
+          "fr": "Prenez $z \\in Z$ quelconque. Comme $g \\circ f$ est surjective, il existe $x \\in X$ tel que $g(f(x)) = z$. Quel élément de $Y$ a pour image $z$ par $g$ ?",
+          "it": "Scegli un arbitrario $z \\in Z$. Poiché $g \\circ f$ è suriettiva, esiste $x \\in X$ tale che $g(f(x)) = z$. Quale elemento in $Y$ viene mandato da $g$ in $z$?"
+        }
+      ],
+      "solution": {
+        "de": "Zu jedem $z \\in Z$ existiert ein $x \\in X$ mit $g(f(x)) = z$; setzt man $y := f(x) \\in Y$, so gilt $g(y) = z$, also ist $g$ surjektiv. Dagegen muss $f$ nicht surjektiv sein: Für $f : \\{0\\} \\to \\{0, 1\\}$, $f(0) = 0$ und $g : \\{0, 1\\} \\to \\{0\\}$, $g(y) = 0$ ist $g \\circ f$ surjektiv, aber $1 \\notin \\operatorname{Ran} f$.",
+        "en": "For every $z \\in Z$, there exists $x \\in X$ with $g(f(x)) = z$; setting $y := f(x) \\in Y$ gives $g(y) = z$, so $g$ is surjective. However, $f$ need not be surjective: take $f : \\{0\\} \\to \\{0, 1\\}$ with $f(0) = 0$ and $g : \\{0, 1\\} \\to \\{0\\}$ constant; then $g \\circ f$ is surjective while $1 \\notin \\operatorname{Ran} f$.",
+        "fr": "Pour tout $z \\in Z$, il existe $x \\in X$ tel que $g(f(x)) = z$ ; en posant $y := f(x) \\in Y$, on obtient $g(y) = z$, donc $g$ est surjective. En revanche, $f$ n’est pas forcément surjective : pour $f : \\{0\\} \\to \\{0, 1\\}$, $f(0)=0$ et $g : \\{0, 1\\} \\to \\{0\\}$ constante, $g \\circ f$ est surjective mais $1 \\notin \\operatorname{Ran} f$.",
+        "it": "Per ogni $z \\in Z$ esiste un $x \\in X$ tale che $g(f(x)) = z$; ponendo $y := f(x) \\in Y$, si ha $g(y) = z$, quindi $g$ è suriettiva. Al contrario, $f$ non deve necessariamente essere suriettiva: per $f : \\{0\\} \\to \\{0, 1\\}$, $f(0) = 0$ e $g : \\{0, 1\\} \\to \\{0\\}$, $g(y) = 0$, la composizione $g \\circ f$ è suriettiva, ma $1 \\notin \\operatorname{Ran} f$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_6",
+        "axioms": [],
+        "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_6` (Composition and Surjectivity):\n    If `g ∘ f` is surjective, then `g` must be surjective,\n    whereas `f` need not be surjective. -/\ntheorem ana_ex_1_6 :\n    (∀ {X Y Z : Type} (f : X → Y) (g : Y → Z),\n      Function.Surjective (g ∘ f) → Function.Surjective g) ∧\n    ¬ (∀ (X Y Z : Type) (f : X → Y) (g : Y → Z),\n      Function.Surjective (g ∘ f) → Function.Surjective f) := by\n  constructor\n  · intro X Y Z f g hgf z\n    obtain ⟨x, hx⟩ := hgf z\n    exact ⟨f x, hx⟩\n  · intro h\n    have hf : Function.Surjective (fun _ : Unit => true) :=\n      h Unit Bool Unit (fun _ => true) (fun _ => ()) (fun z => ⟨(), Subsingleton.elim () z⟩)\n    obtain ⟨_, hfalse⟩ := hf false\n    exact Bool.noConfusion hfalse",
+        "verifiedAt": "2026-11-25T00:34:58Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_7",
+      "stageId": "ana_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_1_3",
+        "ana_def_1_5",
+        "ana_thm_1_4"
+      ],
+      "title": {
+        "de": "Eindeutige Umkehrfunktion einer Bijektion",
+        "en": "Unique Two-Sided Inverse of a Bijection",
+        "fr": "Inverse bilatère unique d’une bijection",
+        "it": "Unicità della funzione inversa di una biiezione"
+      },
+      "prompt": {
+        "de": "Sei $f : M \\to N$ bijektiv. Beweise, dass es genau eine Funktion $g : N \\to M$ gibt, welche zugleich $g \\circ f = \\mathrm{id}_M$ und $f \\circ g = \\mathrm{id}_N$ erfüllt.",
+        "en": "Let $f : M \\to N$ be bijective. Prove that there exists a unique function $g : N \\to M$ satisfying both $g \\circ f = \\mathrm{id}_M$ and $f \\circ g = \\mathrm{id}_N$.",
+        "fr": "Soit $f : M \\to N$ une bijection. Montrer qu’il existe une unique fonction $g : N \\to M$ vérifiant à la fois $g \\circ f = \\mathrm{id}_M$ et $f \\circ g = \\mathrm{id}_N$.",
+        "it": "Sia $f : M \\to N$ biiettiva. Dimostra che esiste un'unica funzione $g : N \\to M$ che soddisfa simultaneamente $g \\circ f = \\mathrm{id}_M$ e $f \\circ g = \\mathrm{id}_N$."
+      },
+      "hints": [
+        {
+          "de": "Für die Existenz nutze Surjektivität und Injektivität von $f$, um jedem $y \\in N$ sein eindeutiges Urbild $x \\in M$ zuzuordnen.",
+          "en": "For existence, use surjectivity and injectivity of $f$ to assign to each $y \\in N$ its unique preimage $x \\in M$.",
+          "fr": "Pour l’existence, utilisez la surjectivité et l’injectivité de $f$ afin d’associer à chaque $y \\in N$ son unique antécédent $x \\in M$.",
+          "it": "Per l'esistenza, sfrutta la suriettività e l'iniettività di $f$ per associare a ogni $y \\in N$ la sua unica controimmagine $x \\in M$."
+        },
+        {
+          "de": "Für die Eindeutigkeit vergleiche zwei beliebige zweiseitige Inverse $g, g' : N \\to M$ mittels $g' = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = g$.",
+          "en": "For uniqueness, compare any two two-sided inverses $g, g' : N \\to M$ via $g' = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = g$.",
+          "fr": "Pour l’unicité, comparez deux inverses bilatères $g, g' : N \\to M$ à l’aide de $g' = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = g$.",
+          "it": "Per l'unicità, confronta due qualsiasi inverse bilatere $g, g' : N \\to M$ mediante $g' = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = g$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Existenz:** Da $f$ surjektiv ist, existiert zu jedem $y \\in N$ ein $x \\in M$ mit $f(x) = y$; wegen der Injektivität ist dieses $x$ eindeutig. Definiere $g(y) := x$. Dann gilt nach Konstruktion $f(g(y)) = y$ für alle $y \\in N$. Für jedes $x \\in M$ folgt aus $f(g(f(x))) = f(x)$ und der Injektivität von $f$ sofort $g(f(x)) = x$.\n2. **Eindeutigkeit:** Ist $g' : N \\to M$ eine weitere Funktion mit $g' \\circ f = \\mathrm{id}_M$ und $f \\circ g' = \\mathrm{id}_N$, so liefert die Assoziativität der Verknüpfung $$g' = g' \\circ \\mathrm{id}_N = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = \\mathrm{id}_M \\circ g = g.$$ Damit ist die Umkehrfunktion $f^{-1} := g$ eindeutig bestimmt. $\\square$",
+        "en": "1. **Existence:** Since $f$ is surjective, every $y \\in N$ has a preimage $x \\in M$ with $f(x) = y$, which is unique by injectivity. Define $g(y) := x$. By construction, $f(g(y)) = y$ for all $y \\in N$. For every $x \\in M$, $f(g(f(x))) = f(x)$, so injectivity yields $g(f(x)) = x$.\n2. **Uniqueness:** If $g' : N \\to M$ also satisfies $g' \\circ f = \\mathrm{id}_M$ and $f \\circ g' = \\mathrm{id}_N$, associativity of composition gives $$g' = g' \\circ \\mathrm{id}_N = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = \\mathrm{id}_M \\circ g = g.$$ Hence $f^{-1} := g$ is unique. $\\square$",
+        "fr": "1. **Existence :** Comme $f$ est surjective et injective, tout $y \\in N$ possède un unique antécédent $x \\in M$ tel que $f(x) = y$. En posant $g(y) := x$, on a $f(g(y)) = y$ pour tout $y \\in N$, et pour tout $x \\in M$, $f(g(f(x))) = f(x)$ entraîne $g(f(x)) = x$ par injectivité.\n2. **Unicité :** Si $g' : N \\to M$ vérifie également $g' \\circ f = \\mathrm{id}_M$ et $f \\circ g' = \\mathrm{id}_N$, alors par associativité $$g' = g' \\circ \\mathrm{id}_N = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = \\mathrm{id}_M \\circ g = g.$$ L’inverse $f^{-1} := g$ est donc unique. $\\square$",
+        "it": "1. **Esistenza:** Poiché $f$ è suriettiva, per ogni $y \\in N$ esiste un $x \\in M$ tale che $f(x) = y$; per l'iniettività, tale $x$ è unico. Definiamo $g(y) := x$. Allora per costruzione vale $f(g(y)) = y$ per ogni $y \\in N$. Per ogni $x \\in M$, da $f(g(f(x))) = f(x)$ e dall'iniettività di $f$ segue subito $g(f(x)) = x$.\n2. **Unicità:** Se $g' : N \\to M$ è un'altra funzione con $g' \\circ f = \\mathrm{id}_M$ e $f \\circ g' = \\mathrm{id}_N$, l'associatività della composizione fornisce $$g' = g' \\circ \\mathrm{id}_N = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = \\mathrm{id}_M \\circ g = g.$$ Pertanto la funzione inversa $f^{-1} := g$ è univocamente determinata. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_7",
+        "axioms": [
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_7` (Unique Two-Sided Inverse of a Bijection):\n    Every bijective function `f : M → N` admits a unique two-sided inverse `g : N → M`\n    satisfying `∀ x, g (f x) = x` and `∀ y, f (g y) = y`. -/\ntheorem ana_ex_1_7 {M N : Type*} (f : M → N) (hf : Function.Bijective f) :\n    ∃ g : N → M,\n      ((∀ x : M, g (f x) = x) ∧ (∀ y : N, f (g y) = y)) ∧\n      ∀ g' : N → M,\n        ((∀ x : M, g' (f x) = x) ∧ (∀ y : N, f (g' y) = y)) → g' = g := by\n  let g : N → M := fun y => Classical.choose (hf.2 y)\n  have hg : ∀ y : N, f (g y) = y := fun y => Classical.choose_spec (hf.2 y)\n  refine ⟨g, ⟨fun x => hf.1 (hg (f x)), hg⟩, ?_⟩\n  rintro g' ⟨hleft, _⟩\n  funext y\n  calc\n    g' y = g' (f (g y)) := by rw [hg y]\n    _ = g y := hleft (g y)",
+        "verifiedAt": "2026-11-25T00:36:18Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_8",
+      "stageId": "ana_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_1_3",
+        "ana_def_1_5",
+        "ana_thm_1_4"
+      ],
+      "title": {
+        "de": "Verkettung von Bijektionen und Umkehrfunktion",
+        "en": "Composition of Bijections and Its Inverse",
+        "fr": "Composition de bijections et bijection réciproque",
+        "it": "Composizione di biiezioni e funzione inversa"
+      },
+      "prompt": {
+        "de": "Seien $f : X \\to Y$ und $g : Y \\to Z$ bijektive Funktionen mit den zweiseitigen Umkehrfunktionen $f^{-1} : Y \\to X$ und $g^{-1} : Z \\to Y$. Beweise in zwei Schritten:\n1. Die Verkettung $g \\circ f : X \\to Z$ ist bijektiv.\n2. Die Funktion $f^{-1} \\circ g^{-1} : Z \\to X$ ist die zweiseitige Umkehrfunktion von $g \\circ f$, d.h. $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$.",
+        "en": "Let $f : X \\to Y$ and $g : Y \\to Z$ be bijective functions with two-sided inverses $f^{-1} : Y \\to X$ and $g^{-1} : Z \\to Y$. Prove in two steps:\n1. The composition $g \\circ f : X \\to Z$ is bijective.\n2. The function $f^{-1} \\circ g^{-1} : Z \\to X$ is the two-sided inverse of $g \\circ f$, i.e. $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$.",
+        "fr": "Soient $f : X \\to Y$ et $g : Y \\to Z$ deux bijections d’inverses bilatères $f^{-1} : Y \\to X$ et $g^{-1} : Z \\to Y$. Montrer en deux étapes :\n1. La composée $g \\circ f : X \\to Z$ est bijective.\n2. La fonction $f^{-1} \\circ g^{-1} : Z \\to X$ est l’inverse bilatère de $g \\circ f$, c’est-à-dire $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$.",
+        "it": "Siano $f : X \\to Y$ e $g : Y \\to Z$ funzioni biiettive con funzioni inverse bilatere $f^{-1} : Y \\to X$ e $g^{-1} : Z \\to Y$. Dimostra in due passi:\n1. La composizione $g \\circ f : X \\to Z$ è biiettiva.\n2. La funzione $f^{-1} \\circ g^{-1} : Z \\to X$ è la funzione inversa bilatera di $g \\circ f$, cioè $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$."
+      },
+      "hints": [
+        {
+          "de": "Zeige für Schritt 1 getrennt Injektivität (starte mit $g(f(x_1)) = g(f(x_2))$ und nutze erst die Injektivität von $g$, dann die von $f$) und Surjektivität (ziehe $z \\in Z$ erst per $g$ nach $Y$, dann per $f$ nach $X$ zurück).",
+          "en": "For step 1, prove injectivity (start from $g(f(x_1)) = g(f(x_2))$ and apply injectivity of $g$, then of $f$) and surjectivity (pull $z \\in Z$ back through $g$ to $Y$, then through $f$ to $X$) separately.",
+          "fr": "Pour l’étape 1, montrez séparément l’injectivité (partez de $g(f(x_1)) = g(f(x_2))$ et utilisez l’injectivité de $g$, puis de $f$) et la surjectivité (trouvez un antécédent dans $Y$ par $g$, puis dans $X$ par $f$).",
+          "it": "Per il passo 1 dimostra separatamente l'iniettività (parti da $g(f(x_1)) = g(f(x_2))$ e usa prima l'iniettività di $g$, poi quella di $f$) e la suriettività (riporta $z \\in Z$ prima in $Y$ tramite $g$, poi in $X$ tramite $f$)."
+        },
+        {
+          "de": "Nutze für Schritt 2 die Assoziativität der Verknüpfung (Satz 1.4): Klammere $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f)$ zu $f^{-1} \\circ (g^{-1} \\circ g) \\circ f$ um, und analog für die andere Reihenfolge.",
+          "en": "For step 2, use associativity of composition (Theorem 1.4): regroup $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f)$ as $f^{-1} \\circ (g^{-1} \\circ g) \\circ f$, and similarly for the reverse order.",
+          "fr": "Pour l’étape 2, utilisez l’associativité de la composition (Théorème 1.4) : regroupez $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f)$ en $f^{-1} \\circ (g^{-1} \\circ g) \\circ f$, et de même dans l’autre sens.",
+          "it": "Per il passo 2 utilizza l'associatività della composizione (Teorema 1.4): riassocia $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f)$ come $f^{-1} \\circ (g^{-1} \\circ g) \\circ f$, e procedi analogamente per l'altro ordine."
+        }
+      ],
+      "solution": {
+        "de": "1. **Bijektivität von $g \\circ f$:**\n   - *Injektivität:* Seien $x_1, x_2 \\in X$ mit $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, also $g(f(x_1)) = g(f(x_2))$. Da $g$ injektiv ist, folgt $f(x_1) = f(x_2)$, und da $f$ injektiv ist, folgt $x_1 = x_2$.\n   - *Surjektivität:* Sei $z \\in Z$ beliebig. Da $g$ surjektiv ist, existiert $y \\in Y$ mit $g(y) = z$. Da $f$ surjektiv ist, existiert $x \\in X$ mit $f(x) = y$. Somit gilt $(g \\circ f)(x) = g(f(x)) = g(y) = z$.\n2. **Zweiseitige Umkehrfunktion $f^{-1} \\circ g^{-1}$:** Mit der Assoziativität der Verkettung gilt für alle $x \\in X$ $$(f^{-1} \\circ g^{-1})((g \\circ f)(x)) = f^{-1}(g^{-1}(g(f(x)))) = f^{-1}(f(x)) = x,$$ also $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f) = \\mathrm{id}_X$. Ebenso gilt für alle $z \\in Z$ $$(g \\circ f)((f^{-1} \\circ g^{-1})(z)) = g(f(f^{-1}(g^{-1}(z)))) = g(g^{-1}(z)) = z,$$ also $(g \\circ f) \\circ (f^{-1} \\circ g^{-1}) = \\mathrm{id}_Z$. Wegen der Eindeutigkeit der Umkehrfunktion folgt $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$. $\\square$",
+        "en": "1. **Bijectivity of $g \\circ f$:**\n   - *Injectivity:* Let $x_1, x_2 \\in X$ satisfy $g(f(x_1)) = g(f(x_2))$. Injectivity of $g$ yields $f(x_1) = f(x_2)$, and injectivity of $f$ yields $x_1 = x_2$.\n   - *Surjectivity:* Given $z \\in Z$, surjectivity of $g$ gives $y \\in Y$ with $g(y) = z$, and surjectivity of $f$ gives $x \\in X$ with $f(x) = y$. Hence $(g \\circ f)(x) = g(y) = z$.\n2. **Two-sided inverse $f^{-1} \\circ g^{-1}$:** By associativity of composition, for every $x \\in X$, $$(f^{-1} \\circ g^{-1})((g \\circ f)(x)) = f^{-1}(g^{-1}(g(f(x)))) = f^{-1}(f(x)) = x,$$ so $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f) = \\mathrm{id}_X$. Likewise, for every $z \\in Z$, $$(g \\circ f)((f^{-1} \\circ g^{-1})(z)) = g(f(f^{-1}(g^{-1}(z)))) = g(g^{-1}(z)) = z,$$ so $(g \\circ f) \\circ (f^{-1} \\circ g^{-1}) = \\mathrm{id}_Z$. By uniqueness of the inverse, $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$. $\\square$",
+        "fr": "1. **Bijectivité de $g \\circ f$ :**\n   - *Injectivité :* Si $g(f(x_1)) = g(f(x_2))$, l’injectivité de $g$ donne $f(x_1) = f(x_2)$, puis celle de $f$ donne $x_1 = x_2$.\n   - *Surjectivité :* Pour tout $z \\in Z$, il existe $y \\in Y$ tel que $g(y) = z$ (surjectivité de $g$), puis $x \\in X$ tel que $f(x) = y$ (surjectivité de $f$), d’où $(g \\circ f)(x) = z$.\n2. **Inverse bilatère $f^{-1} \\circ g^{-1}$ :** Par associativité de la composition, pour tout $x \\in X$, $$(f^{-1} \\circ g^{-1})((g \\circ f)(x)) = f^{-1}(g^{-1}(g(f(x)))) = f^{-1}(f(x)) = x,$$ donc $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f) = \\mathrm{id}_X$. De même, pour tout $z \\in Z$, $$(g \\circ f)((f^{-1} \\circ g^{-1})(z)) = g(f(f^{-1}(g^{-1}(z)))) = g(g^{-1}(z)) = z,$$ donc $(g \\circ f) \\circ (f^{-1} \\circ g^{-1}) = \\mathrm{id}_Z$. Par unicité de l’inverse, $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$. $\\square$",
+        "it": "1. **Biiettività di $g \\circ f$:**\n   - *Iniettività:* Siano $x_1, x_2 \\in X$ tali che $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, ossia $g(f(x_1)) = g(f(x_2))$. Poiché $g$ è iniettiva, segue $f(x_1) = f(x_2)$, e poiché $f$ è iniettiva, segue $x_1 = x_2$.\n   - *Suriettività:* Sia $z \\in Z$ arbitrario. Poiché $g$ è suriettiva, esiste $y \\in Y$ tale che $g(y) = z$. Poiché $f$ è suriettiva, esiste $x \\in X$ tale che $f(x) = y$. Pertanto vale $(g \\circ f)(x) = g(f(x)) = g(y) = z$.\n2. **Funzione inversa bilatera $f^{-1} \\circ g^{-1}$:** Per l'associatività della composizione, per ogni $x \\in X$ vale $$(f^{-1} \\circ g^{-1})((g \\circ f)(x)) = f^{-1}(g^{-1}(g(f(x)))) = f^{-1}(f(x)) = x,$$ cioè $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f) = \\mathrm{id}_X$. Analogamente, per ogni $z \\in Z$ vale $$(g \\circ f)((f^{-1} \\circ g^{-1})(z)) = g(f(f^{-1}(g^{-1}(z)))) = g(g^{-1}(z)) = z,$$ cioè $(g \\circ f) \\circ (f^{-1} \\circ g^{-1}) = \\mathrm{id}_Z$. Per l'unicità della funzione inversa segue $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_8",
+        "axioms": [
+          "propext"
+        ],
+        "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_8` (Composition of Bijections and Its Inverse):\n    If `f : X → Y` and `g : Y → Z` are bijective with two-sided inverses\n    `f_inv : Y → X` and `g_inv : Z → Y`, then `g ∘ f` is bijective and\n    `f_inv ∘ g_inv` is its two-sided inverse. -/\ntheorem ana_ex_1_8 {X Y Z : Type*} (f : X → Y) (g : Y → Z)\n    (f_inv : Y → X) (g_inv : Z → Y)\n    (hf : Function.Bijective f) (hg : Function.Bijective g)\n    (hf_left : ∀ x : X, f_inv (f x) = x) (hf_right : ∀ y : Y, f (f_inv y) = y)\n    (hg_left : ∀ y : Y, g_inv (g y) = y) (hg_right : ∀ z : Z, g (g_inv z) = z) :\n    Function.Bijective (g ∘ f) ∧\n      (∀ x : X, (f_inv ∘ g_inv) ((g ∘ f) x) = x) ∧\n      (∀ z : Z, (g ∘ f) ((f_inv ∘ g_inv) z) = z) := by\n  refine ⟨⟨fun _ _ h => hf.1 (hg.1 h), fun z => ?_⟩, ?_, ?_⟩\n  · obtain ⟨y, hy⟩ := hg.2 z\n    obtain ⟨x, hx⟩ := hf.2 y\n    exact ⟨x, by simp [Function.comp, hx, hy]⟩\n  · intro x\n    calc\n      (f_inv ∘ g_inv) ((g ∘ f) x) = f_inv (g_inv (g (f x))) := rfl\n      _ = f_inv (f x) := by rw [hg_left (f x)]\n      _ = x := hf_left x\n  · intro z\n    calc\n      (g ∘ f) ((f_inv ∘ g_inv) z) = g (f (f_inv (g_inv z))) := rfl\n      _ = g (g_inv z) := by rw [hf_right (g_inv z)]\n      _ = z := hg_right z",
+        "verifiedAt": "2026-11-25T00:53:27Z"
+      }
+    },
+    {
+      "id": "ana_ex_1_9",
+      "stageId": "ana_stage_1",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "ana_def_1_3",
+        "ana_def_1_5"
+      ],
+      "title": {
+        "de": "Bild-Urbild-Adjunktion und Injektivität",
+        "en": "Image–Preimage Adjunction and Injectivity",
+        "fr": "Adjonction image–image réciproque et injectivité",
+        "it": "Aggiunzione immagine-controimmagine e iniettività"
+      },
+      "prompt": {
+        "de": "Sei $f : X \\to Y$ eine beliebige Funktion. Beweise in zwei Schritten:\n1. Für jede Teilmenge $A \\subset X$ gilt stets $A \\subset f^{-1}(f(A))$.\n2. Die Gleichheit $f^{-1}(f(A)) = A$ gilt genau dann für **alle** Teilmengen $A \\subset X$, wenn $f$ injektiv ist.",
+        "en": "Let $f : X \\to Y$ be any function. Prove in two steps:\n1. For every subset $A \\subset X$, we always have $A \\subset f^{-1}(f(A))$.\n2. Equality $f^{-1}(f(A)) = A$ holds for **all** subsets $A \\subset X$ if and only if $f$ is injective.",
+        "fr": "Soit $f : X \\to Y$ une fonction quelconque. Montrer en deux étapes :\n1. Pour toute partie $A \\subset X$, on a toujours $A \\subset f^{-1}(f(A))$.\n2. L’égalité $f^{-1}(f(A)) = A$ a lieu pour **toute** partie $A \\subset X$ si et seulement si $f$ est injective.",
+        "it": "Sia $f : X \\to Y$ una funzione arbitraria. Dimostra in due passi:\n1. Per ogni sottoinsieme $A \\subset X$ vale sempre $A \\subset f^{-1}(f(A))$.\n2. L'uguaglianza $f^{-1}(f(A)) = A$ vale per **tutti** i sottoinsiemi $A \\subset X$ se e solo se $f$ è iniettiva."
+      },
+      "hints": [
+        {
+          "de": "Für Schritt 1 übersetze $x \\in f^{-1}(f(A))$ direkt über die Definition des Urbilds: $f(x) \\in f(A)$.",
+          "en": "For step 1, unfold $x \\in f^{-1}(f(A))$ directly via the definition of preimage: $f(x) \\in f(A)$.",
+          "fr": "Pour l’étape 1, traduisez directement $x \\in f^{-1}(f(A))$ par $f(x) \\in f(A)$.",
+          "it": "Per il passo 1 traduci $x \\in f^{-1}(f(A))$ direttamente tramite la definizione di controimmagine: $f(x) \\in f(A)$."
+        },
+        {
+          "de": "Für Schritt 2 ($\\Rightarrow$) wende die vorausgesetzte Gleichheit auf eine einelementige Menge $A = \\{x_1\\}$ an. Für ($\\Leftarrow$) zeige nur noch die umgekehrte Inklusion $f^{-1}(f(A)) \\subset A$.",
+          "en": "For step 2 ($\\Rightarrow$), test the assumed equality on a singleton $A = \\{x_1\\}$. For ($\\Leftarrow$), it remains only to prove the reverse inclusion $f^{-1}(f(A)) \\subset A$.",
+          "fr": "Pour l’étape 2 ($\\Rightarrow$), appliquez l’égalité supposée à un singleton $A = \\{x_1\\}$. Pour ($\\Leftarrow$), il suffit de montrer l’inclusion réciproque $f^{-1}(f(A)) \\subset A$.",
+          "it": "Per il passo 2 ($\\Rightarrow$) applica l'uguaglianza supposta a un singoletto $A = \\{x_1\\}$. Per ($\\Leftarrow$) dimostra soltanto l'inclusione inversa $f^{-1}(f(A)) \\subset A$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Stets gültige Inklusion $A \\subset f^{-1}(f(A))$:** Sei $x \\in A$. Nach Definition des Bildes gilt $f(x) \\in f(A)$, und nach Definition des Urbilds bedeutet dies genau $x \\in f^{-1}(f(A))$.\n2. **Äquivalenz zur Injektivität:**\n   - *($\\Rightarrow$):* Gelte $f^{-1}(f(A)) = A$ für alle $A \\subset X$. Seien $x_1, x_2 \\in X$ mit $f(x_1) = f(x_2)$. Setze $A := \\{x_1\\}$. Dann ist $f(x_2) = f(x_1) \\in f(\\{x_1\\})$, also $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, woraus $x_2 = x_1$ folgt. Somit ist $f$ injektiv.\n   - *($\\Leftarrow$):* Sei $f$ injektiv und $A \\subset X$ beliebig. Nach Schritt 1 genügt es, $f^{-1}(f(A)) \\subset A$ zu zeigen. Ist $x \\in f^{-1}(f(A))$, so gilt $f(x) \\in f(A)$, also existiert ein $a \\in A$ mit $f(a) = f(x)$. Aus der Injektivität von $f$ folgt $x = a \\in A$. Damit gilt $f^{-1}(f(A)) = A$. $\\square$",
+        "en": "1. **Universal inclusion $A \\subset f^{-1}(f(A))$:** Let $x \\in A$. By definition of image, $f(x) \\in f(A)$, which by definition of preimage means precisely $x \\in f^{-1}(f(A))$.\n2. **Equivalence with injectivity:**\n   - *($\\Rightarrow$):* Assume $f^{-1}(f(A)) = A$ for all $A \\subset X$, and let $x_1, x_2 \\in X$ satisfy $f(x_1) = f(x_2)$. Taking $A := \\{x_1\\}$, we have $f(x_2) = f(x_1) \\in f(\\{x_1\\})$, so $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, hence $x_2 = x_1$. Thus $f$ is injective.\n   - *($\\Leftarrow$):* Assume $f$ is injective and let $A \\subset X$. By step 1 it suffices to show $f^{-1}(f(A)) \\subset A$. If $x \\in f^{-1}(f(A))$, then $f(x) \\in f(A)$, so there exists $a \\in A$ with $f(a) = f(x)$. Injectivity gives $x = a \\in A$, proving $f^{-1}(f(A)) = A$. $\\square$",
+        "fr": "1. **Inclusion universelle $A \\subset f^{-1}(f(A))$ :** Soit $x \\in A$. Par définition de l’image directe, $f(x) \\in f(A)$, ce qui équivaut par définition de l’image réciproque à $x \\in f^{-1}(f(A))$.\n2. **Équivalence avec l’injectivité :**\n   - *($\\Rightarrow$) :* Supposons $f^{-1}(f(A)) = A$ pour toute partie $A \\subset X$, et soient $x_1, x_2 \\in X$ tels que $f(x_1) = f(x_2)$. Pour $A := \\{x_1\\}$, on a $f(x_2) = f(x_1) \\in f(\\{x_1\\})$, donc $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, d’où $x_2 = x_1$. Ainsi $f$ est injective.\n   - *($\\Leftarrow$) :* Supposons $f$ injective et soit $A \\subset X$. D’après l’étape 1, il suffit de montrer $f^{-1}(f(A)) \\subset A$. Si $x \\in f^{-1}(f(A))$, alors $f(x) \\in f(A)$, donc il existe $a \\in A$ tel que $f(a) = f(x)$. Par injectivité, $x = a \\in A$, d’où $f^{-1}(f(A)) = A$. $\\square$",
+        "it": "1. **Inclusione sempre valida $A \\subset f^{-1}(f(A))$:** Sia $x \\in A$. Per definizione di immagine vale $f(x) \\in f(A)$, e per definizione di controimmagine ciò significa esattamente $x \\in f^{-1}(f(A))$.\n2. **Equivalenza con l'iniettività:**\n   - *($\\Rightarrow$):* Supponiamo che $f^{-1}(f(A)) = A$ per ogni $A \\subset X$. Siano $x_1, x_2 \\in X$ tali che $f(x_1) = f(x_2)$. Poniamo $A := \\{x_1\\}$. Allora $f(x_2) = f(x_1) \\in f(\\{x_1\\})$, quindi $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, da cui segue $x_2 = x_1$. Pertanto $f$ è iniettiva.\n   - *($\\Leftarrow$):* Sia $f$ iniettiva e sia $A \\subset X$ arbitrario. Per il passo 1 è sufficiente dimostrare $f^{-1}(f(A)) \\subset A$. Se $x \\in f^{-1}(f(A))$, allora $f(x) \\in f(A)$, quindi esiste un $a \\in A$ tale che $f(a) = f(x)$. Dall'iniettività di $f$ segue $x = a \\in A$. Vale dunque $f^{-1}(f(A)) = A$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_1_9",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Analysis 1 Exercise `ana_ex_1_9` (Image-Preimage Adjunction and Injectivity):\n    For any function `f : X → Y`, every subset `A ⊆ X` satisfies `A ⊆ f ⁻¹' (f '' A)`,\n    and equality `f ⁻¹' (f '' A) = A` holds for all `A ⊆ X` if and only if `f` is injective. -/\ntheorem ana_ex_1_9 {X Y : Type*} (f : X → Y) :\n    (∀ A : Set X, A ⊆ f ⁻¹' (f '' A)) ∧\n    ((∀ A : Set X, f ⁻¹' (f '' A) = A) ↔ Function.Injective f) := by\n  have hsub : ∀ A : Set X, A ⊆ f ⁻¹' (f '' A) := fun _ x hx => ⟨x, hx, rfl⟩\n  refine ⟨hsub, ?_, ?_⟩\n  · intro heq x₁ x₂ hfx\n    have hx₂ : x₂ ∈ f ⁻¹' (f '' ({x₁} : Set X)) := ⟨x₁, rfl, hfx⟩\n    rw [heq {x₁}] at hx₂\n    exact hx₂.symm\n  · intro hinj A\n    apply Set.Subset.antisymm _ (hsub A)\n    rintro x ⟨a, ha, hfa⟩\n    rwa [← hinj hfa]",
+        "verifiedAt": "2026-11-25T00:53:37Z"
+      }
+    },
+    {
+      "id": "ana_gp_1_1",
+      "stageId": "ana_stage_1",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_1_5",
+        "ana_def_1_3",
+        "ana_thm_1_4"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $g \\circ f$ injektiv $\\implies f$ injektiv",
+        "en": "Guided Proof: $g \\circ f$ Injective $\\implies f$ Injective",
+        "fr": "Preuve guidée : $g \\circ f$ injective $\\implies f$ injective",
+        "it": "Dimostrazione guidata: $g \\circ f$ iniettiva $\\implies f$ iniettiva"
+      },
+      "prompt": {
+        "de": "Seien $f : A \\to B$ und $g : B \\to C$ Abbildungen mit $g \\circ f$ injektiv. Beweise schrittweise, dass $f$ injektiv ist.",
+        "en": "Let $f : A \\to B$ and $g : B \\to C$ be maps such that $g \\circ f$ is injective. Prove step by step that $f$ is injective.",
+        "fr": "Soient $f : A \\to B$ et $g : B \\to C$ telles que $g \\circ f$ soit injective. Démontrez étape par étape que $f$ est injective.",
+        "it": "Siano $f : A \\to B$ e $g : B \\to C$ applicazioni tali che $g \\circ f$ è iniettiva. Dimostra passo dopo passo che $f$ è iniettiva."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die Definition, die wir für $f$ und $g \\circ f$ entfalten müssen.",
+            "en": "Select the definition we need to unfold for both $f$ and $g \\circ f$.",
+            "fr": "Sélectionnez la définition à déplier pour $f$ et $g \\circ f$.",
+            "it": "Scegli la definizione che dobbiamo esplicitare per $f$ e $g \\circ f$."
+          },
+          "poolCardIds": [
+            "ana_def_1_5",
+            "ana_def_1_7",
+            "ana_def_1_12",
+            "ana_thm_1_1"
+          ],
+          "requiredCardIds": [
+            "ana_def_1_5"
+          ],
+          "wrongFeedback": {
+            "de": "Wir müssen die Definition von Injektivität (und Verknüpfung) entfalten.",
+            "en": "We need to unfold the definition of injectivity.",
+            "fr": "Il faut déplier la définition d'injectivité.",
+            "it": "Dobbiamo esplicitare la definizione di iniettività (e di composizione)."
+          },
+          "canonicalProofLine": {
+            "de": "Nutze die Definition der Injektivität für $f$ und $g \\circ f$.",
+            "en": "Use the definition of injectivity for $f$ and $g \\circ f$.",
+            "fr": "Utilisons la définition de l'injectivité pour $f$ et $g \\circ f$.",
+            "it": "Utilizza la definizione di iniettività per $f$ e $g \\circ f$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Entfalte das Beweisziel und wende $g$ auf beide Seiten an.",
+            "en": "Unfold the proof target and apply $g$ to both sides.",
+            "fr": "Dépliez l'objectif et appliquez $g$ aux deux membres.",
+            "it": "Esplicita la tesi da dimostrare e applica $g$ a entrambi i membri."
+          },
+          "template": {
+            "de": "Seien $x_1, x_2 \\in A$ mit {{b1}}. Wende $g$ an, um {{b2}} zu erhalten.",
+            "en": "Let $x_1, x_2 \\in A$ with {{b1}}. Apply $g$ to obtain {{b2}}.",
+            "fr": "Soient $x_1, x_2 \\in A$ avec {{b1}}. Appliquons $g$ pour obtenir {{b2}}.",
+            "it": "Siano $x_1, x_2 \\in A$ tali che {{b1}}. Applica $g$ per ottenere {{b2}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_fx"
+              ],
+              "wrongFeedback": {
+                "de": "Um Injektivität von $f$ zu zeigen, starten wir mit $f(x_1) = f(x_2)$.",
+                "en": "To prove $f$ is injective, start by assuming $f(x_1) = f(x_2)$.",
+                "fr": "Pour prouver que $f$ est injective, supposons $f(x_1) = f(x_2)$.",
+                "it": "Per dimostrare l'iniettività di $f$, partiamo da $f(x_1) = f(x_2)$."
+              }
+            },
+            {
+              "id": "b2",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_gfx"
+              ],
+              "wrongFeedback": {
+                "de": "Anwenden von $g$ auf $f(x_1) = f(x_2)$ liefert $(g \\circ f)(x_1) = (g \\circ f)(x_2)$.",
+                "en": "Applying $g$ to $f(x_1) = f(x_2)$ gives $(g \\circ f)(x_1) = (g \\circ f)(x_2)$.",
+                "fr": "Appliquer $g$ à $f(x_1) = f(x_2)$ donne $(g \\circ f)(x_1) = (g \\circ f)(x_2)$.",
+                "it": "Applicando $g$ a $f(x_1) = f(x_2)$ si ottiene $(g \\circ f)(x_1) = (g \\circ f)(x_2)$."
+              }
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_fx",
+              "label": {
+                "de": "$f(x_1) = f(x_2)$",
+                "en": "$f(x_1) = f(x_2)$",
+                "fr": "$f(x_1) = f(x_2)$",
+                "it": "$f(x_1) = f(x_2)$"
+              }
+            },
+            {
+              "id": "t_gfx",
+              "label": {
+                "de": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$",
+                "en": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$",
+                "fr": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$",
+                "it": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$"
+              }
+            },
+            {
+              "id": "t_x",
+              "label": {
+                "de": "$x_1 = x_2$",
+                "en": "$x_1 = x_2$",
+                "fr": "$x_1 = x_2$",
+                "it": "$x_1 = x_2$"
+              }
+            },
+            {
+              "id": "t_g",
+              "label": {
+                "de": "$g(y_1) = g(y_2)$",
+                "en": "$g(y_1) = g(y_2)$",
+                "fr": "$g(y_1) = g(y_2)$",
+                "it": "$g(y_1) = g(y_2)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Seien $x_1, x_2 \\in A$ mit $f(x_1) = f(x_2)$. Dann folgt $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$.",
+            "en": "Let $x_1, x_2 \\in A$ satisfy $f(x_1) = f(x_2)$. Then $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$.",
+            "fr": "Soient $x_1, x_2 \\in A$ tels que $f(x_1) = f(x_2)$. Alors $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$.",
+            "it": "Siano $x_1, x_2 \\in A$ tali che $f(x_1) = f(x_2)$. Allora segue $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie schliessen wir den Beweis ab?",
+            "en": "How do we conclude the proof?",
+            "fr": "Comment conclure la démonstration ?",
+            "it": "Come concludiamo la dimostrazione?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Da $g \\circ f$ injektiv ist, folgt $x_1 = x_2$; also ist $f$ injektiv.",
+                "en": "Since $g \\circ f$ is injective, $x_1 = x_2$; hence $f$ is injective.",
+                "fr": "Comme $g \\circ f$ est injective, $x_1 = x_2$ ; donc $f$ est injective.",
+                "it": "Poiché $g \\circ f$ è iniettiva, segue $x_1 = x_2$; dunque $f$ è iniettiva."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Da $g$ injektiv ist, können wir $g$ kürzen und erhalten $x_1 = x_2$.",
+                "en": "Since $g$ is injective, we cancel $g$ to get $x_1 = x_2$.",
+                "fr": "Comme $g$ est injective, on simplifie $g$ pour obtenir $x_1 = x_2$.",
+                "it": "Poiché $g$ è iniettiva, possiamo semplificare $g$ e ottenere $x_1 = x_2$."
+              },
+              "feedback": {
+                "de": "Achtung: $g$ muss gar nicht injektiv sein! Nur $g \\circ f$ ist als injektiv vorausgesetzt.",
+                "en": "Careful: $g$ need not be injective! Only $g \\circ f$ is assumed injective.",
+                "fr": "Attention : $g$ n'est pas supposée injective, seulement $g \\circ f$.",
+                "it": "Attenzione: $g$ non deve affatto essere iniettiva! Solo $g \\circ f$ è supposta iniettiva."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Da $g \\circ f$ surjektiv ist, existiert ein Urbild $x_1 = x_2$.",
+                "en": "Since $g \\circ f$ is surjective, there exists a preimage $x_1 = x_2$.",
+                "fr": "Comme $g \\circ f$ est surjective, il existe un antécédent $x_1 = x_2$.",
+                "it": "Poiché $g \\circ f$ è suriettiva, esiste una controimmagine $x_1 = x_2$."
+              },
+              "feedback": {
+                "de": "Surjektivität ist hier weder vorausgesetzt noch nötig.",
+                "en": "Surjectivity is neither assumed nor needed here.",
+                "fr": "La surjectivité n'est ni supposée ni nécessaire ici.",
+                "it": "La suriettività qui non è né supposta né necessaria."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Wegen der Injektivität von $g \\circ f$ folgt $x_1 = x_2$. Somit ist $f$ injektiv.",
+            "en": "By injectivity of $g \\circ f$, we get $x_1 = x_2$. Hence $f$ is injective.",
+            "fr": "Par injectivité de $g \\circ f$, on obtient $x_1 = x_2$. Ainsi $f$ est injective.",
+            "it": "Per l'iniettività di $g \\circ f$ segue $x_1 = x_2$. Pertanto $f$ è iniettiva."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Starte mit zwei beliebigen Punkten $x_1, x_2 \\in A$ mit $f(x_1) = f(x_2)$.",
+          "en": "Start with arbitrary $x_1, x_2 \\in A$ satisfying $f(x_1) = f(x_2)$.",
+          "fr": "Commencez avec $x_1, x_2 \\in A$ vérifiant $f(x_1) = f(x_2)$.",
+          "it": "Parti da due punti arbitrari $x_1, x_2 \\in A$ tali che $f(x_1) = f(x_2)$."
+        }
+      ],
+      "solution": {
+        "de": "Aus $f(x_1) = f(x_2)$ folgt $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, und wegen der Injektivität von $g \\circ f$ sofort $x_1 = x_2$.",
+        "en": "From $f(x_1) = f(x_2)$ we get $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, and injectivity of $g \\circ f$ yields $x_1 = x_2$.",
+        "fr": "De $f(x_1) = f(x_2)$ on tire $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, puis $x_1 = x_2$ par injectivité de $g \\circ f$.",
+        "it": "Da $f(x_1) = f(x_2)$ segue $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, e per l'iniettività di $g \\circ f$ segue immediatamente $x_1 = x_2$."
+      }
+    },
+    {
+      "id": "ana_gp_1_2",
+      "stageId": "ana_stage_1",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_1_3",
+        "ana_def_1_5"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $f^{-1}(f(A)) = A$ für alle $A \\iff f$ injektiv",
+        "en": "Guided Proof: $f^{-1}(f(A)) = A$ for All $A \\iff f$ Injective",
+        "fr": "Preuve guidée : $f^{-1}(f(A)) = A$ pour tout $A \\iff f$ injective",
+        "it": "Dimostrazione guidata: $f^{-1}(f(A)) = A$ per ogni $A \\iff f$ iniettiva"
+      },
+      "prompt": {
+        "de": "Sei $f : M \\to N$. Zeige schrittweise: $A \\subset f^{-1}(f(A))$ gilt stets, und Gleichheit gilt für alle $A \\subset M$ genau dann, wenn $f$ injektiv ist.",
+        "en": "Let $f : M \\to N$. Prove step by step that $A \\subset f^{-1}(f(A))$ always holds, and equality holds for all $A \\subset M$ if and only if $f$ is injective.",
+        "fr": "Soit $f : M \\to N$. Démontrez étape par étape que $A \\subset f^{-1}(f(A))$ est toujours vrai, avec égalité pour tout $A \\subset M$ ssi $f$ est injective.",
+        "it": "Sia $f : M \\to N$. Dimostra passo dopo passo: $A \\subset f^{-1}(f(A))$ vale sempre, e l'uguaglianza vale per ogni $A \\subset M$ se e solo se $f$ è iniettiva."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden grundlegenden Definitionen für diesen Äquivalenzbeweis.",
+            "en": "Select the two core definitions needed for this equivalence proof.",
+            "fr": "Sélectionnez les deux définitions fondamentales pour cette équivalence.",
+            "it": "Seleziona le due definizioni fondamentali per questa dimostrazione di equivalenza."
+          },
+          "poolCardIds": [
+            "ana_def_1_3",
+            "ana_def_1_5",
+            "ana_def_1_8",
+            "ana_def_1_10"
+          ],
+          "requiredCardIds": [
+            "ana_def_1_3",
+            "ana_def_1_5"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze die Definitionen von Bild/Urbild und Injektivität.",
+            "en": "Use the definitions of image/preimage and injectivity.",
+            "fr": "Utilisons les définitions d'image, d'image réciproque et d'injectivité.",
+            "it": "Usa le definizioni di immagine/controimmagine e di iniettività."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Entfalte, was $x \\in f^{-1}(f(A))$ bedeutet.",
+            "en": "Unfold what $x \\in f^{-1}(f(A))$ means.",
+            "fr": "Dépliez la signification de $x \\in f^{-1}(f(A))$.",
+            "it": "Esplicita cosa significa $x \\in f^{-1}(f(A))$."
+          },
+          "template": {
+            "de": "$x \\in f^{-1}(f(A)) \\iff$ {{b1}} $\\iff \\exists a \\in A :$ {{b2}}.",
+            "en": "$x \\in f^{-1}(f(A)) \\iff$ {{b1}} $\\iff \\exists a \\in A :$ {{b2}}.",
+            "fr": "$x \\in f^{-1}(f(A)) \\iff$ {{b1}} $\\iff \\exists a \\in A :$ {{b2}}.",
+            "it": "$x \\in f^{-1}(f(A)) \\iff$ {{b1}} $\\iff \\exists a \\in A :$ {{b2}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_in_img"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_eq"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_in_img",
+              "label": {
+                "de": "$f(x) \\in f(A)$",
+                "en": "$f(x) \\in f(A)$",
+                "fr": "$f(x) \\in f(A)$",
+                "it": "$f(x) \\in f(A)$"
+              }
+            },
+            {
+              "id": "t_eq",
+              "label": {
+                "de": "$f(x) = f(a)$",
+                "en": "$f(x) = f(a)$",
+                "fr": "$f(x) = f(a)$",
+                "it": "$f(x) = f(a)$"
+              }
+            },
+            {
+              "id": "t_xa",
+              "label": {
+                "de": "$x = a$",
+                "en": "$x = a$",
+                "fr": "$x = a$",
+                "it": "$x = a$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es gilt $x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Für $x \\in A$ wähle $a = x$, also stets $A \\subset f^{-1}(f(A))$.",
+            "en": "$x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Choosing $a = x$ gives $A \\subset f^{-1}(f(A))$ always.",
+            "fr": "$x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Le choix $a = x$ donne toujours $A \\subset f^{-1}(f(A))$.",
+            "it": "Vale $x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Per $x \\in A$ si sceglie $a = x$, quindi vale sempre $A \\subset f^{-1}(f(A))$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "adapt_step",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Beweise nun selbst die Rückrichtung ($\\Leftarrow$): Ist $f$ injektiv und $x \\in f^{-1}(f(A))$, warum folgt $x \\in A$?",
+            "en": "Now prove the reverse direction ($\\Leftarrow$) yourself: if $f$ is injective and $x \\in f^{-1}(f(A))$, why does $x \\in A$ follow?",
+            "fr": "Démontrez maintenant le sens ($\\Leftarrow$) : si $f$ est injective et $x \\in f^{-1}(f(A))$, pourquoi a-t-on $x \\in A$ ?",
+            "it": "Dimostra ora autonomamente l'implicazione inversa ($\\Leftarrow$): se $f$ è iniettiva e $x \\in f^{-1}(f(A))$, perché segue $x \\in A$?"
+          },
+          "checklist": [
+            {
+              "de": "Du entfaltest $x \\in f^{-1}(f(A))$ zu $\\exists a \\in A$ mit $f(x) = f(a)$.",
+              "en": "You unfold $x \\in f^{-1}(f(A))$ to $\\exists a \\in A$ with $f(x) = f(a)$.",
+              "fr": "Vous dépliez $x \\in f^{-1}(f(A))$ en $\\exists a \\in A$ tel que $f(x) = f(a)$.",
+              "it": "Espliciti $x \\in f^{-1}(f(A))$ come $\\exists a \\in A$ tale che $f(x) = f(a)$."
+            },
+            {
+              "de": "Du wendest die Injektivität von $f$ an, um $x = a \\in A$ zu folgern.",
+              "en": "You apply injectivity of $f$ to deduce $x = a \\in A$.",
+              "fr": "Vous appliquez l'injectivité de $f$ pour déduire $x = a \\in A$.",
+              "it": "Applichi l'iniettività di $f$ per dedurre $x = a \\in A$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "($\\Leftarrow$) Sei $f$ injektiv und $x \\in f^{-1}(f(A))$. Dann gibt es $a \\in A$ mit $f(x) = f(a)$; Injektivität liefert $x = a \\in A$.",
+            "en": "($\\Leftarrow$) Assume $f$ is injective and $x \\in f^{-1}(f(A))$. Then $f(x) = f(a)$ for some $a \\in A$; injectivity gives $x = a \\in A$.",
+            "fr": "($\\Leftarrow$) Si $f$ est injective et $x \\in f^{-1}(f(A))$, il existe $a \\in A$ avec $f(x) = f(a)$, d'où $x = a \\in A$.",
+            "it": "($\\Leftarrow$) Sia $f$ iniettiva e $x \\in f^{-1}(f(A))$. Allora esiste $a \\in A$ tale che $f(x) = f(a)$; per l'iniettività si ottiene $x = a \\in A$."
+          }
+        },
+        {
+          "id": "s4",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Welche Wahl von $A \\subset M$ beweist die Hinrichtung ($\\Rightarrow$)?",
+            "en": "Which choice of $A \\subset M$ proves the forward direction ($\\Rightarrow$)?",
+            "fr": "Quel choix de $A \\subset M$ prouve le sens direct ($\\Rightarrow$) ?",
+            "it": "Quale scelta di $A \\subset M$ dimostra l'implicazione diretta ($\\Rightarrow$)?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Für $f(x_1) = f(x_2)$ wähle $A = \\{x_1\\}$: dann ist $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, also $x_2 = x_1$.",
+                "en": "Given $f(x_1) = f(x_2)$, pick $A = \\{x_1\\}$: then $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, so $x_2 = x_1$.",
+                "fr": "Pour $f(x_1) = f(x_2)$, prenons $A = \\{x_1\\}$ : alors $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, donc $x_2 = x_1$.",
+                "it": "Per $f(x_1) = f(x_2)$ scegli $A = \\{x_1\\}$: allora $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, quindi $x_2 = x_1$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Wähle $A = M$: dann folgt $M = f^{-1}(f(M))$, also ist $f$ injektiv.",
+                "en": "Pick $A = M$: then $M = f^{-1}(f(M))$, so $f$ is injective.",
+                "fr": "Prenons $A = M$ : on obtient $M = f^{-1}(f(M))$, donc $f$ est injective.",
+                "it": "Scegli $A = M$: allora segue $M = f^{-1}(f(M))$, quindi $f$ è iniettiva."
+              },
+              "feedback": {
+                "de": "$f^{-1}(f(M)) = M$ gilt für *jede* Funktion $f$, auch nicht-injektive!",
+                "en": "$f^{-1}(f(M)) = M$ holds for *every* function $f$, even non-injective ones!",
+                "fr": "$f^{-1}(f(M)) = M$ est vrai pour *toute* fonction $f$ !",
+                "it": "$f^{-1}(f(M)) = M$ vale per *ogni* funzione $f$, anche non iniettiva!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "($\\Rightarrow$) Für $f(x_1) = f(x_2)$ wähle $A = \\{x_1\\}$. Dann ist $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, also $x_1 = x_2$.",
+            "en": "($\\Rightarrow$) If $f(x_1) = f(x_2)$, take $A = \\{x_1\\}$. Then $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, so $x_1 = x_2$.",
+            "fr": "($\\Rightarrow$) Si $f(x_1) = f(x_2)$, posons $A = \\{x_1\\}$. Alors $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, d'où $x_1 = x_2$.",
+            "it": "($\\Rightarrow$) Per $f(x_1) = f(x_2)$ si sceglie $A = \\{x_1\\}$. Allora $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, quindi $x_1 = x_2$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Für ($\\Rightarrow$) teste die Gleichheit an einer einelementigen Menge $A = \\{x_1\\}$.",
+          "en": "For ($\\Rightarrow$), test the equality on a singleton set $A = \\{x_1\\}$.",
+          "fr": "Pour ($\\Rightarrow$), testez l'égalité sur le singleton $A = \\{x_1\\}$.",
+          "it": "Per ($\\Rightarrow$) verifica l'uguaglianza su un insieme singoletto $A = \\{x_1\\}$."
+        }
+      ],
+      "solution": {
+        "de": "Aus der Definition folgt stets $A \\subset f^{-1}(f(A))$. Ist $f$ injektiv, liefert $f(x) = f(a)$ sofort $x = a \\in A$. Umgekehrt ergibt $A = \\{x_1\\}$ aus $f(x_1) = f(x_2)$ direkt $x_2 \\in \\{x_1\\}$, also $x_1 = x_2$.",
+        "en": "$A \\subset f^{-1}(f(A))$ always holds. If $f$ is injective, $f(x) = f(a)$ gives $x = a \\in A$. Conversely, taking $A = \\{x_1\\}$ when $f(x_1) = f(x_2)$ forces $x_2 \\in \\{x_1\\}$, so $x_1 = x_2$.",
+        "fr": "$A \\subset f^{-1}(f(A))$ est toujours vrai. Si $f$ est injective, $f(x)=f(a) \\implies x=a\\in A$. Réciproquement, $A=\\{x_1\\}$ implique $x_2 \\in \\{x_1\\}$, donc $x_1=x_2$.",
+        "it": "Dalla definizione segue sempre $A \\subset f^{-1}(f(A))$. Se $f$ è iniettiva, da $f(x) = f(a)$ segue immediatamente $x = a \\in A$. Viceversa, scegliendo $A = \\{x_1\\}$, da $f(x_1) = f(x_2)$ segue direttamente $x_2 \\in \\{x_1\\}$, quindi $x_1 = x_2$."
+      }
+    },
+    {
+      "id": "ana_gp_1_3",
+      "stageId": "ana_stage_1",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "ana_def_1_3",
+        "ana_def_1_5"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $f(f^{-1}(B)) = B$ für alle $B \\iff f$ surjektiv",
+        "en": "Guided proof: $f(f^{-1}(B)) = B$ for all $B \\iff f$ is surjective",
+        "fr": "Preuve guidée : $f(f^{-1}(B)) = B$ pour tout $B \\iff f$ est surjective",
+        "it": "Dimostrazione guidata: $f(f^{-1}(B)) = B$ per ogni $B \\iff f$ suriettiva"
+      },
+      "prompt": {
+        "de": "Sei $f : M \\to N$. Zeige schrittweise: $f(f^{-1}(B)) \\subseteq B$ gilt immer, und Gleichheit gilt für alle $B \\subseteq N$ genau dann, wenn $f$ surjektiv ist.",
+        "en": "Let $f : M \\to N$. Show step by step that $f(f^{-1}(B)) \\subseteq B$ always holds, and that equality holds for all $B \\subseteq N$ if and only if $f$ is surjective.",
+        "fr": "Soit $f : M \\to N$. Montrez étape par étape : $f(f^{-1}(B)) \\subseteq B$ est toujours vérifiée, et l'égalité a lieu pour tout $B \\subseteq N$ si et seulement si $f$ est surjective.",
+        "it": "Sia $f : M \\to N$. Dimostra passo dopo passo: $f(f^{-1}(B)) \\subseteq B$ vale sempre, e l'uguaglianza vale per ogni $B \\subseteq N$ se e solo se $f$ è suriettiva."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Definitionen, die für diese Charakterisierung nötig sind.",
+            "en": "Select the two definitions needed for this characterization.",
+            "fr": "Sélectionnez les deux définitions nécessaires pour cette caractérisation.",
+            "it": "Seleziona le due definizioni necessarie per questa caratterizzazione."
+          },
+          "poolCardIds": [
+            "ana_def_1_3",
+            "ana_def_1_5",
+            "ana_def_1_7",
+            "ana_def_1_11"
+          ],
+          "requiredCardIds": [
+            "ana_def_1_3",
+            "ana_def_1_5"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir nutzen die Definitionen von Bild/Urbild sowie Surjektivität.",
+            "en": "We use the definitions of image/preimage as well as surjectivity.",
+            "fr": "Nous utilisons les définitions d'image/image réciproque ainsi que celle de surjectivité.",
+            "it": "Usiamo le definizioni di immagine/controimmagine e di suriettività."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Zeige zunächst $f(f^{-1}(B)) \\subseteq B$: Sei $y \\in f(f^{-1}(B))$. Entfalte die Definition.",
+            "en": "First show $f(f^{-1}(B)) \\subseteq B$: Let $y \\in f(f^{-1}(B))$. Unfold the definition.",
+            "fr": "Montrez d'abord $f(f^{-1}(B)) \\subseteq B$ : soit $y \\in f(f^{-1}(B))$. Développez la définition.",
+            "it": "Dimostra dapprima $f(f^{-1}(B)) \\subseteq B$: sia $y \\in f(f^{-1}(B))$. Esplicita la definizione."
+          },
+          "template": {
+            "de": "Dann existiert $x \\in$ {{b1}} mit $f(x) = y$. Nach Definition des Urbilds bedeutet dies $f(x) \\in$ {{b2}}, also $y \\in B$.",
+            "en": "Then there exists $x \\in$ {{b1}} such that $f(x) = y$. By definition of the preimage, this means $f(x) \\in$ {{b2}}, hence $y \\in B$.",
+            "fr": "Alors il existe $x \\in$ {{b1}} tel que $f(x) = y$. Par définition de l'image réciproque, cela signifie $f(x) \\in$ {{b2}}, donc $y \\in B$.",
+            "it": "Allora esiste $x \\in$ {{b1}} tale che $f(x) = y$. Per definizione di controimmagine ciò significa $f(x) \\in$ {{b2}}, quindi $y \\in B$."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$f^{-1}(B)$",
+                "en": "$f^{-1}(B)$",
+                "fr": "$f^{-1}(B)$",
+                "it": "$f^{-1}(B)$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$B$",
+                "en": "$B$",
+                "fr": "$B$",
+                "it": "$B$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$f(B)$",
+                "en": "$f(B)$",
+                "fr": "$f(B)$",
+                "it": "$f(B)$"
+              }
+            },
+            {
+              "id": "t4",
+              "label": {
+                "de": "$M \\setminus B$",
+                "en": "$M \\setminus B$",
+                "fr": "$M \\setminus B$",
+                "it": "$M \\setminus B$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Ist $y \\in f(f^{-1}(B))$, so gibt es $x \\in f^{-1}(B)$ mit $y = f(x) \\in B$; also $f(f^{-1}(B)) \\subseteq B$.",
+            "en": "If $y \\in f(f^{-1}(B))$, then there exists $x \\in f^{-1}(B)$ with $y = f(x) \\in B$; hence $f(f^{-1}(B)) \\subseteq B$.",
+            "fr": "Si $y \\in f(f^{-1}(B))$, alors il existe $x \\in f^{-1}(B)$ tel que $y = f(x) \\in B$ ; donc $f(f^{-1}(B)) \\subseteq B$.",
+            "it": "Se $y \\in f(f^{-1}(B))$, allora esiste $x \\in f^{-1}(B)$ tale che $y = f(x) \\in B$; quindi $f(f^{-1}(B)) \\subseteq B$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Wie folgert man aus $f(f^{-1}(B)) = B$ für alle $B \\subseteq N$, dass $f$ surjektiv ist?",
+            "en": "How do we deduce from $f(f^{-1}(B)) = B$ for all $B \\subseteq N$ that $f$ is surjective?",
+            "fr": "Comment déduit-on de $f(f^{-1}(B)) = B$ pour tout $B \\subseteq N$ que $f$ est surjective ?",
+            "it": "Come si deduce da $f(f^{-1}(B)) = B$ per ogni $B \\subseteq N$ che $f$ è suriettiva?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Setze $B = N$: dann liefert $f(f^{-1}(N)) = f(M) = N$ direkt die Surjektivität.",
+                "en": "Set $B = N$: then $f(f^{-1}(N)) = f(M) = N$ directly yields surjectivity.",
+                "fr": "Posez $B = N$ : alors $f(f^{-1}(N)) = f(M) = N$ donne directement la surjectivité.",
+                "it": "Poni $B = N$: allora $f(f^{-1}(N)) = f(M) = N$ fornisce direttamente la suriettività."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Setze $B = \\emptyset$: dann folgt $f(\\emptyset) = \\emptyset$.",
+                "en": "Set $B = \\emptyset$: then it follows that $f(\\emptyset) = \\emptyset$.",
+                "fr": "Posez $B = \\emptyset$ : on obtient alors $f(\\emptyset) = \\emptyset$.",
+                "it": "Si ponga $B = \\emptyset$: allora segue $f(\\emptyset) = \\emptyset$."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Setze $B = M$: dann folgt $f(M) = M$.",
+                "en": "Set $B = M$: then it follows that $f(M) = M$.",
+                "fr": "Posez $B = M$ : on obtient alors $f(M) = M$.",
+                "it": "Si ponga $B = M$: allora segue $f(M) = M$."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Für $B = N$ folgt $f(M) = f(f^{-1}(N)) = N$, also ist $f$ surjektiv. Umgekehrt liefert Surjektivität zu jedem $y \\in B$ ein $x \\in M$ mit $f(x)=y$, also $x \\in f^{-1}(B)$ und $y \\in f(f^{-1}(B))$.",
+            "en": "For $B = N$, it follows that $f(M) = f(f^{-1}(N)) = N$, so $f$ is surjective. Conversely, surjectivity yields for every $y \\in B$ an $x \\in M$ with $f(x)=y$, hence $x \\in f^{-1}(B)$ and $y \\in f(f^{-1}(B))$.",
+            "fr": "Pour $B = N$, on obtient $f(M) = f(f^{-1}(N)) = N$, donc $f$ est surjective. Réciproquement, la surjectivité fournit pour tout $y \\in B$ un $x \\in M$ tel que $f(x)=y$, donc $x \\in f^{-1}(B)$ et $y \\in f(f^{-1}(B))$.",
+            "it": "Per $B = N$ segue $f(M) = f(f^{-1}(N)) = N$, quindi $f$ è suriettiva. Viceversa, la suriettività garantisce per ogni $y \\in B$ l'esistenza di un $x \\in M$ tale che $f(x)=y$, quindi $x \\in f^{-1}(B)$ e $y \\in f(f^{-1}(B))$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Für die Rückrichtung setze speziell $B = N$ (oder Einermengen $B = \\{y\\}$).",
+          "en": "For the converse direction, specifically set $B = N$ (or singleton sets $B = \\{y\\}$).",
+          "fr": "Pour la réciproque, posez en particulier $B = N$ (ou des singletons $B = \\{y\\}$).",
+          "it": "Per l'implicazione inversa, si ponga in particolare $B = N$ (oppure i singoletti $B = \\{y\\}$)."
+        }
+      ],
+      "solution": {
+        "de": "Stets gilt $f(f^{-1}(B)) \\subseteq B$. Ist $f$ surjektiv, existiert zu jedem $y \\in B$ ein $x \\in M$ mit $f(x) = y$, also $x \\in f^{-1}(B)$ und $y = f(x) \\in f(f^{-1}(B))$. Umgekehrt ergibt $B = N$ sofort $f(M) = N$.",
+        "en": "We always have $f(f^{-1}(B)) \\subseteq B$. If $f$ is surjective, then for every $y \\in B$ there exists $x \\in M$ with $f(x) = y$, hence $x \\in f^{-1}(B)$ and $y = f(x) \\in f(f^{-1}(B))$. Conversely, setting $B = N$ immediately gives $f(M) = N$.",
+        "fr": "On a toujours $f(f^{-1}(B)) \\subseteq B$. Si $f$ est surjective, alors pour tout $y \\in B$ il existe $x \\in M$ tel que $f(x) = y$, donc $x \\in f^{-1}(B)$ et $y = f(x) \\in f(f^{-1}(B))$. Réciproquement, $B = N$ donne immédiatement $f(M) = N$.",
+        "it": "Vale sempre $f(f^{-1}(B)) \\subseteq B$. Se $f$ è suriettiva, per ogni $y \\in B$ esiste un $x \\in M$ tale che $f(x) = y$, quindi $x \\in f^{-1}(B)$ e $y = f(x) \\in f(f^{-1}(B))$. Viceversa, con $B = N$ si ottiene subito $f(M) = N$."
+      }
+    }
+  ]
+}

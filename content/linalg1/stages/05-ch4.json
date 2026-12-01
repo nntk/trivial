@@ -1,0 +1,767 @@
+{
+  "id": "la_stage_4",
+  "key": "Ch. 4",
+  "chapterPrefixes": [
+    "Ch. 4",
+    "App. A"
+  ],
+  "shortTitle": {
+    "de": "Kap. 4 · Eigenwerte",
+    "en": "Ch. 4 · Eigenvalues",
+    "fr": "Ch. 4 · Valeurs propres",
+    "it": "Cap. 4 · Autovalori"
+  },
+  "label": {
+    "de": "Kap. 4: Eigenwerte & Eigenvektoren",
+    "en": "Ch. 4: Eigenvalues & Eigenvectors",
+    "fr": "Ch. 4 : Valeurs & vecteurs propres",
+    "it": "Cap. 4: Autovalori e autovettori"
+  },
+  "cards": [
+    {
+      "id": "la_def_eigen",
+      "chapterRef": "Ch. 4.1",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "f(v) = \\lambda v\\;(v \\ne 0), \\qquad \\operatorname{Eig}(f, \\lambda) := \\ker(\\lambda\\operatorname{id}_V - f)",
+      "text": {
+        "de": {
+          "title": "Eigenwert & Eigenraum $\\operatorname{Eig}(f,\\lambda)$",
+          "shortDesc": "Invariante Richtungen eines Endomorphismus $f \\in \\operatorname{End}_K(V)$.",
+          "intuition": "Eigenvektoren sind die stabilen Achsen einer linearen Transformation: $f$ dreht sie nicht weg, sondern streckt sie lediglich um den Faktor $\\lambda \\in K$."
+        },
+        "en": {
+          "title": "Eigenvalue & Eigenspace $\\operatorname{Eig}(f,\\lambda)$",
+          "shortDesc": "Invariant scaling directions of an endomorphism $f \\in \\operatorname{End}_K(V)$.",
+          "intuition": "Eigenvectors are the invariant axes of a linear operator: $f$ never rotates them off their line, it simply scales them by $\\lambda \\in K$."
+        },
+        "fr": {
+          "title": "Valeur propre et espace propre $\\operatorname{Eig}(f,\\lambda)$",
+          "shortDesc": "Directions invariantes d’un endomorphisme $f \\in \\operatorname{End}_K(V)$.",
+          "intuition": "Les vecteurs propres sont les axes stables d’un endomorphisme : $f$ ne les dévie pas mais les dilate simplement par le scalaire $\\lambda \\in K$."
+        },
+        "it": {
+          "title": "Autovalore e autospazio $\\operatorname{Eig}(f,\\lambda)$",
+          "shortDesc": "Direzioni invarianti di un endomorfismo $f \\in \\operatorname{End}_K(V)$.",
+          "intuition": "Gli autovettori sono gli assi stabili di una trasformazione lineare: $f$ non li ruota via, ma si limita a riscalarli di un fattore $\\lambda \\in K$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Um zu zeigen, dass $\\lambda \\in K$ ein Eigenwert von $f$ ist, finde einen Vektor $v \\in V$ mit $v \\neq 0$ (unbedingt prüfen!) und $f(v) = \\lambda v$.»",
+          "en": "\"To prove $\\lambda \\in K$ is an eigenvalue of $f$, exhibit a NONZERO vector $v \\in V$ ($v \\neq 0$ — always check!) satisfying $f(v) = \\lambda v$.\"",
+          "fr": "« Pour montrer que $\\lambda \\in K$ est valeur propre de $f$, exhibons un vecteur NON NUL $v \\in V$ ($v \\neq 0$ !) tel que $f(v) = \\lambda v$. »",
+          "it": "«Per dimostrare che $\\lambda \\in K$ è autovalore di $f$, esibiamo un vettore NON NULLO $v \\in V$ ($v \\neq 0$!) tale che $f(v) = \\lambda v$.»"
+        },
+        "formalNegationLatex": "\\forall v \\in V:\\; f(v) = \\lambda v \\implies v = 0 \\quad\\text{(d.h. } \\ker(f - \\lambda \\operatorname{id}) = \\{0\\}\\text{)}",
+        "negationNote": {
+          "de": "Der Nullvektor erfüllt $f(0) = \\lambda \\cdot 0$ für JEDES $\\lambda$ — darum ist $v \\neq 0$ entscheidend! Hingegen gehört $0$ immer zum Eigenraum $\\operatorname{Eig}(f, \\lambda)$.",
+          "en": "The zero vector satisfies $f(0) = \\lambda \\cdot 0$ for EVERY $\\lambda$ — that is why $v \\neq 0$ is mandatory for an eigenvector, even though $0 \\in \\operatorname{Eig}(f, \\lambda)$.",
+          "fr": "Le vecteur nul vérifie $f(0) = \\lambda \\cdot 0$ pour TOUT $\\lambda$ : c’est pourquoi $v \\neq 0$ est indispensable pour un vecteur propre (bien que $0 \\in \\operatorname{Eig}(f, \\lambda)$).",
+          "it": "Il vettore nullo soddisfa $f(0) = \\lambda \\cdot 0$ per OGNI $\\lambda$: ecco perché $v \\neq 0$ è obbligatorio per un autovettore (anche se $0 \\in \\operatorname{Eig}(f, \\lambda)$)."
+        },
+        "boundaryExample": {
+          "de": "$\\lambda = 0$ darf sehr wohl ein Eigenwert sein: $0$ ist genau dann Eigenwert von $f$, wenn $\\ker(f) \\neq \\{0\\}$ (also $f$ nicht injektiv).",
+          "en": "$\\lambda = 0$ CAN be an eigenvalue: $0$ is an eigenvalue of $f$ iff $\\ker(f) \\neq \\{0\\}$ (i.e., $f$ is non-injective).",
+          "fr": "$\\lambda = 0$ PEUT être valeur propre : $0$ est valeur propre de $f$ ssi $\\ker(f) \\neq \\{0\\}$.",
+          "it": "$\\lambda = 0$ PUÒ essere autovalore: $0$ è autovalore di $f$ sse $\\ker(f) \\neq \\{0\\}$."
+        },
+        "boundaryNonExample": {
+          "de": "Die $90^\\circ$-Drehung $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ hat über $\\mathbb{R}$ KEINE Eigenwerte (über $\\mathbb{C}$ jedoch $\\pm i$).",
+          "en": "The $90^\\circ$ rotation $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ has NO eigenvalues over $\\mathbb{R}$ (though it has $\\pm i$ over $\\mathbb{C}$).",
+          "fr": "La rotation de $90^\\circ$ $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ n’a AUCUNE valeur propre sur $\\mathbb{R}$ (mais $\\pm i$ sur $\\mathbb{C}$).",
+          "it": "La rotazione di $90^\\circ$ $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ non ha NESSUN autovalore su $\\mathbb{R}$ (ma ha $\\pm i$ su $\\mathbb{C}$)."
+        }
+      }
+    },
+    {
+      "id": "la_def_4_1",
+      "chapterRef": "Ch. 4.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "P_f(T) := \\det(T\\operatorname{id}_V - f), \\quad P_A(T) := \\det(TE_n - A), \\quad \\operatorname{tr}(A) := \\sum_{i=1}^n a_{ii}",
+      "text": {
+        "de": {
+          "title": "Charakteristisches Polynom & Spur",
+          "shortDesc": "Normiertes Polynom $P_A = \\det(TE_n - A)$ vom Grad $n$ und die Spur $\\operatorname{tr}(A)$ als Diagonalsumme.",
+          "intuition": "Das charakteristische Polynom $P_A$ ist ähnlichkeitsinvariant und bündelt die wichtigsten Invarianten einer Matrix: Der Koeffizient von $T^{n-1}$ ist $-\\operatorname{tr}(A)$ und der konstante Term ist $(-1)^n \\det(A)$."
+        },
+        "en": {
+          "title": "Characteristic Polynomial & Trace",
+          "shortDesc": "Monic polynomial $P_A = \\det(TE_n - A)$ of degree $n$ and the trace $\\operatorname{tr}(A)$ as the sum of diagonal entries.",
+          "intuition": "The characteristic polynomial $P_A$ is invariant under similarity and encapsulates the most important invariants of a matrix: the coefficient of $T^{n-1}$ is $-\\operatorname{tr}(A)$ and the constant term is $(-1)^n \\det(A)$."
+        },
+        "fr": {
+          "title": "Polynôme caractéristique & trace",
+          "shortDesc": "Polynôme unitaire $P_A = \\det(TE_n - A)$ de degré $n$ et trace $\\operatorname{tr}(A)$ définie comme la somme des coefficients diagonaux.",
+          "intuition": "Le polynôme caractéristique $P_A$ est invariant par similitude et regroupe les principaux invariants d'une matrice : le coefficient de $T^{n-1}$ est $-\\operatorname{tr}(A)$ et le terme constant est $(-1)^n \\det(A)$."
+        },
+        "it": {
+          "title": "Polinomio caratteristico e traccia",
+          "shortDesc": "Polinomio monico $P_A = \\det(TE_n - A)$ di grado $n$ e traccia $\\operatorname{tr}(A)$ come somma degli elementi diagonali.",
+          "intuition": "Il polinomio caratteristico $P_A$ è invariante per similitudine e raccoglie gli invarianti principali di una matrice: il coefficiente di $T^{n-1}$ è $-\\operatorname{tr}(A)$ e il termine noto è $(-1)^n \\det(A)$."
+        }
+      }
+    },
+    {
+      "id": "la_def_4_2",
+      "chapterRef": "Ch. 4.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "C(P) := \\begin{pmatrix} 0 & \\cdots & 0 & -a_0 \\\\ 1 & \\ddots & 0 & -a_1 \\\\ \\vdots & \\ddots & \\ddots & \\vdots \\\\ 0 & \\cdots & 1 & -a_{n-1} \\end{pmatrix}, \\qquad P_{C(P)}(T) = P(T)",
+      "text": {
+        "de": {
+          "title": "Begleitmatrix eines normierten Polynoms",
+          "shortDesc": "Die zu $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$ gehörige $n\\times n$-Matrix $C(P)$ mit $P_{C(P)} = P$.",
+          "intuition": "Die Begleitmatrix realisiert jedes normierte Polynom als charakteristisches Polynom einer konkreten Matrix: Sie verschiebt die Basisvektoren $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ und schliesst den Zyklus durch die Koeffizienten von $P$."
+        },
+        "en": {
+          "title": "Companion Matrix of a Monic Polynomial",
+          "shortDesc": "The $n\\times n$ matrix $C(P)$ associated with $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$, satisfying $P_{C(P)} = P$.",
+          "intuition": "The companion matrix realizes every monic polynomial as the characteristic polynomial of a concrete matrix: it shifts the basis vectors $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ and closes the cycle using the coefficients of $P$."
+        },
+        "fr": {
+          "title": "Matrice compagnon d'un polynôme unitaire",
+          "shortDesc": "La matrice $n\\times n$ $C(P)$ associée à $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$, vérifiant $P_{C(P)} = P$.",
+          "intuition": "La matrice compagnon réalise tout polynôme unitaire comme polynôme caractéristique d'une matrice concrète : elle décale les vecteurs de base $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ et referme le cycle à l'aide des coefficients de $P$."
+        },
+        "it": {
+          "title": "Matrice compagna di un polinomio monico",
+          "shortDesc": "La matrice $n\\times n$ $C(P)$ associata a $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$ con $P_{C(P)} = P$.",
+          "intuition": "La matrice compagna realizza ogni polinomio monico come polinomio caratteristico di una matrice concreta: trasla i vettori della base $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ e chiude il ciclo tramite i coefficienti di $P$."
+        }
+      }
+    },
+    {
+      "id": "la_def_4_3",
+      "chapterRef": "Ch. 4.2",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "m_{\\mathrm{geom}}(\\lambda) := \\dim(\\operatorname{Eig}(f,\\lambda)), \\quad m_{\\mathrm{alg}}(\\lambda) := \\max\\{k : (T-\\lambda)^k \\mid P_f\\}, \\quad A^m = 0",
+      "text": {
+        "de": {
+          "title": "Vielfachheiten, einfacher Eigenwert & Nilpotenz",
+          "shortDesc": "Geometrische und algebraische Vielfachheit eines Eigenwerts, einfache Eigenwerte ($m_{\\mathrm{alg}} = 1$) sowie nilpotente Matrizen ($A^m = 0$).",
+          "intuition": "Die algebraische Vielfachheit zählt, wie oft $(T-\\lambda)$ in $P_f$ vorkommt, während die geometrische die Grösse des Eigenraums misst. Nilpotente Matrizen verschwinden nach endlich vielen Potenzen."
+        },
+        "en": {
+          "title": "Multiplicities, Simple Eigenvalue & Nilpotency",
+          "shortDesc": "Geometric and algebraic multiplicity of an eigenvalue, simple eigenvalues ($m_{\\mathrm{alg}} = 1$), and nilpotent matrices ($A^m = 0$).",
+          "intuition": "The algebraic multiplicity counts how many times $(T-\\lambda)$ appears in $P_f$, whereas the geometric multiplicity measures the dimension of the eigenspace. Nilpotent matrices vanish after finitely many powers."
+        },
+        "fr": {
+          "title": "Multiplicités, valeur propre simple & nilpotence",
+          "shortDesc": "Multiplicité géométrique et multiplicité algébrique d'une valeur propre, valeurs propres simples ($m_{\\mathrm{alg}} = 1$) et matrices nilpotentes ($A^m = 0$).",
+          "intuition": "La multiplicité algébrique compte combien de fois $(T-\\lambda)$ apparaît dans $P_f$, tandis que la multiplicité géométrique mesure la taille de l'espace propre. Les matrices nilpotentes s'annulent au bout d'un nombre fini de puissances."
+        },
+        "it": {
+          "title": "Molteplicità, autovalore semplice e nilpotenza",
+          "shortDesc": "Molteplicità geometrica e algebrica di un autovalore, autovalori semplici ($m_{\\mathrm{alg}} = 1$) e matrici nilpotenti ($A^m = 0$).",
+          "intuition": "La molteplicità algebrica conta quante volte $(T-\\lambda)$ compare in $P_f$, mentre quella geometrica misura la dimensione dell'autospazio. Le matrici nilpotenti si annullano dopo un numero finito di potenze."
+        }
+      }
+    },
+    {
+      "id": "la_def_4_4",
+      "chapterRef": "Ch. 4.3",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\operatorname{ev}_A\\colon R[T] \\to R[A],\\; P \\mapsto P(A), \\qquad \\mu_A \\in K[T]\\text{ normiert min. Grades mit } \\mu_A(A) = 0",
+      "text": {
+        "de": {
+          "title": "Auswertungshomomorphismus & Minimalpolynom $\\mu_A$",
+          "shortDesc": "Ringhomomorphismus $P \\mapsto P(A)$ und das eindeutig bestimmte normierte Polynom kleinsten Grades mit $\\mu_A(A) = 0$.",
+          "intuition": "Der Auswertungshomomorphismus ersetzt die Variable $T$ durch die Matrix $A$ (und $1$ durch $E_n$). Sein Kern in $K[T]$ wird vom Minimalpolynom $\\mu_A$ erzeugt."
+        },
+        "en": {
+          "title": "Evaluation Homomorphism & Minimal Polynomial $\\mu_A$",
+          "shortDesc": "Ring homomorphism $P \\mapsto P(A)$ and the unique monic polynomial of smallest degree such that $\\mu_A(A) = 0$.",
+          "intuition": "The evaluation homomorphism substitutes the matrix $A$ for the variable $T$ (and $E_n$ for $1$). Its kernel in $K[T]$ is generated by the minimal polynomial $\\mu_A$."
+        },
+        "fr": {
+          "title": "Morphisme d'évaluation & polynôme minimal $\\mu_A$",
+          "shortDesc": "Morphisme d'anneaux $P \\mapsto P(A)$ et l'unique polynôme unitaire de degré minimal tel que $\\mu_A(A) = 0$.",
+          "intuition": "Le morphisme d'évaluation substitue la matrice $A$ à l'indéterminée $T$ (et $E_n$ à $1$). Son noyau dans $K[T]$ est engendré par le polynôme minimal $\\mu_A$."
+        },
+        "it": {
+          "title": "Omomorfismo di valutazione e polinomio minimo $\\mu_A$",
+          "shortDesc": "Omomorfismo di anelli $P \\mapsto P(A)$ e l'unico polinomio monico di grado minimo tale che $\\mu_A(A) = 0$.",
+          "intuition": "L'omomorfismo di valutazione sostituisce la variabile $T$ con la matrice $A$ (e $1$ con $E_n$). Il suo nucleo in $K[T]$ è generato dal polinomio minimo $\\mu_A$."
+        }
+      }
+    },
+    {
+      "id": "la_def_4_5",
+      "chapterRef": "Ch. 4.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "\\operatorname{Sym}_n(\\mathbb{C}) := \\{A \\in \\mathrm{M}_n(\\mathbb{C}) : A^t = A\\}, \\qquad \\operatorname{Herm}(n) := \\{A \\in \\mathrm{M}_n(\\mathbb{C}) : \\overline{A}^t = A\\}",
+      "text": {
+        "de": {
+          "title": "Symmetrische & Hermitesche Matrizen",
+          "shortDesc": "Der $\\mathbb{C}$-Vektorraum $\\operatorname{Sym}_n(\\mathbb{C})$ und der $\\mathbb{R}$-Vektorraum $\\operatorname{Herm}(n)$ der selbstadjungierten Matrizen.",
+          "intuition": "Jede komplexe Matrix lässt sich in einen Hermiteschen und einen schief-Hermiteschen Anteil zerlegen; $\\operatorname{Herm}(n)$ hat reelle Dimension $n^2$ und spielt im Derksen-Beweis eine zentrale Rolle."
+        },
+        "en": {
+          "title": "Symmetric & Hermitian Matrices",
+          "shortDesc": "The $\\mathbb{C}$-vector space $\\operatorname{Sym}_n(\\mathbb{C})$ and the $\\mathbb{R}$-vector space $\\operatorname{Herm}(n)$ of self-adjoint matrices.",
+          "intuition": "Every complex matrix decomposes into a Hermitian and a skew-Hermitian part; $\\operatorname{Herm}(n)$ has real dimension $n^2$ and plays a central role in Derksen's proof."
+        },
+        "fr": {
+          "title": "Matrices symétriques & hermitiennes",
+          "shortDesc": "Le $\\mathbb{C}$-espace vectoriel $\\operatorname{Sym}_n(\\mathbb{C})$ et le $\\mathbb{R}$-espace vectoriel $\\operatorname{Herm}(n)$ des matrices autoadjointes.",
+          "intuition": "Toute matrice complexe se décompose en une partie hermitienne et une partie antihermitienne ; $\\operatorname{Herm}(n)$ est de dimension réelle $n^2$ et joue un rôle central dans la démonstration de Derksen."
+        },
+        "it": {
+          "title": "Matrici simmetriche ed hermitiane",
+          "shortDesc": "Il $\\mathbb{C}$-spazio vettoriale $\\operatorname{Sym}_n(\\mathbb{C})$ e l'$\\mathbb{R}$-spazio vettoriale $\\operatorname{Herm}(n)$ delle matrici autoaggiunte.",
+          "intuition": "Ogni matrice complessa si scompone in una parte hermitiana e una parte antihermitiana; $\\operatorname{Herm}(n)$ ha dimensione reale $n^2$ e svolge un ruolo centrale nella dimostrazione di Derksen."
+        }
+      }
+    },
+    {
+      "id": "la_def_4_6",
+      "chapterRef": "Ch. 4.4",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "K\\text{ algebraisch abgeschlossen} \\iff \\forall P \\in K[T]\\;(\\deg(P) \\ge 1)\\;\\exists \\lambda \\in K : P(\\lambda) = 0",
+      "text": {
+        "de": {
+          "title": "Algebraisch abgeschlossener Körper",
+          "shortDesc": "Ein Körper $K$, in dem jedes nicht-konstante Polynom $P \\in K[T]$ eine Nullstelle besitzt.",
+          "intuition": "In einem algebraisch abgeschlossenen Körper wie $\\mathbb{C}$ zerfällt jedes Polynom vollständig in Linearfaktoren, sodass keine Matrix an fehlenden Nullstellen von $P_A$ scheitert."
+        },
+        "en": {
+          "title": "Algebraically Closed Field",
+          "shortDesc": "A field $K$ in which every non-constant polynomial $P \\in K[T]$ has a root.",
+          "intuition": "Over an algebraically closed field such as $\\mathbb{C}$, every polynomial splits completely into linear factors, so no matrix fails due to missing roots of $P_A$."
+        },
+        "fr": {
+          "title": "Corps algébriquement clos",
+          "shortDesc": "Un corps $K$ dans lequel tout polynôme non constant $P \\in K[T]$ possède une racine.",
+          "intuition": "Dans un corps algébriquement clos comme $\\mathbb{C}$, tout polynôme se décompose complètement en facteurs linéaires, de sorte qu'aucune matrice ne fait défaut par manque de racines de $P_A$."
+        },
+        "it": {
+          "title": "Campo algebricamente chiuso",
+          "shortDesc": "Un campo $K$ in cui ogni polinomio non costante $P \\in K[T]$ possiede una radice.",
+          "intuition": "In un campo algebricamente chiuso come $\\mathbb{C}$ ogni polinomio si fattorizza completamente in fattori lineari, cosicché nessuna matrice fallisce per mancanza di radici di $P_A$."
+        }
+      }
+    },
+    {
+      "id": "la_def_4_7",
+      "chapterRef": "App. A",
+      "category": "axiom",
+      "isStarter": true,
+      "formulaLatex": "P \\in \\mathbb{Z}[T],\\; \\gcd(p,q)=1,\\; P\\Bigl(\\frac{p}{q}\\Bigr)=0 \\implies p\\mid a_0,\\; q\\mid a_n; \\qquad L_i(T) := \\prod_{j \\ne i} \\frac{T - x_j}{x_i - x_j}",
+      "text": {
+        "de": {
+          "title": "Rationaler Nullstellentest, Lemma von Gauss & Lagrange-Interpolation",
+          "shortDesc": "Werkzeuge aus Anhang A: rationale Nullstellen ganzzahliger Polynome, Faktorisierung in $\\mathbb{Z}[T]$ vs. $\\mathbb{Q}[T]$ und Polynominterpolation.",
+          "intuition": "Der rationale Nullstellentest schränkt mögliche Brüche $p/q$ endlich ein, das Lemma von Gauss überträgt Irreduzibilität zwischen $\\mathbb{Z}[T]$ und $\\mathbb{Q}[T]$, und Lagrange-Polynome rekonstruieren $P$ aus $n+1$ Stützstellen."
+        },
+        "en": {
+          "title": "Rational Root Test, Gauss's Lemma & Lagrange Interpolation",
+          "shortDesc": "Tools from Appendix A: rational roots of integer polynomials, factorization in $\\mathbb{Z}[T]$ vs. $\\mathbb{Q}[T]$, and polynomial interpolation.",
+          "intuition": "The rational root test narrows possible fractions $p/q$ down to finitely many candidates, Gauss's lemma transfers irreducibility between $\\mathbb{Z}[T]$ and $\\mathbb{Q}[T]$, and Lagrange polynomials reconstruct $P$ from $n+1$ interpolation points."
+        },
+        "fr": {
+          "title": "Test des racines rationnelles, lemme de Gauss & interpolation de Lagrange",
+          "shortDesc": "Outils de l'annexe A : racines rationnelles des polynômes à coefficients entiers, factorisation dans $\\mathbb{Z}[T]$ vs $\\mathbb{Q}[T]$ et interpolation polynomiale.",
+          "intuition": "Le test des racines rationnelles restreint les fractions $p/q$ possibles à un ensemble fini, le lemme de Gauss transfère l'irréductibilité entre $\\mathbb{Z}[T]$ et $\\mathbb{Q}[T]$, et les polynômes de Lagrange reconstruisent $P$ à partir de $n+1$ points d'interpolation."
+        },
+        "it": {
+          "title": "Criterio delle radici razionali, lemma di Gauss e interpolazione di Lagrange",
+          "shortDesc": "Strumenti dall'Appendice A: radici razionali di polinomi a coefficienti interi, fattorizzazione in $\\mathbb{Z}[T]$ vs. $\\mathbb{Q}[T]$ e interpolazione polinomiale.",
+          "intuition": "Il criterio delle radici razionali riduce a un insieme finito le possibili frazioni $p/q$, il lemma di Gauss trasferisce l'irriducibilità tra $\\mathbb{Z}[T]$ e $\\mathbb{Q}[T]$, e i polinomi di Lagrange ricostruiscono $P$ a partire da $n+1$ nodi."
+        }
+      }
+    },
+    {
+      "id": "la_thm_diag_eig",
+      "chapterRef": "Ch. 4.1, Prop. 4.1",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f\\text{ diagonalisierbar} \\iff V = \\sum_{\\lambda} \\operatorname{Eig}(f, \\lambda) \\iff V = \\bigoplus_{\\lambda} \\operatorname{Eig}(f, \\lambda)",
+      "text": {
+        "de": {
+          "title": "Eigenraum-Diagonalisierbarkeit",
+          "shortDesc": "Eigenvektoren zu verschiedenen Eigenwerten sind linear unabhängig; Eigenvektorbasis g.d.w. $V = \\bigoplus_\\lambda \\operatorname{Eig}(f,\\lambda)$ (Prop. 4.1).",
+          "intuition": "Wendet man $f^j$ auf $\\sum v_i = 0$ an, entsteht ein Vandermonde-System in den paarweise verschiedenen $\\lambda_i$: Daher sind verschiedene Eigenräume automatisch direkt summiert."
+        },
+        "en": {
+          "title": "Eigenspace Diagonalizability Criterion",
+          "shortDesc": "Eigenvectors for distinct eigenvalues are independent; diagonalizable iff $V = \\bigoplus_\\lambda \\operatorname{Eig}(f,\\lambda)$ (Prop. 4.1).",
+          "intuition": "Applying $f^j$ to $\\sum v_i = 0$ builds a Vandermonde system in the distinct $\\lambda_i$, forcing every $v_i = 0$—so distinct eigenspaces automatically form a direct sum."
+        },
+        "fr": {
+          "title": "Critère de diagonalisabilité par espaces propres",
+          "shortDesc": "Des vecteurs propres de valeurs propres distinctes sont libres ; somme directe des espaces propres (Prop. 4.1).",
+          "intuition": "En appliquant $f^j$ à $\\sum v_i = 0$, un système de Vandermonde en les $\\lambda_i$ distincts impose $v_i = 0$ : les espaces propres distincts sont automatiquement en somme directe."
+        },
+        "it": {
+          "title": "Diagonalizzabilità tramite autospazi",
+          "shortDesc": "Autovettori relativi ad autovalori distinti sono linearmente indipendenti; base di autovettori sse $V = \\bigoplus_\\lambda \\operatorname{Eig}(f,\\lambda)$ (Prop. 4.1).",
+          "intuition": "Applicando $f^j$ a $\\sum v_i = 0$ si ottiene un sistema di Vandermonde nei $\\lambda_i$ a due a due distinti: per questo motivo autospazi distinti sono automaticamente in somma diretta."
+        }
+      }
+    },
+    {
+      "id": "la_thm_charpoly",
+      "chapterRef": "Ch. 4.2, Prop. 4.2",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\lambda \\in K\\text{ Eigenwert von } f \\iff P_f(\\lambda) = \\det(\\lambda E_n - A) = 0",
+      "text": {
+        "de": {
+          "title": "Eigenwerte als Nullstellen von $P_f$",
+          "shortDesc": "Die Eigenwerte von $f$ bzw. $A$ sind genau die Nullstellen des charakteristischen Polynoms $P_f$ bzw. $P_A$ (Prop. 4.2).",
+          "intuition": "Ein Skalar $\\lambda$ ist genau dann Eigenwert, wenn $\\lambda\\operatorname{id}_V - f$ einen nichttrivialen Kern hat, also nicht invertierbar ist — und das misst exakt $\\det(\\lambda E_n - A) = 0$."
+        },
+        "en": {
+          "title": "Eigenvalues as Roots of $P_f$",
+          "shortDesc": "The eigenvalues of $f$ (or $A$) are precisely the roots of the characteristic polynomial $P_f$ (or $P_A$) (Prop. 4.2).",
+          "intuition": "A scalar $\\lambda$ is an eigenvalue iff $\\lambda\\operatorname{id}_V - f$ has a nontrivial kernel, i.e., fails to be invertible, which is detected exactly by $\\det(\\lambda E_n - A) = 0$."
+        },
+        "fr": {
+          "title": "Valeurs propres comme racines de $P_f$",
+          "shortDesc": "Les valeurs propres de $f$ (ou $A$) sont exactement les racines du polynôme caractéristique $P_f$ (ou $P_A$) (Prop. 4.2).",
+          "intuition": "Un scalaire $\\lambda$ est valeur propre ssi $\\lambda\\operatorname{id}_V - f$ a un noyau non trivial, donc n’est pas inversible, ce que teste exactement $\\det(\\lambda E_n - A) = 0$."
+        },
+        "it": {
+          "title": "Autovalori come radici di $P_f$",
+          "shortDesc": "Gli autovalori di $f$ risp. $A$ sono esattamente le radici del polinomio caratteristico $P_f$ risp. $P_A$ (Prop. 4.2).",
+          "intuition": "Uno scalare $\\lambda$ è autovalore se e solo se $\\lambda\\operatorname{id}_V - f$ ha nucleo non banale, cioè non è invertibile — e ciò è espresso esattamente da $\\det(\\lambda E_n - A) = 0$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_4_3",
+      "chapterRef": "Ch. 4.2, Prop. 4.3",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "1 \\le \\dim(\\operatorname{Eig}(f,\\lambda)) \\le m_{\\mathrm{alg}}(\\lambda)",
+      "text": {
+        "de": {
+          "title": "Geometrische vs. algebraische Vielfachheit",
+          "shortDesc": "Für jeden Eigenwert $\\lambda$ ist die geometrische Vielfachheit höchstens gleich der algebraischen Vielfachheit (Prop. 4.3).",
+          "intuition": "Ergänzt man eine Basis von $\\operatorname{Eig}(f,\\lambda)$ der Grösse $k$ zu einer Basis von $V$, erhält man eine Blockdreiecksmatrix mit $\\lambda E_k$ oben links; damit teilt $(T-\\lambda)^k$ das charakteristische Polynom $P_f$."
+        },
+        "en": {
+          "title": "Geometric vs. Algebraic Multiplicity",
+          "shortDesc": "For every eigenvalue $\\lambda$, the geometric multiplicity is at most the algebraic multiplicity (Prop. 4.3).",
+          "intuition": "Extending a basis of $\\operatorname{Eig}(f,\\lambda)$ of size $k$ to a basis of $V$ yields a block triangular matrix with $\\lambda E_k$ in the upper-left block; hence $(T-\\lambda)^k$ divides the characteristic polynomial $P_f$."
+        },
+        "fr": {
+          "title": "Multiplicité géométrique vs multiplicité algébrique",
+          "shortDesc": "Pour toute valeur propre $\\lambda$, la multiplicité géométrique est inférieure ou égale à la multiplicité algébrique (Prop. 4.3).",
+          "intuition": "En complétant une base de $\\operatorname{Eig}(f,\\lambda)$ de taille $k$ en une base de $V$, on obtient une matrice triangulaire par blocs avec $\\lambda E_k$ en haut à gauche ; ainsi $(T-\\lambda)^k$ divise le polynôme caractéristique $P_f$."
+        },
+        "it": {
+          "title": "Molteplicità geometrica vs. algebrica",
+          "shortDesc": "Per ogni autovalore $\\lambda$, la molteplicità geometrica è minore o uguale alla molteplicità algebrica (Prop. 4.3).",
+          "intuition": "Completando una base di $\\operatorname{Eig}(f,\\lambda)$ di cardinalità $k$ a una base di $V$, si ottiene una matrice triangolare a blocchi con $\\lambda E_k$ in alto a sinistra; pertanto $(T-\\lambda)^k$ divide il polinomio caratteristico $P_f$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_trigonal",
+      "chapterRef": "Ch. 4.2, Prop. 4.4",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "f\\text{ trigonalisierbar über } K \\iff P_f(T) = (T - \\lambda_1)\\cdots(T - \\lambda_n)\\text{ in } K[T]",
+      "text": {
+        "de": {
+          "title": "Trigonalisierbarkeitskriterium",
+          "shortDesc": "$f$ ist trigonalisierbar g.d.w. $P_f$ in $K[T]$ in Linearfaktoren zerfällt (Prop. 4.4).",
+          "intuition": "Per Induktion nach $n = \\dim(V)$: Wähle einen Eigenvektor $v_1$ zu $\\lambda_1$, ergänze zur Basis und erhalte eine Blockmatrix mit kleinerem $(n-1)\\times(n-1)$-Block $B$, auf den die Induktion greift."
+        },
+        "en": {
+          "title": "Triangularizability Criterion",
+          "shortDesc": "$f$ is triangularizable iff $P_f$ splits into linear factors in $K[T]$ (Prop. 4.4).",
+          "intuition": "By induction on $n = \\dim(V)$: pick one eigenvector $v_1$ for $\\lambda_1$, extend to a basis to peel off the first column, and triangularize the remaining $(n-1)\\times(n-1)$ block $B$."
+        },
+        "fr": {
+          "title": "Critère de trigonalisabilité",
+          "shortDesc": "$f$ est trigonalisable ssi $P_f$ est scindé en facteurs linéaires dans $K[T]$ (Prop. 4.4).",
+          "intuition": "Par récurrence sur $n = \\dim(V)$ : on choisit un vecteur propre $v_1$ pour $\\lambda_1$, on le complète en une base pour isoler la première colonne, puis on applique l’hypothèse au bloc $(n-1)\\times(n-1)$."
+        },
+        "it": {
+          "title": "Criterio di triangolarizzabilità",
+          "shortDesc": "$f$ è triangolarizzabile sse $P_f$ si fattorizza in fattori lineari in $K[T]$ (Prop. 4.4).",
+          "intuition": "Per induzione su $n = \\dim(V)$: si sceglie un autovettore $v_1$ relativo a $\\lambda_1$, lo si completa a una base e si ottiene una matrice a blocchi con un blocco $(n-1)\\times(n-1)$ più piccolo $B$, a cui si applica l'ipotesi induttiva."
+        }
+      }
+    },
+    {
+      "id": "la_thm_4_5",
+      "chapterRef": "Ch. 4.2, Prop. 4.5",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "A \\sim U \\text{ (strictly upper triang.)} \\iff P_A(T) = T^n \\iff \\exists m\\ge 1 : A^m = 0 \\iff A^n = 0",
+      "text": {
+        "de": {
+          "title": "Nilpotenz-Charakterisierungen",
+          "shortDesc": "Äquivalenz von Ähnlichkeit zu einer echt oberen Dreiecksmatrix, $P_A = T^n$, $A^m = 0$ und $A^n = 0$ (Prop. 4.5).",
+          "intuition": "Ist $A^m = 0$, so teilt das Minimalpolynom $\\mu_A$ das Polynom $T^m$, sodass jeder irreduzible Faktor von $P_A$ gleich $T$ ist und $P_A(T) = T^n$ zerfällt; Trigonalisierung liefert eine echt obere Dreiecksmatrix, deren $n$-te Potenz bereits null ist."
+        },
+        "en": {
+          "title": "Characterizations of Nilpotency",
+          "shortDesc": "Equivalence of similarity to a strictly upper triangular matrix, $P_A = T^n$, $A^m = 0$, and $A^n = 0$ (Prop. 4.5).",
+          "intuition": "If $A^m = 0$, the minimal polynomial $\\mu_A$ divides $T^m$, so every irreducible factor of $P_A$ is $T$ and $P_A(T) = T^n$ splits into linear factors; triangularization then yields a strictly upper triangular matrix whose $n$-th power is already zero."
+        },
+        "fr": {
+          "title": "Caractérisations de la nilpotence",
+          "shortDesc": "Équivalence entre la similitude à une matrice triangulaire supérieure stricte, $P_A = T^n$, $A^m = 0$ et $A^n = 0$ (Prop. 4.5).",
+          "intuition": "Si $A^m = 0$, le polynôme minimal $\\mu_A$ divise $T^m$, de sorte que tout facteur irréductible de $P_A$ vaut $T$ et $P_A(T) = T^n$ se scinde en facteurs linéaires ; la trigonalisation fournit une matrice triangulaire supérieure stricte dont la $n$-ième puissance est déjà nulle."
+        },
+        "it": {
+          "title": "Caratterizzazioni della nilpotenza",
+          "shortDesc": "Equivalenza tra similitudine a una matrice strettamente triangolare superiore, $P_A = T^n$, $A^m = 0$ e $A^n = 0$ (Prop. 4.5).",
+          "intuition": "Se $A^m = 0$, il polinomio minimo $\\mu_A$ divide $T^m$, quindi ogni fattore irriducibile di $P_A$ è $T$ e $P_A(T) = T^n$ si spezza in fattori lineari; la triangolarizzazione fornisce una matrice strettamente triangolare superiore, la cui potenza $n$-esima è già nulla."
+        }
+      }
+    },
+    {
+      "id": "la_thm_cayley_ham",
+      "chapterRef": "Ch. 4.3, Thm. 4.6",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "P_A(A) = 0 \\qquad (\\forall A \\in \\mathrm{M}_n(R),\\; R\\text{ kommutativer Ring mit Eins})",
+      "text": {
+        "de": {
+          "title": "Satz von Cayley-Hamilton",
+          "shortDesc": "Jede quadratische Matrix $A$ ist Nullstelle ihres eigenen charakteristischen Polynoms (Theorem 4.6).",
+          "intuition": "Genialer Ring-Trick (ohne falsches Einsetzen von $T=A$ in $\\det(TE_n-A)$!): Im kommutativen Ring $R[A]$ wendet man die komplementäre Matrix $\\widetilde{B}^\\#$ auf $\\widetilde{B} = A\\cdot E_n - (a_{ij}E_n)$ an und erhält $P_A(A)e_j = 0$."
+        },
+        "en": {
+          "title": "Cayley-Hamilton Theorem",
+          "shortDesc": "Every square matrix $A$ annihilates its own characteristic polynomial $P_A(A) = 0$ (Theorem 4.6).",
+          "intuition": "No bogus plugging $T=A$ into $\\det(TE_n-A)$! Over the commutative ring $R[A]$, applying the adjugate $\\widetilde{B}^\\#$ to $\\widetilde{B}$ yields $P_A(A)e_j = 0$ cleanly for every basis vector $e_j$."
+        },
+        "fr": {
+          "title": "Théorème de Cayley-Hamilton",
+          "shortDesc": "Toute matrice carrée $A$ annule son propre polynôme caractéristique $P_A(A) = 0$ (Théorème 4.6).",
+          "intuition": "Sans substitution illégale $T=A$ dans le déterminant ! Dans l’anneau commutatif $R[A]$, la comatrice $\\widetilde{B}^\\#$ appliquée à $\\widetilde{B}$ donne rigoureusement $P_A(A)e_j = 0$."
+        },
+        "it": {
+          "title": "Teorema di Cayley-Hamilton",
+          "shortDesc": "Ogni matrice quadrata $A$ è radice del proprio polinomio caratteristico (Teorema 4.6).",
+          "intuition": "Ingegnoso trucco negli anelli (senza l'errata sostituzione di $T=A$ in $\\det(TE_n-A)$!): nell'anello commutativo $R[A]$ si applica la matrice complementare $\\widetilde{B}^\\#$ a $\\widetilde{B} = A\\cdot E_n - (a_{ij}E_n)$ ottenendo $P_A(A)e_j = 0$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_minpoly_diag",
+      "chapterRef": "Ch. 4.3, Prop. 4.7",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "A\\text{ diagonalisierbar} \\iff \\mu_A = \\prod_{i=1}^k (T - \\lambda_i)\\;(\\lambda_i\\text{ verschieden}) \\iff A\\text{ trigonalisierbar und } m_{\\mathrm{geom}} = m_{\\mathrm{alg}}",
+      "text": {
+        "de": {
+          "title": "Minimalpolynom $\\mu_A$ & Diagonalisierbarkeit",
+          "shortDesc": "$A$ ist diagonalisierbar g.d.w. $\\mu_A$ in einfache Linearfaktoren zerfällt g.d.w. $A$ trigonalisierbar mit $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ ist (Prop. 4.7).",
+          "intuition": "Cayley-Hamilton sichert die Existenz von $\\mu_A$ ($\\mu_A \\mid P_A$), und der euklidische Algorithmus in $K[T]$ dessen Eindeutigkeit. Einfache Linearfaktoren erzwingen $\\dim(\\operatorname{Eig}(A,\\lambda_i)) = m_{\\mathrm{alg}}(\\lambda_i)$."
+        },
+        "en": {
+          "title": "Minimal Polynomial $\\mu_A$ & Diagonalizability",
+          "shortDesc": "$A$ is diagonalizable iff $\\mu_A$ splits into distinct linear factors without multiplicity iff $A$ is triangularizable with $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ (Prop. 4.7).",
+          "intuition": "Cayley-Hamilton guarantees $\\mu_A$ exists with $\\mu_A \\mid P_A$; distinct linear factors force every geometric multiplicity to match its algebraic multiplicity, giving an eigenbasis."
+        },
+        "fr": {
+          "title": "Polynôme minimal $\\mu_A$ et diagonalisabilité",
+          "shortDesc": "$A$ est diagonalisable ssi $\\mu_A$ est scindé à racines simples ssi $A$ est trigonalisable avec $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ (Prop. 4.7).",
+          "intuition": "Cayley-Hamilton garantit l’existence de $\\mu_A \\mid P_A$. Des facteurs linéaires distincts imposent l’égalité des multiplicités géométrique et algébrique pour chaque valeur propre."
+        },
+        "it": {
+          "title": "Polinomio minimo $\\mu_A$ e diagonalizzabilità",
+          "shortDesc": "$A$ è diagonalizzabile sse $\\mu_A$ si fattorizza in fattori lineari semplici sse $A$ è triangolarizzabile con $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ (Prop. 4.7).",
+          "intuition": "Cayley-Hamilton garantisce l'esistenza di $\\mu_A$ ($\\mu_A \\mid P_A$), e l'algoritmo euclideo in $K[T]$ la sua unicità. Fattori lineari semplici impongono $\\dim(\\operatorname{Eig}(A,\\lambda_i)) = m_{\\mathrm{alg}}(\\lambda_i)$."
+        }
+      }
+    },
+    {
+      "id": "la_thm_4_8",
+      "chapterRef": "Ch. 4.4, Lemma 4.8",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\dim(V) = 2k+1\\text{ über }\\mathbb{R},\\; f \\circ g = g \\circ f \\implies \\exists v \\in V \\setminus \\{0\\}\\text{ gemeinsamer Eigenvektor}",
+      "text": {
+        "de": {
+          "title": "Gemeinsamer Eigenvektor in ungerader Dimension",
+          "shortDesc": "Zwei kommutierende Endomorphismen auf einem $\\mathbb{R}$-Vektorraum ungerader Dimension $2k+1$ besitzen einen gemeinsamen Eigenvektor (Lemma 4.8).",
+          "intuition": "Ein reelles Polynom ungeraden Grades hat eine reelle Nullstelle $\\lambda$. Der Rangsatz teilt $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ in einen geraden und einen ungeraden $g$-invarianten Unterraum für die Induktion."
+        },
+        "en": {
+          "title": "Common Eigenvector in Odd Dimension",
+          "shortDesc": "Two commuting endomorphisms on an $\\mathbb{R}$-vector space of odd dimension $2k+1$ share a common eigenvector (Lemma 4.8).",
+          "intuition": "A real polynomial of odd degree has a real root $\\lambda$. The rank-nullity theorem splits $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ into one even-dimensional and one odd-dimensional $g$-invariant subspace for induction."
+        },
+        "fr": {
+          "title": "Vecteur propre commun en dimension impaire",
+          "shortDesc": "Deux endomorphismes qui commutent sur un $\\mathbb{R}$-espace vectoriel de dimension impaire $2k+1$ possèdent un vecteur propre commun (Lemme 4.8).",
+          "intuition": "Un polynôme réel de degré impair possède une racine réelle $\\lambda$. Le théorème du rang décompose $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ en un sous-espace $g$-invariant de dimension paire et un autre de dimension impaire pour la récurrence."
+        },
+        "it": {
+          "title": "Autovettore comune in dimensione dispari",
+          "shortDesc": "Due endomorfismi che commutano su un $\\mathbb{R}$-spazio vettoriale di dimensione dispari $2k+1$ possiedono un autovettore comune (Lemma 4.8).",
+          "intuition": "Un polinomio reale di grado dispari ammette una radice reale $\\lambda$. Il teorema del rango suddivide $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ in un sottospazio $g$-invariante di dimensione pari e uno di dimensione dispari per l'induzione."
+        }
+      }
+    },
+    {
+      "id": "la_thm_fta_complex",
+      "chapterRef": "Ch. 4.4, Prop. 4.9",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "A \\in \\mathrm{M}_n(\\mathbb{C})\\;(n > 0) \\implies \\exists \\lambda \\in \\mathbb{C},\\; v \\in \\mathbb{C}^n \\setminus \\{0\\} : Av = \\lambda v",
+      "text": {
+        "de": {
+          "title": "Fundamentalsatz der Algebra (Derksen-Beweis)",
+          "shortDesc": "Jede komplexe quadratische Matrix $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) besitzt einen Eigenwert in $\\mathbb{C}$ (Prop. 4.9).",
+          "intuition": "Mit Induktion nach der $2$-Potenz in $n = 2^m k$ und kommutierenden Operatoren auf $\\operatorname{Herm}(n)$ und $\\operatorname{Sym}_n(\\mathbb{C})$ liefert der Derksen-Beweis rein linear-algebraisch einen komplexen Eigenwert (und damit die algebraische Abgeschlossenheit von $\\mathbb{C}$)."
+        },
+        "en": {
+          "title": "Fundamental Theorem of Algebra (Derksen Proof)",
+          "shortDesc": "Every complex square matrix $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) has an eigenvalue in $\\mathbb{C}$ (Prop. 4.9).",
+          "intuition": "By induction on the power of $2$ in $n = 2^m k$ using commuting operators on $\\operatorname{Herm}(n)$ and $\\operatorname{Sym}_n(\\mathbb{C})$, Derksen’s linear-algebra proof guarantees an eigenvalue for every $A \\in \\mathrm{M}_n(\\mathbb{C})$."
+        },
+        "fr": {
+          "title": "Théorème fondamental de l’algèbre (preuve de Derksen)",
+          "shortDesc": "Toute matrice complexe carrée $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) possède une valeur propre dans $\\mathbb{C}$ (Prop. 4.9).",
+          "intuition": "Par récurrence sur la puissance de $2$ dans $n = 2^m k$ à l’aide d’opérateurs commutant sur $\\operatorname{Herm}(n)$ et $\\operatorname{Sym}_n(\\mathbb{C})$, la preuve de Derksen établit l’existence d’une valeur propre complexe."
+        },
+        "it": {
+          "title": "Teorema fondamentale dell'algebra (dimostrazione di Derksen)",
+          "shortDesc": "Ogni matrice quadrata complessa $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) possiede un autovalore in $\\mathbb{C}$ (Prop. 4.9).",
+          "intuition": "Per induzione sulla potenza di $2$ in $n = 2^m k$ e tramite operatori che commutano su $\\operatorname{Herm}(n)$ e $\\operatorname{Sym}_n(\\mathbb{C})$, la dimostrazione di Derksen fornisce in modo puramente lineare-algebrico un autovalore complesso (e quindi la chiusura algebrica di $\\mathbb{C}$)."
+        }
+      }
+    },
+    {
+      "id": "la_thm_4_10",
+      "chapterRef": "Ch. 4.4, Kor. 4.10",
+      "category": "theorem",
+      "isStarter": false,
+      "formulaLatex": "\\forall A \\in \\mathrm{M}_n(\\mathbb{C})\\;\\exists S \\in \\mathrm{GL}_n(\\mathbb{C}) : SAS^{-1}\\text{ obere Dreiecksmatrix}",
+      "text": {
+        "de": {
+          "title": "Trigonalisierbarkeit über $\\mathbb{C}$",
+          "shortDesc": "Alle quadratischen Matrizen über $\\mathbb{C}$ sind trigonalisierbar (Kor. 4.10).",
+          "intuition": "Da jede komplexe Matrix einen Eigenwert hat, zerfällt jedes charakteristische Polynom $P_A \\in \\mathbb{C}[T]$ vollständig in Linearfaktoren, und das Trigonalisierbarkeitskriterium greift ohne weitere Voraussetzung."
+        },
+        "en": {
+          "title": "Triangularizability over $\\mathbb{C}$",
+          "shortDesc": "All square matrices over $\\mathbb{C}$ are triangularizable (Cor. 4.10).",
+          "intuition": "Since every complex matrix has an eigenvalue, every characteristic polynomial $P_A \\in \\mathbb{C}[T]$ splits completely into linear factors, and the triangularizability criterion applies without any further assumption."
+        },
+        "fr": {
+          "title": "Trigonalisabilité sur $\\mathbb{C}$",
+          "shortDesc": "Toutes les matrices carrées sur $\\mathbb{C}$ sont trigonalisables (Cor. 4.10).",
+          "intuition": "Comme toute matrice complexe possède une valeur propre, tout polynôme caractéristique $P_A \\in \\mathbb{C}[T]$ se décompose complètement en facteurs linéaires, et le critère de trigonalisabilité s'applique sans hypothèse supplémentaire."
+        },
+        "it": {
+          "title": "Triangolarizzabilità su $\\mathbb{C}$",
+          "shortDesc": "Tutte le matrici quadrate su $\\mathbb{C}$ sono triangolarizzabili (Cor. 4.10).",
+          "intuition": "Poiché ogni matrice complessa possiede un autovalore, ogni polinomio caratteristico $P_A \\in \\mathbb{C}[T]$ si fattorizza completamente in fattori lineari e il criterio di triangolarizzabilità si applica senza ulteriori ipotesi."
+        }
+      }
+    }
+  ],
+  "recipes": [
+    {
+      "id": "la_rec_diag_eig",
+      "inputs": [
+        "la_def_eigen",
+        "la_thm_vandermonde"
+      ],
+      "outputCardId": "la_thm_diag_eig",
+      "reactionExplanation": {
+        "de": "Aus $\\sum v_i = 0$ folgt $\\sum \\lambda_i^j v_i = 0$; die Vandermonde-Matrix zeigt, dass Eigenvektoren zu verschiedenen Eigenwerten linear unabhängig sind und $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$ Diagonalisierbarkeit charakterisiert.",
+        "en": "From $\\sum v_i = 0$ we get $\\sum \\lambda_i^j v_i = 0$; the Vandermonde determinant proves distinct eigenspaces are linearly independent, characterizing diagonalizability via $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$.",
+        "fr": "De $\\sum v_i = 0$ on tire $\\sum \\lambda_i^j v_i = 0$ ; Vandermonde prouve l’indépendance des espaces propres distincts et caractérise la diagonalisabilité par $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$.",
+        "it": "Da $\\sum v_i = 0$ segue $\\sum \\lambda_i^j v_i = 0$; la matrice di Vandermonde mostra che autovettori relativi ad autovalori distinti sono linearmente indipendenti e che $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$ caratterizza la diagonalizzabilità."
+      }
+    },
+    {
+      "id": "la_rec_charpoly",
+      "inputs": [
+        "la_def_eigen",
+        "la_thm_det_mult"
+      ],
+      "outputCardId": "la_thm_charpoly",
+      "reactionExplanation": {
+        "de": "$\\lambda$ ist Eigenwert genau dann, wenn $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, also $\\lambda E_n - A$ nicht invertierbar ist — mit der Determinante bedeutet das exakt $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$.",
+        "en": "$\\lambda$ is an eigenvalue iff $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, meaning $\\lambda E_n - A$ is not invertible—which the determinant characterizes precisely by $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$.",
+        "fr": "$\\lambda$ est valeur propre ssi $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, c’est-à-dire $\\lambda E_n - A$ non inversible, ce que le déterminant traduit exactement par $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$.",
+        "it": "$\\lambda$ è un autovalore se e solo se $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, cioè $\\lambda E_n - A$ non è invertibile — tramite il determinante ciò equivale esattamente a $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$."
+      }
+    },
+    {
+      "id": "la_rec_4_3",
+      "inputs": [
+        "la_thm_charpoly",
+        "la_def_4_3"
+      ],
+      "outputCardId": "la_thm_4_3",
+      "reactionExplanation": {
+        "de": "Ergänzt man eine Basis der Grösse $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ zu einer Basis von $V$, zeigt die entstehende Blockdreiecksmatrix $(T-\\lambda)^k \\mid P_f(T)$, also $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$.",
+        "en": "Extending a basis of size $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ to a basis of $V$, the resulting block triangular matrix shows that $(T-\\lambda)^k \\mid P_f(T)$, hence $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$.",
+        "fr": "En complétant une base de taille $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ en une base de $V$, la matrice triangulaire par blocs obtenue montre que $(T-\\lambda)^k \\mid P_f(T)$, donc $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$.",
+        "it": "Completando una base di cardinalità $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ a una base di $V$, la matrice triangolare a blocchi risultante mostra che $(T-\\lambda)^k \\mid P_f(T)$, quindi $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$."
+      }
+    },
+    {
+      "id": "la_rec_trigonal",
+      "inputs": [
+        "la_thm_charpoly",
+        "la_cat_induction"
+      ],
+      "outputCardId": "la_thm_trigonal",
+      "reactionExplanation": {
+        "de": "Zerfällt $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$, liefert $\\lambda_1$ einen Eigenvektor $v_1$; nach Basiserweiterung zerfällt $P_B = (T-\\lambda_2)\\cdots(T-\\lambda_n)$, und Induktion nach $n$ trigonalisiert $B$.",
+        "en": "If $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$, an eigenvector $v_1$ for $\\lambda_1$ reduces $A$ to a block with $(n-1)\\times(n-1)$ submatrix $B$ whose characteristic polynomial splits—induction finishes the triangularization.",
+        "fr": "Si $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$, un vecteur propre $v_1$ isole la première colonne et laisse un bloc $B$ de taille $n-1$ à polynôme scindé, trigonalisé par récurrence.",
+        "it": "Se $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$ si scompone completamente, $\\lambda_1$ fornisce un autovettore $v_1$; dopo il completamento della base, $P_B = (T-\\lambda_2)\\cdots(T-\\lambda_n)$ si scompone anch'esso, e l'induzione su $n$ triangolarizza $B$."
+      }
+    },
+    {
+      "id": "la_rec_4_5",
+      "inputs": [
+        "la_thm_trigonal",
+        "la_def_4_3"
+      ],
+      "outputCardId": "la_thm_4_5",
+      "reactionExplanation": {
+        "de": "Ist $A^m = 0$, so teilt das Minimalpolynom $\\mu_A$ das Polynom $T^m$; da $\\mu_A$ und $P_A$ dieselben irreduziblen Faktoren haben, gilt $P_A(T) = T^n$, und nach dem Trigonalisierbarkeitskriterium ist $A$ ähnlich zu einer echt oberen Dreiecksmatrix, weshalb bereits $A^n = 0$ gilt.",
+        "en": "If $A^m = 0$, then the minimal polynomial $\\mu_A$ divides $T^m$; since $\\mu_A$ and $P_A$ share the same irreducible factors, $P_A(T) = T^n$ splits into linear factors, so by the triangularizability criterion $A$ is similar to a strictly upper triangular matrix and $A^n = 0$ already holds.",
+        "fr": "Si $A^m = 0$, alors le polynôme minimal $\\mu_A$ divise $T^m$ ; comme $\\mu_A$ et $P_A$ ont les mêmes facteurs irréductibles, $P_A(T) = T^n$ se scinde en facteurs linéaires, et d'après le critère de trigonalisabilité $A$ est semblable à une matrice strictement triangulaire supérieure, d'où $A^n = 0$.",
+        "it": "Se $A^m = 0$, allora il polinomio minimo $\\mu_A$ divide $T^m$; poiché $\\mu_A$ e $P_A$ hanno gli stessi fattori irriducibili, $P_A(T) = T^n$ si scompone in fattori lineari, e per il criterio di triangolarizzabilità $A$ è simile a una matrice triangolare superiore stretta, da cui segue già $A^n = 0$."
+      }
+    },
+    {
+      "id": "la_rec_cayley_ham",
+      "inputs": [
+        "la_thm_charpoly",
+        "la_thm_adjugate"
+      ],
+      "outputCardId": "la_thm_cayley_ham",
+      "reactionExplanation": {
+        "de": "Über dem kommutativen Ring $R[A]$ hat die Matrix $\\widetilde{B}$ Determinante $P_A(A)$; Linksmultiplikation mit ihrer komplementären Matrix $\\widetilde{B}^\\#$ ergibt $P_A(A)e_j = 0$ für alle $j$, also $P_A(A) = 0$.",
+        "en": "Over the commutative ring $R[A]$, the matrix $\\widetilde{B}$ has determinant $P_A(A)$; multiplying by its adjugate $\\widetilde{B}^\\#$ yields $P_A(A)e_j = 0$ for every $j$, hence $P_A(A) = 0$.",
+        "fr": "Dans l’anneau commutatif $R[A]$, la matrice $\\widetilde{B}$ a pour déterminant $P_A(A)$ ; la multiplication par sa comatrice $\\widetilde{B}^\\#$ donne $P_A(A)e_j = 0$ pour tout $j$, d’où $P_A(A) = 0$.",
+        "it": "Sull'anello commutativo $R[A]$ la matrice $\\widetilde{B}$ ha determinante $P_A(A)$; la moltiplicazione a sinistra per la sua matrice aggiunta classica $\\widetilde{B}^\\#$ fornisce $P_A(A)e_j = 0$ per ogni $j$, quindi $P_A(A) = 0$."
+      }
+    },
+    {
+      "id": "la_rec_minpoly_diag",
+      "inputs": [
+        "la_thm_cayley_ham",
+        "la_thm_diag_eig"
+      ],
+      "outputCardId": "la_thm_minpoly_diag",
+      "reactionExplanation": {
+        "de": "Cayley-Hamilton garantiert die Existenz des Minimalpolynoms $\\mu_A \\mid P_A$. Zerfällt $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ ohne Mehrfachfaktoren, zwingt iterierter Rangsatz $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, also Diagonalisierbarkeit.",
+        "en": "Cayley-Hamilton guarantees the minimal polynomial $\\mu_A \\mid P_A$. When $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ has distinct roots, iterated rank-nullity forces $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, proving diagonalizability.",
+        "fr": "Cayley-Hamilton assure l’existence de $\\mu_A \\mid P_A$. Si $\\mu_A$ est scindé à racines simples, le théorème du rang itéré impose $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, soit la diagonalisabilité.",
+        "it": "Il teorema di Cayley-Hamilton garantisce l'esistenza del polinomio minimo $\\mu_A \\mid P_A$. Se $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ si scompone senza fattori multipli, l'applicazione iterata del teorema della dimensione impone $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, quindi la diagonalizzabilità."
+      }
+    },
+    {
+      "id": "la_rec_4_8",
+      "inputs": [
+        "la_def_eigen",
+        "la_thm_rank_nullity"
+      ],
+      "outputCardId": "la_thm_4_8",
+      "reactionExplanation": {
+        "de": "Auf einem $\\mathbb{R}$-Vektorraum ungerader Dimension $2k+1$ existiert eine reelle Nullstelle $\\lambda$ von $P_f$. Ist $f = \\lambda \\operatorname{id}_V$, so ist jeder Eigenvektor von $g$ bereits gemeinsam; andernfalls liefert der Rangsatz $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ einen echten $g$-invarianten Unterraum ungerader Dimension, sodass Induktion einen gemeinsamen Eigenvektor findet.",
+        "en": "On an $\\mathbb{R}$-vector space of odd dimension $2k+1$, $P_f$ has a real root $\\lambda$. If $f = \\lambda \\operatorname{id}_V$, any eigenvector of $g$ is already a common eigenvector; otherwise the rank-nullity theorem $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ yields a proper $g$-invariant subspace of odd dimension, so induction finds a common eigenvector.",
+        "fr": "Sur un $\\mathbb{R}$-espace vectoriel de dimension impaire $2k+1$, $P_f$ possède une racine réelle $\\lambda$. Si $f = \\lambda \\operatorname{id}_V$, tout vecteur propre de $g$ est déjà commun ; sinon le théorème du rang $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fournit un sous-espace propre $g$-invariant de dimension impaire, et une récurrence conclut.",
+        "it": "Su uno spazio vettoriale su $\\mathbb{R}$ di dimensione dispari $2k+1$, $P_f$ ha una radice reale $\\lambda$. Se $f = \\lambda \\operatorname{id}_V$, ogni autovettore di $g$ è già comune; altrimenti il teorema della dimensione $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fornisce un sottospazio proprio $g$-invariante di dimensione dispari, cosicché per induzione si trova un autovettore comune."
+      }
+    },
+    {
+      "id": "la_rec_fta_complex",
+      "inputs": [
+        "la_thm_4_8",
+        "la_def_4_5"
+      ],
+      "outputCardId": "la_thm_fta_complex",
+      "reactionExplanation": {
+        "de": "Im Derksen-Beweis wird das Lemma über gemeinsame Eigenvektoren in ungerader Dimension per Induktion nach der $2$-Potenz auf kommutierende Operatoren auf $\\operatorname{Herm}(n)$ und $\\operatorname{Sym}_n(\\mathbb{C})$ angewandt und liefert einen Eigenwert für jedes $A \\in \\mathrm{M}_n(\\mathbb{C})$.",
+        "en": "In Derksen’s proof, the common-eigenvector lemma in odd dimension is applied inductively on the power of $2$ to commuting operators on $\\operatorname{Herm}(n)$ and $\\operatorname{Sym}_n(\\mathbb{C})$, yielding an eigenvalue for every $A \\in \\mathrm{M}_n(\\mathbb{C})$.",
+        "fr": "Dans la preuve de Derksen, le lemme du vecteur propre commun en dimension impaire est appliqué par récurrence sur la puissance de $2$ à des opérateurs commutant sur $\\operatorname{Herm}(n)$ et $\\operatorname{Sym}_n(\\mathbb{C})$, donnant une valeur propre pour tout $A \\in \\mathrm{M}_n(\\mathbb{C})$.",
+        "it": "Nella dimostrazione di Derksen, il lemma sugli autovettori comuni in dimensione dispari viene applicato per induzione sulla potenza di $2$ a operatori commutanti su $\\operatorname{Herm}(n)$ e $\\operatorname{Sym}_n(\\mathbb{C})$, fornendo un autovalore per ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$."
+      }
+    },
+    {
+      "id": "la_rec_4_10",
+      "inputs": [
+        "la_thm_fta_complex",
+        "la_thm_trigonal"
+      ],
+      "outputCardId": "la_thm_4_10",
+      "reactionExplanation": {
+        "de": "Da jedes $A \\in \\mathrm{M}_n(\\mathbb{C})$ einen Eigenwert besitzt, zerfällt $P_A \\in \\mathbb{C}[T]$ vollständig in Linearfaktoren, und das Trigonalisierbarkeitskriterium zeigt, dass jede komplexe quadratische Matrix trigonalisierbar ist.",
+        "en": "Since every $A \\in \\mathrm{M}_n(\\mathbb{C})$ has an eigenvalue, $P_A \\in \\mathbb{C}[T]$ splits completely into linear factors, and the triangularizability criterion shows that every complex square matrix is triangularizable.",
+        "fr": "Comme toute matrice $A \\in \\mathrm{M}_n(\\mathbb{C})$ possède une valeur propre, $P_A \\in \\mathbb{C}[T]$ se scinde complètement en facteurs linéaires, et le critère de trigonalisabilité montre que toute matrice carrée complexe est trigonalisable.",
+        "it": "Poiché ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$ possiede un autovalore, $P_A \\in \\mathbb{C}[T]$ si scompone completamente in fattori lineari, e il criterio di triangolarizzabilità mostra che ogni matrice quadrata complessa è triangolarizzabile."
+      }
+    }
+  ],
+  "nearMisses": [
+    {
+      "inputs": [
+        "la_def_eigen",
+        "la_cat_poly"
+      ],
+      "counterexampleLatex": "A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix} \\in \\mathrm{M}_2(\\mathbb{R}) \\implies P_A(T) = T^2 + 1 \\text{ ohne Nullstelle in } \\mathbb{R}",
+      "explanation": {
+        "de": "Eigenwerte hängen vom Grundkörper $K$ ab! Eine $90^\\circ$-Drehung in $\\mathbb{R}^2$ besitzt keine reelle invariante Gerade — erst über $\\mathbb{C}$ zerfällt $T^2 + 1 = (T-i)(T+i)$.",
+        "en": "Eigenvalues depend on the ground field $K$! A $90^\\circ$ rotation in $\\mathbb{R}^2$ fixes no real line—only over $\\mathbb{C}$ does $T^2 + 1 = (T-i)(T+i)$ split.",
+        "fr": "L’existence de valeurs propres dépend du corps $K$ ! Une rotation d’angle $\\pi/2$ dans $\\mathbb{R}^2$ n’a aucune droite invariante réelle ; $T^2+1$ ne se scinde que dans $\\mathbb{C}[T]$.",
+        "it": "Gli autovalori dipendono dal campo di base $K$! Una rotazione di $90^\\circ$ in $\\mathbb{R}^2$ non possiede alcuna retta reale invariante — solo su $\\mathbb{C}$ si ha la scomposizione $T^2 + 1 = (T-i)(T+i)$."
+      }
+    },
+    {
+      "inputs": [
+        "la_thm_charpoly",
+        "la_def_basis"
+      ],
+      "counterexampleLatex": "A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix} \\implies P_A(T) = (T-1)^2,\\; \\text{aber } \\operatorname{Eig}(A,1) = \\operatorname{span}\\begin{pmatrix}1\\\\0\\end{pmatrix}",
+      "explanation": {
+        "de": "Dass $P_A$ in Linearfaktoren zerfällt, sichert Trigonalisierbarkeit, aber NICHT Diagonalisierbarkeit! Bei der Scherung ist die geometrische Vielfachheit $1$ strikt kleiner als die algebraische Vielfachheit $2$.",
+        "en": "Splitting of $P_A$ into linear factors guarantees triangularizability, NOT diagonalizability! For this shear matrix, geometric multiplicity $1$ falls strictly short of algebraic multiplicity $2$.",
+        "fr": "Un polynôme caractéristique scindé assure la trigonalisabilité, PAS la diagonalisabilité ! Pour cette transvection, la multiplicité géométrique $1$ est strictement inférieure à la multiplicité algébrique $2$.",
+        "it": "Il fatto che $P_A$ si scomponga in fattori lineari garantisce la triangolarizzabilità, ma NON la diagonalizzabilità! Nel caso di uno scorrimento, la molteplicità geometrica $1$ è strettamente minore della molteplicità algebrica $2$."
+      }
+    },
+    {
+      "inputs": [
+        "la_thm_normalform",
+        "la_def_eigen"
+      ],
+      "counterexampleLatex": "S E_2 T = 2E_2 \\text{ mit } S = 2E_2,\\; T = E_2, \\quad \\text{aber Eigenwerte } 1 \\ne 2",
+      "explanation": {
+        "de": "Äquivalenz von Matrizen ($SAT = B$) erhält zwar den Rang $\\operatorname{rk}(A)$, aber NICHT die Eigenwerte! Nur Ähnlichkeit ($SAS^{-1} = B$) bewahrt $P_A$, Determinante, Spur und Eigenwerte.",
+        "en": "Matrix equivalence ($SAT = B$) preserves rank $\\operatorname{rk}(A)$ but destroys eigenvalues! Only similarity ($SAS^{-1} = B$) preserves $P_A$, determinant, trace, and eigenvalues.",
+        "fr": "L’équivalence de matrices ($SAT = B$) conserve le rang mais PAS les valeurs propres ! Seule la similitude ($SAS^{-1} = B$) préserve $P_A$, la trace, le déterminant et le spectre.",
+        "it": "L'equivalenza tra matrici ($SAT = B$) preserva il rango $\\operatorname{rk}(A)$, ma NON gli autovalori! Solo la similitudine ($SAS^{-1} = B$) preserva $P_A$, determinante, traccia e autovalori."
+      }
+    },
+    {
+      "inputs": [
+        "la_thm_cayley_ham",
+        "la_cat_poly"
+      ],
+      "counterexampleLatex": "A = E_3 \\implies P_{E_3}(T) = (T - 1)^3, \\quad \\text{aber } \\mu_{E_3}(T) = T - 1",
+      "explanation": {
+        "de": "Obwohl $P_A(A) = 0$ stets gilt, kann das Minimalpolynom $\\mu_A$ viel kleineren Grad als $n$ haben! Es teilt $P_A$ und hat dieselben irreduziblen Faktoren, aber oft kleinere Exponenten.",
+        "en": "Although $P_A(A) = 0$ always holds, the minimal polynomial $\\mu_A$ can have much smaller degree than $n$! It divides $P_A$ with the same irreducible factors, often with lower exponents.",
+        "fr": "Même si $P_A(A) = 0$, le polynôme minimal $\\mu_A$ peut être de degré bien inférieur à $n$ : il divise $P_A$ avec les mêmes facteurs irréductibles mais des exposants parfois plus petits.",
+        "it": "Sebbene valga sempre $P_A(A) = 0$, il polinomio minimo $\\mu_A$ può avere grado molto minore di $n$! Esso divide $P_A$ e ha gli stessi fattori irriducibili, ma spesso con esponenti minori."
+      }
+    }
+  ]
+}

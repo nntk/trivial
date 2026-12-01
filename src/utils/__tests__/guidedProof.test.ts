@@ -1,0 +1,125 @@
+import { describe, expect, it } from 'vitest';
+import type {
+  GuidedChoiceStep,
+  GuidedFillTemplateStep,
+  GuidedSelectBlocksStep
+} from '../../types';
+import {
+  computeGuidedProofOutcome,
+  evaluateChoiceStep,
+  evaluateFillTemplate,
+  evaluateSelectBlocks,
+  normalizeMathExpression,
+  splitTemplateSegments
+} from '../guidedProof';
+
+describe('guided proof pure evaluator engine', () => {
+  it('normalizes equivalent math expressions cleanly', () => {
+    expect(normalizeMathExpression('$\\varepsilon / 2$')).toBe('eps/2');
+    expect(normalizeMathExpression('\\epsilon/2')).toBe('eps/2');
+    expect(normalizeMathExpression('ε / 2')).toBe('eps/2');
+    expect(normalizeMathExpression('\\max(N_1, N_2)')).toBe('max(n_1,n_2)');
+    expect(normalizeMathExpression('\\frac{\\varepsilon}{2}')).toBe('(eps)/(2)');
+    expect(normalizeMathExpression('a \\leq b')).toBe('a<=b');
+  });
+
+  it('evaluates select_blocks order-independently and reports missing/extra cards', () => {
+    const step: GuidedSelectBlocksStep = {
+      id: 's1',
+      role: 'select_block',
+      mechanic: 'select_blocks',
+      prompt: { de: 'Pick blocks' },
+      canonicalProofLine: { de: 'Use A and B.' },
+      poolCardIds: ['a', 'b', 'c', 'd'],
+      requiredCardIds: ['a', 'b']
+    };
+    expect(evaluateSelectBlocks(step, ['b', 'a']).passed).toBe(true);
+    const partial = evaluateSelectBlocks(step, ['a', 'c']);
+    expect(partial.passed).toBe(false);
+    expect(partial.missingIds).toEqual(['b']);
+    expect(partial.extraIds).toEqual(['c']);
+  });
+
+  it('evaluates fill_template in both token-bank and freeform modes', () => {
+    const tokenStep: GuidedFillTemplateStep = {
+      id: 's2',
+      role: 'adapt_step',
+      mechanic: 'fill_template',
+      prompt: { de: 'Adapt' },
+      canonicalProofLine: { de: 'Done' },
+      template: { de: 'Set $\\varepsilon\' = {{b1}}$ and $N = {{b2}}$.' },
+      inputMode: 'tokens',
+      blanks: [
+        { id: 'b1', acceptedTokenIds: ['t_half'] },
+        { id: 'b2', acceptedTokenIds: ['t_max'] }
+      ],
+      tokens: [
+        { id: 't_half', label: { de: '$\\varepsilon/2$' } },
+        { id: 't_max', label: { de: '$\\max(N_1, N_2)$' } },
+        { id: 't_min', label: { de: '$\\min(N_1, N_2)$' } }
+      ]
+    };
+
+    expect(evaluateFillTemplate(tokenStep, { b1: 't_half', b2: 't_max' }).passed).toBe(true);
+    const wrong = evaluateFillTemplate(tokenStep, { b1: 't_half', b2: 't_min' });
+    expect(wrong.passed).toBe(false);
+    expect(wrong.firstWrongBlankId).toBe('b2');
+    expect(wrong.blankResults).toEqual({ b1: true, b2: false });
+
+    const freeformStep: GuidedFillTemplateStep = {
+      ...tokenStep,
+      id: 's2_free',
+      inputMode: 'freeform',
+      blanks: [
+        { id: 'b1', acceptedExpressions: ['\\varepsilon/2', 'eps/2'] },
+        { id: 'b2', acceptedExpressions: ['\\max(N_1, N_2)'] }
+      ]
+    };
+    expect(
+      evaluateFillTemplate(freeformStep, { b1: ' $\\epsilon / 2$ ', b2: 'max(N_1, N_2)' }).passed
+    ).toBe(true);
+  });
+
+  it('splits template placeholders into text and blank segments', () => {
+    const segs = splitTemplateSegments('Choose {{b1}} and {{b2}}!');
+    expect(segs).toEqual([
+      { kind: 'text', text: 'Choose ' },
+      { kind: 'blank', blankId: 'b1' },
+      { kind: 'text', text: ' and ' },
+      { kind: 'blank', blankId: 'b2' },
+      { kind: 'text', text: '!' }
+    ]);
+  });
+
+  it('evaluates choice step and computes overall mastery outcome', () => {
+    const choice: GuidedChoiceStep = {
+      id: 's3',
+      role: 'conclude',
+      mechanic: 'choice',
+      prompt: { de: 'Conclude' },
+      canonicalProofLine: { de: 'QED' },
+      options: [
+        { id: 'o1', text: { de: 'Right' } },
+        { id: 'o2', text: { de: 'Wrong' }, feedback: { de: 'Why wrong' } }
+      ],
+      correctOptionId: 'o1'
+    };
+    expect(evaluateChoiceStep(choice, 'o1').passed).toBe(true);
+    expect(evaluateChoiceStep(choice, 'o2').passed).toBe(false);
+
+    expect(computeGuidedProofOutcome({ totalSteps: 4, mistakes: 0, hintsUsed: 0 })).toEqual({
+      correct: true,
+      effectiveHintsUsed: 0
+    });
+    expect(computeGuidedProofOutcome({ totalSteps: 4, mistakes: 2, hintsUsed: 1 })).toEqual({
+      correct: true,
+      effectiveHintsUsed: 3
+    });
+    expect(
+      computeGuidedProofOutcome({ totalSteps: 4, mistakes: 0, hintsUsed: 0, selfRatedAgainCount: 1 })
+    ).toEqual({
+      correct: false,
+      effectiveHintsUsed: 1
+    });
+  });
+});

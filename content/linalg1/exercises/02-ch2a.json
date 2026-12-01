@@ -1,0 +1,1026 @@
+{
+  "exercises": [
+    {
+      "id": "la_ex_2a_1",
+      "stageId": "la_stage_2a",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_def_vs",
+        "la_def_linmap"
+      ],
+      "title": {
+        "de": "Vereinigung zweier Untervektorräume",
+        "en": "Union of Two Subspaces",
+        "fr": "Réunion de deux sous-espaces vectoriels",
+        "it": "Unione di due sottospazi vettoriali"
+      },
+      "prompt": {
+        "de": "Sind $U, W \\subset V$ Untervektorräume eines $K$-Vektorraums $V$, so ist ihre Vereinigung $U \\cup W$ stets wieder ein Untervektorraum von $V$.",
+        "en": "If $U, W \\subset V$ are subspaces of a $K$-vector space $V$, then their union $U \\cup W$ is always a subspace of $V$.",
+        "fr": "Si $U, W \\subset V$ sont des sous-espaces vectoriels de $V$, alors $U \\cup W$ est toujours un sous-espace vectoriel.",
+        "it": "Se $U, W \\subset V$ sono sottospazi vettoriali di un $K$-spazio vettoriale $V$, allora la loro unione $U \\cup W$ è sempre a sua volta un sottospazio vettoriale di $V$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Nimm die $x$-Achse und die $y$-Achse in $\\mathbb{R}^2$ und addiere $(1, 0) + (0, 1)$.",
+          "en": "Take the $x$-axis and $y$-axis in $\\mathbb{R}^2$ and add $(1, 0) + (0, 1)$.",
+          "fr": "Prenez les deux axes de coordonnées dans $\\mathbb{R}^2$ et additionnez $(1, 0) + (0, 1)$.",
+          "it": "Prendi l'asse $x$ e l'asse $y$ in $\\mathbb{R}^2$ e somma $(1, 0) + (0, 1)$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Für $U = \\mathbb{R} e_1$ und $W = \\mathbb{R} e_2$ in $\\mathbb{R}^2$ liegen $e_1, e_2 \\in U \\cup W$, aber $e_1 + e_2 = (1, 1) \\notin U \\cup W$. Tatsächlich ist $U \\cup W$ genau dann ein Unterraum, wenn $U \\subset W$ oder $W \\subset U$ gilt.",
+        "en": "**False.** For $U = \\mathbb{R}e_1$ and $W = \\mathbb{R}e_2$ in $\\mathbb{R}^2$, $e_1 + e_2 = (1, 1) \\notin U \\cup W$. In fact, $U \\cup W$ is a subspace iff $U \\subset W$ or $W \\subset U$.",
+        "fr": "**Faux.** Pour $U = \\mathbb{R}e_1$ et $W = \\mathbb{R}e_2$ dans $\\mathbb{R}^2$, $e_1 + e_2 \\notin U \\cup W$. $U \\cup W$ est un sous-espace ssi $U \\subset W$ ou $W \\subset U$.",
+        "it": "**Falso.** Per $U = \\mathbb{R} e_1$ e $W = \\mathbb{R} e_2$ in $\\mathbb{R}^2$ si ha $e_1, e_2 \\in U \\cup W$, ma $e_1 + e_2 = (1, 1) \\notin U \\cup W$. In effetti, $U \\cup W$ è un sottospazio se e solo se vale $U \\subset W$ oppure $W \\subset U$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Span.Basic\nimport Mathlib.Algebra.Module.Pi\nimport Mathlib.Data.Fin.VecNotation\nimport Mathlib.Data.Real.Basic\n\n/-- Counterexample: the union of the x-axis and y-axis in `ℝ²` is not a subspace. -/\ntheorem la_ex_2a_1 :\n    ¬ (∀ (U W : Submodule ℝ (Fin 2 → ℝ)),\n      ∃ S : Submodule ℝ (Fin 2 → ℝ),\n        (S : Set (Fin 2 → ℝ)) = (U : Set (Fin 2 → ℝ)) ∪ (W : Set (Fin 2 → ℝ))) := by\n  intro h\n  let e1 : Fin 2 → ℝ := ![1, 0]\n  let e2 : Fin 2 → ℝ := ![0, 1]\n  let U : Submodule ℝ (Fin 2 → ℝ) := Submodule.span ℝ {e1}\n  let W : Submodule ℝ (Fin 2 → ℝ) := Submodule.span ℝ {e2}\n  obtain ⟨S, hS⟩ := h U W\n  have he1 : e1 ∈ S := by\n    change e1 ∈ (S : Set (Fin 2 → ℝ))\n    rw [hS]\n    exact Or.inl (Submodule.subset_span rfl)\n  have he2 : e2 ∈ S := by\n    change e2 ∈ (S : Set (Fin 2 → ℝ))\n    rw [hS]\n    exact Or.inr (Submodule.subset_span rfl)\n  have hsum : e1 + e2 ∈ (S : Set (Fin 2 → ℝ)) := S.add_mem he1 he2\n  rw [hS] at hsum\n  rcases hsum with hU | hW\n  · rw [SetLike.mem_coe, Submodule.mem_span_singleton] at hU\n    obtain ⟨c, hc⟩ := hU\n    have h1 := congr_fun hc 1\n    simp [e1, e2] at h1\n  · rw [SetLike.mem_coe, Submodule.mem_span_singleton] at hW\n    obtain ⟨c, hc⟩ := hW\n    have h0 := congr_fun hc 0\n    simp [e1, e2] at h0",
+        "verifiedAt": "2026-11-25T00:05:29Z"
+      }
+    },
+    {
+      "id": "la_ex_2a_2",
+      "stageId": "la_stage_2a",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_thm_2_2",
+        "la_thm_rref"
+      ],
+      "title": {
+        "de": "Rang mittels Gauss-Verfahren bestimmen",
+        "en": "Finding Matrix Rank via Gaussian Elimination",
+        "fr": "Calcul du rang par pivot de Gauss",
+        "it": "Determinare il rango tramite il metodo di Gauss"
+      },
+      "prompt": {
+        "de": "Welchen Rang $\\operatorname{rk}(A)$ hat die Matrix $$A = \\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 3 & 5 \\end{pmatrix} \\in \\mathrm{M}_3(\\mathbb{R})?$$",
+        "en": "What is the rank $\\operatorname{rk}(A)$ of $$A = \\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 3 & 5 \\end{pmatrix} \\in \\mathrm{M}_3(\\mathbb{R})?$$",
+        "fr": "Quel est le rang $\\operatorname{rk}(A)$ de $$A = \\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 3 & 5 \\end{pmatrix} \\in \\mathrm{M}_3(\\mathbb{R}) ?$$",
+        "it": "Qual è il rango $\\operatorname{rk}(A)$ della matrice $$A = \\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 3 & 5 \\end{pmatrix} \\in \\mathrm{M}_3(\\mathbb{R})?$$"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "$\\operatorname{rk}(A) = 2$",
+            "en": "$\\operatorname{rk}(A) = 2$",
+            "fr": "$\\operatorname{rk}(A) = 2$",
+            "it": "$\\operatorname{rk}(A) = 2$"
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "$\\operatorname{rk}(A) = 3$",
+            "en": "$\\operatorname{rk}(A) = 3$",
+            "fr": "$\\operatorname{rk}(A) = 3$",
+            "it": "$\\operatorname{rk}(A) = 3$"
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "$\\operatorname{rk}(A) = 1$",
+            "en": "$\\operatorname{rk}(A) = 1$",
+            "fr": "$\\operatorname{rk}(A) = 1$",
+            "it": "$\\operatorname{rk}(A) = 1$"
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "$\\operatorname{rk}(A) = 0$",
+            "en": "$\\operatorname{rk}(A) = 0$",
+            "fr": "$\\operatorname{rk}(A) = 0$",
+            "it": "$\\operatorname{rk}(A) = 0$"
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Ziehe das Doppelte der 1. Zeile von der 2. Zeile ab und die 1. Zeile von der 3. Zeile.",
+          "en": "Subtract $2 \\times$ row 1 from row 2 and row 1 from row 3.",
+          "fr": "Soustrayez $2 L_1$ de $L_2$ et $L_1$ de $L_3$.",
+          "it": "Sottrai il doppio della prima riga dalla seconda riga e la prima riga dalla terza riga."
+        }
+      ],
+      "solution": {
+        "de": "Durch elementare Zeilenumformungen (Prop. 2.2–2.3) erhalten wir $$\\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 0 & 0 \\\\ 0 & 1 & 2 \\end{pmatrix} \\rightsquigarrow \\begin{pmatrix} 1 & 0 & -1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}.$$ Die reduzierte Zeilenstufenform hat genau $2$ Pivots, also $\\operatorname{rk}(A) = 2$.",
+        "en": "Row reduction (**Prop. 2.2–2.3**) yields RREF $\\begin{pmatrix} 1 & 0 & -1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}$ with $2$ pivots, so $\\operatorname{rk}(A) = 2$.",
+        "fr": "La forme échelonnée réduite comporte exactement $2$ pivots, donc $\\operatorname{rk}(A) = 2$.",
+        "it": "Tramite operazioni elementari sulle righe (Prop. 2.2–2.3) otteniamo $$\\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 0 & 0 \\\\ 0 & 1 & 2 \\end{pmatrix} \\rightsquigarrow \\begin{pmatrix} 1 & 0 & -1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}.$$ La forma a scalini ridotta per righe ha esattamente $2$ pivot, quindi $\\operatorname{rk}(A) = 2$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Matrix.Rank\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.FinCases\n\nopen Matrix\n\n/-- The matrix `A = !![1, 2, 3; 2, 4, 6; 1, 3, 5]` over `ℝ` has rank `2`. -/\ntheorem la_ex_2a_2 :\n    Matrix.rank (!![1, 2, 3; 2, 4, 6; 1, 3, 5] : Matrix (Fin 3) (Fin 3) ℝ) = 2 := by\n  let A : Matrix (Fin 3) (Fin 3) ℝ := !![1, 2, 3; 2, 4, 6; 1, 3, 5]\n  change Matrix.rank A = 2\n  rw [Matrix.rank]\n  -- Show range(A.mulVecLin) has finrank 2 by exhibiting a basis of 2 linearly independent columns\n  have hker : LinearMap.ker A.mulVecLin = Submodule.span ℝ {![1, -2, 1]} := by\n    ext v\n    simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply, Submodule.mem_span_singleton]\n    constructor\n    · intro hv\n      have h0 : v 0 + 2 * v 1 + 3 * v 2 = 0 := by\n        have := congr_fun hv 0\n        simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at this\n        linarith\n      have h2 : v 0 + 3 * v 1 + 5 * v 2 = 0 := by\n        have := congr_fun hv 2\n        simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at this\n        linarith\n      refine ⟨v 2, ?_⟩\n      ext i\n      fin_cases i <;> simp <;> linarith\n    · rintro ⟨c, rfl⟩\n      ext i\n      fin_cases i <;> simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring\n  have hker_dim : Module.finrank ℝ (LinearMap.ker A.mulVecLin) = 1 := by\n    rw [hker]\n    refine finrank_span_singleton ?_\n    intro h0\n    have := congr_fun h0 0\n    simp at this\n  have hnullity := LinearMap.finrank_range_add_finrank_ker A.mulVecLin\n  rw [Module.finrank_fin_fun, hker_dim] at hnullity\n  omega",
+        "verifiedAt": "2026-11-25T00:05:50Z"
+      }
+    },
+    {
+      "id": "la_ex_2a_3",
+      "stageId": "la_stage_2a",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_thm_2_1",
+        "la_def_linmap"
+      ],
+      "title": {
+        "de": "Zentrum des Matrizenrings $\\mathrm{M}_n(K)$",
+        "en": "Center of the Matrix Ring $\\mathrm{M}_n(K)$",
+        "fr": "Centre de l’anneau $\\mathrm{M}_n(K)$",
+        "it": "Centro dell'anello delle matrici $\\mathrm{M}_n(K)$"
+      },
+      "prompt": {
+        "de": "Bestimme alle Matrizen $A \\in \\mathrm{M}_n(K)$, die mit **jeder** Matrix $B \\in \\mathrm{M}_n(K)$ kommutieren ($AB = BA$).",
+        "en": "Determine all matrices $A \\in \\mathrm{M}_n(K)$ that commute with **every** matrix $B \\in \\mathrm{M}_n(K)$ ($AB = BA$).",
+        "fr": "Déterminer toutes les matrices $A \\in \\mathrm{M}_n(K)$ qui commutent avec **toute** matrice $B \\in \\mathrm{M}_n(K)$ ($AB = BA$).",
+        "it": "Determina tutte le matrici $A \\in \\mathrm{M}_n(K)$ che commutano con **ogni** matrice $B \\in \\mathrm{M}_n(K)$ ($AB = BA$)."
+      },
+      "hints": [
+        {
+          "de": "Teste $B = E_{pq}$ (Matrix mit genau einer $1$ an Position $(p, q)$ und sonst $0$) und vergleiche die Einträge von $AE_{pq}$ und $E_{pq}A$.",
+          "en": "Test $B = E_{pq}$ (single $1$ at $(p, q)$ and $0$ elsewhere) and compare entries of $AE_{pq}$ and $E_{pq}A$.",
+          "fr": "Testez avec les matrices élémentaires $E_{pq}$ (un seul $1$ en $(p, q)$).",
+          "it": "Prova con $B = E_{pq}$ (matrice con esattamente un $1$ in posizione $(p, q)$ e $0$ altrove) e confronta gli elementi di $AE_{pq}$ e $E_{pq}A$."
+        }
+      ],
+      "solution": {
+        "de": "Für die Standardmatrix $E_{pq}$ hat $A E_{pq}$ die $p$-te Spalte von $A$ in Spalte $q$ (sonst $0$), während $E_{pq} A$ die $q$-te Zeile von $A$ in Zeile $p$ hat (sonst $0$). Aus $A E_{pq} = E_{pq} A$ folgt:\n1. Für $i \\ne p$ ist $(AE_{pq})_{iq} = a_{ip} = 0$, also ist $A$ diagonal.\n2. An Position $(p, q)$ steht $a_{pp} = a_{qq}$ für alle $p, q$.\nSomit gilt $A = \\lambda E_n$ für ein $\\lambda \\in K$. Umgekehrt kommutiert jedes $\\lambda E_n$ mit allen $B$. $\\square$",
+        "en": "Comparing $AE_{pq} = E_{pq}A$: off-diagonal entries vanish ($a_{ip} = 0$ for $i \\ne p$) and diagonal entries match ($a_{pp} = a_{qq}$). Thus $A = \\lambda E_n$ for some $\\lambda \\in K$. Conversely, every $\\lambda E_n$ is central. $\\square$",
+        "fr": "En comparant $AE_{pq} = E_{pq}A$, tous les coefficients hors diagonale sont nuls et $a_{pp} = a_{qq}$ pour tous $p, q$. Le centre est donc $\\{\\lambda E_n : \\lambda \\in K\\}$. $\\square$",
+        "it": "Per la matrice elementare $E_{pq}$, il prodotto $A E_{pq}$ ha la $p$-esima colonna di $A$ nella colonna $q$ (e $0$ altrove), mentre $E_{pq} A$ ha la $q$-esima riga di $A$ nella riga $p$ (e $0$ altrove). Da $A E_{pq} = E_{pq} A$ segue:\n1. Per $i \\ne p$ si ha $(AE_{pq})_{iq} = a_{ip} = 0$, quindi $A$ è diagonale.\n2. In posizione $(p, q)$ si ha $a_{pp} = a_{qq}$ per tutti i $p, q$.\nPertanto vale $A = \\lambda E_n$ per un $\\lambda \\in K$. Viceversa, ogni $\\lambda E_n$ commuta con tutte le $B$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Matrix.Basis\n\nopen Matrix\n\n/-- The center of `M_n(K)` consists precisely of the scalar matrices `c • 1`. -/\ntheorem la_ex_2a_3 {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K) :\n    (∀ B : Matrix (Fin n) (Fin n) K, A * B = B * A) ↔\n      ∃ c : K, A = c • (1 : Matrix (Fin n) (Fin n) K) := by\n  constructor\n  · intro hcomm\n    by_cases hn : n = 0\n    · subst hn\n      refine ⟨0, ?_⟩\n      ext i\n      exact i.elim0\n    · let i0 : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩\n      refine ⟨A i0 i0, ?_⟩\n      ext i j\n      by_cases hij : i = j\n      · subst hij\n        have h := congr_fun (congr_fun (hcomm (Matrix.stdBasisMatrix i i0 1)) i) i0\n        simp [Matrix.mul_apply, Matrix.stdBasisMatrix, Matrix.one_apply] at h ⊢\n        exact h\n      · have h := congr_fun (congr_fun (hcomm (Matrix.stdBasisMatrix j j 1)) i) j\n        simp [Matrix.mul_apply, Matrix.stdBasisMatrix, Matrix.one_apply, hij, Ne.symm hij] at h ⊢\n        exact h\n  · rintro ⟨c, rfl⟩ B\n    simp [Matrix.smul_mul, Matrix.mul_smul]",
+        "verifiedAt": "2026-11-25T00:06:04Z"
+      }
+    },
+    {
+      "id": "la_ex_2a_4",
+      "stageId": "la_stage_2a",
+      "difficulty": "warmup",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_def_2_4"
+      ],
+      "title": {
+        "de": "Kommutativität der Matrixmultiplikation in $\\mathrm{M}_2(\\mathbb{R})$",
+        "en": "Commutativity of Matrix Multiplication in $\\mathrm{M}_2(\\mathbb{R})$",
+        "fr": "Commutativité du produit matriciel dans $\\mathrm{M}_2(\\mathbb{R})$",
+        "it": "Commutatività della moltiplicazione di matrici in $\\mathrm{M}_2(\\mathbb{R})$"
+      },
+      "prompt": {
+        "de": "Die Matrixmultiplikation im Matrizenring $\\mathrm{M}_2(\\mathbb{R})$ ist kommutativ, das heisst $AB = BA$ für alle $A, B \\in \\mathrm{M}_2(\\mathbb{R})$.",
+        "en": "Matrix multiplication in $\\mathrm{M}_2(\\mathbb{R})$ is commutative, meaning $AB = BA$ for all $A, B \\in \\mathrm{M}_2(\\mathbb{R})$.",
+        "fr": "La multiplication matricielle dans $\\mathrm{M}_2(\\mathbb{R})$ est commutative, c’est-à-dire $AB = BA$ pour toutes $A, B \\in \\mathrm{M}_2(\\mathbb{R})$.",
+        "it": "La moltiplicazione di matrici nell'anello delle matrici $\\mathrm{M}_2(\\mathbb{R})$ è commutativa, cioè $AB = BA$ per tutte le $A, B \\in \\mathrm{M}_2(\\mathbb{R})$."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Teste zwei einfache Dreiecksmatrizen wie $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ und $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$.",
+          "en": "Test two simple triangular matrices such as $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$.",
+          "fr": "Testez avec $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ et $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$.",
+          "it": "Prova con due semplici matrici triangolari come $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ e $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$."
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Für $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ und $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$ gilt $$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA.$$ Da der Eintrag links oben $2 \\ne 1$ ist, kommutieren $A$ und $B$ nicht.",
+        "en": "**False.** For $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$, we have $$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA.$$ Since the top-left entries differ ($2 \\ne 1$), $AB \\ne BA$.",
+        "fr": "**Faux.** Pour $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ et $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$, on a $$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA.$$ Les coefficients en haut à gauche diffèrent ($2 \\ne 1$), donc $AB \\ne BA$.",
+        "it": "**Falso.** Per $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ e $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$ vale $$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA.$$ Poiché l'elemento in alto a sinistra è $2 \\ne 1$, $A$ e $B$ non commutano."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_4",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Matrix.Notation\nimport Mathlib.Data.Real.Basic\n\nopen Matrix\n\n/-- Counterexample: matrix multiplication in `M_2(ℝ)` is not commutative. -/\ntheorem la_ex_2a_4 :\n    ¬ (∀ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B = B * A) := by\n  intro h\n  let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, 1]\n  let B : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 1, 1]\n  have hAB := congr_fun (congr_fun (h A B) 0) 0\n  simp [A, B, Matrix.mul_apply, Fin.sum_univ_two] at hAB",
+        "verifiedAt": "2026-11-25T00:38:33Z"
+      }
+    },
+    {
+      "id": "la_ex_2a_5",
+      "stageId": "la_stage_2a",
+      "difficulty": "standard",
+      "kind": "multiple_choice",
+      "relatedCardIds": [
+        "la_def_2_4",
+        "la_def_2_5"
+      ],
+      "title": {
+        "de": "Invertierbarkeitskriterium für $2 \\times 2$-Matrizen",
+        "en": "Invertibility Criterion for $2 \\times 2$ Matrices",
+        "fr": "Critère d’inversibilité pour les matrices $2 \\times 2$",
+        "it": "Criterio di invertibilità per matrici $2 \\times 2$"
+      },
+      "prompt": {
+        "de": "Wann ist eine Matrix $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\in \\mathrm{M}_2(K)$ über einem Körper $K$ invertierbar (also $A \\in GL_2(K)$)?",
+        "en": "When is a matrix $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\in \\mathrm{M}_2(K)$ over a field $K$ invertible (i.e., $A \\in GL_2(K)$)?",
+        "fr": "À quelle condition une matrice $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\in \\mathrm{M}_2(K)$ sur un corps $K$ est-elle inversible ($A \\in GL_2(K)$) ?",
+        "it": "Quando è invertibile una matrice $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\in \\mathrm{M}_2(K)$ su un campo $K$ (cioè $A \\in GL_2(K)$)?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "de": "Genau dann, wenn $ad - bc \\ne 0$.",
+            "en": "If and only if $ad - bc \\ne 0$.",
+            "fr": "Si et seulement si $ad - bc \\ne 0$.",
+            "it": "Se e solo se $ad - bc \\ne 0$."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "de": "Genau dann, wenn $a + d \\ne 0$.",
+            "en": "If and only if $a + d \\ne 0$.",
+            "fr": "Si et seulement si $a + d \\ne 0$.",
+            "it": "Se e solo se $a + d \\ne 0$."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "de": "Genau dann, wenn alle vier Einträge $a, b, c, d \\ne 0$ sind.",
+            "en": "If and only if all four entries $a, b, c, d \\ne 0$.",
+            "fr": "Si et seulement si les quatre coefficients $a, b, c, d \\ne 0$.",
+            "it": "Se e solo se tutti e quattro gli elementi $a, b, c, d \\ne 0$."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "de": "Genau dann, wenn $ab - cd \\ne 0$.",
+            "en": "If and only if $ab - cd \\ne 0$.",
+            "fr": "Si et seulement si $ab - cd \\ne 0$.",
+            "it": "Se e solo se $ab - cd \\ne 0$."
+          }
+        }
+      ],
+      "correctOptionId": "a",
+      "hints": [
+        {
+          "de": "Multipliziere $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ mit $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.",
+          "en": "Multiply $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ by $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.",
+          "fr": "Multipliez $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ par $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$.",
+          "it": "Moltiplica $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ per $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$."
+        }
+      ],
+      "solution": {
+        "de": "Mit $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$ gilt $$A A^\\# = A^\\# A = (ad - bc) E_2.$$ Ist $ad - bc \\ne 0$, so ist $A^{-1} = (ad - bc)^{-1} A^\\#$. Umgekehrt folgt aus $AB = E_2$ für $ad - bc = 0$ durch Multiplikation von links mit $A^\\#$, dass $0 = (ad - bc) E_2 B = A^\\# A B = A^\\#$, also $A = 0$, ein Widerspruch zu $AB = E_2$.",
+        "en": "With $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$, we have $A A^\\# = A^\\# A = (ad - bc) E_2$. If $ad - bc \\ne 0$, then $A^{-1} = (ad - bc)^{-1} A^\\#$. Conversely, if $AB = E_2$ and $ad - bc = 0$, left-multiplying by $A^\\#$ yields $A^\\# = 0$, hence $A = 0$, contradicting $AB = E_2$.",
+        "fr": "Avec $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$, on a $A A^\\# = A^\\# A = (ad - bc) E_2$. Si $ad - bc \\ne 0$, alors $A^{-1} = (ad - bc)^{-1} A^\\#$. Réciproquement, si $AB = E_2$ et $ad - bc = 0$, multiplier à gauche par $A^\\#$ donne $A^\\# = 0$, d’où $A = 0$, contradiction.",
+        "it": "Con $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$ vale $$A A^\\# = A^\\# A = (ad - bc) E_2.$$ Se $ad - bc \\ne 0$, allora $A^{-1} = (ad - bc)^{-1} A^\\#$. Viceversa, da $AB = E_2$ per $ad - bc = 0$, moltiplicando a sinistra per $A^\\#$, segue che $0 = (ad - bc) E_2 B = A^\\# A B = A^\\#$, dunque $A = 0$, in contraddizione con $AB = E_2$."
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_5",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Data.Fin.VecNotation\n\nopen Matrix\n\n/-- A `2 × 2` matrix `A = !![a, b; c, d]` over a field `K` is invertible\n    if and only if `a * d - b * c ≠ 0`. -/\ntheorem la_ex_2a_5 {K : Type*} [Field K] (a b c d : K) :\n    IsUnit (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) K) ↔ a * d - b * c ≠ 0 := by\n  rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two_of, isUnit_iff_ne_zero]",
+        "verifiedAt": "2026-11-25T00:36:27Z"
+      }
+    },
+    {
+      "id": "la_ex_2a_6",
+      "stageId": "la_stage_2a",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_def_vs",
+        "la_def_linmap"
+      ],
+      "title": {
+        "de": "Kern und Bild einer linearen Abbildung als Untervektorräume",
+        "en": "Kernel and Image of a Linear Map as Subspaces",
+        "fr": "Noyau et image d’une application linéaire comme sous-espaces",
+        "it": "Nucleo e immagine di un'applicazione lineare come sottospazi vettoriali"
+      },
+      "prompt": {
+        "de": "Sei $f : V \\to W$ eine lineare Abbildung zwischen $K$-Vektorräumen. Zeige direkt anhand der Unterraum-Axiome (Nullvektor, Addition, Skalarmultiplikation), dass sowohl $\\ker(f) \\subset V$ als auch $\\operatorname{im}(f) \\subset W$ Untervektorräume sind.",
+        "en": "Let $f : V \\to W$ be a linear map between $K$-vector spaces. Prove directly from the subspace axioms (zero vector, addition, scalar multiplication) that both $\\ker(f) \\subset V$ and $\\operatorname{im}(f) \\subset W$ are subspaces.",
+        "fr": "Soit $f : V \\to W$ une application linéaire entre $K$-espaces vectoriels. Montrer directement à l’aide des axiomes de sous-espace (vecteur nul, addition, multiplication scalaire) que $\\ker(f) \\subset V$ et $\\operatorname{im}(f) \\subset W$ sont des sous-espaces vectoriels.",
+        "it": "Sia $f : V \\to W$ un'applicazione lineare tra $K$-spazi vettoriali. Mostra direttamente tramite gli assiomi di sottospazio (vettore nullo, addizione, moltiplicazione per scalari) che sia $\\ker(f) \\subset V$ sia $\\operatorname{im}(f) \\subset W$ sono sottospazi vettoriali."
+      },
+      "hints": [
+        {
+          "de": "Nutze $f(0) = 0$, $f(u + v) = f(u) + f(v)$ und $f(cv) = cf(v)$. Für $\\operatorname{im}(f)$ schreibe $w_1 = f(v_1)$ und $w_2 = f(v_2)$.",
+          "en": "Use $f(0) = 0$, $f(u + v) = f(u) + f(v)$, and $f(cv) = cf(v)$. For $\\operatorname{im}(f)$, write $w_1 = f(v_1)$ and $w_2 = f(v_2)$.",
+          "fr": "Utilisez $f(0) = 0$, $f(u + v) = f(u) + f(v)$ et $f(cv) = cf(v)$. Pour $\\operatorname{im}(f)$, écrivez $w_1 = f(v_1)$ et $w_2 = f(v_2)$.",
+          "it": "Usa $f(0) = 0$, $f(u + v) = f(u) + f(v)$ e $f(cv) = cf(v)$. Per $\\operatorname{im}(f)$ scrivi $w_1 = f(v_1)$ e $w_2 = f(v_2)$."
+        }
+      ],
+      "solution": {
+        "de": "**1. $\\ker(f) \\subset V$:**\n- $f(0_V) = 0_W \\implies 0_V \\in \\ker(f)$.\n- Für $u, v \\in \\ker(f)$ ist $f(u + v) = f(u) + f(v) = 0 + 0 = 0 \\implies u + v \\in \\ker(f)$.\n- Für $c \\in K, v \\in \\ker(f)$ ist $f(cv) = cf(v) = c \\cdot 0 = 0 \\implies cv \\in \\ker(f)$.\n\n**2. $\\operatorname{im}(f) \\subset W$:**\n- $0_W = f(0_V) \\in \\operatorname{im}(f)$.\n- Für $w_1 = f(v_1), w_2 = f(v_2) \\in \\operatorname{im}(f)$ ist $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$.\n- Für $c \\in K, w = f(v) \\in \\operatorname{im}(f)$ ist $cw = f(cv) \\in \\operatorname{im}(f)$.\nSomit sind beide Mengen Untervektorräume. $\\square$",
+        "en": "**1. $\\ker(f) \\subset V$:**\n- $f(0_V) = 0_W \\implies 0_V \\in \\ker(f)$.\n- If $u, v \\in \\ker(f)$, then $f(u + v) = f(u) + f(v) = 0$, so $u + v \\in \\ker(f)$.\n- If $c \\in K, v \\in \\ker(f)$, then $f(cv) = cf(v) = 0$, so $cv \\in \\ker(f)$.\n\n**2. $\\operatorname{im}(f) \\subset W$:**\n- $0_W = f(0_V) \\in \\operatorname{im}(f)$.\n- If $w_1 = f(v_1), w_2 = f(v_2)$, then $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$.\n- If $c \\in K, w = f(v)$, then $cw = f(cv) \\in \\operatorname{im}(f)$.\nThus both are subspaces. $\\square$",
+        "fr": "**1. $\\ker(f) \\subset V$ :** $f(0_V) = 0_W$, et pour $u, v \\in \\ker(f)$ et $c \\in K$, $f(u + v) = 0$ et $f(cv) = 0$.\n**2. $\\operatorname{im}(f) \\subset W$ :** $0_W = f(0_V) \\in \\operatorname{im}(f)$, et pour $w_1 = f(v_1), w_2 = f(v_2)$ et $c \\in K$, $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$ et $cw = f(cv) \\in \\operatorname{im}(f)$.\nLes deux sont donc des sous-espaces vectoriels. $\\square$",
+        "it": "**1. $\\ker(f) \\subset V$:**\n- $f(0_V) = 0_W \\implies 0_V \\in \\ker(f)$.\n- Per $u, v \\in \\ker(f)$ si ha $f(u + v) = f(u) + f(v) = 0 + 0 = 0 \\implies u + v \\in \\ker(f)$.\n- Per $c \\in K, v \\in \\ker(f)$ si ha $f(cv) = cf(v) = c \\cdot 0 = 0 \\implies cv \\in \\ker(f)$.\n\n**2. $\\operatorname{im}(f) \\subset W$:**\n- $0_W = f(0_V) \\in \\operatorname{im}(f)$.\n- Per $w_1 = f(v_1), w_2 = f(v_2) \\in \\operatorname{im}(f)$ si ha $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$.\n- Per $c \\in K, w = f(v) \\in \\operatorname{im}(f)$ si ha $cw = f(cv) \\in \\operatorname{im}(f)$.\nPertanto entrambi gli insiemi sono sottospazi vettoriali. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_6",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Span.Basic\n\n/-- For any `K`-linear map `f : V →ₗ[K] W`, both `ker(f) ⊂ V` and `im(f) ⊂ W`\n    are subspaces (contain `0`, and are closed under addition and scalar multiplication). -/\ntheorem la_ex_2a_6 {K V W : Type*} [Field K]\n    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]\n    (f : V →ₗ[K] W) :\n    ((0 : V) ∈ LinearMap.ker f ∧\n     (∀ u v : V, u ∈ LinearMap.ker f → v ∈ LinearMap.ker f → u + v ∈ LinearMap.ker f) ∧\n     (∀ (c : K) (v : V), v ∈ LinearMap.ker f → c • v ∈ LinearMap.ker f)) ∧\n    ((0 : W) ∈ LinearMap.range f ∧\n     (∀ u v : W, u ∈ LinearMap.range f → v ∈ LinearMap.range f → u + v ∈ LinearMap.range f) ∧\n     (∀ (c : K) (w : W), w ∈ LinearMap.range f → c • w ∈ LinearMap.range f)) := by\n  exact ⟨⟨(LinearMap.ker f).zero_mem, fun _ _ hu hv => (LinearMap.ker f).add_mem hu hv,\n          fun c _ hv => (LinearMap.ker f).smul_mem c hv⟩,\n         ⟨(LinearMap.range f).zero_mem, fun _ _ hu hv => (LinearMap.range f).add_mem hu hv,\n          fun c _ hw => (LinearMap.range f).smul_mem c hw⟩⟩",
+        "verifiedAt": "2026-11-25T00:38:00Z"
+      }
+    },
+    {
+      "id": "la_ex_2a_7",
+      "stageId": "la_stage_2a",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_def_vs",
+        "la_def_linmap"
+      ],
+      "title": {
+        "de": "Injektivität linearer Abbildungen & Erhalt linearer Unabhängigkeit",
+        "en": "Injective Linear Maps & Preservation of Linear Independence",
+        "fr": "Injectivité des applications linéaires et préservation de la liberté",
+        "it": "Iniettività delle applicazioni lineari e conservazione dell'indipendenza lineare"
+      },
+      "prompt": {
+        "de": "Sei $f : V \\to W$ eine lineare Abbildung zwischen $K$-Vektorräumen. Zeige:\n1. $f$ ist genau dann injektiv, wenn $\\ker(f) = \\{0_V\\}$.\n2. Ist $f$ injektiv und $(v_i)_{i \\in I}$ eine linear unabhängige Familie in $V$, so ist auch $(f(v_i))_{i \\in I}$ linear unabhängig in $W$.",
+        "en": "Let $f : V \\to W$ be a linear map between $K$-vector spaces. Prove:\n1. $f$ is injective if and only if $\\ker(f) = \\{0_V\\}$.\n2. If $f$ is injective and $(v_i)_{i \\in I}$ is a linearly independent family in $V$, then $(f(v_i))_{i \\in I}$ is linearly independent in $W$.",
+        "fr": "Soit $f : V \\to W$ une application linéaire entre $K$-espaces vectoriels. Montrer :\n1. $f$ est injective si et seulement si $\\ker(f) = \\{0_V\\}$.\n2. Si $f$ est injective et $(v_i)_{i \\in I}$ est une famille libre dans $V$, alors $(f(v_i))_{i \\in I}$ est libre dans $W$.",
+        "it": "Sia $f : V \\to W$ un'applicazione lineare tra $K$-spazi vettoriali. Mostra:\n1. $f$ è iniettiva se e solo se $\\ker(f) = \\{0_V\\}$.\n2. Se $f$ è iniettiva e $(v_i)_{i \\in I}$ è una famiglia linearmente indipendente in $V$, allora anche $(f(v_i))_{i \\in I}$ è linearmente indipendente in $W$."
+      },
+      "hints": [
+        {
+          "de": "Für (1) nutze die Linearität von $f$: $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$.",
+          "en": "For (1), use linearity of $f$: $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$.",
+          "fr": "Pour (1), utilisez la linéarité de $f$ : $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$.",
+          "it": "Per (1) usa la linearità di $f$: $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$."
+        },
+        {
+          "de": "Für (2) setze eine endliche Linearkombination $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ an, ziehe $f$ heraus und wende Teil (1) an.",
+          "en": "For (2), start from a finite linear relation $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$, pull $f$ outside the sum by linearity, and apply part (1).",
+          "fr": "Pour (2), partez d’une combinaison linéaire finie $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$, utilisez la linéarité pour factoriser $f$, puis appliquez la partie (1).",
+          "it": "Per (2), considera una combinazione lineare finita $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$, porta fuori $f$ e applica la parte (1)."
+        }
+      ],
+      "solution": {
+        "de": "1. **Injektivitätskriterium:**\n- ($\\Rightarrow$) Sei $f$ injektiv und $v \\in \\ker(f)$. Da $f$ linear ist, gilt $f(0_V) = 0_W = f(v)$. Die Injektivität liefert $v = 0_V$. Zusammen mit $0_V \\in \\ker(f)$ folgt $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Sei $\\ker(f) = \\{0_V\\}$ und gelte $f(u) = f(v)$ für $u, v \\in V$. Durch Linearität ist $$f(u - v) = f(u) - f(v) = 0_W,$$ also $u - v \\in \\ker(f) = \\{0_V\\}$. Folglich ist $u - v = 0_V$, also $u = v$. Somit ist $f$ injektiv.\n2. **Erhalt linearer Unabhängigkeit:** Sei $f$ injektiv (also $\\ker(f) = \\{0_V\\}$ nach (1)) und sei $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ eine endliche Linearkombination mit Skalaren $c_k \\in K$ und paarweise verschiedenen Indizes $i_k \\in I$. Per Linearität von $f$ folgt $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = \\sum_{k=1}^m c_k f(v_{i_k}) = 0_W,$$ also liegt $\\sum_{k=1}^m c_k v_{i_k}$ in $\\ker(f) = \\{0_V\\}$. Daher gilt $\\sum_{k=1}^m c_k v_{i_k} = 0_V$. Da $(v_i)_{i \\in I}$ linear unabhängig in $V$ ist, erzwingt dies $c_1 = \\dots = c_m = 0$. Also ist $(f(v_i))_{i \\in I}$ linear unabhängig in $W$. $\\square$",
+        "en": "1. **Injectivity criterion:**\n- ($\\Rightarrow$) Suppose $f$ is injective and $v \\in \\ker(f)$. By linearity, $f(0_V) = 0_W = f(v)$, so injectivity forces $v = 0_V$; hence $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Suppose $\\ker(f) = \\{0_V\\}$ and $f(u) = f(v)$. By linearity, $$f(u - v) = f(u) - f(v) = 0_W,$$ so $u - v \\in \\ker(f) = \\{0_V\\}$, giving $u = v$. Thus $f$ is injective.\n2. **Preservation of linear independence:** Suppose $f$ is injective (so $\\ker(f) = \\{0_V\\}$ by (1)) and let $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ for scalars $c_k \\in K$ and distinct indices $i_k \\in I$. By linearity, $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = 0_W,$$ so $\\sum_{k=1}^m c_k v_{i_k} \\in \\ker(f) = \\{0_V\\}$, i.e., $\\sum_{k=1}^m c_k v_{i_k} = 0_V$. Linear independence of $(v_i)_{i \\in I}$ in $V$ now implies $c_1 = \\dots = c_m = 0$. Hence $(f(v_i))_{i \\in I}$ is linearly independent in $W$. $\\square$",
+        "fr": "1. **Critère d’injectivité :**\n- ($\\Rightarrow$) Si $f$ est injective et $v \\in \\ker(f)$, alors $f(v) = 0_W = f(0_V)$ donc $v = 0_V$, d’où $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Si $\\ker(f) = \\{0_V\\}$ et $f(u) = f(v)$, alors par linéarité $$f(u - v) = f(u) - f(v) = 0_W,$$ donc $u - v \\in \\ker(f) = \\{0_V\\}$, d’où $u = v$. Ainsi $f$ est injective.\n2. **Préservation de la liberté :** Supposons $f$ injective (donc $\\ker(f) = \\{0_V\\}$) et considérons une relation finie $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ avec $c_k \\in K$ et $i_k$ distincts. Par linéarité, $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = 0_W,$$ donc $\\sum_{k=1}^m c_k v_{i_k} \\in \\ker(f) = \\{0_V\\}$. La liberté de $(v_i)_{i \\in I}$ dans $V$ entraîne alors $c_1 = \\dots = c_m = 0$, si bien que $(f(v_i))_{i \\in I}$ est libre dans $W$. $\\square$",
+        "it": "1. **Criterio di iniettività:**\n- ($\\Rightarrow$) Siano $f$ iniettiva e $v \\in \\ker(f)$. Poiché $f$ è lineare, vale $f(0_V) = 0_W = f(v)$. L'iniettività fornisce $v = 0_V$. Insieme a $0_V \\in \\ker(f)$ segue $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Sia $\\ker(f) = \\{0_V\\}$ e valga $f(u) = f(v)$ per $u, v \\in V$. Per linearità si ha $$f(u - v) = f(u) - f(v) = 0_W,$$ dunque $u - v \\in \\ker(f) = \\{0_V\\}$. Ne segue $u - v = 0_V$, cioè $u = v$. Pertanto $f$ è iniettiva.\n2. **Conservazione dell'indipendenza lineare:** Sia $f$ iniettiva (quindi $\\ker(f) = \\{0_V\\}$ per (1)) e sia $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ una combinazione lineare finita con scalari $c_k \\in K$ e indici $i_k \\in I$ a due a due distinti. Per la linearità di $f$ segue $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = \\sum_{k=1}^m c_k f(v_{i_k}) = 0_W,$$ quindi $\\sum_{k=1}^m c_k v_{i_k}$ appartiene a $\\ker(f) = \\{0_V\\}$. Pertanto vale $\\sum_{k=1}^m c_k v_{i_k} = 0_V$. Poiché $(v_i)_{i \\in I}$ è linearmente indipendente in $V$, ciò implica $c_1 = \\dots = c_m = 0$. Dunque $(f(v_i))_{i \\in I}$ è linearmente indipendente in $W$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_7",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.LinearIndependent\n\n/-- A `K`-linear map `f : V →ₗ[K] W` is injective if and only if `ker(f) = ⊥`;\n    moreover, any injective linear map preserves linear independence. -/\ntheorem la_ex_2a_7 {K V W ι : Type*} [Field K]\n    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]\n    (f : V →ₗ[K] W) :\n    (Function.Injective f ↔ LinearMap.ker f = ⊥) ∧\n    (Function.Injective f → ∀ v : ι → V, LinearIndependent K v → LinearIndependent K (f ∘ v)) := by\n  refine ⟨LinearMap.ker_eq_bot.symm, ?_⟩\n  intro hinj v hv\n  exact hv.map' f (LinearMap.ker_eq_bot.mpr hinj)",
+        "verifiedAt": "2026-11-25T00:54:53Z"
+      }
+    },
+    {
+      "id": "la_ex_2a_8",
+      "stageId": "la_stage_2a",
+      "difficulty": "exam",
+      "kind": "self_check",
+      "relatedCardIds": [
+        "la_def_2_4",
+        "la_def_2_5"
+      ],
+      "title": {
+        "de": "Inversen- und Transpositionsregeln in $GL_n(K)$",
+        "en": "Inverse and Transpose Rules in $GL_n(K)$",
+        "fr": "Règles d’inversion et de transposition dans $GL_n(K)$",
+        "it": "Regole di inversione e trasposizione in $GL_n(K)$"
+      },
+      "prompt": {
+        "de": "Seien $A, B \\in GL_n(K)$ invertierbare Matrizen über einem Körper $K$. Zeige:\n1. Das Produkt $AB$ liegt in $GL_n(K)$ und es gilt $(AB)^{-1} = B^{-1} A^{-1}$.\n2. Die Transponierte $A^t$ liegt in $GL_n(K)$ und es gilt $(A^t)^{-1} = (A^{-1})^t$.",
+        "en": "Let $A, B \\in GL_n(K)$ be invertible matrices over a field $K$. Prove:\n1. The product $AB$ lies in $GL_n(K)$ and satisfies $(AB)^{-1} = B^{-1} A^{-1}$.\n2. The transpose $A^t$ lies in $GL_n(K)$ and satisfies $(A^t)^{-1} = (A^{-1})^t$.",
+        "fr": "Soient $A, B \\in GL_n(K)$ deux matrices inversibles sur un corps $K$. Montrer :\n1. Le produit $AB$ appartient à $GL_n(K)$ et vérifie $(AB)^{-1} = B^{-1} A^{-1}$.\n2. La transposée $A^t$ appartient à $GL_n(K)$ et vérifie $(A^t)^{-1} = (A^{-1})^t$.",
+        "it": "Siano $A, B \\in GL_n(K)$ matrici invertibili su un campo $K$. Dimostra che:\n1. Il prodotto $AB$ appartiene a $GL_n(K)$ e vale $(AB)^{-1} = B^{-1} A^{-1}$.\n2. La trasposta $A^t$ appartiene a $GL_n(K)$ e vale $(A^t)^{-1} = (A^{-1})^t$."
+      },
+      "hints": [
+        {
+          "de": "Um nachzuweisen, dass eine Matrix $X$ das Inverse von $M \\in \\mathrm{M}_n(K)$ ist, genügt es, $MX = E_n$ und $XM = E_n$ zu überprüfen (Eindeutigkeit des Inversen).",
+          "en": "To prove that a matrix $X$ is the inverse of $M \\in \\mathrm{M}_n(K)$, it suffices to verify $MX = E_n$ and $XM = E_n$ (by uniqueness of inverses).",
+          "fr": "Pour montrer qu’une matrice $X$ est l’inverse de $M \\in \\mathrm{M}_n(K)$, il suffit de vérifier $MX = E_n$ et $XM = E_n$ (unicité de l’inverse).",
+          "it": "Per dimostrare che una matrice $X$ è l'inversa di $M \\in \\mathrm{M}_n(K)$, è sufficiente verificare che $MX = E_n$ e $XM = E_n$ (unicità dell'inversa)."
+        },
+        {
+          "de": "Nutze für Teil (2) die Umkehrregel $(CD)^t = D^t C^t$ sowie $E_n^t = E_n$ auf die Identitäten $A A^{-1} = E_n$ und $A^{-1} A = E_n$.",
+          "en": "For part (2), apply the transpose product rule $(CD)^t = D^t C^t$ and $E_n^t = E_n$ to the identities $A A^{-1} = E_n$ and $A^{-1} A = E_n$.",
+          "fr": "Pour la partie (2), appliquez la règle $(CD)^t = D^t C^t$ et $E_n^t = E_n$ aux égalités $A A^{-1} = E_n$ et $A^{-1} A = E_n$.",
+          "it": "Per la parte (2), applica la regola $(CD)^t = D^t C^t$ e l'identità $E_n^t = E_n$ alle uguaglianze $A A^{-1} = E_n$ e $A^{-1} A = E_n$."
+        }
+      ],
+      "solution": {
+        "de": "1. **Produktregel für Inverse:** Mittels Assoziativität der Matrixmultiplikation prüfen wir beide Seiten mit $X = B^{-1} A^{-1}$:\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nDamit ist $AB \\in GL_n(K)$ und wegen der Eindeutigkeit des Inversen gilt $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Verträglichkeit von Inversion und Transposition:** Aus $A A^{-1} = E_n$ und $A^{-1} A = E_n$ folgt durch Transponieren mit $(CD)^t = D^t C^t$ und $E_n^t = E_n$:\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nSomit ist $A^t \\in GL_n(K)$ und das eindeutige Inverse von $A^t$ ist $(A^t)^{-1} = (A^{-1})^t$. $\\square$",
+        "en": "1. **Product rule for inverses:** Using associativity of matrix multiplication, test $X = B^{-1} A^{-1}$ on both sides:\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nHence $AB \\in GL_n(K)$, and by uniqueness of inverses, $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Compatibility of inversion and transposition:** Transposing $A A^{-1} = E_n$ and $A^{-1} A = E_n$ via $(CD)^t = D^t C^t$ and $E_n^t = E_n$ yields:\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nTherefore $A^t \\in GL_n(K)$ and its unique inverse is $(A^t)^{-1} = (A^{-1})^t$. $\\square$",
+        "fr": "1. **Inverse d’un produit :** Par associativité du produit matriciel, vérifions avec $X = B^{-1} A^{-1}$ :\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nAinsi $AB \\in GL_n(K)$ et, par unicité de l’inverse, $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Inverse de la transposée :** En transposant $A A^{-1} = E_n$ et $A^{-1} A = E_n$ à l’aide de $(CD)^t = D^t C^t$ et $E_n^t = E_n$, on obtient :\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nDonc $A^t \\in GL_n(K)$ et son unique inverse est $(A^t)^{-1} = (A^{-1})^t$. $\\square$",
+        "it": "1. **Regola del prodotto per le inverse:** Sfruttando l'associatività del prodotto tra matrici, verifichiamo entrambi i lati con $X = B^{-1} A^{-1}$:\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nQuindi $AB \\in GL_n(K)$ e, per l'unicità dell'inversa, vale $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Compatibilità tra inversione e trasposizione:** Da $A A^{-1} = E_n$ e $A^{-1} A = E_n$ segue, trasponendo mediante $(CD)^t = D^t C^t$ ed $E_n^t = E_n$:\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nPertanto $A^t \\in GL_n(K)$ e l'unica inversa di $A^t$ è $(A^t)^{-1} = (A^{-1})^t$. $\\square$"
+      },
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2a_8",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\nopen Matrix\n\n/-- In `GL_n(K)` (invertible `n × n` matrices over a field `K`),\n    `(A * B)⁻¹ = B⁻¹ * A⁻¹` and `(Aᵀ)⁻¹ = (A⁻¹)ᵀ` (and both `A * B` and `Aᵀ` are invertible). -/\ntheorem la_ex_2a_8 {K : Type*} [Field K] {n : ℕ}\n    (A B : Matrix (Fin n) (Fin n) K) (hA : IsUnit A) (hB : IsUnit B) :\n    IsUnit (A * B) ∧\n    (A * B)⁻¹ = B⁻¹ * A⁻¹ ∧\n    IsUnit Aᵀ ∧\n    (Aᵀ)⁻¹ = (A⁻¹)ᵀ := by\n  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA\n  refine ⟨hA.mul hB, ?_, ?_, ?_⟩\n  · exact Matrix.mul_inv_rev A B\n  · rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_transpose]\n    exact hAdet\n  · exact (Matrix.transpose_nonsing_inv A).symm",
+        "verifiedAt": "2026-11-25T00:53:49Z"
+      }
+    },
+    {
+      "id": "la_gp_2a_1",
+      "stageId": "la_stage_2a",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_def_vs",
+        "la_def_linmap"
+      ],
+      "title": {
+        "de": "Geführter Beweis: $\\ker(f)$ ist ein Untervektorraum von $V$",
+        "en": "Guided Proof: $\\ker(f)$ Is a Linear Subspace of $V$",
+        "fr": "Preuve guidée : $\\ker(f)$ est un sous-espace vectoriel de $V$",
+        "it": "Dimostrazione guidata: $\\ker(f)$ è un sottospazio vettoriale di $V$"
+      },
+      "prompt": {
+        "de": "Sei $f : V \\to W$ eine $K$-lineare Abbildung. Beweise schrittweise, dass $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ ein Untervektorraum von $V$ ist.",
+        "en": "Let $f : V \\to W$ be a $K$-linear map. Prove step by step that $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ is a subspace of $V$.",
+        "fr": "Soit $f : V \\to W$ une application $K$-linéaire. Démontrez que $\\ker(f)$ est un sous-espace vectoriel de $V$.",
+        "it": "Sia $f : V \\to W$ un'applicazione $K$-lineare. Dimostra passo dopo passo che $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ è un sottospazio vettoriale di $V$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die beiden Definitionen: Untervektorraum und lineare Abbildung/Kern.",
+            "en": "Select the two definitions: subspace and linear map/kernel.",
+            "fr": "Sélectionnez les deux définitions : sous-espace et application linéaire / noyau.",
+            "it": "Seleziona le due definizioni: sottospazio vettoriale e applicazione lineare/nucleo."
+          },
+          "poolCardIds": [
+            "la_def_vs",
+            "la_def_linmap",
+            "la_thm_rref",
+            "la_def_2_5"
+          ],
+          "requiredCardIds": [
+            "la_def_vs",
+            "la_def_linmap"
+          ],
+          "canonicalProofLine": {
+            "de": "Prüfe die Unterraumkriterien für $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ mittels Linearität von $f$.",
+            "en": "Check the subspace criteria for $\\ker(f)$ using linearity of $f$.",
+            "fr": "Vérifions les critères de sous-espace pour $\\ker(f)$ par linéarité de $f$.",
+            "it": "Verifica i criteri di sottospazio per $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ mediante la linearità di $f$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Prüfe zuerst $0 \\in \\ker(f)$ und dann Abgeschlossenheit unter Linearkombinationen.",
+            "en": "First check $0 \\in \\ker(f)$, then closure under linear combinations.",
+            "fr": "Vérifiez d'abord $0 \\in \\ker(f)$, puis la stabilité par combinaison linéaire.",
+            "it": "Verifica prima che $0 \\in \\ker(f)$ e poi la chiusura rispetto alle combinazioni lineari."
+          },
+          "template": {
+            "de": "Da $f$ linear ist, gilt $f(0) =$ {{b1}}, also $0 \\in \\ker(f)$. Für $v, w \\in \\ker(f)$ und $\\lambda \\in K$ gilt $f(\\lambda v + w) =$ {{b2}} $= \\lambda \\cdot 0 + 0 = 0$.",
+            "en": "Since $f$ is linear, $f(0) =$ {{b1}}, so $0 \\in \\ker(f)$. For $v, w \\in \\ker(f)$ and $\\lambda \\in K$, $f(\\lambda v + w) =$ {{b2}} $= \\lambda \\cdot 0 + 0 = 0$.",
+            "fr": "Par linéarité, $f(0) =$ {{b1}}, donc $0 \\in \\ker(f)$. Pour $v, w \\in \\ker(f)$ et $\\lambda \\in K$, $f(\\lambda v + w) =$ {{b2}} $= 0$.",
+            "it": "Poiché $f$ è lineare, vale $f(0) =$ {{b1}}, quindi $0 \\in \\ker(f)$. Per $v, w \\in \\ker(f)$ e $\\lambda \\in K$ si ha $f(\\lambda v + w) =$ {{b2}} $= \\lambda \\cdot 0 + 0 = 0$."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "f(0)",
+              "acceptedTokenIds": [
+                "t_0"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_lin"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_0",
+              "label": {
+                "de": "$0$",
+                "en": "$0$",
+                "fr": "$0$",
+                "it": "$0$"
+              }
+            },
+            {
+              "id": "t_lin",
+              "label": {
+                "de": "$\\lambda f(v) + f(w)$",
+                "en": "$\\lambda f(v) + f(w)$",
+                "fr": "$\\lambda f(v) + f(w)$",
+                "it": "$\\lambda f(v) + f(w)$"
+              }
+            },
+            {
+              "id": "t_bad",
+              "label": {
+                "de": "$f(\\lambda) f(v) + f(w)$",
+                "en": "$f(\\lambda) f(v) + f(w)$",
+                "fr": "$f(\\lambda) f(v) + f(w)$",
+                "it": "$f(\\lambda) f(v) + f(w)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Es gilt $f(0) = 0 \\implies 0 \\in \\ker(f)$, und für $v, w \\in \\ker(f), \\lambda \\in K$ ist $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$.",
+            "en": "We have $f(0) = 0 \\implies 0 \\in \\ker(f)$, and $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$ for $v, w \\in \\ker(f)$.",
+            "fr": "$f(0) = 0 \\implies 0 \\in \\ker(f)$, et $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$.",
+            "it": "Vale $f(0) = 0 \\implies 0 \\in \\ker(f)$, e per $v, w \\in \\ker(f), \\lambda \\in K$ si ha $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Welcher Schluss vollendet den Beweis?",
+            "en": "Which conclusion completes the proof?",
+            "fr": "Quelle conclusion termine la preuve ?",
+            "it": "Quale conclusione completa la dimostrazione?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Somit ist $\\lambda v + w \\in \\ker(f)$, und $\\ker(f)$ ist ein Untervektorraum von $V$.",
+                "en": "Hence $\\lambda v + w \\in \\ker(f)$, so $\\ker(f)$ is a subspace of $V$.",
+                "fr": "Donc $\\lambda v + w \\in \\ker(f)$ et $\\ker(f)$ est un sous-espace vectoriel de $V$.",
+                "it": "Pertanto $\\lambda v + w \\in \\ker(f)$, e $\\ker(f)$ è un sottospazio vettoriale di $V$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Somit ist $\\ker(f)$ ein Untervektorraum von $W$.",
+                "en": "Hence $\\ker(f)$ is a subspace of $W$.",
+                "fr": "Donc $\\ker(f)$ est un sous-espace de $W$.",
+                "it": "Pertanto $\\ker(f)$ è un sottospazio vettoriale di $W$."
+              },
+              "feedback": {
+                "de": "Achtung: $\\ker(f)$ liegt im *Definitionsbereich* $V$, während $\\operatorname{im}(f)$ in $W$ liegt!",
+                "en": "Careful: $\\ker(f)$ lives in the *domain* $V$, while $\\operatorname{im}(f)$ lives in $W$!",
+                "fr": "Attention : $\\ker(f)$ est dans $V$, pas dans $W$ !",
+                "it": "Attenzione: $\\ker(f)$ è contenuto nel *dominio* $V$, mentre $\\operatorname{im}(f)$ è contenuto in $W$!"
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Also gilt $\\lambda v + w \\in \\ker(f)$, womit $\\ker(f)$ ein Untervektorraum von $V$ ist.",
+            "en": "Therefore $\\lambda v + w \\in \\ker(f)$, so $\\ker(f)$ is a subspace of $V$.",
+            "fr": "Ainsi $\\ker(f)$ est un sous-espace vectoriel de $V$.",
+            "it": "Quindi vale $\\lambda v + w \\in \\ker(f)$, da cui $\\ker(f)$ è un sottospazio vettoriale di $V$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Zeige $0 \\in \\ker(f)$ und $v, w \\in \\ker(f) \\implies \\lambda v + w \\in \\ker(f)$.",
+          "en": "Show $0 \\in \\ker(f)$ and $v, w \\in \\ker(f) \\implies \\lambda v + w \\in \\ker(f)$.",
+          "fr": "Montrez $0 \\in \\ker(f)$ et la stabilité par $\\lambda v + w$.",
+          "it": "Dimostra che $0 \\in \\ker(f)$ e $v, w \\in \\ker(f) \\implies \\lambda v + w \\in \\ker(f)$."
+        }
+      ],
+      "solution": {
+        "de": "$f(0) = 0 \\implies 0 \\in \\ker(f)$ und $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0 \\implies \\lambda v + w \\in \\ker(f)$. Also ist $\\ker(f) \\le V$.",
+        "en": "$f(0)=0$ and $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$, so $\\ker(f)$ is a subspace of $V$.",
+        "fr": "$f(0)=0$ et $f(\\lambda v + w) = 0$, donc $\\ker(f)$ est un sous-espace vectoriel de $V$.",
+        "it": "$f(0) = 0 \\implies 0 \\in \\ker(f)$ e $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0 \\implies \\lambda v + w \\in \\ker(f)$. Dunque $\\ker(f) \\le V$."
+      }
+    },
+    {
+      "id": "la_gp_2a_2",
+      "stageId": "la_stage_2a",
+      "difficulty": "exam",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_def_linmap",
+        "la_def_vs"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Injektive lineare Abbildung erhält lineare Unabhängigkeit",
+        "en": "Guided Proof: Injective Linear Map Preserves Linear Independence",
+        "fr": "Preuve guidée : Une application linéaire injective préserve l'indépendance linéaire",
+        "it": "Dimostrazione guidata: un'applicazione lineare iniettiva conserva l'indipendenza lineare"
+      },
+      "prompt": {
+        "de": "Sei $f : V \\to W$ linear und injektiv (also $\\ker(f) = \\{0\\}$), und seien $v_1, \\dots, v_k \\in V$ linear unabhängig. Beweise, dass $f(v_1), \\dots, f(v_k)$ linear unabhängig sind.",
+        "en": "Let $f : V \\to W$ be linear and injective (so $\\ker(f) = \\{0\\}$), and let $v_1, \\dots, v_k \\in V$ be linearly independent. Prove that $f(v_1), \\dots, f(v_k)$ are linearly independent.",
+        "fr": "Soit $f : V \\to W$ linéaire injective ($\\ker(f) = \\{0\\}$) et $v_1, \\dots, v_k$ linéairement indépendants. Démontrez que $f(v_1), \\dots, f(v_k)$ sont linéairement indépendants.",
+        "it": "Sia $f : V \\to W$ lineare e iniettiva (quindi $\\ker(f) = \\{0\\}$), e siano $v_1, \\dots, v_k \\in V$ linearmente indipendenti. Dimostra che $f(v_1), \\dots, f(v_k)$ sono linearmente indipendenti."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle den Baustein zur linearen Abbildung und ihrem Kern.",
+            "en": "Select the building block for linear maps and their kernel.",
+            "fr": "Sélectionnez la définition d'application linéaire et de noyau.",
+            "it": "Seleziona il blocco relativo all'applicazione lineare e al suo nucleo."
+          },
+          "poolCardIds": [
+            "la_def_linmap",
+            "la_def_2_7",
+            "la_thm_rref",
+            "la_def_2_4"
+          ],
+          "requiredCardIds": [
+            "la_def_linmap"
+          ],
+          "canonicalProofLine": {
+            "de": "Nutze Linearität von $f$ und das Injektivitätskriterium $\\ker(f) = \\{0\\}$.",
+            "en": "Use linearity of $f$ and the injectivity criterion $\\ker(f) = \\{0\\}$.",
+            "fr": "Utilisons la linéarité de $f$ et $\\ker(f) = \\{0\\}$.",
+            "it": "Utilizza la linearità di $f$ e il criterio di iniettività $\\ker(f) = \\{0\\}$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Starte mit einer verschwindenden Linearkombination der Bilder und ziehe $f$ heraus.",
+            "en": "Start with a vanishing linear combination of the images and factor $f$ out.",
+            "fr": "Partez d'une combinaison linéaire nulle des images et factorisez $f$.",
+            "it": "Parti da una combinazione lineare nulla delle immagini e porta fuori $f$."
+          },
+          "template": {
+            "de": "Seien $c_1, \\dots, c_k \\in K$ mit $\\sum_{i=1}^k c_i f(v_i) = 0$. Per Linearität folgt {{b1}} $= 0$, also liegt $\\sum_{i=1}^k c_i v_i$ in {{b2}}.",
+            "en": "Let $c_1, \\dots, c_k \\in K$ satisfy $\\sum_{i=1}^k c_i f(v_i) = 0$. By linearity, {{b1}} $= 0$, so $\\sum_{i=1}^k c_i v_i \\in$ {{b2}}.",
+            "fr": "Soient $c_i \\in K$ tels que $\\sum c_i f(v_i) = 0$. Par linéarité, {{b1}} $= 0$, donc $\\sum c_i v_i \\in$ {{b2}}.",
+            "it": "Siano $c_1, \\dots, c_k \\in K$ tali che $\\sum_{i=1}^k c_i f(v_i) = 0$. Per linearità segue {{b1}} $= 0$, quindi $\\sum_{i=1}^k c_i v_i$ appartiene a {{b2}}."
+          },
+          "inputMode": "tokens",
+          "blanks": [
+            {
+              "id": "b1",
+              "placeholder": "f(...)",
+              "acceptedTokenIds": [
+                "t_fsum"
+              ]
+            },
+            {
+              "id": "b2",
+              "placeholder": "...",
+              "acceptedTokenIds": [
+                "t_ker"
+              ]
+            }
+          ],
+          "tokens": [
+            {
+              "id": "t_fsum",
+              "label": {
+                "de": "$f\\!\\left(\\sum_{i=1}^k c_i v_i\\right)$",
+                "en": "$f\\!\\left(\\sum_{i=1}^k c_i v_i\\right)$",
+                "fr": "$f\\!\\left(\\sum_{i=1}^k c_i v_i\\right)$",
+                "it": "$f\\!\\left(\\sum_{i=1}^k c_i v_i\\right)$"
+              }
+            },
+            {
+              "id": "t_ker",
+              "label": {
+                "de": "$\\ker(f)$",
+                "en": "$\\ker(f)$",
+                "fr": "$\\ker(f)$",
+                "it": "$\\ker(f)$"
+              }
+            },
+            {
+              "id": "t_im",
+              "label": {
+                "de": "$\\operatorname{im}(f)$",
+                "en": "$\\operatorname{im}(f)$",
+                "fr": "$\\operatorname{im}(f)$",
+                "it": "$\\operatorname{im}(f)$"
+              }
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Aus $\\sum_{i=1}^k c_i f(v_i) = 0$ folgt per Linearität $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, also $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$.",
+            "en": "By linearity, $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, so $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$.",
+            "fr": "Par linéarité, $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, d'où $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$.",
+            "it": "Da $\\sum_{i=1}^k c_i f(v_i) = 0$ segue per linearità $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, dunque $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "freeform_step",
+          "prompt": {
+            "de": "Schliesse nun selbst mit $\\ker(f) = \\{0\\}$ und der linearen Unabhängigkeit von $v_1, \\dots, v_k$ auf $c_1 = \\dots = c_k = 0$.",
+            "en": "Finish the argument yourself using $\\ker(f) = \\{0\\}$ and linear independence of $v_1, \\dots, v_k$ to conclude $c_1 = \\dots = c_k = 0$.",
+            "fr": "Terminez en utilisant $\\ker(f) = \\{0\\}$ et l'indépendance de $v_1, \\dots, v_k$ pour conclure $c_1 = \\dots = c_k = 0$.",
+            "it": "Concludi ora autonomamente che $c_1 = \\dots = c_k = 0$ usando $\\ker(f) = \\{0\\}$ e l'indipendenza lineare di $v_1, \\dots, v_k$."
+          },
+          "checklist": [
+            {
+              "de": "Wegen $\\ker(f) = \\{0\\}$ folgt $\\sum_{i=1}^k c_i v_i = 0$.",
+              "en": "Since $\\ker(f) = \\{0\\}$, we get $\\sum_{i=1}^k c_i v_i = 0$.",
+              "fr": "Comme $\\ker(f) = \\{0\\}$, on a $\\sum_{i=1}^k c_i v_i = 0$.",
+              "it": "Poiché $\\ker(f) = \\{0\\}$, segue $\\sum_{i=1}^k c_i v_i = 0$."
+            },
+            {
+              "de": "Aus der linearen Unabhängigkeit der $v_i$ folgt $c_1 = \\dots = c_k = 0$.",
+              "en": "Linear independence of $v_1, \\dots, v_k$ forces $c_1 = \\dots = c_k = 0$.",
+              "fr": "L'indépendance des $v_i$ implique $c_1 = \\dots = c_k = 0$.",
+              "it": "Dall'indipendenza lineare dei $v_i$ segue $c_1 = \\dots = c_k = 0$."
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "Da $\\ker(f) = \\{0\\}$, folgt $\\sum_{i=1}^k c_i v_i = 0$, und die lineare Unabhängigkeit der $v_i$ ergibt $c_1 = \\dots = c_k = 0$.",
+            "en": "Since $\\ker(f) = \\{0\\}$, $\\sum c_i v_i = 0$, and linear independence of the $v_i$ gives $c_1 = \\dots = c_k = 0$.",
+            "fr": "Comme $\\ker(f) = \\{0\\}$, $\\sum c_i v_i = 0$, d'où $c_1 = \\dots = c_k = 0$.",
+            "it": "Poiché $\\ker(f) = \\{0\\}$, segue $\\sum_{i=1}^k c_i v_i = 0$, e dall'indipendenza lineare dei $v_i$ si ottiene $c_1 = \\dots = c_k = 0$."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Ziehe $f$ per Linearität aus der Summe heraus und nutze $\\ker(f) = \\{0\\}$.",
+          "en": "Pull $f$ out of the sum by linearity and use $\\ker(f) = \\{0\\}$.",
+          "fr": "Sortez $f$ par linéarité et utilisez $\\ker(f) = \\{0\\}$.",
+          "it": "Porta $f$ fuori dalla somma per linearità e usa $\\ker(f) = \\{0\\}$."
+        }
+      ],
+      "solution": {
+        "de": "$\\sum c_i f(v_i) = 0 \\implies f(\\sum c_i v_i) = 0 \\implies \\sum c_i v_i \\in \\ker(f) = \\{0\\} \\implies c_i = 0$.",
+        "en": "$\\sum c_i f(v_i) = 0 \\implies f(\\sum c_i v_i) = 0 \\implies \\sum c_i v_i = 0 \\implies c_i = 0$.",
+        "fr": "$\\sum c_i f(v_i) = 0 \\implies \\sum c_i v_i \\in \\ker(f) = \\{0\\} \\implies c_i = 0$.",
+        "it": "$\\sum c_i f(v_i) = 0 \\implies f(\\sum c_i v_i) = 0 \\implies \\sum c_i v_i \\in \\ker(f) = \\{0\\} \\implies c_i = 0$."
+      }
+    },
+    {
+      "id": "la_gp_2a_3",
+      "stageId": "la_stage_2a",
+      "difficulty": "standard",
+      "kind": "guided_proof",
+      "relatedCardIds": [
+        "la_def_vs"
+      ],
+      "title": {
+        "de": "Geführter Beweis: Durchschnitt zweier Untervektorräume",
+        "en": "Guided Proof: Intersection of Two Subspaces",
+        "fr": "Preuve guidée : Intersection de deux sous-espaces vectoriels",
+        "it": "Dimostrazione guidata: intersezione di due sottospazi vettoriali"
+      },
+      "prompt": {
+        "de": "Seien $U, W \\subseteq V$ Untervektorräume eines $K$-Vektorraums $V$. Beweise, dass $U \\cap W$ wieder ein Untervektorraum von $V$ ist.",
+        "en": "Let $U, W \\subseteq V$ be subspaces of a $K$-vector space $V$. Prove that $U \\cap W$ is again a subspace of $V$.",
+        "fr": "Soient $U, W \\subseteq V$ deux sous-espaces vectoriels d'un $K$-espace vectoriel $V$. Montrez que $U \\cap W$ est encore un sous-espace vectoriel de $V$.",
+        "it": "Siano $U, W \\subseteq V$ sottospazi vettoriali di uno spazio vettoriale $V$ su $K$. Dimostra che $U \\cap W$ è ancora un sottospazio vettoriale di $V$."
+      },
+      "guidedSteps": [
+        {
+          "id": "s1",
+          "role": "select_block",
+          "mechanic": "select_blocks",
+          "prompt": {
+            "de": "Wähle die Definition mit dem Untervektorraum-Kriterium.",
+            "en": "Choose the definition using the subspace criterion.",
+            "fr": "Choisissez la définition avec le critère de sous-espace vectoriel.",
+            "it": "Scegli la definizione con il criterio per i sottospazi vettoriali."
+          },
+          "poolCardIds": [
+            "la_def_vs",
+            "la_def_2_7",
+            "la_thm_rref",
+            "la_def_2_5"
+          ],
+          "requiredCardIds": [
+            "la_def_vs"
+          ],
+          "canonicalProofLine": {
+            "de": "Wir prüfen die drei Untervektorraum-Bedingungen für $U \\cap W$.",
+            "en": "We verify the three subspace conditions for $U \\cap W$.",
+            "fr": "Nous vérifions les trois conditions de sous-espace vectoriel pour $U \\cap W$.",
+            "it": "Verifichiamo le tre condizioni di sottospazio vettoriale per $U \\cap W$."
+          }
+        },
+        {
+          "id": "s2",
+          "role": "unfold_def",
+          "mechanic": "fill_template",
+          "prompt": {
+            "de": "Prüfe Nullvektor und Abgeschlossenheit unter Linearkombinationen.",
+            "en": "Check the zero vector and closure under linear combinations.",
+            "fr": "Vérifiez le vecteur nul et la stabilité par combinaisons linéaires.",
+            "it": "Verifica il vettore nullo e la chiusura rispetto alle combinazioni lineari."
+          },
+          "template": {
+            "de": "Da $U, W$ Unterräume sind, gilt $0 \\in U$ und $0 \\in W$, also $0 \\in$ {{b1}}. Für $x, y \\in U \\cap W$ und $\\lambda \\in K$ liegen $x + y$ und $\\lambda x$ sowohl in $U$ als auch in {{b2}}, also in $U \\cap W$.",
+            "en": "Since $U, W$ are subspaces, we have $0 \\in U$ and $0 \\in W$, hence $0 \\in$ {{b1}}. For $x, y \\in U \\cap W$ and $\\lambda \\in K$, both $x + y$ and $\\lambda x$ lie in $U$ as well as in {{b2}}, hence in $U \\cap W$.",
+            "fr": "Comme $U, W$ sont des sous-espaces vectoriels, on a $0 \\in U$ et $0 \\in W$, donc $0 \\in$ {{b1}}. Pour $x, y \\in U \\cap W$ et $\\lambda \\in K$, $x + y$ et $\\lambda x$ appartiennent à la fois à $U$ et à {{b2}}, donc à $U \\cap W$.",
+            "it": "Poiché $U, W$ sono sottospazi, si ha $0 \\in U$ e $0 \\in W$, dunque $0 \\in$ {{b1}}. Per $x, y \\in U \\cap W$ e $\\lambda \\in K$, i vettori $x + y$ e $\\lambda x$ appartengono sia a $U$ sia a {{b2}}, quindi a $U \\cap W$."
+          },
+          "inputMode": "tokens",
+          "tokens": [
+            {
+              "id": "t1",
+              "label": {
+                "de": "$U \\cap W$",
+                "en": "$U \\cap W$",
+                "fr": "$U \\cap W$",
+                "it": "$U \\cap W$"
+              }
+            },
+            {
+              "id": "t2",
+              "label": {
+                "de": "$W$",
+                "en": "$W$",
+                "fr": "$W$",
+                "it": "$W$"
+              }
+            },
+            {
+              "id": "t3",
+              "label": {
+                "de": "$U \\cup W$",
+                "en": "$U \\cup W$",
+                "fr": "$U \\cup W$",
+                "it": "$U \\cup W$"
+              }
+            }
+          ],
+          "blanks": [
+            {
+              "id": "b1",
+              "acceptedTokenIds": [
+                "t1"
+              ]
+            },
+            {
+              "id": "b2",
+              "acceptedTokenIds": [
+                "t2"
+              ]
+            }
+          ],
+          "canonicalProofLine": {
+            "de": "$0 \\in U \\cap W$, und für $x, y \\in U \\cap W$, $\\lambda \\in K$ liegen $x+y$ und $\\lambda x$ in $U$ und in $W$, also in $U \\cap W$.",
+            "en": "$0 \\in U \\cap W$, and for $x, y \\in U \\cap W$, $\\lambda \\in K$, both $x+y$ and $\\lambda x$ lie in $U$ and in $W$, hence in $U \\cap W$.",
+            "fr": "$0 \\in U \\cap W$, et pour $x, y \\in U \\cap W$, $\\lambda \\in K$, $x+y$ et $\\lambda x$ appartiennent à $U$ et à $W$, donc à $U \\cap W$.",
+            "it": "$0 \\in U \\cap W$, e per $x, y \\in U \\cap W$, $\\lambda \\in K$, $x+y$ e $\\lambda x$ appartengono a $U$ e a $W$, quindi a $U \\cap W$."
+          }
+        },
+        {
+          "id": "s3",
+          "role": "conclude",
+          "mechanic": "choice",
+          "prompt": {
+            "de": "Gilt dasselbe auch für die Vereinigung $U \\cup W$?",
+            "en": "Does the same also hold for the union $U \\cup W$?",
+            "fr": "En est-il de même pour la réunion $U \\cup W$ ?",
+            "it": "Vale lo stesso anche per l'unione $U \\cup W$?"
+          },
+          "options": [
+            {
+              "id": "o1",
+              "text": {
+                "de": "Nein — $U \\cup W$ ist nur dann ein Unterraum, wenn $U \\subseteq W$ oder $W \\subseteq U$.",
+                "en": "No — $U \\cup W$ is a subspace only if $U \\subseteq W$ or $W \\subseteq U$.",
+                "fr": "Non — $U \\cup W$ n'est un sous-espace vectoriel que si $U \\subseteq W$ ou $W \\subseteq U$.",
+                "it": "No — $U \\cup W$ è un sottospazio solo se $U \\subseteq W$ oppure $W \\subseteq U$."
+              }
+            },
+            {
+              "id": "o2",
+              "text": {
+                "de": "Ja, die Vereinigung zweier Unterräume ist immer ein Unterraum.",
+                "en": "Yes, the union of two subspaces is always a subspace.",
+                "fr": "Oui, la réunion de deux sous-espaces vectoriels est toujours un sous-espace vectoriel.",
+                "it": "Sì, l'unione di due sottospazi è sempre un sottospazio."
+              }
+            },
+            {
+              "id": "o3",
+              "text": {
+                "de": "Nur wenn $\\dim V$ endlich ist.",
+                "en": "Only if $\\dim V$ is finite.",
+                "fr": "Seulement si $\\dim V$ est finie.",
+                "it": "Solo se $\\dim V$ è finita."
+              }
+            }
+          ],
+          "correctOptionId": "o1",
+          "canonicalProofLine": {
+            "de": "Somit ist $U \\cap W$ ein Untervektorraum von $V$ (im Gegensatz zur Vereinigung $U \\cup W$).",
+            "en": "Thus $U \\cap W$ is a subspace of $V$ (in contrast to the union $U \\cup W$).",
+            "fr": "Ainsi, $U \\cap W$ est un sous-espace vectoriel de $V$ (contrairement à la réunion $U \\cup W$).",
+            "it": "Pertanto $U \\cap W$ è un sottospazio vettoriale di $V$ (a differenza dell'unione $U \\cup W$)."
+          }
+        }
+      ],
+      "hints": [
+        {
+          "de": "Ein Vektor liegt in $U \\cap W$ genau dann, wenn er gleichzeitig in $U$ UND in $W$ liegt.",
+          "en": "A vector lies in $U \\cap W$ if and only if it lies in $U$ AND in $W$ simultaneously.",
+          "fr": "Un vecteur appartient à $U \\cap W$ si et seulement s'il appartient à la fois à $U$ ET à $W$.",
+          "it": "Un vettore appartiene a $U \\cap W$ se e solo se appartiene contemporaneamente a $U$ E a $W$."
+        }
+      ],
+      "solution": {
+        "de": "Es gilt $0 \\in U$ und $0 \\in W$, also $0 \\in U \\cap W$. Für $x, y \\in U \\cap W$ und $\\lambda \\in K$ liegen $x+y$ und $\\lambda x$ sowohl in $U$ als auch in $W$, somit in $U \\cap W$.",
+        "en": "We have $0 \\in U$ and $0 \\in W$, so $0 \\in U \\cap W$. For $x, y \\in U \\cap W$ and $\\lambda \\in K$, both $x+y$ and $\\lambda x$ lie in $U$ as well as in $W$, hence in $U \\cap W$.",
+        "fr": "On a $0 \\in U$ et $0 \\in W$, donc $0 \\in U \\cap W$. Pour $x, y \\in U \\cap W$ et $\\lambda \\in K$, $x+y$ et $\\lambda x$ appartiennent à la fois à $U$ et à $W$, donc à $U \\cap W$.",
+        "it": "Si ha $0 \\in U$ e $0 \\in W$, quindi $0 \\in U \\cap W$. Per $x, y \\in U \\cap W$ e $\\lambda \\in K$, $x+y$ e $\\lambda x$ appartengono sia a $U$ sia a $W$, e pertanto a $U \\cap W$."
+      }
+    },
+    {
+      "id": "la_ex_2a_triage",
+      "stageId": "la_stage_2a",
+      "difficulty": "standard",
+      "kind": "true_false",
+      "relatedCardIds": [
+        "la_thm_rref",
+        "la_def_2_8"
+      ],
+      "title": {
+        "de": "Prüfungs-Falle: Eindeutigkeit der Zeilenstufenform vs. RREF",
+        "en": "Exam Trap: Uniqueness of Row Echelon Form vs. RREF",
+        "fr": "Piège d'examen : Unicité de la forme échelonnée vs. RREF",
+        "it": "Trappola d'esame: unicità della forma a scala per righe vs. RREF"
+      },
+      "prompt": {
+        "de": "Wahr oder falsch? Jede Matrix $A \\in \\mathrm{M}_{m \\times n}(K)$ besitzt genau **eine** eindeutige Zeilenstufenform (ohne die Bedingungen der *reduzierten* Zeilenstufenform).",
+        "en": "True or false? Every matrix $A \\in \\mathrm{M}_{m \\times n}(K)$ has a **unique** row echelon form (without the conditions of the *reduced* row echelon form).",
+        "fr": "Vrai ou faux ? Toute matrice $A \\in \\mathrm{M}_{m \\times n}(K)$ possède **une** unique forme échelonnée (sans les conditions de la forme échelonnée *réduite*).",
+        "it": "Vero o falso? Ogni matrice $A \\in \\mathrm{M}_{m \\times n}(K)$ ammette esattamente **una** forma a scala per righe unica (senza le condizioni della forma a scala per righe *ridotta*)."
+      },
+      "correctBool": false,
+      "hints": [
+        {
+          "de": "Darfst du in einer gewöhnlichen Zeilenstufenform eine Zeile mit $2$ multiplizieren?",
+          "en": "Are you allowed to multiply a row by $2$ in an ordinary row echelon form?",
+          "fr": "Avez-vous le droit de multiplier une ligne par $2$ dans une forme échelonnée ordinaire ?",
+          "it": "In una normale forma a scala per righe, puoi moltiplicare una riga per $2$?"
+        }
+      ],
+      "solution": {
+        "de": "**Falsch.** Die gewöhnliche Zeilenstufenform ist NICHT eindeutig (z. B. darf man Pivotzeilen skalieren oder Vielfache unterer Zeilen zu oberen addieren). Eindeutig ist erst die **reduzierte** Zeilenstufenform (RREF) nach Gauss-Jordan.",
+        "en": "**False.** The ordinary row echelon form is NOT unique (e.g. one may scale pivot rows or add multiples of lower rows to upper ones). Uniqueness holds only for the **reduced** row echelon form (RREF) obtained via Gauss-Jordan elimination.",
+        "fr": "**Faux.** La forme échelonnée ordinaire n'est PAS unique (par ex., on peut multiplier les lignes pivots par un scalaire ou ajouter des multiples de lignes inférieures aux lignes supérieures). Seule la forme échelonnée **réduite** (RREF) de Gauss-Jordan est unique.",
+        "it": "**Falso.** La normale forma a scala per righe NON è unica (ad esempio, si possono riscalare le righe pivot o sommare multipli di righe inferiori a righe superiori). Solo la forma a scala per righe **ridotta** (RREF) secondo Gauss-Jordan è unica."
+      }
+    }
+  ]
+}

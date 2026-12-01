@@ -1,0 +1,533 @@
+import type {
+  CardRecallRecord,
+  ChapterStage,
+  CourseData,
+  CourseProgressState,
+  ExerciseDifficulty,
+  ExerciseMasteryRecord,
+  MasteryLevel,
+  MasterySeal,
+  PracticeExercise,
+  SelfCheckConfidence
+} from '../types';
+
+export const MASTERY_POINTS: Record<MasteryLevel, number> = {
+  not_started: 0,
+  attempted: 0,
+  familiar: 50,
+  proficient: 80,
+  mastered: 100
+};
+
+export const MASTERY_ORDER: Record<MasteryLevel, number> = {
+  not_started: 0,
+  attempted: 1,
+  familiar: 2,
+  proficient: 3,
+  mastered: 4
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export function getTodayKey(now: number = Date.now()): string {
+  const d = new Date(now);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+export function getComboMultiplier(streak: number): number {
+  if (streak >= 8) return 2.0;
+  if (streak >= 5) return 1.5;
+  if (streak >= 3) return 1.25;
+  return 1.0;
+}
+
+export function getBaseExerciseXp(difficulty: ExerciseDifficulty): number {
+  if (difficulty === 'warmup') return 20;
+  if (difficulty === 'standard') return 35;
+  return 50;
+}
+
+export function getMasteryLevel(
+  record: ExerciseMasteryRecord | undefined,
+  fallbackSolved: boolean = false
+): MasteryLevel {
+  if (record) return record.level;
+  return fallbackSolved ? 'familiar' : 'not_started';
+}
+
+export function isExerciseDue(
+  record: ExerciseMasteryRecord | undefined,
+  now: number = Date.now()
+): boolean {
+  if (!record || record.level === 'not_started') return false;
+  if (record.level === 'attempted') return true;
+  return now >= record.nextReviewAt;
+}
+
+export function getUnlockedStageIds(
+  course: CourseData,
+  unlockedSet: Set<string>,
+  sandboxMode: boolean
+): Set<string> {
+  const set = new Set<string>();
+  course.chapterStages.forEach((st) => {
+    const cleared =
+      st.theoremIds.length === 0 || st.theoremIds.every((tid) => unlockedSet.has(tid));
+    if (sandboxMode || cleared) {
+      set.add(st.id);
+    }
+  });
+  return set;
+}
+
+export function getDueExercises(
+  course: CourseData,
+  unlockedStageIds: Set<string>,
+  masteryMap: Record<string, ExerciseMasteryRecord>,
+  now: number = Date.now()
+): PracticeExercise[] {
+  return course.exercises
+    .filter((ex) => unlockedStageIds.has(ex.stageId) && isExerciseDue(masteryMap[ex.id], now))
+    .sort((a, b) => {
+      const ra = masteryMap[a.id];
+      const rb = masteryMap[b.id];
+      // Attempted first, then most overdue
+      if (ra?.level === 'attempted' && rb?.level !== 'attempted') return -1;
+      if (rb?.level === 'attempted' && ra?.level !== 'attempted') return 1;
+      return (ra?.nextReviewAt ?? 0) - (rb?.nextReviewAt ?? 0);
+    });
+}
+
+export interface AttemptOutcome {
+  nextRecord: ExerciseMasteryRecord;
+  xpEarned: number;
+  prevLevel: MasteryLevel;
+  nextLevel: MasteryLevel;
+  promoted: boolean;
+  demoted: boolean;
+  nextCombo: number;
+  multiplier: number;
+}
+
+export function evaluateExerciseAttempt(params: {
+  exercise: PracticeExercise;
+  prevRecord?: ExerciseMasteryRecord;
+  correct: boolean;
+  hintsUsed: number;
+  mode: 'practice' | 'exam' | 'mastery';
+  confidence?: SelfCheckConfidence;
+  currentCombo: number;
+  now?: number;
+}): AttemptOutcome {
+  const {
+    exercise,
+    prevRecord,
+    correct,
+    hintsUsed,
+    mode,
+    confidence,
+    currentCombo,
+    now = Date.now()
+  } = params;
+
+  const prevLevel: MasteryLevel = prevRecord?.level ?? 'not_started';
+  let nextLevel: MasteryLevel = prevLevel;
+
+  const effectiveCorrect = confidence ? confidence !== 'again' : correct;
+
+  if (!effectiveCorrect) {
+    if (prevLevel === 'mastered') nextLevel = 'proficient';
+    else if (prevLevel === 'proficient') nextLevel = 'familiar';
+    else nextLevel = 'attempted';
+  } else if (mode === 'mastery' || mode === 'exam') {
+    if (prevLevel === 'proficient' || prevLevel === 'mastered') {
+      nextLevel = 'mastered';
+    } else if (prevLevel === 'familiar') {
+      nextLevel = hintsUsed === 0 ? 'proficient' : 'familiar';
+    } else {
+      nextLevel = hintsUsed === 0 ? 'proficient' : 'familiar';
+    }
+  } else {
+    // Practice mode
+    if (confidence === 'easy') {
+      nextLevel = prevLevel === 'mastered' ? 'mastered' : 'proficient';
+    } else if (confidence === 'good') {
+      if (prevLevel === 'not_started' || prevLevel === 'attempted') {
+        nextLevel = 'familiar';
+      } else if (prevLevel === 'familiar' && hintsUsed === 0) {
+        nextLevel = 'proficient';
+      } else {
+        nextLevel = prevLevel;
+      }
+    } else {
+      // Auto-graded true_false / multiple_choice in practice
+      if (hintsUsed === 0) {
+        nextLevel = prevLevel === 'mastered' ? 'mastered' : 'proficient';
+      } else {
+        nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.familiar ? prevLevel : 'familiar';
+      }
+    }
+  }
+
+  const nextStreak = effectiveCorrect ? (prevRecord?.streak ?? 0) + 1 : 0;
+  const nextCombo = effectiveCorrect ? currentCombo + 1 : 0;
+  const multiplier = getComboMultiplier(nextCombo);
+
+  let reviewIntervalMs = 0;
+  if (nextLevel === 'attempted') {
+    reviewIntervalMs = 0;
+  } else if (nextLevel === 'familiar') {
+    reviewIntervalMs = DAY_MS;
+  } else if (nextLevel === 'proficient') {
+    reviewIntervalMs = 3 * DAY_MS;
+  } else if (nextLevel === 'mastered') {
+    reviewIntervalMs = 7 * DAY_MS * Math.min(Math.max(nextStreak, 1), 4);
+  }
+
+  const promoted = MASTERY_ORDER[nextLevel] > MASTERY_ORDER[prevLevel];
+  const demoted = MASTERY_ORDER[nextLevel] < MASTERY_ORDER[prevLevel];
+
+  let xpEarned = 0;
+  const eligibleForXp = promoted || !prevRecord || isExerciseDue(prevRecord, now);
+  if (effectiveCorrect && eligibleForXp) {
+    const base = getBaseExerciseXp(exercise.difficulty);
+    const repeatFactor = promoted ? 1.0 : 0.45;
+    const hintFactor = hintsUsed > 0 ? 0.75 : 1.0;
+    const promotionBonus =
+      promoted && (nextLevel === 'mastered' || mode === 'mastery') ? 40 : promoted ? 10 : 0;
+    xpEarned = Math.round((base * repeatFactor * hintFactor + promotionBonus) * multiplier);
+  }
+
+  const nextRecord: ExerciseMasteryRecord = {
+    level: nextLevel,
+    attempts: (prevRecord?.attempts ?? 0) + 1,
+    correctCount: (prevRecord?.correctCount ?? 0) + (effectiveCorrect ? 1 : 0),
+    streak: nextStreak,
+    hintsUsed: (prevRecord?.hintsUsed ?? 0) + hintsUsed,
+    lastPracticedAt: now,
+    nextReviewAt: now + reviewIntervalMs,
+    confidence
+  };
+
+  return {
+    nextRecord,
+    xpEarned,
+    prevLevel,
+    nextLevel,
+    promoted,
+    demoted,
+    nextCombo,
+    multiplier
+  };
+}
+
+export interface ChapterMasteryStat {
+  stage: ChapterStage;
+  stageIndex: number;
+  isUnlocked: boolean;
+  theoremsDone: number;
+  theoremsTotal: number;
+  exercisesTotal: number;
+  levelCounts: Record<MasteryLevel, number>;
+  dueCount: number;
+  masteryPct: number;
+}
+
+export interface CourseMasterySummary {
+  overallPct: number;
+  swissGrade: number;
+  seal: MasterySeal;
+  theoremDone: number;
+  theoremTotal: number;
+  bossDone: number;
+  bossTotal: number;
+  exerciseTotal: number;
+  exercisePointsEarned: number;
+  exercisePointsMax: number;
+  levelCounts: Record<MasteryLevel, number>;
+  dueCount: number;
+  chapterStats: ChapterMasteryStat[];
+  recommendedNext:
+    | { kind: 'review_due'; count: number }
+    | { kind: 'mastery_challenge'; count: number }
+    | { kind: 'unlock_theorems'; stage: ChapterStage; remaining: number }
+    | { kind: 'fight_boss'; bossId: string }
+    | { kind: 'all_mastered' };
+}
+
+export function computeCourseMasterySummary(
+  course: CourseData,
+  progress: CourseProgressState,
+  now: number = Date.now()
+): CourseMasterySummary {
+  const unlockedSet = new Set(progress.unlockedIds);
+  const defeatedSet = new Set(progress.defeatedBossIds);
+  const solvedSet = new Set(progress.solvedExerciseIds);
+  const unlockedStageIds = getUnlockedStageIds(course, unlockedSet, progress.sandboxMode);
+
+  const allTheoremIds = course.chapterStages.flatMap((s) => s.theoremIds);
+  const theoremTotal = Math.max(1, allTheoremIds.length);
+  const theoremDone = allTheoremIds.filter((id) => unlockedSet.has(id)).length;
+
+  const bossTotal = Math.max(1, course.bosses.length);
+  const bossDone = course.bosses.filter((b) => defeatedSet.has(b.id)).length;
+
+  const levelCounts: Record<MasteryLevel, number> = {
+    not_started: 0,
+    attempted: 0,
+    familiar: 0,
+    proficient: 0,
+    mastered: 0
+  };
+
+  let exercisePointsEarned = 0;
+  let dueCount = 0;
+  let promotableCount = 0;
+
+  course.exercises.forEach((ex) => {
+    const rec = progress.exerciseMastery[ex.id];
+    const lvl = getMasteryLevel(rec, solvedSet.has(ex.id));
+    levelCounts[lvl] += 1;
+    exercisePointsEarned += MASTERY_POINTS[lvl];
+    if (unlockedStageIds.has(ex.stageId)) {
+      if (isExerciseDue(rec, now)) dueCount += 1;
+      if (lvl === 'familiar' || lvl === 'proficient') promotableCount += 1;
+    }
+  });
+
+  const exerciseTotal = course.exercises.length;
+  const exercisePointsMax = Math.max(1, exerciseTotal * 100);
+
+  const theoremRatio = theoremDone / theoremTotal;
+  const exerciseRatio = exerciseTotal > 0 ? exercisePointsEarned / exercisePointsMax : 1;
+  const bossRatio = bossDone / bossTotal;
+
+  const overallRatio = 0.35 * theoremRatio + 0.5 * exerciseRatio + 0.15 * bossRatio;
+  const overallPct = Math.round(overallRatio * 100);
+  const swissGrade = Math.min(6, Math.max(1, Math.round((1 + 5 * overallRatio) * 4) / 4));
+
+  let seal: MasterySeal = 'novice';
+  if (overallPct >= 85 && bossDone >= course.bosses.length) {
+    seal = 'qed_master';
+  } else if (overallPct >= 75) {
+    seal = 'magister';
+  } else if (overallPct >= 50) {
+    seal = 'scholar';
+  } else if (overallPct >= 25) {
+    seal = 'apprentice';
+  }
+
+  const chapterStats: ChapterMasteryStat[] = course.chapterStages.map((stage, stageIndex) => {
+    const stageExercises = course.exercises.filter((ex) => ex.stageId === stage.id);
+    const counts: Record<MasteryLevel, number> = {
+      not_started: 0,
+      attempted: 0,
+      familiar: 0,
+      proficient: 0,
+      mastered: 0
+    };
+    let pts = 0;
+    let stageDue = 0;
+    stageExercises.forEach((ex) => {
+      const rec = progress.exerciseMastery[ex.id];
+      const lvl = getMasteryLevel(rec, solvedSet.has(ex.id));
+      counts[lvl] += 1;
+      pts += MASTERY_POINTS[lvl];
+      if (unlockedStageIds.has(stage.id) && isExerciseDue(rec, now)) stageDue += 1;
+    });
+    const tDone = stage.theoremIds.filter((tid) => unlockedSet.has(tid)).length;
+    const tTotal = stage.theoremIds.length;
+    const tRatio = tTotal > 0 ? tDone / tTotal : 1;
+    const eRatio = stageExercises.length > 0 ? pts / (stageExercises.length * 100) : 1;
+    const masteryPct = Math.round((0.4 * tRatio + 0.6 * eRatio) * 100);
+
+    return {
+      stage,
+      stageIndex,
+      isUnlocked: unlockedStageIds.has(stage.id),
+      theoremsDone: tDone,
+      theoremsTotal: tTotal,
+      exercisesTotal: stageExercises.length,
+      levelCounts: counts,
+      dueCount: stageDue,
+      masteryPct
+    };
+  });
+
+  // Determine single highest-value Recommended Next action
+  let recommendedNext: CourseMasterySummary['recommendedNext'] = { kind: 'all_mastered' };
+  const readyBoss = course.bosses.find(
+    (b) => !defeatedSet.has(b.id) && b.requiredTheoremIds.every((id) => unlockedSet.has(id))
+  );
+  const firstIncompleteStage = chapterStats.find((s) => s.theoremsDone < s.theoremsTotal);
+
+  if (dueCount > 0) {
+    recommendedNext = { kind: 'review_due', count: dueCount };
+  } else if (promotableCount >= 3) {
+    recommendedNext = { kind: 'mastery_challenge', count: promotableCount };
+  } else if (readyBoss) {
+    recommendedNext = { kind: 'fight_boss', bossId: readyBoss.id };
+  } else if (firstIncompleteStage) {
+    recommendedNext = {
+      kind: 'unlock_theorems',
+      stage: firstIncompleteStage.stage,
+      remaining: firstIncompleteStage.theoremsTotal - firstIncompleteStage.theoremsDone
+    };
+  } else if (promotableCount > 0) {
+    recommendedNext = { kind: 'mastery_challenge', count: promotableCount };
+  }
+
+  return {
+    overallPct,
+    swissGrade,
+    seal,
+    theoremDone,
+    theoremTotal: allTheoremIds.length,
+    bossDone,
+    bossTotal: course.bosses.length,
+    exerciseTotal,
+    exercisePointsEarned,
+    exercisePointsMax,
+    levelCounts,
+    dueCount,
+    chapterStats,
+    recommendedNext
+  };
+}
+
+export type TheoremNodeStatus = 'locked' | 'craftable' | 'discovered' | 'mastered';
+
+export function getTheoremNodeStatus(
+  cardId: string,
+  course: CourseData,
+  unlockedSet: Set<string>,
+  masteryMap: Record<string, ExerciseMasteryRecord>,
+  solvedSet: Set<string>
+): TheoremNodeStatus {
+  if (unlockedSet.has(cardId)) {
+    const linked = course.exercises.filter((ex) => ex.relatedCardIds.includes(cardId));
+    if (linked.length > 0) {
+      const allStrong = linked.every((ex) => {
+        const lvl = getMasteryLevel(masteryMap[ex.id], solvedSet.has(ex.id));
+        return lvl === 'proficient' || lvl === 'mastered';
+      });
+      if (allStrong) return 'mastered';
+    }
+    return 'discovered';
+  }
+  const recipe = course.recipes.find((r) => r.outputCardId === cardId);
+  if (recipe && unlockedSet.has(recipe.inputs[0]) && unlockedSet.has(recipe.inputs[1])) {
+    return 'craftable';
+  }
+  return 'locked';
+}
+
+/** Realistic university exam point weights by difficulty tier. */
+export function getExerciseExamPoints(difficulty: ExerciseDifficulty): number {
+  if (difficulty === 'warmup') return 2;
+  if (difficulty === 'standard') return 4;
+  return 6;
+}
+
+export interface WeightedExamBreakdown {
+  pointsEarned: number;
+  pointsMax: number;
+  pct: number;
+  swissGrade: number;
+  byStage: Array<{ stageId: string; earned: number; max: number; correct: number; total: number }>;
+}
+
+/** Computes weighted exam points, Swiss grade (1.00-6.00), and per-chapter breakdown. */
+export function computeWeightedExamScore(
+  questions: PracticeExercise[],
+  correctById: Record<string, boolean>
+): WeightedExamBreakdown {
+  let pointsEarned = 0;
+  let pointsMax = 0;
+  const stageMap = new Map<
+    string,
+    { stageId: string; earned: number; max: number; correct: number; total: number }
+  >();
+
+  for (const q of questions) {
+    const pts = getExerciseExamPoints(q.difficulty);
+    const ok = Boolean(correctById[q.id]);
+    pointsMax += pts;
+    if (ok) pointsEarned += pts;
+
+    let entry = stageMap.get(q.stageId);
+    if (!entry) {
+      entry = { stageId: q.stageId, earned: 0, max: 0, correct: 0, total: 0 };
+      stageMap.set(q.stageId, entry);
+    }
+    entry.max += pts;
+    entry.total += 1;
+    if (ok) {
+      entry.earned += pts;
+      entry.correct += 1;
+    }
+  }
+
+  const ratio = pointsMax > 0 ? pointsEarned / pointsMax : 0;
+  const pct = Math.round(ratio * 100);
+  const swissGrade = Math.min(6, Math.max(1, Math.round((1 + 5 * ratio) * 4) / 4));
+
+  return {
+    pointsEarned,
+    pointsMax,
+    pct,
+    swissGrade,
+    byStage: Array.from(stageMap.values())
+  };
+}
+
+/** Schedules spaced repetition for Grimoire definition/theorem flashcards. */
+export function evaluateCardRecall(
+  prev: CardRecallRecord | undefined,
+  rating: SelfCheckConfidence,
+  now: number = Date.now()
+): { nextRecord: CardRecallRecord; xpEarned: number } {
+  if (rating === 'again') {
+    return {
+      nextRecord: {
+        streak: 0,
+        intervalDays: 0,
+        lastReviewedAt: now,
+        nextReviewAt: now,
+        lastRating: 'again'
+      },
+      xpEarned: 0
+    };
+  }
+  const wasDue = isCardRecallDue(prev, now);
+  const nextStreak = (prev?.streak ?? 0) + 1;
+  const baseDays = rating === 'easy' ? 3 : 1;
+  const intervalDays = Math.min(30, baseDays * Math.max(1, nextStreak));
+  return {
+    nextRecord: {
+      streak: nextStreak,
+      intervalDays,
+      lastReviewedAt: now,
+      nextReviewAt: now + intervalDays * DAY_MS,
+      lastRating: rating
+    },
+    xpEarned: wasDue ? (rating === 'easy' ? 15 : 10) : 0
+  };
+}
+
+export function isCardRecallDue(
+  record: CardRecallRecord | undefined,
+  now: number = Date.now()
+): boolean {
+  if (!record) return true;
+  return now >= record.nextReviewAt;
+}
+
+/** Identifies exercises that belong in the Mistake Notebook. */
+export function isExerciseMistake(record: ExerciseMasteryRecord | undefined): boolean {
+  if (!record || record.attempts === 0) return false;
+  return record.level === 'attempted' || record.attempts > record.correctCount;
+}
