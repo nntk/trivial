@@ -266,17 +266,17 @@ export function UiTourOverlay({
       {rect ? (
         <>
           <div
-            className="fixed left-0 right-0 top-0 bg-slate-950/75"
+            className="fixed left-0 right-0 top-0 bg-black/60"
             style={{ height: `${rect.top}px` }}
             onClick={onFinish}
           />
           <div
-            className="fixed left-0 right-0 bottom-0 bg-slate-950/75"
+            className="fixed left-0 right-0 bottom-0 bg-black/60"
             style={{ top: `${rect.top + rect.height}px` }}
             onClick={onFinish}
           />
           <div
-            className="fixed left-0 bg-slate-950/75"
+            className="fixed left-0 bg-black/60"
             style={{
               top: `${rect.top}px`,
               width: `${rect.left}px`,
@@ -285,7 +285,7 @@ export function UiTourOverlay({
             onClick={onFinish}
           />
           <div
-            className="fixed right-0 bg-slate-950/75"
+            className="fixed right-0 bg-black/60"
             style={{
               top: `${rect.top}px`,
               left: `${rect.left + rect.width}px`,
@@ -304,7 +304,7 @@ export function UiTourOverlay({
           />
         </>
       ) : (
-        <div className="fixed inset-0 bg-slate-950/75" onClick={onFinish} />
+        <div className="fixed inset-0 bg-black/60" onClick={onFinish} />
       )}
 
       {/* Floating popover / mobile sheet */}

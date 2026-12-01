@@ -15,11 +15,16 @@ const PRECACHE_URLS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+    )
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {
@@ -71,11 +76,15 @@ self.addEventListener('fetch', (event) => {
       const cached = await cache.match(request);
       if (cached) return cached;
 
-      const response = await fetch(request);
-      if (response && response.ok && response.type === 'basic') {
-        cache.put(request, response.clone());
+      try {
+        const response = await fetch(request);
+        if (response && response.ok && response.type === 'basic') {
+          cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_err) {
+        return new Response('', { status: 503, statusText: 'Offline' });
       }
-      return response;
     })
   );
 });
@@ -105,9 +114,25 @@ async function readSrsSchedule() {
     return await new Promise((resolve) => {
       const tx = db.transaction(PWA_IDB_STORE, 'readonly');
       const req = tx.objectStore(PWA_IDB_STORE).get(PWA_IDB_KEY);
-      req.onsuccess = () => resolve(req.result || null);
-      req.onerror = () => resolve(null);
-      tx.oncomplete = () => db.close();
+      let result = null;
+      req.onsuccess = () => {
+        result = req.result || null;
+      };
+      req.onerror = () => {
+        result = null;
+      };
+      tx.oncomplete = () => {
+        db.close();
+        resolve(result);
+      };
+      tx.onerror = () => {
+        db.close();
+        resolve(null);
+      };
+      tx.onabort = () => {
+        db.close();
+        resolve(null);
+      };
     });
   } catch (_err) {
     return null;
@@ -120,14 +145,13 @@ async function writeSrsSchedule(record) {
     await new Promise((resolve) => {
       const tx = db.transaction(PWA_IDB_STORE, 'readwrite');
       tx.objectStore(PWA_IDB_STORE).put(record, PWA_IDB_KEY);
-      tx.oncomplete = () => {
+      const finish = () => {
         db.close();
         resolve();
       };
-      tx.onerror = () => {
-        db.close();
-        resolve();
-      };
+      tx.oncomplete = finish;
+      tx.onerror = finish;
+      tx.onabort = finish;
     });
   } catch (_err) {
     // Ignore storage errors in background worker
@@ -194,12 +218,12 @@ self.addEventListener('notificationclick', (event) => {
   const targetUrl =
     (event.notification.data && event.notification.data.url) || './?view=exercises&onlyDue=1';
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clients) => {
       for (const client of clients) {
         if ('focus' in client) {
-          client.focus();
+          await client.focus().catch(() => {});
           if ('navigate' in client) {
-            client.navigate(targetUrl).catch(() => {});
+            await client.navigate(targetUrl).catch(() => {});
           }
           return;
         }

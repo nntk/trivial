@@ -19,7 +19,10 @@ describe('guided proof pure evaluator engine', () => {
     expect(normalizeMathExpression('\\epsilon/2')).toBe('eps/2');
     expect(normalizeMathExpression('ε / 2')).toBe('eps/2');
     expect(normalizeMathExpression('\\max(N_1, N_2)')).toBe('max(n_1,n_2)');
-    expect(normalizeMathExpression('\\frac{\\varepsilon}{2}')).toBe('(eps)/(2)');
+    expect(normalizeMathExpression('\\frac{\\varepsilon}{2}')).toBe('eps/2');
+    expect(normalizeMathExpression('\\frac{\\varepsilon}{2}')).toBe(
+      normalizeMathExpression('\\varepsilon / 2')
+    );
     expect(normalizeMathExpression('a \\leq b')).toBe('a<=b');
   });
 

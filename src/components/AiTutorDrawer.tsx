@@ -745,7 +745,7 @@ export function AiTutorDrawer({
 
                     {m.content ? (
                       <div className="break-words">
-                        <MathText content={m.content} rich />
+                        <MathText content={m.content} rich cache={!isStreamingThis} />
                         {isStreamingThis && (
                           <span className="inline-block w-1.5 h-3.5 ml-1 bg-amber-400 align-middle animate-pulse" />
                         )}

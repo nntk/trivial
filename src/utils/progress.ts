@@ -7,9 +7,9 @@ import type {
   ExerciseMasteryRecord,
   Locale,
   MasteryLevel,
-  MathCard,
   SelfCheckConfidence
 } from '../types';
+import { getCourseIndex } from './courseIndex';
 
 export interface PersistedProgress extends CourseProgressState {
   locale?: Locale;
@@ -47,10 +47,7 @@ export function computeEffectiveUnlockedIds(
   rawIds: Iterable<string>,
   sandboxMode: boolean
 ): string[] {
-  const cardById: Record<string, MathCard> = {};
-  course.cards.forEach((c) => {
-    cardById[c.id] = c;
-  });
+  const { cardById } = getCourseIndex(course);
   const discovered = new Set<string>();
   for (const id of rawIds) {
     const c = cardById[id];
@@ -113,11 +110,21 @@ export function sanitizeCourseProgress(
     : [];
   const effectiveUnlocked = computeEffectiveUnlockedIds(course, rawIds, sandboxMode);
   const defeated = Array.isArray(parsed.defeatedBossIds)
-    ? parsed.defeatedBossIds.filter((id): id is string => typeof id === 'string' && validBossIds.has(id))
+    ? Array.from(
+        new Set(
+          parsed.defeatedBossIds.filter(
+            (id): id is string => typeof id === 'string' && validBossIds.has(id)
+          )
+        )
+      )
     : [];
   const solvedExercises = Array.isArray(parsed.solvedExerciseIds)
-    ? parsed.solvedExerciseIds.filter(
-        (id): id is string => typeof id === 'string' && validExerciseIds.has(id)
+    ? Array.from(
+        new Set(
+          parsed.solvedExerciseIds.filter(
+            (id): id is string => typeof id === 'string' && validExerciseIds.has(id)
+          )
+        )
       )
     : [];
   const solvedCounterexampleKeys = Array.isArray(parsed.solvedCounterexampleKeys)
@@ -136,15 +143,19 @@ export function sanitizeCourseProgress(
       const r = rec as Partial<ExerciseMasteryRecord>;
       const level: MasteryLevel =
         r.level && VALID_LEVELS.has(r.level) ? r.level : 'not_started';
+      const confidence: SelfCheckConfidence | undefined =
+        r.confidence === 'again' || r.confidence === 'good' || r.confidence === 'easy'
+          ? r.confidence
+          : undefined;
       exerciseMastery[exId] = {
         level,
-        attempts: Number.isFinite(r.attempts) ? Number(r.attempts) : 1,
-        correctCount: Number.isFinite(r.correctCount) ? Number(r.correctCount) : 0,
-        streak: Number.isFinite(r.streak) ? Number(r.streak) : 0,
-        hintsUsed: Number.isFinite(r.hintsUsed) ? Number(r.hintsUsed) : 0,
+        attempts: Number.isFinite(r.attempts) ? Math.max(0, Number(r.attempts)) : 1,
+        correctCount: Number.isFinite(r.correctCount) ? Math.max(0, Number(r.correctCount)) : 0,
+        streak: Number.isFinite(r.streak) ? Math.max(0, Number(r.streak)) : 0,
+        hintsUsed: Number.isFinite(r.hintsUsed) ? Math.max(0, Number(r.hintsUsed)) : 0,
         lastPracticedAt: Number.isFinite(r.lastPracticedAt) ? Number(r.lastPracticedAt) : now,
         nextReviewAt: Number.isFinite(r.nextReviewAt) ? Number(r.nextReviewAt) : now,
-        confidence: r.confidence
+        ...(confidence ? { confidence } : {})
       };
     }
   }
@@ -169,17 +180,22 @@ export function sanitizeCourseProgress(
   for (const [exId, rec] of Object.entries(exerciseMastery)) {
     if (rec.level === 'familiar' || rec.level === 'proficient' || rec.level === 'mastered') {
       syncedSolvedSet.add(exId);
+    } else {
+      syncedSolvedSet.delete(exId);
     }
   }
 
-  const discoveredTheoremsCount = effectiveUnlocked.filter((id) =>
-    course.chapterStages.some((st) => st.theoremIds.includes(id))
-  ).length;
+  const allTheoremSet = new Set(course.chapterStages.flatMap((st) => st.theoremIds));
+  const discoveredTheoremsCount = effectiveUnlocked.filter((id) => allTheoremSet.has(id)).length;
   const migratedXp =
     discoveredTheoremsCount * 25 + syncedSolvedSet.size * 30 + defeated.length * 150;
-  const xp = Number.isFinite(parsed.xp) ? Number(parsed.xp) : migratedXp;
-  const comboStreak = Number.isFinite(parsed.comboStreak) ? Number(parsed.comboStreak) : 0;
-  const bestCombo = Number.isFinite(parsed.bestCombo) ? Number(parsed.bestCombo) : comboStreak;
+  const xp = Number.isFinite(parsed.xp) ? Math.max(0, Number(parsed.xp)) : migratedXp;
+  const comboStreak = Number.isFinite(parsed.comboStreak)
+    ? Math.max(0, Number(parsed.comboStreak))
+    : 0;
+  const bestCombo = Number.isFinite(parsed.bestCombo)
+    ? Math.max(comboStreak, Number(parsed.bestCombo))
+    : comboStreak;
 
   const dailyActivity: Record<string, DailyActivityEntry> = {};
   if (parsed.dailyActivity && typeof parsed.dailyActivity === 'object') {
@@ -187,15 +203,25 @@ export function sanitizeCourseProgress(
       if (!entry || typeof entry !== 'object') continue;
       const e = entry as Partial<DailyActivityEntry>;
       dailyActivity[dayKey] = {
-        xp: Number.isFinite(e.xp) ? Number(e.xp) : 0,
-        solved: Number.isFinite(e.solved) ? Number(e.solved) : 0
+        xp: Number.isFinite(e.xp) ? Math.max(0, Number(e.xp)) : 0,
+        solved: Number.isFinite(e.solved) ? Math.max(0, Number(e.solved)) : 0
       };
     }
   }
 
   const examHistory: ExamHistoryEntry[] = Array.isArray(parsed.examHistory)
-    ? (parsed.examHistory as ExamHistoryEntry[])
-        .filter((h) => Boolean(h && typeof h === 'object'))
+    ? (parsed.examHistory as unknown[])
+        .filter((h): h is ExamHistoryEntry => {
+          if (!h || typeof h !== 'object') return false;
+          const r = h as Record<string, unknown>;
+          return (
+            Number.isFinite(r.timestamp) &&
+            (r.mode === 'mock' || r.mode === 'mastery') &&
+            Number.isFinite(r.correct) &&
+            Number.isFinite(r.total) &&
+            Number.isFinite(r.xpEarned)
+          );
+        })
         .slice(-30)
     : [];
 

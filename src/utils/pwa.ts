@@ -117,20 +117,29 @@ export function useWakeLock(active: boolean): void {
     if (!nav.wakeLock?.request) return;
 
     let sentinel: WakeLockSentinelLike | null = null;
+    let inFlight = false;
     let cancelled = false;
 
     const acquire = () => {
-      if (cancelled || document.visibilityState !== 'visible') return;
+      if (cancelled || inFlight || document.visibilityState !== 'visible') return;
+      if (sentinel && !sentinel.released) return;
+      inFlight = true;
       nav.wakeLock
         ?.request('screen')
         .then((lock) => {
+          inFlight = false;
           if (cancelled) {
             lock.release().catch(() => {});
           } else {
+            if (sentinel && !sentinel.released && sentinel !== lock) {
+              sentinel.release().catch(() => {});
+            }
             sentinel = lock;
           }
         })
-        .catch(() => {});
+        .catch(() => {
+          inFlight = false;
+        });
     };
 
     acquire();
@@ -364,13 +373,13 @@ const VALID_EXERCISE_MODES = new Set([
 export function parseStartupShortcut(search: string, nonce: number = Date.now()): StartupShortcutTarget {
   if (!search) return {};
   const params = new URLSearchParams(search);
-  const rawView = params.get('view') as AppView | null;
+  const rawViewParam = params.get('view');
   const rawMode = params.get('mode');
   const onlyDue = params.get('onlyDue') === '1' || params.get('onlyDue') === 'true';
 
   const result: StartupShortcutTarget = {};
-  if (rawView && VALID_VIEWS.has(rawView)) {
-    result.view = rawView;
+  if (rawViewParam && VALID_VIEWS.has(rawViewParam as AppView)) {
+    result.view = rawViewParam as AppView;
   }
 
   if (result.view === 'exercises' || rawMode || onlyDue) {

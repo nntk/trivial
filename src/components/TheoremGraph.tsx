@@ -767,7 +767,7 @@ export function TheoremGraph({
 
       {/* Interactive Celestial SVG Observatory */}
       <div
-        className={`relative rounded-2xl border border-slate-800/90 bg-[#050811] overflow-hidden ${heightClass} select-none shadow-2xl`}
+        className={`relative rounded-2xl border border-line bg-[var(--graph-bg)] overflow-hidden ${heightClass} select-none shadow-2xl`}
         style={{
           backgroundImage:
             'radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.08), transparent 45%), radial-gradient(circle at 75% 75%, rgba(245, 158, 11, 0.07), transparent 45%)'

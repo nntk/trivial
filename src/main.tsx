@@ -1,6 +1,11 @@
 import ReactDOM from 'react-dom/client';
 import 'katex/dist/katex.min.css';
+import './styles/tokens.css';
 import './styles.css';
+import './styles/themes.css';
+import './styles/components.css';
+import './styles/animations.css';
+import './styles/print.css';
 import { App } from './App';
 
 const rootEl = document.getElementById('root');
@@ -21,8 +26,15 @@ if (
     const hadController = Boolean(navigator.serviceWorker.controller);
     let refreshing = false;
 
+    const notifyUpdateReady = (registration: ServiceWorkerRegistration) => {
+      window.dispatchEvent(
+        new CustomEvent('trivial:sw-update', { detail: { registration } })
+      );
+    };
+
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || refreshing) return;
+      const approved = Boolean((window as unknown as { __trivialSwReloadApproved?: boolean }).__trivialSwReloadApproved);
+      if (!hadController || !approved || refreshing) return;
       refreshing = true;
       window.location.reload();
     });
@@ -30,6 +42,19 @@ if (
     navigator.serviceWorker
       .register('./sw.js', { scope: './' })
       .then((registration) => {
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          notifyUpdateReady(registration);
+        }
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              notifyUpdateReady(registration);
+            }
+          });
+        });
+
         document.addEventListener('visibilitychange', () => {
           if (document.visibilityState === 'visible') {
             registration.update().catch(() => {});

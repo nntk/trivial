@@ -1,0 +1,102 @@
+html,
+body {
+  background-color: rgb(var(--bg-canvas));
+  color: rgb(var(--text-primary));
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  min-height: 100dvh;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+#root {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+/* Subtle chalkboard/paper grid background (simplified to solid on mobile for 60fps scrolling) */
+.chalkboard-bg {
+  background-color: rgb(var(--bg-canvas));
+}
+
+@media (min-width: 768px) {
+  .chalkboard-bg {
+    background-image:
+      radial-gradient(circle at 20% 0%, var(--chalk-glow-a), transparent 45%),
+      radial-gradient(circle at 80% 10%, var(--chalk-glow-b), transparent 45%),
+      linear-gradient(var(--chalk-grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--chalk-grid-line) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  }
+}
+
+/* Tactile Balatro-inspired card hover & press detent (hover scoped to fine pointers) */
+.math-card {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .math-card {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .math-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-hover-shadow);
+  }
+}
+.math-card:active {
+  transform: scale(0.975);
+}
+
+/* Semantic card category surfaces */
+.card-surface-axiom {
+  background: linear-gradient(135deg, rgb(var(--bg-card) / 0.96), rgb(var(--bg-card)), rgb(var(--accent-axiom) / 0.12));
+}
+.card-surface-catalyst {
+  background: linear-gradient(135deg, rgb(var(--bg-card) / 0.96), rgb(var(--bg-card)), rgb(var(--accent-catalyst) / 0.12));
+}
+.card-surface-theorem {
+  background: linear-gradient(135deg, rgb(var(--bg-card) / 0.96), rgb(var(--bg-card)), rgb(var(--accent-theorem) / 0.12));
+}
+.card-surface-auxiliary {
+  background: linear-gradient(135deg, rgb(var(--bg-card) / 0.96), rgb(var(--bg-card)), rgb(var(--accent-auxiliary) / 0.12));
+}
+
+/* KaTeX overflow safety & high-contrast legibility on desktop and mobile */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.45rem 0;
+  margin: 0.5rem 0 !important;
+  font-size: 1.1em;
+}
+.katex {
+  font-size: 1.09em;
+  line-height: 1.45;
+  color: inherit;
+}
+
+/* Custom subtle scrollbars */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover);
+}

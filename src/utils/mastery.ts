@@ -10,6 +10,7 @@ import type {
   PracticeExercise,
   SelfCheckConfidence
 } from '../types';
+import { getCourseIndex } from './courseIndex';
 
 export const MASTERY_POINTS: Record<MasteryLevel, number> = {
   not_started: 0,
@@ -269,10 +270,10 @@ export function computeCourseMasterySummary(
   const unlockedStageIds = getUnlockedStageIds(course, unlockedSet, progress.sandboxMode);
 
   const allTheoremIds = course.chapterStages.flatMap((s) => s.theoremIds);
-  const theoremTotal = Math.max(1, allTheoremIds.length);
+  const theoremTotal = allTheoremIds.length;
   const theoremDone = allTheoremIds.filter((id) => unlockedSet.has(id)).length;
 
-  const bossTotal = Math.max(1, course.bosses.length);
+  const bossTotal = course.bosses.length;
   const bossDone = course.bosses.filter((b) => defeatedSet.has(b.id)).length;
 
   const levelCounts: Record<MasteryLevel, number> = {
@@ -301,9 +302,9 @@ export function computeCourseMasterySummary(
   const exerciseTotal = course.exercises.length;
   const exercisePointsMax = Math.max(1, exerciseTotal * 100);
 
-  const theoremRatio = theoremDone / theoremTotal;
+  const theoremRatio = theoremTotal > 0 ? theoremDone / theoremTotal : 1;
   const exerciseRatio = exerciseTotal > 0 ? exercisePointsEarned / exercisePointsMax : 1;
-  const bossRatio = bossDone / bossTotal;
+  const bossRatio = bossTotal > 0 ? bossDone / bossTotal : 1;
 
   const overallRatio = 0.35 * theoremRatio + 0.5 * exerciseRatio + 0.15 * bossRatio;
   const overallPct = Math.round(overallRatio * 100);
@@ -320,8 +321,9 @@ export function computeCourseMasterySummary(
     seal = 'apprentice';
   }
 
+  const courseIdx = getCourseIndex(course);
   const chapterStats: ChapterMasteryStat[] = course.chapterStages.map((stage, stageIndex) => {
-    const stageExercises = course.exercises.filter((ex) => ex.stageId === stage.id);
+    const stageExercises = courseIdx.exercisesByStageId.get(stage.id) || [];
     const counts: Record<MasteryLevel, number> = {
       not_started: 0,
       attempted: 0,
@@ -407,9 +409,10 @@ export function getTheoremNodeStatus(
   masteryMap: Record<string, ExerciseMasteryRecord>,
   solvedSet: Set<string>
 ): TheoremNodeStatus {
+  const courseIdx = getCourseIndex(course);
   if (unlockedSet.has(cardId)) {
-    const linked = course.exercises.filter((ex) => ex.relatedCardIds.includes(cardId));
-    if (linked.length > 0) {
+    const linked = courseIdx.exercisesByCardId.get(cardId);
+    if (linked && linked.length > 0) {
       const allStrong = linked.every((ex) => {
         const lvl = getMasteryLevel(masteryMap[ex.id], solvedSet.has(ex.id));
         return lvl === 'proficient' || lvl === 'mastered';
@@ -418,7 +421,7 @@ export function getTheoremNodeStatus(
     }
     return 'discovered';
   }
-  const recipe = course.recipes.find((r) => r.outputCardId === cardId);
+  const recipe = courseIdx.recipeByOutput[cardId];
   if (recipe && unlockedSet.has(recipe.inputs[0]) && unlockedSet.has(recipe.inputs[1])) {
     return 'craftable';
   }
@@ -553,12 +556,17 @@ export function computeReviewForecast(
 ): ReviewForecastDay[] {
   const startOfToday = new Date(now);
   startOfToday.setHours(0, 0, 0, 0);
-  const todayStartMs = startOfToday.getTime();
+  const baseYear = startOfToday.getFullYear();
+  const baseMonth = startOfToday.getMonth();
+  const baseDate = startOfToday.getDate();
 
+  // Calendar-day boundaries (safe across 23h/25h DST transitions)
+  const dayStarts: number[] = [];
   const buckets: ReviewForecastDay[] = [];
   for (let i = 0; i < days; i++) {
-    const dayTs = todayStartMs + i * DAY_MS;
-    const d = new Date(dayTs);
+    const d = new Date(baseYear, baseMonth, baseDate + i);
+    const dayTs = d.getTime();
+    dayStarts.push(dayTs);
     buckets.push({
       dayOffset: i,
       dateKey: getTodayKey(dayTs),
@@ -568,13 +576,18 @@ export function computeReviewForecast(
       totalDue: 0
     });
   }
+  const endBoundMs = new Date(baseYear, baseMonth, baseDate + days).getTime();
 
   const unlockedSet = new Set(progress.unlockedIds);
   const unlockedStageIds = getUnlockedStageIds(course, unlockedSet, progress.sandboxMode);
 
   const bucketIndexFor = (ts: number): number => {
-    if (ts < todayStartMs + DAY_MS) return 0;
-    return Math.floor((ts - todayStartMs) / DAY_MS);
+    if (days <= 0) return -1;
+    if (ts >= endBoundMs) return days;
+    for (let i = days - 1; i >= 1; i--) {
+      if (ts >= dayStarts[i]) return i;
+    }
+    return 0;
   };
 
   for (const ex of course.exercises) {

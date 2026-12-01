@@ -8,6 +8,7 @@ import type {
   ChapterStage,
   CourseProgressState,
   Locale,
+  MathCard,
   PracticeExercise,
   SelfCheckConfidence,
   SynthesisRecipe
@@ -59,6 +60,7 @@ import {
   loadAiTutorConfig,
   saveAiTutorConfig
 } from './utils/aiTutor';
+import { useTheme } from './utils/theme';
 import {
   isSfxMuted,
   playChapterClear,
@@ -118,6 +120,32 @@ export function App() {
     const initialCourse = COURSES.find((c) => c.courseId === activeCourseId) || COURSES[0];
     return loadCourseProgress(initialCourse).locale || initialCourse.defaultLocale;
   });
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale;
+    }
+  }, [locale]);
+
+  // Non-blocking PWA Service Worker update notification (avoids wiping active exams/proofs)
+  const [swUpdateReg, setSwUpdateReg] = useState<ServiceWorkerRegistration | null>(null);
+  useEffect(() => {
+    const onSwUpdate = (e: Event) => {
+      const reg = (e as CustomEvent<{ registration?: ServiceWorkerRegistration }>).detail?.registration;
+      if (reg) setSwUpdateReg(reg);
+    };
+    window.addEventListener('trivial:sw-update', onSwUpdate);
+    return () => window.removeEventListener('trivial:sw-update', onSwUpdate);
+  }, []);
+
+  const handleApplySwUpdate = useCallback(() => {
+    if (!swUpdateReg?.waiting) {
+      window.location.reload();
+      return;
+    }
+    (window as unknown as { __trivialSwReloadApproved?: boolean }).__trivialSwReloadApproved = true;
+    swUpdateReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+  }, [swUpdateReg]);
 
   const activeProgress =
     progressByCourse[course.courseId] || createEmptyCourseProgress(course, false);
@@ -179,7 +207,8 @@ export function App() {
     }
   }, []);
 
-  // Sound toggle (enabled by default)
+  // Sound toggle (enabled by default) & Dark/Light theme
+  const { theme, setTheme } = useTheme();
   const [sfxMuted, setSfxMutedState] = useState<boolean>(() => isSfxMuted());
   const handleToggleSfx = useCallback(() => {
     setSfxMutedState((prev) => {
@@ -216,6 +245,7 @@ export function App() {
   const [aiConfig, setAiConfig] = useState<AiTutorConfig>(() => loadAiTutorConfig());
   const [aiDrawerOpen, setAiDrawerOpen] = useState<boolean>(false);
   const [aiActiveExercise, setAiActiveExercise] = useState<PracticeExercise | null>(null);
+  const [aiActiveCard, setAiActiveCard] = useState<MathCard | null>(null);
   const [aiPendingPrompt, setAiPendingPrompt] = useState<string | null>(null);
   const [aiPendingHandoff, setAiPendingHandoff] = useState<AiTutorHandoffPayload | null>(null);
 
@@ -270,17 +300,37 @@ export function App() {
     allStagesCleared?: boolean;
   } | null>(null);
 
+  const toastTimersRef = useRef<Set<number>>(new Set());
+  const synthFxTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
+      if (synthFxTimerRef.current !== null) {
+        window.clearTimeout(synthFxTimerRef.current);
+      }
+    };
+  }, []);
+
   const pushXpToast = useCallback((text: string, sub?: string) => {
     const key = Date.now() + Math.random();
     setXpToasts((prev) => [...prev.slice(-2), { text, sub, key }]);
-    window.setTimeout(() => {
+    const tid = window.setTimeout(() => {
+      toastTimersRef.current.delete(tid);
       setXpToasts((cur) => cur.filter((item) => item.key !== key));
     }, 2800);
+    toastTimersRef.current.add(tid);
   }, []);
 
   const triggerSynthFx = useCallback((kind: 'success' | 'fizzle') => {
+    if (synthFxTimerRef.current !== null) {
+      window.clearTimeout(synthFxTimerRef.current);
+    }
     setSynthFx(kind);
-    window.setTimeout(() => {
+    synthFxTimerRef.current = window.setTimeout(() => {
+      synthFxTimerRef.current = null;
       setSynthFx((cur) => (cur === kind ? 'idle' : cur));
     }, 480);
   }, []);
@@ -298,6 +348,10 @@ export function App() {
     setHintCardId(null);
     setActiveBossId(null);
     setDrawerState(null);
+    setAiActiveExercise(null);
+    setAiActiveCard(null);
+    setAiPendingPrompt(null);
+    setAiPendingHandoff(null);
     setRecentlyUnlockedIds([]);
     try {
       localStorage.setItem('trivial_active_course', course.courseId);
@@ -326,21 +380,24 @@ export function App() {
 
   const t = UI_TEXT[locale] || UI_TEXT.de;
 
-  // Keep PWA home-screen App Badge and IndexedDB SRS schedule synced for background checks
+  // Keep PWA home-screen App Badge and IndexedDB SRS schedule synced (debounced) for background checks
   useEffect(() => {
     const { dueNow, upcomingTimestamps } = collectUpcomingReviewTimestamps(
       COURSES,
       progressByCourse
     );
     updateAppBadge(dueNow);
-    syncReminderScheduleToIdb({
-      upcomingTimestamps,
-      reminderEnabled: reminderConfig.enabled,
-      reminderHour: reminderConfig.hour,
-      locale,
-      notifTitle: t.studyReminderNotifTitle,
-      notifBodyTemplate: t.studyReminderNotifBody
-    });
+    const tid = window.setTimeout(() => {
+      syncReminderScheduleToIdb({
+        upcomingTimestamps,
+        reminderEnabled: reminderConfig.enabled,
+        reminderHour: reminderConfig.hour,
+        locale,
+        notifTitle: t.studyReminderNotifTitle,
+        notifBodyTemplate: t.studyReminderNotifBody
+      });
+    }, 750);
+    return () => window.clearTimeout(tid);
   }, [progressByCourse, reminderConfig, locale, t.studyReminderNotifTitle, t.studyReminderNotifBody]);
 
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
@@ -653,12 +710,14 @@ export function App() {
 
   const handleBossVictory = useCallback(
     (bossId: string) => {
+      const existing = progressByCourseRef.current[course.courseId];
+      if (existing?.defeatedBossIds.includes(bossId)) return;
       const todayKey = getTodayKey();
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         if (cur.defeatedBossIds.includes(bossId)) return prev;
         const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        return {
+        const nextMap = {
           ...prev,
           [course.courseId]: {
             ...cur,
@@ -670,6 +729,8 @@ export function App() {
             }
           }
         };
+        progressByCourseRef.current = nextMap;
+        return nextMap;
       });
       pushXpToast('+150 XP', t.bossVictoryTitle);
     },
@@ -723,7 +784,7 @@ export function App() {
           solvedSet.delete(payload.exercise.id);
         }
         const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        return {
+        const nextMap = {
           ...prev,
           [course.courseId]: {
             ...cur,
@@ -744,6 +805,8 @@ export function App() {
             }
           }
         };
+        progressByCourseRef.current = nextMap;
+        return nextMap;
       });
 
       playExerciseResult(isEffectivelyCorrect, outcome.nextCombo);
@@ -812,15 +875,21 @@ export function App() {
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        return {
+        const mergedSolved = new Set(cur.solvedExerciseIds);
+        for (const id of solvedSet) mergedSolved.add(id);
+        for (const { exercise, alreadyRecorded } of attempts) {
+          if (alreadyRecorded) continue;
+          if (!solvedSet.has(exercise.id)) mergedSolved.delete(exercise.id);
+        }
+        const nextMap = {
           ...prev,
           [course.courseId]: {
             ...cur,
-            solvedExerciseIds: Array.from(solvedSet),
-            exerciseMastery: nextMastery,
+            solvedExerciseIds: Array.from(mergedSolved),
+            exerciseMastery: { ...cur.exerciseMastery, ...nextMastery },
             xp: cur.xp + totalXp,
             comboStreak: combo,
-            bestCombo,
+            bestCombo: Math.max(cur.bestCombo, bestCombo),
             dailyActivity: {
               ...cur.dailyActivity,
               [todayKey]: {
@@ -843,6 +912,8 @@ export function App() {
             ]
           }
         };
+        progressByCourseRef.current = nextMap;
+        return nextMap;
       });
       if (totalXp > 0) {
         if (promotions > 0) {
@@ -900,7 +971,7 @@ export function App() {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         const prevRecall = cur.cardRecall || {};
         const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        return {
+        const nextMap = {
           ...prev,
           [course.courseId]: {
             ...cur,
@@ -918,6 +989,8 @@ export function App() {
             }
           }
         };
+        progressByCourseRef.current = nextMap;
+        return nextMap;
       });
       playExerciseResult(rating !== 'again', 1);
       if (outcome.xpEarned > 0) {
@@ -996,23 +1069,38 @@ export function App() {
   const progressPct = Math.round((unlockedCollectible / Math.max(1, totalCollectible)) * 100);
   const comboMultiplier = getComboMultiplier(activeProgress.comboStreak);
 
-  const aiContext: AiTutorContext = useMemo(() => {
-    const weakChapterLabels = masterySummary.chapterStats
-      .filter((ch) => ch.isUnlocked && ch.masteryPct < 70)
-      .slice(0, 3)
-      .map((ch) => getLocalizedText(ch.stage.shortTitle, locale));
-    const activeCard = drawerState ? cardMap[drawerState.cardId] || null : null;
-    const prerequisites = computePrerequisiteDiagnostics({
+  const activeAiCard = useMemo(
+    () => (drawerState ? cardMap[drawerState.cardId] || null : aiActiveCard),
+    [drawerState, cardMap, aiActiveCard]
+  );
+
+  const aiPrerequisites = useMemo(() => {
+    if (!aiDrawerOpen) return [];
+    return computePrerequisiteDiagnostics({
       course,
       locale,
       unlockedSet,
       cardRecall: activeProgress.cardRecall,
       exerciseMastery: activeProgress.exerciseMastery,
       activeExercise: aiActiveExercise,
-      activeCard,
+      activeCard: activeAiCard,
       activeBoss
     });
-    const recentMistakeTitles = course.exercises
+  }, [
+    aiDrawerOpen,
+    course,
+    locale,
+    unlockedSet,
+    activeProgress.cardRecall,
+    activeProgress.exerciseMastery,
+    aiActiveExercise,
+    activeAiCard,
+    activeBoss
+  ]);
+
+  const aiRecentMistakeTitles = useMemo(() => {
+    if (!aiDrawerOpen) return [];
+    return course.exercises
       .filter((ex) => {
         const rec = activeProgress.exerciseMastery[ex.id];
         return rec && (rec.confidence === 'again' || (rec.attempts > 0 && rec.correctCount === 0));
@@ -1024,6 +1112,13 @@ export function App() {
       )
       .slice(0, 4)
       .map((ex) => getLocalizedText(ex.title, locale));
+  }, [aiDrawerOpen, course.exercises, activeProgress.exerciseMastery, locale]);
+
+  const aiContext: AiTutorContext = useMemo(() => {
+    const weakChapterLabels = masterySummary.chapterStats
+      .filter((ch) => ch.isUnlocked && ch.masteryPct < 70)
+      .slice(0, 3)
+      .map((ch) => getLocalizedText(ch.stage.shortTitle, locale));
 
     let workspaceSnapshot: string | undefined;
     if (view === 'atelier' && (slotA || slotB)) {
@@ -1036,29 +1131,28 @@ export function App() {
       course,
       locale,
       view,
-      activeCard,
+      activeCard: activeAiCard,
       activeExercise: aiActiveExercise,
       activeBoss,
       masteryPct: masterySummary.overallPct,
       weakChapterLabels,
       unlockedCardIds: unlockedIds,
-      prerequisites,
-      recentMistakeTitles,
+      prerequisites: aiPrerequisites,
+      recentMistakeTitles: aiRecentMistakeTitles,
       workspaceSnapshot
     };
   }, [
     course,
     locale,
     view,
-    drawerState,
-    cardMap,
+    activeAiCard,
     aiActiveExercise,
     activeBoss,
     masterySummary,
-    unlockedSet,
     unlockedIds,
-    activeProgress.cardRecall,
-    activeProgress.exerciseMastery,
+    aiPrerequisites,
+    aiRecentMistakeTitles,
+    cardMap,
     slotA,
     slotB
   ]);
@@ -1067,7 +1161,7 @@ export function App() {
 
   return (
     <div
-      className={`min-h-[100dvh] pb-[env(safe-area-inset-bottom)] flex flex-col text-slate-100 transition-[padding] duration-200 ${
+      className={`min-h-[100dvh] pb-[env(safe-area-inset-bottom)] flex flex-col text-ink transition-[padding] duration-200 ${
         isAiDockedOpen ? 'lg:pr-[420px]' : ''
       }`}
     >
@@ -1091,6 +1185,7 @@ export function App() {
         comboMultiplier={comboMultiplier}
         aiConfig={aiConfig}
         sfxMuted={sfxMuted}
+        theme={theme}
         showSettingsMenu={showSettingsMenu}
         onSelectCourse={setActiveCourseId}
         onSelectView={(nextView) => {
@@ -1102,6 +1197,7 @@ export function App() {
         onOpenGuide={() => setShowGuideModal(true)}
         onStartTour={() => setTourActive(true)}
         onToggleSfx={handleToggleSfx}
+        onSetTheme={setTheme}
         onToggleSettingsMenu={() => setShowSettingsMenu((s) => !s)}
         onCloseSettingsMenu={() => setShowSettingsMenu(false)}
         onSetLocale={setLocale}
@@ -1269,6 +1365,7 @@ export function App() {
                 })
               }
               onAskAiExercise={(exercise, prompt, handoff) => {
+                setAiActiveCard(null);
                 setAiActiveExercise(exercise);
                 if (handoff) {
                   setAiPendingHandoff({ ...handoff, exercise, prompt, nonce: Date.now() });
@@ -1279,12 +1376,9 @@ export function App() {
               }}
               onAskAiCard={(card, prompt) => {
                 setAiActiveExercise(null);
-                setDrawerState((prev) =>
-                  prev ? prev : null
-                );
+                setAiActiveCard(card);
                 if (prompt) setAiPendingPrompt(prompt);
                 setAiDrawerOpen(true);
-                void card;
               }}
             />
           </main>
@@ -1442,6 +1536,32 @@ export function App() {
           markGuideSeen();
         }}
       />
+
+      {/* Non-blocking PWA Update Banner */}
+      {swUpdateReg && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-4 z-50 flex items-center gap-3 rounded-xl bg-surface border border-brand/50 px-4 py-2.5 shadow-2xl text-xs sm:text-sm text-ink"
+        >
+          <span>{t.swUpdateAvailable || 'Update available'}</span>
+          <button
+            type="button"
+            onClick={handleApplySwUpdate}
+            className="px-2.5 py-1 rounded-lg bg-brand text-ink-inverse font-semibold hover:opacity-90 transition"
+          >
+            {t.swUpdateReload || 'Reload'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setSwUpdateReg(null)}
+            aria-label={t.close || 'Close'}
+            className="text-ink-muted hover:text-ink transition px-1"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Reset Confirmation Modal */}
       {showResetModal && (

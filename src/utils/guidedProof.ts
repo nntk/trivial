@@ -9,7 +9,7 @@ import type {
  * (e.g., `\varepsilon/2`, `\epsilon / 2`, `eps/2`, `$\varepsilon/2$`) match reliably.
  */
 export function normalizeMathExpression(raw: string): string {
-  return raw
+  let s = raw
     .trim()
     .replace(/^\$+|\$+$/g, '')
     .replace(/\\left|\\right/g, '')
@@ -27,10 +27,29 @@ export function normalizeMathExpression(raw: string): string {
     .replace(/\\cdot/g, '*')
     .replace(/\\times/g, '*')
     .replace(/\\operatorname\{([^}]+)\}/g, '$1')
-    .replace(/\\(max|min|sup|inf|abs|ker|im|dim|det|rk|log|exp|sin|cos)\b/g, '$1')
-    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
-    .replace(/\s+/g, '')
-    .toLowerCase();
+    .replace(/\\(max|min|sup|inf|abs|ker|im|dim|det|rk|log|exp|sin|cos)\b/g, '$1');
+
+  // Unwrap nested \frac{a}{b} iteratively so nested fractions also normalize cleanly
+  let prev = '';
+  let guard = 0;
+  while (s !== prev && guard < 8) {
+    prev = s;
+    s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+    guard += 1;
+  }
+
+  s = s.replace(/\s+/g, '').toLowerCase();
+
+  // Strip redundant parentheses around single atoms/identifiers (e.g. "(eps)/(2)" -> "eps/2")
+  prev = '';
+  guard = 0;
+  while (s !== prev && guard < 8) {
+    prev = s;
+    s = s.replace(/\(([a-z0-9_.]+)\)/g, '$1');
+    guard += 1;
+  }
+
+  return s;
 }
 
 export interface SelectBlocksResult {

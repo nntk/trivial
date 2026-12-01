@@ -19,6 +19,7 @@ import type {
 import { MathText } from '../../utils/math';
 import { evaluateProofWithAi, isAiConfigured } from '../../utils/aiTutor';
 import { useWakeLock } from '../../utils/pwa';
+import { getThemeRuntimePalette } from '../../utils/theme';
 
 interface StrokePoint {
   x: number;
@@ -52,8 +53,6 @@ const LATEX_CHIPS = [
   { label: 'lim', insert: '$\\lim_{n \\to \\infty} $' },
   { label: 'ℝ', insert: '$\\mathbb{R}$' }
 ];
-
-const CANVAS_BG = '#090f1d';
 
 function downscaleImageFile(file: File, maxEdge = 1600): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -90,11 +89,13 @@ function drawStrokesOnContext(
   height: number,
   drawGrid: boolean
 ) {
-  ctx.fillStyle = CANVAS_BG;
+  const palette = getThemeRuntimePalette();
+  const bg = palette.canvasBg;
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
   if (drawGrid) {
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+    ctx.strokeStyle = palette.canvasGrid;
     ctx.lineWidth = 1;
     const step = 28;
     ctx.beginPath();
@@ -111,13 +112,18 @@ function drawStrokesOnContext(
 
   for (const stroke of strokes) {
     if (stroke.points.length === 0) continue;
+    const resolvedColor = stroke.isEraser
+      ? bg
+      : stroke.color === '#f8fafc'
+      ? palette.canvasInkDefault
+      : stroke.color;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = stroke.isEraser ? CANVAS_BG : stroke.color;
+    ctx.strokeStyle = resolvedColor;
 
     if (stroke.points.length === 1) {
       const pt = stroke.points[0];
-      ctx.fillStyle = stroke.isEraser ? CANVAS_BG : stroke.color;
+      ctx.fillStyle = resolvedColor;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y, Math.max(1, stroke.size * 0.6), 0, Math.PI * 2);
       ctx.fill();
@@ -219,7 +225,18 @@ export function ProofWorkspace({
     redrawCanvas();
     const onResize = () => redrawCanvas();
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const mo =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver(() => redrawCanvas())
+        : null;
+    mo?.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme']
+    });
+    return () => {
+      window.removeEventListener('resize', onResize);
+      mo?.disconnect();
+    };
   }, [activeTab, strokes, redrawCanvas]);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): StrokePoint => {

@@ -2,6 +2,7 @@ import type {
   CourseData,
   MathCard,
   NearMissCounterexample,
+  PracticeExercise,
   SynthesisRecipe
 } from '../types';
 
@@ -19,6 +20,8 @@ export interface CourseIndex {
   incomingByCardId: Map<string, string[]>;
   outgoingByCardId: Map<string, string[]>;
   linkedExerciseCountByCardId: Record<string, number>;
+  exercisesByCardId: Map<string, PracticeExercise[]>;
+  exercisesByStageId: Map<string, PracticeExercise[]>;
   totalCollectible: number;
 }
 
@@ -75,9 +78,15 @@ export function getCourseIndex(course: CourseData): CourseIndex {
   });
 
   const linkedExerciseCountByCardId: Record<string, number> = {};
+  const exercisesByCardId = new Map<string, PracticeExercise[]>();
+  const exercisesByStageId = new Map<string, PracticeExercise[]>();
   for (const ex of course.exercises) {
+    if (!exercisesByStageId.has(ex.stageId)) exercisesByStageId.set(ex.stageId, []);
+    exercisesByStageId.get(ex.stageId)!.push(ex);
     for (const cid of ex.relatedCardIds) {
       linkedExerciseCountByCardId[cid] = (linkedExerciseCountByCardId[cid] || 0) + 1;
+      if (!exercisesByCardId.has(cid)) exercisesByCardId.set(cid, []);
+      exercisesByCardId.get(cid)!.push(ex);
     }
   }
 
@@ -90,6 +99,8 @@ export function getCourseIndex(course: CourseData): CourseIndex {
     incomingByCardId,
     outgoingByCardId,
     linkedExerciseCountByCardId,
+    exercisesByCardId,
+    exercisesByStageId,
     totalCollectible
   };
   indexCache.set(course, built);

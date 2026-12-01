@@ -9,14 +9,17 @@ import {
   FlaskConical,
   HelpCircle,
   Lightbulb,
+  Moon,
   Settings,
   Sparkles,
+  Sun,
   Volume2,
   VolumeX
 } from 'lucide-react';
 import type { AiTutorConfig, CourseData, Locale } from '../types';
 import { getLocalizedText } from '../utils/helpers';
 import { isAiConfigured } from '../utils/aiTutor';
+import type { ThemeId } from '../utils/theme';
 
 // NOTE: When adding, removing, or renaming views/controls here, also update
 // OnboardingGuideModal.tsx, UiTourOverlay.tsx, and guide*/tour* keys in src/i18n/{de,en,fr,it}.json.
@@ -42,6 +45,7 @@ export interface TopNavBarProps {
   comboMultiplier: number;
   aiConfig: AiTutorConfig;
   sfxMuted: boolean;
+  theme: ThemeId;
   showSettingsMenu: boolean;
   onSelectCourse: (courseId: string) => void;
   onSelectView: (view: AppView) => void;
@@ -50,6 +54,7 @@ export interface TopNavBarProps {
   onOpenGuide: () => void;
   onStartTour: () => void;
   onToggleSfx: () => void;
+  onSetTheme: (theme: ThemeId) => void;
   onToggleSettingsMenu: () => void;
   onCloseSettingsMenu: () => void;
   onSetLocale: (locale: Locale) => void;
@@ -80,6 +85,7 @@ export function TopNavBar({
   comboMultiplier,
   aiConfig,
   sfxMuted,
+  theme,
   showSettingsMenu,
   onSelectCourse,
   onSelectView,
@@ -88,6 +94,7 @@ export function TopNavBar({
   onOpenGuide,
   onStartTour,
   onToggleSfx,
+  onSetTheme,
   onToggleSettingsMenu,
   onCloseSettingsMenu,
   onSetLocale,
@@ -98,7 +105,20 @@ export function TopNavBar({
   onInstallApp
 }: TopNavBarProps) {
   const importFileRef = useRef<HTMLInputElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const syncHeight = () => {
+      document.documentElement.style.setProperty('--nav-height', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    };
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!courseMenuOpen) return;
@@ -110,7 +130,10 @@ export function TopNavBar({
   }, [courseMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-950 md:bg-slate-950/90 md:backdrop-blur-md border-b border-slate-800/90 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <header
+      ref={headerRef}
+      className="sticky top-0 z-40 bg-surface md:bg-surface/90 md:backdrop-blur-md border-b border-line-subtle pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+    >
       <div className="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 md:py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 md:gap-2">
         {/* Left: Compact Brand + Course Switcher Dropdown */}
         <div className="relative flex items-center order-1 shrink-0">
@@ -395,23 +418,55 @@ export function TopNavBar({
               </div>
 
               <div className="space-y-1">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
+                <div className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">
                   {t.languageLabel}
                 </div>
-                <div className="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800">
+                <div className="grid grid-cols-4 gap-1 bg-subtle p-1 rounded-lg border border-line-subtle">
                   {(['de', 'en', 'fr', 'it'] as Locale[]).map((loc) => (
                     <button
                       key={loc}
                       onClick={() => onSetLocale(loc)}
                       className={`py-1 rounded text-[11px] font-bold uppercase transition ${
                         locale === loc
-                          ? 'bg-slate-700 text-white'
-                          : 'text-slate-400 hover:text-slate-200'
+                          ? 'bg-elevated text-ink shadow-sm'
+                          : 'text-ink-muted hover:text-ink'
                       }`}
                     >
                       {loc}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              <div className="space-y-1 pt-1 border-t border-line-subtle">
+                <div className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">
+                  {t.themeLabel}
+                </div>
+                <div className="grid grid-cols-2 gap-1 bg-subtle p-1 rounded-lg border border-line-subtle">
+                  <button
+                    type="button"
+                    onClick={() => onSetTheme('dark')}
+                    className={`py-1 px-2 rounded text-[11px] font-semibold transition inline-flex items-center justify-center gap-1.5 ${
+                      theme === 'dark'
+                        ? 'bg-elevated text-ink shadow-sm'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    <Moon className="w-3 h-3" />
+                    <span>{t.themeDark}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSetTheme('light')}
+                    className={`py-1 px-2 rounded text-[11px] font-semibold transition inline-flex items-center justify-center gap-1.5 ${
+                      theme === 'light'
+                        ? 'bg-elevated text-ink shadow-sm'
+                        : 'text-ink-muted hover:text-ink'
+                    }`}
+                  >
+                    <Sun className="w-3 h-3" />
+                    <span>{t.themeLight}</span>
+                  </button>
                 </div>
               </div>
 

@@ -939,12 +939,23 @@ export function deriveAutoFormalNegation(formulaLatex: string | undefined): stri
     .trim();
   if (!prefix || !body) return null;
 
+  // \exists! ("there exists a unique") cannot be negated by a simple quantifier flip
+  // (its negation is "none exist OR at least two exist") — require a curated negation.
+  if (/\\exists!(?![a-zA-Z])/.test(prefix)) return null;
+
+  // \nexists ("there does not exist") already carries a negation in the quantifier.
+  if (/\\nexists(?![a-zA-Z])/.test(prefix)) {
+    const onlyNexists = !/\\(?:forall|exists)(?![a-zA-Z])/.test(prefix);
+    if (!onlyNexists) return null;
+    const unnegatedPrefix = prefix.replace(/\\nexists(?![a-zA-Z])/g, '\\exists');
+    return `${unnegatedPrefix}:\\; ${body}`;
+  }
+
   const flippedPrefix = prefix.replace(
-    /\\(?:forall|exists!|exists|nexists)(?![a-zA-Z])/g,
+    /\\(?:forall|exists)(?![a-zA-Z])/g,
     (tok) => {
       if (tok === '\\forall') return '\\exists';
-      if (tok === '\\exists' || tok === '\\exists!') return '\\forall';
-      if (tok === '\\nexists') return '\\exists';
+      if (tok === '\\exists') return '\\forall';
       return tok;
     }
   );

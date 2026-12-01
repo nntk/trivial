@@ -41,44 +41,65 @@ export const PROVIDER_DEFAULTS: Record<
 > = {
   gemini: {
     label: 'Google Gemini',
-    defaultModel: 'gemini-2.5-flash',
+    defaultModel: 'gemini-3.5-flash',
     placeholderKey: 'AIza...',
     presets: [
-      { id: 'gemini-2.5-flash', tier: 'fast', label: '2.5 Flash' },
-      { id: 'gemini-2.5-pro', tier: 'reasoning', label: '2.5 Pro' }
+      { id: 'gemini-3.5-flash', tier: 'fast', label: 'Gemini 3.5 Flash' },
+      { id: 'gemini-2.5-flash', tier: 'fast', label: 'Gemini 2.5 Flash' },
+      { id: 'gemini-3.1-pro-preview', tier: 'reasoning', label: 'Gemini 3.1 Pro' },
+      { id: 'gemini-2.5-pro', tier: 'reasoning', label: 'Gemini 2.5 Pro' }
     ]
   },
   openai: {
     label: 'OpenAI',
-    defaultModel: 'gpt-4o-mini',
+    defaultModel: 'gpt-5-mini',
     placeholderKey: 'sk-...',
     presets: [
-      { id: 'gpt-4o-mini', tier: 'fast', label: 'GPT-4o mini' },
+      { id: 'gpt-5-mini', tier: 'fast', label: 'GPT-5 mini' },
+      { id: 'gpt-4.1-mini', tier: 'fast', label: 'GPT-4.1 mini' },
       { id: 'o4-mini', tier: 'reasoning', label: 'o4-mini' },
-      { id: 'gpt-4o', tier: 'reasoning', label: 'GPT-4o' }
+      { id: 'gpt-5', tier: 'reasoning', label: 'GPT-5' },
+      { id: 'gpt-4.1', tier: 'reasoning', label: 'GPT-4.1' }
     ]
   },
   anthropic: {
     label: 'Anthropic Claude',
-    defaultModel: 'claude-haiku-4-5',
+    defaultModel: 'claude-haiku-5-5',
     placeholderKey: 'sk-ant-...',
     presets: [
-      { id: 'claude-haiku-4-5', tier: 'fast', label: 'Claude Haiku 4.5' },
+      { id: 'claude-haiku-5-5', tier: 'fast', label: 'Claude Haiku 5.5' },
+      { id: 'claude-sonnet-5-5', tier: 'reasoning', label: 'Claude Sonnet 5.5' },
+      { id: 'claude-opus-5-5', tier: 'reasoning', label: 'Claude Opus 5.5' },
       { id: 'claude-sonnet-4-5', tier: 'reasoning', label: 'Claude Sonnet 4.5' }
     ]
   },
   custom: {
     label: 'Custom (OpenAI-compatible)',
-    defaultModel: 'llama3.2',
+    defaultModel: 'qwen2.5-math',
     placeholderKey: 'Optional API key',
     defaultBaseUrl: 'http://localhost:11434/v1/chat/completions',
     presets: [
-      { id: 'llama3.2', tier: 'fast', label: 'llama3.2' },
       { id: 'qwen2.5-math', tier: 'reasoning', label: 'qwen2.5-math' },
-      { id: 'deepseek-r1', tier: 'reasoning', label: 'deepseek-r1' }
+      { id: 'deepseek-r1', tier: 'reasoning', label: 'deepseek-r1' },
+      { id: 'llama3.2', tier: 'fast', label: 'llama3.2' }
     ]
   }
 };
+
+/** Validates a custom OpenAI-compatible endpoint URL (must be http:// or https://). */
+export function validateCustomBaseUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return 'Custom endpoint URL is required.';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return 'Endpoint URL must use https:// or http://.';
+    }
+    return null;
+  } catch {
+    return 'Endpoint URL is not a valid URL.';
+  }
+}
 
 export function loadAiTutorConfig(): AiTutorConfig {
   try {
@@ -363,10 +384,12 @@ export function extractSseDelta(provider: AiProvider, payload: unknown): string 
   if (!payload || typeof payload !== 'object') return '';
   const data = payload as Record<string, unknown>;
   if (provider === 'gemini') {
-    const candidates = data.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }> | undefined;
+    const candidates = Array.isArray(data.candidates)
+      ? (data.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }>)
+      : undefined;
     const parts = candidates?.[0]?.content?.parts;
     if (!Array.isArray(parts)) return '';
-    return parts.map((p) => p.text || '').join('');
+    return parts.map((p) => (typeof p?.text === 'string' ? p.text : '')).join('');
   }
   if (provider === 'anthropic') {
     if (data.type === 'content_block_delta') {
@@ -376,7 +399,9 @@ export function extractSseDelta(provider: AiProvider, payload: unknown): string 
     return '';
   }
   // OpenAI / Custom OpenAI-compatible
-  const choices = data.choices as Array<{ delta?: { content?: string }; message?: { content?: string } }> | undefined;
+  const choices = Array.isArray(data.choices)
+    ? (data.choices as Array<{ delta?: { content?: string }; message?: { content?: string } }>)
+    : undefined;
   const deltaText = choices?.[0]?.delta?.content;
   if (typeof deltaText === 'string') return deltaText;
   const msgText = choices?.[0]?.message?.content;
@@ -393,10 +418,10 @@ function buildProviderRequest(
   const apiKey = config.apiKey.trim();
 
   if (config.provider === 'gemini') {
-    const action = stream ? 'streamGenerateContent?alt=sse&' : 'generateContent?';
+    const action = stream ? 'streamGenerateContent?alt=sse' : 'generateContent';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
-    )}:${action}key=${encodeURIComponent(apiKey)}`;
+    )}:${action}`;
     const body = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents: messages.map((m) => {
@@ -416,7 +441,14 @@ function buildProviderRequest(
       }),
       generationConfig: { temperature: 0.35 }
     };
-    return { url, headers: { 'Content-Type': 'application/json' }, body };
+    return {
+      url,
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
+      body
+    };
   }
 
   if (config.provider === 'anthropic') {
@@ -465,10 +497,15 @@ function buildProviderRequest(
       ? (config.customBaseUrl || PROVIDER_DEFAULTS.custom.defaultBaseUrl!).trim()
       : 'https://api.openai.com/v1/chat/completions';
 
+  if (config.provider === 'custom') {
+    const urlError = validateCustomBaseUrl(endpoint);
+    if (urlError) throw new Error(urlError);
+  }
+
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
-  const isOpenAiReasoningModel = config.provider === 'openai' && /^o\d/i.test(model);
+  const isOpenAiReasoningModel = config.provider === 'openai' && (/^o\d/i.test(model) || /^gpt-5/i.test(model));
   const body: Record<string, unknown> = {
     model,
     ...(isOpenAiReasoningModel ? {} : { temperature: 0.35 }),
@@ -494,25 +531,32 @@ function buildProviderRequest(
 
 function extractNonStreamingText(provider: AiProvider, data: Record<string, unknown>): string {
   if (provider === 'gemini') {
-    const candidates = data.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }> | undefined;
-    return (
-      candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || '')
-        .join('')
-        .trim() || ''
-    );
+    const candidates = Array.isArray(data.candidates)
+      ? (data.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }>)
+      : undefined;
+    const parts = candidates?.[0]?.content?.parts;
+    return Array.isArray(parts)
+      ? parts
+          .map((p) => (typeof p?.text === 'string' ? p.text : ''))
+          .join('')
+          .trim()
+      : '';
   }
   if (provider === 'anthropic') {
     const content = data.content as Array<{ text?: string }> | undefined;
     return Array.isArray(content)
       ? content
-          .map((c) => c.text || '')
+          .map((c) => (typeof c?.text === 'string' ? c.text : ''))
           .join('')
           .trim()
       : '';
   }
-  const choices = data.choices as Array<{ message?: { content?: string } }> | undefined;
-  return choices?.[0]?.message?.content?.trim() || '';
+  const choices = Array.isArray(data.choices)
+    ? (data.choices as Array<{ message?: { content?: string } }>)
+    : undefined;
+  return typeof choices?.[0]?.message?.content === 'string'
+    ? choices[0].message.content.trim()
+    : '';
 }
 
 export async function sendAiChat(
@@ -633,7 +677,8 @@ export async function evaluateProofWithAi(
   ctx: AiTutorContext,
   exercise: PracticeExercise,
   studentProof: string,
-  imageDataUrl?: string
+  imageDataUrl?: string,
+  signal?: AbortSignal
 ): Promise<{ feedback: string; suggestedRating: 'again' | 'good' | 'easy' }> {
   const systemPrompt = buildTutorSystemPrompt({ ...ctx, activeExercise: exercise }, false);
   const trimmed = studentProof.trim();
@@ -655,13 +700,19 @@ export async function evaluateProofWithAi(
     `3. On the very last line, write exactly one tag: [RATING: EASY] (complete & rigorous), [RATING: GOOD] (mostly right with minor gaps), or [RATING: AGAIN] (major gap or incorrect).`
   ].join('\n');
 
-  const reply = await sendAiChat(config, systemPrompt, [
-    { role: 'user', content: userPrompt, imageDataUrl }
-  ]);
-  let suggestedRating: 'again' | 'good' | 'easy' = 'again';
-  if (/\[RATING:\s*EASY\]/i.test(reply)) suggestedRating = 'easy';
-  else if (/\[RATING:\s*GOOD\]/i.test(reply)) suggestedRating = 'good';
-  else if (/\[RATING:\s*AGAIN\]/i.test(reply)) suggestedRating = 'again';
+  const reply = await sendAiChat(
+    config,
+    systemPrompt,
+    [{ role: 'user', content: userPrompt, imageDataUrl }],
+    signal
+  );
+  // Always take the LAST rating tag so earlier explanatory mentions cannot spoof the grade.
+  const ratingMatches = Array.from(reply.matchAll(/\[RATING:\s*(EASY|GOOD|AGAIN)\]/gi));
+  const lastRating = ratingMatches[ratingMatches.length - 1]?.[1]?.toLowerCase();
+  const suggestedRating: 'again' | 'good' | 'easy' =
+    lastRating === 'easy' || lastRating === 'good' || lastRating === 'again'
+      ? lastRating
+      : 'again';
   const cleaned = reply.replace(/\[RATING:\s*(EASY|GOOD|AGAIN)\]/gi, '').trim();
   return { feedback: cleaned, suggestedRating };
 }
@@ -673,7 +724,8 @@ export async function evaluateGuidedStepWithAi(
   stepPrompt: string,
   canonicalStep: string,
   studentAttempt: string,
-  imageDataUrl?: string
+  imageDataUrl?: string,
+  signal?: AbortSignal
 ): Promise<{ passed: boolean; feedback: string }> {
   const systemPrompt = buildTutorSystemPrompt({ ...ctx, activeExercise: exercise }, false);
   const lines: string[] = [
@@ -692,10 +744,15 @@ export async function evaluateGuidedStepWithAi(
     'On the very last line write exactly [STEP: PASS] if mathematically valid (even if phrased differently) or [STEP: RETRY] if there is a real gap or error.'
   );
 
-  const reply = await sendAiChat(config, systemPrompt, [
-    { role: 'user', content: lines.join('\n'), imageDataUrl }
-  ]);
-  const passed = /\[STEP:\s*PASS\]/i.test(reply);
+  const reply = await sendAiChat(
+    config,
+    systemPrompt,
+    [{ role: 'user', content: lines.join('\n'), imageDataUrl }],
+    signal
+  );
+  const stepMatches = Array.from(reply.matchAll(/\[STEP:\s*(PASS|RETRY)\]/gi));
+  const lastStep = stepMatches[stepMatches.length - 1]?.[1]?.toUpperCase();
+  const passed = lastStep === 'PASS';
   const feedback = reply.replace(/\[STEP:\s*(PASS|RETRY)\]/gi, '').trim();
   return { passed, feedback };
 }
