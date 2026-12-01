@@ -164,6 +164,28 @@ export interface PracticeExercise {
   verification?: LeanVerification;
 }
 
+export interface HypothesisDropCase {
+  id: string;
+  hypothesisLabel: LocalizedTextMap;
+  prompt: LocalizedTextMap;
+  options: Array<{
+    id: string;
+    text: LocalizedTextMap;
+    isCorrect: boolean;
+    explanation: LocalizedTextMap;
+  }>;
+}
+
+export interface CounterexampleDrill {
+  id: string;
+  courseId: string;
+  cardId: string;
+  chapterRef: string;
+  theoremTitle: LocalizedTextMap;
+  theoremStatement: LocalizedTextMap;
+  hypotheses: HypothesisDropCase[];
+}
+
 export interface CourseData {
   courseId: string;
   defaultLocale: Locale;
@@ -178,6 +200,7 @@ export interface CourseData {
   nearMisses: NearMissCounterexample[];
   bosses: ProofBoss[];
   exercises: PracticeExercise[];
+  counterexampleDrills?: CounterexampleDrill[];
 }
 
 // Trivial v3: Mastery, Spaced Repetition, XP & BYOK AI Tutor

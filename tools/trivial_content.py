@@ -63,7 +63,15 @@ def load_course_files(name: str) -> dict[str, Any]:
             p = ex_dir / fn
             if p.exists():
                 exercises.append((fn, read_json(p)))
-    return {"meta": meta, "stages": stages, "bosses": bosses, "exercises": exercises}
+    ce_path = cdir / "counterexamples.json"
+    counterexamples = read_json(ce_path) if ce_path.exists() else {"counterexamples": []}
+    return {
+        "meta": meta,
+        "stages": stages,
+        "bosses": bosses,
+        "exercises": exercises,
+        "counterexamples": counterexamples,
+    }
 
 
 def assemble_course(files: dict[str, Any]) -> dict[str, Any]:
@@ -93,6 +101,7 @@ def assemble_course(files: dict[str, Any]) -> dict[str, Any]:
     for _fn, ex_file in files.get("exercises", []):
         exercises.extend(ex_file.get("exercises", []))
     course["exercises"] = exercises
+    course["counterexampleDrills"] = files.get("counterexamples", {}).get("counterexamples", [])
     return course
 
 

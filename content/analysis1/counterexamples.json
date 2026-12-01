@@ -1,0 +1,2298 @@
+{
+  "counterexamples": [
+    {
+      "id": "ce_ana_ivt",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_ivt",
+      "chapterRef": "Ch. 5",
+      "theoremTitle": {
+        "de": "Zwischenwertsatz (ZWS)",
+        "en": "Intermediate Value Theorem (IVT)",
+        "fr": "Théorème des valeurs intermédiaires (TVI)",
+        "it": "Teorema dei valori intermedi (TVI)"
+      },
+      "theoremStatement": {
+        "de": "Ist $f : [a; b] \\to \\mathbb{R}$ stetig auf dem Intervall $[a; b]$ mit $f(a) < 0 < f(b)$, so existiert $c \\in (a; b)$ mit $f(c) = 0$.",
+        "en": "If $f : [a; b] \\to \\mathbb{R}$ is continuous on the interval $[a; b]$ with $f(a) < 0 < f(b)$, then $\\exists c \\in (a; b)$ with $f(c) = 0$.",
+        "fr": "Si $f : [a; b] \\to \\mathbb{R}$ est continue sur $[a; b]$ avec $f(a) < 0 < f(b)$, alors $\\exists c \\in (a; b)$ tel que $f(c) = 0$.",
+        "it": "Se $f : [a; b] \\to \\mathbb{R}$ è continua sull'intervallo $[a; b]$ con $f(a) < 0 < f(b)$, allora esiste $c \\in (a; b)$ tale che $f(c) = 0$."
+      },
+      "hypotheses": [
+        {
+          "id": "cont",
+          "hypothesisLabel": {
+            "de": "$f$ stetig",
+            "en": "$f$ continuous",
+            "fr": "$f$ continue",
+            "it": "$f$ continua"
+          },
+          "prompt": {
+            "de": "Ohne Stetigkeit: Welches Gegenbeispiel auf $[-1; 1]$ hat $f(-1) < 0 < f(1)$, aber keine Nullstelle?",
+            "en": "Without continuity: which counterexample on $[-1; 1]$ has $f(-1) < 0 < f(1)$ yet no root?",
+            "fr": "Sans continuité : quel contre-exemple sur $[-1; 1]$ vérifie $f(-1) < 0 < f(1)$ sans racine ?",
+            "it": "Senza continuità: quale controesempio su $[-1; 1]$ verifica $f(-1) < 0 < f(1)$ ma non ha alcuno zero?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = -1$ für $x < 0$, $f(x) = 1$ für $x \\ge 0$",
+                "en": "$f(x) = -1$ for $x < 0$, $f(x) = 1$ for $x \\ge 0$",
+                "fr": "$f(x) = -1$ si $x < 0$, $f(x) = 1$ si $x \\ge 0$",
+                "it": "$f(x) = -1$ per $x < 0$, $f(x) = 1$ per $x \\ge 0$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Der Sprung bei $x = 0$ überspringt den Wert $0$ komplett.",
+                "en": "Correct! The jump discontinuity at $x = 0$ skips right over $0$.",
+                "fr": "Exact ! Le saut en $x = 0$ saute par-dessus la valeur $0$.",
+                "it": "Esatto! La discontinuità di salto in $x = 0$ salta completamente il valore $0$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = x^3$",
+                "en": "$f(x) = x^3$",
+                "fr": "$f(x) = x^3$",
+                "it": "$f(x) = x^3$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$f(x) = x^3$ ist stetig und hat die Nullstelle $c = 0$.",
+                "en": "$f(x) = x^3$ is continuous and has root $c = 0$.",
+                "fr": "$f(x) = x^3$ est continue et s'annule en $0$.",
+                "it": "$f(x) = x^3$ è continua e si annulla in $c = 0$."
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "de": "$f(x) = x^2 + 1$",
+                "en": "$f(x) = x^2 + 1$",
+                "fr": "$f(x) = x^2 + 1$",
+                "it": "$f(x) = x^2 + 1$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $f(-1) = 2 > 0$, also ist $f(-1) < 0$ gar nicht erfüllt.",
+                "en": "Here $f(-1) = 2 > 0$, so $f(-1) < 0$ fails.",
+                "fr": "Ici $f(-1) = 2 > 0$, donc $f(-1) < 0$ n'est pas satisfait.",
+                "it": "Qui $f(-1) = 2 > 0$, quindi $f(-1) < 0$ non è soddisfatta."
+              }
+            }
+          ]
+        },
+        {
+          "id": "domain",
+          "hypothesisLabel": {
+            "de": "Definitionsbereich ist Intervall $[a; b]$",
+            "en": "Domain is an interval $[a; b]$",
+            "fr": "Domaine connexe $[a; b]$",
+            "it": "Il dominio è un intervallo $[a; b]$"
+          },
+          "prompt": {
+            "de": "Ohne zusammenhängendes Intervall (z.B. $D = \\mathbb{R} \\setminus \\{0\\}$): Welches stetige $f : D \\to \\mathbb{R}$ wechselt das Vorzeichen ohne Nullstelle?",
+            "en": "Without a connected interval (e.g., $D = \\mathbb{R} \\setminus \\{0\\}$): which continuous $f : D \\to \\mathbb{R}$ changes sign with no root?",
+            "fr": "Sans intervalle connexe ($D = \\mathbb{R} \\setminus \\{0\\}$) : quelle fonction continue change de signe sans s'annuler ?",
+            "it": "Senza un intervallo connesso (es. $D = \\mathbb{R} \\setminus \\{0\\}$): quale funzione continua $f : D \\to \\mathbb{R}$ cambia segno senza annullarsi?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = 1/x$ auf $[-1; 0) \\cup (0; 1]$",
+                "en": "$f(x) = 1/x$ on $[-1; 0) \\cup (0; 1]$",
+                "fr": "$f(x) = 1/x$ sur $[-1; 0) \\cup (0; 1]$",
+                "it": "$f(x) = 1/x$ su $[-1; 0) \\cup (0; 1]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $f(-1) = -1 < 0 < 1 = f(1)$, $f$ ist stetig auf $D$, aber $1/x \\ne 0$ überall.",
+                "en": "Correct! $f(-1) = -1 < 0 < 1 = f(1)$ and $f$ is continuous on $D$, yet $1/x \\ne 0$ everywhere.",
+                "fr": "Exact ! $f(-1) = -1 < 0 < 1 = f(1)$ et $1/x$ ne s'annule jamais.",
+                "it": "Esatto! $f(-1) = -1 < 0 < 1 = f(1)$ e $f$ è continua su $D$, ma $1/x \\ne 0$ ovunque."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = x$ auf $[-1; 1]$",
+                "en": "$f(x) = x$ on $[-1; 1]$",
+                "fr": "$f(x) = x$ sur $[-1; 1]$",
+                "it": "$f(x) = x$ su $[-1; 1]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Der Definitionsbereich $[-1; 1]$ ist ein Intervall und $x = 0$ ist Nullstelle.",
+                "en": "$[-1; 1]$ is an interval and $x = 0$ is a root.",
+                "fr": "$[-1; 1]$ est un intervalle et $0$ est une racine.",
+                "it": "Il dominio $[-1; 1]$ è un intervallo e $x = 0$ è uno zero."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_evt",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_max",
+      "chapterRef": "Ch. 5",
+      "theoremTitle": {
+        "de": "Satz vom Minimum und Maximum",
+        "en": "Extreme Value Theorem (EVT)",
+        "fr": "Théorème des bornes atteintes",
+        "it": "Teorema di Weierstrass"
+      },
+      "theoremStatement": {
+        "de": "Jede stetige Funktion $f : [a; b] \\to \\mathbb{R}$ auf einem kompakten (abgeschlossenen & beschränkten) Intervall $[a; b]$ nimmt ihr Maximum und Minimum an.",
+        "en": "Every continuous $f : [a; b] \\to \\mathbb{R}$ on a compact (closed & bounded) interval $[a; b]$ attains its maximum and minimum.",
+        "fr": "Toute fonction continue $f : [a; b] \\to \\mathbb{R}$ sur un compact $[a; b]$ atteint son maximum et son minimum.",
+        "it": "Ogni funzione continua $f : [a; b] \\to \\mathbb{R}$ su un intervallo compatto (chiuso e limitato) $[a; b]$ assume il proprio massimo e il proprio minimo."
+      },
+      "hypotheses": [
+        {
+          "id": "closed",
+          "hypothesisLabel": {
+            "de": "abgeschlossen",
+            "en": "closed",
+            "fr": "fermé",
+            "it": "chiuso"
+          },
+          "prompt": {
+            "de": "Lassen wir Abgeschlossenheit weg (offenes Intervall $(0; 1)$): Welche stetige Funktion nimmt kein Maximum an?",
+            "en": "Drop closedness (open interval $(0; 1)$): which continuous function fails to attain a maximum?",
+            "fr": "Sans fermeture (sur $(0; 1)$) : quelle fonction continue n'atteint pas son maximum ?",
+            "it": "Eliminando la chiusura (intervallo aperto $(0; 1)$): quale funzione continua non assume massimo?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = x$ (oder $1/x$) auf $(0; 1)$",
+                "en": "$f(x) = x$ (or $1/x$) on $(0; 1)$",
+                "fr": "$f(x) = x$ (ou $1/x$) sur $(0; 1)$",
+                "it": "$f(x) = x$ (oppure $1/x$) su $(0; 1)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\sup_{(0;1)} x = 1$ wird auf $(0; 1)$ nie angenommen, und $1/x$ ist sogar unbeschränkt.",
+                "en": "Correct! $\\sup_{(0;1)} x = 1$ is never attained on $(0; 1)$, and $1/x$ is unbounded.",
+                "fr": "Exact ! $\\sup_{(0;1)} x = 1$ n'est jamais atteint sur $(0; 1)$.",
+                "it": "Esatto! $\\sup_{(0;1)} x = 1$ non viene mai assunto su $(0; 1)$, e $1/x$ è addirittura illimitata."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = -(x - 1/2)^2$ auf $(0; 1)$",
+                "en": "$f(x) = -(x - 1/2)^2$ on $(0; 1)$",
+                "fr": "$f(x) = -(x - 1/2)^2$ sur $(0; 1)$",
+                "it": "$f(x) = -(x - 1/2)^2$ su $(0; 1)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Funktion nimmt ihr Maximum $0$ im Inneren bei $x = 1/2$ an!",
+                "en": "This attains its maximum $0$ in the interior at $x = 1/2$!",
+                "fr": "Elle atteint son maximum $0$ en $x = 1/2$ !",
+                "it": "Questa funzione assume il suo massimo $0$ nel punto interno $x = 1/2$!"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bounded",
+          "hypothesisLabel": {
+            "de": "beschränkt",
+            "en": "bounded",
+            "fr": "borné",
+            "it": "limitato"
+          },
+          "prompt": {
+            "de": "Lassen wir Beschränktheit weg (abgeschlossen $[0; \\infty)$): Welche stetige Funktion nimmt kein Maximum an?",
+            "en": "Drop boundedness (closed $[0; \\infty)$): which continuous function fails to attain a maximum?",
+            "fr": "Sans caractère borné (sur $[0; \\infty)$) : quelle fonction continue n'atteint pas de maximum ?",
+            "it": "Eliminando la limitatezza (intervallo chiuso $[0; \\infty)$): quale funzione continua non assume massimo?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = \\frac{x}{1 + x}$ auf $[0; \\infty)$",
+                "en": "$f(x) = \\frac{x}{1 + x}$ on $[0; \\infty)$",
+                "fr": "$f(x) = \\frac{x}{1 + x}$ sur $[0; \\infty)$",
+                "it": "$f(x) = \\frac{x}{1 + x}$ su $[0; \\infty)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Sogar *beschränkt* mit $\\sup = 1$, aber $f(x) < 1$ für alle $x \\ge 0$ — kein Maximum!",
+                "en": "Correct! Even *bounded* with $\\sup = 1$, yet $f(x) < 1$ for all $x \\ge 0$ — no maximum!",
+                "fr": "Exact ! Même bornée par $1$, elle n'atteint jamais $1$.",
+                "it": "Esatto! È persino *limitata* con $\\sup = 1$, ma $f(x) < 1$ per ogni $x \\ge 0$ — nessun massimo!"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = e^{-x}$ auf $[0; \\infty)$",
+                "en": "$f(x) = e^{-x}$ on $[0; \\infty)$",
+                "fr": "$f(x) = e^{-x}$ sur $[0; \\infty)$",
+                "it": "$f(x) = e^{-x}$ su $[0; \\infty)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$e^{-x}$ nimmt ihr Maximum $1$ bei $x = 0$ an (nur kein Minimum).",
+                "en": "$e^{-x}$ attains its maximum $1$ at $x = 0$ (only misses its minimum).",
+                "fr": "$e^{-x}$ atteint son maximum $1$ en $x = 0$.",
+                "it": "$e^{-x}$ assume il suo massimo $1$ in $x = 0$ (non assume solo il minimo)."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_mvt",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_rolle",
+      "chapterRef": "Ch. 7",
+      "theoremTitle": {
+        "de": "Satz von Rolle / Mittelwertsatz",
+        "en": "Rolle's Theorem / Mean Value Theorem",
+        "fr": "Théorème de Rolle / TAF",
+        "it": "Teorema di Rolle / Teorema del valor medio"
+      },
+      "theoremStatement": {
+        "de": "Sei $f : [a; b] \\to \\mathbb{R}$ stetig auf $[a; b]$, differenzierbar auf $(a; b)$ und $f(a) = f(b)$. Dann existiert $\\xi \\in (a; b)$ mit $f'(\\xi) = 0$.",
+        "en": "If $f : [a; b] \\to \\mathbb{R}$ is continuous on $[a; b]$, differentiable on $(a; b)$, and $f(a) = f(b)$, then $\\exists \\xi \\in (a; b)$ with $f'(\\xi) = 0$.",
+        "fr": "Si $f$ est continue sur $[a; b]$, dérivable sur $(a; b)$ et $f(a) = f(b)$, alors $\\exists \\xi \\in (a; b)$ tel que $f'(\\xi) = 0$.",
+        "it": "Sia $f : [a; b] \\to \\mathbb{R}$ continua su $[a; b]$, derivabile su $(a; b)$ e con $f(a) = f(b)$. Allora esiste $\\xi \\in (a; b)$ tale che $f'(\\xi) = 0$."
+      },
+      "hypotheses": [
+        {
+          "id": "diff",
+          "hypothesisLabel": {
+            "de": "differenzierbar auf $(a; b)$",
+            "en": "differentiable on $(a; b)$",
+            "fr": "dérivable sur $(a; b)$",
+            "it": "derivabile su $(a; b)$"
+          },
+          "prompt": {
+            "de": "Ohne Differenzierbarkeit in einem inneren Punkt: Welches stetige $f$ auf $[-1; 1]$ hat $f(-1) = f(1)$, aber nirgends $f'(\\xi) = 0$?",
+            "en": "Without differentiability at one interior point: which continuous $f$ on $[-1; 1]$ has $f(-1) = f(1)$ yet nowhere $f'(\\xi) = 0$?",
+            "fr": "Sans dérivabilité en un point intérieur : quelle fonction continue sur $[-1; 1]$ vérifie $f(-1)=f(1)$ sans $f'(\\xi)=0$ ?",
+            "it": "Senza derivabilità in un punto interno: quale funzione continua $f$ su $[-1; 1]$ verifica $f(-1) = f(1)$ senza che vi sia alcun $\\xi$ con $f'(\\xi) = 0$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = |x|$ auf $[-1; 1]$",
+                "en": "$f(x) = |x|$ on $[-1; 1]$",
+                "fr": "$f(x) = |x|$ sur $[-1; 1]$",
+                "it": "$f(x) = |x|$ su $[-1; 1]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $f(-1) = f(1) = 1$, aber $f'(x) = \\pm 1 \\ne 0$ für $x \\ne 0$, und bei $x = 0$ hat $|x|$ einen Knick.",
+                "en": "Correct! $f(-1) = f(1) = 1$, $f'(x) = \\pm 1 \\ne 0$ for $x \\ne 0$, and $|x|$ is not differentiable at $0$.",
+                "fr": "Exact ! $f'(x) = \\pm 1 \\ne 0$ pour $x \\ne 0$, et $|x|$ n'est pas dérivable en $0$.",
+                "it": "Esatto! $f(-1) = f(1) = 1$, $f'(x) = \\pm 1 \\ne 0$ per $x \\ne 0$, e $|x|$ non è derivabile in $x = 0$ (punto angoloso)."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = x^2$ auf $[-1; 1]$",
+                "en": "$f(x) = x^2$ on $[-1; 1]$",
+                "fr": "$f(x) = x^2$ sur $[-1; 1]$",
+                "it": "$f(x) = x^2$ su $[-1; 1]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$x^2$ ist überall differenzierbar und hat $f'(0) = 0$.",
+                "en": "$x^2$ is differentiable everywhere and satisfies $f'(0) = 0$.",
+                "fr": "$x^2$ est dérivable partout avec $f'(0) = 0$.",
+                "it": "$x^2$ è derivabile ovunque e soddisfa $f'(0) = 0$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_unif",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_unif_lim",
+      "chapterRef": "Ch. 5",
+      "theoremTitle": {
+        "de": "Stetigkeit des gleichmässigen Grenzwerts",
+        "en": "Continuity of Uniform Limits",
+        "fr": "Continuité de la limite uniforme",
+        "it": "Continuità del limite uniforme"
+      },
+      "theoremStatement": {
+        "de": "Konvergiert eine Folge stetiger Funktionen $f_n : [a; b] \\to \\mathbb{R}$ gleichmässig gegen $f$, so ist $f$ stetig.",
+        "en": "If continuous functions $f_n : [a; b] \\to \\mathbb{R}$ converge uniformly to $f$, then $f$ is continuous.",
+        "fr": "Si des fonctions continues $f_n : [a; b] \\to \\mathbb{R}$ convergent uniformément vers $f$, alors $f$ est continue.",
+        "it": "Se una successione di funzioni continue $f_n : [a; b] \\to \\mathbb{R}$ converge uniformemente a $f$, allora $f$ è continua."
+      },
+      "hypotheses": [
+        {
+          "id": "uniform",
+          "hypothesisLabel": {
+            "de": "gleichmässige Konvergenz",
+            "en": "uniform convergence",
+            "fr": "convergence uniforme",
+            "it": "convergenza uniforme"
+          },
+          "prompt": {
+            "de": "Ersetzen wir gleichmässige durch punktweise Konvergenz: Welche Folge stetiger Funktionen auf $[0; 1]$ hat einen unstetigen Grenzwert?",
+            "en": "Replace uniform with pointwise convergence: which sequence of continuous functions on $[0; 1]$ has a discontinuous limit?",
+            "fr": "En remplaçant uniforme par simple : quelle suite de fonctions continues sur $[0; 1]$ a une limite discontinue ?",
+            "it": "Sostituendo la convergenza uniforme con la convergenza puntuale: quale successione di funzioni continue su $[0; 1]$ ha limite discontinuo?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f_n(x) = x^n$ auf $[0; 1]$",
+                "en": "$f_n(x) = x^n$ on $[0; 1]$",
+                "fr": "$f_n(x) = x^n$ sur $[0; 1]$",
+                "it": "$f_n(x) = x^n$ su $[0; 1]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $x^n \\to 0$ für $x \\in [0; 1)$ und $1^n = 1$, also hat der Grenzwert einen Sprung bei $x = 1$.",
+                "en": "Correct! $x^n \\to 0$ on $[0; 1)$ and $1^n = 1$, giving a jump discontinuity at $x = 1$.",
+                "fr": "Exact ! $x^n \\to 0$ sur $[0; 1)$ et $1$ en $1$, d'où une discontinuité en $1$.",
+                "it": "Esatto! $x^n \\to 0$ su $[0; 1)$ e $1^n = 1$, producendo una discontinuità di salto in $x = 1$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f_n(x) = x / n$ auf $[0; 1]$",
+                "en": "$f_n(x) = x / n$ on $[0; 1]$",
+                "fr": "$f_n(x) = x / n$ sur $[0; 1]$",
+                "it": "$f_n(x) = x / n$ su $[0; 1]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$\\sup_{[0;1]} |x/n| = 1/n \\to 0$, also konvergiert $x/n$ sogar gleichmässig gegen $0$!",
+                "en": "$\\sup_{[0;1]} |x/n| = 1/n \\to 0$, so $x/n$ actually converges uniformly to $0$!",
+                "fr": "$x/n$ converge uniformément vers $0$ !",
+                "it": "$\\sup_{[0;1]} |x/n| = 1/n \\to 0$, quindi $x/n$ converge effettivamente in modo uniforme a $0$!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_inj_comp",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_def_1_5",
+      "chapterRef": "Ch. 1",
+      "theoremTitle": {
+        "de": "Komposition & Injektivität / Surjektivität",
+        "en": "Composition & Injectivity / Surjectivity",
+        "fr": "Composition & injectivité / surjectivité",
+        "it": "Composizione & iniettività / suriettività"
+      },
+      "theoremStatement": {
+        "de": "Ist $g \\circ f : A \\to C$ injektiv, so ist $f$ injektiv (aber nicht zwingend $g$). Ist $g \\circ f$ surjektiv, so ist $g$ surjektiv (aber nicht zwingend $f$).",
+        "en": "If $g \\circ f : A \\to C$ is injective, then $f$ is injective (but not necessarily $g$). If $g \\circ f$ is surjective, then $g$ is surjective (but not necessarily $f$).",
+        "fr": "Si $g \\circ f : A \\to C$ est injective, alors $f$ est injective (mais pas nécessairement $g$). Si $g \\circ f$ est surjective, alors $g$ est surjective (mais pas nécessairement $f$).",
+        "it": "Se $g \\circ f : A \\to C$ è iniettiva, allora $f$ è iniettiva (ma non necessariamente $g$). Se $g \\circ f$ è suriettiva, allora $g$ è suriettiva (ma non necessariamente $f$)."
+      },
+      "hypotheses": [
+        {
+          "id": "outer_inj",
+          "hypothesisLabel": {
+            "de": "Verwechslung: $g \\circ f$ injektiv $\\Rightarrow g$ injektiv?",
+            "en": "Pitfall: $g \\circ f$ injective $\\Rightarrow g$ injective?",
+            "fr": "Piège : $g \\circ f$ injective $\\Rightarrow g$ injective ?",
+            "it": "Errore comune: $g \\circ f$ iniettiva $\\Rightarrow g$ iniettiva?"
+          },
+          "prompt": {
+            "de": "Welches Paar $(f, g)$ zeigt, dass $g \\circ f$ injektiv sein kann, obwohl $g$ NICHT injektiv ist?",
+            "en": "Which pair $(f, g)$ shows that $g \\circ f$ can be injective even though $g$ is NOT injective?",
+            "fr": "Quelle paire $(f, g)$ montre que $g \\circ f$ peut être injective alors que $g$ n'est PAS injective ?",
+            "it": "Quale coppia $(f, g)$ mostra che $g \\circ f$ può essere iniettiva anche se $g$ NON è iniettiva?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f : \\{0\\} \\to \\{0, 1\\},\\; f(0) = 0$ und $g : \\{0, 1\\} \\to \\{0\\},\\; g(0)=g(1)=0$",
+                "en": "$f : \\{0\\} \\to \\{0, 1\\},\\; f(0) = 0$ and $g : \\{0, 1\\} \\to \\{0\\},\\; g(0)=g(1)=0$",
+                "fr": "$f : \\{0\\} \\to \\{0, 1\\},\\; f(0) = 0$ et $g : \\{0, 1\\} \\to \\{0\\},\\; g(0)=g(1)=0$",
+                "it": "$f : \\{0\\} \\to \\{0, 1\\},\\; f(0) = 0$ e $g : \\{0, 1\\} \\to \\{0\\},\\; g(0)=g(1)=0$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $g \\circ f : \\{0\\} \\to \\{0\\}$ ist die Identität (injektiv), aber $g(0) = g(1) = 0$ ist nicht injektiv.",
+                "en": "Correct! $g \\circ f : \\{0\\} \\to \\{0\\}$ is the identity (injective), yet $g(0) = g(1) = 0$ is not injective.",
+                "fr": "Exact ! $g \\circ f : \\{0\\} \\to \\{0\\}$ est l'identité (injective), mais $g(0) = g(1) = 0$ n'est pas injective.",
+                "it": "Esatto! $g \\circ f : \\{0\\} \\to \\{0\\}$ è l'identità (iniettiva), ma $g(0) = g(1) = 0$ non è iniettiva."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = x^2$ auf $\\mathbb{R}$ und $g(y) = y$",
+                "en": "$f(x) = x^2$ on $\\mathbb{R}$ and $g(y) = y$",
+                "fr": "$f(x) = x^2$ sur $\\mathbb{R}$ et $g(y) = y$",
+                "it": "$f(x) = x^2$ su $\\mathbb{R}$ e $g(y) = y$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $(g \\circ f)(x) = x^2$ selbst nicht injektiv.",
+                "en": "Here $(g \\circ f)(x) = x^2$ is not injective itself.",
+                "fr": "Ici $(g \\circ f)(x) = x^2$ n'est pas injective elle-même.",
+                "it": "Qui $(g \\circ f)(x) = x^2$ non è iniettiva essa stessa."
+              }
+            }
+          ]
+        },
+        {
+          "id": "inner_surj",
+          "hypothesisLabel": {
+            "de": "Verwechslung: $g \\circ f$ surjektiv $\\Rightarrow f$ surjektiv?",
+            "en": "Pitfall: $g \\circ f$ surjective $\\Rightarrow f$ surjective?",
+            "fr": "Piège : $g \\circ f$ surjective $\\Rightarrow f$ surjective ?",
+            "it": "Errore comune: $g \\circ f$ suriettiva $\\Rightarrow f$ suriettiva?"
+          },
+          "prompt": {
+            "de": "Welches Paar $(f, g)$ hat surjektives $g \\circ f$, obwohl $f$ NICHT surjektiv ist?",
+            "en": "Which pair $(f, g)$ has surjective $g \\circ f$, even though $f$ is NOT surjective?",
+            "fr": "Quelle paire $(f, g)$ a $g \\circ f$ surjective alors que $f$ n'est PAS surjective ?",
+            "it": "Quale coppia $(f, g)$ ha $g \\circ f$ suriettiva anche se $f$ NON è suriettiva?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f : [0; \\infty) \\to \\mathbb{R},\\; f(x) = x$ und $g : \\mathbb{R} \\to [0; \\infty),\\; g(y) = y^2$",
+                "en": "$f : [0; \\infty) \\to \\mathbb{R},\\; f(x) = x$ and $g : \\mathbb{R} \\to [0; \\infty),\\; g(y) = y^2$",
+                "fr": "$f : [0; \\infty) \\to \\mathbb{R},\\; f(x) = x$ et $g : \\mathbb{R} \\to [0; \\infty),\\; g(y) = y^2$",
+                "it": "$f : [0; \\infty) \\to \\mathbb{R},\\; f(x) = x$ e $g : \\mathbb{R} \\to [0; \\infty),\\; g(y) = y^2$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $(g \\circ f)(x) = x^2$ ist surjektiv von $[0; \\infty)$ auf $[0; \\infty)$, aber $f : [0; \\infty) \\to \\mathbb{R}$ trifft keine negativen Zahlen.",
+                "en": "Correct! $(g \\circ f)(x) = x^2$ is surjective from $[0; \\infty)$ onto $[0; \\infty)$, yet $f : [0; \\infty) \\to \\mathbb{R}$ misses all negative numbers.",
+                "fr": "Exact ! $(g \\circ f)(x) = x^2$ est surjective de $[0; \\infty)$ sur $[0; \\infty)$, mais $f : [0; \\infty) \\to \\mathbb{R}$ n'atteint aucun nombre négatif.",
+                "it": "Esatto! $(g \\circ f)(x) = x^2$ è suriettiva da $[0; \\infty)$ su $[0; \\infty)$, ma $f : [0; \\infty) \\to \\mathbb{R}$ non raggiunge alcun numero negativo."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = 2x$ und $g(y) = y + 1$ auf $\\mathbb{R}$",
+                "en": "$f(x) = 2x$ and $g(y) = y + 1$ on $\\mathbb{R}$",
+                "fr": "$f(x) = 2x$ et $g(y) = y + 1$ sur $\\mathbb{R}$",
+                "it": "$f(x) = 2x$ e $g(y) = y + 1$ su $\\mathbb{R}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier sind sowohl $f$ als auch $g$ bijektiv, also kein Gegenbeispiel.",
+                "en": "Here both $f$ and $g$ are bijective, so this is not a counterexample.",
+                "fr": "Ici $f$ et $g$ sont toutes deux bijectives, donc ce n'est pas un contre-exemple.",
+                "it": "Qui sia $f$ che $g$ sono biiettive, quindi non è un controesempio."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_supremum",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_2_11",
+      "chapterRef": "Ch. 2",
+      "theoremTitle": {
+        "de": "Supremumprinzip in $\\mathbb{R}$",
+        "en": "Supremum Principle in $\\mathbb{R}$",
+        "fr": "Propriété de la borne supérieure dans $\\mathbb{R}$",
+        "it": "Principio dell'estremo superiore in $\\mathbb{R}$"
+      },
+      "theoremStatement": {
+        "de": "Jede nichtleere, nach oben beschränkte Teilmenge $A \\subseteq \\mathbb{R}$ besitzt ein Supremum $\\sup A \\in \\mathbb{R}$.",
+        "en": "Every non-empty subset $A \\subseteq \\mathbb{R}$ bounded from above has a supremum $\\sup A \\in \\mathbb{R}$.",
+        "fr": "Toute partie non vide et majorée $A \\subseteq \\mathbb{R}$ admet une borne supérieure $\\sup A \\in \\mathbb{R}$.",
+        "it": "Ogni sottoinsieme non vuoto $A \\subseteq \\mathbb{R}$ limitato superiormente ammette un estremo superiore $\\sup A \\in \\mathbb{R}$."
+      },
+      "hypotheses": [
+        {
+          "id": "complete_R",
+          "hypothesisLabel": {
+            "de": "Grundkörper $\\mathbb{R}$ (statt $\\mathbb{Q}$)",
+            "en": "Base field $\\mathbb{R}$ (instead of $\\mathbb{Q}$)",
+            "fr": "Corps de base $\\mathbb{R}$ (au lieu de $\\mathbb{Q}$)",
+            "it": "Campo di base $\\mathbb{R}$ (invece di $\\mathbb{Q}$)"
+          },
+          "prompt": {
+            "de": "Ersetzt man $\\mathbb{R}$ durch $\\mathbb{Q}$: Welche nichtleere, nach oben beschränkte Menge hat KEIN Supremum in $\\mathbb{Q}$?",
+            "en": "Replacing $\\mathbb{R}$ with $\\mathbb{Q}$: which non-empty set bounded from above has NO supremum in $\\mathbb{Q}$?",
+            "fr": "En remplaçant $\\mathbb{R}$ par $\\mathbb{Q}$ : quelle partie non vide et majorée n'a PAS de borne supérieure dans $\\mathbb{Q}$ ?",
+            "it": "Sostituendo $\\mathbb{R}$ con $\\mathbb{Q}$: quale insieme non vuoto e limitato superiormente NON ammette estremo superiore in $\\mathbb{Q}$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$",
+                "en": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$",
+                "fr": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$",
+                "it": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Das Supremum in $\\mathbb{R}$ ist $\\sqrt{2} \\notin \\mathbb{Q}$, daher existiert in $\\mathbb{Q}$ keine kleinste obere Schranke.",
+                "en": "Correct! The supremum in $\\mathbb{R}$ is $\\sqrt{2} \\notin \\mathbb{Q}$, so no least upper bound exists in $\\mathbb{Q}$.",
+                "fr": "Exact ! La borne supérieure dans $\\mathbb{R}$ est $\\sqrt{2} \\notin \\mathbb{Q}$, il n'existe donc pas de plus petit majorant dans $\\mathbb{Q}$.",
+                "it": "Esatto! L'estremo superiore in $\\mathbb{R}$ è $\\sqrt{2} \\notin \\mathbb{Q}$, quindi in $\\mathbb{Q}$ non esiste un minimo maggiorante."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\{q \\in \\mathbb{Q} : q < 2\\}$",
+                "en": "$A = \\{q \\in \\mathbb{Q} : q < 2\\}$",
+                "fr": "$A = \\{q \\in \\mathbb{Q} : q < 2\\}$",
+                "it": "$A = \\{q \\in \\mathbb{Q} : q < 2\\}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier liegt das Supremum $\\sup A = 2$ sehr wohl in $\\mathbb{Q}$!",
+                "en": "Here the supremum $\\sup A = 2$ does lie in $\\mathbb{Q}$!",
+                "fr": "Ici la borne supérieure $\\sup A = 2$ appartient bien à $\\mathbb{Q}$ !",
+                "it": "Qui l'estremo superiore $\\sup A = 2$ appartiene eccome a $\\mathbb{Q}$!"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bounded_above",
+          "hypothesisLabel": {
+            "de": "Nach oben beschränkt",
+            "en": "Bounded from above",
+            "fr": "Majorée",
+            "it": "Limitato superiormente"
+          },
+          "prompt": {
+            "de": "Ohne Beschränktheit nach oben: Welche Teilmenge von $\\mathbb{R}$ hat kein reelles Supremum?",
+            "en": "Without being bounded from above: which subset of $\\mathbb{R}$ has no real supremum?",
+            "fr": "Sans être majorée : quelle partie de $\\mathbb{R}$ n'a pas de borne supérieure réelle ?",
+            "it": "Senza limitatezza superiore: quale sottoinsieme di $\\mathbb{R}$ non ammette estremo superiore reale?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\mathbb{N} = \\{0, 1, 2, \\dots\\}$",
+                "en": "$A = \\mathbb{N} = \\{0, 1, 2, \\dots\\}$",
+                "fr": "$A = \\mathbb{N} = \\{0, 1, 2, \\dots\\}$",
+                "it": "$A = \\mathbb{N} = \\{0, 1, 2, \\dots\\}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Nach dem Archimedes-Prinzip ist $\\mathbb{N}$ unbeschränkt nach oben und besitzt kein Supremum in $\\mathbb{R}$.",
+                "en": "Correct! By the Archimedean property, $\\mathbb{N}$ is unbounded from above and has no supremum in $\\mathbb{R}$.",
+                "fr": "Exact ! Par la propriété d'Archimède, $\\mathbb{N}$ n'est pas majoré et n'a pas de borne supérieure dans $\\mathbb{R}$.",
+                "it": "Esatto! Per la proprietà archimedea, $\\mathbb{N}$ non è limitato superiormente e non ha estremo superiore in $\\mathbb{R}$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\{1 - 1/n : n \\ge 1\\}$",
+                "en": "$A = \\{1 - 1/n : n \\ge 1\\}$",
+                "fr": "$A = \\{1 - 1/n : n \\ge 1\\}$",
+                "it": "$A = \\{1 - 1/n : n \\ge 1\\}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Menge ist durch $1$ nach oben beschränkt mit $\\sup A = 1 \\in \\mathbb{R}$.",
+                "en": "This set is bounded above by $1$ with $\\sup A = 1 \\in \\mathbb{R}$.",
+                "fr": "Cet ensemble est majoré par $1$ avec $\\sup A = 1 \\in \\mathbb{R}$.",
+                "it": "Questo insieme è limitato superiormente da $1$ con $\\sup A = 1 \\in \\mathbb{R}$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_bw",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_bw",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Satz von Bolzano-Weierstrass",
+        "en": "Bolzano-Weierstrass Theorem",
+        "fr": "Théorème de Bolzano-Weierstrass",
+        "it": "Teorema di Bolzano-Weierstrass"
+      },
+      "theoremStatement": {
+        "de": "Jede beschränkte reelle Folge $(a_n)_{n \\in \\mathbb{N}}$ besitzt mindestens eine konvergente Teilfolge.",
+        "en": "Every bounded real sequence $(a_n)_{n \\in \\mathbb{N}}$ has at least one convergent subsequence.",
+        "fr": "Toute suite réelle bornée $(a_n)_{n \\in \\mathbb{N}}$ admet au moins une sous-suite convergente.",
+        "it": "Ogni successione reale limitata $(a_n)_{n \\in \\mathbb{N}}$ ammette almeno una sottosuccessione convergente."
+      },
+      "hypotheses": [
+        {
+          "id": "bounded",
+          "hypothesisLabel": {
+            "de": "$(a_n)$ beschränkt",
+            "en": "$(a_n)$ bounded",
+            "fr": "$(a_n)$ bornée",
+            "it": "$(a_n)$ limitata"
+          },
+          "prompt": {
+            "de": "Ohne Beschränktheit: Welche Folge hat KEINE einzige konvergente Teilfolge?",
+            "en": "Without boundedness: which sequence has NO convergent subsequence at all?",
+            "fr": "Sans caractère borné : quelle suite n'admet AUCUNE sous-suite convergente ?",
+            "it": "Senza limitatezza: quale successione NON ammette alcuna sottosuccessione convergente?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a_n = n$",
+                "en": "$a_n = n$",
+                "fr": "$a_n = n$",
+                "it": "$a_n = n$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Jede Teilfolge $(n_k)$ erfüllt $n_k \\ge k \\to \\infty$, divergiert also bestimmt gegen $+\\infty$.",
+                "en": "Correct! Every subsequence $(n_k)$ satisfies $n_k \\ge k \\to \\infty$, so it diverges to $+\\infty$.",
+                "fr": "Exact ! Toute sous-suite $(n_k)$ vérifie $n_k \\ge k \\to \\infty$, donc diverge vers $+\\infty$.",
+                "it": "Esatto! Ogni sottosuccessione $(n_k)$ verifica $n_k \\ge k \\to \\infty$, quindi diverge a $+\\infty$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a_n = (-1)^n \\cdot n$",
+                "en": "$a_n = (-1)^n \\cdot n$",
+                "fr": "$a_n = (-1)^n \\cdot n$",
+                "it": "$a_n = (-1)^n \\cdot n$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Stimmt zwar auch (divergiert nach $\\pm\\infty$), aber $a_n = n$ ist das kanonische Minimalbeispiel — prüfe auch die Teilfolgen-Falle unten!",
+                "en": "Also diverges to $\\pm\\infty$, but $a_n = n$ is the canonical minimal example — also check the subsequence trap below!",
+                "fr": "Diverge aussi vers $\\pm\\infty$, mais $a_n = n$ est l'exemple minimal canonique — vérifiez aussi le piège de sous-suite ci-dessous !",
+                "it": "Diverge anch'essa a $\\pm\\infty$, ma $a_n = n$ è l'esempio minimale canonico — controlla anche la trappola della sottosuccessione qui sotto!"
+              }
+            },
+            {
+              "id": "c",
+              "text": {
+                "de": "$a_{2k} = 0,\\; a_{2k+1} = k$",
+                "en": "$a_{2k} = 0,\\; a_{2k+1} = k$",
+                "fr": "$a_{2k} = 0,\\; a_{2k+1} = k$",
+                "it": "$a_{2k} = 0,\\; a_{2k+1} = k$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Unbeschränkt, aber die gerade Teilfolge $a_{2k} = 0$ konvergiert trotzdem gegen $0$!",
+                "en": "Unbounded, yet the even subsequence $a_{2k} = 0$ still converges to $0$!",
+                "fr": "Non bornée, mais la sous-suite paire $a_{2k} = 0$ converge tout de même vers $0$ !",
+                "it": "È illimitata, ma la sottosuccessione di indice pari $a_{2k} = 0$ converge comunque a $0$!"
+              }
+            }
+          ]
+        },
+        {
+          "id": "whole_seq",
+          "hypothesisLabel": {
+            "de": "Teilfolge (nicht ganze Folge!)",
+            "en": "Subsequence (not the whole sequence!)",
+            "fr": "Sous-suite (pas toute la suite !)",
+            "it": "Sottosuccessione (non l'intera successione!)"
+          },
+          "prompt": {
+            "de": "Welche beschränkte Folge zeigt, dass die GANZE Folge nicht konvergieren muss?",
+            "en": "Which bounded sequence shows that the ENTIRE sequence need not converge?",
+            "fr": "Quelle suite bornée montre que la suite ENTIÈRE ne converge pas nécessairement ?",
+            "it": "Quale successione limitata mostra che l'INTERA successione non deve necessariamente convergere?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a_n = (-1)^n$",
+                "en": "$a_n = (-1)^n$",
+                "fr": "$a_n = (-1)^n$",
+                "it": "$a_n = (-1)^n$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $|a_n| = 1$ ist beschränkt mit zwei Häufungspunkten $\\pm 1$, daher divergiert $(a_n)$.",
+                "en": "Correct! $|a_n| = 1$ is bounded with two accumulation points $\\pm 1$, so $(a_n)$ diverges.",
+                "fr": "Exact ! $|a_n| = 1$ est bornée avec deux valeurs d'adhérence $\\pm 1$, donc $(a_n)$ diverge.",
+                "it": "Esatto! $|a_n| = 1$ è limitata con due punti di accumulazione $\\pm 1$, quindi $(a_n)$ diverge."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a_n = (-1)^n / n$",
+                "en": "$a_n = (-1)^n / n$",
+                "fr": "$a_n = (-1)^n / n$",
+                "it": "$a_n = (-1)^n / n$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Folge konvergiert gegen $0$.",
+                "en": "This sequence converges to $0$.",
+                "fr": "Cette suite converge vers $0$.",
+                "it": "Questa successione converge a $0$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_monotone",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_monotone",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Monotone Konvergenz",
+        "en": "Monotone Convergence",
+        "fr": "Convergence monotone",
+        "it": "Convergenza monotona"
+      },
+      "theoremStatement": {
+        "de": "Jede monoton wachsende und nach oben beschränkte Folge $(a_n)$ in $\\mathbb{R}$ konvergiert gegen $\\sup_n a_n$.",
+        "en": "Every monotonically increasing sequence $(a_n)$ in $\\mathbb{R}$ that is bounded from above converges to $\\sup_n a_n$.",
+        "fr": "Toute suite croissante et majorée $(a_n)$ dans $\\mathbb{R}$ converge vers $\\sup_n a_n$.",
+        "it": "Ogni successione monotona crescente e limitata superiormente $(a_n)$ in $\\mathbb{R}$ converge a $\\sup_n a_n$."
+      },
+      "hypotheses": [
+        {
+          "id": "monotone",
+          "hypothesisLabel": {
+            "de": "Monotonie",
+            "en": "Monotonicity",
+            "fr": "Monotonie",
+            "it": "Monotonia"
+          },
+          "prompt": {
+            "de": "Ohne Monotonie: Welche beschränkte Folge konvergiert NICHT?",
+            "en": "Without monotonicity: which bounded sequence does NOT converge?",
+            "fr": "Sans monotonie : quelle suite bornée ne converge PAS ?",
+            "it": "Senza monotonia: quale successione limitata NON converge?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a_n = \\sin(n \\pi / 2)$",
+                "en": "$a_n = \\sin(n \\pi / 2)$",
+                "fr": "$a_n = \\sin(n \\pi / 2)$",
+                "it": "$a_n = \\sin(n \\pi / 2)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Sie liegt in $[-1; 1]$, oszilliert aber zyklisch durch $0, 1, 0, -1, \\dots$ ohne Grenzwert.",
+                "en": "Correct! It lies in $[-1; 1]$, yet cycles through $0, 1, 0, -1, \\dots$ with no limit.",
+                "fr": "Exact ! Elle reste dans $[-1; 1]$, mais oscille cycliquement entre $0, 1, 0, -1, \\dots$ sans limite.",
+                "it": "Esatto! Resta in $[-1; 1]$, ma oscilla ciclicamente tra $0, 1, 0, -1, \\dots$ senza limite."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a_n = 1 - 2^{-n}$",
+                "en": "$a_n = 1 - 2^{-n}$",
+                "fr": "$a_n = 1 - 2^{-n}$",
+                "it": "$a_n = 1 - 2^{-n}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Folge ist monoton wachsend und konvergiert gegen $1$.",
+                "en": "This sequence is monotonically increasing and converges to $1$.",
+                "fr": "Cette suite est croissante et converge vers $1$.",
+                "it": "Questa successione è monotona crescente e converge a $1$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "bounded",
+          "hypothesisLabel": {
+            "de": "Nach oben beschränkt",
+            "en": "Bounded from above",
+            "fr": "Majorée",
+            "it": "Limitata superiormente"
+          },
+          "prompt": {
+            "de": "Welche monoton wachsende Folge mit $a_{n+1} - a_n \\to 0$ ist dennoch unbeschränkt und divergiert?",
+            "en": "Which monotonically increasing sequence with $a_{n+1} - a_n \\to 0$ is still unbounded and diverges?",
+            "fr": "Quelle suite croissante vérifiant $a_{n+1} - a_n \\to 0$ est néanmoins non majorée et diverge ?",
+            "it": "Quale successione monotona crescente con $a_{n+1} - a_n \\to 0$ è comunque illimitata e diverge?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$H_n = \\sum_{k=1}^n \\frac{1}{k}$ (harmonische Partialsumme)",
+                "en": "$H_n = \\sum_{k=1}^n \\frac{1}{k}$ (harmonic partial sum)",
+                "fr": "$H_n = \\sum_{k=1}^n \\frac{1}{k}$ (somme partielle harmonique)",
+                "it": "$H_n = \\sum_{k=1}^n \\frac{1}{k}$ (somma parziale armonica)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Obwohl $H_{n+1} - H_n = \\frac{1}{n+1} \\to 0$, wächst $H_n$ wie $\\log n \\to \\infty$.",
+                "en": "Correct! Even though $H_{n+1} - H_n = \\frac{1}{n+1} \\to 0$, $H_n$ grows like $\\log n \\to \\infty$.",
+                "fr": "Exact ! Bien que $H_{n+1} - H_n = \\frac{1}{n+1} \\to 0$, $H_n$ croît comme $\\log n \\to \\infty$.",
+                "it": "Esatto! Nonostante $H_{n+1} - H_n = \\frac{1}{n+1} \\to 0$, $H_n$ cresce come $\\log n \\to \\infty$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$s_n = \\sum_{k=1}^n \\frac{1}{k^2}$",
+                "en": "$s_n = \\sum_{k=1}^n \\frac{1}{k^2}$",
+                "fr": "$s_n = \\sum_{k=1}^n \\frac{1}{k^2}$",
+                "it": "$s_n = \\sum_{k=1}^n \\frac{1}{k^2}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Folge ist durch $2$ nach oben beschränkt und konvergiert gegen $\\pi^2/6$.",
+                "en": "This sequence is bounded above by $2$ and converges to $\\pi^2/6$.",
+                "fr": "Cette suite est majorée par $2$ et converge vers $\\pi^2/6$.",
+                "it": "Questa successione è limitata superiormente da $2$ e converge a $\\pi^2/6$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_leibniz",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_4_15",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Leibniz-Kriterium für alternierende Reihen",
+        "en": "Leibniz Criterion for Alternating Series",
+        "fr": "Critère de Leibniz pour les séries alternées",
+        "it": "Criterio di Leibniz per le serie a segni alterni"
+      },
+      "theoremStatement": {
+        "de": "Ist $(a_n)$ eine monoton fallende Nullfolge mit $a_n \\ge 0$, so konvergiert $\\sum_{n=1}^\\infty (-1)^n a_n$.",
+        "en": "If $(a_n)$ is a monotonically decreasing null sequence with $a_n \\ge 0$, then $\\sum_{n=1}^\\infty (-1)^n a_n$ converges.",
+        "fr": "Si $(a_n)$ est une suite décroissante de limite nulle avec $a_n \\ge 0$, alors $\\sum_{n=1}^\\infty (-1)^n a_n$ converge.",
+        "it": "Se $(a_n)$ è una successione monotona decrescente infinitesima con $a_n \\ge 0$, allora $\\sum_{n=1}^\\infty (-1)^n a_n$ converge."
+      },
+      "hypotheses": [
+        {
+          "id": "monotone_dec",
+          "hypothesisLabel": {
+            "de": "$(a_n)$ monoton fallend",
+            "en": "$(a_n)$ monotonically decreasing",
+            "fr": "$(a_n)$ décroissante",
+            "it": "$(a_n)$ monotona decrescente"
+          },
+          "prompt": {
+            "de": "Ohne Monotonie: Welche alternierende Reihe hat $a_n \\to 0$, divergiert aber trotzdem?",
+            "en": "Without monotonicity: which alternating series has $a_n \\to 0$, yet still diverges?",
+            "fr": "Sans monotonie : quelle série alternée vérifie $a_n \\to 0$ tout en divergeant ?",
+            "it": "Senza monotonia: quale serie a segni alterni verifica $a_n \\to 0$, ma diverge comunque?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a_{2k} = \\frac{1}{k}$, $a_{2k-1} = \\frac{1}{k^2}$ in $\\sum (-1)^n a_n$",
+                "en": "$a_{2k} = \\frac{1}{k}$, $a_{2k-1} = \\frac{1}{k^2}$ in $\\sum (-1)^n a_n$",
+                "fr": "$a_{2k} = \\frac{1}{k}$, $a_{2k-1} = \\frac{1}{k^2}$ dans $\\sum (-1)^n a_n$",
+                "it": "$a_{2k} = \\frac{1}{k}$, $a_{2k-1} = \\frac{1}{k^2}$ in $\\sum (-1)^n a_n$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Die geraden Glieder summieren sich wie $+\\sum 1/k = +\\infty$, während $-\\sum 1/k^2$ endlich bleibt!",
+                "en": "Correct! The even terms sum like $+\\sum 1/k = +\\infty$, while $-\\sum 1/k^2$ stays finite!",
+                "fr": "Exact ! Les termes pairs somment comme $+\\sum 1/k = +\\infty$, tandis que $-\\sum 1/k^2$ reste fini !",
+                "it": "Esatto! I termini di indice pari si sommano come $+\\sum 1/k = +\\infty$, mentre $-\\sum 1/k^2$ resta finito!"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum_{n=1}^\\infty \\frac{(-1)^n}{\\sqrt{n}}$",
+                "en": "$\\sum_{n=1}^\\infty \\frac{(-1)^n}{\\sqrt{n}}$",
+                "fr": "$\\sum_{n=1}^\\infty \\frac{(-1)^n}{\\sqrt{n}}$",
+                "it": "$\\sum_{n=1}^\\infty \\frac{(-1)^n}{\\sqrt{n}}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $1/\\sqrt{n}$ monoton fallend gegen $0$, die Reihe konvergiert nach Leibniz.",
+                "en": "Here $1/\\sqrt{n}$ decreases monotonically to $0$, so the series converges by Leibniz.",
+                "fr": "Ici $1/\\sqrt{n}$ décroît vers $0$, donc la série converge par le critère de Leibniz.",
+                "it": "Qui $1/\\sqrt{n}$ decresce monotonicamente a $0$, quindi la serie converge per il criterio di Leibniz."
+              }
+            }
+          ]
+        },
+        {
+          "id": "null_seq",
+          "hypothesisLabel": {
+            "de": "$a_n \\to 0$",
+            "en": "$a_n \\to 0$",
+            "fr": "$a_n \\to 0$",
+            "it": "$a_n \\to 0$"
+          },
+          "prompt": {
+            "de": "Ohne $a_n \\to 0$: Welche monoton fallende Folge liefert eine divergente alternierende Reihe?",
+            "en": "Without $a_n \\to 0$: which monotonically decreasing sequence gives a divergent alternating series?",
+            "fr": "Sans $a_n \\to 0$ : quelle suite décroissante donne une série alternée divergente ?",
+            "it": "Senza $a_n \\to 0$: quale successione monotona decrescente produce una serie a segni alterni divergente?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a_n = 1 + \\frac{1}{n}$",
+                "en": "$a_n = 1 + \\frac{1}{n}$",
+                "fr": "$a_n = 1 + \\frac{1}{n}$",
+                "it": "$a_n = 1 + \\frac{1}{n}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $a_n \\searrow 1 \\ne 0$ verletzt das notwendige Konvergenzkriterium.",
+                "en": "Correct! $a_n \\searrow 1 \\ne 0$ violates the necessary condition for series convergence.",
+                "fr": "Exact ! $a_n \\searrow 1 \\ne 0$ viole la condition nécessaire de convergence.",
+                "it": "Esatto! $a_n \\searrow 1 \\ne 0$ viola la condizione necessaria di convergenza della serie."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a_n = \\frac{1}{n}$",
+                "en": "$a_n = \\frac{1}{n}$",
+                "fr": "$a_n = \\frac{1}{n}$",
+                "it": "$a_n = \\frac{1}{n}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $a_n \\to 0$ erfüllt und $\\sum (-1)^n / n = -\\log 2$ konvergiert.",
+                "en": "Here $a_n \\to 0$ holds and $\\sum (-1)^n / n = -\\log 2$ converges.",
+                "fr": "Ici $a_n \\to 0$ est vérifiée et $\\sum (-1)^n / n = -\\log 2$ converge.",
+                "it": "Qui $a_n \\to 0$ è soddisfatta e $\\sum (-1)^n / n = -\\log 2$ converge."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_abs_conv",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_4_17",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Umordnungssatz & Cauchy-Produkt",
+        "en": "Rearrangement Theorem & Cauchy Product",
+        "fr": "Théorème de réarrangement & produit de Cauchy",
+        "it": "Teorema di riordinamento & prodotto di Cauchy"
+      },
+      "theoremStatement": {
+        "de": "Absolut konvergente Reihen dürfen beliebig umgeordnet werden (mit unverändertem Grenzwert), und ihr Cauchy-Produkt konvergiert gegen das Produkt der Grenzwerte.",
+        "en": "Absolutely convergent series may be rearranged arbitrarily (with unchanged sum), and their Cauchy product converges to the product of the limits.",
+        "fr": "Les séries absolument convergentes peuvent être réarrangées arbitrairement (sans changer leur somme), et leur produit de Cauchy converge vers le produit des sommes.",
+        "it": "Le serie assolutamente convergenti possono essere riordinate arbitrariamente (mantenendo invariata la somma), e il loro prodotto di Cauchy converge al prodotto delle somme."
+      },
+      "hypotheses": [
+        {
+          "id": "abs_cauchy",
+          "hypothesisLabel": {
+            "de": "Absolute Konvergenz (beim Cauchy-Produkt)",
+            "en": "Absolute convergence (for Cauchy product)",
+            "fr": "Convergence absolue (pour le produit de Cauchy)",
+            "it": "Convergenza assoluta (per il prodotto di Cauchy)"
+          },
+          "prompt": {
+            "de": "Welche bedingt konvergente Reihe hat ein DIVERGENTES Cauchy-Produkt mit sich selbst?",
+            "en": "Which conditionally convergent series has a DIVERGENT Cauchy product with itself?",
+            "fr": "Quelle série semi-convergente a un produit de Cauchy DIVERGENT avec elle-même ?",
+            "it": "Quale serie condizionatamente convergente ha un prodotto di Cauchy DIVERGENTE con sé stessa?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a_n = \\frac{(-1)^n}{\\sqrt{n+1}}$",
+                "en": "$a_n = \\frac{(-1)^n}{\\sqrt{n+1}}$",
+                "fr": "$a_n = \\frac{(-1)^n}{\\sqrt{n+1}}$",
+                "it": "$a_n = \\frac{(-1)^n}{\\sqrt{n+1}}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Die Koeffizienten $c_n = \\sum_{k=0}^n a_k a_{n-k}$ erfüllen $|c_n| \\ge \\frac{n+1}{(n/2)+1} \\not\\to 0$, also divergiert $\\sum c_n$.",
+                "en": "Correct! The coefficients $c_n = \\sum_{k=0}^n a_k a_{n-k}$ satisfy $|c_n| \\ge \\frac{n+1}{(n/2)+1} \\not\\to 0$, so $\\sum c_n$ diverges.",
+                "fr": "Exact ! Les coefficients $c_n = \\sum_{k=0}^n a_k a_{n-k}$ vérifient $|c_n| \\ge \\frac{n+1}{(n/2)+1} \\not\\to 0$, donc $\\sum c_n$ diverge.",
+                "it": "Esatto! I coefficienti $c_n = \\sum_{k=0}^n a_k a_{n-k}$ soddisfano $|c_n| \\ge \\frac{n+1}{(n/2)+1} \\not\\to 0$, quindi $\\sum c_n$ diverge."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a_n = \\frac{(-1)^n}{2^n}$",
+                "en": "$a_n = \\frac{(-1)^n}{2^n}$",
+                "fr": "$a_n = \\frac{(-1)^n}{2^n}$",
+                "it": "$a_n = \\frac{(-1)^n}{2^n}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese geometrische Reihe konvergiert absolut, ihr Cauchy-Produkt konvergiert problemlos.",
+                "en": "This geometric series converges absolutely, so its Cauchy product converges without issue.",
+                "fr": "Cette série géométrique converge absolument, son produit de Cauchy converge sans problème.",
+                "it": "Questa serie geometrica converge assolutamente, quindi il suo prodotto di Cauchy converge senza problemi."
+              }
+            }
+          ]
+        },
+        {
+          "id": "abs_rearr",
+          "hypothesisLabel": {
+            "de": "Absolute Konvergenz (bei Umordnung)",
+            "en": "Absolute convergence (for rearrangement)",
+            "fr": "Convergence absolue (pour le réarrangement)",
+            "it": "Convergenza assoluta (per il riordinamento)"
+          },
+          "prompt": {
+            "de": "Welche konvergente Reihe ändert bei Umordnung ihren Grenzwert (Riemannscher Umordnungssatz)?",
+            "en": "Which convergent series changes its sum under rearrangement (Riemann rearrangement theorem)?",
+            "fr": "Quelle série convergente change de somme par réarrangement (théorème de réarrangement de Riemann) ?",
+            "it": "Quale serie convergente cambia somma se riordinata (teorema di riordinamento di Riemann)?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n}$ (alternierende harmonische Reihe)",
+                "en": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n}$ (alternating harmonic series)",
+                "fr": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n}$ (série harmonique alternée)",
+                "it": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n}$ (serie armonica a segni alterni)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Sie konvergiert bedingt gegen $\\log 2$, kann aber durch Umordnung auf jede reelle Zahl (oder $\\pm\\infty$) gebracht werden.",
+                "en": "Correct! It converges conditionally to $\\log 2$, but can be rearranged to converge to any real number (or $\\pm\\infty$).",
+                "fr": "Exact ! Elle est semi-convergente de somme $\\log 2$, mais peut être réarrangée pour converger vers n'importe quel réel (ou $\\pm\\infty$).",
+                "it": "Esatto! Converge condizionatamente a $\\log 2$, ma può essere riordinata per convergere a qualsiasi numero reale (o a $\\pm\\infty$)."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n^2}$",
+                "en": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n^2}$",
+                "fr": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n^2}$",
+                "it": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n^2}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Reihe konvergiert absolut (da $\\sum 1/n^2 < \\infty$), jede Umordnung hat denselben Grenzwert.",
+                "en": "This series converges absolutely (since $\\sum 1/n^2 < \\infty$), so every rearrangement has the same sum.",
+                "fr": "Cette série converge absolument (car $\\sum 1/n^2 < \\infty$), tout réarrangement a la même somme.",
+                "it": "Questa serie converge assolutamente (poiché $\\sum 1/n^2 < \\infty$), quindi ogni riordinamento ha la stessa somma."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_lhopital",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_7_14",
+      "chapterRef": "Ch. 7",
+      "theoremTitle": {
+        "de": "Regel von Bernoulli–de L’Hôpital",
+        "en": "Bernoulli–L’Hôpital’s Rule",
+        "fr": "Règle de Bernoulli–de L’Hôpital",
+        "it": "Regola di Bernoulli–de L’Hôpital"
+      },
+      "theoremStatement": {
+        "de": "Liegt ein unbestimmter Ausdruck $0/0$ oder $\\infty/\\infty$ vor und existiert $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)} = L$, so gilt auch $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = L$.",
+        "en": "If an indeterminate form $0/0$ or $\\infty/\\infty$ occurs and $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)} = L$ exists, then $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = L$ as well.",
+        "fr": "En présence d'une forme indéterminée $0/0$ ou $\\infty/\\infty$, si $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)} = L$ existe, alors $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = L$.",
+        "it": "In presenza di una forma indeterminata $0/0$ oppure $\\infty/\\infty$, se esiste $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)} = L$, allora vale anche $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = L$."
+      },
+      "hypotheses": [
+        {
+          "id": "indeterminate",
+          "hypothesisLabel": {
+            "de": "Unbestimmter Ausdruck ($0/0$ oder $\\infty/\\infty$)",
+            "en": "Indeterminate form ($0/0$ or $\\infty/\\infty$)",
+            "fr": "Forme indéterminée ($0/0$ ou $\\infty/\\infty$)",
+            "it": "Forma indeterminata ($0/0$ oppure $\\infty/\\infty$)"
+          },
+          "prompt": {
+            "de": "Wo liefert blindes Differenzieren von Zähler und Nenner ein FALSCHES Resultat?",
+            "en": "Where does blindly differentiating numerator and denominator give a WRONG result?",
+            "fr": "Où la dérivation aveugle du numérateur et du dénominateur donne-t-elle un résultat FAUX ?",
+            "it": "Dove la derivazione cieca di numeratore e denominatore produce un risultato SBAGLIATO?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\lim_{x \\to 0} \\frac{x + 1}{x + 2}$ (ergibt $\\frac{1}{2}$, aber $f'/g' = 1$)",
+                "en": "$\\lim_{x \\to 0} \\frac{x + 1}{x + 2}$ (equals $\\frac{1}{2}$, yet $f'/g' = 1$)",
+                "fr": "$\\lim_{x \\to 0} \\frac{x + 1}{x + 2}$ (vaut $\\frac{1}{2}$, mais $f'/g' = 1$)",
+                "it": "$\\lim_{x \\to 0} \\frac{x + 1}{x + 2}$ (vale $\\frac{1}{2}$, ma $f'/g' = 1$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Bei $x=0$ steht $\\frac{1}{2}$ — kein unbestimmter Ausdruck $0/0$, daher ist L’Hôpital ungültig!",
+                "en": "Correct! At $x=0$ we get $\\frac{1}{2}$ — not an indeterminate $0/0$ form, so L’Hôpital is invalid!",
+                "fr": "Exact ! En $x=0$ on obtient $\\frac{1}{2}$ — pas une forme indéterminée $0/0$, donc L’Hôpital ne s'applique pas !",
+                "it": "Esatto! In $x=0$ si ottiene $\\frac{1}{2}$ — non è una forma indeterminata $0/0$, quindi L’Hôpital non si applica!"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$",
+                "en": "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$",
+                "fr": "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$",
+                "it": "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier liegt $0/0$ vor und $\\lim \\frac{\\cos x}{1} = 1$ ist korrekt.",
+                "en": "Here we do have $0/0$ and $\\lim \\frac{\\cos x}{1} = 1$ is correct.",
+                "fr": "Ici on a bien $0/0$ et $\\lim \\frac{\\cos x}{1} = 1$ est correct.",
+                "it": "Qui si ha effettivamente $0/0$ e $\\lim \\frac{\\cos x}{1} = 1$ è corretto."
+              }
+            }
+          ]
+        },
+        {
+          "id": "deriv_lim",
+          "hypothesisLabel": {
+            "de": "Existenz von $\\lim f'/g'$",
+            "en": "Existence of $\\lim f'/g'$",
+            "fr": "Existence de $\\lim f'/g'$",
+            "it": "Esistenza di $\\lim f'/g'$"
+          },
+          "prompt": {
+            "de": "Für welches Beispiel existiert $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}$, obwohl $\\lim_{x \\to \\infty} \\frac{f'(x)}{g'(x)}$ NICHT existiert?",
+            "en": "For which example does $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}$ exist even though $\\lim_{x \\to \\infty} \\frac{f'(x)}{g'(x)}$ does NOT exist?",
+            "fr": "Pour quel exemple $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}$ existe-t-elle alors que $\\lim_{x \\to \\infty} \\frac{f'(x)}{g'(x)}$ n'existe PAS ?",
+            "it": "Per quale esempio esiste $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}$ anche se $\\lim_{x \\to \\infty} \\frac{f'(x)}{g'(x)}$ NON esiste?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\frac{x + \\sin x}{x}$ für $x \\to \\infty$",
+                "en": "$\\frac{x + \\sin x}{x}$ as $x \\to \\infty$",
+                "fr": "$\\frac{x + \\sin x}{x}$ quand $x \\to \\infty$",
+                "it": "$\\frac{x + \\sin x}{x}$ per $x \\to \\infty$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x} \\to 1$, aber $\\frac{f'(x)}{g'(x)} = 1 + \\cos x$ oszilliert ohne Grenzwert.",
+                "en": "Correct! $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x} \\to 1$, yet $\\frac{f'(x)}{g'(x)} = 1 + \\cos x$ oscillates with no limit.",
+                "fr": "Exact ! $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x} \\to 1$, mais $\\frac{f'(x)}{g'(x)} = 1 + \\cos x$ oscille sans limite.",
+                "it": "Esatto! $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x} \\to 1$, ma $\\frac{f'(x)}{g'(x)} = 1 + \\cos x$ oscilla senza limite."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\frac{e^x}{x}$ für $x \\to \\infty$",
+                "en": "$\\frac{e^x}{x}$ as $x \\to \\infty$",
+                "fr": "$\\frac{e^x}{x}$ quand $x \\to \\infty$",
+                "it": "$\\frac{e^x}{x}$ per $x \\to \\infty$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier existiert $\\lim e^x / 1 = +\\infty$ sehr wohl.",
+                "en": "Here $\\lim e^x / 1 = +\\infty$ does exist.",
+                "fr": "Ici $\\lim e^x / 1 = +\\infty$ existe bien.",
+                "it": "Qui $\\lim e^x / 1 = +\\infty$ esiste eccome."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_riemann_ftc",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_ftc",
+      "chapterRef": "Ch. 8",
+      "theoremTitle": {
+        "de": "Hauptsatz der Integralrechnung & Vertauschung",
+        "en": "Fundamental Theorem of Calculus & Limit Interchange",
+        "fr": "Théorème fondamental du calcul & interversion limite-intégrale",
+        "it": "Teorema fondamentale del calcolo & scambio limite-integrale"
+      },
+      "theoremStatement": {
+        "de": "Ist $f : [a; b] \\to \\mathbb{R}$ stetig, so ist $F(x) = \\int_a^x f(t)\\,dt$ differenzierbar mit $F'(x) = f(x)$. Konvergiert $f_n \\to f$ gleichmässig auf $[a; b]$, so gilt $\\lim \\int_a^b f_n = \\int_a^b f$.",
+        "en": "If $f : [a; b] \\to \\mathbb{R}$ is continuous, then $F(x) = \\int_a^x f(t)\\,dt$ is differentiable with $F'(x) = f(x)$. If $f_n \\to f$ uniformly on $[a; b]$, then $\\lim \\int_a^b f_n = \\int_a^b f$.",
+        "fr": "Si $f : [a; b] \\to \\mathbb{R}$ est continue, alors $F(x) = \\int_a^x f(t)\\,dt$ est dérivable avec $F'(x) = f(x)$. Si $f_n \\to f$ uniformément sur $[a; b]$, alors $\\lim \\int_a^b f_n = \\int_a^b f$.",
+        "it": "Se $f : [a; b] \\to \\mathbb{R}$ è continua, allora $F(x) = \\int_a^x f(t)\\,dt$ è derivabile con $F'(x) = f(x)$. Se $f_n \\to f$ uniformemente su $[a; b]$, allora $\\lim \\int_a^b f_n = \\int_a^b f$."
+      },
+      "hypotheses": [
+        {
+          "id": "cont_ftc",
+          "hypothesisLabel": {
+            "de": "$f$ stetig (beim Hauptsatz)",
+            "en": "$f$ continuous (for FTC)",
+            "fr": "$f$ continue (pour le TFC)",
+            "it": "$f$ continua (per il TFC)"
+          },
+          "prompt": {
+            "de": "Ohne Stetigkeit von $f$: Für welches integrierbare $f$ auf $[-1; 1]$ ist $F(x) = \\int_{-1}^x f(t)\\,dt$ bei $x = 0$ NICHT differenzierbar?",
+            "en": "Without continuity of $f$: for which integrable $f$ on $[-1; 1]$ is $F(x) = \\int_{-1}^x f(t)\\,dt$ NOT differentiable at $x = 0$?",
+            "fr": "Sans continuité de $f$ : pour quelle fonction intégrable $f$ sur $[-1; 1]$ l'intégrale $F(x) = \\int_{-1}^x f(t)\\,dt$ n'est-elle PAS dérivable en $x = 0$ ?",
+            "it": "Senza continuità di $f$: per quale funzione integrabile $f$ su $[-1; 1]$ la funzione integrale $F(x) = \\int_{-1}^x f(t)\\,dt$ NON è derivabile in $x = 0$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(t) = -1$ für $t < 0$ und $f(t) = 1$ für $t \\ge 0$ (dann $F(x) = |x| - 1$)",
+                "en": "$f(t) = -1$ for $t < 0$ and $f(t) = 1$ for $t \\ge 0$ (then $F(x) = |x| - 1$)",
+                "fr": "$f(t) = -1$ pour $t < 0$ et $f(t) = 1$ pour $t \\ge 0$ (alors $F(x) = |x| - 1$)",
+                "it": "$f(t) = -1$ per $t < 0$ e $f(t) = 1$ per $t \\ge 0$ (allora $F(x) = |x| - 1$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $F(x) = |x| - 1$ ist zwar stetig, hat aber am Sprung von $f$ bei $x = 0$ einen Knick.",
+                "en": "Correct! $F(x) = |x| - 1$ is continuous, but has a corner at the jump of $f$ at $x = 0$.",
+                "fr": "Exact ! $F(x) = |x| - 1$ est continue, mais présente un point anguleux au saut de $f$ en $x = 0$.",
+                "it": "Esatto! $F(x) = |x| - 1$ è continua, ma presenta un punto angoloso in corrispondenza del salto di $f$ in $x = 0$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(t) = |t|$",
+                "en": "$f(t) = |t|$",
+                "fr": "$f(t) = |t|$",
+                "it": "$f(t) = |t|$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$f(t) = |t|$ ist stetig, daher ist $F(x) = \\frac{1}{2} x |x| + \\frac{1}{2}$ überall differenzierbar!",
+                "en": "$f(t) = |t|$ is continuous, so $F(x) = \\frac{1}{2} x |x| + \\frac{1}{2}$ is differentiable everywhere!",
+                "fr": "$f(t) = |t|$ est continue, donc $F(x) = \\frac{1}{2} x |x| + \\frac{1}{2}$ est dérivable partout !",
+                "it": "$f(t) = |t|$ è continua, quindi $F(x) = \\frac{1}{2} x |x| + \\frac{1}{2}$ è derivabile ovunque!"
+              }
+            }
+          ]
+        },
+        {
+          "id": "unif_int",
+          "hypothesisLabel": {
+            "de": "Gleichmässige Konvergenz (bei $\\lim \\int = \\int \\lim$)",
+            "en": "Uniform convergence (for $\\lim \\int = \\int \\lim$)",
+            "fr": "Convergence uniforme (pour $\\lim \\int = \\int \\lim$)",
+            "it": "Convergenza uniforme (per $\\lim \\int = \\int \\lim$)"
+          },
+          "prompt": {
+            "de": "Welche Funktionenfolge $f_n : [0; 1] \\to \\mathbb{R}$ konvergiert punktweise gegen $0$, hat aber $\\int_0^1 f_n(x)\\,dx = 1$ für alle $n$?",
+            "en": "Which sequence of functions $f_n : [0; 1] \\to \\mathbb{R}$ converges pointwise to $0$, yet satisfies $\\int_0^1 f_n(x)\\,dx = 1$ for all $n$?",
+            "fr": "Quelle suite de fonctions $f_n : [0; 1] \\to \\mathbb{R}$ converge simplement vers $0$ tout en vérifiant $\\int_0^1 f_n(x)\\,dx = 1$ pour tout $n$ ?",
+            "it": "Quale successione di funzioni $f_n : [0; 1] \\to \\mathbb{R}$ converge puntualmente a $0$, ma soddisfa $\\int_0^1 f_n(x)\\,dx = 1$ per ogni $n$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Wandernder/schmaler Zelt-Peak der Breite $2/n$ und Höhe $n$ auf $[0; 2/n]$",
+                "en": "Narrow tent spike of width $2/n$ and height $n$ on $[0; 2/n]$",
+                "fr": "Pic triangulaire étroit de largeur $2/n$ et de hauteur $n$ sur $[0; 2/n]$",
+                "it": "Picco triangolare stretto di larghezza $2/n$ e altezza $n$ su $[0; 2/n]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Für jedes $x \\in [0; 1]$ ist $f_n(x) = 0$ ab $n > 2/x$, aber die Dreiecksfläche bleibt $\\frac{1}{2} \\cdot \\frac{2}{n} \\cdot n = 1 \\ne 0$.",
+                "en": "Correct! For every $x \\in [0; 1]$, $f_n(x) = 0$ once $n > 2/x$, yet the triangle area stays $\\frac{1}{2} \\cdot \\frac{2}{n} \\cdot n = 1 \\ne 0$.",
+                "fr": "Exact ! Pour tout $x \\in [0; 1]$, $f_n(x) = 0$ dès que $n > 2/x$, mais l'aire du triangle reste $\\frac{1}{2} \\cdot \\frac{2}{n} \\cdot n = 1 \\ne 0$.",
+                "it": "Esatto! Per ogni $x \\in [0; 1]$ si ha $f_n(x) = 0$ appena $n > 2/x$, ma l'area del triangolo resta $\\frac{1}{2} \\cdot \\frac{2}{n} \\cdot n = 1 \\ne 0$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f_n(x) = x^n$ auf $[0; 1]$",
+                "en": "$f_n(x) = x^n$ on $[0; 1]$",
+                "fr": "$f_n(x) = x^n$ sur $[0; 1]$",
+                "it": "$f_n(x) = x^n$ su $[0; 1]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier gilt $\\int_0^1 x^n\\,dx = \\frac{1}{n+1} \\to 0 = \\int_0^1 0\\,dx$, also zufällig kein Gegenbeispiel für die Integralvertauschung!",
+                "en": "Here $\\int_0^1 x^n\\,dx = \\frac{1}{n+1} \\to 0 = \\int_0^1 0\\,dx$, so it happens not to break limit-integral interchange!",
+                "fr": "Ici $\\int_0^1 x^n\\,dx = \\frac{1}{n+1} \\to 0 = \\int_0^1 0\\,dx$, ce n'est donc pas un contre-exemple à l'interversion !",
+                "it": "Qui $\\int_0^1 x^n\\,dx = \\frac{1}{n+1} \\to 0 = \\int_0^1 0\\,dx$, quindi per caso non viola lo scambio limite-integrale!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_archimedes",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_2_13",
+      "chapterRef": "Ch. 2",
+      "theoremTitle": {
+        "de": "Archimedisches Prinzip & Dichtheit von $\\mathbb{Q}$",
+        "en": "Archimedean Property & Density of $\\mathbb{Q}$",
+        "fr": "Propriété d’Archimède & densité de $\\mathbb{Q}$",
+        "it": "Proprietà di Archimede e densità di $\\mathbb{Q}$"
+      },
+      "theoremStatement": {
+        "de": "Für alle $x > 0$ und $y \\in \\mathbb{R}$ existiert $n \\in \\mathbb{N}$ mit $n x > y$. Zwischen je zwei reellen Zahlen $a < b$ liegt ein $q \\in \\mathbb{Q}$.",
+        "en": "For all $x > 0$ and $y \\in \\mathbb{R}$, there exists $n \\in \\mathbb{N}$ with $n x > y$. Between any two reals $a < b$ lies some $q \\in \\mathbb{Q}$.",
+        "fr": "Pour tous $x > 0$ et $y \\in \\mathbb{R}$, il existe $n \\in \\mathbb{N}$ tel que $n x > y$. Entre deux réels $a < b$ se trouve un $q \\in \\mathbb{Q}$.",
+        "it": "Per ogni $x > 0$ e $y \\in \\mathbb{R}$ esiste $n \\in \\mathbb{N}$ tale che $n x > y$. Tra due numeri reali $a < b$ esiste sempre $q \\in \\mathbb{Q}$."
+      },
+      "hypotheses": [
+        {
+          "id": "pos_x",
+          "hypothesisLabel": {
+            "de": "$x > 0$ strikt positiv",
+            "en": "$x > 0$ strictly positive",
+            "fr": "$x > 0$ strictement positif",
+            "it": "$x > 0$ strettamente positivo"
+          },
+          "prompt": {
+            "de": "Ohne $x > 0$ (also $x \\ge 0$ erlaubt): Für welches Paar $(x, y)$ existiert kein $n \\in \\mathbb{N}$ mit $n x > y$?",
+            "en": "Without $x > 0$ (allowing $x \\ge 0$): for which pair $(x, y)$ does no $n \\in \\mathbb{N}$ satisfy $n x > y$?",
+            "fr": "Sans $x > 0$ (en autorisant $x \\ge 0$) : pour quel couple $(x, y)$ n’existe-t-il aucun $n \\in \\mathbb{N}$ avec $n x > y$ ?",
+            "it": "Senza $x > 0$ (ammettendo $x \\ge 0$): per quale coppia $(x, y)$ non esiste alcun $n \\in \\mathbb{N}$ con $n x > y$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$x = 0$ und $y = 1$",
+                "en": "$x = 0$ and $y = 1$",
+                "fr": "$x = 0$ et $y = 1$",
+                "it": "$x = 0$ e $y = 1$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Für jedes $n \\in \\mathbb{N}$ gilt $n \\cdot 0 = 0 < 1$, also übersteigt $n x$ niemals $y$.",
+                "en": "Correct! For every $n \\in \\mathbb{N}$, $n \\cdot 0 = 0 < 1$, so $n x$ never exceeds $y$.",
+                "fr": "Exact ! Pour tout $n \\in \\mathbb{N}$, $n \\cdot 0 = 0 < 1$, donc $n x$ ne dépasse jamais $y$.",
+                "it": "Esatto! Per ogni $n \\in \\mathbb{N}$ si ha $n \\cdot 0 = 0 < 1$, quindi $n x$ non supera mai $y$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$x = 10^{-9}$ und $y = 10^{9}$",
+                "en": "$x = 10^{-9}$ and $y = 10^{9}$",
+                "fr": "$x = 10^{-9}$ et $y = 10^{9}$",
+                "it": "$x = 10^{-9}$ e $y = 10^{9}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $x > 0$, und für $n = 10^{18} + 1$ gilt $n x > y$.",
+                "en": "Here $x > 0$, and $n = 10^{18} + 1$ satisfies $n x > y$.",
+                "fr": "Ici $x > 0$, et $n = 10^{18} + 1$ vérifie $n x > y$.",
+                "it": "Qui $x > 0$, e $n = 10^{18} + 1$ soddisfa $n x > y$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "dense_Z",
+          "hypothesisLabel": {
+            "de": "$\\mathbb{Q}$ statt $\\mathbb{Z}$",
+            "en": "$\\mathbb{Q}$ rather than $\\mathbb{Z}$",
+            "fr": "$\\mathbb{Q}$ plutôt que $\\mathbb{Z}$",
+            "it": "$\\mathbb{Q}$ invece di $\\mathbb{Z}$"
+          },
+          "prompt": {
+            "de": "Ersetzen wir $\\mathbb{Q}$ durch $\\mathbb{Z}$: Welches offene Intervall $(a; b)$ enthält keine ganze Zahl?",
+            "en": "Replace $\\mathbb{Q}$ by $\\mathbb{Z}$: which open interval $(a; b)$ contains no integer?",
+            "fr": "En remplaçant $\\mathbb{Q}$ par $\\mathbb{Z}$ : quel intervalle ouvert $(a; b)$ ne contient aucun entier ?",
+            "it": "Sostituendo $\\mathbb{Q}$ con $\\mathbb{Z}$: quale intervallo aperto $(a; b)$ non contiene alcun intero?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$(0; 1)$",
+                "en": "$(0; 1)$",
+                "fr": "$(0; 1)$",
+                "it": "$(0; 1)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $(0; 1) \\cap \\mathbb{Z} = \\emptyset$ — $\\mathbb{Z}$ ist diskret, nicht dicht in $\\mathbb{R}$.",
+                "en": "Correct! $(0; 1) \\cap \\mathbb{Z} = \\emptyset$ — $\\mathbb{Z}$ is discrete, not dense in $\\mathbb{R}$.",
+                "fr": "Exact ! $(0; 1) \\cap \\mathbb{Z} = \\emptyset$ — $\\mathbb{Z}$ est discret, pas dense dans $\\mathbb{R}$.",
+                "it": "Esatto! $(0; 1) \\cap \\mathbb{Z} = \\emptyset$ — $\\mathbb{Z}$ è discreto, non denso in $\\mathbb{R}$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$(-1; 2)$",
+                "en": "$(-1; 2)$",
+                "fr": "$(-1; 2)$",
+                "it": "$(-1; 2)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Dieses Intervall enthält $0$ und $1$ aus $\\mathbb{Z}$.",
+                "en": "This interval contains $0$ and $1$ in $\\mathbb{Z}$.",
+                "fr": "Cet intervalle contient $0$ et $1$ dans $\\mathbb{Z}$.",
+                "it": "Questo intervallo contiene $0$ e $1$ in $\\mathbb{Z}$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_cauchy",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_cauchy",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Cauchy-Kriterium für Folgen",
+        "en": "Cauchy Criterion for Sequences",
+        "fr": "Critère de Cauchy pour les suites",
+        "it": "Criterio di Cauchy per le successioni"
+      },
+      "theoremStatement": {
+        "de": "Eine Folge $(a_n)$ in $\\mathbb{R}$ konvergiert genau dann, wenn sie eine Cauchy-Folge ist: $\\forall \\varepsilon > 0\\; \\exists N\\; \\forall m, n \\ge N : |a_m - a_n| < \\varepsilon$.",
+        "en": "A sequence $(a_n)$ in $\\mathbb{R}$ converges if and only if it is Cauchy: $\\forall \\varepsilon > 0\\; \\exists N\\; \\forall m, n \\ge N : |a_m - a_n| < \\varepsilon$.",
+        "fr": "Une suite $(a_n)$ de $\\mathbb{R}$ converge si et seulement si elle est de Cauchy : $\\forall \\varepsilon > 0\\; \\exists N\\; \\forall m, n \\ge N : |a_m - a_n| < \\varepsilon$.",
+        "it": "Una successione $(a_n)$ in $\\mathbb{R}$ converge se e solo se è di Cauchy: $\\forall \\varepsilon > 0\\; \\exists N\\; \\forall m, n \\ge N : |a_m - a_n| < \\varepsilon$."
+      },
+      "hypotheses": [
+        {
+          "id": "complete_R",
+          "hypothesisLabel": {
+            "de": "Vollständigkeit von $\\mathbb{R}$",
+            "en": "Completeness of $\\mathbb{R}$",
+            "fr": "Complétude de $\\mathbb{R}$",
+            "it": "Completezza di $\\mathbb{R}$"
+          },
+          "prompt": {
+            "de": "Arbeiten wir statt in $\\mathbb{R}$ nur in $\\mathbb{Q}$: Welche Cauchy-Folge in $\\mathbb{Q}$ besitzt keinen Grenzwert in $\\mathbb{Q}$?",
+            "en": "Working in $\\mathbb{Q}$ instead of $\\mathbb{R}$: which Cauchy sequence in $\\mathbb{Q}$ has no limit in $\\mathbb{Q}$?",
+            "fr": "Dans $\\mathbb{Q}$ au lieu de $\\mathbb{R}$ : quelle suite de Cauchy dans $\\mathbb{Q}$ n’a pas de limite dans $\\mathbb{Q}$ ?",
+            "it": "Lavorando in $\\mathbb{Q}$ invece che in $\\mathbb{R}$: quale successione di Cauchy in $\\mathbb{Q}$ non ha limite in $\\mathbb{Q}$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Dezimalabbrüche $a_n = \\lfloor 10^n \\sqrt{2} \\rfloor / 10^n \\in \\mathbb{Q}$",
+                "en": "Decimal truncations $a_n = \\lfloor 10^n \\sqrt{2} \\rfloor / 10^n \\in \\mathbb{Q}$",
+                "fr": "Troncatures décimales $a_n = \\lfloor 10^n \\sqrt{2} \\rfloor / 10^n \\in \\mathbb{Q}$",
+                "it": "Troncamenti decimali $a_n = \\lfloor 10^n \\sqrt{2} \\rfloor / 10^n \\in \\mathbb{Q}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $(a_n)$ ist Cauchy in $\\mathbb{Q}$, aber ihr Grenzwert $\\sqrt{2}$ liegt nicht in $\\mathbb{Q}$.",
+                "en": "Correct! $(a_n)$ is Cauchy in $\\mathbb{Q}$, yet its limit $\\sqrt{2}$ does not lie in $\\mathbb{Q}$.",
+                "fr": "Exact ! $(a_n)$ est de Cauchy dans $\\mathbb{Q}$, mais sa limite $\\sqrt{2} \\notin \\mathbb{Q}$.",
+                "it": "Esatto! $(a_n)$ è di Cauchy in $\\mathbb{Q}$, ma il suo limite $\\sqrt{2}$ non appartiene a $\\mathbb{Q}$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a_n = 1/n$ für $n \\ge 1$",
+                "en": "$a_n = 1/n$ for $n \\ge 1$",
+                "fr": "$a_n = 1/n$ pour $n \\ge 1$",
+                "it": "$a_n = 1/n$ per $n \\ge 1$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$1/n$ konvergiert gegen $0 \\in \\mathbb{Q}$, also existiert der Grenzwert sogar in $\\mathbb{Q}$.",
+                "en": "$1/n$ converges to $0 \\in \\mathbb{Q}$, so the limit already exists in $\\mathbb{Q}$.",
+                "fr": "$1/n$ converge vers $0 \\in \\mathbb{Q}$, donc la limite existe bien dans $\\mathbb{Q}$.",
+                "it": "$1/n$ converge a $0 \\in \\mathbb{Q}$, quindi il limite esiste già in $\\mathbb{Q}$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "all_mn",
+          "hypothesisLabel": {
+            "de": "Alle $m, n \\ge N$ (nicht nur $m = n + 1$)",
+            "en": "All $m, n \\ge N$ (not just $m = n + 1$)",
+            "fr": "Tous $m, n \\ge N$ (pas seulement $m = n + 1$)",
+            "it": "Tutti $m, n \\ge N$ (non solo $m = n + 1$)"
+          },
+          "prompt": {
+            "de": "Schwächen wir die Cauchy-Bedingung auf $|a_{n+1} - a_n| \\to 0$ ab: Welche Folge erfüllt dies und divergiert dennoch?",
+            "en": "Weaken Cauchy to $|a_{n+1} - a_n| \\to 0$: which sequence satisfies this yet still diverges?",
+            "fr": "En affaiblissant Cauchy en $|a_{n+1} - a_n| \\to 0$ : quelle suite vérifie cela tout en divergeant ?",
+            "it": "Indebolendo Cauchy a $|a_{n+1} - a_n| \\to 0$: quale successione soddisfa ciò ma diverge comunque?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a_n = \\sum_{k=1}^{n} \\frac{1}{k}$ (oder $a_n = \\log(n+1)$)",
+                "en": "$a_n = \\sum_{k=1}^{n} \\frac{1}{k}$ (or $a_n = \\log(n+1)$)",
+                "fr": "$a_n = \\sum_{k=1}^{n} \\frac{1}{k}$ (ou $a_n = \\log(n+1)$)",
+                "it": "$a_n = \\sum_{k=1}^{n} \\frac{1}{k}$ (oppure $a_n = \\log(n+1)$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $|a_{n+1} - a_n| = \\frac{1}{n+1} \\to 0$, aber $|a_{2n} - a_n| \\ge \\frac{1}{2}$ zeigt die Divergenz.",
+                "en": "Correct! $|a_{n+1} - a_n| = \\frac{1}{n+1} \\to 0$, yet $|a_{2n} - a_n| \\ge \\frac{1}{2}$ shows divergence.",
+                "fr": "Exact ! $|a_{n+1} - a_n| = \\frac{1}{n+1} \\to 0$, mais $|a_{2n} - a_n| \\ge \\frac{1}{2}$ prouve la divergence.",
+                "it": "Esatto! $|a_{n+1} - a_n| = \\frac{1}{n+1} \\to 0$, ma $|a_{2n} - a_n| \\ge \\frac{1}{2}$ mostra la divergenza."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a_n = (-1)^n$",
+                "en": "$a_n = (-1)^n$",
+                "fr": "$a_n = (-1)^n$",
+                "it": "$a_n = (-1)^n$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $|a_{n+1} - a_n| = 2 \\not\\to 0$, die abgeschwächte Bedingung gilt also gar nicht.",
+                "en": "Here $|a_{n+1} - a_n| = 2 \\not\\to 0$, so even the weakened condition fails.",
+                "fr": "Ici $|a_{n+1} - a_n| = 2 \\not\\to 0$, donc même la condition affaiblie échoue.",
+                "it": "Qui $|a_{n+1} - a_n| = 2 \\not\\to 0$, quindi neppure la condizione indebolita vale."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_ratio_root",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_4_12",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Quotienten- & Wurzelkriterium",
+        "en": "Ratio & Root Tests",
+        "fr": "Critères de d’Alembert & de Cauchy",
+        "it": "Criteri del rapporto e della radice"
+      },
+      "theoremStatement": {
+        "de": "Existiert $q < 1$ mit $|a_{n+1}/a_n| \\le q$ (oder $\\sqrt[n]{|a_n|} \\le q$) ab einem $N$, so konvergiert $\\sum a_n$ absolut.",
+        "en": "If there exists $q < 1$ with $|a_{n+1}/a_n| \\le q$ (or $\\sqrt[n]{|a_n|} \\le q$) for all $n \\ge N$, then $\\sum a_n$ converges absolutely.",
+        "fr": "S’il existe $q < 1$ tel que $|a_{n+1}/a_n| \\le q$ (ou $\\sqrt[n]{|a_n|} \\le q$) pour $n \\ge N$, alors $\\sum a_n$ converge absolument.",
+        "it": "Se esiste $q < 1$ tale che $|a_{n+1}/a_n| \\le q$ (o $\\sqrt[n]{|a_n|} \\le q$) per $n \\ge N$, allora $\\sum a_n$ converge assolutamente."
+      },
+      "hypotheses": [
+        {
+          "id": "strict_q",
+          "hypothesisLabel": {
+            "de": "Schranke $q < 1$ (nicht nur $< 1$)",
+            "en": "Uniform bound $q < 1$ (not just $< 1$)",
+            "fr": "Borne uniforme $q < 1$ (pas juste $< 1$)",
+            "it": "Stima uniforme $q < 1$ (non solo $< 1$)"
+          },
+          "prompt": {
+            "de": "Erlauben wir $|a_{n+1}/a_n| < 1$ für alle $n$, ohne feste Schranke $q < 1$: Welche Reihe divergiert trotzdem?",
+            "en": "Allow $|a_{n+1}/a_n| < 1$ for all $n$ with no fixed $q < 1$: which series still diverges?",
+            "fr": "En autorisant $|a_{n+1}/a_n| < 1$ pour tout $n$ sans $q < 1$ fixe : quelle série diverge encore ?",
+            "it": "Ammettendo $|a_{n+1}/a_n| < 1$ per ogni $n$ senza un $q < 1$ fisso: quale serie diverge comunque?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ mit $\\frac{a_{n+1}}{a_n} = \\frac{n}{n+1} < 1$",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ with $\\frac{a_{n+1}}{a_n} = \\frac{n}{n+1} < 1$",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ avec $\\frac{a_{n+1}}{a_n} = \\frac{n}{n+1} < 1$",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ con $\\frac{a_{n+1}}{a_n} = \\frac{n}{n+1} < 1$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Jeder Quotient ist strikt kleiner als $1$, aber $\\lim \\frac{n}{n+1} = 1$, sodass kein $q < 1$ existiert.",
+                "en": "Correct! Every ratio is strictly less than $1$, yet $\\lim \\frac{n}{n+1} = 1$, so no uniform $q < 1$ exists.",
+                "fr": "Exact ! Chaque rapport est $< 1$, mais $\\lim \\frac{n}{n+1} = 1$, donc aucun $q < 1$ n’existe.",
+                "it": "Esatto! Ogni rapporto è strettamente minore di $1$, ma $\\lim \\frac{n}{n+1} = 1$, quindi non esiste alcun $q < 1$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{1}{2^n}$",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{1}{2^n}$",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{1}{2^n}$",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{1}{2^n}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $\\frac{a_{n+1}}{a_n} = \\frac{1}{2} \\le q < 1$, die Reihe konvergiert.",
+                "en": "Here $\\frac{a_{n+1}}{a_n} = \\frac{1}{2} \\le q < 1$, so the series converges.",
+                "fr": "Ici $\\frac{a_{n+1}}{a_n} = \\frac{1}{2} \\le q < 1$, la série converge.",
+                "it": "Qui $\\frac{a_{n+1}}{a_n} = \\frac{1}{2} \\le q < 1$, quindi la serie converge."
+              }
+            }
+          ]
+        },
+        {
+          "id": "limit_one",
+          "hypothesisLabel": {
+            "de": "Grenzwert $\\ne 1$",
+            "en": "Limit $\\ne 1$",
+            "fr": "Limite $\\ne 1$",
+            "it": "Limite $\\ne 1$"
+          },
+          "prompt": {
+            "de": "Im Grenzfall $\\lim |a_{n+1}/a_n| = 1$ entscheidet das Kriterium nicht. Welches Paar zeigt beide Ausgänge?",
+            "en": "At the boundary $\\lim |a_{n+1}/a_n| = 1$ the test is inconclusive. Which pair demonstrates both outcomes?",
+            "fr": "Au cas limite $\\lim |a_{n+1}/a_n| = 1$, le critère ne conclut pas. Quelle paire montre les deux issues ?",
+            "it": "Nel caso limite $\\lim |a_{n+1}/a_n| = 1$ il criterio non decide. Quale coppia mostra entrambi gli esiti?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\sum \\frac{1}{n}$ (divergent) und $\\sum \\frac{1}{n^2}$ (konvergent)",
+                "en": "$\\sum \\frac{1}{n}$ (divergent) and $\\sum \\frac{1}{n^2}$ (convergent)",
+                "fr": "$\\sum \\frac{1}{n}$ (divergente) et $\\sum \\frac{1}{n^2}$ (convergente)",
+                "it": "$\\sum \\frac{1}{n}$ (divergente) e $\\sum \\frac{1}{n^2}$ (convergente)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Beide haben Quotienten- und Wurzelgrenzwert $1$, verhalten sich aber gegensätzlich.",
+                "en": "Correct! Both have ratio and root limit $1$, yet behave oppositely.",
+                "fr": "Exact ! Les deux ont pour limite $1$, mais des comportements opposés.",
+                "it": "Esatto! Entrambe hanno limite $1$ per rapporto e radice, ma comportamento opposto."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum 2^{-n}$ und $\\sum 3^{-n}$",
+                "en": "$\\sum 2^{-n}$ and $\\sum 3^{-n}$",
+                "fr": "$\\sum 2^{-n}$ et $\\sum 3^{-n}$",
+                "it": "$\\sum 2^{-n}$ e $\\sum 3^{-n}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Beide haben Grenzwerte $1/2$ bzw. $1/3 < 1$ und konvergieren.",
+                "en": "Both have limits $1/2$ and $1/3 < 1$ and both converge.",
+                "fr": "Les deux ont des limites $1/2$ et $1/3 < 1$ et convergent.",
+                "it": "Entrambe hanno limiti $1/2$ e $1/3 < 1$ ed entrambe convergono."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_unif_cont",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_unif_cont",
+      "chapterRef": "Ch. 5",
+      "theoremTitle": {
+        "de": "Gleichmässige Stetigkeit auf $[a; b]$",
+        "en": "Uniform Continuity on Compact $[a; b]$",
+        "fr": "Continuité uniforme sur un compact $[a; b]$",
+        "it": "Continuità uniforme su $[a; b]$ (Heine-Cantor)"
+      },
+      "theoremStatement": {
+        "de": "Jede stetige Funktion $f : [a; b] \\to \\mathbb{R}$ auf einem kompakten (abgeschlossenen & beschränkten) Intervall ist gleichmässig stetig.",
+        "en": "Every continuous function $f : [a; b] \\to \\mathbb{R}$ on a compact (closed & bounded) interval is uniformly continuous.",
+        "fr": "Toute fonction continue $f : [a; b] \\to \\mathbb{R}$ sur un intervalle compact (fermé et borné) est uniformément continue.",
+        "it": "Ogni funzione continua $f : [a; b] \\to \\mathbb{R}$ su un intervallo compatto (chiuso e limitato) è uniformemente continua."
+      },
+      "hypotheses": [
+        {
+          "id": "closed",
+          "hypothesisLabel": {
+            "de": "abgeschlossen",
+            "en": "closed",
+            "fr": "fermé",
+            "it": "chiuso"
+          },
+          "prompt": {
+            "de": "Ohne Abgeschlossenheit (auf $(0; 1)$): Welche stetige Funktion ist dort NICHT gleichmässig stetig?",
+            "en": "Drop closedness (on $(0; 1)$): which continuous function is NOT uniformly continuous there?",
+            "fr": "Sans fermeture (sur $(0; 1)$) : quelle fonction continue n’y est PAS uniformément continue ?",
+            "it": "Senza chiusura (su $(0; 1)$): quale funzione continua NON è uniformemente continua?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = \\frac{1}{x}$ (oder $\\sin(1/x)$) auf $(0; 1)$",
+                "en": "$f(x) = \\frac{1}{x}$ (or $\\sin(1/x)$) on $(0; 1)$",
+                "fr": "$f(x) = \\frac{1}{x}$ (ou $\\sin(1/x)$) sur $(0; 1)$",
+                "it": "$f(x) = \\frac{1}{x}$ (oppure $\\sin(1/x)$) su $(0; 1)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Nahe $x = 0$ wächst die Steigung unbeschränkt, sodass kein globales $\\delta(\\varepsilon)$ existiert.",
+                "en": "Correct! Near $x = 0$ the slope blows up, so no single $\\delta(\\varepsilon)$ works across $(0; 1)$.",
+                "fr": "Exact ! Près de $0$, la pente explose et aucun $\\delta(\\varepsilon)$ global ne convient.",
+                "it": "Esatto! Vicino a $x = 0$ la pendenza esplode, quindi nessun $\\delta(\\varepsilon)$ uniforme funziona."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = 3x + 2$ auf $(0; 1)$",
+                "en": "$f(x) = 3x + 2$ on $(0; 1)$",
+                "fr": "$f(x) = 3x + 2$ sur $(0; 1)$",
+                "it": "$f(x) = 3x + 2$ su $(0; 1)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$3x + 2$ ist Lipschitz-stetig mit $L = 3$ und daher sogar auf ganz $\\mathbb{R}$ gleichmässig stetig.",
+                "en": "$3x + 2$ is Lipschitz with $L = 3$, hence uniformly continuous on all of $\\mathbb{R}$.",
+                "fr": "$3x + 2$ est lipschitzienne ($L = 3$), donc uniformément continue sur tout $\\mathbb{R}$.",
+                "it": "$3x + 2$ è lipschitziana con $L = 3$, quindi uniformemente continua su tutto $\\mathbb{R}$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "bounded",
+          "hypothesisLabel": {
+            "de": "beschränkt",
+            "en": "bounded",
+            "fr": "borné",
+            "it": "limitato"
+          },
+          "prompt": {
+            "de": "Ohne Beschränktheit (auf $[0; \\infty)$): Welche stetige Funktion ist NICHT gleichmässig stetig?",
+            "en": "Drop boundedness (on $[0; \\infty)$): which continuous function is NOT uniformly continuous?",
+            "fr": "Sans bornitude (sur $[0; \\infty)$) : quelle fonction continue n’est PAS uniformément continue ?",
+            "it": "Senza limitatezza (su $[0; \\infty)$): quale funzione continua NON è uniformemente continua?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = x^2$ auf $[0; \\infty)$",
+                "en": "$f(x) = x^2$ on $[0; \\infty)$",
+                "fr": "$f(x) = x^2$ sur $[0; \\infty)$",
+                "it": "$f(x) = x^2$ su $[0; \\infty)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Mit $x_n = n$ und $y_n = n + \\frac{1}{n}$ gilt $|y_n - x_n| \\to 0$, aber $|y_n^2 - x_n^2| = 2 + \\frac{1}{n^2} \\ge 2$.",
+                "en": "Correct! With $x_n = n$ and $y_n = n + \\frac{1}{n}$, $|y_n - x_n| \\to 0$ while $|y_n^2 - x_n^2| \\ge 2$.",
+                "fr": "Exact ! Avec $x_n = n$ et $y_n = n + \\frac{1}{n}$, $|y_n - x_n| \\to 0$ mais $|y_n^2 - x_n^2| \\ge 2$.",
+                "it": "Esatto! Con $x_n = n$ e $y_n = n + \\frac{1}{n}$ si ha $|y_n - x_n| \\to 0$ ma $|y_n^2 - x_n^2| \\ge 2$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = \\sqrt{x}$ auf $[0; \\infty)$",
+                "en": "$f(x) = \\sqrt{x}$ on $[0; \\infty)$",
+                "fr": "$f(x) = \\sqrt{x}$ sur $[0; \\infty)$",
+                "it": "$f(x) = \\sqrt{x}$ su $[0; \\infty)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Für $x, y \\ge 0$ gilt $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$, also ist $\\sqrt{x}$ sogar gleichmässig stetig auf $[0; \\infty)$!",
+                "en": "Since $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$, $\\sqrt{x}$ IS uniformly continuous on $[0; \\infty)$!",
+                "fr": "Comme $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$, $\\sqrt{x}$ EST uniformément continue sur $[0; \\infty)$ !",
+                "it": "Poiché $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$, $\\sqrt{x}$ È uniformemente continua su $[0; \\infty)$!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_pow_series",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_pow_series",
+      "chapterRef": "Ch. 6",
+      "theoremTitle": {
+        "de": "Potenzreihen & Konvergenzradius $\\rho$",
+        "en": "Power Series & Radius of Convergence $\\rho$",
+        "fr": "Séries entières & rayon de convergence $\\rho$",
+        "it": "Serie di potenze e raggio di convergenza $\\rho$"
+      },
+      "theoremStatement": {
+        "de": "Eine Potenzreihe $\\sum_{n=0}^{\\infty} a_n (x - x_0)^n$ mit Radius $\\rho > 0$ konvergiert für $|x - x_0| < \\rho$ absolut und auf jedem kompakten $[x_0 - r; x_0 + r]$ ($r < \\rho$) gleichmässig.",
+        "en": "A power series $\\sum_{n=0}^{\\infty} a_n (x - x_0)^n$ with radius $\\rho > 0$ converges absolutely for $|x - x_0| < \\rho$ and uniformly on every compact $[x_0 - r; x_0 + r]$ ($r < \\rho$).",
+        "fr": "Une série entière $\\sum_{n=0}^{\\infty} a_n (x - x_0)^n$ de rayon $\\rho > 0$ converge absolument pour $|x - x_0| < \\rho$ et uniformément sur tout compact $[x_0 - r; x_0 + r]$ ($r < \\rho$).",
+        "it": "Una serie di potenze $\\sum_{n=0}^{\\infty} a_n (x - x_0)^n$ con raggio $\\rho > 0$ converge assolutamente per $|x - x_0| < \\rho$ e uniformemente su ogni compatto $[x_0 - r; x_0 + r]$ ($r < \\rho$)."
+      },
+      "hypotheses": [
+        {
+          "id": "strict_interior",
+          "hypothesisLabel": {
+            "de": "striktes Inneres $|x - x_0| < \\rho$",
+            "en": "strict interior $|x - x_0| < \\rho$",
+            "fr": "intérieur strict $|x - x_0| < \\rho$",
+            "it": "interno stretto $|x - x_0| < \\rho$"
+          },
+          "prompt": {
+            "de": "Am Rand $|x - x_0| = \\rho$ versagt die allgemeine Aussage: Welche Reihe mit $\\rho = 1$ konvergiert bei $x = -1$, divergiert aber bei $x = 1$?",
+            "en": "On the boundary $|x - x_0| = \\rho$ behavior varies: which series with $\\rho = 1$ converges at $x = -1$ but diverges at $x = 1$?",
+            "fr": "Au bord $|x - x_0| = \\rho$, le comportement varie : quelle série de rayon $\\rho = 1$ converge en $x = -1$ mais diverge en $x = 1$ ?",
+            "it": "Sul bordo $|x - x_0| = \\rho$ il comportamento varia: quale serie con $\\rho = 1$ converge in $x = -1$ ma diverge in $x = 1$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Bei $x = -1$ greift Leibniz ($-\\log 2$), bei $x = 1$ entsteht die divergente harmonische Reihe.",
+                "en": "Correct! At $x = -1$ Leibniz gives convergence ($-\\log 2$), while $x = 1$ gives the divergent harmonic series.",
+                "fr": "Exact ! En $x = -1$ Leibniz donne la convergence ($-\\log 2$), tandis que $x = 1$ donne la série harmonique divergente.",
+                "it": "Esatto! In $x = -1$ converge per Leibniz ($-\\log 2$), mentre in $x = 1$ diventa la serie armonica divergente."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Reihe konvergiert an beiden Randpunkten $x = \\pm 1$ absolut.",
+                "en": "This series converges absolutely at both endpoints $x = \\pm 1$.",
+                "fr": "Cette série converge absolument aux deux bornes $x = \\pm 1$.",
+                "it": "Questa serie converge assolutamente in entrambi gli estremi $x = \\pm 1$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "compact_sub",
+          "hypothesisLabel": {
+            "de": "kompaktes $[-r; r]$ mit $r < \\rho$",
+            "en": "compact $[-r; r]$ with $r < \\rho$",
+            "fr": "compact $[-r; r]$ avec $r < \\rho$",
+            "it": "compatto $[-r; r]$ con $r < \\rho$"
+          },
+          "prompt": {
+            "de": "Ohne Einschränkung auf $r < \\rho$: Welche Potenzreihe mit $\\rho = 1$ konvergiert auf ganz $(-1; 1)$ punktweise, aber NICHT gleichmässig?",
+            "en": "Without restricting to $r < \\rho$: which power series with $\\rho = 1$ converges pointwise on $(-1; 1)$ but NOT uniformly?",
+            "fr": "Sans se restreindre à $r < \\rho$ : quelle série entière de rayon $\\rho = 1$ converge simplement sur $(-1; 1)$ mais PAS uniformément ?",
+            "it": "Senza restringersi a $r < \\rho$: quale serie di potenze con $\\rho = 1$ converge puntualmente su $(-1; 1)$ ma NON uniformemente?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1 - x}$ auf $(-1; 1)$",
+                "en": "$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1 - x}$ on $(-1; 1)$",
+                "fr": "$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1 - x}$ sur $(-1; 1)$",
+                "it": "$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1 - x}$ su $(-1; 1)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Das Restglied $\\frac{|x|^{N+1}}{1 - x}$ ist für festes $N$ bei $x \\to 1^-$ unbeschränkt, also keine gleichmässige Konvergenz auf $(-1; 1)$.",
+                "en": "Correct! For any fixed $N$, the tail $\\frac{|x|^{N+1}}{1 - x}$ is unbounded as $x \\to 1^-$, so convergence is not uniform on $(-1; 1)$.",
+                "fr": "Exact ! Pour tout $N$ fixé, le reste $\\frac{|x|^{N+1}}{1 - x}$ n’est pas borné quand $x \\to 1^-$, donc pas de convergence uniforme sur $(-1; 1)$.",
+                "it": "Esatto! Per ogni $N$ fissato il resto $\\frac{|x|^{N+1}}{1 - x}$ è illimitato per $x \\to 1^-$, quindi non c’è convergenza uniforme su $(-1; 1)$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ auf $(-1; 1)$",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ on $(-1; 1)$",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ sur $(-1; 1)$",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ su $(-1; 1)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Wegen $|x^n / n^2| \\le 1/n^2$ liefert der Weierstrass-M-Test sogar gleichmässige Konvergenz auf $[-1; 1]$.",
+                "en": "Since $|x^n / n^2| \\le 1/n^2$, the Weierstrass M-test gives uniform convergence on all of $[-1; 1]$.",
+                "fr": "Comme $|x^n / n^2| \\le 1/n^2$, le test M de Weierstrass donne la convergence uniforme sur tout $[-1; 1]$.",
+                "it": "Poiché $|x^n / n^2| \\le 1/n^2$, il criterio M di Weierstrass dà convergenza uniforme su tutto $[-1; 1]$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_weierstrass_m",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_6_1",
+      "chapterRef": "Ch. 6",
+      "theoremTitle": {
+        "de": "Weierstrass-M-Test für Funktionenreihen",
+        "en": "Weierstrass M-Test for Series of Functions",
+        "fr": "Critère M de Weierstrass (convergence normale)",
+        "it": "Criterio M di Weierstrass per serie di funzioni"
+      },
+      "theoremStatement": {
+        "de": "Gilt $|f_n(x)| \\le M_n$ für alle $x \\in D$ mit konstanten $M_n$ und $\\sum_{n=0}^{\\infty} M_n < \\infty$, so konvergiert $\\sum f_n$ auf $D$ gleichmässig.",
+        "en": "If $|f_n(x)| \\le M_n$ for all $x \\in D$ with constants $M_n$ and $\\sum_{n=0}^{\\infty} M_n < \\infty$, then $\\sum f_n$ converges uniformly on $D$.",
+        "fr": "Si $|f_n(x)| \\le M_n$ pour tout $x \\in D$ avec $M_n$ constants et $\\sum_{n=0}^{\\infty} M_n < \\infty$, alors $\\sum f_n$ converge uniformément sur $D$.",
+        "it": "Se $|f_n(x)| \\le M_n$ per ogni $x \\in D$ con costanti $M_n$ e $\\sum_{n=0}^{\\infty} M_n < \\infty$, allora $\\sum f_n$ converge uniformemente su $D$."
+      },
+      "hypotheses": [
+        {
+          "id": "x_indep",
+          "hypothesisLabel": {
+            "de": "$M_n$ unabhängig von $x$",
+            "en": "$M_n$ independent of $x$",
+            "fr": "$M_n$ indépendant de $x$",
+            "it": "$M_n$ indipendente da $x$"
+          },
+          "prompt": {
+            "de": "Lassen wir $x$-abhängige Majoranten $M_n(x)$ zu: Welche Funktionenreihe auf $[0; 1]$ konvergiert punktweise, aber NICHT gleichmässig?",
+            "en": "Allow $x$-dependent bounds $M_n(x)$: which series on $[0; 1]$ converges pointwise everywhere yet NOT uniformly?",
+            "fr": "Avec une borne $M_n(x)$ dépendant de $x$ : quelle série sur $[0; 1]$ converge simplement mais PAS uniformément ?",
+            "it": "Ammettendo una stima $M_n(x)$ dipendente da $x$: quale serie su $[0; 1]$ converge puntualmente ma NON uniformemente?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\sum_{n=0}^{\\infty} x^n (1 - x)$ auf $[0; 1]$",
+                "en": "$\\sum_{n=0}^{\\infty} x^n (1 - x)$ on $[0; 1]$",
+                "fr": "$\\sum_{n=0}^{\\infty} x^n (1 - x)$ sur $[0; 1]$",
+                "it": "$\\sum_{n=0}^{\\infty} x^n (1 - x)$ su $[0; 1]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Die Summe ist $1$ für $x \\in [0; 1)$ und $0$ für $x = 1$ — ein unstetiger Grenzwert stetiger Summanden!",
+                "en": "Correct! The sum equals $1$ on $[0; 1)$ and $0$ at $x = 1$ — a discontinuous limit of continuous terms!",
+                "fr": "Exact ! La somme vaut $1$ sur $[0; 1)$ et $0$ en $x = 1$ — une limite discontinue de termes continus !",
+                "it": "Esatto! La somma vale $1$ su $[0; 1)$ e $0$ in $x = 1$ — un limite discontinuo di termini continui!"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{2^n}$ auf $[0; 1]$",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{2^n}$ on $[0; 1]$",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{2^n}$ sur $[0; 1]$",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{2^n}$ su $[0; 1]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Mit konstantem $M_n = 2^{-n}$ greift der M-Test und beweist gleichmässige Konvergenz.",
+                "en": "Constant $M_n = 2^{-n}$ satisfies the M-test, proving uniform convergence.",
+                "fr": "La constante $M_n = 2^{-n}$ vérifie le critère M et assure la convergence uniforme.",
+                "it": "La costante $M_n = 2^{-n}$ soddisfa il criterio M e dimostra la convergenza uniforme."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sum_Mn_conv",
+          "hypothesisLabel": {
+            "de": "$\\sum M_n < \\infty$ (nicht nur $M_n \\to 0$)",
+            "en": "$\\sum M_n < \\infty$ (not just $M_n \\to 0$)",
+            "fr": "$\\sum M_n < \\infty$ (pas juste $M_n \\to 0$)",
+            "it": "$\\sum M_n < \\infty$ (non solo $M_n \\to 0$)"
+          },
+          "prompt": {
+            "de": "Verlangen wir nur $\\sup_{x \\in [0;1]} |f_n(x)| = M_n \\to 0$: Welche Reihe divergiert überall auf $[0; 1]$?",
+            "en": "Require only $\\sup_{x \\in [0;1]} |f_n(x)| = M_n \\to 0$: which series diverges everywhere on $[0; 1]$?",
+            "fr": "En exigeant seulement $M_n = \\sup_{[0;1]} |f_n| \\to 0$ : quelle série diverge partout sur $[0; 1]$ ?",
+            "it": "Richiedendo solo $M_n = \\sup_{[0;1]} |f_n| \\to 0$: quale serie diverge ovunque su $[0; 1]$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ (konstante Funktionen $f_n(x) = 1/n$)",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ (constant functions $f_n(x) = 1/n$)",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ (fonctions constantes $f_n(x) = 1/n$)",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ (funzioni costanti $f_n(x) = 1/n$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $M_n = 1/n \\to 0$, aber $\\sum M_n = \\infty$ und die Reihe divergiert für jedes $x \\in [0; 1]$.",
+                "en": "Correct! $M_n = 1/n \\to 0$, yet $\\sum M_n = \\infty$ and the series diverges at every $x \\in [0; 1]$.",
+                "fr": "Exact ! $M_n = 1/n \\to 0$, mais $\\sum M_n = \\infty$ et la série diverge pour tout $x \\in [0; 1]$.",
+                "it": "Esatto! $M_n = 1/n \\to 0$, ma $\\sum M_n = \\infty$ e la serie diverge per ogni $x \\in [0; 1]$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\sum_{n=1}^{\\infty} \\frac{x}{n^2}$ auf $[0; 1]$",
+                "en": "$\\sum_{n=1}^{\\infty} \\frac{x}{n^2}$ on $[0; 1]$",
+                "fr": "$\\sum_{n=1}^{\\infty} \\frac{x}{n^2}$ sur $[0; 1]$",
+                "it": "$\\sum_{n=1}^{\\infty} \\frac{x}{n^2}$ su $[0; 1]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $\\sum M_n = \\sum 1/n^2 < \\infty$, die Reihe konvergiert gleichmässig.",
+                "en": "Here $\\sum M_n = \\sum 1/n^2 < \\infty$, so the series converges uniformly.",
+                "fr": "Ici $\\sum M_n = \\sum 1/n^2 < \\infty$, la série converge uniformément.",
+                "it": "Qui $\\sum M_n = \\sum 1/n^2 < \\infty$, quindi la serie converge uniformemente."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_fermat_extrema",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_7_7",
+      "chapterRef": "Ch. 7",
+      "theoremTitle": {
+        "de": "Satz von Fermat & lokale Extrema",
+        "en": "Fermat’s Theorem & Local Extrema",
+        "fr": "Théorème de Fermat & extrema locaux",
+        "it": "Teorema di Fermat ed estremi locali"
+      },
+      "theoremStatement": {
+        "de": "Hat $f : [a; b] \\to \\mathbb{R}$ ein lokales Extremum in einem inneren Punkt $x_0 \\in (a; b)$ und ist $f$ dort differenzierbar, so gilt $f'(x_0) = 0$.",
+        "en": "If $f : [a; b] \\to \\mathbb{R}$ has a local extremum at an interior point $x_0 \\in (a; b)$ and is differentiable there, then $f'(x_0) = 0$.",
+        "fr": "Si $f : [a; b] \\to \\mathbb{R}$ admet un extremum local en un point intérieur $x_0 \\in (a; b)$ où elle est dérivable, alors $f'(x_0) = 0$.",
+        "it": "Se $f : [a; b] \\to \\mathbb{R}$ ha un estremo locale in un punto interno $x_0 \\in (a; b)$ ed è derivabile in $x_0$, allora $f'(x_0) = 0$."
+      },
+      "hypotheses": [
+        {
+          "id": "interior",
+          "hypothesisLabel": {
+            "de": "innerer Punkt $x_0 \\in (a; b)$",
+            "en": "interior point $x_0 \\in (a; b)$",
+            "fr": "point intérieur $x_0 \\in (a; b)$",
+            "it": "punto interno $x_0 \\in (a; b)$"
+          },
+          "prompt": {
+            "de": "Am Rand $x_0 \\in \\{a, b\\}$ kann ein Extremum mit $f'(x_0) \\ne 0$ liegen: Welches Beispiel auf $[0; 1]$ zeigt das?",
+            "en": "At a boundary point $x_0 \\in \\{a, b\\}$ an extremum can have $f'(x_0) \\ne 0$: which example on $[0; 1]$ shows this?",
+            "fr": "Au bord $x_0 \\in \\{a, b\\}$, un extremum peut vérifier $f'(x_0) \\ne 0$ : quel exemple sur $[0; 1]$ le montre ?",
+            "it": "Sul bordo $x_0 \\in \\{a, b\\}$ un estremo può avere $f'(x_0) \\ne 0$: quale esempio su $[0; 1]$ lo mostra?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = x$ auf $[0; 1]$ (Maximum bei $x = 1$, $f'(1) = 1$)",
+                "en": "$f(x) = x$ on $[0; 1]$ (maximum at $x = 1$, $f'(1) = 1$)",
+                "fr": "$f(x) = x$ sur $[0; 1]$ (maximum en $x = 1$, $f'(1) = 1$)",
+                "it": "$f(x) = x$ su $[0; 1]$ (massimo in $x = 1$, $f'(1) = 1$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Am rechten Rand $x = 1$ gibt es keine Werte rechts davon, daher versagt der zweiseitige Differenzenquotient.",
+                "en": "Correct! At the right endpoint $x = 1$ there are no points to the right, so the two-sided sign change fails.",
+                "fr": "Exact ! Au bord droit $x = 1$, il n’y a aucun point à droite, donc $f'(1)$ n’a pas à s’annuler.",
+                "it": "Esatto! All’estremo destro $x = 1$ non ci sono punti a destra, quindi $f'(1)$ non deve annullarsi."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = (x - \\frac{1}{2})^2$ auf $[0; 1]$ bei $x_0 = \\frac{1}{2}$",
+                "en": "$f(x) = (x - \\frac{1}{2})^2$ on $[0; 1]$ at $x_0 = \\frac{1}{2}$",
+                "fr": "$f(x) = (x - \\frac{1}{2})^2$ sur $[0; 1]$ en $x_0 = \\frac{1}{2}$",
+                "it": "$f(x) = (x - \\frac{1}{2})^2$ su $[0; 1]$ in $x_0 = \\frac{1}{2}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$x_0 = \\frac{1}{2}$ ist ein innerer Punkt mit $f'(\\frac{1}{2}) = 0$.",
+                "en": "$x_0 = \\frac{1}{2}$ is an interior point with $f'(\\frac{1}{2}) = 0$.",
+                "fr": "$x_0 = \\frac{1}{2}$ est un point intérieur avec $f'(\\frac{1}{2}) = 0$.",
+                "it": "$x_0 = \\frac{1}{2}$ è un punto interno con $f'(\\frac{1}{2}) = 0$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "converse",
+          "hypothesisLabel": {
+            "de": "Umkehrung ($f'(x_0)=0 \\Rightarrow$ Extremum)",
+            "en": "Converse ($f'(x_0)=0 \\Rightarrow$ extremum)",
+            "fr": "Réciproque ($f'(x_0)=0 \\Rightarrow$ extremum)",
+            "it": "Inverso ($f'(x_0)=0 \\Rightarrow$ estremo)"
+          },
+          "prompt": {
+            "de": "Die Bedingung $f'(x_0) = 0$ ist notwendig, aber NICHT hinreichend: Welche glatte Funktion hat $f'(0) = 0$ ohne lokales Extremum?",
+            "en": "$f'(x_0) = 0$ is necessary but NOT sufficient: which smooth function has $f'(0) = 0$ with no local extremum at $0$?",
+            "fr": "$f'(x_0) = 0$ est nécessaire mais NON suffisante : quelle fonction lisse vérifie $f'(0) = 0$ sans extremum local en $0$ ?",
+            "it": "$f'(x_0) = 0$ è necessaria ma NON sufficiente: quale funzione liscia ha $f'(0) = 0$ senza estremo locale in $0$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = x^3$ auf $\\mathbb{R}$ (Sattelpunkt bei $x = 0$)",
+                "en": "$f(x) = x^3$ on $\\mathbb{R}$ (saddle point at $x = 0$)",
+                "fr": "$f(x) = x^3$ sur $\\mathbb{R}$ (point d’inflexion en $0$)",
+                "it": "$f(x) = x^3$ su $\\mathbb{R}$ (flesso orizzontale in $0$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $f'(0) = 0$, aber $x^3 < 0$ für $x < 0$ und $x^3 > 0$ für $x > 0$, also kein lokales Extremum.",
+                "en": "Correct! $f'(0) = 0$, yet $x^3 < 0$ for $x < 0$ and $x^3 > 0$ for $x > 0$, so no local extremum.",
+                "fr": "Exact ! $f'(0) = 0$, mais $x^3$ change de signe en $0$, donc aucun extremum local.",
+                "it": "Esatto! $f'(0) = 0$, ma $x^3$ cambia segno in $0$, quindi nessun estremo locale."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = x^4$ auf $\\mathbb{R}$",
+                "en": "$f(x) = x^4$ on $\\mathbb{R}$",
+                "fr": "$f(x) = x^4$ sur $\\mathbb{R}$",
+                "it": "$f(x) = x^4$ su $\\mathbb{R}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$x^4 \\ge 0$ hat ein striktes globales Minimum bei $x = 0$ (auch wenn $f''(0) = 0$).",
+                "en": "$x^4 \\ge 0$ has a strict global minimum at $x = 0$ (even though $f''(0) = 0$).",
+                "fr": "$x^4 \\ge 0$ admet un minimum global strict en $0$.",
+                "it": "$x^4 \\ge 0$ ha un minimo globale stretto in $0$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_ana_riemann_int",
+      "courseId": "trivial_analysis1_v1",
+      "cardId": "ana_thm_riem_cont",
+      "chapterRef": "Ch. 8",
+      "theoremTitle": {
+        "de": "Riemann-Integrierbarkeit",
+        "en": "Riemann Integrability",
+        "fr": "Intégrabilité au sens de Riemann",
+        "it": "Integrabilità secondo Riemann"
+      },
+      "theoremStatement": {
+        "de": "Jede beschränkte Funktion $f : [a; b] \\to \\mathbb{R}$ mit höchstens endlich vielen Unstetigkeitsstellen ist Riemann-integrierbar.",
+        "en": "Every bounded function $f : [a; b] \\to \\mathbb{R}$ with at most finitely many discontinuities is Riemann integrable.",
+        "fr": "Toute fonction bornée $f : [a; b] \\to \\mathbb{R}$ n’ayant qu’un nombre fini de discontinuités est intégrable au sens de Riemann.",
+        "it": "Ogni funzione limitata $f : [a; b] \\to \\mathbb{R}$ con al più un numero finito di discontinuità è integrabile secondo Riemann."
+      },
+      "hypotheses": [
+        {
+          "id": "finite_disc",
+          "hypothesisLabel": {
+            "de": "endlich viele Unstetigkeiten",
+            "en": "finitely many discontinuities",
+            "fr": "nombre fini de discontinuités",
+            "it": "numero finito di discontinuità"
+          },
+          "prompt": {
+            "de": "Lassen wir überall dichte Unstetigkeiten zu: Welche beschränkte Funktion auf $[0; 1]$ ist NICHT Riemann-integrierbar?",
+            "en": "Allow dense discontinuities: which bounded function on $[0; 1]$ is NOT Riemann integrable?",
+            "fr": "Avec des discontinuités denses : quelle fonction bornée sur $[0; 1]$ n’est PAS intégrable au sens de Riemann ?",
+            "it": "Ammettendo discontinuità dense: quale funzione limitata su $[0; 1]$ NON è integrabile secondo Riemann?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Dirichlet-Funktion $f(x) = \\mathbf{1}_{\\mathbb{Q}}(x)$ auf $[0; 1]$",
+                "en": "Dirichlet function $f(x) = \\mathbf{1}_{\\mathbb{Q}}(x)$ on $[0; 1]$",
+                "fr": "Fonction de Dirichlet $f(x) = \\mathbf{1}_{\\mathbb{Q}}(x)$ sur $[0; 1]$",
+                "it": "Funzione di Dirichlet $f(x) = \\mathbf{1}_{\\mathbb{Q}}(x)$ su $[0; 1]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Für jede Zerlegung $T$ gilt $\\underline{S}(T) = 0 < 1 = \\overline{S}(T)$, weil $\\mathbb{Q}$ und $\\mathbb{R} \\setminus \\mathbb{Q}$ dicht liegen.",
+                "en": "Correct! For every partition $T$, $\\underline{S}(T) = 0 < 1 = \\overline{S}(T)$ since both $\\mathbb{Q}$ and $\\mathbb{R} \\setminus \\mathbb{Q}$ are dense.",
+                "fr": "Exact ! Pour toute subdivision $T$, $\\underline{S}(T) = 0 < 1 = \\overline{S}(T)$.",
+                "it": "Esatto! Per ogni partizione $T$ si ha $\\underline{S}(T) = 0 < 1 = \\overline{S}(T)$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = 0$ für $x < \\frac{1}{2}$, $f(x) = 1$ für $x \\ge \\frac{1}{2}$",
+                "en": "$f(x) = 0$ for $x < \\frac{1}{2}$, $f(x) = 1$ for $x \\ge \\frac{1}{2}$",
+                "fr": "$f(x) = 0$ si $x < \\frac{1}{2}$, $f(x) = 1$ si $x \\ge \\frac{1}{2}$",
+                "it": "$f(x) = 0$ per $x < \\frac{1}{2}$, $f(x) = 1$ per $x \\ge \\frac{1}{2}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Eine Treppenfunktion hat nur eine Sprungstelle und ist problemlos Riemann-integrierbar ($\\int_0^1 f = \\frac{1}{2}$).",
+                "en": "A step function has only one jump and is easily Riemann integrable ($\\int_0^1 f = \\frac{1}{2}$).",
+                "fr": "Une fonction en escalier n’a qu’un seul saut et est intégrable ($\\int_0^1 f = \\frac{1}{2}$).",
+                "it": "Una funzione a scala ha un solo salto ed è integrabile secondo Riemann ($\\int_0^1 f = \\frac{1}{2}$)."
+              }
+            }
+          ]
+        },
+        {
+          "id": "bounded_f",
+          "hypothesisLabel": {
+            "de": "$f$ beschränkt auf $[a; b]$",
+            "en": "$f$ bounded on $[a; b]$",
+            "fr": "$f$ bornée sur $[a; b]$",
+            "it": "$f$ limitata su $[a; b]$"
+          },
+          "prompt": {
+            "de": "Ohne Beschränktheit: Welche auf $(0; 1]$ stetige Funktion ist auf $[0; 1]$ NICHT (eigentlich) Riemann-integrierbar?",
+            "en": "Without boundedness: which function continuous on $(0; 1]$ is NOT (properly) Riemann integrable on $[0; 1]$?",
+            "fr": "Sans bornitude : quelle fonction continue sur $(0; 1]$ n’est PAS (proprement) intégrable au sens de Riemann sur $[0; 1]$ ?",
+            "it": "Senza limitatezza: quale funzione continua su $(0; 1]$ NON è (propriamente) integrabile secondo Riemann su $[0; 1]$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = 1/x$ für $x \\in (0; 1]$, $f(0) = 0$",
+                "en": "$f(x) = 1/x$ for $x \\in (0; 1]$, $f(0) = 0$",
+                "fr": "$f(x) = 1/x$ sur $(0; 1]$, $f(0) = 0$",
+                "it": "$f(x) = 1/x$ su $(0; 1]$, $f(0) = 0$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Auf dem ersten Teilintervall $[0; x_1]$ ist $\\sup f = +\\infty$, sodass gar keine endliche Obersumme existiert.",
+                "en": "Correct! On the first subinterval $[0; x_1]$, $\\sup f = +\\infty$, so no finite upper Darboux sum exists.",
+                "fr": "Exact ! Sur le premier sous-intervalle $[0; x_1]$, $\\sup f = +\\infty$, aucune somme supérieure finie n’existe.",
+                "it": "Esatto! Sul primo sottointervallo $[0; x_1]$ si ha $\\sup f = +\\infty$, quindi non esiste somma superiore finita."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = \\sin(1/x)$ für $x \\in (0; 1]$, $f(0) = 0$",
+                "en": "$f(x) = \\sin(1/x)$ for $x \\in (0; 1]$, $f(0) = 0$",
+                "fr": "$f(x) = \\sin(1/x)$ sur $(0; 1]$, $f(0) = 0$",
+                "it": "$f(x) = \\sin(1/x)$ su $(0; 1]$, $f(0) = 0$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$\\sin(1/x)$ ist durch $1$ beschränkt und nur bei $x = 0$ unstetig — daher ist sie Riemann-integrierbar!",
+                "en": "$\\sin(1/x)$ is bounded by $1$ and discontinuous only at $0$, so it IS Riemann integrable!",
+                "fr": "$\\sin(1/x)$ est bornée par $1$ et discontinue seulement en $0$, donc elle EST intégrable !",
+                "it": "$\\sin(1/x)$ è limitata da $1$ e discontinua solo in $0$, quindi È integrabile secondo Riemann!"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

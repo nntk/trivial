@@ -453,6 +453,50 @@ def validate_course(name: str) -> tuple[list[str], dict[str, Any]]:
                 if re.search(r"\b(?:sorry|admit)\b|^\s*axiom\b", src_code, re.M):
                     errors.append(f"{name}/exercises/{fn}: {eid!r}.verification.leanSource contains banned sorry/admit/axiom")
 
+    # 4c. Counterexample drills validation (if present)
+    ce_seen: set[str] = set()
+    for drill in course.get("counterexampleDrills", []):
+        did = drill.get("id", "<missing>")
+        if did in ce_seen:
+            errors.append(f"{name}/counterexamples.json: duplicate drill id {did!r}")
+        ce_seen.add(did)
+        if drill.get("courseId") != meta.get("courseId"):
+            errors.append(f"{name}/counterexamples.json: {did!r} has wrong courseId {drill.get('courseId')!r}")
+        cid = drill.get("cardId")
+        if cid not in card_by_id:
+            errors.append(f"{name}/counterexamples.json: {did!r} references unknown cardId {cid!r}")
+        for field in ("theoremTitle", "theoremStatement"):
+            for loc in LOCALES:
+                txt = (drill.get(field) or {}).get(loc, "")
+                if not isinstance(txt, str) or not txt.strip():
+                    errors.append(f"{name}/counterexamples.json: {did!r}.{field}.{loc} missing/empty")
+                for iss in check_math_delimiters(txt) + check_inline_math_braces(txt):
+                    errors.append(f"{name}/counterexamples.json: {did!r}.{field}.{loc}: {iss}")
+        hyps = drill.get("hypotheses") or []
+        if not hyps:
+            errors.append(f"{name}/counterexamples.json: {did!r} has no hypotheses")
+        for hyp in hyps:
+            hid = hyp.get("id", "<missing>")
+            opts = hyp.get("options") or []
+            if len(opts) < 2 or not any(o.get("isCorrect") for o in opts):
+                errors.append(f"{name}/counterexamples.json: {did!r}.{hid} must have >=2 options with >=1 correct")
+            for field in ("hypothesisLabel", "prompt"):
+                for loc in LOCALES:
+                    txt = (hyp.get(field) or {}).get(loc, "")
+                    if not isinstance(txt, str) or not txt.strip():
+                        errors.append(f"{name}/counterexamples.json: {did!r}.{hid}.{field}.{loc} missing/empty")
+                    for iss in check_math_delimiters(txt) + check_inline_math_braces(txt):
+                        errors.append(f"{name}/counterexamples.json: {did!r}.{hid}.{field}.{loc}: {iss}")
+            for opt in opts:
+                oid = opt.get("id", "<missing>")
+                for field in ("text", "explanation"):
+                    for loc in LOCALES:
+                        txt = (opt.get(field) or {}).get(loc, "")
+                        if not isinstance(txt, str) or not txt.strip():
+                            errors.append(f"{name}/counterexamples.json: {did!r}.{hid}.{oid}.{field}.{loc} missing/empty")
+                        for iss in check_math_delimiters(txt) + check_inline_math_braces(txt):
+                            errors.append(f"{name}/counterexamples.json: {did!r}.{hid}.{oid}.{field}.{loc}: {iss}")
+
     # 5. Swiss German (no Eszett) & course-specific professor notation
     for path, val in _iter_strings(course):
         if "ß" in val:

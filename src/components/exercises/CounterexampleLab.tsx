@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Flame, ShieldAlert } from 'lucide-react';
 import type { CourseData, Locale, MathCard } from '../../types';
-import { COUNTEREXAMPLE_DRILLS } from '../../data/counterexampleDrills';
 import { MathText } from '../../utils/math';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { playDiscovery, playFizzle, playSlotClick } from '../../utils/sfx';
@@ -25,13 +24,35 @@ export function CounterexampleLab({
   onInspectCard,
   onSolveCounterexample
 }: CounterexampleLabProps) {
-  const drills = useMemo(
-    () => COUNTEREXAMPLE_DRILLS.filter((d) => d.courseId === course.courseId),
-    [course.courseId]
-  );
+  const drills = useMemo(() => course.counterexampleDrills ?? [], [course.counterexampleDrills]);
 
+  const [selectedChapter, setSelectedChapter] = useState<string>('ALL');
   const [droppedByDrill, setDroppedByDrill] = useState<Record<string, string>>({});
   const [selectedOptByKey, setSelectedOptByKey] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setSelectedChapter('ALL');
+  }, [course.courseId]);
+
+  const chapterRefs = useMemo(() => {
+    const seen = new Set<string>();
+    const list: string[] = [];
+    for (const d of drills) {
+      if (!seen.has(d.chapterRef)) {
+        seen.add(d.chapterRef);
+        list.push(d.chapterRef);
+      }
+    }
+    return list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }, [drills]);
+
+  const visibleDrills = useMemo(
+    () =>
+      selectedChapter === 'ALL'
+        ? drills
+        : drills.filter((d) => d.chapterRef === selectedChapter),
+    [drills, selectedChapter]
+  );
 
   const solvedCountForCourse = useMemo(
     () =>
@@ -77,9 +98,44 @@ export function CounterexampleLab({
         </span>
       </div>
 
+      {/* Chapter Filter Pills */}
+      {chapterRefs.length > 1 && (
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button
+            type="button"
+            onClick={() => setSelectedChapter('ALL')}
+            className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+              selectedChapter === 'ALL'
+                ? 'bg-rose-500/20 text-rose-200 border-rose-400/55'
+                : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
+            }`}
+          >
+            {t.allChapters} ({drills.length})
+          </button>
+          {chapterRefs.map((ch) => {
+            const chDrills = drills.filter((d) => d.chapterRef === ch);
+            const active = selectedChapter === ch;
+            return (
+              <button
+                key={ch}
+                type="button"
+                onClick={() => setSelectedChapter(ch)}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                  active
+                    ? 'bg-rose-500/20 text-rose-200 border-rose-400/55'
+                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
+                }`}
+              >
+                {ch} ({chDrills.length})
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* Interactive Drop-a-Hypothesis Drill Cards */}
       <div className="space-y-4">
-        {drills.map((drill) => {
+        {visibleDrills.map((drill) => {
           const activeHypId = droppedByDrill[drill.id] || drill.hypotheses[0]?.id;
           const activeHyp =
             drill.hypotheses.find((h) => h.id === activeHypId) || drill.hypotheses[0];

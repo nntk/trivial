@@ -1,6 +1,7 @@
 import courseOrder from '@content/courses.json';
 import type {
   ChapterStage,
+  CounterexampleDrill,
   CourseData,
   Locale,
   LocalizedTextMap,
@@ -42,6 +43,10 @@ interface RawExercisesFile {
   exercises?: PracticeExercise[];
 }
 
+interface RawCounterexamplesFile {
+  counterexamples?: CounterexampleDrill[];
+}
+
 const courseMetaModules = import.meta.glob<RawCourseMeta>('../../content/*/course.json', {
   eager: true,
   import: 'default'
@@ -58,10 +63,18 @@ const exerciseModules = import.meta.glob<RawExercisesFile>('../../content/*/exer
   eager: true,
   import: 'default'
 });
+const counterexampleModules = import.meta.glob<RawCounterexamplesFile>(
+  '../../content/*/counterexamples.json',
+  {
+    eager: true,
+    import: 'default'
+  }
+);
 
 function assembleCourse(slug: string): CourseData {
   const meta = courseMetaModules[`../../content/${slug}/course.json`];
   const bossesFile = bossesModules[`../../content/${slug}/bosses.json`] ?? {};
+  const counterexamplesFile = counterexampleModules[`../../content/${slug}/counterexamples.json`] ?? {};
   if (!meta) {
     throw new Error(`Missing content/${slug}/course.json`);
   }
@@ -115,7 +128,8 @@ function assembleCourse(slug: string): CourseData {
     recipes,
     nearMisses,
     bosses: bossesFile.bosses ?? [],
-    exercises
+    exercises,
+    counterexampleDrills: counterexamplesFile.counterexamples ?? []
   };
 }
 

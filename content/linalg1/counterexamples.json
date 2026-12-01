@@ -1,0 +1,2119 @@
+{
+  "counterexamples": [
+    {
+      "id": "ce_la_diag",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_diag_eig",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Diagonalisierbarkeit über $\\mathbb{C}$",
+        "en": "Diagonalizability Criterion",
+        "fr": "Critère de diagonalisabilité",
+        "it": "Criterio di diagonalizzabilità"
+      },
+      "theoremStatement": {
+        "de": "Zerfällt $P_A(T)$ in Linearfaktoren und gilt $\\dim(E_\\lambda) = m_a(\\lambda)$ für jeden Eigenwert $\\lambda$, so ist $A$ diagonalisierbar.",
+        "en": "If $P_A(T)$ splits into linear factors and $\\dim(E_\\lambda) = m_a(\\lambda)$ for every eigenvalue $\\lambda$, then $A$ is diagonalizable.",
+        "fr": "Si $P_A(T)$ est scindé et $\\dim(E_\\lambda) = m_a(\\lambda)$ pour chaque valeur propre, alors $A$ est diagonalisable.",
+        "it": "Se $P_A(T)$ si spezza in fattori lineari e $\\dim(E_\\lambda) = m_a(\\lambda)$ per ogni autovalore $\\lambda$, allora $A$ è diagonalizzabile."
+      },
+      "hypotheses": [
+        {
+          "id": "geom_eq_alg",
+          "hypothesisLabel": {
+            "de": "$\\dim(E_\\lambda) = m_a(\\lambda)$",
+            "en": "$\\dim(E_\\lambda) = m_a(\\lambda)$",
+            "fr": "$\\dim(E_\\lambda) = m_a(\\lambda)$",
+            "it": "$\\dim(E_\\lambda) = m_a(\\lambda)$"
+          },
+          "prompt": {
+            "de": "Lassen wir $\\dim(E_\\lambda) = m_a(\\lambda)$ weg (nur zerfallendes $P_A$): Welche Matrix in $\\mathrm{M}_2(\\mathbb{C})$ ist NICHT diagonalisierbar?",
+            "en": "Drop $\\dim(E_\\lambda) = m_a(\\lambda)$ (keeping splitting $P_A$): which matrix in $\\mathrm{M}_2(\\mathbb{C})$ is NOT diagonalizable?",
+            "fr": "Sans $\\dim(E_\\lambda) = m_a(\\lambda)$ : quelle matrice de $\\mathrm{M}_2(\\mathbb{C})$ n'est PAS diagonalisable ?",
+            "it": "Eliminando $\\dim(E_\\lambda) = m_a(\\lambda)$ (mantenendo $P_A$ spezzato): quale matrice in $\\mathrm{M}_2(\\mathbb{C})$ NON è diagonalizzabile?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Jordan-Block $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "Jordan block $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "Bloc de Jordan $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "Blocco di Jordan $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $P_A(T) = (T - 1)^2$ zerfällt, aber $\\dim(E_1) = 1 < 2 = m_a(1)$.",
+                "en": "Correct! $P_A(T) = (T - 1)^2$ splits, yet $\\dim(E_1) = 1 < 2 = m_a(1)$.",
+                "fr": "Exact ! $P_A(T) = (T-1)^2$ est scindé mais $\\dim(E_1) = 1 < 2$.",
+                "it": "Esatto! $P_A(T) = (T - 1)^2$ si spezza in fattori lineari, ma $\\dim(E_1) = 1 < 2 = m_a(1)$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Matrix hat zwei verschiedene Eigenwerte $1$ und $3$, ist also diagonalisierbar!",
+                "en": "This matrix has two distinct eigenvalues $1$ and $3$, so it is diagonalizable!",
+                "fr": "Elle a deux valeurs propres distinctes $1$ et $3$, donc elle est diagonalisable !",
+                "it": "Questa matrice ha due autovalori distinti $1$ e $3$, quindi è diagonalizzabile!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_onesided",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_bij_crit",
+      "chapterRef": "Ch. 2b",
+      "theoremTitle": {
+        "de": "Einseitiges Inverses $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
+        "en": "One-Sided Inverse $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
+        "fr": "Inverse à sens unique $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
+        "it": "Inversa unilatera $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$"
+      },
+      "theoremStatement": {
+        "de": "Auf einem endlichdimensionalen Vektorraum $V$ ist ein Endomorphismus $f : V \\to V$ injektiv $\\iff$ surjektiv $\\iff$ bijektiv.",
+        "en": "On a finite-dimensional vector space $V$, an endomorphism $f : V \\to V$ is injective $\\iff$ surjective $\\iff$ bijective.",
+        "fr": "En dimension finie, un endomorphisme $f : V \\to V$ est injectif $\\iff$ surjectif $\\iff$ bijectif.",
+        "it": "Su uno spazio vettoriale $V$ di dimensione finita, un endomorfismo $f : V \\to V$ è iniettivo $\\iff$ suriettivo $\\iff$ biiettivo."
+      },
+      "hypotheses": [
+        {
+          "id": "findim",
+          "hypothesisLabel": {
+            "de": "$\\dim(V) < \\infty$",
+            "en": "$\\dim(V) < \\infty$",
+            "fr": "$\\dim(V) < \\infty$",
+            "it": "$\\dim(V) < \\infty$"
+          },
+          "prompt": {
+            "de": "Ohne endliche Dimension (auf $V = K[T]$): Welche lineare Abbildung ist injektiv, aber NICHT surjektiv?",
+            "en": "Without finite dimension (on $V = K[T]$): which linear map is injective yet NOT surjective?",
+            "fr": "Sans dimension finie (sur $V = K[T]$) : quelle application linéaire est injective mais NON surjective ?",
+            "it": "Senza dimensione finita (su $V = K[T]$): quale applicazione lineare è iniettiva ma NON suriettiva?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Rechtsshift $f(p(T)) = T \\cdot p(T)$ auf $K[T]$",
+                "en": "Right shift $f(p(T)) = T \\cdot p(T)$ on $K[T]$",
+                "fr": "Décalage $f(p(T)) = T \\cdot p(T)$ sur $K[T]$",
+                "it": "Scorrimento a destra $f(p(T)) = T \\cdot p(T)$ su $K[T]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\ker(f) = \\{0\\}$ (injektiv), aber das konstante Polynom $1$ liegt nicht in $\\operatorname{im}(f)$!",
+                "en": "Correct! $\\ker(f) = \\{0\\}$ (injective), yet the constant polynomial $1 \\notin \\operatorname{im}(f)$!",
+                "fr": "Exact ! $\\ker(f) = \\{0\\}$ mais $1 \\notin \\operatorname{im}(f)$ !",
+                "it": "Esatto! $\\ker(f) = \\{0\\}$ (iniettiva), ma il polinomio costante $1 \\notin \\operatorname{im}(f)$!"
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "Identität $f(p) = p$ auf $K[T]$",
+                "en": "Identity $f(p) = p$ on $K[T]$",
+                "fr": "Identité $f(p) = p$ sur $K[T]$",
+                "it": "Identità $f(p) = p$ su $K[T]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Die Identität ist natürlich bijektiv.",
+                "en": "The identity is obviously bijective.",
+                "fr": "L'identité est bien sûr bijective.",
+                "it": "L'identità è ovviamente biiettiva."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_skew",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_det_mult",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Determinante schiefsymmetrischer Matrizen ($A^t = -A$)",
+        "en": "Determinant of Skew-Symmetric Matrices ($A^t = -A$)",
+        "fr": "Déterminant d'une matrice antisymétrique ($A^t = -A$)",
+        "it": "Determinante di matrici antisimmetriche ($A^t = -A$)"
+      },
+      "theoremStatement": {
+        "de": "Für jede schiefsymmetrische Matrix $A \\in \\mathrm{M}_n(K)$ mit ungeradem $n$ und $\\operatorname{char}(K) \\ne 2$ gilt $\\det(A) = 0$.",
+        "en": "For every skew-symmetric $A \\in \\mathrm{M}_n(K)$ with odd $n$ and $\\operatorname{char}(K) \\ne 2$, $\\det(A) = 0$.",
+        "fr": "Pour toute matrice antisymétrique $A \\in \\mathrm{M}_n(K)$ d'ordre impair et $\\operatorname{char}(K) \\ne 2$, $\\det(A) = 0$.",
+        "it": "Per ogni matrice antisimmetrica $A \\in \\mathrm{M}_n(K)$ con $n$ dispari e $\\operatorname{char}(K) \\ne 2$, vale $\\det(A) = 0$."
+      },
+      "hypotheses": [
+        {
+          "id": "odd",
+          "hypothesisLabel": {
+            "de": "$n$ ungerade",
+            "en": "$n$ odd",
+            "fr": "$n$ impair",
+            "it": "$n$ dispari"
+          },
+          "prompt": {
+            "de": "Lassen wir \"$n$ ungerade\" weg ($n = 2$): Welche reelle schiefsymmetrische Matrix hat $\\det(A) \\ne 0$?",
+            "en": "Drop \"$n$ odd\" ($n = 2$): which real skew-symmetric matrix has $\\det(A) \\ne 0$?",
+            "fr": "Sans \"$n$ impair\" ($n = 2$) : quelle matrice antisymétrique réelle a $\\det(A) \\ne 0$ ?",
+            "it": "Eliminando \"$n$ dispari\" ($n = 2$): quale matrice antisimmetrica reale ha $\\det(A) \\ne 0$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($\\det(A) = 1$)",
+                "en": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($\\det(A) = 1$)",
+                "fr": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($\\det(A) = 1$)",
+                "it": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($\\det(A) = 1$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Für gerades $n$ ist $(-1)^n = +1$, sodass $\\det(A) = \\det(A)$ keine Einschränkung liefert.",
+                "en": "Correct! For even $n$, $(-1)^n = +1$, so $\\det(A) = \\det(A)$ imposes no restriction.",
+                "fr": "Exact ! Pour $n$ pair, $(-1)^n = +1$ ne force pas $\\det(A) = 0$.",
+                "it": "Esatto! Per $n$ pari si ha $(-1)^n = +1$, quindi $\\det(A) = \\det(A)$ non impone alcuna restrizione."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$E_2$ ist symmetrisch ($E_2^t = E_2$), nicht schiefsymmetrisch!",
+                "en": "$E_2$ is symmetric ($E_2^t = E_2$), not skew-symmetric!",
+                "fr": "$E_2$ est symétrique, pas antisymétrique !",
+                "it": "$E_2$ è simmetrica ($E_2^t = E_2$), non antisimmetrica!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_ring",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_b_1",
+      "chapterRef": "App. B",
+      "theoremTitle": {
+        "de": "Invertierbarkeit über Ringen vs. Körpern",
+        "en": "Invertibility over Rings vs. Fields",
+        "fr": "Inversibilité sur un anneau vs. un corps",
+        "it": "Invertibilità su anelli vs. campi"
+      },
+      "theoremStatement": {
+        "de": "Über einem Körper $K$ ist $A \\in \\mathrm{M}_n(K)$ invertierbar genau dann, wenn $\\det(A) \\ne 0$. Über einem Ring $R$ (z.B. $\\mathbb{Z}$) braucht man $\\det(A) \\in R^\\times$.",
+        "en": "Over a field $K$, $A \\in \\mathrm{M}_n(K)$ is invertible iff $\\det(A) \\ne 0$. Over a ring $R$ (like $\\mathbb{Z}$), one needs $\\det(A) \\in R^\\times$.",
+        "fr": "Sur un corps $K$, $A$ est inversible ssi $\\det(A) \\ne 0$. Sur un anneau $R$ (ex. $\\mathbb{Z}$), il faut $\\det(A) \\in R^\\times$.",
+        "it": "Su un campo $K$, $A \\in \\mathrm{M}_n(K)$ è invertibile se e solo se $\\det(A) \\ne 0$. Su un anello $R$ (come $\\mathbb{Z}$), occorre $\\det(A) \\in R^\\times$."
+      },
+      "hypotheses": [
+        {
+          "id": "field",
+          "hypothesisLabel": {
+            "de": "$K$ ist Körper (statt Ring $\\mathbb{Z}$)",
+            "en": "$K$ is a field (not $\\mathbb{Z}$)",
+            "fr": "$K$ est un corps (pas $\\mathbb{Z}$)",
+            "it": "$K$ è un campo (non l'anello $\\mathbb{Z}$)"
+          },
+          "prompt": {
+            "de": "Über dem Ring $\\mathbb{Z}$: Welche Matrix hat $\\det(A) \\ne 0$, ist aber NICHT in $GL_2(\\mathbb{Z})$?",
+            "en": "Over the ring $\\mathbb{Z}$: which matrix has $\\det(A) \\ne 0$ yet is NOT in $GL_2(\\mathbb{Z})$?",
+            "fr": "Sur l'anneau $\\mathbb{Z}$ : quelle matrice a $\\det(A) \\ne 0$ sans appartenir à $GL_2(\\mathbb{Z})$ ?",
+            "it": "Sull'anello $\\mathbb{Z}$: quale matrice ha $\\det(A) \\ne 0$ ma NON appartiene a $GL_2(\\mathbb{Z})$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det(A) = 2 \\notin \\{\\pm 1\\}$)",
+                "en": "$A = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det(A) = 2 \\notin \\{\\pm 1\\}$)",
+                "fr": "$A = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det(A) = 2 \\notin \\{\\pm 1\\}$)",
+                "it": "$A = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det(A) = 2 \\notin \\{\\pm 1\\}$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $A^{-1} = \\operatorname{diag}(1/2, 1)$ hat keinen Eintrag in $\\mathbb{Z}$, weil $2$ keine Einheit in $\\mathbb{Z}$ ist.",
+                "en": "Correct! $A^{-1} = \\operatorname{diag}(1/2, 1)$ is not integer-valued because $2$ is not a unit in $\\mathbb{Z}$.",
+                "fr": "Exact ! $A^{-1}$ n'est pas à coefficients entiers car $2 \\notin \\mathbb{Z}^\\times$.",
+                "it": "Esatto! $A^{-1} = \\operatorname{diag}(1/2, 1)$ non è a coefficienti interi perché $2$ non è un'unità in $\\mathbb{Z}$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, also liegt $A^{-1} = \\begin{pmatrix} 1 & -2 \\\\ 0 & 1 \\end{pmatrix}$ sehr wohl in $GL_2(\\mathbb{Z})$!",
+                "en": "Here $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, so $A^{-1} \\in GL_2(\\mathbb{Z})$!",
+                "fr": "Ici $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, donc $A \\in GL_2(\\mathbb{Z})$ !",
+                "it": "Qui $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, quindi $A^{-1} = \\begin{pmatrix} 1 & -2 \\\\ 0 & 1 \\end{pmatrix}$ appartiene eccome a $GL_2(\\mathbb{Z})$!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_subspace",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_def_vs",
+      "chapterRef": "Ch. 2a",
+      "theoremTitle": {
+        "de": "Untervektorraum-Kriterium",
+        "en": "Subspace Criterion",
+        "fr": "Critère de sous-espace vectoriel",
+        "it": "Criterio di sottospazio vettoriale"
+      },
+      "theoremStatement": {
+        "de": "Eine Teilmenge $U \\subseteq V$ ist genau dann ein Untervektorraum, wenn $0 \\in U$, $U + U \\subseteq U$ und $K \\cdot U \\subseteq U$.",
+        "en": "A subset $U \\subseteq V$ is a subspace if and only if $0 \\in U$, $U + U \\subseteq U$, and $K \\cdot U \\subseteq U$.",
+        "fr": "Une partie $U \\subseteq V$ est un sous-espace vectoriel si et seulement si $0 \\in U$, $U + U \\subseteq U$ et $K \\cdot U \\subseteq U$.",
+        "it": "Un sottoinsieme $U \\subseteq V$ è un sottospazio vettoriale se e solo se $0 \\in U$, $U + U \\subseteq U$ e $K \\cdot U \\subseteq U$."
+      },
+      "hypotheses": [
+        {
+          "id": "add_closed",
+          "hypothesisLabel": {
+            "de": "Abgeschlossenheit unter Addition",
+            "en": "Closure under addition",
+            "fr": "Stabilité par addition",
+            "it": "Chiusura rispetto all'addizione"
+          },
+          "prompt": {
+            "de": "Welche Teilmenge $U \\subseteq \\mathbb{R}^2$ enthält $0$ und ist unter Skalarmultiplikation abgeschlossen, aber KEIN Unterraum?",
+            "en": "Which subset $U \\subseteq \\mathbb{R}^2$ contains $0$ and is closed under scalar multiplication, yet is NOT a subspace?",
+            "fr": "Quelle partie $U \\subseteq \\mathbb{R}^2$ contient $0$ et est stable par multiplication scalaire, sans être un sous-espace ?",
+            "it": "Quale sottoinsieme $U \\subseteq \\mathbb{R}^2$ contiene $0$ ed è chiuso rispetto alla moltiplicazione scalare, ma NON è un sottospazio?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ (Vereinigung der beiden Koordinatenachsen)",
+                "en": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ (union of the two coordinate axes)",
+                "fr": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ (réunion des deux axes de coordonnées)",
+                "it": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ (unione dei due assi coordinati)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $(1, 0) \\in U$ und $(0, 1) \\in U$, aber $(1, 0) + (0, 1) = (1, 1) \\notin U$.",
+                "en": "Correct! $(1, 0) \\in U$ and $(0, 1) \\in U$, yet $(1, 0) + (0, 1) = (1, 1) \\notin U$.",
+                "fr": "Exact ! $(1, 0) \\in U$ et $(0, 1) \\in U$, mais $(1, 0) + (0, 1) = (1, 1) \\notin U$.",
+                "it": "Esatto! $(1, 0) \\in U$ e $(0, 1) \\in U$, ma $(1, 0) + (0, 1) = (1, 1) \\notin U$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$U = \\{(x, y) \\in \\mathbb{R}^2 : x + 2y = 0\\}$",
+                "en": "$U = \\{(x, y) \\in \\mathbb{R}^2 : x + 2y = 0\\}$",
+                "fr": "$U = \\{(x, y) \\in \\mathbb{R}^2 : x + 2y = 0\\}$",
+                "it": "$U = \\{(x, y) \\in \\mathbb{R}^2 : x + 2y = 0\\}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Das ist der Kern einer linearen Abbildung, also ein echter 1-dimensionaler Unterraum.",
+                "en": "This is the kernel of a linear map, hence a genuine 1-dimensional subspace.",
+                "fr": "C'est le noyau d'une application linéaire, donc un véritable sous-espace de dimension 1.",
+                "it": "Questo è il nucleo di un'applicazione lineare, dunque un autentico sottospazio di dimensione 1."
+              }
+            }
+          ]
+        },
+        {
+          "id": "scalar_closed",
+          "hypothesisLabel": {
+            "de": "Abgeschlossenheit unter Skalarmultiplikation",
+            "en": "Closure under scalar multiplication",
+            "fr": "Stabilité par multiplication scalaire",
+            "it": "Chiusura rispetto alla moltiplicazione scalare"
+          },
+          "prompt": {
+            "de": "Welche Teilmenge von $\\mathbb{R}^2$ enthält $0$ und ist unter Addition abgeschlossen, aber KEIN $\\mathbb{R}$-Untervektorraum?",
+            "en": "Which subset of $\\mathbb{R}^2$ contains $0$ and is closed under addition, yet is NOT an $\\mathbb{R}$-subspace?",
+            "fr": "Quelle partie de $\\mathbb{R}^2$ contient $0$ et est stable par addition, sans être un $\\mathbb{R}$-sous-espace vectoriel ?",
+            "it": "Quale sottoinsieme di $\\mathbb{R}^2$ contiene $0$ ed è chiuso rispetto all'addizione, ma NON è un $\\mathbb{R}$-sottospazio vettoriale?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$U = \\mathbb{Z}^2$ (oder der erste Quadrant $\\mathbb{R}_{\\ge 0}^2$)",
+                "en": "$U = \\mathbb{Z}^2$ (or the first quadrant $\\mathbb{R}_{\\ge 0}^2$)",
+                "fr": "$U = \\mathbb{Z}^2$ (ou le premier quadrant $\\mathbb{R}_{\\ge 0}^2$)",
+                "it": "$U = \\mathbb{Z}^2$ (oppure il primo quadrante $\\mathbb{R}_{\\ge 0}^2$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $(1, 0) \\in \\mathbb{Z}^2$, aber $\\frac{1}{2}(1, 0) \\notin \\mathbb{Z}^2$ (und im ersten Quadranten scheitert $(-1)\\cdot (1, 0)$).",
+                "en": "Correct! $(1, 0) \\in \\mathbb{Z}^2$, yet $\\frac{1}{2}(1, 0) \\notin \\mathbb{Z}^2$ (and in the first quadrant, $(-1)\\cdot (1, 0)$ fails).",
+                "fr": "Exact ! $(1, 0) \\in \\mathbb{Z}^2$, mais $\\frac{1}{2}(1, 0) \\notin \\mathbb{Z}^2$ (et dans le premier quadrant, $(-1)\\cdot (1, 0)$ échoue).",
+                "it": "Esatto! $(1, 0) \\in \\mathbb{Z}^2$, ma $\\frac{1}{2}(1, 0) \\notin \\mathbb{Z}^2$ (e nel primo quadrante fallisce $(-1)\\cdot (1, 0)$)."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$U = \\{(0, 0)\\}$",
+                "en": "$U = \\{(0, 0)\\}$",
+                "fr": "$U = \\{(0, 0)\\}$",
+                "it": "$U = \\{(0, 0)\\}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Der Nullraum $\\{0\\}$ ist stets ein gültiger Untervektorraum.",
+                "en": "The zero space $\\{0\\}$ is always a valid subspace.",
+                "fr": "L'espace nul $\\{0\\}$ est toujours un sous-espace vectoriel valide.",
+                "it": "Lo spazio nullo $\\{0\\}$ è sempre un sottospazio vettoriale valido."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_rank_nullity",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_bij_crit",
+      "chapterRef": "Ch. 2b",
+      "theoremTitle": {
+        "de": "Bijektivitäts-Äquivalenz bei $\\dim V = \\dim W$",
+        "en": "Bijectivity Equivalence when $\\dim V = \\dim W$",
+        "fr": "Équivalence de bijectivité lorsque $\\dim V = \\dim W$",
+        "it": "Equivalenza di biiettività per $\\dim V = \\dim W$"
+      },
+      "theoremStatement": {
+        "de": "Für eine lineare Abbildung $f : V \\to W$ zwischen endlichdimensionalen Vektorräumen mit $\\dim V = \\dim W < \\infty$ gilt: $f$ injektiv $\\iff f$ surjektiv $\\iff f$ bijektiv.",
+        "en": "For a linear map $f : V \\to W$ between finite-dimensional vector spaces with $\\dim V = \\dim W < \\infty$: $f$ injective $\\iff f$ surjective $\\iff f$ bijective.",
+        "fr": "Pour une application linéaire $f : V \\to W$ entre espaces de dimension finie avec $\\dim V = \\dim W < \\infty$ : $f$ injective $\\iff f$ surjective $\\iff f$ bijective.",
+        "it": "Per un'applicazione lineare $f : V \\to W$ tra spazi vettoriali di dimensione finita con $\\dim V = \\dim W < \\infty$ vale: $f$ iniettiva $\\iff f$ suriettiva $\\iff f$ biiettiva."
+      },
+      "hypotheses": [
+        {
+          "id": "finite_dim",
+          "hypothesisLabel": {
+            "de": "Endlichdimensional ($\\dim V < \\infty$)",
+            "en": "Finite-dimensional ($\\dim V < \\infty$)",
+            "fr": "Dimension finie ($\\dim V < \\infty$)",
+            "it": "Dimensione finita ($\\dim V < \\infty$)"
+          },
+          "prompt": {
+            "de": "Im unendlichdimensionalen Polynomraum $K[T]$: Welcher Endomorphismus ist injektiv, aber NICHT surjektiv?",
+            "en": "In the infinite-dimensional polynomial space $K[T]$: which endomorphism is injective yet NOT surjective?",
+            "fr": "Dans l'espace de dimension infinie $K[T]$ : quel endomorphisme est injectif mais NON surjectif ?",
+            "it": "Nello spazio dei polinomi di dimensione infinita $K[T]$: quale endomorfismo è iniettivo ma NON suriettivo?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Multiplikation mit $T$: $f(p) = T \\cdot p$",
+                "en": "Multiplication by $T$: $f(p) = T \\cdot p$",
+                "fr": "Multiplication par $T$ : $f(p) = T \\cdot p$",
+                "it": "Moltiplicazione per $T$: $f(p) = T \\cdot p$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\ker(f) = \\{0\\}$ (injektiv), aber das konstante Polynom $1$ liegt nicht in $\\operatorname{im}(f)$.",
+                "en": "Correct! $\\ker(f) = \\{0\\}$ (injective), yet the constant polynomial $1$ does not lie in $\\operatorname{im}(f)$.",
+                "fr": "Exact ! $\\ker(f) = \\{0\\}$ (injectif), mais le polynôme constant $1$ n'appartient pas à $\\operatorname{im}(f)$.",
+                "it": "Esatto! $\\ker(f) = \\{0\\}$ (iniettivo), ma il polinomio costante $1$ non appartiene a $\\operatorname{im}(f)$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "Identität $\\operatorname{id}_{K[T]}$",
+                "en": "Identity $\\operatorname{id}_{K[T]}$",
+                "fr": "Identité $\\operatorname{id}_{K[T]}$",
+                "it": "Identità $\\operatorname{id}_{K[T]}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Die Identität ist immer bijektiv.",
+                "en": "The identity is always bijective.",
+                "fr": "L'identité est toujours bijective.",
+                "it": "L'identità è sempre biiettiva."
+              }
+            }
+          ]
+        },
+        {
+          "id": "equal_dim",
+          "hypothesisLabel": {
+            "de": "$\\dim V = \\dim W$",
+            "en": "$\\dim V = \\dim W$",
+            "fr": "$\\dim V = \\dim W$",
+            "it": "$\\dim V = \\dim W$"
+          },
+          "prompt": {
+            "de": "Ohne gleiche Dimension: Welche lineare Abbildung zwischen endlichdimensionalen Räumen ist injektiv, aber nicht surjektiv?",
+            "en": "Without equal dimension: which linear map between finite-dimensional spaces is injective but not surjective?",
+            "fr": "Sans égalité des dimensions : quelle application linéaire en dimension finie est injective mais non surjective ?",
+            "it": "Senza uguaglianza delle dimensioni: quale applicazione lineare tra spazi di dimensione finita è iniettiva ma non suriettiva?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^3,\\; (x, y) \\mapsto (x, y, 0)$",
+                "en": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^3,\\; (x, y) \\mapsto (x, y, 0)$",
+                "fr": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^3,\\; (x, y) \\mapsto (x, y, 0)$",
+                "it": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^3,\\; (x, y) \\mapsto (x, y, 0)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\ker(f) = \\{0\\}$, aber $\\dim \\operatorname{im}(f) = 2 < 3 = \\dim \\mathbb{R}^3$.",
+                "en": "Correct! $\\ker(f) = \\{0\\}$, yet $\\dim \\operatorname{im}(f) = 2 < 3 = \\dim \\mathbb{R}^3$.",
+                "fr": "Exact ! $\\ker(f) = \\{0\\}$, mais $\\dim \\operatorname{im}(f) = 2 < 3 = \\dim \\mathbb{R}^3$.",
+                "it": "Esatto! $\\ker(f) = \\{0\\}$, ma $\\dim \\operatorname{im}(f) = 2 < 3 = \\dim \\mathbb{R}^3$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^2,\\; (x, y) \\mapsto (x + y, x - y)$",
+                "en": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^2,\\; (x, y) \\mapsto (x + y, x - y)$",
+                "fr": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^2,\\; (x, y) \\mapsto (x + y, x - y)$",
+                "it": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^2,\\; (x, y) \\mapsto (x + y, x - y)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $\\dim V = \\dim W = 2$ und $\\det = -2 \\ne 0$, also bijektiv.",
+                "en": "Here $\\dim V = \\dim W = 2$ and $\\det = -2 \\ne 0$, so it is bijective.",
+                "fr": "Ici $\\dim V = \\dim W = 2$ et $\\det = -2 \\ne 0$, donc elle est bijective.",
+                "it": "Qui $\\dim V = \\dim W = 2$ e $\\det = -2 \\ne 0$, quindi è biiettiva."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_det_mult",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_det_mult",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Multiplikativität vs. Additivität der Determinante",
+        "en": "Multiplicativity vs. Additivity of the Determinant",
+        "fr": "Multiplicativité vs. additivité du déterminant",
+        "it": "Moltiplicatività vs. additività del determinante"
+      },
+      "theoremStatement": {
+        "de": "Für $A, B \\in \\mathrm{M}_n(K)$ gilt $\\det(AB) = \\det(A)\\det(B)$ — aber im Allgemeinen NICHT $\\det(A + B) = \\det(A) + \\det(B)$ und NICHT $\\det(\\lambda A) = \\lambda \\det(A)$.",
+        "en": "For $A, B \\in \\mathrm{M}_n(K)$ we have $\\det(AB) = \\det(A)\\det(B)$ — but in general NOT $\\det(A + B) = \\det(A) + \\det(B)$ and NOT $\\det(\\lambda A) = \\lambda \\det(A)$.",
+        "fr": "Pour $A, B \\in \\mathrm{M}_n(K)$ on a $\\det(AB) = \\det(A)\\det(B)$ — mais en général PAS $\\det(A + B) = \\det(A) + \\det(B)$ ni $\\det(\\lambda A) = \\lambda \\det(A)$.",
+        "it": "Per $A, B \\in \\mathrm{M}_n(K)$ vale $\\det(AB) = \\det(A)\\det(B)$ — ma in generale NON vale $\\det(A + B) = \\det(A) + \\det(B)$ né $\\det(\\lambda A) = \\lambda \\det(A)$."
+      },
+      "hypotheses": [
+        {
+          "id": "det_add",
+          "hypothesisLabel": {
+            "de": "Fehlschluss: $\\det(A + B) = \\det(A) + \\det(B)$",
+            "en": "Fallacy: $\\det(A + B) = \\det(A) + \\det(B)$",
+            "fr": "Erreur : $\\det(A + B) = \\det(A) + \\det(B)$",
+            "it": "Fallacia: $\\det(A + B) = \\det(A) + \\det(B)$"
+          },
+          "prompt": {
+            "de": "Welches Paar in $\\mathrm{M}_2(\\mathbb{R})$ widerlegt $\\det(A + B) = \\det(A) + \\det(B)$ sofort?",
+            "en": "Which pair in $\\mathrm{M}_2(\\mathbb{R})$ immediately disproves $\\det(A + B) = \\det(A) + \\det(B)$?",
+            "fr": "Quelle paire dans $\\mathrm{M}_2(\\mathbb{R})$ réfute immédiatement $\\det(A + B) = \\det(A) + \\det(B)$ ?",
+            "it": "Quale coppia in $\\mathrm{M}_2(\\mathbb{R})$ confuta immediatamente $\\det(A + B) = \\det(A) + \\det(B)$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = E_2,\\; B = -E_2$ (hier $\\det(A+B) = 0 \\ne 1 + 1 = 2$)",
+                "en": "$A = E_2,\\; B = -E_2$ (here $\\det(A+B) = 0 \\ne 1 + 1 = 2$)",
+                "fr": "$A = E_2,\\; B = -E_2$ (ici $\\det(A+B) = 0 \\ne 1 + 1 = 2$)",
+                "it": "$A = E_2,\\; B = -E_2$ (qui $\\det(A+B) = 0 \\ne 1 + 1 = 2$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\det(E_2) = 1$ und $\\det(-E_2) = (-1)^2 = 1$, aber $\\det(E_2 - E_2) = \\det(0) = 0 \\ne 2$.",
+                "en": "Correct! $\\det(E_2) = 1$ and $\\det(-E_2) = (-1)^2 = 1$, yet $\\det(E_2 - E_2) = \\det(0) = 0 \\ne 2$.",
+                "fr": "Exact ! $\\det(E_2) = 1$ et $\\det(-E_2) = (-1)^2 = 1$, mais $\\det(E_2 - E_2) = \\det(0) = 0 \\ne 2$.",
+                "it": "Esatto! $\\det(E_2) = 1$ e $\\det(-E_2) = (-1)^2 = 1$, ma $\\det(E_2 - E_2) = \\det(0) = 0 \\ne 2$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = E_2,\\; B = 0$",
+                "en": "$A = E_2,\\; B = 0$",
+                "fr": "$A = E_2,\\; B = 0$",
+                "it": "$A = E_2,\\; B = 0$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Mit $B = 0$ stimmt die Gleichung zufällig ($1 = 1 + 0$).",
+                "en": "With $B = 0$ the equation holds by coincidence ($1 = 1 + 0$).",
+                "fr": "Avec $B = 0$ l'égalité est vraie par hasard ($1 = 1 + 0$).",
+                "it": "Con $B = 0$ l'uguaglianza vale per caso ($1 = 1 + 0$)."
+              }
+            }
+          ]
+        },
+        {
+          "id": "det_scalar",
+          "hypothesisLabel": {
+            "de": "Fehlschluss: $\\det(\\lambda A) = \\lambda \\det(A)$",
+            "en": "Fallacy: $\\det(\\lambda A) = \\lambda \\det(A)$",
+            "fr": "Erreur : $\\det(\\lambda A) = \\lambda \\det(A)$",
+            "it": "Fallacia: $\\det(\\lambda A) = \\lambda \\det(A)$"
+          },
+          "prompt": {
+            "de": "Für $n = 3$ und $\\lambda = 2$: Wie lautet $\\det(2 E_3)$ tatsächlich?",
+            "en": "For $n = 3$ and $\\lambda = 2$: what is $\\det(2 E_3)$ actually equal to?",
+            "fr": "Pour $n = 3$ et $\\lambda = 2$ : que vaut réellement $\\det(2 E_3)$ ?",
+            "it": "Per $n = 3$ e $\\lambda = 2$: quanto vale effettivamente $\\det(2 E_3)$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\det(2 E_3) = 2^3 = 8 \\ne 2$",
+                "en": "$\\det(2 E_3) = 2^3 = 8 \\ne 2$",
+                "fr": "$\\det(2 E_3) = 2^3 = 8 \\ne 2$",
+                "it": "$\\det(2 E_3) = 2^3 = 8 \\ne 2$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Da $\\det$ multilinear in allen $n$ Zeilen/Spalten ist, gilt $\\det(\\lambda A) = \\lambda^n \\det(A)$.",
+                "en": "Correct! Since $\\det$ is multilinear in all $n$ rows/columns, $\\det(\\lambda A) = \\lambda^n \\det(A)$.",
+                "fr": "Exact ! Comme $\\det$ est multilinéaire en les $n$ lignes/colonnes, on a $\\det(\\lambda A) = \\lambda^n \\det(A)$.",
+                "it": "Esatto! Poiché $\\det$ è multilineare in tutte le $n$ righe/colonne, vale $\\det(\\lambda A) = \\lambda^n \\det(A)$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\det(2 E_3) = 6$",
+                "en": "$\\det(2 E_3) = 6$",
+                "fr": "$\\det(2 E_3) = 6$",
+                "it": "$\\det(2 E_3) = 6$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Es wird multipliziert ($2 \\cdot 2 \\cdot 2 = 8$), nicht addiert ($2+2+2$).",
+                "en": "We multiply ($2 \\cdot 2 \\cdot 2 = 8$), not add ($2+2+2$).",
+                "fr": "On multiplie ($2 \\cdot 2 \\cdot 2 = 8$), on n'additionne pas ($2+2+2$).",
+                "it": "Si moltiplica ($2 \\cdot 2 \\cdot 2 = 8$), non si somma ($2+2+2$)."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_eigen_geom",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_4_3",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Existenz von Eigenwerten & Trigonalisierbarkeit",
+        "en": "Existence of Eigenvalues & Triangularizability",
+        "fr": "Existence de valeurs propres & trigonalisabilité",
+        "it": "Esistenza di autovalori & triangolarizzabilità"
+      },
+      "theoremStatement": {
+        "de": "Über einem algebraisch abgeschlossenen Körper (wie $\\mathbb{C}$) zerfällt $P_A(T)$ vollständig in Linearfaktoren, daher besitzt jedes $A \\in \\mathrm{M}_n(\\mathbb{C})$ mindestens einen Eigenwert und ist trigonalisierbar.",
+        "en": "Over an algebraically closed field (like $\\mathbb{C}$), $P_A(T)$ splits completely into linear factors, so every $A \\in \\mathrm{M}_n(\\mathbb{C})$ has at least one eigenvalue and is triangularizable.",
+        "fr": "Sur un corps algébriquement clos (comme $\\mathbb{C}$), $P_A(T)$ est scindé en facteurs linéaires, donc toute matrice $A \\in \\mathrm{M}_n(\\mathbb{C})$ possède au moins une valeur propre et est trigonalisable.",
+        "it": "Su un campo algebricamente chiuso (come $\\mathbb{C}$), $P_A(T)$ si spezza completamente in fattori lineari, quindi ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$ possiede almeno un autovalore ed è triangolarizzabile."
+      },
+      "hypotheses": [
+        {
+          "id": "alg_closed",
+          "hypothesisLabel": {
+            "de": "Algebraisch abgeschlossener Körper ($\\mathbb{C}$ statt $\\mathbb{R}$)",
+            "en": "Algebraically closed field ($\\mathbb{C}$ instead of $\\mathbb{R}$)",
+            "fr": "Corps algébriquement clos ($\\mathbb{C}$ au lieu de $\\mathbb{R}$)",
+            "it": "Campo algebricamente chiuso ($\\mathbb{C}$ invece di $\\mathbb{R}$)"
+          },
+          "prompt": {
+            "de": "Welche Matrix in $\\mathrm{M}_2(\\mathbb{R})$ hat KEINEN reellen Eigenwert?",
+            "en": "Which matrix in $\\mathrm{M}_2(\\mathbb{R})$ has NO real eigenvalue?",
+            "fr": "Quelle matrice dans $\\mathrm{M}_2(\\mathbb{R})$ n'a AUCUNE valeur propre réelle ?",
+            "it": "Quale matrice in $\\mathrm{M}_2(\\mathbb{R})$ NON ha alcun autovalore reale?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($90^\\circ$-Drehung, $P_A(T) = T^2 + 1$)",
+                "en": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($90^\\circ$ rotation, $P_A(T) = T^2 + 1$)",
+                "fr": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ (rotation de $90^\\circ$, $P_A(T) = T^2 + 1$)",
+                "it": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ (rotazione di $90^\\circ$, $P_A(T) = T^2 + 1$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $T^2 + 1$ hat keine reellen Nullstellen, nur die komplexen Eigenwerte $\\pm i$.",
+                "en": "Correct! $T^2 + 1$ has no real roots, only the complex eigenvalues $\\pm i$.",
+                "fr": "Exact ! $T^2 + 1$ n'a aucune racine réelle, seulement les valeurs propres complexes $\\pm i$.",
+                "it": "Esatto! $T^2 + 1$ non ha radici reali, ma solo gli autovalori complessi $\\pm i$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Das ist eine Spiegelung mit $P_A(T) = T^2 - 1$ und reellen Eigenwerten $\\pm 1$.",
+                "en": "This is a reflection with $P_A(T) = T^2 - 1$ and real eigenvalues $\\pm 1$.",
+                "fr": "C'est une réflexion avec $P_A(T) = T^2 - 1$ et des valeurs propres réelles $\\pm 1$.",
+                "it": "È una riflessione con $P_A(T) = T^2 - 1$ e autovalori reali $\\pm 1$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "distinct_ev",
+          "hypothesisLabel": {
+            "de": "Trigonalisierbar $\\not\\Rightarrow$ Diagonalisierbar",
+            "en": "Triangularizable $\\not\\Rightarrow$ Diagonalizable",
+            "fr": "Trigonalisable $\\not\\Rightarrow$ Diagonalisable",
+            "it": "Triangolarizzabile $\\not\\Rightarrow$ Diagonalizzabile"
+          },
+          "prompt": {
+            "de": "Welche Matrix über $\\mathbb{C}$ ist bereits obere Dreiecksmatrix (also trigonalisierbar), aber NICHT diagonalisierbar?",
+            "en": "Which matrix over $\\mathbb{C}$ is already upper triangular (hence triangularizable), yet NOT diagonalizable?",
+            "fr": "Quelle matrice sur $\\mathbb{C}$ est déjà triangulaire supérieure (donc trigonalisable), mais NON diagonalisable ?",
+            "it": "Quale matrice su $\\mathbb{C}$ è già triangolare superiore (quindi triangolarizzabile), ma NON diagonalizzabile?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\lambda = 2$ hat algebraische Vielfachheit $2$, aber $\\dim \\ker(A - 2 E_2) = 1 < 2$.",
+                "en": "Correct! $\\lambda = 2$ has algebraic multiplicity $2$, yet $\\dim \\ker(A - 2 E_2) = 1 < 2$.",
+                "fr": "Exact ! $\\lambda = 2$ a une multiplicité algébrique de $2$, mais $\\dim \\ker(A - 2 E_2) = 1 < 2$.",
+                "it": "Esatto! $\\lambda = 2$ ha molteplicità algebrica $2$, ma $\\dim \\ker(A - 2 E_2) = 1 < 2$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Zwei verschiedene Eigenwerte $2 \\ne 3$ erzwingen sofort Diagonalisierbarkeit!",
+                "en": "Two distinct eigenvalues $2 \\ne 3$ immediately force diagonalizability!",
+                "fr": "Deux valeurs propres distinctes $2 \\ne 3$ entraînent immédiatement la diagonalisabilité !",
+                "it": "Due autovalori distinti $2 \\ne 3$ implicano immediatamente la diagonalizzabilità!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_ring_domain",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_1_14",
+      "chapterRef": "Ch. 1",
+      "theoremTitle": {
+        "de": "Restklassenkörper $\\mathbb{Z}/p\\mathbb{Z}$ & $K[T]/(f)$",
+        "en": "Residue Fields $\\mathbb{Z}/p\\mathbb{Z}$ & $K[T]/(f)$",
+        "fr": "Corps quotients $\\mathbb{Z}/p\\mathbb{Z}$ & $K[T]/(f)$",
+        "it": "Campi quoziente $\\mathbb{Z}/p\\mathbb{Z}$ e $K[T]/(f)$"
+      },
+      "theoremStatement": {
+        "de": "$\\mathbb{Z}/n\\mathbb{Z}$ ist genau dann ein Körper, wenn $n$ prim ist; $K[T]/(f)$ ist genau dann ein Körper, wenn $f$ irreduzibel über $K$ ist.",
+        "en": "$\\mathbb{Z}/n\\mathbb{Z}$ is a field iff $n$ is prime; $K[T]/(f)$ is a field iff $f$ is irreducible over $K$.",
+        "fr": "$\\mathbb{Z}/n\\mathbb{Z}$ est un corps ssi $n$ est premier ; $K[T]/(f)$ est un corps ssi $f$ est irréductible sur $K$.",
+        "it": "$\\mathbb{Z}/n\\mathbb{Z}$ è un campo sse $n$ è primo; $K[T]/(f)$ è un campo sse $f$ è irriducibile su $K$."
+      },
+      "hypotheses": [
+        {
+          "id": "prime_n",
+          "hypothesisLabel": {
+            "de": "$n$ prim",
+            "en": "$n$ prime",
+            "fr": "$n$ premier",
+            "it": "$n$ primo"
+          },
+          "prompt": {
+            "de": "Lassen wir die Primzahl-Bedingung für $n$ weg: Welcher Restklassenring besitzt Nullteiler und ist KEIN Körper?",
+            "en": "Drop primality of $n$: which residue ring has zero divisors and is NOT a field?",
+            "fr": "Sans primalité de $n$ : quel anneau quotient a des diviseurs de zéro et n’est PAS un corps ?",
+            "it": "Senza primalità di $n$: quale anello quoziente ha divisori dello zero e NON è un campo?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\mathbb{Z}/6\\mathbb{Z}$ (mit $\\bar{2} \\cdot \\bar{3} = \\bar{0}$)",
+                "en": "$\\mathbb{Z}/6\\mathbb{Z}$ (with $\\bar{2} \\cdot \\bar{3} = \\bar{0}$)",
+                "fr": "$\\mathbb{Z}/6\\mathbb{Z}$ (avec $\\bar{2} \\cdot \\bar{3} = \\bar{0}$)",
+                "it": "$\\mathbb{Z}/6\\mathbb{Z}$ (con $\\bar{2} \\cdot \\bar{3} = \\bar{0}$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\bar{2} \\ne \\bar{0}$ und $\\bar{3} \\ne \\bar{0}$, aber $\\bar{2} \\cdot \\bar{3} = \\bar{0}$, also ist $\\bar{2}$ nicht invertierbar.",
+                "en": "Correct! $\\bar{2} \\ne \\bar{0}$ and $\\bar{3} \\ne \\bar{0}$, yet $\\bar{2} \\cdot \\bar{3} = \\bar{0}$, so $\\bar{2}$ has no inverse.",
+                "fr": "Exact ! $\\bar{2} \\ne \\bar{0}$ et $\\bar{3} \\ne \\bar{0}$, mais $\\bar{2} \\cdot \\bar{3} = \\bar{0}$, donc $\\bar{2}$ n’est pas inversible.",
+                "it": "Esatto! $\\bar{2} \\ne \\bar{0}$ e $\\bar{3} \\ne \\bar{0}$, ma $\\bar{2} \\cdot \\bar{3} = \\bar{0}$, quindi $\\bar{2}$ non è invertibile."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\mathbb{Z}/7\\mathbb{Z}$",
+                "en": "$\\mathbb{Z}/7\\mathbb{Z}$",
+                "fr": "$\\mathbb{Z}/7\\mathbb{Z}$",
+                "it": "$\\mathbb{Z}/7\\mathbb{Z}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$7$ ist prim, daher ist $\\mathbb{Z}/7\\mathbb{Z} = \\mathbb{F}_7$ ein Körper.",
+                "en": "$7$ is prime, so $\\mathbb{Z}/7\\mathbb{Z} = \\mathbb{F}_7$ is a field.",
+                "fr": "$7$ est premier, donc $\\mathbb{Z}/7\\mathbb{Z} = \\mathbb{F}_7$ est un corps.",
+                "it": "$7$ è primo, quindi $\\mathbb{Z}/7\\mathbb{Z} = \\mathbb{F}_7$ è un campo."
+              }
+            }
+          ]
+        },
+        {
+          "id": "irred_f",
+          "hypothesisLabel": {
+            "de": "$f$ irreduzibel über $K$",
+            "en": "$f$ irreducible over $K$",
+            "fr": "$f$ irréductible sur $K$",
+            "it": "$f$ irriducibile su $K$"
+          },
+          "prompt": {
+            "de": "Ohne Irreduzibilität von $f \\in \\mathbb{R}[T]$: Welcher Quotientenring ist KEIN Körper?",
+            "en": "Without irreducibility of $f \\in \\mathbb{R}[T]$: which quotient ring is NOT a field?",
+            "fr": "Sans irréductibilité de $f \\in \\mathbb{R}[T]$ : quel anneau quotient n’est PAS un corps ?",
+            "it": "Senza irriducibilità di $f \\in \\mathbb{R}[T]$: quale anello quoziente NON è un campo?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$\\mathbb{R}[T]/(T^2 - 1)$ wegen $(T - 1)(T + 1) = 0$",
+                "en": "$\\mathbb{R}[T]/(T^2 - 1)$ since $(T - 1)(T + 1) = 0$",
+                "fr": "$\\mathbb{R}[T]/(T^2 - 1)$ car $(T - 1)(T + 1) = 0$",
+                "it": "$\\mathbb{R}[T]/(T^2 - 1)$ poiché $(T - 1)(T + 1) = 0$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $T^2 - 1 = (T - 1)(T + 1)$ zerfällt über $\\mathbb{R}$ und erzeugt Nullteiler im Quotienten.",
+                "en": "Correct! $T^2 - 1 = (T - 1)(T + 1)$ factors over $\\mathbb{R}$, creating zero divisors in the quotient.",
+                "fr": "Exact ! $T^2 - 1 = (T - 1)(T + 1)$ se factorise sur $\\mathbb{R}$ et crée des diviseurs de zéro.",
+                "it": "Esatto! $T^2 - 1 = (T - 1)(T + 1)$ si fattorizza su $\\mathbb{R}$ e genera divisori dello zero."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\mathbb{R}[T]/(T^2 + 1)$",
+                "en": "$\\mathbb{R}[T]/(T^2 + 1)$",
+                "fr": "$\\mathbb{R}[T]/(T^2 + 1)$",
+                "it": "$\\mathbb{R}[T]/(T^2 + 1)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$T^2 + 1$ ist irreduzibel über $\\mathbb{R}$, und $\\mathbb{R}[T]/(T^2 + 1) \\cong \\mathbb{C}$ ist ein Körper.",
+                "en": "$T^2 + 1$ is irreducible over $\\mathbb{R}$, and $\\mathbb{R}[T]/(T^2 + 1) \\cong \\mathbb{C}$ is a field.",
+                "fr": "$T^2 + 1$ est irréductible sur $\\mathbb{R}$ et $\\mathbb{R}[T]/(T^2 + 1) \\cong \\mathbb{C}$ est un corps.",
+                "it": "$T^2 + 1$ è irriducibile su $\\mathbb{R}$ e $\\mathbb{R}[T]/(T^2 + 1) \\cong \\mathbb{C}$ è un campo."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_bezout_ufd",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_euclid_ggt",
+      "chapterRef": "Ch. 1",
+      "theoremTitle": {
+        "de": "Lemma von Euklid & Eindeutige Primfaktorzerlegung",
+        "en": "Euclid’s Lemma & Unique Prime Factorization",
+        "fr": "Lemme d’Euclide & factorisation unique",
+        "it": "Lemma di Euclide e fattorizzazione unica"
+      },
+      "theoremStatement": {
+        "de": "Gilt $\\gcd(a, b) = 1$ und $a \\mid bc$ in $\\mathbb{Z}$, so folgt $a \\mid c$. Jede Zahl $n \\ne 0$ zerfällt bis auf Reihenfolge und Einheiten eindeutig in Primfaktoren.",
+        "en": "If $\\gcd(a, b) = 1$ and $a \\mid bc$ in $\\mathbb{Z}$, then $a \\mid c$. Every $n \\ne 0$ factors uniquely into primes up to order and units.",
+        "fr": "Si $\\gcd(a, b) = 1$ et $a \\mid bc$ dans $\\mathbb{Z}$, alors $a \\mid c$. Tout $n \\ne 0$ se décompose de manière unique à l’ordre et aux unités près.",
+        "it": "Se $\\gcd(a, b) = 1$ e $a \\mid bc$ in $\\mathbb{Z}$, allora $a \\mid c$. Ogni $n \\ne 0$ si fattorizza in modo unico a meno di ordine e unità."
+      },
+      "hypotheses": [
+        {
+          "id": "coprime",
+          "hypothesisLabel": {
+            "de": "Teilerfremdheit $\\gcd(a, b) = 1$",
+            "en": "Coprimality $\\gcd(a, b) = 1$",
+            "fr": "Premiers entre eux $\\gcd(a, b) = 1$",
+            "it": "Coprimalità $\\gcd(a, b) = 1$"
+          },
+          "prompt": {
+            "de": "Ohne $\\gcd(a, b) = 1$: Welches Tripel $(a, b, c)$ erfüllt $a \\mid bc$, aber weder $a \\mid b$ noch $a \\mid c$?",
+            "en": "Without $\\gcd(a, b) = 1$: which triple $(a, b, c)$ satisfies $a \\mid bc$ while $a \\nmid b$ and $a \\nmid c$?",
+            "fr": "Sans $\\gcd(a, b) = 1$ : quel triplet $(a, b, c)$ vérifie $a \\mid bc$ sans que $a \\mid b$ ni $a \\mid c$ ?",
+            "it": "Senza $\\gcd(a, b) = 1$: quale terna $(a, b, c)$ soddisfa $a \\mid bc$ ma né $a \\mid b$ né $a \\mid c$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$a = 4,\\; b = 2,\\; c = 6$",
+                "en": "$a = 4,\\; b = 2,\\; c = 6$",
+                "fr": "$a = 4,\\; b = 2,\\; c = 6$",
+                "it": "$a = 4,\\; b = 2,\\; c = 6$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $4 \\mid 12 = 2 \\cdot 6$, aber $4 \\nmid 2$ und $4 \\nmid 6$, weil $\\gcd(4, 2) = 2 \\ne 1$.",
+                "en": "Correct! $4 \\mid 12 = 2 \\cdot 6$, yet $4 \\nmid 2$ and $4 \\nmid 6$ because $\\gcd(4, 2) = 2 \\ne 1$.",
+                "fr": "Exact ! $4 \\mid 12$, mais $4 \\nmid 2$ et $4 \\nmid 6$ car $\\gcd(4, 2) = 2 \\ne 1$.",
+                "it": "Esatto! $4 \\mid 12$, ma $4 \\nmid 2$ e $4 \\nmid 6$ perché $\\gcd(4, 2) = 2 \\ne 1$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$a = 5,\\; b = 2,\\; c = 10$",
+                "en": "$a = 5,\\; b = 2,\\; c = 10$",
+                "fr": "$a = 5,\\; b = 2,\\; c = 10$",
+                "it": "$a = 5,\\; b = 2,\\; c = 10$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $\\gcd(5, 2) = 1$ und tatsächlich $5 \\mid 10$.",
+                "en": "Here $\\gcd(5, 2) = 1$ and indeed $5 \\mid 10$.",
+                "fr": "Ici $\\gcd(5, 2) = 1$ et effectivement $5 \\mid 10$.",
+                "it": "Qui $\\gcd(5, 2) = 1$ e infatti $5 \\mid 10$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "units",
+          "hypothesisLabel": {
+            "de": "bis auf Einheiten $\\{\\pm 1\\}$",
+            "en": "up to units $\\{\\pm 1\\}$",
+            "fr": "aux unités $\\{\\pm 1\\}$ près",
+            "it": "a meno di unità $\\{\\pm 1\\}$"
+          },
+          "prompt": {
+            "de": "Warum gilt Eindeutigkeit in $\\mathbb{Z}$ nur bis auf Einheiten?",
+            "en": "Why is prime factorization in $\\mathbb{Z}$ unique only up to units?",
+            "fr": "Pourquoi la factorisation dans $\\mathbb{Z}$ n’est-elle unique qu’aux unités près ?",
+            "it": "Perché la fattorizzazione in $\\mathbb{Z}$ è unica solo a meno di unità?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$6 = 2 \\cdot 3 = (-2) \\cdot (-3)$ mit Einheit $-1 \\in \\mathbb{Z}^\\times$",
+                "en": "$6 = 2 \\cdot 3 = (-2) \\cdot (-3)$ via unit $-1 \\in \\mathbb{Z}^\\times$",
+                "fr": "$6 = 2 \\cdot 3 = (-2) \\cdot (-3)$ via l’unité $-1 \\in \\mathbb{Z}^\\times$",
+                "it": "$6 = 2 \\cdot 3 = (-2) \\cdot (-3)$ tramite l’unità $-1 \\in \\mathbb{Z}^\\times$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $-2$ und $-3$ sind zu $2$ bzw. $3$ assoziiert (Faktor $-1 \\in \\mathbb{Z}^\\times$).",
+                "en": "Correct! $-2$ and $-3$ are associates of $2$ and $3$ via the unit $-1 \\in \\mathbb{Z}^\\times$.",
+                "fr": "Exact ! $-2$ et $-3$ sont associés à $2$ et $3$ par l’unité $-1$.",
+                "it": "Esatto! $-2$ e $-3$ sono associati a $2$ e $3$ tramite l’unità $-1$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$6 = 1 \\cdot 6$",
+                "en": "$6 = 1 \\cdot 6$",
+                "fr": "$6 = 1 \\cdot 6$",
+                "it": "$6 = 1 \\cdot 6$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$1$ ist keine Primzahl und $6$ ist zusammengesetzt — das ist keine Primfaktorzerlegung.",
+                "en": "$1$ is not prime and $6$ is composite — that is not a prime factorization.",
+                "fr": "$1$ n’est pas premier et $6$ est composé — ce n’est pas une décomposition en facteurs premiers.",
+                "it": "$1$ non è primo e $6$ è composto — non è una fattorizzazione in primi."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_lin_map",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_2_1",
+      "chapterRef": "Ch. 2a",
+      "theoremTitle": {
+        "de": "Linearität einer Abbildung $f : V \\to W$",
+        "en": "Linearity of a Map $f : V \\to W$",
+        "fr": "Linéarité d’une application $f : V \\to W$",
+        "it": "Linearità di un’applicazione $f : V \\to W$"
+      },
+      "theoremStatement": {
+        "de": "Eine Abbildung $f : V \\to W$ ist linear, wenn sie sowohl additiv ($f(u+v) = f(u)+f(v)$) als auch homogen ($f(\\lambda v) = \\lambda f(v)$) ist; insbesondere gilt $f(0) = 0$.",
+        "en": "A map $f : V \\to W$ is linear iff it is both additive ($f(u+v) = f(u)+f(v)$) and homogeneous ($f(\\lambda v) = \\lambda f(v)$); in particular $f(0) = 0$.",
+        "fr": "Une application $f : V \\to W$ est linéaire ssi elle est additive ($f(u+v) = f(u)+f(v)$) et homogène ($f(\\lambda v) = \\lambda f(v)$) ; en particulier $f(0) = 0$.",
+        "it": "Un’applicazione $f : V \\to W$ è lineare sse è additiva ($f(u+v) = f(u)+f(v)$) e omogenea ($f(\\lambda v) = \\lambda f(v)$); in particolare $f(0) = 0$."
+      },
+      "hypotheses": [
+        {
+          "id": "additive",
+          "hypothesisLabel": {
+            "de": "Additivität $f(u+v) = f(u)+f(v)$",
+            "en": "Additivity $f(u+v) = f(u)+f(v)$",
+            "fr": "Additivité $f(u+v) = f(u)+f(v)$",
+            "it": "Additività $f(u+v) = f(u)+f(v)$"
+          },
+          "prompt": {
+            "de": "Homogenität allein reicht NICHT: Welche Abbildung $\\mathbb{R}^2 \\to \\mathbb{R}$ erfüllt $f(\\lambda v) = \\lambda f(v)$, ist aber nicht linear?",
+            "en": "Homogeneity alone is NOT enough: which map $\\mathbb{R}^2 \\to \\mathbb{R}$ satisfies $f(\\lambda v) = \\lambda f(v)$ yet is not linear?",
+            "fr": "L’homogénéité seule ne suffit PAS : quelle application $\\mathbb{R}^2 \\to \\mathbb{R}$ vérifie $f(\\lambda v) = \\lambda f(v)$ sans être linéaire ?",
+            "it": "L’omogeneità da sola NON basta: quale applicazione $\\mathbb{R}^2 \\to \\mathbb{R}$ soddisfa $f(\\lambda v) = \\lambda f(v)$ ma non è lineare?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x, y) = \\sqrt[3]{x^3 + y^3}$",
+                "en": "$f(x, y) = \\sqrt[3]{x^3 + y^3}$",
+                "fr": "$f(x, y) = \\sqrt[3]{x^3 + y^3}$",
+                "it": "$f(x, y) = \\sqrt[3]{x^3 + y^3}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $f(\\lambda x, \\lambda y) = \\lambda f(x, y)$ für alle $\\lambda \\in \\mathbb{R}$, aber $f(1, 0) + f(0, 1) = 2 \\ne \\sqrt[3]{2} = f(1, 1)$.",
+                "en": "Correct! $f(\\lambda x, \\lambda y) = \\lambda f(x, y)$ for all $\\lambda \\in \\mathbb{R}$, yet $f(1, 0) + f(0, 1) = 2 \\ne \\sqrt[3]{2} = f(1, 1)$.",
+                "fr": "Exact ! $f(\\lambda x, \\lambda y) = \\lambda f(x, y)$, mais $f(1,0) + f(0,1) = 2 \\ne \\sqrt[3]{2} = f(1,1)$.",
+                "it": "Esatto! $f(\\lambda x, \\lambda y) = \\lambda f(x, y)$, ma $f(1,0) + f(0,1) = 2 \\ne \\sqrt[3]{2} = f(1,1)$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x, y) = 2x - 5y$",
+                "en": "$f(x, y) = 2x - 5y$",
+                "fr": "$f(x, y) = 2x - 5y$",
+                "it": "$f(x, y) = 2x - 5y$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "$2x - 5y$ ist sowohl additiv als auch homogen, also linear.",
+                "en": "$2x - 5y$ is both additive and homogeneous, hence linear.",
+                "fr": "$2x - 5y$ est additive et homogène, donc linéaire.",
+                "it": "$2x - 5y$ è sia additiva sia omogenea, quindi lineare."
+              }
+            }
+          ]
+        },
+        {
+          "id": "zero_pres",
+          "hypothesisLabel": {
+            "de": "$f(0) = 0$ (nicht affin)",
+            "en": "$f(0) = 0$ (not affine)",
+            "fr": "$f(0) = 0$ (non affine)",
+            "it": "$f(0) = 0$ (non affine)"
+          },
+          "prompt": {
+            "de": "Welche Abbildung $\\mathbb{R} \\to \\mathbb{R}$ sieht wie eine Gerade aus, ist aber NICHT linear?",
+            "en": "Which map $\\mathbb{R} \\to \\mathbb{R}$ has a straight-line graph yet is NOT linear?",
+            "fr": "Quelle application $\\mathbb{R} \\to \\mathbb{R}$ a une droite pour graphe sans être linéaire ?",
+            "it": "Quale applicazione $\\mathbb{R} \\to \\mathbb{R}$ ha una retta come grafico ma NON è lineare?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(x) = x + 1$",
+                "en": "$f(x) = x + 1$",
+                "fr": "$f(x) = x + 1$",
+                "it": "$f(x) = x + 1$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $f(0) = 1 \\ne 0$, also ist $f$ affin-linear, aber keine lineare Abbildung.",
+                "en": "Correct! $f(0) = 1 \\ne 0$, so $f$ is affine, not a linear map.",
+                "fr": "Exact ! $f(0) = 1 \\ne 0$, donc $f$ est affine et non linéaire.",
+                "it": "Esatto! $f(0) = 1 \\ne 0$, quindi $f$ è affine, non lineare."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(x) = -7x$",
+                "en": "$f(x) = -7x$",
+                "fr": "$f(x) = -7x$",
+                "it": "$f(x) = -7x$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Multiplikation mit $-7$ erfüllt $f(0) = 0$ und ist linear.",
+                "en": "Multiplication by $-7$ satisfies $f(0) = 0$ and is linear.",
+                "fr": "La multiplication par $-7$ vérifie $f(0) = 0$ et est linéaire.",
+                "it": "La moltiplicazione per $-7$ soddisfa $f(0) = 0$ ed è lineare."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_rref_comm",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_rref",
+      "chapterRef": "Ch. 2a",
+      "theoremTitle": {
+        "de": "Matrizenring $M_n(K)$: Nicht-Kommutativität & Nullteiler",
+        "en": "Matrix Ring $M_n(K)$: Non-Commutativity & Zero Divisors",
+        "fr": "Anneau $M_n(K)$ : non-commutativité & diviseurs de zéro",
+        "it": "Anello $M_n(K)$: non commutatività e divisori dello zero"
+      },
+      "theoremStatement": {
+        "de": "Für $n \\ge 2$ ist der Matrizenring $M_n(K)$ weder kommutativ noch nullteilerfrei.",
+        "en": "For $n \\ge 2$, the matrix ring $M_n(K)$ is neither commutative nor an integral domain.",
+        "fr": "Pour $n \\ge 2$, l’anneau des matrices $M_n(K)$ n’est ni commutatif ni intègre.",
+        "it": "Per $n \\ge 2$, l’anello delle matrici $M_n(K)$ non è né commutativo né un dominio di integrità."
+      },
+      "hypotheses": [
+        {
+          "id": "comm",
+          "hypothesisLabel": {
+            "de": "Kommutativität $AB = BA$",
+            "en": "Commutativity $AB = BA$",
+            "fr": "Commutativité $AB = BA$",
+            "it": "Commutatività $AB = BA$"
+          },
+          "prompt": {
+            "de": "Welches Paar in $M_2(K)$ widerlegt $AB = BA$ (und damit auch $(A+B)^2 = A^2 + 2AB + B^2$)?",
+            "en": "Which pair in $M_2(K)$ disproves $AB = BA$ (and hence $(A+B)^2 = A^2 + 2AB + B^2$)?",
+            "fr": "Quelle paire dans $M_2(K)$ réfute $AB = BA$ (et donc $(A+B)^2 = A^2 + 2AB + B^2$) ?",
+            "it": "Quale coppia in $M_2(K)$ confuta $AB = BA$ (e quindi $(A+B)^2 = A^2 + 2AB + B^2$)?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA$.",
+                "en": "Correct! $AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA$.",
+                "fr": "Exact ! $AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA$.",
+                "it": "Esatto! $AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = 2 E_2,\\; B = \\begin{pmatrix} 1 & 3 \\\\ 0 & 4 \\end{pmatrix}$",
+                "en": "$A = 2 E_2,\\; B = \\begin{pmatrix} 1 & 3 \\\\ 0 & 4 \\end{pmatrix}$",
+                "fr": "$A = 2 E_2,\\; B = \\begin{pmatrix} 1 & 3 \\\\ 0 & 4 \\end{pmatrix}$",
+                "it": "$A = 2 E_2,\\; B = \\begin{pmatrix} 1 & 3 \\\\ 0 & 4 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Skalarmatrizen $\\lambda E_n$ liegen im Zentrum von $M_n(K)$ und kommutieren mit jeder Matrix.",
+                "en": "Scalar matrices $\\lambda E_n$ lie in the center of $M_n(K)$ and commute with every matrix.",
+                "fr": "Les matrices scalaires $\\lambda E_n$ commutent avec toute matrice.",
+                "it": "Le matrici scalari $\\lambda E_n$ commutano con ogni matrice."
+              }
+            }
+          ]
+        },
+        {
+          "id": "zero_div",
+          "hypothesisLabel": {
+            "de": "Nullteilerfreiheit ($AB = 0 \\Rightarrow A=0 \\lor B=0$)",
+            "en": "No zero divisors ($AB = 0 \\Rightarrow A=0 \\lor B=0$)",
+            "fr": "Intégrité ($AB = 0 \\Rightarrow A=0 \\lor B=0$)",
+            "it": "Assenza di divisori dello zero ($AB = 0 \\Rightarrow A=0 \\lor B=0$)"
+          },
+          "prompt": {
+            "de": "Welches Paar nicht-verschwindender Matrizen in $M_2(K)$ erfüllt $AB = 0$?",
+            "en": "Which pair of non-zero matrices in $M_2(K)$ satisfies $AB = 0$?",
+            "fr": "Quelle paire de matrices non nulles de $M_2(K)$ vérifie $AB = 0$ ?",
+            "it": "Quale coppia di matrici non nulle in $M_2(K)$ soddisfa $AB = 0$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $A \\ne 0$ und $B \\ne 0$, aber $\\operatorname{im}(B) \\subseteq \\ker(A)$, sodass $AB = 0$.",
+                "en": "Correct! $A \\ne 0$ and $B \\ne 0$, yet $\\operatorname{im}(B) \\subseteq \\ker(A)$, giving $AB = 0$.",
+                "fr": "Exact ! $A \\ne 0$ et $B \\ne 0$, mais $\\operatorname{im}(B) \\subseteq \\ker(A)$, donc $AB = 0$.",
+                "it": "Esatto! $A \\ne 0$ e $B \\ne 0$, ma $\\operatorname{im}(B) \\subseteq \\ker(A)$, quindi $AB = 0$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = E_2,\\; B = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$",
+                "en": "$A = E_2,\\; B = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$",
+                "fr": "$A = E_2,\\; B = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$",
+                "it": "$A = E_2,\\; B = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $AB = B \\ne 0$.",
+                "en": "Here $AB = B \\ne 0$.",
+                "fr": "Ici $AB = B \\ne 0$.",
+                "it": "Qui $AB = B \\ne 0$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_grassmann",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_2_13",
+      "chapterRef": "Ch. 2b",
+      "theoremTitle": {
+        "de": "Dimensionsformel für Unterräume (Grassmann) & Direkte Summen",
+        "en": "Grassmann Dimension Formula & Direct Sums",
+        "fr": "Formule de Grassmann & sommes directes",
+        "it": "Formula di Grassmann e somme dirette"
+      },
+      "theoremStatement": {
+        "de": "Für endlichdimensionale Unterräume $U, W \\subseteq V$ gilt $\\dim(U + W) = \\dim(U) + \\dim(W) - \\dim(U \\cap W)$. Eine Summe $U_1 + \\dots + U_k$ ist direkt, wenn $U_i \\cap \\sum_{j \\ne i} U_j = \\{0\\}$ für alle $i$.",
+        "en": "For finite-dimensional subspaces $U, W \\subseteq V$, $\\dim(U + W) = \\dim(U) + \\dim(W) - \\dim(U \\cap W)$. A sum $U_1 + \\dots + U_k$ is direct iff $U_i \\cap \\sum_{j \\ne i} U_j = \\{0\\}$ for all $i$.",
+        "fr": "Pour $U, W \\subseteq V$ de dimension finie, $\\dim(U + W) = \\dim(U) + \\dim(W) - \\dim(U \\cap W)$. La somme $U_1 + \\dots + U_k$ est directe ssi $U_i \\cap \\sum_{j \\ne i} U_j = \\{0\\}$.",
+        "it": "Per sottospazi $U, W \\subseteq V$ di dimensione finita, $\\dim(U + W) = \\dim(U) + \\dim(W) - \\dim(U \\cap W)$. La somma $U_1 + \\dots + U_k$ è diretta sse $U_i \\cap \\sum_{j \\ne i} U_j = \\{0\\}$."
+      },
+      "hypotheses": [
+        {
+          "id": "pairwise_direct",
+          "hypothesisLabel": {
+            "de": "Volle Direktheit (nicht nur paarweise $U_i \\cap U_j = \\{0\\}$)",
+            "en": "Full directness (not just pairwise $U_i \\cap U_j = \\{0\\}$)",
+            "fr": "Somme directe globale (pas juste $U_i \\cap U_j = \\{0\\}$)",
+            "it": "Somma diretta globale (non solo $U_i \\cap U_j = \\{0\\}$ a coppie)"
+          },
+          "prompt": {
+            "de": "Für $k = 3$ Unterräume reicht $U_i \\cap U_j = \\{0\\}$ ($i \\ne j$) NICHT: Welches Tripel in $\\mathbb{R}^2$ zeigt das?",
+            "en": "For $k = 3$ subspaces, pairwise $U_i \\cap U_j = \\{0\\}$ is NOT enough: which triple in $\\mathbb{R}^2$ shows this?",
+            "fr": "Pour $k = 3$ sous-espaces, $U_i \\cap U_j = \\{0\\}$ deux à deux ne suffit PAS : quel triplet dans $\\mathbb{R}^2$ le montre ?",
+            "it": "Per $k = 3$ sottospazi, $U_i \\cap U_j = \\{0\\}$ a coppie NON basta: quale terna in $\\mathbb{R}^2$ lo dimostra?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_1 + e_2 \\rangle$ in $\\mathbb{R}^2$",
+                "en": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_1 + e_2 \\rangle$ in $\\mathbb{R}^2$",
+                "fr": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_1 + e_2 \\rangle$ dans $\\mathbb{R}^2$",
+                "it": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_1 + e_2 \\rangle$ in $\\mathbb{R}^2$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Paarweise schneiden sich die drei Geraden nur in $0$, aber $e_1 + e_2 - (e_1 + e_2) = 0$ und $\\sum \\dim U_i = 3 > 2 = \\dim \\mathbb{R}^2$.",
+                "en": "Correct! Any two lines intersect only at $0$, yet $e_1 + e_2 - (e_1 + e_2) = 0$ and $\\sum \\dim U_i = 3 > 2 = \\dim \\mathbb{R}^2$.",
+                "fr": "Exact ! Deux droites distinctes ne se coupent qu’en $0$, mais $U_3 \\subseteq U_1 + U_2$.",
+                "it": "Esatto! Due rette distinte si intersecano solo in $0$, ma $U_3 \\subseteq U_1 + U_2$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_3 \\rangle$ in $\\mathbb{R}^3$",
+                "en": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_3 \\rangle$ in $\\mathbb{R}^3$",
+                "fr": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_3 \\rangle$ dans $\\mathbb{R}^3$",
+                "it": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_3 \\rangle$ in $\\mathbb{R}^3$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Die drei Koordinatenachsen in $\\mathbb{R}^3$ bilden tatsächlich eine direkte Summe.",
+                "en": "The three coordinate axes in $\\mathbb{R}^3$ genuinely form a direct sum.",
+                "fr": "Les trois axes de coordonnées dans $\\mathbb{R}^3$ forment bien une somme directe.",
+                "it": "I tre assi coordinati in $\\mathbb{R}^3$ formano effettivamente una somma diretta."
+              }
+            }
+          ]
+        },
+        {
+          "id": "intersection_term",
+          "hypothesisLabel": {
+            "de": "Korrekturterm $-\\dim(U \\cap W)$",
+            "en": "Correction term $-\\dim(U \\cap W)$",
+            "fr": "Terme correctif $-\\dim(U \\cap W)$",
+            "it": "Termine correttivo $-\\dim(U \\cap W)$"
+          },
+          "prompt": {
+            "de": "Ohne $-\\dim(U \\cap W)$ scheitert $\\dim(U+W) = \\dim U + \\dim W$: Welches Beispiel in $\\mathbb{R}^3$ zeigt $\\dim(U+W) < \\dim U + \\dim W$?",
+            "en": "Without $-\\dim(U \\cap W)$, $\\dim(U+W) = \\dim U + \\dim W$ fails: which example in $\\mathbb{R}^3$ has $\\dim(U+W) < \\dim U + \\dim W$?",
+            "fr": "Sans $-\\dim(U \\cap W)$, $\\dim(U+W) = \\dim U + \\dim W$ échoue : quel exemple dans $\\mathbb{R}^3$ donne $\\dim(U+W) < \\dim U + \\dim W$ ?",
+            "it": "Senza $-\\dim(U \\cap W)$, $\\dim(U+W) = \\dim U + \\dim W$ fallisce: quale esempio in $\\mathbb{R}^3$ ha $\\dim(U+W) < \\dim U + \\dim W$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$U = \\langle e_1, e_2 \\rangle$ und $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$",
+                "en": "$U = \\langle e_1, e_2 \\rangle$ and $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$",
+                "fr": "$U = \\langle e_1, e_2 \\rangle$ et $W = \\langle e_2, e_3 \\rangle$ dans $\\mathbb{R}^3$",
+                "it": "$U = \\langle e_1, e_2 \\rangle$ e $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\dim(U) = \\dim(W) = 2$, aber $U \\cap W = \\langle e_2 \\rangle$ hat Dimension $1$, also $\\dim(U + W) = 3 \\ne 4$.",
+                "en": "Correct! $\\dim(U) = \\dim(W) = 2$, while $U \\cap W = \\langle e_2 \\rangle$ has dimension $1$, so $\\dim(U + W) = 3 \\ne 4$.",
+                "fr": "Exact ! $\\dim(U \\cap W) = 1$, donc $\\dim(U + W) = 2 + 2 - 1 = 3 \\ne 4$.",
+                "it": "Esatto! $\\dim(U \\cap W) = 1$, quindi $\\dim(U + W) = 2 + 2 - 1 = 3 \\ne 4$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$U = \\langle e_1 \\rangle$ und $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$",
+                "en": "$U = \\langle e_1 \\rangle$ and $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$",
+                "fr": "$U = \\langle e_1 \\rangle$ et $W = \\langle e_2, e_3 \\rangle$ dans $\\mathbb{R}^3$",
+                "it": "$U = \\langle e_1 \\rangle$ e $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $U \\cap W = \\{0\\}$, also gilt $\\dim(U + W) = 1 + 2 = 3$.",
+                "en": "Here $U \\cap W = \\{0\\}$, so $\\dim(U + W) = 1 + 2 = 3$.",
+                "fr": "Ici $U \\cap W = \\{0\\}$, donc $\\dim(U + W) = 1 + 2 = 3$.",
+                "it": "Qui $U \\cap W = \\{0\\}$, quindi $\\dim(U + W) = 1 + 2 = 3$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_rank_prod",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_normalform",
+      "chapterRef": "Ch. 2b",
+      "theoremTitle": {
+        "de": "Rang von Matrixprodukten & $GL_n(K)$",
+        "en": "Rank of Matrix Products & $GL_n(K)$",
+        "fr": "Rang d’un produit matriciel & $GL_n(K)$",
+        "it": "Rango del prodotto di matrici e $GL_n(K)$"
+      },
+      "theoremStatement": {
+        "de": "Multiplikation mit einer invertierbaren Matrix $S \\in GL_n(K)$ erhält den Rang: $\\operatorname{rk}(AS) = \\operatorname{rk}(A)$. Ausserdem ist $GL_n(K)$ eine Gruppe unter Multiplikation.",
+        "en": "Multiplying by an invertible matrix $S \\in GL_n(K)$ preserves rank: $\\operatorname{rk}(AS) = \\operatorname{rk}(A)$. Moreover, $GL_n(K)$ is a group under multiplication.",
+        "fr": "Multiplier par une matrice inversible $S \\in GL_n(K)$ conserve le rang : $\\operatorname{rk}(AS) = \\operatorname{rk}(A)$. De plus, $GL_n(K)$ est un groupe multiplicatif.",
+        "it": "Moltiplicare per una matrice invertibile $S \\in GL_n(K)$ conserva il rango: $\\operatorname{rk}(AS) = \\operatorname{rk}(A)$. Inoltre $GL_n(K)$ è un gruppo moltiplicativo."
+      },
+      "hypotheses": [
+        {
+          "id": "invertible_factor",
+          "hypothesisLabel": {
+            "de": "Faktor $S$ invertierbar",
+            "en": "Factor $S$ invertible",
+            "fr": "Facteur $S$ inversible",
+            "it": "Fattore $S$ invertibile"
+          },
+          "prompt": {
+            "de": "Ohne Invertierbarkeit von $B$: Welches Paar mit $\\operatorname{rk}(A) = \\operatorname{rk}(B) = 1$ erfüllt $\\operatorname{rk}(AB) = 0$?",
+            "en": "Without invertibility of $B$: which pair with $\\operatorname{rk}(A) = \\operatorname{rk}(B) = 1$ has $\\operatorname{rk}(AB) = 0$?",
+            "fr": "Sans inversibilité de $B$ : quelle paire de rang $1$ vérifie $\\operatorname{rk}(AB) = 0$ ?",
+            "it": "Senza invertibilità di $B$: quale coppia con $\\operatorname{rk}(A) = \\operatorname{rk}(B) = 1$ dà $\\operatorname{rk}(AB) = 0$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Im Allgemeinen gilt nur $\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$, und hier fällt der Rang auf $0$.",
+                "en": "Correct! In general only $\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$, and here the rank drops to $0$.",
+                "fr": "Exact ! En général $\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$, et ici le rang chute à $0$.",
+                "it": "Esatto! In generale vale solo $\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$, e qui il rango scende a $0$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $B = 2 E_2$ invertierbar, also bleibt $\\operatorname{rk}(AB) = 1$.",
+                "en": "Here $B = 2 E_2$ is invertible, so $\\operatorname{rk}(AB) = 1$ is preserved.",
+                "fr": "Ici $B = 2 E_2$ est inversible, donc $\\operatorname{rk}(AB) = 1$.",
+                "it": "Qui $B = 2 E_2$ è invertibile, quindi $\\operatorname{rk}(AB) = 1$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "add_gl",
+          "hypothesisLabel": {
+            "de": "Multiplikation statt Addition in $GL_n(K)$",
+            "en": "Multiplication rather than addition in $GL_n(K)$",
+            "fr": "Multiplication plutôt qu’addition dans $GL_n(K)$",
+            "it": "Moltiplicazione invece di addizione in $GL_n(K)$"
+          },
+          "prompt": {
+            "de": "Ist die Summe zweier invertierbarer Matrizen wieder invertierbar?",
+            "en": "Is the sum of two invertible matrices always invertible?",
+            "fr": "La somme de deux matrices inversibles est-elle toujours inversible ?",
+            "it": "La somma di due matrici invertibili è sempre invertibile?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Nein: $A = E_2,\\; B = -E_2 \\in GL_2(K)$, aber $A + B = 0 \\notin GL_2(K)$",
+                "en": "No: $A = E_2,\\; B = -E_2 \\in GL_2(K)$, yet $A + B = 0 \\notin GL_2(K)$",
+                "fr": "Non : $A = E_2,\\; B = -E_2 \\in GL_2(K)$, mais $A + B = 0 \\notin GL_2(K)$",
+                "it": "No: $A = E_2,\\; B = -E_2 \\in GL_2(K)$, ma $A + B = 0 \\notin GL_2(K)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $GL_n(K)$ ist kein Unterraum von $M_n(K)$, weil weder $0 \\in GL_n(K)$ noch Abgeschlossenheit unter $+$ gilt.",
+                "en": "Correct! $GL_n(K)$ is not a subspace of $M_n(K)$: it misses $0$ and is not closed under $+$.",
+                "fr": "Exact ! $GL_n(K)$ n’est pas stable par addition.",
+                "it": "Esatto! $GL_n(K)$ non è chiuso rispetto alla somma."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "Ja, denn $\\det(A + B) = \\det(A) + \\det(B)$",
+                "en": "Yes, because $\\det(A + B) = \\det(A) + \\det(B)$",
+                "fr": "Oui, car $\\det(A + B) = \\det(A) + \\det(B)$",
+                "it": "Sì, perché $\\det(A + B) = \\det(A) + \\det(B)$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Falsch! $\\det$ ist nicht additiv, und selbst wenn sie es wäre, kann $\\det(A) + \\det(B) = 0$ sein.",
+                "en": "False! $\\det$ is not additive, and even if it were, $\\det(A) + \\det(B)$ could vanish.",
+                "fr": "Faux ! $\\det$ n’est pas additif.",
+                "it": "Falso! $\\det$ non è additivo."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_det_similarity",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_3_6",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Ähnlichkeitsinvarianz von $\\det$, $\\operatorname{tr}$ & $P_A(T)$",
+        "en": "Similarity Invariance of $\\det$, $\\operatorname{tr}$ & $P_A(T)$",
+        "fr": "Invariance par similitude de $\\det$, $\\operatorname{tr}$ & $P_A(T)$",
+        "it": "Invarianza per similitudine di $\\det$, $\\operatorname{tr}$ e $P_A(T)$"
+      },
+      "theoremStatement": {
+        "de": "Sind $A, B \\in M_n(K)$ ähnlich ($B = S^{-1} A S$), so stimmen $\\det(A) = \\det(B)$, $\\operatorname{tr}(A) = \\operatorname{tr}(B)$ und $P_A(T) = P_B(T)$ überein.",
+        "en": "If $A, B \\in M_n(K)$ are similar ($B = S^{-1} A S$), then $\\det(A) = \\det(B)$, $\\operatorname{tr}(A) = \\operatorname{tr}(B)$, and $P_A(T) = P_B(T)$.",
+        "fr": "Si $A, B \\in M_n(K)$ sont semblables ($B = S^{-1} A S$), alors $\\det(A) = \\det(B)$, $\\operatorname{tr}(A) = \\operatorname{tr}(B)$ et $P_A(T) = P_B(T)$.",
+        "it": "Se $A, B \\in M_n(K)$ sono simili ($B = S^{-1} A S$), allora $\\det(A) = \\det(B)$, $\\operatorname{tr}(A) = \\operatorname{tr}(B)$ e $P_A(T) = P_B(T)$."
+      },
+      "hypotheses": [
+        {
+          "id": "converse_sim",
+          "hypothesisLabel": {
+            "de": "Umkehrung (gleiches $P_A(T) \\Rightarrow$ ähnlich)",
+            "en": "Converse (same $P_A(T) \\Rightarrow$ similar)",
+            "fr": "Réciproque (même $P_A(T) \\Rightarrow$ semblables)",
+            "it": "Inverso (stesso $P_A(T) \\Rightarrow$ simili)"
+          },
+          "prompt": {
+            "de": "Gleiche $\\det$, Spur und gleiches $P_A(T)$ erzwingen NICHT Ähnlichkeit: Welches Paar in $M_2(K)$ zeigt das?",
+            "en": "Equal $\\det$, trace, and $P_A(T)$ do NOT force similarity: which pair in $M_2(K)$ proves this?",
+            "fr": "Même $\\det$, trace et $P_A(T)$ n’impliquent PAS la similitude : quelle paire dans $M_2(K)$ le prouve ?",
+            "it": "Stesso $\\det$, traccia e $P_A(T)$ NON implicano similitudine: quale coppia in $M_2(K)$ lo dimostra?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = E_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "$A = E_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "$A = E_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "$A = E_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Beide haben $P(T) = (T - 1)^2$, $\\det = 1$, $\\operatorname{tr} = 2$, aber $S^{-1} E_2 S = E_2 \\ne B$ für jedes $S$.",
+                "en": "Correct! Both have $P(T) = (T - 1)^2$, $\\det = 1$, $\\operatorname{tr} = 2$, yet $S^{-1} E_2 S = E_2 \\ne B$ for all $S$.",
+                "fr": "Exact ! Les deux ont $P(T) = (T - 1)^2$, mais $S^{-1} E_2 S = E_2 \\ne B$.",
+                "it": "Esatto! Entrambe hanno $P(T) = (T - 1)^2$, ma $S^{-1} E_2 S = E_2 \\ne B$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese beiden Matrizen sind ähnlich über die Permutationsmatrix $S = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$.",
+                "en": "These two matrices ARE similar via the permutation matrix $S = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$.",
+                "fr": "Ces deux matrices SONT semblables via la matrice de permutation.",
+                "it": "Queste due matrici SONO simili tramite la matrice di permutazione."
+              }
+            }
+          ]
+        },
+        {
+          "id": "equiv_vs_sim",
+          "hypothesisLabel": {
+            "de": "Ähnlichkeit $S^{-1} A S$ (nicht Äquivalenz $S A T$)",
+            "en": "Similarity $S^{-1} A S$ (not equivalence $S A T$)",
+            "fr": "Similitude $S^{-1} A S$ (pas équivalence $S A T$)",
+            "it": "Similitudine $S^{-1} A S$ (non equivalenza $S A T$)"
+          },
+          "prompt": {
+            "de": "Ersetzen wir $S^{-1} A S$ durch allgemeine Äquivalenz $B = S A T$ ($S, T \\in GL_n(K)$): Bleibt $\\det$ invariant?",
+            "en": "Replace $S^{-1} A S$ by general equivalence $B = S A T$ ($S, T \\in GL_n(K)$): is $\\det$ still preserved?",
+            "fr": "En remplaçant $S^{-1} A S$ par $B = S A T$ ($S, T \\in GL_n(K)$) : $\\det$ reste-t-il invariant ?",
+            "it": "Sostituendo $S^{-1} A S$ con l’equivalenza $B = S A T$ ($S, T \\in GL_n(K)$): $\\det$ resta invariante?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Nein: $A = E_2,\\; S = 2 E_2,\\; T = E_2 \\Rightarrow \\det(SAT) = 4 \\ne 1 = \\det(A)$",
+                "en": "No: $A = E_2,\\; S = 2 E_2,\\; T = E_2 \\Rightarrow \\det(SAT) = 4 \\ne 1 = \\det(A)$",
+                "fr": "Non : $A = E_2,\\; S = 2 E_2,\\; T = E_2 \\Rightarrow \\det(SAT) = 4 \\ne 1 = \\det(A)$",
+                "it": "No: $A = E_2,\\; S = 2 E_2,\\; T = E_2 \\Rightarrow \\det(SAT) = 4 \\ne 1 = \\det(A)$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $\\det(SAT) = \\det(S)\\det(A)\\det(T)$ ändert sich, sobald $\\det(ST) \\ne 1$ — Äquivalenz erhält nur den Rang.",
+                "en": "Correct! $\\det(SAT) = \\det(S)\\det(A)\\det(T)$ changes whenever $\\det(ST) \\ne 1$ — equivalence only preserves rank.",
+                "fr": "Exact ! L’équivalence ne conserve que le rang, pas le déterminant.",
+                "it": "Esatto! L’equivalenza conserva solo il rango, non il determinante."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "Ja, weil $S$ und $T$ invertierbar sind",
+                "en": "Yes, because $S$ and $T$ are invertible",
+                "fr": "Oui, car $S$ et $T$ sont inversibles",
+                "it": "Sì, perché $S$ e $T$ sono invertibili"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Invertierbarkeit liefert nur $\\det(S), \\det(T) \\ne 0$, nicht $\\det(S)\\det(T) = 1$.",
+                "en": "Invertibility only gives $\\det(S), \\det(T) \\ne 0$, not $\\det(S)\\det(T) = 1$.",
+                "fr": "L’inversibilité donne seulement $\\det(S), \\det(T) \\ne 0$, pas $\\det(S)\\det(T) = 1$.",
+                "it": "L’invertibilità dà solo $\\det(S), \\det(T) \\ne 0$, non $\\det(S)\\det(T) = 1$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_vandermonde",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_vandermonde",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Vandermonde-Determinante & Polynominterpolation",
+        "en": "Vandermonde Determinant & Polynomial Interpolation",
+        "fr": "Déterminant de Vandermonde & interpolation polynomiale",
+        "it": "Determinante di Vandermonde e interpolazione polinomiale"
+      },
+      "theoremStatement": {
+        "de": "Für paarweise verschiedene Stützstellen $x_1, \\dots, x_n \\in K$ gilt $\\det V(x_1, \\dots, x_n) = \\prod_{i < j} (x_j - x_i) \\ne 0$. Über unendlichen Körpern bestimmt die Polynomfunktion das Polynom eindeutig.",
+        "en": "For pairwise distinct nodes $x_1, \\dots, x_n \\in K$, $\\det V(x_1, \\dots, x_n) = \\prod_{i < j} (x_j - x_i) \\ne 0$. Over infinite fields, a polynomial is uniquely determined by its evaluation function.",
+        "fr": "Pour des points deux à deux distincts $x_1, \\dots, x_n \\in K$, $\\det V(x_1, \\dots, x_n) = \\prod_{i < j} (x_j - x_i) \\ne 0$. Sur un corps infini, la fonction polynomiale détermine uniquement le polynôme.",
+        "it": "Per nodi a due a due distinti $x_1, \\dots, x_n \\in K$, $\\det V(x_1, \\dots, x_n) = \\prod_{i < j} (x_j - x_i) \\ne 0$. Su un campo infinito la funzione polinomiale determina univocamente il polinomio."
+      },
+      "hypotheses": [
+        {
+          "id": "distinct_nodes",
+          "hypothesisLabel": {
+            "de": "paarweise verschiedene $x_i$",
+            "en": "pairwise distinct $x_i$",
+            "fr": "$x_i$ deux à deux distincts",
+            "it": "$x_i$ a due a due distinti"
+          },
+          "prompt": {
+            "de": "Was passiert mit der Vandermonde-Matrix, wenn zwei Stützstellen gleich sind ($x_1 = x_2$)?",
+            "en": "What happens to the Vandermonde matrix if two nodes coincide ($x_1 = x_2$)?",
+            "fr": "Que se passe-t-il pour la matrice de Vandermonde si $x_1 = x_2$ ?",
+            "it": "Cosa succede alla matrice di Vandermonde se due nodi coincidono ($x_1 = x_2$)?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Zwei Zeilen sind identisch, also $\\det V = 0$ (nicht invertierbar)",
+                "en": "Two rows are identical, so $\\det V = 0$ (singular)",
+                "fr": "Deux lignes sont identiques, donc $\\det V = 0$ (non inversible)",
+                "it": "Due righe sono identiche, quindi $\\det V = 0$ (singolare)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Der Faktor $(x_2 - x_1) = 0$ annulliert $\\det V$, sodass Interpolation nicht eindeutig (bzw. unlösbar) wird.",
+                "en": "Correct! The factor $(x_2 - x_1) = 0$ makes $\\det V = 0$, breaking unique interpolation.",
+                "fr": "Exact ! Le facteur $(x_2 - x_1) = 0$ annule $\\det V$.",
+                "it": "Esatto! Il fattore $(x_2 - x_1) = 0$ annulla $\\det V$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$\\det V$ bleibt ungleich $0$, solange $x_1 \\ne 0$",
+                "en": "$\\det V$ stays non-zero as long as $x_1 \\ne 0$",
+                "fr": "$\\det V$ reste non nul tant que $x_1 \\ne 0$",
+                "it": "$\\det V$ resta diverso da $0$ purché $x_1 \\ne 0$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Für $x_1 = x_2 = 1$ ist der Faktor $x_2 - x_1 = 0$, also $\\det V = 0$.",
+                "en": "For $x_1 = x_2 = 1$, the factor $x_2 - x_1 = 0$ still forces $\\det V = 0$.",
+                "fr": "Pour $x_1 = x_2 = 1$, $x_2 - x_1 = 0$ annule tout de même $\\det V$.",
+                "it": "Per $x_1 = x_2 = 1$ il fattore $x_2 - x_1 = 0$ annulla comunque $\\det V$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "infinite_field",
+          "hypothesisLabel": {
+            "de": "unendlicher Körper $K$",
+            "en": "infinite field $K$",
+            "fr": "corps infini $K$",
+            "it": "campo infinito $K$"
+          },
+          "prompt": {
+            "de": "Über einem endlichen Körper ($K = \\mathbb{F}_2$): Welches Polynom $f \\ne 0$ in $\\mathbb{F}_2[T]$ verschwindet für JEDES $x \\in \\mathbb{F}_2$?",
+            "en": "Over a finite field ($K = \\mathbb{F}_2$): which non-zero polynomial $f \\in \\mathbb{F}_2[T]$ vanishes at EVERY $x \\in \\mathbb{F}_2$?",
+            "fr": "Sur un corps fini ($K = \\mathbb{F}_2$) : quel polynôme non nul $f \\in \\mathbb{F}_2[T]$ s’annule en TOUT $x \\in \\mathbb{F}_2$ ?",
+            "it": "Su un campo finito ($K = \\mathbb{F}_2$): quale polinomio non nullo $f \\in \\mathbb{F}_2[T]$ si annulla per OGNI $x \\in \\mathbb{F}_2$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$f(T) = T^2 + T \\in \\mathbb{F}_2[T]$",
+                "en": "$f(T) = T^2 + T \\in \\mathbb{F}_2[T]$",
+                "fr": "$f(T) = T^2 + T \\in \\mathbb{F}_2[T]$",
+                "it": "$f(T) = T^2 + T \\in \\mathbb{F}_2[T]$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $f(0) = 0$ und $f(1) = 1 + 1 = 0$ in $\\mathbb{F}_2$, obwohl $f \\ne 0$ als formales Polynom.",
+                "en": "Correct! $f(0) = 0$ and $f(1) = 1 + 1 = 0$ in $\\mathbb{F}_2$, even though $f \\ne 0$ as a formal polynomial.",
+                "fr": "Exact ! $f(0) = 0$ et $f(1) = 0$ dans $\\mathbb{F}_2$, alors que $f \\ne 0$ formellement.",
+                "it": "Esatto! $f(0) = 0$ e $f(1) = 0$ in $\\mathbb{F}_2$, pur essendo $f \\ne 0$ come polinomio formale."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$f(T) = T + 1 \\in \\mathbb{F}_2[T]$",
+                "en": "$f(T) = T + 1 \\in \\mathbb{F}_2[T]$",
+                "fr": "$f(T) = T + 1 \\in \\mathbb{F}_2[T]$",
+                "it": "$f(T) = T + 1 \\in \\mathbb{F}_2[T]$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $f(0) = 1 \\ne 0$ in $\\mathbb{F}_2$.",
+                "en": "Here $f(0) = 1 \\ne 0$ in $\\mathbb{F}_2$.",
+                "fr": "Ici $f(0) = 1 \\ne 0$ dans $\\mathbb{F}_2$.",
+                "it": "Qui $f(0) = 1 \\ne 0$ in $\\mathbb{F}_2$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_adjugate_ring",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_3_9",
+      "chapterRef": "Ch. 3",
+      "theoremTitle": {
+        "de": "Invertierbarkeit über Ringen & Komplementärmatrix $A^\\#$",
+        "en": "Invertibility over Rings & Adjugate Matrix $A^\\#$",
+        "fr": "Inversibilité sur un anneau & comatrice $A^\\#$",
+        "it": "Invertibilità su anelli e matrice aggiunta $A^\\#$"
+      },
+      "theoremStatement": {
+        "de": "Über einem kommutativen Ring $R$ gilt $A A^\\# = \\det(A) E_n$, und $A \\in M_n(R)$ ist genau dann in $M_n(R)$ invertierbar, wenn $\\det(A) \\in R^\\times$.",
+        "en": "Over a commutative ring $R$, $A A^\\# = \\det(A) E_n$, and $A \\in M_n(R)$ is invertible in $M_n(R)$ iff $\\det(A) \\in R^\\times$.",
+        "fr": "Sur un anneau commutatif $R$, $A A^\\# = \\det(A) E_n$, et $A \\in M_n(R)$ est inversible dans $M_n(R)$ ssi $\\det(A) \\in R^\\times$.",
+        "it": "Su un anello commutativo $R$, $A A^\\# = \\det(A) E_n$, e $A \\in M_n(R)$ è invertibile in $M_n(R)$ sse $\\det(A) \\in R^\\times$."
+      },
+      "hypotheses": [
+        {
+          "id": "unit_det",
+          "hypothesisLabel": {
+            "de": "$\\det(A) \\in R^\\times$ (nicht nur $\\det(A) \\ne 0$)",
+            "en": "$\\det(A) \\in R^\\times$ (not just $\\det(A) \\ne 0$)",
+            "fr": "$\\det(A) \\in R^\\times$ (pas juste $\\det(A) \\ne 0$)",
+            "it": "$\\det(A) \\in R^\\times$ (non solo $\\det(A) \\ne 0$)"
+          },
+          "prompt": {
+            "de": "Schwächen wir über $R = \\mathbb{Z}$ zu $\\det(A) \\ne 0$ ab: Welche Matrix in $M_2(\\mathbb{Z})$ hat $\\det(A) \\ne 0$, ist aber NICHT in $GL_2(\\mathbb{Z})$?",
+            "en": "Weaken over $R = \\mathbb{Z}$ to $\\det(A) \\ne 0$: which matrix in $M_2(\\mathbb{Z})$ has $\\det(A) \\ne 0$ yet is NOT in $GL_2(\\mathbb{Z})$?",
+            "fr": "Sur $R = \\mathbb{Z}$ avec seulement $\\det(A) \\ne 0$ : quelle matrice de $M_2(\\mathbb{Z})$ n’est PAS dans $GL_2(\\mathbb{Z})$ ?",
+            "it": "Su $R = \\mathbb{Z}$ con solo $\\det(A) \\ne 0$: quale matrice in $M_2(\\mathbb{Z})$ NON appartiene a $GL_2(\\mathbb{Z})$?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
+                "en": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
+                "fr": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
+                "it": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $A^{-1} = \\frac{1}{2} E_2$ hat keine ganzzahligen Einträge, weil $\\det(A) = 4$ keine Einheit in $\\mathbb{Z}$ ist.",
+                "en": "Correct! $A^{-1} = \\frac{1}{2} E_2$ does not have integer entries because $\\det(A) = 4$ is not a unit in $\\mathbb{Z}$.",
+                "fr": "Exact ! $A^{-1} = \\frac{1}{2} E_2 \\notin M_2(\\mathbb{Z})$ car $4 \\notin \\mathbb{Z}^\\times$.",
+                "it": "Esatto! $A^{-1} = \\frac{1}{2} E_2 \\notin M_2(\\mathbb{Z})$ perché $4 \\notin \\mathbb{Z}^\\times$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Hier ist $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, also ist $A^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix} \\in GL_2(\\mathbb{Z})$.",
+                "en": "Here $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, so $A^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix} \\in GL_2(\\mathbb{Z})$.",
+                "fr": "Ici $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, donc $A \\in GL_2(\\mathbb{Z})$.",
+                "it": "Qui $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, quindi $A \\in GL_2(\\mathbb{Z})$."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_trigonal",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_trigonal",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Trigonalisierbarkeitskriterium",
+        "en": "Triangularizability Criterion",
+        "fr": "Critère de trigonalisation",
+        "it": "Criterio di triangolarizzabilità"
+      },
+      "theoremStatement": {
+        "de": "Ein Endomorphismus $f$ eines endlichdimensionalen $K$-Vektorraums ist genau dann trigonalisierbar über $K$, wenn $P_f(T)$ über $K$ vollständig in Linearfaktoren zerfällt.",
+        "en": "An endomorphism $f$ of a finite-dimensional $K$-vector space is triangularizable over $K$ iff $P_f(T)$ splits into linear factors over $K$.",
+        "fr": "Un endomorphisme $f$ en dimension finie est trigonalisable sur $K$ ssi $P_f(T)$ est scindé sur $K$.",
+        "it": "Un endomorfismo $f$ in dimensione finita è triangolarizzabile su $K$ sse $P_f(T)$ si spezza in fattori lineari su $K$."
+      },
+      "hypotheses": [
+        {
+          "id": "splits_K",
+          "hypothesisLabel": {
+            "de": "$P_f(T)$ zerfällt über $K$",
+            "en": "$P_f(T)$ splits over $K$",
+            "fr": "$P_f(T)$ scindé sur $K$",
+            "it": "$P_f(T)$ si spezza su $K$"
+          },
+          "prompt": {
+            "de": "Ohne Zerfall über $K = \\mathbb{R}$: Welche reelle Matrix ist über $\\mathbb{R}$ NICHT trigonalisierbar (wohl aber über $\\mathbb{C}$)?",
+            "en": "Without splitting over $K = \\mathbb{R}$: which real matrix is NOT triangularizable over $\\mathbb{R}$ (yet is over $\\mathbb{C}$)?",
+            "fr": "Sans scission sur $K = \\mathbb{R}$ : quelle matrice réelle n’est PAS trigonalisable sur $\\mathbb{R}$ (mais l’est sur $\\mathbb{C}$) ?",
+            "it": "Senza spezzamento su $K = \\mathbb{R}$: quale matrice reale NON è triangolarizzabile su $\\mathbb{R}$ (ma lo è su $\\mathbb{C}$)?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Drehmatrix $R_{\\pi/2} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($P_A(T) = T^2 + 1$)",
+                "en": "Rotation $R_{\\pi/2} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($P_A(T) = T^2 + 1$)",
+                "fr": "Rotation $R_{\\pi/2} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($P_A(T) = T^2 + 1$)",
+                "it": "Rotazione $R_{\\pi/2} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($P_A(T) = T^2 + 1$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $T^2 + 1$ hat keine reellen Nullstellen, also existiert über $\\mathbb{R}$ keine obere Dreiecksform.",
+                "en": "Correct! $T^2 + 1$ has no real roots, so no upper-triangular form exists over $\\mathbb{R}$.",
+                "fr": "Exact ! $T^2 + 1$ n’a aucune racine réelle.",
+                "it": "Esatto! $T^2 + 1$ non ha radici reali."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Matrix ist bereits eine obere Dreiecksmatrix über $\\mathbb{R}$ (mit $P_A(T) = (T - 1)^2$).",
+                "en": "This matrix is already upper triangular over $\\mathbb{R}$ (with $P_A(T) = (T - 1)^2$).",
+                "fr": "Cette matrice est déjà triangulaire supérieure sur $\\mathbb{R}$.",
+                "it": "Questa matrice è già triangolare superiore su $\\mathbb{R}$."
+              }
+            }
+          ]
+        },
+        {
+          "id": "trig_vs_diag",
+          "hypothesisLabel": {
+            "de": "Trigonalisierbar $\\not\\Rightarrow$ diagonalisierbar",
+            "en": "Triangularizable $\\not\\Rightarrow$ diagonalizable",
+            "fr": "Trigonalisable $\\not\\Rightarrow$ diagonalisable",
+            "it": "Triangolarizzabile $\\not\\Rightarrow$ diagonalizzabile"
+          },
+          "prompt": {
+            "de": "Welche Matrix ist über jedem Körper $K$ trigonalisierbar, aber NICHT diagonalisierbar?",
+            "en": "Which matrix is triangularizable over every field $K$, yet NOT diagonalizable?",
+            "fr": "Quelle matrice est trigonalisable sur tout corps $K$, mais PAS diagonalisable ?",
+            "it": "Quale matrice è triangolarizzabile su ogni campo $K$, ma NON diagonalizzabile?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "Jordan-Block $J = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "en": "Jordan block $J = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "fr": "Bloc de Jordan $J = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+                "it": "Blocco di Jordan $J = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! $J$ ist schon in oberer Dreiecksform, aber $\\dim \\ker(J - E_2) = 1 < 2$.",
+                "en": "Correct! $J$ is already upper triangular, yet $\\dim \\ker(J - E_2) = 1 < 2$.",
+                "fr": "Exact ! $J$ est déjà triangulaire supérieure, mais $\\dim \\ker(J - E_2) = 1 < 2$.",
+                "it": "Esatto! $J$ è già triangolare superiore, ma $\\dim \\ker(J - E_2) = 1 < 2$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese Matrix ist bereits diagonal!",
+                "en": "This matrix is already diagonal!",
+                "fr": "Cette matrice est déjà diagonale !",
+                "it": "Questa matrice è già diagonale!"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_nilpotent",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_4_5",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Nilpotenz & Eigenwerte",
+        "en": "Nilpotency & Eigenvalues",
+        "fr": "Nilpotence & valeurs propres",
+        "it": "Nilpotenza e autovalori"
+      },
+      "theoremStatement": {
+        "de": "Über einem algebraisch abgeschlossenen Körper (z.B. $\\mathbb{C}$) ist $A \\in M_n(K)$ genau dann nilpotent ($A^k = 0$), wenn $0$ der einzige Eigenwert ist (also $P_A(T) = T^n$).",
+        "en": "Over an algebraically closed field (e.g. $\\mathbb{C}$), $A \\in M_n(K)$ is nilpotent ($A^k = 0$) iff $0$ is its only eigenvalue (i.e. $P_A(T) = T^n$).",
+        "fr": "Sur un corps algébriquement clos (ex. $\\mathbb{C}$), $A \\in M_n(K)$ est nilpotente ssi $0$ est son unique valeur propre ($P_A(T) = T^n$).",
+        "it": "Su un campo algebricamente chiuso (es. $\\mathbb{C}$), $A \\in M_n(K)$ è nilpotente sse $0$ è il suo unico autovalore ($P_A(T) = T^n$)."
+      },
+      "hypotheses": [
+        {
+          "id": "alg_closed_nilp",
+          "hypothesisLabel": {
+            "de": "algebraisch abgeschlossener Körper $K$",
+            "en": "algebraically closed field $K$",
+            "fr": "corps algébriquement clos $K$",
+            "it": "campo algebricamente chiuso $K$"
+          },
+          "prompt": {
+            "de": "Über $K = \\mathbb{R}$: Welche Matrix hat $0$ als EINZIGEN reellen Eigenwert und ist dennoch NICHT nilpotent?",
+            "en": "Over $K = \\mathbb{R}$: which matrix has $0$ as its ONLY real eigenvalue yet is NOT nilpotent?",
+            "fr": "Sur $K = \\mathbb{R}$ : quelle matrice a $0$ pour UNIQUE valeur propre réelle sans être nilpotente ?",
+            "it": "Su $K = \\mathbb{R}$: quale matrice ha $0$ come UNICO autovalore reale ma NON è nilpotente?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & -1 \\\\ 0 & 1 & 0 \\end{pmatrix}$ ($P_A(T) = T(T^2 + 1)$)",
+                "en": "$A = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & -1 \\\\ 0 & 1 & 0 \\end{pmatrix}$ ($P_A(T) = T(T^2 + 1)$)",
+                "fr": "$A = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & -1 \\\\ 0 & 1 & 0 \\end{pmatrix}$ ($P_A(T) = T(T^2 + 1)$)",
+                "it": "$A = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & -1 \\\\ 0 & 1 & 0 \\end{pmatrix}$ ($P_A(T) = T(T^2 + 1)$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Über $\\mathbb{R}$ ist $0$ der einzige Eigenwert, aber $A$ hat komplexe Eigenwerte $\\pm i$ und $A^3 = -A \\ne 0$.",
+                "en": "Correct! Over $\\mathbb{R}$ the only eigenvalue is $0$, yet $A$ has complex eigenvalues $\\pm i$ and $A^3 = -A \\ne 0$.",
+                "fr": "Exact ! $0$ est la seule valeur propre réelle, mais $A^3 = -A \\ne 0$.",
+                "it": "Esatto! $0$ è l’unico autovalore reale, ma $A^3 = -A \\ne 0$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diese strikte obere Dreiecksmatrix erfüllt $A^3 = 0$ und ist nilpotent.",
+                "en": "This strictly upper-triangular matrix satisfies $A^3 = 0$ and IS nilpotent.",
+                "fr": "Cette matrice triangulaire supérieure stricte vérifie $A^3 = 0$ et est nilpotente.",
+                "it": "Questa matrice triangolare superiore stretta soddisfa $A^3 = 0$ ed è nilpotente."
+              }
+            }
+          ]
+        },
+        {
+          "id": "nilp_not_diag",
+          "hypothesisLabel": {
+            "de": "Nilpotent & diagonalisierbar $\\Rightarrow A = 0$",
+            "en": "Nilpotent & diagonalizable $\\Rightarrow A = 0$",
+            "fr": "Nilpotente & diagonalisable $\\Rightarrow A = 0$",
+            "it": "Nilpotente e diagonalizzabile $\\Rightarrow A = 0$"
+          },
+          "prompt": {
+            "de": "Welche nicht-verschwindende nilpotente Matrix widerlegt die Behauptung „jede nilpotente Matrix ist diagonalisierbar“?",
+            "en": "Which non-zero nilpotent matrix disproves the claim “every nilpotent matrix is diagonalizable”?",
+            "fr": "Quelle matrice nilpotente non nulle réfute « toute matrice nilpotente est diagonalisable » ?",
+            "it": "Quale matrice nilpotente non nulla confuta «ogni matrice nilpotente è diagonalizzabile»?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ ($A^2 = 0$, $A \\ne 0$)",
+                "en": "$A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ ($A^2 = 0$, $A \\ne 0$)",
+                "fr": "$A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ ($A^2 = 0$, $A \\ne 0$)",
+                "it": "$A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ ($A^2 = 0$, $A \\ne 0$)"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Wäre $A$ diagonalisierbar mit einzigem Eigenwert $0$, so wäre $A = S \\cdot 0 \\cdot S^{-1} = 0$, Widerspruch!",
+                "en": "Correct! If $A$ were diagonalizable with only eigenvalue $0$, then $A = S \\cdot 0 \\cdot S^{-1} = 0$, contradiction!",
+                "fr": "Exact ! Une matrice nilpotente diagonalisable est nécessairement nulle.",
+                "it": "Esatto! Una matrice nilpotente diagonalizzabile deve essere necessariamente nulla."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Die Nullmatrix ist der einzige triviale Fall, der sowohl nilpotent als auch diagonalisierbar ist.",
+                "en": "The zero matrix is the unique trivial case that is both nilpotent and diagonalizable.",
+                "fr": "La matrice nulle est le seul cas à la fois nilpotent et diagonalisable.",
+                "it": "La matrice nulla è l’unico caso sia nilpotente sia diagonalizzabile."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ce_la_minpoly_diag",
+      "courseId": "trivial_linalg1_v1",
+      "cardId": "la_thm_minpoly_diag",
+      "chapterRef": "Ch. 4",
+      "theoremTitle": {
+        "de": "Minimalpolynom $\\mu_A$ & Simultane Diagonalisierbarkeit",
+        "en": "Minimal Polynomial $\\mu_A$ & Simultaneous Diagonalization",
+        "fr": "Polynôme minimal $\\mu_A$ & codiagonalisation",
+        "it": "Polinomio minimo $\\mu_A$ e diagonalizzazione simultanea"
+      },
+      "theoremStatement": {
+        "de": "$A$ ist genau dann diagonalisierbar über $K$, wenn $\\mu_A(T)$ in paarweise verschiedene Linearfaktoren zerfällt. Zwei diagonalisierbare Matrizen $A, B$ sind genau dann simultan diagonalisierbar, wenn $AB = BA$.",
+        "en": "$A$ is diagonalizable over $K$ iff $\\mu_A(T)$ splits into distinct linear factors. Two diagonalizable matrices $A, B$ are simultaneously diagonalizable iff $AB = BA$.",
+        "fr": "$A$ est diagonalisable sur $K$ ssi $\\mu_A(T)$ est scindé à racines simples. Deux matrices diagonalisables $A, B$ sont codiagonalisables ssi $AB = BA$.",
+        "it": "$A$ è diagonalizzabile su $K$ sse $\\mu_A(T)$ ha solo radici semplici in $K$. Due matrici diagonalizzabili $A, B$ sono simultaneamente diagonalizzabili sse $AB = BA$."
+      },
+      "hypotheses": [
+        {
+          "id": "simple_roots_mu",
+          "hypothesisLabel": {
+            "de": "einfache Nullstellen von $\\mu_A$",
+            "en": "simple roots of $\\mu_A$",
+            "fr": "racines simples de $\\mu_A$",
+            "it": "radici semplici di $\\mu_A$"
+          },
+          "prompt": {
+            "de": "Lassen wir mehrfache Nullstellen im Minimalpolynom $\\mu_A$ zu: Welche Matrix hat zerfallendes $P_A(T)$, ist aber NICHT diagonalisierbar?",
+            "en": "Allow a repeated root in $\\mu_A$: which matrix has splitting $P_A(T)$ yet is NOT diagonalizable?",
+            "fr": "Avec une racine multiple dans $\\mu_A$ : quelle matrice a $P_A(T)$ scindé mais n’est PAS diagonalisable ?",
+            "it": "Con una radice multipla in $\\mu_A$: quale matrice ha $P_A(T)$ spezzato ma NON è diagonalizzabile?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$ mit $\\mu_A(T) = (T - 2)^2$",
+                "en": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$ with $\\mu_A(T) = (T - 2)^2$",
+                "fr": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$ avec $\\mu_A(T) = (T - 2)^2$",
+                "it": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$ con $\\mu_A(T) = (T - 2)^2$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Da $A - 2 E_2 \\ne 0$, aber $(A - 2 E_2)^2 = 0$, hat $\\mu_A(T) = (T - 2)^2$ eine doppelte Nullstelle.",
+                "en": "Correct! Since $A - 2 E_2 \\ne 0$ while $(A - 2 E_2)^2 = 0$, $\\mu_A(T) = (T - 2)^2$ has a repeated root.",
+                "fr": "Exact ! $\\mu_A(T) = (T - 2)^2$ possède une racine double.",
+                "it": "Esatto! $\\mu_A(T) = (T - 2)^2$ ha una radice doppia."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "en": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "fr": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+                "it": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Obwohl $P_A(T) = (T - 2)^2$, ist hier $\\mu_A(T) = T - 2$ einfach — und $2 E_2$ ist bereits diagonal!",
+                "en": "Although $P_A(T) = (T - 2)^2$, here $\\mu_A(T) = T - 2$ has simple roots — and $2 E_2$ is already diagonal!",
+                "fr": "Bien que $P_A(T) = (T - 2)^2$, ici $\\mu_A(T) = T - 2$ est à racine simple.",
+                "it": "Sebbene $P_A(T) = (T - 2)^2$, qui $\\mu_A(T) = T - 2$ ha radice semplice."
+              }
+            }
+          ]
+        },
+        {
+          "id": "commute_simul",
+          "hypothesisLabel": {
+            "de": "Kommutativität $AB = BA$",
+            "en": "Commutativity $AB = BA$",
+            "fr": "Commutativité $AB = BA$",
+            "it": "Commutatività $AB = BA$"
+          },
+          "prompt": {
+            "de": "Ohne $AB = BA$: Welches Paar diagonalisierbarer Matrizen über $\\mathbb{R}$ besitzt KEINE gemeinsame Eigenbasis?",
+            "en": "Without $AB = BA$: which pair of diagonalizable real matrices has NO common eigenbasis?",
+            "fr": "Sans $AB = BA$ : quelle paire de matrices diagonalisables sur $\\mathbb{R}$ n’a AUCUNE base propre commune ?",
+            "it": "Senza $AB = BA$: quale coppia di matrici diagonalizzabili su $\\mathbb{R}$ NON ha alcuna base di autovettori comune?"
+          },
+          "options": [
+            {
+              "id": "a",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$"
+              },
+              "isCorrect": true,
+              "explanation": {
+                "de": "Richtig! Beide haben Eigenwerte $\\pm 1$ und sind diagonalisierbar, aber $AB = -BA \\ne BA$ verhindert eine gemeinsame Eigenbasis.",
+                "en": "Correct! Both have eigenvalues $\\pm 1$ and are diagonalizable, yet $AB = -BA \\ne BA$ prevents any common eigenbasis.",
+                "fr": "Exact ! Les deux sont diagonalisables, mais $AB = -BA \\ne BA$.",
+                "it": "Esatto! Entrambe sono diagonalizzabili, ma $AB = -BA \\ne BA$."
+              }
+            },
+            {
+              "id": "b",
+              "text": {
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 3 & 0 \\\\ 0 & 4 \\end{pmatrix}$",
+                "en": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 3 & 0 \\\\ 0 & 4 \\end{pmatrix}$",
+                "fr": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 3 & 0 \\\\ 0 & 4 \\end{pmatrix}$",
+                "it": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 3 & 0 \\\\ 0 & 4 \\end{pmatrix}$"
+              },
+              "isCorrect": false,
+              "explanation": {
+                "de": "Diagonalmatrizen kommutieren immer und teilen bereits die Standardbasis als Eigenbasis.",
+                "en": "Diagonal matrices always commute and already share the standard basis as an eigenbasis.",
+                "fr": "Les matrices diagonales commutent toujours et partagent déjà la base canonique.",
+                "it": "Le matrici diagonali commutano sempre e condividono già la base canonica."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
