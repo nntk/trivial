@@ -1,7 +1,9 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   BookOpen,
+  Check,
+  ChevronDown,
   Compass,
   Download,
   FlaskConical,
@@ -96,42 +98,98 @@ export function TopNavBar({
   onInstallApp
 }: TopNavBarProps) {
   const importFileRef = useRef<HTMLInputElement | null>(null);
+  const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!courseMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCourseMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [courseMenuOpen]);
 
   return (
     <header className="sticky top-0 z-40 bg-slate-950 md:bg-slate-950/90 md:backdrop-blur-md border-b border-slate-800/90 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       <div className="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 md:py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 md:gap-2">
-        {/* Left: Brand + Course Switcher */}
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 order-1">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-emerald-500 text-slate-950 font-black flex items-center justify-center text-sm shadow-md shadow-amber-500/20">
+        {/* Left: Compact Brand + Course Switcher Dropdown */}
+        <div className="relative flex items-center order-1 shrink-0">
+          <button
+            type="button"
+            data-tour="course-switcher"
+            onClick={() => {
+              if (showSettingsMenu) onCloseSettingsMenu();
+              setCourseMenuOpen((o) => !o);
+            }}
+            aria-expanded={courseMenuOpen}
+            aria-haspopup="listbox"
+            className={`inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border transition active:scale-[0.98] ${
+              courseMenuOpen
+                ? 'bg-slate-800 border-amber-400/60 text-amber-200'
+                : 'bg-slate-900/90 hover:bg-slate-800/90 border-slate-700/80 text-slate-100'
+            }`}
+            title={`${t.appTitle} — ${getLocalizedText(course.title, locale)}`}
+          >
+            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-emerald-500 text-slate-950 font-black flex items-center justify-center text-sm shadow-md shadow-amber-500/20 shrink-0">
               ∀
             </span>
-            <span className="font-display font-bold text-base sm:text-lg tracking-wide text-slate-100 hidden sm:inline">
-              {t.appTitle}
+            <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+              {getLocalizedText(course.shortLabel, locale)}
             </span>
-          </div>
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                courseMenuOpen ? 'rotate-180 text-amber-300' : ''
+              }`}
+            />
+          </button>
 
-          <div
-            data-tour="course-switcher"
-            className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/80 min-w-0"
-          >
-            {courses.map((c) => {
-              const active = c.courseId === course.courseId;
-              return (
-                <button
-                  key={c.courseId}
-                  onClick={() => onSelectCourse(c.courseId)}
-                  className={`px-2 md:px-2.5 py-1.5 md:py-1 rounded-md text-[11px] md:text-xs font-semibold transition whitespace-nowrap ${
-                    active
-                      ? 'bg-slate-800 text-amber-300 shadow-sm border border-amber-500/30'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  {getLocalizedText(c.shortLabel, locale)}
-                </button>
-              );
-            })}
-          </div>
+          {courseMenuOpen && (
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={() => setCourseMenuOpen(false)}
+                aria-hidden="true"
+              />
+              <div
+                role="listbox"
+                className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 z-50 sm:w-72 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-1.5 space-y-1 animate-pop"
+              >
+                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  {t.appTitle}
+                </div>
+                {courses.map((c) => {
+                  const active = c.courseId === course.courseId;
+                  return (
+                    <button
+                      key={c.courseId}
+                      type="button"
+                      role="option"
+                      aria-selected={active}
+                      onClick={() => {
+                        onSelectCourse(c.courseId);
+                        setCourseMenuOpen(false);
+                      }}
+                      className={`w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start justify-between gap-2 ${
+                        active
+                          ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
+                          : 'bg-transparent border-transparent hover:bg-slate-800/80 text-slate-200'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-sm font-bold truncate">
+                          {getLocalizedText(c.title, locale)}
+                        </div>
+                        <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                          {getLocalizedText(c.subtitle, locale)}
+                        </div>
+                      </div>
+                      {active && <Check className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </div>
 
         {/* Center (Desktop) / Row 2 (Mobile): View Toggle (5 views) */}

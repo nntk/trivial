@@ -40,8 +40,8 @@ Trivial/
 │   │   ├── index.ts                    # Exports UI_TEXT
 │   │   └── {de,en,fr,it}.json          # Per-locale UI dictionaries (Swiss German `ss`, strict key parity)
 │   ├── data/
-│   │   ├── courses.ts                  # Assembles content/<course>/*.json via import.meta.glob
-│   │   └── counterexampleDrills.ts     # Curated 4-language "Drop a Hypothesis" counterexample drills
+│   │   ├── courses.ts                  # Assembles content/<course>/*.json (stages, bosses, exercises, counterexamples) via import.meta.glob
+│   │   └── counterexampleDrills.ts     # Re-exports flattened counterexampleDrills from COURSES
 │   ├── utils/
 │   │   ├── courseIndex.ts              # Pre-indexed O(1) lookup maps & DAG BFS lineage helper
 │   │   ├── synthesis.ts                # Pure synthesis evaluation & hint selection engine
@@ -83,11 +83,13 @@ Trivial/
 │   ├── analysis1/
 │   │   ├── course.json                 # Metadata, notationHint, chapters, ordered stageFiles
 │   │   ├── bosses.json                 # Auxiliary cards + 4 Proof Bosses
+│   │   ├── counterexamples.json        # 20 4-language "Drop a Hypothesis" counterexample drills
 │   │   ├── stages/01-ch1.json .. 08-ch8.json
 │   │   └── exercises/01-ch1.json .. 08-ch8.json
 │   └── linalg1/
 │       ├── course.json                 # Metadata, notationHint, chapters, ordered stageFiles
 │       ├── bosses.json
+│       ├── counterexamples.json        # 20 4-language "Drop a Hypothesis" counterexample drills
 │       ├── stages/01-ch1.json .. 06-appb.json
 │       └── exercises/01-ch1.json .. 06-appb.json
 ├── factory/                            # Offline Lean 4 + Mathlib4 proof verification factory
