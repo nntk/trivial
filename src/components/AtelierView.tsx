@@ -768,7 +768,10 @@ export function AtelierView({
       </section>
 
       {/* MOBILE THUMB-FRIENDLY FLOATING SYNTHESIS DOCK */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950 border-t border-slate-700/90 shadow-[0_-6px_16px_rgba(0,0,0,0.5)] pt-2.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div
+        data-tour="atelier-workbench-mobile"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950 border-t border-slate-700/90 shadow-[0_-6px_16px_rgba(0,0,0,0.5)] pt-2.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      >
         {renderFeedbackBanner(true)}
         <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
           <button

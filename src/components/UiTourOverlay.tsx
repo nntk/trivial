@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, MapPin, X } from 'lucide-react';
 import type { AppView } from './TopNavBar';
 
@@ -19,7 +19,7 @@ export const UI_TOUR_STEPS: UiTourStep[] = [
   },
   {
     id: 'atelier',
-    selector: '[data-tour="atelier-workbench"]',
+    selector: '[data-tour="atelier-workbench"], [data-tour="atelier-workbench-mobile"]',
     requiredView: 'atelier',
     titleKey: 'tourStepAtelierTitle',
     bodyKey: 'tourStepAtelierBody'
@@ -77,6 +77,16 @@ interface SpotlightRect {
   height: number;
 }
 
+function findFirstVisibleTarget(selector: string): HTMLElement | null {
+  const candidates = document.querySelectorAll(selector);
+  for (let i = 0; i < candidates.length; i++) {
+    const el = candidates[i] as HTMLElement;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) return el;
+  }
+  return null;
+}
+
 export function UiTourOverlay({
   isActive,
   view,
@@ -86,6 +96,13 @@ export function UiTourOverlay({
 }: UiTourOverlayProps) {
   const [stepIdx, setStepIdx] = useState<number>(0);
   const [rect, setRect] = useState<SpotlightRect | null>(null);
+  const [viewport, setViewport] = useState<{ w: number; h: number }>(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1024,
+    h: typeof window !== 'undefined' ? window.innerHeight : 768
+  }));
+  const [cardHeight, setCardHeight] = useState<number>(210);
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const touchStartXRef = useRef<number | null>(null);
 
   const step = UI_TOUR_STEPS[stepIdx] || UI_TOUR_STEPS[0];
 
@@ -102,39 +119,69 @@ export function UiTourOverlay({
     }
   }, [isActive, step, view, onSelectView]);
 
-  const measureTarget = useCallback(() => {
-    if (!isActive) return;
-    const el = document.querySelector(step.selector) as HTMLElement | null;
-    if (!el) {
-      setRect(null);
-      return;
-    }
-    const r = el.getBoundingClientRect();
-    if (r.width === 0 && r.height === 0) {
-      setRect(null);
-      return;
-    }
-    const pad = 6;
-    setRect({
-      top: Math.max(4, r.top - pad),
-      left: Math.max(4, r.left - pad),
-      width: r.width + pad * 2,
-      height: r.height + pad * 2
-    });
-  }, [isActive, step]);
+  const measureTarget = useCallback(
+    (allowScrollIntoView = false) => {
+      if (!isActive) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      setViewport({ w: vw, h: vh });
+
+      const el = findFirstVisibleTarget(step.selector);
+      if (!el) {
+        setRect(null);
+        return;
+      }
+
+      if (allowScrollIntoView) {
+        const pre = el.getBoundingClientRect();
+        const isOutHoriz = pre.left < 4 || pre.right > vw - 4;
+        const isOutVert = pre.top < 4 || pre.bottom > vh - 4;
+        if (isOutHoriz || isOutVert) {
+          el.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+        }
+      }
+
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) {
+        setRect(null);
+        return;
+      }
+
+      const pad = 5;
+      const left = Math.max(4, Math.min(vw - 24, r.left - pad));
+      const top = Math.max(4, Math.min(vh - 24, r.top - pad));
+      const right = Math.min(vw - 4, r.right + pad);
+      const bottom = Math.min(vh - 4, r.bottom + pad);
+      setRect({
+        top,
+        left,
+        width: Math.max(16, right - left),
+        height: Math.max(16, bottom - top)
+      });
+    },
+    [isActive, step]
+  );
 
   useEffect(() => {
     if (!isActive) return;
-    measureTarget();
-    const timer = window.setTimeout(measureTarget, 120);
-    window.addEventListener('resize', measureTarget);
-    window.addEventListener('scroll', measureTarget, true);
+    measureTarget(true);
+    const timer = window.setTimeout(() => measureTarget(true), 120);
+    const onResizeOrScroll = () => measureTarget(false);
+    window.addEventListener('resize', onResizeOrScroll);
+    window.addEventListener('scroll', onResizeOrScroll, true);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('resize', measureTarget);
-      window.removeEventListener('scroll', measureTarget, true);
+      window.removeEventListener('resize', onResizeOrScroll);
+      window.removeEventListener('scroll', onResizeOrScroll, true);
     };
   }, [isActive, stepIdx, view, measureTarget]);
+
+  // Keep desktop popover height accurate after step content changes
+  useEffect(() => {
+    if (!isActive || !cardRef.current) return;
+    const h = cardRef.current.offsetHeight;
+    if (h > 0) setCardHeight(h);
+  }, [isActive, stepIdx, viewport.w]);
 
   const handleNext = useCallback(() => {
     if (stepIdx < UI_TOUR_STEPS.length - 1) {
@@ -168,18 +215,29 @@ export function UiTourOverlay({
 
   if (!isActive) return null;
 
-  // Position tooltip card cleanly below or above spotlight, clamped inside viewport
-  const cardWidth = Math.min(360, window.innerWidth - 24);
-  const estCardHeight = 200;
+  const isMobile = viewport.w < 640;
+  const isLast = stepIdx === UI_TOUR_STEPS.length - 1;
+
+  // Mobile (<640px): dock full-width sheet at bottom or top opposite the spotlight.
+  // Desktop (>=640px): anchored popover above/below spotlight using actual card height.
   let cardStyle: React.CSSProperties;
-  if (rect) {
-    const spaceBelow = window.innerHeight - (rect.top + rect.height);
-    const placeBelow = spaceBelow >= estCardHeight + 16 || rect.top < estCardHeight + 16;
+  let cardPosClass = '';
+
+  if (isMobile) {
+    const spotlightInLowerHalf = rect ? rect.top + rect.height / 2 > viewport.h * 0.55 : false;
+    cardPosClass = spotlightInLowerHalf
+      ? 'fixed inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))]'
+      : 'fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))]';
+    cardStyle = {};
+  } else if (rect) {
+    const cardWidth = Math.min(360, viewport.w - 24);
+    const spaceBelow = viewport.h - (rect.top + rect.height);
+    const placeBelow = spaceBelow >= cardHeight + 16 || rect.top < cardHeight + 16;
     const rawTop = placeBelow
-      ? Math.min(window.innerHeight - estCardHeight - 12, rect.top + rect.height + 12)
-      : Math.max(12, rect.top - estCardHeight - 12);
+      ? Math.min(viewport.h - cardHeight - 12, rect.top + rect.height + 12)
+      : Math.max(12, rect.top - cardHeight - 12);
     const centeredLeft = rect.left + rect.width / 2 - cardWidth / 2;
-    const clampedLeft = Math.max(12, Math.min(window.innerWidth - cardWidth - 12, centeredLeft));
+    const clampedLeft = Math.max(12, Math.min(viewport.w - cardWidth - 12, centeredLeft));
     cardStyle = {
       position: 'fixed',
       top: `${rawTop}px`,
@@ -187,6 +245,7 @@ export function UiTourOverlay({
       width: `${cardWidth}px`
     };
   } else {
+    const cardWidth = Math.min(360, viewport.w - 24);
     cardStyle = {
       position: 'fixed',
       top: '50%',
@@ -196,8 +255,6 @@ export function UiTourOverlay({
     };
   }
 
-  const isLast = stepIdx === UI_TOUR_STEPS.length - 1;
-
   return (
     <div
       className="fixed inset-0 z-[60]"
@@ -205,29 +262,70 @@ export function UiTourOverlay({
       aria-modal="true"
       aria-label={t.guideStartTourBtn}
     >
-      {/* Dimmed backdrop (click skips tour) */}
-      <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-[1px]" onClick={onFinish} />
-
-      {/* Highlight ring around target element */}
-      {rect && (
-        <div
-          className="fixed pointer-events-none rounded-xl border-2 border-cyan-400 shadow-[0_0_0_9999px_rgba(2,6,23,0.62),0_0_24px_rgba(34,211,238,0.45)] transition-all duration-200"
-          style={{
-            top: `${rect.top}px`,
-            left: `${rect.left}px`,
-            width: `${rect.width}px`,
-            height: `${rect.height}px`
-          }}
-        />
+      {/* 4-panel GPU-friendly scrim cutout (keeps highlighted target sharp & un-blurred) */}
+      {rect ? (
+        <>
+          <div
+            className="fixed left-0 right-0 top-0 bg-slate-950/75"
+            style={{ height: `${rect.top}px` }}
+            onClick={onFinish}
+          />
+          <div
+            className="fixed left-0 right-0 bottom-0 bg-slate-950/75"
+            style={{ top: `${rect.top + rect.height}px` }}
+            onClick={onFinish}
+          />
+          <div
+            className="fixed left-0 bg-slate-950/75"
+            style={{
+              top: `${rect.top}px`,
+              width: `${rect.left}px`,
+              height: `${rect.height}px`
+            }}
+            onClick={onFinish}
+          />
+          <div
+            className="fixed right-0 bg-slate-950/75"
+            style={{
+              top: `${rect.top}px`,
+              left: `${rect.left + rect.width}px`,
+              height: `${rect.height}px`
+            }}
+            onClick={onFinish}
+          />
+          <div
+            className="fixed pointer-events-none rounded-xl border-2 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.45)] transition-all duration-150"
+            style={{
+              top: `${rect.top}px`,
+              left: `${rect.left}px`,
+              width: `${rect.width}px`,
+              height: `${rect.height}px`
+            }}
+          />
+        </>
+      ) : (
+        <div className="fixed inset-0 bg-slate-950/75" onClick={onFinish} />
       )}
 
-      {/* Floating popover card */}
+      {/* Floating popover / mobile sheet */}
       <div
+        ref={cardRef}
         style={cardStyle}
-        className="z-[61] rounded-2xl bg-slate-900 border border-cyan-400/50 shadow-2xl p-4 space-y-3 animate-pop"
+        className={`${cardPosClass} z-[61] max-h-[65dvh] overflow-y-auto rounded-2xl bg-slate-900 border border-cyan-400/50 shadow-2xl p-4 space-y-3 animate-pop`}
         onClick={(e) => e.stopPropagation()}
+        onTouchStart={(e) => {
+          touchStartXRef.current = e.changedTouches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={(e) => {
+          const startX = touchStartXRef.current;
+          touchStartXRef.current = null;
+          if (startX === null) return;
+          const deltaX = (e.changedTouches[0]?.clientX ?? startX) - startX;
+          if (deltaX < -48) handleNext();
+          else if (deltaX > 48 && stepIdx > 0) handlePrev();
+        }}
       >
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-cyan-300">
             <MapPin className="w-3.5 h-3.5" />
             <span>
@@ -236,7 +334,7 @@ export function UiTourOverlay({
           </div>
           <button
             onClick={onFinish}
-            className="text-slate-400 hover:text-white p-0.5 rounded transition"
+            className="w-8 h-8 sm:w-6 sm:h-6 flex items-center justify-center text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition"
             aria-label={t.tourSkipBtn}
           >
             <X className="w-4 h-4" />
@@ -250,38 +348,42 @@ export function UiTourOverlay({
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t[step.bodyKey]}</p>
         </div>
 
-        {/* Progress dots */}
-        <div className="flex items-center gap-1 pt-0.5">
+        {/* Progress dots with comfortable touch targets */}
+        <div className="flex items-center gap-0.5 pt-0.5">
           {UI_TOUR_STEPS.map((s, idx) => (
             <button
               key={s.id}
               onClick={() => setStepIdx(idx)}
-              className={`h-1.5 rounded-full transition-all ${
-                idx === stepIdx
-                  ? 'w-5 bg-cyan-400'
-                  : idx < stepIdx
-                  ? 'w-2 bg-emerald-400/70'
-                  : 'w-2 bg-slate-700 hover:bg-slate-600'
-              }`}
+              className="p-1.5 -m-0.5 flex items-center justify-center"
               aria-label={`${idx + 1}`}
-            />
+            >
+              <span
+                className={`block h-1.5 rounded-full transition-all ${
+                  idx === stepIdx
+                    ? 'w-5 bg-cyan-400'
+                    : idx < stepIdx
+                    ? 'w-2 bg-emerald-400/70'
+                    : 'w-2 bg-slate-700 hover:bg-slate-600'
+                }`}
+              />
+            </button>
           ))}
         </div>
 
         {/* Navigation buttons */}
-        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-800">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
           <button
             onClick={onFinish}
-            className="text-xs text-slate-400 hover:text-slate-200 font-medium transition"
+            className="min-h-[38px] sm:min-h-0 px-2 text-xs text-slate-400 hover:text-slate-200 font-medium transition"
           >
             {t.tourSkipBtn}
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {stepIdx > 0 && (
               <button
                 onClick={handlePrev}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition inline-flex items-center gap-1"
+                className="min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition inline-flex items-center gap-1"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t.tourPrevBtn}</span>
@@ -289,7 +391,7 @@ export function UiTourOverlay({
             )}
             <button
               onClick={handleNext}
-              className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition inline-flex items-center gap-1"
+              className="min-h-[38px] sm:min-h-0 px-3.5 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition inline-flex items-center gap-1"
             >
               <span>{isLast ? t.tourFinishBtn : t.tourNextBtn}</span>
               {isLast ? <Check className="w-3.5 h-3.5" /> : <ArrowRight className="w-3.5 h-3.5" />}

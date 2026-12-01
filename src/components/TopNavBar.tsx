@@ -98,22 +98,22 @@ export function TopNavBar({
   const importFileRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <header className="sticky top-0 z-40 bg-slate-950/95 md:bg-slate-950/90 md:backdrop-blur-md border-b border-slate-800/90 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <header className="sticky top-0 z-40 bg-slate-950 md:bg-slate-950/90 md:backdrop-blur-md border-b border-slate-800/90 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 md:py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 md:gap-2">
         {/* Left: Brand + Course Switcher */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 order-1">
+          <div className="flex items-center gap-1.5 shrink-0">
             <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-emerald-500 text-slate-950 font-black flex items-center justify-center text-sm shadow-md shadow-amber-500/20">
               ∀
             </span>
-            <span className="font-display font-bold text-base sm:text-lg tracking-wide text-slate-100 hidden xs:inline">
+            <span className="font-display font-bold text-base sm:text-lg tracking-wide text-slate-100 hidden sm:inline">
               {t.appTitle}
             </span>
           </div>
 
           <div
             data-tour="course-switcher"
-            className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/80"
+            className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/80 min-w-0"
           >
             {courses.map((c) => {
               const active = c.courseId === course.courseId;
@@ -121,7 +121,7 @@ export function TopNavBar({
                 <button
                   key={c.courseId}
                   onClick={() => onSelectCourse(c.courseId)}
-                  className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+                  className={`px-2 md:px-2.5 py-1.5 md:py-1 rounded-md text-[11px] md:text-xs font-semibold transition whitespace-nowrap ${
                     active
                       ? 'bg-slate-800 text-amber-300 shadow-sm border border-amber-500/30'
                       : 'text-slate-400 hover:text-slate-200'
@@ -134,8 +134,11 @@ export function TopNavBar({
           </div>
         </div>
 
-        {/* Center: View Toggle (5 views) */}
-        <div className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-700/80 overflow-x-auto">
+        {/* Center (Desktop) / Row 2 (Mobile): View Toggle (5 views) */}
+        <nav
+          aria-label="Primary"
+          className="order-3 xl:order-2 w-full md:w-auto flex md:inline-flex items-center gap-0.5 rounded-lg bg-slate-900 p-0.5 border border-slate-700/80 overflow-x-auto md:overflow-visible no-scrollbar"
+        >
           {(
             [
               {
@@ -204,7 +207,7 @@ export function TopNavBar({
                 key={tab.id}
                 data-tour={`nav-${tab.id}`}
                 onClick={() => onSelectView(tab.id)}
-                className={`relative px-2.5 sm:px-3 py-1 rounded-md text-xs font-semibold transition flex items-center gap-1.5 shrink-0 ${
+                className={`relative px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0 flex-1 md:flex-initial whitespace-nowrap ${
                   active ? tab.activeCls : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
@@ -223,10 +226,10 @@ export function TopNavBar({
               </button>
             );
           })}
-        </div>
+        </nav>
 
         {/* Right: XP/Mastery Pill + Hint + AI Tutor + Sound + Settings */}
-        <div className="flex items-center gap-1.5 sm:gap-2 relative">
+        <div className="order-2 xl:order-3 flex items-center gap-1.5 sm:gap-2 relative shrink-0">
           <motion.button
             key={`xp-pill-${xpPopKey}`}
             initial={xpPopKey > 0 ? { scale: 1.09 } : false}
@@ -259,8 +262,9 @@ export function TopNavBar({
           <div data-tour="header-helpers" className="inline-flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={onHint}
-              className="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-400/35 text-xs font-semibold transition inline-flex items-center gap-1"
+              className="px-2 sm:px-2.5 min-h-[34px] sm:min-h-0 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-400/35 text-xs font-semibold transition inline-flex items-center gap-1"
               title={`${t.hintBtn} (H)`}
+              aria-label={t.hintBtn}
             >
               <Lightbulb className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t.hintBtn}</span>
@@ -268,7 +272,7 @@ export function TopNavBar({
 
             <button
               onClick={onOpenAiTutor}
-              className="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-200 border border-sky-400/40 text-xs font-semibold transition flex items-center gap-1.5"
+              className="px-2 sm:px-2.5 min-h-[34px] sm:min-h-0 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-200 border border-sky-400/40 text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5"
               title={t.aiTutorTitle}
             >
               <span
@@ -283,7 +287,7 @@ export function TopNavBar({
 
           <button
             onClick={onOpenGuide}
-            className="w-7 h-7 rounded-lg border bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-cyan-300 hover:text-cyan-200 flex items-center justify-center transition active:scale-95"
+            className="hidden sm:flex w-7 h-7 rounded-lg border bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-cyan-300 hover:text-cyan-200 items-center justify-center transition active:scale-95"
             title={`${t.guideBtn} (?)`}
             aria-label={t.guideBtn}
           >
@@ -292,7 +296,7 @@ export function TopNavBar({
 
           <button
             onClick={onToggleSfx}
-            className={`w-7 h-7 rounded-lg border flex items-center justify-center transition active:scale-95 ${
+            className={`hidden sm:flex w-7 h-7 rounded-lg border items-center justify-center transition active:scale-95 ${
               sfxMuted
                 ? 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300'
                 : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-emerald-300'
@@ -306,7 +310,7 @@ export function TopNavBar({
           <button
             data-tour="header-settings"
             onClick={onToggleSettingsMenu}
-            className={`w-7 h-7 rounded-lg border flex items-center justify-center text-xs transition active:scale-95 ${
+            className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center text-xs transition active:scale-95 ${
               showSettingsMenu
                 ? 'bg-slate-800 border-amber-400/60 text-amber-300'
                 : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300'
@@ -314,11 +318,17 @@ export function TopNavBar({
             title={t.settingsMenuTitle}
             aria-label={t.settingsMenuTitle}
           >
-            <Settings className="w-3.5 h-3.5" />
+            <Settings className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
           </button>
 
           {showSettingsMenu && (
-            <div className="absolute right-0 top-10 z-50 w-64 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop">
+            <>
+              <div
+                className="fixed inset-0 z-40"
+                onClick={onCloseSettingsMenu}
+                aria-hidden="true"
+              />
+              <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-64 max-h-[calc(100dvh-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop">
               <div className="flex items-center justify-between text-xs font-bold text-slate-200 border-b border-slate-800 pb-2">
                 <span>⚙ {t.settingsMenuTitle}</span>
                 <button onClick={onCloseSettingsMenu} className="text-slate-400 hover:text-white">
@@ -378,6 +388,23 @@ export function TopNavBar({
                 />
               </div>
 
+              {/* Mobile-only Sound toggle (moved out of compact Row 1 bar) */}
+              <div className="sm:hidden pt-1 border-t border-slate-800">
+                <button
+                  onClick={onToggleSfx}
+                  className={`w-full py-2 px-2.5 rounded-lg border text-xs font-semibold transition inline-flex items-center justify-between ${
+                    sfxMuted
+                      ? 'bg-slate-950/70 border-slate-800 text-slate-400'
+                      : 'bg-emerald-950/40 border-emerald-500/35 text-emerald-200'
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    {sfxMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+                    <span>{sfxMuted ? t.soundOff : t.soundOn}</span>
+                  </span>
+                </button>
+              </div>
+
               <div className="pt-1 border-t border-slate-800 grid grid-cols-2 gap-1.5">
                 <button
                   onClick={() => {
@@ -426,7 +453,8 @@ export function TopNavBar({
                   ↺ {t.resetBtn}
                 </button>
               </div>
-            </div>
+              </div>
+            </>
           )}
         </div>
       </div>
