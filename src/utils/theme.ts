@@ -22,7 +22,12 @@ export function applyTheme(theme: ThemeId): void {
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'light' ? '#f6f4ef' : '#090d16');
+    // Match TopNavBar surface color seamlessly for Chrome Android tab tint & status bar
+    meta.setAttribute('content', theme === 'light' ? '#ffffff' : '#111827');
+  }
+  const appleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (appleStatus) {
+    appleStatus.setAttribute('content', theme === 'light' ? 'default' : 'black-translucent');
   }
 }
 

@@ -177,7 +177,7 @@ export function TopNavBar({
               />
               <div
                 role="listbox"
-                className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 z-50 sm:w-72 rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-1.5 space-y-1 animate-pop"
+                className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 z-50 sm:w-72 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-1.5 space-y-1 animate-pop"
               >
                 <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   {t.appTitle}
@@ -393,7 +393,7 @@ export function TopNavBar({
                 onClick={onCloseSettingsMenu}
                 aria-hidden="true"
               />
-              <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-64 max-h-[calc(100dvh-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop">
+              <div className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-64 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop">
               <div className="flex items-center justify-between text-xs font-bold text-slate-200 border-b border-slate-800 pb-2">
                 <span>⚙ {t.settingsMenuTitle}</span>
                 <button onClick={onCloseSettingsMenu} className="text-slate-400 hover:text-white">

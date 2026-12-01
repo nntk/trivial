@@ -62,7 +62,7 @@ export function DiscoveryDrawer({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm pt-[env(safe-area-inset-top)] sm:p-4"
           onClick={onClose}
         >
           <motion.div
@@ -74,7 +74,7 @@ export function DiscoveryDrawer({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 14 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-            className={`w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-900 border shadow-2xl ${
+            className={`w-full sm:max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-slate-900 border shadow-2xl pb-[env(safe-area-inset-bottom)] sm:pb-0 ${
               isNew
                 ? 'border-emerald-400/60 shadow-emerald-500/20'
                 : 'border-slate-700/80'

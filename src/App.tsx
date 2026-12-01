@@ -1460,7 +1460,7 @@ export function App() {
       />
 
       {/* Stacked Floating XP & Mastery Toasts */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-2 pointer-events-none">
+      <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-50 flex flex-col items-end gap-2 pointer-events-none">
         <AnimatePresence>
           {xpToasts.map((toast) => (
             <motion.div
@@ -1519,7 +1519,7 @@ export function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-4 z-50 flex items-center gap-3 rounded-xl bg-surface border border-brand/50 px-4 py-2.5 shadow-2xl text-xs sm:text-sm text-ink"
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[calc(1rem+env(safe-area-inset-left))] z-50 flex items-center gap-3 rounded-xl bg-surface border border-brand/50 px-4 py-2.5 shadow-2xl text-xs sm:text-sm text-ink"
         >
           <span>{t.swUpdateAvailable || 'Update available'}</span>
           <button

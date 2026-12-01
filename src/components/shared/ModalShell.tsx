@@ -22,7 +22,7 @@ export function ModalShell({
   onClose,
   ariaLabel,
   ariaLabelledBy,
-  backdropClassName = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4',
+  backdropClassName = 'fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]',
   dialogClassName = 'w-full max-w-lg rounded-2xl bg-surface border border-line shadow-2xl',
   children
 }: ModalShellProps) {

@@ -426,7 +426,7 @@ export function AiTutorDrawer({
 
   const drawerContent = (
     <div
-      className={`w-full h-full bg-slate-950 border-l border-slate-800 shadow-2xl flex flex-col ${
+      className={`w-full h-full bg-slate-950 border-l border-slate-800 shadow-2xl flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] ${
         isDocked ? 'lg:w-[420px]' : 'max-w-md'
       }`}
       onClick={(e) => e.stopPropagation()}

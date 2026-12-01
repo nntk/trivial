@@ -69,7 +69,7 @@ export function StudySheetModal({
       open={isOpen}
       onClose={onClose}
       ariaLabel={t.studySheetTitle}
-      backdropClassName="print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-2 sm:p-4"
+      backdropClassName="print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:p-4"
       dialogClassName="print-modal-dialog w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
     >
         {/* Non-printed Modal Header */}

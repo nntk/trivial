@@ -15,7 +15,7 @@ export function LeanReceiptModal({ receipt, t, onClose }: LeanReceiptModalProps)
       open={Boolean(receipt)}
       onClose={onClose}
       ariaLabel={t.leanModalTitle}
-      backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]"
       dialogClassName="animate-pop w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-slate-900 border border-teal-500/40 p-5 space-y-4 shadow-2xl"
     >
         <div className="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
