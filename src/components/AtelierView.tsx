@@ -102,6 +102,10 @@ export function AtelierView({
   const [selectedCategory, setSelectedCategory] = useState<'ALL' | 'axiom' | 'catalyst' | 'theorem'>('ALL');
   const [dragOverSlot, setDragOverSlot] = useState<'A' | 'B' | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+  const canDrag = useMemo(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches,
+    []
+  );
 
   useEffect(() => {
     setSearchQuery('');
@@ -316,7 +320,7 @@ export function AtelierView({
   };
 
   return (
-    <main className="flex-1 flex flex-col max-w-7xl w-full mx-auto min-h-[calc(100vh-58px)] md:h-[calc(100vh-58px)] md:overflow-hidden">
+    <main className="flex-1 flex flex-col max-w-7xl w-full mx-auto min-h-[calc(100dvh-58px)] md:h-[calc(100dvh-58px)] md:overflow-hidden">
       {/* NON-BLOCKING FIRST-VISIT WELCOME STRIP */}
       {showWelcomeBanner && (
         <div className="shrink-0 px-3 sm:px-5 pt-2.5">
@@ -703,8 +707,8 @@ export function AtelierView({
                     return (
                       <div
                         key={card.id}
-                        draggable
-                        onDragStart={(e) => e.dataTransfer.setData('text/plain', card.id)}
+                        draggable={canDrag}
+                        onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', card.id) : undefined}
                         onClick={() => onPlaceInSlot(card.id)}
                         className={`math-card relative cursor-pointer rounded-xl border p-3.5 select-none flex flex-col justify-between gap-2 ${styles.bg} ${styles.border} ${
                           isHinted ? 'hint-glow' : isRecentlyUnlocked ? 'new-card-shimmer' : ''
@@ -764,7 +768,7 @@ export function AtelierView({
       </section>
 
       {/* MOBILE THUMB-FRIENDLY FLOATING SYNTHESIS DOCK */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur-lg border-t border-slate-700/90 shadow-[0_-10px_30px_rgba(0,0,0,0.65)] px-3 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-950 border-t border-slate-700/90 shadow-[0_-6px_16px_rgba(0,0,0,0.5)] pt-2.5 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         {renderFeedbackBanner(true)}
         <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2">
           <button

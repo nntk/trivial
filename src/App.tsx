@@ -991,7 +991,7 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col text-slate-100 transition-[padding] duration-200 ${
+      className={`min-h-[100dvh] pb-[env(safe-area-inset-bottom)] flex flex-col text-slate-100 transition-[padding] duration-200 ${
         isAiDockedOpen ? 'lg:pr-[420px]' : ''
       }`}
     >
@@ -1116,7 +1116,7 @@ export function App() {
               }}
               onLoadIntoAtelier={handleLoadFromConstellation}
               recentlyUnlockedId={recentlyUnlockedIds[0] || null}
-              heightClass="h-[calc(100vh-245px)] min-h-[470px]"
+              heightClass="h-[calc(100dvh-245px)] min-h-[470px]"
             />
           </main>
         </ErrorBoundary>

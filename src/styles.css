@@ -7,30 +7,32 @@ html, body {
   color: #f8fafc;
   margin: 0;
   padding: 0;
-  overscroll-behavior-y: none;
+  min-height: 100%;
+  min-height: 100dvh;
+  overscroll-behavior-y: contain;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Respect Android/iOS notch & gesture bar safe areas when launched as a standalone PWA */
-@media (display-mode: standalone) {
-  body {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-    padding-left: env(safe-area-inset-left);
-    padding-right: env(safe-area-inset-right);
-  }
+#root {
+  min-height: 100%;
+  min-height: 100dvh;
 }
 
-/* Subtle chalkboard grid background */
+/* Subtle chalkboard grid background (simplified to solid on mobile for 60fps scrolling) */
 .chalkboard-bg {
   background-color: #090d16;
-  background-image:
-    radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.055), transparent 45%),
-    radial-gradient(circle at 80% 10%, rgba(16, 185, 129, 0.055), transparent 45%),
-    linear-gradient(rgba(148, 163, 184, 0.022) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.022) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+}
+
+@media (min-width: 768px) {
+  .chalkboard-bg {
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(245, 158, 11, 0.055), transparent 45%),
+      radial-gradient(circle at 80% 10%, rgba(16, 185, 129, 0.055), transparent 45%),
+      linear-gradient(rgba(148, 163, 184, 0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.022) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+  }
 }
 
 @keyframes crimsonShake {
@@ -48,19 +50,9 @@ html, body {
   100% { transform: scale(1); opacity: 1; }
 }
 
-@keyframes hintRing {
-  0%, 100% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85), 0 0 18px rgba(251, 191, 36, 0.35); }
-  50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 1), 0 0 28px rgba(251, 191, 36, 0.65); }
-}
-
-@keyframes slotInvite {
-  0%, 100% { border-color: rgba(52, 211, 153, 0.45); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.15); }
-  50% { border-color: rgba(52, 211, 153, 0.9); box-shadow: 0 0 18px rgba(52, 211, 153, 0.25); }
-}
-
-@keyframes newlyUnlockedShimmer {
-  0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.65), 0 0 18px rgba(52, 211, 153, 0.22); }
-  50% { box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.85), 0 0 26px rgba(52, 211, 153, 0.45); }
+@keyframes glowOpacityPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 
 /* Living Dependency Constellation keyframes */
@@ -87,16 +79,47 @@ html, body {
   animation: arcanePop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* GPU-composited opacity pulses (avoids per-frame box-shadow repaints on mobile) */
 .hint-glow {
-  animation: hintRing 1.3s ease-in-out infinite;
+  position: relative;
+  border-color: rgba(251, 191, 36, 0.85);
+}
+.hint-glow::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 22px rgba(251, 191, 36, 0.55);
+  animation: glowOpacityPulse 1.3s ease-in-out infinite;
 }
 
 .slot-invite {
-  animation: slotInvite 1.6s ease-in-out infinite;
+  position: relative;
+  border-color: rgba(52, 211, 153, 0.7);
+}
+.slot-invite::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.85), 0 0 16px rgba(52, 211, 153, 0.28);
+  animation: glowOpacityPulse 1.6s ease-in-out infinite;
 }
 
 .new-card-shimmer {
-  animation: newlyUnlockedShimmer 2s ease-in-out infinite;
+  position: relative;
+  border-color: rgba(52, 211, 153, 0.7);
+}
+.new-card-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.8), 0 0 22px rgba(52, 211, 153, 0.4);
+  animation: glowOpacityPulse 2s ease-in-out infinite;
 }
 
 .constellation-edge-flow {
@@ -119,17 +142,21 @@ html, body {
   animation: starTwinkle 4.5s ease-in-out infinite;
 }
 
-/* Tactile Balatro-inspired card hover & press detent */
+/* Tactile Balatro-inspired card hover & press detent (hover scoped to fine pointers) */
 .math-card {
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
-  will-change: transform;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease;
 }
-.math-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7), 0 0 18px -6px rgba(251, 191, 36, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .math-card {
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .math-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7), 0 0 18px -6px rgba(251, 191, 36, 0.18);
+  }
 }
 .math-card:active {
-  transform: scale(0.965);
+  transform: scale(0.975);
 }
 
 /* KaTeX overflow safety & high-contrast legibility on desktop and mobile */
@@ -167,9 +194,9 @@ html, body {
   .constellation-edge-flow-fast,
   .constellation-pulse,
   .constellation-twinkle,
-  .hint-glow,
-  .slot-invite,
-  .new-card-shimmer {
+  .hint-glow::after,
+  .slot-invite::after,
+  .new-card-shimmer::after {
     animation: none !important;
   }
 }

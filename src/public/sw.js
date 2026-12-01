@@ -48,17 +48,19 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
-        const cached =
-          (await cache.match(request)) ||
-          (await cache.match('./index.html')) ||
-          (await cache.match('./'));
-        if (cached) return cached;
-
-        const response = await fetch(request);
-        if (response && response.ok) {
-          cache.put('./index.html', response.clone());
+        try {
+          const response = await fetch(request, { cache: 'no-cache' });
+          if (response && response.ok) {
+            cache.put('./index.html', response.clone());
+          }
+          return response;
+        } catch (_err) {
+          return (
+            (await cache.match(request)) ||
+            (await cache.match('./index.html')) ||
+            (await cache.match('./'))
+          );
         }
-        return response;
       })
     );
     return;

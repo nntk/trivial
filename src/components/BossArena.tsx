@@ -40,6 +40,10 @@ export function BossArena({
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success' | 'hint'; message: string; key: number } | null>(null);
   const [hintCardId, setHintCardId] = useState<string | null>(null);
   const [deckSearch, setDeckSearch] = useState<string>('');
+  const canDrag = useMemo(
+    () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches,
+    []
+  );
 
   // Reset arena state when switching bosses
   useEffect(() => {
@@ -541,10 +545,10 @@ export function BossArena({
                 return (
                   <div
                     key={c.id}
-                    draggable
-                    onDragStart={(e) => e.dataTransfer.setData('text/plain', c.id)}
+                    draggable={canDrag}
+                    onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', c.id) : undefined}
                     onClick={() => placeCardInSlot(c.id)}
-                    className={`math-card cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
+                    className={`math-card relative cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
                       isHinted ? 'hint-glow' : ''
                     } ${inSlot ? 'ring-2 ring-amber-400/90' : ''}`}
                   >
@@ -594,10 +598,10 @@ export function BossArena({
                 return (
                   <div
                     key={c.id}
-                    draggable
-                    onDragStart={(e) => e.dataTransfer.setData('text/plain', c.id)}
+                    draggable={canDrag}
+                    onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', c.id) : undefined}
                     onClick={() => placeCardInSlot(c.id)}
-                    className={`math-card cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
+                    className={`math-card relative cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
                       isHinted ? 'hint-glow' : ''
                     } ${inSlot ? 'ring-2 ring-amber-400/90' : ''}`}
                   >

@@ -818,7 +818,7 @@ export function ExerciseLab({
 
   const renderActiveExamOrChallenge = () => (
     <div className="space-y-4">
-      <div className="sticky top-14 z-20 rounded-xl bg-slate-950/95 backdrop-blur border border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="sticky top-14 z-20 rounded-xl bg-slate-950/95 md:backdrop-blur border border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 text-xs">
           <span className="font-bold text-amber-300">
             {examModeKind === 'mastery' ? `👑 ${t.masteryChallengeTab}` : `⏱ ${t.examPrepMode}`}:{' '}
