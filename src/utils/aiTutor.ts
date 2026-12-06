@@ -86,19 +86,73 @@ export const PROVIDER_DEFAULTS: Record<
   }
 };
 
-/** Validates a custom OpenAI-compatible endpoint URL (must be http:// or https://). */
+const LOCAL_HTTP_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+/**
+ * Validates a custom OpenAI-compatible endpoint URL.
+ * Requires `https://` for remote hosts (`http://` is restricted to local loopback)
+ * and forbids embedded credentials.
+ */
 export function validateCustomBaseUrl(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return 'Custom endpoint URL is required.';
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
-      return 'Endpoint URL must use https:// or http://.';
+    if (parsed.username || parsed.password) {
+      return 'Endpoint URL must not contain embedded credentials.';
     }
-    return null;
+    if (parsed.protocol === 'https:') {
+      return null;
+    }
+    if (parsed.protocol === 'http:' && LOCAL_HTTP_HOSTS.has(parsed.hostname.toLowerCase())) {
+      return null;
+    }
+    if (parsed.protocol === 'http:') {
+      return 'Plaintext http:// is only allowed for localhost / 127.0.0.1. Use https:// for remote endpoints.';
+    }
+    return 'Endpoint URL must use https:// (or http:// for localhost).';
   } catch {
     return 'Endpoint URL is not a valid URL.';
   }
+}
+
+function sanitizeApiKeysMap(
+  raw: unknown,
+  activeProvider: AiProvider,
+  fallbackKey: string
+): Partial<Record<AiProvider, string>> {
+  const out: Partial<Record<AiProvider, string>> = {};
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    const rec = raw as Record<string, unknown>;
+    for (const p of ['gemini', 'openai', 'anthropic', 'custom'] as const) {
+      if (typeof rec[p] === 'string') {
+        out[p] = rec[p];
+      }
+    }
+  }
+  if (out[activeProvider] === undefined && fallbackKey) {
+    out[activeProvider] = fallbackKey;
+  }
+  return out;
+}
+
+/** Switches provider cleanly while isolating per-provider API keys (prevents leaking cloud keys to `custom`). */
+export function switchAiProvider(config: AiTutorConfig, nextProvider: AiProvider): AiTutorConfig {
+  const apiKeys: Partial<Record<AiProvider, string>> = {
+    ...(config.apiKeys || {}),
+    [config.provider]: config.apiKey
+  };
+  return {
+    ...config,
+    provider: nextProvider,
+    apiKey: apiKeys[nextProvider] ?? '',
+    apiKeys,
+    model: PROVIDER_DEFAULTS[nextProvider].defaultModel,
+    customBaseUrl:
+      nextProvider === 'custom'
+        ? config.customBaseUrl || PROVIDER_DEFAULTS.custom.defaultBaseUrl
+        : config.customBaseUrl
+  };
 }
 
 export function loadAiTutorConfig(): AiTutorConfig {
@@ -113,9 +167,12 @@ export function loadAiTutorConfig(): AiTutorConfig {
         parsed.provider === 'custom'
           ? parsed.provider
           : 'gemini';
+      const rawKey = typeof parsed.apiKey === 'string' ? parsed.apiKey : '';
+      const apiKeys = sanitizeApiKeysMap(parsed.apiKeys, provider, rawKey);
       return {
         provider,
-        apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+        apiKey: apiKeys[provider] ?? rawKey,
+        apiKeys,
         model:
           typeof parsed.model === 'string' && parsed.model.trim()
             ? parsed.model.trim()
@@ -132,6 +189,7 @@ export function loadAiTutorConfig(): AiTutorConfig {
   return {
     provider: 'gemini',
     apiKey: '',
+    apiKeys: {},
     model: PROVIDER_DEFAULTS.gemini.defaultModel,
     customBaseUrl: PROVIDER_DEFAULTS.custom.defaultBaseUrl,
     socraticMode: true,
@@ -141,13 +199,24 @@ export function loadAiTutorConfig(): AiTutorConfig {
 
 export function saveAiTutorConfig(config: AiTutorConfig) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    const normalized: AiTutorConfig = {
+      ...config,
+      apiKeys: {
+        ...(config.apiKeys || {}),
+        [config.provider]: config.apiKey
+      }
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
   } catch (_e) {}
 }
 
 export function isAiConfigured(config: AiTutorConfig): boolean {
   if (config.provider === 'custom') {
-    return Boolean(config.customBaseUrl && config.customBaseUrl.trim() && config.model.trim());
+    return Boolean(
+      config.customBaseUrl &&
+        validateCustomBaseUrl(config.customBaseUrl) === null &&
+        config.model.trim()
+    );
   }
   return Boolean(config.apiKey.trim() && config.model.trim());
 }
@@ -221,14 +290,18 @@ export function computePrerequisiteDiagnostics(params: {
     }
   }
 
-  // Precompute weak cards from exercise mastery
+  // Precompute weak cards from exercise mastery (clearing once recovered to mastered or 2+ streak)
   const weakCardFromExercises = new Set<string>();
   for (const ex of course.exercises) {
     const rec = exerciseMastery[ex.id];
     if (
       rec &&
-      (rec.confidence === 'again' ||
-        (rec.attempts > 0 && rec.correctCount / rec.attempts < 0.5))
+      (rec.level === 'attempted' ||
+        rec.confidence === 'again' ||
+        (rec.attempts > 0 &&
+          rec.level !== 'mastered' &&
+          rec.streak < 2 &&
+          rec.correctCount / rec.attempts < 0.5))
     ) {
       for (const cid of ex.relatedCardIds) {
         weakCardFromExercises.add(cid);
@@ -307,14 +380,22 @@ export function buildTutorSystemPrompt(ctx: AiTutorContext, socraticMode: boolea
 
   if (ctx.unlockedCardIds && ctx.unlockedCardIds.length > 0) {
     const index = getCourseIndex(ctx.course);
-    const unlockedTitles = ctx.unlockedCardIds
+    const unlockedCards = ctx.unlockedCardIds
+      .filter((id) => Object.prototype.hasOwnProperty.call(index.cardById, id))
       .map((id) => index.cardById[id])
-      .filter((c): c is MathCard => Boolean(c && c.category !== 'auxiliary'))
-      .slice(0, 45)
-      .map((c) => `${getCardText(c, ctx.locale).title} (${c.chapterRef})`);
+      .filter((c): c is MathCard => Boolean(c && c.category !== 'auxiliary'));
+    const maxListed = 45;
+    // Prefer the most recently unlocked / higher-chapter concepts when the toolkit exceeds 45 cards
+    const listedCards =
+      unlockedCards.length > maxListed ? unlockedCards.slice(-maxListed) : unlockedCards;
+    const unlockedTitles = listedCards.map(
+      (c) => `${getCardText(c, ctx.locale).title} (${c.chapterRef})`
+    );
     if (unlockedTitles.length > 0) {
+      const omitted = unlockedCards.length - listedCards.length;
+      const suffix = omitted > 0 ? ` (+${omitted} earlier unlocked concepts)` : '';
       parts.push(
-        `Student's unlocked toolkit (${ctx.unlockedCardIds.length} concepts): ${unlockedTitles.join('; ')}`
+        `Student's unlocked toolkit (${unlockedCards.length} concepts${suffix}): ${unlockedTitles.join('; ')}`
       );
     }
   }
@@ -373,10 +454,43 @@ export interface AiChatInputMessage {
   imageDataUrl?: string;
 }
 
+const ALLOWED_IMAGE_MIME = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
+
 export function parseDataUrl(dataUrl: string): { mimeType: string; base64: string } | null {
-  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl);
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl.trim());
   if (!match) return null;
-  return { mimeType: match[1], base64: match[2] };
+  const mimeType = match[1].toLowerCase();
+  if (!ALLOWED_IMAGE_MIME.has(mimeType)) return null;
+  return { mimeType: mimeType === 'image/jpg' ? 'image/jpeg' : mimeType, base64: match[2] };
+}
+
+/** Normalizes message history to start with a user turn and merge consecutive same-role turns. */
+function normalizeStrictTurnOrder(messages: AiChatInputMessage[]): AiChatInputMessage[] {
+  const out: AiChatInputMessage[] = [];
+  for (const msg of messages) {
+    if (out.length === 0 && msg.role !== 'user') continue;
+    const prev = out[out.length - 1];
+    if (prev && prev.role === msg.role && !prev.imageDataUrl && !msg.imageDataUrl) {
+      prev.content = `${prev.content}\n\n${msg.content}`.trim();
+    } else {
+      out.push({ ...msg });
+    }
+  }
+  return out;
+}
+
+function extractApiErrorMessage(data: unknown, fallbackStatus?: number): string {
+  const root = Array.isArray(data) ? data[0] : data;
+  if (root && typeof root === 'object') {
+    const rec = root as Record<string, unknown>;
+    if (typeof rec.error === 'string' && rec.error.trim()) return rec.error.trim();
+    if (rec.error && typeof rec.error === 'object') {
+      const errObj = rec.error as Record<string, unknown>;
+      if (typeof errObj.message === 'string' && errObj.message.trim()) return errObj.message.trim();
+    }
+    if (typeof rec.message === 'string' && rec.message.trim()) return rec.message.trim();
+  }
+  return fallbackStatus !== undefined ? `API error (${fallbackStatus})` : 'API stream error';
 }
 
 /** Extracts incremental text delta from a single SSE JSON payload for any supported provider. */
@@ -418,22 +532,25 @@ function buildProviderRequest(
   const apiKey = config.apiKey.trim();
 
   if (config.provider === 'gemini') {
+    const normalizedMsgs = normalizeStrictTurnOrder(messages);
     const action = stream ? 'streamGenerateContent?alt=sse' : 'generateContent';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       model
     )}:${action}`;
     const body = {
       systemInstruction: { parts: [{ text: systemPrompt }] },
-      contents: messages.map((m) => {
-        const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
-          { text: m.content }
-        ];
+      contents: normalizedMsgs.map((m) => {
+        const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [];
+        if (m.content.trim()) {
+          parts.push({ text: m.content });
+        }
         if (m.imageDataUrl) {
           const parsed = parseDataUrl(m.imageDataUrl);
           if (parsed) {
             parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.base64 } });
           }
         }
+        if (parts.length === 0) parts.push({ text: ' ' });
         return {
           role: m.role === 'assistant' ? 'model' : 'user',
           parts
@@ -452,31 +569,32 @@ function buildProviderRequest(
   }
 
   if (config.provider === 'anthropic') {
+    const normalizedMsgs = normalizeStrictTurnOrder(messages);
     const body: Record<string, unknown> = {
       model,
       max_tokens: 4096,
       system: systemPrompt,
-      messages: messages.map((m) => {
+      messages: normalizedMsgs.map((m) => {
         if (m.imageDataUrl) {
           const parsed = parseDataUrl(m.imageDataUrl);
           if (parsed) {
-            return {
-              role: m.role,
-              content: [
-                {
-                  type: 'image',
-                  source: {
-                    type: 'base64',
-                    media_type: parsed.mimeType,
-                    data: parsed.base64
-                  }
-                },
-                { type: 'text', text: m.content }
-              ]
-            };
+            const blocks: Array<Record<string, unknown>> = [
+              {
+                type: 'image',
+                source: {
+                  type: 'base64',
+                  media_type: parsed.mimeType,
+                  data: parsed.base64
+                }
+              }
+            ];
+            if (m.content.trim()) {
+              blocks.push({ type: 'text', text: m.content });
+            }
+            return { role: m.role, content: blocks };
           }
         }
-        return { role: m.role, content: m.content };
+        return { role: m.role, content: m.content || ' ' };
       })
     };
     if (stream) body.stream = true;
@@ -513,13 +631,17 @@ function buildProviderRequest(
       { role: 'system', content: systemPrompt },
       ...messages.map((m) => {
         if (m.imageDataUrl) {
-          return {
-            role: m.role,
-            content: [
-              { type: 'text', text: m.content },
-              { type: 'image_url', image_url: { url: m.imageDataUrl } }
-            ]
-          };
+          const parsed = parseDataUrl(m.imageDataUrl);
+          if (parsed) {
+            const safeUrl = `data:${parsed.mimeType};base64,${parsed.base64}`;
+            return {
+              role: m.role,
+              content: [
+                { type: 'text', text: m.content },
+                { type: 'image_url', image_url: { url: safeUrl } }
+              ]
+            };
+          }
         }
         return { role: m.role, content: m.content };
       })
@@ -575,12 +697,11 @@ export async function sendAiChat(
     body: JSON.stringify(body),
     signal
   });
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const errObj = data.error as { message?: string } | undefined;
-    throw new Error(errObj?.message || `API error (${res.status})`);
+    throw new Error(extractApiErrorMessage(data, res.status));
   }
-  const text = extractNonStreamingText(config.provider, data);
+  const text = extractNonStreamingText(config.provider, (data || {}) as Record<string, unknown>);
   if (!text) throw new Error('The API returned an empty response.');
   return text;
 }
@@ -607,16 +728,15 @@ export async function streamAiChat(
   });
 
   if (!res.ok) {
-    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    const errObj = data.error as { message?: string } | undefined;
-    throw new Error(errObj?.message || `API error (${res.status})`);
+    const data = await res.json().catch(() => ({}));
+    throw new Error(extractApiErrorMessage(data, res.status));
   }
 
   const contentType = res.headers.get('content-type') || '';
   if (!res.body || contentType.includes('application/json')) {
     // Graceful fallback for custom servers that ignore stream: true
-    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-    const text = extractNonStreamingText(config.provider, data);
+    const data = await res.json().catch(() => ({}));
+    const text = extractNonStreamingText(config.provider, (data || {}) as Record<string, unknown>);
     if (!text) throw new Error('The API returned an empty response.');
     options.onDelta(text, text);
     return text;
@@ -626,6 +746,7 @@ export async function streamAiChat(
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
   let accumulated = '';
+  let completedNormally = false;
 
   const processSseLine = (line: string) => {
     const trimmed = line.trim();
@@ -633,15 +754,23 @@ export async function streamAiChat(
     if (!trimmed.startsWith('data:')) return;
     const rawPayload = trimmed.slice(5).trim();
     if (!rawPayload || rawPayload === '[DONE]') return;
+    let parsed: unknown;
     try {
-      const parsed = JSON.parse(rawPayload);
-      const delta = extractSseDelta(config.provider, parsed);
-      if (delta) {
-        accumulated += delta;
-        options.onDelta(delta, accumulated);
-      }
+      parsed = JSON.parse(rawPayload);
     } catch (_e) {
       // Ignore partial or keepalive non-JSON SSE lines
+      return;
+    }
+    if (parsed && typeof parsed === 'object') {
+      const rec = parsed as Record<string, unknown>;
+      if (rec.type === 'error' || rec.error) {
+        throw new Error(extractApiErrorMessage(rec));
+      }
+    }
+    const delta = extractSseDelta(config.provider, parsed);
+    if (delta) {
+      accumulated += delta;
+      options.onDelta(delta, accumulated);
     }
   };
 
@@ -663,13 +792,33 @@ export async function streamAiChat(
         processSseLine(line);
       }
     }
+    completedNormally = true;
   } finally {
+    if (!completedNormally) {
+      reader.cancel().catch(() => {});
+    }
     reader.releaseLock();
   }
 
   const finalText = accumulated.trim();
   if (!finalText) throw new Error('The API returned an empty response.');
   return finalText;
+}
+
+function escapePromptQuotes(text: string): string {
+  return text.replace(/"""/g, '\\"\\"\\"');
+}
+
+function extractTrailingTag(reply: string, regex: RegExp): string | undefined {
+  const nonEmptyLines = reply
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const lastLine = nonEmptyLines[nonEmptyLines.length - 1] || '';
+  const lastLineMatch = lastLine.match(new RegExp(regex.source, 'i'));
+  if (lastLineMatch?.[1]) return lastLineMatch[1];
+  const allMatches = Array.from(reply.matchAll(new RegExp(regex.source, 'gi')));
+  return allMatches[allMatches.length - 1]?.[1];
 }
 
 export async function evaluateProofWithAi(
@@ -689,7 +838,7 @@ export async function evaluateProofWithAi(
     );
   }
   if (trimmed) {
-    submissionLines.push(`Student's typed notes / proof sketch:\n"""\n${trimmed}\n"""`);
+    submissionLines.push(`Student's typed notes / proof sketch:\n"""\n${escapePromptQuotes(trimmed)}\n"""`);
   }
   const userPrompt = [
     `Evaluate the student's proof attempt for the exercise "${getLocalizedText(exercise.title, ctx.locale)}".`,
@@ -706,9 +855,7 @@ export async function evaluateProofWithAi(
     [{ role: 'user', content: userPrompt, imageDataUrl }],
     signal
   );
-  // Always take the LAST rating tag so earlier explanatory mentions cannot spoof the grade.
-  const ratingMatches = Array.from(reply.matchAll(/\[RATING:\s*(EASY|GOOD|AGAIN)\]/gi));
-  const lastRating = ratingMatches[ratingMatches.length - 1]?.[1]?.toLowerCase();
+  const lastRating = extractTrailingTag(reply, /\[RATING:\s*(EASY|GOOD|AGAIN)\]/i)?.toLowerCase();
   const suggestedRating: 'again' | 'good' | 'easy' =
     lastRating === 'easy' || lastRating === 'good' || lastRating === 'again'
       ? lastRating
@@ -737,7 +884,7 @@ export async function evaluateGuidedStepWithAi(
     lines.push('The student attached a handwritten/drawn image for this step.');
   }
   if (studentAttempt.trim()) {
-    lines.push(`Student's typed step:\n"""\n${studentAttempt.trim()}\n"""`);
+    lines.push(`Student's typed step:\n"""\n${escapePromptQuotes(studentAttempt.trim())}\n"""`);
   }
   lines.push(
     'Give concise, encouraging feedback (2-4 sentences, using LaTeX) pointing out whether the unfolding/adaptation is mathematically sound, or which detail/prerequisite concept is missing.',
@@ -750,8 +897,7 @@ export async function evaluateGuidedStepWithAi(
     [{ role: 'user', content: lines.join('\n'), imageDataUrl }],
     signal
   );
-  const stepMatches = Array.from(reply.matchAll(/\[STEP:\s*(PASS|RETRY)\]/gi));
-  const lastStep = stepMatches[stepMatches.length - 1]?.[1]?.toUpperCase();
+  const lastStep = extractTrailingTag(reply, /\[STEP:\s*(PASS|RETRY)\]/i)?.toUpperCase();
   const passed = lastStep === 'PASS';
   const feedback = reply.replace(/\[STEP:\s*(PASS|RETRY)\]/gi, '').trim();
   return { passed, feedback };
@@ -783,21 +929,38 @@ export function getTutorThreadKey(ctx: Pick<AiTutorContext, 'course' | 'activeEx
   return `general:${cid}`;
 }
 
-function sanitizeMessagesForStorage(messages: AiChatMessage[]): AiChatMessage[] {
-  return messages.slice(-MAX_MESSAGES_PER_THREAD).map((m) => ({
-    id: m.id,
-    role: m.role,
-    content: m.content,
-    timestamp: m.timestamp,
-    ...(m.hadImage || m.imageDataUrl ? { hadImage: true } : {})
-  }));
+const FORBIDDEN_THREAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeMessagesForStorage(messages: unknown[]): AiChatMessage[] {
+  const valid: AiChatMessage[] = [];
+  for (const raw of messages) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) continue;
+    const m = raw as Partial<AiChatMessage>;
+    if (
+      typeof m.id !== 'string' ||
+      (m.role !== 'user' && m.role !== 'assistant') ||
+      typeof m.content !== 'string'
+    ) {
+      continue;
+    }
+    valid.push({
+      id: m.id,
+      role: m.role,
+      content: m.content,
+      timestamp: typeof m.timestamp === 'number' && Number.isFinite(m.timestamp) ? m.timestamp : Date.now(),
+      ...(m.hadImage || m.imageDataUrl ? { hadImage: true } : {})
+    });
+  }
+  return valid.slice(-MAX_MESSAGES_PER_THREAD);
 }
 
 function writeThreadsMap(map: Record<string, AiTutorThread>): void {
   const entries = Object.values(map).sort((a, b) => b.updatedAt - a.updatedAt);
   const trimmed = entries.slice(0, MAX_STORED_THREADS);
-  const nextObj: Record<string, AiTutorThread> = {};
-  for (const t of trimmed) nextObj[t.key] = t;
+  const nextObj: Record<string, AiTutorThread> = Object.create(null);
+  for (const t of trimmed) {
+    if (!FORBIDDEN_THREAD_KEYS.has(t.key)) nextObj[t.key] = t;
+  }
 
   try {
     localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(nextObj));
@@ -805,8 +968,10 @@ function writeThreadsMap(map: Record<string, AiTutorThread>): void {
     // QuotaExceededError fallback: evict oldest half and retry once
     try {
       const half = trimmed.slice(0, Math.max(1, Math.floor(trimmed.length / 2)));
-      const reduced: Record<string, AiTutorThread> = {};
-      for (const t of half) reduced[t.key] = t;
+      const reduced: Record<string, AiTutorThread> = Object.create(null);
+      for (const t of half) {
+        if (!FORBIDDEN_THREAD_KEYS.has(t.key)) reduced[t.key] = t;
+      }
       localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(reduced));
     } catch (_e2) {}
   }
@@ -815,30 +980,34 @@ function writeThreadsMap(map: Record<string, AiTutorThread>): void {
 export function loadTutorThreads(now = Date.now()): Record<string, AiTutorThread> {
   try {
     const raw = localStorage.getItem(THREADS_STORAGE_KEY);
-    if (!raw) return {};
+    if (!raw) return Object.create(null);
     const parsed = JSON.parse(raw) as Record<string, AiTutorThread>;
-    if (!parsed || typeof parsed !== 'object') return {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return Object.create(null);
 
-    const valid: Record<string, AiTutorThread> = {};
+    const valid: Record<string, AiTutorThread> = Object.create(null);
     let pruned = false;
     for (const [key, thread] of Object.entries(parsed)) {
       if (
+        FORBIDDEN_THREAD_KEYS.has(key) ||
         !thread ||
         typeof thread !== 'object' ||
+        Array.isArray(thread) ||
         !Array.isArray(thread.messages) ||
-        typeof thread.updatedAt !== 'number'
+        typeof thread.updatedAt !== 'number' ||
+        !Number.isFinite(thread.updatedAt)
       ) {
         pruned = true;
         continue;
       }
-      if (now - thread.updatedAt > THREAD_TTL_MS || thread.messages.length === 0) {
+      const cleanMsgs = sanitizeMessagesForStorage(thread.messages);
+      if (now - thread.updatedAt > THREAD_TTL_MS || cleanMsgs.length === 0) {
         pruned = true;
         continue;
       }
       valid[key] = {
         key,
         courseId: typeof thread.courseId === 'string' ? thread.courseId : '',
-        messages: sanitizeMessagesForStorage(thread.messages),
+        messages: cleanMsgs,
         updatedAt: thread.updatedAt
       };
     }
@@ -847,13 +1016,14 @@ export function loadTutorThreads(now = Date.now()): Record<string, AiTutorThread
     }
     return valid;
   } catch (_e) {
-    return {};
+    return Object.create(null);
   }
 }
 
 export function loadTutorThread(key: string, now = Date.now()): AiTutorThread | null {
+  if (FORBIDDEN_THREAD_KEYS.has(key)) return null;
   const all = loadTutorThreads(now);
-  return all[key] || null;
+  return Object.prototype.hasOwnProperty.call(all, key) ? all[key] : null;
 }
 
 export function saveTutorThread(
@@ -862,14 +1032,16 @@ export function saveTutorThread(
   messages: AiChatMessage[],
   now = Date.now()
 ): void {
+  if (FORBIDDEN_THREAD_KEYS.has(key)) return;
   const all = loadTutorThreads(now);
-  if (messages.length === 0) {
+  const clean = sanitizeMessagesForStorage(messages);
+  if (clean.length === 0) {
     delete all[key];
   } else {
     all[key] = {
       key,
       courseId,
-      messages: sanitizeMessagesForStorage(messages),
+      messages: clean,
       updatedAt: now
     };
   }
@@ -877,8 +1049,9 @@ export function saveTutorThread(
 }
 
 export function clearTutorThread(key: string): void {
+  if (FORBIDDEN_THREAD_KEYS.has(key)) return;
   const all = loadTutorThreads();
-  if (key in all) {
+  if (Object.prototype.hasOwnProperty.call(all, key)) {
     delete all[key];
     writeThreadsMap(all);
   }

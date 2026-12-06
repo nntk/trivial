@@ -113,13 +113,13 @@ export function AtelierView({
     setSelectedCategory('ALL');
   }, [course.courseId, resetFiltersNonce]);
 
-  // '/' focuses the Atelier search input directly without re-rendering App
+  // '/' focuses the Atelier search input directly without stealing focus from open dialogs
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const isTyping =
         target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if (e.key === '/' && !isTyping) {
+      if (e.key === '/' && !isTyping && !document.querySelector('[role="dialog"]')) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
@@ -127,6 +127,8 @@ export function AtelierView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  const recentlyUnlockedSet = useMemo(() => new Set(recentlyUnlockedIds), [recentlyUnlockedIds]);
 
   const filteredCards = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -381,7 +383,16 @@ export function AtelierView({
         {/* Slot A + Energy Orb + Slot B */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-3">
           <div
+            role="button"
+            tabIndex={0}
+            aria-label={t.slotA}
             onClick={() => slotA && onClearSlotA()}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && slotA) {
+                e.preventDefault();
+                onClearSlotA();
+              }
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOverSlot('A');
@@ -465,7 +476,16 @@ export function AtelierView({
           </div>
 
           <div
+            role="button"
+            tabIndex={0}
+            aria-label={t.slotB}
             onClick={() => slotB && onClearSlotB()}
+            onKeyDown={(e) => {
+              if ((e.key === 'Enter' || e.key === ' ') && slotB) {
+                e.preventDefault();
+                onClearSlotB();
+              }
+            }}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOverSlot('B');
@@ -689,7 +709,7 @@ export function AtelierView({
         {groupedCards.length === 0 ? (
           <div className="text-center py-10 text-sm text-slate-300">{t.noMatches}</div>
         ) : (
-          <div className="space-y-5 pb-40 md:pb-8">
+          <div className="space-y-5 pb-64 md:pb-8">
             {groupedCards.map((group) => (
               <div key={group.key} className="space-y-2.5">
                 <div className="flex items-center gap-2">
@@ -703,13 +723,21 @@ export function AtelierView({
                     const styles = getCategoryStyles(card.category);
                     const inSlot = slotA === card.id ? 'A' : slotB === card.id ? 'B' : null;
                     const isHinted = hintCardId === card.id;
-                    const isRecentlyUnlocked = recentlyUnlockedIds.includes(card.id);
+                    const isRecentlyUnlocked = recentlyUnlockedSet.has(card.id);
                     return (
                       <div
                         key={card.id}
+                        role="button"
+                        tabIndex={0}
                         draggable={canDrag}
                         onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', card.id) : undefined}
                         onClick={() => onPlaceInSlot(card.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            onPlaceInSlot(card.id);
+                          }
+                        }}
                         className={`math-card relative cursor-pointer rounded-xl border p-3.5 select-none flex flex-col justify-between gap-2 ${styles.bg} ${styles.border} ${
                           isHinted ? 'hint-glow' : isRecentlyUnlocked ? 'new-card-shimmer' : ''
                         } ${inSlot ? 'ring-2 ring-amber-400' : ''}`}

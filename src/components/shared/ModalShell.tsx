@@ -43,7 +43,8 @@ export function ModalShell({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        e.stopPropagation();
+        e.preventDefault();
+        e.stopImmediatePropagation();
         onCloseRef.current();
         return;
       }
@@ -54,21 +55,22 @@ export function ModalShell({
         if (focusables.length === 0) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
         if (e.shiftKey) {
-          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+          if (active === first || active === dialogRef.current || !dialogRef.current.contains(active)) {
             e.preventDefault();
             last.focus();
           }
-        } else if (document.activeElement === last) {
+        } else if (active === last || !dialogRef.current.contains(active)) {
           e.preventDefault();
           first.focus();
         }
       }
     };
 
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown, true);
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         previouslyFocused.focus();
       }

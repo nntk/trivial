@@ -32,7 +32,7 @@ export function getCourseIndex(course: CourseData): CourseIndex {
   const cached = indexCache.get(course);
   if (cached) return cached;
 
-  const cardById: Record<string, MathCard> = {};
+  const cardById: Record<string, MathCard> = Object.create(null);
   let totalCollectible = 0;
   for (const c of course.cards) {
     cardById[c.id] = c;
@@ -41,7 +41,7 @@ export function getCourseIndex(course: CourseData): CourseIndex {
     }
   }
 
-  const recipeByOutput: Record<string, SynthesisRecipe> = {};
+  const recipeByOutput: Record<string, SynthesisRecipe> = Object.create(null);
   const recipeByPair = new Map<string, SynthesisRecipe>();
   const incomingByCardId = new Map<string, string[]>();
   const outgoingByCardId = new Map<string, string[]>();
@@ -67,7 +67,7 @@ export function getCourseIndex(course: CourseData): CourseIndex {
     nearMissByPair.set(canonicalPairKey(nm.inputs[0], nm.inputs[1]), nm);
   }
 
-  const stageIndexByCardId: Record<string, number> = {};
+  const stageIndexByCardId: Record<string, number> = Object.create(null);
   course.chapterStages.forEach((stage, idx) => {
     for (const sid of stage.starterCardIds) {
       stageIndexByCardId[sid] = idx;
@@ -77,7 +77,7 @@ export function getCourseIndex(course: CourseData): CourseIndex {
     }
   });
 
-  const linkedExerciseCountByCardId: Record<string, number> = {};
+  const linkedExerciseCountByCardId: Record<string, number> = Object.create(null);
   const exercisesByCardId = new Map<string, PracticeExercise[]>();
   const exercisesByStageId = new Map<string, PracticeExercise[]>();
   for (const ex of course.exercises) {

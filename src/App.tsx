@@ -5,9 +5,8 @@ import type {
   AiTutorConfig,
   AiTutorContext,
   AiTutorHandoffPayload,
+  AppView,
   ChapterStage,
-  CourseProgressState,
-  Locale,
   MathCard,
   PracticeExercise,
   SelfCheckConfidence,
@@ -23,23 +22,17 @@ import {
   pickHintIngredient
 } from './utils/synthesis';
 import {
-  computeEffectiveUnlockedIds,
-  createEmptyCourseProgress,
   exportAllProgressJson,
   getHighestUnlockedStageIndex,
-  loadCourseProgress,
-  parseImportedProgressJson,
-  saveCourseProgress
+  parseImportedProgressJson
 } from './utils/progress';
 import {
   collectUpcomingReviewTimestamps,
   computeCourseMasterySummary,
-  computeWeightedExamScore,
-  evaluateCardRecall,
-  evaluateExerciseAttempt,
   getComboMultiplier,
   getTodayKey
 } from './utils/mastery';
+import { useCourseProgress } from './hooks/useCourseProgress';
 import {
   disableStudyReminders,
   enableStudyReminders,
@@ -72,7 +65,7 @@ import {
   setSfxMuted
 } from './utils/sfx';
 import { burstChapterClear, burstDiscovery, burstMasteryUp } from './utils/celebrate';
-import { TopNavBar, type AppView } from './components/TopNavBar';
+import { TopNavBar } from './components/TopNavBar';
 import { AtelierView, type SynthesisBanner } from './components/AtelierView';
 import { BossRoster } from './components/BossRoster';
 import { BossArena } from './components/BossArena';
@@ -84,6 +77,7 @@ import { AiTutorDrawer } from './components/AiTutorDrawer';
 import { OnboardingGuideModal } from './components/OnboardingGuideModal';
 import { UiTourOverlay } from './components/UiTourOverlay';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ModalShell } from './components/shared/ModalShell';
 
 export function App() {
   const [activeCourseId, setActiveCourseId] = useState<string>(() => {
@@ -103,23 +97,22 @@ export function App() {
   const cardMap = courseIndex.cardById;
   const recipeByOutput = courseIndex.recipeByOutput;
 
-  const [progressByCourse, setProgressByCourse] = useState<Record<string, CourseProgressState>>(
-    () => {
-      const map: Record<string, CourseProgressState> = {};
-      COURSES.forEach((c) => {
-        const { locale: _loc, ...rest } = loadCourseProgress(c);
-        map[c.courseId] = rest;
-      });
-      return map;
-    }
-  );
-  const progressByCourseRef = useRef(progressByCourse);
-  progressByCourseRef.current = progressByCourse;
-
-  const [locale, setLocale] = useState<Locale>(() => {
-    const initialCourse = COURSES.find((c) => c.courseId === activeCourseId) || COURSES[0];
-    return loadCourseProgress(initialCourse).locale || initialCourse.defaultLocale;
-  });
+  const {
+    progressByCourse,
+    activeProgress,
+    locale,
+    setLocale,
+    toggleSandboxMode,
+    recordDiscovery,
+    resetActiveCourse,
+    recordBossVictory,
+    recordExerciseAttempt,
+    recordExamBatch,
+    updateLatestExamHistory,
+    recordCardRecall,
+    recordCounterexampleSolved,
+    importProgress
+  } = useCourseProgress(COURSES, activeCourseId, course);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -147,8 +140,6 @@ export function App() {
     swUpdateReg.waiting.postMessage({ type: 'SKIP_WAITING' });
   }, [swUpdateReg]);
 
-  const activeProgress =
-    progressByCourse[course.courseId] || createEmptyCourseProgress(course, false);
   const { unlockedIds, defeatedBossIds, solvedExerciseIds, sandboxMode } = activeProgress;
 
   const startupShortcut = useMemo(
@@ -179,6 +170,25 @@ export function App() {
       window.history.replaceState({}, '', cleanUrl);
     }
   }, [startupShortcut]);
+
+  // Handle in-app navigation messages from SW notificationclick without full page reload
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const onSwMessage = (e: MessageEvent) => {
+      if (e.data?.type === 'TRIVIAL_NAVIGATE' && typeof e.data.search === 'string') {
+        const parsed = parseStartupShortcut(e.data.search);
+        if (parsed.view) {
+          setView(parsed.view);
+          if (parsed.view !== 'bosses') setActiveBossId(null);
+        }
+        if (parsed.exerciseNavSignal) {
+          setExerciseNavSignal(parsed.exerciseNavSignal);
+        }
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onSwMessage);
+    return () => navigator.serviceWorker.removeEventListener('message', onSwMessage);
+  }, []);
 
   // PWA persistent storage, install prompt & local spaced-repetition reminders
   useEffect(() => {
@@ -336,21 +346,6 @@ export function App() {
     } catch (_e) {}
   }, [course.courseId]);
 
-  // Selectively persist only courses whose progress changed (plus locale updates)
-  const prevSavedRef = useRef<Record<string, CourseProgressState>>({});
-  const prevLocaleRef = useRef<Locale>(locale);
-  useEffect(() => {
-    const localeChanged = prevLocaleRef.current !== locale;
-    COURSES.forEach((c) => {
-      const p = progressByCourse[c.courseId];
-      if (p && (localeChanged || prevSavedRef.current[c.courseId] !== p)) {
-        saveCourseProgress(c.courseId, { ...p, locale });
-        prevSavedRef.current[c.courseId] = p;
-      }
-    });
-    prevLocaleRef.current = locale;
-  }, [progressByCourse, locale]);
-
   const masterySummary = useMemo(
     () => computeCourseMasterySummary(course, activeProgress),
     [course, activeProgress]
@@ -436,25 +431,14 @@ export function App() {
 
   const handleToggleSandboxMode = useCallback(
     (nextSandbox: boolean) => {
-      setProgressByCourse((prev) => {
-        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
-        const recomputed = computeEffectiveUnlockedIds(course, cur.unlockedIds, nextSandbox);
-        return {
-          ...prev,
-          [course.courseId]: {
-            ...cur,
-            sandboxMode: nextSandbox,
-            unlockedIds: recomputed
-          }
-        };
-      });
+      toggleSandboxMode(nextSandbox);
       setSlotA(null);
       setSlotB(null);
       setHintCardId(null);
       setResetFiltersNonce((n) => n + 1);
       setBanner({ kind: 'idle' });
     },
-    [course]
+    [toggleSandboxMode]
   );
 
   const evaluateSynthesis = useCallback(
@@ -470,27 +454,7 @@ export function App() {
       });
 
       if (result.kind === 'new_discovery') {
-        const todayKey = getTodayKey();
-        setProgressByCourse((prev) => {
-          const cur = prev[course.courseId] || createEmptyCourseProgress(course, sandboxMode);
-          const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-          return {
-            ...prev,
-            [course.courseId]: {
-              ...cur,
-              unlockedIds: computeEffectiveUnlockedIds(
-                course,
-                [...cur.unlockedIds, result.cardId],
-                cur.sandboxMode
-              ),
-              xp: cur.xp + 25,
-              dailyActivity: {
-                ...cur.dailyActivity,
-                [todayKey]: { xp: prevDay.xp + 25, solved: prevDay.solved + 1 }
-              }
-            }
-          };
-        });
+        recordDiscovery(result.cardId, sandboxMode);
         triggerSynthFx('success');
         if (result.unlockedStage || result.allStagesCleared) {
           playChapterClear();
@@ -547,7 +511,16 @@ export function App() {
       setSlotA(null);
       setSlotB(null);
     },
-    [course, unlockedIds, sandboxMode, allChaptersCleared, pushXpToast, t.newDiscovery, triggerSynthFx]
+    [
+      course,
+      unlockedIds,
+      sandboxMode,
+      allChaptersCleared,
+      recordDiscovery,
+      pushXpToast,
+      t.newDiscovery,
+      triggerSynthFx
+    ]
   );
 
   const handlePlaceInSlot = useCallback(
@@ -604,7 +577,8 @@ export function App() {
       sandboxMode,
       highestUnlockedStageIndex,
       activeStageIndex,
-      slotA
+      slotA,
+      slotB
     });
     if (!ingredient) {
       setHintCardId(null);
@@ -622,6 +596,7 @@ export function App() {
     highestUnlockedStageIndex,
     activeStageIndex,
     slotA,
+    slotB,
     t.allDiscovered,
     t.hintActive
   ]);
@@ -640,7 +615,7 @@ export function App() {
     [t.hintActive]
   );
 
-  // Global keyboard shortcuts ('H' for hint, 'Escape' to close overlays or clear slots)
+  // Global keyboard shortcuts ('H' for hint, 'Alt+T' for AI Tutor, 'Escape' closes topmost layer)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -654,11 +629,13 @@ export function App() {
         e.preventDefault();
         setAiDrawerOpen((open) => !open);
       } else if (e.key === 'Escape') {
-        if (showSettingsMenu || aiDrawerOpen || showResetModal) {
-          setShowSettingsMenu(false);
-          setAiDrawerOpen(false);
+        if (showResetModal) {
           setShowResetModal(false);
-        } else if (!drawerState && (slotA || slotB)) {
+        } else if (showSettingsMenu) {
+          setShowSettingsMenu(false);
+        } else if (aiDrawerOpen && !aiConfig.docked) {
+          setAiDrawerOpen(false);
+        } else if (!drawerState && !showGuideModal && !tourActive && (slotA || slotB)) {
           setSlotA(null);
           setSlotB(null);
         }
@@ -666,17 +643,23 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [view, handleHint, showSettingsMenu, aiDrawerOpen, showResetModal, drawerState, slotA, slotB]);
+  }, [
+    view,
+    handleHint,
+    showSettingsMenu,
+    aiDrawerOpen,
+    aiConfig.docked,
+    showResetModal,
+    showGuideModal,
+    tourActive,
+    drawerState,
+    slotA,
+    slotB
+  ]);
 
   const handleConfirmReset = () => {
     clearCourseTutorThreads(course.courseId);
-    setProgressByCourse((prev) => {
-      const curSandbox = prev[course.courseId]?.sandboxMode ?? false;
-      return {
-        ...prev,
-        [course.courseId]: createEmptyCourseProgress(course, curSandbox)
-      };
-    });
+    resetActiveCourse();
     setSlotA(null);
     setSlotB(null);
     setHintCardId(null);
@@ -688,51 +671,16 @@ export function App() {
 
   const handleBossVictory = useCallback(
     (bossId: string) => {
-      const existing = progressByCourseRef.current[course.courseId];
-      if (existing?.defeatedBossIds.includes(bossId)) return;
-      const todayKey = getTodayKey();
-      setProgressByCourse((prev) => {
-        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
-        if (cur.defeatedBossIds.includes(bossId)) return prev;
-        const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        const nextMap = {
-          ...prev,
-          [course.courseId]: {
-            ...cur,
-            defeatedBossIds: [...cur.defeatedBossIds, bossId],
-            xp: cur.xp + 150,
-            dailyActivity: {
-              ...cur.dailyActivity,
-              [todayKey]: { xp: prevDay.xp + 150, solved: prevDay.solved + 1 }
-            }
-          }
-        };
-        progressByCourseRef.current = nextMap;
-        return nextMap;
-      });
-      pushXpToast('+150 XP', t.bossVictoryTitle);
+      if (recordBossVictory(bossId)) {
+        pushXpToast('+150 XP', t.bossVictoryTitle);
+      }
     },
-    [course, pushXpToast, t.bossVictoryTitle]
+    [recordBossVictory, pushXpToast, t.bossVictoryTitle]
   );
 
   const handleRecordExerciseAttempt = useCallback(
     (payload: ExerciseAttemptPayload) => {
-      const todayKey = getTodayKey();
-      const curSnapshot =
-        progressByCourseRef.current[course.courseId] || createEmptyCourseProgress(course, false);
-      const outcome = evaluateExerciseAttempt({
-        exercise: payload.exercise,
-        prevRecord: curSnapshot.exerciseMastery[payload.exercise.id],
-        correct: payload.correct,
-        hintsUsed: payload.hintsUsed,
-        mode: payload.mode,
-        confidence: payload.confidence,
-        currentCombo: curSnapshot.comboStreak
-      });
-
-      const isEffectivelyCorrect = payload.confidence
-        ? payload.confidence !== 'again'
-        : payload.correct;
+      const { outcome, isEffectivelyCorrect } = recordExerciseAttempt(payload);
       const hitMastered = outcome.promoted && outcome.nextLevel === 'mastered';
       const toastMsg: { text: string; sub?: string } | null =
         outcome.xpEarned > 0
@@ -749,51 +697,13 @@ export function App() {
             }
           : null;
 
-      setProgressByCourse((prev) => {
-        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
-        const solvedSet = new Set(cur.solvedExerciseIds);
-        if (
-          outcome.nextLevel === 'familiar' ||
-          outcome.nextLevel === 'proficient' ||
-          outcome.nextLevel === 'mastered'
-        ) {
-          solvedSet.add(payload.exercise.id);
-        } else {
-          solvedSet.delete(payload.exercise.id);
-        }
-        const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        const nextMap = {
-          ...prev,
-          [course.courseId]: {
-            ...cur,
-            solvedExerciseIds: Array.from(solvedSet),
-            exerciseMastery: {
-              ...cur.exerciseMastery,
-              [payload.exercise.id]: outcome.nextRecord
-            },
-            xp: cur.xp + outcome.xpEarned,
-            comboStreak: outcome.nextCombo,
-            bestCombo: Math.max(cur.bestCombo, outcome.nextCombo),
-            dailyActivity: {
-              ...cur.dailyActivity,
-              [todayKey]: {
-                xp: prevDay.xp + outcome.xpEarned,
-                solved: prevDay.solved + (isEffectivelyCorrect ? 1 : 0)
-              }
-            }
-          }
-        };
-        progressByCourseRef.current = nextMap;
-        return nextMap;
-      });
-
       playExerciseResult(isEffectivelyCorrect, outcome.nextCombo);
       if (hitMastered) burstMasteryUp();
       if (toastMsg) {
         pushXpToast(toastMsg.text, toastMsg.sub);
       }
     },
-    [course, pushXpToast, t.masteryFamiliar, t.masteryMastered, t.masteryProficient]
+    [recordExerciseAttempt, pushXpToast, t.masteryFamiliar, t.masteryMastered, t.masteryProficient]
   );
 
   const handleRecordExamBatch = useCallback(
@@ -801,98 +711,7 @@ export function App() {
       attempts: Array<{ exercise: PracticeExercise; correct: boolean; alreadyRecorded?: boolean }>,
       mode: 'mock' | 'mastery'
     ) => {
-      const todayKey = getTodayKey();
-      const curSnapshot =
-        progressByCourseRef.current[course.courseId] || createEmptyCourseProgress(course, false);
-      let combo = curSnapshot.comboStreak;
-      let bestCombo = curSnapshot.bestCombo;
-      const nextMastery = { ...curSnapshot.exerciseMastery };
-      const solvedSet = new Set(curSnapshot.solvedExerciseIds);
-      let totalXp = 0;
-      let promotions = 0;
-      let newlySolvedCount = 0;
-      let correctCount = 0;
-
-      attempts.forEach(({ exercise, correct, alreadyRecorded }) => {
-        if (correct) correctCount += 1;
-        if (alreadyRecorded) return;
-        const outcome = evaluateExerciseAttempt({
-          exercise,
-          prevRecord: nextMastery[exercise.id],
-          correct,
-          hintsUsed: 0,
-          mode: mode === 'mastery' ? 'mastery' : 'exam',
-          currentCombo: combo
-        });
-        nextMastery[exercise.id] = outcome.nextRecord;
-        combo = outcome.nextCombo;
-        bestCombo = Math.max(bestCombo, combo);
-        totalXp += outcome.xpEarned;
-        if (outcome.promoted) promotions += 1;
-        if (correct) newlySolvedCount += 1;
-        if (
-          outcome.nextLevel === 'familiar' ||
-          outcome.nextLevel === 'proficient' ||
-          outcome.nextLevel === 'mastered'
-        ) {
-          solvedSet.add(exercise.id);
-        } else {
-          solvedSet.delete(exercise.id);
-        }
-      });
-
-      const correctById: Record<string, boolean> = {};
-      attempts.forEach(({ exercise, correct }) => {
-        correctById[exercise.id] = correct;
-      });
-      const weighted = computeWeightedExamScore(
-        attempts.map((a) => a.exercise),
-        correctById
-      );
-
-      setProgressByCourse((prev) => {
-        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
-        const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        const mergedSolved = new Set(cur.solvedExerciseIds);
-        for (const id of solvedSet) mergedSolved.add(id);
-        for (const { exercise, alreadyRecorded } of attempts) {
-          if (alreadyRecorded) continue;
-          if (!solvedSet.has(exercise.id)) mergedSolved.delete(exercise.id);
-        }
-        const nextMap = {
-          ...prev,
-          [course.courseId]: {
-            ...cur,
-            solvedExerciseIds: Array.from(mergedSolved),
-            exerciseMastery: { ...cur.exerciseMastery, ...nextMastery },
-            xp: cur.xp + totalXp,
-            comboStreak: combo,
-            bestCombo: Math.max(cur.bestCombo, bestCombo),
-            dailyActivity: {
-              ...cur.dailyActivity,
-              [todayKey]: {
-                xp: prevDay.xp + totalXp,
-                solved: prevDay.solved + newlySolvedCount
-              }
-            },
-            examHistory: [
-              ...cur.examHistory.slice(-29),
-              {
-                timestamp: Date.now(),
-                mode,
-                correct: correctCount,
-                total: attempts.length,
-                xpEarned: totalXp,
-                pointsEarned: weighted.pointsEarned,
-                pointsMax: weighted.pointsMax,
-                swissGrade: weighted.swissGrade
-              }
-            ]
-          }
-        };
-        progressByCourseRef.current = nextMap;
-        return nextMap;
-      });
+      const { totalXp, promotions } = recordExamBatch(attempts, mode);
       if (totalXp > 0) {
         if (promotions > 0) {
           playDiscovery();
@@ -906,111 +725,30 @@ export function App() {
         );
       }
     },
-    [course, pushXpToast, t.masteryUpToast]
+    [recordExamBatch, pushXpToast, t.masteryUpToast]
   );
 
-  const handleUpdateLatestExamHistory = useCallback(
-    (questions: PracticeExercise[], correctById: Record<string, boolean>) => {
-      const weighted = computeWeightedExamScore(questions, correctById);
-      const correctCount = questions.filter((q) => Boolean(correctById[q.id])).length;
-      setProgressByCourse((prev) => {
-        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
-        if (cur.examHistory.length === 0) return prev;
-        const nextHistory = [...cur.examHistory];
-        const last = nextHistory[nextHistory.length - 1];
-        nextHistory[nextHistory.length - 1] = {
-          ...last,
-          correct: correctCount,
-          total: questions.length,
-          pointsEarned: weighted.pointsEarned,
-          pointsMax: weighted.pointsMax,
-          swissGrade: weighted.swissGrade
-        };
-        return {
-          ...prev,
-          [course.courseId]: {
-            ...cur,
-            examHistory: nextHistory
-          }
-        };
-      });
-    },
-    [course]
-  );
+  const handleUpdateLatestExamHistory = updateLatestExamHistory;
 
   const handleRecordCardRecall = useCallback(
     (cardId: string, rating: SelfCheckConfidence) => {
-      const todayKey = getTodayKey();
-      const curSnapshot =
-        progressByCourseRef.current[course.courseId] || createEmptyCourseProgress(course, false);
-      const outcome = evaluateCardRecall((curSnapshot.cardRecall || {})[cardId], rating);
-
-      setProgressByCourse((prev) => {
-        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
-        const prevRecall = cur.cardRecall || {};
-        const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        const nextMap = {
-          ...prev,
-          [course.courseId]: {
-            ...cur,
-            cardRecall: {
-              ...prevRecall,
-              [cardId]: outcome.nextRecord
-            },
-            xp: cur.xp + outcome.xpEarned,
-            dailyActivity: {
-              ...cur.dailyActivity,
-              [todayKey]: {
-                xp: prevDay.xp + outcome.xpEarned,
-                solved: prevDay.solved + (rating === 'again' ? 0 : 1)
-              }
-            }
-          }
-        };
-        progressByCourseRef.current = nextMap;
-        return nextMap;
-      });
-      playExerciseResult(rating !== 'again', 1);
-      if (outcome.xpEarned > 0) {
-        pushXpToast(`+${outcome.xpEarned} XP`, t.flashcardsTab);
+      const { xpEarned } = recordCardRecall(cardId, rating);
+      playExerciseResult(rating !== 'again', rating === 'easy' ? 3 : 1);
+      if (xpEarned > 0) {
+        pushXpToast(`+${xpEarned} XP`, t.flashcardsTab);
       }
     },
-    [course, pushXpToast, t.flashcardsTab]
+    [recordCardRecall, pushXpToast, t.flashcardsTab]
   );
 
   const handleSolveCounterexample = useCallback(
     (key: string, xp: number, label: string) => {
-      const curSnapshot =
-        progressByCourseRef.current[course.courseId] || createEmptyCourseProgress(course, false);
-      if ((curSnapshot.solvedCounterexampleKeys || []).includes(key)) return;
-      const todayKey = getTodayKey();
-      setProgressByCourse((prev) => {
-        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
-        const existing = cur.solvedCounterexampleKeys || [];
-        if (existing.includes(key)) return prev;
-        const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        return {
-          ...prev,
-          [course.courseId]: {
-            ...cur,
-            solvedCounterexampleKeys: [...existing, key],
-            xp: cur.xp + Math.max(0, xp),
-            dailyActivity: {
-              ...cur.dailyActivity,
-              [todayKey]: {
-                xp: prevDay.xp + Math.max(0, xp),
-                solved: prevDay.solved + 1
-              }
-            }
-          }
-        };
-      });
-      if (xp > 0) {
+      if (recordCounterexampleSolved(key, xp) && xp > 0) {
         playExerciseResult(true, 2);
         pushXpToast(`+${xp} XP`, label);
       }
     },
-    [course, pushXpToast]
+    [recordCounterexampleSolved, pushXpToast]
   );
 
   const handleExportProgress = async () => {
@@ -1024,12 +762,20 @@ export function App() {
   };
 
   const handleImportProgressFile = (file: File) => {
+    if (file.size > 5 * 1024 * 1024) {
+      pushXpToast(t.importErrorToast);
+      setShowSettingsMenu(false);
+      return;
+    }
     const reader = new FileReader();
+    reader.onerror = () => {
+      pushXpToast(t.importErrorToast);
+      setShowSettingsMenu(false);
+    };
     reader.onload = () => {
       const parsed = parseImportedProgressJson(String(reader.result || ''), COURSES);
       if (parsed) {
-        setProgressByCourse((prev) => ({ ...prev, ...parsed.progressByCourse }));
-        if (parsed.locale) setLocale(parsed.locale);
+        importProgress(parsed.progressByCourse, parsed.locale);
         pushXpToast(t.importDoneToast);
       } else {
         pushXpToast(t.importErrorToast);
@@ -1188,7 +934,7 @@ export function App() {
       />
 
       {view === 'atelier' && (
-        <ErrorBoundary label="Synthesis Atelier">
+        <ErrorBoundary label={t.atelierTab} resetKey={`${course.courseId}:atelier`} retryLabel={t.aiRetryBtn}>
           <AtelierView
             course={course}
             cardMap={cardMap}
@@ -1227,7 +973,7 @@ export function App() {
       )}
 
       {view === 'constellation' && (
-        <ErrorBoundary label="Knowledge Constellation">
+        <ErrorBoundary label={t.constellationTab} resetKey={`${course.courseId}:constellation`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1 overflow-y-auto max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1249,6 +995,8 @@ export function App() {
               unlockedSet={unlockedSet}
               solvedSet={solvedExerciseSet}
               masteryMap={activeProgress.exerciseMastery}
+              sandboxMode={sandboxMode}
+              highestUnlockedStageIndex={highestUnlockedStageIndex}
               locale={locale}
               t={t}
               onInspectCard={(cardId) =>
@@ -1276,7 +1024,7 @@ export function App() {
       )}
 
       {view === 'bosses' && activeBoss && (
-        <ErrorBoundary label="Boss Arena">
+        <ErrorBoundary label={t.bossesTab} resetKey={`${course.courseId}:boss:${activeBoss.id}`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1 overflow-y-auto">
             <BossArena
               boss={activeBoss}
@@ -1299,7 +1047,7 @@ export function App() {
       )}
 
       {view === 'bosses' && !activeBoss && (
-        <ErrorBoundary label="Proof Bosses">
+        <ErrorBoundary label={t.bossesTab} resetKey={`${course.courseId}:bosses`} retryLabel={t.aiRetryBtn}>
           <BossRoster
             course={course}
             cardMap={cardMap}
@@ -1313,7 +1061,7 @@ export function App() {
       )}
 
       {view === 'exercises' && (
-        <ErrorBoundary label="Exercise Lab">
+        <ErrorBoundary label={t.exercisesTab} resetKey={`${course.courseId}:exercises`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1">
             <ExerciseLab
               course={course}
@@ -1363,7 +1111,7 @@ export function App() {
       )}
 
       {view === 'progress' && (
-        <ErrorBoundary label="Mastery Dashboard">
+        <ErrorBoundary label={t.progressTab} resetKey={`${course.courseId}:progress`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1 overflow-y-auto">
             <MasteryDashboard
               course={course}
@@ -1541,36 +1289,33 @@ export function App() {
       )}
 
       {/* Reset Confirmation Modal */}
-      {showResetModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
-          onClick={() => setShowResetModal(false)}
-        >
-          <div
-            className="animate-pop w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="space-y-1.5">
-              <h3 className="text-base font-bold text-rose-300">{t.resetConfirmTitle}</h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t.resetConfirmBody}</p>
-            </div>
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setShowResetModal(false)}
-                className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition"
-              >
-                {t.cancel}
-              </button>
-              <button
-                onClick={handleConfirmReset}
-                className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold transition"
-              >
-                {t.confirmReset}
-              </button>
-            </div>
-          </div>
+      <ModalShell
+        open={showResetModal}
+        onClose={() => setShowResetModal(false)}
+        ariaLabel={t.resetConfirmTitle}
+        dialogClassName="animate-pop w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl"
+      >
+        <div className="space-y-1.5">
+          <h3 className="text-base font-bold text-rose-300">{t.resetConfirmTitle}</h3>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t.resetConfirmBody}</p>
         </div>
-      )}
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setShowResetModal(false)}
+            className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition"
+          >
+            {t.cancel}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmReset}
+            className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-semibold transition"
+          >
+            {t.confirmReset}
+          </button>
+        </div>
+      </ModalShell>
     </div>
   );
 }

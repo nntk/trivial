@@ -76,5 +76,29 @@ describe('progress persistence & pure backup round-trip', () => {
   it('rejects malformed backup JSON cleanly', () => {
     expect(parseImportedProgressJson('{bad json', [courseFixture])).toBeNull();
     expect(parseImportedProgressJson('{}', [courseFixture])).toBeNull();
+    expect(parseImportedProgressJson('[]', [courseFixture])).toBeNull();
+  });
+
+  it('blocks prototype-key allowlist bypasses and sanitizes adversarial backup payloads', () => {
+    const adversarial = JSON.parse(
+      '{"unlockedIds":["toString","constructor","__proto__","thm1"],"dailyActivity":{"__proto__":{"xp":999,"solved":9},"bad-key":{"xp":5,"solved":1},"2026-05-10":{"xp":-5,"solved":2}},"examHistory":[{"timestamp":100,"mode":"mock","correct":-2,"total":5,"xpEarned":-10,"swissGrade":999,"evil":"drop"}],"cardRecall":{"ax1":{"streak":-3,"intervalDays":-7,"lastRating":"good"}}}'
+    );
+    const sanitized = sanitizeCourseProgress(courseFixture, adversarial, 1000);
+    expect(sanitized.unlockedIds).not.toContain('toString');
+    expect(sanitized.unlockedIds).not.toContain('constructor');
+    expect(sanitized.unlockedIds).not.toContain('__proto__');
+    expect(sanitized.unlockedIds).toContain('thm1');
+
+    expect(Object.keys(sanitized.dailyActivity)).toEqual(['2026-05-10']);
+    expect(sanitized.dailyActivity['2026-05-10']).toEqual({ xp: 0, solved: 2 });
+
+    expect(sanitized.examHistory).toHaveLength(1);
+    expect(sanitized.examHistory[0].correct).toBe(0);
+    expect(sanitized.examHistory[0].xpEarned).toBe(0);
+    expect(sanitized.examHistory[0].swissGrade).toBe(6);
+    expect('evil' in sanitized.examHistory[0]).toBe(false);
+
+    expect(sanitized.cardRecall?.['ax1']?.streak).toBe(0);
+    expect(sanitized.cardRecall?.['ax1']?.intervalDays).toBe(0);
   });
 });

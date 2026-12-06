@@ -6,6 +6,7 @@ import asyncio
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -343,7 +344,8 @@ def main() -> int:
 
     http_port = _find_free_port()
     cdp_port = _find_free_port()
-    handler = partial(_QuietHandler, directory=str(WORKSPACE_ROOT))
+    serve_dir = WORKSPACE_ROOT / "dist" if (WORKSPACE_ROOT / "dist" / "index.html").exists() else WORKSPACE_ROOT
+    handler = partial(_QuietHandler, directory=str(serve_dir))
     server = ThreadingHTTPServer(("127.0.0.1", http_port), handler)
     srv_thread = threading.Thread(target=server.serve_forever, daemon=True)
     srv_thread.start()

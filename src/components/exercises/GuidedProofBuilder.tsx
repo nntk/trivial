@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, CheckCircle2, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
 import type {
@@ -30,6 +30,7 @@ export interface GuidedProofBuilderProps {
   t: Record<string, string>;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
+  locked?: boolean;
   onComplete: (outcome: { correct: boolean; effectiveHintsUsed: number }) => void;
   onAskAiExercise: (
     exercise: PracticeExercise,
@@ -70,6 +71,7 @@ export function GuidedProofBuilder({
   t,
   aiConfig,
   aiContext,
+  locked = false,
   onComplete,
   onAskAiExercise
 }: GuidedProofBuilderProps) {
@@ -99,10 +101,23 @@ export function GuidedProofBuilder({
     feedback: string;
   } | null>(null);
 
+  const aiAbortRef = useRef<AbortController | null>(null);
+  const stepIdxRef = useRef<number>(stepIdx);
+  stepIdxRef.current = stepIdx;
+
+  useEffect(() => {
+    return () => {
+      aiAbortRef.current?.abort();
+    };
+  }, []);
+
   const currentStep: GuidedProofStep | null =
-    !finished && stepIdx < steps.length ? steps[stepIdx] : null;
+    !finished && !locked && stepIdx < steps.length ? steps[stepIdx] : null;
 
   const resetStepInputs = () => {
+    aiAbortRef.current?.abort();
+    aiAbortRef.current = null;
+    setFreeformAiChecking(false);
     setSelectedBlocks([]);
     setBlankAnswers({});
     setActiveBlankId(null);
@@ -116,7 +131,7 @@ export function GuidedProofBuilder({
   };
 
   const advanceStep = (extraAgain = 0) => {
-    if (!currentStep) return;
+    if (!currentStep || locked) return;
     const nextCompleted = [...completedStepIds, currentStep.id];
     setCompletedStepIds(nextCompleted);
     const nextAgain = selfAgainCount + extraAgain;
@@ -141,6 +156,7 @@ export function GuidedProofBuilder({
   };
 
   const handleRestart = () => {
+    if (locked) return;
     setStepIdx(0);
     setCompletedStepIds([]);
     setMistakes(0);
@@ -202,11 +218,15 @@ export function GuidedProofBuilder({
   };
 
   const handleAiCheckFreeformStep = async () => {
-    if (!currentStep || currentStep.mechanic !== 'freeform_step' || !freeformDraft.trim()) return;
+    if (locked || !currentStep || currentStep.mechanic !== 'freeform_step' || !freeformDraft.trim()) return;
     if (!isAiConfigured(aiConfig)) {
       onAskAiExercise(exercise);
       return;
     }
+    aiAbortRef.current?.abort();
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
+    const requestStepIdx = stepIdx;
     setFreeformAiChecking(true);
     setStepError(null);
     try {
@@ -216,14 +236,21 @@ export function GuidedProofBuilder({
         exercise,
         getLocalizedText(currentStep.prompt, locale),
         getLocalizedText(currentStep.canonicalProofLine, locale),
-        freeformDraft
+        freeformDraft,
+        undefined,
+        controller.signal
       );
+      if (controller.signal.aborted || stepIdxRef.current !== requestStepIdx) return;
       setFreeformAiFeedback(res);
       setFreeformComparing(true);
     } catch (err) {
+      if (controller.signal.aborted || stepIdxRef.current !== requestStepIdx) return;
       setStepError(err instanceof Error ? err.message : String(err));
     } finally {
-      setFreeformAiChecking(false);
+      if (aiAbortRef.current === controller) {
+        aiAbortRef.current = null;
+        setFreeformAiChecking(false);
+      }
     }
   };
 
@@ -263,7 +290,7 @@ export function GuidedProofBuilder({
           })}
         </div>
 
-        {finished && (
+        {finished && !locked && (
           <button
             type="button"
             onClick={handleRestart}
@@ -365,6 +392,7 @@ export function GuidedProofBuilder({
                     <button
                       key={cid}
                       type="button"
+                      aria-pressed={isPicked}
                       onClick={() => {
                         playSlotClick(isPicked ? 'A' : 'B');
                         setStepError(null);
@@ -437,7 +465,7 @@ export function GuidedProofBuilder({
                           setStepError(null);
                         }}
                         placeholder={blank?.placeholder || '…'}
-                        className={`w-28 sm:w-36 px-2 py-0.5 rounded-lg bg-slate-900 border font-mono text-xs text-amber-200 focus:outline-none ${
+                        className={`w-28 sm:w-36 px-2 py-0.5 rounded-lg bg-slate-900 border font-mono text-base sm:text-xs text-amber-200 focus:outline-none ${
                           status === false
                             ? 'border-rose-500 bg-rose-950/40'
                             : status === true
@@ -530,7 +558,7 @@ export function GuidedProofBuilder({
                 value={freeformDraft}
                 onChange={(e) => setFreeformDraft(e.target.value)}
                 placeholder={t.aiProofPlaceholder}
-                className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
+                className="w-full rounded-xl bg-slate-950 border border-slate-700 p-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
               />
               {freeformDraft.trim() && (
                 <div className="rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2 text-xs text-slate-200">
@@ -590,7 +618,7 @@ export function GuidedProofBuilder({
                               seedMessages: [
                                 {
                                   role: 'user',
-                                  content: `Step (${getLocalizedText(currentStep.prompt, locale)}):\n${freeformDraft.trim()}`
+                                  content: `${t.guidedStepLabel} (${getLocalizedText(currentStep.prompt, locale)}):\n${freeformDraft.trim()}`
                                 },
                                 {
                                   role: 'assistant',
@@ -652,7 +680,7 @@ export function GuidedProofBuilder({
 
           {/* Step Error Feedback */}
           {stepError && (
-            <div className="animate-shake rounded-lg bg-rose-950/45 border border-rose-500/50 px-3 py-2 text-xs text-rose-200">
+            <div role="alert" className="animate-shake rounded-lg bg-rose-950/45 border border-rose-500/50 px-3 py-2 text-xs text-rose-200">
               ✕ <MathText content={stepError} />
             </div>
           )}

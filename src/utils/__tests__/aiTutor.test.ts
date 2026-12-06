@@ -11,10 +11,13 @@ import {
   createChatMessage,
   extractSseDelta,
   getTutorThreadKey,
+  isAiConfigured,
   loadTutorThread,
   loadTutorThreads,
   parseDataUrl,
   saveTutorThread,
+  streamAiChat,
+  switchAiProvider,
   validateCustomBaseUrl
 } from '../aiTutor';
 import { normalizeLatexDelimiters, renderRichMathHtml } from '../math';
@@ -269,11 +272,81 @@ describe('rich math & markdown rendering for AI tutor', () => {
     expect(html).toContain('&lt;script&gt;');
   });
 
-  it('validates custom endpoint URLs against safe http/https schemes', () => {
+  it('validates custom endpoint URLs, isolates per-provider API keys, and rejects SVG data URLs', () => {
     expect(validateCustomBaseUrl('https://api.example.com/v1/chat/completions')).toBeNull();
     expect(validateCustomBaseUrl('http://localhost:11434/v1/chat/completions')).toBeNull();
+    expect(validateCustomBaseUrl('http://127.0.0.1:8000/v1/chat/completions')).toBeNull();
+    // Plaintext http:// on remote hosts and embedded credentials are blocked
+    expect(validateCustomBaseUrl('http://evil.example.com/v1/chat/completions')).not.toBeNull();
+    expect(validateCustomBaseUrl('https://user:pass@api.example.com/v1')).not.toBeNull();
     expect(validateCustomBaseUrl('javascript:alert(1)')).not.toBeNull();
     expect(validateCustomBaseUrl('not-a-url')).not.toBeNull();
     expect(validateCustomBaseUrl('   ')).not.toBeNull();
+
+    expect(
+      isAiConfigured({
+        provider: 'custom',
+        apiKey: '',
+        model: 'qwen2.5-math',
+        customBaseUrl: 'javascript:alert(1)',
+        socraticMode: true
+      })
+    ).toBe(false);
+
+    // Switching from OpenAI to Custom must never carry the OpenAI key over
+    const openaiCfg = {
+      provider: 'openai' as const,
+      apiKey: 'sk-secret-openai',
+      model: 'gpt-5-mini',
+      socraticMode: true
+    };
+    const customCfg = switchAiProvider(openaiCfg, 'custom');
+    expect(customCfg.provider).toBe('custom');
+    expect(customCfg.apiKey).toBe('');
+    const backToOpenAi = switchAiProvider(customCfg, 'openai');
+    expect(backToOpenAi.apiKey).toBe('sk-secret-openai');
+
+    // Raster allowlist rejects SVG data URLs
+    expect(parseDataUrl('data:image/png;base64,AAAA')).toEqual({
+      mimeType: 'image/png',
+      base64: 'AAAA'
+    });
+    expect(parseDataUrl('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=')).toBeNull();
+  });
+
+  it('surfaces mid-stream SSE error events instead of silently truncating', async () => {
+    const origFetch = globalThis.fetch;
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(
+          encoder.encode('data: {"type":"error","error":{"message":"rate limit hit"}}\n\n')
+        );
+        controller.close();
+      }
+    });
+    globalThis.fetch = (async () =>
+      new Response(stream, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' }
+      })) as typeof fetch;
+
+    try {
+      await expect(
+        streamAiChat(
+          {
+            provider: 'anthropic',
+            apiKey: 'sk-ant-test',
+            model: 'claude-haiku-5-5',
+            socraticMode: true
+          },
+          'sys',
+          [{ role: 'user', content: 'hi' }],
+          { onDelta: () => {} }
+        )
+      ).rejects.toThrow('rate limit hit');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 });

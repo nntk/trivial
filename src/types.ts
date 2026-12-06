@@ -1,6 +1,7 @@
 // Core TypeScript data schema for Trivial (SPECIFICATION.md Section 6)
 
 export type Locale = 'en' | 'de' | 'fr' | 'it';
+export type AppView = 'atelier' | 'constellation' | 'exercises' | 'bosses' | 'progress';
 export type CardCategory = 'axiom' | 'catalyst' | 'theorem' | 'auxiliary';
 
 export interface CardTextContent {
@@ -263,6 +264,8 @@ export type AiProvider = 'gemini' | 'openai' | 'anthropic' | 'custom';
 export interface AiTutorConfig {
   provider: AiProvider;
   apiKey: string;
+  /** Isolated per-provider keys so switching to/from `custom` never leaks another provider's secret. */
+  apiKeys?: Partial<Record<AiProvider, string>>;
   model: string;
   customBaseUrl?: string;
   socraticMode: boolean;
@@ -306,7 +309,7 @@ export interface AiTutorHandoffPayload {
 export interface AiTutorContext {
   course: CourseData;
   locale: Locale;
-  view: 'atelier' | 'constellation' | 'exercises' | 'bosses' | 'progress';
+  view: AppView;
   activeCard?: MathCard | null;
   activeExercise?: PracticeExercise | null;
   activeBoss?: ProofBoss | null;

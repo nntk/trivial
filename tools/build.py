@@ -1,8 +1,8 @@
 """Thin Python wrapper around the Vite single-file build pipeline.
 
 Delegates to the project-local portable Node.js in ``.tools/node/`` (falling
-back to ``npm`` on PATH) so ``python tools/build.py`` and ``tools\\npm.cmd run build``
-execute the exact same validation -> tsc -> Vite single-file pipeline.
+back to ``npm`` on PATH) and runs ``tools/validate.py`` via ``sys.executable``
+so builds work identically on Windows and Linux (even without ``python`` on PATH).
 """
 
 from __future__ import annotations
@@ -12,8 +12,6 @@ import os
 import shutil
 import subprocess
 import sys
-
-from pathlib import Path
 
 try:
     from .trivial_content import ROOT
@@ -34,14 +32,30 @@ def _find_npm() -> tuple[str, dict[str, str]]:
     raise RuntimeError("Neither .tools/node/npm nor system npm was found.")
 
 
+def _run_step(cmd: list[str], env: dict[str, str], timeout: int = 300) -> int:
+    try:
+        proc = subprocess.run(cmd, cwd=str(ROOT), env=env, timeout=timeout)
+        return proc.returncode
+    except subprocess.TimeoutExpired:
+        print(f"[FAIL] Command timed out after {timeout}s: {' '.join(cmd)}", file=sys.stderr)
+        return 124
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--fast", action="store_true", help="Skip validate & tsc, run only `vite build`")
     args = ap.parse_args()
     npm, env = _find_npm()
-    script = "build:fast" if args.fast else "build"
-    proc = subprocess.run([npm, "run", script], cwd=str(ROOT), env=env, timeout=300)
-    return proc.returncode
+
+    if not args.fast:
+        rc = _run_step([sys.executable, str(ROOT / "tools" / "validate.py")], env, timeout=120)
+        if rc != 0:
+            return rc
+        rc = _run_step([npm, "run", "typecheck"], env, timeout=180)
+        if rc != 0:
+            return rc
+
+    return _run_step([npm, "run", "build:fast"], env, timeout=300)
 
 
 if __name__ == "__main__":

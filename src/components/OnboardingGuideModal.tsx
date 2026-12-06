@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -14,7 +14,8 @@ import {
   Trophy,
   X
 } from 'lucide-react';
-import type { AppView } from './TopNavBar';
+import type { AppView } from '../types';
+import { ModalShell } from './shared/ModalShell';
 
 export type GuideTab = 'why' | 'study' | 'ui';
 
@@ -34,18 +35,6 @@ export function OnboardingGuideModal({
   onNavigateView
 }: OnboardingGuideModalProps) {
   const [activeTab, setActiveTab] = useState<GuideTab>('why');
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -116,17 +105,13 @@ export function OnboardingGuideModal({
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:p-5"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.guideModalTitle}
+    <ModalShell
+      open={isOpen}
+      onClose={onClose}
+      ariaLabel={t.guideModalTitle}
+      backdropClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:p-5"
+      dialogClassName="animate-pop w-full max-w-3xl max-h-[90dvh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl overflow-hidden"
     >
-      <div
-        className="animate-pop w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-800 bg-slate-950/70 flex items-start justify-between gap-3">
           <div className="flex items-start gap-3">
@@ -317,13 +302,13 @@ export function OnboardingGuideModal({
           </button>
 
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition"
           >
             {t.guideGotItBtn}
           </button>
         </div>
-      </div>
-    </div>
+    </ModalShell>
   );
 }

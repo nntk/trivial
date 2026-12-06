@@ -1,4 +1,6 @@
+import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { MotionConfig } from 'framer-motion';
 import 'katex/dist/katex.min.css';
 import './styles/tokens.css';
 import './styles.css';
@@ -10,7 +12,13 @@ import { App } from './App';
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
-  ReactDOM.createRoot(rootEl).render(<App />);
+  ReactDOM.createRoot(rootEl).render(
+    <React.StrictMode>
+      <MotionConfig reducedMotion="user">
+        <App />
+      </MotionConfig>
+    </React.StrictMode>
+  );
 }
 
 // Register the PWA Service Worker only in production builds served over a secure
@@ -22,9 +30,9 @@ if (
     window.location.hostname === 'localhost' ||
     window.location.hostname === '127.0.0.1')
 ) {
-  window.addEventListener('load', () => {
-    const hadController = Boolean(navigator.serviceWorker.controller);
+  const registerSw = () => {
     let refreshing = false;
+    let lastUpdateCheckAt = Date.now();
 
     const notifyUpdateReady = (registration: ServiceWorkerRegistration) => {
       window.dispatchEvent(
@@ -33,8 +41,10 @@ if (
     };
 
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      const approved = Boolean((window as unknown as { __trivialSwReloadApproved?: boolean }).__trivialSwReloadApproved);
-      if (!hadController || !approved || refreshing) return;
+      const approved = Boolean(
+        (window as unknown as { __trivialSwReloadApproved?: boolean }).__trivialSwReloadApproved
+      );
+      if (!approved || refreshing) return;
       refreshing = true;
       window.location.reload();
     });
@@ -56,7 +66,8 @@ if (
         });
 
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
+          if (document.visibilityState === 'visible' && Date.now() - lastUpdateCheckAt > 60_000) {
+            lastUpdateCheckAt = Date.now();
             registration.update().catch(() => {});
           }
         });
@@ -64,5 +75,11 @@ if (
       .catch(() => {
         // Ignore registration failures on restricted or ephemeral origins.
       });
-  });
+  };
+
+  if (document.readyState === 'complete') {
+    registerSw();
+  } else {
+    window.addEventListener('load', registerSw, { once: true });
+  }
 }

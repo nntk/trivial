@@ -36,16 +36,23 @@ export function CounterexampleLab({
     setSelectedOptByKey({});
   }, [course.courseId]);
 
-  const chapterRefs = useMemo(() => {
-    const seen = new Set<string>();
+  const { chapterRefs, chapterCounts } = useMemo(() => {
+    const counts: Record<string, number> = Object.create(null);
     const list: string[] = [];
     for (const d of drills) {
-      if (!seen.has(d.chapterRef)) {
-        seen.add(d.chapterRef);
+      if (!counts[d.chapterRef]) {
         list.push(d.chapterRef);
       }
+      counts[d.chapterRef] = (counts[d.chapterRef] || 0) + 1;
     }
-    return list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    const sortRank = (ref: string) => (/^App\b/i.test(ref) ? 1 : 0);
+    list.sort((a, b) => {
+      const ra = sortRank(a);
+      const rb = sortRank(b);
+      if (ra !== rb) return ra - rb;
+      return a.localeCompare(b, undefined, { numeric: true });
+    });
+    return { chapterRefs: list, chapterCounts: counts };
   }, [drills]);
 
   const visibleDrills = useMemo(
@@ -115,12 +122,13 @@ export function CounterexampleLab({
             {t.allChapters} ({drills.length})
           </button>
           {chapterRefs.map((ch) => {
-            const chDrills = drills.filter((d) => d.chapterRef === ch);
+            const count = chapterCounts[ch] || 0;
             const active = selectedChapter === ch;
             return (
               <button
                 key={ch}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedChapter(ch)}
                 className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
                   active
@@ -128,7 +136,7 @@ export function CounterexampleLab({
                     : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
                 }`}
               >
-                {ch} ({chDrills.length})
+                {ch} ({count})
               </button>
             );
           })}
@@ -137,6 +145,11 @@ export function CounterexampleLab({
 
       {/* Interactive Drop-a-Hypothesis Drill Cards */}
       <div className="space-y-4">
+        {visibleDrills.length === 0 && (
+          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center text-sm text-slate-400">
+            {t.noCardsMatch}
+          </div>
+        )}
         {visibleDrills.map((drill) => {
           const activeHypId = droppedByDrill[drill.id] || drill.hypotheses[0]?.id;
           const activeHyp =
@@ -185,6 +198,8 @@ export function CounterexampleLab({
                     return (
                       <button
                         key={hyp.id}
+                        type="button"
+                        aria-pressed={isDropped}
                         onClick={() => {
                           playSlotClick('A');
                           setDroppedByDrill((prev) => ({ ...prev, [drill.id]: hyp.id }));

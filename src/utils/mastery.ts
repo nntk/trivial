@@ -144,17 +144,21 @@ export function evaluateExerciseAttempt(params: {
     else if (prevLevel === 'proficient') nextLevel = 'familiar';
     else nextLevel = 'attempted';
   } else if (mode === 'mastery' || mode === 'exam') {
-    if (prevLevel === 'proficient' || prevLevel === 'mastered') {
+    if (prevLevel === 'mastered') {
       nextLevel = 'mastered';
-    } else if (prevLevel === 'familiar') {
-      nextLevel = hintsUsed === 0 ? 'proficient' : 'familiar';
+    } else if (prevLevel === 'proficient') {
+      nextLevel = hintsUsed === 0 ? 'mastered' : 'proficient';
     } else {
       nextLevel = hintsUsed === 0 ? 'proficient' : 'familiar';
     }
   } else {
     // Practice mode
     if (confidence === 'easy') {
-      nextLevel = prevLevel === 'mastered' ? 'mastered' : 'proficient';
+      if (hintsUsed === 0) {
+        nextLevel = prevLevel === 'mastered' ? 'mastered' : 'proficient';
+      } else {
+        nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.familiar ? prevLevel : 'familiar';
+      }
     } else if (confidence === 'good') {
       if (prevLevel === 'not_started' || prevLevel === 'attempted') {
         nextLevel = 'familiar';
@@ -178,7 +182,8 @@ export function evaluateExerciseAttempt(params: {
   const multiplier = getComboMultiplier(nextCombo);
 
   let reviewIntervalMs = 0;
-  if (nextLevel === 'attempted') {
+  if (!effectiveCorrect || nextLevel === 'attempted') {
+    // Any missed exercise (including demotions from mastered/proficient) is immediately due for review
     reviewIntervalMs = 0;
   } else if (nextLevel === 'familiar') {
     reviewIntervalMs = DAY_MS;
@@ -250,10 +255,12 @@ export interface CourseMasterySummary {
   exercisePointsMax: number;
   levelCounts: Record<MasteryLevel, number>;
   dueCount: number;
+  flashcardsDueCount: number;
   chapterStats: ChapterMasteryStat[];
   recommendedNext:
     | { kind: 'review_due'; count: number }
     | { kind: 'mastery_challenge'; count: number }
+    | { kind: 'practice_stage'; stage: ChapterStage; remaining: number }
     | { kind: 'unlock_theorems'; stage: ChapterStage; remaining: number }
     | { kind: 'fight_boss'; bossId: string }
     | { kind: 'all_mastered' };
@@ -359,12 +366,25 @@ export function computeCourseMasterySummary(
     };
   });
 
+  const cardRecall = progress.cardRecall || {};
+  let flashcardsDueCount = 0;
+  for (const card of course.cards) {
+    if (card.category === 'auxiliary' || !unlockedSet.has(card.id)) continue;
+    const rec = cardRecall[card.id];
+    if (rec && now >= rec.nextReviewAt) {
+      flashcardsDueCount += 1;
+    }
+  }
+
   // Determine single highest-value Recommended Next action
   let recommendedNext: CourseMasterySummary['recommendedNext'] = { kind: 'all_mastered' };
   const readyBoss = course.bosses.find(
     (b) => !defeatedSet.has(b.id) && b.requiredTheoremIds.every((id) => unlockedSet.has(id))
   );
   const firstIncompleteStage = chapterStats.find((s) => s.theoremsDone < s.theoremsTotal);
+  const firstUnpracticedStage = chapterStats.find(
+    (s) => s.isUnlocked && s.levelCounts.not_started > 0
+  );
 
   if (dueCount > 0) {
     recommendedNext = { kind: 'review_due', count: dueCount };
@@ -377,6 +397,12 @@ export function computeCourseMasterySummary(
       kind: 'unlock_theorems',
       stage: firstIncompleteStage.stage,
       remaining: firstIncompleteStage.theoremsTotal - firstIncompleteStage.theoremsDone
+    };
+  } else if (firstUnpracticedStage) {
+    recommendedNext = {
+      kind: 'practice_stage',
+      stage: firstUnpracticedStage.stage,
+      remaining: firstUnpracticedStage.levelCounts.not_started
     };
   } else if (promotableCount > 0) {
     recommendedNext = { kind: 'mastery_challenge', count: promotableCount };
@@ -395,6 +421,7 @@ export function computeCourseMasterySummary(
     exercisePointsMax,
     levelCounts,
     dueCount,
+    flashcardsDueCount,
     chapterStats,
     recommendedNext
   };
@@ -407,7 +434,9 @@ export function getTheoremNodeStatus(
   course: CourseData,
   unlockedSet: Set<string>,
   masteryMap: Record<string, ExerciseMasteryRecord>,
-  solvedSet: Set<string>
+  solvedSet: Set<string>,
+  sandboxMode: boolean = true,
+  highestUnlockedStageIndex?: number
 ): TheoremNodeStatus {
   const courseIdx = getCourseIndex(course);
   if (unlockedSet.has(cardId)) {
@@ -423,6 +452,10 @@ export function getTheoremNodeStatus(
   }
   const recipe = courseIdx.recipeByOutput[cardId];
   if (recipe && unlockedSet.has(recipe.inputs[0]) && unlockedSet.has(recipe.inputs[1])) {
+    if (!sandboxMode && highestUnlockedStageIndex !== undefined) {
+      const outStageIdx = courseIdx.stageIndexByCardId[cardId] ?? 0;
+      if (outStageIdx > highestUnlockedStageIndex) return 'locked';
+    }
     return 'craftable';
   }
   return 'locked';
@@ -529,10 +562,15 @@ export function isCardRecallDue(
   return now >= record.nextReviewAt;
 }
 
-/** Identifies exercises that belong in the Mistake Notebook. */
+/**
+ * Identifies exercises that belong in the Mistake Notebook.
+ * Clears automatically once the student recovers to `mastered` or builds a 2+ correct streak.
+ */
 export function isExerciseMistake(record: ExerciseMasteryRecord | undefined): boolean {
   if (!record || record.attempts === 0) return false;
-  return record.level === 'attempted' || record.attempts > record.correctCount;
+  if (record.level === 'attempted' || record.confidence === 'again') return true;
+  if (record.level === 'mastered' || record.streak >= 2) return false;
+  return record.attempts > record.correctCount;
 }
 
 export interface ReviewForecastDay {

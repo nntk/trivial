@@ -25,7 +25,9 @@ import type { CourseData, ExerciseMasteryRecord, Locale, MathCard } from '../typ
 import { getCardText, getLocalizedText } from '../utils/helpers';
 import { computeNodeLineage, getCourseIndex } from '../utils/courseIndex';
 import { getTheoremNodeStatus, type TheoremNodeStatus } from '../utils/mastery';
+import { MathText } from '../utils/math';
 import { playSlotClick } from '../utils/sfx';
+import { getThemeRuntimePalette, type ThemeRuntimePalette } from '../utils/theme';
 
 export interface TheoremGraphProps {
   course: CourseData;
@@ -33,6 +35,8 @@ export interface TheoremGraphProps {
   unlockedSet: Set<string>;
   solvedSet: Set<string>;
   masteryMap: Record<string, ExerciseMasteryRecord>;
+  sandboxMode?: boolean;
+  highestUnlockedStageIndex?: number;
   locale: Locale;
   t: Record<string, string>;
   onInspectCard: (cardId: string) => void;
@@ -136,6 +140,8 @@ export function TheoremGraph({
   unlockedSet,
   solvedSet,
   masteryMap,
+  sandboxMode = true,
+  highestUnlockedStageIndex,
   locale,
   t,
   onInspectCard,
@@ -168,8 +174,28 @@ export function TheoremGraph({
     origY: number;
   }>({ active: false, startX: 0, startY: 0, origX: 0, origY: 0 });
 
-  // Build graph metadata, Flow positions, and Constellation cluster centers
-  const { nodeMetas, edges, clusters, flowHeaders, worldBounds } = useMemo(() => {
+  // Track active theme runtime palette for crisp SVG contrast in both Dark & Light modes
+  const [svgPalette, setSvgPalette] = useState<ThemeRuntimePalette>(() => getThemeRuntimePalette());
+  const [isLightMode, setIsLightMode] = useState<boolean>(
+    () => typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light'
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
+    const sync = () => {
+      const light = document.documentElement.dataset.theme === 'light';
+      setIsLightMode(light);
+      setSvgPalette(getThemeRuntimePalette(light ? 'light' : 'dark'));
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, []);
+
+  // Build structural graph topology (independent of locale/mastery so solving exercises or
+  // switching languages does not re-run 85 d3-force ticks or reset pan/zoom).
+  const { structuralNodes, edges, clustersRaw, flowHeadersRaw, worldBounds } = useMemo(() => {
     const stagesToShow =
       stageFilter === 'ALL'
         ? course.chapterStages
@@ -193,9 +219,9 @@ export function TheoremGraph({
 
     const linkedCounts = getCourseIndex(course).linkedExerciseCountByCardId;
 
-    const metas: GraphNodeMeta[] = [];
-    const clusterList: ClusterInfo[] = [];
-    const colHeaders: Array<{ x: number; label: string; stageId: string }> = [];
+    const nodes: Array<Omit<GraphNodeMeta, 'status'>> = [];
+    const clusterList: Array<Omit<ClusterInfo, 'label'> & { stage: CourseData['chapterStages'][number] }> = [];
+    const colHeaders: Array<{ x: number; stage: CourseData['chapterStages'][number]; stageId: string }> = [];
 
     let colCursor = 0;
     const colsPerRow = stagesToShow.length <= 2 ? stagesToShow.length : Math.min(4, Math.ceil(stagesToShow.length / 2));
@@ -221,7 +247,7 @@ export function TheoremGraph({
 
       clusterList.push({
         stageId: stage.id,
-        label: getLocalizedText(stage.shortTitle, locale),
+        stage,
         x: cx,
         y: cy,
         radius: Math.max(155, Math.min(220, 115 + (starters.length + theorems.length) * 6)),
@@ -236,13 +262,12 @@ export function TheoremGraph({
           const depth = getDepth(card.id);
           const angle = hashAngle(card.id);
           const ringR = depth === 0 ? 55 + (rowIdx % 3) * 26 : 115 + Math.min(depth, 4) * 28;
-          metas.push({
+          nodes.push({
             id: card.id,
             card,
             stageIndex: stageIdx,
             stageId: stage.id,
             depth,
-            status: getTheoremNodeStatus(card.id, course, unlockedSet, masteryMap, solvedSet),
             linkedExerciseCount: linkedCounts[card.id] || 0,
             flowX: fx + NODE_W / 2,
             flowY: PAD_Y + rowIdx * FLOW_ROW_GAP + NODE_H / 2,
@@ -264,13 +289,13 @@ export function TheoremGraph({
       if (colCursor > stageStartCol) {
         colHeaders.push({
           x: PAD_X + stageStartCol * FLOW_COL_GAP,
-          label: getLocalizedText(stage.shortTitle, locale),
+          stage,
           stageId: stage.id
         });
       }
     });
 
-    const nodeIdSet = new Set(metas.map((m) => m.id));
+    const nodeIdSet = new Set(nodes.map((m) => m.id));
     const edgeList: GraphEdge[] = [];
     course.recipes.forEach((r) => {
       if (!nodeIdSet.has(r.outputCardId)) return;
@@ -284,10 +309,10 @@ export function TheoremGraph({
     const maxFlowY = Math.max(540, PAD_Y * 2 + 10 * FLOW_ROW_GAP);
 
     return {
-      nodeMetas: metas,
+      structuralNodes: nodes,
       edges: edgeList,
-      clusters: clusterList,
-      flowHeaders: colHeaders,
+      clustersRaw: clusterList,
+      flowHeadersRaw: colHeaders,
       worldBounds: {
         constellationW: maxClusterX,
         constellationH: maxClusterY,
@@ -295,9 +320,49 @@ export function TheoremGraph({
         flowH: maxFlowY
       }
     };
-  }, [course, cardMap, stageFilter, unlockedSet, masteryMap, solvedSet, locale]);
+  }, [course, cardMap, stageFilter]);
 
-  // Run live d3-force physics when in Constellation mode
+  const clusters: ClusterInfo[] = useMemo(
+    () =>
+      clustersRaw.map((c) => ({
+        stageId: c.stageId,
+        label: getLocalizedText(c.stage.shortTitle, locale),
+        x: c.x,
+        y: c.y,
+        radius: c.radius,
+        color: c.color
+      })),
+    [clustersRaw, locale]
+  );
+
+  const flowHeaders = useMemo(
+    () =>
+      flowHeadersRaw.map((h) => ({
+        x: h.x,
+        label: getLocalizedText(h.stage.shortTitle, locale),
+        stageId: h.stageId
+      })),
+    [flowHeadersRaw, locale]
+  );
+
+  const nodeMetas: GraphNodeMeta[] = useMemo(
+    () =>
+      structuralNodes.map((n) => ({
+        ...n,
+        status: getTheoremNodeStatus(
+          n.id,
+          course,
+          unlockedSet,
+          masteryMap,
+          solvedSet,
+          sandboxMode,
+          highestUnlockedStageIndex
+        )
+      })),
+    [structuralNodes, course, unlockedSet, masteryMap, solvedSet, sandboxMode, highestUnlockedStageIndex]
+  );
+
+  // Run live d3-force physics when topology or layoutMode changes
   useEffect(() => {
     if (simRef.current) {
       simRef.current.stop();
@@ -306,14 +371,14 @@ export function TheoremGraph({
 
     if (layoutMode === 'flow') {
       const next: Record<string, { x: number; y: number }> = {};
-      nodeMetas.forEach((m) => {
+      structuralNodes.forEach((m) => {
         next[m.id] = { x: m.flowX, y: m.flowY };
       });
       setPositions(next);
       return;
     }
 
-    const simNodes: SimNode[] = nodeMetas.map((m) => ({
+    const simNodes: SimNode[] = structuralNodes.map((m) => ({
       id: m.id,
       targetX: m.clusterX,
       targetY: m.clusterY,
@@ -374,7 +439,7 @@ export function TheoremGraph({
       sim.stop();
       simRef.current = null;
     };
-  }, [nodeMetas, edges, layoutMode]);
+  }, [structuralNodes, edges, layoutMode]);
 
   // Fit viewport cleanly when course, stage filter, or layout mode changes
   const resetCamera = useCallback(
@@ -497,9 +562,14 @@ export function TheoremGraph({
     return () => svg.removeEventListener('wheel', onNativeWheel);
   }, []);
 
-  const handleCanvasMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
+  const handleCanvasPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (draggingNodeRef.current) return;
     didDragRef.current = false;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events without active pointerId
+    }
     panDragRef.current = {
       active: true,
       startX: e.clientX,
@@ -509,7 +579,7 @@ export function TheoremGraph({
     };
   };
 
-  const handleCanvasMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+  const handleCanvasPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const dragId = draggingNodeRef.current;
     if (dragId && layoutMode === 'constellation') {
       didDragRef.current = true;
@@ -531,7 +601,7 @@ export function TheoremGraph({
     });
   };
 
-  const handleCanvasMouseUp = () => {
+  const handleCanvasPointerUp = useCallback(() => {
     const dragId = draggingNodeRef.current;
     if (dragId) {
       const sn = simNodesMapRef.current.get(dragId);
@@ -545,13 +615,30 @@ export function TheoremGraph({
       draggingNodeRef.current = null;
     }
     panDragRef.current.active = false;
-  };
+  }, []);
 
-  const handleNodeMouseDown = (e: React.MouseEvent, nodeId: string) => {
+  // Ensure releasing a drag outside the SVG never leaves d3-force spinning forever
+  useEffect(() => {
+    window.addEventListener('pointerup', handleCanvasPointerUp);
+    window.addEventListener('pointercancel', handleCanvasPointerUp);
+    window.addEventListener('blur', handleCanvasPointerUp);
+    return () => {
+      window.removeEventListener('pointerup', handleCanvasPointerUp);
+      window.removeEventListener('pointercancel', handleCanvasPointerUp);
+      window.removeEventListener('blur', handleCanvasPointerUp);
+    };
+  }, [handleCanvasPointerUp]);
+
+  const handleNodePointerDown = (e: React.PointerEvent, nodeId: string) => {
     if (layoutMode !== 'constellation') return;
     e.stopPropagation();
     didDragRef.current = false;
     draggingNodeRef.current = nodeId;
+    try {
+      svgRef.current?.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
     const sn = simNodesMapRef.current.get(nodeId);
     if (sn) {
       sn.fx = sn.x;
@@ -808,10 +895,10 @@ export function TheoremGraph({
         <svg
           ref={svgRef}
           className="relative w-full h-full cursor-grab active:cursor-grabbing touch-none"
-          onPointerDown={(e) => handleCanvasMouseDown(e as unknown as React.MouseEvent<SVGSVGElement>)}
-          onPointerMove={(e) => handleCanvasMouseMove(e as unknown as React.MouseEvent<SVGSVGElement>)}
-          onPointerUp={handleCanvasMouseUp}
-          onPointerCancel={handleCanvasMouseUp}
+          onPointerDown={handleCanvasPointerDown}
+          onPointerMove={handleCanvasPointerMove}
+          onPointerUp={handleCanvasPointerUp}
+          onPointerCancel={handleCanvasPointerUp}
           onClick={() => {
             if (!didDragRef.current) setPinnedId(null);
           }}
@@ -968,37 +1055,37 @@ export function TheoremGraph({
               const dimmed =
                 !matchesStatus || (focusId !== null && !isFocus && !isAncestor && !isDescendant);
 
-              let starColor = '#475569';
-              let pillFill = 'rgba(15, 23, 42, 0.88)';
-              let pillStroke = '#334155';
-              let textFill = '#64748b';
+              let starColor = isLightMode ? '#64748b' : '#475569';
+              let pillFill = isLightMode ? 'rgba(255, 255, 255, 0.94)' : 'rgba(15, 23, 42, 0.88)';
+              let pillStroke = svgPalette.graphNodeStroke;
+              let textFill = svgPalette.graphLabelMuted;
               let strokeDasharray: string | undefined;
 
               if (node.status === 'mastered') {
-                starColor = '#fbbf24';
-                pillFill = 'rgba(120, 53, 15, 0.52)';
-                pillStroke = '#fbbf24';
-                textFill = '#fef3c7';
+                starColor = isLightMode ? '#d97706' : '#fbbf24';
+                pillFill = isLightMode ? 'rgba(254, 243, 199, 0.96)' : 'rgba(120, 53, 15, 0.52)';
+                pillStroke = starColor;
+                textFill = isLightMode ? '#92400e' : '#fef3c7';
               } else if (node.status === 'discovered') {
                 starColor =
                   node.card.category === 'axiom'
-                    ? '#38bdf8'
+                    ? isLightMode ? '#0284c7' : '#38bdf8'
                     : node.card.category === 'catalyst'
-                    ? '#f59e0b'
-                    : '#34d399';
+                    ? isLightMode ? '#d97706' : '#f59e0b'
+                    : isLightMode ? '#059669' : '#34d399';
                 pillFill =
                   node.card.category === 'axiom'
-                    ? 'rgba(12, 74, 110, 0.52)'
+                    ? isLightMode ? 'rgba(224, 242, 254, 0.96)' : 'rgba(12, 74, 110, 0.52)'
                     : node.card.category === 'catalyst'
-                    ? 'rgba(120, 53, 15, 0.45)'
-                    : 'rgba(6, 78, 59, 0.56)';
+                    ? isLightMode ? 'rgba(254, 243, 199, 0.96)' : 'rgba(120, 53, 15, 0.45)'
+                    : isLightMode ? 'rgba(209, 250, 229, 0.96)' : 'rgba(6, 78, 59, 0.56)';
                 pillStroke = starColor;
-                textFill = '#f1f5f9';
+                textFill = svgPalette.graphLabel;
               } else if (node.status === 'craftable') {
-                starColor = '#f59e0b';
-                pillFill = 'rgba(120, 53, 15, 0.28)';
-                pillStroke = '#f59e0b';
-                textFill = '#fde68a';
+                starColor = isLightMode ? '#d97706' : '#f59e0b';
+                pillFill = isLightMode ? 'rgba(255, 251, 235, 0.96)' : 'rgba(120, 53, 15, 0.28)';
+                pillStroke = starColor;
+                textFill = isLightMode ? '#b45309' : '#fde68a';
                 strokeDasharray = '4 3';
               }
 
@@ -1008,12 +1095,15 @@ export function TheoremGraph({
               return (
                 <g
                   key={node.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={getCardText(node.card, locale).title}
                   transform={`translate(${pos.x}, ${pos.y})`}
                   opacity={dimmed ? 0.18 : 1}
-                  className="cursor-pointer transition-opacity duration-150"
+                  className="cursor-pointer transition-opacity duration-150 focus:outline-none"
                   onMouseEnter={() => setHoveredId(node.id)}
                   onMouseLeave={() => setHoveredId(null)}
-                  onMouseDown={(e) => handleNodeMouseDown(e, node.id)}
+                  onPointerDown={(e) => handleNodePointerDown(e, node.id)}
                   onDoubleClick={(e) => {
                     e.stopPropagation();
                     flyToNode(node.id);
@@ -1023,6 +1113,13 @@ export function TheoremGraph({
                     if (didDragRef.current) return;
                     playSlotClick('A');
                     setPinnedId(node.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      playSlotClick('A');
+                      setPinnedId(node.id);
+                    }
                   }}
                 >
                   {/* Craftable or Recently Unlocked Pulsing Beacon Ring */}
@@ -1212,7 +1309,7 @@ export function TheoremGraph({
 
         {/* Floating Star Inspector Panel (Bottom-Right) */}
         {pinnedNode && (
-          <div className="animate-pop absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-84 max-w-sm rounded-2xl bg-slate-900/95 border border-slate-700/90 p-3.5 shadow-2xl backdrop-blur-md text-xs space-y-2.5">
+          <div className="animate-pop absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 max-w-sm rounded-2xl bg-slate-900/95 border border-slate-700/90 p-3.5 shadow-2xl backdrop-blur-md text-xs space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span
                 className={`font-bold px-2 py-0.5 rounded-full text-[11px] border ${
@@ -1247,7 +1344,7 @@ export function TheoremGraph({
                 {pinnedNode.card.chapterRef}
               </div>
               <div className="text-sm font-bold text-slate-100 leading-snug">
-                {getCardText(pinnedNode.card, locale).title}
+                <MathText content={getCardText(pinnedNode.card, locale).title} />
               </div>
             </div>
 

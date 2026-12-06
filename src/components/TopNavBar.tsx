@@ -16,7 +16,7 @@ import {
   Volume2,
   VolumeX
 } from 'lucide-react';
-import type { AiTutorConfig, CourseData, Locale } from '../types';
+import type { AiTutorConfig, AppView, CourseData, Locale } from '../types';
 import { getLocalizedText } from '../utils/helpers';
 import { isAiConfigured } from '../utils/aiTutor';
 import type { ThemeId } from '../utils/theme';
@@ -24,7 +24,7 @@ import { AnimatedXpCounter } from './shared/AnimatedXpCounter';
 
 // NOTE: When adding, removing, or renaming views/controls here, also update
 // OnboardingGuideModal.tsx, UiTourOverlay.tsx, and guide*/tour* keys in src/i18n/{de,en,fr,it}.json.
-export type AppView = 'atelier' | 'constellation' | 'exercises' | 'bosses' | 'progress';
+export type { AppView };
 
 export interface TopNavBarProps {
   courses: CourseData[];
@@ -177,6 +177,7 @@ export function TopNavBar({
               />
               <div
                 role="listbox"
+                aria-label={t.appTitle}
                 className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 z-50 sm:w-72 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-1.5 space-y-1 animate-pop"
               >
                 <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
@@ -288,6 +289,8 @@ export function TopNavBar({
             return (
               <button
                 key={tab.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
                 data-tour={`nav-${tab.id}`}
                 onClick={() => onSelectView(tab.id)}
                 className={`relative px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0 flex-1 md:flex-initial whitespace-nowrap ${
@@ -393,10 +396,19 @@ export function TopNavBar({
                 onClick={onCloseSettingsMenu}
                 aria-hidden="true"
               />
-              <div className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-64 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop">
+              <div
+                role="dialog"
+                aria-label={t.settingsMenuTitle}
+                className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-64 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop"
+              >
               <div className="flex items-center justify-between text-xs font-bold text-slate-200 border-b border-slate-800 pb-2">
                 <span>⚙ {t.settingsMenuTitle}</span>
-                <button onClick={onCloseSettingsMenu} className="text-slate-400 hover:text-white">
+                <button
+                  type="button"
+                  onClick={onCloseSettingsMenu}
+                  aria-label={t.close}
+                  className="text-slate-400 hover:text-white"
+                >
                   ✕
                 </button>
               </div>

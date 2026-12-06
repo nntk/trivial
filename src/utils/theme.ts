@@ -51,19 +51,15 @@ export function useTheme(): {
   }, [theme]);
 
   const setTheme = useCallback((next: ThemeId) => {
-    setThemeState(next);
     saveTheme(next);
-    applyTheme(next);
+    setThemeState(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setThemeState((prev) => {
-      const next: ThemeId = prev === 'dark' ? 'light' : 'dark';
-      saveTheme(next);
-      applyTheme(next);
-      return next;
-    });
-  }, []);
+    const next: ThemeId = theme === 'dark' ? 'light' : 'dark';
+    saveTheme(next);
+    setThemeState(next);
+  }, [theme]);
 
   return { theme, setTheme, toggleTheme };
 }

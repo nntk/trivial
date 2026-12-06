@@ -70,7 +70,7 @@ export function StudySheetModal({
       onClose={onClose}
       ariaLabel={t.studySheetTitle}
       backdropClassName="print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:p-4"
-      dialogClassName="print-modal-dialog w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
+      dialogClassName="print-modal-dialog w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
     >
         {/* Non-printed Modal Header */}
         <div className="no-print px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/90">
@@ -129,15 +129,23 @@ export function StudySheetModal({
               </h1>
               <p className="text-xs text-slate-400">
                 {scope === 'weak' ? t.studySheetWeakScope : t.studySheetFullScope} ·{' '}
-                {displayCards.length} Cards · {t.readinessGradeLabel}:{' '}
+                {displayCards.length} {t.cards || 'Cards'} · {t.readinessGradeLabel}:{' '}
                 {summary.swissGrade.toFixed(2)} / 6.00
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-3">
             {displayCards.map((card) => {
               const txt = getCardText(card, locale);
+              const catLabel =
+                card.category === 'axiom'
+                  ? t.catAxiom
+                  : card.category === 'catalyst'
+                  ? t.catCatalyst
+                  : card.category === 'theorem'
+                  ? t.catTheorem
+                  : t.catAuxiliary;
               return (
                 <div
                   key={card.id}
@@ -145,7 +153,7 @@ export function StudySheetModal({
                 >
                   <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-amber-300">
                     <span>{card.chapterRef}</span>
-                    <span className="uppercase text-slate-400">{card.category}</span>
+                    <span className="uppercase text-slate-400">{catLabel || card.category}</span>
                   </div>
                   <div className="text-xs sm:text-sm font-bold text-slate-100">
                     <MathText content={txt.title} />
@@ -168,7 +176,7 @@ export function StudySheetModal({
               <h2 className="text-xs uppercase tracking-wider font-bold text-rose-300">
                 ⚡ {t.ceNearMissGalleryTitle}
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-2.5">
                 {course.nearMisses.map((nm, idx) => (
                   <div
                     key={idx}

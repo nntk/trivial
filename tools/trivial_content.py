@@ -43,8 +43,18 @@ def course_names() -> list[str]:
     return list(read_json(CONTENT_DIR / "courses.json"))
 
 
+def _confine_path(base: Path, target: Path) -> Path:
+    resolved_base = base.resolve()
+    resolved_target = target.resolve()
+    if resolved_target != resolved_base and resolved_base not in resolved_target.parents:
+        raise ValueError(f"Path {target!r} escapes base directory {base!r}")
+    return resolved_target
+
+
 def course_dir(name: str) -> Path:
-    return CONTENT_DIR / name
+    if not name or "/" in name or "\\" in name or name in (".", ".."):
+        raise ValueError(f"Invalid course folder name: {name!r}")
+    return _confine_path(CONTENT_DIR, CONTENT_DIR / name)
 
 
 def load_course_files(name: str) -> dict[str, Any]:
@@ -125,7 +135,7 @@ def statement_catalog_section(meta: dict[str, Any], stage_key: str) -> str:
     num = chapter_number(stage_key)
     if not catalog or not num:
         return ""
-    path = ROOT / catalog
+    path = _confine_path(ROOT, ROOT / catalog)
     if not path.exists():
         return ""
     text = path.read_text(encoding="utf-8")

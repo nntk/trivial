@@ -119,6 +119,7 @@ export function pickHintIngredient(params: {
   highestUnlockedStageIndex: number;
   activeStageIndex: number;
   slotA: string | null;
+  slotB?: string | null;
 }): string | null {
   const {
     course,
@@ -126,7 +127,8 @@ export function pickHintIngredient(params: {
     sandboxMode,
     highestUnlockedStageIndex,
     activeStageIndex,
-    slotA
+    slotA,
+    slotB = null
   } = params;
   const index = getCourseIndex(course);
   const craftable = getCraftableUndiscoveredRecipes({
@@ -141,12 +143,14 @@ export function pickHintIngredient(params: {
     (r) => (index.stageIndexByCardId[r.outputCardId] ?? 0) === activeStageIndex
   );
   const pool = !sandboxMode && activeStageRecipes.length > 0 ? activeStageRecipes : craftable;
-  const matchingSlotA = slotA
-    ? pool.find((r) => r.inputs[0] === slotA || r.inputs[1] === slotA)
+  const activeSlot = slotA || slotB;
+  const matchingSlot = activeSlot
+    ? pool.find((r) => r.inputs[0] === activeSlot || r.inputs[1] === activeSlot) ||
+      craftable.find((r) => r.inputs[0] === activeSlot || r.inputs[1] === activeSlot)
     : undefined;
-  const chosen = matchingSlotA || pool[0];
+  const chosen = matchingSlot || pool[0];
 
-  if (slotA && chosen.inputs[0] === slotA) return chosen.inputs[1];
-  if (slotA && chosen.inputs[1] === slotA) return chosen.inputs[0];
+  if (activeSlot && chosen.inputs[0] === activeSlot) return chosen.inputs[1];
+  if (activeSlot && chosen.inputs[1] === activeSlot) return chosen.inputs[0];
   return chosen.inputs[0];
 }

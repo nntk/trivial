@@ -33,9 +33,12 @@ export function downscaleImageFile(file: File, maxEdge = 1600): Promise<string> 
         off.height = h;
         const ctx = off.getContext('2d');
         if (!ctx) {
-          resolve(String(reader.result));
+          reject(new Error('Canvas 2D context unavailable for image processing.'));
           return;
         }
+        // Fill white background before drawing so transparent PNG/WebP notes do not turn solid black in JPEG.
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
         resolve(off.toDataURL('image/jpeg', 0.86));
       };

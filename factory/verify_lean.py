@@ -50,10 +50,20 @@ BANNED_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("sorry / sorryAx / admit", re.compile(r"\b(?:sorry|sorryAx|admit)\b")),
     ("native_decide", re.compile(r"\bnative_decide\b")),
     ("unsafe declaration", re.compile(r"\bunsafe\b")),
-    ("custom axiom", re.compile(r"^\s*(?:(?:private|protected|local|noncomputable)\s+)*axiom\b", re.M)),
+    (
+        "custom axiom",
+        re.compile(
+            r"(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b",
+            re.M,
+        ),
+    ),
     ("linter/warningAsError override", re.compile(r"\bset_option\s+(?:warningAsError|linter\.)")),
-    ("#eval command", re.compile(r"^\s*#eval\b", re.M)),
+    ("#eval command", re.compile(r"(?:^|;)\s*#eval\b", re.M)),
     ("implemented_by / extern attribute", re.compile(r"@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b")),
+    (
+        "metaprogramming / compile-time exec",
+        re.compile(r"^\s*(?:elab|macro|macro_rules|syntax|initialize|builtin_initialize|run_cmd)\b", re.M),
+    ),
 )
 
 
@@ -89,6 +99,16 @@ def strip_lean_comments(source: str) -> str:
                 in_string = False
             i += 1
             continue
+        # Handle Lean char literals like `'"'` or `'\n'` so they never toggle `in_string`
+        if ch == "'" and i + 2 < n:
+            if nxt == "\\" and i + 3 < n and source[i + 3] == "'":
+                out.append(source[i : i + 4])
+                i += 4
+                continue
+            if nxt != "'" and nxt != "\n" and source[i + 2] == "'":
+                out.append(source[i : i + 3])
+                i += 3
+                continue
         if ch == '"':
             in_string = True
             out.append(ch)
@@ -135,25 +155,30 @@ def _lean_version(lean_exe: str, env: dict[str, str]) -> str:
 
 
 def _detect_theorem_names(stripped_source: str) -> list[str]:
-    """Detect all top-level/namespaced theorem/lemma declarations."""
-    ns_stack: list[str] = []
+    """Detect all top-level/namespaced theorem/lemma declarations (tracking namespace vs section blocks)."""
+    scope_stack: list[tuple[str, str | None]] = []
     found: list[str] = []
     for line in stripped_source.splitlines():
         m_ns = re.match(r"^\s*namespace\s+([A-Za-z_][A-Za-z0-9_'.]*)", line)
         if m_ns:
-            ns_stack.append(m_ns.group(1))
+            scope_stack.append(("namespace", m_ns.group(1)))
+            continue
+        m_sec = re.match(r"^\s*section(?:\s+([A-Za-z_][A-Za-z0-9_'.]*))?\s*$", line)
+        if m_sec:
+            scope_stack.append(("section", m_sec.group(1)))
             continue
         m_end = re.match(r"^\s*end(?:\s+([A-Za-z_][A-Za-z0-9_'.]*))?\s*$", line)
-        if m_end and ns_stack:
-            ns_stack.pop()
+        if m_end and scope_stack:
+            scope_stack.pop()
             continue
         m_thm = re.match(
-            r"^\s*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_'.]*)",
+            r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_'.]*)",
             line,
         )
         if m_thm:
             name = m_thm.group(1)
-            full = ".".join([*ns_stack, name]) if ns_stack else name
+            ns_parts = [n for kind, n in scope_stack if kind == "namespace" and n]
+            full = ".".join([*ns_parts, name]) if ns_parts else name
             if full not in found:
                 found.append(full)
     if not found:
@@ -287,38 +312,91 @@ def attach_receipt(json_path: Path, item_id: str, receipt: dict) -> None:
         raise ValueError(f"Item id {item_id!r} not found in {json_path}")
     target["verification"] = receipt
     payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    with tempfile.NamedTemporaryFile(
-        mode="w", dir=str(json_path.parent), suffix=".tmp", delete=False, encoding="utf-8"
-    ) as tf:
-        tf.write(payload)
-        tmp_path = Path(tf.name)
-    os.replace(tmp_path, json_path)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", dir=str(json_path.parent), suffix=".tmp", delete=False, encoding="utf-8"
+        ) as tf:
+            tf.write(payload)
+            tmp_path = Path(tf.name)
+        os.replace(tmp_path, json_path)
+    except Exception:
+        if tmp_path is not None:
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+        raise
+
+
+def _check_static_lean_gates(label: str, source: str, errors: list[str]) -> None:
+    stripped = strip_lean_comments(source)
+    for pat_label, pat in BANNED_PATTERNS:
+        if pat.search(stripped):
+            errors.append(f"{label}: contains banned construct ({pat_label})")
 
 
 def check_receipts() -> int:
-    """Verify every embedded JSON verification.leanSource matches factory/lean_project/Generated/<id>.lean."""
+    """Verify every embedded JSON verification receipt matches Generated/<id>.lean and passes static gates."""
     errors: list[str] = []
     checked = 0
-    for ex_file in sorted((ROOT / "content").glob("*/exercises/*.json")):
-        data = json.loads(ex_file.read_text(encoding="utf-8"))
-        for ex in data.get("exercises", []):
-            ver = ex.get("verification")
+    referenced_files: set[Path] = set()
+    resolved_gen = GENERATED_DIR.resolve()
+
+    json_sources: list[tuple[Path, str]] = [
+        *((p, "exercises") for p in sorted((ROOT / "content").glob("*/exercises/*.json"))),
+        *((p, "bosses") for p in sorted((ROOT / "content").glob("*/bosses.json"))),
+    ]
+
+    for json_file, list_key in json_sources:
+        data = json.loads(json_file.read_text(encoding="utf-8"))
+        for item in data.get(list_key, []):
+            ver = item.get("verification")
             if not isinstance(ver, dict):
                 continue
             checked += 1
-            ex_id = ex.get("id", "<missing>")
-            lean_file = GENERATED_DIR / f"{ex_id}.lean"
-            if not lean_file.exists():
-                errors.append(f"{ex_file.relative_to(ROOT)}#{ex_id}: missing {lean_file.relative_to(ROOT)}")
+            item_id = str(item.get("id", "<missing>"))
+            rel_label = f"{json_file.relative_to(ROOT)}#{item_id}"
+
+            if not re.match(r"^[A-Za-z0-9_-]+$", item_id):
+                errors.append(f"{rel_label}: unsafe item id for Lean receipt filename")
                 continue
+
+            lean_file = (GENERATED_DIR / f"{item_id}.lean").resolve()
+            if resolved_gen not in lean_file.parents:
+                errors.append(f"{rel_label}: resolved Lean path escapes Generated/")
+                continue
+            referenced_files.add(lean_file)
+
+            if not lean_file.exists():
+                errors.append(f"{rel_label}: missing {lean_file.relative_to(ROOT)}")
+                continue
+
             disk_src = lean_file.read_text(encoding="utf-8").strip()
             json_src = str(ver.get("leanSource", "")).strip()
             if disk_src != json_src:
+                errors.append(f"{rel_label}: verification.leanSource drifted from {lean_file.name}")
+
+            thm_name = str(ver.get("theoremName", ""))
+            if not VALID_THM_RE.match(thm_name):
+                errors.append(f"{rel_label}: invalid verification.theoremName {thm_name!r}")
+
+            axioms = ver.get("axioms")
+            if not isinstance(axioms, list) or not set(axioms).issubset(ALLOWED_AXIOMS):
+                errors.append(f"{rel_label}: disallowed verification.axioms {axioms!r}")
+
+            _check_static_lean_gates(rel_label, disk_src, errors)
+
+    # Detect orphaned `.lean` files on disk not referenced by any JSON receipt
+    if GENERATED_DIR.exists():
+        for disk_file in sorted(GENERATED_DIR.glob("*.lean")):
+            if disk_file.resolve() not in referenced_files:
                 errors.append(
-                    f"{ex_file.relative_to(ROOT)}#{ex_id}: verification.leanSource drifted from {lean_file.name}"
+                    f"{disk_file.relative_to(ROOT)}: orphaned Lean file not attached to any exercise or boss receipt"
                 )
+
     if errors:
-        print(f"[FAIL] {len(errors)} Lean receipt drift error(s):", file=sys.stderr)
+        print(f"[FAIL] {len(errors)} Lean receipt error(s):", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1

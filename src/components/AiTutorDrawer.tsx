@@ -31,6 +31,7 @@ import {
   saveTutorThread,
   sendAiChat,
   streamAiChat,
+  switchAiProvider,
   validateCustomBaseUrl
 } from '../utils/aiTutor';
 import { downscaleImageFile } from '../utils/imageUtils';
@@ -108,10 +109,28 @@ export function AiTutorDrawer({
   } | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
 
+  const [isDesktopViewport, setIsDesktopViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia('(min-width: 1024px)').matches
+      : true
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = (e: MediaQueryListEvent) => setIsDesktopViewport(e.matches);
+    setIsDesktopViewport(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const testAbortRef = useRef<AbortController | null>(null);
+  const isSendingRef = useRef<boolean>(false);
+  const copyTimerRef = useRef<number | null>(null);
   const loadedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -131,6 +150,7 @@ export function AiTutorDrawer({
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
+      isSendingRef.current = false;
       setIsSending(false);
       setStreamingMsgId(null);
     }
@@ -155,10 +175,14 @@ export function AiTutorDrawer({
     }
   }, [messages, isSending]);
 
-  // Cleanup abort controller on unmount
+  // Cleanup abort controllers and timers on unmount
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
+      testAbortRef.current?.abort();
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
     };
   }, []);
 
@@ -167,6 +191,7 @@ export function AiTutorDrawer({
       abortRef.current.abort();
       abortRef.current = null;
     }
+    isSendingRef.current = false;
     setIsSending(false);
     setStreamingMsgId(null);
   };
@@ -178,7 +203,7 @@ export function AiTutorDrawer({
   ) => {
     const trimmed = rawText.trim();
     const imgToSend = overrideImage !== undefined ? overrideImage : attachedImage;
-    if ((!trimmed && !imgToSend) || isSending) return;
+    if ((!trimmed && !imgToSend) || isSendingRef.current) return;
     if (!isAiConfigured(config)) {
       setShowSettings(true);
       return;
@@ -197,6 +222,7 @@ export function AiTutorDrawer({
     setLoadedThreadUpdatedAt(null);
     setInput('');
     setAttachedImage(null);
+    isSendingRef.current = true;
     setIsSending(true);
     setStreamingMsgId(assistantPlaceholder.id);
 
@@ -216,6 +242,7 @@ export function AiTutorDrawer({
         {
           signal: controller.signal,
           onDelta: (_chunk, accumulated) => {
+            if (controller.signal.aborted) return;
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantPlaceholder.id ? { ...m, content: accumulated } : m
@@ -224,6 +251,7 @@ export function AiTutorDrawer({
           }
         }
       );
+      if (controller.signal.aborted) return;
       setMessages((prev) =>
         prev.map((m) => (m.id === assistantPlaceholder.id ? { ...m, content: reply } : m))
       );
@@ -241,9 +269,10 @@ export function AiTutorDrawer({
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
+        isSendingRef.current = false;
+        setIsSending(false);
+        setStreamingMsgId(null);
       }
-      setIsSending(false);
-      setStreamingMsgId(null);
     }
   };
 
@@ -334,21 +363,28 @@ export function AiTutorDrawer({
     try {
       await navigator.clipboard.writeText(content);
       setCopiedMsgId(id);
-      window.setTimeout(() => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => {
+        copyTimerRef.current = null;
         setCopiedMsgId((cur) => (cur === id ? null : cur));
       }, 1600);
     } catch (_e) {}
   };
 
-  // Close overlay drawer with Escape key
+  const effectiveDocked = Boolean(config.docked) && isDesktopViewport;
+
+  // Close overlay drawer with Escape key (including mobile overlay when docked=true)
   useEffect(() => {
-    if (!isOpen || Boolean(config.docked)) return;
+    if (!isOpen || effectiveDocked) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        onClose();
+      }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, config.docked, onClose]);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [isOpen, effectiveDocked, onClose]);
 
   if (!isOpen) return null;
 
@@ -365,15 +401,9 @@ export function AiTutorDrawer({
   );
 
   const handleProviderChange = (provider: AiProvider) => {
-    setDraftConfig((prev) => ({
-      ...prev,
-      provider,
-      model: PROVIDER_DEFAULTS[provider].defaultModel,
-      customBaseUrl:
-        provider === 'custom'
-          ? prev.customBaseUrl || PROVIDER_DEFAULTS.custom.defaultBaseUrl
-          : prev.customBaseUrl
-    }));
+    testAbortRef.current?.abort();
+    testAbortRef.current = null;
+    setDraftConfig((prev) => switchAiProvider(prev, provider));
     setTestStatus({ kind: 'idle' });
   };
 
@@ -385,20 +415,31 @@ export function AiTutorDrawer({
         return;
       }
     }
+    testAbortRef.current?.abort();
+    const controller = new AbortController();
+    testAbortRef.current = controller;
+    const testedConfig = draftConfig;
     setTestStatus({ kind: 'testing' });
     try {
       const reply = await sendAiChat(
-        draftConfig,
+        testedConfig,
         'You are a test responder. Reply with "OK" and one short math symbol.',
-        [{ role: 'user', content: 'Say OK.' }]
+        [{ role: 'user', content: 'Say OK.' }],
+        controller.signal
       );
-      onUpdateConfig(draftConfig);
+      if (controller.signal.aborted || testAbortRef.current !== controller) return;
+      onUpdateConfig(testedConfig);
       setTestStatus({ kind: 'ok', msg: `${t.aiTestOk}: ${reply.slice(0, 40)}` });
     } catch (err) {
+      if (controller.signal.aborted || testAbortRef.current !== controller) return;
       setTestStatus({
         kind: 'err',
         msg: err instanceof Error ? err.message : String(err)
       });
+    } finally {
+      if (testAbortRef.current === controller) {
+        testAbortRef.current = null;
+      }
     }
   };
 
@@ -943,7 +984,8 @@ export function AiTutorDrawer({
                   }
                 }}
                 placeholder={t.aiInputPlaceholder}
-                className="flex-1 resize-none rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                aria-label={t.aiInputPlaceholder}
+                className="flex-1 resize-none rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
               />
 
               {isSending ? (
@@ -952,6 +994,7 @@ export function AiTutorDrawer({
                   onClick={handleStopStreaming}
                   className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition flex items-center gap-1"
                   title={t.aiStopBtn}
+                  aria-label={t.aiStopBtn}
                 >
                   <Square className="w-3 h-3 fill-current" />
                 </button>
@@ -960,6 +1003,7 @@ export function AiTutorDrawer({
                   type="button"
                   disabled={!input.trim() && !attachedImage}
                   onClick={() => void handleSendText(input)}
+                  aria-label="Send"
                   className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 text-xs font-black transition"
                 >
                   →
@@ -972,20 +1016,15 @@ export function AiTutorDrawer({
     </div>
   );
 
-  if (isDocked) {
+  // Mount exactly ONE instance of drawerContent so refs & streaming KaTeX renders never duplicate
+  if (effectiveDocked) {
     return (
-      <>
-        {/* Mobile/tablet still uses overlay; desktop lg+ docks non-modally on the right */}
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px] lg:hidden"
-          onClick={onClose}
-        >
-          {drawerContent}
-        </div>
-        <aside className="hidden lg:flex fixed top-0 right-0 bottom-0 z-40 w-[420px]">
-          {drawerContent}
-        </aside>
-      </>
+      <aside
+        aria-label={t.aiTutorTitle}
+        className="flex fixed top-0 right-0 bottom-0 z-40 w-[420px]"
+      >
+        {drawerContent}
+      </aside>
     );
   }
 

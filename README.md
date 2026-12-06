@@ -9,7 +9,7 @@ Built with React 18, TypeScript, Tailwind CSS, KaTeX, Framer Motion, and `d3-for
 ## Courses & Languages
 
 - **Analysis 1** — Logic & Sets, Real Numbers, Sequences, Series, Continuity, Power Series, Differentiation, and the Riemann Integral (8 chapters).
-- **Linear Algebra I** — Algebraic Structures, Vector Spaces, Linear Maps & Matrices, Determinants, Eigenvalues & Eigenvectors, and Module Minors (5 chapters + appendix).
+- **Linear Algebra I** — Algebraic Structures, Vector Spaces, Linear Maps & Matrices, Determinants, Eigenvalues & Eigenvectors, and Module Minors (4 chapters + Appendix B, across 6 stages).
 - **Multilingual UI & Content:** Full localization in **German (`de`)**, **English (`en`)**, **French (`fr`)**, and **Italian (`it`)**.
 
 ---
@@ -101,4 +101,4 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for in-depth architecture notes, content 
 
 ## Deployment
 
-Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml), which runs `npm run typecheck`, builds `dist/` via `npm run build:fast` (automatically stamping a content hash into `dist/sw.js`), and deploys the PWA to GitHub Pages.
+Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml), which runs curriculum validation (`tools/validate.py --stats`), Lean receipt checks (`factory/verify_lean.py --check-receipts`), `npm run typecheck`, `npm test`, builds `dist/` via `npm run build:fast` (stamping a content hash into `dist/sw.js`), and deploys the PWA to GitHub Pages.

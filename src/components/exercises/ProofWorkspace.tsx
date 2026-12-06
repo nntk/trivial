@@ -55,6 +55,45 @@ const LATEX_CHIPS = [
   { label: 'ℝ', insert: '$\\mathbb{R}$' }
 ];
 
+function drawSegmentOnContext(
+  ctx: CanvasRenderingContext2D,
+  stroke: CanvasStroke,
+  idx: number,
+  bg: string,
+  inkDefault: string
+) {
+  const resolvedColor = stroke.isEraser
+    ? bg
+    : stroke.color === '#f8fafc'
+    ? inkDefault
+    : stroke.color;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = resolvedColor;
+
+  const cur = stroke.points[idx];
+  const prev = stroke.points[idx - 1];
+  if (!prev) {
+    ctx.fillStyle = resolvedColor;
+    ctx.beginPath();
+    ctx.arc(cur.x, cur.y, Math.max(1, stroke.size * 0.6), 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+
+  const prev2 = idx >= 2 ? stroke.points[idx - 2] : prev;
+  const startX = (prev2.x + prev.x) / 2;
+  const startY = (prev2.y + prev.y) / 2;
+  const endX = (prev.x + cur.x) / 2;
+  const endY = (prev.y + cur.y) / 2;
+  const pressureScale = stroke.isEraser ? 1 : 0.65 + cur.p * 0.85;
+  ctx.lineWidth = Math.max(1.2, stroke.size * pressureScale);
+  ctx.beginPath();
+  ctx.moveTo(idx === 1 ? prev.x : startX, idx === 1 ? prev.y : startY);
+  ctx.quadraticCurveTo(prev.x, prev.y, endX, endY);
+  ctx.stroke();
+}
+
 function drawStrokesOnContext(
   ctx: CanvasRenderingContext2D,
   strokes: CanvasStroke[],
@@ -85,36 +124,12 @@ function drawStrokesOnContext(
 
   for (const stroke of strokes) {
     if (stroke.points.length === 0) continue;
-    const resolvedColor = stroke.isEraser
-      ? bg
-      : stroke.color === '#f8fafc'
-      ? palette.canvasInkDefault
-      : stroke.color;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = resolvedColor;
-
     if (stroke.points.length === 1) {
-      const pt = stroke.points[0];
-      ctx.fillStyle = resolvedColor;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, Math.max(1, stroke.size * 0.6), 0, Math.PI * 2);
-      ctx.fill();
+      drawSegmentOnContext(ctx, stroke, 0, bg, palette.canvasInkDefault);
       continue;
     }
-
     for (let i = 1; i < stroke.points.length; i++) {
-      const prev = stroke.points[i - 1];
-      const cur = stroke.points[i];
-      const midX = (prev.x + cur.x) / 2;
-      const midY = (prev.y + cur.y) / 2;
-      const pressureScale = stroke.isEraser ? 1 : 0.65 + cur.p * 0.85;
-      ctx.lineWidth = Math.max(1.2, stroke.size * pressureScale);
-      ctx.beginPath();
-      ctx.moveTo(prev.x, prev.y);
-      ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
-      ctx.lineTo(cur.x, cur.y);
-      ctx.stroke();
+      drawSegmentOnContext(ctx, stroke, i, bg, palette.canvasInkDefault);
     }
   }
 }
@@ -153,6 +168,7 @@ export function ProofWorkspace({
   const [penSize, setPenSize] = useState<number>(2.6);
   const [eraserOn, setEraserOn] = useState<boolean>(false);
   const [stylusOnly, setStylusOnly] = useState<boolean>(false);
+  const [canvasVisible, setCanvasVisible] = useState<boolean>(compact);
 
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [proofDraft, setProofDraft] = useState<string>('');
@@ -165,13 +181,37 @@ export function ProofWorkspace({
   } | null>(null);
   const [proofError, setProofError] = useState<string | null>(null);
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const strokesRef = useRef<CanvasStroke[]>([]);
   const activeStrokeRef = useRef<CanvasStroke | null>(null);
+  const activePointerIdRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   strokesRef.current = strokes;
+
+  // Lazy-mount the 2x-DPR drawing canvas only when near the viewport so listing
+  // dozens of self-check exercises does not allocate 30+ simultaneous GPU canvases.
+  useEffect(() => {
+    if (compact || typeof IntersectionObserver === 'undefined') {
+      setCanvasVisible(true);
+      return;
+    }
+    const node = containerRef.current;
+    if (!node) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setCanvasVisible(entry.isIntersecting);
+        }
+      },
+      { rootMargin: '240px 0px' }
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, [compact]);
 
   const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -195,7 +235,7 @@ export function ProofWorkspace({
   }, []);
 
   useEffect(() => {
-    if (activeTab !== 'draw') return;
+    if (activeTab !== 'draw' || !canvasVisible) return;
     redrawCanvas();
     const onResize = () => redrawCanvas();
     window.addEventListener('resize', onResize);
@@ -211,7 +251,7 @@ export function ProofWorkspace({
       window.removeEventListener('resize', onResize);
       mo?.disconnect();
     };
-  }, [activeTab, strokes, redrawCanvas]);
+  }, [activeTab, canvasVisible, strokes, redrawCanvas]);
 
   const getCanvasPoint = (e: React.PointerEvent<HTMLCanvasElement>): StrokePoint => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -227,18 +267,32 @@ export function ProofWorkspace({
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (stylusOnly && e.pointerType === 'touch') return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
+    // Ignore secondary touches while a stroke is already in progress
+    if (activePointerIdRef.current !== null && activePointerIdRef.current !== e.pointerId) return;
+    activePointerIdRef.current = e.pointerId;
     e.currentTarget.setPointerCapture(e.pointerId);
     const pt = getCanvasPoint(e);
-    activeStrokeRef.current = {
+    const stroke: CanvasStroke = {
       points: [pt],
       color: penColor,
       size: eraserOn ? 18 : penSize,
       isEraser: eraserOn
     };
-    redrawCanvas();
+    activeStrokeRef.current = stroke;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (canvas && ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const palette = getThemeRuntimePalette();
+      drawSegmentOnContext(ctx, stroke, 0, palette.canvasBg, palette.canvasInkDefault);
+    } else {
+      redrawCanvas();
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointerIdRef.current !== e.pointerId) return;
     const active = activeStrokeRef.current;
     if (!active) return;
     if (stylusOnly && e.pointerType === 'touch') return;
@@ -246,10 +300,26 @@ export function ProofWorkspace({
     const last = active.points[active.points.length - 1];
     if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 1.2) return;
     active.points.push(pt);
-    redrawCanvas();
+    // Incremental O(1) segment draw instead of replaying every prior stroke
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (canvas && ctx) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const palette = getThemeRuntimePalette();
+      drawSegmentOnContext(
+        ctx,
+        active,
+        active.points.length - 1,
+        palette.canvasBg,
+        palette.canvasInkDefault
+      );
+    }
   };
 
-  const finishStroke = () => {
+  const finishStroke = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (activePointerIdRef.current !== null && e.pointerId !== activePointerIdRef.current) return;
+    activePointerIdRef.current = null;
     const finished = activeStrokeRef.current;
     if (!finished) return;
     activeStrokeRef.current = null;
@@ -422,7 +492,7 @@ export function ProofWorkspace({
 
       {/* TAB 1: Stylus / Drawing Canvas */}
       {activeTab === 'draw' && (
-        <div className="space-y-2">
+        <div ref={containerRef} className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-1.5">
             <div className="flex items-center gap-1.5">
               {PEN_COLORS.map((c) => (
@@ -434,17 +504,22 @@ export function ProofWorkspace({
                     setPenColor(c.hex);
                   }}
                   title={c.label}
+                  aria-label={c.label}
+                  aria-pressed={!eraserOn && penColor === c.hex}
                   className={`w-5 h-5 rounded-full border-2 transition ${
                     !eraserOn && penColor === c.hex
-                      ? 'border-white scale-110 shadow-sm'
-                      : 'border-slate-700 opacity-75 hover:opacity-100'
+                      ? 'border-brand scale-110 shadow-sm'
+                      : 'border-line-strong opacity-80 hover:opacity-100'
                   }`}
-                  style={{ backgroundColor: c.hex }}
+                  style={{
+                    backgroundColor: c.id === 'chalk' ? 'var(--canvas-ink-default)' : c.hex
+                  }}
                 />
               ))}
               <button
                 type="button"
                 onClick={() => setPenSize((s) => (s === 2.6 ? 4.4 : 2.6))}
+                aria-label={`Stroke width ${penSize === 2.6 ? '1x' : '2x'}`}
                 className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[10px] font-mono text-slate-300 hover:text-white"
               >
                 {penSize === 2.6 ? '1×' : '2×'}
@@ -452,6 +527,8 @@ export function ProofWorkspace({
               <button
                 type="button"
                 onClick={() => setEraserOn((e) => !e)}
+                aria-label="Eraser"
+                aria-pressed={eraserOn}
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${
                   eraserOn
                     ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
@@ -466,6 +543,7 @@ export function ProofWorkspace({
               <button
                 type="button"
                 onClick={() => setStylusOnly((s) => !s)}
+                aria-pressed={stylusOnly}
                 className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${
                   stylusOnly
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
@@ -480,6 +558,7 @@ export function ProofWorkspace({
                 onClick={() => setStrokes((prev) => prev.slice(0, -1))}
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-slate-300 border border-slate-800 text-[11px]"
                 title={t.proofUndo}
+                aria-label={t.proofUndo}
               >
                 <Undo2 className="w-3 h-3" />
               </button>
@@ -489,23 +568,33 @@ export function ProofWorkspace({
                 onClick={() => setStrokes([])}
                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-900 hover:bg-rose-950/60 disabled:opacity-40 text-slate-300 hover:text-rose-300 border border-slate-800 text-[11px]"
                 title={t.proofClear}
+                aria-label={t.proofClear}
               >
                 <Trash2 className="w-3 h-3" />
               </button>
             </div>
           </div>
 
-          <canvas
-            ref={canvasRef}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishStroke}
-            onPointerCancel={finishStroke}
-            className={`w-full rounded-xl border border-slate-800 cursor-crosshair block touch-none ${
-              compact ? 'h-[200px]' : 'h-[260px]'
-            }`}
-            style={{ touchAction: 'none' }}
-          />
+          {canvasVisible ? (
+            <canvas
+              ref={canvasRef}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishStroke}
+              onPointerCancel={finishStroke}
+              className={`w-full rounded-xl border border-slate-800 cursor-crosshair block ${
+                compact ? 'h-[200px]' : 'h-[260px]'
+              }`}
+              style={{ touchAction: stylusOnly ? 'pan-y' : 'none' }}
+            />
+          ) : (
+            <div
+              className={`w-full rounded-xl border border-slate-800 bg-[var(--canvas-bg)] ${
+                compact ? 'h-[200px]' : 'h-[260px]'
+              }`}
+              aria-hidden="true"
+            />
+          )}
         </div>
       )}
 
@@ -584,7 +673,7 @@ export function ProofWorkspace({
             value={proofDraft}
             onChange={(e) => setProofDraft(e.target.value)}
             placeholder={t.aiProofPlaceholder}
-            className="w-full rounded-xl bg-slate-900/90 border border-slate-700 p-2.5 text-xs sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
+            className="w-full rounded-xl bg-slate-900/90 border border-slate-700 p-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
           />
           {proofDraft.trim() && (
             <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-2.5 space-y-1">

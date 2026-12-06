@@ -49,7 +49,7 @@ export function BossArena({
   // Keep screen awake while actively battling a Proof Boss
   useWakeLock(phase < 4);
 
-  // Reset arena state when switching bosses
+  // Reset arena state when switching bosses or when progress is reset while inside a defeated boss
   useEffect(() => {
     setExtractedHypIds([]);
     setPhase(isAlreadyDefeated ? 4 : 1);
@@ -58,7 +58,7 @@ export function BossArena({
     setFeedback(null);
     setHintCardId(null);
     setDeckSearch('');
-  }, [boss.id]);
+  }, [boss.id, isAlreadyDefeated]);
 
   // Build temporary raw hypothesis cards
   const hypothesisCardMap = useMemo(() => {
@@ -201,16 +201,23 @@ export function BossArena({
     }
   };
 
+  const isCardPlayableInArena = useCallback(
+    (id: string): boolean => {
+      if (extractedHypIds.includes(id)) return true;
+      if (phase >= 3 && id === boss.phase2Target.auxiliaryCardId) return true;
+      return unlockedIds.has(id) && Boolean(cardMap[id]);
+    },
+    [extractedHypIds, phase, boss.phase2Target.auxiliaryCardId, unlockedIds, cardMap]
+  );
+
   const handleBossHint = () => {
-    if (phase === 2) {
-      const targetPair = boss.phase2Target.inputs;
-      const pick = slotA === targetPair[0] ? targetPair[1] : targetPair[0];
-      setHintCardId(pick);
-      setDeckSearch('');
-      setFeedback({ type: 'hint', message: t.hintActive, key: Date.now() });
-    } else if (phase === 3) {
-      const targetPair = boss.phase3Strike.inputs;
-      const pick = slotA === targetPair[0] ? targetPair[1] : targetPair[0];
+    if (phase === 2 || phase === 3) {
+      const targetPair =
+        phase === 2 ? boss.phase2Target.inputs : boss.phase3Strike.inputs;
+      const pick =
+        slotA === targetPair[0] || slotB === targetPair[0]
+          ? targetPair[1]
+          : targetPair[0];
       setHintCardId(pick);
       setDeckSearch('');
       setFeedback({ type: 'hint', message: t.hintActive, key: Date.now() });
@@ -466,7 +473,7 @@ export function BossArena({
                   e.preventDefault();
                   setDragOverSlot(null);
                   const cid = e.dataTransfer.getData('text/plain');
-                  if (cid && getAnyCard(cid)) placeCardInSlot(cid, 'A');
+                  if (cid && getAnyCard(cid) && isCardPlayableInArena(cid)) placeCardInSlot(cid, 'A');
                 }}
                 className={`min-h-[72px] rounded-xl border-2 border-dashed p-3 flex flex-col justify-center cursor-pointer transition ${
                   dragOverSlot === 'A'
@@ -511,7 +518,7 @@ export function BossArena({
                   e.preventDefault();
                   setDragOverSlot(null);
                   const cid = e.dataTransfer.getData('text/plain');
-                  if (cid && getAnyCard(cid)) placeCardInSlot(cid, 'B');
+                  if (cid && getAnyCard(cid) && isCardPlayableInArena(cid)) placeCardInSlot(cid, 'B');
                 }}
                 className={`min-h-[72px] rounded-xl border-2 border-dashed p-3 flex flex-col justify-center cursor-pointer transition ${
                   dragOverSlot === 'B'
@@ -565,9 +572,17 @@ export function BossArena({
                 return (
                   <div
                     key={c.id}
+                    role="button"
+                    tabIndex={0}
                     draggable={canDrag}
                     onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', c.id) : undefined}
                     onClick={() => placeCardInSlot(c.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        placeCardInSlot(c.id);
+                      }
+                    }}
                     className={`math-card relative cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
                       isHinted ? 'hint-glow' : ''
                     } ${inSlot ? 'ring-2 ring-amber-400/90' : ''}`}
@@ -607,7 +622,8 @@ export function BossArena({
                 value={deckSearch}
                 onChange={(e) => setDeckSearch(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                aria-label={t.searchPlaceholder}
+                className="w-full sm:w-64 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-base sm:text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
               />
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -618,9 +634,17 @@ export function BossArena({
                 return (
                   <div
                     key={c.id}
+                    role="button"
+                    tabIndex={0}
                     draggable={canDrag}
                     onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', c.id) : undefined}
                     onClick={() => placeCardInSlot(c.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        placeCardInSlot(c.id);
+                      }
+                    }}
                     className={`math-card relative cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
                       isHinted ? 'hint-glow' : ''
                     } ${inSlot ? 'ring-2 ring-amber-400/90' : ''}`}

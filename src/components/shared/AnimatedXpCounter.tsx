@@ -23,7 +23,7 @@ export function AnimatedXpCounter({
   onClick
 }: AnimatedXpCounterProps) {
   const [displayXp, setDisplayXp] = useState<number>(xp);
-  const [popKey, setPopKey] = useState<number>(0);
+  const [pulsing, setPulsing] = useState<boolean>(false);
   const displayRef = useRef<number>(xp);
   const prevCourseRef = useRef<string>(courseId);
 
@@ -36,7 +36,23 @@ export function AnimatedXpCounter({
     }
     const startVal = displayRef.current;
     if (startVal === xp) return;
-    if (xp > startVal) setPopKey((k) => k + 1);
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      displayRef.current = xp;
+      setDisplayXp(xp);
+      return;
+    }
+
+    let pulseTimer: number | null = null;
+    if (xp > startVal) {
+      setPulsing(true);
+      pulseTimer = window.setTimeout(() => setPulsing(false), 260);
+    }
     const diff = xp - startVal;
     const duration = 340;
     const startTime = performance.now();
@@ -53,14 +69,16 @@ export function AnimatedXpCounter({
       }
     };
     rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (pulseTimer !== null) window.clearTimeout(pulseTimer);
+    };
   }, [xp, courseId]);
 
   return (
     <motion.button
-      key={`xp-pill-${popKey}`}
-      initial={popKey > 0 ? { scale: 1.09 } : false}
-      animate={{ scale: 1 }}
+      type="button"
+      animate={{ scale: pulsing ? 1.08 : 1 }}
       transition={{ type: 'spring', stiffness: 450, damping: 22 }}
       onClick={onClick}
       className={`hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border text-xs transition ${

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { AppView } from '../components/TopNavBar';
-import type { Locale } from '../types';
+import type { AppView, Locale } from '../types';
 
 const REMINDER_CONFIG_KEY = 'trivial_study_reminder';
 const PWA_IDB_NAME = 'trivial-pwa-meta';
@@ -285,10 +284,11 @@ function openPwaMetaDb(): Promise<IDBDatabase> {
 /** Mirrors upcoming review timestamps and reminder preferences to IndexedDB for `sw.js`. */
 export async function syncReminderScheduleToIdb(payload: PersistedSrsSchedule): Promise<void> {
   if (typeof indexedDB === 'undefined') return;
+  let db: IDBDatabase | null = null;
   try {
-    const db = await openPwaMetaDb();
+    db = await openPwaMetaDb();
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(PWA_IDB_STORE, 'readwrite');
+      const tx = db!.transaction(PWA_IDB_STORE, 'readwrite');
       const store = tx.objectStore(PWA_IDB_STORE);
       const existingReq = store.get(PWA_IDB_KEY);
       existingReq.onsuccess = () => {
@@ -301,12 +301,15 @@ export async function syncReminderScheduleToIdb(payload: PersistedSrsSchedule): 
           PWA_IDB_KEY
         );
       };
+      existingReq.onerror = () => reject(existingReq.error);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
     });
-    db.close();
   } catch {
     // Ignore IndexedDB errors on private browsing / restricted environments
+  } finally {
+    db?.close();
   }
 }
 
@@ -324,9 +327,11 @@ export async function enableStudyReminders(): Promise<ReminderPermissionStatus> 
         : await Notification.requestPermission();
     if (perm !== 'granted') return 'denied';
 
-    if ('serviceWorker' in navigator) {
-      const reg = (await navigator.serviceWorker.ready) as ServiceWorkerRegistrationWithPeriodicSync;
-      if (reg.periodicSync?.register) {
+    if ('serviceWorker' in navigator && typeof navigator.serviceWorker.getRegistration === 'function') {
+      const reg = (await navigator.serviceWorker.getRegistration()) as
+        | ServiceWorkerRegistrationWithPeriodicSync
+        | undefined;
+      if (reg?.periodicSync?.register) {
         try {
           await reg.periodicSync.register('trivial-srs-check', {
             minInterval: 12 * 60 * 60 * 1000
@@ -344,10 +349,18 @@ export async function enableStudyReminders(): Promise<ReminderPermissionStatus> 
 
 /** Unregisters background periodic sync when reminders are turned off. */
 export async function disableStudyReminders(): Promise<void> {
-  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  if (
+    typeof navigator === 'undefined' ||
+    !('serviceWorker' in navigator) ||
+    typeof navigator.serviceWorker.getRegistration !== 'function'
+  ) {
+    return;
+  }
   try {
-    const reg = (await navigator.serviceWorker.ready) as ServiceWorkerRegistrationWithPeriodicSync;
-    await reg.periodicSync?.unregister?.('trivial-srs-check');
+    const reg = (await navigator.serviceWorker.getRegistration()) as
+      | ServiceWorkerRegistrationWithPeriodicSync
+      | undefined;
+    await reg?.periodicSync?.unregister?.('trivial-srs-check');
   } catch {
     // Ignore if unsupported
   }
@@ -382,14 +395,14 @@ export function parseStartupShortcut(search: string, nonce: number = Date.now())
     result.view = rawViewParam as AppView;
   }
 
-  if (result.view === 'exercises' || rawMode || onlyDue) {
+  const validMode =
+    rawMode && VALID_EXERCISE_MODES.has(rawMode)
+      ? (rawMode as 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam')
+      : undefined;
+
+  if (result.view === 'exercises' || validMode || onlyDue) {
     result.view = 'exercises';
-    const subMode =
-      rawMode && VALID_EXERCISE_MODES.has(rawMode)
-        ? (rawMode as 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam')
-        : onlyDue
-        ? 'practice'
-        : undefined;
+    const subMode = validMode ?? (onlyDue ? 'practice' : undefined);
     if (subMode || onlyDue) {
       result.exerciseNavSignal = {
         subMode,

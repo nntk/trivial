@@ -15,6 +15,7 @@ import {
   getTodayKey
 } from '../utils/mastery';
 import type { ReminderPermissionStatus, StudyReminderConfig } from '../utils/pwa';
+import { getHighestUnlockedStageIndex } from '../utils/progress';
 import { TheoremGraph } from './TheoremGraph';
 import { StudySheetModal } from './StudySheetModal';
 
@@ -102,6 +103,10 @@ export function MasteryDashboard({
 
   const unlockedSet = useMemo(() => new Set(progress.unlockedIds), [progress.unlockedIds]);
   const solvedSet = useMemo(() => new Set(progress.solvedExerciseIds), [progress.solvedExerciseIds]);
+  const highestUnlockedStageIndex = useMemo(
+    () => getHighestUnlockedStageIndex(course, progress.unlockedIds, progress.sandboxMode),
+    [course, progress.unlockedIds, progress.sandboxMode]
+  );
   const sealMeta = getSealMeta(summary.seal, t);
   const multiplier = getComboMultiplier(progress.comboStreak);
 
@@ -191,6 +196,8 @@ export function MasteryDashboard({
           unlockedSet={unlockedSet}
           solvedSet={solvedSet}
           masteryMap={progress.exerciseMastery}
+          sandboxMode={progress.sandboxMode}
+          highestUnlockedStageIndex={highestUnlockedStageIndex}
           locale={locale}
           t={t}
           onInspectCard={onInspectCard}
@@ -211,7 +218,7 @@ export function MasteryDashboard({
                     cy="50"
                     r={radius}
                     fill="none"
-                    stroke="rgba(30, 41, 59, 0.9)"
+                    stroke="rgb(var(--border-default))"
                     strokeWidth="9"
                   />
                   <circle
@@ -310,6 +317,8 @@ export function MasteryDashboard({
                     `${t.recMasteryChallenge} (${summary.recommendedNext.count})`}
                   {summary.recommendedNext.kind === 'unlock_theorems' &&
                     `${getLocalizedText(summary.recommendedNext.stage.shortTitle, locale)}: ${summary.recommendedNext.remaining} ${t.recUnlockTheorems}`}
+                  {summary.recommendedNext.kind === 'practice_stage' &&
+                    `${getLocalizedText(summary.recommendedNext.stage.shortTitle, locale)}: ${summary.recommendedNext.remaining} ${t.exercisesTab}`}
                   {summary.recommendedNext.kind === 'fight_boss' && t.recFightBoss}
                   {summary.recommendedNext.kind === 'all_mastered' && t.recAllMastered}
                 </p>
@@ -321,6 +330,7 @@ export function MasteryDashboard({
                     const rec = summary.recommendedNext;
                     if (rec.kind === 'review_due') onStartReviewQueue();
                     else if (rec.kind === 'mastery_challenge') onStartMasteryChallenge();
+                    else if (rec.kind === 'practice_stage') onPracticeStage(rec.stage.id);
                     else if (rec.kind === 'fight_boss') onFightBoss(rec.bossId);
                     else onGoToAtelier();
                   }}
@@ -612,10 +622,10 @@ export function MasteryDashboard({
                           width={14}
                           height={barH}
                           rx={3}
-                          fill={day.xp > 0 ? '#f59e0b' : '#1e293b'}
-                          opacity={day.xp > 0 ? 0.9 : 0.7}
+                          fill={day.xp > 0 ? '#f59e0b' : 'rgb(var(--border-default))'}
+                          opacity={day.xp > 0 ? 0.9 : 0.65}
                         >
-                          <title>{`${day.key}: ${day.xp} XP (${day.solved} solved)`}</title>
+                          <title>{`${day.key}: ${day.xp} XP (${day.solved} ${t.solvedBadge})`}</title>
                         </rect>
                         {idx % 3 === 0 && (
                           <text
@@ -669,15 +679,17 @@ export function MasteryDashboard({
         </div>
       )}
 
-      <StudySheetModal
-        isOpen={showStudySheet}
-        course={course}
-        cardMap={cardMap}
-        progress={progress}
-        locale={locale}
-        t={t}
-        onClose={() => setShowStudySheet(false)}
-      />
+      {showStudySheet && (
+        <StudySheetModal
+          isOpen={showStudySheet}
+          course={course}
+          cardMap={cardMap}
+          progress={progress}
+          locale={locale}
+          t={t}
+          onClose={() => setShowStudySheet(false)}
+        />
+      )}
     </div>
   );
 }

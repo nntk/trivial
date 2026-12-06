@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { CourseData, CourseProgressState, PracticeExercise } from '../../types';
 import {
   collectUpcomingReviewTimestamps,
+  computeCourseMasterySummary,
   computeReviewForecast,
   computeWeightedExamScore,
   evaluateCardRecall,
   evaluateExerciseAttempt,
   getComboMultiplier,
   getExerciseExamPoints,
+  getTheoremNodeStatus,
   isCardRecallDue,
   isExerciseDue,
   isExerciseMistake
@@ -277,5 +279,139 @@ describe('mastery evaluation & spaced repetition', () => {
     const schedule = collectUpcomingReviewTimestamps([miniCourse], { mini: progress }, now);
     expect(schedule.dueNow).toBe(2);
     expect(schedule.upcomingTimestamps).toHaveLength(5);
+  });
+
+  it('marks demoted exercises immediately due, clears mistakes on recovery, and enforces hints + campaign locks', () => {
+    const now = 1_700_000_000_000;
+    const prof = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      currentCombo: 0,
+      now
+    });
+    expect(prof.nextLevel).toBe('proficient');
+
+    // Hints block proficient -> mastered in mastery mode
+    const hintedMastery = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      prevRecord: prof.nextRecord,
+      correct: true,
+      hintsUsed: 1,
+      mode: 'mastery',
+      currentCombo: 1,
+      now: now + 1000
+    });
+    expect(hintedMastery.nextLevel).toBe('proficient');
+
+    // Failing a proficient exercise makes it immediately due for review
+    const missed = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      prevRecord: prof.nextRecord,
+      correct: false,
+      hintsUsed: 0,
+      mode: 'practice',
+      currentCombo: 1,
+      now: now + 2000
+    });
+    expect(isExerciseDue(missed.nextRecord, now + 2000)).toBe(true);
+    expect(isExerciseMistake(missed.nextRecord)).toBe(true);
+
+    // Recovering with 2+ clean attempts clears it from the Mistake Notebook
+    const rec1 = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      prevRecord: missed.nextRecord,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      currentCombo: 0,
+      now: now + 3000
+    });
+    const rec2 = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      prevRecord: rec1.nextRecord,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'mastery',
+      currentCombo: 1,
+      now: now + 4000
+    });
+    expect(rec2.nextLevel).toBe('mastered');
+    expect(isExerciseMistake(rec2.nextRecord)).toBe(false);
+
+    // Campaign mode lock + non-false all_mastered recommendation
+    const twoStageCourse: CourseData = {
+      courseId: 'c2',
+      defaultLocale: 'de',
+      shortLabel: { de: 'C2' },
+      title: { de: 'C2' },
+      subtitle: { de: 'C2' },
+      chapters: [
+        { key: 'Ch. 1', label: { de: 'Ch 1' } },
+        { key: 'Ch. 2', label: { de: 'Ch 2' } }
+      ],
+      chapterStages: [
+        {
+          id: 's1',
+          key: 'Ch. 1',
+          chapterPrefixes: ['1'],
+          shortTitle: { de: 'S1' },
+          label: { de: 'S1' },
+          starterCardIds: ['a1', 'a2'],
+          theoremIds: ['t1']
+        },
+        {
+          id: 's2',
+          key: 'Ch. 2',
+          chapterPrefixes: ['2'],
+          shortTitle: { de: 'S2' },
+          label: { de: 'S2' },
+          starterCardIds: [],
+          theoremIds: ['t2']
+        }
+      ],
+      cards: [
+        { id: 'a1', category: 'axiom', chapterRef: '1.1', isStarter: true, text: { de: { title: 'A1', shortDesc: '', intuition: '' } } },
+        { id: 'a2', category: 'axiom', chapterRef: '1.2', isStarter: true, text: { de: { title: 'A2', shortDesc: '', intuition: '' } } },
+        { id: 't1', category: 'theorem', chapterRef: '1.3', isStarter: false, text: { de: { title: 'T1', shortDesc: '', intuition: '' } } },
+        { id: 't2', category: 'theorem', chapterRef: '2.1', isStarter: false, text: { de: { title: 'T2', shortDesc: '', intuition: '' } } }
+      ],
+      recipes: [
+        { id: 'r1', inputs: ['a1', 'a2'], outputCardId: 't1', reactionExplanation: { de: '' } },
+        { id: 'r2', inputs: ['a1', 'a2'], outputCardId: 't2', reactionExplanation: { de: '' } }
+      ],
+      nearMisses: [],
+      bosses: [],
+      exercises: [{ ...sampleExercise, id: 'e1', stageId: 's1' }]
+    };
+
+    // t2 is in stage 1 (locked in campaign mode while highestUnlockedStageIndex = 0)
+    expect(
+      getTheoremNodeStatus('t2', twoStageCourse, new Set(['a1', 'a2']), {}, new Set(), false, 0)
+    ).toBe('locked');
+    expect(
+      getTheoremNodeStatus('t2', twoStageCourse, new Set(['a1', 'a2']), {}, new Set(), true, 0)
+    ).toBe('craftable');
+
+    // All theorems unlocked, 0 exercises attempted -> should NOT recommend all_mastered
+    const summary = computeCourseMasterySummary(
+      twoStageCourse,
+      {
+        unlockedIds: ['a1', 'a2', 't1', 't2'],
+        defeatedBossIds: [],
+        solvedExerciseIds: [],
+        sandboxMode: false,
+        exerciseMastery: {},
+        cardRecall: {},
+        xp: 0,
+        comboStreak: 0,
+        bestCombo: 0,
+        dailyActivity: {},
+        examHistory: []
+      },
+      now
+    );
+    expect(summary.recommendedNext.kind).toBe('practice_stage');
   });
 });

@@ -167,7 +167,6 @@ interface PracticeCardProps {
     prompt?: string,
     handoff?: Omit<AiTutorHandoffPayload, 'nonce'>
   ) => void;
-  onAskAiCard?: (card: MathCard, prompt: string) => void;
 }
 
 function PracticeCard({
@@ -191,6 +190,18 @@ function PracticeCard({
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [showSolution, setShowSolution] = useState<boolean>(false);
   const [aiSuggestedRating, setAiSuggestedRating] = useState<SelfCheckConfidence | null>(null);
+
+  // Reset local card UI when course progress is reset while staying on Exercises
+  useEffect(() => {
+    if (!masteryRecord && !isSolved) {
+      setSelectedBool(null);
+      setSelectedOption(null);
+      setSelfRated(null);
+      setRevealedHints(0);
+      setShowSolution(false);
+      setAiSuggestedRating(null);
+    }
+  }, [masteryRecord, isSolved]);
 
   const masteryLevel = getMasteryLevel(masteryRecord, isSolved);
   const due = isExerciseDue(masteryRecord);
@@ -637,30 +648,53 @@ export function ExerciseLab({
     [course, unlockedStageIds, masteryMap]
   );
 
-  // React to navigation signals from Dashboard / Header
+  // React to navigation signals from Dashboard / Header (reset stale filters cleanly)
   useEffect(() => {
     if (!navSignal) return;
     if (navSignal.subMode) setSubMode(navSignal.subMode);
     if (navSignal.stageId) setSelectedStageId(navSignal.stageId);
-    if (navSignal.onlyDue !== undefined) setOnlyDue(navSignal.onlyDue);
-    if (navSignal.subMode === 'mastery') {
+    else if (navSignal.subMode === 'practice') setSelectedStageId('ALL');
+    setOnlyDue(Boolean(navSignal.onlyDue));
+    setOnlyUnsolved(false);
+    setOnlyMistakes(false);
+    setDifficultyFilter('ALL');
+    setKindFilter('ALL');
+    if (navSignal.subMode === 'mastery' || navSignal.subMode === 'exam') {
       setExamQuestions([]);
+      setExamAnswers({});
+      setExamSelfGrades({});
       setExamSubmitted(false);
+      setExamTimerArmed(false);
+      setSecondsLeft(0);
+      examEndsAtRef.current = null;
     }
   }, [navSignal?.nonce]);
 
   // Keep latest submitChallengeOrExam in a ref so the auto-submit effect never closes over stale state
   const submitExamRef = useRef<() => void>(() => {});
+  const examEndsAtRef = useRef<number | null>(null);
 
-  // Stable 1 Hz countdown interval for active mock exam (no interval recreation per tick)
+  // Wall-clock countdown interval for active mock exam (immune to background-tab timer throttling)
   const examTimerRunning =
     subMode === 'exam' && examQuestions.length > 0 && !examSubmitted && examTimerArmed;
   useEffect(() => {
     if (!examTimerRunning) return;
-    const id = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => window.clearInterval(id);
+    const syncRemaining = () => {
+      const endsAt = examEndsAtRef.current;
+      if (endsAt === null) return;
+      const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      setSecondsLeft(remaining);
+    };
+    syncRemaining();
+    const id = window.setInterval(syncRemaining, 500);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') syncRemaining();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [examTimerRunning]);
 
   // Auto-submit when timer hits 00:00
@@ -739,7 +773,9 @@ export function ExerciseLab({
     setExamAnswers({});
     setExamSelfGrades({});
     setExamSubmitted(false);
-    setSecondsLeft(examTimerMin * 60);
+    const durationSec = examTimerMin * 60;
+    setSecondsLeft(durationSec);
+    examEndsAtRef.current = durationSec > 0 ? Date.now() + durationSec * 1000 : null;
     setExamTimerArmed(examTimerMin > 0);
   };
 
@@ -776,6 +812,7 @@ export function ExerciseLab({
     setExamSelfGrades({});
     setExamSubmitted(false);
     setSecondsLeft(0);
+    examEndsAtRef.current = null;
     setExamTimerArmed(false);
   };
 
@@ -783,6 +820,7 @@ export function ExerciseLab({
     if (examSubmitted) return;
     setExamSubmitted(true);
     setExamTimerArmed(false);
+    examEndsAtRef.current = null;
     const results: Array<{
       exercise: PracticeExercise;
       correct: boolean;
@@ -1030,8 +1068,10 @@ export function ExerciseLab({
                 t={t}
                 aiConfig={aiConfig}
                 aiContext={aiContext}
+                locked={examSubmitted}
                 onAskAiExercise={onAskAiExercise}
                 onComplete={({ correct, effectiveHintsUsed }) => {
+                  if (examSubmitted) return;
                   setExamSelfGrades((prev) => ({ ...prev, [q.id]: correct }));
                   onRecordAttempt({
                     exercise: q,

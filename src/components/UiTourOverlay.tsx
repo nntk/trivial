@@ -106,9 +106,12 @@ export function UiTourOverlay({
 
   const step = UI_TOUR_STEPS[stepIdx] || UI_TOUR_STEPS[0];
 
-  // Reset to first step whenever tour is opened
+  // Reset cleanly on close so re-opening starts at step 0 without flashing a stale step
   useEffect(() => {
-    if (isActive) setStepIdx(0);
+    if (!isActive) {
+      setStepIdx(0);
+      setRect(null);
+    }
   }, [isActive]);
 
   // Ensure required view is active for the current step
@@ -200,8 +203,14 @@ export function UiTourOverlay({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopImmediatePropagation();
         onFinish();
-      } else if (e.key === 'ArrowRight' || e.key === 'Enter') {
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleNext();
+      } else if (e.key === 'Enter') {
+        const tag = (e.target as HTMLElement | null)?.tagName;
+        if (tag === 'BUTTON' || tag === 'A') return;
         e.preventDefault();
         handleNext();
       } else if (e.key === 'ArrowLeft') {
@@ -209,8 +218,8 @@ export function UiTourOverlay({
         handlePrev();
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [isActive, onFinish, handleNext, handlePrev]);
 
   if (!isActive) return null;

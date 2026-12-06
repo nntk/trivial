@@ -24,6 +24,13 @@ describe('guided proof pure evaluator engine', () => {
       normalizeMathExpression('\\varepsilon / 2')
     );
     expect(normalizeMathExpression('a \\leq b')).toBe('a<=b');
+    // Preserves arrows, dots, function calls, products, and handles spaced \frac + powers
+    expect(normalizeMathExpression('a \\leftarrow b')).toBe('a\\leftarrowb');
+    expect(normalizeMathExpression('x_1 + \\cdots + x_n')).toBe('x_1+\\cdots+x_n');
+    expect(normalizeMathExpression('f(x)')).toBe('f(x)');
+    expect(normalizeMathExpression('2(3)')).toBe('2(3)');
+    expect(normalizeMathExpression('\\frac {\\varepsilon} {2}')).toBe('eps/2');
+    expect(normalizeMathExpression('\\frac{1}{k^2}')).toBe('1/k^2');
   });
 
   it('evaluates select_blocks order-independently and reports missing/extra cards', () => {

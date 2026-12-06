@@ -50,6 +50,7 @@ export function computeEffectiveUnlockedIds(
   const { cardById } = getCourseIndex(course);
   const discovered = new Set<string>();
   for (const id of rawIds) {
+    if (!Object.prototype.hasOwnProperty.call(cardById, id)) continue;
     const c = cardById[id];
     if (c && !c.isStarter && c.category !== 'auxiliary') {
       discovered.add(id);
@@ -61,7 +62,7 @@ export function computeEffectiveUnlockedIds(
     const hasDiscoveredInStage = stage.theoremIds.some((tid) => discovered.has(tid));
     if (sandboxMode || idx <= highestStageIdx || hasDiscoveredInStage) {
       stage.starterCardIds.forEach((sid) => {
-        if (cardById[sid]) effective.add(sid);
+        if (Object.prototype.hasOwnProperty.call(cardById, sid)) effective.add(sid);
       });
     }
   });
@@ -96,13 +97,17 @@ export function sanitizeCourseProgress(
   now: number = Date.now()
 ): PersistedProgress {
   const empty = createEmptyCourseProgress(course, false);
-  if (!rawObj || typeof rawObj !== 'object') {
+  if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) {
     return { ...empty, locale: course.defaultLocale };
   }
 
   const parsed = rawObj as Record<string, unknown>;
   const validBossIds = new Set(course.bosses.map((b) => b.id));
   const validExerciseIds = new Set(course.exercises.map((e) => e.id));
+  const validCounterexampleKeys = new Set<string>();
+  (course.counterexampleDrills || []).forEach((d) => {
+    d.hypotheses.forEach((h) => validCounterexampleKeys.add(`${d.id}:${h.id}`));
+  });
 
   const sandboxMode = Boolean(parsed.sandboxMode);
   const rawIds: string[] = Array.isArray(parsed.unlockedIds)
@@ -130,16 +135,28 @@ export function sanitizeCourseProgress(
   const solvedCounterexampleKeys = Array.isArray(parsed.solvedCounterexampleKeys)
     ? Array.from(
         new Set(
-          parsed.solvedCounterexampleKeys.filter((k): k is string => typeof k === 'string' && k.length > 0)
+          parsed.solvedCounterexampleKeys.filter(
+            (k): k is string =>
+              typeof k === 'string' &&
+              k.length > 0 &&
+              k.length <= 160 &&
+              (validCounterexampleKeys.size === 0 || validCounterexampleKeys.has(k))
+          )
         )
       )
     : [];
 
   // Migrate or load v3 exerciseMastery
   const exerciseMastery: Record<string, ExerciseMasteryRecord> = {};
-  if (parsed.exerciseMastery && typeof parsed.exerciseMastery === 'object') {
+  if (
+    parsed.exerciseMastery &&
+    typeof parsed.exerciseMastery === 'object' &&
+    !Array.isArray(parsed.exerciseMastery)
+  ) {
     for (const [exId, rec] of Object.entries(parsed.exerciseMastery as Record<string, unknown>)) {
-      if (!validExerciseIds.has(exId) || !rec || typeof rec !== 'object') continue;
+      if (!validExerciseIds.has(exId) || !rec || typeof rec !== 'object' || Array.isArray(rec)) {
+        continue;
+      }
       const r = rec as Partial<ExerciseMasteryRecord>;
       const level: MasteryLevel =
         r.level && VALID_LEVELS.has(r.level) ? r.level : 'not_started';
@@ -147,9 +164,10 @@ export function sanitizeCourseProgress(
         r.confidence === 'again' || r.confidence === 'good' || r.confidence === 'easy'
           ? r.confidence
           : undefined;
+      const defaultAttempts = level === 'not_started' ? 0 : 1;
       exerciseMastery[exId] = {
         level,
-        attempts: Number.isFinite(r.attempts) ? Math.max(0, Number(r.attempts)) : 1,
+        attempts: Number.isFinite(r.attempts) ? Math.max(0, Number(r.attempts)) : defaultAttempts,
         correctCount: Number.isFinite(r.correctCount) ? Math.max(0, Number(r.correctCount)) : 0,
         streak: Number.isFinite(r.streak) ? Math.max(0, Number(r.streak)) : 0,
         hintsUsed: Number.isFinite(r.hintsUsed) ? Math.max(0, Number(r.hintsUsed)) : 0,
@@ -198,9 +216,17 @@ export function sanitizeCourseProgress(
     : comboStreak;
 
   const dailyActivity: Record<string, DailyActivityEntry> = {};
-  if (parsed.dailyActivity && typeof parsed.dailyActivity === 'object') {
-    for (const [dayKey, entry] of Object.entries(parsed.dailyActivity as Record<string, unknown>)) {
-      if (!entry || typeof entry !== 'object') continue;
+  const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
+  if (
+    parsed.dailyActivity &&
+    typeof parsed.dailyActivity === 'object' &&
+    !Array.isArray(parsed.dailyActivity)
+  ) {
+    const validDays = Object.entries(parsed.dailyActivity as Record<string, unknown>)
+      .filter(([dayKey, entry]) => DAY_KEY_RE.test(dayKey) && entry && typeof entry === 'object' && !Array.isArray(entry))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-365);
+    for (const [dayKey, entry] of validDays) {
       const e = entry as Partial<DailyActivityEntry>;
       dailyActivity[dayKey] = {
         xp: Number.isFinite(e.xp) ? Math.max(0, Number(e.xp)) : 0,
@@ -209,35 +235,57 @@ export function sanitizeCourseProgress(
     }
   }
 
-  const examHistory: ExamHistoryEntry[] = Array.isArray(parsed.examHistory)
-    ? (parsed.examHistory as unknown[])
-        .filter((h): h is ExamHistoryEntry => {
-          if (!h || typeof h !== 'object') return false;
-          const r = h as Record<string, unknown>;
-          return (
-            Number.isFinite(r.timestamp) &&
-            (r.mode === 'mock' || r.mode === 'mastery') &&
-            Number.isFinite(r.correct) &&
-            Number.isFinite(r.total) &&
-            Number.isFinite(r.xpEarned)
-          );
-        })
-        .slice(-30)
-    : [];
+  const examHistory: ExamHistoryEntry[] = [];
+  if (Array.isArray(parsed.examHistory)) {
+    for (const h of (parsed.examHistory as unknown[]).slice(-30)) {
+      if (!h || typeof h !== 'object' || Array.isArray(h)) continue;
+      const r = h as Record<string, unknown>;
+      if (
+        !Number.isFinite(r.timestamp) ||
+        (r.mode !== 'mock' && r.mode !== 'mastery') ||
+        !Number.isFinite(r.correct) ||
+        !Number.isFinite(r.total) ||
+        !Number.isFinite(r.xpEarned)
+      ) {
+        continue;
+      }
+      const cleanEntry: ExamHistoryEntry = {
+        timestamp: Number(r.timestamp),
+        mode: r.mode,
+        correct: Math.max(0, Math.floor(Number(r.correct))),
+        total: Math.max(0, Math.floor(Number(r.total))),
+        xpEarned: Math.max(0, Number(r.xpEarned))
+      };
+      if (Number.isFinite(r.pointsEarned)) {
+        cleanEntry.pointsEarned = Math.max(0, Number(r.pointsEarned));
+      }
+      if (Number.isFinite(r.pointsMax)) {
+        cleanEntry.pointsMax = Math.max(0, Number(r.pointsMax));
+      }
+      if (Number.isFinite(r.swissGrade)) {
+        cleanEntry.swissGrade = Math.min(6, Math.max(1, Number(r.swissGrade)));
+      }
+      examHistory.push(cleanEntry);
+    }
+  }
 
   const validCardIds = new Set(course.cards.map((c) => c.id));
   const cardRecall: Record<string, CardRecallRecord> = {};
-  if (parsed.cardRecall && typeof parsed.cardRecall === 'object') {
+  if (
+    parsed.cardRecall &&
+    typeof parsed.cardRecall === 'object' &&
+    !Array.isArray(parsed.cardRecall)
+  ) {
     for (const [cid, rec] of Object.entries(parsed.cardRecall as Record<string, unknown>)) {
-      if (!validCardIds.has(cid) || !rec || typeof rec !== 'object') continue;
+      if (!validCardIds.has(cid) || !rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
       const r = rec as Partial<CardRecallRecord>;
       const rating: SelfCheckConfidence =
         r.lastRating === 'again' || r.lastRating === 'good' || r.lastRating === 'easy'
           ? r.lastRating
           : 'good';
       cardRecall[cid] = {
-        streak: Number.isFinite(r.streak) ? Number(r.streak) : 0,
-        intervalDays: Number.isFinite(r.intervalDays) ? Number(r.intervalDays) : 1,
+        streak: Number.isFinite(r.streak) ? Math.max(0, Number(r.streak)) : 0,
+        intervalDays: Number.isFinite(r.intervalDays) ? Math.max(0, Number(r.intervalDays)) : 1,
         lastReviewedAt: Number.isFinite(r.lastReviewedAt) ? Number(r.lastReviewedAt) : now,
         nextReviewAt: Number.isFinite(r.nextReviewAt) ? Number(r.nextReviewAt) : now,
         lastRating: rating
@@ -314,11 +362,21 @@ export function parseImportedProgressJson(
 ): { progressByCourse: Record<string, CourseProgressState>; locale?: Locale } | null {
   try {
     const parsed = JSON.parse(rawJson);
-    if (!parsed || typeof parsed !== 'object' || !parsed.courses) return null;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      Array.isArray(parsed) ||
+      !parsed.courses ||
+      typeof parsed.courses !== 'object' ||
+      Array.isArray(parsed.courses)
+    ) {
+      return null;
+    }
     const out: Record<string, CourseProgressState> = {};
     courses.forEach((c) => {
+      if (!Object.prototype.hasOwnProperty.call(parsed.courses, c.courseId)) return;
       const saved = parsed.courses[c.courseId];
-      if (saved && typeof saved === 'object') {
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
         const sanitized = sanitizeCourseProgress(c, { ...saved, locale: parsed.locale });
         const { locale: _loc, ...rest } = sanitized;
         out[c.courseId] = rest;

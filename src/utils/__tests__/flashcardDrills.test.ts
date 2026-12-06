@@ -169,4 +169,44 @@ describe('flashcardDrills', () => {
 
     expect(checkedCards).toBeGreaterThanOrEqual(250);
   });
+
+  it('never splits inside \\begin{cases}...\\end{cases} environments and avoids invalid auto-negations', () => {
+    // ana_thm_5_11 contains \in inside \begin{cases}...\end{cases}
+    const casesFormula =
+      '\\lim_{x \\to a} f(x) = b \\implies \\tilde{f}(x) := \\begin{cases} f(x) & x \\in D \\setminus \\{a\\} \\\\ b & x = a \\end{cases}';
+    const cloze = buildClozeDrill('ana_thm_5_11', casesFormula, 3);
+    if (cloze) {
+      for (const seg of cloze.segments) {
+        const tex = seg.kind === 'text' ? seg.latex : seg.answer;
+        const begins = (tex.match(/\\begin\{/g) || []).length;
+        const ends = (tex.match(/\\end\{/g) || []).length;
+        expect(begins).toBe(ends);
+      }
+    }
+    const mut = buildMutationDrill('ana_thm_5_11', casesFormula, 0);
+    if (mut) {
+      for (const seg of mut.segments) {
+        const begins = (seg.latex.match(/\\begin\{/g) || []).length;
+        const ends = (seg.latex.match(/\\end\{/g) || []).length;
+        expect(begins).toBe(ends);
+      }
+    }
+
+    // Balanced parens on implication inside parentheses (ana_def_1_11)
+    const negParens = deriveAutoFormalNegation('\\forall x \\in A:\\; (m \\preceq x \\implies x = m)');
+    expect(negParens).not.toBeNull();
+    expect((negParens!.match(/\(/g) || []).length).toBe((negParens!.match(/\)/g) || []).length);
+
+    // Prose quantifier ("für unendlich viele n") must not blindly flip `<` to `\ge` (ana_def_3_16)
+    const negProse = deriveAutoFormalNegation(
+      '\\forall \\varepsilon > 0:\\; |a_n - b| < \\varepsilon\\text{ für unendlich viele } n'
+    );
+    expect(negProse).toContain('\\neg\\bigl(');
+
+    // Function-type colon (\exists \phi : A \to B) must not split on `:` (ana_def_2_19)
+    expect(deriveAutoFormalNegation('\\exists \\phi : A \\to B \\text{ bijektiv}')).toBeNull();
+
+    // Chained \iff must return null
+    expect(deriveAutoFormalNegation('A \\iff B \\iff \\forall x: x > 0')).toBeNull();
+  });
 });

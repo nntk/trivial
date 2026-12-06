@@ -35,4 +35,37 @@ describe('math rendering & XSS hardening', () => {
     expect(() => renderMathHtml('$\\frac{1$')).not.toThrow();
     expect(() => renderRichMathHtml('$$\\begin{invalid}$$', false)).not.toThrow();
   });
+
+  it('keeps Markdown lists, headings, and bold intact when containing inline LaTeX', () => {
+    const ulHtml = renderRichMathHtml('- First $x > 0$ tail\n- Second $y < 1$', false);
+    expect(ulHtml.match(/<ul\b/g)).toHaveLength(1);
+    expect(ulHtml.match(/<li>/g)).toHaveLength(2);
+    expect(ulHtml).toMatch(/<li>First .*katex.* tail<\/li>/);
+
+    const olHtml = renderRichMathHtml('1. Let $a_n$\n2. Then $b_n$', false);
+    expect(olHtml.match(/<ol\b/g)).toHaveLength(1);
+    expect(olHtml.match(/<li>/g)).toHaveLength(2);
+
+    const headingHtml = renderRichMathHtml('### Satz $A$', false);
+    expect(headingHtml).toMatch(/<div class="font-bold[^>]*>Satz .*katex.*<\/div>/);
+
+    const boldHtml = renderRichMathHtml('**let $x > 0$ hold**', false);
+    expect(boldHtml).toMatch(/<strong[^>]*>let .*katex.* hold<\/strong>/);
+  });
+
+  it('protects LaTeX spacing linebreaks, escaped dollars, code blocks, and KaTeX trust:false', () => {
+    const aligned = renderRichMathHtml('$$a \\\\[4pt] b$$ and \\(x\\)', false);
+    expect(aligned).toContain('katex');
+
+    const code = renderRichMathHtml('Inline `$x$` and\n```\n$y$\n```', false);
+    expect(code).toContain('>$x$</code>');
+    expect(code).toContain('<code>$y$</code>');
+
+    const escaped = renderMathHtml('Price is \\$5 and \\$10', false);
+    expect(escaped).not.toContain('katex');
+
+    const xss = renderMathHtml('$\\href{javascript:alert(1)}{click}$', false);
+    expect(xss).not.toMatch(/<a\b/i);
+    expect(xss).not.toContain('href="javascript:');
+  });
 });

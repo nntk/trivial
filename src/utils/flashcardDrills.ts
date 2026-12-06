@@ -100,19 +100,48 @@ export function normalizeLatexChip(latex: string): string {
 
 /**
  * Computes a boolean mask of indices in `latex` that are at brace depth 0
- * and outside `\left ... \right` pairs and `\text{...}` commands.
+ * and outside `\left ... \right` pairs, `\begin{...} ... \end{...}` environments,
+ * and (optionally) `(...)` parenthesized groups.
  */
-function computeSafeTopLevelMask(latex: string): boolean[] {
+function computeSafeTopLevelMask(latex: string, trackParens: boolean = false): boolean[] {
   const safe = new Array<boolean>(latex.length).fill(false);
   let braceDepth = 0;
   let leftRightDepth = 0;
+  let envDepth = 0;
+  let parenDepth = 0;
   let i = 0;
+
+  const isSafeNow = () =>
+    braceDepth === 0 && leftRightDepth === 0 && envDepth === 0 && (!trackParens || parenDepth === 0);
 
   while (i < latex.length) {
     const ch = latex[i];
 
-    // Escaped character like \{ or \} or \;
+    // Escaped character or LaTeX command
     if (ch === '\\') {
+      // Atomic double-backslash `\\` (line break) so `\\{` is not misread as `\` + `\{`
+      if (latex[i + 1] === '\\') {
+        safe[i] = false;
+        if (i + 1 < latex.length) safe[i + 1] = false;
+        i += 2;
+        continue;
+      }
+      if (latex.startsWith('\\begin{', i)) {
+        const closeBrace = latex.indexOf('}', i + 7);
+        envDepth++;
+        const endPos = closeBrace !== -1 ? closeBrace + 1 : i + 7;
+        for (let k = i; k < Math.min(endPos, latex.length); k++) safe[k] = false;
+        i = endPos;
+        continue;
+      }
+      if (latex.startsWith('\\end{', i)) {
+        const closeBrace = latex.indexOf('}', i + 5);
+        envDepth = Math.max(0, envDepth - 1);
+        const endPos = closeBrace !== -1 ? closeBrace + 1 : i + 5;
+        for (let k = i; k < Math.min(endPos, latex.length); k++) safe[k] = false;
+        i = endPos;
+        continue;
+      }
       if (latex.startsWith('\\left', i) && !/[a-zA-Z]/.test(latex[i + 5] || '')) {
         leftRightDepth++;
         for (let k = i; k < Math.min(i + 5, latex.length); k++) safe[k] = false;
@@ -126,14 +155,13 @@ function computeSafeTopLevelMask(latex: string): boolean[] {
         continue;
       }
       if (latex[i + 1] === '{' || latex[i + 1] === '}') {
-        const ok = braceDepth === 0 && leftRightDepth === 0;
+        const ok = isSafeNow();
         safe[i] = ok;
         if (i + 1 < latex.length) safe[i + 1] = ok;
         i += 2;
         continue;
       }
-      const ok = braceDepth === 0 && leftRightDepth === 0;
-      safe[i] = ok;
+      safe[i] = isSafeNow();
       i++;
       continue;
     }
@@ -152,7 +180,21 @@ function computeSafeTopLevelMask(latex: string): boolean[] {
       continue;
     }
 
-    safe[i] = braceDepth === 0 && leftRightDepth === 0;
+    if (trackParens && ch === '(') {
+      parenDepth++;
+      safe[i] = false;
+      i++;
+      continue;
+    }
+
+    if (trackParens && ch === ')') {
+      parenDepth = Math.max(0, parenDepth - 1);
+      safe[i] = false;
+      i++;
+      continue;
+    }
+
+    safe[i] = isSafeNow();
     i++;
   }
 
@@ -161,7 +203,7 @@ function computeSafeTopLevelMask(latex: string): boolean[] {
 
 /**
  * Checks that a candidate span starts and ends at top-level safe positions
- * and has balanced braces inside it.
+ * and has balanced braces, `\left`/`\right`, and `\begin`/`\end` environments inside it.
  */
 function isSpanSafe(latex: string, start: number, end: number, safeMask: boolean[]): boolean {
   if (start < 0 || end > latex.length || start >= end) return false;
@@ -169,10 +211,24 @@ function isSpanSafe(latex: string, start: number, end: number, safeMask: boolean
 
   let braceDepth = 0;
   let leftRightDepth = 0;
+  let envDepth = 0;
   for (let i = start; i < end; i++) {
     if (latex[i] === '\\') {
-      if (latex[i + 1] === '{' || latex[i + 1] === '}') {
+      if (latex[i + 1] === '\\' || latex[i + 1] === '{' || latex[i + 1] === '}') {
         i++;
+        continue;
+      }
+      if (latex.startsWith('\\begin{', i)) {
+        const closeBrace = latex.indexOf('}', i + 7);
+        envDepth++;
+        i = closeBrace !== -1 ? closeBrace : i + 6;
+        continue;
+      }
+      if (latex.startsWith('\\end{', i)) {
+        const closeBrace = latex.indexOf('}', i + 5);
+        envDepth--;
+        if (envDepth < 0) return false;
+        i = closeBrace !== -1 ? closeBrace : i + 4;
         continue;
       }
       if (latex.startsWith('\\left', i) && !/[a-zA-Z]/.test(latex[i + 5] || '')) {
@@ -182,6 +238,7 @@ function isSpanSafe(latex: string, start: number, end: number, safeMask: boolean
       }
       if (latex.startsWith('\\right', i) && !/[a-zA-Z]/.test(latex[i + 6] || '')) {
         leftRightDepth--;
+        if (leftRightDepth < 0) return false;
         i += 5;
         continue;
       }
@@ -189,10 +246,10 @@ function isSpanSafe(latex: string, start: number, end: number, safeMask: boolean
     }
     if (latex[i] === '{') braceDepth++;
     else if (latex[i] === '}') braceDepth--;
-    if (braceDepth < 0 || leftRightDepth < 0) return false;
+    if (braceDepth < 0 || leftRightDepth < 0 || envDepth < 0) return false;
   }
 
-  return braceDepth === 0 && leftRightDepth === 0;
+  return braceDepth === 0 && leftRightDepth === 0 && envDepth === 0;
 }
 
 /**
@@ -207,6 +264,11 @@ function scanQuantifierEnd(latex: string, afterCmd: number): number {
   while (i < maxEnd) {
     const ch = latex[i];
     if (ch === '\\') {
+      if (latex[i + 1] === '\\') {
+        if (braceDepth === 0) break;
+        i += 2;
+        continue;
+      }
       if (latex[i + 1] === '{' || latex[i + 1] === '}') {
         i += 2;
         continue;
@@ -215,7 +277,7 @@ function scanQuantifierEnd(latex: string, afterCmd: number): number {
         // Stop at spacing/separator/connective/next-quantifier commands
         const rest = latex.slice(i);
         if (
-          /^\\(?:forall|exists|nexists|implies|iff|wedge|vee|quad|qquad|text|;|,|:)\b/.test(rest) ||
+          /^\\(?:forall|exists|nexists|implies|iff|wedge|vee|quad|qquad|text|begin|end)\b/.test(rest) ||
           /^\\[;,:]/.test(rest)
         ) {
           break;
@@ -841,12 +903,15 @@ export function buildMutationDrill(
   };
 }
 
+const PROSE_QUANTIFIER_RE =
+  /\b(?:unendlich|endlich|fast alle|alle|jedes|jeden|mindestens|h[oö]chstens|infinitely|finitely|almost all|for all|some)\b/i;
+
 function negateSimplePredicate(body: string): string {
   const trimmed = body.trim();
   if (!trimmed) return '\\neg(\\dots)';
 
-  // Handle top-level implication `P \implies Q` -> `P \wedge \neg(Q)`
-  const safeMask = computeSafeTopLevelMask(trimmed);
+  // Track parentheses so we never split `P \implies Q` inside `(...)`
+  const safeMask = computeSafeTopLevelMask(trimmed, true);
   const impRegex = /\\implies(?![a-zA-Z])/g;
   let impMatch: RegExpExecArray | null;
   while ((impMatch = impRegex.exec(trimmed)) !== null) {
@@ -859,38 +924,45 @@ function negateSimplePredicate(body: string): string {
     }
   }
 
-  // Flip a single top-level comparison operator when present
-  const relFlips: Array<[RegExp, string]> = [
-    [/\\le(?![a-zA-Z])/g, '>'],
-    [/\\leq(?![a-zA-Z])/g, '>'],
-    [/\\ge(?![a-zA-Z])/g, '<'],
-    [/\\geq(?![a-zA-Z])/g, '<'],
-    [/\\neq(?![a-zA-Z])/g, '='],
-    [/\\ne(?![a-zA-Z])/g, '='],
-    [/</g, '\\ge'],
-    [/>/g, '\\le']
-  ];
+  // Only flip a single comparison operator when no nested quantifiers, connectives,
+  // or prose quantifiers (e.g. "für unendlich viele n") are present.
+  const hasComplexLogic =
+    /\\(?:forall|exists|nexists|wedge|vee|iff|implies)(?![a-zA-Z])/.test(trimmed) ||
+    PROSE_QUANTIFIER_RE.test(trimmed);
 
-  let foundOp: { index: number; len: number; replacement: string } | null = null;
-  let opCount = 0;
+  if (!hasComplexLogic) {
+    const relFlips: Array<[RegExp, string]> = [
+      [/\\le(?![a-zA-Z])/g, '>'],
+      [/\\leq(?![a-zA-Z])/g, '>'],
+      [/\\ge(?![a-zA-Z])/g, '<'],
+      [/\\geq(?![a-zA-Z])/g, '<'],
+      [/\\neq(?![a-zA-Z])/g, '='],
+      [/\\ne(?![a-zA-Z])/g, '='],
+      [/</g, '\\ge'],
+      [/>/g, '\\le']
+    ];
 
-  for (const [rx, rep] of relFlips) {
-    rx.lastIndex = 0;
-    let m: RegExpExecArray | null;
-    while ((m = rx.exec(trimmed)) !== null) {
-      if (safeMask[m.index]) {
-        opCount++;
-        foundOp = { index: m.index, len: m[0].length, replacement: rep };
+    let foundOp: { index: number; len: number; replacement: string } | null = null;
+    let opCount = 0;
+
+    for (const [rx, rep] of relFlips) {
+      rx.lastIndex = 0;
+      let m: RegExpExecArray | null;
+      while ((m = rx.exec(trimmed)) !== null) {
+        if (safeMask[m.index]) {
+          opCount++;
+          foundOp = { index: m.index, len: m[0].length, replacement: rep };
+        }
       }
     }
-  }
 
-  if (opCount === 1 && foundOp) {
-    return (
-      trimmed.slice(0, foundOp.index) +
-      foundOp.replacement +
-      trimmed.slice(foundOp.index + foundOp.len)
-    );
+    if (opCount === 1 && foundOp) {
+      return (
+        trimmed.slice(0, foundOp.index) +
+        foundOp.replacement +
+        trimmed.slice(foundOp.index + foundOp.len)
+      );
+    }
   }
 
   return `\\neg\\bigl(${trimmed}\\bigr)`;
@@ -903,30 +975,54 @@ function negateSimplePredicate(body: string): string {
 export function deriveAutoFormalNegation(formulaLatex: string | undefined): string | null {
   if (!formulaLatex || !formulaLatex.trim()) return null;
 
-  // If the formula is `LHS \iff RHS`, negate the RHS (the defining condition)
+  // If the formula is a single `LHS \iff RHS`, negate the RHS; reject chained `\iff`
   let target = formulaLatex.trim();
-  const safeRoot = computeSafeTopLevelMask(target);
+  const safeRoot = computeSafeTopLevelMask(target, true);
   const iffRegex = /\\iff(?![a-zA-Z])/g;
+  const iffMatches: RegExpExecArray[] = [];
   let iffMatch: RegExpExecArray | null;
   while ((iffMatch = iffRegex.exec(target)) !== null) {
     if (safeRoot[iffMatch.index]) {
-      const rhs = target.slice(iffMatch.index + iffMatch[0].length).trim();
-      if (/^\\(?:forall|exists|nexists)/.test(rhs)) {
-        target = rhs;
-        break;
-      }
+      iffMatches.push(iffMatch);
+    }
+  }
+  if (iffMatches.length > 1) return null;
+  if (iffMatches.length === 1) {
+    const rhs = target.slice(iffMatches[0].index + iffMatches[0][0].length).trim();
+    if (/^\\(?:forall|exists|nexists)/.test(rhs)) {
+      target = rhs;
+    } else {
+      return null;
     }
   }
 
   // Must start with a quantifier
   if (!/^\\(?:forall|exists|nexists)/.test(target)) return null;
 
-  // Find the colon `:` separating quantifier prefix from body at top level
-  const safeTarget = computeSafeTopLevelMask(target);
-  let colonIdx = -1;
+  // Find the colon `:` separating quantifier prefix from body at top level,
+  // skipping function-type annotations such as `\exists \phi : A \to B`.
+  const safeTarget = computeSafeTopLevelMask(target, true);
+  const colonIndices: number[] = [];
   for (let i = 0; i < target.length; i++) {
     if (safeTarget[i] && target[i] === ':') {
-      colonIdx = i;
+      // Skip `:=` definition colons
+      if (target[i + 1] === '=') continue;
+      colonIndices.push(i);
+    }
+  }
+  if (colonIndices.length === 0) return null;
+
+  const isFunctionTypeColon = (idx: number): boolean => {
+    const after = target.slice(idx + 1, idx + 45);
+    return /^[\s\\,;]*[^\s:=]+[\s\\,;]*\\(?:to|rightarrow|longrightarrow|mapsto)(?![a-zA-Z])/.test(
+      after
+    );
+  };
+
+  let colonIdx = -1;
+  for (const idx of colonIndices) {
+    if (!isFunctionTypeColon(idx)) {
+      colonIdx = idx;
       break;
     }
   }

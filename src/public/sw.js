@@ -1,8 +1,8 @@
 /* Trivial PWA Service Worker (version hash stamped at build time by vite.config.ts). */
 const CACHE_NAME = 'trivial-pwa-__TRIVIAL_BUILD_HASH__';
 
+/* Precache index.html once (avoid duplicating './' + './index.html' for a multi-MB singlefile app). */
 const PRECACHE_URLS = [
-  './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon.svg',
@@ -16,7 +16,8 @@ const PRECACHE_URLS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
+      // Fail install if precaching fails so an incomplete cache never evicts a working offline cache.
+      Promise.all(PRECACHE_URLS.map((url) => cache.add(url)))
     )
   );
 });
@@ -55,15 +56,19 @@ self.addEventListener('fetch', (event) => {
       caches.open(CACHE_NAME).then(async (cache) => {
         try {
           const response = await fetch(request, { cache: 'no-cache' });
-          if (response && response.ok) {
-            cache.put('./index.html', response.clone());
+          if (response && response.ok && !response.redirected) {
+            cache.put('./index.html', response.clone()).catch(() => {});
           }
           return response;
         } catch (_err) {
           return (
-            (await cache.match(request)) ||
             (await cache.match('./index.html')) ||
-            (await cache.match('./'))
+            (await cache.match(request)) ||
+            new Response('Offline — please reconnect to load Trivial.', {
+              status: 503,
+              statusText: 'Offline',
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            })
           );
         }
       })
@@ -78,8 +83,8 @@ self.addEventListener('fetch', (event) => {
 
       try {
         const response = await fetch(request);
-        if (response && response.ok && response.type === 'basic') {
-          cache.put(request, response.clone());
+        if (response && response.ok && !response.redirected && response.type === 'basic') {
+          cache.put(request, response.clone()).catch(() => {});
         }
         return response;
       } catch (_err) {
@@ -215,21 +220,24 @@ self.addEventListener('periodicsync', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl =
+  const rawTarget =
     (event.notification.data && event.notification.data.url) || './?view=exercises&onlyDue=1';
+  const scope = self.registration.scope;
+  const resolved = new URL(rawTarget, scope);
+
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clients) => {
+      // Only focus/message windows belonging to THIS app scope (avoids hijacking sibling GitHub Pages repos).
       for (const client of clients) {
-        if ('focus' in client) {
+        if (typeof client.url === 'string' && client.url.startsWith(scope) && 'focus' in client) {
           await client.focus().catch(() => {});
-          if ('navigate' in client) {
-            await client.navigate(targetUrl).catch(() => {});
-          }
+          // Post in-app navigation signal instead of forcing a full reload that could wipe active exams/bosses.
+          client.postMessage({ type: 'TRIVIAL_NAVIGATE', search: resolved.search });
           return;
         }
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
+        return self.clients.openWindow(resolved.href);
       }
     })
   );

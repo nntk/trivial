@@ -9,10 +9,30 @@ import { viteSingleFile } from 'vite-plugin-singlefile';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * Stamps dist/sw.js with a content hash of dist/index.html so every build
- * invalidates stale PWA caches automatically, then mirrors the built artifacts
- * (index.html, manifest.webmanifest, sw.js, icons/) to the repo root for local
- * offline file:// use and E2E testing (all root-mirrored outputs are gitignored).
+ * Strips redundant legacy `.woff` and `.ttf` fallbacks from KaTeX's stylesheet so
+ * `vite-plugin-singlefile` only base64-inlines `.woff2` fonts (universally supported
+ * across the `es2020` build target), saving ~1.1 MB of dead CSS bytes.
+ */
+function stripLegacyKatexFonts(): Plugin {
+  return {
+    name: 'strip-legacy-katex-fonts',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.replace(/\\/g, '/').endsWith('katex/dist/katex.min.css')) return null;
+      const trimmed = code.replace(
+        /,url\(fonts\/[^)]+\.(?:woff|ttf)\)\s*format\(["'](?:woff|truetype)["']\)/g,
+        ''
+      );
+      return { code: trimmed, map: null };
+    }
+  };
+}
+
+/**
+ * Stamps dist/sw.js with a content hash of dist/index.html, manifest, icons, and sw.js
+ * itself so every build (including SW-only changes) invalidates stale PWA caches
+ * automatically, then mirrors the built artifacts to the repo root for local offline
+ * `file://` use and E2E testing (skipped on CI; all root-mirrored outputs are gitignored).
  */
 function stampSwAndMirrorToRoot(): Plugin {
   return {
@@ -23,7 +43,7 @@ function stampSwAndMirrorToRoot(): Plugin {
       if (!fs.existsSync(builtHtml)) return;
 
       const hash = crypto.createHash('sha256');
-      for (const rel of ['index.html', 'manifest.webmanifest']) {
+      for (const rel of ['index.html', 'manifest.webmanifest', 'sw.js']) {
         const p = path.join(distDir, rel);
         if (fs.existsSync(p)) {
           hash.update(rel);
@@ -52,6 +72,8 @@ function stampSwAndMirrorToRoot(): Plugin {
         fs.writeFileSync(distSw, swContent, 'utf8');
       }
 
+      if (process.env.CI) return;
+
       for (const file of ['index.html', 'manifest.webmanifest', 'sw.js']) {
         const src = path.join(distDir, file);
         const dest = path.resolve(__dirname, file);
@@ -70,8 +92,10 @@ function stampSwAndMirrorToRoot(): Plugin {
 }
 
 export default defineConfig({
+  base: './',
   root: path.resolve(__dirname, 'src'),
   publicDir: path.resolve(__dirname, 'src', 'public'),
+  cacheDir: path.resolve(__dirname, 'node_modules', '.vite'),
   resolve: {
     alias: {
       '@content': path.resolve(__dirname, 'content')
@@ -85,7 +109,7 @@ export default defineConfig({
       allow: [__dirname]
     }
   },
-  plugins: [react(), viteSingleFile(), stampSwAndMirrorToRoot()],
+  plugins: [stripLegacyKatexFonts(), react(), viteSingleFile(), stampSwAndMirrorToRoot()],
   build: {
     outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,

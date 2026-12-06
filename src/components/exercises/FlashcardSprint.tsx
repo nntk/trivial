@@ -104,7 +104,7 @@ export function FlashcardSprint({
   const [studyMode, setStudyMode] = useState<FlashcardStudyMode>('cloze');
   const [onlyDue, setOnlyDue] = useState<boolean>(true);
   const [catFilter, setCatFilter] = useState<'ALL' | 'axiom' | 'theorem'>('ALL');
-  const [index, setIndex] = useState<number>(0);
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [flipped, setFlipped] = useState<boolean>(false);
   const [scratchDraft, setScratchDraft] = useState<string>('');
   const [filledBlanks, setFilledBlanks] = useState<Record<string, string>>({});
@@ -134,9 +134,9 @@ export function FlashcardSprint({
     setAuditChecks({ quantifiers: false, preconditions: false, conclusion: false });
   };
 
-  // Reset deck index and mid-card draft state when switching courses
+  // Reset deck selection and mid-card draft state when switching courses
   useEffect(() => {
-    setIndex(0);
+    setSelectedCardId(null);
     resetCardState();
   }, [course.courseId]);
 
@@ -169,8 +169,23 @@ export function FlashcardSprint({
     });
   }, [course.cards, unlockedSet, catFilter, onlyDue, cardRecall, studyMode]);
 
-  const currentCard: MathCard | null = deck.length > 0 ? deck[index % deck.length] : null;
+  const currentDeckPos = useMemo(() => {
+    if (deck.length === 0) return -1;
+    if (selectedCardId) {
+      const idx = deck.findIndex((c) => c.id === selectedCardId);
+      if (idx !== -1) return idx;
+    }
+    return 0;
+  }, [deck, selectedCardId]);
+
+  const currentCard: MathCard | null =
+    currentDeckPos >= 0 ? deck[currentDeckPos] : null;
   const currentRec = currentCard ? cardRecall[currentCard.id] : undefined;
+
+  // Reset transient card UI whenever the active card changes (including external resets)
+  useEffect(() => {
+    resetCardState();
+  }, [currentCard?.id]);
 
   const clozeDrill = useMemo(() => {
     if (!currentCard) return null;
@@ -218,16 +233,12 @@ export function FlashcardSprint({
 
   const handleRate = (rating: SelfCheckConfidence) => {
     if (!currentCard) return;
-    playExerciseResult(rating !== 'again', rating === 'easy' ? 3 : 1);
+    // Choose the next card by ID BEFORE recording recall, so deck re-sorting never skips cards.
+    const nextCardId =
+      deck.length > 1 ? deck[(currentDeckPos + 1) % deck.length].id : null;
     onRecordCardRecall(currentCard.id, rating);
     resetCardState();
-    // When onlyDue is active and rated good/easy, the current card is removed from `deck`,
-    // so the next card shifts into slot `i` — keep `i` unchanged (clamped) instead of skipping it.
-    if (onlyDue && rating !== 'again') {
-      setIndex((i) => (deck.length <= 1 ? 0 : i % (deck.length - 1)));
-    } else {
-      setIndex((i) => (deck.length <= 1 ? 0 : (i + 1) % deck.length));
-    }
+    setSelectedCardId(nextCardId);
   };
 
   const handleSelectChip = (latex: string) => {
@@ -821,7 +832,7 @@ export function FlashcardSprint({
         value={scratchDraft}
         onChange={(e) => setScratchDraft(e.target.value)}
         placeholder={placeholderOverride || t.flashcardScratchPlaceholder}
-        className="w-full rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 text-xs sm:text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/70"
+        className="w-full rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 text-base sm:text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/70"
       />
 
       {scratchPreview && (
@@ -847,7 +858,7 @@ export function FlashcardSprint({
               type="button"
               onClick={() => {
                 setStudyMode(m.id);
-                setIndex(0);
+                setSelectedCardId(null);
                 resetCardState();
               }}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${
@@ -877,7 +888,7 @@ export function FlashcardSprint({
                 type="button"
                 onClick={() => {
                   setCatFilter(c.id);
-                  setIndex(0);
+                  setSelectedCardId(null);
                   resetCardState();
                 }}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
@@ -896,7 +907,7 @@ export function FlashcardSprint({
               type="button"
               onClick={() => {
                 setOnlyDue((d) => !d);
-                setIndex(0);
+                setSelectedCardId(null);
                 resetCardState();
               }}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
@@ -965,7 +976,7 @@ export function FlashcardSprint({
                   )}
                 </div>
                 <span className="text-xs font-mono text-slate-400">
-                  {(index % deck.length) + 1} / {deck.length}
+                  {currentDeckPos + 1} / {deck.length}
                 </span>
               </div>
 
@@ -1082,7 +1093,7 @@ export function FlashcardSprint({
                         <button
                           key={opt.cardId}
                           type="button"
-                          disabled={selectedReverseId !== null}
+                          disabled={showResult}
                           onClick={() => handlePickReverseOption(opt.cardId, opt.isCorrect)}
                           className={`text-left p-3 rounded-xl border text-xs sm:text-sm font-semibold transition ${btnCls}`}
                         >

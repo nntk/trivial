@@ -8,7 +8,7 @@ Checks in milliseconds (no browser required):
   - Proof Boss integrity (required theorems, phase 1/2/3 wiring)
   - Balanced LaTeX delimiters ($ / $$) and braces ({ / })
   - Swiss German orthography (no Eszett 'ß') & course notation conventions
-  - UI i18n key parity across de/en/fr
+  - UI i18n key & interpolation placeholder parity across de/en/fr/it
 
 Usage:
   python tools/validate.py
@@ -41,8 +41,8 @@ def check_math_delimiters(text: str) -> list[str]:
     issues: list[str] = []
     if not isinstance(text, str):
         return issues
-    # Strip escaped \$
-    cleaned = re.sub(r"\\\$", "", text)
+    # Strip escaped \$ ONLY when preceded by an even number of backslashes (so `\\$` is preserved)
+    cleaned = re.sub(r"(?<!\\)((?:\\\\)*)\\\$", r"\1", text)
     # Count $$ pairs first
     parts = cleaned.split("$$")
     if len(parts) % 2 == 0:
@@ -115,6 +115,7 @@ def validate_ui_i18n() -> list[str]:
                 errors.append(f"i18n.{loc}.{k}: contains Eszett 'ß'/'ẞ' (use 'ss'/'SS')")
     if len(maps) == len(LOCALES):
         base = set(maps["de"].keys())
+        placeholder_re = re.compile(r"(?<!\\)\{([a-zA-Z_][a-zA-Z0-9_]*)\}")
         for loc in [l for l in LOCALES if l != "de"]:
             missing = sorted(base - set(maps[loc].keys()))
             extra = sorted(set(maps[loc].keys()) - base)
@@ -122,6 +123,13 @@ def validate_ui_i18n() -> list[str]:
                 errors.append(f"i18n.{loc}: missing keys {missing[:8]}")
             if extra:
                 errors.append(f"i18n.{loc}: extra keys {extra[:8]}")
+            for k in sorted(base & set(maps[loc].keys())):
+                base_ph = sorted(placeholder_re.findall(maps["de"][k]))
+                loc_ph = sorted(placeholder_re.findall(maps[loc][k]))
+                if base_ph != loc_ph:
+                    errors.append(
+                        f"i18n.{loc}.{k}: placeholder mismatch {loc_ph} != {base_ph}"
+                    )
     return errors
 
 
@@ -130,6 +138,17 @@ def validate_course(name: str) -> tuple[list[str], dict[str, Any]]:
     files = load_course_files(name)
     course = assemble_course(files)
     meta = files["meta"]
+
+    # 0. Check for orphaned stage or exercise JSON files unlisted in course.json stageFiles
+    listed_stage_files = set(meta.get("stageFiles", []))
+    course_root = ROOT / "content" / name
+    for sub in ("stages", "exercises"):
+        sub_dir = course_root / sub
+        if sub_dir.exists():
+            on_disk = {p.name for p in sub_dir.glob("*.json")}
+            orphans = sorted(on_disk - listed_stage_files)
+            if orphans:
+                errors.append(f"{name}/{sub}: orphan JSON file(s) not in stageFiles: {orphans}")
 
     # 1. Card & stage integrity
     card_by_id: dict[str, dict[str, Any]] = {}
@@ -281,7 +300,10 @@ def validate_course(name: str) -> tuple[list[str], dict[str, Any]]:
     while changed:
         changed = False
         for r in course["recipes"]:
-            a, b = r["inputs"]
+            inps = r.get("inputs", [])
+            if len(inps) != 2:
+                continue
+            a, b = inps
             out_id = r["outputCardId"]
             if a in reachable and b in reachable and out_id not in reachable:
                 reachable.add(out_id)
@@ -341,15 +363,43 @@ def validate_course(name: str) -> tuple[list[str], dict[str, Any]]:
         aux_id = p2.get("auxiliaryCardId", "")
         if aux_id not in card_by_id or card_by_id[aux_id].get("category") != "auxiliary":
             errors.append(f"{name}/bosses.json: boss {bid!r} unknown auxiliaryCardId {aux_id!r}")
-        for x in p2.get("inputs", []):
+        p2_inputs = p2.get("inputs", [])
+        if len(p2_inputs) != 2:
+            errors.append(f"{name}/bosses.json: boss {bid!r} phase2Target.inputs must have 2 items")
+        for x in p2_inputs:
             if x not in hyp_cards and x not in card_by_id:
                 errors.append(f"{name}/bosses.json: boss {bid!r} phase2 input {x!r} not in hypotheses or deck")
         p3 = b.get("phase3Strike", {})
-        if aux_id not in p3.get("inputs", []):
+        p3_inputs = p3.get("inputs", [])
+        if len(p3_inputs) != 2:
+            errors.append(f"{name}/bosses.json: boss {bid!r} phase3Strike.inputs must have 2 items")
+        if aux_id not in p3_inputs:
             errors.append(f"{name}/bosses.json: boss {bid!r} phase3 inputs must include {aux_id!r}")
-        for x in p3.get("inputs", []):
+        for x in p3_inputs:
             if x != aux_id and x not in card_by_id:
                 errors.append(f"{name}/bosses.json: boss {bid!r} phase3 input {x!r} unknown")
+        for bfld, bmap in (
+            ("title", b.get("title")),
+            ("problemStatement", b.get("problemStatement")),
+            ("phase2Target.explanation", p2.get("explanation")),
+            ("phase3Strike.victoryProofSkeleton", p3.get("victoryProofSkeleton")),
+        ):
+            if not isinstance(bmap, dict) or not str(bmap.get("de", "")).strip():
+                errors.append(f"{name}/bosses.json: boss {bid!r}.{bfld} missing 'de'")
+            else:
+                for loc, val in bmap.items():
+                    if isinstance(val, str):
+                        for iss in check_math_delimiters(val) + check_inline_math_braces(val):
+                            errors.append(f"{name}/bosses.json: boss {bid!r}.{bfld}.{loc}: {iss}")
+        for h_i, hyp in enumerate(b.get("phase1Hypotheses", [])):
+            htext = hyp.get("text")
+            if not isinstance(htext, dict) or not str(htext.get("de", "")).strip():
+                errors.append(f"{name}/bosses.json: boss {bid!r}.phase1Hypotheses[{h_i}].text missing 'de'")
+            else:
+                for loc, val in htext.items():
+                    if isinstance(val, str):
+                        for iss in check_math_delimiters(val) + check_inline_math_braces(val):
+                            errors.append(f"{name}/bosses.json: boss {bid!r}.phase1Hypotheses[{h_i}].text.{loc}: {iss}")
 
     # 4b. Practice Exercises (optional per stage)
     ex_ids: set[str] = set()
@@ -413,6 +463,24 @@ def validate_course(name: str) -> tuple[list[str], dict[str, Any]]:
                             imode = stp.get("inputMode")
                             if imode not in ("tokens", "freeform") or not blanks:
                                 errors.append(f"{name}/exercises/{fn}: {eid!r} step {sid!r} invalid fill_template inputMode/blanks")
+                            tpl_map = stp.get("template", {})
+                            blank_ids = {blk.get("id", "") for blk in blanks if isinstance(blk, dict)}
+                            if not isinstance(tpl_map, dict) or not str(tpl_map.get("de", "")).strip():
+                                errors.append(f"{name}/exercises/{fn}: {eid!r} step {sid!r} fill_template missing 'de' template")
+                            else:
+                                for tloc, tval in tpl_map.items():
+                                    if isinstance(tval, str):
+                                        refs = set(re.findall(r"\{\{([a-zA-Z0-9_-]+)\}\}", tval))
+                                        unknown_refs = sorted(refs - blank_ids)
+                                        if unknown_refs:
+                                            errors.append(
+                                                f"{name}/exercises/{fn}: {eid!r} step {sid!r}.template.{tloc} references unknown blank(s) {unknown_refs}"
+                                            )
+                                        missing_refs = sorted(blank_ids - refs)
+                                        if missing_refs:
+                                            errors.append(
+                                                f"{name}/exercises/{fn}: {eid!r} step {sid!r}.template.{tloc} omits blank(s) {missing_refs}"
+                                            )
                             tok_ids = {tk.get("id") for tk in stp.get("tokens", []) if isinstance(tk, dict)}
                             for blk in blanks:
                                 bid = blk.get("id", "")
@@ -453,8 +521,19 @@ def validate_course(name: str) -> tuple[list[str], dict[str, Any]]:
                 if not isinstance(axs, list) or not set(axs).issubset(allowed_axioms):
                     errors.append(f"{name}/exercises/{fn}: {eid!r}.verification.axioms invalid: {axs!r}")
                 src_code = str(ver.get("leanSource", ""))
-                if re.search(r"\b(?:sorry|admit)\b|^\s*axiom\b", src_code, re.M):
-                    errors.append(f"{name}/exercises/{fn}: {eid!r}.verification.leanSource contains banned sorry/admit/axiom")
+                # Strip `--` line comments and `/- ... -/` block comments before checking banned constructs
+                cleaned_lean = re.sub(r"/-.*?-/", "", src_code, flags=re.S)
+                cleaned_lean = re.sub(r"--[^\n]*", "", cleaned_lean)
+                banned_lean_re = re.compile(
+                    r"\b(?:sorry|sorryAx|admit|native_decide|unsafe)\b"
+                    r"|(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b"
+                    r"|\bset_option\s+(?:warningAsError|linter\.)"
+                    r"|(?:^|;)\s*#eval\b"
+                    r"|@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b",
+                    re.M,
+                )
+                if banned_lean_re.search(cleaned_lean):
+                    errors.append(f"{name}/exercises/{fn}: {eid!r}.verification.leanSource contains banned construct")
 
     # 4c. Counterexample drills validation (if present)
     ce_seen: set[str] = set()

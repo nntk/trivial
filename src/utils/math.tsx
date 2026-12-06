@@ -21,15 +21,140 @@ export function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function countPrecedingBackslashes(str: string, idx: number): number {
+  let count = 0;
+  for (let i = idx - 1; i >= 0 && str[i] === '\\'; i--) {
+    count++;
+  }
+  return count;
+}
+
 /**
  * Normalizes alternative LaTeX delimiters (\[...\] and \(...\)) commonly emitted by LLMs
- * into KaTeX-friendly $$...$$ and $...$ delimiters.
+ * into KaTeX-friendly $$...$$ and $...$ delimiters, without misparsing LaTeX spacing
+ * linebreaks such as `\\[4pt]`.
  */
 export function normalizeLatexDelimiters(content: string): string {
   if (!content) return '';
-  return content
-    .replace(/\\\[([\s\S]+?)\\\]/g, (_m, inner: string) => `$$${inner}$$`)
-    .replace(/\\\(([\s\S]+?)\\\)/g, (_m, inner: string) => `$${inner}$`);
+  let out = '';
+  let i = 0;
+  const len = content.length;
+
+  while (i < len) {
+    if (content[i] === '\\' && countPrecedingBackslashes(content, i) % 2 === 0) {
+      const next = content[i + 1];
+      if (next === '[' || next === '(') {
+        const closeChar = next === '[' ? ']' : ')';
+        let j = i + 2;
+        let found = -1;
+        while (j < len - 1) {
+          if (
+            content[j] === '\\' &&
+            content[j + 1] === closeChar &&
+            countPrecedingBackslashes(content, j) % 2 === 0
+          ) {
+            found = j;
+            break;
+          }
+          j++;
+        }
+        if (found !== -1) {
+          const inner = content.slice(i + 2, found);
+          out += next === '[' ? `$$${inner}$$` : `$${inner}$`;
+          i = found + 2;
+          continue;
+        }
+      }
+    }
+    out += content[i];
+    i++;
+  }
+  return out;
+}
+
+function renderKatexToken(latex: string, isDisplay: boolean): string {
+  try {
+    return katex.renderToString(latex, {
+      displayMode: isDisplay,
+      throwOnError: false,
+      strict: false,
+      trust: false,
+      maxExpand: 1000,
+      maxSize: 50
+    });
+  } catch (_err) {
+    return '<code class="font-mono text-brand-text">' + escapeHtml(latex) + '</code>';
+  }
+}
+
+/**
+ * Scans `text` for display (`$$...$$`) and inline (`$...$`) math spans, ignoring escaped `\$`
+ * and refusing to match unclosed single `$` across blank-line paragraph breaks.
+ */
+function scanMathTokens(
+  text: string,
+  onPlain: (plain: string) => void,
+  onMath: (latex: string, isDisplay: boolean) => void
+): void {
+  const len = text.length;
+  let plainStart = 0;
+  let i = 0;
+
+  while (i < len) {
+    if (text[i] === '$' && countPrecedingBackslashes(text, i) % 2 === 0) {
+      if (text[i + 1] === '$') {
+        let j = i + 2;
+        let found = -1;
+        while (j < len - 1) {
+          if (
+            text[j] === '$' &&
+            text[j + 1] === '$' &&
+            countPrecedingBackslashes(text, j) % 2 === 0
+          ) {
+            found = j;
+            break;
+          }
+          j++;
+        }
+        if (found > i + 2) {
+          if (i > plainStart) onPlain(text.slice(plainStart, i));
+          onMath(text.slice(i + 2, found).trim(), true);
+          i = found + 2;
+          plainStart = i;
+          continue;
+        }
+      } else {
+        let j = i + 1;
+        let found = -1;
+        while (j < len) {
+          // Never allow an unclosed single `$` to swallow across a paragraph break
+          if (text[j] === '\n' && text[j + 1] === '\n') {
+            break;
+          }
+          if (text[j] === '$' && countPrecedingBackslashes(text, j) % 2 === 0) {
+            found = j;
+            break;
+          }
+          j++;
+        }
+        if (found > i + 1) {
+          const inner = text.slice(i + 1, found).trim();
+          if (inner.length > 0) {
+            if (i > plainStart) onPlain(text.slice(plainStart, i));
+            onMath(inner, false);
+            i = found + 1;
+            plainStart = i;
+            continue;
+          }
+        }
+      }
+    }
+    i++;
+  }
+
+  if (plainStart < len) {
+    onPlain(text.slice(plainStart));
+  }
 }
 
 export function formatPlainSegment(segment: string): string {
@@ -50,12 +175,12 @@ export function formatRichPlainSegment(segment: string): string {
       codeSpans.push(
         `<code class="px-1 py-0.5 rounded bg-elevated text-brand-text font-mono text-[0.9em]">${inner}</code>`
       );
-      return `\u0000CODE${idx}\u0000`;
+      return `\u0001CODE${idx}\u0001`;
     });
     const emphasized = withPlaceholders
       .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-brand-text">$1</strong>')
       .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em class="italic text-ink">$2</em>');
-    return emphasized.replace(/\u0000CODE(\d+)\u0000/g, (_m, idx: string) => codeSpans[Number(idx)] ?? '');
+    return emphasized.replace(/\u0001CODE(\d+)\u0001/g, (_m, idx: string) => codeSpans[Number(idx)] ?? '');
   };
 
   const lines = escaped.split('\n');
@@ -72,6 +197,12 @@ export function formatRichPlainSegment(segment: string): string {
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
     const trimmed = rawLine.trim();
+
+    if (/^\u0000BLOCK\d+\u0000$/.test(trimmed)) {
+      closeList();
+      out.push(trimmed);
+      continue;
+    }
 
     const headingMatch = /^(#{1,3})\s+(.+)$/.exec(trimmed);
     if (headingMatch) {
@@ -117,83 +248,112 @@ export function formatRichPlainSegment(segment: string): string {
   return out.join('');
 }
 
-function renderTokenizedMath(
-  content: string,
-  cache: Map<string, string>,
-  maxCacheEntries: number,
-  plainFormatter: (seg: string) => string,
-  normalizeDelimiters: boolean,
-  useCache: boolean
-): string {
-  if (!content) return '';
-  const canCache = useCache && content.length <= MAX_CACHED_CONTENT_LENGTH;
-  if (canCache) {
-    const cached = cache.get(content);
-    if (cached !== undefined) {
-      // Refresh insertion order for simple LRU eviction
-      cache.delete(content);
-      cache.set(content, cached);
-      return cached;
-    }
+function getCached(cache: Map<string, string>, content: string): string | undefined {
+  const cached = cache.get(content);
+  if (cached !== undefined) {
+    cache.delete(content);
+    cache.set(content, cached);
   }
+  return cached;
+}
 
-  const normalized = normalizeDelimiters ? normalizeLatexDelimiters(content) : content;
-  // Split by display math $$...$$ first, then inline math $...$
-  const tokenRegex = /(\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$)/g;
-  let result = '';
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
-
-  while ((match = tokenRegex.exec(normalized)) !== null) {
-    if (match.index > lastIndex) {
-      result += plainFormatter(normalized.slice(lastIndex, match.index));
-    }
-    const token = match[0];
-    const isDisplay = token.startsWith('$$') && token.endsWith('$$');
-    const latex = isDisplay ? token.slice(2, -2).trim() : token.slice(1, -1).trim();
-
-    try {
-      result += katex.renderToString(latex, {
-        displayMode: isDisplay,
-        throwOnError: false,
-        strict: false,
-        trust: false,
-        maxExpand: 1000,
-        maxSize: 50
-      });
-    } catch (_err) {
-      result += '<code class="font-mono text-brand-text">' + escapeHtml(latex) + '</code>';
-    }
-    lastIndex = tokenRegex.lastIndex;
+function setCached(cache: Map<string, string>, maxEntries: number, content: string, html: string): void {
+  if (cache.size >= maxEntries) {
+    const oldestKey = cache.keys().next().value;
+    if (oldestKey !== undefined) cache.delete(oldestKey);
   }
-
-  if (lastIndex < normalized.length) {
-    result += plainFormatter(normalized.slice(lastIndex));
-  }
-
-  if (canCache) {
-    if (cache.size >= maxCacheEntries) {
-      const oldestKey = cache.keys().next().value;
-      if (oldestKey !== undefined) cache.delete(oldestKey);
-    }
-    cache.set(content, result);
-  }
-  return result;
+  cache.set(content, html);
 }
 
 export function renderMathHtml(content: string, useCache: boolean = true): string {
-  return renderTokenizedMath(content, mathHtmlCache, MAX_CACHE_ENTRIES, formatPlainSegment, false, useCache);
+  if (!content) return '';
+  const canCache = useCache && content.length <= MAX_CACHED_CONTENT_LENGTH;
+  if (canCache) {
+    const cached = getCached(mathHtmlCache, content);
+    if (cached !== undefined) return cached;
+  }
+
+  // Strip null/SOH control chars so internal sentinel placeholders can never collide with input
+  const safeInput = content.replace(/[\u0000\u0001]/g, '');
+  const tokens: string[] = [];
+  let skeleton = '';
+  scanMathTokens(
+    safeInput,
+    (plain) => {
+      skeleton += plain;
+    },
+    (latex, isDisplay) => {
+      const idx = tokens.length;
+      tokens.push(renderKatexToken(latex, isDisplay));
+      skeleton += `\u0000TOK${idx}\u0000`;
+    }
+  );
+
+  const html = formatPlainSegment(skeleton).replace(
+    /\u0000TOK(\d+)\u0000/g,
+    (_m, idx: string) => tokens[Number(idx)] ?? ''
+  );
+
+  if (canCache) setCached(mathHtmlCache, MAX_CACHE_ENTRIES, content, html);
+  return html;
 }
 
 export function renderRichMathHtml(content: string, useCache: boolean = true): string {
-  return renderTokenizedMath(
-    content,
-    richMathHtmlCache,
-    MAX_RICH_CACHE_ENTRIES,
-    formatRichPlainSegment,
-    true,
-    useCache
+  if (!content) return '';
+  const canCache = useCache && content.length <= MAX_CACHED_CONTENT_LENGTH;
+  if (canCache) {
+    const cached = getCached(richMathHtmlCache, content);
+    if (cached !== undefined) return cached;
+  }
+
+  const safeInput = content.replace(/[\u0000\u0001]/g, '');
+  const tokens: string[] = [];
+  const blocks: string[] = [];
+
+  // 1. Protect fenced code blocks and inline code spans before math tokenization
+  const withCodeProtected = safeInput
+    .replace(/```(?:[a-zA-Z0-9_+-]+)?\r?\n([\s\S]*?)```/g, (_m, code: string) => {
+      const idx = blocks.length;
+      blocks.push(
+        `<pre class="my-1.5 p-2.5 rounded-lg bg-elevated border border-line text-ink font-mono text-xs overflow-x-auto whitespace-pre"><code>${escapeHtml(
+          code.replace(/\n$/, '')
+        )}</code></pre>`
+      );
+      return `\n\u0000BLOCK${idx}\u0000\n`;
+    })
+    .replace(/`([^`\n]+)`/g, (_m, code: string) => {
+      const idx = tokens.length;
+      tokens.push(
+        `<code class="px-1 py-0.5 rounded bg-elevated text-brand-text font-mono text-[0.9em]">${escapeHtml(
+          code
+        )}</code>`
+      );
+      return `\u0000TOK${idx}\u0000`;
+    });
+
+  // 2. Normalize \[...\] and \(...\) delimiters safely, then replace math with placeholders
+  const normalized = normalizeLatexDelimiters(withCodeProtected);
+  let mdSkeleton = '';
+  scanMathTokens(
+    normalized,
+    (plain) => {
+      mdSkeleton += plain;
+    },
+    (latex, isDisplay) => {
+      const idx = tokens.length;
+      tokens.push(renderKatexToken(latex, isDisplay));
+      mdSkeleton += `\u0000TOK${idx}\u0000`;
+    }
   );
+
+  // 3. Parse Markdown lists, headings, bold/italic across intact lines, then restore math & code
+  const formatted = formatRichPlainSegment(mdSkeleton);
+  const html = formatted
+    .replace(/\u0000BLOCK(\d+)\u0000/g, (_m, idx: string) => blocks[Number(idx)] ?? '')
+    .replace(/\u0000TOK(\d+)\u0000/g, (_m, idx: string) => tokens[Number(idx)] ?? '');
+
+  if (canCache) setCached(richMathHtmlCache, MAX_RICH_CACHE_ENTRIES, content, html);
+  return html;
 }
 
 export interface MathTextProps {
@@ -208,5 +368,8 @@ export function MathText({ content, className, rich = false, cache = true }: Mat
     () => (rich ? renderRichMathHtml(content, cache) : renderMathHtml(content, cache)),
     [content, rich, cache]
   );
+  if (rich) {
+    return <div className={className || ''} dangerouslySetInnerHTML={{ __html: html }} />;
+  }
   return <span className={className || ''} dangerouslySetInnerHTML={{ __html: html }} />;
 }

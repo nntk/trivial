@@ -12,22 +12,21 @@ export function normalizeMathExpression(raw: string): string {
   let s = raw
     .trim()
     .replace(/^\$+|\$+$/g, '')
-    .replace(/\\left|\\right/g, '')
-    .replace(/\\varepsilon/g, 'eps')
-    .replace(/\\epsilon/g, 'eps')
+    .replace(/\\(?:left|right)(?![a-zA-Z])/g, '')
+    .replace(/\\(?:varepsilon|epsilon)(?![a-zA-Z])/g, 'eps')
     .replace(/ε/g, 'eps')
-    .replace(/\\delta/g, 'delta')
+    .replace(/\\delta(?![a-zA-Z])/g, 'delta')
     .replace(/δ/g, 'delta')
-    .replace(/\\leq/g, '<=')
-    .replace(/\\le\b/g, '<=')
+    .replace(/\\(?:leqslant|leq|le)(?![a-zA-Z])/g, '<=')
     .replace(/≤/g, '<=')
-    .replace(/\\geq/g, '>=')
-    .replace(/\\ge\b/g, '>=')
+    .replace(/\\(?:geqslant|geq|ge)(?![a-zA-Z])/g, '>=')
     .replace(/≥/g, '>=')
-    .replace(/\\cdot/g, '*')
-    .replace(/\\times/g, '*')
+    .replace(/\\(?:cdot|times)(?![a-zA-Z])/g, '*')
     .replace(/\\operatorname\{([^}]+)\}/g, '$1')
-    .replace(/\\(max|min|sup|inf|abs|ker|im|dim|det|rk|log|exp|sin|cos)\b/g, '$1');
+    .replace(/\\(max|min|sup|inf|abs|ker|im|dim|det|rk|log|exp|sin|cos)(?![a-zA-Z])/g, '$1');
+
+  // Remove whitespace before unwrapping \frac so spaced forms like `\frac {\varepsilon} {2}` match
+  s = s.replace(/\s+/g, '').toLowerCase();
 
   // Unwrap nested \frac{a}{b} iteratively so nested fractions also normalize cleanly
   let prev = '';
@@ -38,14 +37,13 @@ export function normalizeMathExpression(raw: string): string {
     guard += 1;
   }
 
-  s = s.replace(/\s+/g, '').toLowerCase();
-
-  // Strip redundant parentheses around single atoms/identifiers (e.g. "(eps)/(2)" -> "eps/2")
+  // Strip redundant parentheses around single atoms/powers (e.g. "(eps)/(2)" -> "eps/2",
+  // "1/(k^2)" -> "1/k^2") while preserving function calls and implicit products like "f(x)" or "2(3)".
   prev = '';
   guard = 0;
   while (s !== prev && guard < 8) {
     prev = s;
-    s = s.replace(/\(([a-z0-9_.]+)\)/g, '$1');
+    s = s.replace(/(^|[^a-z0-9_)])\(([a-z0-9_.^]+)\)(?=$|[^a-z0-9_(])/g, '$1$2');
     guard += 1;
   }
 
