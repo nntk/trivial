@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Flame,
   Layers,
   Lightbulb,
   PenTool,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   RotateCw,
   ShieldCheck,
+  Sigma,
   Sparkles,
   Wrench,
   XCircle
@@ -26,7 +28,7 @@ import type {
   SelfCheckConfidence
 } from '../../types';
 import { MathText } from '../../utils/math';
-import { getCardText, getCategoryStyles, getLocalizedText } from '../../utils/helpers';
+import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { isCardRecallDue } from '../../utils/mastery';
 import { playExerciseResult, playSlotClick } from '../../utils/sfx';
 import {
@@ -114,6 +116,7 @@ export function FlashcardSprint({
   const [bugPickedId, setBugPickedId] = useState<string | 'VALID' | null>(null);
   const [opTab, setOpTab] = useState<OperationalPromptTab>('opener');
   const [showBackOpToolkit, setShowBackOpToolkit] = useState<boolean>(false);
+  const [showSymbols, setShowSymbols] = useState<boolean>(false);
   const [auditChecks, setAuditChecks] = useState<{
     quantifiers: boolean;
     preconditions: boolean;
@@ -811,20 +814,38 @@ export function FlashcardSprint({
 
   const renderScratchpad = (placeholderOverride?: string) => (
     <div className="space-y-2">
-      {/* Math Symbol Toolbar */}
-      <div className="flex flex-wrap items-center gap-1">
-        {SCRATCHPAD_MATH_SYMBOLS.map((sym) => (
-          <button
-            key={sym.label}
-            type="button"
-            title={sym.title}
-            onClick={() => handleInsertSymbol(sym.insert)}
-            className="px-2 py-1 rounded-lg bg-slate-950/90 hover:bg-slate-800 border border-slate-700/80 hover:border-amber-400/60 text-xs font-mono text-amber-200 transition active:scale-95"
-          >
-            {sym.label}
-          </button>
-        ))}
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setShowSymbols((s) => !s)}
+          aria-expanded={showSymbols}
+          className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium border transition ${
+            showSymbols
+              ? 'bg-elevated text-ink border-line'
+              : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
+          }`}
+        >
+          <Sigma className="w-3 h-3" />
+          <span>{t.mathSymbolsToggle || 'Math symbols'}</span>
+        </button>
       </div>
+
+      {/* Collapsible Math Symbol Toolbar */}
+      {showSymbols && (
+        <div className="flex flex-wrap items-center gap-1">
+          {SCRATCHPAD_MATH_SYMBOLS.map((sym) => (
+            <button
+              key={sym.label}
+              type="button"
+              title={sym.title}
+              onClick={() => handleInsertSymbol(sym.insert)}
+              className="px-2 py-1 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-xs font-mono text-ink transition active:scale-95"
+            >
+              {sym.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       <textarea
         ref={scratchRef}
@@ -832,12 +853,12 @@ export function FlashcardSprint({
         value={scratchDraft}
         onChange={(e) => setScratchDraft(e.target.value)}
         placeholder={placeholderOverride || t.flashcardScratchPlaceholder}
-        className="w-full rounded-xl bg-slate-950/85 border border-slate-800 p-2.5 text-base sm:text-sm font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/70"
+        className="w-full rounded-xl bg-subtle/80 border border-line-subtle p-3 text-base sm:text-sm font-mono text-ink placeholder-slate-400 focus:outline-none focus:border-line-strong"
       />
 
       {scratchPreview && (
-        <div className="rounded-xl bg-slate-950/75 border border-slate-800 px-3.5 py-2 text-sm text-slate-100 overflow-x-auto">
-          <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-0.5">
+        <div className="rounded-xl bg-subtle/70 border border-line-subtle px-3.5 py-2 text-sm text-ink overflow-x-auto">
+          <div className="text-[10px] uppercase tracking-wider font-medium text-ink-muted mb-0.5">
             {t.flashcardLivePreview || 'Live Preview'}
           </div>
           <MathText content={scratchPreview} />
@@ -848,10 +869,10 @@ export function FlashcardSprint({
 
   return (
     <div className="max-w-3xl mx-auto space-y-4">
-      {/* Controls Bar */}
-      <div className="rounded-2xl bg-slate-900/85 border border-slate-800 p-3.5 space-y-2.5">
+      {/* Frameless Compact Controls Strip */}
+      <div className="space-y-2">
         {/* Study Mode Selector */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-xl bg-subtle p-1 border border-line-subtle">
           {modeTabs.map((m) => (
             <button
               key={m.id}
@@ -861,10 +882,10 @@ export function FlashcardSprint({
                 setSelectedCardId(null);
                 resetCardState();
               }}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition inline-flex items-center gap-1.5 ${
+              className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 whitespace-nowrap ${
                 studyMode === m.id
-                  ? 'bg-sky-500/20 text-sky-200 border-sky-400/55'
-                  : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                  ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                  : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               {m.icon}
@@ -873,14 +894,14 @@ export function FlashcardSprint({
           ))}
         </div>
 
-        {/* Category & Due Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
-          <div className="flex items-center gap-1.5">
+        {/* Category & Due Filters (lightweight inline row) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-1">
             {(
               [
                 { id: 'ALL', label: t.allCategories },
-                { id: 'axiom', label: `◆ ${t.catAxiom}` },
-                { id: 'theorem', label: `★ ${t.catTheorem}` }
+                { id: 'axiom', label: t.catAxiom },
+                { id: 'theorem', label: t.catTheorem }
               ] as const
             ).map((c) => (
               <button
@@ -891,10 +912,10 @@ export function FlashcardSprint({
                   setSelectedCardId(null);
                   resetCardState();
                 }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
                   catFilter === c.id
-                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                    : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                    ? 'bg-elevated text-ink font-semibold border-line'
+                    : 'bg-surface text-ink-muted border-line-subtle hover:text-ink'
                 }`}
               >
                 {c.label}
@@ -902,42 +923,43 @@ export function FlashcardSprint({
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setOnlyDue((d) => !d);
-                setSelectedCardId(null);
-                resetCardState();
-              }}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-                onlyDue
-                  ? 'bg-rose-500/20 text-rose-200 border-rose-400/50'
-                  : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
-              }`}
-            >
-              ↻ {t.onlyDueFilter} ({dueCount}/{totalEligible})
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-pressed={onlyDue}
+            onClick={() => {
+              setOnlyDue((d) => !d);
+              setSelectedCardId(null);
+              resetCardState();
+            }}
+            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 ${
+              onlyDue
+                ? 'bg-danger/15 text-danger border-danger/35'
+                : 'bg-surface text-ink-muted border-line-subtle hover:text-ink'
+            }`}
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>
+              {t.onlyDueFilter} ({dueCount}/{totalEligible})
+            </span>
+          </button>
         </div>
       </div>
 
       {/* Flashcard Stage */}
       {!currentCard ? (
-        <div className="rounded-2xl bg-slate-900/80 border border-emerald-500/35 p-8 text-center space-y-3">
-          <Layers className="w-8 h-8 text-emerald-400 mx-auto" />
-          <div className="text-base font-bold text-emerald-300">{t.flashcardsAllCaughtUp}</div>
+        <div className="rounded-2xl bg-surface border border-line-subtle p-8 text-center space-y-3">
+          <Layers className="w-7 h-7 text-success mx-auto" />
+          <div className="text-base font-semibold text-ink">{t.flashcardsAllCaughtUp}</div>
           <button
             type="button"
             onClick={() => setOnlyDue(false)}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition"
+            className="px-4 py-2 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-xs font-medium text-ink transition"
           >
             {t.flashcardsPracticeAll}
           </button>
         </div>
       ) : (
         (() => {
-          const styles = getCategoryStyles(currentCard.category);
           const txt = getCardText(currentCard, locale);
           const rec = cardRecall[currentCard.id];
           const hideIdentity = (studyMode === 'reverse' || studyMode === 'intuition') && !flipped;
@@ -945,37 +967,39 @@ export function FlashcardSprint({
             (studyMode === 'cloze' || studyMode === 'intuition') && Boolean(clozeDrill);
           const useBugOnFront = studyMode === 'bug' && Boolean(mutationDrill);
           const hasAnyOperational = Boolean(currentCard.operational || autoNegation);
+          const accentStripe =
+            currentCard.category === 'axiom'
+              ? 'border-t-axiom/70'
+              : currentCard.category === 'theorem'
+              ? 'border-t-theorem/70'
+              : 'border-t-brand/70';
 
           return (
             <motion.div
               key={`${currentCard.id}:${studyMode}`}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-              className={`rounded-2xl border p-5 sm:p-6 space-y-4 shadow-2xl ${styles.bg} ${styles.border}`}
+              transition={{ type: 'spring', stiffness: 420, damping: 30 }}
+              className={`rounded-2xl border border-line-subtle border-t-2 ${accentStripe} bg-surface p-5 sm:p-7 space-y-4 shadow-sm`}
             >
               {/* Header */}
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-md border ${styles.badge}`}
-                  >
-                    <span>{styles.icon}</span>
-                    <span>
-                      {hideIdentity
-                        ? currentCard.category === 'axiom'
-                          ? t.catAxiom
-                          : t.catTheorem
-                        : currentCard.chapterRef}
-                    </span>
+                <div className="flex items-center gap-2 text-xs text-ink-muted">
+                  <span className="font-mono font-medium text-ink-secondary">
+                    {hideIdentity
+                      ? currentCard.category === 'axiom'
+                        ? t.catAxiom
+                        : t.catTheorem
+                      : currentCard.chapterRef}
                   </span>
                   {rec && rec.streak > 0 && (
-                    <span className="text-[11px] font-mono text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 px-2 py-0.5 rounded-full">
-                      🔥 {rec.streak}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-success bg-success/10 border border-success/25 px-2 py-0.5 rounded-full">
+                      <Flame className="w-3 h-3" />
+                      <span>{rec.streak}</span>
                     </span>
                   )}
                 </div>
-                <span className="text-xs font-mono text-slate-400">
+                <span className="text-xs font-mono text-ink-muted">
                   {currentDeckPos + 1} / {deck.length}
                 </span>
               </div>

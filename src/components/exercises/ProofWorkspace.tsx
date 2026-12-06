@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ChevronDown,
+  ChevronUp,
   Eraser,
   ImagePlus,
   PenTool,
@@ -149,6 +151,7 @@ export interface ProofWorkspaceProps {
     suggestedRating: SelfCheckConfidence;
   }) => void;
   compact?: boolean;
+  defaultOpen?: boolean;
 }
 
 export function ProofWorkspace({
@@ -158,17 +161,19 @@ export function ProofWorkspace({
   t,
   onAskAiExercise,
   onAiEvaluationComplete,
-  compact = false
+  compact = false,
+  defaultOpen = false
 }: ProofWorkspaceProps) {
+  const [isOpen, setIsOpen] = useState<boolean>(defaultOpen);
   const [activeTab, setActiveTab] = useState<'draw' | 'photo' | 'text'>('draw');
   const [strokes, setStrokes] = useState<CanvasStroke[]>([]);
   // Only acquire screen wake lock once the user actually draws on this canvas
-  useWakeLock(activeTab === 'draw' && strokes.length > 0);
+  useWakeLock(isOpen && activeTab === 'draw' && strokes.length > 0);
   const [penColor, setPenColor] = useState<string>(PEN_COLORS[0].hex);
   const [penSize, setPenSize] = useState<number>(2.6);
   const [eraserOn, setEraserOn] = useState<boolean>(false);
   const [stylusOnly, setStylusOnly] = useState<boolean>(false);
-  const [canvasVisible, setCanvasVisible] = useState<boolean>(compact);
+  const [canvasVisible, setCanvasVisible] = useState<boolean>(compact || defaultOpen);
 
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [proofDraft, setProofDraft] = useState<string>('');
@@ -191,15 +196,20 @@ export function ProofWorkspace({
 
   strokesRef.current = strokes;
 
-  // Lazy-mount the 2x-DPR drawing canvas only when near the viewport so listing
-  // dozens of self-check exercises does not allocate 30+ simultaneous GPU canvases.
+  // Lazy-mount the 2x-DPR drawing canvas only when open and near the viewport so listing
+  // dozens of self-check exercises does not allocate simultaneous GPU canvases.
   useEffect(() => {
+    if (!isOpen || activeTab !== 'draw') {
+      setCanvasVisible(false);
+      return;
+    }
     if (compact || typeof IntersectionObserver === 'undefined') {
       setCanvasVisible(true);
       return;
     }
     const node = containerRef.current;
     if (!node) return;
+    setCanvasVisible(true);
     const io = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
@@ -211,7 +221,7 @@ export function ProofWorkspace({
     );
     io.observe(node);
     return () => io.disconnect();
-  }, [compact]);
+  }, [compact, isOpen, activeTab]);
 
   const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -430,64 +440,93 @@ export function ProofWorkspace({
     }
   };
 
+  if (!isOpen) {
+    return (
+      <div className="mb-3">
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-expanded={false}
+          className="w-full flex items-center justify-between gap-2 px-3.5 py-2 rounded-xl bg-subtle/70 hover:bg-subtle border border-line-subtle hover:border-line text-xs font-medium text-ink-secondary hover:text-ink transition"
+        >
+          <span className="inline-flex items-center gap-2">
+            <PenTool className="w-3.5 h-3.5 text-axiom" />
+            <span>{t.proofScratchpadToggle || t.proofWorkspaceTitle}</span>
+            {hasContent && (
+              <span className="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true" />
+            )}
+          </span>
+          <ChevronDown className="w-3.5 h-3.5 text-ink-muted" />
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div
       onPaste={handlePaste}
-      className="mt-3 mb-3 rounded-xl bg-slate-950/75 border border-slate-800/95 p-3 space-y-2.5"
+      className="mt-2 mb-3.5 rounded-xl bg-subtle/60 border border-line-subtle p-3 space-y-2.5"
     >
       {/* Header + Mode Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+        <div className="inline-flex rounded-lg bg-surface p-0.5 border border-line-subtle">
           <button
             type="button"
             onClick={() => setActiveTab('draw')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
               activeTab === 'draw'
-                ? 'bg-sky-500/20 text-sky-200 border border-sky-400/45'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-elevated text-ink font-semibold shadow-sm'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             <PenTool className="w-3 h-3" />
             <span>{t.proofTabDraw}</span>
             {strokes.length > 0 && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="w-1.5 h-1.5 rounded-full bg-success" />
             )}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('photo')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
               activeTab === 'photo'
-                ? 'bg-sky-500/20 text-sky-200 border border-sky-400/45'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-elevated text-ink font-semibold shadow-sm'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             <ImagePlus className="w-3 h-3" />
             <span>{t.proofTabPhoto}</span>
             {uploadedImage && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="w-1.5 h-1.5 rounded-full bg-success" />
             )}
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('text')}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
               activeTab === 'text'
-                ? 'bg-sky-500/20 text-sky-200 border border-sky-400/45'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-elevated text-ink font-semibold shadow-sm'
+                : 'text-ink-muted hover:text-ink'
             }`}
           >
             <Type className="w-3 h-3" />
             <span>{t.proofTabText}</span>
             {proofDraft.trim() && (
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              <span className="w-1.5 h-1.5 rounded-full bg-success" />
             )}
           </button>
         </div>
 
-        <span className="text-[10px] uppercase tracking-wider font-semibold text-slate-500 hidden sm:inline">
-          {t.proofWorkspaceTitle}
-        </span>
+        <button
+          type="button"
+          onClick={() => setIsOpen(false)}
+          aria-expanded={true}
+          aria-label={t.close}
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] text-ink-muted hover:text-ink hover:bg-elevated transition"
+        >
+          <span className="hidden sm:inline">{t.proofWorkspaceTitle}</span>
+          <ChevronUp className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {/* TAB 1: Stylus / Drawing Canvas */}
@@ -544,13 +583,14 @@ export function ProofWorkspace({
                 type="button"
                 onClick={() => setStylusOnly((s) => !s)}
                 aria-pressed={stylusOnly}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition ${
+                className={`px-2 py-0.5 rounded-md text-[11px] font-medium border transition inline-flex items-center gap-1 ${
                   stylusOnly
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
-                    : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                    ? 'bg-success/15 text-success border-success/40'
+                    : 'bg-surface text-ink-muted border-line-subtle hover:text-ink'
                 }`}
               >
-                ✍ {t.proofStylusOnly}
+                <PenTool className="w-3 h-3" />
+                <span>{t.proofStylusOnly}</span>
               </button>
               <button
                 type="button"
@@ -632,9 +672,10 @@ export function ProofWorkspace({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-200 transition"
+                className="px-3.5 py-1.5 rounded-lg bg-surface hover:bg-elevated border border-line text-xs font-medium text-ink transition inline-flex items-center gap-1.5"
               >
-                📷 {t.proofTabPhoto}
+                <ImagePlus className="w-3.5 h-3.5 text-axiom" />
+                <span>{t.proofTabPhoto}</span>
               </button>
             </>
           )}
@@ -712,15 +753,16 @@ export function ProofWorkspace({
       </div>
 
       {proofError && (
-        <div className="text-xs text-rose-300 bg-rose-950/40 border border-rose-500/40 rounded-lg px-3 py-2">
-          ✕ {proofError}
+        <div className="text-xs text-danger bg-danger/10 border border-danger/35 rounded-lg px-3 py-2 flex items-center gap-1.5">
+          <X className="w-3.5 h-3.5 shrink-0" />
+          <span>{proofError}</span>
         </div>
       )}
 
       {proofResult && (
-        <div className="rounded-xl bg-slate-900/90 border border-sky-500/35 p-3 text-xs sm:text-sm text-slate-200 leading-relaxed space-y-2.5 animate-pop">
+        <div className="rounded-xl bg-surface border border-line p-3 text-xs sm:text-sm text-ink leading-relaxed space-y-2.5 animate-pop">
           <MathText content={proofResult.feedback} rich />
-          <div className="pt-1.5 border-t border-slate-800 flex justify-end">
+          <div className="pt-1.5 border-t border-line-subtle flex justify-end">
             <button
               type="button"
               onClick={() =>
@@ -741,9 +783,10 @@ export function ProofWorkspace({
                   ]
                 })
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink text-[11px] font-medium transition"
             >
-              ✦ {t.aiDiscussFeedbackBtn}
+              <Sparkles className="w-3 h-3 text-axiom" />
+              <span>{t.aiDiscussFeedbackBtn}</span>
             </button>
           </div>
         </div>

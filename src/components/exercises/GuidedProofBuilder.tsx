@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, CheckCircle2, Lightbulb, RotateCcw, Sparkles } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  FileText,
+  Lightbulb,
+  RotateCcw,
+  Sparkles,
+  X
+} from 'lucide-react';
 import type {
   AiTutorConfig,
   AiTutorContext,
@@ -264,10 +272,10 @@ export function GuidedProofBuilder({
   const completedSteps = steps.filter((s) => completedStepIds.includes(s.id));
 
   return (
-    <div className="my-3 rounded-xl bg-slate-950/80 border border-slate-800/95 p-3.5 space-y-3">
+    <div className="my-3 rounded-xl bg-subtle/60 border border-line-subtle p-3.5 space-y-3">
       {/* Step Progress Rail */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
           {steps.map((st, idx) => {
             const done = completedStepIds.includes(st.id);
             const active = !finished && idx === stepIdx;
@@ -275,15 +283,15 @@ export function GuidedProofBuilder({
             return (
               <span
                 key={st.id}
-                className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${
+                className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border transition ${
                   done
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+                    ? 'bg-success/12 text-success border-success/35'
                     : active
-                    ? `${roleMeta.cls} ring-1 ring-amber-400/50`
-                    : 'bg-slate-900 text-slate-500 border-slate-800'
+                    ? 'bg-elevated text-ink font-semibold border-line-strong'
+                    : 'bg-surface text-ink-muted border-line-subtle'
                 }`}
               >
-                <span>{done ? '✓' : `${idx + 1}.`}</span>
+                {done ? <Check className="w-3 h-3" /> : <span className="font-mono text-[10px]">{idx + 1}.</span>}
                 <span>{roleMeta.label}</span>
               </span>
             );
@@ -294,7 +302,7 @@ export function GuidedProofBuilder({
           <button
             type="button"
             onClick={handleRestart}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 hover:text-slate-200 transition"
+            className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted hover:text-ink transition"
           >
             <RotateCcw className="w-3 h-3" />
             <span>{t.markUnsolved}</span>
@@ -304,10 +312,13 @@ export function GuidedProofBuilder({
 
       {/* Live Growing Proof Script */}
       {completedSteps.length > 0 && (
-        <div className="rounded-xl bg-slate-900/90 border border-emerald-500/25 p-3 space-y-2">
-          <div className="text-[10px] uppercase tracking-wider font-bold text-emerald-300 flex items-center justify-between">
-            <span>📜 {t.guidedLiveProofTitle}</span>
-            {finished && <span className="font-mono text-amber-300">∎ Q.E.D.</span>}
+        <div className="pt-2.5 border-t border-line-subtle space-y-2">
+          <div className="text-[11px] font-medium text-ink-muted flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-success">
+              <FileText className="w-3.5 h-3.5" />
+              <span>{t.guidedLiveProofTitle}</span>
+            </span>
+            {finished && <span className="font-mono font-semibold text-ink">∎ Q.E.D.</span>}
           </div>
           <div className="space-y-1.5">
             <AnimatePresence initial={false}>
@@ -316,12 +327,12 @@ export function GuidedProofBuilder({
                 return (
                   <motion.div
                     key={st.id}
-                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                    className="flex items-start gap-2 text-sm sm:text-[15px] text-slate-100 leading-relaxed pl-2.5 border-l-2 border-emerald-400/55"
+                    className="flex items-start gap-2 text-sm text-ink leading-relaxed pl-2.5 border-l-2 border-success/50"
                   >
-                    <span className="text-xs font-mono text-emerald-300 mt-0.5 shrink-0">
+                    <span className="text-[11px] font-mono text-ink-muted mt-0.5 shrink-0">
                       {idx + 1}. [{rm.label}]
                     </span>
                     <div className="min-w-0">
@@ -339,22 +350,18 @@ export function GuidedProofBuilder({
       {currentStep && (
         <motion.div
           key={currentStep.id}
-          initial={{ opacity: 0, y: 6 }}
+          initial={{ opacity: 0, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.18 }}
-          className="rounded-xl bg-slate-900/80 border border-slate-700/90 p-4 space-y-3"
+          transition={{ duration: 0.16 }}
+          className="pt-3 border-t border-line-subtle space-y-3"
         >
           <div className="flex items-start justify-between gap-2">
-            <div className="space-y-1.5">
-              <span
-                className={`inline-block text-[11px] uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-full border ${
-                  getRoleMeta(currentStep.role, t).cls
-                }`}
-              >
+            <div className="space-y-1">
+              <div className="text-[11px] font-medium text-ink-muted">
                 {t.guidedStepLabel} {stepIdx + 1}/{steps.length} ·{' '}
-                {getRoleMeta(currentStep.role, t).label}
-              </span>
-              <div className="text-sm sm:text-base font-semibold text-white leading-relaxed">
+                <span className="text-ink-secondary">{getRoleMeta(currentStep.role, t).label}</span>
+              </div>
+              <div className="text-sm sm:text-[15px] font-semibold text-ink leading-relaxed">
                 <MathText content={getLocalizedText(currentStep.prompt, locale)} />
               </div>
             </div>
@@ -365,7 +372,7 @@ export function GuidedProofBuilder({
                   setShowStepHint(true);
                   setStepHintsUsed((h) => h + 1);
                 }}
-                className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-[11px] font-semibold transition"
+                className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-line-subtle text-brand-text text-[11px] font-medium transition"
               >
                 <Lightbulb className="w-3 h-3" />
                 <span>{t.hintBtn}</span>
@@ -374,8 +381,11 @@ export function GuidedProofBuilder({
           </div>
 
           {showStepHint && currentStep.hint && (
-            <div className="rounded-lg bg-amber-950/35 border border-amber-500/35 px-3 py-2 text-xs text-amber-100 animate-pop">
-              💡 <MathText content={getLocalizedText(currentStep.hint, locale)} />
+            <div className="rounded-xl bg-brand/10 border border-brand/30 px-3 py-2 text-xs text-ink animate-pop flex items-start gap-2">
+              <Lightbulb className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <MathText content={getLocalizedText(currentStep.hint, locale)} />
+              </div>
             </div>
           )}
 
@@ -427,9 +437,10 @@ export function GuidedProofBuilder({
                 type="button"
                 disabled={selectedBlocks.length === 0}
                 onClick={handleCheckSelectBlocks}
-                className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold transition active:scale-95"
+                className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:bg-subtle disabled:text-ink-muted text-white text-xs font-semibold transition active:scale-95 inline-flex items-center gap-1.5"
               >
-                ✓ {t.guidedCheckStep}
+                <Check className="w-3.5 h-3.5" />
+                <span>{t.guidedCheckStep}</span>
               </button>
             </div>
           )}
@@ -543,9 +554,10 @@ export function GuidedProofBuilder({
               <button
                 type="button"
                 onClick={handleCheckFillTemplate}
-                className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition active:scale-95"
+                className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition active:scale-95 inline-flex items-center gap-1.5"
               >
-                ✓ {t.guidedCheckStep}
+                <Check className="w-3.5 h-3.5" />
+                <span>{t.guidedCheckStep}</span>
               </button>
             </div>
           )}
@@ -627,9 +639,10 @@ export function GuidedProofBuilder({
                               ]
                             })
                           }
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-[11px] font-semibold transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink text-[11px] font-medium transition"
                         >
-                          ✦ {t.aiDiscussFeedbackBtn}
+                          <Sparkles className="w-3 h-3 text-axiom" />
+                          <span>{t.aiDiscussFeedbackBtn}</span>
                         </button>
                       </div>
                     </div>
@@ -638,16 +651,18 @@ export function GuidedProofBuilder({
                     <button
                       type="button"
                       onClick={() => advanceStep(0)}
-                      className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+                      className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition inline-flex items-center gap-1.5"
                     >
-                      ✓ {t.guidedGotItBtn}
+                      <Check className="w-3.5 h-3.5" />
+                      <span>{t.guidedGotItBtn}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => advanceStep(1)}
-                      className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-200 text-xs font-semibold transition"
+                      className="px-3 py-1.5 rounded-lg bg-surface hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink text-xs font-medium transition inline-flex items-center gap-1.5"
                     >
-                      ↻ {t.guidedNeededHelpBtn}
+                      <RotateCcw className="w-3 h-3" />
+                      <span>{t.guidedNeededHelpBtn}</span>
                     </button>
                   </div>
                 </div>
@@ -680,8 +695,11 @@ export function GuidedProofBuilder({
 
           {/* Step Error Feedback */}
           {stepError && (
-            <div role="alert" className="animate-shake rounded-lg bg-rose-950/45 border border-rose-500/50 px-3 py-2 text-xs text-rose-200">
-              ✕ <MathText content={stepError} />
+            <div role="alert" className="animate-shake rounded-xl bg-danger/10 border border-danger/35 px-3 py-2 text-xs text-danger flex items-center gap-1.5">
+              <X className="w-3.5 h-3.5 shrink-0" />
+              <div className="min-w-0">
+                <MathText content={stepError} />
+              </div>
             </div>
           )}
         </motion.div>

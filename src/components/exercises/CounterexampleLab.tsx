@@ -92,16 +92,16 @@ export function CounterexampleLab({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-rose-950/25 border border-rose-500/35 p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-300">
-            <ShieldAlert className="w-4 h-4" />
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-surface border border-line-subtle p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+            <ShieldAlert className="w-4 h-4 text-danger" />
             <span>{t.ceLabTitle}</span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-300">{t.ceLabSubtitle}</p>
+          <p className="text-xs sm:text-sm text-ink-muted">{t.ceLabSubtitle}</p>
         </div>
-        <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-amber-300">
+        <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-subtle border border-line-subtle text-ink-secondary">
           {solvedCountForCourse} / {drills.reduce((sum, d) => sum + d.hypotheses.length, 0)}{' '}
           {t.solvedBadge}
         </span>
@@ -113,10 +113,10 @@ export function CounterexampleLab({
           <button
             type="button"
             onClick={() => setSelectedChapter('ALL')}
-            className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+            className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
               selectedChapter === 'ALL'
-                ? 'bg-rose-500/20 text-rose-200 border-rose-400/55'
-                : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
+                ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                : 'bg-surface text-ink-muted border-line-subtle hover:text-ink'
             }`}
           >
             {t.allChapters} ({drills.length})
@@ -130,13 +130,13 @@ export function CounterexampleLab({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedChapter(ch)}
-                className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
                   active
-                    ? 'bg-rose-500/20 text-rose-200 border-rose-400/55'
-                    : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:border-slate-600'
+                    ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                    : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
                 }`}
               >
-                {ch} ({count})
+                {ch} <span className="font-mono text-ink-muted">({count})</span>
               </button>
             );
           })}

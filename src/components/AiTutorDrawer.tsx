@@ -1,13 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
+  ArrowUp,
+  Brain,
   Check,
+  Compass,
   Copy,
+  Eye,
+  EyeOff,
+  GraduationCap,
   ImagePlus,
+  Lightbulb,
+  Link2,
+  Lock,
   PanelRightClose,
   PanelRightOpen,
   RotateCcw,
+  Settings,
+  Sigma,
+  Sparkles,
   Square,
-  X
+  Trash2,
+  Unlock,
+  X,
+  Zap
 } from 'lucide-react';
 import type {
   AiChatMessage,
@@ -467,21 +483,21 @@ export function AiTutorDrawer({
 
   const drawerContent = (
     <div
-      className={`w-full h-full bg-slate-950 border-l border-slate-800 shadow-2xl flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] ${
+      className={`w-full h-full bg-surface border-l border-line shadow-2xl flex flex-col pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)] ${
         isDocked ? 'lg:w-[420px]' : 'max-w-md'
       }`}
       onClick={(e) => e.stopPropagation()}
     >
       {/* Top Bar */}
-      <div className="shrink-0 px-4 py-3 border-b border-slate-800 bg-slate-900/90 space-y-2">
+      <div className="shrink-0 px-4 py-3 border-b border-line-subtle bg-surface space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-sky-500 text-slate-950 font-black flex items-center justify-center text-xs shrink-0">
-              AI
+            <span className="w-7 h-7 rounded-lg bg-subtle border border-line text-axiom flex items-center justify-center shrink-0">
+              <Sparkles className="w-3.5 h-3.5" />
             </span>
             <div className="min-w-0">
-              <h2 className="text-sm font-bold text-slate-100 truncate">{t.aiTutorTitle}</h2>
-              <div className="text-[10px] text-slate-400 truncate">
+              <h2 className="text-sm font-semibold text-ink truncate">{t.aiTutorTitle}</h2>
+              <div className="text-[11px] text-ink-muted truncate">
                 {PROVIDER_DEFAULTS[config.provider].label} · {config.model}
               </div>
             </div>
@@ -489,24 +505,28 @@ export function AiTutorDrawer({
 
           <div className="flex items-center gap-1 shrink-0">
             <button
+              type="button"
               onClick={() => onUpdateConfig({ ...config, socraticMode: !config.socraticMode })}
-              className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition ${
+              className={`px-2 py-1 rounded-lg text-[11px] font-medium border transition inline-flex items-center gap-1 ${
                 config.socraticMode
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
-                  : 'bg-slate-800 text-slate-400 border-slate-700'
+                  ? 'bg-brand/12 text-brand-text border-brand/35 font-semibold'
+                  : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
               }`}
               title={t.aiSocraticTooltip}
             >
-              {config.socraticMode ? `🏛 ${t.aiSocraticOn}` : t.aiSocraticOff}
+              {config.socraticMode && <GraduationCap className="w-3 h-3" />}
+              <span>{config.socraticMode ? t.aiSocraticOn : t.aiSocraticOff}</span>
             </button>
             <button
+              type="button"
               onClick={() => onUpdateConfig({ ...config, docked: !isDocked })}
-              className={`hidden lg:flex w-7 h-7 rounded-lg border text-xs items-center justify-center transition ${
+              className={`hidden lg:flex w-7 h-7 rounded-lg border items-center justify-center transition ${
                 isDocked
-                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
-                  : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+                  ? 'bg-elevated border-line-strong text-ink'
+                  : 'bg-subtle border-line-subtle text-ink-muted hover:text-ink'
               }`}
               title={isDocked ? t.aiUndockBtn : t.aiDockBtn}
+              aria-label={isDocked ? t.aiUndockBtn : t.aiDockBtn}
             >
               {isDocked ? (
                 <PanelRightClose className="w-3.5 h-3.5" />
@@ -515,18 +535,21 @@ export function AiTutorDrawer({
               )}
             </button>
             <button
+              type="button"
               onClick={() => setShowSettings((s) => !s)}
-              className={`w-7 h-7 rounded-lg border text-xs flex items-center justify-center transition ${
+              className={`w-7 h-7 rounded-lg border flex items-center justify-center transition ${
                 showSettings
-                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
-                  : 'bg-slate-800 border-slate-700 text-slate-300 hover:text-white'
+                  ? 'bg-elevated border-line-strong text-ink'
+                  : 'bg-subtle border-line-subtle text-ink-muted hover:text-ink'
               }`}
               title={t.aiSettingsBtn}
+              aria-label={t.aiSettingsBtn}
             >
-              ⚙
+              <Settings className="w-3.5 h-3.5" />
             </button>
             {messages.length > 0 && !showSettings && (
               <button
+                type="button"
                 onClick={() => {
                   handleStopStreaming();
                   setMessages([]);
@@ -535,32 +558,34 @@ export function AiTutorDrawer({
                   clearTutorThread(threadKey);
                   setSavedThreadCount(getSavedTutorThreadCount());
                 }}
-                className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 hover:text-rose-300 text-xs flex items-center justify-center"
+                className="w-7 h-7 rounded-lg bg-subtle border border-line-subtle text-ink-muted hover:text-danger flex items-center justify-center transition"
                 title={t.aiClearChat}
+                aria-label={t.aiClearChat}
               >
-                🗑
+                <Trash2 className="w-3.5 h-3.5" />
               </button>
             )}
             <button
+              type="button"
               onClick={onClose}
-              className="w-7 h-7 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-xs flex items-center justify-center"
+              className="w-7 h-7 rounded-lg bg-subtle border border-line-subtle text-ink-muted hover:text-ink flex items-center justify-center transition"
               aria-label="Close AI Tutor"
             >
-              ✕
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
         {/* Active Context Pill */}
-        <div className="text-[11px] px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800 text-sky-300 truncate">
-          <span className="text-slate-500 mr-1">{t.aiContextLabel}:</span>
-          <span>{activeContextLabel}</span>
+        <div className="text-[11px] px-2.5 py-1 rounded-lg bg-subtle border border-line-subtle text-ink-secondary truncate">
+          <span className="text-ink-muted mr-1">{t.aiContextLabel}:</span>
+          <span className="text-ink font-medium">{activeContextLabel}</span>
         </div>
 
         {/* Flagged Prerequisite Concepts Bar (Locked / Weak from DAG) */}
         {!showSettings && flaggedPrereqs.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <span className="text-[10px] font-semibold text-amber-300/90 shrink-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <span className="text-[10px] font-medium text-ink-muted shrink-0">
               {t.aiPrereqWatchLabel}:
             </span>
             {flaggedPrereqs.slice(0, 4).map((p) => (
@@ -576,14 +601,19 @@ export function AiTutorDrawer({
                     );
                   }
                 }}
-                className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full border transition ${
+                className={`shrink-0 inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition ${
                   p.status === 'locked'
-                    ? 'bg-rose-950/50 border-rose-500/40 text-rose-200 hover:bg-rose-900/50'
-                    : 'bg-amber-950/50 border-amber-500/40 text-amber-200 hover:bg-amber-900/50'
+                    ? 'bg-danger/10 border-danger/30 text-danger hover:bg-danger/15'
+                    : 'bg-brand/10 border-brand/30 text-brand-text hover:bg-brand/15'
                 }`}
                 title={`${p.status === 'locked' ? t.aiPrereqLocked : t.aiPrereqWeak} · ${p.chapterRef}`}
               >
-                {p.status === 'locked' ? '🔒' : '⚠'} {p.title}
+                {p.status === 'locked' ? (
+                  <Lock className="w-2.5 h-2.5" />
+                ) : (
+                  <AlertTriangle className="w-2.5 h-2.5" />
+                )}
+                <span>{p.title}</span>
               </button>
             ))}
           </div>
@@ -593,21 +623,23 @@ export function AiTutorDrawer({
       {/* Settings Panel */}
       {showSettings ? (
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
-          <div className="rounded-xl bg-amber-950/25 border border-amber-500/30 p-3 text-xs text-amber-200/90 leading-relaxed">
-            🔒 {t.aiPrivacyNotice}
+          <div className="rounded-xl bg-subtle border border-line-subtle p-3 text-xs text-ink-secondary leading-relaxed flex items-start gap-2">
+            <Lock className="w-3.5 h-3.5 text-ink-muted shrink-0 mt-0.5" />
+            <span>{t.aiPrivacyNotice}</span>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">{t.aiProviderLabel}</label>
+            <label className="text-xs font-medium text-ink-secondary">{t.aiProviderLabel}</label>
             <div className="grid grid-cols-2 gap-1.5">
               {(['gemini', 'openai', 'anthropic', 'custom'] as AiProvider[]).map((prov) => (
                 <button
                   key={prov}
+                  type="button"
                   onClick={() => handleProviderChange(prov)}
-                  className={`px-2.5 py-2 rounded-xl text-xs font-semibold border transition text-left ${
+                  className={`px-2.5 py-2 rounded-xl text-xs font-medium border transition text-left ${
                     draftConfig.provider === prov
-                      ? 'bg-amber-500/20 text-amber-200 border-amber-400/60'
-                      : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                      ? 'bg-elevated text-ink font-semibold border-line-strong shadow-sm'
+                      : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
                   }`}
                 >
                   {PROVIDER_DEFAULTS[prov].label}
@@ -618,7 +650,7 @@ export function AiTutorDrawer({
 
           {draftConfig.provider === 'custom' && (
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">{t.aiBaseUrlLabel}</label>
+              <label className="text-xs font-medium text-ink-secondary">{t.aiBaseUrlLabel}</label>
               <input
                 type="text"
                 value={draftConfig.customBaseUrl || ''}
@@ -626,14 +658,14 @@ export function AiTutorDrawer({
                   setDraftConfig((prev) => ({ ...prev, customBaseUrl: e.target.value }))
                 }
                 placeholder="http://localhost:11434/v1/chat/completions"
-                className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2 rounded-xl bg-subtle border border-line-subtle text-base sm:text-xs text-ink focus:outline-none focus:border-line-strong"
               />
-              <p className="text-[10px] text-slate-400 leading-relaxed">{t.aiOllamaCorsHint}</p>
+              <p className="text-[11px] text-ink-muted leading-relaxed">{t.aiOllamaCorsHint}</p>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">{t.aiApiKeyLabel}</label>
+            <label className="text-xs font-medium text-ink-secondary">{t.aiApiKeyLabel}</label>
             <div className="flex gap-1.5">
               <input
                 type={showKey ? 'text' : 'password'}
@@ -642,19 +674,21 @@ export function AiTutorDrawer({
                   setDraftConfig((prev) => ({ ...prev, apiKey: e.target.value }))
                 }
                 placeholder={PROVIDER_DEFAULTS[draftConfig.provider].placeholderKey}
-                className="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-amber-400 font-mono"
+                className="flex-1 px-3 py-2 rounded-xl bg-subtle border border-line-subtle text-base sm:text-xs text-ink focus:outline-none focus:border-line-strong font-mono"
               />
               <button
+                type="button"
                 onClick={() => setShowKey((s) => !s)}
-                className="px-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300"
+                aria-label={showKey ? 'Hide API key' : 'Show API key'}
+                className="px-2.5 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink flex items-center justify-center transition"
               >
-                {showKey ? '🙈' : '👁'}
+                {showKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-300">{t.aiModelLabel}</label>
+            <label className="text-xs font-medium text-ink-secondary">{t.aiModelLabel}</label>
             {/* Model Presets */}
             <div className="flex flex-wrap gap-1.5">
               {PROVIDER_DEFAULTS[draftConfig.provider].presets.map((preset) => (
@@ -662,13 +696,18 @@ export function AiTutorDrawer({
                   key={preset.id}
                   type="button"
                   onClick={() => setDraftConfig((prev) => ({ ...prev, model: preset.id }))}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${
+                  className={`px-2 py-1 rounded-lg text-[11px] font-medium border transition inline-flex items-center gap-1 ${
                     draftConfig.model === preset.id
-                      ? 'bg-sky-500/20 border-sky-400/60 text-sky-200'
-                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                      ? 'bg-elevated border-line-strong text-ink font-semibold'
+                      : 'bg-subtle border-line-subtle text-ink-muted hover:text-ink'
                   }`}
                 >
-                  {preset.tier === 'reasoning' ? '🧠' : '⚡'} {preset.label}
+                  {preset.tier === 'reasoning' ? (
+                    <Brain className="w-3 h-3 text-axiom" />
+                  ) : (
+                    <Zap className="w-3 h-3 text-brand" />
+                  )}
+                  <span>{preset.label}</span>
                 </button>
               ))}
             </div>
@@ -676,7 +715,7 @@ export function AiTutorDrawer({
               type="text"
               value={draftConfig.model}
               onChange={(e) => setDraftConfig((prev) => ({ ...prev, model: e.target.value }))}
-              className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 focus:outline-none focus:border-amber-400 font-mono"
+              className="w-full px-3 py-2 rounded-xl bg-subtle border border-line-subtle text-base sm:text-xs text-ink focus:outline-none focus:border-line-strong font-mono"
             />
           </div>
 
@@ -684,10 +723,10 @@ export function AiTutorDrawer({
             <div
               className={`rounded-xl px-3 py-2 text-xs border ${
                 testStatus.kind === 'ok'
-                  ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-300'
+                  ? 'bg-success/10 border-success/35 text-success'
                   : testStatus.kind === 'err'
-                  ? 'bg-rose-950/40 border-rose-500/40 text-rose-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-300'
+                  ? 'bg-danger/10 border-danger/35 text-danger'
+                  : 'bg-subtle border-line-subtle text-ink-secondary'
               }`}
             >
               {testStatus.kind === 'testing' ? t.aiTesting : testStatus.msg}
@@ -696,29 +735,32 @@ export function AiTutorDrawer({
 
           <div className="flex flex-wrap gap-2 pt-2">
             <button
+              type="button"
               onClick={() => {
                 onUpdateConfig(draftConfig);
                 setShowSettings(false);
               }}
-              className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+              className="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition"
             >
               {t.aiSaveBtn}
             </button>
             <button
+              type="button"
               onClick={handleTestConnection}
               disabled={testStatus.kind === 'testing'}
-              className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-semibold transition"
+              className="px-3 py-2 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-ink text-xs font-medium transition"
             >
               {t.aiTestBtn}
             </button>
             {draftConfig.apiKey && (
               <button
+                type="button"
                 onClick={() => {
                   const cleared = { ...draftConfig, apiKey: '' };
                   setDraftConfig(cleared);
                   onUpdateConfig(cleared);
                 }}
-                className="px-3 py-2 rounded-xl bg-rose-950/50 hover:bg-rose-900/50 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
+                className="px-3 py-2 rounded-xl bg-danger/10 hover:bg-danger/15 border border-danger/30 text-danger text-xs font-medium transition"
               >
                 {t.aiClearKeyBtn}
               </button>
@@ -726,9 +768,9 @@ export function AiTutorDrawer({
           </div>
 
           {/* Thread Storage Management */}
-          <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
-            <div className="text-[11px] text-slate-400">
-              {t.aiSavedThreadsLabel}: <span className="font-mono text-slate-200">{savedThreadCount}</span>
+          <div className="pt-3 border-t border-line-subtle flex items-center justify-between gap-2">
+            <div className="text-[11px] text-ink-muted">
+              {t.aiSavedThreadsLabel}: <span className="font-mono text-ink">{savedThreadCount}</span>
             </div>
             <button
               type="button"
@@ -738,7 +780,7 @@ export function AiTutorDrawer({
                 setMessages([]);
                 setSavedThreadCount(0);
               }}
-              className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-rose-950/50 disabled:opacity-40 border border-slate-700 hover:border-rose-500/40 text-[11px] text-slate-300 hover:text-rose-200 transition"
+              className="px-2.5 py-1 rounded-lg bg-subtle hover:bg-danger/10 disabled:opacity-40 border border-line-subtle hover:border-danger/35 text-[11px] text-ink-secondary hover:text-danger transition"
             >
               {t.aiClearAllChatsBtn}
             </button>
@@ -747,24 +789,26 @@ export function AiTutorDrawer({
       ) : (
         <>
           {/* Chat Messages */}
-          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-3 bg-canvas/40">
             {messages.length === 0 && (
-              <div className="space-y-3 py-4">
-                <div className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 text-xs text-slate-300 leading-relaxed">
+              <div className="space-y-3 py-3">
+                <div className="rounded-xl bg-subtle/80 border border-line-subtle p-3.5 text-xs text-ink-secondary leading-relaxed">
                   {t.aiWelcomeMsg}
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-[10px] uppercase tracking-wider font-bold text-slate-500">
+                  <div className="text-[11px] font-medium text-ink-muted">
                     {t.aiQuickPromptsLabel}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {quickChips.map((chip, idx) => (
                       <button
                         key={idx}
+                        type="button"
                         onClick={() => void handleSendText(chip)}
-                        className="text-left text-xs px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-sky-300 transition"
+                        className="text-left text-xs px-2.5 py-1.5 rounded-xl bg-surface hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink transition inline-flex items-center gap-1.5"
                       >
-                        ✦ {chip}
+                        <Sparkles className="w-3 h-3 text-axiom shrink-0" />
+                        <span>{chip}</span>
                       </button>
                     ))}
                   </div>
@@ -773,10 +817,10 @@ export function AiTutorDrawer({
             )}
 
             {isOldSession && messages.length > 0 && (
-              <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                <div className="flex-1 h-px bg-slate-800" />
+              <div className="flex items-center gap-2 text-[10px] text-ink-muted">
+                <div className="flex-1 h-px bg-line-subtle" />
                 <span>{t.aiPrevSessionLabel}</span>
-                <div className="flex-1 h-px bg-slate-800" />
+                <div className="flex-1 h-px bg-line-subtle" />
               </div>
             )}
 
@@ -790,19 +834,20 @@ export function AiTutorDrawer({
                   <div
                     className={`group relative max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
                       m.role === 'user'
-                        ? 'bg-sky-600/30 border border-sky-500/45 text-slate-100'
-                        : 'bg-slate-900 border border-slate-800 text-slate-200'
+                        ? 'bg-elevated border border-line text-ink'
+                        : 'bg-surface border border-line-subtle text-ink'
                     }`}
                   >
                     {m.imageDataUrl ? (
                       <img
                         src={m.imageDataUrl}
                         alt="Attached work"
-                        className="mb-2 max-h-40 rounded-lg border border-slate-700/80 object-contain bg-slate-950"
+                        className="mb-2 max-h-40 rounded-lg border border-line-subtle object-contain bg-canvas"
                       />
                     ) : m.hadImage ? (
-                      <div className="mb-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-950/70 border border-slate-700 text-[10px] text-slate-400">
-                        🖼 {t.aiImageAttachedBadge}
+                      <div className="mb-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-subtle border border-line-subtle text-[10px] text-ink-muted">
+                        <ImagePlus className="w-3 h-3" />
+                        <span>{t.aiImageAttachedBadge}</span>
                       </div>
                     ) : null}
 
@@ -810,11 +855,14 @@ export function AiTutorDrawer({
                       <div className="break-words">
                         <MathText content={m.content} rich cache={!isStreamingThis} />
                         {isStreamingThis && (
-                          <span className="inline-block w-1.5 h-3.5 ml-1 bg-amber-400 align-middle animate-pulse" />
+                          <span className="inline-block w-1.5 h-3.5 ml-1 bg-brand align-middle animate-pulse" />
                         )}
                       </div>
                     ) : isStreamingThis ? (
-                      <span className="text-xs text-amber-300 animate-pulse">✦ {t.aiThinking}</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted animate-pulse">
+                        <Sparkles className="w-3 h-3 text-axiom" />
+                        <span>{t.aiThinking}</span>
+                      </span>
                     ) : null}
 
                     {m.role === 'assistant' && !isStreamingThis && m.content && (
@@ -822,13 +870,13 @@ export function AiTutorDrawer({
                         <button
                           type="button"
                           onClick={() => void handleCopyMessage(m.id, m.content)}
-                          className="inline-flex items-center gap-1 text-[10px] text-slate-500 hover:text-slate-200 transition"
+                          className="inline-flex items-center gap-1 text-[10px] text-ink-muted hover:text-ink transition"
                           title={t.aiCopyBtn}
                         >
                           {copiedMsgId === m.id ? (
                             <>
-                              <Check className="w-3 h-3 text-emerald-400" />
-                              <span className="text-emerald-400">{t.aiCopiedBtn}</span>
+                              <Check className="w-3 h-3 text-success" />
+                              <span className="text-success">{t.aiCopiedBtn}</span>
                             </>
                           ) : (
                             <>
@@ -850,37 +898,44 @@ export function AiTutorDrawer({
                 <button
                   type="button"
                   onClick={() => void handleSendText(t.aiNudgeHintPrompt)}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-amber-950/40 hover:bg-amber-900/50 border border-amber-500/35 text-amber-200 transition"
+                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-surface hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink transition"
                 >
-                  💡 {t.aiNudgeHintLabel}
+                  <Lightbulb className="w-3 h-3 text-brand" />
+                  <span>{t.aiNudgeHintLabel}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleSendText(t.aiNudgeTheoremPrompt)}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-sky-950/40 hover:bg-sky-900/50 border border-sky-500/35 text-sky-200 transition"
+                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-surface hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink transition"
                 >
-                  🧭 {t.aiNudgeTheoremLabel}
+                  <Compass className="w-3 h-3 text-axiom" />
+                  <span>{t.aiNudgeTheoremLabel}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleSendText(t.aiNudgePrereqPrompt)}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-violet-950/40 hover:bg-violet-900/50 border border-violet-500/35 text-violet-200 transition"
+                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-surface hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink transition"
                 >
-                  🔗 {t.aiNudgePrereqLabel}
+                  <Link2 className="w-3 h-3 text-auxiliary" />
+                  <span>{t.aiNudgePrereqLabel}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleSendText(t.aiNudgeStepPrompt)}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 transition"
+                  className="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-surface hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink transition"
                 >
-                  🔓 {t.aiNudgeStepLabel}
+                  <Unlock className="w-3 h-3 text-ink-muted" />
+                  <span>{t.aiNudgeStepLabel}</span>
                 </button>
               </div>
             )}
 
             {errorMsg && (
-              <div className="rounded-xl bg-rose-950/50 border border-rose-500/50 p-3 text-xs text-rose-200 space-y-2">
-                <div>✕ {errorMsg}</div>
+              <div className="rounded-xl bg-danger/10 border border-danger/35 p-3 text-xs text-danger space-y-2">
+                <div className="flex items-start gap-1.5">
+                  <X className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>{errorMsg}</span>
+                </div>
                 {lastFailedAttempt && (
                   <button
                     type="button"
@@ -890,7 +945,7 @@ export function AiTutorDrawer({
                         lastFailedAttempt.imageDataUrl || null
                       )
                     }
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-900/60 hover:bg-rose-800/70 border border-rose-400/40 text-rose-100 text-[11px] font-semibold transition"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-danger/35 text-danger text-[11px] font-medium transition"
                   >
                     <RotateCcw className="w-3 h-3" />
                     <span>{t.aiRetryBtn}</span>
@@ -903,19 +958,20 @@ export function AiTutorDrawer({
           {/* Composer */}
           <div
             onPaste={handlePaste}
-            className="shrink-0 p-3 border-t border-slate-800 bg-slate-900/80 space-y-2"
+            className="shrink-0 p-3 border-t border-line-subtle bg-surface space-y-2"
           >
             {attachedImage && (
               <div className="relative inline-block">
                 <img
                   src={attachedImage}
                   alt="Preview"
-                  className="max-h-20 rounded-lg border border-sky-500/50 bg-slate-950"
+                  className="max-h-20 rounded-lg border border-line bg-canvas"
                 />
                 <button
                   type="button"
                   onClick={() => setAttachedImage(null)}
-                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-slate-900 border border-slate-600 text-slate-200 hover:text-rose-300 flex items-center justify-center"
+                  aria-label={t.close}
+                  className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-surface border border-line text-ink-secondary hover:text-danger flex items-center justify-center"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -929,7 +985,7 @@ export function AiTutorDrawer({
                     key={c.label}
                     type="button"
                     onClick={() => insertLatexSnippet(c.snippet)}
-                    className="px-2 py-0.5 rounded-md bg-slate-950 hover:bg-slate-800 border border-slate-700 text-[11px] font-mono text-amber-200 transition"
+                    className="px-2 py-0.5 rounded-md bg-subtle hover:bg-elevated border border-line-subtle text-[11px] font-mono text-ink transition"
                   >
                     {c.label}
                   </button>
@@ -953,22 +1009,24 @@ export function AiTutorDrawer({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-7 h-7 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-sky-300 flex items-center justify-center transition"
+                  className="w-7 h-7 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-ink-muted hover:text-ink flex items-center justify-center transition"
                   title={t.aiAttachImageBtn}
+                  aria-label={t.aiAttachImageBtn}
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowLatexBar((s) => !s)}
-                  className={`w-7 h-7 rounded-lg border text-[10px] font-mono font-bold flex items-center justify-center transition ${
+                  className={`w-7 h-7 rounded-lg border flex items-center justify-center transition ${
                     showLatexBar
-                      ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                      : 'bg-slate-950 hover:bg-slate-800 border-slate-700 text-slate-400 hover:text-amber-300'
+                      ? 'bg-elevated border-line-strong text-ink'
+                      : 'bg-subtle hover:bg-elevated border-line-subtle text-ink-muted hover:text-ink'
                   }`}
                   title="LaTeX"
+                  aria-label="LaTeX"
                 >
-                  ∑
+                  <Sigma className="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -985,18 +1043,18 @@ export function AiTutorDrawer({
                 }}
                 placeholder={t.aiInputPlaceholder}
                 aria-label={t.aiInputPlaceholder}
-                className="flex-1 resize-none rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                className="flex-1 resize-none rounded-xl bg-subtle border border-line-subtle px-3 py-2 text-base sm:text-sm text-ink placeholder-slate-400 focus:outline-none focus:border-line-strong"
               />
 
               {isSending ? (
                 <button
                   type="button"
                   onClick={handleStopStreaming}
-                  className="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition flex items-center gap-1"
+                  className="w-9 h-9 rounded-xl bg-rose-600 hover:bg-rose-500 text-white transition flex items-center justify-center shrink-0"
                   title={t.aiStopBtn}
                   aria-label={t.aiStopBtn}
                 >
-                  <Square className="w-3 h-3 fill-current" />
+                  <Square className="w-3.5 h-3.5 fill-current" />
                 </button>
               ) : (
                 <button
@@ -1004,9 +1062,9 @@ export function AiTutorDrawer({
                   disabled={!input.trim() && !attachedImage}
                   onClick={() => void handleSendText(input)}
                   aria-label="Send"
-                  className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 text-xs font-black transition"
+                  className="w-9 h-9 rounded-xl bg-brand text-ink-inverse hover:opacity-95 disabled:bg-subtle disabled:text-ink-muted disabled:border disabled:border-line-subtle transition flex items-center justify-center shrink-0"
                 >
-                  →
+                  <ArrowUp className="w-4 h-4" />
                 </button>
               )}
             </div>

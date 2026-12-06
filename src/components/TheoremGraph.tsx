@@ -14,9 +14,12 @@ import {
   Compass,
   FlaskConical,
   GitBranch,
+  Lock,
   Maximize2,
   Search,
+  SlidersHorizontal,
   Sparkles,
+  Star,
   X,
   ZoomIn,
   ZoomOut
@@ -156,6 +159,22 @@ export function TheoremGraph({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [showFilters, setShowFilters] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!showFilters) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        setShowFilters(false);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [showFilters]);
+
+  const activeGraphFilterCount =
+    (statusFilter !== 'ALL' ? 1 : 0) + (stageFilter !== 'ALL' ? 1 : 0);
 
   const [zoom, setZoom] = useState<number>(0.72);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 40, y: 30 });
@@ -682,28 +701,30 @@ export function TheoremGraph({
 
   return (
     <div className="space-y-2.5">
-      {/* Top Observatory Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-900/85 border border-slate-800/90 p-2.5">
-        {/* Layout Mode Toggle + Search */}
+      {/* Single Slim Observatory Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 relative">
+        {/* Left: Layout Mode Toggle + Search */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg bg-slate-950 p-0.5 border border-slate-800">
+          <div className="inline-flex rounded-xl bg-subtle p-0.5 border border-line-subtle">
             <button
+              type="button"
               onClick={() => setLayoutMode('constellation')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition ${
                 layoutMode === 'constellation'
-                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/45'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-elevated text-ink font-semibold border border-line shadow-sm'
+                  : 'border border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{t.constellationMode}</span>
             </button>
             <button
+              type="button"
               onClick={() => setLayoutMode('flow')}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition ${
                 layoutMode === 'flow'
-                  ? 'bg-amber-500/20 text-amber-300 border border-amber-400/45'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-elevated text-ink font-semibold border border-line shadow-sm'
+                  : 'border border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               <GitBranch className="w-3.5 h-3.5" />
@@ -713,34 +734,37 @@ export function TheoremGraph({
 
           {/* Search & Fly-To */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-ink-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.constellationSearchPlaceholder}
-              className="w-44 sm:w-52 pl-8 pr-6 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/70"
+              className="w-44 sm:w-56 pl-8 pr-6 py-1.5 rounded-xl bg-surface border border-line-subtle text-base sm:text-xs text-ink placeholder-slate-400 focus:outline-none focus:border-line-strong"
             />
             {searchQuery && (
               <button
+                type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-200"
+                aria-label={t.close}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
               >
                 <X className="w-3 h-3" />
               </button>
             )}
             {searchMatches.length > 0 && (
-              <div className="absolute left-0 top-8 z-30 w-64 rounded-xl bg-slate-900/95 border border-slate-700 shadow-2xl p-1 space-y-0.5 backdrop-blur-md">
+              <div className="absolute left-0 top-9 z-30 w-64 rounded-xl bg-surface border border-line shadow-xl p-1 space-y-0.5">
                 {searchMatches.map((m) => (
                   <button
                     key={m.id}
+                    type="button"
                     onClick={() => flyToNode(m.id)}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-800 flex items-center justify-between gap-2 text-xs transition"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-subtle flex items-center justify-between gap-2 text-xs transition"
                   >
-                    <span className="truncate text-slate-200 font-medium">
+                    <span className="truncate text-ink font-medium">
                       {truncateTitle(getCardText(m.card, locale).title, 28)}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400 shrink-0">
+                    <span className="text-[10px] font-mono text-ink-muted shrink-0">
                       {m.card.chapterRef}
                     </span>
                   </button>
@@ -750,133 +774,243 @@ export function TheoremGraph({
           </div>
         </div>
 
-        {/* Status Filter Pills + Zoom */}
-        <div className="flex flex-wrap items-center gap-1.5">
-          <div className="inline-flex items-center gap-1">
-            {(
-              [
-                { id: 'ALL', label: t.constellationAll },
-                { id: 'craftable', label: `✦ ${t.graphCraftable}`, count: craftableCount },
-                { id: 'mastered', label: `★ ${t.masteryMastered}` },
-                { id: 'locked', label: `🔒 ${t.bossLocked}` }
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                onClick={() => setStatusFilter(f.id)}
-                className={`px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${
-                  statusFilter === f.id
-                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                    : 'bg-slate-950/70 text-slate-400 border-slate-800 hover:text-slate-200'
-                }`}
-              >
-                {f.label}
-                {'count' in f && f.count > 0 ? ` (${f.count})` : ''}
-              </button>
-            ))}
-          </div>
+        {/* Right: Quick Craftable Toggle + Unified Filters Popover */}
+        <div className="flex items-center gap-1.5">
+          {craftableCount > 0 && (
+            <button
+              type="button"
+              aria-pressed={statusFilter === 'craftable'}
+              onClick={() =>
+                setStatusFilter((cur) => (cur === 'craftable' ? 'ALL' : 'craftable'))
+              }
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+                statusFilter === 'craftable'
+                  ? 'bg-brand/15 text-brand-text border-brand/40 font-semibold'
+                  : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-brand" />
+              <span>
+                {t.graphCraftable} ({craftableCount})
+              </span>
+            </button>
+          )}
 
-          <div className="flex items-center gap-1 pl-1 border-l border-slate-800">
-            <button
-              onClick={() => setZoom((z) => Math.max(0.35, +(z - 0.14).toFixed(2)))}
-              className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-700 transition"
-              title="Zoom out"
-            >
-              <ZoomOut className="w-3.5 h-3.5" />
-            </button>
-            <span className="text-[11px] font-mono text-slate-400 w-9 text-center">
-              {Math.round(zoom * 100)}%
-            </span>
-            <button
-              onClick={() => setZoom((z) => Math.min(2.0, +(z + 0.14).toFixed(2)))}
-              className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center border border-slate-700 transition"
-              title="Zoom in"
-            >
-              <ZoomIn className="w-3.5 h-3.5" />
-            </button>
-            <button
-              onClick={() => {
-                setPinnedId(null);
-                resetCamera(layoutMode);
-              }}
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold border border-slate-700 transition"
-            >
-              <Maximize2 className="w-3 h-3" />
-              <span>{t.graphResetView}</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Chapter Filter Rail */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 px-0.5">
-        <button
-          onClick={() => {
-            setStageFilter('ALL');
-            setPinnedId(null);
-          }}
-          className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-            stageFilter === 'ALL'
-              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
-              : 'bg-slate-900/75 text-slate-400 border-slate-800 hover:text-slate-200'
-          }`}
-        >
-          {t.allChapters}
-        </button>
-        {course.chapterStages.map((st, idx) => (
           <button
-            key={st.id}
-            onClick={() => {
-              setStageFilter(st.id);
-              setPinnedId(null);
-            }}
-            className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-              stageFilter === st.id
-                ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                : 'bg-slate-900/75 text-slate-400 border-slate-800 hover:text-slate-200'
+            type="button"
+            aria-expanded={showFilters}
+            aria-haspopup="dialog"
+            onClick={() => setShowFilters((o) => !o)}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+              showFilters || activeGraphFilterCount > 0
+                ? 'bg-elevated text-ink border-line shadow-sm font-semibold'
+                : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
             }`}
           >
-            <span
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: CLUSTER_COLORS[idx % CLUSTER_COLORS.length] }}
-            />
-            <span>{getLocalizedText(st.shortTitle, locale)}</span>
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>{t.filtersBtn || 'Filters'}</span>
+            {activeGraphFilterCount > 0 && (
+              <span className="text-[10px] font-mono font-semibold px-1.5 rounded-full bg-brand/20 text-brand-text">
+                {activeGraphFilterCount}
+              </span>
+            )}
           </button>
-        ))}
-      </div>
+        </div>
 
-      {/* Legend Bar */}
-      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 px-1">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
-          <span>{t.masteryMastered}</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-          <span>{t.graphDiscovered}</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full border border-dashed border-amber-400 bg-amber-500/30" />
-          <span>{t.graphCraftable}</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-slate-700 border border-slate-500" />
-          <span>{t.bossLocked}</span>
-        </span>
-        <span className="ml-auto text-slate-500 hidden md:inline-flex items-center gap-1">
-          <Compass className="w-3 h-3" />
-          {t.constellationDragHint}
-        </span>
+        {/* Consolidated Status & Chapter Filter Popover */}
+        {showFilters && (
+          <>
+            <div
+              className="fixed inset-0 z-30"
+              onClick={() => setShowFilters(false)}
+              aria-hidden="true"
+            />
+            <div
+              role="dialog"
+              aria-label={t.filtersBtn || 'Filters'}
+              className="absolute right-0 top-10 z-40 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl bg-surface border border-line shadow-xl p-4 space-y-3.5 animate-pop"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
+                <span className="text-xs font-semibold text-ink inline-flex items-center gap-1.5">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-ink-muted" />
+                  <span>{t.filtersBtn || 'Filters'}</span>
+                </span>
+                <div className="flex items-center gap-2">
+                  {activeGraphFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter('ALL');
+                        setStageFilter('ALL');
+                        setPinnedId(null);
+                      }}
+                      className="text-[11px] font-medium text-ink-muted hover:text-ink underline"
+                    >
+                      {t.clearFiltersBtn || 'Clear filters'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setShowFilters(false)}
+                    aria-label={t.close}
+                    className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-subtle transition"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-medium text-ink-muted">
+                  {t.filterStatusLabel || 'Status'}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(
+                    [
+                      { id: 'ALL', label: t.constellationAll, Icon: null },
+                      { id: 'craftable', label: t.graphCraftable, Icon: Sparkles, count: craftableCount },
+                      { id: 'mastered', label: t.masteryMastered, Icon: Star },
+                      { id: 'locked', label: t.bossLocked, Icon: Lock }
+                    ] as const
+                  ).map((f) => {
+                    const Icon = f.Icon;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => setStatusFilter(f.id)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 ${
+                          statusFilter === f.id
+                            ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                            : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
+                        }`}
+                      >
+                        {Icon && <Icon className="w-3 h-3" />}
+                        <span>
+                          {f.label}
+                          {'count' in f && f.count > 0 ? ` (${f.count})` : ''}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5 pt-1 border-t border-line-subtle">
+                <div className="text-[11px] font-medium text-ink-muted">
+                  {t.filterChapterLabel || 'Chapter'}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStageFilter('ALL');
+                      setPinnedId(null);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                      stageFilter === 'ALL'
+                        ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                        : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
+                    }`}
+                  >
+                    {t.allChapters}
+                  </button>
+                  {course.chapterStages.map((st, idx) => (
+                    <button
+                      key={st.id}
+                      type="button"
+                      onClick={() => {
+                        setStageFilter(st.id);
+                        setPinnedId(null);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                        stageFilter === st.id
+                          ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                          : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
+                      }`}
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: CLUSTER_COLORS[idx % CLUSTER_COLORS.length] }}
+                      />
+                      <span>{getLocalizedText(st.shortTitle, locale)}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Interactive Celestial SVG Observatory */}
       <div
-        className={`relative rounded-2xl border border-line bg-[var(--graph-bg)] overflow-hidden ${heightClass} select-none shadow-2xl`}
+        className={`relative rounded-2xl border border-line bg-[var(--graph-bg)] overflow-hidden ${heightClass} select-none shadow-sm`}
         style={{
           backgroundImage:
-            'radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.08), transparent 45%), radial-gradient(circle at 75% 75%, rgba(245, 158, 11, 0.07), transparent 45%)'
+            'radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.05), transparent 45%), radial-gradient(circle at 75% 75%, rgba(245, 158, 11, 0.045), transparent 45%)'
         }}
       >
+        {/* Floating Legend Pill (Top-Left inside canvas) */}
+        <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 rounded-xl bg-surface/85 border border-line-subtle backdrop-blur-md text-[11px] text-ink-secondary pointer-events-none">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-amber-400" />
+            <span>{t.masteryMastered}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span>{t.graphDiscovered}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full border border-dashed border-amber-400 bg-amber-500/30" />
+            <span>{t.graphCraftable}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-line-strong" />
+            <span>{t.bossLocked}</span>
+          </span>
+          <span className="hidden xl:inline-flex items-center gap-1 text-ink-muted pl-2 border-l border-line-subtle">
+            <Compass className="w-3 h-3" />
+            <span>{t.constellationDragHint}</span>
+          </span>
+        </div>
+
+        {/* Floating Zoom Controls (Top-Right inside canvas — never collides with Star Inspector) */}
+        <div className="absolute top-3 right-3 z-20 flex items-center gap-1 p-1 rounded-xl bg-surface/85 border border-line-subtle backdrop-blur-md shadow-sm">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.35, +(z - 0.14).toFixed(2)))}
+            className="w-7 h-7 rounded-lg hover:bg-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition"
+            title="Zoom out"
+            aria-label="Zoom out"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <span className="text-[11px] font-mono text-ink-muted w-9 text-center tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(2.0, +(z + 0.14).toFixed(2)))}
+            className="w-7 h-7 rounded-lg hover:bg-elevated text-ink-secondary hover:text-ink flex items-center justify-center transition"
+            title="Zoom in"
+            aria-label="Zoom in"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPinnedId(null);
+              resetCamera(layoutMode);
+            }}
+            className="h-7 px-2 rounded-lg hover:bg-elevated text-ink-secondary hover:text-ink text-[11px] font-medium flex items-center gap-1 border-l border-line-subtle transition"
+            title={t.graphResetView}
+          >
+            <Maximize2 className="w-3 h-3" />
+            <span className="hidden sm:inline">{t.graphResetView}</span>
+          </button>
+        </div>
         {/* Ambient Twinkling Deep-Space Starfield */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
           {BG_STARS.map((st) => (
@@ -1309,30 +1443,31 @@ export function TheoremGraph({
 
         {/* Floating Star Inspector Panel (Bottom-Right) */}
         {pinnedNode && (
-          <div className="animate-pop absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 max-w-sm rounded-2xl bg-slate-900/95 border border-slate-700/90 p-3.5 shadow-2xl backdrop-blur-md text-xs space-y-2.5">
+          <div className="animate-pop absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 max-w-sm rounded-2xl bg-surface/95 border border-line p-3.5 shadow-xl backdrop-blur-md text-xs space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span
-                className={`font-bold px-2 py-0.5 rounded-full text-[11px] border ${
+                className={`font-semibold px-2 py-0.5 rounded-full text-[11px] border ${
                   pinnedNode.status === 'mastered'
-                    ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                    ? 'bg-brand/15 text-brand-text border-brand/35'
                     : pinnedNode.status === 'discovered'
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50'
+                    ? 'bg-success/15 text-success border-success/35'
                     : pinnedNode.status === 'craftable'
-                    ? 'bg-amber-500/15 text-amber-200 border-amber-400/50'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'
+                    ? 'bg-brand/15 text-brand-text border-brand/35'
+                    : 'bg-subtle text-ink-muted border-line-subtle'
                 }`}
               >
                 {pinnedNode.status === 'mastered'
-                  ? `★ ${t.masteryMastered}`
+                  ? t.masteryMastered
                   : pinnedNode.status === 'discovered'
-                  ? `✓ ${t.graphDiscovered}`
+                  ? t.graphDiscovered
                   : pinnedNode.status === 'craftable'
-                  ? `✦ ${t.graphCraftable}`
-                  : `🔒 ${t.bossLocked}`}
+                  ? t.graphCraftable
+                  : t.bossLocked}
               </span>
               <button
+                type="button"
                 onClick={() => setPinnedId(null)}
-                className="text-slate-400 hover:text-white p-0.5 rounded"
+                className="text-ink-muted hover:text-ink p-0.5 rounded"
                 aria-label={t.close}
               >
                 <X className="w-4 h-4" />
@@ -1340,28 +1475,28 @@ export function TheoremGraph({
             </div>
 
             <div>
-              <div className="text-[10px] font-mono text-slate-400">
+              <div className="text-[10px] font-mono text-ink-muted">
                 {pinnedNode.card.chapterRef}
               </div>
-              <div className="text-sm font-bold text-slate-100 leading-snug">
+              <div className="text-sm font-semibold text-ink leading-snug">
                 <MathText content={getCardText(pinnedNode.card, locale).title} />
               </div>
             </div>
 
             {/* Lineage Summary Counters */}
             <div className="flex items-center gap-2 text-[11px]">
-              <span className="px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-400/30 text-amber-300">
-                ↑ {t.constellationUpstream}: <b>{lineage.ancestors.size}</b>
+              <span className="px-2 py-0.5 rounded-md bg-subtle border border-line-subtle text-ink-secondary">
+                ↑ {t.constellationUpstream}: <b className="text-ink">{lineage.ancestors.size}</b>
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-400/30 text-emerald-300">
-                ↓ {t.constellationDownstream}: <b>{lineage.descendants.size}</b>
+              <span className="px-2 py-0.5 rounded-md bg-subtle border border-line-subtle text-ink-secondary">
+                ↓ {t.constellationDownstream}: <b className="text-ink">{lineage.descendants.size}</b>
               </span>
             </div>
 
             {/* Recipe Ingredients */}
             {pinnedRecipe && (
-              <div className="rounded-xl bg-slate-950/80 border border-slate-800 p-2 space-y-1">
-                <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
+              <div className="rounded-xl bg-subtle/80 border border-line-subtle p-2.5 space-y-1.5">
+                <div className="text-[10px] uppercase tracking-wider font-medium text-ink-muted">
                   {t.craftedFrom}
                 </div>
                 <div className="flex flex-wrap items-center gap-1 text-[11px]">
@@ -1370,15 +1505,14 @@ export function TheoremGraph({
                     const c = cardMap[inpId];
                     return (
                       <React.Fragment key={`${inpId}-${idx}`}>
-                        {idx === 1 && <span className="text-amber-400 font-bold">+</span>}
+                        {idx === 1 && <span className="text-ink-muted font-bold">+</span>}
                         <span
                           className={`px-1.5 py-0.5 rounded border ${
                             has
-                              ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
-                              : 'bg-slate-900 border-slate-800 text-slate-500'
+                              ? 'bg-success/12 border-success/35 text-success'
+                              : 'bg-surface border-line-subtle text-ink-muted'
                           }`}
                         >
-                          {has ? '✓ ' : '🔒 '}
                           {c ? truncateTitle(getCardText(c, locale).title, 22) : inpId}
                         </span>
                       </React.Fragment>
@@ -1392,10 +1526,11 @@ export function TheoremGraph({
             <div className="flex items-center gap-2">
               {pinnedNode.status === 'craftable' && pinnedRecipe && onLoadIntoAtelier && (
                 <button
+                  type="button"
                   onClick={() =>
                     onLoadIntoAtelier(pinnedRecipe.inputs[0], pinnedRecipe.inputs[1])
                   }
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 font-bold transition shadow-md shadow-amber-500/20"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-brand text-ink-inverse font-semibold hover:opacity-95 transition"
                 >
                   <FlaskConical className="w-3.5 h-3.5" />
                   <span>{t.constellationLoadAtelier}</span>
@@ -1403,6 +1538,7 @@ export function TheoremGraph({
               )}
               {(pinnedNode.status === 'discovered' || pinnedNode.status === 'mastered') && (
                 <button
+                  type="button"
                   onClick={() => onInspectCard(pinnedNode.id)}
                   className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition"
                 >
@@ -1410,8 +1546,9 @@ export function TheoremGraph({
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => onPracticeStage(pinnedNode.stageId)}
-                className="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 font-semibold border border-slate-700 transition"
+                className="py-1.5 px-3 rounded-lg bg-subtle hover:bg-elevated text-ink-secondary hover:text-ink font-medium border border-line-subtle transition"
               >
                 {t.practiceChapterBtn} →
               </button>

@@ -1,4 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Award,
+  BarChart3,
+  BookOpen,
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  EyeOff,
+  Layers,
+  LayoutList,
+  Lightbulb,
+  Lock,
+  Play,
+  RotateCcw,
+  Search,
+  ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
+  Square,
+  Timer,
+  X
+} from 'lucide-react';
 import type {
   AiTutorConfig,
   AiTutorContext,
@@ -80,14 +104,14 @@ export interface ExerciseLabProps {
   onAskAiCard?: (card: MathCard, prompt: string) => void;
 }
 
-function getDifficultyStyle(diff: ExerciseDifficulty) {
+function getDifficultyDot(diff: ExerciseDifficulty) {
   switch (diff) {
     case 'warmup':
-      return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+      return 'bg-emerald-400';
     case 'standard':
-      return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+      return 'bg-amber-400';
     case 'exam':
-      return 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+      return 'bg-rose-400';
   }
 }
 
@@ -100,7 +124,7 @@ function getDifficultyLabel(diff: ExerciseDifficulty, t: Record<string, string>)
 function getKindLabel(kind: ExerciseKind, t: Record<string, string>) {
   if (kind === 'true_false') return t.kindTrueFalse;
   if (kind === 'multiple_choice') return t.kindMultipleChoice;
-  if (kind === 'guided_proof') return `🪜 ${t.kindGuidedProof}`;
+  if (kind === 'guided_proof') return t.kindGuidedProof;
   return t.kindSelfCheck;
 }
 
@@ -108,28 +132,33 @@ function getMasteryBadgeMeta(level: MasteryLevel, t: Record<string, string>) {
   switch (level) {
     case 'mastered':
       return {
-        label: `👑 ${t.masteryMastered}`,
-        cls: 'bg-amber-500/20 text-amber-200 border-amber-400/55'
+        label: t.masteryMastered,
+        dot: 'bg-amber-400',
+        cls: 'bg-brand/10 text-brand-text border-brand/30'
       };
     case 'proficient':
       return {
-        label: `★ ${t.masteryProficient}`,
-        cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50'
+        label: t.masteryProficient,
+        dot: 'bg-emerald-400',
+        cls: 'bg-success/10 text-success border-success/30'
       };
     case 'familiar':
       return {
-        label: `● ${t.masteryFamiliar}`,
-        cls: 'bg-sky-500/20 text-sky-200 border-sky-400/45'
+        label: t.masteryFamiliar,
+        dot: 'bg-sky-400',
+        cls: 'bg-axiom/10 text-axiom border-axiom/30'
       };
     case 'attempted':
       return {
-        label: `↻ ${t.masteryAttempted}`,
-        cls: 'bg-rose-500/20 text-rose-200 border-rose-400/45'
+        label: t.masteryAttempted,
+        dot: 'bg-rose-400',
+        cls: 'bg-danger/10 text-danger border-danger/30'
       };
     default:
       return {
         label: t.masteryNotStarted,
-        cls: 'bg-slate-800 text-slate-400 border-slate-700'
+        dot: 'bg-line-strong',
+        cls: 'bg-subtle text-ink-muted border-line-subtle'
       };
   }
 }
@@ -253,62 +282,68 @@ function PracticeCard({
 
   return (
     <div
-      className={`rounded-2xl border p-4 sm:p-5 transition-all duration-200 ${
+      className={`rounded-2xl border p-4 sm:p-5 transition-colors duration-200 ${
         isAnswered
           ? isCorrect
-            ? 'animate-pop bg-slate-900/95 border-emerald-400/65 shadow-lg shadow-emerald-500/10'
-            : 'animate-shake bg-slate-900/95 border-rose-500/60 shadow-lg shadow-rose-500/10'
+            ? 'animate-pop bg-surface border-success/55'
+            : 'animate-shake bg-surface border-danger/55'
           : masteryLevel === 'mastered'
-          ? 'bg-slate-900/90 border-amber-400/45'
+          ? 'bg-surface border-brand/35'
           : isSolved
-          ? 'bg-slate-900/90 border-emerald-500/40'
-          : 'bg-slate-900/85 border-slate-800 hover:border-slate-700'
+          ? 'bg-surface border-success/30'
+          : 'bg-surface border-line-subtle hover:border-line'
       }`}
     >
-      {/* Header Row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span
-            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getDifficultyStyle(
-              exercise.difficulty
-            )}`}
-          >
-            {getDifficultyLabel(exercise.difficulty, t)}
+      {/* Calm Typographic Metadata Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
+          <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
+            <span className={`w-1.5 h-1.5 rounded-full ${getDifficultyDot(exercise.difficulty)}`} />
+            <span>{getDifficultyLabel(exercise.difficulty, t)}</span>
           </span>
-          <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
-            {getKindLabel(exercise.kind, t)}
-          </span>
-          <span className="text-[11px] text-slate-400 font-mono">{stageLabel}</span>
+          <span aria-hidden="true">·</span>
+          <span>{getKindLabel(exercise.kind, t)}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono text-[11px]">{stageLabel}</span>
           {exercise.verification && (
-            <button
-              onClick={() => onInspectLean(exercise.verification!)}
-              className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-400/40 transition"
-              title={exercise.verification.theoremName}
-            >
-              ✓ {t.leanVerifiedBadge}
-            </button>
+            <>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => onInspectLean(exercise.verification!)}
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-theorem hover:underline transition"
+                title={exercise.verification.theoremName}
+              >
+                <CheckCircle2 className="w-3 h-3" />
+                <span>{t.leanVerifiedBadge}</span>
+              </button>
+            </>
           )}
         </div>
 
         <div className="flex items-center gap-1.5">
           {due && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/50">
-              ↻ {t.dueShort}
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-danger/12 text-danger border border-danger/30">
+              <RotateCcw className="w-2.5 h-2.5" />
+              <span>{t.dueShort}</span>
             </span>
           )}
-          <span
-            className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${masteryBadge.cls}`}
-          >
-            {masteryBadge.label}
-          </span>
+          {masteryLevel !== 'not_started' && (
+            <span
+              className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${masteryBadge.cls}`}
+            >
+              <span className={`w-1.5 h-1.5 rounded-full ${masteryBadge.dot}`} />
+              <span>{masteryBadge.label}</span>
+            </span>
+          )}
         </div>
       </div>
 
       {/* Title & Prompt */}
-      <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 leading-snug">
+      <h3 className="text-base sm:text-lg font-semibold text-ink mb-2.5 leading-snug">
         <MathText content={getLocalizedText(exercise.title, locale)} />
       </h3>
-      <div className="text-sm sm:text-base text-slate-100 leading-relaxed bg-slate-950/80 border border-slate-700/85 rounded-xl p-4 mb-4">
+      <div className="text-sm sm:text-[15px] text-ink leading-relaxed bg-subtle/80 border border-line-subtle rounded-xl p-4 mb-4">
         <MathText content={getLocalizedText(exercise.prompt, locale)} />
       </div>
 
@@ -333,11 +368,13 @@ function PracticeCard({
             return (
               <button
                 key={String(val)}
+                type="button"
                 disabled={isAnswered}
                 onClick={() => handleBoolChoice(val)}
-                className={cls}
+                className={`${cls} inline-flex items-center justify-center gap-1.5`}
               >
-                {val ? `✓ ${t.trueLabel}` : `✕ ${t.falseLabel}`}
+                {val ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
+                <span>{val ? t.trueLabel : t.falseLabel}</span>
               </button>
             );
           })}
@@ -377,13 +414,14 @@ function PracticeCard({
       {/* Instant feedback for auto-graded items */}
       {isAnswered && (
         <div
-          className={`text-sm font-semibold px-3.5 py-2.5 rounded-lg mb-3 border ${
+          className={`text-sm font-medium px-3.5 py-2.5 rounded-xl mb-3 border inline-flex items-center gap-2 w-full ${
             isCorrect
-              ? 'bg-emerald-950/55 border-emerald-400/50 text-emerald-200'
-              : 'bg-rose-950/55 border-rose-400/50 text-rose-200'
+              ? 'bg-emerald-950/45 border-emerald-400/45 text-emerald-200'
+              : 'bg-rose-950/45 border-rose-400/45 text-rose-200'
           }`}
         >
-          {isCorrect ? `✓ ${t.correctFeedback}` : `✕ ${t.incorrectFeedback}`}
+          {isCorrect ? <Check className="w-4 h-4 shrink-0" /> : <X className="w-4 h-4 shrink-0" />}
+          <span>{isCorrect ? t.correctFeedback : t.incorrectFeedback}</span>
         </div>
       )}
 
@@ -393,10 +431,13 @@ function PracticeCard({
           {exercise.hints.slice(0, revealedHints).map((h, idx) => (
             <div
               key={idx}
-              className="text-sm text-amber-50 bg-amber-950/40 border border-amber-400/40 rounded-lg px-3.5 py-2.5 leading-relaxed"
+              className="text-sm text-ink bg-amber-950/25 border border-brand/30 rounded-xl px-3.5 py-2.5 leading-relaxed flex items-start gap-2"
             >
-              <span className="font-bold text-amber-300 mr-1.5">💡 #{idx + 1}:</span>
-              <MathText content={getLocalizedText(h, locale)} />
+              <Lightbulb className="w-4 h-4 text-brand shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <span className="font-semibold text-brand-text mr-1.5">#{idx + 1}</span>
+                <MathText content={getLocalizedText(h, locale)} />
+              </div>
             </div>
           ))}
         </div>
@@ -443,24 +484,32 @@ function PracticeCard({
       <div className="flex flex-wrap items-center gap-2">
         {revealedHints < exercise.hints.length && (
           <button
+            type="button"
             onClick={() => setRevealedHints((n) => Math.min(n + 1, exercise.hints.length))}
-            className="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-semibold transition"
+            className="px-3 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-brand-text text-xs font-medium transition inline-flex items-center gap-1.5"
           >
-            💡 {revealedHints === 0 ? t.showHint : t.nextHint} ({revealedHints}/
-            {exercise.hints.length})
+            <Lightbulb className="w-3.5 h-3.5" />
+            <span>
+              {revealedHints === 0 ? t.showHint : t.nextHint} ({revealedHints}/
+              {exercise.hints.length})
+            </span>
           </button>
         )}
         <button
+          type="button"
           onClick={() => setShowSolution((s) => !s)}
-          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition"
+          className="px-3 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink text-xs font-medium transition inline-flex items-center gap-1.5"
         >
-          {showSolution ? t.hideSolution : t.showSolution}
+          {showSolution ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          <span>{showSolution ? t.hideSolution : t.showSolution}</span>
         </button>
         <button
+          type="button"
           onClick={() => onAskAiExercise(exercise)}
-          className="ml-auto px-2.5 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-semibold transition"
+          className="ml-auto px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink text-xs font-medium transition inline-flex items-center gap-1.5"
         >
-          ✨ {t.askAiBtn}
+          <Sparkles className="w-3.5 h-3.5 text-axiom" />
+          <span>{t.askAiBtn}</span>
         </button>
       </div>
 
@@ -583,7 +632,38 @@ export function ExerciseLab({
   const [onlyUnsolved, setOnlyUnsolved] = useState<boolean>(false);
   const [onlyDue, setOnlyDue] = useState<boolean>(false);
   const [onlyMistakes, setOnlyMistakes] = useState<boolean>(false);
+  const [practiceSearch, setPracticeSearch] = useState<string>('');
+  const [practiceLayout, setPracticeLayout] = useState<'list' | 'focus'>('list');
+  const [focusIndex, setFocusIndex] = useState<number>(0);
+  const [showFilterPopover, setShowFilterPopover] = useState<boolean>(false);
   const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
+
+  useEffect(() => {
+    if (!showFilterPopover) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopImmediatePropagation();
+        setShowFilterPopover(false);
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [showFilterPopover]);
+
+  const activeFilterCount =
+    (difficultyFilter !== 'ALL' ? 1 : 0) +
+    (kindFilter !== 'ALL' ? 1 : 0) +
+    (onlyDue ? 1 : 0) +
+    (onlyMistakes ? 1 : 0) +
+    (onlyUnsolved ? 1 : 0);
+
+  const clearPracticeFilters = () => {
+    setDifficultyFilter('ALL');
+    setKindFilter('ALL');
+    setOnlyDue(false);
+    setOnlyMistakes(false);
+    setOnlyUnsolved(false);
+  };
 
   // Shared Exam / Mastery Challenge state
   const [examLength, setExamLength] = useState<number>(4);
@@ -608,6 +688,8 @@ export function ExerciseLab({
     setOnlyUnsolved(false);
     setOnlyDue(false);
     setOnlyMistakes(false);
+    setPracticeSearch('');
+    setFocusIndex(0);
     setActiveLeanReceipt(null);
     setExamQuestions([]);
     setExamAnswers({});
@@ -657,6 +739,8 @@ export function ExerciseLab({
     setOnlyDue(Boolean(navSignal.onlyDue));
     setOnlyUnsolved(false);
     setOnlyMistakes(false);
+    setPracticeSearch('');
+    setFocusIndex(0);
     setDifficultyFilter('ALL');
     setKindFilter('ALL');
     if (navSignal.subMode === 'mastery' || navSignal.subMode === 'exam') {
@@ -711,6 +795,7 @@ export function ExerciseLab({
   );
 
   const filteredExercises = useMemo(() => {
+    const q = practiceSearch.trim().toLowerCase();
     return course.exercises.filter((ex) => {
       if (selectedStageId !== 'ALL' && ex.stageId !== selectedStageId) return false;
       if (selectedStageId === 'ALL' && !unlockedStageIds.has(ex.stageId)) return false;
@@ -719,6 +804,13 @@ export function ExerciseLab({
       if (onlyUnsolved && solvedExerciseIds.has(ex.id)) return false;
       if (onlyDue && !isExerciseDue(masteryMap[ex.id])) return false;
       if (onlyMistakes && !isExerciseMistake(masteryMap[ex.id])) return false;
+      if (q) {
+        const title = getLocalizedText(ex.title, locale).toLowerCase();
+        const prompt = getLocalizedText(ex.prompt, locale).toLowerCase();
+        const st = stageById[ex.stageId];
+        const stTitle = st ? getLocalizedText(st.shortTitle, locale).toLowerCase() : '';
+        if (!title.includes(q) && !prompt.includes(q) && !stTitle.includes(q)) return false;
+      }
       return true;
     });
   }, [
@@ -730,9 +822,43 @@ export function ExerciseLab({
     onlyUnsolved,
     onlyDue,
     onlyMistakes,
+    practiceSearch,
+    locale,
+    stageById,
     solvedExerciseIds,
     masteryMap
   ]);
+
+  const clampedFocusIndex = Math.min(
+    focusIndex,
+    Math.max(0, filteredExercises.length - 1)
+  );
+
+  useEffect(() => {
+    setFocusIndex(0);
+  }, [selectedStageId, difficultyFilter, kindFilter, onlyUnsolved, onlyDue, onlyMistakes, practiceSearch]);
+
+  // ArrowLeft / ArrowRight navigation in Focus (1-at-a-time) mode
+  useEffect(() => {
+    if (subMode !== 'practice' || practiceLayout !== 'focus' || filteredExercises.length <= 1) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+      if (e.key === 'ArrowLeft') {
+        setFocusIndex((i) => Math.max(0, i - 1));
+      } else if (e.key === 'ArrowRight') {
+        setFocusIndex((i) => Math.min(filteredExercises.length - 1, i + 1));
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [subMode, practiceLayout, filteredExercises.length]);
 
   const selectedStageLocked =
     selectedStageId !== 'ALL' && !unlockedStageIds.has(selectedStageId);
@@ -872,30 +998,38 @@ export function ExerciseLab({
 
   const renderActiveExamOrChallenge = () => (
     <div className="space-y-4">
-      <div className="sticky top-[var(--nav-height,56px)] z-20 rounded-xl bg-slate-950/95 md:backdrop-blur border border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div className="sticky top-[var(--nav-height,56px)] z-20 rounded-xl bg-surface/95 md:backdrop-blur border border-line px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 text-xs">
-          <span className="font-bold text-amber-300">
-            {examModeKind === 'mastery' ? `👑 ${t.masteryChallengeTab}` : `⏱ ${t.examPrepMode}`}:{' '}
-            {examQuestions.length}
+          <span className="font-semibold text-ink inline-flex items-center gap-1.5">
+            {examModeKind === 'mastery' ? (
+              <Award className="w-3.5 h-3.5 text-brand" />
+            ) : (
+              <Timer className="w-3.5 h-3.5 text-axiom" />
+            )}
+            <span>
+              {examModeKind === 'mastery' ? t.masteryChallengeTab : t.examPrepMode}:{' '}
+              {examQuestions.length}
+            </span>
           </span>
           {examModeKind === 'mock' && examTimerMin > 0 && !examSubmitted && (
             <span
-              className={`font-mono font-bold px-2 py-0.5 rounded-md border ${
+              className={`font-mono font-semibold px-2 py-0.5 rounded-md border inline-flex items-center gap-1 ${
                 secondsLeft < 120
-                  ? 'bg-rose-950/60 border-rose-500/50 text-rose-300'
-                  : 'bg-slate-900 border-slate-700 text-slate-200'
+                  ? 'bg-danger/15 border-danger/45 text-danger'
+                  : 'bg-subtle border-line-subtle text-ink'
               }`}
             >
-              ⏱ {formatTimer(secondsLeft)}
+              <Timer className="w-3 h-3" />
+              <span>{formatTimer(secondsLeft)}</span>
             </span>
           )}
           {examSubmitted && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+              <span className="font-semibold px-2.5 py-0.5 rounded-full bg-success/15 border border-success/35 text-success">
                 {t.examScoreTitle}: {examScore.correct}/{examScore.total} ·{' '}
                 {examScore.weighted.pointsEarned}/{examScore.weighted.pointsMax} {t.examPointsShort}
               </span>
-              <span className="font-mono font-black px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200">
+              <span className="font-mono font-bold px-2.5 py-0.5 rounded-full bg-brand/15 border border-brand/35 text-brand-text">
                 {examScore.weighted.swissGrade.toFixed(2)} / 6.00
               </span>
             </div>
@@ -905,17 +1039,21 @@ export function ExerciseLab({
         <div className="flex items-center gap-2">
           {!examSubmitted ? (
             <button
+              type="button"
               onClick={submitChallengeOrExam}
-              className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition"
+              className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition inline-flex items-center gap-1.5"
             >
-              ✓ {t.submitExam}
+              <Check className="w-3.5 h-3.5" />
+              <span>{t.submitExam}</span>
             </button>
           ) : (
             <button
+              type="button"
               onClick={() => setExamQuestions([])}
-              className="px-3.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition"
+              className="px-3.5 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line text-ink text-xs font-semibold transition inline-flex items-center gap-1.5"
             >
-              ↻ {t.retakeExam}
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{t.retakeExam}</span>
             </button>
           )}
         </div>
@@ -923,9 +1061,10 @@ export function ExerciseLab({
 
       {/* Per-Chapter Weighted Post-Mortem Breakdown */}
       {examSubmitted && examScore.weighted.byStage.length > 0 && (
-        <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3.5 space-y-2 animate-pop">
-          <div className="text-[11px] uppercase tracking-wider font-bold text-amber-300">
-            📊 {t.examPostMortemTitle}
+        <div className="rounded-xl bg-surface border border-line-subtle p-3.5 space-y-2 animate-pop">
+          <div className="text-[11px] uppercase tracking-wider font-semibold text-ink-muted inline-flex items-center gap-1.5">
+            <BarChart3 className="w-3.5 h-3.5 text-brand" />
+            <span>{t.examPostMortemTitle}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {examScore.weighted.byStage.map((row) => {
@@ -971,24 +1110,23 @@ export function ExerciseLab({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-slate-800 text-amber-300">
+                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-subtle border border-line-subtle text-ink">
                   #{idx + 1}
                 </span>
-                <span
-                  className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${getDifficultyStyle(
-                    q.difficulty
-                  )}`}
-                >
-                  {getDifficultyLabel(q.difficulty, t)}
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
+                  <span className={`w-1.5 h-1.5 rounded-full ${getDifficultyDot(q.difficulty)}`} />
+                  <span>{getDifficultyLabel(q.difficulty, t)}</span>
                 </span>
-                <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-800/80 text-amber-300 border border-slate-700">
-                  {getExerciseExamPoints(q.difficulty)} {t.examPointsShort}
+                <span className="text-[11px] font-mono text-ink-muted">
+                  · {getExerciseExamPoints(q.difficulty)} {t.examPointsShort} · {stLabel}
                 </span>
-                <span className="text-[11px] text-slate-400">{stLabel}</span>
               </div>
-              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badge.cls}`}>
-                {badge.label}
-              </span>
+              {lvl !== 'not_started' && (
+                <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${badge.cls}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
+                  <span>{badge.label}</span>
+                </span>
+              )}
             </div>
 
             <h4 className="text-sm sm:text-base font-bold text-slate-100">
@@ -1184,86 +1322,61 @@ export function ExerciseLab({
   );
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-5 space-y-5">
-      {/* Header & Submode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h2 className="font-display text-xl sm:text-2xl font-bold text-slate-100">
-            {t.exercisesTitle}
+    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4">
+      {/* Header & Calm Segmented Submode Switcher */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-ink">
+            {t.exercisesTab}
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-0.5">{t.exercisesSubtitle}</p>
+          <span className="text-xs font-mono text-ink-muted">
+            {solvedExerciseIds.size}/{course.exercises.length} {t.solvedBadge}
+          </span>
         </div>
-        <div className="inline-flex flex-wrap rounded-xl bg-slate-900 p-1 border border-slate-800 self-start gap-0.5">
-          <button
-            onClick={() => {
-              setSubMode('practice');
-              setExamQuestions([]);
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              subMode === 'practice'
-                ? 'bg-sky-600/25 text-sky-200 border border-sky-500/40'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            📚 {t.chapterPracticeMode} ({solvedExerciseIds.size}/{course.exercises.length})
-          </button>
-          <button
-            onClick={() => {
-              setSubMode('flashcards');
-              setExamQuestions([]);
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              subMode === 'flashcards'
-                ? 'bg-indigo-500/25 text-indigo-200 border border-indigo-400/50'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            🃏 {t.flashcardsTab}
-          </button>
-          <button
-            onClick={() => {
-              setSubMode('counterexamples');
-              setExamQuestions([]);
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              subMode === 'counterexamples'
-                ? 'bg-rose-500/25 text-rose-200 border border-rose-400/50'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            ⚡ {t.ceLabTab}
-          </button>
-          <button
-            onClick={() => {
-              setSubMode('mastery');
-              setExamQuestions([]);
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
-              subMode === 'mastery'
-                ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <span>👑 {t.masteryChallengeTab}</span>
-            {dueExercises.length > 0 && (
-              <span className="text-[10px] px-1.5 rounded-full bg-rose-500/30 text-rose-200">
-                {dueExercises.length}
-              </span>
-            )}
-          </button>
-          <button
-            onClick={() => {
-              setSubMode('exam');
-              setExamQuestions([]);
-            }}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-              subMode === 'exam'
-                ? 'bg-emerald-600/25 text-emerald-200 border border-emerald-500/40'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            ⏱ {t.examPrepMode}
-          </button>
+
+        <div className="inline-flex items-center rounded-xl bg-subtle p-1 border border-line-subtle overflow-x-auto no-scrollbar gap-0.5 self-start md:self-auto max-w-full">
+          {(
+            [
+              { id: 'practice', label: t.chapterPracticeMode, icon: BookOpen, badge: null },
+              { id: 'flashcards', label: t.flashcardsTab, icon: Layers, badge: null },
+              { id: 'counterexamples', label: t.ceLabTab, icon: ShieldAlert, badge: null },
+              {
+                id: 'mastery',
+                label: t.masteryChallengeTab,
+                icon: Award,
+                badge:
+                  dueExercises.length > 0 ? (
+                    <span className="text-[10px] px-1.5 py-0.5 leading-none rounded-full bg-danger/15 text-danger font-mono font-semibold">
+                      {dueExercises.length}
+                    </span>
+                  ) : null
+              },
+              { id: 'exam', label: t.examPrepMode, icon: Timer, badge: null }
+            ] as const
+          ).map((mode) => {
+            const active = subMode === mode.id;
+            const Icon = mode.icon;
+            return (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => {
+                  setSubMode(mode.id);
+                  setExamQuestions([]);
+                  setShowFilterPopover(false);
+                }}
+                className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition inline-flex items-center gap-1.5 whitespace-nowrap ${
+                  active
+                    ? 'bg-elevated text-ink font-semibold border border-line shadow-sm'
+                    : 'text-ink-muted hover:text-ink border border-transparent'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{mode.label}</span>
+                {mode.badge}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -1295,14 +1408,16 @@ export function ExerciseLab({
 
       {/* MODE 1: CHAPTER PRACTICE */}
       {subMode === 'practice' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap gap-1.5">
+        <div className="space-y-3.5">
+          {/* Chapter Rail */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
             <button
+              type="button"
               onClick={() => setSelectedStageId('ALL')}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
+              className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
                 selectedStageId === 'ALL'
-                  ? 'bg-sky-600/25 text-sky-200 border-sky-500/45'
-                  : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200'
+                  ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                  : 'bg-surface text-ink-muted border-line-subtle hover:text-ink'
               }`}
             >
               {t.allUnlockedChapters} ({unlockedExercises.length})
@@ -1314,116 +1429,412 @@ export function ExerciseLab({
               return (
                 <button
                   key={st.id}
+                  type="button"
                   onClick={() => setSelectedStageId(st.id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium border transition flex items-center gap-1.5 ${
+                  className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 ${
                     active
-                      ? 'bg-sky-600/25 text-sky-200 border-sky-500/45'
+                      ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
                       : unlocked
-                      ? 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-700'
-                      : 'bg-slate-950/60 text-slate-500 border-slate-800/70'
+                      ? 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
+                      : 'bg-subtle/60 text-ink-muted/70 border-line-subtle'
                   }`}
                 >
-                  <span>{unlocked ? '✓' : '🔒'}</span>
+                  {!unlocked && <Lock className="w-3 h-3 opacity-70" />}
                   <span>{getLocalizedText(st.shortTitle, locale)}</span>
-                  <span className="text-[10px] opacity-75">({count})</span>
+                  <span className="text-[11px] font-mono text-ink-muted">{count}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="bg-slate-900/70 border border-slate-800 rounded-xl p-2.5 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
-                {(['ALL', 'warmup', 'standard', 'exam'] as const).map((diff) => {
-                  const active = difficultyFilter === diff;
-                  return (
-                    <button
-                      key={diff}
-                      onClick={() => setDifficultyFilter(diff)}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-                        active
-                          ? 'bg-amber-500/20 text-amber-200 border-amber-400/45'
-                          : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-slate-200'
-                      }`}
-                    >
-                      {diff === 'ALL' ? t.diffAll : getDifficultyLabel(diff, t)}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="flex flex-wrap items-center gap-3 px-2">
-                <label className="inline-flex items-center gap-1.5 text-xs text-rose-300 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={onlyDue}
-                    onChange={(e) => setOnlyDue(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-800 text-rose-500"
-                  />
-                  ↻ {t.onlyDueFilter} ({dueExercises.length})
-                </label>
-                <label className="inline-flex items-center gap-1.5 text-xs text-amber-300 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={onlyMistakes}
-                    onChange={(e) => setOnlyMistakes(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-800 text-amber-500"
-                  />
-                  ⚠ {t.onlyMistakesFilter} ({mistakeExercises.length})
-                </label>
-                <label className="inline-flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={onlyUnsolved}
-                    onChange={(e) => setOnlyUnsolved(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-800 text-emerald-500"
-                  />
-                  {t.onlyUnsolved}
-                </label>
-              </div>
+          {/* Search + List/Focus Switch + Filter Popover Row */}
+          <div className="flex flex-wrap items-center gap-2 relative">
+            <div className="relative flex-1 min-w-[180px]">
+              <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={practiceSearch}
+                onChange={(e) => setPracticeSearch(e.target.value)}
+                placeholder={t.exerciseSearchPlaceholder || t.searchPlaceholder}
+                aria-label={t.exerciseSearchPlaceholder || t.searchPlaceholder}
+                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-surface border border-line-subtle text-base sm:text-xs text-ink placeholder-slate-400 focus:outline-none focus:border-line-strong"
+              />
+              {practiceSearch && (
+                <button
+                  type="button"
+                  onClick={() => setPracticeSearch('')}
+                  aria-label={t.close}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            {/* Exercise Kind Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-slate-800/80">
-              {(
-                [
-                  { id: 'ALL', label: t.kindFilterAll },
-                  { id: 'guided_proof', label: `🪜 ${t.kindGuidedProof}` },
-                  { id: 'true_false', label: t.kindTrueFalse },
-                  { id: 'multiple_choice', label: t.kindMultipleChoice },
-                  { id: 'self_check', label: t.kindSelfCheck }
-                ] as const
-              ).map((k) => {
-                const active = kindFilter === k.id;
-                return (
-                  <button
-                    key={k.id}
-                    onClick={() => setKindFilter(k.id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
-                      active
-                        ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
-                        : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-slate-200'
-                    }`}
-                  >
-                    {k.label}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-1.5 shrink-0">
+              {/* List vs 1-at-a-time Focus Switch */}
+              <div className="inline-flex rounded-lg bg-subtle p-0.5 border border-line-subtle">
+                <button
+                  type="button"
+                  aria-pressed={practiceLayout === 'list'}
+                  onClick={() => setPracticeLayout('list')}
+                  title={t.practiceViewList || 'List'}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition ${
+                    practiceLayout === 'list'
+                      ? 'bg-elevated text-ink font-semibold shadow-sm'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <LayoutList className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{t.practiceViewList || 'List'}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={practiceLayout === 'focus'}
+                  onClick={() => setPracticeLayout('focus')}
+                  title={t.practiceViewFocus || 'Focus'}
+                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition ${
+                    practiceLayout === 'focus'
+                      ? 'bg-elevated text-ink font-semibold shadow-sm'
+                      : 'text-ink-muted hover:text-ink'
+                  }`}
+                >
+                  <Square className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">{t.practiceViewFocus || 'Focus'}</span>
+                </button>
+              </div>
+
+              {dueExercises.length > 0 && (
+                <button
+                  type="button"
+                  aria-pressed={onlyDue}
+                  onClick={() => setOnlyDue((d) => !d)}
+                  className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                    onlyDue
+                      ? 'bg-danger/15 text-danger border-danger/40'
+                      : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
+                  }`}
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>
+                    {t.dueShort} ({dueExercises.length})
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                aria-expanded={showFilterPopover}
+                aria-haspopup="dialog"
+                onClick={() => setShowFilterPopover((o) => !o)}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                  showFilterPopover || activeFilterCount > 0
+                    ? 'bg-elevated text-ink border-line shadow-sm'
+                    : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{t.filtersBtn || 'Filters'}</span>
+                {activeFilterCount > 0 && (
+                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded-full bg-brand/20 text-brand-text">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
             </div>
+
+            {showFilterPopover && (
+              <>
+                <div
+                  className="fixed inset-0 z-30"
+                  onClick={() => setShowFilterPopover(false)}
+                  aria-hidden="true"
+                />
+                <div
+                  role="dialog"
+                  aria-label={t.filtersBtn || 'Filters'}
+                  className="absolute right-0 top-11 z-40 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl bg-surface border border-line shadow-xl p-4 space-y-3.5 animate-pop"
+                >
+                  <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
+                    <span className="text-xs font-semibold text-ink inline-flex items-center gap-1.5">
+                      <SlidersHorizontal className="w-3.5 h-3.5 text-ink-muted" />
+                      <span>{t.filtersBtn || 'Filters'}</span>
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {activeFilterCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={clearPracticeFilters}
+                          className="text-[11px] font-medium text-ink-muted hover:text-ink underline"
+                        >
+                          {t.clearFiltersBtn || 'Clear filters'}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowFilterPopover(false)}
+                        aria-label={t.close}
+                        className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-subtle transition"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Difficulty */}
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-medium text-ink-muted">
+                      {t.filterDifficultyLabel || 'Difficulty'}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['ALL', 'warmup', 'standard', 'exam'] as const).map((diff) => {
+                        const active = difficultyFilter === diff;
+                        return (
+                          <button
+                            key={diff}
+                            type="button"
+                            onClick={() => setDifficultyFilter(diff)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 ${
+                              active
+                                ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                                : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
+                            }`}
+                          >
+                            {diff !== 'ALL' && (
+                              <span className={`w-1.5 h-1.5 rounded-full ${getDifficultyDot(diff)}`} />
+                            )}
+                            <span>{diff === 'ALL' ? t.diffAll : getDifficultyLabel(diff, t)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Exercise Type */}
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-medium text-ink-muted">
+                      {t.filterTypeLabel || 'Exercise Type'}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(
+                        [
+                          { id: 'ALL', label: t.kindFilterAll },
+                          { id: 'guided_proof', label: t.kindGuidedProof },
+                          { id: 'true_false', label: t.kindTrueFalse },
+                          { id: 'multiple_choice', label: t.kindMultipleChoice },
+                          { id: 'self_check', label: t.kindSelfCheck }
+                        ] as const
+                      ).map((k) => {
+                        const active = kindFilter === k.id;
+                        return (
+                          <button
+                            key={k.id}
+                            type="button"
+                            onClick={() => setKindFilter(k.id)}
+                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                              active
+                                ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                                : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
+                            }`}
+                          >
+                            {k.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Status Checkboxes */}
+                  <div className="space-y-1.5 pt-1 border-t border-line-subtle">
+                    <div className="text-[11px] font-medium text-ink-muted">
+                      {t.filterStatusLabel || 'Status'}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      <button
+                        type="button"
+                        aria-pressed={onlyDue}
+                        onClick={() => setOnlyDue((v) => !v)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                          onlyDue
+                            ? 'bg-danger/15 text-danger border-danger/40'
+                            : 'bg-subtle text-ink-secondary border-line-subtle hover:text-ink'
+                        }`}
+                      >
+                        {t.onlyDueFilter} ({dueExercises.length})
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={onlyMistakes}
+                        onClick={() => setOnlyMistakes((v) => !v)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                          onlyMistakes
+                            ? 'bg-brand/15 text-brand-text border-brand/40'
+                            : 'bg-subtle text-ink-secondary border-line-subtle hover:text-ink'
+                        }`}
+                      >
+                        {t.onlyMistakesFilter} ({mistakeExercises.length})
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={onlyUnsolved}
+                        onClick={() => setOnlyUnsolved((v) => !v)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                          onlyUnsolved
+                            ? 'bg-elevated text-ink font-semibold border-line'
+                            : 'bg-subtle text-ink-secondary border-line-subtle hover:text-ink'
+                        }`}
+                      >
+                        {t.onlyUnsolved}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
+          {/* Active Filter Chips (only shown when ≥ 1 filter is active) */}
+          {activeFilterCount > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {difficultyFilter !== 'ALL' && (
+                <button
+                  type="button"
+                  onClick={() => setDifficultyFilter('ALL')}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle border border-line text-ink-secondary hover:text-ink transition"
+                >
+                  <span>{getDifficultyLabel(difficultyFilter, t)}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {kindFilter !== 'ALL' && (
+                <button
+                  type="button"
+                  onClick={() => setKindFilter('ALL')}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle border border-line text-ink-secondary hover:text-ink transition"
+                >
+                  <span>{getKindLabel(kindFilter, t)}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {onlyDue && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyDue(false)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-danger/12 border border-danger/30 text-danger transition"
+                >
+                  <span>{t.onlyDueFilter}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {onlyMistakes && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyMistakes(false)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand/12 border border-brand/30 text-brand-text transition"
+                >
+                  <span>{t.onlyMistakesFilter}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              {onlyUnsolved && (
+                <button
+                  type="button"
+                  onClick={() => setOnlyUnsolved(false)}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle border border-line text-ink-secondary hover:text-ink transition"
+                >
+                  <span>{t.onlyUnsolved}</span>
+                  <X className="w-3 h-3" />
+                </button>
+              )}
+              <span className="text-[11px] font-mono text-ink-muted ml-1">
+                ({filteredExercises.length})
+              </span>
+              <button
+                type="button"
+                onClick={clearPracticeFilters}
+                className="text-[11px] text-ink-muted hover:text-ink underline ml-auto"
+              >
+                {t.clearFiltersBtn || 'Clear filters'}
+              </button>
+            </div>
+          )}
+
           {selectedStageLocked ? (
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-6 text-center space-y-2">
-              <div className="text-2xl">🔒</div>
-              <p className="text-xs sm:text-sm text-amber-200/90 max-w-md mx-auto">
+            <div className="rounded-2xl border border-line-subtle bg-surface p-8 text-center space-y-2.5">
+              <Lock className="w-6 h-6 text-ink-muted mx-auto" />
+              <p className="text-xs sm:text-sm text-ink-secondary max-w-md mx-auto">
                 {t.chapterExerciseLocked}
               </p>
             </div>
           ) : filteredExercises.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-8 text-center text-xs sm:text-sm text-slate-400">
-              {unlockedExercises.length === 0 && course.exercises.length > 0
-                ? t.chapterExerciseLocked
-                : t.noExercisesYet}
+            <div className="rounded-2xl border border-line-subtle bg-surface p-8 text-center space-y-2">
+              <p className="text-xs sm:text-sm text-ink-muted">
+                {unlockedExercises.length === 0 && course.exercises.length > 0
+                  ? t.chapterExerciseLocked
+                  : t.noExercisesYet}
+              </p>
+              {activeFilterCount > 0 && (
+                <button
+                  type="button"
+                  onClick={clearPracticeFilters}
+                  className="text-xs font-medium text-brand-text hover:underline"
+                >
+                  {t.clearFiltersBtn || 'Clear filters'}
+                </button>
+              )}
             </div>
+          ) : practiceLayout === 'focus' ? (
+            (() => {
+              const ex = filteredExercises[clampedFocusIndex];
+              if (!ex) return null;
+              const st = stageById[ex.stageId];
+              const label = st ? getLocalizedText(st.shortTitle, locale) : ex.stageId;
+              return (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-surface border border-line-subtle text-xs">
+                    <button
+                      type="button"
+                      disabled={clampedFocusIndex <= 0}
+                      onClick={() => setFocusIndex((i) => Math.max(0, i - 1))}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated disabled:opacity-40 border border-line-subtle text-ink-secondary hover:text-ink font-medium transition"
+                    >
+                      <ChevronLeft className="w-3.5 h-3.5" />
+                      <span>{t.tourPrevBtn}</span>
+                    </button>
+                    <span className="font-mono text-ink-secondary tabular-nums">
+                      {clampedFocusIndex + 1} / {filteredExercises.length}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={clampedFocusIndex >= filteredExercises.length - 1}
+                      onClick={() =>
+                        setFocusIndex((i) => Math.min(filteredExercises.length - 1, i + 1))
+                      }
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated disabled:opacity-40 border border-line-subtle text-ink-secondary hover:text-ink font-medium transition"
+                    >
+                      <span>{t.tourNextBtn}</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <PracticeCard
+                    key={ex.id}
+                    exercise={ex}
+                    stageLabel={label}
+                    cardMap={cardMap}
+                    isSolved={solvedExerciseIds.has(ex.id)}
+                    masteryRecord={masteryMap[ex.id]}
+                    locale={locale}
+                    t={t}
+                    aiConfig={aiConfig}
+                    aiContext={aiContext}
+                    onRecordAttempt={onRecordAttempt}
+                    onInspectCard={onInspectCard}
+                    onInspectLean={setActiveLeanReceipt}
+                    onAskAiExercise={onAskAiExercise}
+                  />
+                </div>
+              );
+            })()
           ) : (
             <div className="space-y-4">
               {filteredExercises.map((ex) => {
@@ -1457,33 +1868,40 @@ export function ExerciseLab({
       {subMode === 'mastery' && (
         <div className="space-y-4">
           {examQuestions.length === 0 ? (
-            <div className="rounded-2xl border border-amber-500/35 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/25 p-5 sm:p-6 space-y-4">
+            <div className="rounded-2xl border border-line-subtle bg-surface p-5 sm:p-6 space-y-4">
               <div className="space-y-1">
-                <h3 className="text-base sm:text-lg font-bold text-amber-300">
-                  👑 {t.masteryChallengeTitle}
+                <h3 className="text-base sm:text-lg font-semibold text-ink inline-flex items-center gap-2">
+                  <Award className="w-5 h-5 text-brand" />
+                  <span>{t.masteryChallengeTitle}</span>
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
                   {t.masteryChallengeDesc}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3 text-xs text-slate-400">
-                <span className="px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800">
-                  ↻ {t.onlyDueFilter}: <b className="text-rose-300">{dueExercises.length}</b>
+              <div className="flex flex-wrap gap-2 text-xs text-ink-secondary">
+                <span className="px-2.5 py-1 rounded-lg bg-subtle border border-line-subtle inline-flex items-center gap-1.5">
+                  <RotateCcw className="w-3 h-3 text-danger" />
+                  <span>{t.onlyDueFilter}:</span>
+                  <b className="font-mono text-ink">{dueExercises.length}</b>
                 </span>
-                <span className="px-2.5 py-1 rounded-lg bg-slate-950/70 border border-slate-800">
-                  📚 {t.examUnlockedOnly}: <b className="text-emerald-300">{unlockedExercises.length}</b>
+                <span className="px-2.5 py-1 rounded-lg bg-subtle border border-line-subtle inline-flex items-center gap-1.5">
+                  <BookOpen className="w-3 h-3 text-success" />
+                  <span>{t.examUnlockedOnly}:</span>
+                  <b className="font-mono text-ink">{unlockedExercises.length}</b>
                 </span>
               </div>
               {unlockedExercises.length === 0 ? (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs sm:text-sm text-amber-200">
+                <div className="rounded-xl border border-brand/30 bg-brand/10 p-4 text-xs sm:text-sm text-brand-text">
                   {t.examNotEnough}
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={startMasteryChallenge}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition"
+                  className="px-5 py-2.5 rounded-xl bg-brand text-ink-inverse font-semibold text-sm hover:opacity-95 transition inline-flex items-center gap-2"
                 >
-                  👑 {t.startMasteryChallengeBtn}
+                  <Award className="w-4 h-4" />
+                  <span>{t.startMasteryChallengeBtn}</span>
                 </button>
               )}
             </div>
@@ -1497,34 +1915,36 @@ export function ExerciseLab({
       {subMode === 'exam' && (
         <div className="space-y-4">
           {examQuestions.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/85 p-5 sm:p-6 space-y-5">
+            <div className="rounded-2xl border border-line-subtle bg-surface p-5 sm:p-6 space-y-5">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-amber-300">
-                  {t.examSetupTitle}
+                <h3 className="text-base sm:text-lg font-semibold text-ink inline-flex items-center gap-2">
+                  <Timer className="w-5 h-5 text-axiom" />
+                  <span>{t.examSetupTitle}</span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-ink-muted mt-1">
                   {t.examUnlockedOnly}: {unlockedExercises.length} {t.exercisesTab}
                 </p>
               </div>
 
               {unlockedExercises.length === 0 ? (
-                <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs sm:text-sm text-amber-200">
+                <div className="rounded-xl border border-brand/30 bg-brand/10 p-4 text-xs sm:text-sm text-brand-text">
                   {t.examNotEnough}
                 </div>
               ) : (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-1.5">
-                      <div className="text-xs font-semibold text-slate-300">{t.examLengthLabel}</div>
+                      <div className="text-xs font-medium text-ink-secondary">{t.examLengthLabel}</div>
                       <div className="flex gap-1.5">
                         {[4, 6, 10].map((n) => (
                           <button
                             key={n}
+                            type="button"
                             onClick={() => setExamLength(n)}
-                            className={`flex-1 py-2 rounded-lg text-xs font-bold border transition ${
+                            className={`flex-1 py-2 rounded-lg text-xs font-semibold border transition ${
                               examLength === n
-                                ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                                : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-slate-200'
+                                ? 'bg-elevated text-ink border-line shadow-sm'
+                                : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
                             }`}
                           >
                             {n}
@@ -1534,7 +1954,7 @@ export function ExerciseLab({
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="text-xs font-semibold text-slate-300">{t.examMixLabel}</div>
+                      <div className="text-xs font-medium text-ink-secondary">{t.examMixLabel}</div>
                       <div className="flex flex-col gap-1.5">
                         {(
                           [
@@ -1544,11 +1964,12 @@ export function ExerciseLab({
                         ).map(([val, label]) => (
                           <button
                             key={val}
+                            type="button"
                             onClick={() => setExamMix(val)}
-                            className={`py-1.5 px-3 rounded-lg text-xs font-semibold border text-left transition ${
+                            className={`py-1.5 px-3 rounded-lg text-xs font-medium border text-left transition ${
                               examMix === val
-                                ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                                : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-slate-200'
+                                ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                                : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
                             }`}
                           >
                             {label}
@@ -1558,16 +1979,17 @@ export function ExerciseLab({
                     </div>
 
                     <div className="space-y-1.5">
-                      <div className="text-xs font-semibold text-slate-300">{t.examTimerLabel}</div>
+                      <div className="text-xs font-medium text-ink-secondary">{t.examTimerLabel}</div>
                       <div className="grid grid-cols-2 gap-1.5">
                         {[0, 15, 30, 45].map((mins) => (
                           <button
                             key={mins}
+                            type="button"
                             onClick={() => setExamTimerMin(mins)}
-                            className={`py-1.5 rounded-lg text-xs font-semibold border transition ${
+                            className={`py-1.5 rounded-lg text-xs font-medium border transition ${
                               examTimerMin === mins
-                                ? 'bg-amber-500/20 text-amber-200 border-amber-400/50'
-                                : 'bg-slate-950/60 text-slate-400 border-slate-800 hover:text-slate-200'
+                                ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                                : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
                             }`}
                           >
                             {mins === 0 ? t.examTimerOff : `${mins} min`}
@@ -1578,10 +2000,12 @@ export function ExerciseLab({
                   </div>
 
                   <button
+                    type="button"
                     onClick={startMockExam}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/15 hover:brightness-110 transition"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-brand text-ink-inverse font-semibold text-sm hover:opacity-95 transition inline-flex items-center justify-center gap-2"
                   >
-                    ▶ {t.startExam}
+                    <Play className="w-4 h-4" />
+                    <span>{t.startExam}</span>
                   </button>
                 </>
               )}

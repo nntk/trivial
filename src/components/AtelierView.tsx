@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import {
+  BookOpen,
+  Check,
+  Infinity as InfinityIcon,
+  Lightbulb,
+  Lock,
+  Search,
+  Sparkles,
+  Trophy,
+  X
+} from 'lucide-react';
 import type {
   ChapterStage,
   CourseData,
@@ -195,20 +206,22 @@ export function AtelierView({
           className={`animate-pop ${margin} rounded-xl bg-emerald-950/75 border border-emerald-400/65 ${pad} flex items-center justify-between gap-3`}
         >
           <div className="min-w-0 space-y-0.5">
-            <div className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-              ✨ {t.newDiscovery}
+            <div className="text-xs font-bold uppercase tracking-wider text-emerald-300 inline-flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{t.newDiscovery}</span>
             </div>
             <div className="text-sm sm:text-base font-bold text-white truncate">
               <MathText content={getCardText(cardMap[banner.cardId], locale).title} />
             </div>
             {banner.unlockedStage && (
               <div className="text-xs font-semibold text-amber-200">
-                🎉 {t.chapterCleared} → {getLocalizedText(banner.unlockedStage.shortTitle, locale)}
+                {t.chapterCleared} → {getLocalizedText(banner.unlockedStage.shortTitle, locale)}
               </div>
             )}
             {banner.allStagesCleared && (
-              <div className="text-xs font-semibold text-amber-200">
-                🏆 {t.allChaptersCleared}
+              <div className="text-xs font-semibold text-amber-200 inline-flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5" />
+                <span>{t.allChaptersCleared}</span>
               </div>
             )}
           </div>
@@ -233,12 +246,15 @@ export function AtelierView({
       return (
         <div
           key={banner.key}
-          className={`animate-shake ${margin} rounded-xl bg-amber-950/60 border border-amber-400/60 ${pad} text-xs sm:text-sm text-amber-100`}
+          className={`animate-shake ${margin} rounded-xl bg-amber-950/60 border border-amber-400/60 ${pad} text-xs sm:text-sm text-amber-100 flex items-start gap-2`}
         >
-          <span className="font-bold text-amber-300">
-            🔒 {t.chapterLockedRecipeTitle} ({getLocalizedText(banner.stage.shortTitle, locale)}):{' '}
-          </span>
-          <span>{t.chapterLockedRecipeBody}</span>
+          <Lock className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+          <div>
+            <span className="font-bold text-amber-300">
+              {t.chapterLockedRecipeTitle} ({getLocalizedText(banner.stage.shortTitle, locale)}):{' '}
+            </span>
+            <span>{t.chapterLockedRecipeBody}</span>
+          </div>
         </div>
       );
     }
@@ -312,9 +328,10 @@ export function AtelierView({
       return (
         <div
           key={banner.key}
-          className={`animate-pop ${margin} rounded-xl bg-amber-950/55 border border-amber-400/55 ${pad} text-xs sm:text-sm text-amber-100`}
+          className={`animate-pop ${margin} rounded-xl bg-amber-950/55 border border-amber-400/55 ${pad} text-xs sm:text-sm text-amber-100 flex items-start gap-2`}
         >
-          💡 {banner.message}
+          <Lightbulb className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+          <span>{banner.message}</span>
         </div>
       );
     }
@@ -371,16 +388,9 @@ export function AtelierView({
       {/* DESKTOP STICKY SYNTHESIS CHAMBER (hidden on small mobile; mobile uses fixed bottom dock) */}
       <section
         data-tour="atelier-workbench"
-        className="hidden md:block shrink-0 max-h-[38vh] overflow-y-auto px-5 pt-3.5 pb-3.5 border-b border-slate-800/90 bg-slate-950/80 backdrop-blur-md"
+        className="hidden md:block shrink-0 max-h-[34vh] overflow-y-auto px-5 py-2.5 border-b border-line-subtle bg-surface/90 backdrop-blur-md"
       >
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <p className="text-xs sm:text-sm text-slate-300 truncate">
-            <span className="font-semibold text-white">{getLocalizedText(course.title, locale)}</span>
-            <span> — {getLocalizedText(course.subtitle, locale)}</span>
-          </p>
-        </div>
-
-        {/* Slot A + Energy Orb + Slot B */}
+        {/* Slot A + Plus Orb + Slot B */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-3">
           <div
             role="button"
@@ -404,27 +414,27 @@ export function AtelierView({
               const cid = e.dataTransfer.getData('text/plain');
               if (cid && unlockedSet.has(cid)) onPlaceInSlot(cid, 'A');
             }}
-            className={`min-h-[82px] rounded-xl border-2 border-dashed p-3 flex flex-col justify-center cursor-pointer transition ${
+            className={`min-h-[64px] rounded-xl border border-dashed px-3.5 py-2 flex flex-col justify-center cursor-pointer transition ${
               dragOverSlot === 'A'
-                ? 'border-amber-400 bg-amber-500/15 scale-[1.01]'
+                ? 'border-brand bg-brand/10 scale-[1.01]'
                 : slotACard
-                ? 'border-amber-400/80 bg-slate-900/95 shadow-lg shadow-amber-500/10'
-                : 'border-slate-600/90 bg-slate-900/60 hover:border-slate-400'
+                ? 'border-solid border-brand/60 bg-card shadow-sm'
+                : 'border-line-strong/70 bg-subtle/60 hover:border-line-strong'
             }`}
           >
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-300 mb-0.5">
-              <span className="font-bold text-amber-300">{t.slotA}</span>
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-ink-muted mb-0.5">
+              <span className="font-semibold text-brand-text">{t.slotA}</span>
               {slotACard && <span>{t.tapToClear}</span>}
             </div>
             <AnimatePresence mode="wait">
               {slotACard ? (
                 <motion.div
                   key={slotACard.id}
-                  initial={{ opacity: 0, scale: 0.9, y: 6 }}
+                  initial={{ opacity: 0, scale: 0.94, y: 4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
                   transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-                  className="text-sm sm:text-base font-bold text-white leading-snug"
+                  className="text-sm font-semibold text-ink leading-snug"
                 >
                   <MathText content={getCardText(slotACard, locale).title} />
                 </motion.div>
@@ -433,7 +443,7 @@ export function AtelierView({
                   key="empty-a"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="text-xs sm:text-sm text-slate-300/80 italic"
+                  className="text-xs text-ink-muted italic"
                 >
                   {t.tapOrDrop}
                 </motion.div>
@@ -441,34 +451,35 @@ export function AtelierView({
             </AnimatePresence>
           </div>
 
-          <div className="flex flex-col items-center justify-center gap-1 px-1">
+          <div className="flex flex-col items-center justify-center gap-0.5 px-1">
             <motion.span
               animate={
                 synthFx === 'success'
-                  ? { scale: [1, 1.45, 1], rotate: [0, 90, 0] }
+                  ? { scale: [1, 1.35, 1], rotate: [0, 90, 0] }
                   : synthFx === 'fizzle'
                   ? { x: [0, -5, 5, -3, 0] }
                   : slotACard && !slotBCard
-                  ? { scale: [1, 1.12, 1] }
+                  ? { scale: [1, 1.08, 1] }
                   : { scale: 1 }
               }
-              transition={{ duration: 0.35 }}
-              className={`w-9 h-9 rounded-full border font-bold flex items-center justify-center text-lg transition-colors ${
+              transition={{ duration: 0.32 }}
+              className={`w-8 h-8 rounded-full border font-semibold flex items-center justify-center text-base transition-colors ${
                 synthFx === 'success'
-                  ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 shadow-[0_0_20px_rgba(52,211,153,0.7)]'
+                  ? 'bg-success/20 border-success text-success'
                   : synthFx === 'fizzle'
-                  ? 'bg-rose-500/25 border-rose-400 text-rose-200 shadow-[0_0_16px_rgba(244,63,94,0.5)]'
+                  ? 'bg-danger/20 border-danger text-danger'
                   : slotACard
-                  ? 'bg-amber-500/20 border-amber-400/75 text-amber-300 shadow-[0_0_12px_rgba(251,191,36,0.3)]'
-                  : 'bg-slate-900 border-slate-600 text-amber-400'
+                  ? 'bg-brand/15 border-brand/60 text-brand-text'
+                  : 'bg-subtle border-line text-ink-secondary'
               }`}
             >
               +
             </motion.span>
             {(slotA || slotB) && (
               <button
+                type="button"
                 onClick={onClearBothSlots}
-                className="text-xs text-slate-300 hover:text-white underline"
+                className="text-[11px] text-ink-muted hover:text-ink underline"
               >
                 {t.clearSlots}
               </button>
@@ -497,29 +508,29 @@ export function AtelierView({
               const cid = e.dataTransfer.getData('text/plain');
               if (cid && unlockedSet.has(cid)) onPlaceInSlot(cid, 'B');
             }}
-            className={`min-h-[82px] rounded-xl border-2 border-dashed p-3 flex flex-col justify-center cursor-pointer transition ${
+            className={`min-h-[64px] rounded-xl border border-dashed px-3.5 py-2 flex flex-col justify-center cursor-pointer transition ${
               dragOverSlot === 'B'
-                ? 'border-emerald-400 bg-emerald-500/15 scale-[1.01]'
+                ? 'border-success bg-success/10 scale-[1.01]'
                 : slotBCard
-                ? 'border-emerald-400/80 bg-slate-900/95 shadow-lg shadow-emerald-500/10'
+                ? 'border-solid border-success/60 bg-card shadow-sm'
                 : slotACard
-                ? 'slot-invite bg-slate-900/70 hover:border-emerald-400'
-                : 'border-slate-600/90 bg-slate-900/60 hover:border-slate-400'
+                ? 'slot-invite bg-subtle/75 hover:border-success'
+                : 'border-line-strong/70 bg-subtle/60 hover:border-line-strong'
             }`}
           >
-            <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-slate-300 mb-0.5">
-              <span className="font-bold text-emerald-300">{t.slotB}</span>
+            <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-ink-muted mb-0.5">
+              <span className="font-semibold text-theorem">{t.slotB}</span>
               {slotBCard && <span>{t.tapToClear}</span>}
             </div>
             <AnimatePresence mode="wait">
               {slotBCard ? (
                 <motion.div
                   key={slotBCard.id}
-                  initial={{ opacity: 0, scale: 0.9, y: 6 }}
+                  initial={{ opacity: 0, scale: 0.94, y: 4 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
+                  exit={{ opacity: 0, scale: 0.94 }}
                   transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-                  className="text-sm sm:text-base font-bold text-white leading-snug"
+                  className="text-sm font-semibold text-ink leading-snug"
                 >
                   <MathText content={getCardText(slotBCard, locale).title} />
                 </motion.div>
@@ -528,7 +539,7 @@ export function AtelierView({
                   key="empty-b"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="text-xs sm:text-sm text-slate-300/80 italic"
+                  className="text-xs text-ink-muted italic"
                 >
                   {t.tapOrDrop}
                 </motion.div>
@@ -541,167 +552,157 @@ export function AtelierView({
       </section>
 
       {/* SCROLLABLE GRIMOIRE / CARD DECK */}
-      <section className="flex-1 md:overflow-y-auto px-3 sm:px-5 py-3 space-y-4">
-        <div className="space-y-2.5">
-          <div className="flex md:hidden items-center justify-between gap-2 text-xs text-slate-300">
-            <span className="font-semibold text-white truncate">
+      <section className="flex-1 md:overflow-y-auto px-3 sm:px-5 py-3 space-y-3.5">
+        <div className="space-y-2">
+          <div className="flex md:hidden items-center justify-between gap-2 text-xs text-ink-muted">
+            <span className="font-semibold text-ink truncate">
               {getLocalizedText(course.title, locale)}
             </span>
-            <span className="font-mono font-bold text-emerald-300 shrink-0">
+            <span className="font-mono font-semibold text-success shrink-0">
               {unlockedCollectible}/{totalCollectible}
             </span>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
+          {/* Unified Search + Category + Mode Row */}
+          <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px]">
               <input
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900/95 border border-slate-700 text-base sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+                className="w-full pl-9 pr-7 py-1.5 rounded-xl bg-surface border border-line-subtle text-base sm:text-xs text-ink placeholder-slate-400 focus:outline-none focus:border-line-strong"
               />
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">
-                ⌕
-              </span>
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted pointer-events-none" />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label={t.close}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
 
-            <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
               {(
                 [
                   { id: 'ALL', label: t.allCategories },
-                  { id: 'axiom', label: `◆ ${t.catAxiom}` },
-                  { id: 'catalyst', label: `✦ ${t.catCatalyst}` },
-                  { id: 'theorem', label: `★ ${t.catTheorem}` }
+                  { id: 'axiom', label: t.catAxiom },
+                  { id: 'catalyst', label: t.catCatalyst },
+                  { id: 'theorem', label: t.catTheorem }
                 ] as const
               ).map((cat) => (
                 <button
                   key={cat.id}
+                  type="button"
                   onClick={() => setSelectedCategory(cat.id)}
-                  className={`shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                  className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
                     selectedCategory === cat.id
-                      ? 'bg-slate-800 text-amber-300 border-amber-400/50'
-                      : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200'
+                      ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                      : 'bg-surface text-ink-muted border-line-subtle hover:text-ink'
                   }`}
                 >
                   {cat.label}
                 </button>
               ))}
             </div>
-          </div>
 
-          {/* Chapter Progression Rail + Mode Switcher */}
-          <div className="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs min-w-0">
-                {allChaptersCleared ? (
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-300">
-                    <span>🏆</span>
-                    <span>{t.allChaptersCleared}</span>
-                  </span>
-                ) : (
-                  (() => {
-                    const curStage = course.chapterStages[activeStageIndex];
-                    const curDone = curStage
-                      ? curStage.theoremIds.filter((tid) => unlockedSet.has(tid)).length
-                      : 0;
-                    const curTotal = curStage ? curStage.theoremIds.length : 0;
-                    return (
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="text-[11px] uppercase tracking-wider font-bold text-amber-300 shrink-0">
-                          📖 {t.activeChapterGoal}:
-                        </span>
-                        <span className="text-slate-100 font-semibold truncate">
-                          {curStage ? getLocalizedText(curStage.label, locale) : ''}
-                        </span>
-                        <span className="shrink-0 text-[11px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">
-                          {curDone}/{curTotal} {t.theoremsShort}
-                        </span>
-                      </div>
-                    );
-                  })()
-                )}
-              </div>
-
-              <div className="inline-flex rounded-lg bg-slate-950/90 p-0.5 border border-slate-800 shrink-0">
-                <button
-                  onClick={() => onToggleSandboxMode(false)}
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition ${
-                    !sandboxMode
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-400/40'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  📖 {t.campaignMode}
-                </button>
-                <button
-                  onClick={() => onToggleSandboxMode(true)}
-                  className={`px-2 py-0.5 rounded-md text-[11px] font-semibold transition ${
-                    sandboxMode
-                      ? 'bg-sky-500/20 text-sky-300 border border-sky-400/40'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  ∞ {t.freeMode}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div className="inline-flex rounded-lg bg-subtle p-0.5 border border-line-subtle shrink-0">
               <button
-                onClick={() => setSelectedStageId('ALL')}
-                className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
-                  selectedStageId === 'ALL'
-                    ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/55'
-                    : 'bg-slate-950/70 text-slate-300 border-slate-800 hover:text-white'
+                type="button"
+                onClick={() => onToggleSandboxMode(false)}
+                className={`px-2 py-1 rounded-md text-[11px] font-medium transition inline-flex items-center gap-1 ${
+                  !sandboxMode
+                    ? 'bg-elevated text-ink font-semibold shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
-                {sandboxMode ? t.allChapters : t.allUnlockedChapters}
+                <BookOpen className="w-3 h-3" />
+                <span>{t.campaignMode}</span>
               </button>
-              {course.chapterStages.map((stage, idx) => {
-                const doneCount = stage.theoremIds.filter((tid) => unlockedSet.has(tid)).length;
-                const totalCount = stage.theoremIds.length;
-                const isCleared = doneCount === totalCount;
-                const isUnlockedStage = sandboxMode || idx <= highestUnlockedStageIndex || doneCount > 0;
-                const isActiveStage = !sandboxMode && !allChaptersCleared && idx === activeStageIndex;
-                const isSelected = selectedStageId === stage.id;
-
-                return (
-                  <button
-                    key={stage.id}
-                    disabled={!isUnlockedStage}
-                    onClick={() => setSelectedStageId(stage.id)}
-                    title={!isUnlockedStage ? t.chapterLockedHint : getLocalizedText(stage.label, locale)}
-                    className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
-                      !isUnlockedStage
-                        ? 'bg-slate-950/40 text-slate-600 border-slate-800/70 cursor-not-allowed'
-                        : isSelected
-                        ? 'bg-emerald-500/25 text-emerald-200 border-emerald-400/70 shadow-sm'
-                        : isCleared
-                        ? 'bg-emerald-950/35 text-emerald-300 border-emerald-500/35 hover:border-emerald-400/60'
-                        : isActiveStage
-                        ? 'bg-amber-950/40 text-amber-200 border-amber-400/55 hover:border-amber-300'
-                        : 'bg-slate-950/70 text-slate-300 border-slate-800 hover:border-slate-600'
-                    }`}
-                  >
-                    <span>{!isUnlockedStage ? '🔒' : isCleared ? '✓' : isActiveStage ? '▶' : '•'}</span>
-                    <span>{getLocalizedText(stage.shortTitle, locale)}</span>
-                    <span
-                      className={`text-[10px] font-mono px-1 rounded ${
-                        !isUnlockedStage
-                          ? 'bg-slate-900 text-slate-600'
-                          : isCleared
-                          ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-slate-800 text-slate-300'
-                      }`}
-                    >
-                      {doneCount}/{totalCount}
-                    </span>
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                onClick={() => onToggleSandboxMode(true)}
+                className={`px-2 py-1 rounded-md text-[11px] font-medium transition inline-flex items-center gap-1 ${
+                  sandboxMode
+                    ? 'bg-elevated text-ink font-semibold shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+              >
+                <InfinityIcon className="w-3 h-3" />
+                <span>{t.freeMode}</span>
+              </button>
             </div>
+          </div>
+
+          {/* Frameless Chapter Progression Rail */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button
+              type="button"
+              onClick={() => setSelectedStageId('ALL')}
+              className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                selectedStageId === 'ALL'
+                  ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                  : 'bg-surface text-ink-secondary border-line-subtle hover:text-ink'
+              }`}
+            >
+              {sandboxMode ? t.allChapters : t.allUnlockedChapters}
+            </button>
+            {course.chapterStages.map((stage, idx) => {
+              const doneCount = stage.theoremIds.filter((tid) => unlockedSet.has(tid)).length;
+              const totalCount = stage.theoremIds.length;
+              const isCleared = doneCount === totalCount;
+              const isUnlockedStage = sandboxMode || idx <= highestUnlockedStageIndex || doneCount > 0;
+              const isActiveStage = !sandboxMode && !allChaptersCleared && idx === activeStageIndex;
+              const isSelected = selectedStageId === stage.id;
+
+              return (
+                <button
+                  key={stage.id}
+                  type="button"
+                  disabled={!isUnlockedStage}
+                  onClick={() => setSelectedStageId(stage.id)}
+                  title={
+                    !isUnlockedStage
+                      ? t.chapterLockedHint
+                      : `${getLocalizedText(stage.label, locale)}${
+                          isActiveStage ? ` (${t.activeChapterGoal})` : ''
+                        }`
+                  }
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition ${
+                    !isUnlockedStage
+                      ? 'bg-subtle/40 text-ink-muted/60 border-line-subtle cursor-not-allowed'
+                      : isSelected
+                      ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
+                      : isCleared
+                      ? 'bg-success/10 text-success border-success/30 hover:border-success/50'
+                      : isActiveStage
+                      ? 'bg-brand/10 text-brand-text border-brand/35 hover:border-brand/55'
+                      : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
+                  }`}
+                >
+                  {!isUnlockedStage ? (
+                    <Lock className="w-2.5 h-2.5" />
+                  ) : isCleared ? (
+                    <Check className="w-3 h-3" />
+                  ) : null}
+                  <span>{getLocalizedText(stage.shortTitle, locale)}</span>
+                  <span className="text-[10px] font-mono opacity-80">
+                    {doneCount}/{totalCount}
+                  </span>
+                </button>
+              );
+            })}
+            {allChaptersCleared && (
+              <span className="shrink-0 inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-success">
+                <Trophy className="w-3 h-3" />
+                <span>{t.allChaptersCleared}</span>
+              </span>
+            )}
           </div>
         </div>
 

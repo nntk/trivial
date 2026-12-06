@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { Flame } from 'lucide-react';
 
 export interface AnimatedXpCounterProps {
   xp: number;
@@ -78,27 +79,26 @@ export function AnimatedXpCounter({
   return (
     <motion.button
       type="button"
-      animate={{ scale: pulsing ? 1.08 : 1 }}
-      transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+      animate={{ scale: pulsing ? 1.06 : 1 }}
+      transition={{ type: 'spring', stiffness: 450, damping: 24 }}
       onClick={onClick}
-      className={`hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border text-xs transition ${
-        comboMultiplier > 1
-          ? 'border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.2)]'
-          : 'border-slate-800'
+      className={`hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated border text-xs transition ${
+        comboMultiplier > 1 ? 'border-success/45' : 'border-line-subtle'
       }`}
       title={title}
     >
-      <span className="font-mono font-bold text-amber-300 tabular-nums">
-        {displayXp.toLocaleString()} XP
+      <span className="font-mono font-semibold text-ink tabular-nums">
+        {displayXp.toLocaleString()} <span className="text-ink-muted font-normal">XP</span>
       </span>
       {comboMultiplier > 1 && (
-        <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-          🔥 {comboMultiplier}×
+        <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-success/15 text-success">
+          <Flame className="w-3 h-3" />
+          {comboMultiplier}×
         </span>
       )}
-      <div className="w-12 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+      <div className="w-10 h-1.5 rounded-full bg-elevated overflow-hidden">
         <div
-          className="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300"
+          className="h-full bg-brand transition-all duration-300"
           style={{ width: `${progressPct}%` }}
         />
       </div>

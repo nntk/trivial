@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowRight,
+  BarChart3,
   BookOpen,
   Compass,
   FlaskConical,
@@ -9,6 +10,7 @@ import {
   LayoutGrid,
   Lightbulb,
   MapPin,
+  Settings,
   Sparkles,
   Swords,
   Trophy,
@@ -93,15 +95,15 @@ export function OnboardingGuideModal({
     }
   ];
 
-  const uiMapItems: Array<{ badge: string; title: string; desc: string }> = [
-    { badge: '∀', title: t.guideUiCourseTitle, desc: t.guideUiCourseDesc },
-    { badge: '⚗', title: t.atelierTab, desc: t.guideUiAtelierDesc },
-    { badge: '✦', title: t.constellationNavTab, desc: t.guideUiConstellationDesc },
-    { badge: '📝', title: t.exercisesTab, desc: t.guideUiExercisesDesc },
-    { badge: '⚔', title: t.bossesTab, desc: t.guideUiBossesDesc },
-    { badge: '📊', title: t.progressTab, desc: t.guideUiProgressDesc },
-    { badge: '💡', title: `${t.hintBtn} & ${t.aiTutorTitle}`, desc: t.guideUiHelpersDesc },
-    { badge: '⚙', title: t.settingsMenuTitle, desc: t.guideUiSettingsDesc }
+  const uiMapItems: Array<{ badge: React.ReactNode; title: string; desc: string }> = [
+    { badge: <span className="font-black text-sm">∀</span>, title: t.guideUiCourseTitle, desc: t.guideUiCourseDesc },
+    { badge: <FlaskConical className="w-3.5 h-3.5 text-theorem" />, title: t.atelierTab, desc: t.guideUiAtelierDesc },
+    { badge: <Compass className="w-3.5 h-3.5 text-axiom" />, title: t.constellationNavTab, desc: t.guideUiConstellationDesc },
+    { badge: <BookOpen className="w-3.5 h-3.5 text-axiom" />, title: t.exercisesTab, desc: t.guideUiExercisesDesc },
+    { badge: <Swords className="w-3.5 h-3.5 text-auxiliary" />, title: t.bossesTab, desc: t.guideUiBossesDesc },
+    { badge: <BarChart3 className="w-3.5 h-3.5 text-brand" />, title: t.progressTab, desc: t.guideUiProgressDesc },
+    { badge: <Sparkles className="w-3.5 h-3.5 text-axiom" />, title: `${t.hintBtn} & ${t.aiTutorTitle}`, desc: t.guideUiHelpersDesc },
+    { badge: <Settings className="w-3.5 h-3.5 text-ink-secondary" />, title: t.settingsMenuTitle, desc: t.guideUiSettingsDesc }
   ];
 
   return (

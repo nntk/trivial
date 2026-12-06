@@ -897,9 +897,6 @@ export function App() {
         t={t}
         craftableNowCount={craftableNowCount}
         dueCount={masterySummary.dueCount}
-        solvedExerciseCount={solvedExerciseIds.length}
-        defeatedBossCount={defeatedBossIds.length}
-        overallMasteryPct={masterySummary.overallPct}
         swissGrade={masterySummary.swissGrade}
         unlockedCollectible={unlockedCollectible}
         totalCollectible={totalCollectible}
@@ -930,6 +927,11 @@ export function App() {
         canInstallApp={canInstallApp}
         onInstallApp={() => {
           void handleInstallApp();
+        }}
+        reminderConfig={reminderConfig}
+        reminderStatus={reminderStatus}
+        onUpdateReminderConfig={(next) => {
+          void handleUpdateReminderConfig(next);
         }}
       />
 
@@ -974,18 +976,16 @@ export function App() {
 
       {view === 'constellation' && (
         <ErrorBoundary label={t.constellationTab} resetKey={`${course.courseId}:constellation`} retryLabel={t.aiRetryBtn}>
-          <main className="flex-1 overflow-y-auto max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 space-y-3">
+          <main className="flex-1 overflow-y-auto max-w-7xl w-full mx-auto px-3 sm:px-5 py-3.5 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h1 className="text-lg sm:text-xl font-display font-bold text-slate-100 flex items-center gap-2">
-                  <Compass className="w-5 h-5 text-cyan-300" />
-                  <span>
-                    {t.constellationTab} — {getLocalizedText(course.title, locale)}
-                  </span>
-                </h1>
-                <p className="text-xs text-slate-400 mt-0.5">{t.constellationDragHint}</p>
-              </div>
-              <div className="text-xs font-mono text-slate-300 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">
+              <h1 className="text-base sm:text-lg font-display font-bold text-ink flex items-center gap-2">
+                <Compass className="w-4 h-4 text-axiom" />
+                <span>{t.constellationTab}</span>
+                <span className="text-ink-muted font-sans font-normal text-xs sm:text-sm hidden sm:inline">
+                  · {getLocalizedText(course.title, locale)}
+                </span>
+              </h1>
+              <div className="text-xs font-mono text-ink-secondary px-2.5 py-1 rounded-lg bg-surface border border-line-subtle">
                 {unlockedCollectible}/{totalCollectible} {t.unlocked}
               </div>
             </div>
@@ -1017,7 +1017,7 @@ export function App() {
               }}
               onLoadIntoAtelier={handleLoadFromConstellation}
               recentlyUnlockedId={recentlyUnlockedIds[0] || null}
-              heightClass="h-[calc(100dvh-245px)] min-h-[470px]"
+              heightClass="h-[calc(100dvh-185px)] min-h-[500px]"
             />
           </main>
         </ErrorBoundary>
@@ -1142,6 +1142,7 @@ export function App() {
                 });
               }}
               onGoToAtelier={() => setView('atelier')}
+              onOpenConstellation={() => setView('constellation')}
               onFightBoss={(bossId) => {
                 setView('bosses');
                 setActiveBossId(bossId);
@@ -1157,13 +1158,6 @@ export function App() {
                 setAiActiveExercise(null);
                 if (prompt) setAiPendingPrompt(prompt);
                 setAiDrawerOpen(true);
-              }}
-              onLoadIntoAtelier={handleLoadFromConstellation}
-              recentlyUnlockedId={recentlyUnlockedIds[0] || null}
-              reminderConfig={reminderConfig}
-              reminderStatus={reminderStatus}
-              onUpdateReminderConfig={(next) => {
-                void handleUpdateReminderConfig(next);
               }}
             />
           </main>

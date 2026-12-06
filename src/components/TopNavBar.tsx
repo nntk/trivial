@@ -1,24 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
+  BarChart3,
+  Bell,
+  BellOff,
   BookOpen,
   Check,
   ChevronDown,
   Compass,
   Download,
   FlaskConical,
-  HelpCircle,
   Lightbulb,
   Moon,
+  RotateCcw,
   Settings,
   Sparkles,
   Sun,
+  Swords,
+  Upload,
   Volume2,
-  VolumeX
+  VolumeX,
+  X
 } from 'lucide-react';
 import type { AiTutorConfig, AppView, CourseData, Locale } from '../types';
 import { getLocalizedText } from '../utils/helpers';
 import { isAiConfigured } from '../utils/aiTutor';
+import type { ReminderPermissionStatus, StudyReminderConfig } from '../utils/pwa';
 import type { ThemeId } from '../utils/theme';
 import { AnimatedXpCounter } from './shared/AnimatedXpCounter';
 
@@ -34,9 +41,6 @@ export interface TopNavBarProps {
   t: Record<string, string>;
   craftableNowCount: number;
   dueCount: number;
-  solvedExerciseCount: number;
-  defeatedBossCount: number;
-  overallMasteryPct: number;
   swissGrade: number;
   unlockedCollectible: number;
   totalCollectible: number;
@@ -63,6 +67,9 @@ export interface TopNavBarProps {
   onRequestReset: () => void;
   canInstallApp?: boolean;
   onInstallApp?: () => void;
+  reminderConfig?: StudyReminderConfig;
+  reminderStatus?: ReminderPermissionStatus | null;
+  onUpdateReminderConfig?: (next: StudyReminderConfig) => void;
 }
 
 export function TopNavBar({
@@ -73,9 +80,6 @@ export function TopNavBar({
   t,
   craftableNowCount,
   dueCount,
-  solvedExerciseCount,
-  defeatedBossCount,
-  overallMasteryPct,
   swissGrade,
   unlockedCollectible,
   totalCollectible,
@@ -101,7 +105,10 @@ export function TopNavBar({
   onImportProgressFile,
   onRequestReset,
   canInstallApp,
-  onInstallApp
+  onInstallApp,
+  reminderConfig,
+  reminderStatus,
+  onUpdateReminderConfig
 }: TopNavBarProps) {
   const importFileRef = useRef<HTMLInputElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
@@ -111,7 +118,10 @@ export function TopNavBar({
     const el = headerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     const syncHeight = () => {
-      document.documentElement.style.setProperty('--nav-height', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+      document.documentElement.style.setProperty(
+        '--nav-height',
+        `${Math.ceil(el.getBoundingClientRect().height)}px`
+      );
     };
     syncHeight();
     const ro = new ResizeObserver(syncHeight);
@@ -131,12 +141,60 @@ export function TopNavBar({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [courseMenuOpen, showSettingsMenu, onCloseSettingsMenu]);
 
+  const navTabs = [
+    {
+      id: 'atelier' as const,
+      label: t.atelierTab,
+      shortLabel: t.navShortAtelier || t.atelierTab,
+      icon: FlaskConical,
+      activeIconCls: 'text-theorem',
+      badgeCount: 0,
+      badgeCls: ''
+    },
+    {
+      id: 'constellation' as const,
+      label: t.constellationNavTab,
+      shortLabel: t.navShortConstellation || t.constellationNavTab,
+      icon: Compass,
+      activeIconCls: 'text-axiom',
+      badgeCount: craftableNowCount,
+      badgeCls: 'bg-brand/15 text-brand-text'
+    },
+    {
+      id: 'exercises' as const,
+      label: t.exercisesTab,
+      shortLabel: t.navShortExercises || t.exercisesTab,
+      icon: BookOpen,
+      activeIconCls: 'text-axiom',
+      badgeCount: dueCount,
+      badgeCls: 'bg-danger/15 text-danger'
+    },
+    {
+      id: 'bosses' as const,
+      label: t.bossesTab,
+      shortLabel: t.navShortBosses || t.bossesTab,
+      icon: Swords,
+      activeIconCls: 'text-auxiliary',
+      badgeCount: 0,
+      badgeCls: ''
+    },
+    {
+      id: 'progress' as const,
+      label: t.progressTab,
+      shortLabel: t.navShortProgress || t.progressTab,
+      icon: BarChart3,
+      activeIconCls: 'text-brand-text',
+      badgeCount: 0,
+      badgeCls: ''
+    }
+  ];
+
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 bg-surface md:bg-surface/90 md:backdrop-blur-md border-b border-line-subtle pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+      className="sticky top-0 z-40 bg-surface md:bg-surface/92 md:backdrop-blur-md border-b border-line-subtle pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
     >
-      <div className="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 md:py-2.5 flex flex-wrap xl:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 md:gap-2">
+      <div className="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-x-3 gap-y-2">
         {/* Left: Compact Brand + Course Switcher Dropdown */}
         <div className="relative flex items-center order-1 shrink-0">
           <button
@@ -150,20 +208,20 @@ export function TopNavBar({
             aria-haspopup="listbox"
             className={`inline-flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-xl border transition active:scale-[0.98] ${
               courseMenuOpen
-                ? 'bg-slate-800 border-amber-400/60 text-amber-200'
-                : 'bg-slate-900/90 hover:bg-slate-800/90 border-slate-700/80 text-slate-100'
+                ? 'bg-elevated border-line-strong text-ink'
+                : 'bg-subtle hover:bg-elevated border-line-subtle text-ink'
             }`}
             title={`${t.appTitle} — ${getLocalizedText(course.title, locale)}`}
           >
-            <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-500 to-emerald-500 text-slate-950 font-black flex items-center justify-center text-sm shadow-md shadow-amber-500/20 shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-brand text-ink-inverse font-black flex items-center justify-center text-sm shrink-0">
               ∀
             </span>
             <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
               {getLocalizedText(course.shortLabel, locale)}
             </span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
-                courseMenuOpen ? 'rotate-180 text-amber-300' : ''
+              className={`w-3.5 h-3.5 text-ink-muted transition-transform duration-150 ${
+                courseMenuOpen ? 'rotate-180 text-ink' : ''
               }`}
             />
           </button>
@@ -178,9 +236,9 @@ export function TopNavBar({
               <div
                 role="listbox"
                 aria-label={t.appTitle}
-                className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 z-50 sm:w-72 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-1.5 space-y-1 animate-pop"
+                className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 z-50 sm:w-72 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-surface border border-line shadow-xl p-1.5 space-y-1 animate-pop"
               >
-                <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                   {t.appTitle}
                 </div>
                 {courses.map((c) => {
@@ -197,19 +255,19 @@ export function TopNavBar({
                       }}
                       className={`w-full text-left px-2.5 py-2 rounded-xl border transition flex items-start justify-between gap-2 ${
                         active
-                          ? 'bg-amber-500/15 border-amber-400/50 text-amber-200'
-                          : 'bg-transparent border-transparent hover:bg-slate-800/80 text-slate-200'
+                          ? 'bg-elevated border-line text-ink'
+                          : 'bg-transparent border-transparent hover:bg-subtle text-ink-secondary hover:text-ink'
                       }`}
                     >
                       <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-bold truncate">
+                        <div className="text-xs sm:text-sm font-semibold truncate">
                           {getLocalizedText(c.title, locale)}
                         </div>
-                        <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">
+                        <div className="text-[11px] text-ink-muted line-clamp-1 mt-0.5">
                           {getLocalizedText(c.subtitle, locale)}
                         </div>
                       </div>
-                      {active && <Check className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />}
+                      {active && <Check className="w-4 h-4 text-brand shrink-0 mt-0.5" />}
                     </button>
                   );
                 })}
@@ -218,74 +276,14 @@ export function TopNavBar({
           )}
         </div>
 
-        {/* Center (Desktop) / Row 2 (Mobile): View Toggle (5 views) */}
+        {/* Center (Desktop) / Row 2 (Mobile 5-col fit-all grid): Unified Primary Navigation */}
         <nav
           aria-label="Primary"
-          className="order-3 xl:order-2 w-full md:w-auto flex md:inline-flex items-center gap-0.5 rounded-lg bg-slate-900 p-0.5 border border-slate-700/80 overflow-x-auto md:overflow-visible no-scrollbar"
+          className="order-3 lg:order-2 w-full lg:w-auto grid grid-cols-5 sm:flex lg:inline-flex items-center gap-0.5 rounded-xl bg-subtle p-1 border border-line-subtle"
         >
-          {(
-            [
-              {
-                id: 'atelier',
-                label: t.atelierTab,
-                icon: <FlaskConical className="w-3.5 h-3.5" />,
-                activeCls: 'text-emerald-300',
-                pillCls: 'bg-emerald-600/25 border-emerald-500/45'
-              },
-              {
-                id: 'constellation',
-                label: t.constellationNavTab,
-                icon: <Compass className="w-3.5 h-3.5" />,
-                badge:
-                  craftableNowCount > 0 ? (
-                    <span className="text-[10px] px-1.5 rounded-full bg-amber-500/25 text-amber-200 border border-amber-400/45 font-bold">
-                      ✦ {craftableNowCount}
-                    </span>
-                  ) : null,
-                activeCls: 'text-cyan-200',
-                pillCls: 'bg-cyan-500/20 border-cyan-400/45'
-              },
-              {
-                id: 'exercises',
-                label: `📝 ${t.exercisesTab}`,
-                badge:
-                  dueCount > 0 ? (
-                    <span className="text-[10px] px-1.5 rounded-full bg-rose-500/30 text-rose-200 border border-rose-400/40 font-bold">
-                      ↻ {dueCount}
-                    </span>
-                  ) : (
-                    <span className="text-[10px] px-1.5 rounded-full bg-slate-800 text-slate-300">
-                      {solvedExerciseCount}/{course.exercises.length}
-                    </span>
-                  ),
-                activeCls: 'text-sky-300',
-                pillCls: 'bg-sky-600/25 border-sky-500/45'
-              },
-              {
-                id: 'bosses',
-                label: `⚔ ${t.bossesTab}`,
-                badge: (
-                  <span className="text-[10px] px-1.5 rounded-full bg-slate-800 text-slate-300">
-                    {defeatedBossCount}/{course.bosses.length}
-                  </span>
-                ),
-                activeCls: 'text-fuchsia-300',
-                pillCls: 'bg-fuchsia-600/25 border-fuchsia-500/45'
-              },
-              {
-                id: 'progress',
-                label: `📊 ${t.progressTab}`,
-                badge: (
-                  <span className="text-[10px] px-1.5 rounded-full bg-amber-500/15 text-amber-300 font-mono">
-                    {overallMasteryPct}%
-                  </span>
-                ),
-                activeCls: 'text-amber-200',
-                pillCls: 'bg-amber-500/25 border-amber-400/50'
-              }
-            ] as const
-          ).map((tab) => {
+          {navTabs.map((tab) => {
             const active = view === tab.id;
+            const Icon = tab.icon;
             return (
               <button
                 key={tab.id}
@@ -293,29 +291,47 @@ export function TopNavBar({
                 aria-current={active ? 'page' : undefined}
                 data-tour={`nav-${tab.id}`}
                 onClick={() => onSelectView(tab.id)}
-                className={`relative px-2.5 sm:px-3 py-1.5 sm:py-1 rounded-md text-xs font-semibold transition flex items-center justify-center gap-1.5 shrink-0 flex-1 md:flex-initial whitespace-nowrap ${
-                  active ? tab.activeCls : 'text-slate-400 hover:text-slate-200'
+                className={`relative px-1 sm:px-3 py-1.5 lg:py-1 rounded-lg font-medium transition flex items-center justify-center sm:flex-1 lg:flex-initial min-w-0 ${
+                  active ? 'text-ink font-semibold' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="active-nav-pill"
-                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
-                    className={`absolute inset-0 rounded-md border ${tab.pillCls}`}
+                    transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                    className="absolute inset-0 rounded-lg bg-elevated border border-line shadow-sm"
                   />
                 )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {'icon' in tab && tab.icon}
-                  <span>{tab.label}</span>
-                  {'badge' in tab && tab.badge}
+                <span className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 min-w-0 max-w-full">
+                  <Icon className={`w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0 ${active ? tab.activeIconCls : ''}`} />
+                  <span className="sm:hidden text-[10px] leading-tight truncate max-w-full">
+                    {tab.shortLabel}
+                  </span>
+                  <span className="hidden sm:inline text-xs whitespace-nowrap">
+                    {tab.label}
+                  </span>
+                  {tab.badgeCount > 0 && (
+                    <span
+                      className={`hidden sm:inline text-[10px] px-1.5 py-0.5 leading-none rounded-full font-mono font-semibold ${tab.badgeCls}`}
+                    >
+                      {tab.badgeCount}
+                    </span>
+                  )}
                 </span>
+                {tab.badgeCount > 0 && (
+                  <span
+                    className={`sm:hidden absolute top-0.5 right-1 z-10 text-[9px] px-1 py-0.2 leading-tight rounded-full font-mono font-semibold ${tab.badgeCls}`}
+                  >
+                    {tab.badgeCount}
+                  </span>
+                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Right: XP/Mastery Pill + Hint + AI Tutor + Sound + Settings */}
-        <div className="order-2 xl:order-3 flex items-center gap-1.5 sm:gap-2 relative shrink-0">
+        {/* Right: XP Counter + Contextual Helpers + Settings */}
+        <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 relative shrink-0">
           <AnimatedXpCounter
             xp={xp}
             courseId={course.courseId}
@@ -325,63 +341,49 @@ export function TopNavBar({
             onClick={() => onSelectView('progress')}
           />
 
-          <div data-tour="header-helpers" className="inline-flex items-center gap-1.5 sm:gap-2">
-            <button
-              onClick={onHint}
-              className="px-2 sm:px-2.5 min-h-[34px] sm:min-h-0 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 text-amber-300 border border-amber-400/35 text-xs font-semibold transition inline-flex items-center gap-1"
-              title={`${t.hintBtn} (H)`}
-              aria-label={t.hintBtn}
-            >
-              <Lightbulb className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{t.hintBtn}</span>
-            </button>
+          <div data-tour="header-helpers" className="inline-flex items-center gap-1.5">
+            {view === 'atelier' && (
+              <button
+                type="button"
+                onClick={onHint}
+                className="px-2.5 min-h-[34px] sm:min-h-0 py-1.5 sm:py-1 rounded-lg bg-subtle hover:bg-elevated active:scale-95 text-brand-text border border-line-subtle hover:border-line text-xs font-medium transition inline-flex items-center gap-1.5"
+                title={`${t.hintBtn} (H)`}
+                aria-label={t.hintBtn}
+              >
+                <Lightbulb className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{t.hintBtn}</span>
+              </button>
+            )}
 
             <button
+              type="button"
               onClick={onOpenAiTutor}
-              className="px-2 sm:px-2.5 min-h-[34px] sm:min-h-0 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 text-sky-200 border border-sky-400/40 text-xs font-semibold transition flex items-center gap-1 sm:gap-1.5"
+              className="px-2.5 min-h-[34px] sm:min-h-0 py-1.5 sm:py-1 rounded-lg bg-subtle hover:bg-elevated active:scale-95 text-ink border border-line-subtle hover:border-line text-xs font-medium transition inline-flex items-center gap-1.5"
               title={t.aiTutorTitle}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isAiConfigured(aiConfig) ? 'bg-emerald-400' : 'bg-amber-400'
+                  isAiConfigured(aiConfig) ? 'bg-success' : 'bg-brand'
                 }`}
               />
-              <Sparkles className="w-3.5 h-3.5" />
+              <Sparkles className="w-3.5 h-3.5 text-axiom" />
               <span>AI</span>
             </button>
           </div>
 
           <button
-            onClick={onOpenGuide}
-            className="hidden sm:flex w-7 h-7 rounded-lg border bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-cyan-300 hover:text-cyan-200 items-center justify-center transition active:scale-95"
-            title={`${t.guideBtn} (?)`}
-            aria-label={t.guideBtn}
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            onClick={onToggleSfx}
-            className={`hidden sm:flex w-7 h-7 rounded-lg border items-center justify-center transition active:scale-95 ${
-              sfxMuted
-                ? 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300'
-                : 'bg-slate-900 hover:bg-slate-800 border-slate-700/80 text-emerald-300'
-            }`}
-            title={sfxMuted ? t.soundOff : t.soundOn}
-            aria-label={sfxMuted ? t.soundOff : t.soundOn}
-          >
-            {sfxMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-          </button>
-
-          <button
+            type="button"
             data-tour="header-settings"
-            onClick={onToggleSettingsMenu}
+            onClick={() => {
+              if (courseMenuOpen) setCourseMenuOpen(false);
+              onToggleSettingsMenu();
+            }}
             aria-expanded={showSettingsMenu}
-            aria-haspopup="menu"
-            className={`w-9 h-9 sm:w-7 sm:h-7 rounded-lg border flex items-center justify-center text-xs transition active:scale-95 ${
+            aria-haspopup="dialog"
+            className={`w-9 h-9 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center transition active:scale-95 ${
               showSettingsMenu
-                ? 'bg-slate-800 border-amber-400/60 text-amber-300'
-                : 'bg-slate-900 hover:bg-slate-800 border-slate-800 text-slate-300'
+                ? 'bg-elevated border-line-strong text-ink'
+                : 'bg-subtle hover:bg-elevated border-line-subtle text-ink-secondary hover:text-ink'
             }`}
             title={t.settingsMenuTitle}
             aria-label={t.settingsMenuTitle}
@@ -399,169 +401,249 @@ export function TopNavBar({
               <div
                 role="dialog"
                 aria-label={t.settingsMenuTitle}
-                className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-64 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-slate-900 border border-slate-700/90 shadow-2xl p-3 space-y-3 animate-pop"
+                className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-72 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-surface border border-line shadow-xl p-3.5 space-y-3.5 animate-pop"
               >
-              <div className="flex items-center justify-between text-xs font-bold text-slate-200 border-b border-slate-800 pb-2">
-                <span>⚙ {t.settingsMenuTitle}</span>
-                <button
-                  type="button"
-                  onClick={onCloseSettingsMenu}
-                  aria-label={t.close}
-                  className="text-slate-400 hover:text-white"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div className="space-y-1">
-                <div className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">
-                  {t.languageLabel}
+                <div className="flex items-center justify-between text-xs font-semibold text-ink border-b border-line-subtle pb-2.5">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Settings className="w-3.5 h-3.5 text-ink-muted" />
+                    <span>{t.settingsMenuTitle}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onCloseSettingsMenu}
+                    aria-label={t.close}
+                    className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-subtle transition"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-                <div className="grid grid-cols-4 gap-1 bg-subtle p-1 rounded-lg border border-line-subtle">
-                  {(['de', 'en', 'fr', 'it'] as Locale[]).map((loc) => (
+
+                {/* Language */}
+                <div className="space-y-1.5">
+                  <div className="text-[11px] font-medium text-ink-muted">{t.languageLabel}</div>
+                  <div className="grid grid-cols-4 gap-1 bg-subtle p-1 rounded-lg border border-line-subtle">
+                    {(['de', 'en', 'fr', 'it'] as Locale[]).map((loc) => (
+                      <button
+                        key={loc}
+                        type="button"
+                        onClick={() => onSetLocale(loc)}
+                        className={`py-1 rounded-md text-[11px] font-semibold uppercase transition ${
+                          locale === loc
+                            ? 'bg-elevated text-ink shadow-sm'
+                            : 'text-ink-muted hover:text-ink'
+                        }`}
+                      >
+                        {loc}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Theme + Sound */}
+                <div className="space-y-2 pt-2 border-t border-line-subtle">
+                  <div className="text-[11px] font-medium text-ink-muted">{t.themeLabel}</div>
+                  <div className="grid grid-cols-2 gap-1 bg-subtle p-1 rounded-lg border border-line-subtle">
                     <button
-                      key={loc}
-                      onClick={() => onSetLocale(loc)}
-                      className={`py-1 rounded text-[11px] font-bold uppercase transition ${
-                        locale === loc
-                          ? 'bg-elevated text-ink shadow-sm'
+                      type="button"
+                      onClick={() => onSetTheme('dark')}
+                      className={`py-1 px-2 rounded-md text-[11px] font-medium transition inline-flex items-center justify-center gap-1.5 ${
+                        theme === 'dark'
+                          ? 'bg-elevated text-ink shadow-sm font-semibold'
                           : 'text-ink-muted hover:text-ink'
                       }`}
                     >
-                      {loc}
+                      <Moon className="w-3 h-3" />
+                      <span>{t.themeDark}</span>
                     </button>
-                  ))}
-                </div>
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => onSetTheme('light')}
+                      className={`py-1 px-2 rounded-md text-[11px] font-medium transition inline-flex items-center justify-center gap-1.5 ${
+                        theme === 'light'
+                          ? 'bg-elevated text-ink shadow-sm font-semibold'
+                          : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      <Sun className="w-3 h-3" />
+                      <span>{t.themeLight}</span>
+                    </button>
+                  </div>
 
-              <div className="space-y-1 pt-1 border-t border-line-subtle">
-                <div className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">
-                  {t.themeLabel}
-                </div>
-                <div className="grid grid-cols-2 gap-1 bg-subtle p-1 rounded-lg border border-line-subtle">
                   <button
                     type="button"
-                    onClick={() => onSetTheme('dark')}
-                    className={`py-1 px-2 rounded text-[11px] font-semibold transition inline-flex items-center justify-center gap-1.5 ${
-                      theme === 'dark'
-                        ? 'bg-elevated text-ink shadow-sm'
-                        : 'text-ink-muted hover:text-ink'
+                    onClick={onToggleSfx}
+                    className={`w-full py-1.5 px-2.5 rounded-lg border text-xs font-medium transition inline-flex items-center justify-between ${
+                      sfxMuted
+                        ? 'bg-subtle border-line-subtle text-ink-muted hover:text-ink'
+                        : 'bg-elevated border-line text-ink'
                     }`}
                   >
-                    <Moon className="w-3 h-3" />
-                    <span>{t.themeDark}</span>
+                    <span className="inline-flex items-center gap-2">
+                      {sfxMuted ? (
+                        <VolumeX className="w-3.5 h-3.5 text-ink-muted" />
+                      ) : (
+                        <Volume2 className="w-3.5 h-3.5 text-success" />
+                      )}
+                      <span>{sfxMuted ? t.soundOff : t.soundOn}</span>
+                    </span>
+                    <span
+                      className={`w-2 h-2 rounded-full ${
+                        sfxMuted ? 'bg-line-strong' : 'bg-success'
+                      }`}
+                    />
                   </button>
+                </div>
+
+                {/* Study Reminders */}
+                {reminderConfig && onUpdateReminderConfig && (
+                  <div className="space-y-2 pt-2 border-t border-line-subtle">
+                    <div className="text-[11px] font-medium text-ink-muted">
+                      {t.studyRemindersSectionTitle || t.studyReminderToggle}
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateReminderConfig({
+                            ...reminderConfig,
+                            enabled: !reminderConfig.enabled
+                          })
+                        }
+                        className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+                          reminderConfig.enabled
+                            ? 'bg-success/15 border-success/40 text-success'
+                            : 'bg-subtle border-line-subtle text-ink-secondary hover:text-ink'
+                        }`}
+                      >
+                        {reminderConfig.enabled ? (
+                          <Bell className="w-3.5 h-3.5" />
+                        ) : (
+                          <BellOff className="w-3.5 h-3.5" />
+                        )}
+                        <span className="truncate">{t.studyReminderToggle}</span>
+                      </button>
+
+                      <select
+                        aria-label={t.studyReminderTimeLabel}
+                        value={reminderConfig.hour}
+                        onChange={(e) =>
+                          onUpdateReminderConfig({
+                            ...reminderConfig,
+                            hour: Number(e.target.value)
+                          })
+                        }
+                        className="rounded-lg bg-subtle border border-line-subtle px-2 py-1.5 text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
+                      >
+                        {Array.from({ length: 16 }, (_, i) => i + 7).map((h) => (
+                          <option key={h} value={h}>
+                            {String(h).padStart(2, '0')}:00
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    {reminderConfig.enabled && (
+                      <p className="text-[11px] text-ink-muted leading-snug">
+                        {reminderStatus === 'denied'
+                          ? t.studyReminderDeniedHint
+                          : reminderStatus === 'badge_only'
+                          ? t.studyReminderBadgeOnlyHint
+                          : t.studyReminderActiveHint}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* Progress Backup */}
+                <div className="space-y-1.5 pt-2 border-t border-line-subtle">
+                  <div className="text-[11px] font-medium text-ink-muted">
+                    {t.backupSectionTitle}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={onExportProgress}
+                      className="py-1.5 px-2 rounded-lg bg-subtle hover:bg-elevated text-ink-secondary hover:text-ink text-[11px] font-medium border border-line-subtle transition inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>{t.exportSaveBtn}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => importFileRef.current?.click()}
+                      className="py-1.5 px-2 rounded-lg bg-subtle hover:bg-elevated text-ink-secondary hover:text-ink text-[11px] font-medium border border-line-subtle transition inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Upload className="w-3 h-3" />
+                      <span>{t.importSaveBtn}</span>
+                    </button>
+                  </div>
+                  <input
+                    ref={importFileRef}
+                    type="file"
+                    accept="application/json,.json"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) onImportProgressFile(f);
+                      e.target.value = '';
+                    }}
+                  />
+                </div>
+
+                {/* Guide & Tour */}
+                <div className="pt-2 border-t border-line-subtle grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
-                    onClick={() => onSetTheme('light')}
-                    className={`py-1 px-2 rounded text-[11px] font-semibold transition inline-flex items-center justify-center gap-1.5 ${
-                      theme === 'light'
-                        ? 'bg-elevated text-ink shadow-sm'
-                        : 'text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    <Sun className="w-3 h-3" />
-                    <span>{t.themeLight}</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="space-y-1.5 pt-1 border-t border-slate-800">
-                <div className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">
-                  {t.backupSectionTitle}
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                  <button
-                    onClick={onExportProgress}
-                    className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition"
-                  >
-                    ⬇ {t.exportSaveBtn}
-                  </button>
-                  <button
-                    onClick={() => importFileRef.current?.click()}
-                    className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition"
-                  >
-                    ⬆ {t.importSaveBtn}
-                  </button>
-                </div>
-                <input
-                  ref={importFileRef}
-                  type="file"
-                  accept="application/json,.json"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) onImportProgressFile(f);
-                    e.target.value = '';
-                  }}
-                />
-              </div>
-
-              {/* Mobile-only Sound toggle (moved out of compact Row 1 bar) */}
-              <div className="sm:hidden pt-1 border-t border-slate-800">
-                <button
-                  onClick={onToggleSfx}
-                  className={`w-full py-2 px-2.5 rounded-lg border text-xs font-semibold transition inline-flex items-center justify-between ${
-                    sfxMuted
-                      ? 'bg-slate-950/70 border-slate-800 text-slate-400'
-                      : 'bg-emerald-950/40 border-emerald-500/35 text-emerald-200'
-                  }`}
-                >
-                  <span className="inline-flex items-center gap-1.5">
-                    {sfxMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                    <span>{sfxMuted ? t.soundOff : t.soundOn}</span>
-                  </span>
-                </button>
-              </div>
-
-              <div className="pt-1 border-t border-slate-800 grid grid-cols-2 gap-1.5">
-                <button
-                  onClick={() => {
-                    onCloseSettingsMenu();
-                    onOpenGuide();
-                  }}
-                  className="py-1.5 px-2 rounded-lg bg-cyan-950/50 hover:bg-cyan-900/50 border border-cyan-500/35 text-cyan-200 text-[11px] font-semibold transition inline-flex items-center justify-center gap-1"
-                >
-                  <BookOpen className="w-3 h-3" />
-                  <span>{t.guideOpenBtn}</span>
-                </button>
-                <button
-                  onClick={() => {
-                    onCloseSettingsMenu();
-                    onStartTour();
-                  }}
-                  className="py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-semibold transition"
-                >
-                  {t.guideStartTourBtn}
-                </button>
-              </div>
-
-              {canInstallApp && onInstallApp && (
-                <div className="pt-1 border-t border-slate-800">
-                  <button
                     onClick={() => {
                       onCloseSettingsMenu();
-                      onInstallApp();
+                      onOpenGuide();
                     }}
-                    className="w-full py-1.5 px-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"
+                    className="py-1.5 px-2 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink text-[11px] font-medium transition inline-flex items-center justify-center gap-1.5"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{t.installAppBtn}</span>
+                    <BookOpen className="w-3 h-3 text-axiom" />
+                    <span>{t.guideOpenBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCloseSettingsMenu();
+                      onStartTour();
+                    }}
+                    className="py-1.5 px-2 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink text-[11px] font-medium transition inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Compass className="w-3 h-3 text-brand" />
+                    <span>{t.guideStartTourBtn}</span>
                   </button>
                 </div>
-              )}
 
-              <div className="pt-1 border-t border-slate-800">
-                <button
-                  onClick={() => {
-                    onCloseSettingsMenu();
-                    onRequestReset();
-                  }}
-                  className="w-full py-1.5 px-2.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/40 text-rose-300 text-xs font-semibold transition"
-                >
-                  ↺ {t.resetBtn}
-                </button>
-              </div>
+                {canInstallApp && onInstallApp && (
+                  <div className="pt-2 border-t border-line-subtle">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onCloseSettingsMenu();
+                        onInstallApp();
+                      }}
+                      className="w-full py-1.5 px-2.5 rounded-lg bg-success/15 hover:bg-success/20 border border-success/35 text-success text-xs font-medium transition inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>{t.installAppBtn}</span>
+                    </button>
+                  </div>
+                )}
+
+                <div className="pt-2 border-t border-line-subtle">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onCloseSettingsMenu();
+                      onRequestReset();
+                    }}
+                    className="w-full py-1.5 px-2.5 rounded-lg bg-danger/10 hover:bg-danger/15 border border-danger/30 text-danger text-xs font-medium transition inline-flex items-center justify-center gap-1.5"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>{t.resetBtn}</span>
+                  </button>
+                </div>
               </div>
             </>
           )}
