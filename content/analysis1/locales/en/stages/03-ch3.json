@@ -1,0 +1,258 @@
+{
+  "shortTitle": "Ch. 3 · Sequences",
+  "label": "Ch. 3: Convergence of Sequences",
+  "cards": {
+    "ana_def_seq": {
+      "text": {
+        "title": "Sequence Convergence",
+        "shortDesc": "Limit of a sequence $(a_n)_{n\\in\\mathbb{N}}$ with $0\\in\\mathbb{N}$ (Def. 3.1).",
+        "intuition": "No matter how tight a tolerance $\\varepsilon > 0$ you demand, beyond some cutoff $n_0(\\varepsilon)$ every remaining term stays permanently inside $(a-\\varepsilon; a+\\varepsilon)$."
+      },
+      "operational": {
+        "proofOpener": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $n_0 \\in \\mathbb{N}$ (depending on $\\varepsilon$) such that $n_0 > \\dots$. Then for every $n > n_0$, $|a_n - a| = \\dots < \\varepsilon$.\"",
+        "negationNote": "There is a fixed barrier $\\varepsilon > 0$ that the sequence stays at least $\\varepsilon$ away from $a$ infinitely often.",
+        "boundaryExample": "$a_n = (-1)^n / n$ oscillates around $0$ yet still converges to $0$ (choose $n_0 > 1/\\varepsilon$).",
+        "boundaryNonExample": "$a_n = (-1)^n$ is bounded yet diverges: for any candidate $a \\in \\mathbb{R}$, taking $\\varepsilon = 1/2$ gives $|a_n - a| \\ge 1/2$ infinitely often."
+      }
+    },
+    "ana_def_3_3": {
+      "text": {
+        "title": "Bounded Sequence",
+        "shortDesc": "Sequences bounded below, bounded above, and bounded on both sides (Def. 3.3).",
+        "intuition": "A sequence is bounded below or above if a fixed $b \\in \\mathbb{R}$ lies below or above all its terms, respectively; it is called bounded overall if all $|a_n|$ remain below a common bound $b > 0$."
+      }
+    },
+    "ana_def_3_10": {
+      "text": {
+        "title": "Monotone Sequence",
+        "shortDesc": "(Strictly) monotonically increasing and decreasing sequences in $\\mathbb{R}$ (Def. 3.10).",
+        "intuition": "A monotone sequence moves in only one direction: it increases (or decreases) step by step without reversing — when the inequality is strict, it is called strictly monotone."
+      }
+    },
+    "ana_def_3_12": {
+      "text": {
+        "title": "Limit Superior & Limit Inferior",
+        "shortDesc": "Limits of the tail suprema $\\overline{a}_n$ and tail infima $\\underline{a}_n$ of bounded sequences (Def. 3.12).",
+        "intuition": "For every bounded sequence, the tail suprema $\\overline{a}_n = \\sup_{j \\ge n} a_j$ decrease monotonically and the tail infima $\\underline{a}_n = \\inf_{j \\ge n} a_j$ increase monotonically — therefore $\\limsup$ and $\\liminf$ always exist."
+      }
+    },
+    "ana_def_3_14": {
+      "text": {
+        "title": "For Almost All $n \\in \\mathbb{N}$",
+        "shortDesc": "A predicate $A(n)$ holds with at most finitely many exceptions (Def. 3.14).",
+        "intuition": "Convergence does not care about finitely many initial terms: if $|a_n - a| < \\varepsilon$ holds for almost all $n$, at most finitely many outliers remain."
+      }
+    },
+    "ana_def_3_16": {
+      "text": {
+        "title": "Accumulation Point of a Sequence",
+        "shortDesc": "A point $b \\in \\mathbb{R}$ whose $\\varepsilon$-neighborhood contains infinitely many terms of the sequence (Def. 3.16).",
+        "intuition": "While a limit attracts almost all terms of a sequence, an accumulation point only requires the sequence to pass arbitrarily close to $b$ again and again (infinitely often) — like $(-1)^n$ at $\\pm 1$."
+      }
+    },
+    "ana_def_3_18": {
+      "text": {
+        "title": "Subsequence",
+        "shortDesc": "Thinning $a_{n_j} = a(\\phi(j))$ along strictly increasing indices (Def. 3.18).",
+        "intuition": "Using a strictly increasing index map $\\phi : \\mathbb{N} \\to \\mathbb{N}$, one extracts an infinite selection from the sequence without changing its order."
+      }
+    },
+    "ana_def_3_22": {
+      "text": {
+        "title": "Cauchy Sequence",
+        "shortDesc": "Terms of the sequence become pairwise arbitrarily close from some $n_0(\\varepsilon)$ onward (Def. 3.22).",
+        "intuition": "Instead of measuring the distance to an unknown limit, one only requires that sufficiently late terms lie arbitrarily close to one another."
+      },
+      "operational": {
+        "proofOpener": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $n_0 \\in \\mathbb{N}$ such that for all $n, m > n_0$ (WLOG $m > n > n_0$), $|a_m - a_n| \\le \\dots < \\varepsilon$.\"",
+        "negationNote": "Classic trap: $|a_{n+1} - a_n| \\to 0$ is NOT enough! To disprove Cauchy, pair $n$ with $m = 2n$ (as in the harmonic series).",
+        "boundaryExample": "Partial sums of $\\sum_{k=1}^\\infty \\frac{1}{k^2}$ are Cauchy since $\\sum_{k=n+1}^m \\frac{1}{k^2} < \\frac{1}{n}$.",
+        "boundaryNonExample": "$s_n = \\sum_{k=1}^n \\frac{1}{k}$ has $|s_{n+1} - s_n| \\to 0$ yet is not Cauchy because $|s_{2n} - s_n| \\ge \\frac{1}{2}$ for every $n$."
+      }
+    },
+    "ana_def_3_24": {
+      "text": {
+        "title": "Extended Real Line $\\overline{\\mathbb{R}}$",
+        "shortDesc": "Extension of $\\mathbb{R}$ by $-\\infty$ and $+\\infty$ together with its order relation (Def. 3.24).",
+        "intuition": "By adjoining the two endpoints $\\pm\\infty$, every subset of $\\mathbb{R}$ acquires a supremum and an infimum in $\\overline{\\mathbb{R}}$ — however, $\\overline{\\mathbb{R}}$ is no longer a field."
+      }
+    },
+    "ana_def_3_25": {
+      "text": {
+        "title": "Improper Limits",
+        "shortDesc": "Definite divergence to $+\\infty$ or $-\\infty$ in $\\overline{\\mathbb{R}}$ (Def. 3.25).",
+        "intuition": "If a sequence eventually exceeds every bound $M \\in \\mathbb{R}$, no matter how large, it converges in the extended sense in $\\overline{\\mathbb{R}}$ to $+\\infty$ (analogously to $-\\infty$)."
+      }
+    },
+    "ana_cat_subseq": {
+      "text": {
+        "title": "Subsequence Extraction & $\\limsup / \\liminf$",
+        "shortDesc": "Thinning a sequence to isolate convergent behavior and asymptotic envelopes.",
+        "intuition": "Even wildly oscillating sequences hide orderly shadows: $\\limsup$ tracks the upper envelope, and every accumulation point can be captured by a subsequence $a_{n_j}$."
+      }
+    },
+    "ana_thm_3_2": {
+      "text": {
+        "title": "Uniqueness of the Limit",
+        "shortDesc": "Every sequence in $\\mathbb{R}$ has at most one limit (Prop. 3.2).",
+        "intuition": "If there were two distinct limits $a \\ne a'$, then for $\\varepsilon = |a-a'|/2$ the sequence would eventually have to lie simultaneously in two disjoint $\\varepsilon$-balls around $a$ and $a'$ — impossible by the triangle inequality."
+      }
+    },
+    "ana_thm_3_4": {
+      "text": {
+        "title": "Convergence Implies Boundedness",
+        "shortDesc": "Every convergent sequence in $\\mathbb{R}$ is bounded (Prop. 3.4).",
+        "intuition": "For $\\varepsilon = 1$, all terms from $n_0$ onward stay inside $(a-1; a+1)$, and the finitely many initial terms up to $n_0$ have a maximum."
+      }
+    },
+    "ana_thm_3_5": {
+      "text": {
+        "title": "Preservation of Order in the Limit",
+        "shortDesc": "Weak inequalities $a_n \\le b_n$ are preserved in the limit (Lemma 3.5).",
+        "intuition": "Strict inequalities $a_n < b_n$ can collapse to equality in the limit (as in $0 < 1/n \\to 0$), but $a_n \\le b_n$ reliably rules out $a > b$."
+      }
+    },
+    "ana_thm_3_6": {
+      "text": {
+        "title": "Algebraic Limit Rules",
+        "shortDesc": "Compatibility of convergent sequences with $+, -, \\cdot, /$ ($b_n, b \\ne 0$) and rational powers ($a_n \\ge 0$) (Prop. 3.6).",
+        "intuition": "The limit commutes with the field operations (with $b_n, b \\ne 0$ for quotients) and rational powers $a_n^{p/q}$ ($a_n \\ge 0$): because convergent sequences are bounded, product and quotient distances can be cleanly controlled by $\\varepsilon$-bounds."
+      }
+    },
+    "ana_thm_3_7": {
+      "text": {
+        "title": "Null Sequence Times Bounded Sequence",
+        "shortDesc": "The product of a null sequence and a bounded sequence converges to $0$ (Lemma 3.7).",
+        "intuition": "Even if $(b_n)$ oscillates wildly like $(-1)^n$: as long as $|b_n| < B$ holds, $a_n \\to 0$ suppresses every oscillation down to $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
+      }
+    },
+    "ana_thm_3_8": {
+      "text": {
+        "title": "Squeeze Theorem (Sandwich Theorem)",
+        "shortDesc": "A sequence trapped between two sequences with the same limit $a$ converges to $a$ (Prop. 3.8).",
+        "intuition": "Once both the lower and upper bounding sequences enter the $\\varepsilon$-window $(a-\\varepsilon; a+\\varepsilon)$, the squeezed sequence $c_n$ has nowhere else to go."
+      }
+    },
+    "ana_thm_3_9": {
+      "text": {
+        "title": "Exponential Decay Beats Powers",
+        "shortDesc": "For $|q| < 1$ and $p \\in \\mathbb{N}$, we have $n^p q^n \\to 0$ (Lemma 3.9).",
+        "intuition": "Writing $1/|q| = 1+r$ ($r > 0$), the denominator $(1+r)^n$ grows at least quadratically by the binomial theorem and pushes $n |q|^n$ below $2/(r^2(n-1)) \\to 0$; using $r = |q|^{1/p}$, this extends to every power $n^p$."
+      }
+    },
+    "ana_thm_monotone": {
+      "text": {
+        "title": "Monotone Convergence Theorem",
+        "shortDesc": "Every bounded monotone sequence converges to its supremum/infimum (Prop. 3.11).",
+        "intuition": "A sequence that only climbs upward beneath a ceiling cannot escape and cannot oscillate—it has no choice but to settle at its least upper bound."
+      }
+    },
+    "ana_thm_3_13": {
+      "text": {
+        "title": "Convergence via $\\liminf = \\limsup$",
+        "shortDesc": "For bounded sequences, $\\liminf a_n \\le \\limsup a_n$; equality characterizes convergence (Theorem 3.13).",
+        "intuition": "The lower and upper envelopes approach the same value if and only if the oscillations of the sequence eventually die out completely."
+      }
+    },
+    "ana_thm_3_15": {
+      "text": {
+        "title": "$\\varepsilon$-Characterization of $\\limsup$",
+        "shortDesc": "For a bounded sequence $(a_n)$, $\\overline{a} = \\limsup a_n$ if and only if for every $\\varepsilon > 0$ we have $a_n \\le \\overline{a}+\\varepsilon$ for all but finitely many $n$ and $a_n > \\overline{a}-\\varepsilon$ infinitely often (Theorem 3.15).",
+        "intuition": "The limit superior is the smallest upper asymptote: only finitely many outliers lie above $\\overline{a}+\\varepsilon$, whereas the sequence repeatedly rises above $\\overline{a}-\\varepsilon$."
+      }
+    },
+    "ana_thm_3_17": {
+      "text": {
+        "title": "Existence of Accumulation Points",
+        "shortDesc": "Every bounded sequence in $\\mathbb{R}$ has at least one accumulation point and converges if and only if it has a unique one (Cor. 3.17).",
+        "intuition": "For a bounded sequence, $\\limsup a_n$ and $\\liminf a_n$ are always accumulation points; if there is only one accumulation point, the two coincide and the sequence converges."
+      }
+    },
+    "ana_thm_3_19": {
+      "text": {
+        "title": "Convergence of Subsequences",
+        "shortDesc": "Every subsequence of a convergent sequence converges to the same limit (Prop. 3.19).",
+        "intuition": "Since strictly increasing indices always satisfy $n_i \\ge i$, the subsequence passes the threshold $n_0(\\varepsilon)$ at least as fast as the original sequence."
+      }
+    },
+    "ana_thm_3_20": {
+      "text": {
+        "title": "Subsequence Criterion for Accumulation Points",
+        "shortDesc": "$b$ is an accumulation point of $a_n$ if and only if some subsequence converges to $b$ (Prop. 3.20).",
+        "intuition": "One recursively picks an index $n_j > n_{j-1}$ with $|a_{n_j} - b| < 1/j$: since every $\\varepsilon$-neighborhood contains infinitely many indices, the search never runs dry."
+      }
+    },
+    "ana_thm_bw": {
+      "text": {
+        "title": "Bolzano-Weierstrass Theorem",
+        "shortDesc": "Every bounded real sequence has a convergent subsequence (Cor. 3.21).",
+        "intuition": "Infinitely many points trapped in a finite cage must crowd somewhere. The decreasing tail-suprema $\\bar{a}_n = \\sup_{j\\ge n} a_j$ converge to $\\limsup a_n$, which is hit by a subsequence."
+      }
+    },
+    "ana_thm_cauchy": {
+      "text": {
+        "title": "Cauchy Criterion for Sequences",
+        "shortDesc": "Prove convergence in $\\mathbb{R}$ without knowing the limit beforehand (Thm. 3.23).",
+        "intuition": "Once terms huddle arbitrarily close to each other, the sequence is bounded, gets an accumulation point $b$ via Bolzano-Weierstrass, and the triangle inequality pulls the entire tail to $b$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_3_2": {
+      "reactionExplanation": "With $\\varepsilon = |a - a'|/2$, the definition of convergence (Def. 3.1) yields an $n > \\max\\{n_0, n_1\\}$, and the triangle inequality gives the contradiction $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$."
+    },
+    "ana_rec_3_4": {
+      "reactionExplanation": "Choosing $\\varepsilon = 1$ in Def. 3.1 gives $|a_n| \\le |a| + 1$ for $n > n_0$; taking the maximum with $|a_0|, \\dots, |a_{n_0}|$ yields the bound from Def. 3.3."
+    },
+    "ana_rec_3_5": {
+      "reactionExplanation": "If $a > b$, then for $\\varepsilon = (a-b)/2$ there would exist a large $n$ with $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — contradicting $a_n \\le b_n$."
+    },
+    "ana_rec_3_6": {
+      "reactionExplanation": "The boundedness of convergent sequences (Prop. 3.4) gives $|a_n| \\le c$, while $b_n \\to b \\ne 0$ yields $|b_n| \\ge |b|/2$ for sufficiently large $n$; together with the $\\varepsilon$-estimate, the rules for sums, differences, products, quotients, and root powers follow."
+    },
+    "ana_rec_3_7": {
+      "reactionExplanation": "With $|b_n| < B$ (Def. 3.3), the $\\varepsilon$-choice $|a_n| < \\varepsilon/B$ suffices to immediately force $|a_n b_n| < \\varepsilon$."
+    },
+    "ana_rec_3_8": {
+      "reactionExplanation": "From $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Def. 3.1 and order axioms Def. 2.7), it follows that $|c_n - a| < \\varepsilon$ for all sufficiently large $n$."
+    },
+    "ana_rec_3_9": {
+      "reactionExplanation": "The Squeeze Theorem (Prop. 3.8) with the binomial term $\\frac{n(n-1)}{2}r^2$ shows $n s^n \\to 0$ for $0 \\le s < 1$; applying this to $s = |q|^{1/p}$ and raising to the $p$-th power yields $(n s^n)^p = n^p |q|^n \\to 0$, and Lemma 3.7 handles the sign $(-1)^n$."
+    },
+    "ana_rec_monotone": {
+      "reactionExplanation": "By the $\\varepsilon$-criterion for the supremum (Prop. 2.12), for $a = \\sup\\{a_n\\}$ there exists an $n_0$ with $a - \\varepsilon < a_{n_0} \\le a$; monotonicity (Def. 3.10) then keeps all $a_n$ ($n \\ge n_0$) in $(a - \\varepsilon; a]$."
+    },
+    "ana_rec_3_13": {
+      "reactionExplanation": "From $\\underline{a}_n \\le \\overline{a}_n$ (Def. 3.12), order preservation (Lemma 3.5) immediately yields $\\liminf a_n \\le \\limsup a_n$; in case of equality, the squeeze comparison yields $\\lim a_n$."
+    },
+    "ana_rec_3_15": {
+      "reactionExplanation": "Translates the convergence of $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Def. 3.12), using the language \"for almost all $n$\" (Def. 3.14), into direct inequalities for $a_n$."
+    },
+    "ana_rec_3_17": {
+      "reactionExplanation": "For bounded sequences, by the $\\varepsilon$-characterization of $\\limsup a_n$ (Theorem 3.15), infinitely many terms lie in $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — making $\\limsup a_n$ (and analogously $\\liminf a_n$) an accumulation point (Def. 3.16); if there is only one accumulation point, $\\liminf = \\limsup$ follows."
+    },
+    "ana_rec_3_19": {
+      "reactionExplanation": "From Def. 3.18 it follows that $n_i \\ge i$ for all $i$, so for $i > n_0(\\varepsilon)$ we automatically have $n_i > n_0$ and hence $|a_{n_i} - a| < \\varepsilon$ by Def. 3.1."
+    },
+    "ana_rec_3_20": {
+      "reactionExplanation": "The accumulation point property (Def. 3.16) allows us to recursively choose $n_j > n_{j-1}$ with $|a_{n_j} - b| < 1/j$ by subsequence extraction; conversely, if $a_{n_j} \\to b$, infinitely many terms lie close to $b$."
+    },
+    "ana_rec_bw": {
+      "reactionExplanation": "Every bounded sequence has at least one accumulation point $b$ (Cor. 3.17), and by Prop. 3.20 every accumulation point can be realized as the limit of a convergent subsequence $a_{n_j} \\to b$."
+    },
+    "ana_rec_cauchy": {
+      "reactionExplanation": "Every Cauchy sequence (Def. 3.22) is bounded, has a convergent subsequence $a_{n_j} \\to b$ by Bolzano-Weierstrass (Cor. 3.21), and the triangle inequality $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ pulls the entire sequence to $b$."
+    }
+  },
+  "nearMisses": {
+    "ana_def_3_18+ana_def_3_3": {
+      "explanation": "Boundedness does guarantee a convergent subsequence (Bolzano-Weierstrass), but the entire sequence does NOT have to converge — oscillating sequences have multiple accumulation points."
+    },
+    "ana_def_3_10+ana_def_seq": {
+      "explanation": "Monotonicity without boundedness does not yield convergence! A strictly increasing sequence can diverge to $+\\infty$."
+    },
+    "ana_def_3_22+ana_def_3_3": {
+      "explanation": "The fact that consecutive terms get arbitrarily close ($|a_{n+1} - a_n| \\to 0$) is NOT sufficient for the Cauchy property — the harmonic partial sums diverge!"
+    }
+  }
+}

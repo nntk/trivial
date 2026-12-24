@@ -1,0 +1,265 @@
+{
+  "exercises": {
+    "ana_ex_6_1": {
+      "title": "Determinare il raggio di convergenza di una serie di potenze",
+      "prompt": "Determina il raggio di convergenza $\\rho$ della serie di potenze $$\\sum_{k=1}^{\\infty} \\frac{2^k}{k^3} z^k.$$",
+      "options": {
+        "a": {
+          "text": "$\\rho = \\frac{1}{2}$"
+        },
+        "b": {
+          "text": "$\\rho = 2$"
+        },
+        "c": {
+          "text": "$\\rho = 1$"
+        },
+        "d": {
+          "text": "$\\rho = \\infty$"
+        }
+      },
+      "hints": [
+        "Usa $\\rho = 1 / \\limsup |a_k|^{1/k}$ (Teorema 6.2) oppure $\\rho = \\lim |a_k| / |a_{k+1}|$ (Prop. 6.3)."
+      ],
+      "solution": "Con $a_k = \\frac{2^k}{k^3}$ si ha $|a_k|^{1/k} = \\frac{2}{(k^{1/k})^3} \\to 2$, quindi $\\rho = \\frac{1}{2}$ per il Teorema 6.2. (La serie converge assolutamente persino sul bordo $|z| = \\frac{1}{2}$, poiché $\\sum k^{-3} < \\infty$.)"
+    },
+    "ana_ex_6_2": {
+      "title": "Convergenza uniforme sull'intero disco aperto",
+      "prompt": "Ogni serie di potenze $\\sum_{k=0}^{\\infty} a_k z^k$ con raggio di convergenza $\\rho = 1$ converge uniformemente sull'intero disco aperto $\\{z \\in \\mathbb{C} : |z| < 1\\}$.",
+      "hints": [
+        "Verifica la serie geometrica $\\sum_{k=0}^{\\infty} z^k$ con resto $\\left|\\frac{z^{N+1}}{1-z}\\right|$ per $z \\uparrow 1$."
+      ],
+      "solution": "**Falso.** Per $\\sum_{k=0}^{\\infty} z^k$ si ha $\\rho = 1$, ma per ogni $N$ fissato vale $\\sup_{|z|<1} \\left|\\sum_{k=N+1}^{\\infty} z^k\\right| = \\sup_{|z|<1} \\frac{|z|^{N+1}}{|1-z|} = +\\infty$. Il Teorema 6.2 garantisce la convergenza uniforme solo su **dischi chiusi più piccoli** $|z| \\le r < \\rho$."
+    },
+    "ana_ex_6_3": {
+      "title": "Risolvere un'equazione esponenziale complessa",
+      "prompt": "Quale insieme è costituito da **tutte** le soluzioni $z \\in \\mathbb{C}$ dell'equazione $e^z = -1$?",
+      "options": {
+        "a": {
+          "text": "$\\{i(\\pi + 2\\pi k) : k \\in \\mathbb{Z}\\}$"
+        },
+        "b": {
+          "text": "$\\{i\\pi\\}$ (soluzione unica)"
+        },
+        "c": {
+          "text": "$\\{2\\pi i k : k \\in \\mathbb{Z}\\}$"
+        },
+        "d": {
+          "text": "Nessuna soluzione in $\\mathbb{C}$"
+        }
+      },
+      "hints": [
+        "Scrivi $z = x + iy$ con $x, y \\in \\mathbb{R}$, quindi $e^z = e^x(\\cos y + i\\sin y)$, e confronta modulo e argomento (Prop. 6.6)."
+      ],
+      "solution": "Per $z = x + iy$ si ha $|e^z| = e^x = |-1| = 1 \\implies x = 0$. Rimane quindi $e^{iy} = -1 = e^{i\\pi}$. Per il Teorema 6.5 e la Prop. 6.6, $e^{iy}$ ha periodo fondamentale $2\\pi$, quindi $y = \\pi + 2\\pi k$ con $k \\in \\mathbb{Z}$."
+    },
+    "ana_ex_6_4": {
+      "title": "Continuità di una serie di funzioni con il criterio M di Weierstrass",
+      "prompt": "Dimostra che la serie di funzioni $$f(x) := \\sum_{k=1}^{\\infty} \\frac{\\cos(kx)}{k^2 + x^2}$$ converge uniformemente su tutto $\\mathbb{R}$ e definisce una funzione continua $f : \\mathbb{R} \\to \\mathbb{R}$.",
+      "hints": [
+        "Maggiora il termine generale indipendentemente da $x \\in \\mathbb{R}$ con $M_k := \\frac{1}{k^2}$ e applica il Teorema 6.1 nonché la Prop. 5.22."
+      ],
+      "solution": "Per ogni $x \\in \\mathbb{R}$ e $k \\ge 1$ vale $$\\left|\\frac{\\cos(kx)}{k^2 + x^2}\\right| \\le \\frac{1}{k^2} =: M_k.$$ Poiché $\\sum_{k=1}^{\\infty} \\frac{1}{k^2} < \\infty$, per il **criterio della maggiorante per serie di funzioni (Teorema 6.1)** la serie converge uniformemente su tutto $\\mathbb{R}$. Ogni somma parziale $S_N(x) = \\sum_{k=1}^N \\frac{\\cos(kx)}{k^2 + x^2}$ è continua su $\\mathbb{R}$, quindi per la **Prop. 5.22** anche il limite uniforme $f$ è continuo su $\\mathbb{R}$. $\\square$"
+    },
+    "ana_ex_6_5": {
+      "title": "Equazione funzionale e positività di $\\exp$",
+      "prompt": "Per tutti gli $x, y \\in \\mathbb{R}$ valgono sia l'equazione funzionale $\\exp(x + y) = \\exp(x) \\cdot \\exp(y)$ sia la disuguaglianza stretta $\\exp(x) > 0$.",
+      "hints": [
+        "Il prodotto di Cauchy di serie di potenze assolutamente convergenti fornisce $\\exp(x+y) = \\exp(x)\\exp(y)$; usa $\\exp(x) = \\exp(x/2)^2$ e $\\exp(x)\\exp(-x) = 1$ per la positività."
+      ],
+      "solution": "**Vero.** La serie di potenze $\\exp(z) = \\sum_{k=0}^{\\infty} \\frac{z^k}{k!}$ converge assolutamente su tutto $\\mathbb{C}$ ($\\rho = \\infty$ per la Prop. 6.3). Tramite il prodotto di Cauchy e il teorema binomiale segue $\\exp(x + y) = \\exp(x)\\exp(y)$. Per ogni $x \\in \\mathbb{R}$ ne deriva $\\exp(x) = \\exp(x/2)^2 \\ge 0$ nonché $\\exp(x)\\exp(-x) = \\exp(0) = 1 \\neq 0$, quindi $\\exp(x) > 0$."
+    },
+    "ana_ex_6_6": {
+      "title": "Serie di potenze con raggio di convergenza $\\rho = 0$",
+      "prompt": "Quale raggio di convergenza $\\rho$ possiede la serie di potenze $$\\sum_{k=0}^{\\infty} k!\\, z^k?$$",
+      "options": {
+        "a": {
+          "text": "$\\rho = 0$ (converge solo per $z = 0$ e diverge per ogni $z \\neq 0$)."
+        },
+        "b": {
+          "text": "$\\rho = 1$"
+        },
+        "c": {
+          "text": "$\\rho = e$"
+        },
+        "d": {
+          "text": "$\\rho = \\infty$"
+        }
+      },
+      "hints": [
+        "Calcola il rapporto $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ secondo la Prop. 6.3."
+      ],
+      "solution": "Con $a_k = k!$, per la **Prop. 6.3** si ha $$\\rho = \\lim_{k \\to \\infty} \\frac{|a_k|}{|a_{k+1}|} = \\lim_{k \\to \\infty} \\frac{k!}{(k+1)!} = \\lim_{k \\to \\infty} \\frac{1}{k+1} = 0.$$ Per $z = 0$ la serie ha solo il termine $0! \\cdot 0^0 = 1$ e converge; per ogni $z \\neq 0$, $|k!\\, z^k|$ cresce monotonicamente a partire da $k \\ge 1/|z|$ e non forma una successione infinitesima, per cui la serie diverge."
+    },
+    "ana_ex_6_7": {
+      "title": "Identità pitagorica e stima elementare del seno",
+      "prompt": "Dimostra che per ogni $x \\in \\mathbb{R}$ vale: $$\\sin^2(x) + \\cos^2(x) = 1 \\qquad\\text{e}\\qquad |\\sin(x)| \\le |x|.$$",
+      "hints": [
+        "Per la prima parte usa $e^{ix} e^{-ix} = 1$ con $e^{ix} = \\cos x + i\\sin x$. Per $|\\sin x| \\le |x|$, per simmetria è sufficiente considerare $x \\ge 0$; per $x \\ge 1$ si ha $|\\sin x| \\le 1 \\le x$, mentre per $x \\in [0; 1]$ si confrontino coppie consecutive della serie di potenze a segni alterni di $\\sin x$."
+      ],
+      "solution": "**Parte 1:** Da $e^{ix} = \\cos x + i\\sin x$ e $\\overline{e^{ix}} = e^{-ix}$ per $x \\in \\mathbb{R}$, segue tramite l'equazione funzionale che $$\\cos^2(x) + \\sin^2(x) = |e^{ix}|^2 = e^{ix} e^{-ix} = e^0 = 1.$$ **Parte 2:** Poiché entrambi i membri sono pari, è sufficiente $x \\ge 0$. Per $x \\ge 1$ dalla Parte 1 segue subito $|\\sin x| \\le 1 \\le x$. Per $x \\in [0; 1]$ si ha $\\sin x = x - \\sum_{m=1}^{\\infty} \\left(\\frac{x^{4m-1}}{(4m-1)!} - \\frac{x^{4m+1}}{(4m+1)!}\\right) \\le x$, poiché ogni espressione tra parentesi è non negativa per $0 \\le x \\le 1$; analogamente, raggruppando a coppie a partire dal primo termine si ottiene $\\sin x \\ge 0$, dunque $|\\sin x| = \\sin x \\le x = |x|$. $\\square$"
+    },
+    "ana_ex_6_8": {
+      "title": "Identità iperbolica fondamentale e stima $\\cosh(x) \\ge 1$",
+      "prompt": "Per $x \\in \\mathbb{R}$, siano definite le funzioni iperboliche tramite $$\\cosh(x) := \\frac{e^x + e^{-x}}{2} \\qquad\\text{e}\\qquad \\sinh(x) := \\frac{e^x - e^{-x}}{2}.$$ Dimostra che per ogni $x \\in \\mathbb{R}$: (1) $\\cosh^2(x) - \\sinh^2(x) = 1$ e (2) $\\cosh(x) \\ge 1$.",
+      "hints": [
+        "Passo 1: Sviluppa $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ oppure eleva direttamente al quadrato e utilizza l'equazione funzionale $e^x e^{-x} = e^0 = 1$.",
+        "Passo 2: Deduci dapprima da (1) che $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$ e giustifica, usando $e^x > 0$ e $e^{-x} > 0$, perché vale $\\cosh(x) > 0$."
+      ],
+      "solution": "**1. Identità $\\cosh^2(x) - \\sinh^2(x) = 1$:** Secondo la definizione di $\\exp$ tramite serie di potenze (**Teorema 6.2**, **Prop. 6.3**), la funzione esponenziale soddisfa l'equazione funzionale $e^x e^{-x} = e^{x - x} = e^0 = 1$. Sostituendo si ottiene $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = \\frac{4\\, e^x e^{-x}}{4} = e^x e^{-x} = 1.$$ **2. Stima $\\cosh(x) \\ge 1$:** Da (1) segue immediatamente $$\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1.$$ Poiché $e^x > 0$ e $e^{-x} > 0$ per ogni $x \\in \\mathbb{R}$, vale inoltre $\\cosh(x) = \\frac{e^x + e^{-x}}{2} > 0$. Se fosse $\\cosh(x) < 1$, si avrebbe $\\cosh^2(x) < 1$, in contraddizione con $\\cosh^2(x) \\ge 1$. Pertanto $\\cosh(x) \\ge 1$ per ogni $x \\in \\mathbb{R}$. $\\square$"
+    },
+    "ana_ex_6_9": {
+      "title": "Equazione funzionale e monotonia del logaritmo",
+      "prompt": "Sia il logaritmo naturale $\\log : (0; \\infty) \\to \\mathbb{R}$ definito come funzione inversa della biiezione strettamente crescente $\\exp : \\mathbb{R} \\to (0; \\infty)$. Dimostra che per ogni $x, y \\in (0; \\infty)$: (1) $\\log(x \\cdot y) = \\log x + \\log y$ e (2) $x \\le y \\implies \\log x \\le \\log y$.",
+      "hints": [
+        "Passo 1: Poni $u := \\log x$ e $v := \\log y$ (dunque $e^u = x$ e $e^v = y$), applica l'equazione funzionale di $\\exp$ a $u + v$ e applica $\\log$ a entrambi i membri.",
+        "Passo 2: Procedi per assurdo: se fosse $\\log x > \\log y$, cosa implica la stretta monotonia di $\\exp$ per $x = \\exp(\\log x)$ e $y = \\exp(\\log y)$?"
+      ],
+      "solution": "**1. Equazione funzionale $\\log(x \\cdot y) = \\log x + \\log y$:** Poiché $\\exp : \\mathbb{R} \\to (0; \\infty)$ è biiettiva con funzione inversa $\\log$ (**Prop. 5.17**, **Teorema 6.2**), esistono unici $u := \\log x$ e $v := \\log y$ tali che $\\exp(u) = x$ e $\\exp(v) = y$. Per l'equazione funzionale di $\\exp$ si ha $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ Applicando $\\log$ a entrambi i membri si ottiene $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonia $x \\le y \\implies \\log x \\le \\log y$:** Supponiamo per assurdo che $\\log x > \\log y$. Poiché $\\exp$ è strettamente crescente su $\\mathbb{R}$, ne seguirebbe $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ in contraddizione con l'ipotesi $x \\le y$. Dunque vale $\\log x \\le \\log y$. $\\square$"
+    },
+    "ana_gp_6_1": {
+      "title": "Dimostrazione guidata: Continuità di $\\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$",
+      "prompt": "Dimostra passo dopo passo che $F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$ è ben definita e continua su tutto $\\mathbb{R}$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli il criterio per la convergenza uniforme di serie di funzioni.",
+          "canonicalProofLine": "Usa il criterio di convergenza totale (M-test) di Weierstrass per le serie di funzioni."
+        },
+        "s2": {
+          "prompt": "Trova una maggiorante $M_k$ indipendente da $x$ per $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
+          "template": "Per ogni $x \\in \\mathbb{R}$ vale $|\\cos(kx)| \\le 1$ e $k^2 + x^2 \\ge k^2$, quindi $|f_k(x)| \\le$ {{b1}}, con serie convergente $\\sum_{k=1}^\\infty M_k < \\infty$.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Poiché $x^2 \\ge 0$, il denominatore si può minorare con $k^2$: $M_k = 1/k^2$."
+            }
+          },
+          "canonicalProofLine": "Per ogni $x \\in \\mathbb{R}$ vale $\\left|\\frac{\\cos(kx)}{k^2 + x^2}\\right| \\le \\frac{1}{k^2} =: M_k$, e $\\sum_{k=1}^\\infty \\frac{1}{k^2} < \\infty$."
+        },
+        "s3": {
+          "prompt": "Perché la funzione limite $F$ è continua su $\\mathbb{R}$?",
+          "options": {
+            "o1": {
+              "text": "Per il criterio M di Weierstrass la serie converge uniformemente su $\\mathbb{R}$, e il limite uniforme di somme parziali continue è continuo."
+            },
+            "o2": {
+              "text": "Perché ogni serie di funzioni continue convergente puntualmente è continua.",
+              "feedback": "Falso! La convergenza puntuale non è sufficiente per la continuità — serve la convergenza *uniforme*."
+            }
+          },
+          "canonicalProofLine": "Pertanto la serie converge uniformemente su $\\mathbb{R}$; poiché tutti gli addendi sono continui, $F$ è continua su $\\mathbb{R}$."
+        }
+      },
+      "hints": [
+        "Stima $|\\cos(kx)| \\le 1$ e $k^2 + x^2 \\ge k^2$."
+      ],
+      "solution": "Vale $|f_k(x)| \\le 1/k^2$ per ogni $x \\in \\mathbb{R}$. Poiché $\\sum 1/k^2 < \\infty$, il criterio M di Weierstrass fornisce la convergenza uniforme e quindi la continuità di $F$."
+    },
+    "ana_gp_6_2": {
+      "title": "Dimostrazione guidata: Proprietà del logaritmo $\\log(xy) = \\log x + \\log y$",
+      "prompt": "Sia $\\log : (0; \\infty) \\to \\mathbb{R}$ la funzione inversa di $\\exp : \\mathbb{R} \\to (0; \\infty)$. Dimostra $\\log(xy) = \\log x + \\log y$ per ogni $x, y > 0$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli l'elemento relativo alla funzione esponenziale / serie di potenze.",
+          "canonicalProofLine": "Usa l'equazione funzionale $\\exp(u + v) = \\exp(u)\\exp(v)$ e la biiettività di $\\exp : \\mathbb{R} \\to (0; \\infty)$."
+        },
+        "s2": {
+          "prompt": "Esprimi $x, y > 0$ in forma esponenziale tramite la funzione inversa $\\log$.",
+          "template": "Poni $u =$ {{b1}} e $v =$ {{b2}}. Per definizione di funzione inversa vale $x = e^u$ e $y = e^v$.",
+          "tokens": {
+            "t_lx": {
+              "label": "$\\log x$"
+            },
+            "t_ly": {
+              "label": "$\\log y$"
+            },
+            "t_ex": {
+              "label": "$e^x$"
+            }
+          },
+          "canonicalProofLine": "Poni $u = \\log x$ e $v = \\log y$, cosicché $e^u = x$ e $e^v = y$."
+        },
+        "s3": {
+          "prompt": "Calcola $xy$ utilizzando $e^u e^v = e^{u+v}$ e applica $\\log$ a entrambi i membri.",
+          "checklist": [
+            "Scrivi $xy = e^u e^v = e^{u+v}$.",
+            "Applichi $\\log$ e utilizzi $\\log(e^{u+v}) = u + v = \\log x + \\log y$."
+          ],
+          "canonicalProofLine": "Ne segue $xy = e^u e^v = e^{u+v}$, e applicando $\\log$ si ottiene $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$."
+        }
+      },
+      "hints": [
+        "Scrivi $x = e^{\\log x}$ e $y = e^{\\log y}$."
+      ],
+      "solution": "Con $x = e^{\\log x}$ e $y = e^{\\log y}$ segue $xy = e^{\\log x + \\log y}$, quindi $\\log(xy) = \\log x + \\log y$."
+    },
+    "ana_gp_6_3": {
+      "title": "Dimostrazione guidata: insieme di convergenza di $\\sum_{n=1}^\\infty \\frac{x^n}{n}$",
+      "prompt": "Determina passo dopo passo il raggio di convergenza $\\rho$ di $\\sum_{n=1}^\\infty \\frac{x^n}{n}$ e studia entrambi gli estremi $x = \\pm \\rho$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli la teoria delle serie di potenze e il criterio per l'estremo a segni alterni.",
+          "canonicalProofLine": "Determiniamo $\\rho$ mediante la formula per le serie di potenze e verifichiamo gli estremi (tra l'altro con il criterio di Leibniz)."
+        },
+        "s2": {
+          "prompt": "Determina $\\rho$ tramite $\\sqrt[n]{1/n} \\to 1$ e valuta la serie agli estremi $x = 1$ e $x = -1$.",
+          "template": "Vale $\\rho = \\left(\\limsup_{n\\to\\infty} \\sqrt[n]{1/n}\\right)^{-1} =$ {{b1}}. Per $x = 1$ si ottiene la serie armonica $\\sum \\frac{1}{n}$ (divergente), per $x = -1$ la serie $\\sum \\frac{(-1)^n}{n}$ ({{b2}}).",
+          "tokens": {
+            "t1": {
+              "label": "$1$"
+            },
+            "t2": {
+              "label": "convergente per il criterio di Leibniz"
+            },
+            "t3": {
+              "label": "divergente"
+            },
+            "t4": {
+              "label": "$\\infty$"
+            }
+          },
+          "canonicalProofLine": "Si ha $\\rho = 1$; per $x = 1$ la serie $\\sum 1/n$ diverge, mentre per $x = -1$ la serie $\\sum (-1)^n/n$ converge per il criterio di Leibniz."
+        },
+        "s3": {
+          "prompt": "Qual è dunque l'insieme esatto di tutti gli $x \\in \\mathbb{R}$ per i quali la serie converge?",
+          "options": {
+            "o1": {
+              "text": "$[-1; 1)$"
+            },
+            "o2": {
+              "text": "$(-1; 1)$"
+            },
+            "o3": {
+              "text": "$[-1; 1]$"
+            }
+          },
+          "canonicalProofLine": "L'insieme di convergenza reale esatto è quindi l'intervallo semiaperto $[-1; 1)$."
+        }
+      },
+      "hints": [
+        "Usa $\\sqrt[n]{n} \\to 1$ per $\\rho$ e verifica separatamente $x = 1$ e $x = -1$."
+      ],
+      "solution": "Da $\\sqrt[n]{1/n} \\to 1$ segue $\\rho = 1$. Per $x=1$ diverge $\\sum 1/n$; per $x=-1$ converge $\\sum (-1)^n/n$ per il criterio di Leibniz. L'insieme di convergenza è $[-1; 1)$."
+    },
+    "ana_ex_6_triage": {
+      "title": "Triage d'esame: raggio di convergenza di una serie lacunare",
+      "prompt": "Qual è il raggio di convergenza $\\rho$ della serie di potenze $\\sum_{k=0}^\\infty 4^k x^{2k}$?",
+      "options": {
+        "a": {
+          "text": "$\\rho = \\frac{1}{2}$ (la serie geometrica $\\sum (4x^2)^k$ converge sse $4|x|^2 < 1 \\iff |x| < \\frac{1}{2}$)"
+        },
+        "b": {
+          "text": "$\\rho = \\frac{1}{4}$"
+        },
+        "c": {
+          "text": "$\\rho = 2$"
+        },
+        "d": {
+          "text": "$\\rho = 0$"
+        }
+      },
+      "hints": [
+        "Attenzione all'esponente $2k$! Poni $a_{2k} = 4^k$ e calcola $\\sqrt[2k]{4^k}$."
+      ],
+      "solution": "Per $n = 2k$ si ha $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (e per $n$ dispari si ha $a_n = 0$), quindi $\\limsup \\sqrt[n]{|a_n|} = 2$ e $\\rho = \\frac{1}{2}$."
+    }
+  }
+}

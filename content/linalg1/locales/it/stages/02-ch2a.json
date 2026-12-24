@@ -1,0 +1,135 @@
+{
+  "shortTitle": "Cap. 2a · Matrici & Gauss",
+  "label": "Cap. 2a: Applicazioni lineari, matrici & Gauss",
+  "cards": {
+    "la_def_vs": {
+      "text": {
+        "title": "Spazio vettoriale & Sottospazio vettoriale",
+        "shortDesc": "$K$-spazio vettoriale $V$ e sottospazio vettoriale $U \\subset V$ (chiuso rispetto a somma e moltiplicazione per scalare).",
+        "intuition": "Uno spazio vettoriale racchiude le combinazioni lineari su un campo $K$; un sottospazio vettoriale è un sottoinsieme non vuoto che rimane chiuso rispetto ad addizione e moltiplicazione per scalare."
+      },
+      "operational": {
+        "proofOpener": "Criterio di sottospazio per $U \\subset V$: «(1) Mostriamo $0 \\in U$ (non vuoto!), (2) Siano $u, w \\in U$ e $\\lambda \\in K$; dimostriamo $u + \\lambda w \\in U$.»",
+        "negationNote": "Controllo lampo all’esame: verifica prima $0 \\in U$! Se $0 \\notin U$, hai confutato in una riga.",
+        "boundaryExample": "$U = \\{(x, y) \\in \\mathbb{R}^2 : 2x - 3y = 0\\}$ è un sottospazio (equazione lineare omogenea).",
+        "boundaryNonExample": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ contiene $0$ ed è chiuso per prodotto scalare, ma $(1,0) + (0,1) = (1,1) \\notin U$."
+      }
+    },
+    "la_def_linmap": {
+      "text": {
+        "title": "Applicazione lineare, nucleo & immagine",
+        "shortDesc": "Applicazioni che preservano la struttura $\\operatorname{Hom}_K(V, W)$ con nucleo $\\ker(f)$ e immagine $\\operatorname{im}(f)$.",
+        "intuition": "Le applicazioni lineari rispettano addizione e moltiplicazione per scalare. Il loro nucleo misura ciò che collassa su $0$, mentre l'immagine mostra il sottospazio raggiungibile nel codominio."
+      },
+      "operational": {
+        "proofOpener": "«Siano $v, w \\in V$ e $\\lambda \\in K$. Calcoliamo $f(v + \\lambda w)$ e mostriamo che coincide con $f(v) + \\lambda f(w)$.»",
+        "negationNote": "Test rapidi: verifica $f(0) = 0$ (elimina traslazioni affini) e $f(2v) = 2f(v)$ (elimina termini non lineari).",
+        "boundaryExample": "La derivazione $D: K[T] \\to K[T],\\; p \\mapsto p'$ è un’applicazione lineare (in dimensione infinita!).",
+        "boundaryNonExample": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ è $\\mathbb{R}$-lineare ma NON $\\mathbb{C}$-lineare: $f(i \\cdot 1) = -i \\neq i f(1)$."
+      }
+    },
+    "la_def_2_1": {
+      "text": {
+        "title": "Fibra di un'applicazione lineare",
+        "shortDesc": "Controimmagine $f^{-1}(w)$ di un vettore del codominio $w \\in W$; è vuota oppure un nucleo traslato $x^* + \\ker(f)$.",
+        "intuition": "Se si conosce una singola soluzione particolare $x^*$ di $f(x) = w$, si ottengono tutte le soluzioni aggiungendo vettori arbitrari di $\\ker(f)$."
+      }
+    },
+    "la_def_2_2": {
+      "text": {
+        "title": "Spazio vettoriale quoziente & Conucleo",
+        "shortDesc": "Spazio delle classi laterali $V/U$ modulo il sottospazio $U$ e conucleo $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
+        "intuition": "Nel quoziente $V/U$ si identificano i vettori la cui differenza appartiene a $U$; in modo duale rispetto al nucleo, il conucleo misura quanto $f$ sia lontana dalla suriettività."
+      }
+    },
+    "la_def_2_3": {
+      "text": {
+        "title": "Vettore colonna & Matrice",
+        "shortDesc": "Tabella rettangolare $A \\in \\operatorname{Mat}(m\\times n, K)$ con $m$ righe e $n$ colonne, nonché vettori colonna in $K^n$.",
+        "intuition": "Una matrice $m\\times n$ dispone affiancati $n$ vettori colonna di $K^m$: esattamente i dati necessari per definire un'applicazione lineare $K^n \\to K^m$."
+      }
+    },
+    "la_def_2_4": {
+      "text": {
+        "title": "Prodotto tra matrici & Anello $\\mathrm{M}_n(K)$",
+        "shortDesc": "Prodotto matriciale associativo riga per colonna e anello delle matrici quadrate $\\mathrm{M}_n(K)$.",
+        "intuition": "Il prodotto tra matrici è definito esattamente in modo da corrispondere alla composizione di applicazioni lineari: per questo è associativo, ma non commutativo per $n \\ge 2$."
+      }
+    },
+    "la_def_2_5": {
+      "text": {
+        "title": "Matrice identità $E_n$ & Gruppo $GL_n(K)$",
+        "shortDesc": "Elemento neutro $E_n$ del prodotto tra matrici e gruppo lineare generale $GL_n(K)$ delle matrici invertibili.",
+        "intuition": "$E_n$ corrisponde all'applicazione identità $\\operatorname{id}_{K^n}$, mentre $GL_n(K)$ raccoglie tutte le trasformazioni lineari invertibili di $K^n$."
+      }
+    },
+    "la_def_2_6": {
+      "text": {
+        "title": "Sistema lineare omogeneo & Matrici elementari",
+        "shortDesc": "Sistema di equazioni lineari omogeneo $Ax = 0$ e i tre tipi di matrici di trasformazione elementari.",
+        "intuition": "Lo scambio di righe, la moltiplicazione di una riga per uno scalare non nullo e l'aggiunta di un multiplo di una riga a un'altra possono tutti essere codificati come matrici invertibili."
+      }
+    },
+    "la_def_2_7": {
+      "text": {
+        "title": "Forma a scalini per righe & Pivot",
+        "shortDesc": "Struttura matriciale a scalini con colonne pivot che avanzano strettamente verso destra $j_1 < \\dots < j_r$.",
+        "intuition": "In forma a scalini per righe ogni sistema lineare si risolve meccanicamente dal basso verso l'alto per sostituzione all'indietro."
+      }
+    },
+    "la_def_2_8": {
+      "text": {
+        "title": "Forma a scalini ridotta & Rango $\\operatorname{rk}(A)$",
+        "shortDesc": "Pivot normalizzati uguali a $1$ con zeri sopra e sotto; il numero dei pivot definisce il rango $\\operatorname{rk}(A)$.",
+        "intuition": "La forma a scalini ridotta per righe elimina ogni arbitrarietà della forma a scalini e permette di leggere direttamente una base delle soluzioni di $Ax = 0$."
+      }
+    },
+    "la_cat_gauss": {
+      "text": {
+        "title": "Operazioni elementari su righe e colonne",
+        "shortDesc": "Moltiplicazione a sinistra o a destra per matrici elementari di $GL_m(K), GL_n(K)$.",
+        "intuition": "Ogni operazione elementare sulle righe è una moltiplicazione a sinistra invertibile: semplifica $A$ portandola in forma a scalini senza mai modificare l'insieme delle soluzioni $\\ker(A)$."
+      }
+    },
+    "la_thm_2_1": {
+      "text": {
+        "title": "Isomorfismo matriciale per $\\operatorname{Hom}_K(K^n, K^m)$",
+        "shortDesc": "La valutazione sulla base canonica fornisce un isomorfismo $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
+        "intuition": "Poiché ogni vettore in $K^n$ è una combinazione lineare unica di $e_1, \\dots, e_n$, la matrice formata dalle colonne immagine $f(e_j)$ determina biunivocamente l'applicazione lineare $f$."
+      }
+    },
+    "la_thm_2_2": {
+      "text": {
+        "title": "Metodo di Gauss (forma a scalini per righe)",
+        "shortDesc": "Ogni matrice su $K$ può essere ricondotta in forma a scalini per righe mediante operazioni elementari sulle righe (Prop. 2.2).",
+        "intuition": "Colonna per colonna si sceglie un pivot non nullo, lo si porta in alto tramite scambio e si azzerano tutti gli elementi sottostanti: dopo un numero finito di passi si ottiene la forma a scalini."
+      }
+    },
+    "la_thm_rref": {
+      "text": {
+        "title": "Gauss-Jordan & Unicità della forma a scalini ridotta",
+        "shortDesc": "Ogni matrice su $K$ ammette un'unica forma a scalini ridotta per righe (Prop. 2.3).",
+        "intuition": "Qualunque sia la sequenza di operazioni sulle righe scelta, poiché $\\ker(A)$ rimane invariato e due diverse forme a scalini ridotte avrebbero nuclei diversi, il risultato finale è unico."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_2_1": {
+      "reactionExplanation": "Valutando un'applicazione lineare $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sui vettori della base canonica $e_1, \\dots, e_n$, le colonne $f(e_j)$ formano l'unica matrice rappresentativa $A \\in \\operatorname{Mat}(m\\times n, K)$."
+    },
+    "la_rec_2_2": {
+      "reactionExplanation": "L'applicazione induttiva di operazioni elementari sulle righe elimina passo dopo passo tutte le entrate sotto ciascun pivot e fornisce $SA$ in forma a scala per righe."
+    },
+    "la_rec_rref": {
+      "reactionExplanation": "Le operazioni elementari sulle righe (moltiplicazione a sinistra per $S\\in GL_m(K)$) preservano $\\ker(A)$ e riducono ogni matrice alla sua unica forma ridotta a scala per righe."
+    }
+  },
+  "nearMisses": {
+    "la_def_linmap+la_def_vs": {
+      "explanation": "Attenzione alle fibre! Mentre $\\ker(f) = f^{-1}(0)$ è sempre un sottospazio vettoriale, la fibra $f^{-1}(w)$ per $w \\ne 0$ non contiene mai il vettore nullo ed è soltanto un sottospazio affine $x^* + \\ker(f)$."
+    },
+    "la_cat_gauss+la_def_ring_field": {
+      "explanation": "Il metodo di Gauss e $\\det(A) \\ne 0 \\implies$ invertibile falliscono su anelli generali! Su $\\mathbb{Z}$ l'applicazione $a \\mapsto 2a$ è iniettiva, ma non suriettiva, perché $2$ non è un'unità in $\\mathbb{Z}$."
+    }
+  }
+}

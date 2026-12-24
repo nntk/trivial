@@ -1,0 +1,106 @@
+{
+  "auxiliaryCards": {
+    "ana_b1_aux": {
+      "text": {
+        "title": "Funzione differenza $h(x) = f(x) - x$",
+        "shortDesc": "Funzione ausiliaria continua con cambio di segno stretto su $[0; 1]$.",
+        "intuition": "Un punto fisso $f(c) = c$ non è altro che uno zero di $h(x) = f(x) - x$."
+      }
+    },
+    "ana_b2_aux": {
+      "text": {
+        "title": "Stima telescopica geometrica",
+        "shortDesc": "Controllo diretto di $|a_m - a_n|$ tramite la disuguaglianza triangolare.",
+        "intuition": "Sommando i singoli passi si riconosce $(a_n)$ come successione di Cauchy senza conoscerne il limite."
+      }
+    },
+    "ana_b3_aux": {
+      "text": {
+        "title": "Funzione scarto logaritmica $g(t)$",
+        "shortDesc": "Funzione ausiliaria derivabile con $g(0)=0$ e derivata strettamente positiva.",
+        "intuition": "La disuguaglianza $\\log(1+x) > x/(1+x)$ diventa $g(x) - g(0) > 0$, garantita da $g'(t) > 0$."
+      }
+    },
+    "ana_b4_aux": {
+      "text": {
+        "title": "Somme parziali uniformemente convergenti $S_N$",
+        "shortDesc": "La maggiorante di Weierstrass $\\sum 2^{-n}$ impone la convergenza uniforme su $[0; 1]$.",
+        "intuition": "Poiché ogni $S_N$ è continua e $S_N \\to S$ uniformemente, $S$ è continua e pronta per lo scambio tra limite e integrale."
+      }
+    }
+  },
+  "bosses": {
+    "ana_boss_1": {
+      "title": "Punto fisso sull'intervallo unitario",
+      "problemStatement": "Sia $f : [0; 1] \\to [0; 1]$ una funzione continua con $f(0) > 0$ e $f(1) < 1$. Dimostra che esiste almeno un punto fisso $c \\in (0; 1)$ tale che $f(c) = c$.",
+      "phase1Hypotheses": {
+        "ana_b1_h1": {
+          "text": "$f : [0; 1] \\to [0; 1]$ è continua"
+        },
+        "ana_b1_h2": {
+          "text": "Condizioni al bordo: $f(0) > 0$ e $f(1) < 1$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Traduciamo l'equazione del punto fisso $f(x) = x$ nella ricerca di uno zero di $h(x) := f(x) - x$. Poiché $f(0) > 0$ e $f(1) < 1$, si ha $h(0) > 0$ e $h(1) < 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Definiamo $h : [0; 1] \\to \\mathbb{R}$ ponendo $h(x) := f(x) - x$. Come differenza di funzioni continue, $h$ è continua su $[0; 1]$.\n2. Dalle ipotesi segue che $h(0) = f(0) > 0$ e $h(1) = f(1) - 1 < 0$.\n3. Per il **Teorema dei valori intermedi (Teorema 5.16)** esiste $c \\in (0; 1)$ tale che $h(c) = 0$, ovvero $f(c) = c$. $\\square$"
+      }
+    },
+    "ana_boss_2": {
+      "title": "Contrazione geometrica",
+      "problemStatement": "Sia $(a_n)_{n \\in \\mathbb{N}}$ una successione reale tale che $|a_{n+1} - a_n| \\le \\frac{1}{3^n}$ per ogni $n \\in \\mathbb{N}$. Mostra che $(a_n)_{n \\in \\mathbb{N}}$ converge in $\\mathbb{R}$.",
+      "phase1Hypotheses": {
+        "ana_b2_h1": {
+          "text": "$(a_n)_{n\\in\\mathbb{N}}$ è una successione in $\\mathbb{R}$"
+        },
+        "ana_b2_h2": {
+          "text": "Limitazione sul passo: $|a_{n+1} - a_n| \\le 3^{-n}$ per ogni $n \\in \\mathbb{N}$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "La disuguaglianza triangolare scompone $|a_m - a_n|$ ($m > n$) in una somma telescopica: $|a_m - a_n| \\le \\sum_{k=n}^{m-1} 3^{-k} < \\frac{3}{2}\\cdot 3^{-n}$, che per $n > n_0(\\varepsilon)$ diventa minore di $\\varepsilon$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Siano $\\varepsilon > 0$ e $m > n > n_0$. Per la disuguaglianza triangolare e la serie geometrica si ha $$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le \\sum_{k=n}^{\\infty} 3^{-k} = \\frac{3^{-n}}{1 - 1/3} = \\frac{3}{2} \\cdot 3^{-n}.$$\n2. Poiché $3^{-n} \\to 0$, esiste $n_0 \\in \\mathbb{N}$ tale che $\\frac{3}{2}\\cdot 3^{-n} < \\varepsilon$ per ogni $n > n_0$. Pertanto $(a_n)$ è una successione di Cauchy.\n3. Per il **criterio di Cauchy (Teorema 3.23)** la successione $(a_n)$ converge in $\\mathbb{R}$. $\\square$"
+      }
+    },
+    "ana_boss_3": {
+      "title": "Limitazione logaritmica della tangente",
+      "problemStatement": "Dimostra che per ogni $x > 0$ vale la disuguaglianza stretta $\\log(1 + x) > \\frac{x}{1 + x}$ (dove $\\log$ indica il logaritmo naturale).",
+      "phase1Hypotheses": {
+        "ana_b3_h1": {
+          "text": "Dominio del parametro: $x > 0$ fissato"
+        },
+        "ana_b3_h2": {
+          "text": "$\\log(1+t)$ e $\\frac{t}{1+t}$ sono continue su $[0; x]$ e derivabili su $(0; x)$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Poniamo $g(t) := \\log(1+t) - \\frac{t}{1+t}$. Allora si ha $g(0) = 0$ e $g'(t) = \\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0$ per ogni $t > 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Definiamo $g(t) := \\log(1+t) - \\frac{t}{1+t}$ su $[0; x]$. Si ha $g(0) = 0$, $g$ è continua su $[0; x]$ e derivabile su $(0; x)$ con $$g'(t) = \\frac{1}{1+t} - \\frac{(1+t)-t}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0 \\quad (\\forall t \\in (0; x)).$$\n2. Per il **Teorema del valor medio (Teorema 7.9)** esiste un $\\xi \\in (0; x)$ tale che $$g(x) - g(0) = g'(\\xi)(x - 0) = \\frac{\\xi x}{(1 + \\xi)^2} > 0.$$\n3. Di conseguenza $\\log(1 + x) > \\frac{x}{1 + x}$ per ogni $x > 0$. $\\square$"
+      }
+    },
+    "ana_boss_4": {
+      "title": "Integrazione termine a termine di una serie di funzioni",
+      "problemStatement": "Siano $f_n : [0; 1] \\to \\mathbb{R}$ funzioni continue tali che $|f_n(x)| \\le \\frac{1}{2^n}$ per ogni $x \\in [0; 1]$ e $n \\in \\mathbb{N}$. Dimostra che $S(x) := \\sum_{n=0}^{\\infty} f_n(x)$ è continua su $[0; 1]$ e che vale $\\int_0^1 S(x)\\,dx = \\sum_{n=0}^{\\infty} \\int_0^1 f_n(x)\\,dx$.",
+      "phase1Hypotheses": {
+        "ana_b4_h1": {
+          "text": "Ogni $f_n$ è continua (quindi integrabile) su $[0; 1]$"
+        },
+        "ana_b4_h2": {
+          "text": "Limitazione uniforme: $|f_n(x)| \\le 2^{-n}$ per ogni $x \\in [0; 1]$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Poiché $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$, il criterio di Weierstrass (Teorema 6.1) garantisce che le somme parziali continue $S_N(x) = \\sum_{n=0}^N f_n(x)$ convergono uniformemente su $[0; 1]$ alla funzione continua $S(x)$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Poiché $|f_n(x)| \\le 2^{-n}$ su $[0; 1]$ e $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$, la successione delle somme parziali $S_N(x) := \\sum_{n=0}^N f_n(x)$ converge uniformemente a $S(x)$ su $[0; 1]$ per il **criterio di Weierstrass (Teorema 6.1)**.\n2. Poiché ogni $S_N$ è continua, per la **Prop. 5.22** anche $S$ è continua (e dunque integrabile) su $[0; 1]$.\n3. Per il **Teorema 8.13 (passaggio al limite sotto il segno di integrale)** e la linearità dell'integrale (Prop. 8.8) segue $$\\int_0^1 S(x)\\,dx = \\lim_{N\\to\\infty} \\int_0^1 S_N(x)\\,dx = \\lim_{N\\to\\infty} \\sum_{n=0}^N \\int_0^1 f_n(x)\\,dx = \\sum_{n=0}^{\\infty} \\int_0^1 f_n(x)\\,dx.\\;\\square$$"
+      }
+    }
+  }
+}

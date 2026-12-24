@@ -1,0 +1,128 @@
+{
+  "shortTitle": "Ch. 1 · Bases",
+  "label": "Ch. 1 : Notions de base",
+  "cards": {
+    "ana_def_1_2": {
+      "text": {
+        "title": "Ensemble des parties $P(M)$",
+        "shortDesc": "Ensemble de tous les sous-ensembles d'un ensemble de base $M$, y compris $\\emptyset$ et $M$ (Déf. 1.2).",
+        "intuition": "Plutôt que de considérer des éléments individuels de $M$, $P(M)$ s'élève d'un niveau pour considérer toutes les sélections possibles. Comme chaque sous-ensemble effectue un choix oui/non pour chaque élément, il croît exponentiellement jusqu'à $2^m$ lorsque $M$ est fini et n'est jamais vide."
+      }
+    },
+    "ana_def_1_3": {
+      "text": {
+        "title": "Fonction, image et image réciproque",
+        "shortDesc": "Attribution unique $f : M \\to N$ avec image $\\operatorname{Ran} f$, image directe $f(X)$ et image réciproque $f^{-1}(Y)$ (Déf. 1.3).",
+        "intuition": "À chaque entrée de $M$ est associée exactement une valeur cible dans $N$. Tandis que l'image $f(X)$ regarde vers l'avant pour savoir quelles cibles sont atteintes, l'image réciproque $f^{-1}(Y)$ remonte en arrière pour rassembler tous les points de départ — et est toujours bien définie pour tout sous-ensemble $Y \\subset N$."
+      }
+    },
+    "ana_def_1_5": {
+      "text": {
+        "title": "Injective, surjective, bijective et réciproque",
+        "shortDesc": "Classes d'applications et fonction réciproque unique $f^{-1}$ en cas de bijectivité (Déf. 1.5).",
+        "intuition": "L'injectivité empêche les collisions entre entrées distinctes, et la surjectivité ne laisse aucune cible dans $N$ non atteinte. Seule leur combinaison rend la correspondance inversible sans perte, de sorte que $f^{-1}$ puisse remonter de manière unique depuis chaque image."
+      },
+      "operational": {
+        "proofOpener": "Injectivité : « Soient $x, y \\in M$ tels que $f(x) = f(y)$. Montrons $x = y$. » — Surjectivité : « Soit $y \\in N$. Choisissons $x := \\dots \\in M$ et vérifions $f(x) = y$. »",
+        "negationNote": "Pour réfuter l’injectivité, exhibez une seule paire $x \\neq y$ avec $f(x) = f(y)$ ; pour la surjectivité, un seul $y \\in N$ sans antécédent.",
+        "boundaryExample": "$f: [0; \\infty) \\to [0; \\infty),\\; x \\mapsto x^2$ est bijective grâce à la restriction du domaine et du codomaine.",
+        "boundaryNonExample": "$f: \\mathbb{R} \\to \\mathbb{R},\\; x \\mapsto x^2$ n’est ni injective ($f(-1) = f(1)$) ni surjective ($-1$ sans antécédent)."
+      }
+    },
+    "ana_def_1_6": {
+      "text": {
+        "title": "Relation sur un ensemble",
+        "shortDesc": "Lien entre éléments de $M$ défini comme un sous-ensemble $R \\subset M \\times M$ (Déf. 1.6).",
+        "intuition": "Une relation assouplit la rigueur des graphes de fonctions : un élément $x$ peut être relié à aucun, un seul ou plusieurs $y$. Formellement, c'est simplement une sélection de couples ordonnés dans le produit cartésien $M \\times M$."
+      }
+    },
+    "ana_def_1_7": {
+      "text": {
+        "title": "Relation d'équivalence",
+        "shortDesc": "Relation réflexive, symétrique et transitive sur un ensemble $M$ (Déf. 1.7).",
+        "intuition": "Une relation d'équivalence généralise le signe d'égalité à une ressemblance ciblée : chaque objet est équivalent à lui-même, les comparaisons peuvent être inversées et se transmettent via des étapes intermédiaires."
+      }
+    },
+    "ana_def_1_8": {
+      "text": {
+        "title": "Classe d'équivalence et ensemble quotient",
+        "shortDesc": "Regroupement $[m]$ de tous les éléments équivalents à $m$ et ensemble $M/{\\sim}$ de ces classes (Déf. 1.8).",
+        "intuition": "En regroupant tous les éléments équivalents entre eux dans un même paquet $[m]$ et en ne considérant plus que les paquets eux-mêmes dans $M/{\\sim}$, les différences sans importance disparaissent — c'est précisément ainsi que les fractions dans $\\mathbb{Q}$ sont construites à partir de couples d'entiers."
+      }
+    },
+    "ana_def_1_10": {
+      "text": {
+        "title": "Relation d'ordre et ordre total",
+        "shortDesc": "Relation réflexive, transitive et antisymétrique $\\preceq$ ; totale si deux éléments quelconques sont comparables (Déf. 1.10).",
+        "intuition": "Alors que les relations d'équivalence imitent l'égalité, $\\preceq$ modélise une hiérarchie sans cycles : l'antisymétrie interdit à deux éléments distincts de se dépasser mutuellement. Dans un ordre total, il n'existe en outre aucune paire d'éléments incomparables."
+      }
+    },
+    "ana_def_1_11": {
+      "text": {
+        "title": "Éléments maximaux et minimaux",
+        "shortDesc": "Éléments $m \\in A$ au-dessus (resp. en dessous) desquels aucun élément plus grand (resp. plus petit) ne se trouve dans $A$ (Déf. 1.11).",
+        "intuition": "Un élément maximal doit lui-même appartenir à $A$ et n'admet aucun successeur strictement plus grand dans $A$. Dans un ensemble totalement ordonné, un tel extremum, s'il existe, est automatiquement unique."
+      }
+    },
+    "ana_def_1_12": {
+      "text": {
+        "title": "Majorants, minorants, borne supérieure et borne inférieure",
+        "shortDesc": "Majorants et minorants dans $(M, \\preceq)$, ainsi que le plus petit majorant ($\\sup A$) et le plus grand minorant ($\\inf A$) (Déf. 1.12).",
+        "intuition": "Contrairement au maximum, une borne n'a pas besoin d'appartenir elle-même à $A$. La borne supérieure est le couvercle le plus serré possible dans $M$ au-dessus de $A$ — si ce couvercle tombe justement dans $A$, on l'appelle le maximum $\\max A$."
+      },
+      "operational": {
+        "proofOpener": "Pour montrer $s = \\sup A$, procédez en deux étapes : (1) « Soit $a \\in A$ ; montrons $a \\le s$. » (2) « Soit $\\varepsilon > 0$ ; trouvons $a \\in A$ tel que $s - \\varepsilon < a$. »",
+        "negationNote": "$s$ n’est pas $\\sup A$ si un élément dépasse $s$, ou si l’on peut diminuer $s$ d’un $\\varepsilon > 0$ tout en majorant $A$.",
+        "boundaryExample": "$A = [0; 1) \\subset \\mathbb{R}$ a $\\sup A = 1$ bien que $1 \\notin A$ (le supremum n’appartient pas forcément à $A$).",
+        "boundaryNonExample": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$ n’a pas de supremum dans $\\mathbb{Q}$ car $\\sqrt{2} \\notin \\mathbb{Q}$."
+      }
+    },
+    "ana_cat_contra": {
+      "text": {
+        "title": "Raisonnement par l’absurde",
+        "shortDesc": "Déduction indirecte par contraposition et négation de l’énoncé.",
+        "intuition": "Supposer le contraire de l’énoncé pour aboutir à une contradiction logique : redoutable pour établir la non-bornitude ou l’unicité."
+      }
+    },
+    "ana_thm_1_1": {
+      "text": {
+        "title": "Lois de De Morgan et contraposition",
+        "shortDesc": "Négation des propositions « et » / « ou » ainsi qu'équivalence entre une implication et sa contraposée (Théorème 1.1).",
+        "intuition": "Lorsqu'on nie une condition, « et » et « ou » basculent chacun vers leur opposé. En parallèle, la contraposition offre un changement de camp gratuit : plutôt que de déduire directement $B$ à partir de $A$, il suffit de déduire l'échec de $A$ à partir de $\\neg B$."
+      }
+    },
+    "ana_thm_1_4": {
+      "text": {
+        "title": "Associativité de la composition",
+        "shortDesc": "La composition de fonctions peut être parenthésée de manière arbitraire (Théorème 1.4).",
+        "intuition": "Que l'on regroupe d'abord $g$ après $h$ pour appliquer ensuite $f$, ou que l'on forme d'abord $f \\circ g$ pour l'évaluer en $h(x)$ — pour chaque $x$, on parcourt exactement la même chaîne $f(g(h(x)))$. Seul l'ordre des fonctions elles-mêmes ne peut pas être permuté."
+      }
+    },
+    "ana_thm_1_9": {
+      "text": {
+        "title": "Partition en classes d'équivalence",
+        "shortDesc": "Deux classes d'équivalence sont soit identiques soit disjointes, et forment une partition de $M$ (Théorème 1.9).",
+        "intuition": "Dès que deux classes partagent ne serait-ce qu'un seul élément commun, la transitivité établit un pont entre tous les autres membres et fusionne entièrement les deux classes. Ainsi, $M$ se découpe proprement en blocs disjoints."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_1_1": {
+      "reactionExplanation": "Les lois de De Morgan se reflètent directement dans les règles de passage au complémentaire dans $P(M)$, tandis que la contraposition $(A \\Rightarrow B) \\iff (\\neg B \\Rightarrow \\neg A)$ relie négation propositionnelle et complémentaires."
+    },
+    "ana_rec_1_4": {
+      "reactionExplanation": "La définition de la composition de fonctions $(g \\circ f)(x) = g(f(x))$ s'étend aux compositions triples avec les propriétés des applications : déplacer les parenthèses ne modifie pour aucun $x$ la valeur image $f(g(h(x)))$."
+    },
+    "ana_rec_1_9": {
+      "reactionExplanation": "De la réflexivité, de la symétrie et de la transitivité de la relation d'équivalence, il découle pour les classes $[m]$ ainsi formées qu'un élément commun $z \\in [x] \\cap [y]$ impose immédiatement $[x] = [y]$."
+    }
+  },
+  "nearMisses": {
+    "ana_def_1_2+ana_def_1_5": {
+      "explanation": "Il n'existe jamais de bijection (pas même de surjection) entre un ensemble $M$ et son ensemble des parties $P(M)$ — l'ensemble diagonal $D = \\{x \\in M : x \\notin f(x)\\}$ n'appartient à l'image d'aucune application $f : M \\to P(M)$ !"
+    },
+    "ana_def_1_6+ana_def_1_7": {
+      "explanation": "La symétrie et la transitivité seules n'imposent PAS la réflexivité ! Si un élément $x_0$ n'est en relation avec aucun élément (pas même lui-même), symétrie et transitivité peuvent rester vraies sans que $(x_0, x_0)$ n'appartienne à $R$."
+    }
+  }
+}

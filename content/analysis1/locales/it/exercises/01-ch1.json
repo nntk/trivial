@@ -1,0 +1,266 @@
+{
+  "exercises": {
+    "ana_ex_1_1": {
+      "title": "Immagine di un'intersezione",
+      "prompt": "Per ogni funzione $f : M \\to N$ e per tutti i sottoinsiemi $A, B \\subset M$ vale sempre $f(A \\cap B) = f(A) \\cap f(B)$.",
+      "hints": [
+        "L'inclusione $f(A \\cap B) \\subset f(A) \\cap f(B)$ vale sempre. Quando può fallire l'inclusione inversa?"
+      ],
+      "solution": "**Falso.** Scegli $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) = x^2$, $A = \\{-1\\}$ e $B = \\{1\\}$. Allora $A \\cap B = \\emptyset$, quindi $f(A \\cap B) = \\emptyset$, ma $f(A) \\cap f(B) = \\{1\\}$. L'uguaglianza per tutti gli $A, B$ vale se e solo se $f$ è iniettiva."
+    },
+    "ana_ex_1_2": {
+      "title": "Composizione e iniettività",
+      "prompt": "Siano $f : X \\to Y$ e $g : Y \\to Z$ funzioni tali che $g \\circ f$ sia iniettiva. Quale affermazione segue **necessariamente**?",
+      "options": {
+        "a": {
+          "text": "$f$ è iniettiva (ma $g$ non deve necessariamente essere iniettiva)."
+        },
+        "b": {
+          "text": "$g$ è iniettiva (ma $f$ non deve necessariamente essere iniettiva)."
+        },
+        "c": {
+          "text": "Sia $f$ sia $g$ sono iniettive."
+        },
+        "d": {
+          "text": "$f$ è suriettiva su $Y$."
+        }
+      },
+      "hints": [
+        "Parti da $f(x_1) = f(x_2)$ e applica $g$ a entrambi i membri."
+      ],
+      "solution": "Da $f(x_1) = f(x_2)$ segue $g(f(x_1)) = g(f(x_2))$, quindi per l'iniettività di $g \\circ f$ si ottiene subito $x_1 = x_2$. Al contrario, $g$ non deve necessariamente essere iniettiva al di fuori di $\\operatorname{Ran} f$ (ad es. $f(x) = x$ su $\\{0\\} \\to \\{0,1,2\\}$ e $g(y)=0$ su $\\{1,2\\}$, $g(0)=1$)."
+    },
+    "ana_ex_1_3": {
+      "title": "Elemento massimale vs. massimo",
+      "prompt": "In un insieme (non necessariamente totalmente) ordinato $(M, \\preceq)$, ogni elemento massimale è automaticamente il massimo di $M$.",
+      "hints": [
+        "Considera l'ordinamento per inclusione $\\subset$ su $M = \\{\\{1\\}, \\{2\\}\\}$."
+      ],
+      "solution": "**Falso.** In $M = \\{\\{1\\}, \\{2\\}\\}$ con l'inclusione $\\subset$, sia $\\{1\\}$ sia $\\{2\\}$ sono elementi massimali (non esiste alcun elemento strettamente maggiore), ma nessuno dei due è un massimo, poiché $\\{1\\}$ e $\\{2\\}$ non sono confrontabili. In un insieme **totalmente** ordinato i due concetti coincidono."
+    },
+    "ana_ex_1_4": {
+      "title": "Insieme quoziente della relazione delle fibre",
+      "prompt": "Sia $f : M \\to N$ una funzione. Definisci su $M$ la relazione $x \\sim y \\iff f(x) = f(y)$. Dimostra che $\\sim$ è una relazione di equivalenza e costruisci una biiezione tra $M/{\\sim}$ e $\\operatorname{Ran} f$.",
+      "hints": [
+        "Definisci $\\tilde{f}([x]) := f(x)$. Verifica prima la buona definizione: il valore dipende dal rappresentante $x$?",
+        "L'iniettività di $\\tilde{f}$ è esattamente l'inverso della buona definizione; la suriettività su $\\operatorname{Ran} f$ segue direttamente dalla definizione di $\\operatorname{Ran} f$."
+      ],
+      "solution": "1. **Relazione di equivalenza:** Riflessività ($f(x)=f(x)$), simmetria e transitività seguono immediatamente dalle proprietà dell'uguaglianza in $N$.\n2. **Buona definizione e iniettività:** Poni $\\tilde{f} : M/{\\sim} \\to \\operatorname{Ran} f$, $\\tilde{f}([x]) := f(x)$. Vale $[x] = [y] \\iff x \\sim y \\iff f(x) = f(y) \\iff \\tilde{f}([x]) = \\tilde{f}([y])$. La direzione $\\Rightarrow$ mostra la buona definizione, $\\Leftarrow$ mostra l'iniettività.\n3. **Suriettività:** Ogni $z \\in \\operatorname{Ran} f$ ha la forma $z = f(x) = \\tilde{f}([x])$ per un $x \\in M$. Dunque $\\tilde{f}$ è biiettiva. $\\square$"
+    },
+    "ana_ex_1_5": {
+      "title": "Controimmagine di un'intersezione",
+      "prompt": "Per ogni funzione $f : M \\to N$ e per tutti i sottoinsiemi $A, B \\subset N$ vale sempre $f^{-1}(A \\cap B) = f^{-1}(A) \\cap f^{-1}(B)$.",
+      "hints": [
+        "Traduci $x \\in f^{-1}(A \\cap B)$ direttamente tramite la definizione di controimmagine $f(x) \\in A \\cap B$."
+      ],
+      "solution": "**Vero.** Per ogni $x \\in M$ vale la catena di equivalenze $$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\cap B \\iff (f(x) \\in A \\wedge f(x) \\in B) \\iff x \\in f^{-1}(A) \\cap f^{-1}(B).$$ A differenza dell'immagine $f(A \\cap B)$, la controimmagine $f^{-1}$ è compatibile con le intersezioni senza alcuna ipotesi aggiuntiva."
+    },
+    "ana_ex_1_6": {
+      "title": "Composizione e suriettività",
+      "prompt": "Siano $f : X \\to Y$ e $g : Y \\to Z$ funzioni tali che $g \\circ f$ sia suriettiva. Quale affermazione segue **necessariamente**?",
+      "options": {
+        "a": {
+          "text": "$f$ è suriettiva (ma $g$ non deve necessariamente essere suriettiva)."
+        },
+        "b": {
+          "text": "$g$ è suriettiva (ma $f$ non deve necessariamente essere suriettiva)."
+        },
+        "c": {
+          "text": "Sia $f$ sia $g$ sono suriettive."
+        },
+        "d": {
+          "text": "$g$ è iniettiva su $Y$."
+        }
+      },
+      "hints": [
+        "Scegli un arbitrario $z \\in Z$. Poiché $g \\circ f$ è suriettiva, esiste $x \\in X$ tale che $g(f(x)) = z$. Quale elemento in $Y$ viene mandato da $g$ in $z$?"
+      ],
+      "solution": "Per ogni $z \\in Z$ esiste un $x \\in X$ tale che $g(f(x)) = z$; ponendo $y := f(x) \\in Y$, si ha $g(y) = z$, quindi $g$ è suriettiva. Al contrario, $f$ non deve necessariamente essere suriettiva: per $f : \\{0\\} \\to \\{0, 1\\}$, $f(0) = 0$ e $g : \\{0, 1\\} \\to \\{0\\}$, $g(y) = 0$, la composizione $g \\circ f$ è suriettiva, ma $1 \\notin \\operatorname{Ran} f$."
+    },
+    "ana_ex_1_7": {
+      "title": "Unicità della funzione inversa di una biiezione",
+      "prompt": "Sia $f : M \\to N$ biiettiva. Dimostra che esiste un'unica funzione $g : N \\to M$ che soddisfa simultaneamente $g \\circ f = \\mathrm{id}_M$ e $f \\circ g = \\mathrm{id}_N$.",
+      "hints": [
+        "Per l'esistenza, sfrutta la suriettività e l'iniettività di $f$ per associare a ogni $y \\in N$ la sua unica controimmagine $x \\in M$.",
+        "Per l'unicità, confronta due qualsiasi inverse bilatere $g, g' : N \\to M$ mediante $g' = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = g$."
+      ],
+      "solution": "1. **Esistenza:** Poiché $f$ è suriettiva, per ogni $y \\in N$ esiste un $x \\in M$ tale che $f(x) = y$; per l'iniettività, tale $x$ è unico. Definiamo $g(y) := x$. Allora per costruzione vale $f(g(y)) = y$ per ogni $y \\in N$. Per ogni $x \\in M$, da $f(g(f(x))) = f(x)$ e dall'iniettività di $f$ segue subito $g(f(x)) = x$.\n2. **Unicità:** Se $g' : N \\to M$ è un'altra funzione con $g' \\circ f = \\mathrm{id}_M$ e $f \\circ g' = \\mathrm{id}_N$, l'associatività della composizione fornisce $$g' = g' \\circ \\mathrm{id}_N = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = \\mathrm{id}_M \\circ g = g.$$ Pertanto la funzione inversa $f^{-1} := g$ è univocamente determinata. $\\square$"
+    },
+    "ana_ex_1_8": {
+      "title": "Composizione di biiezioni e funzione inversa",
+      "prompt": "Siano $f : X \\to Y$ e $g : Y \\to Z$ funzioni biiettive con funzioni inverse bilatere $f^{-1} : Y \\to X$ e $g^{-1} : Z \\to Y$. Dimostra in due passi:\n1. La composizione $g \\circ f : X \\to Z$ è biiettiva.\n2. La funzione $f^{-1} \\circ g^{-1} : Z \\to X$ è la funzione inversa bilatera di $g \\circ f$, cioè $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$.",
+      "hints": [
+        "Per il passo 1 dimostra separatamente l'iniettività (parti da $g(f(x_1)) = g(f(x_2))$ e usa prima l'iniettività di $g$, poi quella di $f$) e la suriettività (riporta $z \\in Z$ prima in $Y$ tramite $g$, poi in $X$ tramite $f$).",
+        "Per il passo 2 utilizza l'associatività della composizione (Teorema 1.4): riassocia $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f)$ come $f^{-1} \\circ (g^{-1} \\circ g) \\circ f$, e procedi analogamente per l'altro ordine."
+      ],
+      "solution": "1. **Biiettività di $g \\circ f$:**\n   - *Iniettività:* Siano $x_1, x_2 \\in X$ tali che $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, ossia $g(f(x_1)) = g(f(x_2))$. Poiché $g$ è iniettiva, segue $f(x_1) = f(x_2)$, e poiché $f$ è iniettiva, segue $x_1 = x_2$.\n   - *Suriettività:* Sia $z \\in Z$ arbitrario. Poiché $g$ è suriettiva, esiste $y \\in Y$ tale che $g(y) = z$. Poiché $f$ è suriettiva, esiste $x \\in X$ tale che $f(x) = y$. Pertanto vale $(g \\circ f)(x) = g(f(x)) = g(y) = z$.\n2. **Funzione inversa bilatera $f^{-1} \\circ g^{-1}$:** Per l'associatività della composizione, per ogni $x \\in X$ vale $$(f^{-1} \\circ g^{-1})((g \\circ f)(x)) = f^{-1}(g^{-1}(g(f(x)))) = f^{-1}(f(x)) = x,$$ cioè $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f) = \\mathrm{id}_X$. Analogamente, per ogni $z \\in Z$ vale $$(g \\circ f)((f^{-1} \\circ g^{-1})(z)) = g(f(f^{-1}(g^{-1}(z)))) = g(g^{-1}(z)) = z,$$ cioè $(g \\circ f) \\circ (f^{-1} \\circ g^{-1}) = \\mathrm{id}_Z$. Per l'unicità della funzione inversa segue $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$. $\\square$"
+    },
+    "ana_ex_1_9": {
+      "title": "Aggiunzione immagine-controimmagine e iniettività",
+      "prompt": "Sia $f : X \\to Y$ una funzione arbitraria. Dimostra in due passi:\n1. Per ogni sottoinsieme $A \\subset X$ vale sempre $A \\subset f^{-1}(f(A))$.\n2. L'uguaglianza $f^{-1}(f(A)) = A$ vale per **tutti** i sottoinsiemi $A \\subset X$ se e solo se $f$ è iniettiva.",
+      "hints": [
+        "Per il passo 1 traduci $x \\in f^{-1}(f(A))$ direttamente tramite la definizione di controimmagine: $f(x) \\in f(A)$.",
+        "Per il passo 2 ($\\Rightarrow$) applica l'uguaglianza supposta a un singoletto $A = \\{x_1\\}$. Per ($\\Leftarrow$) dimostra soltanto l'inclusione inversa $f^{-1}(f(A)) \\subset A$."
+      ],
+      "solution": "1. **Inclusione sempre valida $A \\subset f^{-1}(f(A))$:** Sia $x \\in A$. Per definizione di immagine vale $f(x) \\in f(A)$, e per definizione di controimmagine ciò significa esattamente $x \\in f^{-1}(f(A))$.\n2. **Equivalenza con l'iniettività:**\n   - *($\\Rightarrow$):* Supponiamo che $f^{-1}(f(A)) = A$ per ogni $A \\subset X$. Siano $x_1, x_2 \\in X$ tali che $f(x_1) = f(x_2)$. Poniamo $A := \\{x_1\\}$. Allora $f(x_2) = f(x_1) \\in f(\\{x_1\\})$, quindi $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, da cui segue $x_2 = x_1$. Pertanto $f$ è iniettiva.\n   - *($\\Leftarrow$):* Sia $f$ iniettiva e sia $A \\subset X$ arbitrario. Per il passo 1 è sufficiente dimostrare $f^{-1}(f(A)) \\subset A$. Se $x \\in f^{-1}(f(A))$, allora $f(x) \\in f(A)$, quindi esiste un $a \\in A$ tale che $f(a) = f(x)$. Dall'iniettività di $f$ segue $x = a \\in A$. Vale dunque $f^{-1}(f(A)) = A$. $\\square$"
+    },
+    "ana_gp_1_1": {
+      "title": "Dimostrazione guidata: $g \\circ f$ iniettiva $\\implies f$ iniettiva",
+      "prompt": "Siano $f : A \\to B$ e $g : B \\to C$ applicazioni tali che $g \\circ f$ è iniettiva. Dimostra passo dopo passo che $f$ è iniettiva.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli la definizione che dobbiamo esplicitare per $f$ e $g \\circ f$.",
+          "wrongFeedback": "Dobbiamo esplicitare la definizione di iniettività (e di composizione).",
+          "canonicalProofLine": "Utilizza la definizione di iniettività per $f$ e $g \\circ f$."
+        },
+        "s2": {
+          "prompt": "Esplicita la tesi da dimostrare e applica $g$ a entrambi i membri.",
+          "template": "Siano $x_1, x_2 \\in A$ tali che {{b1}}. Applica $g$ per ottenere {{b2}}.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Per dimostrare l'iniettività di $f$, partiamo da $f(x_1) = f(x_2)$."
+            },
+            "b2": {
+              "wrongFeedback": "Applicando $g$ a $f(x_1) = f(x_2)$ si ottiene $(g \\circ f)(x_1) = (g \\circ f)(x_2)$."
+            }
+          },
+          "tokens": {
+            "t_fx": {
+              "label": "$f(x_1) = f(x_2)$"
+            },
+            "t_gfx": {
+              "label": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$"
+            },
+            "t_x": {
+              "label": "$x_1 = x_2$"
+            },
+            "t_g": {
+              "label": "$g(y_1) = g(y_2)$"
+            }
+          },
+          "canonicalProofLine": "Siano $x_1, x_2 \\in A$ tali che $f(x_1) = f(x_2)$. Allora segue $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$."
+        },
+        "s3": {
+          "prompt": "Come concludiamo la dimostrazione?",
+          "options": {
+            "o1": {
+              "text": "Poiché $g \\circ f$ è iniettiva, segue $x_1 = x_2$; dunque $f$ è iniettiva."
+            },
+            "o2": {
+              "text": "Poiché $g$ è iniettiva, possiamo semplificare $g$ e ottenere $x_1 = x_2$.",
+              "feedback": "Attenzione: $g$ non deve affatto essere iniettiva! Solo $g \\circ f$ è supposta iniettiva."
+            },
+            "o3": {
+              "text": "Poiché $g \\circ f$ è suriettiva, esiste una controimmagine $x_1 = x_2$.",
+              "feedback": "La suriettività qui non è né supposta né necessaria."
+            }
+          },
+          "canonicalProofLine": "Per l'iniettività di $g \\circ f$ segue $x_1 = x_2$. Pertanto $f$ è iniettiva."
+        }
+      },
+      "hints": [
+        "Parti da due punti arbitrari $x_1, x_2 \\in A$ tali che $f(x_1) = f(x_2)$."
+      ],
+      "solution": "Da $f(x_1) = f(x_2)$ segue $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, e per l'iniettività di $g \\circ f$ segue immediatamente $x_1 = x_2$."
+    },
+    "ana_gp_1_2": {
+      "title": "Dimostrazione guidata: $f^{-1}(f(A)) = A$ per ogni $A \\iff f$ iniettiva",
+      "prompt": "Sia $f : M \\to N$. Dimostra passo dopo passo: $A \\subset f^{-1}(f(A))$ vale sempre, e l'uguaglianza vale per ogni $A \\subset M$ se e solo se $f$ è iniettiva.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Seleziona le due definizioni fondamentali per questa dimostrazione di equivalenza.",
+          "canonicalProofLine": "Usa le definizioni di immagine/controimmagine e di iniettività."
+        },
+        "s2": {
+          "prompt": "Esplicita cosa significa $x \\in f^{-1}(f(A))$.",
+          "template": "$x \\in f^{-1}(f(A)) \\iff$ {{b1}} $\\iff \\exists a \\in A :$ {{b2}}.",
+          "tokens": {
+            "t_in_img": {
+              "label": "$f(x) \\in f(A)$"
+            },
+            "t_eq": {
+              "label": "$f(x) = f(a)$"
+            },
+            "t_xa": {
+              "label": "$x = a$"
+            }
+          },
+          "canonicalProofLine": "Vale $x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Per $x \\in A$ si sceglie $a = x$, quindi vale sempre $A \\subset f^{-1}(f(A))$."
+        },
+        "s3": {
+          "prompt": "Dimostra ora autonomamente l'implicazione inversa ($\\Leftarrow$): se $f$ è iniettiva e $x \\in f^{-1}(f(A))$, perché segue $x \\in A$?",
+          "checklist": [
+            "Espliciti $x \\in f^{-1}(f(A))$ come $\\exists a \\in A$ tale che $f(x) = f(a)$.",
+            "Applichi l'iniettività di $f$ per dedurre $x = a \\in A$."
+          ],
+          "canonicalProofLine": "($\\Leftarrow$) Sia $f$ iniettiva e $x \\in f^{-1}(f(A))$. Allora esiste $a \\in A$ tale che $f(x) = f(a)$; per l'iniettività si ottiene $x = a \\in A$."
+        },
+        "s4": {
+          "prompt": "Quale scelta di $A \\subset M$ dimostra l'implicazione diretta ($\\Rightarrow$)?",
+          "options": {
+            "o1": {
+              "text": "Per $f(x_1) = f(x_2)$ scegli $A = \\{x_1\\}$: allora $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, quindi $x_2 = x_1$."
+            },
+            "o2": {
+              "text": "Scegli $A = M$: allora segue $M = f^{-1}(f(M))$, quindi $f$ è iniettiva.",
+              "feedback": "$f^{-1}(f(M)) = M$ vale per *ogni* funzione $f$, anche non iniettiva!"
+            }
+          },
+          "canonicalProofLine": "($\\Rightarrow$) Per $f(x_1) = f(x_2)$ si sceglie $A = \\{x_1\\}$. Allora $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, quindi $x_1 = x_2$."
+        }
+      },
+      "hints": [
+        "Per ($\\Rightarrow$) verifica l'uguaglianza su un insieme singoletto $A = \\{x_1\\}$."
+      ],
+      "solution": "Dalla definizione segue sempre $A \\subset f^{-1}(f(A))$. Se $f$ è iniettiva, da $f(x) = f(a)$ segue immediatamente $x = a \\in A$. Viceversa, scegliendo $A = \\{x_1\\}$, da $f(x_1) = f(x_2)$ segue direttamente $x_2 \\in \\{x_1\\}$, quindi $x_1 = x_2$."
+    },
+    "ana_gp_1_3": {
+      "title": "Dimostrazione guidata: $f(f^{-1}(B)) = B$ per ogni $B \\iff f$ suriettiva",
+      "prompt": "Sia $f : M \\to N$. Dimostra passo dopo passo: $f(f^{-1}(B)) \\subseteq B$ vale sempre, e l'uguaglianza vale per ogni $B \\subseteq N$ se e solo se $f$ è suriettiva.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Seleziona le due definizioni necessarie per questa caratterizzazione.",
+          "canonicalProofLine": "Usiamo le definizioni di immagine/controimmagine e di suriettività."
+        },
+        "s2": {
+          "prompt": "Dimostra dapprima $f(f^{-1}(B)) \\subseteq B$: sia $y \\in f(f^{-1}(B))$. Esplicita la definizione.",
+          "template": "Allora esiste $x \\in$ {{b1}} tale che $f(x) = y$. Per definizione di controimmagine ciò significa $f(x) \\in$ {{b2}}, quindi $y \\in B$.",
+          "tokens": {
+            "t1": {
+              "label": "$f^{-1}(B)$"
+            },
+            "t2": {
+              "label": "$B$"
+            },
+            "t3": {
+              "label": "$f(B)$"
+            },
+            "t4": {
+              "label": "$M \\setminus B$"
+            }
+          },
+          "canonicalProofLine": "Se $y \\in f(f^{-1}(B))$, allora esiste $x \\in f^{-1}(B)$ tale che $y = f(x) \\in B$; quindi $f(f^{-1}(B)) \\subseteq B$."
+        },
+        "s3": {
+          "prompt": "Come si deduce da $f(f^{-1}(B)) = B$ per ogni $B \\subseteq N$ che $f$ è suriettiva?",
+          "options": {
+            "o1": {
+              "text": "Poni $B = N$: allora $f(f^{-1}(N)) = f(M) = N$ fornisce direttamente la suriettività."
+            },
+            "o2": {
+              "text": "Si ponga $B = \\emptyset$: allora segue $f(\\emptyset) = \\emptyset$."
+            },
+            "o3": {
+              "text": "Si ponga $B = M$: allora segue $f(M) = M$."
+            }
+          },
+          "canonicalProofLine": "Per $B = N$ segue $f(M) = f(f^{-1}(N)) = N$, quindi $f$ è suriettiva. Viceversa, la suriettività garantisce per ogni $y \\in B$ l'esistenza di un $x \\in M$ tale che $f(x)=y$, quindi $x \\in f^{-1}(B)$ e $y \\in f(f^{-1}(B))$."
+        }
+      },
+      "hints": [
+        "Per l'implicazione inversa, si ponga in particolare $B = N$ (oppure i singoletti $B = \\{y\\}$)."
+      ],
+      "solution": "Vale sempre $f(f^{-1}(B)) \\subseteq B$. Se $f$ è suriettiva, per ogni $y \\in B$ esiste un $x \\in M$ tale che $f(x) = y$, quindi $x \\in f^{-1}(B)$ e $y = f(x) \\in f(f^{-1}(B))$. Viceversa, con $B = N$ si ottiene subito $f(M) = N$."
+    }
+  }
+}

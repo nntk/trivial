@@ -1,0 +1,222 @@
+{
+  "shortTitle": "Ch. 3 · Déterminant",
+  "label": "Ch. 3 : Le Déterminant",
+  "cards": {
+    "la_def_perm_multi": {
+      "text": {
+        "title": "Groupe symétrique $S_n$, inversions et signature",
+        "shortDesc": "Permutations $\\sigma \\in S_n$, ensemble des inversions $\\operatorname{inv}(\\sigma)$ et signature $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
+        "intuition": "Une permutation réordonne bijectivement $\\{1,\\dots,n\\}$ ; chaque inversion $(i,j)$ avec $i<j$ et $\\sigma(i)>\\sigma(j)$ compte une paire renversée, et $\\operatorname{sgn}(\\sigma)$ en mesure la parité."
+      }
+    },
+    "la_def_3_1": {
+      "text": {
+        "title": "Cycle, groupe alterné $A_n$ & descente",
+        "shortDesc": "Cycles $(i_1 \\; i_2 \\; \\dots \\; i_r)$ dans $S_n$, sous-groupe $A_n$ des permutations paires et descente $\\sigma(k) > \\sigma(k+1)$.",
+        "intuition": "Un $r$-cycle décale cycliquement $r$ éléments ; les transpositions sont des $2$-cycles. Une descente en position $k$ indique précisément où l'échange de deux éléments adjacents réduit le désordre."
+      }
+    },
+    "la_def_3_2": {
+      "text": {
+        "title": "Matrice de permutation $P_\\sigma$",
+        "shortDesc": "Matrice $P_\\sigma \\in \\mathrm{M}_n(R)$ dont la $i$-ème ligne est le vecteur de la base canonique $e_{\\sigma(i)}$.",
+        "intuition": "Les matrices de permutation codent les éléments de $S_n$ comme des matrices $0$-$1$ comportant exactement un $1$ par ligne et par colonne — elles constituent l'ossature de la formule de Leibniz."
+      }
+    },
+    "la_def_3_3": {
+      "text": {
+        "title": "Applications bilinéaires & multilinéaires",
+        "shortDesc": "Application $f : V_1 \\times \\dots \\times V_n \\to W$ qui est linéaire par rapport à chaque variable séparément (pour $n=2$ : bilinéaire).",
+        "intuition": "En fixant tous les arguments sauf un, on obtient une application linéaire. Ainsi, le volume d'un parallélépipède varie linéairement en fonction de chaque arête prise individuellement, mais pas pour la somme de deux matrices."
+      },
+      "operational": {
+        "proofOpener": "« Fixons tous les arguments sauf le $i$-ème et vérifions la linéarité par rapport à la $i$-ème variable. »",
+        "negationNote": "Erreur fréquente : une application bilinéaire sur $V \\times W$ n’est PAS linéaire sur $V \\times W$ ($\\beta(2v, 2w) = 4\\beta(v, w)$) !",
+        "boundaryExample": "Le déterminant $\\det: (K^n)^n \\to K$ (en fonction des $n$ colonnes) est $n$-linéaire et alterné.",
+        "boundaryNonExample": "Le produit hermitien $\\langle z, w \\rangle = \\bar{z}^t w$ sur $\\mathbb{C}^n$ n’est PAS $\\mathbb{C}$-bilinéaire (semi-linéaire en la première variable)."
+      }
+    },
+    "la_def_3_4": {
+      "text": {
+        "title": "Symétrique, antisymétrique & alternée",
+        "shortDesc": "Applications multilinéaires qui sont invariantes (symétriques) ou changent de signe (antisymétriques) lors de l'échange de deux arguments, ou s'annulent lorsque deux arguments sont égaux (alternées).",
+        "intuition": "Toute application alternée est antisymétrique ; sur un anneau tel que $2 \\in R^\\times$, les deux notions coïncident, mais sur un anneau $R$ quelconque, « alternée » est la condition la plus forte et exactement celle qu'il faut."
+      }
+    },
+    "la_def_3_5": {
+      "text": {
+        "title": "Application normalisée, $\\det(f)$ & $GL(V)$",
+        "shortDesc": "Condition de normalisation $f(E_n) = 1$, déterminant d'un endomorphisme $f \\in \\operatorname{End}(V)$ et groupe linéaire général $GL(V)$.",
+        "intuition": "La normalisation $f(E_n)=1$ fixe l'échelle du déterminant (le cube unité a un volume égal à $1$). $GL(V)$ regroupe tous les endomorphismes inversibles de $V$."
+      }
+    },
+    "la_def_3_6": {
+      "text": {
+        "title": "Mineurs d'ordre $k$ & matrice complémentaire $A^\\#$",
+        "shortDesc": "Déterminants des sous-matrices $k \\times k$ ($k$-mineurs) ainsi que la matrice complémentaire $A^\\#$ formée des cofacteurs transposés.",
+        "intuition": "En supprimant la ligne $j$ et la colonne $i$ de $A$, on obtient le $(n-1)$-mineur $\\det(A'_{ji})$. Disposés avec le signe en damier $(-1)^{i+j}$ puis transposés, ils donnent la matrice complémentaire $A^\\#$."
+      }
+    },
+    "la_def_3_7": {
+      "text": {
+        "title": "Règle de Cramer & $R$-modules libres de type fini",
+        "shortDesc": "Formule par déterminants pour les solutions de $Ax=b$ lorsque $\\det(A) \\in R^\\times$, ainsi que les modules de type fini et libres sur un anneau commutatif $R$.",
+        "intuition": "En remplaçant la $j$-ème colonne de $A$ par $b$, le quotient $\\det(A_j)/\\det(A)$ fournit directement la $j$-ème coordonnée de la solution. Les $R$-modules libres généralisent les espaces vectoriels aux anneaux commutatifs $R$."
+      }
+    },
+    "la_def_3_8": {
+      "text": {
+        "title": "Connexité par arcs, orientation & revêtement 2-à-1",
+        "shortDesc": "Composantes connexes par arcs, orientation et orientation canonique de $\\mathbb{R}^n$, ainsi que le revêtement d'orientation $2$-à-$1$.",
+        "intuition": "Deux bases d'un espace vectoriel réel définissent la même orientation si et seulement si leur matrice de passage a un déterminant positif — cela engendre exactement deux orientations."
+      }
+    },
+    "la_thm_3_1": {
+      "text": {
+        "title": "La signature comme morphisme de groupes",
+        "shortDesc": "L'application signature $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ est un morphisme de groupes (Prop. 3.1).",
+        "intuition": "Grâce au produit $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$, le signe se simplifie multiplicativement par composition — toute transposition a pour signature $-1$, et $A_n = \\ker(\\operatorname{sgn})$ est un sous-groupe."
+      }
+    },
+    "la_thm_3_2": {
+      "text": {
+        "title": "Lemme de descente pour les inversions",
+        "shortDesc": "Si $\\sigma \\in S_n$ possède une descente en $k$, la transposition adjacente $(k, k+1)$ diminue le nombre d'inversions exactement de $1$ (Lemme 3.2).",
+        "intuition": "Échanger deux éléments adjacents dans le mauvais ordre supprime exactement la paire d'inversion $(k, k+1)$ tout en laissant toutes les autres paires inchangées — idéal pour une récurrence sur $|\\operatorname{inv}(\\sigma)|$."
+      }
+    },
+    "la_thm_3_3": {
+      "text": {
+        "title": "Application antisymétrique sur $P_\\sigma$",
+        "shortDesc": "Toute application multilinéaire antisymétrique $f : \\mathrm{M}_n(R) \\to R$ vérifie $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemme 3.3).",
+        "intuition": "Récurrence sur $|\\operatorname{inv}(\\sigma)|$ : une descente permet d'échanger deux lignes adjacentes de $P_\\sigma$ ; cela fait sortir un signe moins et diminue le nombre d'inversions de $1$, jusqu'à atteindre $E_n$."
+      }
+    },
+    "la_thm_det_exist": {
+      "text": {
+        "title": "Existence et formule de Leibniz du déterminant",
+        "shortDesc": "Unique forme multilinéaire alternée normée $\\det : \\mathrm{M}_n(R) \\to R$ (Théorème 3.4).",
+        "intuition": "En décomposant chaque ligne dans la base canonique, l’alternance élimine les doublons et ne laisse que les matrices $P_\\sigma$ pondérées par $\\operatorname{sgn}(\\sigma)$, imposant la formule de Leibniz."
+      }
+    },
+    "la_thm_det_mult": {
+      "text": {
+        "title": "Règles de calcul et multiplicativité de $\\det$",
+        "shortDesc": "Formule du produit, transposée, matrices triangulaires/par blocs, morphismes d’anneaux, $P_\\sigma$, opérations sur les lignes et $cA$ (Prop. 3.5).",
+        "intuition": "Comme $A \\mapsto \\det(AB)$ est multilinéaire alternée et vaut $\\det(B)$ en $E_n$, l’unicité donne aussitôt $\\det(AB)=\\det(A)\\det(B)$, ainsi que les règles pour la transposée, les blocs triangulaires et les opérations sur les lignes."
+      }
+    },
+    "la_thm_3_6": {
+      "text": {
+        "title": "Invariance par similitude & bonne définition de $\\det(f)$",
+        "shortDesc": "Deux matrices semblables ont le même déterminant $\\det(BAB^{-1}) = \\det(A)$, ce qui permet de définir $\\det(f)$ pour les endomorphismes indépendamment de la base (Cor. 3.6).",
+        "intuition": "La multiplicativité donne $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Le déterminant d'un endomorphisme $f \\in \\operatorname{End}(V)$ ne dépend donc pas de la base choisie."
+      }
+    },
+    "la_thm_laplace": {
+      "text": {
+        "title": "Développement de Laplace",
+        "shortDesc": "Développement récursif du déterminant suivant une ligne $c$ ou une colonne $d$ (Prop. 3.7).",
+        "intuition": "On décompose la ligne $c$ sur la base canonique puis on déplace la ligne $c$ et la colonne $j$ en $(1,1)$ par permutations : $(-1)^{c+j}$ comptabilise le signe exact."
+      }
+    },
+    "la_thm_adjugate": {
+      "text": {
+        "title": "Matrice complémentaire $A^\\#$",
+        "shortDesc": "Identité fondamentale $A^\\# A = A A^\\# = \\det(A) E_n$ sur tout anneau commutatif unitaire $R$ (Cor. 3.8).",
+        "intuition": "Laplace place $\\det(A)$ sur la diagonale de $AA^\\#$ et des déterminants à deux lignes égales ($0$) ailleurs : l’outil fonctionne même sur $R[T]$, là où Gauss échoue !"
+      }
+    },
+    "la_thm_3_9": {
+      "text": {
+        "title": "Critère d'inversibilité sur un anneau",
+        "shortDesc": "Pour $A \\in \\mathrm{M}_n(R)$, l'inversibilité, l'inversibilité à gauche/droite et la condition $\\det(A) \\in R^\\times$ sont équivalentes (Cor. 3.9).",
+        "intuition": "Si $\\det(A)$ est inversible dans $R$, alors $A^{-1} = \\det(A)^{-1} A^\\#$ fournit immédiatement l'inverse bilatère. Réciproquement, $BA=E_n$ impose déjà $\\det(B)\\det(A)=1$, et donc $\\det(A) \\in R^\\times$."
+      }
+    },
+    "la_thm_vandermonde": {
+      "text": {
+        "title": "Déterminant de Vandermonde",
+        "shortDesc": "Formule close pour les matrices de puissances ; sur un corps $K$, inversible ssi les $x_i$ sont distincts (Prop. 3.10).",
+        "intuition": "Les opérations $C_k \\leftarrow C_k - x_1 C_{k-1}$ factorisent $(x_2-x_1)\\cdots(x_n-x_1)$ et ramènent à la taille $n-1$, clé de l’interpolation et de la liberté des vecteurs propres."
+      }
+    },
+    "la_thm_3_11": {
+      "text": {
+        "title": "Formule de Binet-Cauchy",
+        "shortDesc": "Le déterminant de $AB^t$ pour des matrices $m \\times n$ est la somme des produits des $m$-mineurs correspondants $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
+        "intuition": "Généralise la multiplicativité $\\det(AB)=\\det(A)\\det(B)$ aux matrices rectangulaires : pour $m > n$, la somme est vide (donc égale à $0$), pour $m=n$, il ne reste que l'unique terme $\\det(A)\\det(B)$, et pour $A=B$ sur $\\mathbb{R}$, on obtient une somme de carrés."
+      }
+    },
+    "la_thm_3_12": {
+      "text": {
+        "title": "Surjection $R^n \\to R^m$ & mineurs d'ordre $m$",
+        "shortDesc": "Si $f : R^n \\to R^m$ est une application $R$-linéaire surjective de matrice $A$, alors $1$ est une combinaison $R$-linéaire des mineurs d'ordre $m$ de $A$ (Prop. 3.12).",
+        "intuition": "Comme $f$ est surjective, on peut assembler des images réciproques de la base canonique de $R^m$ en une matrice $B^t$ telle que $AB^t = E_m$. La formule de Cauchy-Binet donne immédiatement $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      }
+    },
+    "la_thm_3_13": {
+      "text": {
+        "title": "Bonne définition du cardinal des bases de $R$-modules libres",
+        "shortDesc": "Sur un anneau commutatif $R$ tel que $1 \\ne 0$, toutes les bases d'un $R$-module libre de type fini ont le même cardinal (Cor. 3.13).",
+        "intuition": "Si l'on avait $R^n \\cong R^m$ avec $n < m$, il existerait une application surjective $R^n \\to R^m$. Comme une matrice de taille $m \\times n$ pour $n < m$ n'a aucun mineur d'ordre $m$, on en déduirait $1 = 0$ dans $R$ — contradiction !"
+      }
+    },
+    "la_thm_3_14": {
+      "text": {
+        "title": "Composantes connexes par arcs de $GL_n(\\mathbb{R})$",
+        "shortDesc": "$GL_n(\\mathbb{R})$ possède exactement deux composantes connexes par arcs : les matrices telles que $\\det > 0$ et celles telles que $\\det < 0$ (Prop. 3.14).",
+        "intuition": "Comme $\\det$ est continue, aucun chemin dans $GL_n(\\mathbb{R})$ ne peut changer de signe. Réciproquement, en faisant varier continûment les opérations élémentaires sur les lignes, on relie toute matrice à $E_n$ (si $\\det > 0$) ou à $\\operatorname{diag}(-1,1,\\dots,1)$ (si $\\det < 0$)."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_3_1": {
+      "reactionExplanation": "De la définition de $\\operatorname{sgn}(\\sigma)$ par les inversions et de la décomposition en cycles ou en transpositions découle la multiplicativité $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$."
+    },
+    "la_rec_3_2": {
+      "reactionExplanation": "Une descente $\\sigma(k) > \\sigma(k+1)$ fournit l'étape de récurrence sur le nombre d'inversions : la transposition adjacente $(k, k+1)$ supprime exactement l'inversion $(k, k+1)$."
+    },
+    "la_rec_3_3": {
+      "reactionExplanation": "Le lemme de descente permet une récurrence sur $|\\operatorname{inv}(\\sigma)|$ : chaque échange de deux lignes adjacentes dans $P_\\sigma$ change le signe par antisymétrie et conduit finalement à $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$."
+    },
+    "la_rec_det_exist": {
+      "reactionExplanation": "Une récurrence sur $|\\operatorname{inv}(\\sigma)|$ fixe $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, et la multilinéarité impose l’unicité de la formule de Leibniz."
+    },
+    "la_rec_det_mult": {
+      "reactionExplanation": "Comme $A \\mapsto \\det(AB)$ est multilinéaire alternée, l’unicité donne $\\det(AB)=\\det(A)\\det(B)$ ; les opérations de Gauss calculent alors $\\det(A)$ par produit des pivots."
+    },
+    "la_rec_3_6": {
+      "reactionExplanation": "La formule du produit donne $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$ ; ainsi, $\\det(f)$ est bien défini pour tout endomorphisme, indépendamment du choix de la base."
+    },
+    "la_rec_laplace": {
+      "reactionExplanation": "Développer une ligne par multilinéarité, déplacer par permutations $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$ et appliquer le déterminant par blocs fournit le développement de Laplace."
+    },
+    "la_rec_adjugate": {
+      "reactionExplanation": "Laplace évalue les entrées de $AA^\\#$ et $A^\\# A$ à $\\det(A)$ sur la diagonale et $0$ ailleurs, sur tout anneau commutatif unitaire $R$."
+    },
+    "la_rec_3_9": {
+      "reactionExplanation": "Avec $A^\\# A = AA^\\# = \\det(A)E_n$ sur un anneau commutatif $R$, $\\det(A) \\in R^\\times$ donne directement l'inverse $\\det(A)^{-1}A^\\#$, et réciproquement $BA=E_n$ ou $AC=E_n$ entraîne immédiatement $\\det(A) \\in R^\\times$."
+    },
+    "la_rec_vandermonde": {
+      "reactionExplanation": "Des opérations sur les colonnes factorisent les différences $(x_j - x_1)$ dans la matrice de puissances, donnant récursivement $\\prod_{i<j}(x_j - x_i)$."
+    },
+    "la_rec_3_11": {
+      "reactionExplanation": "Le développement multilinéaire des lignes de $AB^t$ et le regroupement selon les ensembles $I$ de $m$ indices de colonnes conduisent directement à la somme de mineurs $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+    },
+    "la_rec_3_12": {
+      "reactionExplanation": "Une application $R$-linéaire surjective $R^n \\to R^m$ de matrice $A$ admet un inverse à droite $B^t$ ($AB^t = E_m$) ; le théorème de Binet-Cauchy donne $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+    },
+    "la_rec_3_13": {
+      "reactionExplanation": "S'il existait un isomorphisme $R^n \\cong R^m$ avec $n < m$, la Prop. 3.12 exprimerait $1$ comme une somme vide de mineurs d'ordre $m$ — contradiction avec $1 \\ne 0$ dans $R$."
+    },
+    "la_rec_3_14": {
+      "reactionExplanation": "La continuité de $\\det$ sépare $GL_n^+(\\mathbb{R})$ et $GL_n^-(\\mathbb{R})$, tandis que la déformation continue des opérations élémentaires sur les lignes relie chaque matrice par un chemin continu à $E_n$ ou à $\\operatorname{diag}(-1,1,\\dots,1)$."
+    }
+  },
+  "nearMisses": {
+    "la_def_vs+la_thm_det_exist": {
+      "explanation": "Le déterminant est multilinéaire en les lignes, mais PAS linéaire sur $\\mathrm{M}_n(K)$ ! On a $\\det(cA) = c^n\\det(A)$ et en général $\\det(A+B) \\ne \\det(A)+\\det(B)$."
+    }
+  }
+}

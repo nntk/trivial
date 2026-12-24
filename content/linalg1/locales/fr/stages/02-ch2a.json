@@ -1,0 +1,135 @@
+{
+  "shortTitle": "Ch. 2a · Matrices & Gauss",
+  "label": "Ch. 2a : Applications linéaires, matrices & Gauss",
+  "cards": {
+    "la_def_vs": {
+      "text": {
+        "title": "Espace et sous-espace vectoriel",
+        "shortDesc": "$K$-espace vectoriel $V$ et sous-espace $U \\subset V$ stable par combinaison linéaire.",
+        "intuition": "Un espace vectoriel est le cadre des combinaisons linéaires sur $K$ ; un sous-espace est une partie non vide stable par addition et multiplication scalaire."
+      },
+      "operational": {
+        "proofOpener": "Test de sous-espace pour $U \\subset V$ : « (1) Montrons $0 \\in U$ (non vide !), (2) Soient $u, w \\in U$ et $\\lambda \\in K$ ; montrons $u + \\lambda w \\in U$. »",
+        "negationNote": "Vérification éclair : testez d’abord $0 \\in U$ ! Si $0 \\notin U$, la réfutation tient en une ligne.",
+        "boundaryExample": "$U = \\{(x, y) \\in \\mathbb{R}^2 : 2x - 3y = 0\\}$ est un sous-espace (équation linéaire homogène).",
+        "boundaryNonExample": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ contient $0$ et est stable par produit scalaire, mais $(1,0) + (0,1) = (1,1) \\notin U$."
+      }
+    },
+    "la_def_linmap": {
+      "text": {
+        "title": "Application linéaire, noyau & image",
+        "shortDesc": "Applications linéaires $\\operatorname{Hom}_K(V, W)$, noyau $\\ker(f)$ et image $\\operatorname{im}(f)$.",
+        "intuition": "Les applications linéaires préservent les combinaisons linéaires. Le noyau mesure ce qui s’annule et l’image donne le sous-espace atteint."
+      },
+      "operational": {
+        "proofOpener": "« Soient $v, w \\in V$ et $\\lambda \\in K$. Calculons $f(v + \\lambda w)$ et montrons qu’il vaut $f(v) + \\lambda f(w)$. »",
+        "negationNote": "Tests rapides : vérifiez $f(0) = 0$ (élimine les translations) puis $f(2v) = 2f(v)$ (élimine les termes non linéaires).",
+        "boundaryExample": "La dérivation $D: K[T] \\to K[T],\\; p \\mapsto p'$ est une application linéaire (en dimension infinie !).",
+        "boundaryNonExample": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ est $\\mathbb{R}$-linéaire mais PAS $\\mathbb{C}$-linéaire : $f(i \\cdot 1) = -i \\neq i f(1)$."
+      }
+    },
+    "la_def_2_1": {
+      "text": {
+        "title": "Fibre d'une application linéaire",
+        "shortDesc": "Image réciproque $f^{-1}(w)$ d'un vecteur cible $w \\in W$ ; elle est soit vide, soit un translaté du noyau $x^* + \\ker(f)$.",
+        "intuition": "Dès que l'on connaît une unique solution particulière $x^*$ de $f(x) = w$, on obtient toutes les solutions en ajoutant des vecteurs quelconques de $\\ker(f)$."
+      }
+    },
+    "la_def_2_2": {
+      "text": {
+        "title": "Espace vectoriel quotient & conoyau",
+        "shortDesc": "Espace quotient $V/U$ modulo un sous-espace $U$ et conoyau $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
+        "intuition": "Dans le quotient $V/U$, on identifie les vecteurs dont la différence appartient à $U$ ; de manière duale au noyau, le conoyau mesure à quel point $f$ s'écarte de la surjectivité."
+      }
+    },
+    "la_def_2_3": {
+      "text": {
+        "title": "Vecteur colonne & matrice",
+        "shortDesc": "Tableau rectangulaire $A \\in \\operatorname{Mat}(m\\times n, K)$ à $m$ lignes et $n$ colonnes, ainsi que les vecteurs colonnes dans $K^n$.",
+        "intuition": "Une matrice $m\\times n$ juxtapose $n$ vecteurs colonnes de $K^m$ — exactement les données d'une application linéaire $K^n \\to K^m$."
+      }
+    },
+    "la_def_2_4": {
+      "text": {
+        "title": "Multiplication matricielle & anneau $\\mathrm{M}_n(K)$",
+        "shortDesc": "Produit matriciel associatif ligne par colonne et anneau des matrices carrées $\\mathrm{M}_n(K)$.",
+        "intuition": "Le produit matriciel est défini précisément pour correspondre à la composition des applications linéaires — il est donc associatif, mais non commutatif pour $n \\ge 2$."
+      }
+    },
+    "la_def_2_5": {
+      "text": {
+        "title": "Matrice identité $E_n$ & groupe $GL_n(K)$",
+        "shortDesc": "Élément neutre $E_n$ de la multiplication matricielle et groupe linéaire général $GL_n(K)$ des matrices inversibles.",
+        "intuition": "$E_n$ correspond à l'application identité $\\operatorname{id}_{K^n}$, et $GL_n(K)$ rassemble toutes les transformations linéaires inversibles de $K^n$."
+      }
+    },
+    "la_def_2_6": {
+      "text": {
+        "title": "Système linéaire homogène & matrices élémentaires",
+        "shortDesc": "Système d'équations linéaires homogène $Ax = 0$ ainsi que les trois types de matrices d'opérations élémentaires.",
+        "intuition": "L'échange de deux lignes, la multiplication d'une ligne par un scalaire et l'ajout d'un multiple d'une ligne à une autre se codent tous par des matrices inversibles."
+      }
+    },
+    "la_def_2_7": {
+      "text": {
+        "title": "Forme échelonnée en lignes & pivot",
+        "shortDesc": "Structure matricielle en escalier dont les colonnes pivots progressent strictement vers la droite, $j_1 < \\dots < j_r$.",
+        "intuition": "Sous forme échelonnée en lignes, tout système d'équations se résout mécaniquement de bas en haut par remontée."
+      }
+    },
+    "la_def_2_8": {
+      "text": {
+        "title": "Forme échelonnée réduite & rang $\\operatorname{rk}(A)$",
+        "shortDesc": "Pivots normalisés égaux à $1$ avec des zéros au-dessus et en dessous ; le nombre de pivots définit le rang $\\operatorname{rk}(A)$.",
+        "intuition": "La forme échelonnée réduite élimine tous les choix arbitraires de la forme échelonnée et rend directement lisible une base des solutions de $Ax = 0$."
+      }
+    },
+    "la_cat_gauss": {
+      "text": {
+        "title": "Opérations élémentaires (lignes/colonnes)",
+        "shortDesc": "Multiplication à gauche/droite par des matrices élémentaires de $GL_m(K), GL_n(K)$.",
+        "intuition": "Chaque opération sur les lignes est une multiplication à gauche inversible : elle échelonne $A$ tout en préservant exactement $\\ker(A)$."
+      }
+    },
+    "la_thm_2_1": {
+      "text": {
+        "title": "Isomorphisme matriciel pour $\\operatorname{Hom}_K(K^n, K^m)$",
+        "shortDesc": "L'évaluation sur la base canonique fournit un isomorphisme $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
+        "intuition": "Comme tout vecteur de $K^n$ est une combinaison linéaire unique de $e_1, \\dots, e_n$, la matrice formée des colonnes images $f(e_j)$ détermine de manière bijective l'application linéaire $f$."
+      }
+    },
+    "la_thm_2_2": {
+      "text": {
+        "title": "Pivot de Gauss (forme échelonnée en lignes)",
+        "shortDesc": "Toute matrice sur $K$ peut être ramenée sous forme échelonnée en lignes par des opérations élémentaires sur les lignes (Prop. 2.2).",
+        "intuition": "Colonne par colonne, on choisit un pivot non nul, on l'échange vers le haut et on annule tous les coefficients en dessous — après un nombre fini d'étapes, on obtient la forme échelonnée."
+      }
+    },
+    "la_thm_rref": {
+      "text": {
+        "title": "Gauss-Jordan et forme échelonnée réduite unique",
+        "shortDesc": "Toute matrice sur $K$ a une unique forme échelonnée réduite (Prop. 2.3).",
+        "intuition": "Quel que soit le chemin d’opérations, $\\ker(A)$ reste inchangé, et deux formes échelonnées réduites distinctes ont des noyaux distincts — garantissant l’unicité."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_2_1": {
+      "reactionExplanation": "Si l'on évalue une application linéaire $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sur les vecteurs de la base canonique $e_1, \\dots, e_n$, les colonnes $f(e_j)$ forment l'unique matrice représentative $A \\in \\operatorname{Mat}(m\\times n, K)$."
+    },
+    "la_rec_2_2": {
+      "reactionExplanation": "L'application par récurrence d'opérations élémentaires sur les lignes élimine progressivement toutes les entrées sous chaque pivot et donne $SA$ sous forme échelonnée en lignes."
+    },
+    "la_rec_rref": {
+      "reactionExplanation": "Les opérations élémentaires sur les lignes ($S\\in GL_m(K)$) préservent $\\ker(A)$ et mènent à une unique forme échelonnée réduite."
+    }
+  },
+  "nearMisses": {
+    "la_def_linmap+la_def_vs": {
+      "explanation": "Attention aux fibres non nulles ! Si $\\ker(f) = f^{-1}(0)$ est un sous-espace vectoriel, la fibre $f^{-1}(w)$ pour $w \\ne 0$ ne contient jamais $0$ : c’est un sous-espace affine $x^* + \\ker(f)$."
+    },
+    "la_cat_gauss+la_def_ring_field": {
+      "explanation": "L’élimination de Gauss échoue sur un anneau non-corps ! Sur $\\mathbb{Z}$, $a \\mapsto 2a$ est injective avec $\\det(2)=2\\ne 0$, mais non inversible car $2 \\notin \\mathbb{Z}^\\times$."
+    }
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "shortTitle": "Ch. 5 · Continuité",
+  "label": "Ch. 5 : Continuité",
+  "cards": {
+    "ana_def_cont": {
+      "text": {
+        "title": "Continuité ($\\varepsilon$-$\\delta$)",
+        "shortDesc": "Contrôle local des valeurs sans saut (Déf. 5.1).",
+        "intuition": "La continuité est un défi : pour toute marge $\\varepsilon > 0$ sur les valeurs, on peut choisir un rayon $\\delta > 0$ autour de $a$ maintenant $f(x)$ à distance inférieure à $\\varepsilon$ de $f(a)$."
+      },
+      "operational": {
+        "proofOpener": "« Soit $\\varepsilon > 0$. Choisissons $\\delta := \\dots > 0$ (pouvant dépendre de $\\varepsilon$ ET de $x_0$). Pour tout $x \\in D$ tel que $|x - x_0| < \\delta$, on a $|f(x) - f(x_0)| < \\varepsilon$. »",
+        "negationNote": "En pratique, réfutez la continuité en exhibant une suite $x_n \\in D$ telle que $x_n \\to x_0$ mais $f(x_n) \\not\\to f(x_0)$.",
+        "boundaryExample": "$f(x) = |x|$ est continue en $x_0 = 0$ ($\\delta = \\varepsilon$) malgré son point anguleux.",
+        "boundaryNonExample": "La fonction échelon $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) est discontinue en $0$ ($\\varepsilon = 1/2$, $x_n = -1/n$)."
+      }
+    },
+    "ana_def_5_6": {
+      "text": {
+        "title": "Point d'accumulation d'un ensemble",
+        "shortDesc": "Tout $\\varepsilon$-voisinage épointé de $a$ rencontre $D$ (Déf. 5.6).",
+        "intuition": "Un point d'accumulation $a$ n'appartient pas nécessairement à $D$, mais on peut s'en approcher arbitrairement depuis $D \\setminus \\{a\\}$. Ce n'est qu'aux points d'accumulation de $D$ qu'il a un sens de considérer la limite d'une fonction pour $x \\to a$."
+      }
+    },
+    "ana_def_5_8": {
+      "text": {
+        "title": "Limite d'une fonction",
+        "shortDesc": "Définition en $\\varepsilon$-$\\delta$ de la limite d'une fonction en un point d'accumulation $a$ (Déf. 5.8).",
+        "intuition": "La valeur $f(a)$ ne joue aucun rôle et n'a même pas besoin d'exister — seul compte le comportement de $f(x)$ pour $x \\in D \\setminus \\{a\\}$ proche de $a$."
+      }
+    },
+    "ana_def_5_12": {
+      "text": {
+        "title": "Limites latérales",
+        "shortDesc": "Limite à gauche ($x < a$) et limite à droite ($x > a$) d'une fonction (Déf. 5.12).",
+        "intuition": "En s'approchant de $a$ uniquement par la gauche ($a - \\delta < x < a$) ou uniquement par la droite ($a < x < a + \\delta$), on peut aussi décrire avec précision les points de discontinuité par saut."
+      }
+    },
+    "ana_def_5_14": {
+      "text": {
+        "title": "Fonctions monotones",
+        "shortDesc": "Fonctions croissantes, décroissantes et strictement monotones sur $[a; b]$ (Déf. 5.14).",
+        "intuition": "Une fonction monotone ne change jamais de sens de variation ; en cas de stricte monotonie ($f(x) < f(y)$), des entrées distinctes ont nécessairement des images distinctes, ce qui garantit l'injectivité."
+      }
+    },
+    "ana_def_5_19": {
+      "text": {
+        "title": "Continuité uniforme et lipschitzienne",
+        "shortDesc": "$\\delta(\\varepsilon)$ global indépendant du point, ainsi que la borne de Lipschitz $|f(x)-f(y)| \\le L|x-y|$ (Déf. 5.19).",
+        "intuition": "Pour la continuité ordinaire, $\\delta$ peut dépendre de $x$ ; pour la continuité uniforme, le même $\\delta$ vaut partout sur $D$. La continuité lipschitzienne avec une borne de pente fixe $L$ est encore plus forte et implique la continuité uniforme."
+      },
+      "operational": {
+        "proofOpener": "« Soit $\\varepsilon > 0$. Choisissons $\\delta > 0$ dépendant UNIQUEMENT de $\\varepsilon$ (pas de $x, y$). Pour tous $x, y \\in D$ avec $|x - y| < \\delta$, montrons $|f(x) - f(y)| < \\varepsilon$. »",
+        "negationNote": "Pour réfuter la continuité uniforme, trouvez deux suites $x_n, y_n \\in D$ telles que $|x_n - y_n| \\to 0$ mais $|f(x_n) - f(y_n)| \\ge \\varepsilon > 0$.",
+        "boundaryExample": "$f(x) = \\sqrt{x}$ sur $[0; \\infty)$ est uniformément continue ($\\delta = \\varepsilon^2$) sans être lipschitzienne près de $0$.",
+        "boundaryNonExample": "$f(x) = x^2$ sur $\\mathbb{R}$ est continue mais non uniformément continue : $x_n = n, y_n = n + 1/n$ donnent $|f(y_n) - f(x_n)| > 2$."
+      }
+    },
+    "ana_def_5_21": {
+      "text": {
+        "title": "Convergence uniforme",
+        "shortDesc": "Une suite de fonctions converge avec un $N(\\varepsilon)$ commun pour tout $x \\in D$ (Déf. 5.21).",
+        "intuition": "Géométriquement, à partir d'un rang $N(\\varepsilon)$, le graphe entier de $f_n$ est entièrement contenu dans un $\\varepsilon$-tube autour du graphe de $f$ — aucun point isolé de $D$ ne peut rester en retard."
+      },
+      "operational": {
+        "proofOpener": "« Calculez ou majorez $\\sup_{x \\in D} |f_n(x) - f(x)| \\le M_n$ indépendamment de $x$, puis montrez $M_n \\to 0$. »",
+        "negationNote": "Pour réfuter la convergence uniforme, choisissez un point mobile $x_n \\in D$ où $|f_n(x_n) - f(x_n)|$ ne tend pas vers $0$.",
+        "boundaryExample": "$f_n(x) = x^n$ converge uniformément vers $0$ sur $[0; r]$ pour tout $r < 1$ fixé car $r^n \\to 0$.",
+        "boundaryNonExample": "$f_n(x) = x^n$ sur $[0; 1]$ ne converge que simplement : la limite saute en $1$, et $x_n = (1/2)^{1/n}$ garde $f_n(x_n) = 1/2$."
+      }
+    },
+    "ana_cat_aux": {
+      "text": {
+        "title": "Construction de fonction auxiliaire",
+        "shortDesc": "Ramener une équation ou sécante à une recherche de zéro.",
+        "intuition": "Plutôt que d’attaquer le problème frontalement, on fabrique une fonction auxiliaire $h(x)$ qui s’annule aux bornes afin d’appliquer directement les grands théorèmes."
+      }
+    },
+    "ana_thm_seq_cont": {
+      "text": {
+        "title": "Caractérisation séquentielle de la continuité",
+        "shortDesc": "Équivalence entre continuité $\\varepsilon$-$\\delta$ et préservation des limites (Prop. 5.2).",
+        "intuition": "Pont entre suites et fonctions : une fonction continue commute avec $\\lim$. Pour montrer une discontinuité, il suffit d’une suite $x_n \\to a$ telle que $f(x_n) \\not\\to f(a)$."
+      }
+    },
+    "ana_thm_5_3": {
+      "text": {
+        "title": "Algèbre des fonctions continues",
+        "shortDesc": "La somme, le produit et le quotient (si $g(a) \\neq 0$) de fonctions continues sont continus (Prop. 5.3).",
+        "intuition": "Grâce à la caractérisation séquentielle, les règles de calcul sur les limites se transfèrent directement aux fonctions continues : de $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$ découle aussitôt la convergence pour la somme, le produit et le quotient."
+      }
+    },
+    "ana_thm_5_4": {
+      "text": {
+        "title": "Continuité des polynômes et des fonctions rationnelles",
+        "shortDesc": "Tout polynôme est continu sur $\\mathbb{R}$, et toute fonction rationnelle est continue hors des zéros de son dénominateur (Cor. 5.4).",
+        "intuition": "Les fonctions constantes et l'identité $x \\mapsto x$ sont manifestement continues. L'application par récurrence des règles du produit et de la somme permet d'en construire tout polynôme, et la règle du quotient fournit toutes les fonctions rationnelles."
+      }
+    },
+    "ana_thm_5_5": {
+      "text": {
+        "title": "Continuité de la composition",
+        "shortDesc": "La composée $g \\circ f$ de deux fonctions continues est encore continue (Prop. 5.5).",
+        "intuition": "Si de petites variations de $x$ n'entraînent que de petites variations de $y = f(x)$, et que de petites variations de $y$ n'entraînent que de petites variations de $g(y)$, alors toute la chaîne $x \\mapsto g(f(x))$ reste stable."
+      }
+    },
+    "ana_thm_5_7": {
+      "text": {
+        "title": "Caractérisation séquentielle des points d'accumulation",
+        "shortDesc": "Un point $a$ est un point d'accumulation de $D$ si et seulement s'il existe une suite dans $D \\setminus \\{a\\}$ convergeant vers $a$ (Prop. 5.7).",
+        "intuition": "Pour chaque rayon $\\varepsilon = \\frac{1}{n+1}$, on choisit un point $x_n \\in D \\setminus \\{a\\}$ dans l'intervalle épointé autour de $a$ — on obtient ainsi explicitement une suite qui s'approche de $a$."
+      }
+    },
+    "ana_thm_5_9": {
+      "text": {
+        "title": "Caractérisation séquentielle des limites de fonctions",
+        "shortDesc": "Équivalence entre la limite d'une fonction en $\\varepsilon$-$\\delta$ et la convergence le long de toute suite dans $D \\setminus \\{a\\}$ (Prop. 5.9).",
+        "intuition": "Comme pour la continuité séquentielle, ce critère traduit les limites de fonctions en limites de suites — cette fois explicitement pour les suites dans $D \\setminus \\{a\\}$, afin d'exclure le point $a$ lui-même."
+      }
+    },
+    "ana_thm_5_10": {
+      "text": {
+        "title": "Continuité comme limite d'une fonction",
+        "shortDesc": "En un point d'accumulation $a \\in D$, $f$ est continue si et seulement si $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
+        "intuition": "La continuité en un point d'accumulation signifie que la limite $\\lim_{x \\to a} f(x)$ attendue d'après le voisinage existe et coïncide exactement avec la valeur effective $f(a)$."
+      }
+    },
+    "ana_thm_5_11": {
+      "text": {
+        "title": "Prolongement par continuité",
+        "shortDesc": "Si $\\lim_{x \\to a} f(x) = b$ existe, $f$ se prolonge continûment à $D \\cup \\{a\\}$ en posant $\\tilde{f}(a) := b$ (Prop. 5.11).",
+        "intuition": "Une discontinuité effaçable en $a$ (comme pour $\\frac{\\sin x}{x}$ en $x = 0$) se comble de manière unique en attribuant précisément la limite $b$ comme nouvelle valeur de la fonction."
+      }
+    },
+    "ana_thm_5_13": {
+      "text": {
+        "title": "Existence de la limite via les limites latérales",
+        "shortDesc": "La limite bilatérale existe si et seulement si les limites à gauche et à droite existent et coïncident (Prop. 5.13).",
+        "intuition": "La limite bilatérale exige l'accord des deux côtés : si $\\lim_{x \\uparrow a} f(x)$ et $\\lim_{x \\downarrow a} f(x)$ existent avec la même valeur $b$, alors $\\delta = \\min(\\delta_-, \\delta_+)$ convient pour tout l'intervalle épointé."
+      }
+    },
+    "ana_thm_5_15": {
+      "text": {
+        "title": "Limites unilatérales des fonctions monotones",
+        "shortDesc": "Les fonctions monotones sur $[a; b]$ admettent en tout point les deux limites unilatérales comme borne supérieure ou borne inférieure (Prop. 5.15).",
+        "intuition": "Une fonction croissante ne peut pas osciller sauvagement — sa seule discontinuité possible est un saut de $\\sup_{x < c} f(x)$ à $\\inf_{x > c} f(x)$."
+      }
+    },
+    "ana_thm_ivt": {
+      "text": {
+        "title": "Théorème des valeurs intermédiaires",
+        "shortDesc": "Un changement de signe d’une fonction continue sur $[a; b]$ impose un zéro (Thm. 5.16).",
+        "intuition": "Une courbe continue ne peut passer du négatif au positif sans couper l’axe. En posant $c = \\sup\\{x\\in[a;b] : f(x)<0\\}$, la continuité exclut $f(c)>0$ et $f(c)<0$."
+      }
+    },
+    "ana_thm_5_17": {
+      "text": {
+        "title": "Continuité de la fonction réciproque",
+        "shortDesc": "Une fonction continue et strictement monotone sur $[a; b]$ est bijective sur son intervalle image, avec une fonction réciproque $f^{-1}$ continue (Prop. 5.17).",
+        "intuition": "La stricte monotonie assure l'injectivité, le théorème des valeurs intermédiaires remplit l'intervalle image sans lacune, et la fonction réciproque $f^{-1}$ est à nouveau strictement monotone sans saut car son image $\\operatorname{Ran} f^{-1} = [a; b]$ est connexe."
+      }
+    },
+    "ana_thm_max": {
+      "text": {
+        "title": "Théorème des bornes atteintes",
+        "shortDesc": "Une fonction continue sur $[a; b]$ est bornée et atteint son minimum et son maximum (Thm. 5.18).",
+        "intuition": "On choisit $x_n\\in[a;b]$ telle que $f(x_n)\\to\\sup f$. Bolzano-Weierstrass extrait $x_{n_j}\\to x_{\\max}\\in[a;b]$, et la continuité séquentielle donne $f(x_{\\max})=\\sup f$."
+      }
+    },
+    "ana_thm_unif_cont": {
+      "text": {
+        "title": "Théorème de Heine (continuité uniforme sur $[a; b]$)",
+        "shortDesc": "Sur un segment $[a; b]$, le même $\\delta(\\varepsilon)$ fonctionne partout (Thm. 5.20).",
+        "intuition": "Sur $[a;b]$, la pente ne peut exploser nulle part : deux suites $(x_n,y_n)$ avec $|x_n-y_n|<1/n$ et $|f(x_n)-f(y_n)|>\\varepsilon$ auraient par Bolzano-Weierstrass une même limite $c$, contredisant la continuité en $c$."
+      }
+    },
+    "ana_thm_unif_lim": {
+      "text": {
+        "title": "Continuité de la limite uniforme",
+        "shortDesc": "La limite uniforme de fonctions continues est continue (Prop. 5.22).",
+        "intuition": "Le pont en $\\varepsilon/3$ : passer de $f(x)$ à une approximante uniforme $f_{n_0}(x)$, utiliser la continuité de $f_{n_0}$ jusqu’à $f_{n_0}(x_0)$, puis revenir à $f(x_0)$."
+      }
+    },
+    "ana_thm_5_23": {
+      "text": {
+        "title": "Critère de Cauchy pour la convergence uniforme",
+        "shortDesc": "Une suite de fonctions converge uniformément sur $D$ si et seulement si elle est uniformément de Cauchy (Prop. 5.23).",
+        "intuition": "Il n'est pas nécessaire de connaître la fonction limite $f$ à l'avance : ponctuellement, le critère de Cauchy dans $\\mathbb{R}$ fournit la limite $f(x)$, et le passage à la limite $m \\to \\infty$ transmet la borne uniforme $\\varepsilon$ à $|f_n(x) - f(x)|$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_seq_cont": {
+      "reactionExplanation": "En injectant $x_n\\to a$ dans la définition $\\varepsilon$-$\\delta$, on obtient $f(x_n)\\to f(a)$ ; réciproquement, une discontinuité produit une suite témoin avec $\\delta = 1/n$."
+    },
+    "ana_rec_5_3": {
+      "reactionExplanation": "En appliquant les règles de calcul sur les limites de suites à $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$, la continuité séquentielle donne immédiatement la continuité de $f+g$, $fg$ et $f/g$ (pourvu que $g(a) \\neq 0$)."
+    },
+    "ana_rec_5_4": {
+      "reactionExplanation": "Comme les fonctions constantes et $x \\mapsto x$ sont continues, une récurrence utilisant l'algèbre des fonctions continues montre d'abord la continuité de tous les monômes $x^k$ et polynômes $p(x)$, et le quotient $p/q$ reste continu en dehors des zéros de $q$."
+    },
+    "ana_rec_5_5": {
+      "reactionExplanation": "Pour toute suite $x_n \\to a$, la continuité séquentielle de $f$ donne d'abord $f(x_n) \\to f(a)$, puis celle de $g$ donne directement $g(f(x_n)) \\to g(f(a))$ ; ainsi $g \\circ f$ est continue en $a$."
+    },
+    "ana_rec_5_7": {
+      "reactionExplanation": "Si $a$ est un point d'accumulation de $D$, on trouve pour tout $n \\in \\mathbb{N}$ un élément $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, de sorte que $x_n \\to a$ ; réciproquement, toute suite convergente de $D \\setminus \\{a\\}$ rencontre tout $\\varepsilon$-voisinage épointé."
+    },
+    "ana_rec_5_9": {
+      "reactionExplanation": "En combinant la définition en $\\varepsilon$-$\\delta$ de la limite d'une fonction avec le critère séquentiel des points d'accumulation, on obtient $f(x_n) \\to b$ pour toute suite $x_n \\in D \\setminus \\{a\\}$ telle que $x_n \\to a$, et réciproquement, une violation pour $\\delta = \\frac{1}{n+1}$ fournit une suite contre-exemple."
+    },
+    "ana_rec_5_10": {
+      "reactionExplanation": "Pour $x = a$, l'inégalité $|f(x) - f(a)| = 0 < \\varepsilon$ est trivialement vérifiée ; par conséquent, la continuité en $\\varepsilon$-$\\delta$ en un point d'accumulation $a \\in D$ coïncide exactement avec la définition de $\\lim_{x \\to a} f(x) = f(a)$."
+    },
+    "ana_rec_5_11": {
+      "reactionExplanation": "Si l'on définit la fonction auxiliaire $\\tilde{f}$ sur $D \\cup \\{a\\}$ par $\\tilde{f}(a) := b$, alors $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, ce qui, d'après la caractérisation par la limite, signifie exactement la continuité en $a$."
+    },
+    "ana_rec_5_13": {
+      "reactionExplanation": "Si $\\lim_{x \\to a} f(x) = b$, le même $\\delta$ convient pour $x < a$ et pour $x > a$ ; réciproquement, $\\delta := \\min(\\delta_-, \\delta_+)$ issu des définitions à gauche et à droite couvre immédiatement tout le $\\delta$-voisinage épointé."
+    },
+    "ana_rec_5_15": {
+      "reactionExplanation": "Pour une fonction croissante, l'ensemble $\\{f(x) : a \\le x < c\\}$ est majoré par $f(c)$ ; d'après la propriété de la borne supérieure, $L = \\sup_{x<c} f(x)$ existe, et la monotonie contraint $f(x)$ à appartenir à tout intervalle $(L-\\varepsilon; L]$ lorsque $x \\uparrow c$. De manière analogue, la borne inférieure donne $\\lim_{x \\downarrow c} f(x)$."
+    },
+    "ana_rec_ivt": {
+      "reactionExplanation": "Posons $c := \\sup\\{x\\in[a;b] : f(x)<0\\}$. Si $f(c)\\ne 0$, la continuité conserve ce signe sur $[c-\\eta; c+\\eta]$, ce qui contredit $c = \\sup A$. Donc $f(c)=0$."
+    },
+    "ana_rec_5_17": {
+      "reactionExplanation": "La stricte monotonie rend $f$ injective et le théorème des valeurs intermédiaires garantit que $f([a; b])$ est un intervalle fermé ; la fonction réciproque $f^{-1}$ est elle-même strictement monotone et ne peut pas présenter de sauts, car $\\operatorname{Ran} f^{-1} = [a; b]$ ne contient aucune lacune."
+    },
+    "ana_rec_max": {
+      "reactionExplanation": "Une suite maximisante $x_n\\in[a;b]$ est bornée, possède une sous-suite $x_{n_j}\\to x_{\\max}\\in[a;b]$ par Bolzano-Weierstrass, et la continuité séquentielle donne $f(x_{\\max}) = \\sup_{[a;b]} f$."
+    },
+    "ana_rec_unif_cont": {
+      "reactionExplanation": "Si $f$ n’était pas uniformément continue sur $[a;b]$, des paires $|x_n-y_n|<1/n$ avec $|f(x_n)-f(y_n)|>\\varepsilon$ convergeraient par Bolzano-Weierstrass vers un même $c\\in[a;b]$, contredisant la continuité en $c$."
+    },
+    "ana_rec_unif_lim": {
+      "reactionExplanation": "Avec $\\sup_D |f_{n_0}-f| < \\varepsilon/3$ et la continuité de $f_{n_0}$, l’inégalité triangulaire donne $|f(x)-f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+    },
+    "ana_rec_5_23": {
+      "reactionExplanation": "Si $(f_n)$ est uniformément de Cauchy, alors pour tout $x \\in D$, $(f_n(x))$ est une suite de Cauchy dans $\\mathbb{R}$ et converge d'après le critère de Cauchy vers un réel $f(x)$ ; le passage à la limite $m \\to \\infty$ dans $|f_n(x) - f_m(x)| < \\varepsilon$ donne $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+    }
+  },
+  "nearMisses": {
+    "ana_cat_aux+ana_def_cont": {
+      "explanation": "La limite simple de fonctions continues n’est pas forcément continue ! Sans convergence uniforme, une discontinuité par saut peut apparaître à la limite."
+    },
+    "ana_cat_contra+ana_def_cont": {
+      "explanation": "Sans l’hypothèse de segment fermé borné $[a; b]$, le théorème des bornes atteintes et celui de Heine tombent en défaut : $1/x$ est continue sur $(0;1)$ mais non bornée."
+    }
+  }
+}

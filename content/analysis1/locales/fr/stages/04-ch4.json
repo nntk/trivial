@@ -1,0 +1,230 @@
+{
+  "shortTitle": "Ch. 4 · Séries",
+  "label": "Ch. 4 : Séries",
+  "cards": {
+    "ana_def_series": {
+      "text": {
+        "title": "Série et sommes partielles",
+        "shortDesc": "Somme infinie définie comme limite des sommes partielles $s_n$ (Déf. 4.1).",
+        "intuition": "Une série n’est rien d’autre que la limite de la suite de ses sommes partielles $s_n$. Tous les théorèmes sur les suites s’appliquent donc directement à $s_n$."
+      }
+    },
+    "ana_def_4_6": {
+      "text": {
+        "title": "Convergence absolue",
+        "shortDesc": "Une série $\\sum a_n$ est dite absolument convergente si $\\sum |a_n|$ converge (Déf. 4.6).",
+        "intuition": "Si une série converge encore même après avoir supprimé tous les signes, les effets de compensation disparaissent — elle reste même stable par tout réarrangement."
+      },
+      "operational": {
+        "proofOpener": "« Étudions la série positive $\\sum_{k=0}^\\infty |a_k|$ et majorons $|a_k| \\le b_k$ par une série convergente (ou appliquons d’Alembert/Cauchy à $|a_k|$). »",
+        "negationNote": "Ne pas converger absolument n’implique PAS la divergence : la série peut converger semi-convergamment (sensible aux réarrangements).",
+        "boundaryExample": "$\\sum_{k=1}^\\infty \\frac{(-1)^k}{k^2}$ converge absolument car $\\sum \\frac{1}{k^2} < \\infty$.",
+        "boundaryNonExample": "$\\sum_{k=1}^\\infty \\frac{(-1)^{k-1}}{k}$ converge vers $\\log 2$ (Leibniz), mais PAS absolument car $\\sum \\frac{1}{k} = \\infty$."
+      }
+    },
+    "ana_def_4_9": {
+      "text": {
+        "title": "Nombre d'Euler $e$",
+        "shortDesc": "Définition du nombre $e$ comme série convergente des inverses de factorielles (Déf. 4.9).",
+        "intuition": "Comme $1/j! \\le 2 \\cdot 2^{-j}$ pour $j \\ge 1$, la série géométrique majore assurément $\\sum 1/j!$ — sa limite est appelée $e$ (également limite de $(1+1/n)^n$)."
+      }
+    },
+    "ana_def_4_20": {
+      "text": {
+        "title": "Sommabilité sur des ensembles d'indices dénombrables",
+        "shortDesc": "Somme indépendante de l'ordre sur un ensemble d'indices dénombrable $I$ via une bijection $\\psi:\\mathbb{N}\\to I$ (Déf. 4.20).",
+        "intuition": "Si une énumération $\\psi : \\mathbb{N} \\to I$ est absolument convergente, alors d'après le théorème de réarrangement toute autre bijection $\\varphi : \\mathbb{N} \\to I$ donne exactement la même valeur — idéal pour les sommes doubles sur $\\mathbb{N}\\times\\mathbb{N}$."
+      }
+    },
+    "ana_thm_4_2": {
+      "text": {
+        "title": "Condition nécessaire de convergence",
+        "shortDesc": "Si la série $\\sum_{j=0}^\\infty a_j$ converge, ses termes forment une suite convergeant vers 0 (Prop. 4.2).",
+        "intuition": "Les termes de la série sont les accroissements $a_{n+1} = s_{n+1} - s_n$ des sommes partielles ; si $s_n$ s'approche d'une limite $s$, les pas individuels doivent tendre vers $0$ (attention : la réciproque est fausse, comme le montre $\\sum 1/j$ !)."
+      }
+    },
+    "ana_thm_4_3": {
+      "text": {
+        "title": "Linéarité des séries convergentes",
+        "shortDesc": "La somme et les multiples scalaires de séries convergentes convergent vers la combinaison linéaire correspondante (Prop. 4.3).",
+        "intuition": "Au niveau des sommes partielles finies, l'addition et la multiplication scalaire sont linéaires ; cette structure est préservée lors du passage à la limite."
+      }
+    },
+    "ana_thm_4_4": {
+      "text": {
+        "title": "Critère de convergence pour les séries à termes positifs",
+        "shortDesc": "Une série avec $a_n \\ge 0$ converge si et seulement si ses sommes partielles sont bornées (Théorème 4.4).",
+        "intuition": "Des termes positifs ou nuls ne peuvent que faire croître les sommes partielles $s_n$ ; si cette croissance se heurte à un majorant, la convergence est garantie."
+      }
+    },
+    "ana_thm_4_5": {
+      "text": {
+        "title": "Critère de Cauchy pour les séries",
+        "shortDesc": "Une série converge si et seulement si ses tranches finies $|\\sum_{j=n+1}^m a_j|$ deviennent arbitrairement petites (Théorème 4.5).",
+        "intuition": "La différence $s_m - s_n$ de deux sommes partielles est simplement le bloc $\\sum_{j=n+1}^m a_j$ — si tous les blocs lointains s'annulent, la limite est fixée."
+      }
+    },
+    "ana_thm_4_7": {
+      "text": {
+        "title": "Convergence absolue et inégalité triangulaire généralisée",
+        "shortDesc": "Toute série absolument convergente converge et vérifie $|\\sum_{j=0}^\\infty a_j| \\le \\sum_{j=0}^\\infty |a_j|$ (Prop. 4.7).",
+        "intuition": "L'inégalité triangulaire ordinaire majore les tranches $|\\sum_{j=n+1}^m a_j|$ par $\\sum_{j=n+1}^m |a_j|$ et se transmet à la limite à toute la somme infinie."
+      }
+    },
+    "ana_thm_majorant": {
+      "text": {
+        "title": "Critère de majoration",
+        "shortDesc": "La domination par une série positive convergente entraîne la convergence absolue (Prop. 4.8).",
+        "intuition": "Si $|a_n| < c_n$ à partir d’un certain rang avec $\\sum c_n < \\infty$, les sommes partielles de $\\sum |a_j|$ restent majorées par $\\sum c_j$, donc $\\sum a_n$ converge absolument."
+      }
+    },
+    "ana_thm_4_10": {
+      "text": {
+        "title": "Critère de comparaison par quotient limite",
+        "shortDesc": "Pour des séries à termes positifs à partir d'un certain rang ($a_n, b_n > 0$), le quotient $b_n/a_n$ transmet la convergence ou la divergence via $\\limsup$ et $\\liminf$ (Prop. 4.10).",
+        "intuition": "Pour des termes positifs à partir d'un certain rang $a_n, b_n > 0$, un $\\limsup b_n/a_n$ fini signifie que $b_n$ reste durablement sous un multiple $r \\cdot a_n$ et que $\\sum b_n$ hérite de la convergence ; un $\\liminf b_n/a_n$ strictement positif maintient $b_n \\ge c \\cdot a_n$ et transmet la divergence."
+      }
+    },
+    "ana_thm_4_11": {
+      "text": {
+        "title": "Critère de la racine (de Cauchy)",
+        "shortDesc": "Le comportement asymptotique de $|a_n|^{1/n}$ par rapport à $1$ détermine la convergence absolue (Prop. 4.11).",
+        "intuition": "Si $\\limsup |a_n|^{1/n}$ est strictement inférieur à $1$, les termes décroissent finalement plus vite qu'une série géométrique $q^n$ ($0 < q < 1$) ; si $\\liminf |a_n|^{1/n} > 1$, ils dépassent même $1$."
+      }
+    },
+    "ana_thm_4_12": {
+      "text": {
+        "title": "Critère du quotient (de d'Alembert)",
+        "shortDesc": "Si $|a_{n+1}/a_n|$ reste inférieur à $q < 1$ à partir d'un certain rang, alors $\\sum a_n$ converge absolument (Théorème 4.12).",
+        "intuition": "Chaque fois que deux termes consécutifs décroissent d'au moins un facteur fixe $q < 1$, une série géométrique domine — idéal pour les factorielles et les puissances."
+      }
+    },
+    "ana_thm_4_13": {
+      "text": {
+        "title": "Somme télescopique",
+        "shortDesc": "Lorsque $a_n = b_n - b_{n-1}$, tous les termes intermédiaires de la somme partielle s'annulent pour donner $b_n - b_0$ (Prop. 4.13).",
+        "intuition": "Comme une longue-vue télescopique, $+b_1 - b_1, +b_2 - b_2, \\dots$ s'annulent deux à deux ; il ne reste que les termes final et initial $b_n - b_0$."
+      }
+    },
+    "ana_thm_4_14": {
+      "text": {
+        "title": "Test de condensation de Cauchy",
+        "shortDesc": "La convergence d'une série positive décroissante ne dépend que des blocs de taille $2^k$ (Prop. 4.14).",
+        "intuition": "On regroupe les termes en blocs dyadiques de longueurs $1, 2, 4, 8, \\dots$ : comme $a_n$ est décroissante, $2^\\ell a_{2^\\ell}$ et $2^{\\ell-1} a_{2^{\\ell-1}}$ encadrent chaque bloc — cela tranche immédiatement pour $\\sum 1/n^\\alpha$."
+      }
+    },
+    "ana_thm_4_15": {
+      "text": {
+        "title": "Critère de Leibniz (des séries alternées)",
+        "shortDesc": "Les séries alternées dont les valeurs absolues décroissent de façon monotone vers $0$ convergent (Prop. 4.15).",
+        "intuition": "Chaque pas en avant ou en arrière est plus petit que le précédent ; ainsi toute tranche vérifie $\\bigl|\\sum_{j=n+1}^m (-1)^{j-1} a_j\\bigr| \\le a_{n+1} \\to 0$."
+      }
+    },
+    "ana_thm_4_16": {
+      "text": {
+        "title": "Inégalité de Cauchy-Schwarz pour les séries",
+        "shortDesc": "Si $\\sum a_n^2$ et $\\sum b_n^2$ convergent, alors $\\sum a_n b_n$ converge absolument avec la borne $\\ell^2$ (Théorème 4.16).",
+        "intuition": "À partir de $2|a_n||b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ pour tout $\\alpha > 0$, un choix optimal de $\\alpha$ donne la moyenne géométrique des deux sommes de carrés."
+      }
+    },
+    "ana_thm_4_17": {
+      "text": {
+        "title": "Théorème de réarrangement pour les séries absolument convergentes",
+        "shortDesc": "Tout réarrangement d'une série absolument convergente converge absolument vers la même somme (Théorème 4.17).",
+        "intuition": "Dès que $\\phi(0), \\dots, \\phi(n)$ ont rassemblé tous les indices $\\{0, \\dots, m_0\\}$, toute l'erreur restante se trouve dans la série reste $\\sum_{j > m_0} |a_j| < \\varepsilon$."
+      }
+    },
+    "ana_thm_4_18": {
+      "text": {
+        "title": "Sous-séries de séries absolument convergentes",
+        "shortDesc": "Toute sous-série d'une série absolument convergente $\\sum a_n$ sur $X \\subset \\mathbb{N}$ est absolument convergente et additive sur des ensembles disjoints (Lemme 4.18).",
+        "intuition": "Pour une série absolument convergente $\\sum a_n$, $|a_n|$ majore immédiatement les termes obtenus en annulant ceux en dehors de $X$, $|a_n^X| \\le |a_n|$ ; sur des ensembles disjoints $X_1, X_2$, les séries indicatrices s'additionnent terme à terme."
+      }
+    },
+    "ana_thm_4_19": {
+      "text": {
+        "title": "Théorème de réarrangement de Riemann",
+        "shortDesc": "Une série semi-convergente peut être réarrangée par une bijection $\\phi:\\mathbb{N}\\to\\mathbb{N}$ pour converger vers n'importe quelle limite $\\sigma \\in \\mathbb{R}$ ou diverger vers $\\pm\\infty$ (Prop. 4.19).",
+        "intuition": "La sous-série positive diverge vers $+\\infty$ et la sous-série négative vers $-\\infty$ ; en accumulant des termes positifs jusqu'à dépasser $\\sigma$, puis en ajoutant des termes négatifs, on dirige la somme partielle vers n'importe quelle cible $\\sigma$."
+      }
+    },
+    "ana_thm_4_21": {
+      "text": {
+        "title": "Sommation par paquets de familles sommables",
+        "shortDesc": "Si $(a_i)_{i\\in I}$ est sommable (ou si $\\sum_n \\sum_{i\\in I_n}|a_i| < \\infty$), toute partition disjointe $I = \\bigsqcup_{n=0}^\\infty I_n$ permet une sommation par étapes (Prop. 4.21).",
+        "intuition": "Si $(a_i)_{i\\in I}$ est sommable, on peut partitionner arbitrairement l'ensemble d'indices dénombrable $I$ en blocs disjoints $I_n$, sommer d'abord dans chaque bloc, puis sommer de manière absolument convergente sur tous les blocs."
+      }
+    },
+    "ana_thm_4_22": {
+      "text": {
+        "title": "Produit de Cauchy de deux séries",
+        "shortDesc": "Pour des séries absolument convergentes, $a_n b_m$ est sommable sur $\\mathbb{N}\\times\\mathbb{N}$ et égale la somme diagonale (Théorème 4.22).",
+        "intuition": "On parcourt la grille produit $\\mathbb{N}\\times\\mathbb{N}$ d'abord ligne par ligne (produit des séries), puis le long des diagonales $n+m=k$ (produit de Cauchy) — les deux coïncident en cas de convergence absolue."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_4_2": {
+      "reactionExplanation": "Par la Déf. 4.1, $s_n \\to s$ et $s_{n+1} \\to s$ convergent ; la règle de la différence pour les limites (Prop. 3.6) donne $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$."
+    },
+    "ana_rec_4_3": {
+      "reactionExplanation": "Les sommes partielles (Déf. 4.1) satisfont la linéarité d'espace vectoriel (Déf. 2.32), qui se transmet à la limite de la série grâce aux règles de calcul sur les limites."
+    },
+    "ana_rec_4_4": {
+      "reactionExplanation": "Pour $a_n \\ge 0$, la suite des sommes partielles $s_n$ (Déf. 4.1) est monotone croissante ; la convergence monotone (Prop. 3.11) fournit exactement l'équivalence avec le caractère borné."
+    },
+    "ana_rec_4_5": {
+      "reactionExplanation": "Applique directement le critère de Cauchy pour les suites (Théorème 3.23) à la suite des sommes partielles $s_n$ (Déf. 4.1), puisque $s_m - s_n = \\sum_{j=n+1}^m a_j$."
+    },
+    "ana_rec_4_7": {
+      "reactionExplanation": "La convergence absolue (Déf. 4.6) fournit par le Théorème 4.5 de petits blocs $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ ; par l'inégalité triangulaire, $\\sum a_n$ satisfait également le critère de Cauchy."
+    },
+    "ana_rec_majorant": {
+      "reactionExplanation": "Si $|a_j| \\le c_j$ à partir d'un rang $n_0$, alors $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ reste majorée ; par le Théorème 4.4, $\\sum_{j=n_0}^\\infty |a_j|$ converge et (un nombre fini de termes initiaux ne changeant rien) $\\sum a_n$ est absolument convergente (Déf. 4.6)."
+    },
+    "ana_rec_4_10": {
+      "reactionExplanation": "La caractérisation de $\\limsup$ (Théorème 3.15) donne $b_n < r a_n$ pour tout $n$ assez grand, ce qui permet d'appliquer le critère de majoration (Prop. 4.8) à $c_n = r a_n$ (partie ii de manière analogue par minoration)."
+    },
+    "ana_rec_4_11": {
+      "reactionExplanation": "De $\\limsup |a_n|^{1/n} < 1$, il découle que $|a_n| \\le q^n$ ($0 < q < 1$) pour tout $n$ assez grand ; le critère de majoration (Prop. 4.8) par rapport à $\\sum q^n$ assure la convergence absolue."
+    },
+    "ana_rec_4_12": {
+      "reactionExplanation": "De $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$), il résulte par récurrence (Prop. 2.3) que $|a_n| \\le q^{n-n_0}|a_{n_0}|$, de sorte que le critère de majoration (Prop. 4.8) s'applique avec $\\sum q^n$."
+    },
+    "ana_rec_4_13": {
+      "reactionExplanation": "La somme partielle (Déf. 4.1) de $b_j - b_{j-1}$ se télescope en $s_n = b_n - b_0$, dont la convergence et la linéarité (Prop. 4.3) dépendent directement de $(b_n)$."
+    },
+    "ana_rec_4_14": {
+      "reactionExplanation": "Comme $a_n > 0$ (le Théorème 4.4 s'applique donc), il suffit que la sous-suite $s_{2^k-1}$ soit bornée (idée de sous-suite), ses blocs dyadiques étant encadrés par $2^\\ell a_{2^\\ell}$."
+    },
+    "ana_rec_4_15": {
+      "reactionExplanation": "La décroissance monotone (Déf. 3.10) majore chaque bloc fini $|\\sum_{j=n+1}^m (-1)^j a_j|$ par $a_{n+1} \\to 0$, ce qui satisfait la condition de Cauchy pour les séries (Théorème 4.5)."
+    },
+    "ana_rec_4_16": {
+      "reactionExplanation": "La majoration $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ assure, grâce à la linéarité (Prop. 4.3) et au critère de majoration (Prop. 4.8), la convergence absolue ainsi que l'inégalité pour le choix optimal de $\\alpha$."
+    },
+    "ana_rec_4_17": {
+      "reactionExplanation": "En décomposant $\\sum a_j$ par le Lemme 4.18 sur $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ et $X_n^c$, l'inégalité triangulaire généralisée (Prop. 4.7) majore strictement le reste sur $X_n^c$ par $\\varepsilon$."
+    },
+    "ana_rec_4_18": {
+      "reactionExplanation": "Si $\\sum a_n$ est absolument convergente (Déf. 4.6), comme $|a_n^X| \\le |a_n|$, la convergence absolue de toute sous-série découle du critère de majoration (Prop. 4.8) ; sur des ensembles disjoints, on a $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$."
+    },
+    "ana_rec_4_19": {
+      "reactionExplanation": "En l'absence de convergence absolue (Déf. 4.6), la partie positive comme la partie négative divergent, tandis que $a_n \\to 0$ (Prop. 4.2) fait tendre vers $0$ les erreurs de dépassement autour de la cible $\\sigma$."
+    },
+    "ana_rec_4_21": {
+      "reactionExplanation": "Les sommes partielles des valeurs absolues sur des réunions finies $I_0 \\cup \\dots \\cup I_m$ restent bornées par le Théorème 4.4, ce qui fournit la sommabilité (Déf. 4.20) dans les deux sens ainsi que l'égalité des sommes."
+    },
+    "ana_rec_4_22": {
+      "reactionExplanation": "Comme $\\mathbb{N}\\times\\mathbb{N}$ est dénombrable (Théorème 2.23), la décomposition (Prop. 4.21) suivant les lignes $I_n$ donne le produit de séries, et suivant les diagonales $I_k = \\{n+m=k\\}$ le produit de Cauchy."
+    }
+  },
+  "nearMisses": {
+    "ana_def_seq+ana_def_series": {
+      "explanation": "La condition $a_n \\to 0$ est nécessaire mais NON suffisante ! Pour la série harmonique, $s_{2n}-s_n \\ge \\frac{1}{2}$, donc les sommes partielles ne sont pas de Cauchy."
+    },
+    "ana_cat_contra+ana_def_series": {
+      "explanation": "Une série convergente n’est pas forcément absolument convergente ! La série harmonique alternée converge seulement semi-convergemment et peut être réarrangée vers n’importe quel $\\sigma\\in\\mathbb{R}$."
+    }
+  }
+}

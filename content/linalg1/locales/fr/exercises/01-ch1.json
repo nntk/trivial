@@ -1,0 +1,224 @@
+{
+  "exercises": {
+    "la_ex_1_1": {
+      "title": "Anneau quotient $\\mathbb{Z}/n\\mathbb{Z}$ et anneau intègre",
+      "prompt": "Pour tout entier $n \\ge 2$, l’anneau quotient $\\mathbb{Z}/n\\mathbb{Z}$ est un anneau intègre.",
+      "hints": [
+        "Testez $n = 6$ avec $\\bar{2} \\cdot \\bar{3}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14)."
+      ],
+      "solution": "**Faux.** Dans $\\mathbb{Z}/6\\mathbb{Z}$, $\\bar{2} \\cdot \\bar{3} = \\bar{0}$ bien que $\\bar{2}, \\bar{3} \\ne \\bar{0}$. Par la **Prop. 1.14**, $\\mathbb{Z}/n\\mathbb{Z}$ est intègre (et est un corps) si et seulement si $n$ est premier."
+    },
+    "la_ex_1_2": {
+      "title": "Caractéristique d’un corps $K$",
+      "prompt": "Quelles valeurs la caractéristique $\\operatorname{char}(K)$ d’un corps $K$ peut-elle prendre ?",
+      "options": {
+        "a": {
+          "text": "Uniquement $0$ ou un nombre premier $p$."
+        },
+        "b": {
+          "text": "Tout entier $n \\ge 0$."
+        },
+        "c": {
+          "text": "Uniquement $0$ ou une puissance de nombre premier $p^k$ ($k \\ge 1$)."
+        },
+        "d": {
+          "text": "Toujours $0$, car tout corps contient $\\mathbb{Q}$."
+        }
+      },
+      "hints": [
+        "Regardez le noyau de l’unique morphisme $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 et 1.18)."
+      ],
+      "solution": "Par la **Prop. 1.18**, $\\mathbb{Z}/\\ker(\\varphi)$ s’injecte dans le corps $K$ et est donc intègre, d’où $\\operatorname{char}(K) = 0$ ou $p$ premier."
+    },
+    "la_ex_1_3": {
+      "title": "Algorithme d’Euclide & Bézout dans $\\mathbb{Q}[T]$",
+      "prompt": "Calculer le pgcd unitaire de $a(T) = T^3 - 1$ et $b(T) = T^2 - 1$ dans $\\mathbb{Q}[T]$, ainsi qu’une relation de Bézout $s a + t b = \\operatorname{ggT}(a, b)$.",
+      "hints": [
+        "Effectuez la division euclidienne : $T^3 - 1 = T(T^2 - 1) + (T - 1)$."
+      ],
+      "solution": "$T^3 - 1 = T(T^2 - 1) + (T - 1)$ et $T^2 - 1 = (T+1)(T-1)$, donc le pgcd unitaire est $T - 1 = 1\\cdot a(T) - T\\cdot b(T)$. $\\square$"
+    },
+    "la_ex_1_4": {
+      "title": "Construction du corps $\\mathbb{F}_2[T]/(T^2 + T + 1)$ à 4 éléments",
+      "prompt": "À l’aide de la Prop. 1.14, montrer que $K := \\mathbb{F}_2[T]/(T^2 + T + 1)$ est un corps à $4$ éléments, et déterminer l’inverse de $\\bar{T}$.",
+      "hints": [
+        "Un polynôme de degré $2$ sur $\\mathbb{F}_2$ est irréductible s’il n’a ni $0$ ni $1$ comme racine."
+      ],
+      "solution": "1. $p(0) = p(1) = 1 \\ne 0$ dans $\\mathbb{F}_2$, donc $p$ est irréductible de degré $2$.\n2. Par la **Prop. 1.14**, $K$ est un corps à $4$ éléments.\n3. Comme $\\bar{T}(\\bar{T} + 1) = 1$, on a $\\bar{T}^{-1} = \\bar{T} + 1$. $\\square$"
+    },
+    "la_ex_1_5": {
+      "title": "Noyau d’un morphisme de groupes comme sous-groupe",
+      "prompt": "Pour tout morphisme de groupes $f : G \\to H$, le noyau $\\ker(f) = \\{g \\in G : f(g) = e_H\\}$ est un sous-groupe de $G$.",
+      "hints": [
+        "Vérifiez les trois axiomes d’un sous-groupe : $e_G \\in \\ker(f)$, stabilité par produit ($ab \\in \\ker(f)$) et stabilité par inverse ($a^{-1} \\in \\ker(f)$)."
+      ],
+      "solution": "**Vrai.** Comme $f : G \\to H$ est un morphisme de groupes :\n1. $f(e_G) = e_H$, donc $e_G \\in \\ker(f)$.\n2. Pour $a, b \\in \\ker(f)$, $f(ab) = f(a)f(b) = e_H$, donc $ab \\in \\ker(f)$.\n3. Pour $a \\in \\ker(f)$, $f(a^{-1}) = f(a)^{-1} = e_H$, donc $a^{-1} \\in \\ker(f)$.\nAinsi $\\ker(f)$ est toujours un sous-groupe de $G$."
+    },
+    "la_ex_1_6": {
+      "title": "Formule du degré pour les polynômes sur un anneau intègre",
+      "prompt": "Soit $R$ un anneau intègre et soient $p, q \\in R[T]$ deux polynômes non nuls. Quelle formule est toujours vraie pour le degré du produit $p \\cdot q$ ?",
+      "options": {
+        "a": {
+          "text": "$\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$"
+        },
+        "b": {
+          "text": "$\\deg(p \\cdot q) = \\deg(p) \\cdot \\deg(q)$"
+        },
+        "c": {
+          "text": "$\\deg(p \\cdot q) = \\max(\\deg(p), \\deg(q))$"
+        },
+        "d": {
+          "text": "$\\deg(p \\cdot q)$ peut être strictement inférieur à $\\deg(p) + \\deg(q)$."
+        }
+      },
+      "hints": [
+        "Regardez le coefficient dominant de $p \\cdot q$ : si $a_m \\ne 0$ et $b_n \\ne 0$ sont les coefficients dominants de $p$ et $q$, pourquoi a-t-on $a_m b_n \\ne 0$ ?"
+      ],
+      "solution": "Soient $m = \\deg(p)$ et $n = \\deg(q)$ de coefficients dominants $a_m \\ne 0$ et $b_n \\ne 0$. Le coefficient de $T^{m+n}$ dans $p \\cdot q$ vaut $a_m b_n \\ne 0$ car $R$ est intègre (sans diviseurs de zéro). On obtient donc $\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$."
+    },
+    "la_ex_1_7": {
+      "title": "Inverses multiplicatifs dans $\\mathbb{Z}/p\\mathbb{Z}$ pour $p$ premier",
+      "prompt": "Soit $p$ un nombre premier. Montrer que tout élément non nul $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ admet un inverse multiplicatif $\\bar{b} \\in \\mathbb{Z}/p\\mathbb{Z}$ tel que $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$.",
+      "hints": [
+        "Si $p$ est premier et $p \\nmid a$, que vaut $\\operatorname{ggT}(a, p)$ ? Utilisez l’identité de Bézout (Prop. 1.13)."
+      ],
+      "solution": "Soit $\\bar{a} \\ne \\bar{0}$ dans $\\mathbb{Z}/p\\mathbb{Z}$, donc $p \\nmid a$. Comme $p$ est premier, $\\operatorname{ggT}(a, p) = 1$. Par la **Prop. 1.13** (Bézout), il existe $b, k \\in \\mathbb{Z}$ tels que $ab + pk = 1$. En réduisant modulo $p$, on obtient $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$. Ainsi $\\mathbb{Z}/p\\mathbb{Z}$ est un corps (**Prop. 1.14**). $\\square$"
+    },
+    "la_ex_1_8": {
+      "title": "Propriétés des morphismes de groupes et critère d’injectivité",
+      "prompt": "Soit $f : G \\to H$ un morphisme entre deux groupes $(G, \\cdot, e_G)$ et $(H, \\cdot, e_H)$. Montrer étape par étape :\n1. $f(e_G) = e_H$.\n2. Pour tout $g \\in G$, $f(g^{-1}) = f(g)^{-1}$.\n3. $f$ est injectif si et seulement si $\\ker(f) = \\{e_G\\}$.",
+      "hints": [
+        "Pour (1), utilisez $e_G = e_G \\cdot e_G$ et simplifiez par $f(e_G)$ dans $H$. Pour (2), calculez $f(g) \\cdot f(g^{-1})$ et utilisez (1) ainsi que l’unicité de l’inverse.",
+        "Pour (3), réécrivez $f(a) = f(b)$ à l’aide de (2) sous la forme $f(a b^{-1}) = e_H$, soit $a b^{-1} \\in \\ker(f)$."
+      ],
+      "solution": "1. **Élément neutre :** Comme $e_G = e_G \\cdot e_G$, on a $$f(e_G) = f(e_G \\cdot e_G) = f(e_G) \\cdot f(e_G).$$ En multipliant par $f(e_G)^{-1}$ dans $H$, on obtient $e_H = f(e_G)$.\n2. **Inverses :** Pour tout $g \\in G$, d’après (1), $$f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(e_G) = e_H$$ et de même $f(g^{-1}) \\cdot f(g) = e_H$. Par unicité de l’inverse dans $H$, $f(g^{-1}) = f(g)^{-1}$.\n3. **Critère d’injectivité :**\n- ($\\Rightarrow$) Si $f$ est injectif et $g \\in \\ker(f)$, alors $f(g) = e_H = f(e_G)$ donc $g = e_G$, d’où $\\ker(f) = \\{e_G\\}$.\n- ($\\Leftarrow$) Si $\\ker(f) = \\{e_G\\}$ et $f(a) = f(b)$, alors par (2), $$f(a b^{-1}) = f(a) f(b)^{-1} = e_H,$$ donc $a b^{-1} \\in \\ker(f) = \\{e_G\\}$, d’où $a = b$. Ainsi $f$ est injectif. $\\square$"
+    },
+    "la_ex_1_9": {
+      "title": "Lemme d’Euclide via l’identité de Bézout dans $\\mathbb{Z}$",
+      "prompt": "Soient $a, b, c \\in \\mathbb{Z}$ tels que $\\operatorname{pgcd}(a, b) = 1$ et $a \\mid bc$. Démontrer à l’aide de l’identité de Bézout (Prop. 1.13) que $a \\mid c$.",
+      "hints": [
+        "Appliquez la Prop. 1.13 à $\\operatorname{pgcd}(a, b) = 1$ : il existe $s, t \\in \\mathbb{Z}$ tels que $sa + tb = 1$.",
+        "Multipliez l’équation $sa + tb = 1$ par $c$ et vérifiez que chaque terme de la somme obtenue est divisible par $a$."
+      ],
+      "solution": "1. **Identité de Bézout :** Comme $\\operatorname{pgcd}(a, b) = 1$, la **Prop. 1.13** fournit $s, t \\in \\mathbb{Z}$ tels que $$sa + tb = 1.$$\n2. **Multiplication par $c$ :** En multipliant par $c$, on obtient $$c = (sa + tb)c = a(sc) + (bc)t.$$\n3. **Divisibilité des termes :** On a clairement $a \\mid a(sc)$. De plus, comme $a \\mid bc$, il existe $k \\in \\mathbb{Z}$ tel que $bc = ak$, d’où $(bc)t = a(kt)$.\n4. **Conclusion :** On en déduit $c = a(sc + kt)$, c’est-à-dire $a \\mid c$. $\\square$"
+    },
+    "la_gp_1_1": {
+      "title": "Preuve guidée : Morphisme de groupes $f(1) = 1$ et $f(g^{-1}) = f(g)^{-1}$",
+      "prompt": "Soit $f : (G, \\cdot) \\to (H, \\cdot)$ un morphisme de groupes. Démontrez $f(1_G) = 1_H$ et $f(g^{-1}) = f(g)^{-1}$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez les définitions de groupe et de morphisme de groupes.",
+          "canonicalProofLine": "Utilisons les axiomes de groupe et $f(xy) = f(x)f(y)$."
+        },
+        "s2": {
+          "prompt": "Appliquez $f$ à $1_G = 1_G \\cdot 1_G$ et simplifiez dans $H$.",
+          "template": "$f(1_G) = f(1_G \\cdot 1_G) =$ {{b1}}. En multipliant par $f(1_G)^{-1}$ dans $H$, on obtient $f(1_G) =$ {{b2}}.",
+          "tokens": {
+            "t_prod": {
+              "label": "$f(1_G) \\cdot f(1_G)$"
+            },
+            "t_1h": {
+              "label": "$1_H$"
+            },
+            "t_0": {
+              "label": "$0$"
+            }
+          },
+          "canonicalProofLine": "De $f(1_G) \\cdot 1_H = f(1_G)f(1_G)$, on déduit $f(1_G) = 1_H$."
+        },
+        "s3": {
+          "prompt": "Comment en déduire $f(g^{-1}) = f(g)^{-1}$ ?",
+          "options": {
+            "o1": {
+              "text": "$f(g)f(g^{-1}) = f(1_G) = 1_H$ (et symétriquement) ; par unicité de l'inverse, $f(g^{-1}) = f(g)^{-1}$."
+            },
+            "o2": {
+              "text": "Car $f$ est bijective.",
+              "feedback": "$f$ n'est pas supposée bijective !"
+            }
+          },
+          "canonicalProofLine": "Comme $f(g)f(g^{-1}) = 1_H = f(g^{-1})f(g)$, on obtient $f(g^{-1}) = f(g)^{-1}$."
+        }
+      },
+      "hints": [
+        "Partez de $f(1_G) = f(1_G \\cdot 1_G)$ et simplifiez dans $H$."
+      ],
+      "solution": "$f(1_G) = f(1_G)^2 \\implies f(1_G) = 1_H$, puis $f(g)f(g^{-1}) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$."
+    },
+    "la_gp_1_2": {
+      "title": "Preuve guidée : Lemme d'Euclide ($\\operatorname{pgcd}(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
+      "prompt": "Soient $a, b, c \\in \\mathbb{Z}$ tels que $\\operatorname{pgcd}(a, b) = 1$ et $a \\mid bc$. Démontrez via Bézout que $a \\mid c$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez le théorème traduisant $\\operatorname{pgcd}(a, b) = 1$ en combinaison linéaire.",
+          "canonicalProofLine": "Utilisons l'identité de Bézout."
+        },
+        "s2": {
+          "prompt": "Multipliez l'identité de Bézout $ua + vb = 1$ par la bonne variable pour isoler $c$.",
+          "template": "Il existe $u, v \\in \\mathbb{Z}$ tels que $ua + vb = 1$. Multiplions par {{b1}} : $c = uac + v(bc)$.",
+          "canonicalProofLine": "Par Bézout, $ua + vb = 1$, d'où $c = uac + v(bc)$."
+        },
+        "s3": {
+          "prompt": "Dépliez $a \\mid bc$ (en $bc = ak$) et factorisez $a$ dans $c = uac + v(bc)$.",
+          "checklist": [
+            "Vous écrivez $bc = ak$ pour un $k \\in \\mathbb{Z}$.",
+            "Vous obtenez $c = a(uc + vk)$, donc $a \\mid c$."
+          ],
+          "canonicalProofLine": "Comme $bc = ak$, on obtient $c = a(uc + vk)$, donc $a \\mid c$."
+        }
+      },
+      "hints": [
+        "Multipliez $ua + vb = 1$ par $c$."
+      ],
+      "solution": "Avec $ua + vb = 1$ et $bc = ak$, $c = a(uc + vk)$, donc $a \\mid c$."
+    },
+    "la_gp_1_3": {
+      "title": "Preuve guidée : Unicité de l'inverse dans un groupe",
+      "prompt": "Soit $(G, \\cdot)$ un groupe d'élément neutre $e$. Montrez que pour tout $g \\in G$, l'élément inverse est uniquement déterminé.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Quel bloc fondamental contient les axiomes de groupe (associativité, élément neutre et élément inverse) ?",
+          "canonicalProofLine": "Nous utilisons les axiomes de groupe (élément neutre, inverse et associativité)."
+        },
+        "s2": {
+          "prompt": "Soient $h_1, h_2 \\in G$ deux inverses de $g$, donc $h_1 \\cdot g = e$ et $g \\cdot h_2 = e$. Complétez la chaîne d'égalités.",
+          "template": "$h_1 = h_1 \\cdot e = h_1 \\cdot ($ {{b1}} $) = ($ {{b2}} $) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+          "tokens": {
+            "t1": {
+              "label": "$g \\cdot h_2$"
+            },
+            "t2": {
+              "label": "$h_1 \\cdot g$"
+            },
+            "t3": {
+              "label": "$h_2 \\cdot g$"
+            },
+            "t4": {
+              "label": "$g \\cdot h_1$"
+            }
+          },
+          "canonicalProofLine": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$."
+        },
+        "s3": {
+          "prompt": "Quel axiome de groupe justifie précisément l'étape intermédiaire $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$ ?",
+          "options": {
+            "o1": {
+              "text": "La loi d'associativité (la commutativité n'est PAS nécessaire !)."
+            },
+            "o2": {
+              "text": "La loi de commutativité."
+            },
+            "o3": {
+              "text": "La loi de distributivité."
+            }
+          },
+          "canonicalProofLine": "Grâce à l'associativité, on obtient $h_1 = h_2$ dans tout groupe (même non abélien)."
+        }
+      },
+      "hints": [
+        "Commencez par $h_1 = h_1 \\cdot e$ et remplacez $e$ par $g \\cdot h_2$."
+      ],
+      "solution": "Si $h_1, h_2$ sont des inverses de $g$, alors $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. L'inverse est donc unique."
+    }
+  }
+}

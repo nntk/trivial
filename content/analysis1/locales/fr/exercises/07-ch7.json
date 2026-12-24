@@ -1,0 +1,232 @@
+{
+  "exercises": {
+    "ana_ex_7_1": {
+      "title": "Dérivée nulle vs. extremum local",
+      "prompt": "Si $f : \\mathbb{R} \\to \\mathbb{R}$ est dérivable et $f'(x_0) = 0$, alors $f$ possède toujours un extremum local en $x_0$.",
+      "hints": [
+        "Considérez $f(x) = x^3$ en $x_0 = 0$."
+      ],
+      "solution": "**Faux.** Pour $f(x) = x^3$, $f'(0) = 0$ mais $0$ est un point d’inflexion, pas un extremum. La condition de Fermat (Prop. 7.7) est nécessaire mais non suffisante."
+    },
+    "ana_ex_7_2": {
+      "title": "Limite par L’Hôpital ou développement de Taylor",
+      "prompt": "Calculer la limite $$\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}.$$",
+      "options": {
+        "a": {
+          "text": "$\\frac{1}{2}$"
+        },
+        "b": {
+          "text": "$1$"
+        },
+        "c": {
+          "text": "$0$"
+        },
+        "d": {
+          "text": "$+\\infty$"
+        }
+      },
+      "hints": [
+        "Appliquez L’Hôpital (Thm. 7.14) deux fois ou développez $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$."
+      ],
+      "solution": "En appliquant deux fois la règle de L’Hôpital (**Thm. 7.14**), on obtient $\\lim_{x\\to 0} \\frac{e^x}{2} = \\frac{1}{2}$."
+    },
+    "ana_ex_7_3": {
+      "title": "Unicité d’une racine par TVI et Rolle",
+      "prompt": "Montrer que l’équation $x^5 + 3x + 1 = 0$ possède une unique solution réelle $x_0 \\in (-1; 0)$.",
+      "hints": [
+        "L’existence vient du TVI (Thm. 5.16) ; pour l’unicité, étudiez le signe de $f'(x)$ (Rolle)."
+      ],
+      "solution": "1. **Existence :** $f(-1) = -3 < 0 < 1 = f(0)$ donne $x_0 \\in (-1; 0)$ par le TVI.\n2. **Unicité :** Comme $f'(x) = 5x^4 + 3 \\ge 3 > 0$, le **théorème de Rolle (Thm. 7.8)** interdit deux zéros distincts. $\\square$"
+    },
+    "ana_ex_7_4": {
+      "title": "Majoration du reste de Taylor pour $\\log(1 + x)$",
+      "prompt": "À l’aide de la formule de Taylor (Thm. 7.25), montrer que pour tout $x > 0$ : $$x - \\frac{x^2}{2} < \\log(1 + x) < x - \\frac{x^2}{2} + \\frac{x^3}{3}.$$",
+      "hints": [
+        "Calculez les 4 premières dérivées de $\\log(1+x)$ et regardez le signe du reste de Lagrange pour $m = 3$ et $m = 4$."
+      ],
+      "solution": "On a $f'''(t) = 2(1+t)^{-3} > 0$ et $f^{(4)}(t) = -6(1+t)^{-4} < 0$ sur $(0; \\infty)$. La formule de Taylor (**Thm. 7.25**) à l’ordre $m = 3$ donne un reste strictement positif, et à l’ordre $m = 4$ un reste strictement négatif. $\\square$"
+    },
+    "ana_ex_7_5": {
+      "title": "Critère de constance sur $\\mathbb{R}$",
+      "prompt": "Si $f : \\mathbb{R} \\to \\mathbb{R}$ est dérivable partout avec $f'(x) = 0$ pour tout $x \\in \\mathbb{R}$, alors $f$ est constante sur $\\mathbb{R}$.",
+      "hints": [
+        "Appliquez le théorème des accroissements finis (Thm. 7.9) ou le critère de constance (Cor. 7.11) entre deux points quelconques $x, y \\in \\mathbb{R}$."
+      ],
+      "solution": "**Vrai.** Pour tous $x < y$ dans $\\mathbb{R}$, le **théorème des accroissements finis (Thm. 7.9)** fournit $\\xi \\in (x; y)$ tel que $f(y) - f(x) = f'(\\xi)(y - x) = 0$, donc $f(x) = f(y)$ (**Cor. 7.11**)."
+    },
+    "ana_ex_7_6": {
+      "title": "Inégalité de Lipschitz pour $\\sin x$ via les accroissements finis",
+      "prompt": "Quelle majoration globale valable pour tous $x, y \\in \\mathbb{R}$ découle directement du théorème des accroissements finis (Thm. 7.9) appliqué à $f(x) = \\sin x$ ?",
+      "options": {
+        "a": {
+          "text": "$|\\sin x - \\sin y| \\le |x - y|$"
+        },
+        "b": {
+          "text": "$|\\sin x - \\sin y| \\le \\frac{1}{2}|x - y|$"
+        },
+        "c": {
+          "text": "$|\\sin x - \\sin y| \\ge |x - y|$"
+        },
+        "d": {
+          "text": "$|\\sin x - \\sin y| \\le |x - y|^2$"
+        }
+      },
+      "hints": [
+        "Pour $x \\ne y$, le Thm. 7.9 donne $\\xi$ entre $x$ et $y$ tel que $\\sin x - \\sin y = \\cos(\\xi)(x - y)$. Par quoi majore-t-on $|\\cos \\xi|$ ?"
+      ],
+      "solution": "Le cas $x = y$ est trivial. Pour $x \\ne y$, le **théorème des accroissements finis (Thm. 7.9)** donne $|\\sin x - \\sin y| = |\\cos \\xi|\\,|x - y| \\le |x - y|$ car $|\\cos \\xi| \\le 1$."
+    },
+    "ana_ex_7_7": {
+      "title": "Convexité de $x^2$ et inégalité de tangente $e^x \\ge 1 + x$",
+      "prompt": "Montrer :\n1. La fonction $f(x) = x^2$ est convexe sur $\\mathbb{R}$.\n2. Pour tout $x \\in \\mathbb{R}$, on a l’inégalité de tangente $e^x \\ge 1 + x$.",
+      "hints": [
+        "Pour (1), vérifiez la Déf. 7.18 directement ou utilisez $f''(x) = 2 \\ge 0$ (Prop. 7.21). Pour (2), $g(x) = e^x$ est convexe ($g''(x) = e^x > 0$), donc sa tangente en $x_0 = 0$ est une droite d’appui (Prop. 7.23)."
+      ],
+      "solution": "1. **Convexité de $f(x) = x^2$ :** $(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x-y)^2 \\ge 0$ (**Déf. 7.18**), ou directement $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Inégalité $e^x \\ge 1 + x$ :** Comme $(e^x)'' = e^x > 0$, $e^x$ est convexe (**Prop. 7.21**), donc située au-dessus de sa tangente en $0$ (**Prop. 7.23**) : $e^x \\ge 1 + x$ pour tout $x \\in \\mathbb{R}$. $\\square$"
+    },
+    "ana_ex_7_8": {
+      "title": "Stricte monotonie et injectivité de $f(x) = x + e^x$",
+      "prompt": "Soit $f : \\mathbb{R} \\to \\mathbb{R}$ définie par $f(x) := x + e^x$. Démontrer :\n1. Pour tout $x \\in \\mathbb{R}$, $f'(x) = 1 + e^x > 0$.\n2. $f$ est strictement croissante sur $\\mathbb{R}$.\n3. En déduire que $f$ est injective.",
+      "hints": [
+        "Calculez $f'(x)$ par linéarité (Thm. 7.3) et utilisez $e^x > 0$ pour tout $x \\in \\mathbb{R}$ afin de déterminer le signe de $f'(x)$.",
+        "Pour tous $x_1 < x_2$, appliquez le théorème des accroissements finis (Thm. 7.9) ou la Prop. 7.13 sur $[x_1; x_2]$. Pour l’injectivité, distinguez $x_1 < x_2$ et $x_2 < x_1$."
+      ],
+      "solution": "1. **Dérivée et signe :** Comme somme de fonctions dérivables sur $\\mathbb{R}$, $f$ est dérivable partout (**Thm. 7.3**) avec $f'(x) = 1 + e^x$. Comme $e^x > 0$ pour tout $x \\in \\mathbb{R}$, on a $f'(x) = 1 + e^x > 1 > 0$.\n2. **Stricte monotonie :** Pour tous $x_1 < x_2$, le **théorème des accroissements finis (Thm. 7.9)** fournit $\\xi \\in (x_1; x_2)$ tel que $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ d’où $f(x_1) < f(x_2)$ (cf. **Prop. 7.13**).\n3. **Injectivité :** Si $x_1 \\ne x_2$, alors $x_1 < x_2 \\implies f(x_1) < f(x_2)$ et $x_2 < x_1 \\implies f(x_2) < f(x_1)$, donc $f(x_1) \\ne f(x_2)$. Ainsi $f$ est injective. $\\square$"
+    },
+    "ana_ex_7_9": {
+      "title": "Minoration d’ordre $2$ de $e^x$ par Taylor ou accroissements finis",
+      "prompt": "Montrer à l’aide du théorème des accroissements finis (critère de monotonie) ou de la formule de Taylor que pour tout $x \\ge 0$ : $$e^x \\ge 1 + x + \\frac{x^2}{2}.$$",
+      "hints": [
+        "Posez $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ sur $[0; \\infty)$ et calculez $g(0)$, $g'(x)$ et $g''(x)$ (ou appliquez la formule de Taylor, Thm. 7.25, en $a = 0$ avec $m = 3$).",
+        "Montrez d’abord $g'(x) = e^x - 1 - x \\ge 0$ pour $x \\ge 0$ (via $g''(x) = e^x - 1 \\ge 0$ et $g'(0) = 0$), puis appliquez de nouveau le critère de monotonie (Prop. 7.12) pour conclure $g(x) \\ge g(0) = 0$."
+      ],
+      "solution": "1. **Fonction auxiliaire et dérivées :** Posons $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ sur $[0; \\infty)$. On a $g(0) = 0$, $g'(x) = e^x - 1 - x$ avec $g'(0) = 0$, et $g''(x) = e^x - 1$.\n2. **Première étape de monotonie :** Pour tout $t \\ge 0$, $e^t \\ge 1$, donc $g''(t) \\ge 0$. Par le **critère de monotonie (Prop. 7.12 / Thm. 7.9)**, $g'$ est croissante sur $[0; \\infty)$, d’où $g'(t) \\ge g'(0) = 0$.\n3. **Seconde étape de monotonie :** Par une nouvelle application de la **Prop. 7.12**, $g$ est croissante sur $[0; \\infty)$, donc $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Variante via Taylor, Thm. 7.25 avec $m = 3$ en $0$ : pour $x > 0$, il existe $\\xi \\in (0; x)$ tel que $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$.)* $\\square$"
+    },
+    "ana_gp_7_1": {
+      "title": "Preuve guidée : $|\\sin x - \\sin y| \\le |x - y|$ par le TAF",
+      "prompt": "Démontrez à l'aide du théorème des accroissements finis que $|\\sin x - \\sin y| \\le |x - y|$ pour tous $x, y \\in \\mathbb{R}$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez le théorème reliant taux d'accroissement et dérivée.",
+          "canonicalProofLine": "Utilisons le théorème des accroissements finis pour $f(t) = \\sin(t)$."
+        },
+        "s2": {
+          "prompt": "Appliquez le TAF sur $[x; y]$ pour $x < y$.",
+          "template": "Pour $x < y$, le TAF donne $\\xi \\in (x; y)$ tel que $\\sin y - \\sin x =$ {{b1}} $\\cdot (y - x)$.",
+          "tokens": {
+            "t_cos": {
+              "label": "$\\cos(\\xi)$"
+            },
+            "t_sin": {
+              "label": "$\\sin(\\xi)$"
+            },
+            "t_ncos": {
+              "label": "$-\\sin(\\xi)$"
+            }
+          },
+          "canonicalProofLine": "Pour $x < y$, le TAF donne $\\xi \\in (x; y)$ avec $\\sin y - \\sin x = \\cos(\\xi)(y - x)$."
+        },
+        "s3": {
+          "prompt": "Comment terminer la majoration ?",
+          "options": {
+            "o1": {
+              "text": "Comme $|\\cos(\\xi)| \\le 1$, $|\\sin y - \\sin x| \\le |x - y|$ (de même pour $y < x$)."
+            },
+            "o2": {
+              "text": "Comme $\\cos(\\xi) \\ge 0$, $\\sin y - \\sin x \\le y - x$.",
+              "feedback": "$\\cos(\\xi)$ peut être négatif : il faut $|\\cos(\\xi)| \\le 1$."
+            }
+          },
+          "canonicalProofLine": "Comme $|\\cos(\\xi)| \\le 1$, $|\\sin x - \\sin y| \\le |x - y|$."
+        }
+      },
+      "hints": [
+        "Utilisez $(\\sin)' = \\cos$ et $|\\cos(\\xi)| \\le 1$."
+      ],
+      "solution": "Par le TAF, $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$."
+    },
+    "ana_gp_7_2": {
+      "title": "Preuve guidée : Racine unique de $x^5 + 3x + 1 = 0$ dans $(-1; 0)$",
+      "prompt": "Démontrez que $f(x) = x^5 + 3x + 1$ possède une unique racine réelle, située dans $(-1; 0)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez les outils pour l'existence et l'unicité.",
+          "canonicalProofLine": "L'existence vient du TVI et l'unicité de la stricte monotonie ($f' > 0$)."
+        },
+        "s2": {
+          "prompt": "Évaluez $f(x) = x^5 + 3x + 1$ en $-1$ et $0$.",
+          "template": "$f$ est continue avec $f(-1) =$ {{b1}} $< 0$ et $f(0) =$ {{b2}} $> 0$, donc le TVI donne $x_0 \\in (-1; 0)$.",
+          "canonicalProofLine": "Existence : $f(-1) = -3 < 0 < 1 = f(0)$, donc le TVI donne $x_0 \\in (-1; 0)$."
+        },
+        "s3": {
+          "prompt": "Calculez $f'(x)$ et justifiez pourquoi $f$ est strictement croissante sur $\\mathbb{R}$.",
+          "checklist": [
+            "Vous obtenez $f'(x) = 5x^4 + 3$.",
+            "Comme $x^4 \\ge 0$, $f'(x) \\ge 3 > 0$, donc $f$ est strictement croissante."
+          ],
+          "canonicalProofLine": "Unicité : $f'(x) = 5x^4 + 3 \\ge 3 > 0$ sur $\\mathbb{R}$, donc $f$ est injective et $x_0$ est l'unique racine réelle."
+        }
+      },
+      "hints": [
+        "Combinez le changement de signe sur $[-1; 0]$ avec $f'(x) = 5x^4 + 3 > 0$."
+      ],
+      "solution": "$f(-1)=-3<0<1=f(0)$ donne l'existence par le TVI et $f'(x)=5x^4+3>0$ donne l'unicité."
+    },
+    "ana_gp_7_3": {
+      "title": "Preuve guidée : $f' > 0 \\implies f$ strictement croissante",
+      "prompt": "Soit $f : (a; b) \\to \\mathbb{R}$ dérivable telle que $f'(x) > 0$ pour tout $x \\in (a; b)$. Montrer à l'aide du théorème des accroissements finis que $f$ est strictement croissante.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Quel théorème central relie le taux d'accroissement $\\frac{f(y)-f(x)}{y-x}$ à la dérivée $f'(\\xi)$ ?",
+          "canonicalProofLine": "Nous appliquons le théorème des accroissements finis à deux points quelconques $x < y$ dans $(a; b)$."
+        },
+        "s2": {
+          "prompt": "Soient $a < x < y < b$. Appliquer le théorème des accroissements finis sur $[x; y]$.",
+          "template": "Comme $f$ est continue sur $[x; y]$ et dérivable sur $(x; y)$, il existe $\\xi \\in (x; y)$ tel que $f(y) - f(x) =$ {{b1}} $\\cdot (y - x)$. Puisque $f'(\\xi) > 0$ et $y - x > 0$, il s'ensuit que $f(y) - f(x)$ {{b2}} $0$.",
+          "tokens": {
+            "t1": {
+              "label": "$f'(\\xi)$"
+            },
+            "t2": {
+              "label": "$>$"
+            },
+            "t3": {
+              "label": "$\\ge$"
+            },
+            "t4": {
+              "label": "$f'(x)$"
+            }
+          },
+          "canonicalProofLine": "Il existe $\\xi \\in (x; y)$ tel que $f(y) - f(x) = f'(\\xi)(y - x) > 0$."
+        },
+        "s3": {
+          "prompt": "La réciproque est-elle vraie : toute fonction dérivable strictement croissante vérifie-t-elle $f'(x) > 0$ partout ?",
+          "options": {
+            "o1": {
+              "text": "Non — par exemple, $f(x) = x^3$ est strictement croissante, mais $f'(0) = 0$."
+            },
+            "o2": {
+              "text": "Oui, être strictement croissante et $f' > 0$ sont équivalents."
+            },
+            "o3": {
+              "text": "Seulement sur des intervalles fermés."
+            }
+          },
+          "canonicalProofLine": "Ainsi, $f(x) < f(y)$ pour tous $x < y$, donc $f$ est strictement croissante (la réciproque est fausse à cause de $x^3$ en $0$)."
+        }
+      },
+      "hints": [
+        "Fixer deux points $x < y$ dans l'intervalle et appliquer le théorème des accroissements finis sur $[x; y]$."
+      ],
+      "solution": "Pour tous $x < y$ dans $(a; b)$, le théorème des accroissements finis fournit un $\\xi \\in (x; y)$ tel que $f(y) - f(x) = f'(\\xi)(y - x) > 0$, donc $f(x) < f(y)$."
+    },
+    "ana_ex_7_triage": {
+      "title": "Piège d'examen : $f'(x_0) = 0$ et $f''(x_0) = 0$",
+      "prompt": "Vrai ou faux ? Si, pour une fonction deux fois dérivable, on a $f'(x_0) = 0$ et $f''(x_0) = 0$, alors $f$ n'admet **aucun** extremum local en $x_0$.",
+      "hints": [
+        "Tester $f(x) = x^4$ en $x_0 = 0$ !"
+      ],
+      "solution": "**Faux.** Pour $f(x) = x^4$, on a $f'(0) = f''(0) = 0$, pourtant $f$ admet un minimum global strict en $x_0 = 0$ ! (En revanche, $x^3$ présente un point d'inflexion à tangente horizontale.)"
+    }
+  }
+}

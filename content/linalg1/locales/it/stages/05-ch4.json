@@ -1,0 +1,184 @@
+{
+  "shortTitle": "Cap. 4 · Autovalori",
+  "label": "Cap. 4: Autovalori e autovettori",
+  "cards": {
+    "la_def_eigen": {
+      "text": {
+        "title": "Autovalore e autospazio $\\operatorname{Eig}(f,\\lambda)$",
+        "shortDesc": "Direzioni invarianti di un endomorfismo $f \\in \\operatorname{End}_K(V)$.",
+        "intuition": "Gli autovettori sono gli assi stabili di una trasformazione lineare: $f$ non li ruota via, ma si limita a riscalarli di un fattore $\\lambda \\in K$."
+      },
+      "operational": {
+        "proofOpener": "«Per dimostrare che $\\lambda \\in K$ è autovalore di $f$, esibiamo un vettore NON NULLO $v \\in V$ ($v \\neq 0$!) tale che $f(v) = \\lambda v$.»",
+        "negationNote": "Il vettore nullo soddisfa $f(0) = \\lambda \\cdot 0$ per OGNI $\\lambda$: ecco perché $v \\neq 0$ è obbligatorio per un autovettore (anche se $0 \\in \\operatorname{Eig}(f, \\lambda)$).",
+        "boundaryExample": "$\\lambda = 0$ PUÒ essere autovalore: $0$ è autovalore di $f$ sse $\\ker(f) \\neq \\{0\\}$.",
+        "boundaryNonExample": "La rotazione di $90^\\circ$ $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ non ha NESSUN autovalore su $\\mathbb{R}$ (ma ha $\\pm i$ su $\\mathbb{C}$)."
+      }
+    },
+    "la_def_4_1": {
+      "text": {
+        "title": "Polinomio caratteristico e traccia",
+        "shortDesc": "Polinomio monico $P_A = \\det(TE_n - A)$ di grado $n$ e traccia $\\operatorname{tr}(A)$ come somma degli elementi diagonali.",
+        "intuition": "Il polinomio caratteristico $P_A$ è invariante per similitudine e raccoglie gli invarianti principali di una matrice: il coefficiente di $T^{n-1}$ è $-\\operatorname{tr}(A)$ e il termine noto è $(-1)^n \\det(A)$."
+      }
+    },
+    "la_def_4_2": {
+      "text": {
+        "title": "Matrice compagna di un polinomio monico",
+        "shortDesc": "La matrice $n\\times n$ $C(P)$ associata a $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$ con $P_{C(P)} = P$.",
+        "intuition": "La matrice compagna realizza ogni polinomio monico come polinomio caratteristico di una matrice concreta: trasla i vettori della base $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ e chiude il ciclo tramite i coefficienti di $P$."
+      }
+    },
+    "la_def_4_3": {
+      "text": {
+        "title": "Molteplicità, autovalore semplice e nilpotenza",
+        "shortDesc": "Molteplicità geometrica e algebrica di un autovalore, autovalori semplici ($m_{\\mathrm{alg}} = 1$) e matrici nilpotenti ($A^m = 0$).",
+        "intuition": "La molteplicità algebrica conta quante volte $(T-\\lambda)$ compare in $P_f$, mentre quella geometrica misura la dimensione dell'autospazio. Le matrici nilpotenti si annullano dopo un numero finito di potenze."
+      }
+    },
+    "la_def_4_4": {
+      "text": {
+        "title": "Omomorfismo di valutazione e polinomio minimo $\\mu_A$",
+        "shortDesc": "Omomorfismo di anelli $P \\mapsto P(A)$ e l'unico polinomio monico di grado minimo tale che $\\mu_A(A) = 0$.",
+        "intuition": "L'omomorfismo di valutazione sostituisce la variabile $T$ con la matrice $A$ (e $1$ con $E_n$). Il suo nucleo in $K[T]$ è generato dal polinomio minimo $\\mu_A$."
+      }
+    },
+    "la_def_4_5": {
+      "text": {
+        "title": "Matrici simmetriche ed hermitiane",
+        "shortDesc": "Il $\\mathbb{C}$-spazio vettoriale $\\operatorname{Sym}_n(\\mathbb{C})$ e l'$\\mathbb{R}$-spazio vettoriale $\\operatorname{Herm}(n)$ delle matrici autoaggiunte.",
+        "intuition": "Ogni matrice complessa si scompone in una parte hermitiana e una parte antihermitiana; $\\operatorname{Herm}(n)$ ha dimensione reale $n^2$ e svolge un ruolo centrale nella dimostrazione di Derksen."
+      }
+    },
+    "la_def_4_6": {
+      "text": {
+        "title": "Campo algebricamente chiuso",
+        "shortDesc": "Un campo $K$ in cui ogni polinomio non costante $P \\in K[T]$ possiede una radice.",
+        "intuition": "In un campo algebricamente chiuso come $\\mathbb{C}$ ogni polinomio si fattorizza completamente in fattori lineari, cosicché nessuna matrice fallisce per mancanza di radici di $P_A$."
+      }
+    },
+    "la_def_4_7": {
+      "text": {
+        "title": "Criterio delle radici razionali, lemma di Gauss e interpolazione di Lagrange",
+        "shortDesc": "Strumenti dall'Appendice A: radici razionali di polinomi a coefficienti interi, fattorizzazione in $\\mathbb{Z}[T]$ vs. $\\mathbb{Q}[T]$ e interpolazione polinomiale.",
+        "intuition": "Il criterio delle radici razionali riduce a un insieme finito le possibili frazioni $p/q$, il lemma di Gauss trasferisce l'irriducibilità tra $\\mathbb{Z}[T]$ e $\\mathbb{Q}[T]$, e i polinomi di Lagrange ricostruiscono $P$ a partire da $n+1$ nodi."
+      }
+    },
+    "la_thm_diag_eig": {
+      "text": {
+        "title": "Diagonalizzabilità tramite autospazi",
+        "shortDesc": "Autovettori relativi ad autovalori distinti sono linearmente indipendenti; base di autovettori sse $V = \\bigoplus_\\lambda \\operatorname{Eig}(f,\\lambda)$ (Prop. 4.1).",
+        "intuition": "Applicando $f^j$ a $\\sum v_i = 0$ si ottiene un sistema di Vandermonde nei $\\lambda_i$ a due a due distinti: per questo motivo autospazi distinti sono automaticamente in somma diretta."
+      }
+    },
+    "la_thm_charpoly": {
+      "text": {
+        "title": "Autovalori come radici di $P_f$",
+        "shortDesc": "Gli autovalori di $f$ risp. $A$ sono esattamente le radici del polinomio caratteristico $P_f$ risp. $P_A$ (Prop. 4.2).",
+        "intuition": "Uno scalare $\\lambda$ è autovalore se e solo se $\\lambda\\operatorname{id}_V - f$ ha nucleo non banale, cioè non è invertibile — e ciò è espresso esattamente da $\\det(\\lambda E_n - A) = 0$."
+      }
+    },
+    "la_thm_4_3": {
+      "text": {
+        "title": "Molteplicità geometrica vs. algebrica",
+        "shortDesc": "Per ogni autovalore $\\lambda$, la molteplicità geometrica è minore o uguale alla molteplicità algebrica (Prop. 4.3).",
+        "intuition": "Completando una base di $\\operatorname{Eig}(f,\\lambda)$ di cardinalità $k$ a una base di $V$, si ottiene una matrice triangolare a blocchi con $\\lambda E_k$ in alto a sinistra; pertanto $(T-\\lambda)^k$ divide il polinomio caratteristico $P_f$."
+      }
+    },
+    "la_thm_trigonal": {
+      "text": {
+        "title": "Criterio di triangolarizzabilità",
+        "shortDesc": "$f$ è triangolarizzabile sse $P_f$ si fattorizza in fattori lineari in $K[T]$ (Prop. 4.4).",
+        "intuition": "Per induzione su $n = \\dim(V)$: si sceglie un autovettore $v_1$ relativo a $\\lambda_1$, lo si completa a una base e si ottiene una matrice a blocchi con un blocco $(n-1)\\times(n-1)$ più piccolo $B$, a cui si applica l'ipotesi induttiva."
+      }
+    },
+    "la_thm_4_5": {
+      "text": {
+        "title": "Caratterizzazioni della nilpotenza",
+        "shortDesc": "Equivalenza tra similitudine a una matrice strettamente triangolare superiore, $P_A = T^n$, $A^m = 0$ e $A^n = 0$ (Prop. 4.5).",
+        "intuition": "Se $A^m = 0$, il polinomio minimo $\\mu_A$ divide $T^m$, quindi ogni fattore irriducibile di $P_A$ è $T$ e $P_A(T) = T^n$ si spezza in fattori lineari; la triangolarizzazione fornisce una matrice strettamente triangolare superiore, la cui potenza $n$-esima è già nulla."
+      }
+    },
+    "la_thm_cayley_ham": {
+      "text": {
+        "title": "Teorema di Cayley-Hamilton",
+        "shortDesc": "Ogni matrice quadrata $A$ è radice del proprio polinomio caratteristico (Teorema 4.6).",
+        "intuition": "Ingegnoso trucco negli anelli (senza l'errata sostituzione di $T=A$ in $\\det(TE_n-A)$!): nell'anello commutativo $R[A]$ si applica la matrice complementare $\\widetilde{B}^\\#$ a $\\widetilde{B} = A\\cdot E_n - (a_{ij}E_n)$ ottenendo $P_A(A)e_j = 0$."
+      }
+    },
+    "la_thm_minpoly_diag": {
+      "text": {
+        "title": "Polinomio minimo $\\mu_A$ e diagonalizzabilità",
+        "shortDesc": "$A$ è diagonalizzabile sse $\\mu_A$ si fattorizza in fattori lineari semplici sse $A$ è triangolarizzabile con $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ (Prop. 4.7).",
+        "intuition": "Cayley-Hamilton garantisce l'esistenza di $\\mu_A$ ($\\mu_A \\mid P_A$), e l'algoritmo euclideo in $K[T]$ la sua unicità. Fattori lineari semplici impongono $\\dim(\\operatorname{Eig}(A,\\lambda_i)) = m_{\\mathrm{alg}}(\\lambda_i)$."
+      }
+    },
+    "la_thm_4_8": {
+      "text": {
+        "title": "Autovettore comune in dimensione dispari",
+        "shortDesc": "Due endomorfismi che commutano su un $\\mathbb{R}$-spazio vettoriale di dimensione dispari $2k+1$ possiedono un autovettore comune (Lemma 4.8).",
+        "intuition": "Un polinomio reale di grado dispari ammette una radice reale $\\lambda$. Il teorema del rango suddivide $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ in un sottospazio $g$-invariante di dimensione pari e uno di dimensione dispari per l'induzione."
+      }
+    },
+    "la_thm_fta_complex": {
+      "text": {
+        "title": "Teorema fondamentale dell'algebra (dimostrazione di Derksen)",
+        "shortDesc": "Ogni matrice quadrata complessa $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) possiede un autovalore in $\\mathbb{C}$ (Prop. 4.9).",
+        "intuition": "Per induzione sulla potenza di $2$ in $n = 2^m k$ e tramite operatori che commutano su $\\operatorname{Herm}(n)$ e $\\operatorname{Sym}_n(\\mathbb{C})$, la dimostrazione di Derksen fornisce in modo puramente lineare-algebrico un autovalore complesso (e quindi la chiusura algebrica di $\\mathbb{C}$)."
+      }
+    },
+    "la_thm_4_10": {
+      "text": {
+        "title": "Triangolarizzabilità su $\\mathbb{C}$",
+        "shortDesc": "Tutte le matrici quadrate su $\\mathbb{C}$ sono triangolarizzabili (Cor. 4.10).",
+        "intuition": "Poiché ogni matrice complessa possiede un autovalore, ogni polinomio caratteristico $P_A \\in \\mathbb{C}[T]$ si fattorizza completamente in fattori lineari e il criterio di triangolarizzabilità si applica senza ulteriori ipotesi."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_diag_eig": {
+      "reactionExplanation": "Da $\\sum v_i = 0$ segue $\\sum \\lambda_i^j v_i = 0$; la matrice di Vandermonde mostra che autovettori relativi ad autovalori distinti sono linearmente indipendenti e che $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$ caratterizza la diagonalizzabilità."
+    },
+    "la_rec_charpoly": {
+      "reactionExplanation": "$\\lambda$ è un autovalore se e solo se $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, cioè $\\lambda E_n - A$ non è invertibile — tramite il determinante ciò equivale esattamente a $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$."
+    },
+    "la_rec_4_3": {
+      "reactionExplanation": "Completando una base di cardinalità $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ a una base di $V$, la matrice triangolare a blocchi risultante mostra che $(T-\\lambda)^k \\mid P_f(T)$, quindi $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$."
+    },
+    "la_rec_trigonal": {
+      "reactionExplanation": "Se $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$ si scompone completamente, $\\lambda_1$ fornisce un autovettore $v_1$; dopo il completamento della base, $P_B = (T-\\lambda_2)\\cdots(T-\\lambda_n)$ si scompone anch'esso, e l'induzione su $n$ triangolarizza $B$."
+    },
+    "la_rec_4_5": {
+      "reactionExplanation": "Se $A^m = 0$, allora il polinomio minimo $\\mu_A$ divide $T^m$; poiché $\\mu_A$ e $P_A$ hanno gli stessi fattori irriducibili, $P_A(T) = T^n$ si scompone in fattori lineari, e per il criterio di triangolarizzabilità $A$ è simile a una matrice triangolare superiore stretta, da cui segue già $A^n = 0$."
+    },
+    "la_rec_cayley_ham": {
+      "reactionExplanation": "Sull'anello commutativo $R[A]$ la matrice $\\widetilde{B}$ ha determinante $P_A(A)$; la moltiplicazione a sinistra per la sua matrice aggiunta classica $\\widetilde{B}^\\#$ fornisce $P_A(A)e_j = 0$ per ogni $j$, quindi $P_A(A) = 0$."
+    },
+    "la_rec_minpoly_diag": {
+      "reactionExplanation": "Il teorema di Cayley-Hamilton garantisce l'esistenza del polinomio minimo $\\mu_A \\mid P_A$. Se $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ si scompone senza fattori multipli, l'applicazione iterata del teorema della dimensione impone $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, quindi la diagonalizzabilità."
+    },
+    "la_rec_4_8": {
+      "reactionExplanation": "Su uno spazio vettoriale su $\\mathbb{R}$ di dimensione dispari $2k+1$, $P_f$ ha una radice reale $\\lambda$. Se $f = \\lambda \\operatorname{id}_V$, ogni autovettore di $g$ è già comune; altrimenti il teorema della dimensione $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fornisce un sottospazio proprio $g$-invariante di dimensione dispari, cosicché per induzione si trova un autovettore comune."
+    },
+    "la_rec_fta_complex": {
+      "reactionExplanation": "Nella dimostrazione di Derksen, il lemma sugli autovettori comuni in dimensione dispari viene applicato per induzione sulla potenza di $2$ a operatori commutanti su $\\operatorname{Herm}(n)$ e $\\operatorname{Sym}_n(\\mathbb{C})$, fornendo un autovalore per ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$."
+    },
+    "la_rec_4_10": {
+      "reactionExplanation": "Poiché ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$ possiede un autovalore, $P_A \\in \\mathbb{C}[T]$ si scompone completamente in fattori lineari, e il criterio di triangolarizzabilità mostra che ogni matrice quadrata complessa è triangolarizzabile."
+    }
+  },
+  "nearMisses": {
+    "la_cat_poly+la_def_eigen": {
+      "explanation": "Gli autovalori dipendono dal campo di base $K$! Una rotazione di $90^\\circ$ in $\\mathbb{R}^2$ non possiede alcuna retta reale invariante — solo su $\\mathbb{C}$ si ha la scomposizione $T^2 + 1 = (T-i)(T+i)$."
+    },
+    "la_def_basis+la_thm_charpoly": {
+      "explanation": "Il fatto che $P_A$ si scomponga in fattori lineari garantisce la triangolarizzabilità, ma NON la diagonalizzabilità! Nel caso di uno scorrimento, la molteplicità geometrica $1$ è strettamente minore della molteplicità algebrica $2$."
+    },
+    "la_def_eigen+la_thm_normalform": {
+      "explanation": "L'equivalenza tra matrici ($SAT = B$) preserva il rango $\\operatorname{rk}(A)$, ma NON gli autovalori! Solo la similitudine ($SAS^{-1} = B$) preserva $P_A$, determinante, traccia e autovalori."
+    },
+    "la_cat_poly+la_thm_cayley_ham": {
+      "explanation": "Sebbene valga sempre $P_A(A) = 0$, il polinomio minimo $\\mu_A$ può avere grado molto minore di $n$! Esso divide $P_A$ e ha gli stessi fattori irriducibili, ma spesso con esponenti minori."
+    }
+  }
+}

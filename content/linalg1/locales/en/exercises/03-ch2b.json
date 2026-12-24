@@ -1,0 +1,257 @@
+{
+  "exercises": {
+    "la_ex_2b_1": {
+      "title": "Intersection of Two 3-Dimensional Subspaces in $\\mathbb{R}^5$",
+      "prompt": "Let $U, W \\subset \\mathbb{R}^5$ be two subspaces with $\\dim(U) = 3$ and $\\dim(W) = 3$. What is the **smallest possible** dimension of $U \\cap W$?",
+      "options": {
+        "a": {
+          "text": "$1$"
+        },
+        "b": {
+          "text": "$0$"
+        },
+        "c": {
+          "text": "$2$"
+        },
+        "d": {
+          "text": "$3$"
+        }
+      },
+      "hints": [
+        "Apply Grassmann’s formula (Cor. 2.13) together with $\\dim(U + W) \\le 5$."
+      ],
+      "solution": "By **Cor. 2.13**, $\\dim(U \\cap W) = 3 + 3 - \\dim(U + W) \\ge 6 - 5 = 1$, attained by $U = \\operatorname{span}(e_1, e_2, e_3)$ and $W = \\operatorname{span}(e_3, e_4, e_5)$."
+    },
+    "la_ex_2b_2": {
+      "title": "One-Sided Inverse for Square Matrices",
+      "prompt": "If $A, B \\in \\mathrm{M}_n(K)$ over a field $K$ satisfy $BA = E_n$, then $AB = E_n$ holds automatically.",
+      "hints": [
+        "Deduce from $BA = E_n$ that $A$ is injective, then invoke Prop. 2.10 (or Prop. 2.17)."
+      ],
+      "solution": "**True.** $BA = E_n$ forces $f_A : K^n \\to K^n$ to be injective; by **Prop. 2.10** / **Prop. 2.17**, $A$ is invertible with $B = B(AA^{-1}) = A^{-1}$, so $AB = E_n$."
+    },
+    "la_ex_2b_3": {
+      "title": "Rank Inequality for Matrix Products $\\operatorname{rk}(AB)$",
+      "prompt": "Let $A \\in \\operatorname{Mat}(m\\times n, K)$ and $B \\in \\operatorname{Mat}(n\\times p, K)$. Prove that $$\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B)).$$",
+      "hints": [
+        "Use $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ for the first bound, and either $f_A|_{\\operatorname{im}(B)}$ or transpose $\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$ (Prop. 2.15) for the second."
+      ],
+      "solution": "1. $\\operatorname{im}(AB) \\subset \\operatorname{im}(A) \\implies \\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$.\n2. By **Prop. 2.15** ($\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$), $\\operatorname{rk}(AB) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. $\\square$"
+    },
+    "la_ex_2b_4": {
+      "title": "Rank Bound for $f \\circ f = 0$",
+      "prompt": "Let $V$ be an $n$-dimensional $K$-vector space and $f \\in \\operatorname{End}_K(V)$ satisfy $f \\circ f = 0$. Prove that $\\operatorname{rk}(f) \\le \\frac{n}{2}$.",
+      "hints": [
+        "Translate $f \\circ f = 0$ into an inclusion between $\\operatorname{im}(f)$ and $\\ker(f)$, then apply Rank-Nullity (Prop. 2.12)."
+      ],
+      "solution": "Since $f(f(v)) = 0$, $\\operatorname{im}(f) \\subset \\ker(f)$, so $\\operatorname{rk}(f) \\le \\dim(\\ker(f))$. By **Prop. 2.12 (Rank-Nullity)**, $n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, hence $\\operatorname{rk}(f) \\le n/2$. $\\square$"
+    },
+    "la_ex_2b_5": {
+      "title": "Transpose of a Matrix Product $(AB)^t$",
+      "prompt": "For all matrices $A \\in \\operatorname{Mat}(m\\times n, K)$ and $B \\in \\operatorname{Mat}(n\\times p, K)$ over a field $K$, we have $(AB)^t = B^t A^t$.",
+      "hints": [
+        "Compare the $(i,j)$-entry of both sides using $(M^t)_{ij} = M_{ji}$."
+      ],
+      "solution": "**True.** For all $i, j$, $$((AB)^t)_{ij} = (AB)_{ji} = \\sum_{k=1}^{n} a_{jk} b_{ki} = \\sum_{k=1}^{n} (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij}$$ by commutativity of $K$."
+    },
+    "la_ex_2b_6": {
+      "title": "Dimension of a Direct Sum $V = U \\oplus W$",
+      "prompt": "Let $V$ be a finite-dimensional $K$-vector space with subspaces $U, W \\subset V$ such that $V = U \\oplus W$ (i.e., $U \\cap W = \\{0\\}$ and $U + W = V$). Which equation holds for $\\dim(V)$?",
+      "options": {
+        "a": {
+          "text": "$\\dim(V) = \\dim(U) + \\dim(W)$"
+        },
+        "b": {
+          "text": "$\\dim(V) = \\dim(U) \\cdot \\dim(W)$"
+        },
+        "c": {
+          "text": "$\\dim(V) = \\max(\\dim(U), \\dim(W))$"
+        },
+        "d": {
+          "text": "$\\dim(V) = \\dim(U) + \\dim(W) - 1$"
+        }
+      },
+      "hints": [
+        "Apply the subspace dimension formula (Cor. 2.13) with $U + W = V$ and $U \\cap W = \\{0\\}$."
+      ],
+      "solution": "By **Cor. 2.13**, $\\dim(U + W) + \\dim(U \\cap W) = \\dim(U) + \\dim(W)$. Since $U + W = V$ and $\\dim(U \\cap W) = \\dim(\\{0\\}) = 0$, we obtain $$\\dim(V) = \\dim(U) + \\dim(W).$$"
+    },
+    "la_ex_2b_7": {
+      "title": "Maximum Cardinality of Linearly Independent Families in $K^n$",
+      "prompt": "Prove that every linearly independent family $(v_1, \\dots, v_m)$ of vectors in $K^n$ has cardinality at most $n$, i.e., $m \\le n$.",
+      "hints": [
+        "Apply the Steinitz Exchange Lemma (Lemma 2.6) iteratively to the standard basis $(e_1, \\dots, e_n)$ of $K^n$, or use basis extension (Prop. 2.11)."
+      ],
+      "solution": "Let $(e_1, \\dots, e_n)$ be the standard basis of $K^n$. Iterating the **Steinitz Exchange Lemma (Lemma 2.6)** replaces $k$ standard basis vectors by $v_1, \\dots, v_k$ while preserving a basis of $K^n$. If $m > n$, then $(v_1, \\dots, v_n)$ already spans $K^n$, contradicting linear independence of $(v_1, \\dots, v_m)$. Hence $m \\le n$. (Equivalently, extend to a basis by **Prop. 2.11** and apply **Prop. 2.7**.) $\\square$"
+    },
+    "la_ex_2b_8": {
+      "title": "Dimension Preservation and Image of an Isomorphism $f : V \\xrightarrow{\\sim} W$",
+      "prompt": "Let $V, W$ be finite-dimensional $K$-vector spaces and $f : V \\xrightarrow{\\sim} W$ a $K$-linear isomorphism (i.e., a bijective linear map). Prove that:\n1. $\\operatorname{im}(f) = W$, and\n2. $\\dim(V) = \\dim(W)$.",
+      "hints": [
+        "Step 1: Use surjectivity of $f$ to get $\\operatorname{im}(f) = W$, and injectivity of $f$ to get $\\ker(f) = \\{0\\}$.",
+        "Step 2: Apply the Rank-Nullity Theorem (Prop. 2.12) to evaluate $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (or map a basis of $V$ to a basis of $W$ and invoke Prop. 2.7)."
+      ],
+      "solution": "1. **Full image:** Since $f : V \\to W$ is an isomorphism, it is surjective: for every $w \\in W$ there exists $v \\in V$ with $f(v) = w$, hence $\\operatorname{im}(f) = W$.\n2. **Trivial kernel:** Because $f$ is injective and linear, $f(v) = 0 = f(0)$ implies $v = 0$, so $\\ker(f) = \\{0\\}$ and $\\dim(\\ker(f)) = 0$.\n3. **Equal dimension:** By the **Rank-Nullity Theorem (Prop. 2.12)**, $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (Alternatively, $f$ carries any basis of $V$ to a basis of $W$, yielding $\\dim(V) = \\dim(W)$ by **Prop. 2.7**.) $\\square$"
+    },
+    "la_ex_2b_9": {
+      "title": "Direct Sum Decomposition of a Projection ($p \\circ p = p$)",
+      "prompt": "Let $V$ be a $K$-vector space and $p \\in \\operatorname{End}_K(V)$ a projection (i.e., $p \\circ p = p$). Prove that $V = \\ker(p) \\oplus \\operatorname{im}(p)$, meaning:\n1. $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, and\n2. $\\ker(p) + \\operatorname{im}(p) = V$.",
+      "hints": [
+        "For $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$: write $v \\in \\ker(p) \\cap \\operatorname{im}(p)$ as $v = p(u)$ and apply $p$ using $p(p(u)) = p(u)$.",
+        "For $\\ker(p) + \\operatorname{im}(p) = V$: decompose an arbitrary vector $v \\in V$ as $v = (v - p(v)) + p(v)$ and verify that the first summand belongs to $\\ker(p)$."
+      ],
+      "solution": "1. **Trivial intersection $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$:** Let $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Since $v \\in \\operatorname{im}(p)$, there exists $u \\in V$ with $v = p(u)$. Since $v \\in \\ker(p)$ and $p \\circ p = p$, $$0 = p(v) = p(p(u)) = p(u) = v.$$ Hence $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Spanning sum $\\ker(p) + \\operatorname{im}(p) = V$:** For any $v \\in V$, write $$v = (v - p(v)) + p(v).$$ Clearly $p(v) \\in \\operatorname{im}(p)$. By linearity of $p$ and $p \\circ p = p$, $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ so $v - p(v) \\in \\ker(p)$. Thus $v \\in \\ker(p) + \\operatorname{im}(p)$ for all $v \\in V$, giving $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusion:** By definition of direct sum, $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+    },
+    "la_gp_2b_1": {
+      "title": "Guided Proof: $f \\circ f = 0 \\implies \\operatorname{rk}(f) \\le n/2$",
+      "prompt": "Let $\\dim(V) = n$ and $f : V \\to V$ be linear with $f \\circ f = 0$. Prove that $\\operatorname{rk}(f) \\le n/2$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the core dimension theorem for linear maps.",
+          "canonicalProofLine": "Use the Rank-Nullity Theorem $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$."
+        },
+        "s2": {
+          "prompt": "Translate $f \\circ f = 0$ into a subspace inclusion between image and kernel.",
+          "template": "For every $y = f(x) \\in \\operatorname{im}(f)$, $f(y) = f(f(x)) = 0$, so {{b1}} $\\subset$ {{b2}} and hence $\\operatorname{rk}(f) \\le \\dim(\\ker f)$.",
+          "tokens": {
+            "t_im": {
+              "label": "$\\operatorname{im}(f)$"
+            },
+            "t_ker": {
+              "label": "$\\ker(f)$"
+            },
+            "t_v": {
+              "label": "$V$"
+            }
+          },
+          "canonicalProofLine": "From $f \\circ f = 0$, we get $\\operatorname{im}(f) \\subset \\ker(f)$, hence $\\operatorname{rk}(f) \\le \\dim(\\ker f)$."
+        },
+        "s3": {
+          "prompt": "Combine with Rank-Nullity to finish:",
+          "options": {
+            "o1": {
+              "text": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, so $\\operatorname{rk}(f) \\le n/2$."
+            },
+            "o2": {
+              "text": "$n = \\dim(\\ker f) + \\operatorname{rk}(f) \\le 2\\operatorname{rk}(f)$, so $\\operatorname{rk}(f) \\ge n/2$.",
+              "feedback": "The inequality goes the other way: $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$!"
+            }
+          },
+          "canonicalProofLine": "Rank-Nullity gives $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, hence $\\operatorname{rk}(f) \\le n/2$."
+        }
+      },
+      "hints": [
+        "First show $\\operatorname{im}(f) \\subset \\ker(f)$, then apply Rank-Nullity."
+      ],
+      "solution": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies 2\\operatorname{rk}(f) \\le \\dim(\\ker f) + \\operatorname{rk}(f) = n$."
+    },
+    "la_gp_2b_2": {
+      "title": "Guided Proof: Projection Decomposition $p^2 = p \\implies V = \\ker(p) \\oplus \\operatorname{im}(p)$",
+      "prompt": "Let $p : V \\to V$ be linear with $p \\circ p = p$. Prove step by step that $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the definition of direct sum $U \\oplus W$.",
+          "canonicalProofLine": "Show $V = \\ker(p) + \\operatorname{im}(p)$ and $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$."
+        },
+        "s2": {
+          "prompt": "Decompose an arbitrary vector $v \\in V$ into a part in $\\ker(p)$ and a part in $\\operatorname{im}(p)$.",
+          "template": "Write $v =$ {{b1}} $+$ {{b2}}, with the first term in $\\ker(p)$ and the second in $\\operatorname{im}(p)$.",
+          "tokens": {
+            "t_vmp": {
+              "label": "$(v - p(v))$"
+            },
+            "t_pv": {
+              "label": "$p(v)$"
+            },
+            "t_vpp": {
+              "label": "$(v + p(v))$"
+            }
+          },
+          "canonicalProofLine": "For every $v \\in V$, write $v = (v - p(v)) + p(v)$; here $p(v) \\in \\operatorname{im}(p)$."
+        },
+        "s3": {
+          "prompt": "Verify both yourself using $p^2 = p$: (a) $v - p(v) \\in \\ker(p)$, and (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
+          "checklist": [
+            "(a) $p(v - p(v)) = p(v) - p(p(v)) = 0$.",
+            "(b) From $w = p(x)$ and $p(w) = 0$, $w = p(x) = p^2(x) = p(w) = 0$."
+          ],
+          "canonicalProofLine": "$p(v - p(v)) = p(v) - p^2(v) = 0$, and if $w = p(x) \\in \\ker(p)$ then $w = p^2(x) = p(w) = 0$, proving $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+        }
+      },
+      "hints": [
+        "Use the decomposition $v = (v - p(v)) + p(v)$."
+      ],
+      "solution": "$v = (v - p(v)) + p(v)$ gives $V = \\ker(p) + \\operatorname{im}(p)$, and $w = p(x) \\in \\ker(p)$ implies $w = p^2(x) = p(w) = 0$."
+    },
+    "la_gp_2b_3": {
+      "title": "Guided proof: $f$ injective $\\iff \\ker(f) = \\{0\\}$",
+      "prompt": "Let $f : V \\to W$ be a linear map. Prove the fundamental equivalence: $f$ is injective if and only if $\\ker(f) = \\{0\\}$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Choose the fundamental building block that defines linearity and the kernel.",
+          "canonicalProofLine": "We use $f(0) = 0$ as well as linearity $f(x) - f(y) = f(x - y)$."
+        },
+        "s2": {
+          "prompt": "Prove the reverse implication ($\\ker(f) = \\{0\\} \\implies f$ injective): Let $x, y \\in V$ with $f(x) = f(y)$.",
+          "template": "From $f(x) = f(y)$, linearity yields $f($ {{b1}} $) = f(x) - f(y) = 0$. Hence $x - y \\in$ {{b2}} $= \\{0\\}$, which implies $x = y$.",
+          "tokens": {
+            "t1": {
+              "label": "$x - y$"
+            },
+            "t2": {
+              "label": "$\\ker(f)$"
+            },
+            "t3": {
+              "label": "$\\operatorname{im}(f)$"
+            },
+            "t4": {
+              "label": "$x + y$"
+            }
+          },
+          "canonicalProofLine": "From $f(x) = f(y)$ it follows that $f(x - y) = 0$, so $x - y \\in \\ker(f) = \\{0\\}$ and therefore $x = y$."
+        },
+        "s3": {
+          "prompt": "How do we prove the forward implication ($f$ injective $\\implies \\ker(f) = \\{0\\}$)?",
+          "options": {
+            "o1": {
+              "text": "If $v \\in \\ker(f)$, then $f(v) = 0 = f(0)$; injectivity immediately forces $v = 0$."
+            },
+            "o2": {
+              "text": "Because every linear map satisfies $f(v) = v$."
+            },
+            "o3": {
+              "text": "Only via the rank-nullity theorem for finite dimensions."
+            }
+          },
+          "canonicalProofLine": "Conversely, under injectivity, $f(v) = 0 = f(0)$ forces $v = 0$, so $\\ker(f) = \\{0\\}$ (holds in arbitrary dimension!)."
+        }
+      },
+      "hints": [
+        "Rewrite $f(x) = f(y)$ as $f(x - y) = 0$."
+      ],
+      "solution": "($\\Rightarrow$) For $v \\in \\ker(f)$ we have $f(v) = 0 = f(0)$, hence $v = 0$ by injectivity. ($\\Leftarrow$) From $f(x) = f(y)$ it follows that $f(x - y) = 0$, hence $x - y \\in \\ker(f) = \\{0\\}$, so $x = y$."
+    },
+    "la_ex_2b_triage": {
+      "title": "Exam triage: rank-nullity theorem for a $3 \\times 5$ matrix",
+      "prompt": "Let $A \\in \\mathrm{M}_{3 \\times 5}(\\mathbb{R})$ with $\\operatorname{rk}(A) = 3$. What holds for the solution space of the homogeneous system $Ax = 0$?",
+      "options": {
+        "a": {
+          "text": "$\\dim(\\ker(A)) = 5 - 3 = 2$ (and $x \\mapsto Ax$ is surjective onto $\\mathbb{R}^3$)."
+        },
+        "b": {
+          "text": "$\\dim(\\ker(A)) = 3 - 3 = 0$, so $x = 0$ is the unique solution."
+        },
+        "c": {
+          "text": "$\\dim(\\ker(A)) = 3$."
+        },
+        "d": {
+          "text": "Undetermined without further information."
+        }
+      },
+      "hints": [
+        "Apply $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ — what is $n$ (number of columns = domain $\\mathbb{R}^5$)?"
+      ],
+      "solution": "The map $x \\mapsto Ax$ is a map $\\mathbb{R}^5 \\to \\mathbb{R}^3$. By the rank-nullity theorem, $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$."
+    }
+  }
+}

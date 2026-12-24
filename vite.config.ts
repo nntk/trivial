@@ -4,14 +4,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { viteSingleFile } from 'vite-plugin-singlefile';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * Strips redundant legacy `.woff` and `.ttf` fallbacks from KaTeX's stylesheet so
- * `vite-plugin-singlefile` only base64-inlines `.woff2` fonts (universally supported
- * across the `es2020` build target), saving ~1.1 MB of dead CSS bytes.
+ * only modern `.woff2` fonts are emitted into `dist/assets/` (saving ~1.1 MB).
  */
 function stripLegacyKatexFonts(): Plugin {
   return {
@@ -28,65 +26,57 @@ function stripLegacyKatexFonts(): Plugin {
   };
 }
 
+function collectDistFiles(dir: string, rootDir: string, out: string[] = []): string[] {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectDistFiles(full, rootDir, out);
+    } else if (entry.isFile()) {
+      const rel = path.relative(rootDir, full).replace(/\\/g, '/');
+      if (rel === 'sw.js' || rel.endsWith('.map')) continue;
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
 /**
- * Stamps dist/sw.js with a content hash of dist/index.html, manifest, icons, and sw.js
- * itself so every build (including SW-only changes) invalidates stale PWA caches
- * automatically, then mirrors the built artifacts to the repo root for local offline
- * `file://` use and E2E testing (skipped on CI; all root-mirrored outputs are gitignored).
+ * Stamps `dist/sw.js` with:
+ * - `__TRIVIAL_BUILD_HASH__`: SHA-256 content hash over all emitted assets and `sw.js`
+ * - `__TRIVIAL_PRECACHE_URLS__`: JSON array of every relative file in `dist/` (HTML, JS/CSS/woff2 chunks, manifest, icons)
+ * so every lazy view, locale chunk, and math font works 100% offline once installed or visited.
  */
-function stampSwAndMirrorToRoot(): Plugin {
+function stampServiceWorker(): Plugin {
   return {
-    name: 'stamp-sw-and-mirror-to-root',
+    name: 'stamp-service-worker',
     closeBundle() {
       const distDir = path.resolve(__dirname, 'dist');
-      const builtHtml = path.join(distDir, 'index.html');
-      if (!fs.existsSync(builtHtml)) return;
+      const distSw = path.join(distDir, 'sw.js');
+      if (!fs.existsSync(path.join(distDir, 'index.html')) || !fs.existsSync(distSw)) return;
 
+      const relFiles = collectDistFiles(distDir, distDir).sort();
       const hash = crypto.createHash('sha256');
-      for (const rel of ['index.html', 'manifest.webmanifest', 'sw.js']) {
-        const p = path.join(distDir, rel);
-        if (fs.existsSync(p)) {
-          hash.update(rel);
-          hash.update(fs.readFileSync(p));
-        }
+      for (const rel of relFiles) {
+        hash.update(rel);
+        hash.update(fs.readFileSync(path.join(distDir, rel)));
       }
-      const distIcons = path.join(distDir, 'icons');
-      if (fs.existsSync(distIcons)) {
-        for (const iconName of fs.readdirSync(distIcons).sort()) {
-          const iconPath = path.join(distIcons, iconName);
-          if (fs.statSync(iconPath).isFile()) {
-            hash.update(`icons/${iconName}`);
-            hash.update(fs.readFileSync(iconPath));
-          }
-        }
-      }
+      const rawSw = fs.readFileSync(distSw, 'utf8');
+      hash.update('sw.js');
+      hash.update(rawSw);
       const buildHash = hash.digest('hex').slice(0, 10);
 
-      const distSw = path.join(distDir, 'sw.js');
-      if (fs.existsSync(distSw)) {
-        const rawSw = fs.readFileSync(distSw, 'utf8');
-        if (!rawSw.includes('__TRIVIAL_BUILD_HASH__')) {
-          throw new Error('dist/sw.js is missing the __TRIVIAL_BUILD_HASH__ placeholder.');
-        }
-        const swContent = rawSw.replace(/__TRIVIAL_BUILD_HASH__/g, buildHash);
-        fs.writeFileSync(distSw, swContent, 'utf8');
+      if (!rawSw.includes('__TRIVIAL_BUILD_HASH__')) {
+        throw new Error('dist/sw.js is missing the __TRIVIAL_BUILD_HASH__ placeholder.');
+      }
+      if (!rawSw.includes('__TRIVIAL_PRECACHE_URLS__')) {
+        throw new Error('dist/sw.js is missing the __TRIVIAL_PRECACHE_URLS__ placeholder.');
       }
 
-      if (process.env.CI) return;
-
-      for (const file of ['index.html', 'manifest.webmanifest', 'sw.js']) {
-        const src = path.join(distDir, file);
-        const dest = path.resolve(__dirname, file);
-        if (fs.existsSync(src)) {
-          fs.copyFileSync(src, dest);
-        }
-      }
-
-      const rootIcons = path.resolve(__dirname, 'icons');
-      if (fs.existsSync(distIcons)) {
-        fs.rmSync(rootIcons, { recursive: true, force: true });
-        fs.cpSync(distIcons, rootIcons, { recursive: true, force: true });
-      }
+      const precacheUrls = relFiles.map((rel) => `./${rel}`);
+      const swContent = rawSw
+        .replace(/__TRIVIAL_BUILD_HASH__/g, buildHash)
+        .replace('__TRIVIAL_PRECACHE_URLS__', JSON.stringify(precacheUrls, null, 2));
+      fs.writeFileSync(distSw, swContent, 'utf8');
     }
   };
 }
@@ -109,10 +99,39 @@ export default defineConfig({
       allow: [__dirname]
     }
   },
-  plugins: [stripLegacyKatexFonts(), react(), viteSingleFile(), stampSwAndMirrorToRoot()],
+  plugins: [stripLegacyKatexFonts(), react(), stampServiceWorker()],
   build: {
     outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,
-    target: 'es2020'
+    target: 'es2020',
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const norm = id.replace(/\\/g, '/');
+          if (norm.includes('/node_modules/react-dom/') || norm.includes('/node_modules/react/')) {
+            return 'vendor-react';
+          }
+          if (norm.includes('/node_modules/framer-motion/')) {
+            return 'vendor-motion';
+          }
+          if (norm.includes('/node_modules/katex/')) {
+            return 'vendor-katex';
+          }
+          if (norm.includes('/node_modules/d3-force/')) {
+            return 'vendor-d3';
+          }
+          if (norm.includes('/content/') && norm.includes('/locales/en/')) {
+            return 'content-locale-en';
+          }
+          if (norm.includes('/content/') && norm.includes('/locales/fr/')) {
+            return 'content-locale-fr';
+          }
+          if (norm.includes('/content/') && norm.includes('/locales/it/')) {
+            return 'content-locale-it';
+          }
+          return undefined;
+        }
+      }
+    }
   }
 });

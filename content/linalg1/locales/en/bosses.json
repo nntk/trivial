@@ -1,0 +1,106 @@
+{
+  "auxiliaryCards": {
+    "la_b1_aux": {
+      "text": {
+        "title": "Projection Split $v = (v - p(v)) + p(v)$",
+        "shortDesc": "Every vector splits into kernel and image parts with trivial intersection.",
+        "intuition": "Since $p(v - p(v)) = p(v) - p^2(v) = 0$, the remainder lies in $\\ker(p)$, and any $w = p(u) \\in \\ker(p)$ satisfies $w = p(w) = 0$."
+      }
+    },
+    "la_b2_aux": {
+      "text": {
+        "title": "Sign Collapse $\\det(A) = 0$",
+        "shortDesc": "Transpose invariance + odd $n$ + $\\operatorname{char}(K) \\ne 2$ force $\\det(A) = 0$.",
+        "intuition": "Pulling $-1$ out of each of the $n$ rows multiplies $\\det(A)$ by $(-1)^n = -1$, collapsing $2\\det(A) = 0$."
+      }
+    },
+    "la_b3_aux": {
+      "text": {
+        "title": "Constant-Term Split $P_A(T) = T\\cdot\\tilde{q}(T) + c_0$",
+        "shortDesc": "Non-zero constant term $c_0 = (-1)^n\\det(A) \\in K^\\times$ isolates a factor of $T$.",
+        "intuition": "Once $P_A(A) = 0$ strikes, $A\\cdot\\tilde{q}(A) = -c_0 E_n$ divides cleanly by $-c_0 \\in K^\\times$ to expose $A^{-1}$!"
+      }
+    },
+    "la_b4_aux": {
+      "text": {
+        "title": "Annihilating Polynomial $g(T) = (T-1)(T+1)$",
+        "shortDesc": "Square-free polynomial with distinct roots $1 \\ne -1$ annihilating $A$.",
+        "intuition": "Because $\\mu_A \\mid g$ and $1 \\ne -1$ in $K$, $\\mu_A$ must also split into distinct linear factors!"
+      }
+    }
+  },
+  "bosses": {
+    "la_boss_1": {
+      "title": "Projection Direct Sum",
+      "problemStatement": "Let $V$ be a finite-dimensional $K$-vector space and $p \\in \\operatorname{End}_K(V)$ a projection, i.e., $p \\circ p = p$. Prove that $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+      "phase1Hypotheses": {
+        "la_b1_h1": {
+          "text": "$p \\in \\operatorname{End}_K(V)$ on finite-dimensional $V$"
+        },
+        "la_b1_h2": {
+          "text": "Idempotence: $p \\circ p = p$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Write $v = (v - p(v)) + p(v)$: since $p(v-p(v)) = p(v)-p^2(v) = 0$, the first part lies in $\\ker(p)$, the second in $\\operatorname{im}(p)$, and $w = p(u) \\in \\ker(p)$ forces $w = p(w) = 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Take $w \\in \\ker(p) \\cap \\operatorname{im}(p)$. Writing $w = p(u)$ gives $0 = p(w) = p(p(u)) = p(u) = w$, so $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. Every $v \\in V$ decomposes as $v = (v - p(v)) + p(v)$ with $v - p(v) \\in \\ker(p)$ and $p(v) \\in \\operatorname{im}(p)$.\n3. By **Rank-Nullity & Grassmann’s Formula (Prop. 2.12, Cor. 2.13)**, $$\\dim(\\ker(p) + \\operatorname{im}(p)) = \\dim(\\ker(p)) + \\dim(\\operatorname{im}(p)) - 0 = \\dim(V),$$ yielding $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      }
+    },
+    "la_boss_2": {
+      "title": "Odd Skew-Symmetric Singularity",
+      "problemStatement": "Let $K$ be a field with $\\operatorname{char}(K) \\ne 2$, $n \\in \\mathbb{N}$ odd, and $A \\in \\mathrm{M}_n(K)$ skew-symmetric, i.e., $A^t = -A$. Prove that $A \\notin GL_n(K)$ (so $\\ker(A) \\ne 0$).",
+      "phase1Hypotheses": {
+        "la_b2_h1": {
+          "text": "Skew-symmetry $A^t = -A$ over $K$ with $\\operatorname{char}(K) \\ne 2$"
+        },
+        "la_b2_h2": {
+          "text": "Size $n$ is odd: $(-1)^n = -1$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Using $\\det(A^t)=\\det(A)$ and $\\det(cA)=c^n\\det(A)$ (Prop. 3.5) gives $\\det(A) = (-1)^n\\det(A) = -\\det(A)$, so $2\\det(A) = 0$; since $\\operatorname{char}(K) \\ne 2$, $\\det(A) = 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. By **Prop. 3.5 (i) & (viii)**, $$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A).$$\n2. Since $n$ is odd, $\\det(A) = -\\det(A)$, i.e., $2\\det(A) = 0$. Because $\\operatorname{char}(K) \\ne 2$, $2 \\in K^\\times$, forcing $\\det(A) = 0$.\n3. By the **Invertibility Criterion (Cor. 3.9)**, $A \\in GL_n(K) \\iff \\det(A) \\ne 0$. Hence $A \\notin GL_n(K)$ and $\\ker(A) \\ne 0$. $\\square$"
+      }
+    },
+    "la_boss_3": {
+      "title": "Matrix Inverse as a Polynomial $q(A)$",
+      "problemStatement": "Let $A \\in GL_n(K)$ be an invertible $n \\times n$ matrix over a field $K$ ($n \\ge 1$). Prove that there exists a polynomial $q \\in K[T]$ of degree $< n$ such that $A^{-1} = q(A)$.",
+      "phase1Hypotheses": {
+        "la_b3_h1": {
+          "text": "$A \\in GL_n(K) \\implies c_0 = (-1)^n\\det(A) \\in K^{\\times}$"
+        },
+        "la_b3_h2": {
+          "text": "Characteristic polynomial $P_A(T) = T^n + c_{n-1}T^{n-1} + \\dots + c_1 T + c_0$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "In $K[T]$, separate the non-zero constant term: $P_A(T) = T\\cdot\\tilde{q}(T) + c_0$, where $\\tilde{q}(T) = T^{n-1} + c_{n-1}T^{n-2} + \\dots + c_1$ has degree $n - 1$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Write $P_A(T) = T\\cdot\\tilde{q}(T) + c_0 \\in K[T]$ where $\\deg(\\tilde{q}) = n - 1$ and $c_0 = P_A(0) = (-1)^n\\det(A)$.\n2. Since $A \\in GL_n(K)$, $\\det(A) \\in K^\\times$, so $c_0 \\ne 0$.\n3. By the **Cayley-Hamilton Theorem (Theorem 4.6)**, $0 = P_A(A) = A\\cdot\\tilde{q}(A) + c_0 E_n$. Defining $q(T) := -c_0^{-1}\\tilde{q}(T)$ ($\\deg(q) = n-1 < n$) gives $$A \\cdot q(A) = E_n \\implies A^{-1} = q(A).\\;\\square$$"
+      }
+    },
+    "la_boss_4": {
+      "title": "Diagonalizability of Involutions",
+      "problemStatement": "Let $K$ be a field with $\\operatorname{char}(K) \\ne 2$ and let $A \\in \\mathrm{M}_n(K)$ be an involution, i.e., $A^2 = E_n$. Prove that $A$ is diagonalizable over $K$.",
+      "phase1Hypotheses": {
+        "la_b4_h1": {
+          "text": "Involution relation: $A^2 = E_n$ (i.e., $A^2 - E_n = 0$)"
+        },
+        "la_b4_h2": {
+          "text": "$\\operatorname{char}(K) \\ne 2 \\implies 1 \\ne -1$ in $K$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "The polynomial $g(T) := T^2 - 1 = (T - 1)(T + 1) \\in K[T]$ satisfies $g(A) = A^2 - E_n = 0$. Since $\\mu_A$ divides every annihilating polynomial, $\\mu_A \\mid (T-1)(T+1)$ with $1 \\ne -1$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Define $g(T) := T^2 - 1 = (T - 1)(T + 1) \\in K[T]$; then $g(A) = A^2 - E_n = 0$.\n2. By the Euclidean division property of the minimal polynomial in $K[T]$, $\\mu_A \\mid (T - 1)(T + 1)$.\n3. Since $\\operatorname{char}(K) \\ne 2$, $1 \\ne -1$, so $\\mu_A$ must be $T - 1$, $T + 1$, or $(T - 1)(T + 1)$—splitting into distinct linear factors without multiplicity.\n4. By **Prop. 4.7 (Minimal Polynomial Criterion)**, $A$ is diagonalizable over $K$. $\\square$"
+      }
+    }
+  }
+}

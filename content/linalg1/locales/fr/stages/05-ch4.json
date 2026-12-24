@@ -1,0 +1,184 @@
+{
+  "shortTitle": "Ch. 4 · Valeurs propres",
+  "label": "Ch. 4 : Valeurs & vecteurs propres",
+  "cards": {
+    "la_def_eigen": {
+      "text": {
+        "title": "Valeur propre et espace propre $\\operatorname{Eig}(f,\\lambda)$",
+        "shortDesc": "Directions invariantes d’un endomorphisme $f \\in \\operatorname{End}_K(V)$.",
+        "intuition": "Les vecteurs propres sont les axes stables d’un endomorphisme : $f$ ne les dévie pas mais les dilate simplement par le scalaire $\\lambda \\in K$."
+      },
+      "operational": {
+        "proofOpener": "« Pour montrer que $\\lambda \\in K$ est valeur propre de $f$, exhibons un vecteur NON NUL $v \\in V$ ($v \\neq 0$ !) tel que $f(v) = \\lambda v$. »",
+        "negationNote": "Le vecteur nul vérifie $f(0) = \\lambda \\cdot 0$ pour TOUT $\\lambda$ : c’est pourquoi $v \\neq 0$ est indispensable pour un vecteur propre (bien que $0 \\in \\operatorname{Eig}(f, \\lambda)$).",
+        "boundaryExample": "$\\lambda = 0$ PEUT être valeur propre : $0$ est valeur propre de $f$ ssi $\\ker(f) \\neq \\{0\\}$.",
+        "boundaryNonExample": "La rotation de $90^\\circ$ $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ n’a AUCUNE valeur propre sur $\\mathbb{R}$ (mais $\\pm i$ sur $\\mathbb{C}$)."
+      }
+    },
+    "la_def_4_1": {
+      "text": {
+        "title": "Polynôme caractéristique & trace",
+        "shortDesc": "Polynôme unitaire $P_A = \\det(TE_n - A)$ de degré $n$ et trace $\\operatorname{tr}(A)$ définie comme la somme des coefficients diagonaux.",
+        "intuition": "Le polynôme caractéristique $P_A$ est invariant par similitude et regroupe les principaux invariants d'une matrice : le coefficient de $T^{n-1}$ est $-\\operatorname{tr}(A)$ et le terme constant est $(-1)^n \\det(A)$."
+      }
+    },
+    "la_def_4_2": {
+      "text": {
+        "title": "Matrice compagnon d'un polynôme unitaire",
+        "shortDesc": "La matrice $n\\times n$ $C(P)$ associée à $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$, vérifiant $P_{C(P)} = P$.",
+        "intuition": "La matrice compagnon réalise tout polynôme unitaire comme polynôme caractéristique d'une matrice concrète : elle décale les vecteurs de base $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ et referme le cycle à l'aide des coefficients de $P$."
+      }
+    },
+    "la_def_4_3": {
+      "text": {
+        "title": "Multiplicités, valeur propre simple & nilpotence",
+        "shortDesc": "Multiplicité géométrique et multiplicité algébrique d'une valeur propre, valeurs propres simples ($m_{\\mathrm{alg}} = 1$) et matrices nilpotentes ($A^m = 0$).",
+        "intuition": "La multiplicité algébrique compte combien de fois $(T-\\lambda)$ apparaît dans $P_f$, tandis que la multiplicité géométrique mesure la taille de l'espace propre. Les matrices nilpotentes s'annulent au bout d'un nombre fini de puissances."
+      }
+    },
+    "la_def_4_4": {
+      "text": {
+        "title": "Morphisme d'évaluation & polynôme minimal $\\mu_A$",
+        "shortDesc": "Morphisme d'anneaux $P \\mapsto P(A)$ et l'unique polynôme unitaire de degré minimal tel que $\\mu_A(A) = 0$.",
+        "intuition": "Le morphisme d'évaluation substitue la matrice $A$ à l'indéterminée $T$ (et $E_n$ à $1$). Son noyau dans $K[T]$ est engendré par le polynôme minimal $\\mu_A$."
+      }
+    },
+    "la_def_4_5": {
+      "text": {
+        "title": "Matrices symétriques & hermitiennes",
+        "shortDesc": "Le $\\mathbb{C}$-espace vectoriel $\\operatorname{Sym}_n(\\mathbb{C})$ et le $\\mathbb{R}$-espace vectoriel $\\operatorname{Herm}(n)$ des matrices autoadjointes.",
+        "intuition": "Toute matrice complexe se décompose en une partie hermitienne et une partie antihermitienne ; $\\operatorname{Herm}(n)$ est de dimension réelle $n^2$ et joue un rôle central dans la démonstration de Derksen."
+      }
+    },
+    "la_def_4_6": {
+      "text": {
+        "title": "Corps algébriquement clos",
+        "shortDesc": "Un corps $K$ dans lequel tout polynôme non constant $P \\in K[T]$ possède une racine.",
+        "intuition": "Dans un corps algébriquement clos comme $\\mathbb{C}$, tout polynôme se décompose complètement en facteurs linéaires, de sorte qu'aucune matrice ne fait défaut par manque de racines de $P_A$."
+      }
+    },
+    "la_def_4_7": {
+      "text": {
+        "title": "Test des racines rationnelles, lemme de Gauss & interpolation de Lagrange",
+        "shortDesc": "Outils de l'annexe A : racines rationnelles des polynômes à coefficients entiers, factorisation dans $\\mathbb{Z}[T]$ vs $\\mathbb{Q}[T]$ et interpolation polynomiale.",
+        "intuition": "Le test des racines rationnelles restreint les fractions $p/q$ possibles à un ensemble fini, le lemme de Gauss transfère l'irréductibilité entre $\\mathbb{Z}[T]$ et $\\mathbb{Q}[T]$, et les polynômes de Lagrange reconstruisent $P$ à partir de $n+1$ points d'interpolation."
+      }
+    },
+    "la_thm_diag_eig": {
+      "text": {
+        "title": "Critère de diagonalisabilité par espaces propres",
+        "shortDesc": "Des vecteurs propres de valeurs propres distinctes sont libres ; somme directe des espaces propres (Prop. 4.1).",
+        "intuition": "En appliquant $f^j$ à $\\sum v_i = 0$, un système de Vandermonde en les $\\lambda_i$ distincts impose $v_i = 0$ : les espaces propres distincts sont automatiquement en somme directe."
+      }
+    },
+    "la_thm_charpoly": {
+      "text": {
+        "title": "Valeurs propres comme racines de $P_f$",
+        "shortDesc": "Les valeurs propres de $f$ (ou $A$) sont exactement les racines du polynôme caractéristique $P_f$ (ou $P_A$) (Prop. 4.2).",
+        "intuition": "Un scalaire $\\lambda$ est valeur propre ssi $\\lambda\\operatorname{id}_V - f$ a un noyau non trivial, donc n’est pas inversible, ce que teste exactement $\\det(\\lambda E_n - A) = 0$."
+      }
+    },
+    "la_thm_4_3": {
+      "text": {
+        "title": "Multiplicité géométrique vs multiplicité algébrique",
+        "shortDesc": "Pour toute valeur propre $\\lambda$, la multiplicité géométrique est inférieure ou égale à la multiplicité algébrique (Prop. 4.3).",
+        "intuition": "En complétant une base de $\\operatorname{Eig}(f,\\lambda)$ de taille $k$ en une base de $V$, on obtient une matrice triangulaire par blocs avec $\\lambda E_k$ en haut à gauche ; ainsi $(T-\\lambda)^k$ divise le polynôme caractéristique $P_f$."
+      }
+    },
+    "la_thm_trigonal": {
+      "text": {
+        "title": "Critère de trigonalisabilité",
+        "shortDesc": "$f$ est trigonalisable ssi $P_f$ est scindé en facteurs linéaires dans $K[T]$ (Prop. 4.4).",
+        "intuition": "Par récurrence sur $n = \\dim(V)$ : on choisit un vecteur propre $v_1$ pour $\\lambda_1$, on le complète en une base pour isoler la première colonne, puis on applique l’hypothèse au bloc $(n-1)\\times(n-1)$."
+      }
+    },
+    "la_thm_4_5": {
+      "text": {
+        "title": "Caractérisations de la nilpotence",
+        "shortDesc": "Équivalence entre la similitude à une matrice triangulaire supérieure stricte, $P_A = T^n$, $A^m = 0$ et $A^n = 0$ (Prop. 4.5).",
+        "intuition": "Si $A^m = 0$, le polynôme minimal $\\mu_A$ divise $T^m$, de sorte que tout facteur irréductible de $P_A$ vaut $T$ et $P_A(T) = T^n$ se scinde en facteurs linéaires ; la trigonalisation fournit une matrice triangulaire supérieure stricte dont la $n$-ième puissance est déjà nulle."
+      }
+    },
+    "la_thm_cayley_ham": {
+      "text": {
+        "title": "Théorème de Cayley-Hamilton",
+        "shortDesc": "Toute matrice carrée $A$ annule son propre polynôme caractéristique $P_A(A) = 0$ (Théorème 4.6).",
+        "intuition": "Sans substitution illégale $T=A$ dans le déterminant ! Dans l’anneau commutatif $R[A]$, la comatrice $\\widetilde{B}^\\#$ appliquée à $\\widetilde{B}$ donne rigoureusement $P_A(A)e_j = 0$."
+      }
+    },
+    "la_thm_minpoly_diag": {
+      "text": {
+        "title": "Polynôme minimal $\\mu_A$ et diagonalisabilité",
+        "shortDesc": "$A$ est diagonalisable ssi $\\mu_A$ est scindé à racines simples ssi $A$ est trigonalisable avec $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ (Prop. 4.7).",
+        "intuition": "Cayley-Hamilton garantit l’existence de $\\mu_A \\mid P_A$. Des facteurs linéaires distincts imposent l’égalité des multiplicités géométrique et algébrique pour chaque valeur propre."
+      }
+    },
+    "la_thm_4_8": {
+      "text": {
+        "title": "Vecteur propre commun en dimension impaire",
+        "shortDesc": "Deux endomorphismes qui commutent sur un $\\mathbb{R}$-espace vectoriel de dimension impaire $2k+1$ possèdent un vecteur propre commun (Lemme 4.8).",
+        "intuition": "Un polynôme réel de degré impair possède une racine réelle $\\lambda$. Le théorème du rang décompose $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ en un sous-espace $g$-invariant de dimension paire et un autre de dimension impaire pour la récurrence."
+      }
+    },
+    "la_thm_fta_complex": {
+      "text": {
+        "title": "Théorème fondamental de l’algèbre (preuve de Derksen)",
+        "shortDesc": "Toute matrice complexe carrée $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) possède une valeur propre dans $\\mathbb{C}$ (Prop. 4.9).",
+        "intuition": "Par récurrence sur la puissance de $2$ dans $n = 2^m k$ à l’aide d’opérateurs commutant sur $\\operatorname{Herm}(n)$ et $\\operatorname{Sym}_n(\\mathbb{C})$, la preuve de Derksen établit l’existence d’une valeur propre complexe."
+      }
+    },
+    "la_thm_4_10": {
+      "text": {
+        "title": "Trigonalisabilité sur $\\mathbb{C}$",
+        "shortDesc": "Toutes les matrices carrées sur $\\mathbb{C}$ sont trigonalisables (Cor. 4.10).",
+        "intuition": "Comme toute matrice complexe possède une valeur propre, tout polynôme caractéristique $P_A \\in \\mathbb{C}[T]$ se décompose complètement en facteurs linéaires, et le critère de trigonalisabilité s'applique sans hypothèse supplémentaire."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_diag_eig": {
+      "reactionExplanation": "De $\\sum v_i = 0$ on tire $\\sum \\lambda_i^j v_i = 0$ ; Vandermonde prouve l’indépendance des espaces propres distincts et caractérise la diagonalisabilité par $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$."
+    },
+    "la_rec_charpoly": {
+      "reactionExplanation": "$\\lambda$ est valeur propre ssi $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, c’est-à-dire $\\lambda E_n - A$ non inversible, ce que le déterminant traduit exactement par $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$."
+    },
+    "la_rec_4_3": {
+      "reactionExplanation": "En complétant une base de taille $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ en une base de $V$, la matrice triangulaire par blocs obtenue montre que $(T-\\lambda)^k \\mid P_f(T)$, donc $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$."
+    },
+    "la_rec_trigonal": {
+      "reactionExplanation": "Si $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$, un vecteur propre $v_1$ isole la première colonne et laisse un bloc $B$ de taille $n-1$ à polynôme scindé, trigonalisé par récurrence."
+    },
+    "la_rec_4_5": {
+      "reactionExplanation": "Si $A^m = 0$, alors le polynôme minimal $\\mu_A$ divise $T^m$ ; comme $\\mu_A$ et $P_A$ ont les mêmes facteurs irréductibles, $P_A(T) = T^n$ se scinde en facteurs linéaires, et d'après le critère de trigonalisabilité $A$ est semblable à une matrice strictement triangulaire supérieure, d'où $A^n = 0$."
+    },
+    "la_rec_cayley_ham": {
+      "reactionExplanation": "Dans l’anneau commutatif $R[A]$, la matrice $\\widetilde{B}$ a pour déterminant $P_A(A)$ ; la multiplication par sa comatrice $\\widetilde{B}^\\#$ donne $P_A(A)e_j = 0$ pour tout $j$, d’où $P_A(A) = 0$."
+    },
+    "la_rec_minpoly_diag": {
+      "reactionExplanation": "Cayley-Hamilton assure l’existence de $\\mu_A \\mid P_A$. Si $\\mu_A$ est scindé à racines simples, le théorème du rang itéré impose $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, soit la diagonalisabilité."
+    },
+    "la_rec_4_8": {
+      "reactionExplanation": "Sur un $\\mathbb{R}$-espace vectoriel de dimension impaire $2k+1$, $P_f$ possède une racine réelle $\\lambda$. Si $f = \\lambda \\operatorname{id}_V$, tout vecteur propre de $g$ est déjà commun ; sinon le théorème du rang $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fournit un sous-espace propre $g$-invariant de dimension impaire, et une récurrence conclut."
+    },
+    "la_rec_fta_complex": {
+      "reactionExplanation": "Dans la preuve de Derksen, le lemme du vecteur propre commun en dimension impaire est appliqué par récurrence sur la puissance de $2$ à des opérateurs commutant sur $\\operatorname{Herm}(n)$ et $\\operatorname{Sym}_n(\\mathbb{C})$, donnant une valeur propre pour tout $A \\in \\mathrm{M}_n(\\mathbb{C})$."
+    },
+    "la_rec_4_10": {
+      "reactionExplanation": "Comme toute matrice $A \\in \\mathrm{M}_n(\\mathbb{C})$ possède une valeur propre, $P_A \\in \\mathbb{C}[T]$ se scinde complètement en facteurs linéaires, et le critère de trigonalisabilité montre que toute matrice carrée complexe est trigonalisable."
+    }
+  },
+  "nearMisses": {
+    "la_cat_poly+la_def_eigen": {
+      "explanation": "L’existence de valeurs propres dépend du corps $K$ ! Une rotation d’angle $\\pi/2$ dans $\\mathbb{R}^2$ n’a aucune droite invariante réelle ; $T^2+1$ ne se scinde que dans $\\mathbb{C}[T]$."
+    },
+    "la_def_basis+la_thm_charpoly": {
+      "explanation": "Un polynôme caractéristique scindé assure la trigonalisabilité, PAS la diagonalisabilité ! Pour cette transvection, la multiplicité géométrique $1$ est strictement inférieure à la multiplicité algébrique $2$."
+    },
+    "la_def_eigen+la_thm_normalform": {
+      "explanation": "L’équivalence de matrices ($SAT = B$) conserve le rang mais PAS les valeurs propres ! Seule la similitude ($SAS^{-1} = B$) préserve $P_A$, la trace, le déterminant et le spectre."
+    },
+    "la_cat_poly+la_thm_cayley_ham": {
+      "explanation": "Même si $P_A(A) = 0$, le polynôme minimal $\\mu_A$ peut être de degré bien inférieur à $n$ : il divise $P_A$ avec les mêmes facteurs irréductibles mais des exposants parfois plus petits."
+    }
+  }
+}

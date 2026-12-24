@@ -6,11 +6,15 @@
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
+    "test:e2e": "node tests/e2e.ts",
     "typecheck": "tsc --noEmit",
-    "validate": "python tools/validate.py",
-    "validate:stats": "python tools/validate.py --stats",
-    "verify:lean": "python factory/verify_lean.py --check-all",
-    "build": "python tools/validate.py && tsc --noEmit && vite build",
+    "validate": "node tools/validate.ts",
+    "validate:stats": "node tools/validate.ts --stats",
+    "validate:missing": "node tools/validate.ts --missing-locales",
+    "catalog": "node tools/catalog.ts",
+    "verify:lean": "node factory/verify_lean.ts --check-all",
+    "verify:lean:receipts": "node factory/verify_lean.ts --check-receipts",
+    "build": "node tools/validate.ts && tsc --noEmit && vite build",
     "build:fast": "vite build",
     "preview": "vite preview"
   },
@@ -35,7 +39,6 @@
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
     "vite": "^6.0.11",
-    "vite-plugin-singlefile": "^2.2.0",
     "vitest": "^5.1.2"
   }
 }

@@ -1,0 +1,128 @@
+{
+  "shortTitle": "Ch. 1 · Foundations",
+  "label": "Ch. 1: Basic Concepts",
+  "cards": {
+    "ana_def_1_2": {
+      "text": {
+        "title": "Power Set $P(M)$",
+        "shortDesc": "Set of all subsets of a ground set $M$, including $\\emptyset$ and $M$ (Def. 1.2).",
+        "intuition": "Instead of looking at individual elements of $M$, $P(M)$ moves one level up to the collection of all possible selections. Because each subset makes a yes/no choice for every element, for finite $M$ it grows exponentially to $2^m$ and is never empty."
+      }
+    },
+    "ana_def_1_3": {
+      "text": {
+        "title": "Function, Image & Preimage",
+        "shortDesc": "Unique assignment $f : M \\to N$ with range $\\operatorname{Ran} f$, image $f(X)$, and preimage $f^{-1}(Y)$ (Def. 1.3).",
+        "intuition": "Every input in $M$ is assigned a single target value in $N$. While the image $f(X)$ looks forward to ask which targets are reached, the preimage $f^{-1}(Y)$ looks backward to collect all starting points — and is always well-defined for every subset $Y \\subset N$."
+      }
+    },
+    "ana_def_1_5": {
+      "text": {
+        "title": "Injective, Surjective, Bijective & Inverse",
+        "shortDesc": "Classes of maps and the unique inverse function $f^{-1}$ in the bijective case (Def. 1.5).",
+        "intuition": "Injectivity prevents collisions between distinct inputs, while surjectivity leaves no target in $N$ unhit. Only both together make the correspondence losslessly invertible, allowing $f^{-1}$ to trace every hit back uniquely."
+      },
+      "operational": {
+        "proofOpener": "Injectivity: \"Let $x, y \\in M$ with $f(x) = f(y)$. We show $x = y$.\" — Surjectivity: \"Let $y \\in N$ be arbitrary. Construct $x := \\dots \\in M$ and verify $f(x) = y$.\"",
+        "negationNote": "To disprove injectivity, exhibit one concrete pair $x \\neq y$ with $f(x) = f(y)$; to disprove surjectivity, exhibit one $y \\in N$ with no preimage.",
+        "boundaryExample": "$f: [0; \\infty) \\to [0; \\infty),\\; x \\mapsto x^2$ is bijective once both domain and codomain are restricted.",
+        "boundaryNonExample": "$f: \\mathbb{R} \\to \\mathbb{R},\\; x \\mapsto x^2$ fails injectivity ($f(-1) = f(1)$) and surjectivity ($-1$ has no preimage)."
+      }
+    },
+    "ana_def_1_6": {
+      "text": {
+        "title": "Relation on a Set",
+        "shortDesc": "Relationship between elements of $M$ defined as a subset $R \\subset M \\times M$ (Def. 1.6).",
+        "intuition": "A relation relaxes the strictness of function graphs: an element $x$ may be related to none, one, or many $y$. Formally, it is simply a selection of ordered pairs in the Cartesian product $M \\times M$."
+      }
+    },
+    "ana_def_1_7": {
+      "text": {
+        "title": "Equivalence Relation",
+        "shortDesc": "Reflexive, symmetric, and transitive relation on a set $M$ (Def. 1.7).",
+        "intuition": "An equivalence relation generalizes the equals sign to targeted similarity: every object is equivalent to itself, comparisons can be reversed, and they can be chained through intermediate steps."
+      }
+    },
+    "ana_def_1_8": {
+      "text": {
+        "title": "Equivalence Class & Quotient Set",
+        "shortDesc": "Bundle $[m]$ of all elements equivalent to $m$ and the set $M/{\\sim}$ of these classes (Def. 1.8).",
+        "intuition": "By grouping all mutually equivalent elements into one bucket $[m]$ and considering only the buckets themselves in $M/{\\sim}$, irrelevant differences vanish — this is precisely how fractions in $\\mathbb{Q}$ arise from pairs of integers."
+      }
+    },
+    "ana_def_1_10": {
+      "text": {
+        "title": "Order Relation & Total Order",
+        "shortDesc": "Reflexive, transitive, and antisymmetric relation $\\preceq$; total if any two elements are comparable (Def. 1.10).",
+        "intuition": "While equivalence relations imitate equality, $\\preceq$ models hierarchy without cycles: antisymmetry forbids distinct elements from mutually overtaking each other. In a total order, there are moreover no incomparable pairs."
+      }
+    },
+    "ana_def_1_11": {
+      "text": {
+        "title": "Maximal and Minimal Elements",
+        "shortDesc": "Elements $m \\in A$ above (or below) which no larger (or smaller) element lies within $A$ (Def. 1.11).",
+        "intuition": "A maximal element must itself belong to $A$ and admits no strictly larger successor in $A$. In totally ordered sets, such an extremum, if it exists, is automatically unique."
+      }
+    },
+    "ana_def_1_12": {
+      "text": {
+        "title": "Bounds, Supremum & Infimum",
+        "shortDesc": "Upper/lower bounds in $(M, \\preceq)$ as well as least upper bound ($\\sup A$) and greatest lower bound ($\\inf A$) (Def. 1.12).",
+        "intuition": "Unlike the maximum, a bound does not have to lie in $A$ itself. The supremum is the tightest possible lid from $M$ over $A$ — if this lid happens to fall inside $A$, it is called the maximum $\\max A$."
+      },
+      "operational": {
+        "proofOpener": "To prove $s = \\sup A$, always do two steps: (1) \"Let $a \\in A$; show $a \\le s$ (upper bound).\" (2) \"Let $\\varepsilon > 0$; construct $a \\in A$ with $s - \\varepsilon < a$ (least upper bound).\"",
+        "negationNote": "$s$ fails to be $\\sup A$ if either some element exceeds $s$, or $s$ can be lowered by some fixed $\\varepsilon > 0$ and remain an upper bound.",
+        "boundaryExample": "$A = [0; 1) \\subset \\mathbb{R}$ has $\\sup A = 1$ even though $1 \\notin A$ (a supremum need not belong to $A$).",
+        "boundaryNonExample": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$ has no supremum in $\\mathbb{Q}$ because $\\sqrt{2} \\notin \\mathbb{Q}$."
+      }
+    },
+    "ana_cat_contra": {
+      "text": {
+        "title": "Proof by Contradiction",
+        "shortDesc": "Indirect reasoning via contraposition and negating the target claim.",
+        "intuition": "Assume the claim fails and drive that assumption into an inescapable logical clash—ideal for proving unboundedness, irrationality, or strict bounds."
+      }
+    },
+    "ana_thm_1_1": {
+      "text": {
+        "title": "De Morgan's Laws & Contraposition",
+        "shortDesc": "Negation of AND/OR statements as well as the equivalence of implication and contraposition (Theorem 1.1).",
+        "intuition": "When negating a condition, AND and OR flip into their respective counterparts. At the same time, contraposition gives a free change of sides: instead of deducing $B$ directly from $A$, it suffices to derive the failure of $A$ from $\\neg B$."
+      }
+    },
+    "ana_thm_1_4": {
+      "text": {
+        "title": "Associativity of Composition",
+        "shortDesc": "The composition of functions may be parenthesized arbitrarily (Theorem 1.4).",
+        "intuition": "Whether you first bundle $g$ after $h$ and then apply $f$, or first form $f \\circ g$ and evaluate it at $h(x)$ — for every $x$ you traverse the exact same chain $f(g(h(x)))$. Only the order of the functions themselves cannot be swapped."
+      }
+    },
+    "ana_thm_1_9": {
+      "text": {
+        "title": "Partition into Equivalence Classes",
+        "shortDesc": "Two equivalence classes are either identical or disjoint, and they partition $M$ (Theorem 1.9).",
+        "intuition": "As soon as two classes share even a single common element, transitivity builds a bridge between all other members and merges both classes completely. Thus $M$ splits cleanly into non-overlapping building blocks."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_1_1": {
+      "reactionExplanation": "De Morgan's laws are directly mirrored by complement rules for subsets in $P(M)$, while contraposition $(A \\Rightarrow B) \\iff (\\neg B \\Rightarrow \\neg A)$ links propositional negation with set complements."
+    },
+    "ana_rec_1_4": {
+      "reactionExplanation": "The definition of function composition $(g \\circ f)(x) = g(f(x))$ extends to triple compositions along with mapping properties: shifting parentheses does not change the output value $f(g(h(x)))$ for any $x$."
+    },
+    "ana_rec_1_9": {
+      "reactionExplanation": "From the reflexivity, symmetry, and transitivity of the equivalence relation, it follows for the resulting equivalence classes $[m]$ that a common element $z \\in [x] \\cap [y]$ immediately forces $[x] = [y]$."
+    }
+  },
+  "nearMisses": {
+    "ana_def_1_2+ana_def_1_5": {
+      "explanation": "There never exists a bijection (not even a surjection) between a set $M$ and its power set $P(M)$ — the diagonal set $D = \\{x \\in M : x \\notin f(x)\\}$ is not in the range of any $f : M \\to P(M)$!"
+    },
+    "ana_def_1_6+ana_def_1_7": {
+      "explanation": "Symmetry and transitivity alone do NOT force reflexivity! If an element $x_0$ is related to no element at all (not even itself), symmetry and transitivity can still hold while $(x_0, x_0)$ is missing."
+    }
+  }
+}

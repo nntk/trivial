@@ -1,0 +1,83 @@
+{
+  "shortTitle": "Cap. 6 · Serie di potenze",
+  "label": "Cap. 6: Serie di potenze & funzioni elementari",
+  "cards": {
+    "ana_def_6_7": {
+      "text": {
+        "title": "Funzione periodica e periodo fondamentale",
+        "shortDesc": "Una funzione $f$ si dice $\\omega$-periodica se $f(z + \\omega) = f(z)$; un minimo periodo positivo definisce il periodo fondamentale e il dominio fondamentale (Def. 6.7).",
+        "intuition": "Se si conosce una funzione periodica su un singolo dominio fondamentale — ad esempio $[0; 2\\pi)$ per $\\cos, \\sin$ oppure $[0; 2\\pi i)$ per $\\exp$ —, la si conosce ovunque per ripetizione periodica."
+      }
+    },
+    "ana_thm_6_1": {
+      "text": {
+        "title": "Criterio della maggiorante per serie di funzioni",
+        "shortDesc": "Se $|f_k(x)| \\le c_k$ su $D$ è maggiorato dal termine generale di una serie convergente, $\\sum_{k=0}^{\\infty} f_k$ converge assolutamente e uniformemente (Teorema 6.1).",
+        "intuition": "Il criterio M di Weierstrass estende il criterio del confronto dalle serie numeriche alle serie di funzioni: poiché la stima del resto $\\sum_{k=n+1}^{\\infty} c_k$ non dipende da $x$, tutte le somme parziali entrano simultaneamente nella striscia di raggio $\\varepsilon$ — e se le $f_k$ sono continue, la somma rimane continua."
+      }
+    },
+    "ana_thm_pow_series": {
+      "text": {
+        "title": "Serie di potenze e raggio di convergenza $\\rho$",
+        "shortDesc": "Convergenza assoluta e uniforme sui compatti per $|z| < \\rho$; definisce funzioni continue come $\\exp, \\sin, \\cos$ (Teorema 6.2).",
+        "intuition": "All'interno di ogni disco più piccolo $|z| \\le r < \\rho$ la serie è dominata da una serie geometrica; il criterio della maggiorante fornisce la convergenza uniforme delle somme parziali polinomiali e quindi la continuità (la derivazione termine a termine dà poi la regolarità $C^\\infty$)."
+      }
+    },
+    "ana_thm_6_3": {
+      "text": {
+        "title": "Formula del rapporto per il raggio di convergenza",
+        "shortDesc": "Se esiste $\\lim_{k\\to\\infty} |a_k|/|a_{k+1}|$ in $[0; \\infty]$, allora tale limite è il raggio di convergenza $\\rho$ (Prop. 6.3).",
+        "intuition": "In pratica il rapporto $|a_k|/|a_{k+1}|$ è spesso molto più maneggevole della radice $k$-esima $|a_k|^{1/k}$ — ad esempio per $\\exp(z) = \\sum_{k=0}^{\\infty} z^k/k!$, da cui segue subito $\\rho = \\infty$."
+      }
+    },
+    "ana_thm_6_4": {
+      "text": {
+        "title": "Irrazionalità di $e$",
+        "shortDesc": "Il numero di Eulero $e = \\exp(1)$ è irrazionale (Prop. 6.4).",
+        "intuition": "Se fosse $e = p/q$, allora $q!\\,e$ sarebbe un intero; tuttavia, separando $q!\\sum_{k=0}^{q} 1/k!$, il resto rimanente $q!\\sum_{k=q+1}^{\\infty} 1/k!$ è strettamente compreso tra $0$ e $1$ — una contraddizione."
+      }
+    },
+    "ana_thm_6_5": {
+      "text": {
+        "title": "Esistenza di $\\pi$ e $2\\pi$-periodicità",
+        "shortDesc": "Esiste un unico numero $\\pi \\in [2; 4]$ tale che $\\cos(\\pi/2) = 0$, e $\\cos, \\sin$ sono $2\\pi$-periodiche (Teorema 6.5).",
+        "intuition": "La serie di potenze fornisce $\\cos(0) = 1 > 0$ e $\\cos(2) < 0$; il Teorema dei valori intermedi impone il primo zero $\\pi/2 \\in (0; 2)$, e la formula di addizione $e^{i(x+y)} = e^{ix}e^{iy}$ produce $e^{2\\pi i} = 1$ nonché la $2\\pi$-periodicità."
+      }
+    },
+    "ana_thm_6_6": {
+      "text": {
+        "title": "Parametrizzazione biettiva della circonferenza unitaria",
+        "shortDesc": "L'applicazione $t \\mapsto e^{it} = \\cos t + i\\sin t$ mappa $[0; 2\\pi)$ biettivamente sulla circonferenza unitaria $S^1$ (Prop. 6.6).",
+        "intuition": "Ogni numero complesso $z \\ne 0$ ammette quindi un'unica rappresentazione polare $z = |z| e^{i\\arg(z)}$ con angolo $\\arg(z) \\in [0; 2\\pi)$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_6_1": {
+      "reactionExplanation": "Se $\\sum c_k < \\infty$ domina ogni $|f_k(x)|$ uniformemente su $D$, il criterio del confronto fornisce la convergenza assoluta puntuale e la stima del resto indipendente da $x$ $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$ garantisce la convergenza uniforme (e, se le $f_k$ sono continue, la continuità della somma)."
+    },
+    "ana_rec_pow_series": {
+      "reactionExplanation": "Per $0 < r < \\rho$, il criterio della radice mostra che $\\sum |a_k| r^k$ converge; di conseguenza, le somme parziali polinomiali continue convergono uniformemente su $|z| \\le r$ a una funzione continua."
+    },
+    "ana_rec_6_3": {
+      "reactionExplanation": "Per $|z| < \\rho$ vale $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, sicché il criterio del rapporto fornisce la convergenza assoluta della serie di potenze; per $|z| > \\rho$ i termini crescono in modulo e la serie diverge."
+    },
+    "ana_rec_6_4": {
+      "reactionExplanation": "Dalla rappresentazione in serie di potenze $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$ segue per assurdo, supponendo $e = p/q$, che il numero intero $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ è strettamente compreso tra $0$ e $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossibile."
+    },
+    "ana_rec_6_5": {
+      "reactionExplanation": "La serie di potenze rende $\\cos$ continua con $\\cos(0) = 1 > 0$ e $\\cos(2) < 0$; il Teorema dei valori intermedi garantisce il primo zero $\\pi/2 \\in (1; 2)$, e la formula di addizione di $\\exp(it)$ fornisce $e^{i\\pi/2} = i$, quindi $e^{2\\pi i} = 1$ e la $2\\pi$-periodicità."
+    },
+    "ana_rec_6_6": {
+      "reactionExplanation": "Con il periodo fondamentale $2\\pi$ e il dominio fondamentale $[0; 2\\pi)$ derivanti dalla periodicità di $\\cos$ e $\\sin$, la stretta monotonia di $\\cos$ su $[0; \\pi]$ insieme al segno di $\\sin$ mostra che ogni punto $z \\in S^1$ è raggiunto esattamente una volta nella forma $e^{it} = \\cos t + i\\sin t$ con $t \\in [0; 2\\pi)$."
+    }
+  },
+  "nearMisses": {
+    "ana_def_5_21+ana_thm_pow_series": {
+      "explanation": "Una serie di potenze converge sì uniformemente su ogni sottointervallo compatto $[-r; r] \\subset (-\\rho; \\rho)$, ma in generale NON converge uniformemente sull'intero intervallo aperto di convergenza $(-\\rho; \\rho)$!"
+    },
+    "ana_thm_4_11+ana_thm_6_3": {
+      "explanation": "La formula del rapporto $\\rho = \\lim |a_n / a_{n+1}|$ fallisce non appena infiniti coefficienti sono $a_n = 0$ (ad es. nelle serie lacunari). La formula della radice di Cauchy-Hadamard funziona invece sempre!"
+    }
+  }
+}

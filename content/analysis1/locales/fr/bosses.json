@@ -1,0 +1,106 @@
+{
+  "auxiliaryCards": {
+    "ana_b1_aux": {
+      "text": {
+        "title": "Fonction différence $h(x) = f(x) - x$",
+        "shortDesc": "Fonction auxiliaire continue changeant strictement de signe sur $[0; 1]$.",
+        "intuition": "Un point fixe $f(c) = c$ équivaut exactement à un zéro de $h(x) = f(x) - x$."
+      }
+    },
+    "ana_b2_aux": {
+      "text": {
+        "title": "Majoration télescopique géométrique",
+        "shortDesc": "Contrôle direct de $|a_m - a_n|$ par inégalité triangulaire.",
+        "intuition": "En sommant les pas successifs, on montre que $(a_n)$ est de Cauchy sans connaître sa limite."
+      }
+    },
+    "ana_b3_aux": {
+      "text": {
+        "title": "Fonction d’écart logarithmique $g(t)$",
+        "shortDesc": "Fonction auxiliaire dérivable avec $g(0)=0$ et dérivée strictement positive.",
+        "intuition": "L’inégalité voulue se ramène à $g(x)-g(0)>0$, portée par $g'(t) = t/(1+t)^2 > 0$."
+      }
+    },
+    "ana_b4_aux": {
+      "text": {
+        "title": "Sommes partielles $S_N$ uniformément convergentes",
+        "shortDesc": "La majorante $\\sum 2^{-n}$ impose la convergence uniforme $S_N \\to S$ sur $[0; 1]$.",
+        "intuition": "Chaque somme finie $S_N$ est continue et converge uniformément vers $S$, ouvrant la voie à l’interversion limite-intégrale."
+      }
+    }
+  },
+  "bosses": {
+    "ana_boss_1": {
+      "title": "Point fixe sur l’intervalle unité",
+      "problemStatement": "Soit $f : [0; 1] \\to [0; 1]$ une fonction continue telle que $f(0) > 0$ et $f(1) < 1$. Montrer qu’il existe au moins un point fixe $c \\in (0; 1)$ vérifiant $f(c) = c$.",
+      "phase1Hypotheses": {
+        "ana_b1_h1": {
+          "text": "$f : [0; 1] \\to [0; 1]$ est continue"
+        },
+        "ana_b1_h2": {
+          "text": "Conditions aux bornes : $f(0) > 0$ et $f(1) < 1$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "On transforme $f(x)=x$ en recherche de zéro pour $h(x) := f(x) - x$. Les conditions aux bornes donnent $h(0) > 0$ et $h(1) < 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Posons $h(x) := f(x) - x$ sur $[0; 1]$, continue comme différence de fonctions continues.\n2. Les hypothèses donnent $h(0) = f(0) > 0$ et $h(1) = f(1) - 1 < 0$.\n3. Par le **théorème des valeurs intermédiaires (Thm. 5.16)**, il existe $c \\in (0; 1)$ tel que $h(c) = 0$, donc $f(c) = c$. $\\square$"
+      }
+    },
+    "ana_boss_2": {
+      "title": "Suite à contraction géométrique",
+      "problemStatement": "Soit $(a_n)_{n \\in \\mathbb{N}}$ une suite réelle vérifiant $|a_{n+1} - a_n| \\le \\frac{1}{3^n}$ pour tout $n \\in \\mathbb{N}$. Montrer que $(a_n)_{n \\in \\mathbb{N}}$ converge dans $\\mathbb{R}$.",
+      "phase1Hypotheses": {
+        "ana_b2_h1": {
+          "text": "$(a_n)_{n\\in\\mathbb{N}}$ est une suite dans $\\mathbb{R}$"
+        },
+        "ana_b2_h2": {
+          "text": "Majoration de pas : $|a_{n+1} - a_n| \\le 3^{-n}$ pour tout $n \\in \\mathbb{N}$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "L’inégalité triangulaire télescope $|a_m - a_n|$ ($m>n$) en $|a_m - a_n| \\le \\sum_{k=n}^{m-1} 3^{-k} < \\frac{3}{2}\\cdot 3^{-n} < \\varepsilon$ pour $n > n_0(\\varepsilon)$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Pour $\\varepsilon > 0$ et $m > n > n_0$, l’inégalité triangulaire et la série géométrique donnent $$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1}-a_k| \\le \\sum_{k=n}^{\\infty} 3^{-k} = \\frac{3}{2}\\cdot 3^{-n}.$$\n2. Comme $3^{-n}\\to 0$, on choisit $n_0$ tel que $\\frac{3}{2}\\cdot 3^{-n} < \\varepsilon$ pour $n > n_0$ : $(a_n)$ est donc de Cauchy.\n3. Par le **critère de Cauchy (Thm. 3.23)**, $(a_n)$ converge dans $\\mathbb{R}$. $\\square$"
+      }
+    },
+    "ana_boss_3": {
+      "title": "Borne tangentielle logarithmique",
+      "problemStatement": "Montrer que pour tout $x > 0$, l’inégalité stricte $\\log(1 + x) > \\frac{x}{1 + x}$ est vérifiée (où $\\log$ désigne le logarithme naturel).",
+      "phase1Hypotheses": {
+        "ana_b3_h1": {
+          "text": "Domaine du paramètre : $x > 0$ fixé"
+        },
+        "ana_b3_h2": {
+          "text": "$\\log(1+t)$ et $\\frac{t}{1+t}$ sont continues sur $[0; x]$ et dérivables sur $(0; x)$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Posons $g(t) := \\log(1+t) - \\frac{t}{1+t}$. On a $g(0)=0$ et $g'(t) = \\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0$ pour tout $t > 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Posons $g(t) := \\log(1+t) - \\frac{t}{1+t}$ sur $[0; x]$. Alors $g(0)=0$, $g$ est continue sur $[0; x]$ et dérivable sur $(0; x)$ avec $$g'(t) = \\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0 \\quad (\\forall t\\in(0;x)).$$\n2. Par le **théorème des accroissements finis (Thm. 7.9)**, il existe $\\xi\\in(0;x)$ tel que $$g(x) - g(0) = g'(\\xi)x = \\frac{\\xi x}{(1+\\xi)^2} > 0.$$\n3. D’où $\\log(1+x) > \\frac{x}{1+x}$ pour tout $x > 0$. $\\square$"
+      }
+    },
+    "ana_boss_4": {
+      "title": "Intégration terme à terme d’une série de fonctions",
+      "problemStatement": "Soient $f_n : [0; 1] \\to \\mathbb{R}$ des fonctions continues telles que $|f_n(x)| \\le \\frac{1}{2^n}$ pour tout $x \\in [0; 1]$ et $n \\in \\mathbb{N}$. Montrer que $S(x) := \\sum_{n=0}^{\\infty} f_n(x)$ est continue sur $[0; 1]$ et que $\\int_0^1 S(x)\\,dx = \\sum_{n=0}^{\\infty} \\int_0^1 f_n(x)\\,dx$.",
+      "phase1Hypotheses": {
+        "ana_b4_h1": {
+          "text": "Chaque $f_n$ est continue (donc intégrable) sur $[0; 1]$"
+        },
+        "ana_b4_h2": {
+          "text": "Majoration uniforme : $|f_n(x)| \\le 2^{-n}$ pour tout $x \\in [0; 1]$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Comme $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$, le critère de majoration (Thm. 6.1) assure que les sommes partielles continues $S_N$ convergent uniformément vers la fonction continue $S$ sur $[0; 1]$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Comme $|f_n(x)| \\le 2^{-n}$ sur $[0; 1]$ et $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$, les sommes partielles $S_N(x) := \\sum_{n=0}^N f_n(x)$ convergent uniformément vers $S(x)$ par le **critère de comparaison (Thm. 6.1)**.\n2. Chaque $S_N$ étant continue, $S$ est continue (donc intégrable) sur $[0; 1]$ par **Prop. 5.22**.\n3. Par **Thm. 8.13 (interversion limite-intégrale)** et linéarité de l’intégrale (Prop. 8.8), $$\\int_0^1 S(x)\\,dx = \\lim_{N\\to\\infty} \\int_0^1 S_N(x)\\,dx = \\sum_{n=0}^{\\infty} \\int_0^1 f_n(x)\\,dx.\\;\\square$$"
+      }
+    }
+  }
+}

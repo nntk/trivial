@@ -1,0 +1,363 @@
+{
+  "shortTitle": "Ch. 7 · Dérivation",
+  "label": "Ch. 7 : Calcul différentiel",
+  "cards": {
+    "ana_def_diff": {
+      "text": {
+        "title": "Dérivabilité",
+        "shortDesc": "Existence de la limite du taux d’accroissement sur $(a; b)$ (Déf. 7.1).",
+        "intuition": "En zoomant infiniment près de $x_0$, le graphe se confond avec sa tangente de pente $f'(x_0)$, donnant la meilleure approximation affine locale."
+      },
+      "operational": {
+        "proofOpener": "« Formons le taux d’accroissement $\\frac{f(x_0 + h) - f(x_0)}{h}$ pour $h \\neq 0$ et montrons que sa limite bilatérale quand $h \\to 0$ existe et est finie. »",
+        "negationNote": "Réfutations types : limites à gauche et à droite différentes (point anguleux), ou divergence/oscillation du quotient.",
+        "boundaryExample": "$f(x) = x^2 \\sin(1/x)$ ($f(0) = 0$) est dérivable en $0$ ($f'(0) = 0$) bien que $f'$ soit discontinue en $0$ !",
+        "boundaryNonExample": "$f(x) = |x|$ en $0$ : le taux d’accroissement vaut $+1$ pour $h > 0$ et $-1$ pour $h < 0$, donc pas de limite."
+      }
+    },
+    "ana_thm_7_2": {
+      "text": {
+        "title": "La dérivabilité implique la continuité",
+        "shortDesc": "Toute fonction dérivable en $x_0$ est continue en $x_0$ (Prop. 7.2).",
+        "intuition": "Pour que le taux d'accroissement $\\frac{f(x)-f(x_0)}{x-x_0}$ reste fini, le numérateur doit tendre vers $0$ au moins aussi vite que $x - x_0$ — tout saut est exclu."
+      }
+    },
+    "ana_thm_7_3": {
+      "text": {
+        "title": "Règles de dérivation",
+        "shortDesc": "Règles de la somme, du produit et du quotient pour les fonctions dérivables (Théorème 7.3).",
+        "intuition": "La dérivation respecte la structure algébrique : les sommes se dérivent terme à terme, et pour les produits les variations des deux facteurs s'additionnent comme les bords d'un rectangle qui grandit."
+      }
+    },
+    "ana_thm_7_4": {
+      "text": {
+        "title": "Caractérisation de Carathéodory",
+        "shortDesc": "Factorisation locale $f(x) = f(x_0) + k(x)(x - x_0)$ avec $k$ continue (Prop. 7.4).",
+        "intuition": "Plutôt que de diviser par $x - x_0$, on encapsule la pente dans une fonction continue $k(x)$ vérifiant $k(x_0) = f'(x_0)$ — cela évite les cas pénibles de division par zéro lors des compositions."
+      }
+    },
+    "ana_thm_7_5": {
+      "text": {
+        "title": "Règle de la chaîne",
+        "shortDesc": "Dérivée d'une composée comme produit de la dérivée extérieure et de la dérivée intérieure (Prop. 7.5).",
+        "intuition": "Si $f$ dilate localement les petites variations d'un facteur $f'(x_0)$ puis $g$ d'un facteur $g'(f(x_0))$, les facteurs de dilatation locaux se multiplient par composition."
+      }
+    },
+    "ana_thm_7_6": {
+      "text": {
+        "title": "Dérivée de la fonction réciproque",
+        "shortDesc": "Dérivabilité de $f^{-1}$ avec l'inverse de la dérivée en $x_0$ (Prop. 7.6).",
+        "intuition": "En symétrisant le graphe par rapport à la diagonale $y = x$, $\\Delta x$ et $\\Delta y$ s'échangent — la pente de la tangente devient exactement son inverse, tant que la tangente n'est pas horizontale."
+      }
+    },
+    "ana_thm_7_7": {
+      "text": {
+        "title": "Théorème de Fermat",
+        "shortDesc": "Si $f'(x_0) \\ne 0$, alors $x_0$ n'est pas un extremum local intérieur (Prop. 7.7).",
+        "intuition": "Avec une pente positive, la fonction monte vers la droite et descend vers la gauche ; en un sommet ou un creux intérieur, la tangente doit donc être horizontale."
+      }
+    },
+    "ana_thm_rolle": {
+      "text": {
+        "title": "Théorème de Rolle",
+        "shortDesc": "Des valeurs égales aux bornes imposent une tangente horizontale dans $(a; b)$ (Thm. 7.8).",
+        "intuition": "Une courbe lisse partant et arrivant à la même altitude atteint forcément un sommet ou un creux intérieur (bornes atteintes), où la dérivée s’annule : $f'(\\xi)=0$."
+      }
+    },
+    "ana_thm_mvt": {
+      "text": {
+        "title": "Théorème des accroissements finis",
+        "shortDesc": "La pente moyenne de la sécante est atteinte comme dérivée en un $\\xi\\in(a;b)$ (Thm. 7.9).",
+        "intuition": "C’est le théorème de Rolle incliné : en soustrayant la sécante, on obtient une fonction auxiliaire nulle aux bornes. Il relie le signe de $f'$ aux variations globales de $f$."
+      }
+    },
+    "ana_thm_7_10": {
+      "text": {
+        "title": "Inégalité des accroissements finis dans $\\mathbb{R}^m$",
+        "shortDesc": "Estimation en norme pour les fonctions vectorielles $f : [a; b] \\to \\mathbb{R}^m$ (Prop. 7.10).",
+        "intuition": "Pour les courbes dans $\\mathbb{R}^m$, il n'existe en général pas de point intermédiaire exact $\\xi$, mais la vitesse maximale borne toujours la distance totale entre le départ et l'arrivée."
+      }
+    },
+    "ana_thm_7_11": {
+      "text": {
+        "title": "Critère de constance",
+        "shortDesc": "Si $f'$ s'annule partout sur $(a; b)$, alors $f$ est constante sur $[a; b]$ (Cor. 7.11).",
+        "intuition": "Avoir une vitesse égale à $0$ à chaque instant ne mène nulle part — il est essentiel que le domaine de définition forme un intervalle connexe."
+      }
+    },
+    "ana_thm_7_12": {
+      "text": {
+        "title": "Critère de monotonie",
+        "shortDesc": "Caractérisation de la monotonie par le signe de $f'$ (Prop. 7.12).",
+        "intuition": "Grâce au théorème des accroissements finis, l'information locale $f' \\ge 0$ se traduit directement en comportement global $f(x_1) \\le f(x_2)$ pour tous $x_1 < x_2$."
+      }
+    },
+    "ana_thm_7_13": {
+      "text": {
+        "title": "Stricte monotonie",
+        "shortDesc": "Stricte monotonie si $f' \\ge 0$ n'est identiquement égale à $0$ sur aucun sous-intervalle (Prop. 7.13).",
+        "intuition": "Des points d'inflexion horizontaux isolés comme pour $x^3$ en $0$ ne perturbent pas la croissance stricte — seul un plateau entièrement plat détruirait la stricte monotonie."
+      }
+    },
+    "ana_thm_7_14": {
+      "text": {
+        "title": "Théorème de Bernoulli–de L'Hôpital",
+        "shortDesc": "Évaluation des formes indéterminées $0/0$ et $\\infty/\\infty$ à l'aide des dérivées (Théorème 7.14).",
+        "intuition": "Lorsque le numérateur et le dénominateur tendent ensemble vers $0$ ou $\\infty$, le rapport de leurs vitesses locales de variation $f'/g'$ détermine la limite du quotient."
+      }
+    },
+    "ana_thm_7_15": {
+      "text": {
+        "title": "Stabilité algébrique de $C^m$",
+        "shortDesc": "L'espace $C^m((a; b))$ est stable par somme et par produit (Prop. 7.15).",
+        "intuition": "La règle de la somme et la formule de Leibniz expriment les dérivées d'ordre supérieur comme produits de dérivées d'ordre inférieur, ce qui préserve la dérivabilité continue à l'ordre $m$."
+      }
+    },
+    "ana_thm_7_16": {
+      "text": {
+        "title": "Composition de fonctions de classe $C^m$",
+        "shortDesc": "La composée de deux fonctions de classe $C^m$ est encore de classe $C^m$ (Prop. 7.16).",
+        "intuition": "Chaque dérivation supplémentaire applique la règle de la chaîne et la règle du produit à des fonctions dont la régularité est déjà assurée par récurrence."
+      }
+    },
+    "ana_thm_7_17": {
+      "text": {
+        "title": "Régularité de la fonction réciproque",
+        "shortDesc": "La réciproque d'une fonction de classe $C^m$ vérifiant $f' \\ne 0$ est de classe $C^m$ (Prop. 7.17).",
+        "intuition": "Comme $(f^{-1})' = 1/(f' \\circ f^{-1})$, chaque ordre de dérivabilité supplémentaire de $f$ se transmet automatiquement à $f^{-1}$, tant que $f'$ ne s'annule nulle part."
+      }
+    },
+    "ana_def_7_18": {
+      "text": {
+        "title": "Fonction convexe et concave",
+        "shortDesc": "Définition des fonctions (strictement) convexes et concaves par les cordes (Déf. 7.18).",
+        "intuition": "Entre deux points quelconques $x$ et $y$, le graphe d'une fonction convexe se situe toujours en dessous ou sur la corde droite qui les relie — comme un bol ouvert vers le haut."
+      }
+    },
+    "ana_thm_7_19": {
+      "text": {
+        "title": "Monotonie de la pente des sécantes",
+        "shortDesc": "Pour les fonctions convexes, la pente des sécantes $m(x, y)$ est croissante (Lemme 7.19).",
+        "intuition": "Lorsqu'on parcourt une courbe convexe de gauche à droite, les cordes qui relient ses points se redressent sans cesse — le cœur géométrique de la convexité."
+      }
+    },
+    "ana_thm_7_20": {
+      "text": {
+        "title": "Dérivées unilatérales & continuité",
+        "shortDesc": "Les fonctions convexes sur $(a; b)$ admettent des dérivées à gauche et à droite et sont continues (Prop. 7.20).",
+        "intuition": "Une fonction convexe peut présenter des points anguleux comme $|x|$, mais ne peut jamais sauter ni osciller violemment : les pentes monotones des sécantes se stabilisent à gauche et à droite."
+      }
+    },
+    "ana_thm_7_21": {
+      "text": {
+        "title": "Critère de convexité",
+        "shortDesc": "Caractérisation de la convexité par la croissance de la dérivée première ou la positivité de la dérivée seconde (Prop. 7.21).",
+        "intuition": "À la limite, les pentes des sécantes deviennent la pente de la tangente $f'$ ; lorsqu'elle est croissante ($f'' \\ge 0$), le graphe s'incurve partout vers le haut."
+      }
+    },
+    "ana_def_7_22": {
+      "text": {
+        "title": "Fonction d'appui",
+        "shortDesc": "Droite affine passant par $(x_0, f(x_0))$ qui reste globalement en dessous de $f$ (Déf. 7.22).",
+        "intuition": "Une fonction d'appui généralise la tangente aux points anguleux : elle touche le graphe par en dessous en $x_0$ sans jamais le couper."
+      }
+    },
+    "ana_thm_7_23": {
+      "text": {
+        "title": "Existence de fonctions d'appui",
+        "shortDesc": "Toute fonction convexe possède une fonction d'appui en chaque point intérieur (Prop. 7.23).",
+        "intuition": "Toute pente comprise entre les dérivées à gauche et à droite définit une droite d'appui sous le graphe — aux points réguliers, il s'agit précisément de l'unique tangente."
+      }
+    },
+    "ana_thm_7_24": {
+      "text": {
+        "title": "Inégalité de Jensen",
+        "shortDesc": "La valeur de la fonction au barycentre est inférieure à la moyenne pondérée (Prop. 7.24).",
+        "intuition": "L'inégalité des cordes se généralise de deux à un nombre arbitraire de points : en appliquant une fonction d'appui au barycentre, on en déduit aussitôt l'inégalité arithmético-géométrique."
+      }
+    },
+    "ana_thm_taylor": {
+      "text": {
+        "title": "Formule de Taylor-Lagrange",
+        "shortDesc": "Approximation polynomiale d’ordre $m-1$ avec reste exact (Thm. 7.25).",
+        "intuition": "Généralisation d’ordre supérieur des accroissements finis : en ajustant les $m-1$ premières dérivées en $a$, l’erreur est exactement contrôlée par $f^{(m)}(\\xi)$."
+      }
+    },
+    "ana_thm_7_26": {
+      "text": {
+        "title": "Estimation du reste de Taylor",
+        "shortDesc": "Majoration quantitative de l'erreur du polynôme de Taylor à l'aide de $M$ (Cor. 7.26).",
+        "intuition": "On connaît rarement le point intermédiaire exact $\\xi$, mais une borne uniforme $M$ sur $|f^{(m)}|$ fournit immédiatement une garantie calculable sur la précision de l'approximation."
+      }
+    },
+    "ana_thm_7_27": {
+      "text": {
+        "title": "Reste de Peano",
+        "shortDesc": "L'erreur d'approximation de $p_m$ tend vers zéro plus vite que $(x - a)^m$ (Cor. 7.27).",
+        "intuition": "En notation de Landau, $f(x) = p_m(x) + o((x - a)^m)$ : au voisinage de $a$, le polynôme de Taylor de degré $m$ épouse $f$ plus étroitement que tout autre polynôme du même degré."
+      }
+    },
+    "ana_thm_7_28": {
+      "text": {
+        "title": "Classification des extrema locaux",
+        "shortDesc": "Détermination des extrema et points d'inflexion par la première dérivée non nulle (Prop. 7.28).",
+        "intuition": "Près de $x_0$, $f(x) - f(x_0)$ se comporte comme $\\frac{f^{(m)}(x_0)}{m!}(x - x_0)^m$ : pour $m$ pair, le signe reste constant (minimum ou maximum), tandis que pour $m$ impair, il change de signe."
+      }
+    },
+    "ana_thm_7_29": {
+      "text": {
+        "title": "Interversion de la limite et de la dérivée",
+        "shortDesc": "La convergence uniforme de $f_n'$ permet d'écrire $(\\lim f_n)' = \\lim f_n'$ (Prop. 7.29).",
+        "intuition": "La convergence uniforme de $f_n$ seule ne suffit pas, car de fines dents de scie peuvent s'y cacher — seule la convergence uniforme des pentes $f_n'$ contrôle la dérivée de la limite."
+      }
+    },
+    "ana_thm_7_30": {
+      "text": {
+        "title": "Dérivation terme à terme des séries entières",
+        "shortDesc": "Les séries entières peuvent être dérivées terme à terme sur $(-\\rho; \\rho)$ (Théorème 7.30).",
+        "intuition": "À l'intérieur de l'intervalle de convergence, les séries entières se comportent comme d'immenses polynômes : le facteur $n$ ne modifie pas le rayon de convergence, si bien que la convergence uniforme sur $[-r; r]$ s'applique."
+      }
+    },
+    "ana_thm_7_31": {
+      "text": {
+        "title": "Les séries entières sont de classe $C^\\infty$",
+        "shortDesc": "Les séries entières sont indéfiniment dérivables avec des coefficients de Taylor $a_j = f^{(j)}(0)/j!$ (Cor. 7.31).",
+        "intuition": "Puisque la dérivée d'une série entière est encore une série entière de même rayon, on peut dériver indéfiniment — et toute série entière est sa propre série de Taylor."
+      }
+    },
+    "ana_def_7_32": {
+      "text": {
+        "title": "Fonction analytique",
+        "shortDesc": "Fonction représentée localement au voisinage de $x_0$ (ou de tout point de $I$) par une série entière (Déf. 7.32).",
+        "intuition": "Plus fort que $C^\\infty$ : une fonction analytique est entièrement déterminée localement par sa série entière — ses dérivées en un seul point connaissent tout son voisinage."
+      }
+    },
+    "ana_thm_7_33": {
+      "text": {
+        "title": "Zéros isolés",
+        "shortDesc": "Les zéros des fonctions analytiques non triviales sont isolés (Prop. 7.33).",
+        "intuition": "En mettant en facteur la plus petite puissance $(x - x_0)^k$, il reste un facteur qui ne s'annule pas — les zéros ne peuvent donc s'accumuler que pour la fonction nulle."
+      }
+    },
+    "ana_thm_7_34": {
+      "text": {
+        "title": "Principe d'identité",
+        "shortDesc": "Si deux fonctions analytiques coïncident sur une suite convergente, elles sont identiques (Thm. 7.34).",
+        "intuition": "Les fonctions analytiques sont extrêmement rigides : si deux d'entre elles sont forcées de coïncider sur un ensemble possédant un point d'accumulation dans l'intervalle, elles coïncident partout."
+      }
+    },
+    "ana_thm_7_35": {
+      "text": {
+        "title": "Redéveloppement d'une série entière",
+        "shortDesc": "Une série entière peut être redéveloppée autour de tout point $x_1$ tel que $|x_1 - x_0| < \\rho$ (Prop. 7.35).",
+        "intuition": "Déplacer le centre à l'intérieur de l'intervalle de convergence préserve l'analyticité : toute série entière est analytique non seulement à l'origine, mais sur tout $(x_0 - \\rho; x_0 + \\rho)$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_7_2": {
+      "reactionExplanation": "Pour toute suite $x_n \\to x_0$, on écrit $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$ ; par continuité séquentielle, $f$ est continue en $x_0$."
+    },
+    "ana_rec_7_3": {
+      "reactionExplanation": "Dans le taux d'accroissement de $fg$ ou de $f/g$, on introduit un terme croisé et on utilise la continuité des fonctions dérivables (Prop. 7.2), de sorte que $g(x_0 + h) \\to g(x_0)$."
+    },
+    "ana_rec_7_4": {
+      "reactionExplanation": "La fonction auxiliaire $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ pour $x \\ne x_0$ et $k(x_0) := f'(x_0)$ est continue en $x_0$ si et seulement si $f$ est dérivable en $x_0$."
+    },
+    "ana_rec_7_5": {
+      "reactionExplanation": "D'après la caractérisation de Carathéodory, $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$ ; grâce à la continuité de $f$ en $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ est continue en $x_0$ et y prend la valeur $g'(f(x_0))f'(x_0)$."
+    },
+    "ana_rec_7_6": {
+      "reactionExplanation": "De $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$, la continuité de $f^{-1}$ et le fait que $k(x_0) = f'(x_0) \\ne 0$ entraînent directement $(f^{-1})'(y_0) = 1 / f'(x_0)$."
+    },
+    "ana_rec_7_7": {
+      "reactionExplanation": "Si l'on avait $f'(x_0) > 0$, le taux d'accroissement serait positif pour $|h|$ petit, donc $f(x_0 + h) > f(x_0)$ pour $h > 0$ et $f(x_0 + h) < f(x_0)$ pour $h < 0$ — ce qui contredit l'existence d'un extremum local."
+    },
+    "ana_rec_rolle": {
+      "reactionExplanation": "Le théorème des bornes atteintes fournit un extremum. Si $f$ n’est pas constante, $f(a)=f(b)$ place un extremum dans $(a;b)$, où la dérivabilité impose $f'(\\xi)=0$."
+    },
+    "ana_rec_mvt": {
+      "reactionExplanation": "La fonction auxiliaire $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ vérifie $h(a)=h(b)=0$ ; Rolle donne $h'(\\xi)=0$, soit $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$."
+    },
+    "ana_rec_7_10": {
+      "reactionExplanation": "Le théorème des accroissements finis appliqué à la fonction auxiliaire réelle $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ donne $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$."
+    },
+    "ana_rec_7_11": {
+      "reactionExplanation": "S'il existait $x_1 < x_2$ dans $[a; b]$ tels que $f(x_1) \\ne f(x_2)$, le théorème des accroissements finis fournirait un $\\xi \\in (x_1; x_2)$ tel que $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contradiction avec $f' \\equiv 0$."
+    },
+    "ana_rec_7_12": {
+      "reactionExplanation": "De façon analogue au critère de constance, le théorème des accroissements finis donne $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ lorsque $f' \\ge 0$ ; réciproquement, la monotonie impose des taux d'accroissement positifs ou nuls et donc $f' \\ge 0$."
+    },
+    "ana_rec_7_13": {
+      "reactionExplanation": "D'après la Prop. 7.12, $f$ est croissante ; si $f(x_1) = f(x_2)$ pour $x_1 < x_2$, alors $f$ devrait être constante sur tout $[x_1; x_2]$, donc $f' \\equiv 0$ sur $(x_1; x_2)$ — contradiction."
+    },
+    "ana_rec_7_14": {
+      "reactionExplanation": "Le théorème des accroissements finis généralisé (démontré via le théorème de Rolle appliqué à $(f(b)-f(a))g - (g(b)-g(a))f$) remplace le quotient $\\frac{f(x) - f(a)}{g(x) - g(a)}$ par $\\frac{f'(\\xi)}{g'(\\xi)}$ et transfère la limite."
+    },
+    "ana_rec_7_15": {
+      "reactionExplanation": "Par récurrence sur $m$, les règles de dérivation d'une somme et d'un produit expriment $(f + g)^{(m)}$ ainsi que $(fg)^{(m)}$ comme sommes et produits de dérivées continues jusqu'à l'ordre $m$."
+    },
+    "ana_rec_7_16": {
+      "reactionExplanation": "La règle de dérivation des fonctions composées donne $(g \\circ f)' = (g' \\circ f) \\cdot f'$ ; par récurrence sur $m$ et stabilité de $C^{m-1}$ par produit (Prop. 7.15), on obtient $g \\circ f \\in C^m$."
+    },
+    "ana_rec_7_17": {
+      "reactionExplanation": "D'après la Prop. 7.6, $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$ ; comme la composée de fonctions de classe $C^{m-1}$ appartient encore à $C^{m-1}$ (Prop. 7.16), il vient par récurrence $f^{-1} \\in C^m$."
+    },
+    "ana_rec_7_19": {
+      "reactionExplanation": "En substituant le paramètre auxiliaire $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ dans l'inégalité de convexité $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$ et en réarrangeant, on obtient $m(x, y) \\le m(x, z) \\le m(y, z)$."
+    },
+    "ana_rec_7_20": {
+      "reactionExplanation": "D'après le Lemme 7.19, $y \\mapsto m(x, y)$ est croissante et localement bornée ; le théorème de la limite monotone fournit les limites $f'_-(x) \\le f'_+(x)$ et par suite la continuité sur $(a; b)$."
+    },
+    "ana_rec_7_21": {
+      "reactionExplanation": "Le passage à la limite dans la monotonie des pentes des sécantes (Lemme 7.19) montre que $f'$ est croissante ; réciproquement, la croissance de $f'$ (ou $f'' \\ge 0$ via la Prop. 7.12) implique par le théorème des accroissements finis la monotonie des sécantes et donc la convexité."
+    },
+    "ana_rec_7_23": {
+      "reactionExplanation": "D'après la Prop. 7.20, il existe $f'_-(x_0) \\le f'_+(x_0)$ tels que $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ pour $x < x_0 < y$, de sorte que $g(x) = f(x_0) + m(x - x_0)$ est une fonction d'appui (Déf. 7.22)."
+    },
+    "ana_rec_7_24": {
+      "reactionExplanation": "En appliquant une fonction d'appui $g$ au barycentre $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) à chaque $x_j$ puis en effectuant la somme pondérée, on obtient $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$."
+    },
+    "ana_rec_taylor": {
+      "reactionExplanation": "En appliquant Rolle / les accroissements finis à la fonction de reste construite avec les dérivées successives, tous les termes intermédiaires se télescopent pour donner $f^{(m)}(\\xi) = c$."
+    },
+    "ana_rec_7_26": {
+      "reactionExplanation": "En majorant $|f^{(m)}(\\xi)|$ dans le reste de Lagrange du Théorème 7.25 par le maximum ou la borne supérieure $M$ sur $(a; x)$, on obtient directement $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$."
+    },
+    "ana_rec_7_27": {
+      "reactionExplanation": "D'après le Théorème 7.25, $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ avec $\\xi \\in (a; x)$ ; par continuité de $f^{(m)}$ en $a$, cette expression tend vers $0$ lorsque $x \\downarrow a$."
+    },
+    "ana_rec_7_28": {
+      "reactionExplanation": "Le reste de Peano donne $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$ ; le signe du terme dominant détermine un minimum ou un maximum lorsque $m$ est pair et exclut un extremum lorsque $m$ est impair."
+    },
+    "ana_rec_7_29": {
+      "reactionExplanation": "Par le théorème des accroissements finis, $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, de sorte que la convergence uniforme $f_n' \\rightrightarrows g$ justifie le passage à la limite dans le taux d'accroissement."
+    },
+    "ana_rec_7_30": {
+      "reactionExplanation": "La série entière dérivée terme à terme possède le même rayon de convergence $\\rho$ et converge uniformément sur tout sous-intervalle compact $[-r; r] \\subset (-\\rho; \\rho)$ ; la Prop. 7.29 donne $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$."
+    },
+    "ana_rec_7_31": {
+      "reactionExplanation": "L'application répétée de la dérivation terme à terme (Théorème 7.30) donne $f \\in C^{\\infty}((-\\rho; \\rho))$ ; l'évaluation de $f^{(j)}(x)$ en $x = 0$ isole le terme constant $j!\\, a_j$."
+    },
+    "ana_rec_7_33": {
+      "reactionExplanation": "Si la série entière de $f$ centrée en $x_0$ (Déf. 7.32) n'est pas identiquement égale à $0$, le plus petit indice $k$ tel que $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) donne la représentation $f(x) = (x - x_0)^k g(x)$ avec $g(x_0) \\ne 0$, donc aucun autre zéro au voisinage de $x_0$."
+    },
+    "ana_rec_7_34": {
+      "reactionExplanation": "Pour $h = f - g$, la Prop. 7.33 impose que $h$ soit localement identiquement égale à $0$ au point d'accumulation $x_0$ ; si l'on avait $h \\not\\equiv 0$ sur tout $I$, on obtiendrait une contradiction avec la Prop. 7.33 au bord du voisinage maximal d'annulation."
+    },
+    "ana_rec_7_35": {
+      "reactionExplanation": "En substituant $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ par la formule du binôme, la convergence absolue pour $|x - x_1| < \\rho - |x_1 - x_0|$ permet de réordonner en une série entière centrée en $x_1$ — ainsi $f$ est analytique en $x_1$ d'après la Déf. 7.32."
+    }
+  },
+  "nearMisses": {
+    "ana_def_cont+ana_def_diff": {
+      "explanation": "La dérivabilité implique la continuité (Prop. 7.2), mais la réciproque est fausse : un angle vif comme $|x|$ en $0$ n’admet pas de tangente unique."
+    },
+    "ana_cat_aux+ana_thm_taylor": {
+      "explanation": "Être de classe $C^\\infty$ n’implique pas être analytique ! Toutes les dérivées en $0$ s’annulent, donc la série de Taylor est identiquement nulle et ne représente pas $f(x)$ pour $x>0$."
+    },
+    "ana_thm_mvt+ana_thm_pow_series": {
+      "explanation": "Le théorème des accroissements finis échoue pour les fonctions à valeurs dans $\\mathbb{C}$ ! Sur le cercle unité, $e^{ix}$ revient au départ sans jamais annuler sa vitesse $|f'(x)|=1$ (seule une inégalité subsiste, Prop. 7.10)."
+    }
+  }
+}

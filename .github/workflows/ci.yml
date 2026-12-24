@@ -15,11 +15,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -30,13 +25,13 @@ jobs:
         run: npm ci
 
       - name: Validate curriculum & i18n
-        run: python3 tools/validate.py --stats
+        run: npm run validate:stats
 
-      # Pure-Python stdlib receipt diff (<1s, free-tier safe).
-      # Full Lean 4 + Mathlib4 compilation (`python3 factory/verify_lean.py --check-all`)
+      # Pure Node.js 22 receipt diff (<0.3s, free-tier safe).
+      # Full Lean 4 + Mathlib4 compilation (`npm run verify:lean`)
       # is intentionally omitted here as it is not practical on GitHub Actions free-tier runners.
       - name: Verify Lean receipts match Generated/*.lean
-        run: python3 factory/verify_lean.py --check-receipts
+        run: npm run verify:lean:receipts
 
       - name: Typecheck
         run: npm run typecheck
@@ -44,5 +39,5 @@ jobs:
       - name: Unit tests
         run: npm test
 
-      - name: Build static PWA bundle
+      - name: Build code-split PWA bundle
         run: npm run build:fast

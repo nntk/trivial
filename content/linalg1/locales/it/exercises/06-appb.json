@@ -1,0 +1,216 @@
+{
+  "exercises": {
+    "la_ex_b_1": {
+      "title": "Suriettività su $\\mathbb{Z}$ tramite i $1$-minori",
+      "prompt": "L'applicazione $\\mathbb{Z}$-lineare $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, è suriettiva.",
+      "hints": [
+        "I $1$-minori di $A = (6 \\; 10)$ sono $6$ e $10$. Generano l'ideale unitario $\\mathbb{Z}$ (Prop. B.1)?"
+      ],
+      "solution": "**Falso.** I $1$-minori sono $6$ e $10$, il cui ideale è $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$ (poiché $\\operatorname{ggT}(6, 10) = 2$). Per la **Prop. B.1** (e direttamente poiché $6x + 10y$ è sempre pari, quindi $1 \\notin \\operatorname{im}(f)$) $f$ non è suriettiva."
+    },
+    "la_ex_b_2": {
+      "title": "Verificare l'iniettività su $\\mathbb{Z}/6\\mathbb{Z}$ con la Prop. B.1",
+      "prompt": "Decidi mediante la Prop. B.1 se la matrice $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ definisce un'applicazione $\\mathbb{Z}/6\\mathbb{Z}$-lineare $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$ iniettiva e/o suriettiva.",
+      "hints": [
+        "I $1$-minori sono $\\bar{2}$ e $\\bar{3}$. Esiste un $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$ tale che $r \\cdot \\bar{2} = \\bar{0}$ E $r \\cdot \\bar{3} = \\bar{0}$?"
+      ],
+      "solution": "1. **Iniettiva:** I $1$-minori sono $\\bar{2}$ e $\\bar{3}$. Se vale $r \\cdot \\bar{2} = \\bar{0}$ e $r \\cdot \\bar{3} = \\bar{0}$, allora segue $r = r(\\bar{3} - \\bar{2}) = \\bar{0}$. L'annullatore è $\\{\\bar{0}\\}$, quindi per la **Prop. B.1** $f_A$ è **iniettiva** (sebbene ogni singolo coefficiente sia un divisore dello zero!).\n2. **Non suriettiva:** Poiché $m = 2 > 1 = n$, non esistono $2$-minori (e $|(\\mathbb{Z}/6\\mathbb{Z})^1| = 6 < 36 = |(\\mathbb{Z}/6\\mathbb{Z})^2|$). $\\square$"
+    },
+    "la_ex_b_3": {
+      "title": "Suriettività di $(x, y) \\mapsto 2x + 3y$ su $\\mathbb{Z}$",
+      "prompt": "L'applicazione $\\mathbb{Z}$-lineare $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, è suriettiva.",
+      "hints": [
+        "Calcola il massimo comune divisore $\\operatorname{ggT}(2, 3)$ dei $1$-minori $2$ e $3$ e applica la Prop. B.1."
+      ],
+      "solution": "**Vero.** I $1$-minori della matrice $(2 \\; 3)$ sono $2$ e $3$. Poiché $\\operatorname{ggT}(2, 3) = 1$ (esplicitamente $2(-1) + 3(1) = 1$), essi generano l'ideale unitario $(2, 3) = \\mathbb{Z}$. Per la **Prop. B.1** (e direttamente tramite $f(-z, z) = 2(-z) + 3z = z$ per ogni $z \\in \\mathbb{Z}$) $f$ è suriettiva."
+    },
+    "la_ex_b_4": {
+      "title": "Non iniettività su $\\mathbb{Z}/6\\mathbb{Z}$ tramite l'annullatore dei $1$-minori",
+      "prompt": "Mostra mediante la Prop. B.1 che la matrice $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ **non** definisce un'applicazione $\\mathbb{Z}/6\\mathbb{Z}$-lineare iniettiva $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$, e indica un vettore non banale nel nucleo.",
+      "hints": [
+        "I $1$-minori di $A$ sono $\\bar{2}$ e $\\bar{4}$. Trova un $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$ che li annulli entrambi."
+      ],
+      "solution": "I $1$-minori di $A$ sono $\\bar{2}$ e $\\bar{4}$. Per $r = \\bar{3} \\ne \\bar{0}$ in $\\mathbb{Z}/6\\mathbb{Z}$ vale $\\bar{3} \\cdot \\bar{2} = \\bar{6} = \\bar{0}$ e $\\bar{3} \\cdot \\bar{4} = \\bar{12} = \\bar{0}$. Quindi $\\bar{3} \\in \\operatorname{Ann}_{\\mathbb{Z}/6\\mathbb{Z}}(\\bar{2}, \\bar{4}) \\ne \\{\\bar{0}\\}$, per cui per la **Prop. B.1** $f_A$ **non è iniettiva**. Direttamente, $(\\bar{3}) \\ne (\\bar{0})$ appartiene a $\\ker(f_A)$, poiché $A \\cdot (\\bar{3}) = \\begin{pmatrix} \\bar{0} \\\\ \\bar{0} \\end{pmatrix}$. $\\square$"
+    },
+    "la_ex_b_5": {
+      "title": "Suriettività delle matrici $2\\times 2$ su $\\mathbb{Z}$ tramite il determinante",
+      "prompt": "Sia $A \\in \\mathrm{M}_2(\\mathbb{Z})$ una matrice $2\\times 2$ a coefficienti interi e $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, l'applicazione $\\mathbb{Z}$-lineare associata. Dimostra direttamente (senza assumere la Prop. B.1 come scatola nera):\n$$f_A \\text{ è suriettiva} \\iff \\det(A) \\in \\{1, -1\\}.$$",
+      "hints": [
+        "Per «$\\Rightarrow$»: scegli controimmagini $u_1, u_2 \\in \\mathbb{Z}^2$ dei vettori della base canonica $e_1, e_2$, forma la matrice $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ con $AB = E_2$ e applica il determinante.",
+        "Per «$\\Leftarrow$»: utilizza la matrice aggiunta classica $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ con $A A^\\# = \\det(A) E_2$ per indicare una controimmagine esplicita per ogni $w \\in \\mathbb{Z}^2$."
+      ],
+      "solution": "1. **«$\\Rightarrow$»:** Se $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$ è suriettiva, allora esistono $u_1, u_2 \\in \\mathbb{Z}^2$ tali che $A u_1 = e_1$ e $A u_2 = e_2$. La matrice $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ soddisfa $AB = E_2$. Per il teorema di Binet segue $$\\det(A) \\det(B) = \\det(AB) = \\det(E_2) = 1.$$ Poiché $\\det(A), \\det(B) \\in \\mathbb{Z}$, si ha $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **«$\\Leftarrow$»:** Valga viceversa $\\det(A) = \\varepsilon \\in \\{1, -1\\}$. La matrice aggiunta classica $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ ha coefficienti interi e soddisfa $A A^\\# = \\det(A) E_2 = \\varepsilon E_2$. Ponendo $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$, poiché $\\varepsilon^2 = 1$ vale l'uguaglianza $AB = E_2$. Per ogni $w \\in \\mathbb{Z}^2$, $v := B w \\in \\mathbb{Z}^2$ fornisce quindi $f_A(v) = A(Bw) = E_2 w = w$, per cui $f_A$ è suriettiva (in accordo con la **Prop. B.1**, poiché l'unico $2$-minore $\\det(A)$ genera $\\mathbb{Z}$ se e solo se $\\det(A) = \\pm 1$). $\\square$"
+    },
+    "la_ex_b_6": {
+      "title": "Iniettività e inversa sinistra $\\mathbb{Z}$-lineare tramite l'identità di Bézout",
+      "prompt": "Considera l'applicazione $\\mathbb{Z}$-lineare $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. Costruisci mediante l'identità di Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ un'applicazione $\\mathbb{Z}$-lineare esplicita $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ tale che $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. Deduci da ciò che $f$ è iniettiva e confronta questo risultato con il criterio della Prop. B.1.",
+      "hints": [
+        "Poni $g(y, z) := -y + z$ e verifica dapprima che $g$ è un'applicazione $\\mathbb{Z}$-lineare $\\mathbb{Z}^2 \\to \\mathbb{Z}$.",
+        "Calcola $g(f(x)) = g(2x, 3x)$ per ogni $x \\in \\mathbb{Z}$. Ogni applicazione dotata di un'inversa sinistra è automaticamente iniettiva."
+      ],
+      "solution": "1. **Costruzione dell'inversa sinistra $\\mathbb{Z}$-lineare:** Definiamo $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ mediante $g(y, z) := -y + z$. Chiaramente $g$ è un'applicazione $\\mathbb{Z}$-lineare (rappresentata dalla matrice riga $(-1 \\; 1)$). Per ogni $x \\in \\mathbb{Z}$, l'identità di Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ fornisce: $$g(f(x)) = g(2x, 3x) = -2x + 3x = ((-1)\\cdot 2 + 1 \\cdot 3)x = x.$$ Pertanto vale $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Iniettività e confronto con la Prop. B.1:** Se vale $f(x_1) = f(x_2)$ per $x_1, x_2 \\in \\mathbb{Z}$, segue $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, quindi $f$ è iniettiva. Per la **Prop. B.1**, $f$ è già iniettiva quando l'annullatore dei $1$-minori $2$ e $3$ è banale (il che in $\\mathbb{Z}$ vale già per $x \\mapsto (2x, 4x)$); qui i $1$-minori generano addirittura l'ideale unitario $(2, 3) = \\mathbb{Z}$, il che garantisce la proprietà più forte dell'esistenza di un'inversa sinistra $\\mathbb{Z}$-lineare $g$. $\\square$"
+    },
+    "la_gp_b_1": {
+      "title": "Dimostrazione guidata: $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ è suriettiva",
+      "prompt": "Dimostra passo dopo passo che l'applicazione $\\mathbb{Z}$-lineare $f(x, y) = 2x + 3y$ da $\\mathbb{Z}^2$ a $\\mathbb{Z}$ è suriettiva.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli il criterio dei minori sugli anelli (Prop. B.1).",
+          "canonicalProofLine": "Per la Prop. B.1, $(2\\;3)$ è suriettiva se e solo se i $1$-minori $2, 3$ generano l'ideale $\\mathbb{Z}$ (cioè rappresentano $1$)."
+        },
+        "s2": {
+          "prompt": "Indica una rappresentazione di Bézout concreta $2x_0 + 3y_0 = 1$ in $\\mathbb{Z}$.",
+          "template": "Scegli $x_0 =$ {{b1}} e $y_0 =$ {{b2}}, in modo che $2x_0 + 3y_0 = 1$.",
+          "canonicalProofLine": "Con $(x_0, y_0) = (-1, 1)$ vale $2(-1) + 3(1) = 1$, quindi $(2, 3) = \\mathbb{Z}$."
+        },
+        "s3": {
+          "prompt": "Quale controimmagine ha come immagine un arbitrario $m \\in \\mathbb{Z}$?",
+          "options": {
+            "o1": {
+              "text": "$(x, y) = (-m, m) \\in \\mathbb{Z}^2$, poiché $2(-m) + 3m = m$."
+            },
+            "o2": {
+              "text": "$(x, y) = (m/2, 0)$, poiché $2(m/2) + 3 \\cdot 0 = m$.",
+              "feedback": "Per $m$ dispari, $m/2$ non appartiene a $\\mathbb{Z}$!"
+            }
+          },
+          "canonicalProofLine": "Per ogni $m \\in \\mathbb{Z}$, $(-m, m) \\in \\mathbb{Z}^2$ fornisce l'immagine $2(-m) + 3m = m$; quindi $(2\\;3)$ è suriettiva."
+        }
+      },
+      "hints": [
+        "Usa $2(-1) + 3(1) = 1$ e moltiplica per $m \\in \\mathbb{Z}$."
+      ],
+      "solution": "Poiché $2(-1) + 3(1) = 1$, $(-m, m) \\in \\mathbb{Z}^2$ soddisfa sempre $2(-m) + 3m = m$, quindi $(2\\;3)$ è suriettiva."
+    },
+    "la_gp_b_2": {
+      "title": "Dimostrazione guidata: $\\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$ ammette un'inversa sinistra $\\mathbb{Z}$-lineare",
+      "prompt": "Sia $A = \\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$. Dimostra passo dopo passo che $A$ ammette un'inversa sinistra $\\mathbb{Z}$-lineare $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ ed è quindi iniettiva.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli i due elementi chiave: criterio dei minori (Prop. B.1) e identità di Bézout.",
+          "canonicalProofLine": "Poiché $\\operatorname{ggT}(2, 3) = 1$, $1$ si può scrivere come combinazione $\\mathbb{Z}$-lineare degli elementi di $A$."
+        },
+        "s2": {
+          "prompt": "Scegli la matrice riga $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ tale che $L \\binom{2}{3} = (1)$.",
+          "template": "Poni $L =$ {{b1}} $\\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+          "tokens": {
+            "t_l": {
+              "label": "$(-1\\;\\;1)$"
+            },
+            "t_bad1": {
+              "label": "$(1\\;\\;-1)$"
+            },
+            "t_bad2": {
+              "label": "$(1/2\\;\\;0)$"
+            }
+          },
+          "canonicalProofLine": "Scegli $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$."
+        },
+        "s3": {
+          "prompt": "Verifica che $L A = (1)$ e spiega perché ne segue immediatamente l'iniettività di $A$.",
+          "checklist": [
+            "Si calcola $L \\binom{2}{3} = (-1)\\cdot 2 + 1 \\cdot 3 = 1$, dunque $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$.",
+            "Da $Ax = Ay$ segue $x = L(Ax) = L(Ay) = y$, quindi $A$ è iniettiva."
+          ],
+          "canonicalProofLine": "Vale $LA = (-1)\\cdot 2 + 1\\cdot 3 = (1)$, dunque $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$; pertanto da $Ax = Ay$ segue immediatamente $x = LAx = LAy = y$, cioè $A$ è iniettiva."
+        }
+      },
+      "hints": [
+        "Scegli $L = (-1\\;\\;1)$ e calcola $L\\binom{2}{3}$."
+      ],
+      "solution": "Per $L = (-1\\;\\;1) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ vale $L\\binom{2}{3} = (1)$, quindi $L$ è un'inversa sinistra $\\mathbb{Z}$-lineare e $A$ è iniettiva."
+    },
+    "la_gp_b_3": {
+      "title": "Dimostrazione guidata: perché un singolo minore invertibile basta per la suriettività $R^n \\to R^m$",
+      "prompt": "Sia $R$ un anello commutativo con unità e $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Mostra che se $A$ possiede una sottomatrice $B$ di dimensioni $m \\times m$ con $\\det(B) \\in R^\\times$, allora $f_A : R^n \\to R^m$ è suriettiva.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli il teorema sulla matrice aggiunta $B^\\#$ che fornisce l'inversa $B^{-1}$ su un anello.",
+          "canonicalProofLine": "Utilizziamo $B B^\\# = \\det(B) E_m$ e l'invertibilità di $\\det(B)$ in $R^\\times$."
+        },
+        "s2": {
+          "prompt": "Per un arbitrario $y \\in R^m$, costruisci una controimmagine $x \\in R^n$ con $Ax = y$.",
+          "template": "Poiché $\\det(B) \\in R^\\times$, si ha $B^{-1} =$ {{b1}} $\\cdot B^\\# \\in \\mathrm{M}_m(R)$. Poni le $m$ coordinate di $x$ corrispondenti a $B$ uguali a $B^{-1} y$ e le restanti $n - m$ coordinate uguali a {{b2}}.",
+          "tokens": {
+            "t1": {
+              "label": "$\\det(B)^{-1}$"
+            },
+            "t2": {
+              "label": "$0$"
+            },
+            "t3": {
+              "label": "$\\det(B)$"
+            },
+            "t4": {
+              "label": "$1$"
+            }
+          },
+          "canonicalProofLine": "Con $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ scegliamo sulle colonne di $B$ il vettore $B^{-1} y$ e altrove $0$."
+        },
+        "s3": {
+          "prompt": "Quale valore fornisce $Ax$ per questo $x \\in R^n$?",
+          "options": {
+            "o1": {
+              "text": "$Ax = B(B^{-1} y) + 0 = y$, quindi $f_A : R^n \\to R^m$ è suriettiva."
+            },
+            "o2": {
+              "text": "$Ax = \\det(B) \\cdot y$, ma $\\det(B)$ non si può semplificare."
+            },
+            "o3": {
+              "text": "$Ax = 0$."
+            }
+          },
+          "canonicalProofLine": "Allora vale $Ax = B(B^{-1} y) = y$ per ogni $y \\in R^m$, quindi $f_A$ è suriettiva."
+        }
+      },
+      "hints": [
+        "Puoi semplicemente escludere le restanti $n - m$ colonne di $A$ ponendo uguali a zero le corrispondenti coordinate di $x$."
+      ],
+      "solution": "Poiché $\\det(B) \\in R^\\times$, esiste $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$. Per ogni $y \\in R^m$ si pone $x$ uguale a $B^{-1} y$ sugli indici corrispondenti a $B$ e uguale a $0$ altrove; allora si ha $Ax = B B^{-1} y = y$."
+    },
+    "la_ex_b_mc1": {
+      "title": "Criterio dei minori su $\\mathbb{Z}$: suriettività di $\\mathbb{Z}^2 \\to \\mathbb{Z}$",
+      "prompt": "Per quale matrice $A \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ l'applicazione $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}$ è suriettiva (sebbene nessun singolo elemento sia un'unità)?",
+      "options": {
+        "a": {
+          "text": "$A = (2 \\quad 3)$, perché l'ideale $(2, 3) = \\mathbb{Z}$ contiene $1$ ($3 - 2 = 1$)."
+        },
+        "b": {
+          "text": "$A = (2 \\quad 4)$, perché $2$ e $4$ sono diversi da zero."
+        },
+        "c": {
+          "text": "$A = (6 \\quad 9)$, perché $9 - 6 = 3$."
+        },
+        "d": {
+          "text": "Per nessuna matrice priva di un elemento uguale a $\\pm 1$."
+        }
+      },
+      "hints": [
+        "I $1$-minori di $(a \\quad b)$ sono $a$ e $b$; quando l'ideale da essi generato contiene $1$?"
+      ],
+      "solution": "Per il criterio dei minori (Bézout), $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ è suriettiva se e solo se $\\operatorname{ggT}(a, b) = 1$, cioè $(a, b) = \\mathbb{Z}$. Per $(2 \\quad 3)$ vale $2(-1) + 3(1) = 1$."
+    },
+    "la_ex_b_mc2": {
+      "title": "Triage d'esame: quando vale il viceversa sugli anelli?",
+      "prompt": "Sia $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Quale condizione è **equivalente** alla suriettività di $f_A : R^n \\to R^m$ secondo il criterio dei minori (Appendice B)?",
+      "options": {
+        "a": {
+          "text": "Gli $m$-minori di $A$ generano insieme l'intero ideale unità $R$ (cioè esiste una $R$-combinazione lineare degli $m$-minori uguale a $1$)."
+        },
+        "b": {
+          "text": "Almeno un $m$-minore è diverso da $0$."
+        },
+        "c": {
+          "text": "Tutti gli $m$-minori appartengono a $R^\\times$."
+        },
+        "d": {
+          "text": "$A$ ha $m$ righe linearmente indipendenti sul campo delle frazioni."
+        }
+      },
+      "hints": [
+        "Pensa a $A = (2 \\quad 3)$ su $\\mathbb{Z}$: nessun singolo minore è in $\\mathbb{Z}^\\times$, ma insieme generano $1$!"
+      ],
+      "solution": "L'Appendice B mostra che $f_A : R^n \\to R^m$ è suriettiva se e solo se gli $m \\times m$-minori di $A$ generano l'ideale unità $R$ ($\\sum c_I \\det(A_I) = 1$)."
+    }
+  }
+}

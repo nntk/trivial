@@ -1,0 +1,106 @@
+{
+  "auxiliaryCards": {
+    "la_b1_aux": {
+      "text": {
+        "title": "Decomposizione mediante proiezione $v = (v - p(v)) + p(v)$",
+        "shortDesc": "Ogni vettore si decompone in una componente nel nucleo e una nell'immagine con intersezione banale.",
+        "intuition": "Poiché $p(v - p(v)) = p(v) - p^2(v) = 0$, il resto appartiene al nucleo, e per $w = p(u) \\in \\ker(p)$ si ha $w = p(w) = 0$."
+      }
+    },
+    "la_b2_aux": {
+      "text": {
+        "title": "Collasso del segno $\\det(A) = 0$",
+        "shortDesc": "Invarianza per trasposizione + $n$ dispari + $\\operatorname{char}(K) \\ne 2$ impongono $\\det(A) = 0$.",
+        "intuition": "Lo scalare $-1$ si estrae $n$ volte dal determinante; per $n$ dispari, un $\\det(A) \\ne 0$ contraddice sé stesso."
+      }
+    },
+    "la_b3_aux": {
+      "text": {
+        "title": "Separazione $P_A(T) = T\\cdot\\tilde{q}(T) + c_0$",
+        "shortDesc": "Il termine noto $c_0 = (-1)^n\\det(A) \\ne 0$ isola il fattore $T$.",
+        "intuition": "Appena si applica $P_A(A) = 0$, si può dividere $A \\cdot \\tilde{q}(A) = -c_0 E_n$ direttamente per $-c_0 \\in K^\\times$!"
+      }
+    },
+    "la_b4_aux": {
+      "text": {
+        "title": "Polinomio annullatore $g(T) = (T-1)(T+1)$",
+        "shortDesc": "Polinomio privo di fattori quadrati con radici a due a due distinte $1 \\ne -1$ che annulla $A$.",
+        "intuition": "Ogni divisore di un prodotto privo di quadrati di fattori lineari — in particolare $\\mu_A$ — si decompone anch'esso in fattori lineari semplici!"
+      }
+    }
+  },
+  "bosses": {
+    "la_boss_1": {
+      "title": "Decomposizione tramite proiezione",
+      "problemStatement": "Sia $V$ un $K$-spazio vettoriale di dimensione finita e $p \\in \\operatorname{End}_K(V)$ una proiezione, cioè $p \\circ p = p$. Dimostra che vale $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+      "phase1Hypotheses": {
+        "la_b1_h1": {
+          "text": "$p \\in \\operatorname{End}_K(V)$ su $V$ di dimensione finita"
+        },
+        "la_b1_h2": {
+          "text": "Idempotenza: $p \\circ p = p$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Scrivi $v = (v - p(v)) + p(v)$: poiché $p(v - p(v)) = p(v) - p^2(v) = 0$, il primo termine sta in $\\ker(p)$, il secondo in $\\operatorname{im}(p)$, e per $w = p(u) \\in \\ker(p)$ segue $w = p(w) = 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Sia $w \\in \\ker(p) \\cap \\operatorname{im}(p)$. Allora esiste $u \\in V$ tale che $w = p(u)$, quindi $0 = p(w) = p(p(u)) = p(u) = w$. Pertanto $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. Per ogni $v \\in V$ si ha $v = (v - p(v)) + p(v)$ con $v - p(v) \\in \\ker(p)$ e $p(v) \\in \\operatorname{im}(p)$, dunque $\\ker(p) + \\operatorname{im}(p) = V$.\n3. Coerenza con il **Teorema del rango e formula delle dimensioni (Prop. 2.12, Cor. 2.13)**: $$\\dim(\\ker(p) + \\operatorname{im}(p)) = \\dim(\\ker(p)) + \\dim(\\operatorname{im}(p)) - 0 = \\dim(V),$$ quindi $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      }
+    },
+    "la_boss_2": {
+      "title": "Singolarità di matrici antisimmetriche",
+      "problemStatement": "Sia $K$ un campo con $\\operatorname{char}(K) \\ne 2$, $n \\in \\mathbb{N}$ dispari e $A \\in \\mathrm{M}_n(K)$ antisimmetrica, cioè $A^t = -A$. Mostra che $A \\notin GL_n(K)$ (ovvero $\\ker(A) \\ne 0$).",
+      "phase1Hypotheses": {
+        "la_b2_h1": {
+          "text": "Antisimmetria $A^t = -A$ su $K$ con $\\operatorname{char}(K) \\ne 2$"
+        },
+        "la_b2_h2": {
+          "text": "L'ordine $n$ è dispari: $(-1)^n = -1$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Da $\\det(A^t) = \\det(A)$ e $\\det(cA) = c^n\\det(A)$ (Prop. 3.5) segue $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n\\det(A) = -\\det(A)$, quindi $2\\det(A) = 0$ e, poiché $\\operatorname{char}(K)\\ne 2$, si ha $\\det(A) = 0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Per la **Prop. 3.5 (i) e (viii)** vale $$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A).$$\n2. Poiché $n$ è dispari, segue $\\det(A) = -\\det(A)$, quindi $2\\det(A) = 0$. Dato che $\\operatorname{char}(K) \\ne 2$, si ha $2 \\in K^\\times$ e pertanto $\\det(A) = 0$.\n3. Per il **criterio di invertibilità (Cor. 3.9)** vale $A \\in GL_n(K) \\iff \\det(A) \\ne 0$. Di conseguenza $A \\notin GL_n(K)$, $\\operatorname{rk}(A) < n$ e $\\ker(A) \\ne 0$. $\\square$"
+      }
+    },
+    "la_boss_3": {
+      "title": "Inversa di una matrice come polinomio $q(A)$",
+      "problemStatement": "Sia $A \\in GL_n(K)$ una matrice $n \\times n$ invertibile su un campo $K$ ($n \\ge 1$). Dimostra che esiste un polinomio $q \\in K[T]$ con $\\deg(q) < n$ tale che $A^{-1} = q(A)$.",
+      "phase1Hypotheses": {
+        "la_b3_h1": {
+          "text": "$A \\in GL_n(K) \\implies c_0 = (-1)^n\\det(A) \\in K^{\\times}$"
+        },
+        "la_b3_h2": {
+          "text": "Polinomio caratteristico $P_A(T) = T^n + c_{n-1}T^{n-1} + \\dots + c_1 T + c_0$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "In $K[T]$ separiamo il termine noto non nullo: $P_A(T) = T\\cdot\\tilde{q}(T) + c_0$ con $\\tilde{q}(T) = T^{n-1} + c_{n-1}T^{n-2} + \\dots + c_1$ di grado $n-1$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Scrivi $P_A(T) = T\\cdot\\tilde{q}(T) + c_0 \\in K[T]$ con $\\deg(\\tilde{q}) = n - 1$ e $c_0 = P_A(0) = (-1)^n \\det(A)$.\n2. Poiché $A \\in GL_n(K)$, si ha $\\det(A) \\in K^\\times$, quindi $c_0 \\ne 0$.\n3. Per il **Teorema di Cayley-Hamilton (Teorema 4.6)** vale $0 = P_A(A) = A\\cdot\\tilde{q}(A) + c_0 E_n$. Poni $q(T) := -c_0^{-1}\\tilde{q}(T) \\in K[T]$ ($\\deg(q) = n-1 < n$); allora vale $$A \\cdot q(A) = E_n \\implies A^{-1} = q(A).\\;\\square$$"
+      }
+    },
+    "la_boss_4": {
+      "title": "Diagonalizzabilità delle involuzioni",
+      "problemStatement": "Sia $K$ un campo con $\\operatorname{char}(K) \\ne 2$ e $A \\in \\mathrm{M}_n(K)$ un'involuzione, cioè $A^2 = E_n$. Dimostra che $A$ è diagonalizzabile su $K$.",
+      "phase1Hypotheses": {
+        "la_b4_h1": {
+          "text": "Equazione di involuzione: $A^2 = E_n$ (cioè $A^2 - E_n = 0$)"
+        },
+        "la_b4_h2": {
+          "text": "$\\operatorname{char}(K) \\ne 2 \\implies 1 \\ne -1$ in $K$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Il polinomio $g(T) := T^2 - 1 = (T - 1)(T + 1) \\in K[T]$ soddisfa $g(A) = A^2 - E_n = 0$. Poiché $\\mu_A$ divide ogni polinomio che annulla $A$, vale $\\mu_A \\mid (T-1)(T+1)$ con $1 \\ne -1$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Definisci $g(T) := T^2 - 1 = (T - 1)(T + 1) \\in K[T]$. Vale $g(A) = A^2 - E_n = 0$.\n2. Per la proprietà di divisibilità del polinomio minimo (algoritmo euclideo in $K[T]$) si ha $\\mu_A \\mid (T - 1)(T + 1)$.\n3. Poiché $\\operatorname{char}(K) \\ne 2$, le radici $1$ e $-1$ sono distinte. Pertanto $\\mu_A$ è uguale a $T - 1$, $T + 1$ oppure $(T-1)(T+1)$ — in ogni caso $\\mu_A$ si fattorizza in fattori lineari distinti.\n4. Per la **Prop. 4.7 (criterio del polinomio minimo)** $A$ è diagonalizzabile su $K$. $\\square$"
+      }
+    }
+  }
+}

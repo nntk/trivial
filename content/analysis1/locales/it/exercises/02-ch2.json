@@ -1,0 +1,194 @@
+{
+  "exercises": {
+    "ana_ex_2_1": {
+      "title": "Estremo superiore ed estremo inferiore di un insieme",
+      "prompt": "Si consideri $A = \\left\\{\\frac{n}{n+1} : n \\in \\mathbb{N}\\right\\} \\subset \\mathbb{R}$ (con $0 \\in \\mathbb{N}$). Quali sono $\\inf A$ e $\\sup A$?",
+      "options": {
+        "a": {
+          "text": "$\\inf A = 0 = \\min A$, $\\sup A = 1$ (nessun massimo)."
+        },
+        "b": {
+          "text": "$\\inf A = \\frac{1}{2} = \\min A$, $\\sup A = 1 = \\max A$."
+        },
+        "c": {
+          "text": "$\\inf A = 0$ (nessun minimo), $\\sup A = 1$ (nessun massimo)."
+        },
+        "d": {
+          "text": "$A$ è illimitato superiormente."
+        }
+      },
+      "hints": [
+        "Si noti che $0 \\in \\mathbb{N}$ e si scriva $\\frac{n}{n+1} = 1 - \\frac{1}{n+1}$."
+      ],
+      "solution": "Per $n = 0$ otteniamo $0 \\in A$, e tutti gli elementi sono $\\ge 0$, quindi $\\inf A = \\min A = 0$. Da $\\frac{n}{n+1} = 1 - \\frac{1}{n+1} < 1$ segue che $1$ è un maggiorante, ma $1 \\notin A$. Per la proprietà archimedea, per ogni $\\varepsilon > 0$ esiste $n \\in \\mathbb{N}$ tale che $\\frac{1}{n+1} < \\varepsilon$, cioè $1 - \\varepsilon < \\frac{n}{n+1}$, da cui $\\sup A = 1$."
+    },
+    "ana_ex_2_2": {
+      "title": "Densità di $\\mathbb{Q}$ vs. completezza",
+      "prompt": "Ogni sottoinsieme non vuoto e superiormente limitato $A \\subset \\mathbb{Q}$ possiede un estremo superiore in $\\mathbb{Q}$.",
+      "hints": [
+        "Quale classico insieme di numeri razionali approssima $\\sqrt{2}$ dal basso?"
+      ],
+      "solution": "**Falso.** L'insieme $A = \\{q \\in \\mathbb{Q} : q > 0,\\; q^2 < 2\\}$ è non vuoto ($1 \\in A$) e superiormente limitato (da $2$), ma non possiede un estremo superiore in $\\mathbb{Q}$: per la densità di $\\mathbb{Q}$ in $\\mathbb{R}$, per ogni maggiorante razionale $u > \\sqrt{2}$ esiste un maggiorante razionale più piccolo $u' \\in (\\sqrt{2}, u)$, sicché l'unico candidato sarebbe $\\sup_{\\mathbb{R}} A = \\sqrt{2} \\notin \\mathbb{Q}$. Proprio questo mostra che $\\mathbb{Q}$ non è completo rispetto all'ordine."
+    },
+    "ana_ex_2_3": {
+      "title": "Estremo superiore dell'insieme somma",
+      "prompt": "Siano $A, B \\subset \\mathbb{R}$ non vuoti e superiormente limitati. Si definisca $A + B := \\{a + b : a \\in A,\\; b \\in B\\}$. Si dimostri che $A + B$ è superiormente limitato e che vale $\\sup(A + B) = \\sup A + \\sup B$.",
+      "hints": [
+        "Si dimostrino due disuguaglianze: (1) $\\sup A + \\sup B$ è un maggiorante di $A + B$; (2) per ogni $\\varepsilon > 0$ si trovino $a \\in A$, $b \\in B$ tali che $a > \\sup A - \\varepsilon/2$ e $b > \\sup B - \\varepsilon/2$."
+      ],
+      "solution": "1. Per tutti $a \\in A, b \\in B$ vale $a \\le \\sup A$ e $b \\le \\sup B$, quindi $a + b \\le \\sup A + \\sup B$. Pertanto $A + B$ è superiormente limitato e $\\sup(A + B) \\le \\sup A + \\sup B$.\n2. Sia $\\varepsilon > 0$. Per definizione di estremo superiore esistono $a \\in A$ e $b \\in B$ tali che $a > \\sup A - \\frac{\\varepsilon}{2}$ e $b > \\sup B - \\frac{\\varepsilon}{2}$. Sommando si ottiene $a + b > \\sup A + \\sup B - \\varepsilon$, dunque $\\sup(A + B) \\ge \\sup A + \\sup B - \\varepsilon$. Poiché $\\varepsilon > 0$ era arbitrario, segue $\\sup(A + B) \\ge \\sup A + \\sup B$. $\\square$"
+    },
+    "ana_ex_2_4": {
+      "title": "Disuguaglianza di Bernoulli per induzione",
+      "prompt": "Si dimostri per induzione completa su $n \\in \\mathbb{N}$: per ogni $x \\ge -1$ e ogni $n \\in \\mathbb{N}$ vale $(1 + x)^n \\ge 1 + nx$. Dove esattamente nella dimostrazione è necessaria l'ipotesi $x \\ge -1$?",
+      "hints": [
+        "Nel passo induttivo si moltiplica l'ipotesi induttiva per $(1 + x)$. Perché il verso della disuguaglianza viene preservato?"
+      ],
+      "solution": "**Base dell'induzione ($n = 0$):** $(1 + x)^0 = 1 \\ge 1 + 0 \\cdot x$.\n**Passo induttivo ($n \\to n + 1$):** Poiché $x \\ge -1$, vale $1 + x \\ge 0$ (è esattamente qui che serve l'ipotesi!). Moltiplicando l'ipotesi induttiva per $1 + x \\ge 0$ si ottiene $$(1 + x)^{n+1} = (1 + x)^n (1 + x) \\ge (1 + nx)(1 + x) = 1 + (n + 1)x + nx^2 \\ge 1 + (n + 1)x,$$ poiché $nx^2 \\ge 0$. $\\square$"
+    },
+    "ana_ex_2_5": {
+      "title": "Disuguaglianza triangolare inversa",
+      "prompt": "Per tutti i numeri reali $x, y \\in \\mathbb{R}$ vale sempre $\\bigl||x| - |y|\\bigr| \\le |x - y|$.",
+      "hints": [
+        "Si scriva $x = (x - y) + y$ nonché $y = (y - x) + x$ e si applichi in ciascun caso la disuguaglianza triangolare ordinaria."
+      ],
+      "solution": "**Vero.** Per la disuguaglianza triangolare vale $|x| = |(x - y) + y| \\le |x - y| + |y|$, quindi $|x| - |y| \\le |x - y|$. Scambiando $x$ e $y$, si ottiene analogamente $|y| - |x| \\le |y - x| = |x - y|$, ossia $-(|x| - |y|) \\le |x - y|$. Nel complesso segue $\\bigl||x| - |y|\\bigr| = \\max\\{|x| - |y|, |y| - |x|\\} \\le |x - y|$."
+    },
+    "ana_ex_2_6": {
+      "title": "Conseguenza della proprietà archimedea",
+      "prompt": "Quale delle seguenti affermazioni sui numeri reali segue direttamente dalla proprietà archimedea (con $0 \\in \\mathbb{N}$)?",
+      "options": {
+        "a": {
+          "text": "$\\forall \\varepsilon > 0 \\; \\exists n \\in \\mathbb{N} : \\; \\frac{1}{n + 1} < \\varepsilon$."
+        },
+        "b": {
+          "text": "$\\exists n \\in \\mathbb{N} \\; \\forall \\varepsilon > 0 : \\; \\frac{1}{n + 1} < \\varepsilon$."
+        },
+        "c": {
+          "text": "$\\forall \\varepsilon \\ge 0 \\; \\exists n \\in \\mathbb{N} : \\; \\frac{1}{n + 1} < \\varepsilon$."
+        },
+        "d": {
+          "text": "$\\forall x \\in \\mathbb{R} \\; \\exists n \\in \\mathbb{N} : \\; x < -n$."
+        }
+      },
+      "hints": [
+        "Si presti attenzione all'ordine dei quantificatori: $n$ può dipendere da $\\varepsilon$? E cosa succede per $\\varepsilon = 0$?"
+      ],
+      "solution": "Per la proprietà archimedea $\\mathbb{N}$ è illimitato superiormente, quindi per ogni $\\varepsilon > 0$ esiste $n \\in \\mathbb{N}$ tale che $n > \\frac{1}{\\varepsilon}$. A maggior ragione vale $n + 1 > \\frac{1}{\\varepsilon} > 0$, e passando ai reciproci si ottiene $\\frac{1}{n + 1} < \\varepsilon$ (risposta a). La risposta b scambia i quantificatori (nessun $n$ fissato soddisfa la disuguaglianza per tutti gli $\\varepsilon > 0$), la risposta c fallisce per $\\varepsilon = 0$, e la risposta d fallisce per $x = 1$."
+    },
+    "ana_ex_2_7": {
+      "title": "Estremo inferiore dell'insieme opposto $-A$",
+      "prompt": "Sia $A \\subset \\mathbb{R}$ non vuoto e superiormente limitato, e si definisca $-A := \\{-a : a \\in A\\}$. Si dimostri che $-A$ è inferiormente limitato e che vale $\\inf(-A) = -\\sup A$.",
+      "hints": [
+        "Si dimostri dapprima che $-\\sup A$ è un minorante di $-A$, e si sfrutti poi il fatto che la moltiplicazione per $-1$ trasforma ogni minorante di $-A$ in un maggiorante di $A$."
+      ],
+      "solution": "1. **Minorante:** Poiché $A$ è non vuoto e superiormente limitato, esiste $s := \\sup A \\in \\mathbb{R}$. Per ogni $a \\in A$ vale $a \\le s$, quindi $-s \\le -a$. Pertanto $-s = -\\sup A$ è un minorante di $-A$, e $-A$ è non vuoto e inferiormente limitato; in particolare vale $-\\sup A \\le \\inf(-A)$.\n2. **Massimo dei minoranti:** Sia $m \\in \\mathbb{R}$ un arbitrario minorante di $-A$ (in particolare $m = \\inf(-A)$). Per ogni $a \\in A$ vale $m \\le -a$, quindi $a \\le -m$. Dunque $-m$ è un maggiorante di $A$, da cui segue $\\sup A \\le -m$ e di conseguenza $m \\le -\\sup A$. Per $m = \\inf(-A)$ ciò fornisce $\\inf(-A) \\le -\\sup A$. Combinando le due disuguaglianze segue $\\inf(-A) = -\\sup A$. $\\square$"
+    },
+    "ana_ex_2_8": {
+      "title": "Disuguaglianza quadratica e Cauchy-Schwarz in 2D",
+      "prompt": "Dimostra in due passi consecutivi per tutti i numeri reali:\n1. Per ogni $a, b \\in \\mathbb{R}$ vale $2ab \\le a^2 + b^2$.\n2. Deduci da ciò la disuguaglianza di Cauchy-Schwarz bidimensionale: per ogni $a_1, a_2, b_1, b_2 \\in \\mathbb{R}$ vale $$(a_1 b_1 + a_2 b_2)^2 \\le (a_1^2 + a_2^2)(b_1^2 + b_2^2).$$",
+      "hints": [
+        "Per il passo 1, sfrutta il fatto che nel campo ordinato $\\mathbb{R}$ ogni quadrato è non negativo: $(a - b)^2 \\ge 0$.",
+        "Per il passo 2, sviluppa entrambi i membri della disuguaglianza di Cauchy-Schwarz e applica il passo 1 ai termini misti $a = a_1 b_2$ e $b = a_2 b_1$."
+      ],
+      "solution": "1. **Disuguaglianza fondamentale $2ab \\le a^2 + b^2$:** In ogni campo ordinato il quadrato di un numero reale è non negativo, quindi vale $$0 \\le (a - b)^2 = a^2 - 2ab + b^2.$$ Sommando $2ab$ a entrambi i membri si ottiene immediatamente $2ab \\le a^2 + b^2$.\n2. **Disuguaglianza di Cauchy-Schwarz in 2D:** Sviluppando la differenza dei due membri si ottiene l'identità di Lagrange $$(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2 = a_1^2 b_2^2 + a_2^2 b_1^2 - 2 a_1 b_1 a_2 b_2 = (a_1 b_2)^2 + (a_2 b_1)^2 - 2(a_1 b_2)(a_2 b_1).$$ Applicando il passo 1 a $a := a_1 b_2$ e $b := a_2 b_1$, segue $2(a_1 b_2)(a_2 b_1) \\le (a_1 b_2)^2 + (a_2 b_1)^2$, quindi la differenza è $\\ge 0$ (è uguale a $(a_1 b_2 - a_2 b_1)^2 \\ge 0$). Pertanto vale $(a_1 b_1 + a_2 b_2)^2 \\le (a_1^2 + a_2^2)(b_1^2 + b_2^2)$. $\\square$"
+    },
+    "ana_ex_2_9": {
+      "title": "Legge affine dell'estremo superiore",
+      "prompt": "Sia $A \\subset \\mathbb{R}$ non vuoto e superiormente limitato, e siano $c > 0$ e $d \\in \\mathbb{R}$. Definisci l'insieme trasformato affinemente $$c \\cdot A + d := \\{c a + d : a \\in A\\}.$$ Dimostra che $c \\cdot A + d$ è superiormente limitato e che vale $\\sup(c \\cdot A + d) = c \\cdot \\sup A + d$.",
+      "hints": [
+        "Mostra dapprima, usando $c > 0$, che $c \\cdot \\sup A + d$ è un maggiorante di $c \\cdot A + d$. Ciò fornisce la limitatezza superiore nonché $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$.",
+        "Per la disuguaglianza inversa sfrutta il fatto che, per ogni maggiorante $M$ di $c \\cdot A + d$ (in particolare $M = \\sup(c \\cdot A + d)$), il numero $(M - d)/c$ è un maggiorante di $A$ — in alternativa usa la caratterizzazione con $\\varepsilon$ applicata a $\\varepsilon / c$."
+      ],
+      "solution": "1. **Maggiorante e disuguaglianza $\\le$:** Poiché $A$ è non vuoto e superiormente limitato, esiste $s := \\sup A \\in \\mathbb{R}$ (principio dell'estremo superiore). Per ogni $a \\in A$ vale $a \\le s$. Poiché $c > 0$ segue $ca \\le cs$ e, sommando $d$, infine $ca + d \\le cs + d$. Pertanto $cs + d$ è un maggiorante dell'insieme non vuoto $c \\cdot A + d$; questo è quindi superiormente limitato e vale $$\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d.$$\n2. **Minimo dei maggioranti e disuguaglianza $\\ge$:** Poni $M := \\sup(c \\cdot A + d)$. Per ogni $a \\in A$ vale $ca + d \\le M$, quindi $ca \\le M - d$ e, poiché $c > 0$, dividendo per $c$ anche $a \\le \\frac{M - d}{c}$. Pertanto $\\frac{M - d}{c}$ è un maggiorante di $A$, da cui segue $\\sup A \\le \\frac{M - d}{c}$. Moltiplicando per $c > 0$ e sommando $d$ si ottiene $$c \\cdot \\sup A + d \\le M = \\sup(c \\cdot A + d).$$\n3. **Conclusione:** Le due disuguaglianze insieme danno $\\sup(c \\cdot A + d) = c \\cdot \\sup A + d$. $\\square$"
+    },
+    "ana_gp_2_1": {
+      "title": "Dimostrazione guidata: corollario archimedeo $\\frac{1}{n+1} < \\varepsilon$",
+      "prompt": "Dimostra mediante il principio di Archimede: per ogni $\\varepsilon > 0$ esiste un $n \\in \\mathbb{N}$ tale che $\\frac{1}{n+1} < \\varepsilon$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli il blocco che fornisce per ogni numero reale un $n \\in \\mathbb{N}$ più grande.",
+          "canonicalProofLine": "Usa il principio di Archimede: $\\forall x \\in \\mathbb{R}\\;\\exists n \\in \\mathbb{N}: n > x$."
+        },
+        "s2": {
+          "prompt": "Inserisci il numero reale $x$ appropriato nel principio di Archimede (inserimento libero, es. 1/eps).",
+          "template": "Sia $\\varepsilon > 0$. Applica il principio di Archimede a $x =$ {{b1}} per ottenere $n \\in \\mathbb{N}$ tale che $n + 1 > x$.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Vogliamo ottenere $n + 1 > \\frac{1}{\\varepsilon}$, in modo che passando ai reciproci risulti $\\frac{1}{n+1} < \\varepsilon$."
+            }
+          },
+          "canonicalProofLine": "Applica il principio di Archimede a $x = \\frac{1}{\\varepsilon} > 0$: esiste $n \\in \\mathbb{N}$ tale che $n + 1 > n > \\frac{1}{\\varepsilon}$."
+        },
+        "s3": {
+          "prompt": "Quale passaggio conclude rigorosamente la disuguaglianza?",
+          "options": {
+            "o1": {
+              "text": "Poiché $\\varepsilon > 0$ e $n + 1 > 0$, la divisione per $(n+1)/\\varepsilon$ inverte il verso: $\\frac{1}{n+1} < \\varepsilon$."
+            },
+            "o2": {
+              "text": "Moltiplica entrambi i membri per $n + 1$ per ottenere $1 > \\varepsilon(n+1)$.",
+              "feedback": "Questo inverte la disuguaglianza nella direzione sbagliata! Da $n + 1 > 1/\\varepsilon$ segue $(n+1)\\varepsilon > 1$."
+            }
+          },
+          "canonicalProofLine": "Poiché $\\varepsilon > 0$ e $n + 1 > 0$, la moltiplicazione per $\\frac{\\varepsilon}{n+1}$ fornisce esattamente $\\frac{1}{n+1} < \\varepsilon$."
+        }
+      },
+      "hints": [
+        "Scegli $x = 1/\\varepsilon$ nel principio di Archimede."
+      ],
+      "solution": "Per $x = 1/\\varepsilon$ il principio di Archimede fornisce $n \\in \\mathbb{N}$ tale che $n + 1 > 1/\\varepsilon$, quindi $\\frac{1}{n+1} < \\varepsilon$."
+    },
+    "ana_gp_2_2": {
+      "title": "Dimostrazione guidata: $\\sup(A + B) = \\sup A + \\sup B$",
+      "prompt": "Siano $A, B \\subset \\mathbb{R}$ non vuoti e superiormente limitati. Dimostra $\\sup(A + B) = \\sup A + \\sup B$ tramite due disuguaglianze.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli i due blocchi per l'esistenza e la caratterizzazione con $\\varepsilon$ dell'estremo superiore.",
+          "canonicalProofLine": "Usa il principio dell'estremo superiore e la caratterizzazione con $\\varepsilon$ dell'estremo superiore."
+        },
+        "s2": {
+          "prompt": "Dimostra dapprima la maggiorazione $\\sup(A + B) \\le \\sup A + \\sup B$.",
+          "template": "Per ogni $a \\in A, b \\in B$ vale $a \\le \\sup A$ e $b \\le \\sup B$, quindi $a + b \\le$ {{b1}}. Pertanto questo è un maggiorante di $A + B$, cioè $\\sup(A + B) \\le$ {{b2}}.",
+          "tokens": {
+            "t_sum": {
+              "label": "$\\sup A + \\sup B$"
+            },
+            "t_max": {
+              "label": "$\\max(\\sup A, \\sup B)$"
+            },
+            "t_prod": {
+              "label": "$\\sup A \\cdot \\sup B$"
+            }
+          },
+          "canonicalProofLine": "($\\le$) Per ogni $a \\in A, b \\in B$ vale $a + b \\le \\sup A + \\sup B$, quindi $\\sup A + \\sup B$ è un maggiorante di $A + B$, ossia $\\sup(A+B) \\le \\sup A + \\sup B$."
+        },
+        "s3": {
+          "prompt": "Applica ora la caratterizzazione con $\\varepsilon$ per $\\sup A$ e $\\sup B$ con $\\varepsilon/2$, per costruire $a + b > \\sup A + \\sup B - \\varepsilon$.",
+          "checklist": [
+            "Scegli $a \\in A$ con $a > \\sup A - \\varepsilon/2$ e $b \\in B$ con $b > \\sup B - \\varepsilon/2$.",
+            "Sommi entrambe le disuguaglianze ottenendo $\\sup(A + B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+          ],
+          "canonicalProofLine": "($\\ge$) Sia $\\varepsilon > 0$. Scegli $a \\in A$ con $a > \\sup A - \\frac{\\varepsilon}{2}$ e $b \\in B$ con $b > \\sup B - \\frac{\\varepsilon}{2}$. Allora vale $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+        },
+        "s4": {
+          "prompt": "Perché da $\\sup(A+B) > \\sup A + \\sup B - \\varepsilon$ per ogni $\\varepsilon > 0$ segue l'uguaglianza?",
+          "options": {
+            "o1": {
+              "text": "Poiché $\\varepsilon > 0$ era arbitrario, segue $\\sup(A+B) \\ge \\sup A + \\sup B$; insieme a ($\\le$) si ottiene l'uguaglianza."
+            },
+            "o2": {
+              "text": "Si sostituisce semplicemente $\\varepsilon = 0$.",
+              "feedback": "La caratterizzazione con $\\varepsilon$ vale solo per $\\varepsilon > 0$ strettamente positivo (l'estremo superiore non è necessariamente un massimo!)."
+            }
+          },
+          "canonicalProofLine": "Poiché $\\varepsilon > 0$ era arbitrario, vale $\\sup(A+B) \\ge \\sup A + \\sup B$, quindi $\\sup(A+B) = \\sup A + \\sup B$."
+        }
+      },
+      "hints": [
+        "Suddividi $\\varepsilon$ simmetricamente in $\\varepsilon/2 + \\varepsilon/2$."
+      ],
+      "solution": "Maggiorante: $a + b \\le \\sup A + \\sup B$. Disuguaglianza opposta: scegli $a > \\sup A - \\varepsilon/2$, $b > \\sup B - \\varepsilon/2$, somma e fai tendere $\\varepsilon \\to 0^+$."
+    }
+  }
+}

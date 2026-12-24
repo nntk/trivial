@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Compass } from 'lucide-react';
 import type {
@@ -13,7 +13,7 @@ import type {
   SynthesisRecipe
 } from './types';
 import { UI_TEXT } from './i18n';
-import { COURSES } from './data/courses';
+import { ensureCurriculumLocaleLoaded, getLoadedCourses } from './data/courses';
 import { getCardText, getLocalizedText } from './utils/helpers';
 import { getCourseIndex } from './utils/courseIndex';
 import {
@@ -67,30 +67,57 @@ import {
 import { burstChapterClear, burstDiscovery, burstMasteryUp } from './utils/celebrate';
 import { TopNavBar } from './components/TopNavBar';
 import { AtelierView, type SynthesisBanner } from './components/AtelierView';
-import { BossRoster } from './components/BossRoster';
-import { BossArena } from './components/BossArena';
-import { ExerciseLab, type ExerciseAttemptPayload } from './components/ExerciseLab';
-import { MasteryDashboard } from './components/MasteryDashboard';
-import { TheoremGraph } from './components/TheoremGraph';
+import type { ExerciseAttemptPayload } from './components/ExerciseLab';
 import { DiscoveryDrawer } from './components/DiscoveryDrawer';
-import { AiTutorDrawer } from './components/AiTutorDrawer';
-import { OnboardingGuideModal } from './components/OnboardingGuideModal';
-import { UiTourOverlay } from './components/UiTourOverlay';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ModalShell } from './components/shared/ModalShell';
 
+const BossRoster = lazy(() =>
+  import('./components/BossRoster').then((m) => ({ default: m.BossRoster }))
+);
+const BossArena = lazy(() =>
+  import('./components/BossArena').then((m) => ({ default: m.BossArena }))
+);
+const ExerciseLab = lazy(() =>
+  import('./components/ExerciseLab').then((m) => ({ default: m.ExerciseLab }))
+);
+const MasteryDashboard = lazy(() =>
+  import('./components/MasteryDashboard').then((m) => ({ default: m.MasteryDashboard }))
+);
+const TheoremGraph = lazy(() =>
+  import('./components/TheoremGraph').then((m) => ({ default: m.TheoremGraph }))
+);
+const AiTutorDrawer = lazy(() =>
+  import('./components/AiTutorDrawer').then((m) => ({ default: m.AiTutorDrawer }))
+);
+const OnboardingGuideModal = lazy(() =>
+  import('./components/OnboardingGuideModal').then((m) => ({ default: m.OnboardingGuideModal }))
+);
+const UiTourOverlay = lazy(() =>
+  import('./components/UiTourOverlay').then((m) => ({ default: m.UiTourOverlay }))
+);
+
+function ViewLoadingFallback() {
+  return (
+    <div className="flex-1 flex items-center justify-center py-16 text-xs text-ink-muted">
+      <div className="w-5 h-5 rounded-full border-2 border-line border-t-brand animate-spin" />
+    </div>
+  );
+}
+
 export function App() {
+  const [courses, setCourses] = useState(() => getLoadedCourses());
   const [activeCourseId, setActiveCourseId] = useState<string>(() => {
     try {
       const saved = localStorage.getItem('trivial_active_course');
-      if (saved && COURSES.some((c) => c.courseId === saved)) return saved;
+      if (saved && courses.some((c) => c.courseId === saved)) return saved;
     } catch (_e) {}
-    return COURSES[0].courseId;
+    return courses[0].courseId;
   });
 
   const course = useMemo(
-    () => COURSES.find((c) => c.courseId === activeCourseId) || COURSES[0],
-    [activeCourseId]
+    () => courses.find((c) => c.courseId === activeCourseId) || courses[0],
+    [courses, activeCourseId]
   );
 
   const courseIndex = useMemo(() => getCourseIndex(course), [course]);
@@ -112,12 +139,25 @@ export function App() {
     recordCardRecall,
     recordCounterexampleSolved,
     importProgress
-  } = useCourseProgress(COURSES, activeCourseId, course);
+  } = useCourseProgress(courses, activeCourseId, course);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = locale;
     }
+    let cancelled = false;
+    void ensureCurriculumLocaleLoaded(locale)
+      .then((nextCourses) => {
+        if (!cancelled) {
+          setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
+        }
+      })
+      .catch(() => {
+        // Keep canonical DE text rendered if offline overlay chunk fails to load
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [locale]);
 
   // Non-blocking PWA Service Worker update notification (avoids wiping active exams/proofs)
@@ -356,7 +396,7 @@ export function App() {
   // Keep PWA home-screen App Badge and IndexedDB SRS schedule synced (debounced) for background checks
   useEffect(() => {
     const { dueNow, upcomingTimestamps } = collectUpcomingReviewTimestamps(
-      COURSES,
+      courses,
       progressByCourse
     );
     updateAppBadge(dueNow);
@@ -752,7 +792,7 @@ export function App() {
   );
 
   const handleExportProgress = async () => {
-    const json = exportAllProgressJson(COURSES, progressByCourse, locale);
+    const json = exportAllProgressJson(courses, progressByCourse, locale);
     const filename = `trivial-progress-${getTodayKey()}.json`;
     const outcome = await shareOrDownloadJson(filename, json, t.backupSectionTitle);
     setShowSettingsMenu(false);
@@ -773,7 +813,7 @@ export function App() {
       setShowSettingsMenu(false);
     };
     reader.onload = () => {
-      const parsed = parseImportedProgressJson(String(reader.result || ''), COURSES);
+      const parsed = parseImportedProgressJson(String(reader.result || ''), courses);
       if (parsed) {
         importProgress(parsed.progressByCourse, parsed.locale);
         pushXpToast(t.importDoneToast);
@@ -890,7 +930,7 @@ export function App() {
       }`}
     >
       <TopNavBar
-        courses={COURSES}
+        courses={courses}
         course={course}
         view={view}
         locale={locale}
@@ -989,36 +1029,38 @@ export function App() {
                 {unlockedCollectible}/{totalCollectible} {t.unlocked}
               </div>
             </div>
-            <TheoremGraph
-              course={course}
-              cardMap={cardMap}
-              unlockedSet={unlockedSet}
-              solvedSet={solvedExerciseSet}
-              masteryMap={activeProgress.exerciseMastery}
-              sandboxMode={sandboxMode}
-              highestUnlockedStageIndex={highestUnlockedStageIndex}
-              locale={locale}
-              t={t}
-              onInspectCard={(cardId) =>
-                setDrawerState({
-                  cardId,
-                  recipe: recipeByOutput[cardId] || null,
-                  isNew: false
-                })
-              }
-              onPracticeStage={(stageId) => {
-                setView('exercises');
-                setExerciseNavSignal({
-                  subMode: 'practice',
-                  stageId,
-                  onlyDue: false,
-                  nonce: Date.now()
-                });
-              }}
-              onLoadIntoAtelier={handleLoadFromConstellation}
-              recentlyUnlockedId={recentlyUnlockedIds[0] || null}
-              heightClass="h-[calc(100dvh-185px)] min-h-[500px]"
-            />
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <TheoremGraph
+                course={course}
+                cardMap={cardMap}
+                unlockedSet={unlockedSet}
+                solvedSet={solvedExerciseSet}
+                masteryMap={activeProgress.exerciseMastery}
+                sandboxMode={sandboxMode}
+                highestUnlockedStageIndex={highestUnlockedStageIndex}
+                locale={locale}
+                t={t}
+                onInspectCard={(cardId) =>
+                  setDrawerState({
+                    cardId,
+                    recipe: recipeByOutput[cardId] || null,
+                    isNew: false
+                  })
+                }
+                onPracticeStage={(stageId) => {
+                  setView('exercises');
+                  setExerciseNavSignal({
+                    subMode: 'practice',
+                    stageId,
+                    onlyDue: false,
+                    nonce: Date.now()
+                  });
+                }}
+                onLoadIntoAtelier={handleLoadFromConstellation}
+                recentlyUnlockedId={recentlyUnlockedIds[0] || null}
+                heightClass="h-[calc(100dvh-185px)] min-h-[500px]"
+              />
+            </Suspense>
           </main>
         </ErrorBoundary>
       )}
@@ -1026,86 +1068,92 @@ export function App() {
       {view === 'bosses' && activeBoss && (
         <ErrorBoundary label={t.bossesTab} resetKey={`${course.courseId}:boss:${activeBoss.id}`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1 overflow-y-auto">
-            <BossArena
-              boss={activeBoss}
-              course={course}
-              cardMap={cardMap}
-              unlockedIds={unlockedSet}
-              isAlreadyDefeated={defeatedSet.has(activeBoss.id)}
-              locale={locale}
-              t={t}
-              onVictory={handleBossVictory}
-              onBack={() => setActiveBossId(null)}
-              onAskAiBoss={(prompt) => {
-                setAiActiveExercise(null);
-                if (prompt) setAiPendingPrompt(prompt);
-                setAiDrawerOpen(true);
-              }}
-            />
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <BossArena
+                boss={activeBoss}
+                course={course}
+                cardMap={cardMap}
+                unlockedIds={unlockedSet}
+                isAlreadyDefeated={defeatedSet.has(activeBoss.id)}
+                locale={locale}
+                t={t}
+                onVictory={handleBossVictory}
+                onBack={() => setActiveBossId(null)}
+                onAskAiBoss={(prompt) => {
+                  setAiActiveExercise(null);
+                  if (prompt) setAiPendingPrompt(prompt);
+                  setAiDrawerOpen(true);
+                }}
+              />
+            </Suspense>
           </main>
         </ErrorBoundary>
       )}
 
       {view === 'bosses' && !activeBoss && (
         <ErrorBoundary label={t.bossesTab} resetKey={`${course.courseId}:bosses`} retryLabel={t.aiRetryBtn}>
-          <BossRoster
-            course={course}
-            cardMap={cardMap}
-            unlockedSet={unlockedSet}
-            defeatedSet={defeatedSet}
-            locale={locale}
-            t={t}
-            onSelectBoss={setActiveBossId}
-          />
+          <Suspense fallback={<ViewLoadingFallback />}>
+            <BossRoster
+              course={course}
+              cardMap={cardMap}
+              unlockedSet={unlockedSet}
+              defeatedSet={defeatedSet}
+              locale={locale}
+              t={t}
+              onSelectBoss={setActiveBossId}
+            />
+          </Suspense>
         </ErrorBoundary>
       )}
 
       {view === 'exercises' && (
         <ErrorBoundary label={t.exercisesTab} resetKey={`${course.courseId}:exercises`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1">
-            <ExerciseLab
-              course={course}
-              cardMap={cardMap}
-              unlockedSet={unlockedSet}
-              solvedExerciseIds={solvedExerciseSet}
-              solvedCounterexampleKeys={solvedCounterexampleSet}
-              masteryMap={activeProgress.exerciseMastery}
-              cardRecall={activeProgress.cardRecall || {}}
-              sandboxMode={sandboxMode}
-              locale={locale}
-              t={t}
-              aiConfig={aiConfig}
-              aiContext={aiContext}
-              navSignal={exerciseNavSignal}
-              onRecordAttempt={handleRecordExerciseAttempt}
-              onRecordExamBatch={handleRecordExamBatch}
-              onUpdateLatestExamHistory={handleUpdateLatestExamHistory}
-              onRecordCardRecall={handleRecordCardRecall}
-              onSolveCounterexample={handleSolveCounterexample}
-              onInspectCard={(cardId) =>
-                setDrawerState({
-                  cardId,
-                  recipe: recipeByOutput[cardId] || null,
-                  isNew: false
-                })
-              }
-              onAskAiExercise={(exercise, prompt, handoff) => {
-                setAiActiveCard(null);
-                setAiActiveExercise(exercise);
-                if (handoff) {
-                  setAiPendingHandoff({ ...handoff, exercise, prompt, nonce: Date.now() });
-                } else if (prompt) {
-                  setAiPendingPrompt(prompt);
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <ExerciseLab
+                course={course}
+                cardMap={cardMap}
+                unlockedSet={unlockedSet}
+                solvedExerciseIds={solvedExerciseSet}
+                solvedCounterexampleKeys={solvedCounterexampleSet}
+                masteryMap={activeProgress.exerciseMastery}
+                cardRecall={activeProgress.cardRecall || {}}
+                sandboxMode={sandboxMode}
+                locale={locale}
+                t={t}
+                aiConfig={aiConfig}
+                aiContext={aiContext}
+                navSignal={exerciseNavSignal}
+                onRecordAttempt={handleRecordExerciseAttempt}
+                onRecordExamBatch={handleRecordExamBatch}
+                onUpdateLatestExamHistory={handleUpdateLatestExamHistory}
+                onRecordCardRecall={handleRecordCardRecall}
+                onSolveCounterexample={handleSolveCounterexample}
+                onInspectCard={(cardId) =>
+                  setDrawerState({
+                    cardId,
+                    recipe: recipeByOutput[cardId] || null,
+                    isNew: false
+                  })
                 }
-                setAiDrawerOpen(true);
-              }}
-              onAskAiCard={(card, prompt) => {
-                setAiActiveExercise(null);
-                setAiActiveCard(card);
-                if (prompt) setAiPendingPrompt(prompt);
-                setAiDrawerOpen(true);
-              }}
-            />
+                onAskAiExercise={(exercise, prompt, handoff) => {
+                  setAiActiveCard(null);
+                  setAiActiveExercise(exercise);
+                  if (handoff) {
+                    setAiPendingHandoff({ ...handoff, exercise, prompt, nonce: Date.now() });
+                  } else if (prompt) {
+                    setAiPendingPrompt(prompt);
+                  }
+                  setAiDrawerOpen(true);
+                }}
+                onAskAiCard={(card, prompt) => {
+                  setAiActiveExercise(null);
+                  setAiActiveCard(card);
+                  if (prompt) setAiPendingPrompt(prompt);
+                  setAiDrawerOpen(true);
+                }}
+              />
+            </Suspense>
           </main>
         </ErrorBoundary>
       )}
@@ -1113,53 +1161,55 @@ export function App() {
       {view === 'progress' && (
         <ErrorBoundary label={t.progressTab} resetKey={`${course.courseId}:progress`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1 overflow-y-auto">
-            <MasteryDashboard
-              course={course}
-              cardMap={cardMap}
-              progress={activeProgress}
-              locale={locale}
-              t={t}
-              onStartReviewQueue={() => {
-                setView('exercises');
-                setExerciseNavSignal({
-                  subMode: 'practice',
-                  stageId: 'ALL',
-                  onlyDue: true,
-                  nonce: Date.now()
-                });
-              }}
-              onStartMasteryChallenge={() => {
-                setView('exercises');
-                setExerciseNavSignal({ subMode: 'mastery', nonce: Date.now() });
-              }}
-              onPracticeStage={(stageId) => {
-                setView('exercises');
-                setExerciseNavSignal({
-                  subMode: 'practice',
-                  stageId,
-                  onlyDue: false,
-                  nonce: Date.now()
-                });
-              }}
-              onGoToAtelier={() => setView('atelier')}
-              onOpenConstellation={() => setView('constellation')}
-              onFightBoss={(bossId) => {
-                setView('bosses');
-                setActiveBossId(bossId);
-              }}
-              onInspectCard={(cardId) =>
-                setDrawerState({
-                  cardId,
-                  recipe: recipeByOutput[cardId] || null,
-                  isNew: false
-                })
-              }
-              onOpenAiTutor={(prompt) => {
-                setAiActiveExercise(null);
-                if (prompt) setAiPendingPrompt(prompt);
-                setAiDrawerOpen(true);
-              }}
-            />
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <MasteryDashboard
+                course={course}
+                cardMap={cardMap}
+                progress={activeProgress}
+                locale={locale}
+                t={t}
+                onStartReviewQueue={() => {
+                  setView('exercises');
+                  setExerciseNavSignal({
+                    subMode: 'practice',
+                    stageId: 'ALL',
+                    onlyDue: true,
+                    nonce: Date.now()
+                  });
+                }}
+                onStartMasteryChallenge={() => {
+                  setView('exercises');
+                  setExerciseNavSignal({ subMode: 'mastery', nonce: Date.now() });
+                }}
+                onPracticeStage={(stageId) => {
+                  setView('exercises');
+                  setExerciseNavSignal({
+                    subMode: 'practice',
+                    stageId,
+                    onlyDue: false,
+                    nonce: Date.now()
+                  });
+                }}
+                onGoToAtelier={() => setView('atelier')}
+                onOpenConstellation={() => setView('constellation')}
+                onFightBoss={(bossId) => {
+                  setView('bosses');
+                  setActiveBossId(bossId);
+                }}
+                onInspectCard={(cardId) =>
+                  setDrawerState({
+                    cardId,
+                    recipe: recipeByOutput[cardId] || null,
+                    isNew: false
+                  })
+                }
+                onOpenAiTutor={(prompt) => {
+                  setAiActiveExercise(null);
+                  if (prompt) setAiPendingPrompt(prompt);
+                  setAiDrawerOpen(true);
+                }}
+              />
+            </Suspense>
           </main>
         </ErrorBoundary>
       )}
@@ -1181,25 +1231,29 @@ export function App() {
         }}
       />
 
-      <AiTutorDrawer
-        isOpen={aiDrawerOpen}
-        config={aiConfig}
-        context={aiContext}
-        pendingPrompt={aiPendingPrompt}
-        pendingHandoff={aiPendingHandoff}
-        t={t}
-        onClose={() => setAiDrawerOpen(false)}
-        onUpdateConfig={handleUpdateAiConfig}
-        onConsumePendingPrompt={() => setAiPendingPrompt(null)}
-        onConsumePendingHandoff={() => setAiPendingHandoff(null)}
-        onInspectCard={(cardId) =>
-          setDrawerState({
-            cardId,
-            recipe: recipeByOutput[cardId] || null,
-            isNew: false
-          })
-        }
-      />
+      {aiDrawerOpen && (
+        <Suspense fallback={null}>
+          <AiTutorDrawer
+            isOpen={aiDrawerOpen}
+            config={aiConfig}
+            context={aiContext}
+            pendingPrompt={aiPendingPrompt}
+            pendingHandoff={aiPendingHandoff}
+            t={t}
+            onClose={() => setAiDrawerOpen(false)}
+            onUpdateConfig={handleUpdateAiConfig}
+            onConsumePendingPrompt={() => setAiPendingPrompt(null)}
+            onConsumePendingHandoff={() => setAiPendingHandoff(null)}
+            onInspectCard={(cardId) =>
+              setDrawerState({
+                cardId,
+                recipe: recipeByOutput[cardId] || null,
+                isNew: false
+              })
+            }
+          />
+        </Suspense>
+      )}
 
       {/* Stacked Floating XP & Mastery Toasts */}
       <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-50 flex flex-col items-end gap-2 pointer-events-none">
@@ -1225,36 +1279,44 @@ export function App() {
         </AnimatePresence>
       </div>
 
-      <OnboardingGuideModal
-        isOpen={showGuideModal}
-        t={t}
-        onClose={() => {
-          setShowGuideModal(false);
-          markGuideSeen();
-        }}
-        onStartTour={() => {
-          setShowGuideModal(false);
-          setTourActive(true);
-        }}
-        onNavigateView={(nextView) => {
-          setView(nextView);
-          if (nextView !== 'bosses') setActiveBossId(null);
-        }}
-      />
+      {showGuideModal && (
+        <Suspense fallback={null}>
+          <OnboardingGuideModal
+            isOpen={showGuideModal}
+            t={t}
+            onClose={() => {
+              setShowGuideModal(false);
+              markGuideSeen();
+            }}
+            onStartTour={() => {
+              setShowGuideModal(false);
+              setTourActive(true);
+            }}
+            onNavigateView={(nextView) => {
+              setView(nextView);
+              if (nextView !== 'bosses') setActiveBossId(null);
+            }}
+          />
+        </Suspense>
+      )}
 
-      <UiTourOverlay
-        isActive={tourActive}
-        view={view}
-        t={t}
-        onSelectView={(nextView) => {
-          setView(nextView);
-          if (nextView !== 'bosses') setActiveBossId(null);
-        }}
-        onFinish={() => {
-          setTourActive(false);
-          markGuideSeen();
-        }}
-      />
+      {tourActive && (
+        <Suspense fallback={null}>
+          <UiTourOverlay
+            isActive={tourActive}
+            view={view}
+            t={t}
+            onSelectView={(nextView) => {
+              setView(nextView);
+              if (nextView !== 'bosses') setActiveBossId(null);
+            }}
+            onFinish={() => {
+              setTourActive(false);
+              markGuideSeen();
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Non-blocking PWA Update Banner */}
       {swUpdateReg && (

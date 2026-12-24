@@ -1,0 +1,237 @@
+{
+  "shortTitle": "Ch. 2b · Basis & Rank",
+  "label": "Ch. 2b: Basis, Dimension, Rank & Modules",
+  "cards": {
+    "la_def_basis": {
+      "text": {
+        "title": "Linear Independence & Basis",
+        "shortDesc": "Linearly independent spanning family $(v_i)_{i\\in I}$ of a $K$-vector space $V$.",
+        "intuition": "Linear independence means zero redundancy; spanning means zero blind spots. Together they form a basis of $V$."
+      },
+      "operational": {
+        "proofOpener": "Linear independence: \"Suppose $\\sum_{i=1}^n \\lambda_i v_i = 0$ with $\\lambda_i \\in K$. We prove $\\lambda_1 = \\dots = \\lambda_n = 0$.\" — Basis: also show every $v \\in V$ is a linear combination.",
+        "negationNote": "Prove linear dependence by exhibiting one concrete NON-TRIVIAL combination equaling $0$ (at least one $\\lambda_i \\neq 0$).",
+        "boundaryExample": "The empty set $\\emptyset$ is linearly independent and is the unique basis of the zero space $\\{0\\}$ (so $\\dim\\{0\\} = 0$).",
+        "boundaryNonExample": "Any family containing the zero vector $0$ is immediately linearly dependent: $1 \\cdot 0 = 0$ with $\\lambda_1 = 1 \\neq 0$."
+      }
+    },
+    "la_def_2_9": {
+      "text": {
+        "title": "Spanning Set & Linear Span $\\operatorname{span}$",
+        "shortDesc": "Smallest subspace $\\operatorname{span}(v_i)_{i\\in I}$ containing all vectors $v_i$; spanning set if equal to $V$.",
+        "intuition": "The linear span collects everything that can be built from the given vectors via finite linear combinations."
+      }
+    },
+    "la_def_2_10": {
+      "text": {
+        "title": "Sum, Direct Sum $\\bigoplus$ & Complement",
+        "shortDesc": "Sum of subspaces $U + W$, direct sum $\\bigoplus$, direct product $\\prod$, and complementary subspace.",
+        "intuition": "In a direct sum $U \\oplus W$, every vector decomposes uniquely into a $U$-component and a $W$-component—precisely because $U \\cap W = \\{0\\}$."
+      },
+      "operational": {
+        "proofOpener": "To prove $V = U \\oplus W$, verify two conditions: (1) \"$U \\cap W = \\{0\\}$\" (take $v \\in U \\cap W$, show $v = 0$) and (2) \"$U + W = V$\" (decompose any $v \\in V$ as $v = u + w$).",
+        "negationNote": "Watch out for 3 subspaces $U_1 + U_2 + U_3$: pairwise $U_i \\cap U_j = \\{0\\}$ is NOT enough! You need $U_i \\cap \\sum_{j \\neq i} U_j = \\{0\\}$.",
+        "boundaryExample": "$\\mathrm{M}_n(\\mathbb{R}) = \\mathrm{Sym}_n(\\mathbb{R}) \\oplus \\mathrm{Skew}_n(\\mathbb{R})$ via $A = \\frac{1}{2}(A + A^t) + \\frac{1}{2}(A - A^t)$.",
+        "boundaryNonExample": "In $\\mathbb{R}^2$, the three lines $\\operatorname{span}(e_1), \\operatorname{span}(e_2), \\operatorname{span}(e_1 + e_2)$ intersect pairwise in $\\{0\\}$ yet do not form a direct sum."
+      }
+    },
+    "la_def_2_11": {
+      "text": {
+        "title": "Finite-Dimensional, $\\dim(V)$ & Zorn's Lemma",
+        "shortDesc": "Finite-dimensional spaces with dimension $\\dim(V)$, as well as Zorn's lemma for infinite-dimensional spaces.",
+        "intuition": "Finite-dimensional spaces have a finite number of coordinates $\\dim(V)$; in the infinite-dimensional case, Zorn's lemma replaces finite induction."
+      }
+    },
+    "la_def_2_12": {
+      "text": {
+        "title": "Column/Row Space, Transpose $A^t$ & Dual Space $V^*$",
+        "shortDesc": "Column space $SR(A)$, row space $ZR(A)$, transpose matrix $A^t$, and dual space $V^* = \\operatorname{Hom}_K(V, K)$.",
+        "intuition": "Transposing reflects a matrix across its main diagonal and swaps row and column spaces—conceptually, this corresponds to passing to the dual map $f^*$."
+      }
+    },
+    "la_def_2_13": {
+      "text": {
+        "title": "Matrix Equivalence, $\\operatorname{rk}(f)$ & Invertibility",
+        "shortDesc": "Equivalence of matrices $SAT = B$, rank of a linear map $\\operatorname{rk}(f)$, and invertible matrix.",
+        "intuition": "Two matrices are equivalent if and only if they represent the same linear map with respect to different bases of the domain and codomain."
+      }
+    },
+    "la_def_2_14": {
+      "text": {
+        "title": "Similarity, Diagonalizability & Triangularizability",
+        "shortDesc": "Similar matrices $B = SAS^{-1}$, upper/lower triangular matrices, and diagonalizable and triangularizable matrices.",
+        "intuition": "Similarity means a change of basis in the same space $V$ (an endomorphism): diagonalizability means a basis of eigenvectors makes the matrix diagonal."
+      },
+      "operational": {
+        "proofOpener": "Similarity $A \\sim B$: \"Construct an invertible matrix $S \\in GL_n(K)$ with $B = S^{-1} A S$ (equivalently $SB = AS$).\" — Diagonalizability: \"Exhibit a basis of eigenvectors.\"",
+        "negationNote": "Disprove diagonalizability by showing some eigenvalue has geometric multiplicity strictly less than algebraic multiplicity (or $\\chi_A$ does not split over $K$).",
+        "boundaryExample": "Any $n \\times n$ matrix with $n$ distinct eigenvalues in $K$ is automatically diagonalizable.",
+        "boundaryNonExample": "The Jordan block $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ is triangularizable yet NOT diagonalizable (its eigenspace for $1$ is only 1D)."
+      }
+    },
+    "la_def_2_15": {
+      "text": {
+        "title": "$R$-Module, Submodule, Quotient & $GL_n(R)$",
+        "shortDesc": "Generalization of vector spaces to commutative rings $R$ with unity: $R$-modules, homomorphisms, and $GL_n(R)$.",
+        "intuition": "An $R$-module satisfies the exact same axioms as a vector space, except scalars come only from a ring $R$—without division by arbitrary nonzero elements."
+      }
+    },
+    "la_cat_dim_count": {
+      "text": {
+        "title": "Basis & Dimension Counting",
+        "shortDesc": "Iterative basis exchange, basis extension, and dimension bookkeeping.",
+        "intuition": "In finite dimensions, counting beats calculation: too many vectors force a dependency, too few fail to span, and exactly $n$ independent vectors automatically form a basis."
+      }
+    },
+    "la_thm_2_4": {
+      "text": {
+        "title": "Unique Coordinate Representation in a Basis",
+        "shortDesc": "A family is a basis if and only if every vector $w \\in V$ has a unique expression as a linear combination (Prop. 2.4).",
+        "intuition": "Spanning guarantees the existence of a representation, and linear independence guarantees its uniqueness—together they provide a perfect coordinate system."
+      }
+    },
+    "la_thm_2_5": {
+      "text": {
+        "title": "Extending & Pruning Families of Vectors",
+        "shortDesc": "Adding a vector outside the span preserves independence; redundant vectors can be removed from spanning sets (Lemma 2.5).",
+        "intuition": "The two elementary moves for building a basis: growing from below without creating dependence, or shedding redundant vectors from above."
+      }
+    },
+    "la_thm_exchange": {
+      "text": {
+        "title": "Steinitz Exchange Lemma",
+        "shortDesc": "A basis vector $v_{i_0}$ with nonzero coefficient $a_{i_0}$ in $w$ can be swapped for $w$ while preserving the basis (Lemma 2.6).",
+        "intuition": "Because $a_{i_0} \\ne 0$ is invertible in $K$, $v_{i_0}$ can be solved back in terms of $w$ and the remaining basis vectors."
+      }
+    },
+    "la_thm_2_7": {
+      "text": {
+        "title": "Well-Definedness of Dimension $\\dim(V)$",
+        "shortDesc": "All finite bases of a vector space $V$ have the same number of elements $\\dim(V)$ (Prop. 2.7).",
+        "intuition": "By repeatedly applying the exchange lemma, no linearly independent family can have more elements than a basis—hence all bases have the same size."
+      }
+    },
+    "la_thm_2_8": {
+      "text": {
+        "title": "Existence of a Complement",
+        "shortDesc": "For every subspace $U \\subset W$, there exists a complementary subspace $V$ such that $W = U \\oplus V$ (Lemma 2.8).",
+        "intuition": "If you extend a basis of $U$ to a basis of $W$, the newly added basis vectors span a direct complement $V$."
+      }
+    },
+    "la_thm_2_9": {
+      "text": {
+        "title": "Characterization of Infinite-Dimensional Spaces",
+        "shortDesc": "A space is infinite-dimensional if and only if it admits an injective, non-surjective linear self-map (Prop. 2.9).",
+        "intuition": "Like Hilbert's hotel for sets: precisely in infinite dimension can an infinite linearly independent sequence be shifted one step to the right without preserving surjectivity."
+      }
+    },
+    "la_thm_bij_crit": {
+      "text": {
+        "title": "Bijectivity Equivalence ($\\dim V = \\dim W$)",
+        "shortDesc": "Between finite spaces of equal dimension, injectivity, surjectivity, and bijectivity coincide (Prop. 2.10).",
+        "intuition": "The linear pigeonhole principle: an injective map sends an $n$-vector basis to $n$ independent vectors in an $n$-dimensional target, which automatically form a basis."
+      }
+    },
+    "la_thm_2_11": {
+      "text": {
+        "title": "Subspace Dimension & Basis Extension",
+        "shortDesc": "Subspaces of finite-dimensional spaces are finite-dimensional with $\\dim(U) \\le \\dim(V)$ and admit basis extension (Prop. 2.11).",
+        "intuition": "In an $n$-dimensional space, adding linearly independent vectors terminates after at most $n$ steps at a complete basis."
+      }
+    },
+    "la_thm_rank_nullity": {
+      "text": {
+        "title": "Rank-Nullity Theorem",
+        "shortDesc": "Dimension conservation $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ for linear maps (Prop. 2.12).",
+        "intuition": "Every dimension of $V$ is either crushed into $\\ker(f)$ or survives faithfully inside $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+      }
+    },
+    "la_thm_2_13": {
+      "text": {
+        "title": "Dimension Formula for Subspaces (Grassmann)",
+        "shortDesc": "The sum of the dimensions of two subspaces equals the dimension of their sum plus their intersection (Cor. 2.13).",
+        "intuition": "Applying the rank-nullity theorem to $(u, w) \\mapsto u - w$ on $U \\oplus W \\to U + W$, the intersection $U \\cap W$ accounts for exactly the kernel."
+      }
+    },
+    "la_thm_2_14": {
+      "text": {
+        "title": "General Basis Existence & Extension Theorem",
+        "shortDesc": "Every $K$-vector space (even infinite-dimensional) has a basis by Zorn's Lemma (Prop. 2.14).",
+        "intuition": "The union of a chain of linearly independent subsets remains linearly independent, so Zorn's Lemma yields a maximal element — that is, a basis."
+      }
+    },
+    "la_thm_normalform": {
+      "text": {
+        "title": "Equivalence Normal Form $SAT$ & Row/Column Rank",
+        "shortDesc": "Every rank-$r$ matrix reduces to $\\operatorname{diag}(E_r, 0)$ with $\\dim SR(A) = \\dim ZR(A) = \\operatorname{rk}(A)$ (Prop. 2.15).",
+        "intuition": "Allowing both row and column operations strips any matrix down to an $r\\times r$ identity block $E_r$, where row and column ranks trivially equal $r$."
+      }
+    },
+    "la_thm_2_16": {
+      "text": {
+        "title": "Dimension of the Solution Space $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
+        "shortDesc": "The dimension of the solution space of $Ax = 0$ equals the number of columns minus the rank (Cor. 2.16).",
+        "intuition": "Each pivot column binds one variable, while each of the $n - \\operatorname{rk}(A)$ non-pivot columns yields exactly one free parameter in the solution space."
+      }
+    },
+    "la_thm_invertible": {
+      "text": {
+        "title": "Invertibility Criteria ($GL_n(K)$)",
+        "shortDesc": "Equivalent conditions for invertibility; elementary matrices generate $GL_n(K)$ (Prop. 2.17).",
+        "intuition": "For square matrices over a field, a one-sided inverse or full rank $n$ suffices: Gauss-Jordan transforms $(A \\mid E_n)$ directly into $(E_n \\mid A^{-1})$."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_2_4": {
+      "reactionExplanation": "The spanning property yields at least one representation of every vector $w \\in V$, and linear independence forces the difference of two representations to have all zero coefficients."
+    },
+    "la_rec_2_5": {
+      "reactionExplanation": "If $w$ lies outside $\\operatorname{span}(v_i)$, its coefficient in a linear combination equal to zero cannot be nonzero; conversely, removing a dependent vector does not change the span."
+    },
+    "la_rec_exchange": {
+      "reactionExplanation": "Solving $w = \\sum a_i v_i$ for $v_{i_0}$ (since $a_{i_0} \\ne 0$ is invertible in $K$) keeps the swapped family both linearly independent and spanning."
+    },
+    "la_rec_2_7": {
+      "reactionExplanation": "Iterated application of the exchange lemma shows that every linearly independent family has at most as many elements as a finite basis — hence all bases have the same cardinality $\\dim(V)$."
+    },
+    "la_rec_2_8": {
+      "reactionExplanation": "Extending a basis of $U$ to a basis of $W$, the added vectors span a subspace $V$ with $U \\cap V = \\{0\\}$ and $U + V = W$."
+    },
+    "la_rec_2_9": {
+      "reactionExplanation": "If $V$ has no finite spanning set, Lemma 2.5 inductively yields an infinite linearly independent sequence $v_0, v_1, \\dots$; defining the right shift $v_k \\mapsto v_{k+1}$ on $\\operatorname{span}(v_0, v_1, \\dots)$ and extending it (via a complementary subspace / basis extension) as the identity to all of $V$ gives an injective but non-surjective endomorphism."
+    },
+    "la_rec_bij_crit": {
+      "reactionExplanation": "When $\\dim(V) = \\dim(W) = n$, an injective $f$ maps a basis to $n$ independent vectors, which by the Exchange Lemma form a basis of $W$—making $f$ surjective (and vice versa)."
+    },
+    "la_rec_2_11": {
+      "reactionExplanation": "Since every linearly independent family in $V$ contains at most $\\dim(V)$ elements, stepwise extension in any subspace $U \\subset V$ terminates at a basis with $\\dim(U) \\le \\dim(V)$."
+    },
+    "la_rec_rank_nullity": {
+      "reactionExplanation": "Extending a basis of $U = \\ker(f)$ to $V$ gives cosets forming a basis of $V/\\ker(f) \\cong \\operatorname{im}(f)$, proving $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$."
+    },
+    "la_rec_2_13": {
+      "reactionExplanation": "Applying the rank-nullity theorem to the surjective map $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ with kernel $\\cong U \\cap W$ immediately yields $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."
+    },
+    "la_rec_2_14": {
+      "reactionExplanation": "In the set of all linearly independent extensions ordered by inclusion, every chain has its union as an upper bound; Zorn's lemma yields a maximal linearly independent set, hence a basis."
+    },
+    "la_rec_normalform": {
+      "reactionExplanation": "Row echelon reduction followed by column operations gives $SAT = \\operatorname{diag}(E_r, 0)$; invertible $S, T$ preserve column and row space dimensions, proving both equal $r = \\operatorname{rk}(A)$."
+    },
+    "la_rec_2_16": {
+      "reactionExplanation": "From $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ and the rank-nullity theorem on $K^n \\to K^m$, it immediately follows that $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$."
+    },
+    "la_rec_invertible": {
+      "reactionExplanation": "For $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A) = n$ gives $SAT = E_n$ with elementary products $S, T$; combined with Prop. 2.10, even a one-sided inverse ensures $A \\in GL_n(K)$."
+    }
+  },
+  "nearMisses": {
+    "la_cat_dim_count+la_def_linmap": {
+      "explanation": "Without finite dimension, \"injective $\\iff$ surjective\" breaks down (Prop. 2.9)! On infinite-dimensional $K[T]$, the shift $p \\mapsto Tp$ has trivial kernel yet misses $1$."
+    },
+    "la_def_basis+la_thm_euclid_ggt": {
+      "explanation": "Unlike vector spaces over a field, a finitely generated $R$-module need NOT possess a basis! In $\\mathbb{Z}/2\\mathbb{Z}$, torsion $2 \\cdot \\bar{1} = \\bar{0}$ prevents any non-empty subset from being linearly independent."
+    }
+  }
+}

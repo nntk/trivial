@@ -1,0 +1,265 @@
+{
+  "exercises": {
+    "la_ex_4_1": {
+      "title": "Polynôme caractéristique scindé vs. diagonalisabilité",
+      "prompt": "Si le polynôme caractéristique $P_A(T) = \\det(TE_n - A)$ est scindé sur $K$, alors $A$ est diagonalisable sur $K$.",
+      "hints": [
+        "Testez le bloc de Jordan $A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ (Prop. 4.4 vs. Prop. 4.7)."
+      ],
+      "solution": "**Faux.** Pour $\\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$, $P_A(T) = T^2$ est scindé mais $\\dim\\operatorname{Eig}(A, 0) = 1 < 2$. Être scindé équivaut à la trigonalisabilité (Prop. 4.4), pas à la diagonalisabilité (Prop. 4.7)."
+    },
+    "la_ex_4_2": {
+      "title": "Valeurs propres d’une matrice nilpotente",
+      "prompt": "Soit $A \\in \\mathrm{M}_n(K)$ nilpotente ($A^m = 0$). Quelle affirmation est **toujours** vraie ?",
+      "options": {
+        "a": {
+          "text": "$P_A(T) = T^n$ et $A^n = 0$, donc $0$ est la seule valeur propre."
+        },
+        "b": {
+          "text": "$A$ est diagonalisable sur $K$."
+        },
+        "c": {
+          "text": "$A$ est inversible si $m$ est impair."
+        },
+        "d": {
+          "text": "$\\operatorname{tr}(A) = n$."
+        }
+      },
+      "hints": [
+        "Rappelez la Prop. 4.5 : $A^m = 0 \\iff P_A(T) = T^n \\iff A^n = 0$."
+      ],
+      "solution": "Par la **Prop. 4.5**, $A$ est semblable à une matrice triangulaire supérieure stricte, donc $P_A(T) = T^n$ et $A^n = 0$."
+    },
+    "la_ex_4_3": {
+      "title": "Analyse des valeurs propres et diagonalisation d’une matrice $2\\times 2$",
+      "prompt": "Soit $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix} \\in \\mathrm{M}_2(\\mathbb{R})$. Calculer $P_A(T)$, les valeurs/espaces propres et $S \\in GL_2(\\mathbb{R})$ telle que $S^{-1} A S$ soit diagonale.",
+      "hints": [
+        "Calculez $P_A(T) = (T-2)^2 - 1 = (T-3)(T-1)$ puis $\\ker(\\lambda E_2 - A)$."
+      ],
+      "solution": "1. $P_A(T) = (T-3)(T-1)$.\n2. Vecteurs propres : $(1, 1)^t$ pour $3$ et $(1, -1)^t$ pour $1$.\n3. Avec $S = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$, $S^{-1}AS = \\operatorname{diag}(3, 1)$. $\\square$"
+    },
+    "la_ex_4_4": {
+      "title": "Trace et déterminant sur $\\mathbb{C}$ par trigonalisation",
+      "prompt": "À l’aide du Cor. 4.10, montrer que pour $A \\in \\mathrm{M}_n(\\mathbb{C})$ de valeurs propres $\\lambda_1, \\dots, \\lambda_n$, on a $\\operatorname{tr}(A) = \\sum \\lambda_i$ et $\\det(A) = \\prod \\lambda_i$.",
+      "hints": [
+        "Le Cor. 4.10 donne $B = SAS^{-1}$ triangulaire supérieure ; utilisez l’invariance par similitude."
+      ],
+      "solution": "Par le **Cor. 4.10**, $B = SAS^{-1}$ est triangulaire supérieure de diagonale $(\\lambda_1, \\dots, \\lambda_n)$. L’invariance par similitude de la trace ($\\operatorname{tr}(XY) = \\operatorname{tr}(YX)$) et du déterminant (**Cor. 3.6**) conclut immédiatement. $\\square$"
+    },
+    "la_ex_4_5": {
+      "title": "Valeur propre $0$ et déterminant",
+      "prompt": "Pour toute matrice $A \\in \\mathrm{M}_n(K)$, $0$ est valeur propre de $A$ si et seulement si $\\det(A) = 0$.",
+      "hints": [
+        "Évaluez le polynôme caractéristique $P_A(T) = \\det(TE_n - A)$ en $T = 0$ (Prop. 4.2)."
+      ],
+      "solution": "**Vrai.** Par la **Prop. 4.2**, $0$ est valeur propre de $A$ ssi $P_A(0) = 0$. Or $P_A(0) = \\det(-A) = (-1)^n \\det(A)$, ce qui équivaut à $\\det(A) = 0$."
+    },
+    "la_ex_4_6": {
+      "title": "Valeurs propres d’une projection $A^2 = A$",
+      "prompt": "Soit $A \\in \\mathrm{M}_n(K)$ une projection, c’est-à-dire $A^2 = A$. Quelle affirmation vaut pour toute valeur propre $\\lambda \\in K$ de $A$ ?",
+      "options": {
+        "a": {
+          "text": "$\\lambda = 0$ est la seule valeur propre possible."
+        },
+        "b": {
+          "text": "$\\lambda \\in \\{0, 1\\}$."
+        },
+        "c": {
+          "text": "$\\lambda \\in \\{-1, 1\\}$."
+        },
+        "d": {
+          "text": "$\\lambda$ peut être un scalaire quelconque de $K$."
+        }
+      },
+      "hints": [
+        "Appliquez $A^2 = A$ à un vecteur propre $v \\ne 0$ vérifiant $Av = \\lambda v$."
+      ],
+      "solution": "Si $v \\ne 0$ est un vecteur propre associé à $\\lambda \\in K$, alors $\\lambda v = Av = A^2 v = \\lambda^2 v$, d’où $\\lambda(\\lambda - 1)v = 0$. Comme $v \\ne 0$, on obtient $\\lambda \\in \\{0, 1\\}$."
+    },
+    "la_ex_4_7": {
+      "title": "Invariance de $P_A$ par similitude",
+      "prompt": "Si $A, B \\in \\mathrm{M}_n(K)$ sont semblables ($B = S A S^{-1}$ avec $S \\in \\mathrm{GL}_n(K)$), alors elles ont le même polynôme caractéristique : $P_B(T) = P_A(T)$.",
+      "hints": [
+        "Écrivez $TE_n - S A S^{-1} = S (TE_n - A) S^{-1}$ et utilisez la multiplicativité du déterminant."
+      ],
+      "solution": "**Vrai.** On a $$P_B(T) = \\det(TE_n - S A S^{-1}) = \\det\\bigl(S(TE_n - A)S^{-1}\\bigr) = \\det(S)\\det(TE_n - A)\\det(S)^{-1} = P_A(T).$$ En particulier, deux matrices semblables ont même déterminant, même trace et mêmes valeurs propres."
+    },
+    "la_ex_4_8": {
+      "title": "Indépendance linéaire de vecteurs propres pour des valeurs propres distinctes",
+      "prompt": "Soient $V$ un $K$-espace vectoriel et $f \\in \\operatorname{End}_K(V)$. Montrer directement que si $v, w \\in V \\setminus \\{0\\}$ sont des vecteurs propres de $f$ associés à deux valeurs propres distinctes $\\lambda \\ne \\mu$ dans $K$, alors $v$ et $w$ sont linéairement indépendants.",
+      "hints": [
+        "Partez de $a v + b w = 0$, appliquez $f$, puis soustrayez $\\mu$ fois l’équation initiale."
+      ],
+      "solution": "Soient $a, b \\in K$ tels que $a v + b w = 0$. En appliquant $f$, on obtient $a \\lambda v + b \\mu w = 0$. En soustrayant $\\mu(a v + b w) = 0$, il vient $a(\\lambda - \\mu) v = 0$. Comme $v \\ne 0$ et $\\lambda \\ne \\mu$, on a $a = 0$, puis $b w = 0$ donc $b = 0$. Ainsi $v$ et $w$ sont linéairement indépendants (cas particulier de la **Prop. 4.1**). $\\square$"
+    },
+    "la_ex_4_9": {
+      "title": "Valeurs propres des puissances et polynômes d’un endomorphisme",
+      "prompt": "Soient $V$ un $K$-espace vectoriel, $f \\in \\operatorname{End}_K(V)$ et $v \\in V$ tel que $f(v) = \\lambda v$ pour un $\\lambda \\in K$. Montrer en deux étapes :\n1. Pour tout $k \\in \\mathbb{N}$, on a $f^k(v) = \\lambda^k v$.\n2. Pour tout polynôme $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$, on a $P(f)(v) = P(\\lambda) v$.",
+      "hints": [
+        "Montrez d’abord $f^k(v) = \\lambda^k v$ par récurrence sur $k \\in \\mathbb{N}$ (avec $f^0 = \\operatorname{id}_V$ et $f^{k+1} = f \\circ f^k$).",
+        "Pour l’étape 2, utilisez le morphisme d’évaluation $P(f) = \\sum_{k=0}^d a_k f^k$ et la linéarité en évaluant en $v$."
+      ],
+      "solution": "1. **Récurrence sur $k \\in \\mathbb{N}$ :** Pour $k = 0$, $f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$. Si $f^k(v) = \\lambda^k v$, la $K$-linéarité de $f$ donne $$f^{k+1}(v) = f(f^k(v)) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^{k+1} v.$$\n2. **Polynômes en $f$ :** Pour $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$, on a $P(f) = \\sum_{k=0}^d a_k f^k$, d’où par l’étape 1 : $$P(f)(v) = \\sum_{k=0}^d a_k f^k(v) = \\sum_{k=0}^d a_k \\lambda^k v = P(\\lambda) v.$$ En particulier, tout vecteur propre $v \\ne 0$ de $f$ pour $\\lambda$ est vecteur propre de $P(f)$ pour $P(\\lambda)$. $\\square$"
+    },
+    "la_ex_4_10": {
+      "title": "Les endomorphismes qui commutent préservent les espaces propres",
+      "prompt": "Soient $V$ un $K$-espace vectoriel et $f, g \\in \\operatorname{End}_K(V)$ deux endomorphismes qui commutent, c’est-à-dire $f \\circ g = g \\circ f$.\n1. Montrer que pour tout $\\lambda \\in K$ et tout $v \\in \\operatorname{Eig}(f, \\lambda)$ (soit $f(v) = \\lambda v$), on a $f(g(v)) = \\lambda g(v)$, donc $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. Expliquer brièvement pourquoi cette stabilité est une étape clé pour l’existence de vecteurs propres communs (cf. Lemme 4.8).",
+      "hints": [
+        "Partez de $f(g(v)) = (f \\circ g)(v)$ et remplacez $f \\circ g$ par $g \\circ f$.",
+        "Substituez ensuite $f(v) = \\lambda v$ et utilisez la $K$-linéarité de $g$ ; pour la partie 2, considérez la restriction $g|_{\\operatorname{Eig}(f, \\lambda)}$."
+      ],
+      "solution": "1. **Stabilité de l’espace propre :** Soit $v \\in \\operatorname{Eig}(f, \\lambda)$, c’est-à-dire $f(v) = \\lambda v$. Par $f \\circ g = g \\circ f$ et la $K$-linéarité de $g$, on obtient $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Ainsi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$, donc $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Conséquence pour les vecteurs propres communs :** L’espace propre $\\operatorname{Eig}(f, \\lambda)$ étant stable par $g$, la restriction $g|_{\\operatorname{Eig}(f, \\lambda)}$ est un endomorphisme de $\\operatorname{Eig}(f, \\lambda)$ ; tout vecteur propre de cette restriction est alors vecteur propre commun de $f$ et $g$ (étape clé du **Lemme 4.8**). $\\square$"
+    },
+    "la_gp_4_1": {
+      "title": "Preuve guidée : Valeurs propres d'un projecteur $A^2 = A$ dans $\\{0, 1\\}$",
+      "prompt": "Soit $A \\in \\mathrm{M}_n(K)$ telle que $A^2 = A$ et $\\lambda$ une valeur propre de $A$. Montrez $\\lambda \\in \\{0, 1\\}$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez la définition de valeur propre et vecteur propre.",
+          "canonicalProofLine": "Déplions valeur propre : il existe $v \\ne 0$ tel que $Av = \\lambda v$."
+        },
+        "s2": {
+          "prompt": "Appliquez $A$ à $Av = \\lambda v$ et comparez avec $A^2 = A$.",
+          "template": "$\\lambda v = Av = A^2 v = A(\\lambda v) =$ {{b1}}, donc $({{b2}}) v = 0$.",
+          "tokens": {
+            "t_l2v": {
+              "label": "$\\lambda^2 v$"
+            },
+            "t_l2ml": {
+              "label": "$\\lambda^2 - \\lambda$"
+            },
+            "t_2l": {
+              "label": "$2\\lambda$"
+            }
+          },
+          "canonicalProofLine": "$\\lambda v = A^2 v = \\lambda^2 v$, d'où $(\\lambda^2 - \\lambda)v = 0$."
+        },
+        "s3": {
+          "prompt": "Pourquoi peut-on conclure $\\lambda \\in \\{0, 1\\}$ ?",
+          "options": {
+            "o1": {
+              "text": "Comme $v \\ne 0$, le scalaire $\\lambda(\\lambda - 1) = 0$, donc $\\lambda \\in \\{0, 1\\}$."
+            },
+            "o2": {
+              "text": "Car $A$ est toujours inversible.",
+              "feedback": "Un projecteur ayant $0$ comme valeur propre n'est pas inversible !"
+            }
+          },
+          "canonicalProofLine": "Comme $v \\ne 0$, $\\lambda(\\lambda - 1) = 0$, donc $\\lambda \\in \\{0, 1\\}$."
+        }
+      },
+      "hints": [
+        "Prenez $v \\ne 0$ avec $Av = \\lambda v$ et comparez $A^2 v$ et $Av$."
+      ],
+      "solution": "Pour $v \\ne 0$, $\\lambda^2 v = A^2 v = \\lambda v$, d'où $\\lambda \\in \\{0, 1\\}$."
+    },
+    "la_gp_4_2": {
+      "title": "Preuve guidée : Des endomorphismes qui commutent préservent les espaces propres",
+      "prompt": "Soient $f, g : V \\to V$ linéaires tels que $f \\circ g = g \\circ f$. Démontrez $g(E_\\lambda(f)) \\subset E_\\lambda(f)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez la définition de l'espace propre $E_\\lambda(f)$.",
+          "canonicalProofLine": "Déplions $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$."
+        },
+        "s2": {
+          "prompt": "Traduisez l'objectif $g(v) \\in E_\\lambda(f)$ en une équation.",
+          "template": "Soit $v \\in E_\\lambda(f)$ ($f(v) = \\lambda v$). Il faut montrer {{b1}} $=$ {{b2}}.",
+          "tokens": {
+            "t_fgv": {
+              "label": "$f(g(v))$"
+            },
+            "t_lgv": {
+              "label": "$\\lambda g(v)$"
+            },
+            "t_gv": {
+              "label": "$g(v)$"
+            }
+          },
+          "canonicalProofLine": "Pour $v \\in E_\\lambda(f)$, il faut montrer $f(g(v)) = \\lambda g(v)$."
+        },
+        "s3": {
+          "prompt": "Effectuez le calcul de $f(g(v))$ à $\\lambda g(v)$ en utilisant $fg = gf$ et la linéarité de $g$.",
+          "checklist": [
+            "Vous commutez $f(g(v)) = g(f(v))$ via $fg = gf$.",
+            "Vous remplacez $f(v) = \\lambda v$ et sortez $\\lambda$ par linéarité de $g$."
+          ],
+          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, donc $g(v) \\in E_\\lambda(f)$."
+        }
+      },
+      "hints": [
+        "Calculez $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$."
+      ],
+      "solution": "Pour $v \\in E_\\lambda(f)$, $f(g(v)) = g(f(v)) = \\lambda g(v)$, donc $g(v) \\in E_\\lambda(f)$."
+    },
+    "la_gp_4_3": {
+      "title": "Preuve guidée : Les vecteurs propres associés à des valeurs propres distinctes sont linéairement indépendants",
+      "prompt": "Soient $v_1, v_2 \\in V \\setminus \\{0\\}$ des vecteurs propres de $f \\in \\operatorname{End}(V)$ associés à des valeurs propres distinctes $\\lambda_1 \\ne \\lambda_2$. Démontre que $(v_1, v_2)$ est linéairement indépendante.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Choisis les deux définitions que nous combinons (vecteur propre & indépendance linéaire).",
+          "canonicalProofLine": "Nous partons d'une combinaison linéaire $c_1 v_1 + c_2 v_2 = 0$ et nous lui appliquons $f$."
+        },
+        "s2": {
+          "prompt": "Applique $f$ à $c_1 v_1 + c_2 v_2 = 0$ et soustrais $\\lambda_1$ fois l'équation initiale.",
+          "template": "L'application de $f$ donne $c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2 = 0$. La soustraction de $\\lambda_1 (c_1 v_1 + c_2 v_2) = 0$ élimine $v_1$ et donne $c_2 ($ {{b1}} $) v_2 = 0$. Comme $\\lambda_2 \\ne \\lambda_1$ et $v_2 \\ne 0$, il en résulte que $c_2 =$ {{b2}}.",
+          "tokens": {
+            "t1": {
+              "label": "$\\lambda_2 - \\lambda_1$"
+            },
+            "t2": {
+              "label": "$0$"
+            },
+            "t3": {
+              "label": "$\\lambda_1 + \\lambda_2$"
+            },
+            "t4": {
+              "label": "$1$"
+            }
+          },
+          "canonicalProofLine": "La soustraction donne $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$ ; comme $\\lambda_2 \\ne \\lambda_1$ et $v_2 \\ne 0$, il s'ensuit que $c_2 = 0$."
+        },
+        "s3": {
+          "prompt": "Comment en déduit-on finalement $c_1 = 0$ ?",
+          "options": {
+            "o1": {
+              "text": "En substituant $c_2 = 0$ dans $c_1 v_1 + c_2 v_2 = 0$, on obtient $c_1 v_1 = 0$, et comme $v_1 \\ne 0$, il en résulte que $c_1 = 0$."
+            },
+            "o2": {
+              "text": "Parce que $\\lambda_1 \\ne 0$ est supposé."
+            },
+            "o3": {
+              "text": "Parce que $f$ doit être inversible."
+            }
+          },
+          "canonicalProofLine": "En substituant $c_2 = 0$, on obtient $c_1 v_1 = 0$, donc $c_1 = 0$ puisque $v_1 \\ne 0$. Ainsi, $v_1, v_2$ sont linéairement indépendants."
+        }
+      },
+      "hints": [
+        "Compare $f(c_1 v_1 + c_2 v_2) = 0$ avec $\\lambda_1 (c_1 v_1 + c_2 v_2) = 0$."
+      ],
+      "solution": "À partir de $c_1 v_1 + c_2 v_2 = 0$, l'application de $f$ donne l'équation $c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2 = 0$. En soustrayant $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$, on obtient $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$, donc $c_2 = 0$ (car $\\lambda_1 \\ne \\lambda_2$ et $v_2 \\ne 0$), puis $c_1 v_1 = 0 \\implies c_1 = 0$."
+    },
+    "la_ex_4_triage": {
+      "title": "Triage d'examen : Polynôme minimal & diagonalisabilité",
+      "prompt": "Une matrice $A \\in \\mathrm{M}_4(\\mathbb{R})$ vérifie $A^2 = E_4$ (involution). Qu'en déduit-on immédiatement sur la diagonalisabilité sur $\\mathbb{R}$ ?",
+      "options": {
+        "a": {
+          "text": "$A$ est diagonalisable sur $\\mathbb{R}$, car $\\mu_A(T)$ divise $T^2 - 1 = (T - 1)(T + 1)$ et est donc scindé à racines simples !"
+        },
+        "b": {
+          "text": "$A$ est uniquement diagonalisable sur $\\mathbb{C}$."
+        },
+        "c": {
+          "text": "$A$ doit être égale à $\\pm E_4$."
+        },
+        "d": {
+          "text": "$A$ n'est pas nécessairement diagonalisable (comme un bloc de Jordan)."
+        }
+      },
+      "hints": [
+        "Factorisez le polynôme annulateur $T^2 - 1$ sur $\\mathbb{R}$ — a-t-il des racines multiples ?"
+      ],
+      "solution": "Le polynôme $T^2 - 1 = (T - 1)(T + 1)$ annule $A$ et se décompose sur $\\mathbb{R}$ en facteurs linéaires deux à deux distincts (car $1 \\ne -1$ dans $\\mathbb{R}$). Par conséquent, $\\mu_A(T)$ se décompose également en facteurs linéaires simples, et $A$ est diagonalisable sur $\\mathbb{R}$ !"
+    }
+  }
+}

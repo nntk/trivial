@@ -1,0 +1,242 @@
+{
+  "exercises": {
+    "ana_ex_5_1": {
+      "title": "Continuità vs. continuità uniforme su $(0; 1)$",
+      "prompt": "Ogni funzione $f : (0; 1) \\to \\mathbb{R}$ continua e limitata sull'intervallo aperto e limitato $(0; 1)$ è automaticamente uniformemente continua su $(0; 1)$.",
+      "hints": [
+        "Può una funzione limitata oscillare arbitrariamente velocemente vicino a $0$?"
+      ],
+      "solution": "**Falso.** La funzione $f(x) = \\sin\\left(\\frac{1}{x}\\right)$ è continua su $(0; 1)$ e limitata da $1$, ma non è uniformemente continua: per $x_n = \\frac{1}{2\\pi n}$ e $y_n = \\frac{1}{2\\pi n + \\pi/2}$ si ha $|x_n - y_n| \\to 0$, ma $|f(x_n) - f(y_n)| = 1$. Il Teorema 5.20 richiede necessariamente un intervallo **chiuso** e limitato $[a; b]$."
+    },
+    "ana_ex_5_2": {
+      "title": "Verificare la convergenza uniforme su $[0; 1]$",
+      "prompt": "Considera la successione di funzioni $f_n(x) = \\frac{nx}{1 + n^2 x^2}$ su $[0; 1]$. Qual è il comportamento di convergenza?",
+      "options": {
+        "a": {
+          "text": "Puntuale verso $0$, ma **non** uniforme su $[0; 1]$ (poiché $f_n(1/n) = \\frac{1}{2}$)."
+        },
+        "b": {
+          "text": "Uniforme verso $0$ su $[0; 1]$, poiché la funzione limite $f \\equiv 0$ è continua."
+        },
+        "c": {
+          "text": "Converge puntualmente verso $\\frac{1}{2}$ per ogni $x \\in (0; 1]$."
+        },
+        "d": {
+          "text": "Non converge per $x = 0$."
+        }
+      },
+      "hints": [
+        "Valuta $f_n$ nel punto mobile $x_n = \\frac{1}{n} \\in [0; 1]$."
+      ],
+      "solution": "Per $x = 0$ si ha $f_n(0) = 0$; per ogni $x > 0$ fissato vale $f_n(x) = \\frac{1/n}{1/(n^2 x) + x} \\to 0$. Dunque $f_n \\to 0$ puntualmente. Tuttavia $\\sup_{x\\in[0;1]} |f_n(x) - 0| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$: nessuna convergenza uniforme (e allo stesso tempo un controesempio all'inverso della Prop. 5.22!)."
+    },
+    "ana_ex_5_3": {
+      "title": "Teorema delle corde su $[0; 1]$ tramite il Teorema dei valori intermedi",
+      "prompt": "Sia $f : [0; 1] \\to \\mathbb{R}$ continua con $f(0) = f(1)$. Dimostra che esiste un $c \\in \\left[0; \\frac{1}{2}\\right]$ tale che $f\\left(c + \\frac{1}{2}\\right) = f(c)$.",
+      "hints": [
+        "Definisci la funzione ausiliaria $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ su $\\left[0; \\frac{1}{2}\\right]$ e confronta $g(0)$ con $g\\left(\\frac{1}{2}\\right)$."
+      ],
+      "solution": "Definiamo $g : \\left[0; \\frac{1}{2}\\right] \\to \\mathbb{R}$ tramite $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$. Allora $g$ è continua e, poiché $f(0) = f(1)$, vale $$g(0) = f\\left(\\tfrac{1}{2}\\right) - f(0) = -\\left(f(1) - f\\left(\\tfrac{1}{2}\\right)\\right) = -g\\left(\\tfrac{1}{2}\\right).$$ Se $g(0) = 0$, scegliamo $c = 0$. Altrimenti $g(0)$ e $g\\left(\\frac{1}{2}\\right)$ hanno segno opposto, cosicché il **Teorema dei valori intermedi (Teorema 5.16)** fornisce un $c \\in \\left(0; \\frac{1}{2}\\right)$ con $g(c) = 0$. $\\square$"
+    },
+    "ana_ex_5_4": {
+      "title": "Una funzione continua con limite all'infinito è uniformemente continua",
+      "prompt": "Sia $f : [0; \\infty) \\to \\mathbb{R}$ continua ed esista $L := \\lim_{x\\to\\infty} f(x) \\in \\mathbb{R}$. Dimostra che $f$ è uniformemente continua su tutto $[0; \\infty)$.",
+      "hints": [
+        "Suddividi $[0; \\infty)$ in corrispondenza di un $R > 0$ a partire dal quale vale $|f(x) - L| < \\varepsilon/2$, e applica il Teorema 5.20 a $[0; R + 1]$ (con una sovrapposizione di lunghezza $1$!)."
+      ],
+      "solution": "Sia $\\varepsilon > 0$. Poiché $\\lim_{x\\to\\infty} f(x) = L$, esiste $R > 0$ tale che $|f(x) - L| < \\frac{\\varepsilon}{2}$ per ogni $x \\ge R$. Sull'intervallo compatto $[0; R + 1]$ la funzione $f$ è uniformemente continua per il **Teorema 5.20**, quindi esiste $\\delta_1 > 0$ tale che $|f(x)-f(y)| < \\varepsilon$ per ogni $x,y \\in [0; R+1]$ con $|x-y| < \\delta_1$. Poniamo $\\delta := \\min(\\delta_1, 1)$. Per ogni $x, y \\in [0; \\infty)$ con $|x-y| < \\delta$ vale o $x, y \\in [0; R+1]$ (allora $|f(x)-f(y)| < \\varepsilon$) oppure $x, y \\ge R$ (allora $|f(x)-f(y)| \\le |f(x)-L| + |L-f(y)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$). $\\square$"
+    },
+    "ana_ex_5_5": {
+      "title": "La lipschitzianità implica la continuità uniforme",
+      "prompt": "Ogni funzione lipschitziana $f : \\mathbb{R} \\to \\mathbb{R}$ (cioè tale che esista $L \\ge 0$ con $|f(x) - f(y)| \\le L|x - y|$ per ogni $x, y \\in \\mathbb{R}$) è uniformemente continua su $\\mathbb{R}$.",
+      "hints": [
+        "Per un dato $\\varepsilon > 0$, scegli semplicemente $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — questo funziona anche per $L = 0$."
+      ],
+      "solution": "**Vero.** Sia $\\varepsilon > 0$ e poniamo $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ (indipendente da $x, y$). Per ogni $x, y \\in \\mathbb{R}$ con $|x - y| < \\delta$ vale allora $$|f(x) - f(y)| \\le L|x - y| \\le (L + 1)|x - y| < (L + 1)\\delta = \\varepsilon.$$ Per la Def. 5.19, $f$ è quindi uniformemente continua su $\\mathbb{R}$."
+    },
+    "ana_ex_5_6": {
+      "title": "Continuità della composizione $g \\circ f$",
+      "prompt": "Siano $f, g : \\mathbb{R} \\to \\mathbb{R}$ funzioni e $a \\in \\mathbb{R}$. Quale condizione garantisce la continuità della composizione $g \\circ f$ nel punto $a$?",
+      "options": {
+        "a": {
+          "text": "$f$ è continua in $a$ e $g$ è continua in $a$."
+        },
+        "b": {
+          "text": "$f$ è continua in $a$ e $g$ è continua in $f(a)$."
+        },
+        "c": {
+          "text": "$f$ è continua in $g(a)$ e $g$ è continua in $a$."
+        },
+        "d": {
+          "text": "$f$ è continua in $a$ e $g$ è limitata su $\\mathbb{R}$."
+        }
+      },
+      "hints": [
+        "In $g(f(x))$, la funzione $g$ viene valutata vicino al punto immagine $f(a)$ — dove deve quindi essere continua $g$?"
+      ],
+      "solution": "Per la **Prop. 5.5**, $g \\circ f$ è continua in $a$ se $f$ è continua in $a$ e $g$ è continua in $f(a)$. Dimostrazione tramite $\\varepsilon$-$\\delta$: dato $\\varepsilon > 0$, la continuità di $g$ in $f(a)$ fornisce un $\\eta > 0$ tale che $|y - f(a)| < \\eta \\implies |g(y) - g(f(a))| < \\varepsilon$; la continuità di $f$ in $a$ fornisce quindi un $\\delta > 0$ tale che $|x - a| < \\delta \\implies |f(x) - f(a)| < \\eta$, e dunque $|g(f(x)) - g(f(a))| < \\varepsilon$."
+    },
+    "ana_ex_5_7": {
+      "title": "Radice reale di ogni polinomio cubico tramite il Teorema dei valori intermedi",
+      "prompt": "Siano $a, b, c \\in \\mathbb{R}$. Dimostra mediante il Teorema dei valori intermedi che il polinomio cubico $$p(x) := x^3 + ax^2 + bx + c$$ possiede almeno una radice reale $x_0 \\in \\mathbb{R}$.",
+      "hints": [
+        "Scegli $M := |a| + |b| + |c| + 1 \\ge 1$ e mostra che $p(-M) \\le 0 \\le p(M)$, stimando $|ax^2 + bx + c|$ per $|x| = M$ rispetto a $M^3$."
+      ],
+      "solution": "Per il **Cor. 5.4**, il polinomio $p$ è continuo su tutto $\\mathbb{R}$. Poniamo $M := |a| + |b| + |c| + 1 \\ge 1$. Poiché $1 \\le M \\le M^2$, per $|x| = M$ vale: $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Di conseguenza, $p(M) \\ge M^3 - (M - 1)M^2 = M^2 > 0$ e $p(-M) \\le -M^3 + (M - 1)M^2 = -M^2 < 0$. Sull'intervallo compatto $[-M; M]$, il **Teorema dei valori intermedi (Teorema 5.16)** fornisce uno zero $x_0 \\in [-M; M]$ tale che $p(x_0) = 0$. $\\square$"
+    },
+    "ana_ex_5_8": {
+      "title": "Contrazione su $\\mathbb{R}$: continuità e unicità del punto fisso",
+      "prompt": "Sia $f : \\mathbb{R} \\to \\mathbb{R}$ una contrazione, ossia esista $q \\in [0; 1)$ tale che $$|f(x) - f(y)| \\le q|x - y| \\qquad \\forall x, y \\in \\mathbb{R}.$$ Dimostra in due passi che (1) $f$ è continua su tutto $\\mathbb{R}$ e (2) $f$ possiede al più un punto fisso (cioè da $f(x) = x$ e $f(y) = y$ segue $x = y$).",
+      "hints": [
+        "Passo 1 (Continuità): Per qualsiasi $x \\in \\mathbb{R}$ e $\\varepsilon > 0$, scegli il raggio $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (funziona anche per $q = 0$) e utilizza la Def. 5.1 oppure la Def. 5.19.",
+        "Passo 2 (Unicità): Sostituisci due punti fissi $x = f(x)$ e $y = f(y)$ nella disuguaglianza di contrazione e riscrivila come $(1 - q)|x - y| \\le 0$."
+      ],
+      "solution": "**1. Continuità su $\\mathbb{R}$:** Siano $x \\in \\mathbb{R}$ e $\\varepsilon > 0$. Scegliamo $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (poiché $q \\ge 0$, si ha $q + 1 \\ge 1 > 0$). Per ogni $y \\in \\mathbb{R}$ con $|y - x| < \\delta$ vale $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Pertanto, per la **Def. 5.1**, $f$ è continua in ogni $x \\in \\mathbb{R}$ (anzi, lipschitziana e uniformemente continua per la **Def. 5.19**). **2. Al più un punto fisso:** Siano $x, y \\in \\mathbb{R}$ tali che $f(x) = x$ e $f(y) = y$. La condizione di contrazione fornisce $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ ovvero $(1 - q)|x - y| \\le 0$. Poiché $q < 1$, vale $1 - q > 0$, da cui $|x - y| \\le 0$. Insieme a $|x - y| \\ge 0$ si ottiene $|x - y| = 0$, ossia $x = y$. $\\square$"
+    },
+    "ana_ex_5_9": {
+      "title": "Minorante positivo uniforme su $[a; b]$",
+      "prompt": "Siano $a, b \\in \\mathbb{R}$ con $a \\le b$, e sia $f : [a; b] \\to \\mathbb{R}$ continua con $f(x) > 0$ per ogni $x \\in [a; b]$. Dimostra che esiste un minorante positivo uniforme $m > 0$ tale che $$f(x) \\ge m \\qquad \\forall x \\in [a; b].$$",
+      "hints": [
+        "Perché $\\inf_{x \\in [a; b]} f(x) \\ge 0$ da solo non è ancora sufficiente? Rifletti su quale teorema del capitolo 5 garantisca che l'estremo inferiore venga effettivamente assunto in un punto $x_0 \\in [a; b]$.",
+        "Applica il Teorema di Weierstrass sul massimo e minimo (Teorema 5.18) all'intervallo compatto non vuoto $[a; b]$ e poni $m := f(x_0)$ per il punto di minimo $x_0 \\in [a; b]$."
+      ],
+      "solution": "**1. Esistenza di un punto di minimo:** Poiché $a \\le b$, $[a; b]$ è un intervallo chiuso e limitato non vuoto. Poiché $f$ è continua su $[a; b]$, il **Teorema di Weierstrass (Teorema 5.18)** garantisce l'esistenza di un punto $x_0 \\in [a; b]$ tale che $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Stretta positività del minorante:** Poniamo $m := f(x_0)$. Poiché $x_0 \\in [a; b]$, dall'ipotesi segue immediatamente che $m = f(x_0) > 0$. **3. Conclusione:** Pertanto vale $m > 0$ e $f(x) \\ge m$ per ogni $x \\in [a; b]$. (Su un intervallo aperto come $(0; 1)$ l'enunciato fallisce, ad esempio per $f(x) = x$.) $\\square$"
+    },
+    "ana_gp_5_1": {
+      "title": "Dimostrazione guidata: la lipschitzianità implica la continuità uniforme",
+      "prompt": "Sia $f : I \\to \\mathbb{R}$ lipschitziana con costante $L > 0$: $|f(x) - f(y)| \\le L|x - y|$ per ogni $x, y \\in I$. Dimostra che $f$ è uniformemente continua su $I$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli la definizione che comprende la continuità uniforme e la lipschitzianità.",
+          "canonicalProofLine": "Esplicita le definizioni di lipschitzianità e continuità uniforme."
+        },
+        "s2": {
+          "prompt": "Per un dato $\\varepsilon > 0$, scegli il $\\delta$ appropriato (inserimento libero, ad es. eps/L).",
+          "template": "Sia $\\varepsilon > 0$. Poniamo $\\delta =$ {{b1}} $> 0$ (indipendente da $x, y \\in I$).",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Con $|x-y| < \\delta$ vogliamo ottenere $L|x-y| < L\\delta = \\varepsilon$."
+            }
+          },
+          "canonicalProofLine": "Sia $\\varepsilon > 0$ e scegliamo $\\delta = \\frac{\\varepsilon}{L} > 0$, indipendente da $x, y \\in I$."
+        },
+        "s3": {
+          "prompt": "Completa la stima per tutti gli $x, y \\in I$ con $|x - y| < \\delta$.",
+          "options": {
+            "o1": {
+              "text": "$|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$."
+            },
+            "o2": {
+              "text": "$|f(x) - f(y)| \\le |x - y| < \\varepsilon$.",
+              "feedback": "Questo dimentica il fattore $L$!"
+            }
+          },
+          "canonicalProofLine": "Per ogni $x, y \\in I$ con $|x - y| < \\delta$ vale $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$."
+        }
+      },
+      "hints": [
+        "Poni $\\delta = \\varepsilon / L$."
+      ],
+      "solution": "Per $\\varepsilon > 0$ scegli $\\delta = \\varepsilon / L > 0$. Allora da $|x - y| < \\delta$ segue immediatamente $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$."
+    },
+    "ana_gp_5_2": {
+      "title": "Dimostrazione guidata: teorema della corda $f(c + 1/2) = f(c)$",
+      "prompt": "Sia $f : [0; 1] \\to \\mathbb{R}$ continua con $f(0) = f(1)$. Dimostra passo dopo passo che esiste un $c \\in [0; 1/2]$ tale che $f(c + 1/2) = f(c)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli il teorema e il catalizzatore per questo problema di punto fisso/corda.",
+          "canonicalProofLine": "Costruisci una funzione ausiliaria $g$ e applica il Teorema dei valori intermedi."
+        },
+        "s2": {
+          "prompt": "Definisci l'opportuna funzione ausiliaria $g$ su $[0; 1/2]$, il cui zero fornisce esattamente $f(c+1/2) = f(c)$.",
+          "template": "Definisci $g : [0; 1/2] \\to \\mathbb{R}$ tramite $g(x) =$ {{b1}}. Come differenza di funzioni continue, $g$ è continua.",
+          "tokens": {
+            "t_g": {
+              "label": "$f(x + 1/2) - f(x)$"
+            },
+            "t_bad1": {
+              "label": "$f(x) - x$"
+            },
+            "t_bad2": {
+              "label": "$f(x + 1/2) + f(x)$"
+            }
+          },
+          "canonicalProofLine": "Poni $g(x) = f(x + 1/2) - f(x)$ per $x \\in [0; 1/2]$; $g$ è continua su $[0; 1/2]$."
+        },
+        "s3": {
+          "prompt": "Calcola $g(0)$ e $g(1/2)$ usando $f(0) = f(1)$ e mostra che $g(0) + g(1/2) = 0$.",
+          "checklist": [
+            "Calcoli $g(0) = f(1/2) - f(0)$ e $g(1/2) = f(1) - f(1/2)$.",
+            "Con $f(0) = f(1)$ deduci che $g(1/2) = -g(0)$, quindi $g(0) \\cdot g(1/2) \\le 0$."
+          ],
+          "canonicalProofLine": "Vale $g(0) = f(1/2) - f(0)$ e $g(1/2) = f(1) - f(1/2) = f(0) - f(1/2) = -g(0)$, quindi $g(0)g(1/2) = -g(0)^2 \\le 0$."
+        },
+        "s4": {
+          "prompt": "Come conclude la dimostrazione il Teorema dei valori intermedi?",
+          "options": {
+            "o1": {
+              "text": "$0$ è compreso tra $g(0)$ e $g(1/2)$; il Teorema dei valori intermedi fornisce $c \\in [0; 1/2]$ con $g(c) = 0$, quindi $f(c+1/2) = f(c)$."
+            },
+            "o2": {
+              "text": "Per il Teorema di Rolle esiste un $c$ con $g'(c) = 0$.",
+              "feedback": "$f$ è solo continua, non derivabile!"
+            }
+          },
+          "canonicalProofLine": "Per il Teorema dei valori intermedi esiste $c \\in [0; 1/2]$ con $g(c) = 0$, quindi $f(c + 1/2) = f(c)$."
+        }
+      },
+      "hints": [
+        "Considera $g(x) = f(x+1/2) - f(x)$ su $[0; 1/2]$ e confronta $g(0)$ con $g(1/2)$."
+      ],
+      "solution": "Poni $g(x) = f(x+1/2) - f(x)$ su $[0; 1/2]$. Allora $g(1/2) = -g(0)$, quindi per il Teorema dei valori intermedi $g$ ha uno zero $c \\in [0; 1/2]$."
+    },
+    "ana_gp_5_3": {
+      "title": "Dimostrazione guidata: Teorema del punto fisso su $[0; 1]$ tramite il Teorema dei valori intermedi",
+      "prompt": "Sia $f : [0; 1] \\to [0; 1]$ continua. Dimostra che esiste un punto fisso $c \\in [0; 1]$ con $f(c) = c$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli il teorema principale e la strategia di dimostrazione che trasforma un'equazione di punto fisso in un problema di ricerca di zeri.",
+          "canonicalProofLine": "Costruiamo una funzione ausiliaria continua e applichiamo il Teorema dei valori intermedi."
+        },
+        "s2": {
+          "prompt": "Definisci la funzione ausiliaria $g$ e verifica i segni agli estremi $0$ e $1$.",
+          "template": "Poni $g(x) :=$ {{b1}} per $x \\in [0; 1]$. Poiché $f(x) \\in [0; 1]$, vale $g(0) = f(0) \\ge$ {{b2}} e $g(1) = f(1) - 1 \\le$ {{b3}}.",
+          "tokens": {
+            "t1": {
+              "label": "$f(x) - x$"
+            },
+            "t2": {
+              "label": "$0$"
+            },
+            "t3": {
+              "label": "$f(x) + x$"
+            },
+            "t4": {
+              "label": "$1$"
+            }
+          },
+          "canonicalProofLine": "Poni $g(x) := f(x) - x$; allora $g$ è continua su $[0; 1]$ con $g(0) = f(0) \\ge 0$ e $g(1) = f(1) - 1 \\le 0$."
+        },
+        "s3": {
+          "prompt": "In che modo il Teorema dei valori intermedi fornisce il punto fisso?",
+          "options": {
+            "o1": {
+              "text": "Se $g(0)=0$ oppure $g(1)=0$, abbiamo finito; altrimenti vale $g(1) < 0 < g(0)$ e il Teorema dei valori intermedi fornisce $c \\in (0; 1)$ con $g(c) = 0$, quindi $f(c) = c$."
+            },
+            "o2": {
+              "text": "Da $g(0) \\ge 0$ segue $f(x) = x$ per ogni $x \\in [0; 1]$."
+            },
+            "o3": {
+              "text": "Occorre assumere inoltre la derivabilità di $f$."
+            }
+          },
+          "canonicalProofLine": "Per il Teorema dei valori intermedi esiste $c \\in [0; 1]$ con $g(c) = 0$, quindi $f(c) = c$."
+        }
+      },
+      "hints": [
+        "Riscrivi $f(c) = c$ come problema di ricerca di zeri: $g(x) := f(x) - x$."
+      ],
+      "solution": "La funzione ausiliaria $g(x) = f(x) - x$ è continua su $[0; 1]$ con $g(0) = f(0) \\ge 0$ e $g(1) = f(1) - 1 \\le 0$. Per il Teorema dei valori intermedi esiste $c \\in [0; 1]$ con $g(c) = 0$, cioè $f(c) = c$."
+    }
+  }
+}

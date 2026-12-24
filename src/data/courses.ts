@@ -1,51 +1,17 @@
 import courseOrder from '@content/courses.json';
-import type {
-  ChapterStage,
-  CounterexampleDrill,
-  CourseData,
-  Locale,
-  LocalizedTextMap,
-  MathCard,
-  NearMissCounterexample,
-  PracticeExercise,
-  ProofBoss,
-  SynthesisRecipe
-} from '../types';
-
-interface RawCourseMeta {
-  courseId: string;
-  defaultLocale: Locale;
-  notationHint?: string;
-  shortLabel: LocalizedTextMap;
-  title: LocalizedTextMap;
-  subtitle: LocalizedTextMap;
-  chapters: Array<{ key: string; label: LocalizedTextMap }>;
-  stageFiles: string[];
-}
-
-interface RawStageFile {
-  id: string;
-  key: string;
-  chapterPrefixes: string[];
-  shortTitle: LocalizedTextMap;
-  label: LocalizedTextMap;
-  cards: MathCard[];
-  recipes?: SynthesisRecipe[];
-  nearMisses?: NearMissCounterexample[];
-}
-
-interface RawBossesFile {
-  auxiliaryCards?: MathCard[];
-  bosses?: ProofBoss[];
-}
-
-interface RawExercisesFile {
-  exercises?: PracticeExercise[];
-}
-
-interface RawCounterexamplesFile {
-  counterexamples?: CounterexampleDrill[];
-}
+import type { CourseData, Locale } from '../types';
+import {
+  assembleCourseFromRaw,
+  cloneJson,
+  mergeLocaleOverlay,
+  TRANSLATION_LOCALES,
+  type RawBossesFile,
+  type RawCounterexamplesFile,
+  type RawCourseMeta,
+  type RawExercisesFile,
+  type RawStageFile,
+  type TranslationLocale
+} from './courseAssembly';
 
 const courseMetaModules = import.meta.glob<RawCourseMeta>('../../content/*/course.json', {
   eager: true,
@@ -71,66 +37,120 @@ const counterexampleModules = import.meta.glob<RawCounterexamplesFile>(
   }
 );
 
-function assembleCourse(slug: string): CourseData {
-  const meta = courseMetaModules[`../../content/${slug}/course.json`];
-  const bossesFile = bossesModules[`../../content/${slug}/bosses.json`] ?? {};
-  const counterexamplesFile = counterexampleModules[`../../content/${slug}/counterexamples.json`] ?? {};
-  if (!meta) {
-    throw new Error(`Missing content/${slug}/course.json`);
-  }
+const localeLoaders: Record<TranslationLocale, Record<string, () => Promise<Record<string, unknown>>>> = {
+  en: import.meta.glob<Record<string, unknown>>('../../content/*/locales/en/**/*.json', {
+    import: 'default'
+  }),
+  fr: import.meta.glob<Record<string, unknown>>('../../content/*/locales/fr/**/*.json', {
+    import: 'default'
+  }),
+  it: import.meta.glob<Record<string, unknown>>('../../content/*/locales/it/**/*.json', {
+    import: 'default'
+  })
+};
 
-  const chapterStages: ChapterStage[] = [];
-  const cards: MathCard[] = [];
-  const recipes: SynthesisRecipe[] = [];
-  const nearMisses: NearMissCounterexample[] = [];
+const loadedOverlayCache: Partial<Record<TranslationLocale, Record<string, Record<string, unknown>>>> = {};
+const inflightLocaleLoads: Partial<Record<TranslationLocale, Promise<CourseData[]>>> = {};
 
-  for (const fn of meta.stageFiles) {
-    const st = stageModules[`../../content/${slug}/stages/${fn}`];
-    if (!st) {
-      throw new Error(`Missing content/${slug}/stages/${fn}`);
-    }
-    chapterStages.push({
-      id: st.id,
-      key: st.key,
-      chapterPrefixes: st.chapterPrefixes,
-      shortTitle: st.shortTitle,
-      label: st.label,
-      starterCardIds: st.cards.filter((c) => c.isStarter).map((c) => c.id),
-      theoremIds: st.cards.filter((c) => !c.isStarter && c.category === 'theorem').map((c) => c.id)
-    });
-    cards.push(...st.cards);
-    if (st.recipes) recipes.push(...st.recipes);
-    if (st.nearMisses) nearMisses.push(...st.nearMisses);
-  }
-
-  if (bossesFile.auxiliaryCards) {
-    cards.push(...bossesFile.auxiliaryCards);
-  }
-
-  const exercises: PracticeExercise[] = [];
-  for (const fn of meta.stageFiles) {
-    const exFile = exerciseModules[`../../content/${slug}/exercises/${fn}`];
-    if (exFile?.exercises) {
-      exercises.push(...exFile.exercises);
+function applyLoadedOverlays<T>(slug: string, relPath: string, rawData: T): T {
+  const cloned = cloneJson(rawData);
+  for (const loc of TRANSLATION_LOCALES) {
+    const bucket = loadedOverlayCache[loc];
+    const overlay = bucket?.[`../../content/${slug}/locales/${loc}/${relPath}`];
+    if (overlay) {
+      mergeLocaleOverlay(cloned, overlay, loc);
     }
   }
-
-  return {
-    courseId: meta.courseId,
-    defaultLocale: meta.defaultLocale,
-    notationHint: meta.notationHint,
-    shortLabel: meta.shortLabel,
-    title: meta.title,
-    subtitle: meta.subtitle,
-    chapters: meta.chapters,
-    chapterStages,
-    cards,
-    recipes,
-    nearMisses,
-    bosses: bossesFile.bosses ?? [],
-    exercises,
-    counterexampleDrills: counterexamplesFile.counterexamples ?? []
-  };
+  return cloned;
 }
 
-export const COURSES: CourseData[] = (courseOrder as string[]).map(assembleCourse);
+function assembleCourse(slug: string): CourseData {
+  const rawMeta = courseMetaModules[`../../content/${slug}/course.json`];
+  if (!rawMeta) {
+    throw new Error(`Missing content/${slug}/course.json`);
+  }
+  const meta = applyLoadedOverlays(slug, 'course.json', rawMeta);
+  const bosses = applyLoadedOverlays(
+    slug,
+    'bosses.json',
+    bossesModules[`../../content/${slug}/bosses.json`] ?? {}
+  );
+  const counterexamples = applyLoadedOverlays(
+    slug,
+    'counterexamples.json',
+    counterexampleModules[`../../content/${slug}/counterexamples.json`] ?? {}
+  );
+
+  const stages: RawStageFile[] = [];
+  const exercises: RawExercisesFile[] = [];
+
+  for (const fn of meta.stageFiles) {
+    const rawStage = stageModules[`../../content/${slug}/stages/${fn}`];
+    if (!rawStage) {
+      throw new Error(`Missing content/${slug}/stages/${fn}`);
+    }
+    stages.push(applyLoadedOverlays(slug, `stages/${fn}`, rawStage));
+
+    const rawEx = exerciseModules[`../../content/${slug}/exercises/${fn}`];
+    if (rawEx?.exercises) {
+      exercises.push(applyLoadedOverlays(slug, `exercises/${fn}`, rawEx));
+    }
+  }
+
+  return assembleCourseFromRaw({ meta, stages, bosses, exercises, counterexamples });
+}
+
+function buildAllCourses(): CourseData[] {
+  return (courseOrder as string[]).map(assembleCourse);
+}
+
+/** Eagerly assembled courses containing canonical DE text (plus any already-loaded locale overlays). */
+export const COURSES: CourseData[] = buildAllCourses();
+
+let currentCoursesSnapshot: CourseData[] = COURSES;
+
+export function getLoadedCourses(): CourseData[] {
+  return currentCoursesSnapshot;
+}
+
+/**
+ * Lazily loads the requested curriculum translation overlay chunk (`en`, `fr`, or `it`)
+ * and returns a freshly assembled `CourseData[]` array with all loaded overlays merged.
+ */
+export function ensureCurriculumLocaleLoaded(locale: Locale): Promise<CourseData[]> {
+  if (locale === 'de' || loadedOverlayCache[locale]) {
+    return Promise.resolve(currentCoursesSnapshot);
+  }
+  const pending = inflightLocaleLoads[locale];
+  if (pending) return pending;
+
+  const loaders = localeLoaders[locale];
+  const entries = Object.entries(loaders);
+
+  const loadPromise = Promise.all(
+    entries.map(async ([key, loadFn]) => [key, await loadFn()] as const)
+  )
+    .then((loadedEntries) => {
+      const bucket: Record<string, Record<string, unknown>> = {};
+      for (const [key, data] of loadedEntries) {
+        bucket[key] = data;
+      }
+      loadedOverlayCache[locale] = bucket;
+      currentCoursesSnapshot = buildAllCourses();
+      return currentCoursesSnapshot;
+    })
+    .finally(() => {
+      delete inflightLocaleLoads[locale];
+    });
+
+  inflightLocaleLoads[locale] = loadPromise;
+  return loadPromise;
+}
+
+/** Loads all non-DE curriculum overlays (primarily for unit tests). */
+export async function loadAllCurriculumLocales(): Promise<CourseData[]> {
+  for (const loc of TRANSLATION_LOCALES) {
+    await ensureCurriculumLocaleLoaded(loc);
+  }
+  return currentCoursesSnapshot;
+}

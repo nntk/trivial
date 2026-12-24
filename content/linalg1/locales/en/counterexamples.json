@@ -1,0 +1,614 @@
+{
+  "counterexamples": {
+    "ce_la_diag": {
+      "theoremTitle": "Diagonalizability Criterion",
+      "theoremStatement": "If $P_A(T)$ splits into linear factors and $\\dim(\\operatorname{Eig}(A, \\lambda)) = m_a(\\lambda)$ for every eigenvalue $\\lambda$, then $A$ is diagonalizable.",
+      "hypotheses": {
+        "geom_eq_alg": {
+          "hypothesisLabel": "$\\dim(\\operatorname{Eig}(A, \\lambda)) = m_a(\\lambda)$",
+          "prompt": "Drop $\\dim(\\operatorname{Eig}(A, \\lambda)) = m_a(\\lambda)$ (keeping splitting $P_A$): which matrix in $\\mathrm{M}_2(\\mathbb{C})$ is NOT diagonalizable?",
+          "options": {
+            "a": {
+              "text": "Jordan block $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Correct! $P_A(T) = (T - 1)^2$ splits, yet $\\dim(\\operatorname{Eig}(A, 1)) = 1 < 2 = m_a(1)$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$",
+              "explanation": "This matrix has two distinct eigenvalues $1$ and $3$, so it is diagonalizable!"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_onesided": {
+      "theoremTitle": "One-Sided Inverse $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
+      "theoremStatement": "On a finite-dimensional vector space $V$, an endomorphism $f : V \\to V$ is injective $\\iff$ surjective $\\iff$ bijective.",
+      "hypotheses": {
+        "findim": {
+          "hypothesisLabel": "$\\dim(V) < \\infty$",
+          "prompt": "Without finite dimension (on $V = K[T]$): which linear map is injective yet NOT surjective?",
+          "options": {
+            "a": {
+              "text": "Right shift $f(p(T)) = T \\cdot p(T)$ on $K[T]$",
+              "explanation": "Correct! $\\ker(f) = \\{0\\}$ (injective), yet the constant polynomial $1 \\notin \\operatorname{im}(f)$!"
+            },
+            "b": {
+              "text": "Identity $f(p) = p$ on $K[T]$",
+              "explanation": "The identity is obviously bijective."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_skew": {
+      "theoremTitle": "Determinant of Skew-Symmetric Matrices ($A^t = -A$)",
+      "theoremStatement": "For every skew-symmetric $A \\in \\mathrm{M}_n(K)$ with odd $n$ and $\\operatorname{char}(K) \\ne 2$, $\\det(A) = 0$.",
+      "hypotheses": {
+        "odd": {
+          "hypothesisLabel": "$n$ odd",
+          "prompt": "Drop \"$n$ odd\" ($n = 2$): which real skew-symmetric matrix has $\\det(A) \\ne 0$?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($\\det(A) = 1$)",
+              "explanation": "Correct! For even $n$, $(-1)^n = +1$, so $\\det(A) = \\det(A)$ imposes no restriction."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "$E_2$ is symmetric ($E_2^t = E_2$), not skew-symmetric!"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_ring": {
+      "theoremTitle": "Invertibility over Rings vs. Fields",
+      "theoremStatement": "Over a field $K$, $A \\in \\mathrm{M}_n(K)$ is invertible iff $\\det(A) \\ne 0$. Over a ring $R$ (like $\\mathbb{Z}$), one needs $\\det(A) \\in R^\\times$.",
+      "hypotheses": {
+        "field": {
+          "hypothesisLabel": "$K$ is a field (not $\\mathbb{Z}$)",
+          "prompt": "Over the ring $\\mathbb{Z}$: which matrix has $\\det(A) \\ne 0$ yet is NOT in $GL_2(\\mathbb{Z})$?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det(A) = 2 \\notin \\{\\pm 1\\}$)",
+              "explanation": "Correct! $A^{-1} = \\operatorname{diag}(1/2, 1)$ is not integer-valued because $2$ is not a unit in $\\mathbb{Z}$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Here $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, so $A^{-1} \\in GL_2(\\mathbb{Z})$!"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_subspace": {
+      "theoremTitle": "Subspace Criterion",
+      "theoremStatement": "A subset $U \\subseteq V$ is a subspace if and only if $0 \\in U$, $U + U \\subseteq U$, and $K \\cdot U \\subseteq U$.",
+      "hypotheses": {
+        "add_closed": {
+          "hypothesisLabel": "Closure under addition",
+          "prompt": "Which subset $U \\subseteq \\mathbb{R}^2$ contains $0$ and is closed under scalar multiplication, yet is NOT a subspace?",
+          "options": {
+            "a": {
+              "text": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ (union of the two coordinate axes)",
+              "explanation": "Correct! $(1, 0) \\in U$ and $(0, 1) \\in U$, yet $(1, 0) + (0, 1) = (1, 1) \\notin U$."
+            },
+            "b": {
+              "text": "$U = \\{(x, y) \\in \\mathbb{R}^2 : x + 2y = 0\\}$",
+              "explanation": "This is the kernel of a linear map, hence a genuine 1-dimensional subspace."
+            }
+          }
+        },
+        "scalar_closed": {
+          "hypothesisLabel": "Closure under scalar multiplication",
+          "prompt": "Which subset of $\\mathbb{R}^2$ contains $0$ and is closed under addition, yet is NOT an $\\mathbb{R}$-subspace?",
+          "options": {
+            "a": {
+              "text": "$U = \\mathbb{Z}^2$ (or the first quadrant $\\mathbb{R}_{\\ge 0}^2$)",
+              "explanation": "Correct! $(1, 0) \\in \\mathbb{Z}^2$, yet $\\frac{1}{2}(1, 0) \\notin \\mathbb{Z}^2$ (and in the first quadrant, $(-1)\\cdot (1, 0)$ fails)."
+            },
+            "b": {
+              "text": "$U = \\{(0, 0)\\}$",
+              "explanation": "The zero space $\\{0\\}$ is always a valid subspace."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_rank_nullity": {
+      "theoremTitle": "Bijectivity Equivalence when $\\dim V = \\dim W$",
+      "theoremStatement": "For a linear map $f : V \\to W$ between finite-dimensional vector spaces with $\\dim V = \\dim W < \\infty$: $f$ injective $\\iff f$ surjective $\\iff f$ bijective.",
+      "hypotheses": {
+        "finite_dim": {
+          "hypothesisLabel": "Finite-dimensional ($\\dim V < \\infty$)",
+          "prompt": "In the infinite-dimensional polynomial space $K[T]$: which endomorphism is injective yet NOT surjective?",
+          "options": {
+            "a": {
+              "text": "Multiplication by $T$: $f(p) = T \\cdot p$",
+              "explanation": "Correct! $\\ker(f) = \\{0\\}$ (injective), yet the constant polynomial $1$ does not lie in $\\operatorname{im}(f)$."
+            },
+            "b": {
+              "text": "Identity $\\operatorname{id}_{K[T]}$",
+              "explanation": "The identity is always bijective."
+            }
+          }
+        },
+        "equal_dim": {
+          "hypothesisLabel": "$\\dim V = \\dim W$",
+          "prompt": "Without equal dimension: which linear map between finite-dimensional spaces is injective but not surjective?",
+          "options": {
+            "a": {
+              "text": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^3,\\; (x, y) \\mapsto (x, y, 0)$",
+              "explanation": "Correct! $\\ker(f) = \\{0\\}$, yet $\\dim \\operatorname{im}(f) = 2 < 3 = \\dim \\mathbb{R}^3$."
+            },
+            "b": {
+              "text": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^2,\\; (x, y) \\mapsto (x + y, x - y)$",
+              "explanation": "Here $\\dim V = \\dim W = 2$ and $\\det = -2 \\ne 0$, so it is bijective."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_det_mult": {
+      "theoremTitle": "Multiplicativity vs. Additivity of the Determinant",
+      "theoremStatement": "For $A, B \\in \\mathrm{M}_n(K)$ we have $\\det(AB) = \\det(A)\\det(B)$ — but in general NOT $\\det(A + B) = \\det(A) + \\det(B)$ and NOT $\\det(\\lambda A) = \\lambda \\det(A)$.",
+      "hypotheses": {
+        "det_add": {
+          "hypothesisLabel": "Fallacy: $\\det(A + B) = \\det(A) + \\det(B)$",
+          "prompt": "Which pair in $\\mathrm{M}_2(\\mathbb{R})$ immediately disproves $\\det(A + B) = \\det(A) + \\det(B)$?",
+          "options": {
+            "a": {
+              "text": "$A = E_2,\\; B = -E_2$ (here $\\det(A+B) = 0 \\ne 1 + 1 = 2$)",
+              "explanation": "Correct! $\\det(E_2) = 1$ and $\\det(-E_2) = (-1)^2 = 1$, yet $\\det(E_2 - E_2) = \\det(0) = 0 \\ne 2$."
+            },
+            "b": {
+              "text": "$A = E_2,\\; B = 0$",
+              "explanation": "With $B = 0$ the equation holds by coincidence ($1 = 1 + 0$)."
+            }
+          }
+        },
+        "det_scalar": {
+          "hypothesisLabel": "Fallacy: $\\det(\\lambda A) = \\lambda \\det(A)$",
+          "prompt": "For $n = 3$ and $\\lambda = 2$: what is $\\det(2 E_3)$ actually equal to?",
+          "options": {
+            "a": {
+              "text": "$\\det(2 E_3) = 2^3 = 8 \\ne 2$",
+              "explanation": "Correct! Since $\\det$ is multilinear in all $n$ rows/columns, $\\det(\\lambda A) = \\lambda^n \\det(A)$."
+            },
+            "b": {
+              "text": "$\\det(2 E_3) = 6$",
+              "explanation": "We multiply ($2 \\cdot 2 \\cdot 2 = 8$), not add ($2+2+2$)."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_eigen_geom": {
+      "theoremTitle": "Existence of Eigenvalues & Triangularizability",
+      "theoremStatement": "Over an algebraically closed field (like $\\mathbb{C}$), $P_A(T)$ splits completely into linear factors, so every $A \\in \\mathrm{M}_n(\\mathbb{C})$ has at least one eigenvalue and is triangularizable.",
+      "hypotheses": {
+        "alg_closed": {
+          "hypothesisLabel": "Algebraically closed field ($\\mathbb{C}$ instead of $\\mathbb{R}$)",
+          "prompt": "Which matrix in $\\mathrm{M}_2(\\mathbb{R})$ has NO real eigenvalue?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($90^\\circ$ rotation, $P_A(T) = T^2 + 1$)",
+              "explanation": "Correct! $T^2 + 1$ has no real roots, only the complex eigenvalues $\\pm i$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+              "explanation": "This is a reflection with $P_A(T) = T^2 - 1$ and real eigenvalues $\\pm 1$."
+            }
+          }
+        },
+        "distinct_ev": {
+          "hypothesisLabel": "Triangularizable $\\not\\Rightarrow$ Diagonalizable",
+          "prompt": "Which matrix over $\\mathbb{C}$ is already upper triangular (hence triangularizable), yet NOT diagonalizable?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "Correct! $\\lambda = 2$ has algebraic multiplicity $2$, yet $\\dim \\ker(A - 2 E_2) = 1 < 2$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$",
+              "explanation": "Two distinct eigenvalues $2 \\ne 3$ immediately force diagonalizability!"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_ring_domain": {
+      "theoremTitle": "Residue Fields $\\mathbb{Z}/p\\mathbb{Z}$ & $K[T]/(f)$",
+      "theoremStatement": "$\\mathbb{Z}/n\\mathbb{Z}$ is a field iff $n$ is prime; $K[T]/(f)$ is a field iff $f$ is irreducible over $K$.",
+      "hypotheses": {
+        "prime_n": {
+          "hypothesisLabel": "$n$ prime",
+          "prompt": "Drop primality of $n$: which residue ring has zero divisors and is NOT a field?",
+          "options": {
+            "a": {
+              "text": "$\\mathbb{Z}/6\\mathbb{Z}$ (with $\\bar{2} \\cdot \\bar{3} = \\bar{0}$)",
+              "explanation": "Correct! $\\bar{2} \\ne \\bar{0}$ and $\\bar{3} \\ne \\bar{0}$, yet $\\bar{2} \\cdot \\bar{3} = \\bar{0}$, so $\\bar{2}$ has no inverse."
+            },
+            "b": {
+              "text": "$\\mathbb{Z}/7\\mathbb{Z}$",
+              "explanation": "$7$ is prime, so $\\mathbb{Z}/7\\mathbb{Z} = \\mathbb{F}_7$ is a field."
+            }
+          }
+        },
+        "irred_f": {
+          "hypothesisLabel": "$f$ irreducible over $K$",
+          "prompt": "Without irreducibility of $f \\in \\mathbb{R}[T]$: which quotient ring is NOT a field?",
+          "options": {
+            "a": {
+              "text": "$\\mathbb{R}[T]/(T^2 - 1)$ since $(T - 1)(T + 1) = 0$",
+              "explanation": "Correct! $T^2 - 1 = (T - 1)(T + 1)$ factors over $\\mathbb{R}$, creating zero divisors in the quotient."
+            },
+            "b": {
+              "text": "$\\mathbb{R}[T]/(T^2 + 1)$",
+              "explanation": "$T^2 + 1$ is irreducible over $\\mathbb{R}$, and $\\mathbb{R}[T]/(T^2 + 1) \\cong \\mathbb{C}$ is a field."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_bezout_ufd": {
+      "theoremTitle": "Euclid’s Lemma & Unique Prime Factorization",
+      "theoremStatement": "If $\\gcd(a, b) = 1$ and $a \\mid bc$ in $\\mathbb{Z}$, then $a \\mid c$. Every $n \\ne 0$ factors uniquely into primes up to order and units.",
+      "hypotheses": {
+        "coprime": {
+          "hypothesisLabel": "Coprimality $\\gcd(a, b) = 1$",
+          "prompt": "Without $\\gcd(a, b) = 1$: which triple $(a, b, c)$ satisfies $a \\mid bc$ while $a \\nmid b$ and $a \\nmid c$?",
+          "options": {
+            "a": {
+              "text": "$a = 4,\\; b = 2,\\; c = 6$",
+              "explanation": "Correct! $4 \\mid 12 = 2 \\cdot 6$, yet $4 \\nmid 2$ and $4 \\nmid 6$ because $\\gcd(4, 2) = 2 \\ne 1$."
+            },
+            "b": {
+              "text": "$a = 5,\\; b = 2,\\; c = 10$",
+              "explanation": "Here $\\gcd(5, 2) = 1$ and indeed $5 \\mid 10$."
+            }
+          }
+        },
+        "units": {
+          "hypothesisLabel": "up to units $\\{\\pm 1\\}$",
+          "prompt": "Why is prime factorization in $\\mathbb{Z}$ unique only up to units?",
+          "options": {
+            "a": {
+              "text": "$6 = 2 \\cdot 3 = (-2) \\cdot (-3)$ via unit $-1 \\in \\mathbb{Z}^\\times$",
+              "explanation": "Correct! $-2$ and $-3$ are associates of $2$ and $3$ via the unit $-1 \\in \\mathbb{Z}^\\times$."
+            },
+            "b": {
+              "text": "$6 = 1 \\cdot 6$",
+              "explanation": "$1$ is not prime and $6$ is composite — that is not a prime factorization."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_lin_map": {
+      "theoremTitle": "Linearity of a Map $f : V \\to W$",
+      "theoremStatement": "A map $f : V \\to W$ is linear iff it is both additive ($f(u+v) = f(u)+f(v)$) and homogeneous ($f(\\lambda v) = \\lambda f(v)$); in particular $f(0) = 0$.",
+      "hypotheses": {
+        "additive": {
+          "hypothesisLabel": "Additivity $f(u+v) = f(u)+f(v)$",
+          "prompt": "Homogeneity alone is NOT enough: which map $\\mathbb{R}^2 \\to \\mathbb{R}$ satisfies $f(\\lambda v) = \\lambda f(v)$ yet is not linear?",
+          "options": {
+            "a": {
+              "text": "$f(x, y) = \\sqrt[3]{x^3 + y^3}$",
+              "explanation": "Correct! $f(\\lambda x, \\lambda y) = \\lambda f(x, y)$ for all $\\lambda \\in \\mathbb{R}$, yet $f(1, 0) + f(0, 1) = 2 \\ne \\sqrt[3]{2} = f(1, 1)$."
+            },
+            "b": {
+              "text": "$f(x, y) = 2x - 5y$",
+              "explanation": "$2x - 5y$ is both additive and homogeneous, hence linear."
+            }
+          }
+        },
+        "zero_pres": {
+          "hypothesisLabel": "$f(0) = 0$ (not affine)",
+          "prompt": "Which map $\\mathbb{R} \\to \\mathbb{R}$ has a straight-line graph yet is NOT linear?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x + 1$",
+              "explanation": "Correct! $f(0) = 1 \\ne 0$, so $f$ is affine, not a linear map."
+            },
+            "b": {
+              "text": "$f(x) = -7x$",
+              "explanation": "Multiplication by $-7$ satisfies $f(0) = 0$ and is linear."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_rref_comm": {
+      "theoremTitle": "Matrix Ring $M_n(K)$: Non-Commutativity & Zero Divisors",
+      "theoremStatement": "For $n \\ge 2$, the matrix ring $M_n(K)$ is neither commutative nor an integral domain.",
+      "hypotheses": {
+        "comm": {
+          "hypothesisLabel": "Commutativity $AB = BA$",
+          "prompt": "Which pair in $M_2(K)$ disproves $AB = BA$ (and hence $(A+B)^2 = A^2 + 2AB + B^2$)?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$",
+              "explanation": "Correct! $AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA$."
+            },
+            "b": {
+              "text": "$A = 2 E_2,\\; B = \\begin{pmatrix} 1 & 3 \\\\ 0 & 4 \\end{pmatrix}$",
+              "explanation": "Scalar matrices $\\lambda E_n$ lie in the center of $M_n(K)$ and commute with every matrix."
+            }
+          }
+        },
+        "zero_div": {
+          "hypothesisLabel": "No zero divisors ($AB = 0 \\Rightarrow A=0 \\lor B=0$)",
+          "prompt": "Which pair of non-zero matrices in $M_2(K)$ satisfies $AB = 0$?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Correct! $A \\ne 0$ and $B \\ne 0$, yet $\\operatorname{im}(B) \\subseteq \\ker(A)$, giving $AB = 0$."
+            },
+            "b": {
+              "text": "$A = E_2,\\; B = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$",
+              "explanation": "Here $AB = B \\ne 0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_grassmann": {
+      "theoremTitle": "Grassmann Dimension Formula & Direct Sums",
+      "theoremStatement": "For finite-dimensional subspaces $U, W \\subseteq V$, $\\dim(U + W) = \\dim(U) + \\dim(W) - \\dim(U \\cap W)$. A sum $U_1 + \\dots + U_k$ is direct iff $U_i \\cap \\sum_{j \\ne i} U_j = \\{0\\}$ for all $i$.",
+      "hypotheses": {
+        "pairwise_direct": {
+          "hypothesisLabel": "Full directness (not just pairwise $U_i \\cap U_j = \\{0\\}$)",
+          "prompt": "For $k = 3$ subspaces, pairwise $U_i \\cap U_j = \\{0\\}$ is NOT enough: which triple in $\\mathbb{R}^2$ shows this?",
+          "options": {
+            "a": {
+              "text": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_1 + e_2 \\rangle$ in $\\mathbb{R}^2$",
+              "explanation": "Correct! Any two lines intersect only at $0$, yet $e_1 + e_2 - (e_1 + e_2) = 0$ and $\\sum \\dim U_i = 3 > 2 = \\dim \\mathbb{R}^2$."
+            },
+            "b": {
+              "text": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_3 \\rangle$ in $\\mathbb{R}^3$",
+              "explanation": "The three coordinate axes in $\\mathbb{R}^3$ genuinely form a direct sum."
+            }
+          }
+        },
+        "intersection_term": {
+          "hypothesisLabel": "Correction term $-\\dim(U \\cap W)$",
+          "prompt": "Without $-\\dim(U \\cap W)$, $\\dim(U+W) = \\dim U + \\dim W$ fails: which example in $\\mathbb{R}^3$ has $\\dim(U+W) < \\dim U + \\dim W$?",
+          "options": {
+            "a": {
+              "text": "$U = \\langle e_1, e_2 \\rangle$ and $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$",
+              "explanation": "Correct! $\\dim(U) = \\dim(W) = 2$, while $U \\cap W = \\langle e_2 \\rangle$ has dimension $1$, so $\\dim(U + W) = 3 \\ne 4$."
+            },
+            "b": {
+              "text": "$U = \\langle e_1 \\rangle$ and $W = \\langle e_2, e_3 \\rangle$ in $\\mathbb{R}^3$",
+              "explanation": "Here $U \\cap W = \\{0\\}$, so $\\dim(U + W) = 1 + 2 = 3$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_rank_prod": {
+      "theoremTitle": "Rank of Matrix Products & $GL_n(K)$",
+      "theoremStatement": "Multiplying by an invertible matrix $S \\in GL_n(K)$ preserves rank: $\\operatorname{rk}(AS) = \\operatorname{rk}(A)$. Moreover, $GL_n(K)$ is a group under multiplication.",
+      "hypotheses": {
+        "invertible_factor": {
+          "hypothesisLabel": "Factor $S$ invertible",
+          "prompt": "Without invertibility of $B$: which pair with $\\operatorname{rk}(A) = \\operatorname{rk}(B) = 1$ has $\\operatorname{rk}(AB) = 0$?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Correct! In general only $\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$, and here the rank drops to $0$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "Here $B = 2 E_2$ is invertible, so $\\operatorname{rk}(AB) = 1$ is preserved."
+            }
+          }
+        },
+        "add_gl": {
+          "hypothesisLabel": "Multiplication rather than addition in $GL_n(K)$",
+          "prompt": "Is the sum of two invertible matrices always invertible?",
+          "options": {
+            "a": {
+              "text": "No: $A = E_2,\\; B = -E_2 \\in GL_2(K)$, yet $A + B = 0 \\notin GL_2(K)$",
+              "explanation": "Correct! $GL_n(K)$ is not a subspace of $M_n(K)$: it misses $0$ and is not closed under $+$."
+            },
+            "b": {
+              "text": "Yes, because $\\det(A + B) = \\det(A) + \\det(B)$",
+              "explanation": "False! $\\det$ is not additive, and even if it were, $\\det(A) + \\det(B)$ could vanish."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_det_similarity": {
+      "theoremTitle": "Similarity Invariance of $\\det$, $\\operatorname{tr}$ & $P_A(T)$",
+      "theoremStatement": "If $A, B \\in M_n(K)$ are similar ($B = S^{-1} A S$), then $\\det(A) = \\det(B)$, $\\operatorname{tr}(A) = \\operatorname{tr}(B)$, and $P_A(T) = P_B(T)$.",
+      "hypotheses": {
+        "converse_sim": {
+          "hypothesisLabel": "Converse (same $P_A(T) \\Rightarrow$ similar)",
+          "prompt": "Equal $\\det$, trace, and $P_A(T)$ do NOT force similarity: which pair in $M_2(K)$ proves this?",
+          "options": {
+            "a": {
+              "text": "$A = E_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Correct! Both have $P(T) = (T - 1)^2$, $\\det = 1$, $\\operatorname{tr} = 2$, yet $S^{-1} E_2 S = E_2 \\ne B$ for all $S$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "These two matrices ARE similar via the permutation matrix $S = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$."
+            }
+          }
+        },
+        "equiv_vs_sim": {
+          "hypothesisLabel": "Similarity $S^{-1} A S$ (not equivalence $S A T$)",
+          "prompt": "Replace $S^{-1} A S$ by general equivalence $B = S A T$ ($S, T \\in GL_n(K)$): is $\\det$ still preserved?",
+          "options": {
+            "a": {
+              "text": "No: $A = E_2,\\; S = 2 E_2,\\; T = E_2 \\Rightarrow \\det(SAT) = 4 \\ne 1 = \\det(A)$",
+              "explanation": "Correct! $\\det(SAT) = \\det(S)\\det(A)\\det(T)$ changes whenever $\\det(ST) \\ne 1$ — equivalence only preserves rank."
+            },
+            "b": {
+              "text": "Yes, because $S$ and $T$ are invertible",
+              "explanation": "Invertibility only gives $\\det(S), \\det(T) \\ne 0$, not $\\det(S)\\det(T) = 1$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_vandermonde": {
+      "theoremTitle": "Vandermonde Determinant & Polynomial Interpolation",
+      "theoremStatement": "For pairwise distinct nodes $x_1, \\dots, x_n \\in K$, $\\det V(x_1, \\dots, x_n) = \\prod_{i < j} (x_j - x_i) \\ne 0$. Over infinite fields, a polynomial is uniquely determined by its evaluation function.",
+      "hypotheses": {
+        "distinct_nodes": {
+          "hypothesisLabel": "pairwise distinct $x_i$",
+          "prompt": "What happens to the Vandermonde matrix if two nodes coincide ($x_1 = x_2$)?",
+          "options": {
+            "a": {
+              "text": "Two rows are identical, so $\\det V = 0$ (singular)",
+              "explanation": "Correct! The factor $(x_2 - x_1) = 0$ makes $\\det V = 0$, breaking unique interpolation."
+            },
+            "b": {
+              "text": "$\\det V$ stays non-zero as long as $x_1 \\ne 0$",
+              "explanation": "For $x_1 = x_2 = 1$, the factor $x_2 - x_1 = 0$ still forces $\\det V = 0$."
+            }
+          }
+        },
+        "infinite_field": {
+          "hypothesisLabel": "infinite field $K$",
+          "prompt": "Over a finite field ($K = \\mathbb{F}_2$): which non-zero polynomial $f \\in \\mathbb{F}_2[T]$ vanishes at EVERY $x \\in \\mathbb{F}_2$?",
+          "options": {
+            "a": {
+              "text": "$f(T) = T^2 + T \\in \\mathbb{F}_2[T]$",
+              "explanation": "Correct! $f(0) = 0$ and $f(1) = 1 + 1 = 0$ in $\\mathbb{F}_2$, even though $f \\ne 0$ as a formal polynomial."
+            },
+            "b": {
+              "text": "$f(T) = T + 1 \\in \\mathbb{F}_2[T]$",
+              "explanation": "Here $f(0) = 1 \\ne 0$ in $\\mathbb{F}_2$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_adjugate_ring": {
+      "theoremTitle": "Invertibility over Rings & Adjugate Matrix $A^\\#$",
+      "theoremStatement": "Over a commutative ring $R$, $A A^\\# = \\det(A) E_n$, and $A \\in M_n(R)$ is invertible in $M_n(R)$ iff $\\det(A) \\in R^\\times$.",
+      "hypotheses": {
+        "unit_det": {
+          "hypothesisLabel": "$\\det(A) \\in R^\\times$ (not just $\\det(A) \\ne 0$)",
+          "prompt": "Weaken over $R = \\mathbb{Z}$ to $\\det(A) \\ne 0$: which matrix in $M_2(\\mathbb{Z})$ has $\\det(A) \\ne 0$ yet is NOT in $GL_2(\\mathbb{Z})$?",
+          "options": {
+            "a": {
+              "text": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
+              "explanation": "Correct! $A^{-1} = \\frac{1}{2} E_2$ does not have integer entries because $\\det(A) = 4$ is not a unit in $\\mathbb{Z}$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+              "explanation": "Here $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, so $A^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix} \\in GL_2(\\mathbb{Z})$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_trigonal": {
+      "theoremTitle": "Triangularizability Criterion",
+      "theoremStatement": "An endomorphism $f$ of a finite-dimensional $K$-vector space is triangularizable over $K$ iff $P_f(T)$ splits into linear factors over $K$.",
+      "hypotheses": {
+        "splits_K": {
+          "hypothesisLabel": "$P_f(T)$ splits over $K$",
+          "prompt": "Without splitting over $K = \\mathbb{R}$: which real matrix is NOT triangularizable over $\\mathbb{R}$ (yet is over $\\mathbb{C}$)?",
+          "options": {
+            "a": {
+              "text": "Rotation $R_{\\pi/2} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($P_A(T) = T^2 + 1$)",
+              "explanation": "Correct! $T^2 + 1$ has no real roots, so no upper-triangular form exists over $\\mathbb{R}$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "This matrix is already upper triangular over $\\mathbb{R}$ (with $P_A(T) = (T - 1)^2$)."
+            }
+          }
+        },
+        "trig_vs_diag": {
+          "hypothesisLabel": "Triangularizable $\\not\\Rightarrow$ diagonalizable",
+          "prompt": "Which matrix is triangularizable over every field $K$, yet NOT diagonalizable?",
+          "options": {
+            "a": {
+              "text": "Jordan block $J = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Correct! $J$ is already upper triangular, yet $\\dim \\ker(J - E_2) = 1 < 2$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "This matrix is already diagonal!"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_nilpotent": {
+      "theoremTitle": "Nilpotency & Eigenvalues",
+      "theoremStatement": "Over an algebraically closed field (e.g. $\\mathbb{C}$), $A \\in M_n(K)$ is nilpotent ($A^k = 0$) iff $0$ is its only eigenvalue (i.e. $P_A(T) = T^n$).",
+      "hypotheses": {
+        "alg_closed_nilp": {
+          "hypothesisLabel": "algebraically closed field $K$",
+          "prompt": "Over $K = \\mathbb{R}$: which matrix has $0$ as its ONLY real eigenvalue yet is NOT nilpotent?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & -1 \\\\ 0 & 1 & 0 \\end{pmatrix}$ ($P_A(T) = T(T^2 + 1)$)",
+              "explanation": "Correct! Over $\\mathbb{R}$ the only eigenvalue is $0$, yet $A$ has complex eigenvalues $\\pm i$ and $A^3 = -A \\ne 0$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$",
+              "explanation": "This strictly upper-triangular matrix satisfies $A^3 = 0$ and IS nilpotent."
+            }
+          }
+        },
+        "nilp_not_diag": {
+          "hypothesisLabel": "Nilpotent & diagonalizable $\\Rightarrow A = 0$",
+          "prompt": "Which non-zero nilpotent matrix disproves the claim “every nilpotent matrix is diagonalizable”?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ ($A^2 = 0$, $A \\ne 0$)",
+              "explanation": "Correct! If $A$ were diagonalizable with only eigenvalue $0$, then $A = S \\cdot 0 \\cdot S^{-1} = 0$, contradiction!"
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$",
+              "explanation": "The zero matrix is the unique trivial case that is both nilpotent and diagonalizable."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_minpoly_diag": {
+      "theoremTitle": "Minimal Polynomial $\\mu_A$ & Simultaneous Diagonalization",
+      "theoremStatement": "$A$ is diagonalizable over $K$ iff $\\mu_A(T)$ splits into distinct linear factors. Two diagonalizable matrices $A, B$ are simultaneously diagonalizable iff $AB = BA$.",
+      "hypotheses": {
+        "simple_roots_mu": {
+          "hypothesisLabel": "simple roots of $\\mu_A$",
+          "prompt": "Allow a repeated root in $\\mu_A$: which matrix has splitting $P_A(T)$ yet is NOT diagonalizable?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$ with $\\mu_A(T) = (T - 2)^2$",
+              "explanation": "Correct! Since $A - 2 E_2 \\ne 0$ while $(A - 2 E_2)^2 = 0$, $\\mu_A(T) = (T - 2)^2$ has a repeated root."
+            },
+            "b": {
+              "text": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "Although $P_A(T) = (T - 2)^2$, here $\\mu_A(T) = T - 2$ has simple roots — and $2 E_2$ is already diagonal!"
+            }
+          }
+        },
+        "commute_simul": {
+          "hypothesisLabel": "Commutativity $AB = BA$",
+          "prompt": "Without $AB = BA$: which pair of diagonalizable real matrices has NO common eigenbasis?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+              "explanation": "Correct! Both have eigenvalues $\\pm 1$ and are diagonalizable, yet $AB = -BA \\ne BA$ prevents any common eigenbasis."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 3 & 0 \\\\ 0 & 4 \\end{pmatrix}$",
+              "explanation": "Diagonal matrices always commute and already share the standard basis as an eigenbasis."
+            }
+          }
+        }
+      }
+    }
+  }
+}

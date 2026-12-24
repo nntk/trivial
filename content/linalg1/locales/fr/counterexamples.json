@@ -1,0 +1,614 @@
+{
+  "counterexamples": {
+    "ce_la_diag": {
+      "theoremTitle": "Critère de diagonalisabilité",
+      "theoremStatement": "Si $P_A(T)$ est scindé et $\\dim(\\operatorname{Eig}(A, \\lambda)) = m_a(\\lambda)$ pour chaque valeur propre, alors $A$ est diagonalisable.",
+      "hypotheses": {
+        "geom_eq_alg": {
+          "hypothesisLabel": "$\\dim(\\operatorname{Eig}(A, \\lambda)) = m_a(\\lambda)$",
+          "prompt": "Sans $\\dim(\\operatorname{Eig}(A, \\lambda)) = m_a(\\lambda)$ : quelle matrice de $\\mathrm{M}_2(\\mathbb{C})$ n'est PAS diagonalisable ?",
+          "options": {
+            "a": {
+              "text": "Bloc de Jordan $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Exact ! $P_A(T) = (T-1)^2$ est scindé mais $\\dim(\\operatorname{Eig}(A, 1)) = 1 < 2$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix}$",
+              "explanation": "Elle a deux valeurs propres distinctes $1$ et $3$, donc elle est diagonalisable !"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_onesided": {
+      "theoremTitle": "Inverse à sens unique $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
+      "theoremStatement": "En dimension finie, un endomorphisme $f : V \\to V$ est injectif $\\iff$ surjectif $\\iff$ bijectif.",
+      "hypotheses": {
+        "findim": {
+          "hypothesisLabel": "$\\dim(V) < \\infty$",
+          "prompt": "Sans dimension finie (sur $V = K[T]$) : quelle application linéaire est injective mais NON surjective ?",
+          "options": {
+            "a": {
+              "text": "Décalage $f(p(T)) = T \\cdot p(T)$ sur $K[T]$",
+              "explanation": "Exact ! $\\ker(f) = \\{0\\}$ mais $1 \\notin \\operatorname{im}(f)$ !"
+            },
+            "b": {
+              "text": "Identité $f(p) = p$ sur $K[T]$",
+              "explanation": "L'identité est bien sûr bijective."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_skew": {
+      "theoremTitle": "Déterminant d'une matrice antisymétrique ($A^t = -A$)",
+      "theoremStatement": "Pour toute matrice antisymétrique $A \\in \\mathrm{M}_n(K)$ d'ordre impair et $\\operatorname{char}(K) \\ne 2$, $\\det(A) = 0$.",
+      "hypotheses": {
+        "odd": {
+          "hypothesisLabel": "$n$ impair",
+          "prompt": "Sans \"$n$ impair\" ($n = 2$) : quelle matrice antisymétrique réelle a $\\det(A) \\ne 0$ ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($\\det(A) = 1$)",
+              "explanation": "Exact ! Pour $n$ pair, $(-1)^n = +1$ ne force pas $\\det(A) = 0$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "$E_2$ est symétrique, pas antisymétrique !"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_ring": {
+      "theoremTitle": "Inversibilité sur un anneau vs. un corps",
+      "theoremStatement": "Sur un corps $K$, $A$ est inversible ssi $\\det(A) \\ne 0$. Sur un anneau $R$ (ex. $\\mathbb{Z}$), il faut $\\det(A) \\in R^\\times$.",
+      "hypotheses": {
+        "field": {
+          "hypothesisLabel": "$K$ est un corps (pas $\\mathbb{Z}$)",
+          "prompt": "Sur l'anneau $\\mathbb{Z}$ : quelle matrice a $\\det(A) \\ne 0$ sans appartenir à $GL_2(\\mathbb{Z})$ ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det(A) = 2 \\notin \\{\\pm 1\\}$)",
+              "explanation": "Exact ! $A^{-1}$ n'est pas à coefficients entiers car $2 \\notin \\mathbb{Z}^\\times$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 2 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Ici $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, donc $A \\in GL_2(\\mathbb{Z})$ !"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_subspace": {
+      "theoremTitle": "Critère de sous-espace vectoriel",
+      "theoremStatement": "Une partie $U \\subseteq V$ est un sous-espace vectoriel si et seulement si $0 \\in U$, $U + U \\subseteq U$ et $K \\cdot U \\subseteq U$.",
+      "hypotheses": {
+        "add_closed": {
+          "hypothesisLabel": "Stabilité par addition",
+          "prompt": "Quelle partie $U \\subseteq \\mathbb{R}^2$ contient $0$ et est stable par multiplication scalaire, sans être un sous-espace ?",
+          "options": {
+            "a": {
+              "text": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ (réunion des deux axes de coordonnées)",
+              "explanation": "Exact ! $(1, 0) \\in U$ et $(0, 1) \\in U$, mais $(1, 0) + (0, 1) = (1, 1) \\notin U$."
+            },
+            "b": {
+              "text": "$U = \\{(x, y) \\in \\mathbb{R}^2 : x + 2y = 0\\}$",
+              "explanation": "C'est le noyau d'une application linéaire, donc un véritable sous-espace de dimension 1."
+            }
+          }
+        },
+        "scalar_closed": {
+          "hypothesisLabel": "Stabilité par multiplication scalaire",
+          "prompt": "Quelle partie de $\\mathbb{R}^2$ contient $0$ et est stable par addition, sans être un $\\mathbb{R}$-sous-espace vectoriel ?",
+          "options": {
+            "a": {
+              "text": "$U = \\mathbb{Z}^2$ (ou le premier quadrant $\\mathbb{R}_{\\ge 0}^2$)",
+              "explanation": "Exact ! $(1, 0) \\in \\mathbb{Z}^2$, mais $\\frac{1}{2}(1, 0) \\notin \\mathbb{Z}^2$ (et dans le premier quadrant, $(-1)\\cdot (1, 0)$ échoue)."
+            },
+            "b": {
+              "text": "$U = \\{(0, 0)\\}$",
+              "explanation": "L'espace nul $\\{0\\}$ est toujours un sous-espace vectoriel valide."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_rank_nullity": {
+      "theoremTitle": "Équivalence de bijectivité lorsque $\\dim V = \\dim W$",
+      "theoremStatement": "Pour une application linéaire $f : V \\to W$ entre espaces de dimension finie avec $\\dim V = \\dim W < \\infty$ : $f$ injective $\\iff f$ surjective $\\iff f$ bijective.",
+      "hypotheses": {
+        "finite_dim": {
+          "hypothesisLabel": "Dimension finie ($\\dim V < \\infty$)",
+          "prompt": "Dans l'espace de dimension infinie $K[T]$ : quel endomorphisme est injectif mais NON surjectif ?",
+          "options": {
+            "a": {
+              "text": "Multiplication par $T$ : $f(p) = T \\cdot p$",
+              "explanation": "Exact ! $\\ker(f) = \\{0\\}$ (injectif), mais le polynôme constant $1$ n'appartient pas à $\\operatorname{im}(f)$."
+            },
+            "b": {
+              "text": "Identité $\\operatorname{id}_{K[T]}$",
+              "explanation": "L'identité est toujours bijective."
+            }
+          }
+        },
+        "equal_dim": {
+          "hypothesisLabel": "$\\dim V = \\dim W$",
+          "prompt": "Sans égalité des dimensions : quelle application linéaire en dimension finie est injective mais non surjective ?",
+          "options": {
+            "a": {
+              "text": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^3,\\; (x, y) \\mapsto (x, y, 0)$",
+              "explanation": "Exact ! $\\ker(f) = \\{0\\}$, mais $\\dim \\operatorname{im}(f) = 2 < 3 = \\dim \\mathbb{R}^3$."
+            },
+            "b": {
+              "text": "$f : \\mathbb{R}^2 \\to \\mathbb{R}^2,\\; (x, y) \\mapsto (x + y, x - y)$",
+              "explanation": "Ici $\\dim V = \\dim W = 2$ et $\\det = -2 \\ne 0$, donc elle est bijective."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_det_mult": {
+      "theoremTitle": "Multiplicativité vs. additivité du déterminant",
+      "theoremStatement": "Pour $A, B \\in \\mathrm{M}_n(K)$ on a $\\det(AB) = \\det(A)\\det(B)$ — mais en général PAS $\\det(A + B) = \\det(A) + \\det(B)$ ni $\\det(\\lambda A) = \\lambda \\det(A)$.",
+      "hypotheses": {
+        "det_add": {
+          "hypothesisLabel": "Erreur : $\\det(A + B) = \\det(A) + \\det(B)$",
+          "prompt": "Quelle paire dans $\\mathrm{M}_2(\\mathbb{R})$ réfute immédiatement $\\det(A + B) = \\det(A) + \\det(B)$ ?",
+          "options": {
+            "a": {
+              "text": "$A = E_2,\\; B = -E_2$ (ici $\\det(A+B) = 0 \\ne 1 + 1 = 2$)",
+              "explanation": "Exact ! $\\det(E_2) = 1$ et $\\det(-E_2) = (-1)^2 = 1$, mais $\\det(E_2 - E_2) = \\det(0) = 0 \\ne 2$."
+            },
+            "b": {
+              "text": "$A = E_2,\\; B = 0$",
+              "explanation": "Avec $B = 0$ l'égalité est vraie par hasard ($1 = 1 + 0$)."
+            }
+          }
+        },
+        "det_scalar": {
+          "hypothesisLabel": "Erreur : $\\det(\\lambda A) = \\lambda \\det(A)$",
+          "prompt": "Pour $n = 3$ et $\\lambda = 2$ : que vaut réellement $\\det(2 E_3)$ ?",
+          "options": {
+            "a": {
+              "text": "$\\det(2 E_3) = 2^3 = 8 \\ne 2$",
+              "explanation": "Exact ! Comme $\\det$ est multilinéaire en les $n$ lignes/colonnes, on a $\\det(\\lambda A) = \\lambda^n \\det(A)$."
+            },
+            "b": {
+              "text": "$\\det(2 E_3) = 6$",
+              "explanation": "On multiplie ($2 \\cdot 2 \\cdot 2 = 8$), on n'additionne pas ($2+2+2$)."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_eigen_geom": {
+      "theoremTitle": "Existence de valeurs propres & trigonalisabilité",
+      "theoremStatement": "Sur un corps algébriquement clos (comme $\\mathbb{C}$), $P_A(T)$ est scindé en facteurs linéaires, donc toute matrice $A \\in \\mathrm{M}_n(\\mathbb{C})$ possède au moins une valeur propre et est trigonalisable.",
+      "hypotheses": {
+        "alg_closed": {
+          "hypothesisLabel": "Corps algébriquement clos ($\\mathbb{C}$ au lieu de $\\mathbb{R}$)",
+          "prompt": "Quelle matrice dans $\\mathrm{M}_2(\\mathbb{R})$ n'a AUCUNE valeur propre réelle ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ (rotation de $90^\\circ$, $P_A(T) = T^2 + 1$)",
+              "explanation": "Exact ! $T^2 + 1$ n'a aucune racine réelle, seulement les valeurs propres complexes $\\pm i$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+              "explanation": "C'est une réflexion avec $P_A(T) = T^2 - 1$ et des valeurs propres réelles $\\pm 1$."
+            }
+          }
+        },
+        "distinct_ev": {
+          "hypothesisLabel": "Trigonalisable $\\not\\Rightarrow$ Diagonalisable",
+          "prompt": "Quelle matrice sur $\\mathbb{C}$ est déjà triangulaire supérieure (donc trigonalisable), mais NON diagonalisable ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "Exact ! $\\lambda = 2$ a une multiplicité algébrique de $2$, mais $\\dim \\ker(A - 2 E_2) = 1 < 2$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 3 \\end{pmatrix}$",
+              "explanation": "Deux valeurs propres distinctes $2 \\ne 3$ entraînent immédiatement la diagonalisabilité !"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_ring_domain": {
+      "theoremTitle": "Corps quotients $\\mathbb{Z}/p\\mathbb{Z}$ & $K[T]/(f)$",
+      "theoremStatement": "$\\mathbb{Z}/n\\mathbb{Z}$ est un corps ssi $n$ est premier ; $K[T]/(f)$ est un corps ssi $f$ est irréductible sur $K$.",
+      "hypotheses": {
+        "prime_n": {
+          "hypothesisLabel": "$n$ premier",
+          "prompt": "Sans primalité de $n$ : quel anneau quotient a des diviseurs de zéro et n’est PAS un corps ?",
+          "options": {
+            "a": {
+              "text": "$\\mathbb{Z}/6\\mathbb{Z}$ (avec $\\bar{2} \\cdot \\bar{3} = \\bar{0}$)",
+              "explanation": "Exact ! $\\bar{2} \\ne \\bar{0}$ et $\\bar{3} \\ne \\bar{0}$, mais $\\bar{2} \\cdot \\bar{3} = \\bar{0}$, donc $\\bar{2}$ n’est pas inversible."
+            },
+            "b": {
+              "text": "$\\mathbb{Z}/7\\mathbb{Z}$",
+              "explanation": "$7$ est premier, donc $\\mathbb{Z}/7\\mathbb{Z} = \\mathbb{F}_7$ est un corps."
+            }
+          }
+        },
+        "irred_f": {
+          "hypothesisLabel": "$f$ irréductible sur $K$",
+          "prompt": "Sans irréductibilité de $f \\in \\mathbb{R}[T]$ : quel anneau quotient n’est PAS un corps ?",
+          "options": {
+            "a": {
+              "text": "$\\mathbb{R}[T]/(T^2 - 1)$ car $(T - 1)(T + 1) = 0$",
+              "explanation": "Exact ! $T^2 - 1 = (T - 1)(T + 1)$ se factorise sur $\\mathbb{R}$ et crée des diviseurs de zéro."
+            },
+            "b": {
+              "text": "$\\mathbb{R}[T]/(T^2 + 1)$",
+              "explanation": "$T^2 + 1$ est irréductible sur $\\mathbb{R}$ et $\\mathbb{R}[T]/(T^2 + 1) \\cong \\mathbb{C}$ est un corps."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_bezout_ufd": {
+      "theoremTitle": "Lemme d’Euclide & factorisation unique",
+      "theoremStatement": "Si $\\gcd(a, b) = 1$ et $a \\mid bc$ dans $\\mathbb{Z}$, alors $a \\mid c$. Tout $n \\ne 0$ se décompose de manière unique à l’ordre et aux unités près.",
+      "hypotheses": {
+        "coprime": {
+          "hypothesisLabel": "Premiers entre eux $\\gcd(a, b) = 1$",
+          "prompt": "Sans $\\gcd(a, b) = 1$ : quel triplet $(a, b, c)$ vérifie $a \\mid bc$ sans que $a \\mid b$ ni $a \\mid c$ ?",
+          "options": {
+            "a": {
+              "text": "$a = 4,\\; b = 2,\\; c = 6$",
+              "explanation": "Exact ! $4 \\mid 12$, mais $4 \\nmid 2$ et $4 \\nmid 6$ car $\\gcd(4, 2) = 2 \\ne 1$."
+            },
+            "b": {
+              "text": "$a = 5,\\; b = 2,\\; c = 10$",
+              "explanation": "Ici $\\gcd(5, 2) = 1$ et effectivement $5 \\mid 10$."
+            }
+          }
+        },
+        "units": {
+          "hypothesisLabel": "aux unités $\\{\\pm 1\\}$ près",
+          "prompt": "Pourquoi la factorisation dans $\\mathbb{Z}$ n’est-elle unique qu’aux unités près ?",
+          "options": {
+            "a": {
+              "text": "$6 = 2 \\cdot 3 = (-2) \\cdot (-3)$ via l’unité $-1 \\in \\mathbb{Z}^\\times$",
+              "explanation": "Exact ! $-2$ et $-3$ sont associés à $2$ et $3$ par l’unité $-1$."
+            },
+            "b": {
+              "text": "$6 = 1 \\cdot 6$",
+              "explanation": "$1$ n’est pas premier et $6$ est composé — ce n’est pas une décomposition en facteurs premiers."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_lin_map": {
+      "theoremTitle": "Linéarité d’une application $f : V \\to W$",
+      "theoremStatement": "Une application $f : V \\to W$ est linéaire ssi elle est additive ($f(u+v) = f(u)+f(v)$) et homogène ($f(\\lambda v) = \\lambda f(v)$) ; en particulier $f(0) = 0$.",
+      "hypotheses": {
+        "additive": {
+          "hypothesisLabel": "Additivité $f(u+v) = f(u)+f(v)$",
+          "prompt": "L’homogénéité seule ne suffit PAS : quelle application $\\mathbb{R}^2 \\to \\mathbb{R}$ vérifie $f(\\lambda v) = \\lambda f(v)$ sans être linéaire ?",
+          "options": {
+            "a": {
+              "text": "$f(x, y) = \\sqrt[3]{x^3 + y^3}$",
+              "explanation": "Exact ! $f(\\lambda x, \\lambda y) = \\lambda f(x, y)$, mais $f(1,0) + f(0,1) = 2 \\ne \\sqrt[3]{2} = f(1,1)$."
+            },
+            "b": {
+              "text": "$f(x, y) = 2x - 5y$",
+              "explanation": "$2x - 5y$ est additive et homogène, donc linéaire."
+            }
+          }
+        },
+        "zero_pres": {
+          "hypothesisLabel": "$f(0) = 0$ (non affine)",
+          "prompt": "Quelle application $\\mathbb{R} \\to \\mathbb{R}$ a une droite pour graphe sans être linéaire ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x + 1$",
+              "explanation": "Exact ! $f(0) = 1 \\ne 0$, donc $f$ est affine et non linéaire."
+            },
+            "b": {
+              "text": "$f(x) = -7x$",
+              "explanation": "La multiplication par $-7$ vérifie $f(0) = 0$ et est linéaire."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_rref_comm": {
+      "theoremTitle": "Anneau $M_n(K)$ : non-commutativité & diviseurs de zéro",
+      "theoremStatement": "Pour $n \\ge 2$, l’anneau des matrices $M_n(K)$ n’est ni commutatif ni intègre.",
+      "hypotheses": {
+        "comm": {
+          "hypothesisLabel": "Commutativité $AB = BA$",
+          "prompt": "Quelle paire dans $M_2(K)$ réfute $AB = BA$ (et donc $(A+B)^2 = A^2 + 2AB + B^2$) ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$",
+              "explanation": "Exact ! $AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA$."
+            },
+            "b": {
+              "text": "$A = 2 E_2,\\; B = \\begin{pmatrix} 1 & 3 \\\\ 0 & 4 \\end{pmatrix}$",
+              "explanation": "Les matrices scalaires $\\lambda E_n$ commutent avec toute matrice."
+            }
+          }
+        },
+        "zero_div": {
+          "hypothesisLabel": "Intégrité ($AB = 0 \\Rightarrow A=0 \\lor B=0$)",
+          "prompt": "Quelle paire de matrices non nulles de $M_2(K)$ vérifie $AB = 0$ ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Exact ! $A \\ne 0$ et $B \\ne 0$, mais $\\operatorname{im}(B) \\subseteq \\ker(A)$, donc $AB = 0$."
+            },
+            "b": {
+              "text": "$A = E_2,\\; B = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$",
+              "explanation": "Ici $AB = B \\ne 0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_grassmann": {
+      "theoremTitle": "Formule de Grassmann & sommes directes",
+      "theoremStatement": "Pour $U, W \\subseteq V$ de dimension finie, $\\dim(U + W) = \\dim(U) + \\dim(W) - \\dim(U \\cap W)$. La somme $U_1 + \\dots + U_k$ est directe ssi $U_i \\cap \\sum_{j \\ne i} U_j = \\{0\\}$.",
+      "hypotheses": {
+        "pairwise_direct": {
+          "hypothesisLabel": "Somme directe globale (pas juste $U_i \\cap U_j = \\{0\\}$)",
+          "prompt": "Pour $k = 3$ sous-espaces, $U_i \\cap U_j = \\{0\\}$ deux à deux ne suffit PAS : quel triplet dans $\\mathbb{R}^2$ le montre ?",
+          "options": {
+            "a": {
+              "text": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_1 + e_2 \\rangle$ dans $\\mathbb{R}^2$",
+              "explanation": "Exact ! Deux droites distinctes ne se coupent qu’en $0$, mais $U_3 \\subseteq U_1 + U_2$."
+            },
+            "b": {
+              "text": "$U_1 = \\langle e_1 \\rangle,\\; U_2 = \\langle e_2 \\rangle,\\; U_3 = \\langle e_3 \\rangle$ dans $\\mathbb{R}^3$",
+              "explanation": "Les trois axes de coordonnées dans $\\mathbb{R}^3$ forment bien une somme directe."
+            }
+          }
+        },
+        "intersection_term": {
+          "hypothesisLabel": "Terme correctif $-\\dim(U \\cap W)$",
+          "prompt": "Sans $-\\dim(U \\cap W)$, $\\dim(U+W) = \\dim U + \\dim W$ échoue : quel exemple dans $\\mathbb{R}^3$ donne $\\dim(U+W) < \\dim U + \\dim W$ ?",
+          "options": {
+            "a": {
+              "text": "$U = \\langle e_1, e_2 \\rangle$ et $W = \\langle e_2, e_3 \\rangle$ dans $\\mathbb{R}^3$",
+              "explanation": "Exact ! $\\dim(U \\cap W) = 1$, donc $\\dim(U + W) = 2 + 2 - 1 = 3 \\ne 4$."
+            },
+            "b": {
+              "text": "$U = \\langle e_1 \\rangle$ et $W = \\langle e_2, e_3 \\rangle$ dans $\\mathbb{R}^3$",
+              "explanation": "Ici $U \\cap W = \\{0\\}$, donc $\\dim(U + W) = 1 + 2 = 3$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_rank_prod": {
+      "theoremTitle": "Rang d’un produit matriciel & $GL_n(K)$",
+      "theoremStatement": "Multiplier par une matrice inversible $S \\in GL_n(K)$ conserve le rang : $\\operatorname{rk}(AS) = \\operatorname{rk}(A)$. De plus, $GL_n(K)$ est un groupe multiplicatif.",
+      "hypotheses": {
+        "invertible_factor": {
+          "hypothesisLabel": "Facteur $S$ inversible",
+          "prompt": "Sans inversibilité de $B$ : quelle paire de rang $1$ vérifie $\\operatorname{rk}(AB) = 0$ ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Exact ! En général $\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$, et ici le rang chute à $0$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "Ici $B = 2 E_2$ est inversible, donc $\\operatorname{rk}(AB) = 1$."
+            }
+          }
+        },
+        "add_gl": {
+          "hypothesisLabel": "Multiplication plutôt qu’addition dans $GL_n(K)$",
+          "prompt": "La somme de deux matrices inversibles est-elle toujours inversible ?",
+          "options": {
+            "a": {
+              "text": "Non : $A = E_2,\\; B = -E_2 \\in GL_2(K)$, mais $A + B = 0 \\notin GL_2(K)$",
+              "explanation": "Exact ! $GL_n(K)$ n’est pas stable par addition."
+            },
+            "b": {
+              "text": "Oui, car $\\det(A + B) = \\det(A) + \\det(B)$",
+              "explanation": "Faux ! $\\det$ n’est pas additif."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_det_similarity": {
+      "theoremTitle": "Invariance par similitude de $\\det$, $\\operatorname{tr}$ & $P_A(T)$",
+      "theoremStatement": "Si $A, B \\in M_n(K)$ sont semblables ($B = S^{-1} A S$), alors $\\det(A) = \\det(B)$, $\\operatorname{tr}(A) = \\operatorname{tr}(B)$ et $P_A(T) = P_B(T)$.",
+      "hypotheses": {
+        "converse_sim": {
+          "hypothesisLabel": "Réciproque (même $P_A(T) \\Rightarrow$ semblables)",
+          "prompt": "Même $\\det$, trace et $P_A(T)$ n’impliquent PAS la similitude : quelle paire dans $M_2(K)$ le prouve ?",
+          "options": {
+            "a": {
+              "text": "$A = E_2 = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\end{pmatrix},\\; B = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Exact ! Les deux ont $P(T) = (T - 1)^2$, mais $S^{-1} E_2 S = E_2 \\ne B$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 2 & 0 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Ces deux matrices SONT semblables via la matrice de permutation."
+            }
+          }
+        },
+        "equiv_vs_sim": {
+          "hypothesisLabel": "Similitude $S^{-1} A S$ (pas équivalence $S A T$)",
+          "prompt": "En remplaçant $S^{-1} A S$ par $B = S A T$ ($S, T \\in GL_n(K)$) : $\\det$ reste-t-il invariant ?",
+          "options": {
+            "a": {
+              "text": "Non : $A = E_2,\\; S = 2 E_2,\\; T = E_2 \\Rightarrow \\det(SAT) = 4 \\ne 1 = \\det(A)$",
+              "explanation": "Exact ! L’équivalence ne conserve que le rang, pas le déterminant."
+            },
+            "b": {
+              "text": "Oui, car $S$ et $T$ sont inversibles",
+              "explanation": "L’inversibilité donne seulement $\\det(S), \\det(T) \\ne 0$, pas $\\det(S)\\det(T) = 1$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_vandermonde": {
+      "theoremTitle": "Déterminant de Vandermonde & interpolation polynomiale",
+      "theoremStatement": "Pour des points deux à deux distincts $x_1, \\dots, x_n \\in K$, $\\det V(x_1, \\dots, x_n) = \\prod_{i < j} (x_j - x_i) \\ne 0$. Sur un corps infini, la fonction polynomiale détermine uniquement le polynôme.",
+      "hypotheses": {
+        "distinct_nodes": {
+          "hypothesisLabel": "$x_i$ deux à deux distincts",
+          "prompt": "Que se passe-t-il pour la matrice de Vandermonde si $x_1 = x_2$ ?",
+          "options": {
+            "a": {
+              "text": "Deux lignes sont identiques, donc $\\det V = 0$ (non inversible)",
+              "explanation": "Exact ! Le facteur $(x_2 - x_1) = 0$ annule $\\det V$."
+            },
+            "b": {
+              "text": "$\\det V$ reste non nul tant que $x_1 \\ne 0$",
+              "explanation": "Pour $x_1 = x_2 = 1$, $x_2 - x_1 = 0$ annule tout de même $\\det V$."
+            }
+          }
+        },
+        "infinite_field": {
+          "hypothesisLabel": "corps infini $K$",
+          "prompt": "Sur un corps fini ($K = \\mathbb{F}_2$) : quel polynôme non nul $f \\in \\mathbb{F}_2[T]$ s’annule en TOUT $x \\in \\mathbb{F}_2$ ?",
+          "options": {
+            "a": {
+              "text": "$f(T) = T^2 + T \\in \\mathbb{F}_2[T]$",
+              "explanation": "Exact ! $f(0) = 0$ et $f(1) = 0$ dans $\\mathbb{F}_2$, alors que $f \\ne 0$ formellement."
+            },
+            "b": {
+              "text": "$f(T) = T + 1 \\in \\mathbb{F}_2[T]$",
+              "explanation": "Ici $f(0) = 1 \\ne 0$ dans $\\mathbb{F}_2$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_adjugate_ring": {
+      "theoremTitle": "Inversibilité sur un anneau & comatrice $A^\\#$",
+      "theoremStatement": "Sur un anneau commutatif $R$, $A A^\\# = \\det(A) E_n$, et $A \\in M_n(R)$ est inversible dans $M_n(R)$ ssi $\\det(A) \\in R^\\times$.",
+      "hypotheses": {
+        "unit_det": {
+          "hypothesisLabel": "$\\det(A) \\in R^\\times$ (pas juste $\\det(A) \\ne 0$)",
+          "prompt": "Sur $R = \\mathbb{Z}$ avec seulement $\\det(A) \\ne 0$ : quelle matrice de $M_2(\\mathbb{Z})$ n’est PAS dans $GL_2(\\mathbb{Z})$ ?",
+          "options": {
+            "a": {
+              "text": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
+              "explanation": "Exact ! $A^{-1} = \\frac{1}{2} E_2 \\notin M_2(\\mathbb{Z})$ car $4 \\notin \\mathbb{Z}^\\times$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
+              "explanation": "Ici $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, donc $A \\in GL_2(\\mathbb{Z})$."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_trigonal": {
+      "theoremTitle": "Critère de trigonalisation",
+      "theoremStatement": "Un endomorphisme $f$ en dimension finie est trigonalisable sur $K$ ssi $P_f(T)$ est scindé sur $K$.",
+      "hypotheses": {
+        "splits_K": {
+          "hypothesisLabel": "$P_f(T)$ scindé sur $K$",
+          "prompt": "Sans scission sur $K = \\mathbb{R}$ : quelle matrice réelle n’est PAS trigonalisable sur $\\mathbb{R}$ (mais l’est sur $\\mathbb{C}$) ?",
+          "options": {
+            "a": {
+              "text": "Rotation $R_{\\pi/2} = \\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ ($P_A(T) = T^2 + 1$)",
+              "explanation": "Exact ! $T^2 + 1$ n’a aucune racine réelle."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Cette matrice est déjà triangulaire supérieure sur $\\mathbb{R}$."
+            }
+          }
+        },
+        "trig_vs_diag": {
+          "hypothesisLabel": "Trigonalisable $\\not\\Rightarrow$ diagonalisable",
+          "prompt": "Quelle matrice est trigonalisable sur tout corps $K$, mais PAS diagonalisable ?",
+          "options": {
+            "a": {
+              "text": "Bloc de Jordan $J = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Exact ! $J$ est déjà triangulaire supérieure, mais $\\dim \\ker(J - E_2) = 1 < 2$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "Cette matrice est déjà diagonale !"
+            }
+          }
+        }
+      }
+    },
+    "ce_la_nilpotent": {
+      "theoremTitle": "Nilpotence & valeurs propres",
+      "theoremStatement": "Sur un corps algébriquement clos (ex. $\\mathbb{C}$), $A \\in M_n(K)$ est nilpotente ssi $0$ est son unique valeur propre ($P_A(T) = T^n$).",
+      "hypotheses": {
+        "alg_closed_nilp": {
+          "hypothesisLabel": "corps algébriquement clos $K$",
+          "prompt": "Sur $K = \\mathbb{R}$ : quelle matrice a $0$ pour UNIQUE valeur propre réelle sans être nilpotente ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & 0 & 0 \\\\ 0 & 0 & -1 \\\\ 0 & 1 & 0 \\end{pmatrix}$ ($P_A(T) = T(T^2 + 1)$)",
+              "explanation": "Exact ! $0$ est la seule valeur propre réelle, mais $A^3 = -A \\ne 0$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 0 & 1 & 0 \\\\ 0 & 0 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$",
+              "explanation": "Cette matrice triangulaire supérieure stricte vérifie $A^3 = 0$ et est nilpotente."
+            }
+          }
+        },
+        "nilp_not_diag": {
+          "hypothesisLabel": "Nilpotente & diagonalisable $\\Rightarrow A = 0$",
+          "prompt": "Quelle matrice nilpotente non nulle réfute « toute matrice nilpotente est diagonalisable » ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ ($A^2 = 0$, $A \\ne 0$)",
+              "explanation": "Exact ! Une matrice nilpotente diagonalisable est nécessairement nulle."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix}$",
+              "explanation": "La matrice nulle est le seul cas à la fois nilpotent et diagonalisable."
+            }
+          }
+        }
+      }
+    },
+    "ce_la_minpoly_diag": {
+      "theoremTitle": "Polynôme minimal $\\mu_A$ & codiagonalisation",
+      "theoremStatement": "$A$ est diagonalisable sur $K$ ssi $\\mu_A(T)$ est scindé à racines simples. Deux matrices diagonalisables $A, B$ sont codiagonalisables ssi $AB = BA$.",
+      "hypotheses": {
+        "simple_roots_mu": {
+          "hypothesisLabel": "racines simples de $\\mu_A$",
+          "prompt": "Avec une racine multiple dans $\\mu_A$ : quelle matrice a $P_A(T)$ scindé mais n’est PAS diagonalisable ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 0 & 2 \\end{pmatrix}$ avec $\\mu_A(T) = (T - 2)^2$",
+              "explanation": "Exact ! $\\mu_A(T) = (T - 2)^2$ possède une racine double."
+            },
+            "b": {
+              "text": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$",
+              "explanation": "Bien que $P_A(T) = (T - 2)^2$, ici $\\mu_A(T) = T - 2$ est à racine simple."
+            }
+          }
+        },
+        "commute_simul": {
+          "hypothesisLabel": "Commutativité $AB = BA$",
+          "prompt": "Sans $AB = BA$ : quelle paire de matrices diagonalisables sur $\\mathbb{R}$ n’a AUCUNE base propre commune ?",
+          "options": {
+            "a": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & -1 \\end{pmatrix},\\; B = \\begin{pmatrix} 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$",
+              "explanation": "Exact ! Les deux sont diagonalisables, mais $AB = -BA \\ne BA$."
+            },
+            "b": {
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2 \\end{pmatrix},\\; B = \\begin{pmatrix} 3 & 0 \\\\ 0 & 4 \\end{pmatrix}$",
+              "explanation": "Les matrices diagonales commutent toujours et partagent déjà la base canonique."
+            }
+          }
+        }
+      }
+    }
+  }
+}

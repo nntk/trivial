@@ -1,0 +1,237 @@
+{
+  "shortTitle": "Ch. 2b · Base & Rang",
+  "label": "Ch. 2b : Base, dimension, rang & modules",
+  "cards": {
+    "la_def_basis": {
+      "text": {
+        "title": "Liberté et base",
+        "shortDesc": "Famille libre et génératrice $(v_i)_{i\\in I}$ d’un $K$-espace vectoriel $V$.",
+        "intuition": "Libre signifie aucune redondance ; génératrice signifie aucune zone morte. Ensemble, elles forment une base de $V$."
+      },
+      "operational": {
+        "proofOpener": "Indépendance linéaire : « Supposons $\\sum_{i=1}^n \\lambda_i v_i = 0$. Montrons $\\lambda_1 = \\dots = \\lambda_n = 0$. » — Base : montrez en plus que tout $v \\in V$ est combinaison linéaire.",
+        "negationNote": "Montrez la dépendance linéaire en exhibant une combinaison NON TRIVIALE égale à $0$ (au moins un $\\lambda_i \\neq 0$).",
+        "boundaryExample": "L’ensemble vide $\\emptyset$ est libre et constitue l’unique base de $\\{0\\}$ (d’où $\\dim\\{0\\} = 0$).",
+        "boundaryNonExample": "Toute famille contenant le vecteur nul $0$ est immédiatement liée : $1 \\cdot 0 = 0$ avec $\\lambda_1 = 1 \\neq 0$."
+      }
+    },
+    "la_def_2_9": {
+      "text": {
+        "title": "Famille génératrice et sous-espace engendré $\\operatorname{span}$",
+        "shortDesc": "Plus petit sous-espace $\\operatorname{span}(v_i)_{i\\in I}$ contenant tous les vecteurs $v_i$ ; famille génératrice s'il est égal à $V$.",
+        "intuition": "Le sous-espace engendré rassemble tout ce que l'on peut construire par combinaisons linéaires finies à partir des vecteurs donnés."
+      }
+    },
+    "la_def_2_10": {
+      "text": {
+        "title": "Somme, somme directe $\\bigoplus$ et supplémentaire",
+        "shortDesc": "Somme de sous-espaces $U + W$, somme directe $\\bigoplus$, produit direct $\\prod$ et sous-espace supplémentaire.",
+        "intuition": "Dans une somme directe $U \\oplus W$, chaque vecteur se décompose de manière unique en une composante dans $U$ et une composante dans $W$ — précisément parce que $U \\cap W = \\{0\\}$."
+      },
+      "operational": {
+        "proofOpener": "Pour montrer $V = U \\oplus W$, vérifiez : (1) « $U \\cap W = \\{0\\}$ » et (2) « $U + W = V$ » (décomposez tout $v \\in V$ en $u + w$).",
+        "negationNote": "Attention avec 3 sous-espaces : $U_i \\cap U_j = \\{0\\}$ deux à deux ne suffit PAS ! Il faut $U_i \\cap \\sum_{j \\neq i} U_j = \\{0\\}$.",
+        "boundaryExample": "$\\mathrm{M}_n(\\mathbb{R}) = \\mathrm{Sym}_n(\\mathbb{R}) \\oplus \\mathrm{Skew}_n(\\mathbb{R})$ via $A = \\frac{1}{2}(A + A^t) + \\frac{1}{2}(A - A^t)$.",
+        "boundaryNonExample": "Dans $\\mathbb{R}^2$, les trois droites $\\operatorname{span}(e_1), \\operatorname{span}(e_2), \\operatorname{span}(e_1 + e_2)$ ont des intersections deux à deux nulles sans former de somme directe."
+      }
+    },
+    "la_def_2_11": {
+      "text": {
+        "title": "Dimension finie, $\\dim(V)$ et lemme de Zorn",
+        "shortDesc": "Espaces de dimension finie de dimension $\\dim(V)$ ainsi que le lemme de Zorn pour les espaces de dimension infinie.",
+        "intuition": "Les espaces de dimension finie possèdent un nombre fini de coordonnées $\\dim(V)$ ; en dimension infinie, le lemme de Zorn remplace la récurrence finie."
+      }
+    },
+    "la_def_2_12": {
+      "text": {
+        "title": "Espaces des colonnes/lignes, transposée $A^t$ et dual $V^*$",
+        "shortDesc": "Espace des colonnes $SR(A)$, espace des lignes $ZR(A)$, matrice transposée $A^t$ et espace dual $V^* = \\operatorname{Hom}_K(V, K)$.",
+        "intuition": "La transposition reflète une matrice par rapport à sa diagonale principale et échange espace des lignes et espace des colonnes — conceptuellement, cela correspond au passage à l'application duale $f^*$."
+      }
+    },
+    "la_def_2_13": {
+      "text": {
+        "title": "Équivalence de matrices, $\\operatorname{rk}(f)$ et inversibilité",
+        "shortDesc": "Équivalence de matrices $SAT = B$, rang d'une application linéaire $\\operatorname{rk}(f)$ et matrice inversible.",
+        "intuition": "Deux matrices sont équivalentes si et seulement si elles représentent la même application linéaire par rapport à des bases différentes de l'espace de départ et de l'espace d'arrivée."
+      }
+    },
+    "la_def_2_14": {
+      "text": {
+        "title": "Similitude, diagonalisabilité et trigonalisabilité",
+        "shortDesc": "Matrices semblables $B = SAS^{-1}$, matrices triangulaires supérieures/inférieures, ainsi que matrices diagonalisables et trigonalisables.",
+        "intuition": "La similitude correspond à un changement de base dans le même espace $V$ (endomorphisme) : la diagonalisabilité signifie qu'une base de vecteurs propres rend la matrice diagonale."
+      },
+      "operational": {
+        "proofOpener": "Similitude $A \\sim B$ : « Construisons $S \\in GL_n(K)$ telle que $B = S^{-1} A S$ (ou $SB = AS$). » — Diagonalisabilité : « Exhibons une base de vecteurs propres. »",
+        "negationNote": "Réfutez la diagonalisabilité en montrant qu’une valeur propre a une multiplicité géométrique strictement inférieure à sa multiplicité algébrique.",
+        "boundaryExample": "Toute matrice $n \\times n$ ayant $n$ valeurs propres distinctes dans $K$ est automatiquement diagonalisable.",
+        "boundaryNonExample": "Le bloc de Jordan $\\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ est trigonalisable mais PAS diagonalisable (espace propre de dimension 1)."
+      }
+    },
+    "la_def_2_15": {
+      "text": {
+        "title": "$R$-module, sous-module, quotient et $GL_n(R)$",
+        "shortDesc": "Généralisation des espaces vectoriels aux anneaux commutatifs unitaires $R$ : $R$-modules, homomorphismes et $GL_n(R)$.",
+        "intuition": "Un $R$-module vérifie exactement les axiomes d'un espace vectoriel, mais les scalaires proviennent seulement d'un anneau $R$ — sans division par des éléments non nuls quelconques."
+      }
+    },
+    "la_cat_dim_count": {
+      "text": {
+        "title": "Échange de base & comptage de dimension",
+        "shortDesc": "Échange itéré, théorème de la base incomplète et comparaison de dimensions.",
+        "intuition": "En dimension finie, compter les dimensions tranche tout : trop de vecteurs créent une liaison, pas assez ne suffisent pas, et exactement $n$ vecteurs libres forment une base."
+      }
+    },
+    "la_thm_2_4": {
+      "text": {
+        "title": "Représentation unique en coordonnées dans une base",
+        "shortDesc": "Une famille est une base si et seulement si tout vecteur $w \\in V$ s'écrit de manière unique comme combinaison linéaire (Prop. 2.4).",
+        "intuition": "Le caractère générateur garantit l'existence d'une représentation, l'indépendance linéaire son unicité — ensemble, ils fournissent un système de coordonnées parfait."
+      }
+    },
+    "la_thm_2_5": {
+      "text": {
+        "title": "Extension et réduction de familles de vecteurs",
+        "shortDesc": "Ajouter un vecteur hors du sous-espace engendré préserve l'indépendance ; on peut retirer les vecteurs redondants d'une famille génératrice (Lemme 2.5).",
+        "intuition": "Les deux gestes élémentaires pour construire une base : agrandir par le bas sans créer de dépendance, ou éliminer le superflu par le haut."
+      }
+    },
+    "la_thm_exchange": {
+      "text": {
+        "title": "Lemme d’échange de Steinitz",
+        "shortDesc": "Un vecteur de base $v_{i_0}$ de coefficient $a_{i_0} \\ne 0$ dans $w$ peut être remplacé par $w$ (Lemme 2.6).",
+        "intuition": "Comme $a_{i_0} \\ne 0$ est inversible dans $K$, on réexprime $v_{i_0}$ à l’aide de $w$ et des autres vecteurs de base."
+      }
+    },
+    "la_thm_2_7": {
+      "text": {
+        "title": "Bonne définition de la dimension $\\dim(V)$",
+        "shortDesc": "Toutes les bases finies d'un espace vectoriel $V$ possèdent le même nombre d'éléments $\\dim(V)$ (Prop. 2.7).",
+        "intuition": "Par applications répétées du lemme d'échange, aucune famille libre ne peut contenir plus d'éléments qu'une base — toutes les bases ont donc le même cardinal."
+      }
+    },
+    "la_thm_2_8": {
+      "text": {
+        "title": "Existence d'un supplémentaire",
+        "shortDesc": "Pour tout sous-espace vectoriel $U \\subset W$, il existe un sous-espace supplémentaire $V$ tel que $W = U \\oplus V$ (Lemme 2.8).",
+        "intuition": "En complétant une base de $U$ en une base de $W$, les vecteurs de base nouvellement ajoutés engendrent un supplémentaire $V$."
+      }
+    },
+    "la_thm_2_9": {
+      "text": {
+        "title": "Caractérisation des espaces de dimension infinie",
+        "shortDesc": "Un espace est de dimension infinie si et seulement s'il admet un endomorphisme injectif non surjectif (Prop. 2.9).",
+        "intuition": "Comme l'hôtel de Hilbert pour les ensembles : c'est précisément en dimension infinie qu'on peut décaler d'un cran vers la droite une suite libre infinie sans conserver la surjectivité."
+      }
+    },
+    "la_thm_bij_crit": {
+      "text": {
+        "title": "Équivalence de bijectivité ($\\dim V = \\dim W$)",
+        "shortDesc": "En dimension finie égale, injectif $\\iff$ surjectif $\\iff$ bijectif (Prop. 2.10).",
+        "intuition": "Principe des tiroirs linéaire : une application injective envoie une base de taille $n$ sur $n$ vecteurs libres d’un espace de dimension $n$, qui forment donc automatiquement une base."
+      }
+    },
+    "la_thm_2_11": {
+      "text": {
+        "title": "Dimension d'un sous-espace et théorème de la base incomplète",
+        "shortDesc": "Les sous-espaces d'un espace de dimension finie sont de dimension finie avec $\\dim(U) \\le \\dim(V)$ et complétion de base (Prop. 2.11).",
+        "intuition": "Dans un espace de dimension $n$, l'ajout de vecteurs linéairement indépendants s'arrête au plus tard après $n$ étapes sur une base complète."
+      }
+    },
+    "la_thm_rank_nullity": {
+      "text": {
+        "title": "Théorème du rang",
+        "shortDesc": "Conservation de la dimension $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (Prop. 2.12).",
+        "intuition": "Chaque dimension de $V$ est soit écrasée dans $\\ker(f)$, soit conservée dans $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+      }
+    },
+    "la_thm_2_13": {
+      "text": {
+        "title": "Formule de Grassmann pour les sous-espaces",
+        "shortDesc": "La somme des dimensions de deux sous-espaces est égale à la dimension de leur somme plus celle de leur intersection (Cor. 2.13).",
+        "intuition": "En appliquant le théorème du rang à $(u, w) \\mapsto u - w$ de $U \\oplus W \\to U + W$, l'intersection $U \\cap W$ correspond exactement au noyau."
+      }
+    },
+    "la_thm_2_14": {
+      "text": {
+        "title": "Théorème général d'existence et d'extension de base",
+        "shortDesc": "Tout $K$-espace vectoriel (même de dimension infinie) possède une base grâce au lemme de Zorn (Prop. 2.14).",
+        "intuition": "L'union d'une chaîne de parties linéairement indépendantes reste linéairement indépendante, de sorte que le lemme de Zorn fournit un élément maximal — c'est-à-dire une base."
+      }
+    },
+    "la_thm_normalform": {
+      "text": {
+        "title": "Forme normale $SAT$ & égalité rang lignes/colonnes",
+        "shortDesc": "Toute matrice de rang $r$ est équivalente à $\\operatorname{diag}(E_r, 0)$ ; $\\dim SR(A) = \\dim ZR(A) = r$ (Prop. 2.15).",
+        "intuition": "En combinant opérations sur les lignes et colonnes, toute matrice se réduit à un bloc identité $E_r$, où rangs des lignes et des colonnes valent manifestement $r$."
+      }
+    },
+    "la_thm_2_16": {
+      "text": {
+        "title": "Dimension de l'espace des solutions $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
+        "shortDesc": "La dimension de l'espace des solutions de $Ax = 0$ est égale au nombre de colonnes moins le rang (Cor. 2.16).",
+        "intuition": "Chaque colonne pivot fixe une variable, tandis que chacune des $n - \\operatorname{rk}(A)$ colonnes sans pivot fournit exactement un paramètre libre dans l'espace des solutions."
+      }
+    },
+    "la_thm_invertible": {
+      "text": {
+        "title": "Critères d’inversibilité ($GL_n(K)$)",
+        "shortDesc": "Caractérisations équivalentes de $GL_n(K)$ ; engendrement par les matrices élémentaires (Prop. 2.17).",
+        "intuition": "Pour une matrice carrée sur un corps, un inverse à gauche ou un rang plein $n$ suffit : Gauss-Jordan transforme $(A \\mid E_n)$ en $(E_n \\mid A^{-1})$."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_2_4": {
+      "reactionExplanation": "Le caractère générateur fournit au moins une représentation de chaque vecteur $w \\in V$, et l'indépendance linéaire impose que la différence de deux représentations n'ait que des coefficients nuls."
+    },
+    "la_rec_2_5": {
+      "reactionExplanation": "Si $w$ n'appartient pas à $\\operatorname{span}(v_i)$, son coefficient dans une combinaison linéaire nulle ne peut pas être non nul ; réciproquement, supprimer un vecteur dépendant ne modifie pas le sous-espace engendré."
+    },
+    "la_rec_exchange": {
+      "reactionExplanation": "En isolant $v_{i_0}$ dans $w = \\sum a_i v_i$ (car $a_{i_0} \\ne 0$ est inversible dans $K$), la famille échangée reste libre et génératrice."
+    },
+    "la_rec_2_7": {
+      "reactionExplanation": "L'application itérée du lemme d'échange montre que toute famille libre possède au plus autant d'éléments qu'une base finie — toutes les bases ont donc le même cardinal $\\dim(V)$."
+    },
+    "la_rec_2_8": {
+      "reactionExplanation": "En complétant une base de $U$ en une base de $W$, les vecteurs ajoutés engendrent un sous-espace vectoriel $V$ tel que $U \\cap V = \\{0\\}$ et $U + V = W$."
+    },
+    "la_rec_2_9": {
+      "reactionExplanation": "Si $V$ ne possède pas de famille génératrice finie, le lemme 2.5 fournit par récurrence une suite infinie libre $v_0, v_1, \\dots$ ; on définit le décalage à droite $v_k \\mapsto v_{k+1}$ sur $\\operatorname{span}(v_0, v_1, \\dots)$ puis on le prolonge (via un supplémentaire / théorème de la base incomplète) par l'identité sur tout $V$ en un endomorphisme injectif mais non surjectif."
+    },
+    "la_rec_bij_crit": {
+      "reactionExplanation": "Si $\\dim(V) = \\dim(W) = n$, une $f$ injective envoie une base sur $n$ vecteurs libres qui forment par échange une base de $W$, donc $f$ est surjective (et réciproquement)."
+    },
+    "la_rec_2_11": {
+      "reactionExplanation": "Comme toute famille libre de $V$ contient au plus $\\dim(V)$ éléments, l'extension étape par étape dans tout sous-espace vectoriel $U \\subset V$ se termine sur une base avec $\\dim(U) \\le \\dim(V)$."
+    },
+    "la_rec_rank_nullity": {
+      "reactionExplanation": "En complétant une base de $U = \\ker(f)$ en une base de $V$, les classes forment une base de $V/\\ker(f) \\cong \\operatorname{im}(f)$, d’où $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$."
+    },
+    "la_rec_2_13": {
+      "reactionExplanation": "Le théorème du rang appliqué à l'application surjective $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ de noyau $\\cong U \\cap W$ donne immédiatement $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."
+    },
+    "la_rec_2_14": {
+      "reactionExplanation": "Dans l'ensemble ordonné par inclusion de toutes les extensions libres, toute chaîne admet sa réunion comme majorant ; le lemme de Zorn fournit un ensemble libre maximal, donc une base."
+    },
+    "la_rec_normalform": {
+      "reactionExplanation": "L’échelonnement suivi d’opérations sur les colonnes donne $SAT = \\operatorname{diag}(E_r, 0)$ ; $S$ et $T$ inversibles conservent $\\dim SR(A) = \\dim ZR(A) = r$."
+    },
+    "la_rec_2_16": {
+      "reactionExplanation": "De $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ et du théorème du rang sur $K^n \\to K^m$, il découle immédiatement que $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$."
+    },
+    "la_rec_invertible": {
+      "reactionExplanation": "Pour $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A)=n$ entraîne $SAT=E_n$ avec $S,T$ produits de matrices élémentaires ; avec Prop. 2.10, un inverse unilatéral suffit pour $A \\in GL_n(K)$."
+    }
+  },
+  "nearMisses": {
+    "la_cat_dim_count+la_def_linmap": {
+      "explanation": "En dimension infinie, injectif n’implique plus surjectif (Prop. 2.9) ! Sur $K[T]$, le décalage $p \\mapsto Tp$ est injectif mais $1 \\notin \\operatorname{im}(f)$."
+    },
+    "la_def_basis+la_thm_euclid_ggt": {
+      "explanation": "Contrairement aux espaces vectoriels sur un corps, un $R$-module de type fini n’a pas toujours de base ! Dans $\\mathbb{Z}/2\\mathbb{Z}$, la torsion $2\\cdot\\bar{1}=\\bar{0}$ interdit toute famille libre non vide."
+    }
+  }
+}

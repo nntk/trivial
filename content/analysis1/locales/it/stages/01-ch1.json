@@ -1,0 +1,128 @@
+{
+  "shortTitle": "Cap. 1 · Fondamenti",
+  "label": "Cap. 1: Concetti fondamentali",
+  "cards": {
+    "ana_def_1_2": {
+      "text": {
+        "title": "Insieme delle parti $P(M)$",
+        "shortDesc": "Insieme di tutti i sottoinsiemi di un insieme di base $M$, inclusi $\\emptyset$ e $M$ (Def. 1.2).",
+        "intuition": "Invece di considerare i singoli elementi di $M$, $P(M)$ sale di un livello passando al piano di tutte le possibili scelte. Poiché ogni sottoinsieme compie una scelta sì/no per ciascun elemento, per un insieme finito $M$ esso cresce esponenzialmente fino a $2^m$ elementi e non è mai vuoto."
+      }
+    },
+    "ana_def_1_3": {
+      "text": {
+        "title": "Funzione, immagine e controimmagine",
+        "shortDesc": "Assegnazione univoca $f : M \\to N$ con insieme immagine $\\operatorname{Ran} f$, immagine $f(X)$ e controimmagine $f^{-1}(Y)$ (Def. 1.3).",
+        "intuition": "A ogni valore in ingresso da $M$ viene assegnato esattamente un valore di arrivo in $N$. Mentre l'immagine $f(X)$ guarda in avanti chiedendosi quali valori di arrivo vengano raggiunti, la controimmagine $f^{-1}(Y)$ raccoglie all'indietro tutti i punti di partenza — ed è sempre ben definita per ogni sottoinsieme $Y \\subset N$."
+      }
+    },
+    "ana_def_1_5": {
+      "text": {
+        "title": "Iniettiva, suriettiva, biettiva e inversa",
+        "shortDesc": "Classi di applicazioni e funzione inversa univoca $f^{-1}$ nel caso di biettività (Def. 1.5).",
+        "intuition": "L'iniettività impedisce collisioni tra ingressi distinti, mentre la suriettività non lascia scoperto alcun elemento di arrivo in $N$. Solo insieme rendono l'assegnazione invertibile senza perdita di informazione, così che $f^{-1}$ possa risalire univocamente a ogni punto di partenza."
+      },
+      "operational": {
+        "proofOpener": "Iniettività: «Siano $x, y \\in M$ con $f(x) = f(y)$. Mostriamo che $x = y$.» — Suriettività: «Sia $y \\in N$ arbitrario. Scegliamo $x := \\dots \\in M$ e verifichiamo $f(x) = y$.»",
+        "negationNote": "Per confutare l’iniettività basta esibire una coppia $x \\neq y$ con $f(x) = f(y)$; per la suriettività, un singolo $y \\in N$ privo di controimmagine.",
+        "boundaryExample": "$f: [0; \\infty) \\to [0; \\infty),\\; x \\mapsto x^2$ è biettiva una volta ristretti dominio e codominio.",
+        "boundaryNonExample": "$f: \\mathbb{R} \\to \\mathbb{R},\\; x \\mapsto x^2$ non è iniettiva ($f(-1) = f(1)$) né suriettiva ($-1$ non ha controimmagine)."
+      }
+    },
+    "ana_def_1_6": {
+      "text": {
+        "title": "Relazione su un insieme",
+        "shortDesc": "Legame tra elementi di $M$ definito come sottoinsieme $R \\subset M \\times M$ (Def. 1.6).",
+        "intuition": "Una relazione allenta il rigore dei grafici di funzioni: un elemento $x$ può essere in relazione con nessuno, uno o molti elementi $y$. Formalmente è semplicemente una scelta di coppie ordinate nel prodotto cartesiano $M \\times M$."
+      }
+    },
+    "ana_def_1_7": {
+      "text": {
+        "title": "Relazione di equivalenza",
+        "shortDesc": "Relazione riflessiva, simmetrica e transitiva su un insieme $M$ (Def. 1.7).",
+        "intuition": "Una relazione di equivalenza generalizza il segno di uguaglianza a una somiglianza mirata: ogni oggetto è equivalente a se stesso, i confronti possono essere invertiti e si trasmettono attraverso passaggi intermedi."
+      }
+    },
+    "ana_def_1_8": {
+      "text": {
+        "title": "Classe di equivalenza e insieme quoziente",
+        "shortDesc": "Insieme $[m]$ di tutti gli elementi equivalenti a $m$ e insieme $M/{\\sim}$ di tali classi (Def. 1.8).",
+        "intuition": "Raggruppando tutti gli elementi tra loro equivalenti in un unico contenitore $[m]$ e considerando poi solo i contenitori stessi in $M/{\\sim}$, le differenze irrilevanti scompaiono — è esattamente così, ad esempio, che nascono le frazioni in $\\mathbb{Q}$ a partire da coppie di numeri interi."
+      }
+    },
+    "ana_def_1_10": {
+      "text": {
+        "title": "Relazione d'ordine e ordine totale",
+        "shortDesc": "Relazione riflessiva, transitiva e antisimmetrica $\\preceq$; totale se ogni coppia di elementi è confrontabile (Def. 1.10).",
+        "intuition": "Mentre le relazioni di equivalenza imitano l'uguaglianza, $\\preceq$ modella una gerarchia priva di cicli: l'antisimmetria impedisce che due elementi distinti si precedano a vicenda. In un ordine totale, inoltre, non esistono coppie non confrontabili."
+      }
+    },
+    "ana_def_1_11": {
+      "text": {
+        "title": "Elementi massimali e minimali",
+        "shortDesc": "Elementi $m \\in A$ sopra (risp. sotto) i quali, all'interno di $A$, non esiste alcun elemento maggiore (risp. minore) (Def. 1.11).",
+        "intuition": "Un elemento massimale deve appartenere esso stesso ad $A$ e non ammette in $A$ alcun successore strettamente maggiore. Negli insiemi totalmente ordinati un tale estremo, qualora esista, è automaticamente unico."
+      }
+    },
+    "ana_def_1_12": {
+      "text": {
+        "title": "Maggioranti, minoranti, estremo superiore e inferiore",
+        "shortDesc": "Maggioranti e minoranti in $(M, \\preceq)$, nonché il minimo dei maggioranti ($\\sup A$) e il massimo dei minoranti ($\\inf A$) (Def. 1.12).",
+        "intuition": "A differenza del massimo, un maggiorante non deve necessariamente appartenere ad $A$. L'estremo superiore è il coperchio più stretto possibile in $M$ sopra $A$ — se questo coperchio cade per caso dentro $A$, prende il nome di massimo $\\max A$."
+      },
+      "operational": {
+        "proofOpener": "Per dimostrare $s = \\sup A$, esegui sempre due passi: (1) «Sia $a \\in A$; mostriamo $a \\le s$.» (2) «Sia $\\varepsilon > 0$; troviamo $a \\in A$ con $s - \\varepsilon < a$.»",
+        "negationNote": "$s$ non è $\\sup A$ se qualche elemento supera $s$, oppure se si può abbassare $s$ di un $\\varepsilon > 0$ restando maggiorante.",
+        "boundaryExample": "$A = [0; 1) \\subset \\mathbb{R}$ ha $\\sup A = 1$ anche se $1 \\notin A$ (il supremum non deve appartenere ad $A$).",
+        "boundaryNonExample": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$ non ha supremum in $\\mathbb{Q}$ perché $\\sqrt{2} \\notin \\mathbb{Q}$."
+      }
+    },
+    "ana_cat_contra": {
+      "text": {
+        "title": "Dimostrazione per assurdo",
+        "shortDesc": "Ragionamento indiretto mediante contronominale e negazione della tesi.",
+        "intuition": "Supponi il contrario e conduci l'ipotesi in un vicolo cieco logico — ideale per dimostrare l'illimitatezza, l'irrazionalità o disuguaglianze strette."
+      }
+    },
+    "ana_thm_1_1": {
+      "text": {
+        "title": "Leggi di De Morgan e contronominale",
+        "shortDesc": "Negazione di proposizioni con «e»/«o» ed equivalenza tra implicazione e contronominale (Teorema 1.1).",
+        "intuition": "Nel negare una condizione, «e» e «o» si scambiano nel rispettivo opposto. Allo stesso tempo la contronominale offre un cambio di prospettiva gratuito: invece di dedurre direttamente $B$ da $A$, basta ricavare il fallimento di $A$ da $\\neg B$."
+      }
+    },
+    "ana_thm_1_4": {
+      "text": {
+        "title": "Associatività della composizione",
+        "shortDesc": "La composizione successiva di funzioni può essere raggruppata con parentesi in modo arbitrario (Teorema 1.4).",
+        "intuition": "Che si componga prima $g$ con $h$ per poi applicare $f$, oppure che si formi prima $f \\circ g$ e la si valuti in $h(x)$, per ogni $x$ si percorre la stessa catena $f(g(h(x)))$. Solo l'ordine delle funzioni stesse non può essere scambiato."
+      }
+    },
+    "ana_thm_1_9": {
+      "text": {
+        "title": "Decomposizione in classi di equivalenza",
+        "shortDesc": "Due classi di equivalenza sono identiche oppure disgiunte e formano una partizione di $M$ (Teorema 1.9).",
+        "intuition": "Non appena due classi condividono anche un solo elemento in comune, la transitività getta un ponte tra tutti gli altri membri e fonde completamente le due classi. Così $M$ si scompone in modo pulito in blocchi non sovrapposti."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_1_1": {
+      "reactionExplanation": "Le leggi di De Morgan si riflettono direttamente nelle regole del complementare per i sottoinsiemi in $P(M)$, mentre la contrapposizione $(A \\Rightarrow B) \\iff (\\neg B \\Rightarrow \\neg A)$ collega la negazione proposizionale ai complementari."
+    },
+    "ana_rec_1_4": {
+      "reactionExplanation": "La definizione di composizione $(g \\circ f)(x) = g(f(x))$ si estende alle composizioni triple con le proprietà delle applicazioni: spostare le parentesi non modifica per alcun $x$ il valore finale $f(g(h(x)))$."
+    },
+    "ana_rec_1_9": {
+      "reactionExplanation": "Dalla riflessività, simmetria e transitività della relazione di equivalenza segue, per le classi $[m]$ così formate, che un elemento comune $z \\in [x] \\cap [y]$ impone immediatamente $[x] = [y]$."
+    }
+  },
+  "nearMisses": {
+    "ana_def_1_2+ana_def_1_5": {
+      "explanation": "Non esiste mai una biiezione (nemmeno una suriezione) tra un insieme $M$ e il suo insieme delle parti $P(M)$ — l'insieme diagonale $D = \\{x \\in M : x \\notin f(x)\\}$ non appartiene all'immagine per alcuna $f : M \\to P(M)$!"
+    },
+    "ana_def_1_6+ana_def_1_7": {
+      "explanation": "Simmetria e transitività da sole NON implicano la riflessività! Se un elemento $x_0$ non è in relazione con alcun elemento (neppure con sé stesso), simmetria e transitività possono comunque valere mentre manca $(x_0, x_0)$."
+    }
+  }
+}

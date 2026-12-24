@@ -1,0 +1,216 @@
+{
+  "exercises": {
+    "la_ex_b_1": {
+      "title": "Surjectivité sur $\\mathbb{Z}$ par les $1$-mineurs",
+      "prompt": "L’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, est surjective.",
+      "hints": [
+        "Les $1$-mineurs de $(6 \\; 10)$ sont $6$ et $10$. Engendrent-ils $\\mathbb{Z}$ (Prop. B.1) ?"
+      ],
+      "solution": "**Faux.** Les $1$-mineurs $6$ et $10$ engendrent $2\\mathbb{Z} \\ne \\mathbb{Z}$, donc $1 \\notin \\operatorname{im}(f)$ (**Prop. B.1**)."
+    },
+    "la_ex_b_2": {
+      "title": "Tester l’injectivité sur $\\mathbb{Z}/6\\mathbb{Z}$ via la Prop. B.1",
+      "prompt": "À l’aide de la Prop. B.1, déterminer si $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix}$ sur $\\mathbb{Z}/6\\mathbb{Z}$ est injective et/ou surjective.",
+      "hints": [
+        "Les $1$-mineurs sont $\\bar{2}$ et $\\bar{3}$. Existe-t-il un $r \\ne \\bar{0}$ annulant simultanément $\\bar{2}$ et $\\bar{3}$ ?"
+      ],
+      "solution": "1. **Injective :** Si $r\\bar{2} = r\\bar{3} = \\bar{0}$, alors $r = r(\\bar{3}-\\bar{2}) = \\bar{0}$ ; l’annulateur est $\\{\\bar{0}\\}$ (**Prop. B.1**).\n2. **Non surjective :** $6 < 36$ (aucun $2$-mineur). $\\square$"
+    },
+    "la_ex_b_3": {
+      "title": "Surjectivité de $(x, y) \\mapsto 2x + 3y$ sur $\\mathbb{Z}$",
+      "prompt": "L’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, est surjective.",
+      "hints": [
+        "Calculez $\\operatorname{pgcd}(2, 3)$ pour les $1$-mineurs $2$ et $3$ et appliquez la Prop. B.1."
+      ],
+      "solution": "**Vrai.** Les $1$-mineurs de $(2 \\; 3)$ sont $2$ et $3$. Comme $\\operatorname{pgcd}(2, 3) = 1$ ($2(-1) + 3(1) = 1$), ils engendrent $\\mathbb{Z}$. Par la **Prop. B.1** (et directement via $f(-z, z) = z$), $f$ est surjective."
+    },
+    "la_ex_b_4": {
+      "title": "Non-injectivité sur $\\mathbb{Z}/6\\mathbb{Z}$ par l’annulateur des $1$-mineurs",
+      "prompt": "À l’aide de la Prop. B.1, montrer que la matrice $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ ne définit **pas** une application $\\mathbb{Z}/6\\mathbb{Z}$-linéaire injective $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$, et donner un vecteur non nul dans son noyau.",
+      "hints": [
+        "Les $1$-mineurs de $A$ sont $\\bar{2}$ et $\\bar{4}$. Trouvez un $r \\ne \\bar{0}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ qui les annule tous les deux."
+      ],
+      "solution": "Les $1$-mineurs de $A$ sont $\\bar{2}$ et $\\bar{4}$. Comme $\\bar{3} \\ne \\bar{0}$ vérifie $\\bar{3}\\cdot\\bar{2} = \\bar{0}$ et $\\bar{3}\\cdot\\bar{4} = \\bar{0}$, l’annulateur des $1$-mineurs est non nul, donc $f_A$ n’est **pas injective** par la **Prop. B.1**. Directement, $(\\bar{3}) \\in \\ker(f_A) \\setminus \\{(\\bar{0})\\}$. $\\square$"
+    },
+    "la_ex_b_5": {
+      "title": "Surjectivité des matrices $2\\times 2$ sur $\\mathbb{Z}$ via le déterminant",
+      "prompt": "Soit $A \\in \\mathrm{M}_2(\\mathbb{Z})$ et $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, l’application $\\mathbb{Z}$-linéaire associée. Montrer directement (sans invoquer la Prop. B.1 comme boîte noire) que\n$$f_A \\text{ est surjective} \\iff \\det(A) \\in \\{1, -1\\}.$$",
+      "hints": [
+        "Pour « $\\Rightarrow$ » : choisissez des antécédents $u_1, u_2 \\in \\mathbb{Z}^2$ de $e_1, e_2$, formez $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifiant $AB = E_2$ et passez au déterminant.",
+        "Pour « $\\Leftarrow$ » : utilisez la comatrice $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifiant $A A^\\# = \\det(A) E_2$ pour exhiber un antécédent de tout $w \\in \\mathbb{Z}^2$."
+      ],
+      "solution": "1. **« $\\Rightarrow$ » :** Si $f_A$ est surjective, il existe $u_1, u_2 \\in \\mathbb{Z}^2$ tels que $A u_1 = e_1$ et $A u_2 = e_2$. La matrice $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$, d’où $$\\det(A)\\det(B) = \\det(E_2) = 1.$$ Comme $\\det(A), \\det(B) \\in \\mathbb{Z}$, on obtient $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **« $\\Leftarrow$ » :** Réciproquement, si $\\det(A) = \\varepsilon \\in \\{1, -1\\}$, la comatrice $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $A A^\\# = \\varepsilon E_2$, donc $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$. Pour tout $w \\in \\mathbb{Z}^2$, $v := Bw \\in \\mathbb{Z}^2$ satisfait $f_A(v) = w$, donc $f_A$ est surjective (en accord avec la **Prop. B.1**). $\\square$"
+    },
+    "la_ex_b_6": {
+      "title": "Injectivité et inverse à gauche $\\mathbb{Z}$-linéaire via Bézout",
+      "prompt": "Considérons l’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. À l’aide de l’identité de Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$, construire une application $\\mathbb{Z}$-linéaire explicite $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ telle que $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. En déduire que $f$ est injective, et comparer avec le critère de la Prop. B.1.",
+      "hints": [
+        "Posez $g(y, z) := -y + z$ et vérifiez d’abord que $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est $\\mathbb{Z}$-linéaire.",
+        "Calculez $g(f(x)) = g(2x, 3x)$ pour tout $x \\in \\mathbb{Z}$. Toute application admettant un inverse à gauche est automatiquement injective."
+      ],
+      "solution": "1. **Construction de l’inverse à gauche $\\mathbb{Z}$-linéaire :** Posons $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $g(y, z) := -y + z$, qui est clairement $\\mathbb{Z}$-linéaire (matrice $(-1 \\; 1)$). Pour tout $x \\in \\mathbb{Z}$, l’identité de Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ donne $$g(f(x)) = g(2x, 3x) = -2x + 3x = x,$$ donc $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injectivité et comparaison avec la Prop. B.1 :** Si $f(x_1) = f(x_2)$, alors $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, d’où l’injectivité de $f$. D’après la **Prop. B.1**, l’injectivité demande seulement que l’annulateur des $1$-mineurs $2, 3$ soit nul ; ici les $1$-mineurs engendrent même $\\mathbb{Z}$, ce qui assure en plus l’existence d’un inverse à gauche $\\mathbb{Z}$-linéaire $g$. $\\square$"
+    },
+    "la_gp_b_1": {
+      "title": "Preuve guidée : $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est surjective",
+      "prompt": "Démontrez que l'application $\\mathbb{Z}$-linéaire $f(x, y) = 2x + 3y$ de $\\mathbb{Z}^2$ dans $\\mathbb{Z}$ est surjective.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez le critère des mineurs sur les anneaux (Prop. B.1).",
+          "canonicalProofLine": "D'après la Prop. B.1, $(2\\;3)$ est surjective ssi ses $1$-mineurs engendrent $\\mathbb{Z}$."
+        },
+        "s2": {
+          "prompt": "Donnez une combinaison de Bézout $2x_0 + 3y_0 = 1$ dans $\\mathbb{Z}$.",
+          "template": "Choisissons $x_0 =$ {{b1}} et $y_0 =$ {{b2}} tels que $2x_0 + 3y_0 = 1$.",
+          "canonicalProofLine": "Avec $(-1, 1)$, $2(-1) + 3(1) = 1$, donc $(2, 3) = \\mathbb{Z}$."
+        },
+        "s3": {
+          "prompt": "Quel antécédent atteint un $m \\in \\mathbb{Z}$ quelconque ?",
+          "options": {
+            "o1": {
+              "text": "$(x, y) = (-m, m) \\in \\mathbb{Z}^2$, car $2(-m) + 3m = m$."
+            },
+            "o2": {
+              "text": "$(x, y) = (m/2, 0)$.",
+              "feedback": "$m/2$ n'est pas dans $\\mathbb{Z}$ si $m$ est impair !"
+            }
+          },
+          "canonicalProofLine": "Pour tout $m \\in \\mathbb{Z}$, $f(-m, m) = m$, donc $(2\\;3)$ est surjective."
+        }
+      },
+      "hints": [
+        "Utilisez $2(-1) + 3(1) = 1$ et multipliez par $m$."
+      ],
+      "solution": "Comme $2(-1) + 3(1) = 1$, $(-m, m)$ a pour image $m$."
+    },
+    "la_gp_b_2": {
+      "title": "Preuve guidée : $\\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$ admet un inverse à gauche sur $\\mathbb{Z}$",
+      "prompt": "Soit $A = \\binom{2}{3} : \\mathbb{Z} \\to \\mathbb{Z}^2$. Démontrez que $A$ possède un inverse à gauche $L$ sur $\\mathbb{Z}$ et est donc injective.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez le critère des mineurs (Prop. B.1) et Bézout.",
+          "canonicalProofLine": "Comme $\\operatorname{pgcd}(2, 3) = 1$, $1$ est combinaison $\\mathbb{Z}$-linéaire de $2$ et $3$."
+        },
+        "s2": {
+          "prompt": "Choisissez la matrice ligne $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ telle que $L \\binom{2}{3} = (1)$.",
+          "template": "Posons $L =$ {{b1}} $\\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+          "tokens": {
+            "t_l": {
+              "label": "$(-1\\;\\;1)$"
+            },
+            "t_bad1": {
+              "label": "$(1\\;\\;-1)$"
+            },
+            "t_bad2": {
+              "label": "$(1/2\\;\\;0)$"
+            }
+          },
+          "canonicalProofLine": "Choisissons $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$."
+        },
+        "s3": {
+          "prompt": "Vérifiez $L A = (1)$ et expliquez pourquoi l'injectivité de $A$ en découle immédiatement.",
+          "checklist": [
+            "Vous vérifiez $L \\binom{2}{3} = 1$, donc $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$.",
+            "De $Ax = Ay$ on tire $x = L(Ax) = L(Ay) = y$, donc $A$ est injective."
+          ],
+          "canonicalProofLine": "$LA = (1)$ donc $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$, d'où l'injectivité de $A$."
+        }
+      },
+      "hints": [
+        "Prenez $L = (-1\\;\\;1)$ et calculez $L\\binom{2}{3}$."
+      ],
+      "solution": "Pour $L = (-1\\;\\;1)$, $L\\binom{2}{3} = (1)$, donc $L$ est un inverse à gauche et $A$ est injective."
+    },
+    "la_gp_b_3": {
+      "title": "Preuve guidée : pourquoi un seul mineur inversible suffit pour la surjectivité de $R^n \\to R^m$",
+      "prompt": "Soit $R$ un anneau commutatif unitaire et $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). Montrer que si $A$ possède une sous-matrice $B$ de taille $m \\times m$ telle que $\\det(B) \\in R^\\times$, alors $f_A : R^n \\to R^m$ est surjective.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Choisir le théorème sur la comatrice transposée $B^\\#$ qui fournit l'inverse $B^{-1}$ sur un anneau.",
+          "canonicalProofLine": "Nous utilisons $B B^\\# = \\det(B) E_m$ et l'inversibilité de $\\det(B)$ dans $R^\\times$."
+        },
+        "s2": {
+          "prompt": "Pour tout $y \\in R^m$, construire une image réciproque $x \\in R^n$ telle que $Ax = y$.",
+          "template": "Comme $\\det(B) \\in R^\\times$, on a $B^{-1} =$ {{b1}} $\\cdot B^\\# \\in \\mathrm{M}_m(R)$. Fixer les $m$ coordonnées de $x$ correspondant à $B$ à $B^{-1} y$ et les $n - m$ autres coordonnées à {{b2}}.",
+          "tokens": {
+            "t1": {
+              "label": "$\\det(B)^{-1}$"
+            },
+            "t2": {
+              "label": "$0$"
+            },
+            "t3": {
+              "label": "$\\det(B)$"
+            },
+            "t4": {
+              "label": "$1$"
+            }
+          },
+          "canonicalProofLine": "Avec $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$, nous choisissons le vecteur $B^{-1} y$ sur les colonnes de $B$ et $0$ ailleurs."
+        },
+        "s3": {
+          "prompt": "Quelle valeur donne $Ax$ pour ce $x \\in R^n$ ?",
+          "options": {
+            "o1": {
+              "text": "$Ax = B(B^{-1} y) + 0 = y$, donc $f_A : R^n \\to R^m$ est surjective."
+            },
+            "o2": {
+              "text": "$Ax = \\det(B) \\cdot y$, mais $\\det(B)$ ne peut pas être simplifié."
+            },
+            "o3": {
+              "text": "$Ax = 0$."
+            }
+          },
+          "canonicalProofLine": "Alors $Ax = B(B^{-1} y) = y$ pour tout $y \\in R^m$, donc $f_A$ est surjective."
+        }
+      },
+      "hints": [
+        "Tu peux simplement neutraliser les $n - m$ autres colonnes de $A$ en fixant à zéro les coordonnées correspondantes de $x$."
+      ],
+      "solution": "Comme $\\det(B) \\in R^\\times$, la matrice inverse $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ existe. Pour tout $y \\in R^m$, on pose $x$ égal à $B^{-1} y$ sur les indices correspondant à $B$ et égal à $0$ ailleurs ; on a alors $Ax = B B^{-1} y = y$."
+    },
+    "la_ex_b_mc1": {
+      "title": "Critère des mineurs sur $\\mathbb{Z}$ : surjectivité de $\\mathbb{Z}^2 \\to \\mathbb{Z}$",
+      "prompt": "Pour quelle matrice $A \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ l'application $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est-elle surjective (bien qu'aucun coefficient pris isolément ne soit inversible) ?",
+      "options": {
+        "a": {
+          "text": "$A = (2 \\quad 3)$, car l'idéal $(2, 3) = \\mathbb{Z}$ contient $1$ ($3 - 2 = 1$)."
+        },
+        "b": {
+          "text": "$A = (2 \\quad 4)$, car $2$ et $4$ sont non nuls."
+        },
+        "c": {
+          "text": "$A = (6 \\quad 9)$, car $9 - 6 = 3$."
+        },
+        "d": {
+          "text": "Pour aucune matrice sans coefficient $\\pm 1$."
+        }
+      },
+      "hints": [
+        "Les $1$-mineurs de $(a \\quad b)$ sont $a$ et $b$ ; quand l'idéal qu'ils engendrent contient-il $1$ ?"
+      ],
+      "solution": "D'après le critère des mineurs (Bézout), $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est surjective si et seulement si $\\operatorname{ggT}(a, b) = 1$, c.-à-d. $(a, b) = \\mathbb{Z}$. Pour $(2 \\quad 3)$, on a $2(-1) + 3(1) = 1$."
+    },
+    "la_ex_b_mc2": {
+      "title": "Triage d'examen : Quand la réciproque est-elle vraie sur les anneaux ?",
+      "prompt": "Soit $A \\in \\mathrm{M}_{m \\times n}(R)$ ($m \\le n$). D'après le critère des mineurs (Annexe B), quelle condition est **équivalente** à la surjectivité de $f_A : R^n \\to R^m$ ?",
+      "options": {
+        "a": {
+          "text": "Les $m$-mineurs de $A$ engendrent ensemble tout l'idéal unité $R$ (c.-à-d. qu'il existe une combinaison $R$-linéaire des $m$-mineurs égale à $1$)."
+        },
+        "b": {
+          "text": "Au moins un $m$-mineur est différent de $0$."
+        },
+        "c": {
+          "text": "Tous les $m$-mineurs appartiennent à $R^\\times$."
+        },
+        "d": {
+          "text": "$A$ possède $m$ lignes linéairement indépendantes sur le corps des fractions."
+        }
+      },
+      "hints": [
+        "Pensez à $A = (2 \\quad 3)$ sur $\\mathbb{Z}$ : aucun mineur pris individuellement n'est dans $\\mathbb{Z}^\\times$, mais ensemble ils engendrent $1$ !"
+      ],
+      "solution": "L'Annexe B montre que $f_A : R^n \\to R^m$ est surjective si et seulement si les mineurs $m \\times m$ de $A$ engendrent l'idéal unité $R$ ($\\sum c_I \\det(A_I) = 1$)."
+    }
+  }
+}

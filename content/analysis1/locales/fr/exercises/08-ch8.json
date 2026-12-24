@@ -1,0 +1,269 @@
+{
+  "exercises": {
+    "ana_ex_8_1": {
+      "title": "Intégrabilité avec un nombre fini de sauts",
+      "prompt": "Une fonction bornée $f : [a; b] \\to \\mathbb{R}$ discontinue en exactement $5$ points de $[a; b]$ est toujours Riemann-intégrable.",
+      "hints": [
+        "Isolez les $5$ points de discontinuité dans de très petits sous-intervalles (Prop. 8.7)."
+      ],
+      "solution": "**Vrai.** Par la **Prop. 8.7**, toute fonction bornée sur $[a; b]$ n’ayant qu’un nombre fini de discontinuités est Riemann-intégrable."
+    },
+    "ana_ex_8_2": {
+      "title": "Théorème fondamental avec borne variable",
+      "prompt": "Soit $F(x) := \\int_0^{x^2} \\cos(t^2)\\,dt$ pour $x \\in \\mathbb{R}$. Que vaut $F'(x)$ ?",
+      "options": {
+        "a": {
+          "text": "$2x \\cos(x^4)$"
+        },
+        "b": {
+          "text": "$\\cos(x^4)$"
+        },
+        "c": {
+          "text": "$2x \\cos(x^2)$"
+        },
+        "d": {
+          "text": "$-2x \\sin(x^4)$"
+        }
+      },
+      "hints": [
+        "Écrivez $F(x) = H(x^2)$ avec $H(u) = \\int_0^u \\cos(t^2)\\,dt$, puis appliquez la règle de la chaîne et le Thm. 8.10."
+      ],
+      "solution": "Avec $H(u) := \\int_0^u \\cos(t^2)\\,dt$, on a $H'(u) = \\cos(u^2)$ (Thm. 8.10), puis par la règle de la chaîne $F'(x) = 2x\\cos(x^4)$."
+    },
+    "ana_ex_8_3": {
+      "title": "Primitive de $\\log x$ par intégration par parties",
+      "prompt": "Calculer $$\\int_1^e \\log x\\,dx$$ par intégration par parties (Prop. 8.12).",
+      "hints": [
+        "Écrivez $\\log x = 1 \\cdot \\log x$ avec $v'(x) = 1$ et $u(x) = \\log x$."
+      ],
+      "solution": "Avec $u(x) = \\log x$ et $v'(x) = 1$, la **Prop. 8.12** donne $[x\\log x]_1^e - \\int_1^e 1\\,dx = e - (e - 1) = 1$. $\\square$"
+    },
+    "ana_ex_8_4": {
+      "title": "Critère intégral pour $\\sum \\frac{1}{n (\\log n)^\\alpha}$",
+      "prompt": "Déterminer tous les $\\alpha > 0$ tels que la série $$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\log n)^\\alpha}$$ converge.",
+      "hints": [
+        "$f(x) = \\frac{1}{x(\\log x)^\\alpha}$ est positive et décroissante sur $[2; \\infty)$. Appliquez la Prop. 8.16 puis le changement $t = \\log x$."
+      ],
+      "solution": "Par le **critère intégral (Prop. 8.16)** et le changement de variable $t = \\log x$ (**Thm. 8.11**), la série a même nature que $\\int_{\\log 2}^{+\\infty} t^{-\\alpha}\\,dt$, qui converge si et seulement si **$\\alpha > 1$**. $\\square$"
+    },
+    "ana_ex_8_5": {
+      "title": "Monotonie de l’intégrale de Riemann",
+      "prompt": "Soient $a \\le b$ et $f, g : [a; b] \\to \\mathbb{R}$ Riemann-intégrables telles que $f(x) \\le g(x)$ pour tout $x \\in [a; b]$. Alors $$\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx.$$",
+      "hints": [
+        "Comparez les sommes de Riemann de $f$ et $g$ (Prop. 8.8), ou appliquez la positivité à $g - f \\ge 0$."
+      ],
+      "solution": "**Vrai.** Par la **Prop. 8.8**, l’intégrale est croissante : comme $g - f \\ge 0$ sur $[a; b]$ avec $a \\le b$, toute somme de Riemann de $g - f$ est positive ou nulle, d’où $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$."
+    },
+    "ana_ex_8_6": {
+      "title": "Intégrale d’une puissance $\\int_0^1 x^n\\,dx$",
+      "prompt": "Pour tout $n \\in \\mathbb{N}$, quelle est la valeur de l’intégrale définie $$\\int_0^1 x^n\\,dx\\,?$$",
+      "options": {
+        "a": {
+          "text": "$\\frac{1}{n + 1}$"
+        },
+        "b": {
+          "text": "$\\frac{1}{n}$"
+        },
+        "c": {
+          "text": "$\\frac{1}{n + 2}$"
+        },
+        "d": {
+          "text": "$n + 1$"
+        }
+      },
+      "hints": [
+        "Trouvez une primitive $G(x)$ de $x^n$ et appliquez le théorème fondamental (Thm. 8.10). Rappel : $0 \\in \\mathbb{N}$."
+      ],
+      "solution": "Pour tout $n \\in \\mathbb{N}$ (y compris $n = 0$), $G(x) = \\frac{x^{n+1}}{n+1}$ est une primitive de $x^n$. Par le **théorème fondamental (Thm. 8.10)**, $\\int_0^1 x^n\\,dx = G(1) - G(0) = \\frac{1}{n+1}$."
+    },
+    "ana_ex_8_7": {
+      "title": "Inégalité triangulaire pour les intégrales",
+      "prompt": "Soit $f \\in C([a; b])$ avec $a \\le b$. Démontrer l’inégalité triangulaire pour les intégrales : $$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx.$$",
+      "hints": [
+        "Utilisez $-|f(x)| \\le f(x) \\le |f(x)|$ sur $[a; b]$, la continuité de $|f|$ (Prop. 8.5) et la linéarité/monotonie de l’intégrale (Prop. 8.8)."
+      ],
+      "solution": "Comme $f$ est continue sur $[a; b]$, $|f|$ l’est aussi, donc $f$ et $|f|$ sont Riemann-intégrables (**Prop. 8.5**). De $-|f(x)| \\le f(x) \\le |f(x)|$ et $a \\le b$, la **monotonie et la linéarité (Prop. 8.8)** donnent $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$, soit $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$. $\\square$"
+    },
+    "ana_ex_8_8": {
+      "title": "Encadrement d’une intégrale (inégalités de la moyenne)",
+      "prompt": "Soient $a \\le b$, $f \\in C([a; b])$ et $m, M \\in \\mathbb{R}$ tels que $m \\le f(x) \\le M$ pour tout $x \\in [a; b]$. Démontrer l’encadrement $$m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a).$$",
+      "hints": [
+        "Justifiez d’abord par la Prop. 8.5 que $f$ ainsi que les fonctions constantes $x \\mapsto m$ et $x \\mapsto M$ sont Riemann-intégrables sur $[a; b]$, puis rappelez que $\\int_a^b c\\,dx = c(b - a)$.",
+        "Appliquez la monotonie de l’intégrale (Prop. 8.8), en utilisant $a \\le b$, aux inégalités ponctuelles $m \\le f(x) \\le M$ sur $[a; b]$."
+      ],
+      "solution": "1. **Intégrabilité :** Comme $f$ est continue sur $[a; b]$, elle est Riemann-intégrable (**Prop. 8.5**). Les fonctions constantes $g_m(x) := m$ et $g_M(x) := M$ le sont également.\n2. **Intégrale d’une constante :** Pour toute constante $c \\in \\mathbb{R}$, toutes les sommes supérieures et inférieures valent $c(b - a)$, d’où $\\int_a^b c\\,dx = c(b - a)$ (**Thm. 8.9**).\n3. **Monotonie :** Comme $a \\le b$ et $m \\le f(x) \\le M$ sur $[a; b]$, la **monotonie de l’intégrale (Prop. 8.8)** donne $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$"
+    },
+    "ana_ex_8_9": {
+      "title": "Calcul de deux intégrales usuelles par le théorème fondamental",
+      "prompt": "À l’aide du théorème fondamental du calcul intégral (Thm. 8.10), démontrer les deux identités :\n1. Pour tout $x \\in \\mathbb{R}$, $$\\int_0^x e^t\\,dt = e^x - 1.$$\n2. $$\\int_0^{\\pi} \\sin t\\,dt = 2.$$",
+      "hints": [
+        "Pour chacun des deux intégrandes continus (Prop. 8.5), trouvez une primitive $G_1$ telle que $G_1'(t) = e^t$ et $G_2$ telle que $G_2'(t) = \\sin t$.",
+        "Appliquez le Thm. 8.10 sous la forme $\\int_a^b f(t)\\,dt = G(b) - G(a)$ ; pour (1) si $x < 0$, $\\int_0^x = -\\int_x^0$ donne la même formule, et pour (2) utilisez $\\cos(\\pi) = -1$ et $\\cos(0) = 1$."
+      ],
+      "solution": "1. **Intégrale de l’exponentielle :** La fonction $t \\mapsto e^t$ est continue sur $\\mathbb{R}$ (**Prop. 8.5**) et admet pour primitive $G_1(t) := e^t$. Par le **théorème fondamental (Thm. 8.10)** (avec $\\int_0^x = -\\int_x^0$ si $x < 0$), pour tout $x \\in \\mathbb{R}$ : $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - 1.$$\n2. **Intégrale du sinus :** La fonction $t \\mapsto \\sin t$ est continue sur $[0; \\pi]$ (**Prop. 8.5**) et admet pour primitive $G_2(t) := -\\cos t$. Par le **Thm. 8.10**, $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) + \\cos(0) = 1 + 1 = 2.\\;\\square$$"
+    },
+    "ana_gp_8_1": {
+      "title": "Preuve guidée : Encadrement $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$",
+      "prompt": "Soit $f : [a; b] \\to \\mathbb{R}$ Riemann-intégrable ($a < b$) telle que $m \\le f(x) \\le M$. Montrez $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez la propriété de monotonie de l'intégrale de Riemann.",
+          "canonicalProofLine": "Utilisons la monotonie de l'intégrale de Riemann."
+        },
+        "s2": {
+          "prompt": "Appliquez la monotonie aux fonctions constantes $m$ et $M$.",
+          "template": "De $m \\le f(x) \\le M$ on tire $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, avec $\\int_a^b c\\,dx =$ {{b1}}.",
+          "tokens": {
+            "t_cba": {
+              "label": "$c(b - a)$"
+            },
+            "t_c": {
+              "label": "$c$"
+            },
+            "t_cb": {
+              "label": "$c(b + a)$"
+            }
+          },
+          "canonicalProofLine": "La monotonie donne $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, avec $\\int_a^b c\\,dx = c(b - a)$."
+        },
+        "s3": {
+          "prompt": "Quelle conclusion termine la preuve ?",
+          "options": {
+            "o1": {
+              "text": "En remplaçant $c$ par $m$ et $M$, on obtient $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+            },
+            "o2": {
+              "text": "On a même $\\int_a^b f(x)\\,dx = \\frac{m+M}{2}(b-a)$.",
+              "feedback": "Non — cela ne vaut pas en général (et même pour une fonction affine, uniquement si $m$ et $M$ sont exactement le minimum et le maximum) !"
+            }
+          },
+          "canonicalProofLine": "Par conséquent, $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$."
+        }
+      },
+      "hints": [
+        "Intégrez les constantes $m$ et $M$ sur $[a; b]$."
+      ],
+      "solution": "La monotonie sur $m \\le f \\le M$ donne $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+    },
+    "ana_gp_8_2": {
+      "title": "Preuve guidée : Inégalité triangulaire $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$",
+      "prompt": "Soit $f : [a; b] \\to \\mathbb{R}$ ($a < b$) Riemann-intégrable (ainsi que $|f|$). Démontrez $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez les propriétés de l'intégrale nécessaires pour intégrer un encadrement.",
+          "canonicalProofLine": "Utilisons la linéarité et la monotonie de l'intégrale."
+        },
+        "s2": {
+          "prompt": "Écrivez l'encadrement ponctuel de $f(x)$ par $|f(x)|$.",
+          "template": "Pour tout $x \\in [a; b]$, {{b1}} $\\le f(x) \\le$ {{b2}}.",
+          "tokens": {
+            "t_neg": {
+              "label": "$-|f(x)|$"
+            },
+            "t_pos": {
+              "label": "$|f(x)|$"
+            },
+            "t_zero": {
+              "label": "$0$"
+            }
+          },
+          "canonicalProofLine": "Pour tout $x \\in [a; b]$, $-|f(x)| \\le f(x) \\le |f(x)|$."
+        },
+        "s3": {
+          "prompt": "Intégrez les trois membres sur $[a; b]$ et sortez le signe moins par linéarité.",
+          "checklist": [
+            "Vous obtenez $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          ],
+          "canonicalProofLine": "Par monotonie et linéarité, $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+        },
+        "s4": {
+          "prompt": "Comment résumer ce double encadrement ?",
+          "options": {
+            "o1": {
+              "text": "Comme $-R \\le I \\le R \\iff |I| \\le R$, on conclut $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+            },
+            "o2": {
+              "text": "Seulement si $f(x) \\ge 0$.",
+              "feedback": "Non — l'encadrement $-|f| \\le f \\le |f|$ fonctionne pour tout $f$ !"
+            }
+          },
+          "canonicalProofLine": "Cela équivaut à $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+        }
+      },
+      "hints": [
+        "Partez de $-|f(x)| \\le f(x) \\le |f(x)|$ puis intégrez."
+      ],
+      "solution": "Intégrer $-|f| \\le f \\le |f|$ donne $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, soit $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$."
+    },
+    "ana_gp_8_3": {
+      "title": "Démonstration guidée : théorème de la moyenne pour les intégrales",
+      "prompt": "Soit $f : [a; b] \\to \\mathbb{R}$ continue avec $a < b$. Démontrez l'existence de $\\xi \\in [a; b]$ tel que $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Choisissez les deux théorèmes de continuité sur $[a; b]$ qui fournissent le minimum/maximum et atteignent la valeur moyenne.",
+          "canonicalProofLine": "D'après le théorème des bornes atteintes, $f$ atteint son minimum $m$ et son maximum $M$ sur $[a; b]$ ; nous appliquerons ensuite le théorème des valeurs intermédiaires."
+        },
+        "s2": {
+          "prompt": "Encadrez l'intégrale par $m$ et $M$ et divisez par $b - a > 0$.",
+          "template": "De $m \\le f(x) \\le M$ sur $[a; b]$, la croissance de l'intégrale entraîne : {{b1}} $\\le \\int_a^b f(x)\\,dx \\le$ {{b2}}, donc $m \\le \\frac{1}{b-a} \\int_a^b f(x)\\,dx \\le M$.",
+          "tokens": {
+            "t1": {
+              "label": "$m(b - a)$"
+            },
+            "t2": {
+              "label": "$M(b - a)$"
+            },
+            "t3": {
+              "label": "$m$"
+            },
+            "t4": {
+              "label": "$M$"
+            }
+          },
+          "canonicalProofLine": "La croissance de l'intégrale donne $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, donc $m \\le \\mu \\le M$ pour $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+        },
+        "s3": {
+          "prompt": "Comment le théorème des valeurs intermédiaires fournit-il finalement $\\xi \\in [a; b]$ ?",
+          "options": {
+            "o1": {
+              "text": "Comme $m = f(x_{\\min})$ et $M = f(x_{\\max})$ sont atteints par $f$ et $m \\le \\mu \\le M$, le TVI fournit un $\\xi$ compris entre $x_{\\min}$ et $x_{\\max}$ tel que $f(\\xi) = \\mu$."
+            },
+            "o2": {
+              "text": "Parce que $\\mu = f(a)$ est toujours vrai."
+            },
+            "o3": {
+              "text": "En dérivant $f$."
+            }
+          },
+          "canonicalProofLine": "D'après le théorème des valeurs intermédiaires, il existe $\\xi \\in [a; b]$ tel que $f(\\xi) = \\mu$, c.-à-d. $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$."
+        }
+      },
+      "hints": [
+        "Encadrez la valeur moyenne $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ entre $\\min f$ et $\\max f$."
+      ],
+      "solution": "D'après le théorème des bornes atteintes, il existe $x_{\\min}, x_{\\max} \\in [a; b]$ tels que $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. L'intégration donne $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, et le théorème des valeurs intermédiaires fournit $\\xi \\in [a; b]$ tel que $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+    },
+    "ana_ex_8_triage": {
+      "title": "Triage d'examen : intégrales impropres $\\int_1^\\infty x^{-p}\\,dx$ vs $\\int_0^1 x^{-p}\\,dx$",
+      "prompt": "Pour quels $p \\in \\mathbb{R}$ l'intégrale impropre $\\int_0^1 \\frac{1}{x^p}\\,dx$ converge-t-elle ?",
+      "options": {
+        "a": {
+          "text": "Exactement pour $p < 1$ (à l'inverse de $\\int_1^\\infty x^{-p}\\,dx$, qui converge pour $p > 1$ !)."
+        },
+        "b": {
+          "text": "Exactement pour $p > 1$."
+        },
+        "c": {
+          "text": "Pour tout $p \\ge 0$."
+        },
+        "d": {
+          "text": "Pour aucun $p \\in \\mathbb{R}$."
+        }
+      },
+      "hints": [
+        "Intégrez $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (pour $p \\ne 1$) et faites tendre $\\varepsilon \\searrow 0$."
+      ],
+      "solution": "Pour $p \\ne 1$, on a $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ ; ceci reste fini lorsque $\\varepsilon \\searrow 0$ si et seulement si $1 - p > 0$, c'est-à-dire $p < 1$ (et pour $p = 1$, $-\\log\\varepsilon \\to \\infty$ diverge)."
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 An interactive university mathematics learning web app and Progressive Web App (PWA) combining **theorem synthesis**, **interactive dependency graphs**, **multi-phase proof boss battles**, and **spaced-repetition mastery**.
 
-Built with React 18, TypeScript, Tailwind CSS, KaTeX, Framer Motion, and `d3-force`, bundled via Vite into a portable single-file offline-ready web app.
+Built with React 18, strict TypeScript, Tailwind CSS, KaTeX, Framer Motion, and `d3-force`, bundled via Vite into a fast **code-split, offline-capable GitHub Pages PWA** (`dist/`).
 
 ---
 
@@ -10,14 +10,14 @@ Built with React 18, TypeScript, Tailwind CSS, KaTeX, Framer Motion, and `d3-for
 
 - **Analysis 1** — Logic & Sets, Real Numbers, Sequences, Series, Continuity, Power Series, Differentiation, and the Riemann Integral (8 chapters).
 - **Linear Algebra I** — Algebraic Structures, Vector Spaces, Linear Maps & Matrices, Determinants, Eigenvalues & Eigenvectors, and Module Minors (4 chapters + Appendix B, across 6 stages).
-- **Multilingual UI & Content:** Full localization in **German (`de`)**, **English (`en`)**, **French (`fr`)**, and **Italian (`it`)**.
+- **Multilingual UI & Content:** Full localization in **German (`de`)**, **English (`en`)**, **French (`fr`)**, and **Italian (`it`)**. Canonical curriculum data is stored in German (`de`); `en`, `fr`, and `it` overlays live under `content/<course>/locales/{en,fr,it}/` and are **lazy-loaded on demand**.
 
 ---
 
 ## Core Features
 
 - **Synthesis Atelier:** Combine axioms, catalysts, and discovered theorems in a 2-slot synthesis chamber (drag-and-drop on desktop, thumb-friendly dock on mobile) to unlock new results, complete with counterexample feedback for near-misses.
-- **Knowledge Constellation:** Interactive `d3-force` dependency graph and chapter flow view showing prerequisites, craftable theorems, and mastery status.
+- **Knowledge Constellation:** Lazy-loaded interactive `d3-force` dependency graph and chapter flow view showing prerequisites, craftable theorems, and mastery status.
 - **Exercise Lab:**
   - Chapter-scoped practice (True/False, Multiple Choice, Guided Proof Builder, Self-Check with stylus/photo/LaTeX scratchpad).
   - **Flashcard Sprint** for spaced-repetition active recall of definitions and theorems.
@@ -27,15 +27,14 @@ Built with React 18, TypeScript, Tailwind CSS, KaTeX, Framer Motion, and `d3-for
 - **Proof Bosses:** Multi-phase boss battles requiring hypothesis extraction and theorem chaining to break the boss's proof shield.
 - **Mastery Dashboard & Study Sheet:** Spaced-repetition review queue, **7-day review forecast** (exercises + flashcards) with configurable study reminders, 5-level mastery tracking, XP/combo streaks, 14-day activity chart, JSON progress export/import (via native Web Share on mobile), and a Print-to-PDF 2-column LaTeX cheat sheet.
 - **BYOK AI Math Tutor:** Optional Bring-Your-Own-Key Socratic or Direct AI tutor drawer aware of your active theorem/exercise, course notation rules, and weak prerequisites.
-- **Offline-First PWA & Single-File Portability:** Works both as an installable edge-to-edge mobile/desktop PWA (with network-first updates, offline fallback, home-screen app shortcuts, live due-count icon badging, Android background periodic sync reminders, Screen Wake Lock during exams/bosses/drawing, persistent storage, subtle haptics, and an in-app install prompt) and as a standalone single-file `index.html`.
+- **Zero-Backend Offline-First PWA:** Installable mobile/desktop PWA with code-split vendor/view/locale chunks, binary `.woff2` KaTeX fonts, build-stamped full-asset precaching in `dist/sw.js`, home-screen shortcuts, live due-count icon badging, Android background periodic sync reminders, Screen Wake Lock, persistent storage, subtle haptics, and an in-app install prompt.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- Node.js (LTS) — or use the project-local wrapper `tools\npm.cmd` on Windows if `.tools/node/` is set up.
-- Python 3 (for curriculum validation and optional E2E / Lean verification scripts).
+- **Node.js 22+** — or use the project-local wrapper `tools\npm.cmd` on Windows if `.tools/node/` is set up. *(No Python required for build, validation, tests, or E2E.)*
 
 ### Common Commands
 
@@ -46,20 +45,24 @@ npm install
 # Start Vite dev server with HMR
 npm run dev
 
-# Run TypeScript strict type-checking
-npm run typecheck
+# Preview the production dist/ PWA locally
+npm run preview
 
-# Run Vitest unit tests
+# Inspect curriculum coverage & missing translations
+npm run catalog
+npm run validate:missing
+
+# Run TypeScript strict type-checking & Vitest unit tests
+npm run typecheck
 npm test
 
-# Validate curriculum JSON, DAG integrity, LaTeX, and i18n key parity
-npm run validate
+# Validate curriculum JSON, overlays, DAG integrity, LaTeX, notation, and i18n key parity
 npm run validate:stats
 
-# Full production build (validate -> typecheck -> vite build -> dist/index.html + root mirror)
+# Full production build (validate -> typecheck -> vite build -> dist/)
 npm run build
 
-# Fast build (skip Python validation & typecheck)
+# Fast build (skip validation & typecheck)
 npm run build:fast
 ```
 
@@ -68,10 +71,13 @@ npm run build:fast
 ### Additional Verification
 
 ```bash
-# Headless Edge CDP end-to-end test suite
-python tests/e2e_v3.py
+# Headless Edge/Chromium CDP end-to-end test suite (against dist/)
+npm run test:e2e
 
-# Re-verify Lean 4 exercise proofs
+# Verify embedded Lean receipts match Generated/*.lean
+npm run verify:lean:receipts
+
+# Re-verify all Lean 4 exercise proofs (requires local Lean 4 + Mathlib4)
 npm run verify:lean
 ```
 
@@ -82,16 +88,17 @@ npm run verify:lean
 ```text
 Trivial/
 ├── src/                # React + TypeScript application source
-│   ├── components/     # Views, modals, Exercise Lab, Boss Arena, AI Tutor
-│   ├── data/           # Course loader (import.meta.glob) & counterexample drills
+│   ├── components/     # Eager Atelier + lazy views, modals, Exercise Lab, Boss Arena, AI Tutor
+│   ├── data/           # Shared courseAssembly.ts & lazy locale loader courses.ts
 │   ├── i18n/           # UI translations (de, en, fr, it)
 │   ├── public/         # PWA manifest, Service Worker (sw.js), and icons
-│   └── utils/          # Synthesis engine, mastery/SRS, KaTeX, AI tutor, SFX, tests
-├── content/            # Per-chapter JSON curriculum data (analysis1, linalg1)
-├── factory/            # Offline Lean 4 + Mathlib4 proof verification project
-├── tools/              # Validation, build, icon generation, and content scripts
-├── tests/              # End-to-end verification suites
-├── vite.config.ts      # Single-file bundle + Service Worker hash stamping
+│   └── utils/          # Synthesis engine, mastery/SRS, KaTeX, AI tutor, SFX, Vitest tests
+├── content/            # Canonical DE JSON curriculum + locales/{en,fr,it}/ ID-keyed overlays
+├── factory/            # Offline Lean 4 + Mathlib4 proof verification project (verify_lean.ts)
+├── tools/              # Node 22 TypeScript validator, catalog CLI, and overlay fs helpers
+├── tests/              # Node 22 headless Edge/Chromium CDP E2E suite (e2e.ts)
+├── vite.config.ts      # Code-split Vite build + full-asset Service Worker precache stamping
+├── AGENTS.md           # Always-on AI agent workspace guidelines
 └── ARCHITECTURE.md     # Detailed architecture & authoring guide
 ```
 
@@ -101,4 +108,4 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for in-depth architecture notes, content 
 
 ## Deployment
 
-Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml), which runs curriculum validation (`tools/validate.py --stats`), Lean receipt checks (`factory/verify_lean.py --check-receipts`), `npm run typecheck`, `npm test`, builds `dist/` via `npm run build:fast` (stamping a content hash into `dist/sw.js`), and deploys the PWA to GitHub Pages.
+Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) (Node.js 22 only), which runs curriculum validation (`npm run validate:stats`), Lean receipt checks (`npm run verify:lean:receipts`), `npm run typecheck`, `npm test`, builds the code-split PWA into `dist/` via `npm run build:fast` (stamping a SHA-256 cache hash and precache manifest into `dist/sw.js`), and deploys to GitHub Pages.

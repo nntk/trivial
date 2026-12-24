@@ -1,0 +1,230 @@
+{
+  "shortTitle": "Cap. 4 · Serie",
+  "label": "Cap. 4: Serie",
+  "cards": {
+    "ana_def_series": {
+      "text": {
+        "title": "Serie e somma parziale",
+        "shortDesc": "Somma infinita definita come limite della successione delle somme parziali $s_n$ (Def. 4.1).",
+        "intuition": "Una serie non è una misteriosa addizione infinita, bensì semplicemente il limite delle sue somme parziali finite $s_n$. Tutti gli strumenti per le successioni si applicano direttamente a $s_n$."
+      }
+    },
+    "ana_def_4_6": {
+      "text": {
+        "title": "Convergenza assoluta",
+        "shortDesc": "Una serie $\\sum a_n$ si dice assolutamente convergente se $\\sum |a_n|$ converge (Def. 4.6).",
+        "intuition": "Se una serie converge anche eliminando tutti i segni, gli effetti di cancellazione scompaiono — resta stabile persino sotto qualsiasi riordinamento."
+      },
+      "operational": {
+        "proofOpener": "«Consideriamo la serie a termini non negativi $\\sum_{k=0}^\\infty |a_k|$ e maggioriamo $|a_k| \\le b_k$ con una serie convergente (o applichiamo rapporto/radice a $|a_k|$).»",
+        "negationNote": "Mancare la convergenza assoluta NON implica divergenza: la serie può convergere condizionatamente (perdendo l’invarianza per riordini).",
+        "boundaryExample": "$\\sum_{k=1}^\\infty \\frac{(-1)^k}{k^2}$ converge assolutamente poiché $\\sum \\frac{1}{k^2} < \\infty$.",
+        "boundaryNonExample": "$\\sum_{k=1}^\\infty \\frac{(-1)^{k-1}}{k}$ converge a $\\log 2$ (Leibniz), ma NON assolutamente poiché $\\sum \\frac{1}{k} = \\infty$."
+      }
+    },
+    "ana_def_4_9": {
+      "text": {
+        "title": "Numero di Eulero $e$",
+        "shortDesc": "Definizione del numero $e$ come serie convergente dei reciproci dei fattoriali (Def. 4.9).",
+        "intuition": "Poiché $1/j! \\le 2 \\cdot 2^{-j}$ per $j \\ge 1$, la serie geometrica maggiora sicuramente $\\sum 1/j!$ — il suo limite si chiama $e$ (che coincide con il limite di $(1+1/n)^n$)."
+      }
+    },
+    "ana_def_4_20": {
+      "text": {
+        "title": "Sommabilità su insiemi di indici numerabili",
+        "shortDesc": "Somma indipendente dall'ordine su un insieme di indici numerabile $I$ tramite una biiezione $\\psi:\\mathbb{N}\\to I$ (Def. 4.20).",
+        "intuition": "Se un'enumerazione $\\psi : \\mathbb{N} \\to I$ è assolutamente convergente, per il teorema di riordinamento ogni altra biiezione $\\varphi : \\mathbb{N} \\to I$ fornisce esattamente lo stesso valore — ideale per somme doppie su $\\mathbb{N}\\times\\mathbb{N}$."
+      }
+    },
+    "ana_thm_4_2": {
+      "text": {
+        "title": "Condizione necessaria di convergenza",
+        "shortDesc": "Se la serie $\\sum_{j=0}^\\infty a_j$ converge, i suoi termini formano una successione infinitesima (Prop. 4.2).",
+        "intuition": "I termini della serie sono gli incrementi $a_{n+1} = s_{n+1} - s_n$ delle somme parziali; se $s_n$ si avvicina a un limite $s$, i singoli passi devono tendere a $0$ (attenzione: il viceversa non vale, come mostra $\\sum 1/j$!)."
+      }
+    },
+    "ana_thm_4_3": {
+      "text": {
+        "title": "Linearità delle serie convergenti",
+        "shortDesc": "Somma e multipli scalari di serie convergenti convergono alla corrispondente combinazione lineare (Prop. 4.3).",
+        "intuition": "A livello delle somme parziali finite, addizione e moltiplicazione per uno scalare sono lineari; nel passaggio al limite questa struttura si conserva."
+      }
+    },
+    "ana_thm_4_4": {
+      "text": {
+        "title": "Criterio di convergenza per serie a termini non negativi",
+        "shortDesc": "Una serie con $a_n \\ge 0$ converge se e solo se le sue somme parziali sono limitate (Teorema 4.4).",
+        "intuition": "Addendi non negativi fanno solo crescere le somme parziali $s_n$; se questa crescita incontra un maggiorante, la convergenza è garantita."
+      }
+    },
+    "ana_thm_4_5": {
+      "text": {
+        "title": "Criterio di Cauchy per le serie",
+        "shortDesc": "Una serie converge se e solo se i suoi blocchi finali finiti $|\\sum_{j=n+1}^m a_j|$ diventano arbitrariamente piccoli (Teorema 4.5).",
+        "intuition": "La differenza $s_m - s_n$ di due somme parziali è semplicemente il blocco $\\sum_{j=n+1}^m a_j$ — se tutti i blocchi avanzati si annullano, il limite è determinato."
+      }
+    },
+    "ana_thm_4_7": {
+      "text": {
+        "title": "Convergenza assoluta e disuguaglianza triangolare generalizzata",
+        "shortDesc": "Ogni serie assolutamente convergente converge e soddisfa $|\\sum_{j=0}^\\infty a_j| \\le \\sum_{j=0}^\\infty |a_j|$ (Prop. 4.7).",
+        "intuition": "L'usuale disuguaglianza triangolare maggiora i blocchi finali $|\\sum_{j=n+1}^m a_j|$ con $\\sum_{j=n+1}^m |a_j|$ e si estende al limite all'intera somma infinita."
+      }
+    },
+    "ana_thm_majorant": {
+      "text": {
+        "title": "Criterio del confronto",
+        "shortDesc": "La maggiorazione da parte di una serie convergente a termini positivi implica la convergenza assoluta (Prop. 4.8).",
+        "intuition": "Se $|a_n| < c_n$ definitivamente rimane al di sotto di una serie maggiorante convergente $\\sum c_n$, le somme parziali $\\sum_{j=0}^n |a_j|$ sono limitate — quindi $\\sum |a_n|$ converge immediatamente."
+      }
+    },
+    "ana_thm_4_10": {
+      "text": {
+        "title": "Criterio del confronto asintotico",
+        "shortDesc": "Per serie a termini definitivamente positivi ($a_n, b_n > 0$), il rapporto $b_n/a_n$ trasferisce convergenza o divergenza tramite $\\limsup$ e $\\liminf$ (Prop. 4.10).",
+        "intuition": "Con termini definitivamente positivi $a_n, b_n > 0$, un $\\limsup b_n/a_n$ finito significa che $b_n$ rimane definitivamente al di sotto di un multiplo $r \\cdot a_n$ e $\\sum b_n$ eredita la convergenza; un $\\liminf b_n/a_n$ positivo mantiene $b_n \\ge c \\cdot a_n$ e trasferisce la divergenza."
+      }
+    },
+    "ana_thm_4_11": {
+      "text": {
+        "title": "Criterio della radice",
+        "shortDesc": "Il comportamento asintotico di $|a_n|^{1/n}$ rispetto a $1$ decide la convergenza assoluta (Prop. 4.11).",
+        "intuition": "Se $\\limsup |a_n|^{1/n}$ è strettamente minore di $1$, i termini decrescono definitivamente più rapidamente di una serie geometrica $q^n$ ($0 < q < 1$); se $\\liminf |a_n|^{1/n} > 1$, superano persino $1$."
+      }
+    },
+    "ana_thm_4_12": {
+      "text": {
+        "title": "Criterio del rapporto",
+        "shortDesc": "Se $|a_{n+1}/a_n|$ scende definitivamente sotto $q < 1$, allora $\\sum a_n$ converge assolutamente (Teorema 4.12).",
+        "intuition": "Ogni volta che termini consecutivi si riducono di almeno un fattore fisso $q < 1$, domina una serie geometrica — ideale per fattoriali e potenze."
+      }
+    },
+    "ana_thm_4_13": {
+      "text": {
+        "title": "Somma telescopica",
+        "shortDesc": "Con $a_n = b_n - b_{n-1}$ tutti i termini intermedi della somma parziale si elidono riducendosi a $b_n - b_0$ (Prop. 4.13).",
+        "intuition": "Come un cannocchiale richiudibile, $+b_1 - b_1, +b_2 - b_2, \\dots$ si cancellano a coppie; restano soltanto il termine finale e quello iniziale $b_n - b_0$."
+      }
+    },
+    "ana_thm_4_14": {
+      "text": {
+        "title": "Criterio di condensazione di Cauchy",
+        "shortDesc": "La convergenza di una serie positiva monotona decrescente dipende solo dai blocchi di lunghezza $2^k$ (Prop. 4.14).",
+        "intuition": "Si raggruppano gli addendi in blocchi diadici di lunghezze $1, 2, 4, 8, \\dots$: poiché $a_n$ è decrescente, $2^\\ell a_{2^\\ell}$ e $2^{\\ell-1} a_{2^{\\ell-1}}$ racchiudono ogni blocco — ciò decide immediatamente la convergenza di $\\sum 1/n^\\alpha$."
+      }
+    },
+    "ana_thm_4_15": {
+      "text": {
+        "title": "Criterio di Leibniz",
+        "shortDesc": "Le serie a segni alterni con valori assoluti monotoni decrescenti verso $0$ convergono (Prop. 4.15).",
+        "intuition": "Ogni passo avanti e indietro è più piccolo del precedente; perciò ogni blocco finale soddisfa $\\bigl|\\sum_{j=n+1}^m (-1)^{j-1} a_j\\bigr| \\le a_{n+1} \\to 0$."
+      }
+    },
+    "ana_thm_4_16": {
+      "text": {
+        "title": "Disuguaglianza di Cauchy-Schwarz per le serie",
+        "shortDesc": "Se $\\sum a_n^2$ e $\\sum b_n^2$ convergono, allora $\\sum a_n b_n$ è assolutamente convergente con la stima $\\ell^2$ (Teorema 4.16).",
+        "intuition": "Da $2|a_n||b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ per ogni $\\alpha > 0$, la scelta ottimale di $\\alpha$ fornisce la media geometrica delle due somme di quadrati."
+      }
+    },
+    "ana_thm_4_17": {
+      "text": {
+        "title": "Teorema di riordinamento per serie assolutamente convergenti",
+        "shortDesc": "Qualsiasi riordinamento di una serie assolutamente convergente è assolutamente convergente con lo stesso valore (Teorema 4.17).",
+        "intuition": "Non appena $\\phi(0), \\dots, \\phi(n)$ hanno raccolto tutti gli indici $\\{0, \\dots, m_0\\}$, l'intero errore residuo è contenuto nella coda $\\sum_{j > m_0} |a_j| < \\varepsilon$."
+      }
+    },
+    "ana_thm_4_18": {
+      "text": {
+        "title": "Sottoserie di serie assolutamente convergenti",
+        "shortDesc": "Ogni sottoserie di una serie assolutamente convergente $\\sum a_n$ su $X \\subset \\mathbb{N}$ è assolutamente convergente e additiva su insiemi disgiunti (Lemma 4.18).",
+        "intuition": "Per una serie assolutamente convergente $\\sum a_n$, $|a_n|$ maggiora immediatamente i termini $|a_n^X| \\le |a_n|$ ottenuti annullando quelli fuori da $X$; su insiemi disgiunti $X_1, X_2$ le serie indicatrici si sommano termine a termine."
+      }
+    },
+    "ana_thm_4_19": {
+      "text": {
+        "title": "Teorema di riordinamento di Riemann",
+        "shortDesc": "Una serie solo condizionatamente convergente può essere riordinata tramite una biiezione $\\phi:\\mathbb{N}\\to\\mathbb{N}$ verso qualsiasi limite $\\sigma \\in \\mathbb{R}$ oppure verso $\\pm\\infty$ (Prop. 4.19).",
+        "intuition": "La sottoserie positiva diverge a $+\\infty$ e quella negativa diverge a $-\\infty$; accumulando termini positivi finché si supera $\\sigma$ e aggiungendo poi quelli negativi, si guida la somma parziale verso qualsiasi obiettivo $\\sigma$."
+      }
+    },
+    "ana_thm_4_21": {
+      "text": {
+        "title": "Scomposizione di serie sommabili",
+        "shortDesc": "Se $(a_i)_{i\\in I}$ è sommabile (risp. $\\sum_n \\sum_{i\\in I_n}|a_i| < \\infty$), ogni partizione disgiunta $I = \\bigsqcup_{n=0}^\\infty I_n$ consente la somma iterata (Prop. 4.21).",
+        "intuition": "Se $(a_i)_{i\\in I}$ è sommabile, si può partizionare arbitrariamente l'insieme numerabile di indici $I$ in blocchi disgiunti $I_n$, sommare prima all'interno di ciascun blocco e poi sommare con convergenza assoluta su tutti i blocchi."
+      }
+    },
+    "ana_thm_4_22": {
+      "text": {
+        "title": "Prodotto di Cauchy di due serie",
+        "shortDesc": "Per serie assolutamente convergenti, $a_n b_m$ è sommabile su $\\mathbb{N}\\times\\mathbb{N}$ e coincide con la somma diagonale (Teorema 4.22).",
+        "intuition": "Si raggruppa il reticolo prodotto $\\mathbb{N}\\times\\mathbb{N}$ prima per righe (prodotto delle serie) e poi lungo le diagonali $n+m=k$ (prodotto di Cauchy) — in caso di convergenza assoluta i due risultati coincidono."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_4_2": {
+      "reactionExplanation": "Dalla Def. 4.1 convergono $s_n \\to s$ e $s_{n+1} \\to s$; la regola della differenza per i limiti (Prop. 3.6) fornisce $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$."
+    },
+    "ana_rec_4_3": {
+      "reactionExplanation": "Le somme parziali (Def. 4.1) soddisfano la linearità dello spazio vettoriale (Def. 2.32), che si trasmette al limite della serie tramite le regole di calcolo."
+    },
+    "ana_rec_4_4": {
+      "reactionExplanation": "Per $a_n \\ge 0$ la successione delle somme parziali $s_n$ (Def. 4.1) è monotona crescente; la convergenza monotona (Prop. 3.11) fornisce esattamente l'equivalenza con la limitatezza."
+    },
+    "ana_rec_4_5": {
+      "reactionExplanation": "Applica direttamente il criterio di Cauchy per le successioni (Teorema 3.23) alla successione delle somme parziali $s_n$ (Def. 4.1), poiché $s_m - s_n = \\sum_{j=n+1}^m a_j$."
+    },
+    "ana_rec_4_7": {
+      "reactionExplanation": "La convergenza assoluta (Def. 4.6) fornisce, per il Teorema 4.5, blocchi piccoli $\\sum_{j=n+1}^m |a_j| < \\varepsilon$; per la disuguaglianza triangolare anche $\\sum a_n$ soddisfa il criterio di Cauchy."
+    },
+    "ana_rec_majorant": {
+      "reactionExplanation": "Se $|a_j| \\le c_j$ per ogni $j \\ge n_0$, allora $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ rimane limitata superiormente; per il Teorema 4.4 la serie $\\sum_{j=n_0}^\\infty |a_j|$ converge e (poiché un numero finito di termini iniziali non influisce) $\\sum a_n$ è assolutamente convergente (Def. 4.6)."
+    },
+    "ana_rec_4_10": {
+      "reactionExplanation": "La caratterizzazione di $\\limsup$ (Teorema 3.15) fornisce $b_n < r a_n$ per quasi tutti gli $n$, permettendo di applicare il criterio del confronto (Prop. 4.8) a $c_n = r a_n$ (parte ii analogamente tramite minorante)."
+    },
+    "ana_rec_4_11": {
+      "reactionExplanation": "Da $\\limsup |a_n|^{1/n} < 1$ segue $|a_n| \\le q^n$ ($0 < q < 1$) per quasi tutti gli $n$; il criterio del confronto (Prop. 4.8) con $\\sum q^n$ garantisce la convergenza assoluta."
+    },
+    "ana_rec_4_12": {
+      "reactionExplanation": "Da $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$) segue per induzione (Prop. 2.3) che $|a_n| \\le q^{n-n_0}|a_{n_0}|$, così che si applica il criterio del confronto (Prop. 4.8) con $\\sum q^n$."
+    },
+    "ana_rec_4_13": {
+      "reactionExplanation": "La somma parziale (Def. 4.1) di $b_j - b_{j-1}$ si semplifica in $s_n = b_n - b_0$, la cui convergenza e linearità (Prop. 4.3) dipendono direttamente da $(b_n)$."
+    },
+    "ana_rec_4_14": {
+      "reactionExplanation": "Poiché $a_n > 0$ (vale dunque il Teorema 4.4), è sufficiente la limitatezza della sottosuccessione $s_{2^k-1}$ (idea delle sottosuccessioni), i cui blocchi diadici sono racchiusi da $2^\\ell a_{2^\\ell}$."
+    },
+    "ana_rec_4_15": {
+      "reactionExplanation": "La decrescenza monotona (Def. 3.10) limita ogni coda $|\\sum_{j=n+1}^m (-1)^j a_j|$ mediante $a_{n+1} \\to 0$, soddisfacendo così la condizione di Cauchy per le serie (Teorema 4.5)."
+    },
+    "ana_rec_4_16": {
+      "reactionExplanation": "La maggiorante $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ garantisce, grazie alla linearità (Prop. 4.3) e al criterio del confronto (Prop. 4.8), la convergenza assoluta e, con la scelta ottimale di $\\alpha$, la disuguaglianza."
+    },
+    "ana_rec_4_17": {
+      "reactionExplanation": "Scomponendo $\\sum a_j$ tramite il Lemma 4.18 su $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ e $X_n^c$, la disuguaglianza triangolare generalizzata (Prop. 4.7) stima il resto su $X_n^c$ al di sotto di $\\varepsilon$."
+    },
+    "ana_rec_4_18": {
+      "reactionExplanation": "Se $\\sum a_n$ è assolutamente convergente (Def. 4.6), poiché $|a_n^X| \\le |a_n|$, la convergenza assoluta di ogni sottoserie segue dal criterio del confronto (Prop. 4.8); su insiemi disgiunti vale $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$."
+    },
+    "ana_rec_4_19": {
+      "reactionExplanation": "Se manca la convergenza assoluta (Def. 4.6), divergono sia la parte positiva sia quella negativa, mentre $a_n \\to 0$ (Prop. 4.2) spinge a $0$ gli errori di superamento attorno al valore obiettivo $\\sigma$."
+    },
+    "ana_rec_4_21": {
+      "reactionExplanation": "Le somme parziali dei valori assoluti su unioni finite $I_0 \\cup \\dots \\cup I_m$ rimangono limitate per il Teorema 4.4, il che fornisce la sommabilità (Def. 4.20) in entrambe le direzioni e l'uguaglianza delle somme."
+    },
+    "ana_rec_4_22": {
+      "reactionExplanation": "Poiché $\\mathbb{N}\\times\\mathbb{N}$ è numerabile (Teorema 2.23), la scomposizione (Prop. 4.21) fornisce da un lato il prodotto delle serie lungo le righe $I_n$ e dall'altro il prodotto di Cauchy lungo le diagonali $I_k = \\{n+m=k\\}$."
+    }
+  },
+  "nearMisses": {
+    "ana_def_seq+ana_def_series": {
+      "explanation": "Il fatto che i termini soddisfino $a_n \\to 0$ è solo necessario, non sufficiente per la convergenza della serie! Per la serie armonica vale $s_{2n}-s_n \\ge \\frac{1}{2}$, quindi non è una successione di Cauchy."
+    },
+    "ana_cat_contra+ana_def_series": {
+      "explanation": "La convergenza di una serie NON implica la convergenza assoluta! La serie armonica a segni alterni converge solo condizionatamente — per il teorema di riordinamento di Riemann (Prop. 4.19) la si può riordinare in modo che converga a qualsiasi valore $\\sigma \\in \\mathbb{R}$."
+    }
+  }
+}

@@ -1,0 +1,282 @@
+{
+  "exercises": {
+    "ana_ex_3_1": {
+      "title": "Limitatezza vs. convergenza",
+      "prompt": "Se una successione reale $(a_n)$ è limitata e possiede esattamente un punto di accumulazione $a \\in \\mathbb{R}$, allora $(a_n)$ converge ad $a$.",
+      "hints": [
+        "Applica il Teorema di Bolzano-Weierstrass a un'ipotetica sottosuccessione esterna a $(a - \\varepsilon; a + \\varepsilon)$ (oppure usa $\\liminf a_n = \\limsup a_n$)."
+      ],
+      "solution": "**Vero.** Poiché $(a_n)$ è limitata, $\\liminf_{n\\to\\infty} a_n$ e $\\limsup_{n\\to\\infty} a_n$ sono rispettivamente il minimo e il massimo punto di accumulazione di $(a_n)$. Se esiste un unico punto di accumulazione $a$, allora vale $\\liminf a_n = \\limsup a_n = a$, dunque $\\lim_{n\\to\\infty} a_n = a$. (Senza la limitatezza l'affermazione sarebbe falsa: $a_n = 0$ per $n$ pari, $a_n = n$ per $n$ dispari.)"
+    },
+    "ana_ex_3_2": {
+      "title": "Determinare il limite superiore e il limite inferiore",
+      "prompt": "Sia $a_n = (-1)^n \\left(2 - \\frac{3}{n+1}\\right)$ per $n \\in \\mathbb{N}$. Quali sono $\\liminf_{n\\to\\infty} a_n$ e $\\limsup_{n\\to\\infty} a_n$?",
+      "options": {
+        "a": {
+          "text": "$\\liminf = -2$, $\\limsup = 2$"
+        },
+        "b": {
+          "text": "$\\liminf = -1$, $\\limsup = 2$"
+        },
+        "c": {
+          "text": "$\\liminf = -2$, $\\limsup = 1$"
+        },
+        "d": {
+          "text": "La successione converge a $0$."
+        }
+      },
+      "hints": [
+        "Considera separatamente le sottosuccessioni con $n = 2k$ pari e $n = 2k + 1$ dispari."
+      ],
+      "solution": "Per indici pari vale $a_{2k} = 2 - \\frac{3}{2k+1} \\to 2$; per indici dispari vale $a_{2k+1} = -\\left(2 - \\frac{3}{2k+2}\\right) \\to -2$. Poiché queste due sottosuccessioni coprono tutti gli indici, l'insieme dei punti di accumulazione è $\\{-2, 2\\}$, quindi $\\liminf a_n = -2$ e $\\limsup a_n = 2$."
+    },
+    "ana_ex_3_3": {
+      "title": "Differenze consecutive vs. successione di Cauchy",
+      "prompt": "Se una successione $(a_n)$ soddisfa la condizione $\\lim_{n\\to\\infty} |a_{n+1} - a_n| = 0$, allora $(a_n)$ è una successione di Cauchy e quindi convergente.",
+      "hints": [
+        "Prova $a_n = \\sqrt{n}$ oppure le somme parziali armoniche $a_n = \\sum_{k=1}^n \\frac{1}{k}$."
+      ],
+      "solution": "**Falso.** Per $a_n = \\sqrt{n}$ vale $|a_{n+1} - a_n| = \\frac{1}{\\sqrt{n+1} + \\sqrt{n}} \\to 0$, ma $a_n \\to +\\infty$. Per una successione di Cauchy deve valere $|a_n - a_m| < \\varepsilon$ per **tutti** gli $n, m > n_0$, non solo per $m = n + 1$."
+    },
+    "ana_ex_3_4": {
+      "title": "Successione ricorsiva con monotonia e limitatezza",
+      "prompt": "Sia $a_0 = 1$ e $a_{n+1} = \\sqrt{2 + a_n}$ per ogni $n \\in \\mathbb{N}$. Dimostra che $(a_n)$ converge e determina $\\lim_{n\\to\\infty} a_n$.",
+      "hints": [
+        "Dimostra per induzione prima $0 < a_n < 2$, poi $a_{n+1} > a_n$.",
+        "Se esiste $a = \\lim a_n$, il passaggio al limite fornisce $a = \\sqrt{2 + a}$, quindi $a^2 - a - 2 = 0$."
+      ],
+      "solution": "1. **Limitatezza ($a_n < 2$):** $a_0 = 1 < 2$. Se $a_n < 2$, segue $a_{n+1} = \\sqrt{2 + a_n} < \\sqrt{4} = 2$. Inoltre $a_n > 0$.\n2. **Monotonia:** $a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n) > 0$ poiché $0 < a_n < 2$, quindi $a_{n+1} > a_n$.\n3. **Limite:** Per il Teorema di convergenza monotona esiste $a = \\lim_{n\\to\\infty} a_n \\in [1; 2]$. Poiché $a_{n+1}^2 = 2 + a_n$, segue $a^2 = 2 + a \\implies (a - 2)(a + 1) = 0$. Poiché $a \\ge 1$, vale $\\lim_{n\\to\\infty} a_n = 2$. $\\square$"
+    },
+    "ana_ex_3_5": {
+      "title": "La convergenza implica la limitatezza",
+      "prompt": "Ogni successione reale convergente $(a_n)_{n\\in\\mathbb{N}}$ è limitata.",
+      "hints": [
+        "Scegli $\\varepsilon = 1$ nella definizione di convergenza: a partire da un certo $n_0 \\in \\mathbb{N}$ tutti i termini si trovano in $(a - 1; a + 1)$, e prima ve ne sono solo un numero finito."
+      ],
+      "solution": "**Vero** (Prop. 3.4). Sia $a = \\lim_{n\\to\\infty} a_n$. Per $\\varepsilon = 1$ esiste $n_0 \\in \\mathbb{N}$ tale che $|a_n - a| < 1$ per ogni $n \\ge n_0$, dunque $|a_n| \\le |a| + 1$. Ponendo $B := \\max\\{|a_0|, \\dots, |a_{n_0 - 1}|, |a| + 1\\}$, vale $|a_n| \\le B$ per ogni $n \\in \\mathbb{N}$."
+    },
+    "ana_ex_3_6": {
+      "title": "Teorema dei carabinieri per $\\frac{\\sin n}{n+1}$",
+      "prompt": "Qual è il limite della successione $c_n = \\frac{\\sin n}{n + 1}$ per $n \\in \\mathbb{N}$?",
+      "options": {
+        "a": {
+          "text": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$"
+        },
+        "b": {
+          "text": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 1$"
+        },
+        "c": {
+          "text": "La successione diverge, poiché $\\sin n$ oscilla."
+        },
+        "d": {
+          "text": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = \\frac{1}{\\pi}$"
+        }
+      },
+      "hints": [
+        "Usa $-1 \\le \\sin n \\le 1$ e racchiudi $c_n$ tra $-\\frac{1}{n+1}$ e $\\frac{1}{n+1}$."
+      ],
+      "solution": "Per ogni $n \\in \\mathbb{N}$ vale $-1 \\le \\sin n \\le 1$, quindi $$-\\frac{1}{n + 1} \\le \\frac{\\sin n}{n + 1} \\le \\frac{1}{n + 1}.$$ Poiché sia $-\\frac{1}{n+1} \\to 0$ sia $\\frac{1}{n+1} \\to 0$, il Teorema dei carabinieri (Prop. 3.8) fornisce subito $\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$. (In alternativa: successione infinitesima $\\frac{1}{n+1}$ per successione limitata $\\sin n$ secondo il Lemma 3.7.)"
+    },
+    "ana_ex_3_7": {
+      "title": "Successione geometrica infinitesima",
+      "prompt": "Sia $q \\in \\mathbb{R}$ con $|q| < 1$. Dimostra che $\\lim_{n\\to\\infty} q^n = 0$.",
+      "hints": [
+        "Per $q = 0$ l'affermazione è banale. Per $0 < |q| < 1$ scrivi $\\frac{1}{|q|} = 1 + r$ con $r > 0$ e applica la disuguaglianza di Bernoulli $(1 + r)^n \\ge 1 + nr$."
+      ],
+      "solution": "1. **Caso $q = 0$:** Per ogni $n \\ge 1$ si ha $q^n = 0$, quindi $q^n \\to 0$.\n2. **Caso $0 < |q| < 1$:** Poniamo $r := \\frac{1}{|q|} - 1 > 0$, cosicché $|q| = \\frac{1}{1 + r}$. Per la disuguaglianza di Bernoulli vale $(1 + r)^n \\ge 1 + nr > nr$ per ogni $n \\ge 1$, dunque $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr}.$$ Poiché $\\frac{1}{1 + nr} \\to 0$ per $n \\to \\infty$, per il teorema del confronto (Prop. 3.8) segue dapprima $|q^n| \\to 0$ e quindi $\\lim_{n\\to\\infty} q^n = 0$. $\\square$"
+    },
+    "ana_ex_3_8": {
+      "title": "Regola del prodotto e unicità del limite",
+      "prompt": "Siano $(a_n)_{n\\in\\mathbb{N}}$ e $(b_n)_{n\\in\\mathbb{N}}$ successioni reali con $\\lim_{n\\to\\infty} a_n = a$ e $\\lim_{n\\to\\infty} b_n = b$. Dimostra:\n1. $\\lim_{n\\to\\infty} (a_n b_n) = a b$.\n2. Il limite è unico: se vale inoltre $\\lim_{n\\to\\infty} a_n = a'$, allora segue $a = a'$.",
+      "hints": [
+        "Per la regola del prodotto aggiungi e sottrai un termine opportuno: $a_n b_n - ab = a_n(b_n - b) + (a_n - a)b$, e usa la limitatezza della successione convergente $(a_n)$ (Prop. 3.4).",
+        "Per l'unicità stima $|a - a'| \\le |a - a_n| + |a_n - a'|$ per un arbitrario $\\varepsilon > 0$ (oppure procedi per assurdo con $\\varepsilon = |a - a'|/2$)."
+      ],
+      "solution": "1. **Regola del prodotto (Prop. 3.6):** Poiché $(a_n)$ converge, per la Prop. 3.4 è limitata, cioè esiste $M > 0$ tale che $|a_n| \\le M$ per ogni $n \\in \\mathbb{N}$. Sia $\\varepsilon > 0$ e poniamo $C := \\max\\{M, |b|\\} > 0$. Scegliamo $n_1, n_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2C}$ per $n > n_1$ e $|b_n - b| < \\frac{\\varepsilon}{2C}$ per $n > n_2$. Per ogni $n > \\max\\{n_1, n_2\\}$ segue dalla disuguaglianza triangolare $$|a_n b_n - ab| = |a_n(b_n - b) + (a_n - a)b| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < M\\frac{\\varepsilon}{2C} + |b|\\frac{\\varepsilon}{2C} \\le \\varepsilon.$$ Pertanto $\\lim_{n\\to\\infty} (a_n b_n) = ab$.\n2. **Unicità (Prop. 3.2):** Supponiamo per assurdo $a \\ne a'$. Poniamo $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Poiché $a_n \\to a$ e $a_n \\to a'$, esistono $n_1, n_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\varepsilon$ per $n > n_1$ e $|a_n - a'| < \\varepsilon$ per $n > n_2$. Per $n = \\max\\{n_1, n_2\\} + 1$ la disuguaglianza triangolare fornisce $$|a - a'| \\le |a - a_n| + |a_n - a'| < \\varepsilon + \\varepsilon = |a - a'|,$$ che è assurdo. Dunque deve valere $a = a'$. $\\square$"
+    },
+    "ana_ex_3_9": {
+      "title": "Convergenza di una successione contrattiva",
+      "prompt": "Sia $(a_n)_{n\\in\\mathbb{N}}$ una successione reale, ed esistano $q \\in [0; 1)$ e $C \\ge 0$ tali che $$|a_{n+1} - a_n| \\le q^n C \\qquad \\text{per ogni } n \\in \\mathbb{N}.$$ Dimostra che $(a_n)$ è una successione di Cauchy e quindi converge in $\\mathbb{R}$.",
+      "hints": [
+        "Scrivi per $m > n$ la differenza come somma telescopica $a_m - a_n = \\sum_{j=n}^{m-1} (a_{j+1} - a_j)$ e applica la disuguaglianza triangolare.",
+        "Calcola la somma geometrica finita $\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q}$ e usa $q^n \\to 0$ (Lemma 3.9) nonché il criterio di Cauchy (Teorema 3.23)."
+      ],
+      "solution": "1. **Stima telescopica:** Siano $m \\ge n \\ge 0$. Con la rappresentazione telescopica e la disuguaglianza triangolare otteniamo $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le \\sum_{j=n}^{m-1} |a_{j+1} - a_j| \\le C \\sum_{j=n}^{m-1} q^j.$$ Poiché $0 \\le q < 1$, la formula della somma geometrica finita fornisce $$\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q},$$ quindi $|a_m - a_n| \\le \\frac{C}{1 - q} q^n$.\n2. **Condizione di Cauchy:** Sia $\\varepsilon > 0$. Essendo $0 \\le q < 1$ si ha $q^n \\to 0$ (Lemma 3.9) e quindi $\\frac{C}{1 - q} q^n \\to 0$. Esiste dunque $n_0 \\in \\mathbb{N}$ tale che $\\frac{C}{1 - q} q^n < \\varepsilon$ per ogni $n > n_0$. Per arbitrari $m, n > n_0$ possiamo supporre senza perdita di generalità $m \\ge n > n_0$, cosicché $$|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon.$$ Pertanto $(a_n)$ è una successione di Cauchy (Def. 3.22).\n3. **Convergenza in $\\mathbb{R}$:** Per il criterio di Cauchy per le successioni (Teorema 3.23, completezza di $\\mathbb{R}$) esiste un limite $L \\in \\mathbb{R}$ tale che $\\lim_{n\\to\\infty} a_n = L$. $\\square$"
+    },
+    "ana_gp_3_1": {
+      "title": "Dimostrazione guidata: regola della somma $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$",
+      "prompt": "Siano $(a_n)$ e $(b_n)$ successioni convergenti in $\\mathbb{R}$ con $\\lim a_n = a$ e $\\lim b_n = b$. Dimostra $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ direttamente mediante la definizione $\\varepsilon$-$N$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Seleziona i due elementi di cui abbiamo bisogno per questa dimostrazione diretta $\\varepsilon$-$N$.",
+          "canonicalProofLine": "Usa la definizione $\\varepsilon$-$N$ di convergenza e la disuguaglianza triangolare."
+        },
+        "s2": {
+          "prompt": "Adatta $\\varepsilon'$ e l'indice comune $N$ all'obiettivo $< \\varepsilon$.",
+          "template": "Sia $\\varepsilon > 0$. Scegli $N_1, N_2 \\in \\mathbb{N}$ per la tolleranza $\\varepsilon' =$ {{b1}} e poni $N =$ {{b2}}.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "I due termini si sommano — ciascun termine necessita di $\\varepsilon/2$."
+            },
+            "b2": {
+              "wrongFeedback": "Affinché *entrambe* le stime valgano simultaneamente da $N$ in poi, hai bisogno del massimo!"
+            }
+          },
+          "tokens": {
+            "t_half": {
+              "label": "$\\varepsilon/2$"
+            },
+            "t_eps": {
+              "label": "$\\varepsilon$"
+            },
+            "t_max": {
+              "label": "$\\max(N_1, N_2)$"
+            },
+            "t_min": {
+              "label": "$\\min(N_1, N_2)$"
+            }
+          },
+          "canonicalProofLine": "Dato $\\varepsilon > 0$, scegli $N_1, N_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2}$ ($n \\ge N_1$) e $|b_n - b| < \\frac{\\varepsilon}{2}$ ($n \\ge N_2$), e poni $N = \\max(N_1, N_2)$."
+        },
+        "s3": {
+          "prompt": "Scrivi autonomamente per $n \\ge N$ la catena di stime da $|(a_n + b_n) - (a + b)|$ fino a $< \\varepsilon$.",
+          "checklist": [
+            "Raggruppi i termini come $|(a_n - a) + (b_n - b)|$.",
+            "Applichi la disuguaglianza triangolare e concludi con $< \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
+          ],
+          "canonicalProofLine": "Per $n \\ge N$ si ha $|(a_n+b_n)-(a+b)| = |(a_n-a)+(b_n-b)| \\le |a_n-a| + |b_n-b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
+        }
+      },
+      "hints": [
+        "Scegli $\\varepsilon/2$ per entrambe le successioni e $N = \\max(N_1, N_2)$."
+      ],
+      "solution": "Con $\\varepsilon/2$ e $N = \\max(N_1, N_2)$, la disuguaglianza triangolare fornisce $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon$."
+    },
+    "ana_gp_3_2": {
+      "title": "Dimostrazione guidata: la successione contrattiva $|a_{n+1} - a_n| \\le C q^n$ converge",
+      "prompt": "Sia $(a_n)$ una successione reale tale che $|a_{n+1} - a_n| \\le C q^n$ per ogni $n \\in \\mathbb{N}$ ($C > 0$, $0 \\le q < 1$). Dimostra passo dopo passo che $(a_n)$ converge.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Quale teorema ci permette di dimostrare la convergenza senza conoscere il limite?",
+          "canonicalProofLine": "Dimostriamo che $(a_n)$ è una successione di Cauchy e utilizziamo il criterio di Cauchy in $\\mathbb{R}$."
+        },
+        "s2": {
+          "prompt": "Stima $|a_m - a_n|$ per $m > n$ mediante somma telescopica e serie geometrica con una maggiorazione indipendente da $m$ che tende a $0$ per $n \\to \\infty$.",
+          "template": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Per il criterio di Cauchy serve una stima indipendente da $m$ che tenda a $0$ per $n \\to \\infty$: $\\sum_{k=n}^{m-1} q^k < \\sum_{k=n}^{\\infty} q^k = \\frac{q^n}{1-q}$."
+            }
+          },
+          "tokens": {
+            "t_geom": {
+              "label": "$\\frac{C q^n}{1 - q}$"
+            },
+            "t_bad1": {
+              "label": "$C (m - n) q^n$"
+            },
+            "t_bad2": {
+              "label": "$\\frac{C}{1 - q}$"
+            }
+          },
+          "canonicalProofLine": "Per $m > n$, la somma telescopica fornisce $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$."
+        },
+        "s3": {
+          "prompt": "Spiega come scegliere, dato $\\varepsilon > 0$, un $N \\in \\mathbb{N}$ tale che $|a_m - a_n| < \\varepsilon$ per tutti gli $m, n \\ge N$.",
+          "checklist": [
+            "Sfrutti il fatto che $q^n \\to 0$ per $0 \\le q < 1$.",
+            "Scegli $N$ in modo che $\\frac{C q^N}{1-q} < \\varepsilon$, e deduci per $m > n \\ge N$ la condizione di Cauchy grazie a $q^n \\le q^N$."
+          ],
+          "canonicalProofLine": "Poiché $q^n \\to 0$, per ogni $\\varepsilon > 0$ esiste $N \\in \\mathbb{N}$ con $\\frac{C q^N}{1-q} < \\varepsilon$. Per $m > n \\ge N$ segue $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
+        },
+        "s4": {
+          "prompt": "Quale teorema trasforma la proprietà di Cauchy in convergenza?",
+          "options": {
+            "o1": {
+              "text": "Per il criterio di Cauchy (completezza di $\\mathbb{R}$), $(a_n)$ converge."
+            },
+            "o2": {
+              "text": "Per il criterio di monotonia, $(a_n)$ è crescente e limitata.",
+              "feedback": "$(a_n)$ non deve necessariamente essere monotona — i segni di $a_{n+1} - a_n$ possono cambiare!"
+            }
+          },
+          "canonicalProofLine": "Pertanto $(a_n)$ è una successione di Cauchy e converge in $\\mathbb{R}$ per il criterio di Cauchy."
+        }
+      },
+      "hints": [
+        "Scrivi come somma telescopica $a_m - a_n = \\sum_{k=n}^{m-1} (a_{k+1} - a_k)$."
+      ],
+      "solution": "Somma telescopica + serie geometrica danno $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, quindi $(a_n)$ è di Cauchy e pertanto convergente in $\\mathbb{R}$."
+    },
+    "ana_gp_3_3": {
+      "title": "Dimostrazione guidata: successione infinitesima per successione limitata",
+      "prompt": "Siano $(a_n)$ una successione infinitesima ($a_n \\to 0$) e $(b_n)$ limitata. Dimostra direttamente mediante la definizione $\\varepsilon$-$N$ che $a_n b_n \\to 0$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Scegli le due definizioni che sviluppi in questa dimostrazione.",
+          "canonicalProofLine": "Sviluppiamo la limitatezza di $(b_n)$ e la convergenza $\\varepsilon$-$N$ di $a_n \\to 0$."
+        },
+        "s2": {
+          "prompt": "Adatta la tolleranza obiettivo per $|a_n|$ alla maggiorazione $M > 0$ (con $|b_n| \\le M$ per ogni $n$).",
+          "template": "Poiché $(b_n)$ è limitata, esiste $M > 0$ con $|b_n| \\le M$. Dato $\\varepsilon > 0$, scegli $N$ in modo che per ogni $n \\ge N$ valga: $|a_n| <$ {{b1}}. Allora segue $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
+          "tokens": {
+            "t1": {
+              "label": "$\\varepsilon / M$"
+            },
+            "t2": {
+              "label": "$\\varepsilon$"
+            },
+            "t3": {
+              "label": "$\\varepsilon \\cdot M$"
+            },
+            "t4": {
+              "label": "$1 / M$"
+            }
+          },
+          "canonicalProofLine": "Con $|b_n| \\le M$ ($M > 0$) esiste $N$ tale che $|a_n| < \\varepsilon / M$ per $n \\ge N$, quindi $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
+        },
+        "s3": {
+          "prompt": "Perché si deve scegliere $M > 0$ (e non soltanto $M \\ge 0$)?",
+          "options": {
+            "o1": {
+              "text": "Affinché nel denominatore di $\\varepsilon / M$ non si divida per $0$ (se $b_n \\equiv 0$, scegli ad es. $M = 1$)."
+            },
+            "o2": {
+              "text": "Perché ogni successione limitata ha solo termini positivi."
+            },
+            "o3": {
+              "text": "Perché altrimenti $a_n$ potrebbe divergere."
+            }
+          },
+          "canonicalProofLine": "Poiché è garantito che $M > 0$, $\\varepsilon / M > 0$ è ben definito; pertanto $a_n b_n \\to 0$."
+        }
+      },
+      "hints": [
+        "Se $|b_n| \\le M$, quanto deve essere piccolo $|a_n|$ affinché valga $|a_n| \\cdot M < \\varepsilon$?"
+      ],
+      "solution": "Scegli $M > 0$ con $|b_n| \\le M$ per ogni $n$. Per $\\varepsilon > 0$ esiste $N$ con $|a_n| < \\varepsilon/M$ per ogni $n \\ge N$. Allora vale $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ per ogni $n \\ge N$."
+    },
+    "ana_ex_3_triage": {
+      "title": "Triage d'esame: quale teorema dimostra più rapidamente $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n} = 0$?",
+      "prompt": "All'esame hai 30 secondi per $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n}$. Quale strumento si applica direttamente?",
+      "options": {
+        "a": {
+          "text": "Teorema dei carabinieri / successione infinitesima per successione limitata, poiché $|\\sin(n^2)| \\le 1$ e $1/n \\to 0$."
+        },
+        "b": {
+          "text": "Convergenza monotona, poiché $\\sin(n^2)/n$ è monotona decrescente."
+        },
+        "c": {
+          "text": "Bolzano-Weierstrass, poiché ogni successione limitata converge a $0$."
+        },
+        "d": {
+          "text": "Criterio del rapporto per le serie."
+        }
+      },
+      "hints": [
+        "$\\sin(n^2)$ è monotona? No — ma è limitata da $\\pm 1$!"
+      ],
+      "solution": "Poiché $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$, il limite $0$ segue in una riga dal Teorema dei carabinieri (o da successione infinitesima $\\times$ successione limitata)."
+    }
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "shortTitle": "Cap. 5 · Continuità",
+  "label": "Cap. 5: Continuità",
+  "cards": {
+    "ana_def_cont": {
+      "text": {
+        "title": "Continuità ($\\varepsilon$-$\\delta$)",
+        "shortDesc": "Controllo locale dei valori della funzione senza salti (Def. 5.1).",
+        "intuition": "La continuità è un gioco: un avversario fissa una precisione desiderata $\\varepsilon > 0$ e devi trovare una finestra di ingresso $\\delta > 0$ attorno ad $a$ che mantenga $f(x)$ nel corridoio di ampiezza $\\varepsilon$."
+      },
+      "operational": {
+        "proofOpener": "«Sia $\\varepsilon > 0$. Scegliamo $\\delta := \\dots > 0$ (può dipendere sia da $\\varepsilon$ che da $x_0$). Per ogni $x \\in D$ con $|x - x_0| < \\delta$ segue $|f(x) - f(x_0)| < \\varepsilon$.»",
+        "negationNote": "In pratica, confuta la continuità esibendo una successione $x_n \\in D$ con $x_n \\to x_0$ ma $f(x_n) \\not\\to f(x_0)$.",
+        "boundaryExample": "$f(x) = |x|$ è continua in $x_0 = 0$ ($\\delta = \\varepsilon$) nonostante il punto angoloso.",
+        "boundaryNonExample": "La funzione gradino $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) è discontinua in $0$ ($\\varepsilon = 1/2$, $x_n = -1/n$)."
+      }
+    },
+    "ana_def_5_6": {
+      "text": {
+        "title": "Punto di accumulazione di un insieme",
+        "shortDesc": "Ogni $\\varepsilon$-intorno bucato di $a$ interseca $D$ (Def. 5.6).",
+        "intuition": "Un punto di accumulazione $a$ non deve necessariamente appartenere a $D$, ma ci si può avvicinare ad esso arbitrariamente da $D \\setminus \\{a\\}$. Solo nei punti di accumulazione di $D$ ha senso considerare il limite di una funzione per $x \\to a$."
+      }
+    },
+    "ana_def_5_8": {
+      "text": {
+        "title": "Limite di una funzione",
+        "shortDesc": "Definizione $\\varepsilon$-$\\delta$ del limite di una funzione in un punto di accumulazione $a$ (Def. 5.8).",
+        "intuition": "Il valore $f(a)$ non ha alcun ruolo e non deve nemmeno esistere — conta solo il comportamento di $f(x)$ per $x \\in D \\setminus \\{a\\}$ vicino ad $a$."
+      }
+    },
+    "ana_def_5_12": {
+      "text": {
+        "title": "Limiti unilaterali",
+        "shortDesc": "Limite sinistro ($x < a$) e limite destro ($x > a$) di una funzione (Def. 5.12).",
+        "intuition": "Avvicinandosi ad $a$ solo da sinistra ($a - \\delta < x < a$) o solo da destra ($a < x < a + \\delta$), è possibile descrivere con precisione anche i punti di discontinuità a salto."
+      }
+    },
+    "ana_def_5_14": {
+      "text": {
+        "title": "Funzioni monotone",
+        "shortDesc": "Funzioni monotone crescenti, decrescenti e strettamente monotone su $[a; b]$ (Def. 5.14).",
+        "intuition": "Una funzione monotona non inverte mai la propria direzione; in caso di monotonia stretta ($f(x) < f(y)$), ingressi distinti corrispondono certamente a valori distinti, il che garantisce l'iniettività."
+      }
+    },
+    "ana_def_5_19": {
+      "text": {
+        "title": "Continuità uniforme e di Lipschitz",
+        "shortDesc": "Scelta globale di $\\delta(\\varepsilon)$ indipendente dal punto e stima di Lipschitz $|f(x)-f(y)| \\le L|x-y|$ (Def. 5.19).",
+        "intuition": "Nella continuità ordinaria $\\delta$ può dipendere da $x$; nella continuità uniforme lo stesso $\\delta$ vale ovunque su $D$. La continuità di Lipschitz, con una limitazione fissa $L$ sulla pendenza, è ancora più forte e implica la continuità uniforme."
+      },
+      "operational": {
+        "proofOpener": "«Sia $\\varepsilon > 0$. Scegliamo $\\delta > 0$ dipendente SOLO da $\\varepsilon$ (non da $x, y$). Per ogni $x, y \\in D$ con $|x - y| < \\delta$ mostriamo $|f(x) - f(y)| < \\varepsilon$.»",
+        "negationNote": "Per confutare la continuità uniforme trova due successioni $x_n, y_n \\in D$ con $|x_n - y_n| \\to 0$ ma $|f(x_n) - f(y_n)| \\ge \\varepsilon > 0$.",
+        "boundaryExample": "$f(x) = \\sqrt{x}$ su $[0; \\infty)$ è uniformemente continua ($\\delta = \\varepsilon^2$) pur non essendo lipschitziana vicino a $0$.",
+        "boundaryNonExample": "$f(x) = x^2$ su $\\mathbb{R}$ è continua ma non uniformemente continua: con $x_n = n, y_n = n + 1/n$ si ha $|f(y_n) - f(x_n)| > 2$."
+      }
+    },
+    "ana_def_5_21": {
+      "text": {
+        "title": "Convergenza uniforme",
+        "shortDesc": "Una successione di funzioni converge con un $N(\\varepsilon)$ comune per tutti gli $x \\in D$ (Def. 5.21).",
+        "intuition": "Geometricamente, a partire da un certo $N(\\varepsilon)$, l'intero grafico di $f_n$ giace completamente all'interno di un tubo di raggio $\\varepsilon$ attorno al grafico di $f$ — nessun punto anomalo in $D$ può rimanere indietro."
+      },
+      "operational": {
+        "proofOpener": "«Calcola o maggiora $\\sup_{x \\in D} |f_n(x) - f(x)| \\le M_n$ indipendentemente da $x$ e mostra che $M_n \\to 0$.»",
+        "negationNote": "Per confutare la convergenza uniforme scegli un punto mobile $x_n \\in D$ in cui $|f_n(x_n) - f(x_n)|$ non tende a $0$.",
+        "boundaryExample": "$f_n(x) = x^n$ converge uniformemente a $0$ su $[0; r]$ per ogni $r < 1$ fissato perché $r^n \\to 0$.",
+        "boundaryNonExample": "$f_n(x) = x^n$ su $[0; 1]$ converge solo puntualmente: il limite salta in $1$ e con $x_n = (1/2)^{1/n}$ resta $f_n(x_n) = 1/2$."
+      }
+    },
+    "ana_cat_aux": {
+      "text": {
+        "title": "Costruzione di una funzione ausiliaria",
+        "shortDesc": "Ridurre un problema alla ricerca di uno zero tramite sottrazione o riscalamento.",
+        "intuition": "Invece di affrontare direttamente un'equazione o una secante, si costruisce una funzione ausiliaria su misura $h(x)$ che si annulla agli estremi e permette di applicare i teoremi standard."
+      }
+    },
+    "ana_thm_seq_cont": {
+      "text": {
+        "title": "Continuità sequenziale",
+        "shortDesc": "Equivalenza tra la continuità $\\varepsilon$-$\\delta$ e il criterio delle successioni (Prop. 5.2).",
+        "intuition": "Ponte tra i capitoli 3 e 5: le funzioni continue commutano con i limiti. Per dimostrare la discontinuità basta una singola successione controesempio $x_n \\to a$ con $f(x_n) \\not\\to f(a)$."
+      }
+    },
+    "ana_thm_5_3": {
+      "text": {
+        "title": "Algebra delle funzioni continue",
+        "shortDesc": "Somma, prodotto e quoziente (con $g(a) \\neq 0$) di funzioni continue sono continui (Prop. 5.3).",
+        "intuition": "Tramite il criterio delle successioni le regole di calcolo dei limiti si trasferiscono direttamente alle funzioni continue: da $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$ segue subito la convergenza per somma, prodotto e quoziente."
+      }
+    },
+    "ana_thm_5_4": {
+      "text": {
+        "title": "Continuità di polinomi e funzioni razionali",
+        "shortDesc": "Ogni polinomio è continuo su $\\mathbb{R}$, ogni funzione razionale lo è al di fuori degli zeri del denominatore (Cor. 5.4).",
+        "intuition": "Le funzioni costanti e l'identità $x \\mapsto x$ sono chiaramente continue. Applicando induttivamente le regole del prodotto e della somma si costruisce ogni polinomio, e la regola del quoziente fornisce tutte le funzioni razionali."
+      }
+    },
+    "ana_thm_5_5": {
+      "text": {
+        "title": "Continuità della composizione",
+        "shortDesc": "La composizione $g \\circ f$ di due funzioni continue è ancora continua (Prop. 5.5).",
+        "intuition": "Se piccole variazioni di $x$ provocano solo piccole variazioni di $y = f(x)$, e piccole variazioni di $y$ provocano solo piccole variazioni di $g(y)$, l'intera catena $x \\mapsto g(f(x))$ rimane stabile."
+      }
+    },
+    "ana_thm_5_7": {
+      "text": {
+        "title": "Criterio delle successioni per punti di accumulazione",
+        "shortDesc": "Un punto $a$ è punto di accumulazione di $D$ se e solo se esiste una successione in $D \\setminus \\{a\\}$ convergente ad $a$ (Prop. 5.7).",
+        "intuition": "Per ogni raggio $\\varepsilon = \\frac{1}{n+1}$ si sceglie un punto $x_n \\in D \\setminus \\{a\\}$ nell'intorno bucato di $a$ — si ottiene così esplicitamente una successione che tende ad $a$."
+      }
+    },
+    "ana_thm_5_9": {
+      "text": {
+        "title": "Criterio delle successioni per i limiti di funzioni",
+        "shortDesc": "Equivalenza tra il limite $\\varepsilon$-$\\delta$ di una funzione e la convergenza lungo tutte le successioni in $D \\setminus \\{a\\}$ (Prop. 5.9).",
+        "intuition": "Come nella continuità sequenziale, questo criterio traduce i limiti di funzioni in limiti di successioni — questa volta espressamente per successioni in $D \\setminus \\{a\\}$, così che il punto $a$ stesso rimanga escluso."
+      }
+    },
+    "ana_thm_5_10": {
+      "text": {
+        "title": "Continuità come limite di funzione",
+        "shortDesc": "In un punto di accumulazione $a \\in D$, $f$ è continua se e solo se vale $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
+        "intuition": "La continuità in un punto di accumulazione significa che il limite $\\lim_{x \\to a} f(x)$ atteso dall'intorno esiste e coincide esattamente con il valore effettivo $f(a)$ della funzione."
+      }
+    },
+    "ana_thm_5_11": {
+      "text": {
+        "title": "Prolungamento per continuità",
+        "shortDesc": "Se esiste $\\lim_{x \\to a} f(x) = b$, allora $f$ si può prolungare con continuità a $D \\cup \\{a\\}$ ponendo $\\tilde{f}(a) := b$ (Prop. 5.11).",
+        "intuition": "Una discontinuità eliminabile in $a$ (come per $\\frac{\\sin x}{x}$ in $x = 0$) può essere colmata in modo univoco assegnando proprio il limite $b$ come nuovo valore della funzione."
+      }
+    },
+    "ana_thm_5_13": {
+      "text": {
+        "title": "Esistenza del limite tramite limiti unilaterali",
+        "shortDesc": "Il limite bilaterale esiste se e solo se esistono il limite sinistro e il limite destro e coincidono (Prop. 5.13).",
+        "intuition": "Il limite bilaterale richiede l'accordo di entrambi i lati: se $\\lim_{x \\uparrow a} f(x)$ e $\\lim_{x \\downarrow a} f(x)$ esistono con lo stesso valore $b$, allora $\\delta = \\min(\\delta_-, \\delta_+)$ è sufficiente per l'intero intervallo bucato."
+      }
+    },
+    "ana_thm_5_15": {
+      "text": {
+        "title": "Limiti unilaterali di funzioni monotone",
+        "shortDesc": "Le funzioni monotone su $[a; b]$ ammettono in ogni punto entrambi i limiti unilaterali come estremo superiore o inferiore (Prop. 5.15).",
+        "intuition": "Una funzione monotona crescente non può oscillare selvaggiamente — la sua unica possibile discontinuità è un salto da $\\sup_{x < c} f(x)$ a $\\inf_{x > c} f(x)$."
+      }
+    },
+    "ana_thm_ivt": {
+      "text": {
+        "title": "Teorema dei valori intermedi",
+        "shortDesc": "Un cambio di segno di una funzione continua su $[a; b]$ impone l'esistenza di uno zero (Teor. 5.16).",
+        "intuition": "Una curva ininterrotta che passa da sotto a sopra l'asse $x$ deve intersecarlo. La dimostrazione considera l'ultimo $c = \\sup\\{x \\in [a;b] : f(x) < 0\\}$ ed esclude $f(c) \\ne 0$ per continuità."
+      }
+    },
+    "ana_thm_5_17": {
+      "text": {
+        "title": "Continuità della funzione inversa",
+        "shortDesc": "Una funzione continua e strettamente monotona su $[a; b]$ è biiettiva sul proprio intervallo immagine, con funzione inversa $f^{-1}$ continua (Prop. 5.17).",
+        "intuition": "La monotonia stretta fornisce l'iniettività, il teorema dei valori intermedi riempie senza lacune l'intervallo immagine, e la funzione inversa $f^{-1}$ è a sua volta strettamente monotona senza salti perché la sua immagine $\\operatorname{Ran} f^{-1} = [a; b]$ è connessa."
+      }
+    },
+    "ana_thm_max": {
+      "text": {
+        "title": "Teorema del massimo",
+        "shortDesc": "Le funzioni continue su $[a; b]$ sono limitate e assumono minimo e massimo (Teorema 5.18).",
+        "intuition": "Scegli una successione $x_n \\in [a;b]$ i cui valori tendano a $\\sup f$. Il teorema di Bolzano-Weierstrass fornisce una sottosuccessione convergente $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fissa $f(x_{\\max}) = \\sup f$."
+      }
+    },
+    "ana_thm_unif_cont": {
+      "text": {
+        "title": "Continuità uniforme su $[a; b]$",
+        "shortDesc": "Sugli intervalli compatti $\\delta$ dipende solo da $\\varepsilon$ e non dal punto $x$ (Teorema 5.20).",
+        "intuition": "Su $[a; b]$ la pendenza non può sfuggire all'infinito da nessuna parte: se esistessero coppie di controesempi arbitrariamente vicine $(x_n, y_n)$ con $|f(x_n)-f(y_n)| > \\varepsilon$, per Bolzano-Weierstrass avrebbero un limite comune $c$, in contraddizione con la continuità in $c$."
+      }
+    },
+    "ana_thm_unif_lim": {
+      "text": {
+        "title": "Continuità nella convergenza uniforme",
+        "shortDesc": "Il limite uniforme di funzioni continue rimane continuo (Prop. 5.22).",
+        "intuition": "Il classico argomento $\\varepsilon/3$: salta da $f(x)$ a una funzione approssimante vicina $f_{n_0}(x)$, spostati con continuità verso $f_{n_0}(x_0)$ e salta indietro a $f(x_0)$."
+      }
+    },
+    "ana_thm_5_23": {
+      "text": {
+        "title": "Criterio di Cauchy per la convergenza uniforme",
+        "shortDesc": "Una successione di funzioni converge uniformemente su $D$ se e solo se è uniformemente di Cauchy (Prop. 5.23).",
+        "intuition": "Non occorre conoscere in anticipo la funzione limite $f$: puntualmente il criterio di Cauchy in $\\mathbb{R}$ fornisce il limite $f(x)$, e il passaggio al limite per $m \\to \\infty$ trasferisce la stima uniforme $\\varepsilon$ su $|f_n(x) - f(x)|$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_seq_cont": {
+      "reactionExplanation": "Sostituendo $x_n \\to a$ nella definizione $\\varepsilon$-$\\delta$, segue $f(x_n) \\to f(a)$; viceversa, in caso di discontinuità, con $\\delta = 1/n$ si costruisce una successione controesempio."
+    },
+    "ana_rec_5_3": {
+      "reactionExplanation": "Applicando le regole di calcolo per i limiti di successioni a $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$, la continuità sequenziale fornisce immediatamente la continuità di $f+g$, $fg$ e $f/g$ (purché $g(a) \\neq 0$)."
+    },
+    "ana_rec_5_4": {
+      "reactionExplanation": "Poiché le costanti e $x \\mapsto x$ sono continue, il principio di induzione insieme all'algebra delle funzioni continue mostra innanzitutto la continuità di tutti i monomi $x^k$ e dei polinomi $p(x)$, e il quoziente $p/q$ rimane continuo al di fuori degli zeri di $q$."
+    },
+    "ana_rec_5_5": {
+      "reactionExplanation": "Per ogni successione $x_n \\to a$, la continuità sequenziale di $f$ fornisce prima $f(x_n) \\to f(a)$ e poi quella di $g$ direttamente $g(f(x_n)) \\to g(f(a))$, quindi $g \\circ f$ è continua in $a$."
+    },
+    "ana_rec_5_7": {
+      "reactionExplanation": "Se $a$ è un punto di accumulazione di $D$, per ogni $n \\in \\mathbb{N}$ si trova un $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, cosicché $x_n \\to a$; viceversa, ogni successione convergente in $D \\setminus \\{a\\}$ incontra ogni intorno bucato di raggio $\\varepsilon$."
+    },
+    "ana_rec_5_9": {
+      "reactionExplanation": "Combinando la definizione $\\varepsilon$-$\\delta$ di limite di funzione con la caratterizzazione sequenziale dei punti di accumulazione, segue $f(x_n) \\to b$ per ogni successione $x_n \\in D \\setminus \\{a\\}$ con $x_n \\to a$, e viceversa una violazione per $\\delta = \\frac{1}{n+1}$ fornisce una successione controesempio."
+    },
+    "ana_rec_5_10": {
+      "reactionExplanation": "Per $x = a$ la disuguaglianza $|f(x) - f(a)| = 0 < \\varepsilon$ è banalmente soddisfatta; pertanto la continuità $\\varepsilon$-$\\delta$ in un punto di accumulazione $a \\in D$ coincide esattamente con la definizione di $\\lim_{x \\to a} f(x) = f(a)$."
+    },
+    "ana_rec_5_11": {
+      "reactionExplanation": "Definendo la funzione ausiliaria $\\tilde{f}$ su $D \\cup \\{a\\}$ tramite $\\tilde{f}(a) := b$, vale $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, il che, per la caratterizzazione tramite limite, equivale esattamente alla continuità in $a$."
+    },
+    "ana_rec_5_13": {
+      "reactionExplanation": "Se vale $\\lim_{x \\to a} f(x) = b$, lo stesso $\\delta$ funziona per $x < a$ e $x > a$; viceversa, $\\delta := \\min(\\delta_-, \\delta_+)$ ricavato dalle definizioni di limite sinistro e destro copre immediatamente l'intero intorno bucato di raggio $\\delta$."
+    },
+    "ana_rec_5_15": {
+      "reactionExplanation": "Per una funzione monotona crescente, $\\{f(x) : a \\le x < c\\}$ è limitato superiormente da $f(c)$; per l'assioma dell'estremo superiore esiste $L = \\sup_{x<c} f(x)$, e la monotonia costringe $f(x)$ per $x \\uparrow c$ in ogni $(L-\\varepsilon; L]$. Analogamente, l'estremo inferiore fornisce $\\lim_{x \\downarrow c} f(x)$."
+    },
+    "ana_rec_ivt": {
+      "reactionExplanation": "Si ponga $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. Se fosse $f(c) > 0$ oppure $f(c) < 0$, la continuità $\\varepsilon$-$\\delta$ manterrebbe il segno su un intervallo $[c-\\eta; c+\\eta]$ — contraddizione con $c = \\sup A$."
+    },
+    "ana_rec_5_17": {
+      "reactionExplanation": "La stretta monotonia rende $f$ iniettiva e il Teorema dei valori intermedi garantisce che $f([a; b])$ sia un intervallo chiuso; la funzione inversa $f^{-1}$ è a sua volta strettamente monotona e non può avere salti, poiché $\\operatorname{Ran} f^{-1} = [a; b]$ non contiene lacune."
+    },
+    "ana_rec_max": {
+      "reactionExplanation": "Una successione massimizzante $x_n \\in [a;b]$ è limitata, ammette per Bolzano-Weierstrass una sottosuccessione $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fornisce $f(x_{\\max}) = \\sup_{[a;b]} f$."
+    },
+    "ana_rec_unif_cont": {
+      "reactionExplanation": "Se $f$ non fosse uniformemente continua su $[a;b]$, esisterebbero $|x_n - y_n| < 1/n$ con $|f(x_n)-f(y_n)| > \\varepsilon$. Bolzano-Weierstrass costringe una sottosuccessione di entrambe le successioni a convergere allo stesso punto $c \\in [a;b]$ — contraddizione con la continuità in $c$."
+    },
+    "ana_rec_unif_lim": {
+      "reactionExplanation": "Con $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ e la continuità di $f_{n_0}$, la disuguaglianza triangolare fornisce $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+    },
+    "ana_rec_5_23": {
+      "reactionExplanation": "Se $(f_n)$ è uniformemente di Cauchy, allora $(f_n(x))$ è per ogni $x \\in D$ una successione di Cauchy in $\\mathbb{R}$ e converge per il criterio di Cauchy a un $f(x)$; il passaggio al limite $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ fornisce $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+    }
+  },
+  "nearMisses": {
+    "ana_cat_aux+ana_def_cont": {
+      "explanation": "La convergenza puntuale di funzioni continue NON preserva la continuità! Senza convergenza uniforme (controllo in $\\varepsilon$), al limite può comparire un salto."
+    },
+    "ana_cat_contra+ana_def_cont": {
+      "explanation": "Senza un intervallo chiuso e limitato $[a; b]$ falliscono il Teorema del massimo e la continuità uniforme: $1/x$ è continua su $(0; 1)$, ma diverge a $+\\infty$ per $x \\downarrow 0$."
+    }
+  }
+}

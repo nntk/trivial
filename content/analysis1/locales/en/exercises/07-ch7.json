@@ -1,0 +1,232 @@
+{
+  "exercises": {
+    "ana_ex_7_1": {
+      "title": "Zero Derivative vs. Local Extremum",
+      "prompt": "If $f : \\mathbb{R} \\to \\mathbb{R}$ is differentiable and satisfies $f'(x_0) = 0$, then $f$ always has a local minimum or local maximum at $x_0$.",
+      "hints": [
+        "Consider $f(x) = x^3$ at $x_0 = 0$."
+      ],
+      "solution": "**False.** For $f(x) = x^3$, $f'(0) = 0$, yet $f$ changes sign around $0$ (an inflection/saddle point, not an extremum). Fermat’s theorem (Prop. 7.7) is necessary, not sufficient."
+    },
+    "ana_ex_7_2": {
+      "title": "Limit via L’Hôpital’s Rule or Taylor Expansion",
+      "prompt": "Compute the limit $$\\lim_{x \\to 0} \\frac{e^x - 1 - x}{x^2}.$$",
+      "options": {
+        "a": {
+          "text": "$\\frac{1}{2}$"
+        },
+        "b": {
+          "text": "$1$"
+        },
+        "c": {
+          "text": "$0$"
+        },
+        "d": {
+          "text": "$+\\infty$"
+        }
+      },
+      "hints": [
+        "Apply Thm. 7.14 (L’Hôpital) twice or expand $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$."
+      ],
+      "solution": "Applying **Thm. 7.14** twice (both $0/0$ form) gives $\\lim_{x\\to 0} \\frac{e^x - 1}{2x} = \\lim_{x\\to 0} \\frac{e^x}{2} = \\frac{1}{2}$."
+    },
+    "ana_ex_7_3": {
+      "title": "Uniqueness of a Root via IVT & Rolle’s Theorem",
+      "prompt": "Prove that the equation $x^5 + 3x + 1 = 0$ has exactly one real solution $x_0 \\in (-1; 0)$.",
+      "hints": [
+        "Existence in $(-1; 0)$ comes from IVT (Thm. 5.16); for uniqueness, inspect the sign of $f'(x)$ (Rolle’s theorem)."
+      ],
+      "solution": "1. **Existence:** $f(x) = x^5 + 3x + 1$ is continuous with $f(-1) = -3 < 0 < 1 = f(0)$, so **Thm. 5.16 (IVT)** gives $x_0 \\in (-1; 0)$ with $f(x_0) = 0$.\n2. **Uniqueness:** Two distinct roots would by **Thm. 7.8 (Rolle)** force $f'(\\xi) = 0$, contradicting $f'(x) = 5x^4 + 3 \\ge 3 > 0$. $\\square$"
+    },
+    "ana_ex_7_4": {
+      "title": "Taylor Remainder Bound for $\\log(1 + x)$",
+      "prompt": "Using Taylor’s theorem (Thm. 7.25), prove that for all $x > 0$: $$x - \\frac{x^2}{2} < \\log(1 + x) < x - \\frac{x^2}{2} + \\frac{x^3}{3}.$$",
+      "hints": [
+        "Compute the first 4 derivatives of $f(x) = \\log(1 + x)$ and check the sign of the Lagrange remainder for $m = 3$ and $m = 4$."
+      ],
+      "solution": "For $f(x) = \\log(1+x)$, $f'''(t) = 2(1+t)^{-3} > 0$ and $f^{(4)}(t) = -6(1+t)^{-4} < 0$ on $(0; \\infty)$. Applying **Thm. 7.25** at $m = 3$ gives a positive remainder $\\frac{x^3}{3(1+\\xi_1)^3} > 0$, while $m = 4$ gives a negative remainder $-\\frac{x^4}{4(1+\\xi_2)^4} < 0$. $\\square$"
+    },
+    "ana_ex_7_5": {
+      "title": "Constancy Criterion on $\\mathbb{R}$",
+      "prompt": "If $f : \\mathbb{R} \\to \\mathbb{R}$ is differentiable everywhere with $f'(x) = 0$ for all $x \\in \\mathbb{R}$, then $f$ is constant on $\\mathbb{R}$.",
+      "hints": [
+        "Apply the Mean Value Theorem (Thm. 7.9) or the Constancy Criterion (Cor. 7.11) on the interval between any two points $x, y \\in \\mathbb{R}$."
+      ],
+      "solution": "**True.** For any $x < y$ in $\\mathbb{R}$, the **Mean Value Theorem (Thm. 7.9)** gives $\\xi \\in (x; y)$ with $f(y) - f(x) = f'(\\xi)(y - x) = 0$, so $f(x) = f(y)$. This is the **Constancy Criterion (Cor. 7.11)**, which relies on $\\mathbb{R}$ being an interval."
+    },
+    "ana_ex_7_6": {
+      "title": "Lipschitz Bound for $\\sin x$ via the Mean Value Theorem",
+      "prompt": "Which global bound for all $x, y \\in \\mathbb{R}$ follows directly from the Mean Value Theorem (Thm. 7.9) applied to $f(x) = \\sin x$?",
+      "options": {
+        "a": {
+          "text": "$|\\sin x - \\sin y| \\le |x - y|$"
+        },
+        "b": {
+          "text": "$|\\sin x - \\sin y| \\le \\frac{1}{2}|x - y|$"
+        },
+        "c": {
+          "text": "$|\\sin x - \\sin y| \\ge |x - y|$"
+        },
+        "d": {
+          "text": "$|\\sin x - \\sin y| \\le |x - y|^2$"
+        }
+      },
+      "hints": [
+        "For $x \\ne y$, Thm. 7.9 yields $\\xi$ between $x$ and $y$ with $\\sin x - \\sin y = \\cos(\\xi)(x - y)$. What is the sharp upper bound on $|\\cos \\xi|$?"
+      ],
+      "solution": "The case $x = y$ is trivial. For $x \\ne y$, the **Mean Value Theorem (Thm. 7.9)** gives $\\xi$ between $x$ and $y$ with $|\\sin x - \\sin y| = |\\cos \\xi|\\,|x - y| \\le |x - y|$ since $|\\cos \\xi| \\le 1$. Because $\\cos(0) = 1$, $L = 1$ is sharp."
+    },
+    "ana_ex_7_7": {
+      "title": "Convexity of $x^2$ and Tangent Bound $e^x \\ge 1 + x$",
+      "prompt": "Prove:\n1. The function $f(x) = x^2$ is convex on $\\mathbb{R}$.\n2. For all $x \\in \\mathbb{R}$, the tangent inequality $e^x \\ge 1 + x$ holds.",
+      "hints": [
+        "For (1), check Def. 7.18 directly or use $f''(x) = 2 \\ge 0$ (Prop. 7.21). For (2), $g(x) = e^x$ is convex since $g''(x) = e^x > 0$, so its tangent line at $x_0 = 0$ is a supporting line (Prop. 7.23)."
+      ],
+      "solution": "1. **Convexity of $f(x) = x^2$:** For all $x, y \\in \\mathbb{R}$ and $\\lambda \\in [0; 1]$, $(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x-y)^2 \\ge 0$ (**Def. 7.18**); equivalently $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Tangent bound $e^x \\ge 1 + x$:** Since $g(x) = e^x$ satisfies $g''(x) = e^x > 0$, $g$ is convex (**Prop. 7.21**). By **Prop. 7.23**, its tangent at $x_0 = 0$ is a supporting line (**Def. 7.22**): $e^x \\ge g(0) + g'(0)x = 1 + x$ for all $x \\in \\mathbb{R}$. $\\square$"
+    },
+    "ana_ex_7_8": {
+      "title": "Strict Monotonicity and Injectivity of $f(x) = x + e^x$",
+      "prompt": "Consider the function $f : \\mathbb{R} \\to \\mathbb{R}$ defined by $f(x) := x + e^x$. Prove:\n1. For all $x \\in \\mathbb{R}$, $f'(x) = 1 + e^x > 0$.\n2. $f$ is strictly increasing on all of $\\mathbb{R}$.\n3. Deduce that $f$ is injective.",
+      "hints": [
+        "Compute $f'(x)$ using the sum rule (Thm. 7.3) and use $e^x > 0$ for all $x \\in \\mathbb{R}$ to determine the sign of $f'(x)$.",
+        "For any $x_1 < x_2$, apply the Mean Value Theorem (Thm. 7.9) or Prop. 7.13 on $[x_1; x_2]$. For injectivity, split $x_1 \\ne x_2$ into $x_1 < x_2$ and $x_2 < x_1$."
+      ],
+      "solution": "1. **Derivative and sign:** As the sum of two differentiable functions on $\\mathbb{R}$, $f$ is differentiable everywhere by **Thm. 7.3** with $f'(x) = 1 + e^x$. Since $e^x > 0$ for all $x \\in \\mathbb{R}$, we have $f'(x) = 1 + e^x > 1 > 0$ for all $x \\in \\mathbb{R}$.\n2. **Strict monotonicity:** Let $x_1 < x_2$ in $\\mathbb{R}$. By the **Mean Value Theorem (Thm. 7.9)**, there exists $\\xi \\in (x_1; x_2)$ such that $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ hence $f(x_1) < f(x_2)$. Thus $f$ is strictly increasing on $\\mathbb{R}$ (cf. **Prop. 7.13**).\n3. **Injectivity:** If $x_1 \\ne x_2$, then either $x_1 < x_2$ (giving $f(x_1) < f(x_2)$) or $x_2 < x_1$ (giving $f(x_2) < f(x_1)$). In either case $f(x_1) \\ne f(x_2)$, so $f$ is injective. $\\square$"
+    },
+    "ana_ex_7_9": {
+      "title": "Second-Order Taylor/MVT Lower Bound for $e^x$",
+      "prompt": "Prove using the Mean Value Theorem (monotonicity criterion) or Taylor’s theorem that for all $x \\ge 0$: $$e^x \\ge 1 + x + \\frac{x^2}{2}.$$",
+      "hints": [
+        "Define the auxiliary function $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ on $[0; \\infty)$ and compute $g(0)$, $g'(x)$, and $g''(x)$ (or expand $e^x$ around $a = 0$ via Thm. 7.25 with $m = 3$).",
+        "First show $g'(x) = e^x - 1 - x \\ge 0$ for $x \\ge 0$ (using $g''(x) = e^x - 1 \\ge 0$ and $g'(0) = 0$), then apply the monotonicity criterion (Prop. 7.12) again to conclude $g(x) \\ge g(0) = 0$."
+      ],
+      "solution": "1. **Auxiliary function and derivatives:** Define $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ on $[0; \\infty)$. Then $g(0) = 0$, $g'(x) = e^x - 1 - x$ with $g'(0) = 0$, and $g''(x) = e^x - 1$.\n2. **First monotonicity step:** For all $t \\ge 0$, $e^t \\ge 1$, so $g''(t) = e^t - 1 \\ge 0$. By the **monotonicity criterion (Prop. 7.12 / Thm. 7.9)**, $g'$ is increasing on $[0; \\infty)$, hence $g'(t) \\ge g'(0) = 0$ for all $t \\ge 0$.\n3. **Second monotonicity step:** Applying **Prop. 7.12** once more to $g' \\ge 0$ shows $g$ is increasing on $[0; \\infty)$, yielding $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Alternative via Taylor’s theorem, Thm. 7.25 with $m = 3$ at $a = 0$: for $x > 0$ there is $\\xi \\in (0; x)$ with $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$, and $x = 0$ holds with equality.)* $\\square$"
+    },
+    "ana_gp_7_1": {
+      "title": "Guided Proof: $|\\sin x - \\sin y| \\le |x - y|$ via Mean Value Theorem",
+      "prompt": "Prove step by step using the Mean Value Theorem that $|\\sin x - \\sin y| \\le |x - y|$ for all $x, y \\in \\mathbb{R}$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the theorem linking difference quotients to derivatives.",
+          "canonicalProofLine": "Use the Mean Value Theorem for $f(t) = \\sin(t)$."
+        },
+        "s2": {
+          "prompt": "Apply the Mean Value Theorem for $x < y$ on $[x; y]$.",
+          "template": "For $x = y$ it is trivial. For $x < y$, MVT yields $\\xi \\in (x; y)$ with $\\sin y - \\sin x =$ {{b1}} $\\cdot (y - x)$.",
+          "tokens": {
+            "t_cos": {
+              "label": "$\\cos(\\xi)$"
+            },
+            "t_sin": {
+              "label": "$\\sin(\\xi)$"
+            },
+            "t_ncos": {
+              "label": "$-\\sin(\\xi)$"
+            }
+          },
+          "canonicalProofLine": "For $x < y$, MVT gives $\\xi \\in (x; y)$ with $\\sin y - \\sin x = \\cos(\\xi)(y - x)$."
+        },
+        "s3": {
+          "prompt": "How do we finish the estimate?",
+          "options": {
+            "o1": {
+              "text": "Since $|\\cos(\\xi)| \\le 1$, $|\\sin y - \\sin x| = |\\cos(\\xi)||y - x| \\le |x - y|$ (similarly for $y < x$)."
+            },
+            "o2": {
+              "text": "Since $\\cos(\\xi) \\ge 0$, $\\sin y - \\sin x \\le y - x$.",
+              "feedback": "$\\cos(\\xi)$ can be negative! We need the absolute value $|\\cos(\\xi)| \\le 1$."
+            }
+          },
+          "canonicalProofLine": "Since $|\\cos(\\xi)| \\le 1$, $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$."
+        }
+      },
+      "hints": [
+        "Use $(\\sin)' = \\cos$ and $|\\cos(\\xi)| \\le 1$."
+      ],
+      "solution": "By MVT, $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$ for some $\\xi$ between $x$ and $y$."
+    },
+    "ana_gp_7_2": {
+      "title": "Guided Proof: Unique Root of $x^5 + 3x + 1 = 0$ in $(-1; 0)$",
+      "prompt": "Prove step by step that $f(x) = x^5 + 3x + 1$ has a unique real root and that it lies in $(-1; 0)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the building blocks for existence (sign change) and uniqueness (strict monotonicity).",
+          "canonicalProofLine": "Existence follows from IVT, uniqueness from strict monotonicity ($f' > 0$)."
+        },
+        "s2": {
+          "prompt": "Check the endpoint values of $f(x) = x^5 + 3x + 1$ at $-1$ and $0$.",
+          "template": "$f$ is continuous with $f(-1) =$ {{b1}} $< 0$ and $f(0) =$ {{b2}} $> 0$, so IVT yields $x_0 \\in (-1; 0)$ with $f(x_0) = 0$.",
+          "canonicalProofLine": "Existence: $f(-1) = -3 < 0 < 1 = f(0)$, so IVT yields $x_0 \\in (-1; 0)$ with $f(x_0) = 0$."
+        },
+        "s3": {
+          "prompt": "Compute $f'(x)$ and justify why $f$ is strictly increasing on all of $\\mathbb{R}$.",
+          "checklist": [
+            "You compute $f'(x) = 5x^4 + 3$.",
+            "Since $x^4 \\ge 0$, $f'(x) \\ge 3 > 0$ everywhere, so $f$ is strictly increasing (injective)."
+          ],
+          "canonicalProofLine": "Uniqueness: $f'(x) = 5x^4 + 3 \\ge 3 > 0$ on $\\mathbb{R}$, so $f$ is strictly increasing (injective) and $x_0$ is the unique real root."
+        }
+      },
+      "hints": [
+        "Combine the sign change on $[-1; 0]$ with $f'(x) = 5x^4 + 3 > 0$."
+      ],
+      "solution": "$f(-1) = -3 < 0 < 1 = f(0)$ gives a root in $(-1; 0)$ by IVT, while $f'(x) = 5x^4 + 3 > 0$ guarantees uniqueness on $\\mathbb{R}$."
+    },
+    "ana_gp_7_3": {
+      "title": "Guided proof: $f' > 0 \\implies f$ strictly increasing",
+      "prompt": "Let $f : (a; b) \\to \\mathbb{R}$ be differentiable with $f'(x) > 0$ for all $x \\in (a; b)$. Show using the Mean Value Theorem that $f$ is strictly increasing.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Which central theorem relates the difference quotient $\\frac{f(y)-f(x)}{y-x}$ to the derivative $f'(\\xi)$?",
+          "canonicalProofLine": "We apply the Mean Value Theorem of differential calculus to arbitrary $x < y$ in $(a; b)$."
+        },
+        "s2": {
+          "prompt": "Let $a < x < y < b$. Apply the Mean Value Theorem on $[x; y]$.",
+          "template": "Since $f$ is continuous on $[x; y]$ and differentiable on $(x; y)$, there exists $\\xi \\in (x; y)$ such that $f(y) - f(x) =$ {{b1}} $\\cdot (y - x)$. Because $f'(\\xi) > 0$ and $y - x > 0$, it follows that $f(y) - f(x)$ {{b2}} $0$.",
+          "tokens": {
+            "t1": {
+              "label": "$f'(\\xi)$"
+            },
+            "t2": {
+              "label": "$>$"
+            },
+            "t3": {
+              "label": "$\\ge$"
+            },
+            "t4": {
+              "label": "$f'(x)$"
+            }
+          },
+          "canonicalProofLine": "There exists $\\xi \\in (x; y)$ such that $f(y) - f(x) = f'(\\xi)(y - x) > 0$."
+        },
+        "s3": {
+          "prompt": "Does the converse hold: every strictly increasing differentiable function satisfies $f'(x) > 0$ everywhere?",
+          "options": {
+            "o1": {
+              "text": "No — for example, $f(x) = x^3$ is strictly increasing, yet $f'(0) = 0$."
+            },
+            "o2": {
+              "text": "Yes, being strictly increasing and $f' > 0$ are equivalent."
+            },
+            "o3": {
+              "text": "Only on closed intervals."
+            }
+          },
+          "canonicalProofLine": "Thus $f(x) < f(y)$ for all $x < y$, so $f$ is strictly increasing (the converse does not hold because of $x^3$ at $0$)."
+        }
+      },
+      "hints": [
+        "Fix two points $x < y$ in the interval and apply the Mean Value Theorem on $[x; y]$."
+      ],
+      "solution": "For arbitrary $x < y$ in $(a; b)$, the Mean Value Theorem yields a $\\xi \\in (x; y)$ with $f(y) - f(x) = f'(\\xi)(y - x) > 0$, hence $f(x) < f(y)$."
+    },
+    "ana_ex_7_triage": {
+      "title": "Exam trap: $f'(x_0) = 0$ and $f''(x_0) = 0$",
+      "prompt": "True or false? If $f'(x_0) = 0$ and $f''(x_0) = 0$ for a twice differentiable function, then $f$ has **no** local extremum at $x_0$.",
+      "hints": [
+        "Check $f(x) = x^4$ at $x_0 = 0$!"
+      ],
+      "solution": "**False.** For $f(x) = x^4$, we have $f'(0) = f''(0) = 0$, yet $f$ has a strict global minimum at $x_0 = 0$! (By contrast, $x^3$ has a saddle point.)"
+    }
+  }
+}

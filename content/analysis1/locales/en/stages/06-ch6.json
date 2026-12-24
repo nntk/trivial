@@ -1,0 +1,83 @@
+{
+  "shortTitle": "Ch. 6 · Power Series",
+  "label": "Ch. 6: Power Series & Elementary Functions",
+  "cards": {
+    "ana_def_6_7": {
+      "text": {
+        "title": "Periodic Function & Fundamental Period",
+        "shortDesc": "A function $f$ is called $\\omega$-periodic if $f(z + \\omega) = f(z)$; a smallest positive period defines the fundamental period and fundamental domain (Def. 6.7).",
+        "intuition": "If you know a periodic function on a single fundamental domain — such as $[0; 2\\pi)$ for $\\cos, \\sin$ or $[0; 2\\pi i)$ for $\\exp$ — then you know it everywhere by periodic repetition."
+      }
+    },
+    "ana_thm_6_1": {
+      "text": {
+        "title": "Weierstrass M-Test for Series of Functions",
+        "shortDesc": "If $|f_k(x)| \\le c_k$ on $D$ is bounded by a convergent series, then $\\sum_{k=0}^{\\infty} f_k$ converges absolutely and uniformly (Theorem 6.1).",
+        "intuition": "The Weierstrass M-test lifts the comparison test from numbers to functions: because the tail bound $\\sum_{k=n+1}^{\\infty} c_k$ does not depend on $x$, all partial sums enter the $\\varepsilon$-tube simultaneously — and if the $f_k$ are continuous, the sum remains continuous."
+      }
+    },
+    "ana_thm_pow_series": {
+      "text": {
+        "title": "Power Series & Radius of Convergence $\\rho$",
+        "shortDesc": "Absolute and compactly uniform convergence on $|z| < \\rho$, defining continuous functions like $\\exp, \\sin, \\cos$ (Thm. 6.2).",
+        "intuition": "On any smaller disk $|z| \\le r < \\rho$, the root test supplies a geometric majorant; uniform convergence of the polynomial partial sums then guarantees continuity (termwise differentiation later yields $C^\\infty$ smoothness)."
+      }
+    },
+    "ana_thm_6_3": {
+      "text": {
+        "title": "Ratio Formula for the Radius of Convergence",
+        "shortDesc": "If $\\lim_{k\\to\\infty} |a_k|/|a_{k+1}|$ exists in $[0; \\infty]$, then this limit is the radius of convergence $\\rho$ (Prop. 6.3).",
+        "intuition": "In practice, the ratio $|a_k|/|a_{k+1}|$ is often much easier to handle than the $k$-th root $|a_k|^{1/k}$ — for instance, for $\\exp(z) = \\sum_{k=0}^{\\infty} z^k/k!$, where $\\rho = \\infty$ follows immediately."
+      }
+    },
+    "ana_thm_6_4": {
+      "text": {
+        "title": "Irrationality of $e$",
+        "shortDesc": "Euler's number $e = \\exp(1)$ is irrational (Prop. 6.4).",
+        "intuition": "If $e = p/q$, then $q!\\,e$ would be an integer; yet after subtracting $q!\\sum_{k=0}^{q} 1/k!$, the remaining tail $q!\\sum_{k=q+1}^{\\infty} 1/k!$ lies strictly between $0$ and $1$ — a contradiction."
+      }
+    },
+    "ana_thm_6_5": {
+      "text": {
+        "title": "Existence of $\\pi$ & $2\\pi$-Periodicity",
+        "shortDesc": "There exists a unique number $\\pi \\in [2; 4]$ such that $\\cos(\\pi/2) = 0$, and $\\cos, \\sin$ are $2\\pi$-periodic (Theorem 6.5).",
+        "intuition": "The power series yields $\\cos(0) = 1 > 0$ and $\\cos(2) < 0$; the intermediate value theorem forces the first zero $\\pi/2 \\in (0; 2)$, and the addition formula $e^{i(x+y)} = e^{ix}e^{iy}$ gives $e^{2\\pi i} = 1$ as well as $2\\pi$-periodicity."
+      }
+    },
+    "ana_thm_6_6": {
+      "text": {
+        "title": "Bijective Parametrization of the Unit Circle",
+        "shortDesc": "The map $t \\mapsto e^{it} = \\cos t + i\\sin t$ maps $[0; 2\\pi)$ bijectively onto the unit circle $S^1$ (Prop. 6.6).",
+        "intuition": "Every complex number $z \\ne 0$ thus admits a unique polar representation $z = |z| e^{i\\arg(z)}$ with angle $\\arg(z) \\in [0; 2\\pi)$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_6_1": {
+      "reactionExplanation": "If $\\sum c_k < \\infty$ dominates all $|f_k(x)|$ uniformly on $D$, the comparison test yields pointwise absolute convergence, and the $x$-independent remainder bound $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$ yields uniform convergence (and, when the $f_k$ are continuous, continuity of the sum)."
+    },
+    "ana_rec_pow_series": {
+      "reactionExplanation": "For any $0 < r < \\rho$, the root test makes $\\sum |a_k| r^k$ converge; polynomial partial sums therefore converge uniformly on $|z| \\le r$ to a continuous limit."
+    },
+    "ana_rec_6_3": {
+      "reactionExplanation": "For $|z| < \\rho$, we have $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, so the ratio test yields absolute convergence of the power series; for $|z| > \\rho$, the terms grow in absolute value and the series diverges."
+    },
+    "ana_rec_6_4": {
+      "reactionExplanation": "From the power series representation $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$, assuming $e = p/q$ for contradiction implies that the integer $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ lies strictly between $0$ and $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossible."
+    },
+    "ana_rec_6_5": {
+      "reactionExplanation": "The power series makes $\\cos$ continuous with $\\cos(0) = 1 > 0$ and $\\cos(2) < 0$; the intermediate value theorem guarantees the first zero $\\pi/2 \\in (1; 2)$, and the addition formula for $\\exp(it)$ yields $e^{i\\pi/2} = i$, hence $e^{2\\pi i} = 1$ and $2\\pi$-periodicity."
+    },
+    "ana_rec_6_6": {
+      "reactionExplanation": "With the fundamental period $2\\pi$ and the fundamental domain $[0; 2\\pi)$ from the periodicity of $\\cos$ and $\\sin$, the strict monotonicity of $\\cos$ on $[0; \\pi]$ together with the sign of $\\sin$ shows that every point $z \\in S^1$ is attained exactly once as $e^{it} = \\cos t + i\\sin t$ with $t \\in [0; 2\\pi)$."
+    }
+  },
+  "nearMisses": {
+    "ana_def_5_21+ana_thm_pow_series": {
+      "explanation": "Although a power series converges uniformly on every compact subinterval $[-r; r] \\subset (-\\rho; \\rho)$, it does NOT in general converge uniformly on the entire open interval of convergence $(-\\rho; \\rho)$!"
+    },
+    "ana_thm_4_11+ana_thm_6_3": {
+      "explanation": "The ratio formula $\\rho = \\lim |a_n / a_{n+1}|$ fails as soon as infinitely many coefficients satisfy $a_n = 0$ (e.g., lacunary series). The Cauchy-Hadamard root formula, however, always works!"
+    }
+  }
+}

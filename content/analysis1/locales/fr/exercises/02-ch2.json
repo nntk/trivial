@@ -1,0 +1,194 @@
+{
+  "exercises": {
+    "ana_ex_2_1": {
+      "title": "Borne supérieure et borne inférieure",
+      "prompt": "Considérons $A = \\left\\{\\frac{n}{n+1} : n \\in \\mathbb{N}\\right\\} \\subset \\mathbb{R}$ (avec $0 \\in \\mathbb{N}$). Que valent $\\inf A$ et $\\sup A$ ?",
+      "options": {
+        "a": {
+          "text": "$\\inf A = 0 = \\min A$, $\\sup A = 1$ (pas de maximum)."
+        },
+        "b": {
+          "text": "$\\inf A = \\frac{1}{2} = \\min A$, $\\sup A = 1 = \\max A$."
+        },
+        "c": {
+          "text": "$\\inf A = 0$ (pas de minimum), $\\sup A = 1$ (pas de maximum)."
+        },
+        "d": {
+          "text": "$A$ n’est pas majoré."
+        }
+      },
+      "hints": [
+        "N’oubliez pas $0 \\in \\mathbb{N}$ et écrivez $\\frac{n}{n+1} = 1 - \\frac{1}{n+1}$."
+      ],
+      "solution": "Pour $n=0$, $0 \\in A$ et tout élément est $\\ge 0$, donc $\\inf A = \\min A = 0$. De plus $1 - \\frac{1}{n+1} < 1$ et par la propriété d’Archimède, $\\sup A = 1 \\notin A$."
+    },
+    "ana_ex_2_2": {
+      "title": "Densité de $\\mathbb{Q}$ vs. complétude",
+      "prompt": "Toute partie non vide et majorée $A \\subset \\mathbb{Q}$ possède une borne supérieure dans $\\mathbb{Q}$.",
+      "hints": [
+        "Quel ensemble classique de rationnels approche $\\sqrt{2}$ par en dessous ?"
+      ],
+      "solution": "**Faux.** L’ensemble $A = \\{q \\in \\mathbb{Q} : q > 0,\\; q^2 < 2\\}$ est non vide ($1 \\in A$) et majoré par $2$, mais n’a pas de borne supérieure dans $\\mathbb{Q}$ : par densité de $\\mathbb{Q}$ dans $\\mathbb{R}$, tout majorant rationnel $u > \\sqrt{2}$ admet un majorant rationnel plus petit $u' \\in (\\sqrt{2}, u)$, de sorte que le seul candidat est $\\sup_{\\mathbb{R}} A = \\sqrt{2} \\notin \\mathbb{Q}$."
+    },
+    "ana_ex_2_3": {
+      "title": "Borne supérieure d’une somme d’ensembles",
+      "prompt": "Soient $A, B \\subset \\mathbb{R}$ non vides et majorés, et $A + B := \\{a + b : a \\in A,\\; b \\in B\\}$. Montrer que $\\sup(A + B) = \\sup A + \\sup B$.",
+      "hints": [
+        "Montrez les deux inégalités : (1) $\\sup A + \\sup B$ majore $A + B$ ; (2) pour tout $\\varepsilon > 0$, choisissez $a > \\sup A - \\varepsilon/2$ et $b > \\sup B - \\varepsilon/2$."
+      ],
+      "solution": "1. Pour tous $a \\in A, b \\in B$, $a + b \\le \\sup A + \\sup B$, d’où $\\sup(A + B) \\le \\sup A + \\sup B$.\n2. Pour tout $\\varepsilon > 0$, il existe $a \\in A, b \\in B$ avec $a > \\sup A - \\varepsilon/2$ et $b > \\sup B - \\varepsilon/2$, d’où $\\sup(A + B) > \\sup A + \\sup B - \\varepsilon$. Comme $\\varepsilon > 0$ est arbitraire, on conclut. $\\square$"
+    },
+    "ana_ex_2_4": {
+      "title": "Inégalité de Bernoulli par récurrence",
+      "prompt": "Montrer par récurrence sur $n \\in \\mathbb{N}$ que $(1 + x)^n \\ge 1 + nx$ pour tout $x \\ge -1$. Où utilise-t-on exactement $x \\ge -1$ ?",
+      "hints": [
+        "À l’étape d’hérédité, vous multipliez l’hypothèse par $(1 + x)$. Pourquoi le sens de l’inégalité est-il préservé ?"
+      ],
+      "solution": "**Initialisation ($n=0$) :** $1 \\ge 1$. **Hérédité :** Comme $1 + x \\ge 0$ (c’est exactement là que $x \\ge -1$ sert), $$(1+x)^{n+1} \\ge (1+nx)(1+x) = 1 + (n+1)x + nx^2 \\ge 1 + (n+1)x.$$ $\\square$"
+    },
+    "ana_ex_2_5": {
+      "title": "Inégalité triangulaire inversée",
+      "prompt": "Pour tous nombres réels $x, y \\in \\mathbb{R}$, on a toujours $\\bigl||x| - |y|\\bigr| \\le |x - y|$.",
+      "hints": [
+        "Écrivez $x = (x - y) + y$ ainsi que $y = (y - x) + x$, puis appliquez l’inégalité triangulaire usuelle dans les deux cas."
+      ],
+      "solution": "**Vrai.** Par l’inégalité triangulaire, $|x| = |(x - y) + y| \\le |x - y| + |y|$, d’où $|x| - |y| \\le |x - y|$. En échangeant $x$ et $y$, on obtient $|y| - |x| \\le |y - x| = |x - y|$, ce qui donne $\\bigl||x| - |y|\\bigr| \\le |x - y|$."
+    },
+    "ana_ex_2_6": {
+      "title": "Conséquence de la propriété d’Archimède",
+      "prompt": "Laquelle des affirmations suivantes sur les nombres réels découle directement de la propriété d’Archimède (avec $0 \\in \\mathbb{N}$) ?",
+      "options": {
+        "a": {
+          "text": "$\\forall \\varepsilon > 0 \\; \\exists n \\in \\mathbb{N} : \\; \\frac{1}{n + 1} < \\varepsilon$."
+        },
+        "b": {
+          "text": "$\\exists n \\in \\mathbb{N} \\; \\forall \\varepsilon > 0 : \\; \\frac{1}{n + 1} < \\varepsilon$."
+        },
+        "c": {
+          "text": "$\\forall \\varepsilon \\ge 0 \\; \\exists n \\in \\mathbb{N} : \\; \\frac{1}{n + 1} < \\varepsilon$."
+        },
+        "d": {
+          "text": "$\\forall x \\in \\mathbb{R} \\; \\exists n \\in \\mathbb{N} : \\; x < -n$."
+        }
+      },
+      "hints": [
+        "Attention à l’ordre des quantificateurs : $n$ peut-il dépendre de $\\varepsilon$ ? Et que se passe-t-il pour $\\varepsilon = 0$ ?"
+      ],
+      "solution": "Par la propriété d’Archimède, $\\mathbb{N}$ n’est pas majoré, donc pour tout $\\varepsilon > 0$ il existe $n \\in \\mathbb{N}$ tel que $n > 1/\\varepsilon$. On a alors $n + 1 > 1/\\varepsilon > 0$, d’où $1/(n + 1) < \\varepsilon$ (réponse a). La réponse b inverse les quantificateurs, c échoue pour $\\varepsilon = 0$, et d échoue pour $x = 1$."
+    },
+    "ana_ex_2_7": {
+      "title": "Borne inférieure de l’ensemble opposé $-A$",
+      "prompt": "Soit $A \\subset \\mathbb{R}$ non vide et majoré, et posons $-A := \\{-a : a \\in A\\}$. Montrer que $-A$ est minoré et que $\\inf(-A) = -\\sup A$.",
+      "hints": [
+        "Montrez d’abord que $-\\sup A$ minore $-A$, puis utilisez le fait que multiplier par $-1$ transforme tout minorant de $-A$ en majorant de $A$."
+      ],
+      "solution": "1. **Minoration :** Comme $A$ est non vide et majoré, $s := \\sup A \\in \\mathbb{R}$ existe. Pour tout $a \\in A$, $a \\le s$ entraîne $-s \\le -a$, donc $-s = -\\sup A$ minore $-A$ et $-\\sup A \\le \\inf(-A)$.\n2. **Plus grand minorant :** Si $m$ minore $-A$ (en particulier $m = \\inf(-A)$), alors $m \\le -a$ pour tout $a \\in A$, d’où $a \\le -m$. Ainsi $-m$ majore $A$, donc $\\sup A \\le -m$, soit $m \\le -\\sup A$. En prenant $m = \\inf(-A)$, on obtient $\\inf(-A) = -\\sup A$. $\\square$"
+    },
+    "ana_ex_2_8": {
+      "title": "Inégalité quadratique et Cauchy–Schwarz en dimension 2",
+      "prompt": "Démontrer en deux étapes enchaînées pour tous nombres réels :\n1. Pour tous $a, b \\in \\mathbb{R}$, on a $2ab \\le a^2 + b^2$.\n2. En déduire l’inégalité de Cauchy–Schwarz en dimension 2 : pour tous $a_1, a_2, b_1, b_2 \\in \\mathbb{R}$, $$(a_1 b_1 + a_2 b_2)^2 \\le (a_1^2 + a_2^2)(b_1^2 + b_2^2).$$",
+      "hints": [
+        "Pour l’étape 1, utilisez le fait que tout carré est positif ou nul dans le corps ordonné $\\mathbb{R}$ : $(a - b)^2 \\ge 0$.",
+        "Pour l’étape 2, développez les deux membres de l’inégalité de Cauchy–Schwarz et appliquez l’étape 1 aux termes croisés $a = a_1 b_2$ et $b = a_2 b_1$."
+      ],
+      "solution": "1. **Inégalité de base $2ab \\le a^2 + b^2$ :** Dans le corps ordonné $\\mathbb{R}$, tout carré est positif ou nul, donc $$0 \\le (a - b)^2 = a^2 - 2ab + b^2,$$ d’où $2ab \\le a^2 + b^2$.\n2. **Inégalité de Cauchy–Schwarz en dimension 2 :** En développant la différence des deux membres, on obtient l’identité de Lagrange $$(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2 = (a_1 b_2)^2 + (a_2 b_1)^2 - 2(a_1 b_2)(a_2 b_1).$$ En appliquant l’étape 1 à $a := a_1 b_2$ et $b := a_2 b_1$, on trouve $2(a_1 b_2)(a_2 b_1) \\le (a_1 b_2)^2 + (a_2 b_1)^2$, donc la différence est positive ou nulle (elle vaut $(a_1 b_2 - a_2 b_1)^2 \\ge 0$). Ainsi $(a_1 b_1 + a_2 b_2)^2 \\le (a_1^2 + a_2^2)(b_1^2 + b_2^2)$. $\\square$"
+    },
+    "ana_ex_2_9": {
+      "title": "Loi affine de la borne supérieure",
+      "prompt": "Soit $A \\subset \\mathbb{R}$ une partie non vide et majorée, et soient $c > 0$ et $d \\in \\mathbb{R}$. On pose $$c \\cdot A + d := \\{c a + d : a \\in A\\}.$$ Montrer que $c \\cdot A + d$ est majoré et que $\\sup(c \\cdot A + d) = c \\cdot \\sup A + d$.",
+      "hints": [
+        "Montrez d’abord grâce à $c > 0$ que $c \\cdot \\sup A + d$ majore $c \\cdot A + d$, ce qui donne la majoration et $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$.",
+        "Pour l’inégalité réciproque, remarquez que pour tout majorant $M$ de $c \\cdot A + d$ (en particulier $M = \\sup(c \\cdot A + d)$), le nombre $(M - d)/c$ majore $A$ — ou utilisez la caractérisation en $\\varepsilon$ avec $\\varepsilon / c$."
+      ],
+      "solution": "1. **Majoration et inégalité $\\le$ :** Comme $A$ est non vide et majoré, $s := \\sup A \\in \\mathbb{R}$ existe. Pour tout $a \\in A$, $a \\le s$, donc comme $c > 0$, $ca + d \\le cs + d$. Ainsi $cs + d$ majore l’ensemble non vide $c \\cdot A + d$, qui est donc majoré et vérifie $$\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d.$$\n2. **Plus petit majorant et inégalité $\\ge$ :** Posons $M := \\sup(c \\cdot A + d)$. Pour tout $a \\in A$, $ca + d \\le M$, d’où $a \\le \\frac{M - d}{c}$ puisque $c > 0$. Ainsi $\\frac{M - d}{c}$ majore $A$, donc $\\sup A \\le \\frac{M - d}{c}$. En multipliant par $c > 0$ puis en ajoutant $d$, on obtient $$c \\cdot \\sup A + d \\le M = \\sup(c \\cdot A + d).$$\n3. **Conclusion :** Les deux inégalités donnent $\\sup(c \\cdot A + d) = c \\cdot \\sup A + d$. $\\square$"
+    },
+    "ana_gp_2_1": {
+      "title": "Preuve guidée : Corollaire d'Archimède $\\frac{1}{n+1} < \\varepsilon$",
+      "prompt": "À l'aide du principe d'Archimède, montrez que pour tout $\\varepsilon > 0$ il existe $n \\in \\mathbb{N}$ tel que $\\frac{1}{n+1} < \\varepsilon$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez le théorème garantissant un $n \\in \\mathbb{N}$ supérieur à tout réel.",
+          "canonicalProofLine": "Utilisons le principe d'Archimède : $\\forall x \\in \\mathbb{R}\\;\\exists n \\in \\mathbb{N}: n > x$."
+        },
+        "s2": {
+          "prompt": "Choisissez le réel $x$ à injecter dans le principe d'Archimède (ex. 1/eps).",
+          "template": "Soit $\\varepsilon > 0$. Appliquons Archimède à $x =$ {{b1}} pour obtenir $n \\in \\mathbb{N}$ tel que $n + 1 > x$.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Nous voulons $n + 1 > 1/\\varepsilon$ afin que le passage à l'inverse donne $\\frac{1}{n+1} < \\varepsilon$."
+            }
+          },
+          "canonicalProofLine": "Appliquons Archimède à $x = 1/\\varepsilon > 0$ : il existe $n \\in \\mathbb{N}$ tel que $n + 1 > n > 1/\\varepsilon$."
+        },
+        "s3": {
+          "prompt": "Quelle étape conclut proprement l'inégalité ?",
+          "options": {
+            "o1": {
+              "text": "Comme $\\varepsilon > 0$ et $n + 1 > 0$, le passage à l'inverse renverse le sens : $\\frac{1}{n+1} < \\varepsilon$."
+            },
+            "o2": {
+              "text": "Multiplions par $n + 1$ pour obtenir $1 > \\varepsilon(n+1)$.",
+              "feedback": "Cela inverse le sens ! $n+1 > 1/\\varepsilon$ donne $(n+1)\\varepsilon > 1$."
+            }
+          },
+          "canonicalProofLine": "Comme $\\varepsilon > 0$ et $n + 1 > 0$, multiplier par $\\frac{\\varepsilon}{n+1}$ donne $\\frac{1}{n+1} < \\varepsilon$."
+        }
+      },
+      "hints": [
+        "Choisissez $x = 1/\\varepsilon$ dans le principe d'Archimède."
+      ],
+      "solution": "Archimède appliqué à $x = 1/\\varepsilon$ donne $n \\in \\mathbb{N}$ tel que $n + 1 > 1/\\varepsilon$, donc $\\frac{1}{n+1} < \\varepsilon$."
+    },
+    "ana_gp_2_2": {
+      "title": "Preuve guidée : $\\sup(A + B) = \\sup A + \\sup B$",
+      "prompt": "Soient $A, B \\subset \\mathbb{R}$ non vides et majorés. Démontrez $\\sup(A + B) = \\sup A + \\sup B$ par double inégalité.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez les deux outils pour l'existence et la caractérisation en $\\varepsilon$ de la borne supérieure.",
+          "canonicalProofLine": "Utilisons l'axiome de la borne supérieure et sa caractérisation en $\\varepsilon$."
+        },
+        "s2": {
+          "prompt": "Montrez d'abord $\\sup(A + B) \\le \\sup A + \\sup B$.",
+          "template": "Pour tous $a \\in A, b \\in B$, $a + b \\le$ {{b1}}, donc c'est un majorant de $A + B$ et $\\sup(A + B) \\le$ {{b2}}.",
+          "tokens": {
+            "t_sum": {
+              "label": "$\\sup A + \\sup B$"
+            },
+            "t_max": {
+              "label": "$\\max(\\sup A, \\sup B)$"
+            },
+            "t_prod": {
+              "label": "$\\sup A \\cdot \\sup B$"
+            }
+          },
+          "canonicalProofLine": "($\\le$) Pour tous $a \\in A, b \\in B$, $a + b \\le \\sup A + \\sup B$, donc $\\sup(A+B) \\le \\sup A + \\sup B$."
+        },
+        "s3": {
+          "prompt": "Dépliez la caractérisation en $\\varepsilon/2$ de $\\sup A$ et $\\sup B$ pour obtenir $a + b > \\sup A + \\sup B - \\varepsilon$.",
+          "checklist": [
+            "Vous choisissez $a \\in A$ avec $a > \\sup A - \\varepsilon/2$ et $b \\in B$ avec $b > \\sup B - \\varepsilon/2$.",
+            "Vous additionnez les deux inégalités pour obtenir $\\sup(A + B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+          ],
+          "canonicalProofLine": "($\\ge$) Pour $\\varepsilon > 0$, prenons $a \\in A$ avec $a > \\sup A - \\varepsilon/2$ et $b \\in B$ avec $b > \\sup B - \\varepsilon/2$. Alors $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+        },
+        "s4": {
+          "prompt": "Pourquoi $\\sup(A+B) > \\sup A + \\sup B - \\varepsilon$ pour tout $\\varepsilon > 0$ conclut-il ?",
+          "options": {
+            "o1": {
+              "text": "Comme $\\varepsilon > 0$ est arbitraire, $\\sup(A+B) \\ge \\sup A + \\sup B$ ; avec ($\\le$), on a l'égalité."
+            },
+            "o2": {
+              "text": "Il suffit de poser $\\varepsilon = 0$.",
+              "feedback": "La caractérisation ne vaut que pour $\\varepsilon > 0$ strictement !"
+            }
+          },
+          "canonicalProofLine": "Comme $\\varepsilon > 0$ est quelconque, $\\sup(A+B) \\ge \\sup A + \\sup B$, d'où $\\sup(A+B) = \\sup A + \\sup B$."
+        }
+      },
+      "hints": [
+        "Partagez $\\varepsilon$ en $\\varepsilon/2 + \\varepsilon/2$."
+      ],
+      "solution": "Majorant : $a + b \\le \\sup A + \\sup B$. Inversement, prenez $a > \\sup A - \\varepsilon/2$, $b > \\sup B - \\varepsilon/2$ et additionnez."
+    }
+  }
+}

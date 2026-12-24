@@ -1,0 +1,224 @@
+{
+  "exercises": {
+    "la_ex_1_1": {
+      "title": "Anello delle classi di resto $\\mathbb{Z}/n\\mathbb{Z}$ come dominio di integrità",
+      "prompt": "Per ogni $n \\ge 2$, l'anello delle classi di resto $\\mathbb{Z}/n\\mathbb{Z}$ è un dominio di integrità (ovvero privo di divisori dello zero).",
+      "hints": [
+        "Prova con $n = 6$ e moltiplica $\\bar{2} \\cdot \\bar{3}$ in $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14)."
+      ],
+      "solution": "**Falso.** In $\\mathbb{Z}/6\\mathbb{Z}$ si ha $\\bar{2} \\ne \\bar{0}$ e $\\bar{3} \\ne \\bar{0}$, ma $\\bar{2} \\cdot \\bar{3} = \\bar{6} = \\bar{0}$. Per la **Prop. 1.14**, $\\mathbb{Z}/n\\mathbb{Z}$ è un dominio di integrità (e al contempo un campo) se e solo se $n$ è primo (irriducibile in $\\mathbb{Z}$)."
+    },
+    "la_ex_1_2": {
+      "title": "Caratteristica di un campo $K$",
+      "prompt": "Quali valori può assumere la caratteristica $\\operatorname{char}(K)$ di un campo $K$?",
+      "options": {
+        "a": {
+          "text": "Solo $0$ oppure un numero primo $p$."
+        },
+        "b": {
+          "text": "Ogni numero intero $n \\ge 0$."
+        },
+        "c": {
+          "text": "Solo $0$ oppure una qualsiasi potenza di un numero primo $p^k$ ($k \\ge 1$)."
+        },
+        "d": {
+          "text": "Sempre $0$, poiché ogni campo contiene $\\mathbb{Q}$."
+        }
+      },
+      "hints": [
+        "Considera il nucleo dell'unico omomorfismo di anelli $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 e Prop. 1.18)."
+      ],
+      "solution": "Per la **Prop. 1.18**, $\\mathbb{Z}/\\ker(\\varphi)$ è isomorfo a un sottoanello del campo $K$, quindi è un dominio di integrità. Pertanto si ha $\\ker(\\varphi) = \\{0\\}$ ($\\operatorname{char}(K) = 0$) oppure $\\ker(\\varphi) = p\\mathbb{Z}$ con $p$ numero primo ($\\operatorname{char}(K) = p$). (Attenzione: un campo finito ha bensì cardinalità uguale a una potenza di primo $p^k$, ma la sua caratteristica è sempre il numero primo $p$!)"
+    },
+    "la_ex_1_3": {
+      "title": "Algoritmo di Euclide e identità di Bézout in $\\mathbb{Q}[T]$",
+      "prompt": "Calcola il massimo comune divisore monico $\\operatorname{ggT}$ di $a(T) = T^3 - 1$ e $b(T) = T^2 - 1$ in $\\mathbb{Q}[T]$ e determina due polinomi $s(T), t(T) \\in \\mathbb{Q}[T]$ tali che $s a + t b = \\operatorname{ggT}(a, b)$.",
+      "hints": [
+        "Esegui una divisione polinomiale: $T^3 - 1 = T(T^2 - 1) + (T - 1)$."
+      ],
+      "solution": "1. Divisione con resto: $T^3 - 1 = T(T^2 - 1) + (T - 1)$.\n2. Passo successivo: $T^2 - 1 = (T + 1)(T - 1) + 0$.\nPertanto il massimo comune divisore monico $\\operatorname{ggT}$ è $d(T) = T - 1$. Dal passo 1 leggiamo immediatamente la rappresentazione di Bézout (Prop. 1.13): $$1 \\cdot (T^3 - 1) + (-T) \\cdot (T^2 - 1) = T - 1,$$ quindi $s(T) = 1$, $t(T) = -T$. $\\square$"
+    },
+    "la_ex_1_4": {
+      "title": "Campo finito $\\mathbb{F}_2[T]/(T^2 + T + 1)$ con 4 elementi",
+      "prompt": "Mostra mediante la Prop. 1.14 che $K := \\mathbb{F}_2[T]/(T^2 + T + 1)$ è un campo con esattamente $4$ elementi e determina l'inverso moltiplicativo di $\\bar{T}$ in $K$.",
+      "hints": [
+        "Un polinomio di grado $2$ su $\\mathbb{F}_2$ è irriducibile se e solo se non ha né $0$ né $1$ come radice."
+      ],
+      "solution": "1. Per $p(T) = T^2 + T + 1 \\in \\mathbb{F}_2[T]$ si ha $p(0) = 1 \\ne 0$ e $p(1) = 1 + 1 + 1 = 1 \\ne 0$. Poiché $\\deg(p) = 2$, $p$ non possiede alcun fattore lineare ed è quindi irriducibile in $\\mathbb{F}_2[T]$.\n2. Per la **Prop. 1.14**, $K = \\mathbb{F}_2[T]/(p)$ è un campo. Tramite la divisione con resto, ogni classe di resto ammette un unico rappresentante $aT + b$ ($a, b \\in \\mathbb{F}_2$), dunque $|K| = 2^2 = 4$.\n3. In $K$ vale $\\bar{T}^2 + \\bar{T} + 1 = 0 \\implies \\bar{T}(\\bar{T} + 1) = -1 = 1$, quindi $\\bar{T}^{-1} = \\bar{T} + 1$. $\\square$"
+    },
+    "la_ex_1_5": {
+      "title": "Nucleo di un omomorfismo di gruppi come sottogruppo",
+      "prompt": "Per ogni omomorfismo di gruppi $f : G \\to H$, il nucleo $\\ker(f) = \\{g \\in G : f(g) = e_H\\}$ costituisce un sottogruppo di $G$.",
+      "hints": [
+        "Verifica i tre criteri per i sottogruppi: $e_G \\in \\ker(f)$, chiusura rispetto all'operazione $a, b \\in \\ker(f) \\implies ab \\in \\ker(f)$ e chiusura rispetto agli inversi $a \\in \\ker(f) \\implies a^{-1} \\in \\ker(f)$."
+      ],
+      "solution": "**Vero.** Poiché $f : G \\to H$ è un omomorfismo di gruppi, vale:\n1. $f(e_G) = e_H$, quindi $e_G \\in \\ker(f)$.\n2. Per $a, b \\in \\ker(f)$ si ha $f(ab) = f(a)f(b) = e_H e_H = e_H$, quindi $ab \\in \\ker(f)$.\n3. Per $a \\in \\ker(f)$ si ha $f(a^{-1}) = f(a)^{-1} = e_H^{-1} = e_H$, quindi $a^{-1} \\in \\ker(f)$.\nPertanto $\\ker(f)$ è sempre un sottogruppo di $G$."
+    },
+    "la_ex_1_6": {
+      "title": "Formula del grado per polinomi su un dominio di integrità",
+      "prompt": "Sia $R$ un dominio di integrità e siano $p, q \\in R[T]$ due polinomi con $p \\ne 0$ e $q \\ne 0$. Quale affermazione vale sempre per il grado del prodotto $p \\cdot q$?",
+      "options": {
+        "a": {
+          "text": "$\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$"
+        },
+        "b": {
+          "text": "$\\deg(p \\cdot q) = \\deg(p) \\cdot \\deg(q)$"
+        },
+        "c": {
+          "text": "$\\deg(p \\cdot q) = \\max(\\deg(p), \\deg(q))$"
+        },
+        "d": {
+          "text": "$\\deg(p \\cdot q)$ può essere strettamente minore di $\\deg(p) + \\deg(q)$."
+        }
+      },
+      "hints": [
+        "Considera il coefficiente direttivo di $p \\cdot q$: se $a_m \\ne 0$ è il coefficiente direttivo di $p$ e $b_n \\ne 0$ quello di $q$, perché $a_m b_n \\ne 0$?"
+      ],
+      "solution": "Siano $m = \\deg(p)$ e $n = \\deg(q)$ con coefficienti direttivi $a_m \\ne 0$ e $b_n \\ne 0$. Il coefficiente di $T^{m+n}$ in $p \\cdot q$ è esattamente $a_m b_n$, e tutti i coefficienti di grado superiore sono nulli. Poiché $R$ è un dominio di integrità (ovvero privo di divisori dello zero), si ha $a_m b_n \\ne 0$, e dunque $\\deg(p \\cdot q) = m + n = \\deg(p) + \\deg(q)$."
+    },
+    "la_ex_1_7": {
+      "title": "Inversi moltiplicativi in $\\mathbb{Z}/p\\mathbb{Z}$ per numeri primi $p$",
+      "prompt": "Sia $p$ un numero primo. Mostra che ogni elemento $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ con $\\bar{a} \\ne \\bar{0}$ possiede un inverso moltiplicativo $\\bar{b} \\in \\mathbb{Z}/p\\mathbb{Z}$ tale che $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$.",
+      "hints": [
+        "Se $p$ è primo e $p \\nmid a$, quanto vale $\\operatorname{ggT}(a, p)$? Usa la rappresentazione di Bézout della Prop. 1.13."
+      ],
+      "solution": "Sia $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ con $\\bar{a} \\ne \\bar{0}$, quindi $p \\nmid a$. Poiché $p$ è un numero primo, gli unici divisori positivi di $p$ sono $1$ e $p$, quindi vale $\\operatorname{ggT}(a, p) = 1$. Per la **Prop. 1.13** (Bézout) esistono $b, k \\in \\mathbb{Z}$ tali che $$a b + p k = 1.$$ Riducendo modulo $p$ si ottiene $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ in $\\mathbb{Z}/p\\mathbb{Z}$. In particolare, $\\mathbb{Z}/p\\mathbb{Z}$ è un campo (**Prop. 1.14**). $\\square$"
+    },
+    "la_ex_1_8": {
+      "title": "Regole di calcolo e criterio di iniettività per omomorfismi di gruppi",
+      "prompt": "Sia $f : G \\to H$ un omomorfismo di gruppi tra i gruppi $(G, \\cdot, e_G)$ e $(H, \\cdot, e_H)$. Dimostra passo dopo passo:\n1. $f(e_G) = e_H$.\n2. Per ogni $g \\in G$ vale $f(g^{-1}) = f(g)^{-1}$.\n3. $f$ è iniettivo se e solo se $\\ker(f) = \\{e_G\\}$.",
+      "hints": [
+        "Per (1) usa $e_G = e_G \\cdot e_G$ e semplifica $f(e_G)$ in $H$. Per (2) calcola $f(g) \\cdot f(g^{-1})$ e utilizza (1) insieme all'unicità dell'inverso.",
+        "Per (3) riscrivi l'equazione $f(a) = f(b)$ mediante (2) come $f(a b^{-1}) = e_H$, quindi $a b^{-1} \\in \\ker(f)$."
+      ],
+      "solution": "1. **Elemento neutro:** Poiché $e_G = e_G \\cdot e_G$ e $f$ è un omomorfismo di gruppi, vale $$f(e_G) = f(e_G \\cdot e_G) = f(e_G) \\cdot f(e_G).$$ Moltiplicando per $f(e_G)^{-1}$ in $H$ si ottiene $e_H = f(e_G)$.\n2. **Inverso:** Per ogni $g \\in G$, per (1) vale: $$f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(e_G) = e_H$$ e analogamente $f(g^{-1}) \\cdot f(g) = e_H$. Per l'unicità dell'inverso in $H$ segue $f(g^{-1}) = f(g)^{-1}$.\n3. **Criterio di iniettività:**\n- ($\\Rightarrow$) Sia $f$ iniettivo e sia $g \\in \\ker(f)$. Allora $f(g) = e_H = f(e_G)$ per (1), quindi $g = e_G$. Poiché $e_G \\in \\ker(f)$, segue $\\ker(f) = \\{e_G\\}$.\n- ($\\Leftarrow$) Sia $\\ker(f) = \\{e_G\\}$ e valga $f(a) = f(b)$ per $a, b \\in G$. Per (2) segue $$f(a b^{-1}) = f(a) f(b^{-1}) = f(a) f(b)^{-1} = e_H,$$ quindi $a b^{-1} \\in \\ker(f) = \\{e_G\\}$. Pertanto $a b^{-1} = e_G$, ossia $a = b$. Dunque $f$ è iniettivo. $\\square$"
+    },
+    "la_ex_1_9": {
+      "title": "Lemma di Euclide tramite Bézout in $\\mathbb{Z}$",
+      "prompt": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{ggT}(a, b) = 1$ e $a \\mid bc$. Dimostra mediante l'identità di Bézout (Prop. 1.13) che vale $a \\mid c$.",
+      "hints": [
+        "Applica la Prop. 1.13 a $\\operatorname{ggT}(a, b) = 1$: esistono numeri interi $s, t \\in \\mathbb{Z}$ tali che $sa + tb = 1$.",
+        "Moltiplica l'equazione $sa + tb = 1$ per $c$ e verifica che ciascun addendo del membro destro sia divisibile per $a$."
+      ],
+      "solution": "1. **Identità di Bézout:** Poiché $\\operatorname{ggT}(a, b) = 1$, per la **Prop. 1.13** esistono numeri interi $s, t \\in \\mathbb{Z}$ tali che $$sa + tb = 1.$$\n2. **Moltiplicazione per $c$:** Moltiplicando entrambi i membri per $c$ si ottiene $$c = 1 \\cdot c = (sa + tb) c = a(sc) + (bc)t.$$\n3. **Deduzione della divisibilità:** Ovviamente vale $a \\mid a(sc)$. Per ipotesi vale $a \\mid bc$, quindi esiste $k \\in \\mathbb{Z}$ tale che $bc = ak$, e perciò $(bc)t = a(kt)$, ossia $a \\mid (bc)t$.\n4. **Conclusione:** Come somma di due multipli di $a$, $c = a(sc + kt)$ è esso stesso divisibile per $a$, dunque $a \\mid c$. $\\square$"
+    },
+    "la_gp_1_1": {
+      "title": "Dimostrazione guidata: omomorfismo di gruppi $f(1) = 1$ e $f(g^{-1}) = f(g)^{-1}$",
+      "prompt": "Sia $f : (G, \\cdot) \\to (H, \\cdot)$ un omomorfismo di gruppi. Dimostra passo dopo passo che $f(1_G) = 1_H$ e $f(g^{-1}) = f(g)^{-1}$ per ogni $g \\in G$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Seleziona le due definizioni di gruppo e di omomorfismo di gruppi.",
+          "canonicalProofLine": "Usa gli assiomi di gruppo e la proprietà di omomorfismo $f(xy) = f(x)f(y)$."
+        },
+        "s2": {
+          "prompt": "Applica $f$ a $1_G = 1_G \\cdot 1_G$ e semplifica in $H$.",
+          "template": "$f(1_G) = f(1_G \\cdot 1_G) =$ {{b1}}. Moltiplicando per $f(1_G)^{-1}$ in $H$ si ottiene $f(1_G) =$ {{b2}}.",
+          "tokens": {
+            "t_prod": {
+              "label": "$f(1_G) \\cdot f(1_G)$"
+            },
+            "t_1h": {
+              "label": "$1_H$"
+            },
+            "t_0": {
+              "label": "$0$"
+            }
+          },
+          "canonicalProofLine": "Da $f(1_G) \\cdot 1_H = f(1_G) = f(1_G \\cdot 1_G) = f(1_G)f(1_G)$ segue per semplificazione che $f(1_G) = 1_H$."
+        },
+        "s3": {
+          "prompt": "Come segue ora $f(g^{-1}) = f(g)^{-1}$?",
+          "options": {
+            "o1": {
+              "text": "$f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (e analogamente $f(g^{-1})f(g) = 1_H$); per l'unicità dell'inverso vale $f(g^{-1}) = f(g)^{-1}$."
+            },
+            "o2": {
+              "text": "Poiché $f$ è biiettivo, $f$ possiede una funzione inversa $f^{-1}$.",
+              "feedback": "$f$ non deve affatto essere biiettivo — qui si tratta dell'*inverso nel gruppo* $g^{-1}$, non di $f^{-1}$!"
+            }
+          },
+          "canonicalProofLine": "Poiché $f(g)f(g^{-1}) = f(1_G) = 1_H = f(g^{-1})f(g)$, per l'unicità dell'inverso segue $f(g^{-1}) = f(g)^{-1}$."
+        }
+      },
+      "hints": [
+        "Inizia con $f(1_G) = f(1_G \\cdot 1_G)$ e sfrutta la legge di cancellazione nel gruppo $H$."
+      ],
+      "solution": "$f(1_G) = f(1_G)f(1_G) \\implies f(1_G) = 1_H$, e $f(g)f(g^{-1}) = f(1_G) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$."
+    },
+    "la_gp_1_2": {
+      "title": "Dimostrazione guidata: Lemma di Euclide ($\\operatorname{ggT}(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
+      "prompt": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{ggT}(a, b) = 1$ e $a \\mid bc$. Dimostra passo dopo passo mediante il Lemma di Bézout che $a \\mid c$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Seleziona il teorema che traduce $\\operatorname{ggT}(a, b) = 1$ in una combinazione lineare.",
+          "canonicalProofLine": "Usa l'algoritmo di Euclide / il Lemma di Bézout."
+        },
+        "s2": {
+          "prompt": "Moltiplica l'equazione di Bézout $ua + vb = 1$ per la variabile corretta al fine di isolare $c$.",
+          "template": "Esistono $u, v \\in \\mathbb{Z}$ tali che $ua + vb = 1$. Moltiplica per {{b1}}: $c = uac + v(bc)$.",
+          "canonicalProofLine": "Per Bézout esistono $u, v \\in \\mathbb{Z}$ tali che $ua + vb = 1$; la moltiplicazione per $c$ dà $c = uac + v(bc)$."
+        },
+        "s3": {
+          "prompt": "Esplicita $a \\mid bc$ (come $bc = ak$) e raccogli $a$ in $c = uac + v(bc)$.",
+          "checklist": [
+            "Scrivi $bc = ak$ per un certo $k \\in \\mathbb{Z}$.",
+            "Ottieni $c = a(uc + vk)$ con $uc + vk \\in \\mathbb{Z}$, dunque $a \\mid c$."
+          ],
+          "canonicalProofLine": "Poiché $a \\mid bc$, si ha $bc = ak$ ($k \\in \\mathbb{Z}$), dunque $c = uac + vak = a(uc + vk)$, ossia $a \\mid c$."
+        }
+      },
+      "hints": [
+        "Moltiplica $ua + vb = 1$ per $c$."
+      ],
+      "solution": "Da $ua + vb = 1$ e $bc = ak$ segue $c = uac + vbc = a(uc + vk)$, quindi $a \\mid c$."
+    },
+    "la_gp_1_3": {
+      "title": "Dimostrazione guidata: unicità dell'inverso in un gruppo",
+      "prompt": "Sia $(G, \\cdot)$ un gruppo con elemento neutro $e$. Dimostra che per ogni $g \\in G$ l'elemento inverso è determinato in modo unico.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Quale nozione fondamentale contiene gli assiomi di gruppo (associatività, elemento neutro e inverso)?",
+          "canonicalProofLine": "Usiamo gli assiomi di gruppo (elemento neutro, inverso e associatività)."
+        },
+        "s2": {
+          "prompt": "Siano $h_1, h_2 \\in G$ due inversi di $g$, ossia $h_1 \\cdot g = e$ e $g \\cdot h_2 = e$. Completa la catena di uguaglianze.",
+          "template": "$h_1 = h_1 \\cdot e = h_1 \\cdot ($ {{b1}} $) = ($ {{b2}} $) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+          "tokens": {
+            "t1": {
+              "label": "$g \\cdot h_2$"
+            },
+            "t2": {
+              "label": "$h_1 \\cdot g$"
+            },
+            "t3": {
+              "label": "$h_2 \\cdot g$"
+            },
+            "t4": {
+              "label": "$g \\cdot h_1$"
+            }
+          },
+          "canonicalProofLine": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$."
+        },
+        "s3": {
+          "prompt": "Quale assioma di gruppo giustifica esattamente il passaggio centrale $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$?",
+          "options": {
+            "o1": {
+              "text": "La proprietà associativa (la commutatività NON serve!)."
+            },
+            "o2": {
+              "text": "La proprietà commutativa."
+            },
+            "o3": {
+              "text": "La proprietà distributiva."
+            }
+          },
+          "canonicalProofLine": "Grazie all'associatività segue $h_1 = h_2$ in ogni gruppo (anche non abeliano)."
+        }
+      },
+      "hints": [
+        "Parti da $h_1 = h_1 \\cdot e$ e sostituisci $e$ con $g \\cdot h_2$."
+      ],
+      "solution": "Se $h_1, h_2$ sono inversi di $g$, allora vale $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. L'inverso è dunque unico."
+    }
+  }
+}

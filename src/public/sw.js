@@ -1,17 +1,8 @@
 /* Trivial PWA Service Worker (version hash stamped at build time by vite.config.ts). */
 const CACHE_NAME = 'trivial-pwa-__TRIVIAL_BUILD_HASH__';
 
-/* Precache index.html once (avoid duplicating './' + './index.html' for a multi-MB singlefile app). */
-const PRECACHE_URLS = [
-  './index.html',
-  './manifest.webmanifest',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-192.png',
-  './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon-180.png'
-];
+/* Precache all built dist/ assets (stamped at build time by vite.config.ts). */
+const PRECACHE_URLS = __TRIVIAL_PRECACHE_URLS__;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

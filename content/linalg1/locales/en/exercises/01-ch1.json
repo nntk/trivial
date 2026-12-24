@@ -1,0 +1,224 @@
+{
+  "exercises": {
+    "la_ex_1_1": {
+      "title": "Quotient Ring $\\mathbb{Z}/n\\mathbb{Z}$ as an Integral Domain",
+      "prompt": "For every integer $n \\ge 2$, the quotient ring $\\mathbb{Z}/n\\mathbb{Z}$ is an integral domain (free of zero divisors).",
+      "hints": [
+        "Test $n = 6$ and multiply $\\bar{2} \\cdot \\bar{3}$ in $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14)."
+      ],
+      "solution": "**False.** In $\\mathbb{Z}/6\\mathbb{Z}$, $\\bar{2} \\ne \\bar{0}$ and $\\bar{3} \\ne \\bar{0}$, yet $\\bar{2} \\cdot \\bar{3} = \\bar{0}$. By **Prop. 1.14**, $\\mathbb{Z}/n\\mathbb{Z}$ is an integral domain (and a field) if and only if $n$ is prime."
+    },
+    "la_ex_1_2": {
+      "title": "Characteristic of a Field $K$",
+      "prompt": "Which values can the characteristic $\\operatorname{char}(K)$ of a field $K$ take?",
+      "options": {
+        "a": {
+          "text": "Only $0$ or a prime number $p$."
+        },
+        "b": {
+          "text": "Any integer $n \\ge 0$."
+        },
+        "c": {
+          "text": "Only $0$ or any prime power $p^k$ ($k \\ge 1$)."
+        },
+        "d": {
+          "text": "Always $0$, since every field contains $\\mathbb{Q}$."
+        }
+      },
+      "hints": [
+        "Inspect the kernel of the unique ring homomorphism $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 and Prop. 1.18)."
+      ],
+      "solution": "By **Prop. 1.18**, $\\mathbb{Z}/\\ker(\\varphi)$ embeds in the field $K$ and is therefore an integral domain, forcing $\\ker(\\varphi) = \\{0\\}$ ($\\operatorname{char} = 0$) or $p\\mathbb{Z}$ for a prime $p$."
+    },
+    "la_ex_1_3": {
+      "title": "Euclidean Algorithm & Bézout in $\\mathbb{Q}[T]$",
+      "prompt": "Compute the monic $\\operatorname{ggT}$ of $a(T) = T^3 - 1$ and $b(T) = T^2 - 1$ in $\\mathbb{Q}[T]$, and find $s(T), t(T) \\in \\mathbb{Q}[T]$ such that $s a + t b = \\operatorname{ggT}(a, b)$.",
+      "hints": [
+        "Perform polynomial division: $T^3 - 1 = T(T^2 - 1) + (T - 1)$."
+      ],
+      "solution": "1. $T^3 - 1 = T(T^2 - 1) + (T - 1)$.\n2. $T^2 - 1 = (T + 1)(T - 1) + 0$.\nHence the monic gcd is $T - 1$, and step 1 directly gives the Bézout identity (**Prop. 1.13**): $1\\cdot(T^3-1) + (-T)\\cdot(T^2-1) = T - 1$. $\\square$"
+    },
+    "la_ex_1_4": {
+      "title": "Constructing the 4-Element Field $\\mathbb{F}_2[T]/(T^2 + T + 1)$",
+      "prompt": "Using Prop. 1.14, prove that $K := \\mathbb{F}_2[T]/(T^2 + T + 1)$ is a field with exactly $4$ elements, and find the multiplicative inverse of $\\bar{T}$ in $K$.",
+      "hints": [
+        "A degree-$2$ polynomial over $\\mathbb{F}_2$ is irreducible iff neither $0$ nor $1$ is a root."
+      ],
+      "solution": "1. $p(0) = 1 \\ne 0$ and $p(1) = 1 \\ne 0$ in $\\mathbb{F}_2$, so degree-$2$ polynomial $p$ is irreducible.\n2. By **Prop. 1.14**, $K$ is a field with $4$ unique remainders $aT + b$ ($a,b \\in \\mathbb{F}_2$).\n3. Since $\\bar{T}^2 + \\bar{T} = -1 = 1$, $\\bar{T}(\\bar{T} + 1) = 1$, so $\\bar{T}^{-1} = \\bar{T} + 1$. $\\square$"
+    },
+    "la_ex_1_5": {
+      "title": "Kernel of a Group Homomorphism as a Subgroup",
+      "prompt": "For every group homomorphism $f : G \\to H$, the kernel $\\ker(f) = \\{g \\in G : f(g) = e_H\\}$ is a subgroup of $G$.",
+      "hints": [
+        "Check the three subgroup criteria: $e_G \\in \\ker(f)$, closure under multiplication ($a, b \\in \\ker(f) \\implies ab \\in \\ker(f)$), and closure under inverses ($a \\in \\ker(f) \\implies a^{-1} \\in \\ker(f)$)."
+      ],
+      "solution": "**True.** Since $f : G \\to H$ is a group homomorphism:\n1. $f(e_G) = e_H$, so $e_G \\in \\ker(f)$.\n2. For $a, b \\in \\ker(f)$, $f(ab) = f(a)f(b) = e_H e_H = e_H$, so $ab \\in \\ker(f)$.\n3. For $a \\in \\ker(f)$, $f(a^{-1}) = f(a)^{-1} = e_H^{-1} = e_H$, so $a^{-1} \\in \\ker(f)$.\nHence $\\ker(f)$ is always a subgroup of $G$."
+    },
+    "la_ex_1_6": {
+      "title": "Degree Formula for Polynomials over an Integral Domain",
+      "prompt": "Let $R$ be an integral domain and let $p, q \\in R[T]$ be nonzero polynomials. Which statement always holds for the degree of the product $p \\cdot q$?",
+      "options": {
+        "a": {
+          "text": "$\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$"
+        },
+        "b": {
+          "text": "$\\deg(p \\cdot q) = \\deg(p) \\cdot \\deg(q)$"
+        },
+        "c": {
+          "text": "$\\deg(p \\cdot q) = \\max(\\deg(p), \\deg(q))$"
+        },
+        "d": {
+          "text": "$\\deg(p \\cdot q)$ can be strictly smaller than $\\deg(p) + \\deg(q)$."
+        }
+      },
+      "hints": [
+        "Inspect the leading coefficient of $p \\cdot q$: if $a_m \\ne 0$ is the leading coefficient of $p$ and $b_n \\ne 0$ that of $q$, why is $a_m b_n \\ne 0$?"
+      ],
+      "solution": "Let $m = \\deg(p)$ and $n = \\deg(q)$ with leading coefficients $a_m \\ne 0$ and $b_n \\ne 0$. The coefficient of $T^{m+n}$ in $p \\cdot q$ is $a_m b_n$, and all higher terms vanish. Because $R$ is an integral domain (no zero divisors), $a_m b_n \\ne 0$, so $\\deg(p \\cdot q) = \\deg(p) + \\deg(q)$."
+    },
+    "la_ex_1_7": {
+      "title": "Multiplicative Inverses in $\\mathbb{Z}/p\\mathbb{Z}$ for Prime $p$",
+      "prompt": "Let $p$ be a prime number. Prove that every nonzero element $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ has a multiplicative inverse $\\bar{b} \\in \\mathbb{Z}/p\\mathbb{Z}$ satisfying $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$.",
+      "hints": [
+        "If $p$ is prime and $p \\nmid a$, what is $\\operatorname{ggT}(a, p)$? Apply Bézout’s identity (Prop. 1.13)."
+      ],
+      "solution": "Let $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ with $\\bar{a} \\ne \\bar{0}$, so $p \\nmid a$. Since $p$ is prime, $\\operatorname{ggT}(a, p) = 1$. By **Prop. 1.13** (Bézout), there exist integers $b, k \\in \\mathbb{Z}$ such that $ab + pk = 1$. Reducing modulo $p$ gives $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ in $\\mathbb{Z}/p\\mathbb{Z}$. Hence $\\mathbb{Z}/p\\mathbb{Z}$ is a field (**Prop. 1.14**). $\\square$"
+    },
+    "la_ex_1_8": {
+      "title": "Group Homomorphism Laws & Injectivity Criterion",
+      "prompt": "Let $f : G \\to H$ be a group homomorphism between groups $(G, \\cdot, e_G)$ and $(H, \\cdot, e_H)$. Prove step by step:\n1. $f(e_G) = e_H$.\n2. For every $g \\in G$, $f(g^{-1}) = f(g)^{-1}$.\n3. $f$ is injective if and only if $\\ker(f) = \\{e_G\\}$.",
+      "hints": [
+        "For (1), use $e_G = e_G \\cdot e_G$ and cancel $f(e_G)$ in $H$. For (2), compute $f(g) \\cdot f(g^{-1})$ and apply (1) together with uniqueness of inverses.",
+        "For (3), rewrite $f(a) = f(b)$ using (2) as $f(a b^{-1}) = e_H$, which means $a b^{-1} \\in \\ker(f)$."
+      ],
+      "solution": "1. **Identity element:** Since $e_G = e_G \\cdot e_G$ and $f$ is a homomorphism, $$f(e_G) = f(e_G \\cdot e_G) = f(e_G) \\cdot f(e_G).$$ Multiplying by $f(e_G)^{-1}$ in $H$ yields $e_H = f(e_G)$.\n2. **Inverses:** For any $g \\in G$, part (1) gives $$f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(e_G) = e_H$$ and similarly $f(g^{-1}) \\cdot f(g) = e_H$. By uniqueness of inverses in $H$, $f(g^{-1}) = f(g)^{-1}$.\n3. **Injectivity criterion:**\n- ($\\Rightarrow$) Suppose $f$ is injective and $g \\in \\ker(f)$. Then $f(g) = e_H = f(e_G)$ by (1), so $g = e_G$; since $e_G \\in \\ker(f)$, we obtain $\\ker(f) = \\{e_G\\}$.\n- ($\\Leftarrow$) Suppose $\\ker(f) = \\{e_G\\}$ and $f(a) = f(b)$. By (2), $$f(a b^{-1}) = f(a) f(b)^{-1} = e_H,$$ so $a b^{-1} \\in \\ker(f) = \\{e_G\\}$, giving $a b^{-1} = e_G$ and hence $a = b$. Thus $f$ is injective. $\\square$"
+    },
+    "la_ex_1_9": {
+      "title": "Euclid’s Lemma via Bézout’s Identity in $\\mathbb{Z}$",
+      "prompt": "Let $a, b, c \\in \\mathbb{Z}$ satisfy $\\gcd(a, b) = 1$ and $a \\mid bc$. Using Bézout’s identity (Prop. 1.13), prove that $a \\mid c$.",
+      "hints": [
+        "Apply Prop. 1.13 to $\\gcd(a, b) = 1$: there exist integers $s, t \\in \\mathbb{Z}$ such that $sa + tb = 1$.",
+        "Multiply the equation $sa + tb = 1$ by $c$ and check that each summand on the resulting expression for $c$ is divisible by $a$."
+      ],
+      "solution": "1. **Bézout’s identity:** Since $\\gcd(a, b) = 1$, **Prop. 1.13** provides integers $s, t \\in \\mathbb{Z}$ such that $$sa + tb = 1.$$\n2. **Multiply by $c$:** Multiplying both sides by $c$ gives $$c = (sa + tb)c = a(sc) + (bc)t.$$\n3. **Divisibility of each term:** Clearly $a \\mid a(sc)$. By hypothesis $a \\mid bc$, so $bc = ak$ for some $k \\in \\mathbb{Z}$, giving $(bc)t = a(kt)$ and hence $a \\mid (bc)t$.\n4. **Conclusion:** Therefore $c = a(sc + kt)$, so $a \\mid c$. $\\square$"
+    },
+    "la_gp_1_1": {
+      "title": "Guided Proof: Group Homomorphism $f(1) = 1$ and $f(g^{-1}) = f(g)^{-1}$",
+      "prompt": "Let $f : (G, \\cdot) \\to (H, \\cdot)$ be a group homomorphism. Prove step by step that $f(1_G) = 1_H$ and $f(g^{-1}) = f(g)^{-1}$ for all $g \\in G$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the two definitions for groups and group homomorphisms.",
+          "canonicalProofLine": "Use the group axioms and $f(xy) = f(x)f(y)$."
+        },
+        "s2": {
+          "prompt": "Apply $f$ to $1_G = 1_G \\cdot 1_G$ and cancel in $H$.",
+          "template": "$f(1_G) = f(1_G \\cdot 1_G) =$ {{b1}}. Multiplying by $f(1_G)^{-1}$ in $H$ gives $f(1_G) =$ {{b2}}.",
+          "tokens": {
+            "t_prod": {
+              "label": "$f(1_G) \\cdot f(1_G)$"
+            },
+            "t_1h": {
+              "label": "$1_H$"
+            },
+            "t_0": {
+              "label": "$0$"
+            }
+          },
+          "canonicalProofLine": "From $f(1_G) \\cdot 1_H = f(1_G)f(1_G)$, cancellation in $H$ yields $f(1_G) = 1_H$."
+        },
+        "s3": {
+          "prompt": "How does $f(g^{-1}) = f(g)^{-1}$ follow now?",
+          "options": {
+            "o1": {
+              "text": "$f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (and $f(g^{-1})f(g) = 1_H$); by uniqueness of inverses, $f(g^{-1}) = f(g)^{-1}$."
+            },
+            "o2": {
+              "text": "Because $f$ is bijective, $f$ has an inverse function $f^{-1}$.",
+              "feedback": "$f$ need not be bijective — this is about the *group inverse* $g^{-1}$, not $f^{-1}$!"
+            }
+          },
+          "canonicalProofLine": "Since $f(g)f(g^{-1}) = 1_H = f(g^{-1})f(g)$, uniqueness of inverses gives $f(g^{-1}) = f(g)^{-1}$."
+        }
+      },
+      "hints": [
+        "Start with $f(1_G) = f(1_G \\cdot 1_G)$ and cancel in $H$."
+      ],
+      "solution": "$f(1_G) = f(1_G)^2 \\implies f(1_G) = 1_H$, and $f(g)f(g^{-1}) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$."
+    },
+    "la_gp_1_2": {
+      "title": "Guided Proof: Euclid's Lemma ($\\gcd(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
+      "prompt": "Let $a, b, c \\in \\mathbb{Z}$ with $\\gcd(a, b) = 1$ and $a \\mid bc$. Prove step by step using Bézout's Identity that $a \\mid c$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the theorem that turns $\\gcd(a, b) = 1$ into a linear combination.",
+          "canonicalProofLine": "Use the Euclidean Algorithm / Bézout's Identity."
+        },
+        "s2": {
+          "prompt": "Multiply Bézout's identity $ua + vb = 1$ by the right variable to isolate $c$.",
+          "template": "There exist $u, v \\in \\mathbb{Z}$ with $ua + vb = 1$. Multiply by {{b1}}: $c = uac + v(bc)$.",
+          "canonicalProofLine": "By Bézout, $ua + vb = 1$ for some $u, v \\in \\mathbb{Z}$; multiplying by $c$ gives $c = uac + v(bc)$."
+        },
+        "s3": {
+          "prompt": "Unfold $a \\mid bc$ (as $bc = ak$) and factor $a$ out of $c = uac + v(bc)$.",
+          "checklist": [
+            "You write $bc = ak$ for some $k \\in \\mathbb{Z}$.",
+            "You obtain $c = a(uc + vk)$ with $uc + vk \\in \\mathbb{Z}$, hence $a \\mid c$."
+          ],
+          "canonicalProofLine": "Since $a \\mid bc$, $bc = ak$ for some $k \\in \\mathbb{Z}$, so $c = a(uc + vk)$, hence $a \\mid c$."
+        }
+      },
+      "hints": [
+        "Multiply $ua + vb = 1$ by $c$."
+      ],
+      "solution": "With $ua + vb = 1$ and $bc = ak$, $c = uac + vbc = a(uc + vk)$, so $a \\mid c$."
+    },
+    "la_gp_1_3": {
+      "title": "Guided Proof: Uniqueness of the Inverse in a Group",
+      "prompt": "Let $(G, \\cdot)$ be a group with identity element $e$. Show that for every $g \\in G$, the inverse element is uniquely determined.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Which fundamental building block contains the group axioms (associativity, identity & inverse element)?",
+          "canonicalProofLine": "We use the group axioms (identity element, inverse, and associativity)."
+        },
+        "s2": {
+          "prompt": "Let $h_1, h_2 \\in G$ be two inverses of $g$, so $h_1 \\cdot g = e$ and $g \\cdot h_2 = e$. Complete the chain of equalities.",
+          "template": "$h_1 = h_1 \\cdot e = h_1 \\cdot ($ {{b1}} $) = ($ {{b2}} $) \\cdot h_2 = e \\cdot h_2 = h_2$.",
+          "tokens": {
+            "t1": {
+              "label": "$g \\cdot h_2$"
+            },
+            "t2": {
+              "label": "$h_1 \\cdot g$"
+            },
+            "t3": {
+              "label": "$h_2 \\cdot g$"
+            },
+            "t4": {
+              "label": "$g \\cdot h_1$"
+            }
+          },
+          "canonicalProofLine": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$."
+        },
+        "s3": {
+          "prompt": "Which group axiom specifically justifies the middle step $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$?",
+          "options": {
+            "o1": {
+              "text": "The associative law (commutativity is NOT needed!)."
+            },
+            "o2": {
+              "text": "The commutative law."
+            },
+            "o3": {
+              "text": "The distributive law."
+            }
+          },
+          "canonicalProofLine": "By associativity, $h_1 = h_2$ follows in every (even non-abelian) group."
+        }
+      },
+      "hints": [
+        "Start with $h_1 = h_1 \\cdot e$ and replace $e$ with $g \\cdot h_2$."
+      ],
+      "solution": "If $h_1, h_2$ are inverses of $g$, then $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. Thus the inverse is unique."
+    }
+  }
+}

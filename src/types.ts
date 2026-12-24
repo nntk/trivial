@@ -1,4 +1,4 @@
-// Core TypeScript data schema for Trivial (SPECIFICATION.md Section 6)
+// Core TypeScript data schema for Trivial
 
 export type Locale = 'en' | 'de' | 'fr' | 'it';
 export type AppView = 'atelier' | 'constellation' | 'exercises' | 'bosses' | 'progress';

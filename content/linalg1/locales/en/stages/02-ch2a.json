@@ -1,0 +1,135 @@
+{
+  "shortTitle": "Ch. 2a · Matrices & Gauss",
+  "label": "Ch. 2a: Linear Maps, Matrices & Gauss",
+  "cards": {
+    "la_def_vs": {
+      "text": {
+        "title": "Vector Space & Subspace",
+        "shortDesc": "$K$-vector space $V$ and subspace $U \\subset V$ closed under addition and scalar multiplication.",
+        "intuition": "A vector space is the arena for linear combinations over $K$; a subspace is a nonempty subset that stays closed under linear operations."
+      },
+      "operational": {
+        "proofOpener": "Subspace test for $U \\subset V$: \"(1) Show $0 \\in U$ (nonempty!), (2) Let $u, w \\in U$ and $\\lambda \\in K$ be arbitrary; prove $u + \\lambda w \\in U$.\"",
+        "negationNote": "Fastest exam check: test $0 \\in U$ first! If $0 \\notin U$, you have disproved subspace in one line.",
+        "boundaryExample": "$U = \\{(x, y) \\in \\mathbb{R}^2 : 2x - 3y = 0\\}$ is a subspace (homogeneous linear equation through the origin).",
+        "boundaryNonExample": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ contains $0$ and is closed under scaling, yet fails addition: $(1,0) + (0,1) = (1,1) \\notin U$."
+      }
+    },
+    "la_def_linmap": {
+      "text": {
+        "title": "Linear Map, Kernel & Image",
+        "shortDesc": "Structure-preserving maps $\\operatorname{Hom}_K(V, W)$ with kernel $\\ker(f)$ and image $\\operatorname{im}(f)$.",
+        "intuition": "Linear maps respect vector addition and scaling. The kernel measures what collapses to $0$, while the image is the reachable subspace in the codomain."
+      },
+      "operational": {
+        "proofOpener": "\"Let $v, w \\in V$ and $\\lambda \\in K$ be arbitrary. Compute $f(v + \\lambda w)$ and show it equals $f(v) + \\lambda f(w)$.\"",
+        "negationNote": "Quick checks: test $f(0) = 0$ first (kills affine shifts) and $f(2v) = 2f(v)$ (kills nonlinear powers).",
+        "boundaryExample": "Differentiation $D: K[T] \\to K[T],\\; p \\mapsto p'$ is a linear map (on an infinite-dimensional vector space!).",
+        "boundaryNonExample": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ is $\\mathbb{R}$-linear yet NOT $\\mathbb{C}$-linear, since $f(i \\cdot 1) = -i \\neq i f(1)$."
+      }
+    },
+    "la_def_2_1": {
+      "text": {
+        "title": "Fiber of a Linear Map",
+        "shortDesc": "Preimage $f^{-1}(w)$ of a target vector $w \\in W$; either empty or a shifted kernel $x^* + \\ker(f)$.",
+        "intuition": "Once a single particular solution $x^*$ of $f(x) = w$ is known, all solutions are obtained by adding arbitrary vectors from $\\ker(f)$."
+      }
+    },
+    "la_def_2_2": {
+      "text": {
+        "title": "Quotient Vector Space & Cokernel",
+        "shortDesc": "Coset space $V/U$ modulo a subspace $U$ and the cokernel $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
+        "intuition": "In the quotient $V/U$, one identifies vectors whose difference lies in $U$; dually to the kernel, the cokernel measures how far $f$ is from being surjective."
+      }
+    },
+    "la_def_2_3": {
+      "text": {
+        "title": "Column Vector & Matrix",
+        "shortDesc": "Rectangular array $A \\in \\operatorname{Mat}(m\\times n, K)$ with $m$ rows and $n$ columns, together with column vectors in $K^n$.",
+        "intuition": "An $m\\times n$ matrix stores $n$ column vectors from $K^m$ side by side — precisely the data of a linear map $K^n \\to K^m$."
+      }
+    },
+    "la_def_2_4": {
+      "text": {
+        "title": "Matrix Multiplication & Ring $\\mathrm{M}_n(K)$",
+        "shortDesc": "Associative row-by-column matrix product and the ring of square matrices $\\mathrm{M}_n(K)$.",
+        "intuition": "Matrix multiplication is defined precisely so that it corresponds to the composition of linear maps — hence it is associative, but non-commutative for $n \\ge 2$."
+      }
+    },
+    "la_def_2_5": {
+      "text": {
+        "title": "Identity Matrix $E_n$ & Group $GL_n(K)$",
+        "shortDesc": "Identity element $E_n$ for matrix multiplication and the general linear group $GL_n(K)$ of invertible matrices.",
+        "intuition": "$E_n$ corresponds to the identity map $\\operatorname{id}_{K^n}$, and $GL_n(K)$ collects all invertible linear transformations of $K^n$."
+      }
+    },
+    "la_def_2_6": {
+      "text": {
+        "title": "Homogeneous Linear System & Elementary Matrices",
+        "shortDesc": "Homogeneous system of linear equations $Ax = 0$ and the three types of elementary transformation matrices.",
+        "intuition": "Swapping two rows, scaling a row, and adding a multiple of one row to another can all be encoded as invertible matrices."
+      }
+    },
+    "la_def_2_7": {
+      "text": {
+        "title": "Row Echelon Form & Pivot",
+        "shortDesc": "Staircase-shaped matrix structure with pivot columns moving strictly to the right, $j_1 < \\dots < j_r$.",
+        "intuition": "In row echelon form, every linear system is solved mechanically from bottom to top by back-substitution."
+      }
+    },
+    "la_def_2_8": {
+      "text": {
+        "title": "Reduced Row Echelon Form & Rank $\\operatorname{rk}(A)$",
+        "shortDesc": "Normalized pivots equal to $1$ with zeros above and below; the number of pivots defines the rank $\\operatorname{rk}(A)$.",
+        "intuition": "The reduced row echelon form removes all arbitrary choices from row echelon form and makes a basis of the solution space of $Ax = 0$ directly readable."
+      }
+    },
+    "la_cat_gauss": {
+      "text": {
+        "title": "Elementary Row & Column Operations",
+        "shortDesc": "Left or right multiplication by elementary matrices in $GL_m(K), GL_n(K)$.",
+        "intuition": "Every row operation is left-multiplication by an invertible matrix: it carves $A$ into echelon form while keeping $\\ker(A)$ untouched."
+      }
+    },
+    "la_thm_2_1": {
+      "text": {
+        "title": "Matrix Isomorphism for $\\operatorname{Hom}_K(K^n, K^m)$",
+        "shortDesc": "Evaluation on the standard basis yields an isomorphism $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
+        "intuition": "Since every vector in $K^n$ is a unique linear combination of $e_1, \\dots, e_n$, the matrix formed by the image columns $f(e_j)$ uniquely and bijectively determines the linear map $f$."
+      }
+    },
+    "la_thm_2_2": {
+      "text": {
+        "title": "Gaussian Elimination (Row Echelon Form)",
+        "shortDesc": "Every matrix over $K$ can be brought into row echelon form by elementary row operations (Prop. 2.2).",
+        "intuition": "Column by column, one picks a nonzero pivot, swaps it upward, and eliminates all entries below it — after finitely many steps, the echelon form is reached."
+      }
+    },
+    "la_thm_rref": {
+      "text": {
+        "title": "Gauss-Jordan & Unique RREF",
+        "shortDesc": "Every matrix over $K$ has a unique reduced row echelon form (Prop. 2.3).",
+        "intuition": "Regardless of row-operation choices, $\\ker(A)$ never changes, and distinct reduced echelon matrices must have different kernels—forcing uniqueness."
+      }
+    }
+  },
+  "recipes": {
+    "la_rec_2_1": {
+      "reactionExplanation": "When a linear map $f \\in \\operatorname{Hom}_K(K^n, K^m)$ is evaluated on the standard basis vectors $e_1, \\dots, e_n$, the columns $f(e_j)$ form the unique representing matrix $A \\in \\operatorname{Mat}(m\\times n, K)$."
+    },
+    "la_rec_2_2": {
+      "reactionExplanation": "Inductive application of elementary row operations successively eliminates all entries below each pivot and yields $SA$ in row echelon form."
+    },
+    "la_rec_rref": {
+      "reactionExplanation": "Elementary row operations (left multiplication by $S\\in GL_m(K)$) preserve $\\ker(A)$ and bring every matrix to its unique reduced row echelon form."
+    }
+  },
+  "nearMisses": {
+    "la_def_linmap+la_def_vs": {
+      "explanation": "Watch out for non-zero fibers! While $\\ker(f) = f^{-1}(0)$ is always a subspace, the fiber $f^{-1}(w)$ for $w \\ne 0$ never contains $0$—it is a shifted coset $x^* + \\ker(f)$."
+    },
+    "la_cat_gauss+la_def_ring_field": {
+      "explanation": "Gaussian elimination and \"$\\det(A) \\ne 0 \\implies$ invertible\" fail over non-field rings! Over $\\mathbb{Z}$, multiplication by $2$ is injective yet not invertible because $2 \\notin \\mathbb{Z}^\\times$."
+    }
+  }
+}

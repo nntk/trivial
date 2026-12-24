@@ -1,0 +1,230 @@
+{
+  "shortTitle": "Ch. 4 · Series",
+  "label": "Ch. 4: Series",
+  "cards": {
+    "ana_def_series": {
+      "text": {
+        "title": "Series & Partial Sums",
+        "shortDesc": "Infinite sum defined as the limit of partial sums $s_n$ (Def. 4.1).",
+        "intuition": "A series is not mystical infinite arithmetic—it is simply the limit of its finite partial sums $s_n$. Every sequence theorem applies directly to $s_n$."
+      }
+    },
+    "ana_def_4_6": {
+      "text": {
+        "title": "Absolute Convergence",
+        "shortDesc": "A series $\\sum a_n$ is called absolutely convergent if $\\sum |a_n|$ converges (Def. 4.6).",
+        "intuition": "If a series still converges even after discarding all signs, cancellation effects disappear — it even remains stable under any rearrangement."
+      },
+      "operational": {
+        "proofOpener": "\"Consider the nonnegative series $\\sum_{k=0}^\\infty |a_k|$ and bound $|a_k| \\le b_k$ by a convergent majorant (or apply ratio/root test to $|a_k|$).\"",
+        "negationNote": "Failing absolute convergence does NOT imply divergence — the series may still converge conditionally (losing rearrangement invariance).",
+        "boundaryExample": "$\\sum_{k=1}^\\infty \\frac{(-1)^k}{k^2}$ converges absolutely since $\\sum \\frac{1}{k^2} < \\infty$.",
+        "boundaryNonExample": "$\\sum_{k=1}^\\infty \\frac{(-1)^{k-1}}{k}$ converges (by Leibniz) to $\\log 2$, but NOT absolutely since $\\sum \\frac{1}{k} = \\infty$."
+      }
+    },
+    "ana_def_4_9": {
+      "text": {
+        "title": "Euler's Number $e$",
+        "shortDesc": "Definition of the number $e$ as a convergent series of reciprocal factorials (Def. 4.9).",
+        "intuition": "Since $1/j! \\le 2 \\cdot 2^{-j}$ for $j \\ge 1$, the geometric series safely dominates $\\sum 1/j!$ — its limit is called $e$ (which is also the limit of $(1+1/n)^n$)."
+      }
+    },
+    "ana_def_4_20": {
+      "text": {
+        "title": "Summability over Countable Index Sets",
+        "shortDesc": "Order-independent sum over a countable index set $I$ via a bijection $\\psi:\\mathbb{N}\\to I$ (Def. 4.20).",
+        "intuition": "If one enumeration $\\psi : \\mathbb{N} \\to I$ is absolutely convergent, then by the rearrangement theorem every other bijection $\\varphi : \\mathbb{N} \\to I$ yields the exact same value — ideal for double sums over $\\mathbb{N}\\times\\mathbb{N}$."
+      }
+    },
+    "ana_thm_4_2": {
+      "text": {
+        "title": "Necessary Condition for Convergence",
+        "shortDesc": "If the series $\\sum_{j=0}^\\infty a_j$ converges, its terms form a null sequence (Prop. 4.2).",
+        "intuition": "The terms of the series are the increments $a_{n+1} = s_{n+1} - s_n$ of the partial sums; if $s_n$ approaches a limit $s$, the individual steps must tend to $0$ (careful: the converse does not hold, as $\\sum 1/j$ shows!)."
+      }
+    },
+    "ana_thm_4_3": {
+      "text": {
+        "title": "Linearity of Convergent Series",
+        "shortDesc": "Sums and scalar multiples of convergent series converge to the corresponding linear combination (Prop. 4.3).",
+        "intuition": "At the level of finite partial sums, addition and scalar multiplication are linear; this structure is preserved when passing to the limit."
+      }
+    },
+    "ana_thm_4_4": {
+      "text": {
+        "title": "Convergence Criterion for Non-Negative Series",
+        "shortDesc": "A series with $a_n \\ge 0$ converges if and only if its partial sums are bounded (Thm. 4.4).",
+        "intuition": "Non-negative terms can only increase the partial sums $s_n$; if this growth hits an upper bound, convergence is guaranteed."
+      }
+    },
+    "ana_thm_4_5": {
+      "text": {
+        "title": "Cauchy Criterion for Series",
+        "shortDesc": "A series converges if and only if its finite tail blocks $|\\sum_{j=n+1}^m a_j|$ become arbitrarily small (Thm. 4.5).",
+        "intuition": "The difference $s_m - s_n$ of two partial sums is simply the block $\\sum_{j=n+1}^m a_j$ — if all late blocks vanish, the limit is fixed."
+      }
+    },
+    "ana_thm_4_7": {
+      "text": {
+        "title": "Absolute Convergence & Generalized Triangle Inequality",
+        "shortDesc": "Every absolutely convergent series converges and satisfies $|\\sum_{j=0}^\\infty a_j| \\le \\sum_{j=0}^\\infty |a_j|$ (Prop. 4.7).",
+        "intuition": "The ordinary triangle inequality bounds the tail blocks $|\\sum_{j=n+1}^m a_j|$ by $\\sum_{j=n+1}^m |a_j|$ and carries over in the limit to the entire infinite sum."
+      }
+    },
+    "ana_thm_majorant": {
+      "text": {
+        "title": "Comparison Test (Majorant Criterion)",
+        "shortDesc": "Domination by a convergent positive series forces absolute convergence (Prop. 4.8).",
+        "intuition": "If $|a_n| < c_n$ eventually for a convergent positive series $\\sum c_n$, the partial sums of $\\sum |a_j|$ stay bounded above by $\\sum c_j$, forcing $\\sum a_n$ to converge absolutely."
+      }
+    },
+    "ana_thm_4_10": {
+      "text": {
+        "title": "Limit Comparison Test",
+        "shortDesc": "For eventually positive series ($a_n, b_n > 0$), the ratio $b_n/a_n$ transfers convergence or divergence via $\\limsup$ and $\\liminf$ (Prop. 4.10).",
+        "intuition": "For eventually positive terms $a_n, b_n > 0$, a finite $\\limsup b_n/a_n$ means that $b_n$ permanently stays below a multiple $r \\cdot a_n$ so $\\sum b_n$ inherits convergence; a positive $\\liminf b_n/a_n$ keeps $b_n \\ge c \\cdot a_n$ and transfers divergence."
+      }
+    },
+    "ana_thm_4_11": {
+      "text": {
+        "title": "Root Test",
+        "shortDesc": "The asymptotic behavior of $|a_n|^{1/n}$ relative to $1$ determines absolute convergence (Prop. 4.11).",
+        "intuition": "If $\\limsup |a_n|^{1/n}$ is strictly below $1$, the terms eventually decay faster than a geometric series $q^n$ ($0 < q < 1$); if $\\liminf |a_n|^{1/n} > 1$, they even grow beyond $1$."
+      }
+    },
+    "ana_thm_4_12": {
+      "text": {
+        "title": "Ratio Test",
+        "shortDesc": "If $|a_{n+1}/a_n|$ eventually stays below $q < 1$, then $\\sum a_n$ converges absolutely (Thm. 4.12).",
+        "intuition": "Whenever consecutive terms shrink by at least a fixed factor $q < 1$, a geometric series dominates — ideal for factorials and powers."
+      }
+    },
+    "ana_thm_4_13": {
+      "text": {
+        "title": "Telescoping Sum",
+        "shortDesc": "When $a_n = b_n - b_{n-1}$, all intermediate terms of the partial sum collapse to $b_n - b_0$ (Prop. 4.13).",
+        "intuition": "Like a collapsible telescope, $+b_1 - b_1, +b_2 - b_2, \\dots$ cancel out in pairs, leaving only the final and initial terms $b_n - b_0$."
+      }
+    },
+    "ana_thm_4_14": {
+      "text": {
+        "title": "Cauchy Condensation Test",
+        "shortDesc": "Convergence of a monotonically decreasing positive series depends only on the $2^k$-blocks (Prop. 4.14).",
+        "intuition": "One groups the summands into dyadic blocks of lengths $1, 2, 4, 8, \\dots$: since $a_n$ is decreasing, $2^\\ell a_{2^\\ell}$ and $2^{\\ell-1} a_{2^{\\ell-1}}$ sandwich each block — this immediately settles $\\sum 1/n^\\alpha$."
+      }
+    },
+    "ana_thm_4_15": {
+      "text": {
+        "title": "Leibniz Criterion (Alternating Series Test)",
+        "shortDesc": "Alternating series with magnitudes decreasing monotonically to $0$ converge (Prop. 4.15).",
+        "intuition": "Each forward and backward step is smaller than the previous one; therefore every tail block satisfies $\\bigl|\\sum_{j=n+1}^m (-1)^{j-1} a_j\\bigr| \\le a_{n+1} \\to 0$."
+      }
+    },
+    "ana_thm_4_16": {
+      "text": {
+        "title": "Cauchy–Schwarz Inequality for Series",
+        "shortDesc": "If $\\sum a_n^2$ and $\\sum b_n^2$ converge, then $\\sum a_n b_n$ converges absolutely with the $\\ell^2$ bound (Theorem 4.16).",
+        "intuition": "From $2|a_n||b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ for every $\\alpha > 0$, choosing $\\alpha$ optimally yields the geometric mean of the two sums of squares."
+      }
+    },
+    "ana_thm_4_17": {
+      "text": {
+        "title": "Rearrangement Theorem for Absolutely Convergent Series",
+        "shortDesc": "Any rearrangement of an absolutely convergent series converges absolutely to the same sum (Theorem 4.17).",
+        "intuition": "Once $\\phi(0), \\dots, \\phi(n)$ have collected all indices $\\{0, \\dots, m_0\\}$, the entire remaining error lies in the tail series $\\sum_{j > m_0} |a_j| < \\varepsilon$."
+      }
+    },
+    "ana_thm_4_18": {
+      "text": {
+        "title": "Subseries of Absolutely Convergent Series",
+        "shortDesc": "Every subseries of an absolutely convergent series $\\sum a_n$ over $X \\subset \\mathbb{N}$ is absolutely convergent and additive on disjoint sets (Lemma 4.18).",
+        "intuition": "For an absolutely convergent series $\\sum a_n$, $|a_n|$ immediately dominates the terms obtained by setting entries outside $X$ to zero, $|a_n^X| \\le |a_n|$; on disjoint sets $X_1, X_2$, the indicator series add term by term."
+      }
+    },
+    "ana_thm_4_19": {
+      "text": {
+        "title": "Riemann Rearrangement Theorem",
+        "shortDesc": "A conditionally convergent series can be rearranged via a bijection $\\phi:\\mathbb{N}\\to\\mathbb{N}$ to converge to any limit $\\sigma \\in \\mathbb{R}$ or diverge to $\\pm\\infty$ (Prop. 4.19).",
+        "intuition": "The positive subseries diverges to $+\\infty$ and the negative subseries diverges to $-\\infty$; by stacking positive terms until $\\sigma$ is exceeded and then adding negative terms, one steers the partial sum toward any target $\\sigma$."
+      }
+    },
+    "ana_thm_4_21": {
+      "text": {
+        "title": "Splitting of Summable Series",
+        "shortDesc": "If $(a_i)_{i\\in I}$ is summable (or equivalently $\\sum_n \\sum_{i\\in I_n}|a_i| < \\infty$), any disjoint partition $I = \\bigsqcup_{n=0}^\\infty I_n$ allows iterated summation (Prop. 4.21).",
+        "intuition": "If $(a_i)_{i\\in I}$ is summable, one may partition the countable index set $I$ arbitrarily into disjoint blocks $I_n$, sum within each block first, and then sum over all blocks with absolute convergence."
+      }
+    },
+    "ana_thm_4_22": {
+      "text": {
+        "title": "Cauchy Product of Two Series",
+        "shortDesc": "For absolutely convergent series, $a_n b_m$ is summable over $\\mathbb{N}\\times\\mathbb{N}$ and equals the diagonal sum (Theorem 4.22).",
+        "intuition": "One orders the product grid $\\mathbb{N}\\times\\mathbb{N}$ first row by row (product of the series) and then along the diagonals $n+m=k$ (Cauchy product) — both agree under absolute convergence."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_4_2": {
+      "reactionExplanation": "By Def. 4.1, $s_n \\to s$ and $s_{n+1} \\to s$ converge; the difference rule for limits (Prop. 3.6) yields $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$."
+    },
+    "ana_rec_4_3": {
+      "reactionExplanation": "The partial sums (Def. 4.1) satisfy vector space linearity (Def. 2.32), which carries over to the limit of the series via the arithmetic rules for limits."
+    },
+    "ana_rec_4_4": {
+      "reactionExplanation": "For $a_n \\ge 0$, the sequence of partial sums $s_n$ (Def. 4.1) is monotonically increasing; monotone convergence (Prop. 3.11) gives precisely the equivalence with boundedness."
+    },
+    "ana_rec_4_5": {
+      "reactionExplanation": "Applies the Cauchy criterion for sequences (Theorem 3.23) directly to the sequence of partial sums $s_n$ (Def. 4.1), since $s_m - s_n = \\sum_{j=n+1}^m a_j$."
+    },
+    "ana_rec_4_7": {
+      "reactionExplanation": "By Theorem 4.5, absolute convergence (Def. 4.6) yields small blocks $\\sum_{j=n+1}^m |a_j| < \\varepsilon$; by the triangle inequality, $\\sum a_n$ also satisfies the Cauchy criterion."
+    },
+    "ana_rec_majorant": {
+      "reactionExplanation": "If $|a_j| \\le c_j$ for all $j \\ge n_0$, then $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ remains bounded above; by Theorem 4.4, $\\sum_{j=n_0}^\\infty |a_j|$ converges, and since finitely many initial terms do not affect convergence, $\\sum a_n$ is absolutely convergent (Def. 4.6)."
+    },
+    "ana_rec_4_10": {
+      "reactionExplanation": "The characterization of $\\limsup$ (Theorem 3.15) yields $b_n < r a_n$ for all sufficiently large $n$, whereupon the comparison test (Prop. 4.8) applies to $c_n = r a_n$ (part ii analogously via a minorant)."
+    },
+    "ana_rec_4_11": {
+      "reactionExplanation": "From $\\limsup |a_n|^{1/n} < 1$, it follows that $|a_n| \\le q^n$ ($0 < q < 1$) for all sufficiently large $n$; the comparison test (Prop. 4.8) against $\\sum q^n$ ensures absolute convergence."
+    },
+    "ana_rec_4_12": {
+      "reactionExplanation": "From $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$), it follows by induction (Prop. 2.3) that $|a_n| \\le q^{n-n_0}|a_{n_0}|$, so that the comparison test (Prop. 4.8) applies with $\\sum q^n$."
+    },
+    "ana_rec_4_13": {
+      "reactionExplanation": "The partial sum (Def. 4.1) of $b_j - b_{j-1}$ telescopes to $s_n = b_n - b_0$, whose convergence and linearity (Prop. 4.3) depend directly on $(b_n)$."
+    },
+    "ana_rec_4_14": {
+      "reactionExplanation": "Because $a_n > 0$ (so Theorem 4.4 applies), boundedness of the subsequence $s_{2^k-1}$ suffices (subsequence idea), whose dyadic blocks are enclosed by $2^\\ell a_{2^\\ell}$."
+    },
+    "ana_rec_4_15": {
+      "reactionExplanation": "Monotone decrease (Def. 3.10) bounds every finite tail $|\\sum_{j=n+1}^m (-1)^j a_j|$ by $a_{n+1} \\to 0$, which satisfies the Cauchy condition for series (Theorem 4.5)."
+    },
+    "ana_rec_4_16": {
+      "reactionExplanation": "The majorant $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ ensures absolute convergence via linearity (Prop. 4.3) and the comparison test (Prop. 4.8), and yields the inequality for the optimal $\\alpha$."
+    },
+    "ana_rec_4_17": {
+      "reactionExplanation": "Splitting $\\sum a_j$ via Lemma 4.18 onto $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ and $X_n^c$, the generalized triangle inequality (Prop. 4.7) bounds the remainder on $X_n^c$ below $\\varepsilon$."
+    },
+    "ana_rec_4_18": {
+      "reactionExplanation": "If $\\sum a_n$ is absolutely convergent (Def. 4.6), then since $|a_n^X| \\le |a_n|$, the absolute convergence of every subseries follows from the comparison test (Prop. 4.8); on disjoint sets, $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$ holds."
+    },
+    "ana_rec_4_19": {
+      "reactionExplanation": "If absolute convergence fails (Def. 4.6), both the positive and negative parts diverge, while $a_n \\to 0$ (Prop. 4.2) drives the overshoot errors around the target $\\sigma$ to $0$."
+    },
+    "ana_rec_4_21": {
+      "reactionExplanation": "Partial sums of the absolute values over finite unions $I_0 \\cup \\dots \\cup I_m$ remain bounded by Theorem 4.4, which yields summability (Def. 4.20) in both directions and the equality of the sums."
+    },
+    "ana_rec_4_22": {
+      "reactionExplanation": "Since $\\mathbb{N}\\times\\mathbb{N}$ is countable (Theorem 2.23), the decomposition (Prop. 4.21) over rows $I_n$ yields the product of series, and over diagonals $I_k = \\{n+m=k\\}$ yields the Cauchy product."
+    }
+  },
+  "nearMisses": {
+    "ana_def_seq+ana_def_series": {
+      "explanation": "Having $a_n \\to 0$ is necessary but NOT sufficient for series convergence! In the harmonic series, $s_{2n}-s_n \\ge \\frac{1}{2}$, so partial sums fail the Cauchy criterion."
+    },
+    "ana_cat_contra+ana_def_series": {
+      "explanation": "Series convergence does NOT imply absolute convergence! The alternating harmonic series converges only conditionally—by Riemann’s rearrangement theorem (Prop. 4.19), permuting terms can hit any $\\sigma \\in \\mathbb{R}$."
+    }
+  }
+}

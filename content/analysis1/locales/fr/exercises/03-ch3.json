@@ -1,0 +1,282 @@
+{
+  "exercises": {
+    "ana_ex_3_1": {
+      "title": "Suite bornée vs. suite convergente",
+      "prompt": "Si une suite réelle $(a_n)$ est bornée et possède un unique point d’accumulation $a \\in \\mathbb{R}$, alors $(a_n)$ converge vers $a$.",
+      "hints": [
+        "Appliquez Bolzano-Weierstrass à une sous-suite hors de $(a - \\varepsilon; a + \\varepsilon)$ (ou utilisez $\\liminf a_n = \\limsup a_n$)."
+      ],
+      "solution": "**Vrai.** Comme $(a_n)$ est bornée, $\\liminf a_n$ et $\\limsup a_n$ sont le plus petit et le plus grand point d’accumulation. L’unicité donne $\\liminf a_n = \\limsup a_n = a$, donc $a_n \\to a$."
+    },
+    "ana_ex_3_2": {
+      "title": "Calcul de $\\limsup$ et $\\liminf$",
+      "prompt": "Soit $a_n = (-1)^n \\left(2 - \\frac{3}{n+1}\\right)$ pour $n \\in \\mathbb{N}$. Que valent $\\liminf_{n\\to\\infty} a_n$ et $\\limsup_{n\\to\\infty} a_n$ ?",
+      "options": {
+        "a": {
+          "text": "$\\liminf = -2$, $\\limsup = 2$"
+        },
+        "b": {
+          "text": "$\\liminf = -1$, $\\limsup = 2$"
+        },
+        "c": {
+          "text": "$\\liminf = -2$, $\\limsup = 1$"
+        },
+        "d": {
+          "text": "La suite converge vers $0$."
+        }
+      },
+      "hints": [
+        "Étudiez séparément les sous-suites paire ($n = 2k$) et impaire ($n = 2k + 1$)."
+      ],
+      "solution": "Pour $n$ pair $a_{2k} \\to 2$ et pour $n$ impair $a_{2k+1} \\to -2$. L’ensemble des valeurs d’adhérence est donc $\\{-2, 2\\}$, d’où $\\liminf a_n = -2$ et $\\limsup a_n = 2$."
+    },
+    "ana_ex_3_3": {
+      "title": "Différences consécutives vs. suite de Cauchy",
+      "prompt": "Si une suite $(a_n)$ vérifie $\\lim_{n\\to\\infty} |a_{n+1} - a_n| = 0$, alors $(a_n)$ est de Cauchy et donc convergente.",
+      "hints": [
+        "Testez $a_n = \\sqrt{n}$ ou les sommes partielles harmoniques."
+      ],
+      "solution": "**Faux.** Pour $a_n = \\sqrt{n}$, $|a_{n+1} - a_n| \\to 0$, mais $a_n \\to +\\infty$. La condition de Cauchy porte sur **tous** les couples $n, m > n_0$."
+    },
+    "ana_ex_3_4": {
+      "title": "Suite récurrente par convergence monotone",
+      "prompt": "Soient $a_0 = 1$ et $a_{n+1} = \\sqrt{2 + a_n}$ pour tout $n \\in \\mathbb{N}$. Montrer que $(a_n)$ converge et déterminer sa limite.",
+      "hints": [
+        "Montrez par récurrence d’abord $0 < a_n < 2$, puis $a_{n+1} > a_n$.",
+        "Une fois la limite $a$ assurée, $a = \\sqrt{2 + a}$ donne $a^2 - a - 2 = 0$."
+      ],
+      "solution": "1. **Majoration :** Par récurrence, $0 < a_n < 2$.\n2. **Croissance :** $a_{n+1}^2 - a_n^2 = (2 - a_n)(1 + a_n) > 0$, donc $a_{n+1} > a_n$.\n3. **Limite :** Par convergence monotone, $a = \\lim a_n \\in [1; 2]$ existe et vérifie $a^2 - a - 2 = 0$, d’où $a = 2$. $\\square$"
+    },
+    "ana_ex_3_5": {
+      "title": "Toute suite convergente est bornée",
+      "prompt": "Toute suite réelle convergente $(a_n)_{n\\in\\mathbb{N}}$ est bornée.",
+      "hints": [
+        "Choisissez $\\varepsilon = 1$ dans la définition de la convergence : au-delà d’un rang $n_0 \\in \\mathbb{N}$, tous les termes sont dans $(a - 1; a + 1)$, et il n’y a qu’un nombre fini de termes avant $n_0$."
+      ],
+      "solution": "**Vrai** (Prop. 3.4). Soit $a = \\lim_{n\\to\\infty} a_n$. Pour $\\varepsilon = 1$, il existe $n_0 \\in \\mathbb{N}$ tel que $|a_n - a| < 1$ pour tout $n \\ge n_0$, donc $|a_n| \\le |a| + 1$. En posant $B := \\max\\{|a_0|, \\dots, |a_{n_0 - 1}|, |a| + 1\\}$, on obtient $|a_n| \\le B$ pour tout $n \\in \\mathbb{N}$."
+    },
+    "ana_ex_3_6": {
+      "title": "Théorème des gendarmes pour $\\frac{\\sin n}{n+1}$",
+      "prompt": "Quelle est la limite de la suite $c_n = \\frac{\\sin n}{n + 1}$ pour $n \\in \\mathbb{N}$ ?",
+      "options": {
+        "a": {
+          "text": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$"
+        },
+        "b": {
+          "text": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 1$"
+        },
+        "c": {
+          "text": "La suite diverge car $\\sin n$ oscille."
+        },
+        "d": {
+          "text": "$\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = \\frac{1}{\\pi}$"
+        }
+      },
+      "hints": [
+        "Utilisez $-1 \\le \\sin n \\le 1$ pour encadrer $c_n$ entre $-\\frac{1}{n+1}$ et $\\frac{1}{n+1}$."
+      ],
+      "solution": "Pour tout $n \\in \\mathbb{N}$, on a $-1 \\le \\sin n \\le 1$, d’où $$-\\frac{1}{n + 1} \\le \\frac{\\sin n}{n + 1} \\le \\frac{1}{n + 1}.$$ Comme $-\\frac{1}{n+1} \\to 0$ et $\\frac{1}{n+1} \\to 0$, le théorème des gendarmes (Prop. 3.8) conclut que $\\lim_{n\\to\\infty} \\frac{\\sin n}{n + 1} = 0$."
+    },
+    "ana_ex_3_7": {
+      "title": "Suite géométrique tendant vers zéro",
+      "prompt": "Soit $q \\in \\mathbb{R}$ tel que $|q| < 1$. Montrer que $\\lim_{n\\to\\infty} q^n = 0$.",
+      "hints": [
+        "Pour $q = 0$, c’est trivial. Pour $0 < |q| < 1$, écrivez $\\frac{1}{|q|} = 1 + r$ avec $r > 0$ et appliquez l’inégalité de Bernoulli $(1 + r)^n \\ge 1 + nr$."
+      ],
+      "solution": "1. **Cas $q = 0$ :** Pour tout $n \\ge 1$, $q^n = 0$, donc $q^n \\to 0$.\n2. **Cas $0 < |q| < 1$ :** Posons $r := \\frac{1}{|q|} - 1 > 0$, d’où $|q| = \\frac{1}{1 + r}$. Par l’inégalité de Bernoulli, $(1 + r)^n \\ge 1 + nr$, donc $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr} \\to 0.$$ Par le théorème des gendarmes (Prop. 3.8), $|q^n| \\to 0$, d’où $\\lim_{n\\to\\infty} q^n = 0$. $\\square$"
+    },
+    "ana_ex_3_8": {
+      "title": "Règle du produit et unicité de la limite",
+      "prompt": "Soient $(a_n)_{n\\in\\mathbb{N}}$ et $(b_n)_{n\\in\\mathbb{N}}$ deux suites réelles telles que $\\lim_{n\\to\\infty} a_n = a$ et $\\lim_{n\\to\\infty} b_n = b$. Montrer :\n1. $\\lim_{n\\to\\infty} (a_n b_n) = a b$.\n2. La limite est unique dans $\\mathbb{R}$ : si l’on a aussi $\\lim_{n\\to\\infty} a_n = a'$, alors $a = a'$.",
+      "hints": [
+        "Pour le produit, écrivez $a_n b_n - ab = a_n(b_n - b) + (a_n - a)b$ et utilisez le fait que la suite convergente $(a_n)$ est bornée (Prop. 3.4).",
+        "Pour l’unicité, majorez $|a - a'| \\le |a - a_n| + |a_n - a'|$ pour tout $\\varepsilon > 0$ (ou raisonnez par l’absurde avec $\\varepsilon = |a - a'|/2$)."
+      ],
+      "solution": "1. **Règle du produit (Prop. 3.6) :** Comme $(a_n)$ converge, elle est bornée (Prop. 3.4) : il existe $M > 0$ tel que $|a_n| \\le M$ pour tout $n \\in \\mathbb{N}$. Pour $\\varepsilon > 0$, posons $C := \\max\\{M, |b|\\} > 0$ et choisissons $n_1, n_2 \\in \\mathbb{N}$ tels que $|a_n - a| < \\frac{\\varepsilon}{2C}$ ($n > n_1$) et $|b_n - b| < \\frac{\\varepsilon}{2C}$ ($n > n_2$). Alors pour tout $n > \\max\\{n_1, n_2\\}$, $$|a_n b_n - ab| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon,$$ donc $a_n b_n \\to ab$.\n2. **Unicité (Prop. 3.2) :** Supposons $a \\ne a'$ et posons $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Pour un rang $n > \\max\\{n_1, n_2\\}$ assez grand, $$|a - a'| \\le |a - a_n| + |a_n - a'| < \\varepsilon + \\varepsilon = |a - a'|,$$ contradiction. Donc $a = a'$. $\\square$"
+    },
+    "ana_ex_3_9": {
+      "title": "Convergence d’une suite contractante",
+      "prompt": "Soit $(a_n)_{n\\in\\mathbb{N}}$ une suite réelle telle qu’il existe $q \\in [0; 1)$ et $C \\ge 0$ vérifiant $$|a_{n+1} - a_n| \\le q^n C \\qquad \\text{pour tout } n \\in \\mathbb{N}.$$ Montrer que $(a_n)$ est une suite de Cauchy et converge donc dans $\\mathbb{R}$.",
+      "hints": [
+        "Pour $m > n$, écrivez $a_m - a_n = \\sum_{j=n}^{m-1} (a_{j+1} - a_j)$ et appliquez l’inégalité triangulaire.",
+        "Calculez la somme géométrique finie $\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q}$, puis utilisez $q^n \\to 0$ (Lemme 3.9) et le critère de Cauchy (Thm. 3.23)."
+      ],
+      "solution": "1. **Majoration télescopique :** Pour $m \\ge n \\ge 0$, l’inégalité triangulaire donne $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le C \\sum_{j=n}^{m-1} q^j = C q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{C}{1 - q} q^n.$$ \n2. **Suite de Cauchy :** Soit $\\varepsilon > 0$. Comme $0 \\le q < 1$, on a $q^n \\to 0$ (Lemme 3.9), donc $\\frac{C}{1 - q} q^n < \\varepsilon$ pour tout $n > n_0$. Pour tous $m, n > n_0$ (en supposant $m \\ge n$), on obtient $|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon$ : $(a_n)$ est de Cauchy (Déf. 3.22).\n3. **Convergence dans $\\mathbb{R}$ :** Par le critère de Cauchy (Thm. 3.23, complétude de $\\mathbb{R}$), il existe $L \\in \\mathbb{R}$ tel que $\\lim_{n\\to\\infty} a_n = L$. $\\square$"
+    },
+    "ana_gp_3_1": {
+      "title": "Preuve guidée : Limite d'une somme $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$",
+      "prompt": "Soient $(a_n)$ et $(b_n)$ convergeant vers $a$ et $b$ dans $\\mathbb{R}$. Démontrez $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ par la définition en $\\varepsilon$-$N$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez les deux outils nécessaires à cette preuve directe en $\\varepsilon$-$N$.",
+          "canonicalProofLine": "Utilisons la définition en $\\varepsilon$-$N$ et l'inégalité triangulaire."
+        },
+        "s2": {
+          "prompt": "Adaptez $\\varepsilon'$ et l'indice commun $N$ pour obtenir $< \\varepsilon$.",
+          "template": "Soit $\\varepsilon > 0$. Choisissons $N_1, N_2 \\in \\mathbb{N}$ pour la tolérance $\\varepsilon' =$ {{b1}} et posons $N =$ {{b2}}.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Les deux erreurs s'additionnent : chaque terme a besoin de $\\varepsilon/2$."
+            },
+            "b2": {
+              "wrongFeedback": "Pour que les *deux* majorations valent simultanément, il faut le maximum !"
+            }
+          },
+          "tokens": {
+            "t_half": {
+              "label": "$\\varepsilon/2$"
+            },
+            "t_eps": {
+              "label": "$\\varepsilon$"
+            },
+            "t_max": {
+              "label": "$\\max(N_1, N_2)$"
+            },
+            "t_min": {
+              "label": "$\\min(N_1, N_2)$"
+            }
+          },
+          "canonicalProofLine": "Pour $\\varepsilon > 0$, prenons $N_1, N_2$ associés à $\\varepsilon/2$ et posons $N = \\max(N_1, N_2)$."
+        },
+        "s3": {
+          "prompt": "Pour $n \\ge N$, écrivez la chaîne d'inégalités de $|(a_n + b_n) - (a + b)|$ jusqu'à $< \\varepsilon$.",
+          "checklist": [
+            "Vous regroupez en $|(a_n - a) + (b_n - b)|$.",
+            "Vous appliquez l'inégalité triangulaire et concluez $< \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$."
+          ],
+          "canonicalProofLine": "Pour $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$."
+        }
+      },
+      "hints": [
+        "Utilisez $\\varepsilon/2$ pour les deux suites et $N = \\max(N_1, N_2)$."
+      ],
+      "solution": "Avec $\\varepsilon/2$ et $N = \\max(N_1, N_2)$, l'inégalité triangulaire donne $|(a_n+b_n)-(a+b)| < \\varepsilon$."
+    },
+    "ana_gp_3_2": {
+      "title": "Preuve guidée : Suite contractante $|a_{n+1} - a_n| \\le C q^n$ converge",
+      "prompt": "Soit $(a_n)$ réelle telle que $|a_{n+1} - a_n| \\le C q^n$ ($C > 0$, $0 \\le q < 1$). Démontrez qu'elle converge.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Quel théorème permet de prouver la convergence sans connaître la limite ?",
+          "canonicalProofLine": "Montrons que $(a_n)$ est de Cauchy puis appliquons le critère de Cauchy dans $\\mathbb{R}$."
+        },
+        "s2": {
+          "prompt": "Majorez $|a_m - a_n|$ pour $m > n$ par télescopage et série géométrique par une borne indépendante de $m$ tendant vers $0$ quand $n \\to \\infty$.",
+          "template": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Pour le critère de Cauchy, il faut une borne indépendante de $m$ qui tende vers $0$ quand $n \\to \\infty$ : $\\sum_{k=n}^{m-1} q^k < \\sum_{k=n}^{\\infty} q^k = \\frac{q^n}{1-q}$."
+            }
+          },
+          "tokens": {
+            "t_geom": {
+              "label": "$\\frac{C q^n}{1 - q}$"
+            },
+            "t_bad1": {
+              "label": "$C (m - n) q^n$"
+            },
+            "t_bad2": {
+              "label": "$\\frac{C}{1 - q}$"
+            }
+          },
+          "canonicalProofLine": "Pour $m > n$, le télescopage donne $|a_m - a_n| \\le \\frac{C q^n}{1-q}$."
+        },
+        "s3": {
+          "prompt": "Expliquez comment choisir $N \\in \\mathbb{N}$ pour $\\varepsilon > 0$ afin que $|a_m - a_n| < \\varepsilon$ pour tous $m, n \\ge N$.",
+          "checklist": [
+            "Vous utilisez $q^n \\to 0$ pour $0 \\le q < 1$.",
+            "Vous choisissez $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$ et utilisez $q^n \\le q^N$."
+          ],
+          "canonicalProofLine": "Comme $q^n \\to 0$, choisissons $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$. Alors $|a_m - a_n| < \\varepsilon$ pour $m > n \\ge N$."
+        },
+        "s4": {
+          "prompt": "Quel résultat transforme la propriété de Cauchy en convergence ?",
+          "options": {
+            "o1": {
+              "text": "Par le critère de Cauchy (complétude de $\\mathbb{R}$), $(a_n)$ converge."
+            },
+            "o2": {
+              "text": "Par convergence monotone, $(a_n)$ est croissante et majorée.",
+              "feedback": "$(a_n)$ n'est pas forcément monotone !"
+            }
+          },
+          "canonicalProofLine": "Ainsi $(a_n)$ est de Cauchy, donc converge dans $\\mathbb{R}$."
+        }
+      },
+      "hints": [
+        "Télescopez $a_m - a_n = \\sum_{k=n}^{m-1} (a_{k+1} - a_k)$."
+      ],
+      "solution": "Le télescopage donne $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, donc $(a_n)$ est de Cauchy et converge."
+    },
+    "ana_gp_3_3": {
+      "title": "Preuve guidée : produit d'une suite convergeant vers 0 et d'une suite bornée",
+      "prompt": "Soit $(a_n)$ une suite convergeant vers 0 ($a_n \\to 0$) et $(b_n)$ une suite bornée. Montrez directement à l'aide de la définition en $\\varepsilon$-$N$ que $a_n b_n \\to 0$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Choisissez les deux définitions que vous développez dans cette preuve.",
+          "canonicalProofLine": "Nous développons le caractère borné de $(b_n)$ et la convergence en $\\varepsilon$-$N$ de $a_n \\to 0$."
+        },
+        "s2": {
+          "prompt": "Adaptez la tolérance cible pour $|a_n|$ à la borne $M > 0$ (avec $|b_n| \\le M$ pour tout $n$).",
+          "template": "Comme $(b_n)$ est bornée, il existe $M > 0$ tel que $|b_n| \\le M$. Pour $\\varepsilon > 0$, choisissez $N$ tel que pour tout $n \\ge N$, on ait : $|a_n| <$ {{b1}}. Il s'ensuit que $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
+          "tokens": {
+            "t1": {
+              "label": "$\\varepsilon / M$"
+            },
+            "t2": {
+              "label": "$\\varepsilon$"
+            },
+            "t3": {
+              "label": "$\\varepsilon \\cdot M$"
+            },
+            "t4": {
+              "label": "$1 / M$"
+            }
+          },
+          "canonicalProofLine": "Avec $|b_n| \\le M$ ($M > 0$), il existe $N$ tel que $|a_n| < \\varepsilon / M$ pour $n \\ge N$, d'où $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
+        },
+        "s3": {
+          "prompt": "Pourquoi doit-on choisir $M > 0$ (et pas seulement $M \\ge 0$) ?",
+          "options": {
+            "o1": {
+              "text": "Afin de ne pas diviser par $0$ au dénominateur de $\\varepsilon / M$ (si $b_n \\equiv 0$, choisissez par exemple $M = 1$)."
+            },
+            "o2": {
+              "text": "Parce que toute suite bornée n'a que des termes positifs."
+            },
+            "o3": {
+              "text": "Parce que sinon $a_n$ pourrait diverger."
+            }
+          },
+          "canonicalProofLine": "Comme $M > 0$ est garanti, $\\varepsilon / M > 0$ est bien défini ; ainsi, $a_n b_n \\to 0$."
+        }
+      },
+      "hints": [
+        "Si $|b_n| \\le M$, à quel point $|a_n|$ doit-il être petit pour que $|a_n| \\cdot M < \\varepsilon$ soit vérifié ?"
+      ],
+      "solution": "Choisissez $M > 0$ tel que $|b_n| \\le M$ pour tout $n$. Pour $\\varepsilon > 0$, il existe $N$ tel que $|a_n| < \\varepsilon/M$ pour tout $n \\ge N$. On a alors $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ pour tout $n \\ge N$."
+    },
+    "ana_ex_3_triage": {
+      "title": "Triage d'examen : quel théorème démontre le plus rapidement que $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n} = 0$ ?",
+      "prompt": "Vous avez 30 secondes à l'examen pour $\\lim_{n\\to\\infty} \\frac{\\sin(n^2)}{n}$. Quel outil s'applique directement ?",
+      "options": {
+        "a": {
+          "text": "Théorème des gendarmes / suite convergeant vers 0 multipliée par une suite bornée, car $|\\sin(n^2)| \\le 1$ et $1/n \\to 0$."
+        },
+        "b": {
+          "text": "Convergence monotone, car $\\sin(n^2)/n$ est décroissante."
+        },
+        "c": {
+          "text": "Bolzano-Weierstrass, car toute suite bornée converge vers $0$."
+        },
+        "d": {
+          "text": "Critère de d'Alembert pour les séries."
+        }
+      },
+      "hints": [
+        "La suite $\\sin(n^2)$ est-elle monotone ? Non — mais elle est bornée par $\\pm 1$ !"
+      ],
+      "solution": "Comme $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$, la limite $0$ découle en une ligne du théorème des gendarmes (ou suite convergeant vers 0 $\\times$ suite bornée)."
+    }
+  }
+}

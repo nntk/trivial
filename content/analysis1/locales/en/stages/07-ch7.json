@@ -1,0 +1,363 @@
+{
+  "shortTitle": "Ch. 7 · Differentiation",
+  "label": "Ch. 7: Differentiation",
+  "cards": {
+    "ana_def_diff": {
+      "text": {
+        "title": "Differentiability",
+        "shortDesc": "Existence of the difference quotient limit on $(a; b)$ (Def. 7.1).",
+        "intuition": "Zooming infinitely close to $x_0$, the curve flattens into a straight tangent line of slope $f'(x_0)$—capturing the best local linear approximation."
+      },
+      "operational": {
+        "proofOpener": "\"Form the difference quotient $\\frac{f(x_0 + h) - f(x_0)}{h}$ for $h \\neq 0$ and prove that its two-sided limit as $h \\to 0$ exists and is finite.\"",
+        "negationNote": "Typical disproofs: left and right difference-quotient limits disagree (corner), or the quotient blows up / oscillates.",
+        "boundaryExample": "$f(x) = x^2 \\sin(1/x)$ ($f(0) = 0$) is differentiable at $0$ ($f'(0) = 0$) even though $f'$ is discontinuous at $0$!",
+        "boundaryNonExample": "$f(x) = |x|$ at $0$: the difference quotient equals $+1$ for $h > 0$ and $-1$ for $h < 0$, so the limit does not exist."
+      }
+    },
+    "ana_thm_7_2": {
+      "text": {
+        "title": "Differentiability Implies Continuity",
+        "shortDesc": "Every function differentiable at $x_0$ is continuous at $x_0$ (Prop. 7.2).",
+        "intuition": "For the difference quotient $\\frac{f(x)-f(x_0)}{x-x_0}$ to remain finite, the numerator must shrink to $0$ at least as fast as $x - x_0$ — a jump is ruled out."
+      }
+    },
+    "ana_thm_7_3": {
+      "text": {
+        "title": "Differentiation Rules",
+        "shortDesc": "Sum, product, and quotient rules for differentiable functions (Theorem 7.3).",
+        "intuition": "Differentiation respects the algebraic structure: sums are differentiated term by term, and for products the changes of both factors add up like the edges of a growing rectangle."
+      }
+    },
+    "ana_thm_7_4": {
+      "text": {
+        "title": "Carathéodory Characterization",
+        "shortDesc": "Local factorization $f(x) = f(x_0) + k(x)(x - x_0)$ with continuous $k$ (Prop. 7.4).",
+        "intuition": "Instead of dividing by $x - x_0$, one encapsulates the slope in a continuous function $k(x)$ with $k(x_0) = f'(x_0)$ — this eliminates awkward division-by-zero cases in compositions."
+      }
+    },
+    "ana_thm_7_5": {
+      "text": {
+        "title": "Chain Rule",
+        "shortDesc": "Derivative of a composition as the product of the outer and inner derivatives (Prop. 7.5).",
+        "intuition": "If $f$ locally scales small changes by a factor of $f'(x_0)$ and $g$ then scales them by $g'(f(x_0))$, the local scaling factors multiply under composition."
+      }
+    },
+    "ana_thm_7_6": {
+      "text": {
+        "title": "Derivative of the Inverse Function",
+        "shortDesc": "Differentiability of $f^{-1}$ with the reciprocal of the derivative at $x_0$ (Prop. 7.6).",
+        "intuition": "Reflecting the graph across the diagonal $y = x$ swaps $\\Delta x$ and $\\Delta y$ — the tangent slope becomes precisely its reciprocal, as long as the tangent is not horizontal."
+      }
+    },
+    "ana_thm_7_7": {
+      "text": {
+        "title": "Fermat's Theorem",
+        "shortDesc": "If $f'(x_0) \\ne 0$, then $x_0$ is not an interior local extremum (Prop. 7.7).",
+        "intuition": "With a positive slope, the function rises to the right and falls to the left; at an interior peak or valley, the tangent must therefore be horizontal."
+      }
+    },
+    "ana_thm_rolle": {
+      "text": {
+        "title": "Rolle’s Theorem",
+        "shortDesc": "Equal endpoint heights force a horizontal tangent inside $(a; b)$ (Thm. 7.8).",
+        "intuition": "If a smooth hike starts and ends at the same elevation, it must hit an interior peak or valley (Extreme Value Theorem), where Fermat’s lemma forces $f'(\\xi) = 0$."
+      }
+    },
+    "ana_thm_mvt": {
+      "text": {
+        "title": "Mean Value Theorem",
+        "shortDesc": "Average secant slope equals instantaneous slope at some $\\xi \\in (a; b)$ (Thm. 7.9).",
+        "intuition": "Tilted Rolle’s theorem: subtracting the secant line produces a helper $h(x)$ vanishing at both endpoints. This single link turns local derivative signs into global monotonicity and bounds."
+      }
+    },
+    "ana_thm_7_10": {
+      "text": {
+        "title": "Mean Value Inequality in $\\mathbb{R}^m$",
+        "shortDesc": "Norm estimate for vector-valued functions $f : [a; b] \\to \\mathbb{R}^m$ (Prop. 7.10).",
+        "intuition": "For curves in $\\mathbb{R}^m$, there is in general no exact intermediate point $\\xi$, yet the maximum speed always bounds the total distance between start and finish."
+      }
+    },
+    "ana_thm_7_11": {
+      "text": {
+        "title": "Constancy Criterion",
+        "shortDesc": "If $f'$ vanishes everywhere on $(a; b)$, then $f$ is constant on $[a; b]$ (Cor. 7.11).",
+        "intuition": "Having speed $0$ at every moment gets you nowhere — crucially, the domain must form a connected interval."
+      }
+    },
+    "ana_thm_7_12": {
+      "text": {
+        "title": "Monotonicity Criterion",
+        "shortDesc": "Characterization of monotonicity via the sign of $f'$ (Prop. 7.12).",
+        "intuition": "Thanks to the mean value theorem, the local condition $f' \\ge 0$ translates seamlessly into the global behavior $f(x_1) \\le f(x_2)$ for all $x_1 < x_2$."
+      }
+    },
+    "ana_thm_7_13": {
+      "text": {
+        "title": "Strict Monotonicity",
+        "shortDesc": "Strict monotonicity if $f' \\ge 0$ is not identically $0$ on any subinterval (Prop. 7.13).",
+        "intuition": "Isolated saddle points such as $x^3$ at $0$ do not spoil strict growth — only an entire flat plateau would destroy strict monotonicity."
+      }
+    },
+    "ana_thm_7_14": {
+      "text": {
+        "title": "Bernoulli–L'Hôpital's Theorem",
+        "shortDesc": "Evaluation of indeterminate forms $0/0$ and $\\infty/\\infty$ via derivatives (Theorem 7.14).",
+        "intuition": "When numerator and denominator both tend to $0$ or $\\infty$, the ratio of their local rates of change $f'/g'$ determines the limit of the quotient."
+      }
+    },
+    "ana_thm_7_15": {
+      "text": {
+        "title": "Algebraic Closure of $C^m$",
+        "shortDesc": "The space $C^m((a; b))$ is closed under sums and products (Prop. 7.15).",
+        "intuition": "The sum rule and Leibniz's product rule express higher derivatives in terms of products of lower-order derivatives, preserving $m$-fold continuous differentiability."
+      }
+    },
+    "ana_thm_7_16": {
+      "text": {
+        "title": "Composition of $C^m$ Functions",
+        "shortDesc": "The composition of two $C^m$ functions again belongs to $C^m$ (Prop. 7.16).",
+        "intuition": "Each further differentiation applies the chain and product rules to functions whose smoothness is already ensured by induction."
+      }
+    },
+    "ana_thm_7_17": {
+      "text": {
+        "title": "Smoothness of the Inverse Function",
+        "shortDesc": "The inverse of a $C^m$ function with $f' \\ne 0$ is in $C^m$ (Prop. 7.17).",
+        "intuition": "Since $(f^{-1})' = 1/(f' \\circ f^{-1})$, each additional order of differentiability of $f$ is automatically inherited by $f^{-1}$ as long as $f'$ vanishes nowhere."
+      }
+    },
+    "ana_def_7_18": {
+      "text": {
+        "title": "Convex and Concave Functions",
+        "shortDesc": "Definition of (strictly) convex and concave functions via chords (Def. 7.18).",
+        "intuition": "Between any two points $x$ and $y$, the graph of a convex function always lies on or below the straight connecting chord — like a bowl opening upwards."
+      }
+    },
+    "ana_thm_7_19": {
+      "text": {
+        "title": "Monotonicity of Secant Slopes",
+        "shortDesc": "For convex functions, the secant slope $m(x, y)$ is monotonically increasing (Lemma 7.19).",
+        "intuition": "Moving from left to right along a convex curve, the connecting chords tilt steadily steeper — the geometric heart of convexity."
+      }
+    },
+    "ana_thm_7_20": {
+      "text": {
+        "title": "One-Sided Derivatives & Continuity",
+        "shortDesc": "Convex functions on $(a; b)$ have one-sided derivatives and are continuous (Prop. 7.20).",
+        "intuition": "A convex function can have corners like $|x|$, but it can never jump or oscillate wildly: the monotone secant slopes stabilize from both the left and the right."
+      }
+    },
+    "ana_thm_7_21": {
+      "text": {
+        "title": "Convexity Criterion",
+        "shortDesc": "Characterization of convexity via an increasing first derivative or a nonnegative second derivative (Prop. 7.21).",
+        "intuition": "In the limit, the secant slopes become the tangent slope $f'$; when this increases monotonically ($f'' \\ge 0$), the graph bends upward everywhere."
+      }
+    },
+    "ana_def_7_22": {
+      "text": {
+        "title": "Supporting Function",
+        "shortDesc": "Affine line through $(x_0, f(x_0))$ that lies globally below $f$ (Def. 7.22).",
+        "intuition": "A supporting function generalizes the tangent line to points with corners: it touches the graph from below at $x_0$ and never crosses it."
+      }
+    },
+    "ana_thm_7_23": {
+      "text": {
+        "title": "Existence of Supporting Functions",
+        "shortDesc": "Every convex function admits a supporting function at every interior point (Prop. 7.23).",
+        "intuition": "Any slope between the left and right derivatives defines a supporting line beneath the graph — at smooth points, this is precisely the unique tangent line."
+      }
+    },
+    "ana_thm_7_24": {
+      "text": {
+        "title": "Jensen's Inequality",
+        "shortDesc": "The function value at the barycenter lies below the weighted average (Prop. 7.24).",
+        "intuition": "The chord inequality generalizes from two to arbitrarily many points: applying a supporting function at the barycenter immediately yields the AM-GM inequality as well."
+      }
+    },
+    "ana_thm_taylor": {
+      "text": {
+        "title": "Taylor’s Theorem (Lagrange Remainder)",
+        "shortDesc": "Degree $m-1$ polynomial approximation with exact remainder term (Thm. 7.25).",
+        "intuition": "The higher-order Mean Value Theorem: matching the value and first $m-1$ derivatives at $a$ leaves an error governed precisely by the $m$-th derivative at an intermediate point $\\xi$."
+      }
+    },
+    "ana_thm_7_26": {
+      "text": {
+        "title": "Taylor Remainder Estimate",
+        "shortDesc": "Quantitative error bound for the Taylor polynomial via $M$ (Cor. 7.26).",
+        "intuition": "The exact intermediate point $\\xi$ is rarely known, yet a uniform bound $M$ on $|f^{(m)}|$ immediately provides a computable guarantee for the approximation accuracy."
+      }
+    },
+    "ana_thm_7_27": {
+      "text": {
+        "title": "Peano Remainder",
+        "shortDesc": "The approximation error of $p_m$ vanishes faster than $(x - a)^m$ (Cor. 7.27).",
+        "intuition": "In Landau notation, $f(x) = p_m(x) + o((x - a)^m)$: near $a$, the $m$-th degree Taylor polynomial hugs $f$ more closely than any other polynomial of the same degree."
+      }
+    },
+    "ana_thm_7_28": {
+      "text": {
+        "title": "Classification of Local Extrema",
+        "shortDesc": "Determining extrema and inflection points via the first non-vanishing derivative (Prop. 7.28).",
+        "intuition": "Near $x_0$, $f(x) - f(x_0)$ behaves like $\\frac{f^{(m)}(x_0)}{m!}(x - x_0)^m$: for even $m$, the sign stays on one side (minimum or maximum), while for odd $m$ it changes sign."
+      }
+    },
+    "ana_thm_7_29": {
+      "text": {
+        "title": "Interchanging Limit and Derivative",
+        "shortDesc": "Uniform convergence of $f_n'$ allows $(\\lim f_n)' = \\lim f_n'$ (Prop. 7.29).",
+        "intuition": "Uniform convergence of $f_n$ alone is not enough, because tiny jagged oscillations can hide inside — only uniform convergence of the slopes $f_n'$ tames the derivative of the limit."
+      }
+    },
+    "ana_thm_7_30": {
+      "text": {
+        "title": "Term-by-Term Differentiation of Power Series",
+        "shortDesc": "Power series may be differentiated term by term within $(-\\rho; \\rho)$ (Theorem 7.30).",
+        "intuition": "Inside the interval of convergence, power series behave like giant polynomials: the factor $n$ does not change the radius of convergence, so uniform convergence on $[-r; r]$ applies."
+      }
+    },
+    "ana_thm_7_31": {
+      "text": {
+        "title": "Power Series Are $C^\\infty$",
+        "shortDesc": "Power series are infinitely differentiable with Taylor coefficients $a_j = f^{(j)}(0)/j!$ (Cor. 7.31).",
+        "intuition": "Since the derivative of a power series is again a power series with the same radius, one can keep differentiating indefinitely — and every power series is its own Taylor series."
+      }
+    },
+    "ana_def_7_32": {
+      "text": {
+        "title": "Analytic Function",
+        "shortDesc": "A function represented locally around $x_0$ (or every point in $I$) by a power series (Def. 7.32).",
+        "intuition": "Stronger than $C^\\infty$: an analytic function is completely determined locally by its power series — its derivatives at a single point know the entire neighborhood."
+      }
+    },
+    "ana_thm_7_33": {
+      "text": {
+        "title": "Isolated Zeros",
+        "shortDesc": "Zeros of nontrivial analytic functions are isolated (Prop. 7.33).",
+        "intuition": "Factoring out the lowest power $(x - x_0)^k$ leaves a nonvanishing factor — hence zeros can accumulate only for the zero function."
+      }
+    },
+    "ana_thm_7_34": {
+      "text": {
+        "title": "Identity Principle",
+        "shortDesc": "If two analytic functions agree on a convergent sequence, they are identical (Thm. 7.34).",
+        "intuition": "Analytic functions are extremely rigid: if two of them are forced to agree on a set with an accumulation point in the interval, they coincide everywhere."
+      }
+    },
+    "ana_thm_7_35": {
+      "text": {
+        "title": "Re-expansion of a Power Series",
+        "shortDesc": "A power series can be re-expanded about any point $x_1$ with $|x_1 - x_0| < \\rho$ (Prop. 7.35).",
+        "intuition": "Shifting the center within the interval of convergence preserves analyticity: every power series is analytic not only at the origin, but on all of $(x_0 - \\rho; x_0 + \\rho)$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_7_2": {
+      "reactionExplanation": "For every sequence $x_n \\to x_0$, one writes $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$; by sequential continuity, $f$ is continuous at $x_0$."
+    },
+    "ana_rec_7_3": {
+      "reactionExplanation": "In the difference quotient of $fg$ or $f/g$, one adds and subtracts a cross term and uses the continuity of differentiable functions (Prop. 7.2), so that $g(x_0 + h) \\to g(x_0)$."
+    },
+    "ana_rec_7_4": {
+      "reactionExplanation": "The auxiliary function $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ for $x \\ne x_0$ and $k(x_0) := f'(x_0)$ is continuous at $x_0$ if and only if $f$ is differentiable at $x_0$."
+    },
+    "ana_rec_7_5": {
+      "reactionExplanation": "By the Carathéodory representation, $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$; since $f$ is continuous at $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ is continuous at $x_0$ with value $g'(f(x_0))f'(x_0)$."
+    },
+    "ana_rec_7_6": {
+      "reactionExplanation": "From $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$, continuity of $f^{-1}$ and $k(x_0) = f'(x_0) \\ne 0$ directly yield $(f^{-1})'(y_0) = 1 / f'(x_0)$."
+    },
+    "ana_rec_7_7": {
+      "reactionExplanation": "If $f'(x_0) > 0$, then the difference quotient would be positive for small $|h|$, so $f(x_0 + h) > f(x_0)$ for $h > 0$ and $f(x_0 + h) < f(x_0)$ for $h < 0$ — contradicting the local extremum."
+    },
+    "ana_rec_rolle": {
+      "reactionExplanation": "The Extreme Value Theorem guarantees an extremum on $[a;b]$. If $f$ is non-constant, $f(a)=f(b)$ places an extremum strictly inside $(a;b)$, where differentiability forces $f'(\\xi)=0$."
+    },
+    "ana_rec_mvt": {
+      "reactionExplanation": "The auxiliary map $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ satisfies $h(a)=h(b)=0$; Rolle’s theorem yields $h'(\\xi)=0$, giving $f'(\\xi)=\\frac{f(b)-f(a)}{b-a}$."
+    },
+    "ana_rec_7_10": {
+      "reactionExplanation": "Applying the mean value theorem to the real-valued auxiliary function $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ yields $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$."
+    },
+    "ana_rec_7_11": {
+      "reactionExplanation": "If there existed $x_1 < x_2$ in $[a; b]$ with $f(x_1) \\ne f(x_2)$, the mean value theorem would yield $\\xi \\in (x_1; x_2)$ with $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contradicting $f' \\equiv 0$."
+    },
+    "ana_rec_7_12": {
+      "reactionExplanation": "Analogously to the constancy criterion, the mean value theorem gives $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ when $f' \\ge 0$; conversely, monotonicity forces nonnegative difference quotients and hence $f' \\ge 0$."
+    },
+    "ana_rec_7_13": {
+      "reactionExplanation": "By Prop. 7.12, $f$ is monotonically increasing; if $f(x_1) = f(x_2)$ for $x_1 < x_2$, then $f$ would have to be constant on all of $[x_1; x_2]$, so $f' \\equiv 0$ on $(x_1; x_2)$ — a contradiction."
+    },
+    "ana_rec_7_14": {
+      "reactionExplanation": "Cauchy's mean value theorem (proved via Rolle's theorem for $(f(b)-f(a))g - (g(b)-g(a))f$) replaces the quotient $\\frac{f(x) - f(a)}{g(x) - g(a)}$ by $\\frac{f'(\\xi)}{g'(\\xi)}$ and transfers the limit."
+    },
+    "ana_rec_7_15": {
+      "reactionExplanation": "By induction on $m$, the sum and product rules express $(f + g)^{(m)}$ and $(fg)^{(m)}$ as sums and products of continuous derivatives up to order $m$."
+    },
+    "ana_rec_7_16": {
+      "reactionExplanation": "The chain rule gives $(g \\circ f)' = (g' \\circ f) \\cdot f'$; by induction on $m$ and closure of $C^{m-1}$ under products (Prop. 7.15), it follows that $g \\circ f \\in C^m$."
+    },
+    "ana_rec_7_17": {
+      "reactionExplanation": "By Prop. 7.6, $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$; since the composition of $C^{m-1}$ functions lies in $C^{m-1}$ (Prop. 7.16), induction yields $f^{-1} \\in C^m$."
+    },
+    "ana_rec_7_19": {
+      "reactionExplanation": "Substituting the auxiliary parameter $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ into the convexity inequality $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$ and rearranging yields $m(x, y) \\le m(x, z) \\le m(y, z)$."
+    },
+    "ana_rec_7_20": {
+      "reactionExplanation": "By Lemma 7.19, $y \\mapsto m(x, y)$ is monotonically increasing and locally bounded; the monotone convergence theorem yields the limits $f'_-(x) \\le f'_+(x)$ and hence continuity on $(a; b)$."
+    },
+    "ana_rec_7_21": {
+      "reactionExplanation": "Passing to the limit in the monotonicity of secant slopes (Lemma 7.19) shows that $f'$ is increasing; conversely, an increasing $f'$ (or $f'' \\ge 0$ via Prop. 7.12) implies monotonicity of secant slopes by the mean value theorem and hence convexity."
+    },
+    "ana_rec_7_23": {
+      "reactionExplanation": "By Prop. 7.20, $f'_-(x_0) \\le f'_+(x_0)$ exist with $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ for $x < x_0 < y$, so $g(x) = f(x_0) + m(x - x_0)$ is a supporting function (Def. 7.22)."
+    },
+    "ana_rec_7_24": {
+      "reactionExplanation": "Applying a supporting function $g$ at the barycenter $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) to each $x_j$ and taking the weighted sum gives $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$."
+    },
+    "ana_rec_taylor": {
+      "reactionExplanation": "Applying the Mean Value / Rolle argument to the higher-derivative remainder function $h(t)$ telescopes all intermediate derivatives, leaving $f^{(m)}(\\xi) = c$."
+    },
+    "ana_rec_7_26": {
+      "reactionExplanation": "Bounding $|f^{(m)}(\\xi)|$ in the Lagrange remainder from Theorem 7.25 by the maximum or supremum $M$ on $(a; x)$ directly yields $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$."
+    },
+    "ana_rec_7_27": {
+      "reactionExplanation": "By Theorem 7.25, $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ with $\\xi \\in (a; x)$; by continuity of $f^{(m)}$ at $a$, this expression converges to $0$ as $x \\downarrow a$."
+    },
+    "ana_rec_7_28": {
+      "reactionExplanation": "The Peano remainder gives $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$; the sign of the leading term determines a minimum or maximum when $m$ is even and rules out an extremum when $m$ is odd."
+    },
+    "ana_rec_7_29": {
+      "reactionExplanation": "By the mean value theorem, $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, so the uniform convergence $f_n' \\rightrightarrows g$ justifies passing to the limit in the difference quotient."
+    },
+    "ana_rec_7_30": {
+      "reactionExplanation": "The termwise differentiated power series has the same radius of convergence $\\rho$ and converges uniformly on every compact subinterval $[-r; r] \\subset (-\\rho; \\rho)$; Prop. 7.29 yields $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$."
+    },
+    "ana_rec_7_31": {
+      "reactionExplanation": "Repeated application of term-by-term differentiation (Theorem 7.30) yields $f \\in C^{\\infty}((-\\rho; \\rho))$; substituting $x = 0$ into $f^{(j)}(x)$ isolates the constant term $j!\\, a_j$."
+    },
+    "ana_rec_7_33": {
+      "reactionExplanation": "If the power series of $f$ around $x_0$ (Def. 7.32) is not identically $0$, the smallest index $k$ with $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) yields the representation $f(x) = (x - x_0)^k g(x)$ with $g(x_0) \\ne 0$, and hence no further zero near $x_0$."
+    },
+    "ana_rec_7_34": {
+      "reactionExplanation": "For $h = f - g$, Prop. 7.33 forces $h$ to be locally identically $0$ at the accumulation point $x_0$; if $h \\not\\equiv 0$ on all of $I$, a contradiction to Prop. 7.33 would arise at the boundary of the maximal zero neighborhood."
+    },
+    "ana_rec_7_35": {
+      "reactionExplanation": "Substituting $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ via the binomial theorem, absolute convergence for $|x - x_1| < \\rho - |x_1 - x_0|$ allows rearranging into a power series around $x_1$ — thus $f$ is analytic at $x_1$ by Def. 7.32."
+    }
+  },
+  "nearMisses": {
+    "ana_def_cont+ana_def_diff": {
+      "explanation": "Differentiability implies continuity (Prop. 7.2), but continuity alone fails to give a derivative: a sharp corner like $|x|$ at $x_0 = 0$ has conflicting one-sided slopes."
+    },
+    "ana_cat_aux+ana_thm_taylor": {
+      "explanation": "Being infinitely smooth ($C^\\infty$) does NOT mean analytic! Every derivative vanishes at $0$, so its Taylor series is identically $0$, completely missing $f(x) > 0$ for $x > 0$."
+    },
+    "ana_thm_mvt+ana_thm_pow_series": {
+      "explanation": "The Mean Value Theorem fails for $\\mathbb{C}$-valued functions! Moving around the unit circle, $e^{ix}$ returns to $f(0)$ with constant speed $|f'(x)| = 1 \\ne 0$ (only an inequality bound survives, Prop. 7.10)."
+    }
+  }
+}

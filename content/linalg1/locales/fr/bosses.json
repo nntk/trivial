@@ -1,0 +1,106 @@
+{
+  "auxiliaryCards": {
+    "la_b1_aux": {
+      "text": {
+        "title": "Décomposition $v = (v - p(v)) + p(v)$",
+        "shortDesc": "Chaque vecteur se scinde en partie noyau et partie image, d’intersection nulle.",
+        "intuition": "Comme $p(v-p(v)) = p(v)-p^2(v) = 0$, le reste est dans $\\ker(p)$, et tout $w = p(u) \\in \\ker(p)$ vérifie $w = p(w) = 0$."
+      }
+    },
+    "la_b2_aux": {
+      "text": {
+        "title": "Annulation par signe $\\det(A) = 0$",
+        "shortDesc": "Invariance par transposition + $n$ impair + $\\operatorname{char}(K) \\ne 2$ imposent $\\det(A) = 0$.",
+        "intuition": "Le facteur $-1$ sort $n$ fois du déterminant ; pour $n$ impair, $\\det(A) = -\\det(A)$ implique $\\det(A) = 0$."
+      }
+    },
+    "la_b3_aux": {
+      "text": {
+        "title": "Factorisation $P_A(T) = T\\cdot\\tilde{q}(T) + c_0$",
+        "shortDesc": "Le terme constant $c_0 = (-1)^n\\det(A) \\ne 0$ isole un facteur $T$.",
+        "intuition": "Dès que $P_A(A) = 0$ s’applique, $A\\cdot\\tilde{q}(A) = -c_0 E_n$ se divise par $-c_0 \\in K^\\times$ pour révéler $A^{-1}$ !"
+      }
+    },
+    "la_b4_aux": {
+      "text": {
+        "title": "Polynôme annulateur $g(T) = (T-1)(T+1)$",
+        "shortDesc": "Polynôme scindé à racines simples $1 \\ne -1$ annulant $A$.",
+        "intuition": "Comme $\\mu_A \\mid g$ et $1 \\ne -1$ dans $K$, tout diviseur $\\mu_A$ est lui aussi scindé à racines simples !"
+      }
+    }
+  },
+  "bosses": {
+    "la_boss_1": {
+      "title": "Décomposition d’un projecteur",
+      "problemStatement": "Soit $V$ un $K$-espace vectoriel de dimension finie et $p \\in \\operatorname{End}_K(V)$ un projecteur, c’est-à-dire $p \\circ p = p$. Montrer que $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+      "phase1Hypotheses": {
+        "la_b1_h1": {
+          "text": "$p \\in \\operatorname{End}_K(V)$ en dimension finie"
+        },
+        "la_b1_h2": {
+          "text": "Idempotence : $p \\circ p = p$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Écrivons $v = (v-p(v)) + p(v)$ : comme $p(v-p(v)) = p(v)-p^2(v) = 0$, le premier terme est dans $\\ker(p)$, le second dans $\\operatorname{im}(p)$, et $w=p(u)\\in\\ker(p)$ implique $w=p(w)=0$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Si $w \\in \\ker(p) \\cap \\operatorname{im}(p)$, alors $w = p(u)$ entraîne $0 = p(w) = p^2(u) = p(u) = w$, donc $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. Tout $v \\in V$ s’écrit $v = (v-p(v)) + p(v) \\in \\ker(p) + \\operatorname{im}(p)$.\n3. Par le **théorème du rang et Grassmann (Prop. 2.12, Cor. 2.13)**, $$\\dim(\\ker(p)+\\operatorname{im}(p)) = \\dim(\\ker(p)) + \\dim(\\operatorname{im}(p)) = \\dim(V),$$ d’où $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      }
+    },
+    "la_boss_2": {
+      "title": "Singularité antisymétrique en dimension impaire",
+      "problemStatement": "Soit $K$ un corps avec $\\operatorname{char}(K) \\ne 2$, $n \\in \\mathbb{N}$ impair et $A \\in \\mathrm{M}_n(K)$ antisymétrique ($A^t = -A$). Montrer que $A \\notin GL_n(K)$ (donc $\\ker(A) \\ne 0$).",
+      "phase1Hypotheses": {
+        "la_b2_h1": {
+          "text": "Antisymétrie $A^t = -A$ sur $K$ avec $\\operatorname{char}(K) \\ne 2$"
+        },
+        "la_b2_h2": {
+          "text": "Taille $n$ impaire : $(-1)^n = -1$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Par $\\det(A^t)=\\det(A)$ et $\\det(cA)=c^n\\det(A)$ (Prop. 3.5), on obtient $\\det(A) = (-1)^n\\det(A) = -\\det(A)$, d’où $2\\det(A) = 0$, soit $\\det(A) = 0$ car $\\operatorname{char}(K)\\ne 2$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Par **Prop. 3.5 (i) et (viii)**, $$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n\\det(A).$$\n2. Comme $n$ est impair, $2\\det(A) = 0$ ; puisque $\\operatorname{char}(K)\\ne 2$, on a $2\\in K^\\times$ et donc $\\det(A) = 0$.\n3. Par le **critère d’inversibilité (Cor. 3.9)**, $A \\in GL_n(K) \\iff \\det(A) \\ne 0$. Donc $A \\notin GL_n(K)$ et $\\ker(A) \\ne 0$. $\\square$"
+      }
+    },
+    "la_boss_3": {
+      "title": "Inverse matricielle comme polynôme $q(A)$",
+      "problemStatement": "Soit $A \\in GL_n(K)$ une matrice inversible sur un corps $K$ ($n \\ge 1$). Montrer qu’il existe un polynôme $q \\in K[T]$ de degré $< n$ tel que $A^{-1} = q(A)$.",
+      "phase1Hypotheses": {
+        "la_b3_h1": {
+          "text": "$A \\in GL_n(K) \\implies c_0 = (-1)^n\\det(A) \\in K^{\\times}$"
+        },
+        "la_b3_h2": {
+          "text": "Polynôme caractéristique $P_A(T) = T^n + c_{n-1}T^{n-1} + \\dots + c_1 T + c_0$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Dans $K[T]$, on isole le terme constant non nul : $P_A(T) = T\\cdot\\tilde{q}(T) + c_0$ avec $\\tilde{q}(T) = T^{n-1} + \\dots + c_1$ de degré $n-1$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Écrivons $P_A(T) = T\\cdot\\tilde{q}(T) + c_0 \\in K[T]$ avec $\\deg(\\tilde{q}) = n-1$ et $c_0 = P_A(0) = (-1)^n\\det(A)$.\n2. Comme $A \\in GL_n(K)$, on a $\\det(A) \\in K^\\times$, donc $c_0 \\ne 0$.\n3. Par le **théorème de Cayley-Hamilton (Théorème 4.6)**, $0 = P_A(A) = A\\cdot\\tilde{q}(A) + c_0 E_n$. En posant $q(T) := -c_0^{-1}\\tilde{q}(T)$ ($\\deg(q) < n$), on obtient $$A \\cdot q(A) = E_n \\implies A^{-1} = q(A).\\;\\square$$"
+      }
+    },
+    "la_boss_4": {
+      "title": "Diagonalisabilité des involutions",
+      "problemStatement": "Soit $K$ un corps de caractéristique $\\operatorname{char}(K) \\ne 2$ et $A \\in \\mathrm{M}_n(K)$ une involution, c’est-à-dire $A^2 = E_n$. Montrer que $A$ est diagonalisable sur $K$.",
+      "phase1Hypotheses": {
+        "la_b4_h1": {
+          "text": "Relation d’involution : $A^2 = E_n$ (soit $A^2 - E_n = 0$)"
+        },
+        "la_b4_h2": {
+          "text": "$\\operatorname{char}(K) \\ne 2 \\implies 1 \\ne -1$ dans $K$"
+        }
+      },
+      "phase2Target": {
+        "explanation": "Le polynôme $g(T) := T^2 - 1 = (T-1)(T+1) \\in K[T]$ vérifie $g(A) = 0$. Comme $\\mu_A$ divise tout polynôme annulateur, $\\mu_A \\mid (T-1)(T+1)$ avec $1 \\ne -1$."
+      },
+      "phase3Strike": {
+        "victoryProofSkeleton": "1. Posons $g(T) := T^2 - 1 = (T-1)(T+1) \\in K[T]$ ; on a $g(A) = A^2 - E_n = 0$.\n2. Par division euclidienne dans $K[T]$, le polynôme minimal vérifie $\\mu_A \\mid (T-1)(T+1)$.\n3. Comme $\\operatorname{char}(K)\\ne 2$, on a $1 \\ne -1$, donc $\\mu_A$ vaut $T-1$, $T+1$ ou $(T-1)(T+1)$, toujours scindé à racines simples.\n4. Par **Prop. 4.7 (critère du polynôme minimal)**, $A$ est diagonalisable sur $K$. $\\square$"
+      }
+    }
+  }
+}

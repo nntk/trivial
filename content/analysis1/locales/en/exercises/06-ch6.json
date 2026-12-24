@@ -1,0 +1,265 @@
+{
+  "exercises": {
+    "ana_ex_6_1": {
+      "title": "Finding the Radius of Convergence",
+      "prompt": "Find the radius of convergence $\\rho$ of the power series $$\\sum_{k=1}^{\\infty} \\frac{2^k}{k^3} z^k.$$",
+      "options": {
+        "a": {
+          "text": "$\\rho = \\frac{1}{2}$"
+        },
+        "b": {
+          "text": "$\\rho = 2$"
+        },
+        "c": {
+          "text": "$\\rho = 1$"
+        },
+        "d": {
+          "text": "$\\rho = \\infty$"
+        }
+      },
+      "hints": [
+        "Use $\\rho = 1 / \\limsup |a_k|^{1/k}$ (Thm. 6.2) or $\\rho = \\lim |a_k| / |a_{k+1}|$ (Prop. 6.3)."
+      ],
+      "solution": "With $a_k = 2^k/k^3$, $|a_k|^{1/k} = 2/(k^{1/k})^3 \\to 2$, giving $\\rho = 1/2$ by Thm. 6.2."
+    },
+    "ana_ex_6_2": {
+      "title": "Uniform Convergence on the Entire Open Disk",
+      "prompt": "Every power series $\\sum_{k=0}^{\\infty} a_k z^k$ with radius of convergence $\\rho = 1$ converges uniformly on the entire open disk $\\{z \\in \\mathbb{C} : |z| < 1\\}$.",
+      "hints": [
+        "Test the geometric series $\\sum_{k=0}^{\\infty} z^k$ and its tail $\\left|\\frac{z^{N+1}}{1-z}\\right|$ as $z \\uparrow 1$."
+      ],
+      "solution": "**False.** For $\\sum z^k$ ($\\rho = 1$), $\\sup_{|z|<1} |\\sum_{k=N+1}^{\\infty} z^k| = \\sup_{|z|<1} \\frac{|z|^{N+1}}{|1-z|} = +\\infty$. Thm. 6.2 only guarantees uniform convergence on **compact subdisks** $|z| \\le r < \\rho$."
+    },
+    "ana_ex_6_3": {
+      "title": "Solving a Complex Exponential Equation",
+      "prompt": "Which set consists of **all** solutions $z \\in \\mathbb{C}$ to $e^z = -1$?",
+      "options": {
+        "a": {
+          "text": "$\\{i(\\pi + 2\\pi k) : k \\in \\mathbb{Z}\\}$"
+        },
+        "b": {
+          "text": "$\\{i\\pi\\}$ (unique solution)"
+        },
+        "c": {
+          "text": "$\\{2\\pi i k : k \\in \\mathbb{Z}\\}$"
+        },
+        "d": {
+          "text": "No solution in $\\mathbb{C}$"
+        }
+      },
+      "hints": [
+        "Write $z = x + iy$ so $e^z = e^x(\\cos y + i\\sin y)$, and match modulus and argument (Prop. 6.6)."
+      ],
+      "solution": "Writing $z = x + iy$, $|e^z| = e^x = 1 \\implies x = 0$, leaving $e^{iy} = -1 = e^{i\\pi}$. By $2\\pi$-periodicity (Thm. 6.5, Prop. 6.6), $y = \\pi + 2\\pi k$ ($k \\in \\mathbb{Z}$)."
+    },
+    "ana_ex_6_4": {
+      "title": "Continuity of a Functional Series via Weierstrass M-Test",
+      "prompt": "Prove that the series $$f(x) := \\sum_{k=1}^{\\infty} \\frac{\\cos(kx)}{k^2 + x^2}$$ converges uniformly on all of $\\mathbb{R}$ and defines a continuous function $f : \\mathbb{R} \\to \\mathbb{R}$.",
+      "hints": [
+        "Bound the $k$-th term independently of $x \\in \\mathbb{R}$ by $M_k := 1/k^2$, then invoke Thm. 6.1 and Prop. 5.22."
+      ],
+      "solution": "For all $x \\in \\mathbb{R}$ and $k \\ge 1$, $\\left|\\frac{\\cos(kx)}{k^2+x^2}\\right| \\le \\frac{1}{k^2}$. Since $\\sum 1/k^2 < \\infty$, the **Weierstrass M-Test (Thm. 6.1)** yields uniform convergence on $\\mathbb{R}$. Each partial sum is continuous, so by **Prop. 5.22**, $f$ is continuous on $\\mathbb{R}$. $\\square$"
+    },
+    "ana_ex_6_5": {
+      "title": "Functional Equation and Positivity of $\\exp$",
+      "prompt": "For all $x, y \\in \\mathbb{R}$, both the functional equation $\\exp(x + y) = \\exp(x) \\cdot \\exp(y)$ and the strict inequality $\\exp(x) > 0$ hold.",
+      "hints": [
+        "The Cauchy product of absolutely convergent power series gives $\\exp(x+y) = \\exp(x)\\exp(y)$; use $\\exp(x) = \\exp(x/2)^2$ and $\\exp(x)\\exp(-x) = 1$ for positivity."
+      ],
+      "solution": "**True.** The power series $\\exp(z) = \\sum_{k=0}^{\\infty} \\frac{z^k}{k!}$ converges absolutely on all of $\\mathbb{C}$ ($\\rho = \\infty$ by Prop. 6.3). Taking the Cauchy product and applying the binomial theorem yields $\\exp(x + y) = \\exp(x)\\exp(y)$. Consequently, for every $x \\in \\mathbb{R}$, $\\exp(x) = \\exp(x/2)^2 \\ge 0$ and $\\exp(x)\\exp(-x) = \\exp(0) = 1 \\neq 0$, so $\\exp(x) > 0$."
+    },
+    "ana_ex_6_6": {
+      "title": "Power Series with Radius of Convergence $\\rho = 0$",
+      "prompt": "What is the radius of convergence $\\rho$ of the power series $$\\sum_{k=0}^{\\infty} k!\\, z^k?$$",
+      "options": {
+        "a": {
+          "text": "$\\rho = 0$ (converges only at $z = 0$ and diverges for every $z \\neq 0$)."
+        },
+        "b": {
+          "text": "$\\rho = 1$"
+        },
+        "c": {
+          "text": "$\\rho = e$"
+        },
+        "d": {
+          "text": "$\\rho = \\infty$"
+        }
+      },
+      "hints": [
+        "Compute the ratio $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ using Prop. 6.3."
+      ],
+      "solution": "With $a_k = k!$, **Prop. 6.3** gives $$\\rho = \\lim_{k \\to \\infty} \\frac{|a_k|}{|a_{k+1}|} = \\lim_{k \\to \\infty} \\frac{1}{k+1} = 0.$$ At $z = 0$ the series reduces to $1$ and converges; for every $z \\neq 0$, $|k!\\, z^k|$ is non-decreasing for $k \\ge 1/|z|$ and fails to tend to $0$, so the series diverges."
+    },
+    "ana_ex_6_7": {
+      "title": "Pythagorean Identity and Elementary Sine Bound",
+      "prompt": "Prove that for all $x \\in \\mathbb{R}$, $$\\sin^2(x) + \\cos^2(x) = 1 \\qquad\\text{and}\\qquad |\\sin(x)| \\le |x|.$$",
+      "hints": [
+        "For the first part, use $e^{ix} e^{-ix} = 1$ with $e^{ix} = \\cos x + i\\sin x$. For $|\\sin x| \\le |x|$, symmetry reduces to $x \\ge 0$; for $x \\ge 1$ note $|\\sin x| \\le 1 \\le x$, and for $x \\in [0; 1]$ pair terms in the alternating power series for $\\sin x$."
+      ],
+      "solution": "**Part 1:** Since $e^{ix} = \\cos x + i\\sin x$ and $\\overline{e^{ix}} = e^{-ix}$ for $x \\in \\mathbb{R}$, the functional equation gives $$\\cos^2(x) + \\sin^2(x) = |e^{ix}|^2 = e^{ix} e^{-ix} = e^0 = 1.$$ **Part 2:** By symmetry, assume $x \\ge 0$. If $x \\ge 1$, Part 1 immediately gives $|\\sin x| \\le 1 \\le x$. For $x \\in [0; 1]$, grouping consecutive terms in the alternating power series yields $0 \\le \\sin x \\le x$, hence $|\\sin x| \\le |x|$ for all $x \\in \\mathbb{R}$. $\\square$"
+    },
+    "ana_ex_6_8": {
+      "title": "Hyperbolic Identity and Lower Bound $\\cosh(x) \\ge 1$",
+      "prompt": "For $x \\in \\mathbb{R}$, define the hyperbolic functions by $$\\cosh(x) := \\frac{e^x + e^{-x}}{2} \\qquad\\text{and}\\qquad \\sinh(x) := \\frac{e^x - e^{-x}}{2}.$$ Prove for all $x \\in \\mathbb{R}$ that (1) $\\cosh^2(x) - \\sinh^2(x) = 1$ and (2) $\\cosh(x) \\ge 1$.",
+      "hints": [
+        "Step 1: Factor $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ or expand the squares directly, then use the functional equation $e^x e^{-x} = e^0 = 1$.",
+        "Step 2: Deduce $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$ from (1), and use $e^x > 0$ and $e^{-x} > 0$ to justify $\\cosh(x) > 0$."
+      ],
+      "solution": "**1. Identity $\\cosh^2(x) - \\sinh^2(x) = 1$:** From the power series definition of $\\exp$ (**Thm. 6.2**, **Prop. 6.3**), the exponential satisfies $e^x e^{-x} = e^{x - x} = e^0 = 1$. Substituting into the definitions gives $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = \\frac{4\\, e^x e^{-x}}{4} = e^x e^{-x} = 1.$$ **2. Bound $\\cosh(x) \\ge 1$:** From (1) we immediately obtain $$\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1.$$ Since $e^x > 0$ and $e^{-x} > 0$ for all $x \\in \\mathbb{R}$, we also have $\\cosh(x) = \\frac{e^x + e^{-x}}{2} > 0$. If $\\cosh(x) < 1$ held, then $\\cosh^2(x) < 1$, contradicting $\\cosh^2(x) \\ge 1$. Hence $\\cosh(x) \\ge 1$ for all $x \\in \\mathbb{R}$. $\\square$"
+    },
+    "ana_ex_6_9": {
+      "title": "Functional Equation and Monotonicity of the Logarithm",
+      "prompt": "Let the natural logarithm $\\log : (0; \\infty) \\to \\mathbb{R}$ be defined as the inverse of the strictly increasing bijection $\\exp : \\mathbb{R} \\to (0; \\infty)$. Prove for all $x, y \\in (0; \\infty)$ that (1) $\\log(x \\cdot y) = \\log x + \\log y$ and (2) $x \\le y \\implies \\log x \\le \\log y$.",
+      "hints": [
+        "Step 1: Set $u := \\log x$ and $v := \\log y$ (so $e^u = x$ and $e^v = y$), apply the functional equation of $\\exp$ to $u + v$, and apply $\\log$ to both sides.",
+        "Step 2: Argue by contradiction: if $\\log x > \\log y$, what does the strict monotonicity of $\\exp$ imply for $x = \\exp(\\log x)$ and $y = \\exp(\\log y)$?"
+      ],
+      "solution": "**1. Functional equation $\\log(x \\cdot y) = \\log x + \\log y$:** Since $\\exp : \\mathbb{R} \\to (0; \\infty)$ is a bijection with inverse $\\log$ (**Prop. 5.17**, **Thm. 6.2**), set $u := \\log x$ and $v := \\log y$, so $\\exp(u) = x$ and $\\exp(v) = y$. By the functional equation of $\\exp$, $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ Applying $\\log$ to both sides yields $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonicity $x \\le y \\implies \\log x \\le \\log y$:** Suppose for contradiction that $\\log x > \\log y$. Because $\\exp$ is strictly increasing on $\\mathbb{R}$, it follows that $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ contradicting $x \\le y$. Therefore $\\log x \\le \\log y$. $\\square$"
+    },
+    "ana_gp_6_1": {
+      "title": "Guided Proof: Continuity of $\\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$",
+      "prompt": "Prove step by step that $F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$ is well-defined and continuous on all of $\\mathbb{R}$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the criterion for uniform convergence of function series.",
+          "canonicalProofLine": "Use the Weierstrass M-Test for function series."
+        },
+        "s2": {
+          "prompt": "Find an $x$-independent bound $M_k$ for $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
+          "template": "For all $x \\in \\mathbb{R}$, $|\\cos(kx)| \\le 1$ and $k^2 + x^2 \\ge k^2$, so $|f_k(x)| \\le$ {{b1}}, with $\\sum_{k=1}^\\infty M_k < \\infty$.",
+          "blanks": {
+            "b1": {
+              "wrongFeedback": "Since $x^2 \\ge 0$, bound the denominator below by $k^2$: $M_k = 1/k^2$."
+            }
+          },
+          "canonicalProofLine": "For all $x \\in \\mathbb{R}$, $|f_k(x)| \\le 1/k^2 =: M_k$ and $\\sum 1/k^2 < \\infty$."
+        },
+        "s3": {
+          "prompt": "Why is the limit function $F$ continuous on $\\mathbb{R}$?",
+          "options": {
+            "o1": {
+              "text": "By the Weierstrass M-Test the series converges uniformly on $\\mathbb{R}$, and the uniform limit of continuous partial sums is continuous."
+            },
+            "o2": {
+              "text": "Because every pointwise convergent series of continuous functions is continuous.",
+              "feedback": "False! Pointwise convergence is not enough — *uniform* convergence is essential."
+            }
+          },
+          "canonicalProofLine": "Hence the series converges uniformly on $\\mathbb{R}$, so $F$ is continuous on $\\mathbb{R}$."
+        }
+      },
+      "hints": [
+        "Bound $|\\cos(kx)| \\le 1$ and $k^2 + x^2 \\ge k^2$."
+      ],
+      "solution": "$|f_k(x)| \\le 1/k^2$ on $\\mathbb{R}$ with $\\sum 1/k^2 < \\infty$, so Weierstrass M-Test gives uniform convergence and continuity of $F$."
+    },
+    "ana_gp_6_2": {
+      "title": "Guided Proof: Logarithm Law $\\log(xy) = \\log x + \\log y$",
+      "prompt": "Let $\\log : (0; \\infty) \\to \\mathbb{R}$ be the inverse of $\\exp : \\mathbb{R} \\to (0; \\infty)$. Prove $\\log(xy) = \\log x + \\log y$ for all $x, y > 0$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the building block for the exponential power series.",
+          "canonicalProofLine": "Use $\\exp(u + v) = \\exp(u)\\exp(v)$ and bijectivity of $\\exp : \\mathbb{R} \\to (0; \\infty)$."
+        },
+        "s2": {
+          "prompt": "Rewrite $x, y > 0$ in exponential form using the inverse $\\log$.",
+          "template": "Set $u =$ {{b1}} and $v =$ {{b2}}. By definition of the inverse, $x = e^u$ and $y = e^v$.",
+          "tokens": {
+            "t_lx": {
+              "label": "$\\log x$"
+            },
+            "t_ly": {
+              "label": "$\\log y$"
+            },
+            "t_ex": {
+              "label": "$e^x$"
+            }
+          },
+          "canonicalProofLine": "Set $u = \\log x$ and $v = \\log y$, so $e^u = x$ and $e^v = y$."
+        },
+        "s3": {
+          "prompt": "Compute $xy$ via $e^u e^v = e^{u+v}$ and apply $\\log$ to both sides.",
+          "checklist": [
+            "You write $xy = e^u e^v = e^{u+v}$.",
+            "You apply $\\log$ and use $\\log(e^{u+v}) = u + v = \\log x + \\log y$."
+          ],
+          "canonicalProofLine": "Hence $xy = e^u e^v = e^{u+v}$, so $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$."
+        }
+      },
+      "hints": [
+        "Write $x = e^{\\log x}$ and $y = e^{\\log y}$."
+      ],
+      "solution": "With $x = e^{\\log x}$ and $y = e^{\\log y}$, $xy = e^{\\log x + \\log y}$, hence $\\log(xy) = \\log x + \\log y$."
+    },
+    "ana_gp_6_3": {
+      "title": "Guided Proof: Domain of Convergence of $\\sum_{n=1}^\\infty \\frac{x^n}{n}$",
+      "prompt": "Determine step by step the radius of convergence $\\rho$ of $\\sum_{n=1}^\\infty \\frac{x^n}{n}$ and examine both endpoints $x = \\pm \\rho$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the power series theory and the criterion for the alternating endpoint.",
+          "canonicalProofLine": "We determine $\\rho$ using the power series formula and test the endpoints (including with the Leibniz criterion)."
+        },
+        "s2": {
+          "prompt": "Determine $\\rho$ via $\\sqrt[n]{1/n} \\to 1$ and evaluate the series at the endpoints $x = 1$ and $x = -1$.",
+          "template": "We have $\\rho = \\left(\\limsup_{n\\to\\infty} \\sqrt[n]{1/n}\\right)^{-1} =$ {{b1}}. For $x = 1$, we obtain the harmonic series $\\sum \\frac{1}{n}$ (divergent), and for $x = -1$, the series $\\sum \\frac{(-1)^n}{n}$ ({{b2}}).",
+          "tokens": {
+            "t1": {
+              "label": "$1$"
+            },
+            "t2": {
+              "label": "convergent by Leibniz"
+            },
+            "t3": {
+              "label": "divergent"
+            },
+            "t4": {
+              "label": "$\\infty$"
+            }
+          },
+          "canonicalProofLine": "We have $\\rho = 1$; at $x = 1$, $\\sum 1/n$ diverges, and at $x = -1$, $\\sum (-1)^n/n$ converges by the Leibniz criterion."
+        },
+        "s3": {
+          "prompt": "What is therefore the exact set of all $x \\in \\mathbb{R}$ for which the series converges?",
+          "options": {
+            "o1": {
+              "text": "$[-1; 1)$"
+            },
+            "o2": {
+              "text": "$(-1; 1)$"
+            },
+            "o3": {
+              "text": "$[-1; 1]$"
+            }
+          },
+          "canonicalProofLine": "The exact real domain of convergence is therefore the half-open interval $[-1; 1)$."
+        }
+      },
+      "hints": [
+        "Use $\\sqrt[n]{n} \\to 1$ for $\\rho$ and check $x = 1$ as well as $x = -1$ separately."
+      ],
+      "solution": "From $\\sqrt[n]{1/n} \\to 1$ it follows that $\\rho = 1$. For $x=1$, $\\sum 1/n$ diverges; for $x=-1$, $\\sum (-1)^n/n$ converges by the Leibniz criterion. The domain of convergence is $[-1; 1)$."
+    },
+    "ana_ex_6_triage": {
+      "title": "Exam Triage: Radius of Convergence of a Lacunary Series",
+      "prompt": "What is the radius of convergence $\\rho$ of the power series $\\sum_{k=0}^\\infty 4^k x^{2k}$?",
+      "options": {
+        "a": {
+          "text": "$\\rho = \\frac{1}{2}$ (geometric series $\\sum (4x^2)^k$ converges iff $4|x|^2 < 1 \\iff |x| < \\frac{1}{2}$)"
+        },
+        "b": {
+          "text": "$\\rho = \\frac{1}{4}$"
+        },
+        "c": {
+          "text": "$\\rho = 2$"
+        },
+        "d": {
+          "text": "$\\rho = 0$"
+        }
+      },
+      "hints": [
+        "Pay attention to the exponent $2k$! Set $a_{2k} = 4^k$ and compute $\\sqrt[2k]{4^k}$."
+      ],
+      "solution": "For $n = 2k$, we have $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (and for odd $n$, $a_n = 0$), so $\\limsup \\sqrt[n]{|a_n|} = 2$ and $\\rho = \\frac{1}{2}$."
+    }
+  }
+}

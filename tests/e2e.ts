@@ -1,0 +1,489 @@
+/**
+ * Headless Microsoft Edge / Chromium CDP E2E suite for Trivial's code-split PWA (`dist/`).
+ * Runs purely on Node.js 22 built-in `node:http` and global `WebSocket` (zero extra deps).
+ *
+ * Usage:
+ *   npm run test:e2e
+ *   node tests/e2e.ts
+ */
+
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DIST_DIR = path.join(ROOT, 'dist');
+
+const MIME_TYPES: Record<string, string> = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.woff2': 'font/woff2'
+};
+
+function resolveBrowserExe(): string {
+  const override = process.env.EDGE_EXE || process.env.TRIVIAL_BROWSER_EXE;
+  if (override && fs.existsSync(override)) return override;
+  const pathDirs = (process.env.PATH ?? '').split(path.delimiter);
+  for (const name of ['msedge', 'msedge.exe', 'chromium', 'google-chrome', 'chrome', 'chrome.exe']) {
+    for (const dir of pathDirs) {
+      if (!dir) continue;
+      const cand = path.join(dir, name);
+      if (fs.existsSync(cand) && fs.statSync(cand).isFile()) return cand;
+    }
+  }
+  const defaults = [
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+  ];
+  for (const cand of defaults) {
+    if (fs.existsSync(cand)) return cand;
+  }
+  throw new Error('Could not locate Edge/Chrome executable. Set EDGE_EXE or TRIVIAL_BROWSER_EXE.');
+}
+
+function startStaticServer(rootDir: string): Promise<{ server: http.Server; baseUrl: string }> {
+  return new Promise((resolve, reject) => {
+    const server = http.createServer((req, res) => {
+      const reqUrl = new URL(req.url ?? '/', 'http://127.0.0.1');
+      let relPath = decodeURIComponent(reqUrl.pathname);
+      if (relPath === '/') relPath = '/index.html';
+      const fullPath = path.resolve(rootDir, '.' + relPath);
+      if (!fullPath.startsWith(path.resolve(rootDir) + path.sep) || !fs.existsSync(fullPath)) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('Not found');
+        return;
+      }
+      const ext = path.extname(fullPath).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream' });
+      fs.createReadStream(fullPath).pipe(res);
+    });
+    server.on('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const addr = server.address() as AddressInfo;
+      resolve({ server, baseUrl: `http://127.0.0.1:${addr.port}` });
+    });
+  });
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+class CdpClient {
+  private ws: WebSocket;
+  private msgId = 0;
+  private pending = new Map<number, { resolve: (v: Record<string, unknown>) => void; reject: (e: Error) => void }>();
+  consoleErrors: string[] = [];
+  pageErrors: string[] = [];
+
+  private constructor(ws: WebSocket) {
+    this.ws = ws;
+    ws.addEventListener('message', (event) => {
+      const msg = JSON.parse(String(event.data)) as Record<string, unknown>;
+      if (typeof msg.id === 'number') {
+        const entry = this.pending.get(msg.id);
+        if (!entry) return;
+        this.pending.delete(msg.id);
+        if (msg.error) {
+          entry.reject(new Error(`CDP error: ${JSON.stringify(msg.error)}`));
+        } else {
+          entry.resolve((msg.result as Record<string, unknown>) ?? {});
+        }
+        return;
+      }
+      const method = msg.method;
+      const params = (msg.params as Record<string, unknown>) ?? {};
+      if (method === 'Runtime.exceptionThrown') {
+        const details = (params.exceptionDetails as Record<string, unknown>) ?? {};
+        this.pageErrors.push(String(details.text ?? 'exception'));
+      } else if (method === 'Runtime.consoleAPICalled' && params.type === 'error') {
+        const args = Array.isArray(params.args) ? params.args : [];
+        const line = args
+          .map((a) => {
+            const o = a as Record<string, unknown>;
+            return String(o.value ?? o.description ?? '');
+          })
+          .join(' ');
+        this.consoleErrors.push(line);
+      }
+    });
+  }
+
+  static async connect(wsUrl: string): Promise<CdpClient> {
+    const ws = new WebSocket(wsUrl);
+    await new Promise<void>((resolve, reject) => {
+      ws.addEventListener('open', () => resolve(), { once: true });
+      ws.addEventListener('error', (err) => reject(new Error(`WebSocket error: ${String(err)}`)), { once: true });
+    });
+    const client = new CdpClient(ws);
+    await client.send('Runtime.enable');
+    await client.send('Page.enable');
+    await client.send('Log.enable');
+    return client;
+  }
+
+  send(method: string, params: Record<string, unknown> = {}, timeoutMs = 20_000): Promise<Record<string, unknown>> {
+    this.msgId += 1;
+    const id = this.msgId;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`CDP call ${method} timed out after ${timeoutMs}ms`));
+      }, timeoutMs);
+      this.pending.set(id, {
+        resolve: (val) => {
+          clearTimeout(timer);
+          resolve(val);
+        },
+        reject: (err) => {
+          clearTimeout(timer);
+          reject(err);
+        }
+      });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+
+  async evalJs<T = unknown>(body: string): Promise<T> {
+    const res = await this.send('Runtime.evaluate', {
+      expression: `(async () => { ${body} })()`,
+      returnByValue: true,
+      awaitPromise: true
+    });
+    if (res.exceptionDetails) {
+      throw new Error(`JS exception: ${JSON.stringify(res.exceptionDetails)}`);
+    }
+    const inner = res.result as Record<string, unknown> | undefined;
+    return inner?.value as T;
+  }
+
+  close(): void {
+    this.ws.close();
+  }
+}
+
+async function waitFor(cdp: CdpClient, jsCond: string, timeoutMs = 15_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const ok = await cdp.evalJs<boolean>(`return Boolean(${jsCond});`);
+    if (ok) return;
+    await sleep(150);
+  }
+  throw new Error(`Timed out waiting for condition: ${jsCond}`);
+}
+
+async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, boolean, string]>> {
+  const results: Array<[string, boolean, string]> = [];
+  const cdp = await CdpClient.connect(wsUrl);
+
+  try {
+    // 1. Clean mount & zero KaTeX errors
+    await cdp.send('Page.navigate', { url: `${baseUrl}/index.html` });
+    await waitFor(cdp, "document.querySelectorAll('.math-card').length > 0");
+    await cdp.evalJs('localStorage.clear(); location.reload();');
+    await sleep(500);
+    await waitFor(cdp, "document.querySelectorAll('.math-card').length > 0");
+
+    const mountInfo = await cdp.evalJs<{ cards: number; katex: number; katexErr: number }>(`
+      return {
+        cards: document.querySelectorAll('.math-card').length,
+        katex: document.querySelectorAll('.katex').length,
+        katexErr: document.querySelectorAll('.katex-error').length
+      };
+    `);
+    if (mountInfo.cards <= 0 || mountInfo.katex <= 0 || mountInfo.katexErr !== 0) {
+      throw new Error(`Invalid mount state: ${JSON.stringify(mountInfo)}`);
+    }
+    results.push([
+      '1_mount_and_katex',
+      true,
+      `${mountInfo.cards} starter cards, ${mountInfo.katex} KaTeX nodes, 0 KaTeX errors`
+    ]);
+
+    // 2. Service Worker precache registration (verifies multi-chunk offline PWA setup)
+    const swState = await cdp.evalJs<string>(`
+      if (!('serviceWorker' in navigator)) return 'unsupported';
+      const reg = await navigator.serviceWorker.ready;
+      return reg.active ? reg.active.state : (reg.installing ? reg.installing.state : 'none');
+    `);
+    if (swState !== 'activated' && swState !== 'activating') {
+      throw new Error(`Service worker failed to activate: ${swState}`);
+    }
+    results.push(['2_service_worker_precache', true, `Service worker state=${swState}`]);
+
+    // 3. Free Mode -> lazy ExerciseLab -> solve T/F -> expand ProofWorkspace AI button
+    await cdp.evalJs(`
+      const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Freier Modus'));
+      if (!btn) throw new Error('Free Mode button not found');
+      btn.click();
+    `);
+    await sleep(250);
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-exercises"]') ||
+        Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('Übungen'));
+      if (!btn) throw new Error('Exercises tab not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Mastery-Challenge')");
+
+    await cdp.evalJs(`
+      const tfBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.replace('✕', '').trim() === 'Falsch');
+      if (!tfBtn) throw new Error('True/False button not found');
+      tfBtn.click();
+    `);
+    await sleep(300);
+    await cdp.evalJs(`
+      const scratchToggle = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent.includes('Beweis-Skizze') || b.textContent.includes('Beweis-Werkstatt')
+      );
+      if (scratchToggle) scratchToggle.click();
+    `);
+    await sleep(150);
+    const xpAfter = await cdp.evalJs<{ xpText: string; hasProofBtn: boolean }>(`
+      const xpText = Array.from(document.querySelectorAll('header button')).map(b => b.textContent).find(t => t.includes('XP')) || '';
+      const hasProofBtn = Array.from(document.querySelectorAll('button')).some(b => b.textContent.includes('Beweis prüfen (KI)'));
+      return { xpText, hasProofBtn };
+    `);
+    if (!xpAfter.xpText.includes('XP') || xpAfter.xpText.trim().startsWith('0 XP') || !xpAfter.hasProofBtn) {
+      throw new Error(`Exercise check failed: ${JSON.stringify(xpAfter)}`);
+    }
+    results.push([
+      '3_exercises_mastery_and_proof_btn',
+      true,
+      `XP updated (${xpAfter.xpText.trim()}), AI Proof Checker present`
+    ]);
+
+    // 4. Mastery Challenge
+    await cdp.evalJs(`
+      const tab = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Mastery-Challenge'));
+      if (!tab) throw new Error('Mastery Challenge tab not found');
+      tab.click();
+    `);
+    await sleep(200);
+    await cdp.evalJs(`
+      const start = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Mastery-Challenge starten'));
+      if (!start) throw new Error('Start Mastery Challenge button not found');
+      start.click();
+    `);
+    await sleep(300);
+    const mcCount = await cdp.evalJs<number>(`
+      return Array.from(document.querySelectorAll('span')).filter(s => /^#[1-6]$/.test(s.textContent.trim())).length;
+    `);
+    if (mcCount < 4) throw new Error(`Expected >=4 Mastery Challenge questions, got ${mcCount}`);
+    results.push(['4_mastery_challenge', true, `Launched Mastery Challenge with ${mcCount} questions`]);
+
+    // 5. Lazy Progress Dashboard & lazy Knowledge Constellation (d3-force SVG)
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-progress"]') ||
+        Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('Fortschritt'));
+      if (!btn) throw new Error('Progress tab not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('/ 6.00')");
+    const dashInfo = await cdp.evalJs<{ hasGrade: boolean; hasDist: boolean }>(`
+      const txt = document.body.innerText.toLowerCase();
+      return {
+        hasGrade: /\\d\\.\\d{2}\\s*\\/\\s*6\\.00/.test(txt),
+        hasDist: txt.includes('meisterschaft pro kapitel') || txt.includes('meisterschafts-verteilung')
+      };
+    `);
+    if (!dashInfo.hasGrade || !dashInfo.hasDist) {
+      throw new Error(`Dashboard missing sections: ${JSON.stringify(dashInfo)}`);
+    }
+
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-constellation"]') ||
+        Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Konstellation'));
+      if (!btn) throw new Error('Constellation tab not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.querySelectorAll('svg g rect').length >= 50");
+    const graphInfo = await cdp.evalJs<{ rects: number; paths: number }>(`
+      return {
+        rects: document.querySelectorAll('svg g rect').length,
+        paths: document.querySelectorAll('svg g path').length
+      };
+    `);
+    if (graphInfo.rects < 50 || graphInfo.paths < 50) {
+      throw new Error(`Graph too sparse: ${JSON.stringify(graphInfo)}`);
+    }
+    results.push([
+      '5_dashboard_and_constellation',
+      true,
+      `Grade & mastery bars rendered; SVG DAG has ${graphInfo.rects} nodes & ${graphInfo.paths} edges`
+    ]);
+
+    // 6. Lazy BYOK AI Tutor Drawer
+    await cdp.evalJs(`
+      const btn = Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('AI'));
+      if (!btn) throw new Error('AI Tutor button not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Google Gemini')");
+    const aiInfo = await cdp.evalJs<Record<string, boolean>>(`
+      const txt = document.body.innerText;
+      return {
+        hasGemini: txt.includes('Google Gemini'),
+        hasOpenAI: txt.includes('OpenAI'),
+        hasAnthropic: txt.includes('Anthropic Claude'),
+        hasCustom: txt.includes('Custom (OpenAI-compatible)'),
+        hasSocratic: txt.includes('Sokratisch')
+      };
+    `);
+    if (!Object.values(aiInfo).every(Boolean)) {
+      throw new Error(`AI Tutor missing controls: ${JSON.stringify(aiInfo)}`);
+    }
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await sleep(200);
+    results.push(['6_ai_tutor_drawer', true, 'All 4 providers + Socratic toggle verified']);
+
+    // 7. Settings Popover + Lazy EN Locale Overlay Chunk + Reload Persistence
+    await cdp.evalJs(`
+      const btn = document.querySelector('header button[aria-label*="Einstellungen"]');
+      if (!btn) throw new Error('Settings button not found');
+      btn.click();
+    `);
+    await sleep(200);
+    await cdp.evalJs(`
+      const enBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.trim().toLowerCase() === 'en');
+      if (!enBtn) throw new Error('EN locale button not found');
+      enBtn.click();
+    `);
+    await waitFor(
+      cdp,
+      "document.body.innerText.includes('Constellation') && document.body.innerText.includes('Exercises')"
+    );
+    // Navigate to Atelier to verify lazy EN curriculum overlay merged (not just UI chrome)
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-atelier"]');
+      if (btn) btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Power Set')");
+
+    await cdp.send('Page.reload');
+    await sleep(600);
+    await waitFor(cdp, "document.querySelectorAll('header button').length > 0");
+    await waitFor(cdp, "document.body.innerText.includes('Power Set')");
+    const persisted = await cdp.evalJs<{ xp: number; locale: string | null; masteryKeys: number }>(`
+      const raw = localStorage.getItem('trivial_analysis1_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return {
+        xp: parsed ? parsed.xp : 0,
+        locale: parsed ? parsed.locale : null,
+        masteryKeys: parsed && parsed.exerciseMastery ? Object.keys(parsed.exerciseMastery).length : 0
+      };
+    `);
+    if (persisted.xp <= 0 || persisted.masteryKeys < 1 || persisted.locale !== 'en') {
+      throw new Error(`Persistence check failed: ${JSON.stringify(persisted)}`);
+    }
+    results.push([
+      '7_lazy_en_locale_and_persistence',
+      true,
+      `Locale=en (lazy overlay merged), XP=${persisted.xp}, masteryRecords=${persisted.masteryKeys} persisted`
+    ]);
+
+    // 8. Zero runtime/console errors
+    if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
+      throw new Error(`Runtime errors: page=${JSON.stringify(cdp.pageErrors)}, console=${JSON.stringify(cdp.consoleErrors)}`);
+    }
+    results.push(['8_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
+  } finally {
+    cdp.close();
+  }
+
+  return results;
+}
+
+async function main(): Promise<number> {
+  if (!fs.existsSync(path.join(DIST_DIR, 'index.html'))) {
+    console.error('[FAIL] dist/index.html not found. Run `npm run build` first.');
+    return 1;
+  }
+
+  const browserExe = resolveBrowserExe();
+  const { server, baseUrl } = await startStaticServer(DIST_DIR);
+  const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'trivial_e2e_'));
+
+  const browser = spawn(
+    browserExe,
+    [
+      '--headless=new',
+      '--disable-gpu',
+      '--no-first-run',
+      '--no-default-browser-check',
+      '--remote-debugging-port=0',
+      `--user-data-dir=${profileDir}`,
+      'about:blank'
+    ],
+    { stdio: ['ignore', 'ignore', 'pipe'] }
+  );
+
+  let wsUrl: string | null = null;
+  try {
+    const devToolsPort = await new Promise<number>((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Timed out waiting for DevTools port')), 15_000);
+      let stderrBuf = '';
+      browser.stderr.on('data', (chunk) => {
+        stderrBuf += String(chunk);
+        const m = /DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)\//.exec(stderrBuf);
+        if (m) {
+          clearTimeout(timeout);
+          resolve(Number(m[1]));
+        }
+      });
+      browser.once('exit', (code) => {
+        clearTimeout(timeout);
+        reject(new Error(`Browser exited early with code ${code}: ${stderrBuf}`));
+      });
+    });
+
+    const deadline = Date.now() + 15_000;
+    while (Date.now() < deadline) {
+      try {
+        const resp = await fetch(`http://127.0.0.1:${devToolsPort}/json/list`);
+        const targets = (await resp.json()) as Array<{ type?: string; webSocketDebuggerUrl?: string }>;
+        const page = targets.find((t) => t.type === 'page' && t.webSocketDebuggerUrl);
+        if (page?.webSocketDebuggerUrl) {
+          wsUrl = page.webSocketDebuggerUrl;
+          break;
+        }
+      } catch {
+        // Retry until ready
+      }
+      await sleep(200);
+    }
+    if (!wsUrl) throw new Error('Could not discover browser CDP WebSocket target.');
+
+    const results = await runSuite(baseUrl, wsUrl);
+    for (const [name, ok, detail] of results) {
+      console.log(`[${ok ? 'PASS' : 'FAIL'}] ${name}: ${detail}`);
+    }
+    console.log(`\nSummary: ${results.filter(([, ok]) => ok).length}/${results.length} passed`);
+    return results.every(([, ok]) => ok) ? 0 : 1;
+  } finally {
+    browser.kill();
+    server.close();
+    try {
+      fs.rmSync(profileDir, { recursive: true, force: true });
+    } catch {
+      // Ignore Windows temp handle race
+    }
+  }
+}
+
+main()
+  .then((code) => process.exit(code))
+  .catch((err) => {
+    console.error(`[FAIL] ${err instanceof Error ? err.stack ?? err.message : String(err)}`);
+    process.exit(1);
+  });

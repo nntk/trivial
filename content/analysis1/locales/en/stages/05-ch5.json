@@ -1,0 +1,250 @@
+{
+  "shortTitle": "Ch. 5 · Continuity",
+  "label": "Ch. 5: Continuity",
+  "cards": {
+    "ana_def_cont": {
+      "text": {
+        "title": "Continuity ($\\varepsilon$-$\\delta$)",
+        "shortDesc": "Local output control without jumps (Def. 5.1).",
+        "intuition": "Continuity is a challenge-response game: an adversary picks any output tolerance $\\varepsilon > 0$, and you respond with an input radius $\\delta > 0$ around $a$ trapping $f(x)$ within $\\varepsilon$ of $f(a)$."
+      },
+      "operational": {
+        "proofOpener": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta := \\dots > 0$ (may depend on BOTH $\\varepsilon$ and $x_0$). Let $x \\in D$ with $|x - x_0| < \\delta$; then $|f(x) - f(x_0)| = \\dots < \\varepsilon$.\"",
+        "negationNote": "In practice, disprove continuity by finding a sequence $x_n \\in D$ with $x_n \\to x_0$ while $f(x_n) \\not\\to f(x_0)$.",
+        "boundaryExample": "$f(x) = |x|$ is continuous at $x_0 = 0$ ($\\delta = \\varepsilon$) despite having a sharp corner there.",
+        "boundaryNonExample": "The step function $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) is discontinuous at $0$ ($\\varepsilon = 1/2$, $x_n = -1/n$)."
+      }
+    },
+    "ana_def_5_6": {
+      "text": {
+        "title": "Accumulation Point of a Set",
+        "shortDesc": "Every punctured $\\varepsilon$-neighborhood of $a$ intersects $D$ (Def. 5.6).",
+        "intuition": "An accumulation point $a$ need not itself belong to $D$, but one can get arbitrarily close to it from $D \\setminus \\{a\\}$. Only at accumulation points of $D$ does it make sense to consider the limit of a function as $x \\to a$."
+      }
+    },
+    "ana_def_5_8": {
+      "text": {
+        "title": "Limit of a Function",
+        "shortDesc": "$\\varepsilon$-$\\delta$ definition of the limit of a function at an accumulation point $a$ (Def. 5.8).",
+        "intuition": "The value $f(a)$ plays no role and need not even exist — only the behavior of $f(x)$ for $x \\in D \\setminus \\{a\\}$ close to $a$ matters."
+      }
+    },
+    "ana_def_5_12": {
+      "text": {
+        "title": "One-Sided Limits",
+        "shortDesc": "Left-hand ($x < a$) and right-hand ($x > a$) limits of a function (Def. 5.12).",
+        "intuition": "By approaching $a$ only from the left ($a - \\delta < x < a$) or only from the right ($a < x < a + \\delta$), jump discontinuities can also be described precisely."
+      }
+    },
+    "ana_def_5_14": {
+      "text": {
+        "title": "Monotone Functions",
+        "shortDesc": "Monotonically increasing, decreasing, and strictly monotone functions on $[a; b]$ (Def. 5.14).",
+        "intuition": "A monotone function never reverses direction; with strict monotonicity ($f(x) < f(y)$), distinct inputs are guaranteed to map to distinct values, ensuring injectivity."
+      }
+    },
+    "ana_def_5_19": {
+      "text": {
+        "title": "Uniform & Lipschitz Continuity",
+        "shortDesc": "Global $\\delta(\\varepsilon)$ independent of position, as well as the Lipschitz bound $|f(x)-f(y)| \\le L|x-y|$ (Def. 5.19).",
+        "intuition": "For ordinary continuity, $\\delta$ may depend on $x$; for uniform continuity, the same $\\delta$ works everywhere on $D$. Lipschitz continuity with a fixed slope bound $L$ is even stronger and implies uniform continuity."
+      },
+      "operational": {
+        "proofOpener": "\"Let $\\varepsilon > 0$ be arbitrary. Choose $\\delta := \\dots > 0$ depending ONLY on $\\varepsilon$ (NOT on $x, y$!). For all $x, y \\in D$ with $|x - y| < \\delta$, show $|f(x) - f(y)| < \\varepsilon$.\"",
+        "negationNote": "To disprove uniform continuity, find two sequences $x_n, y_n \\in D$ with $|x_n - y_n| \\to 0$ yet $|f(x_n) - f(y_n)| \\ge \\varepsilon > 0$.",
+        "boundaryExample": "$f(x) = \\sqrt{x}$ on $[0; \\infty)$ is uniformly continuous ($\\delta = \\varepsilon^2$) even though it is NOT Lipschitz near $0$.",
+        "boundaryNonExample": "$f(x) = x^2$ on $\\mathbb{R}$ is continuous but not uniformly continuous: $x_n = n, y_n = n + 1/n$ give $|x_n - y_n| \\to 0$ while $|f(y_n) - f(x_n)| > 2$."
+      }
+    },
+    "ana_def_5_21": {
+      "text": {
+        "title": "Uniform Convergence",
+        "shortDesc": "A sequence of functions converges with a common $N(\\varepsilon)$ for all $x \\in D$ (Def. 5.21).",
+        "intuition": "Geometrically, from some $N(\\varepsilon)$ onward, the entire graph of $f_n$ lies completely inside an $\\varepsilon$-tube around the graph of $f$ — no outlier anywhere in $D$ may lag behind."
+      },
+      "operational": {
+        "proofOpener": "\"Compute or bound $\\sup_{x \\in D} |f_n(x) - f(x)| \\le M_n$ independently of $x$, and prove $M_n \\to 0$ as $n \\to \\infty$.\"",
+        "negationNote": "To disprove uniform convergence, pick a moving point $x_n \\in D$ where $|f_n(x_n) - f(x_n)|$ stays bounded away from $0$.",
+        "boundaryExample": "$f_n(x) = x^n$ converges uniformly to $0$ on $[0; r]$ for any fixed $r < 1$ because $\\sup_{[0,r]} |x^n| = r^n \\to 0$.",
+        "boundaryNonExample": "$f_n(x) = x^n$ on $[0; 1]$ converges only pointwise: the limit jumps at $1$, and $x_n = (1/2)^{1/n}$ keeps $f_n(x_n) = 1/2$."
+      }
+    },
+    "ana_cat_aux": {
+      "text": {
+        "title": "Auxiliary Function Construction",
+        "shortDesc": "Reframing a problem as finding a root via a custom helper function.",
+        "intuition": "Instead of attacking an inequality or secant directly, engineer a custom helper $h(x)$ whose boundary values vanish, unlocking standard existence theorems."
+      }
+    },
+    "ana_thm_seq_cont": {
+      "text": {
+        "title": "Sequential Continuity",
+        "shortDesc": "Equivalence of $\\varepsilon$-$\\delta$ continuity and sequence preservation (Prop. 5.2).",
+        "intuition": "The bridge between sequences and functions: continuous maps commute with limits. To disprove continuity, just exhibit one sequence $x_n \\to a$ whose images fail to approach $f(a)$."
+      }
+    },
+    "ana_thm_5_3": {
+      "text": {
+        "title": "Algebra of Continuous Functions",
+        "shortDesc": "The sum, product, and quotient (when $g(a) \\neq 0$) of continuous functions are continuous (Prop. 5.3).",
+        "intuition": "Via the sequential criterion, the arithmetic rules for limits carry over directly to continuous functions: from $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, convergence immediately follows for the sum, product, and quotient."
+      }
+    },
+    "ana_thm_5_4": {
+      "text": {
+        "title": "Continuity of Polynomials & Rational Functions",
+        "shortDesc": "Every polynomial is continuous on $\\mathbb{R}$, and every rational function is continuous away from the zeros of its denominator (Cor. 5.4).",
+        "intuition": "Constant functions and the identity $x \\mapsto x$ are obviously continuous. Inductive application of the product and sum rules builds every polynomial from them, and the quotient rule yields all rational functions."
+      }
+    },
+    "ana_thm_5_5": {
+      "text": {
+        "title": "Continuity of Composition",
+        "shortDesc": "The composition $g \\circ f$ of two continuous functions is again continuous (Prop. 5.5).",
+        "intuition": "If small changes in $x$ cause only small changes in $y = f(x)$, and small changes in $y$ cause only small changes in $g(y)$, then the entire chain $x \\mapsto g(f(x))$ remains stable."
+      }
+    },
+    "ana_thm_5_7": {
+      "text": {
+        "title": "Sequential Criterion for Accumulation Points",
+        "shortDesc": "A point $a$ is an accumulation point of $D$ if and only if there is a sequence in $D \\setminus \\{a\\}$ converging to $a$ (Prop. 5.7).",
+        "intuition": "For each radius $\\varepsilon = \\frac{1}{n+1}$, choose a point $x_n \\in D \\setminus \\{a\\}$ in the punctured interval around $a$ — this explicitly produces an approximating sequence converging to $a$."
+      }
+    },
+    "ana_thm_5_9": {
+      "text": {
+        "title": "Sequential Criterion for Function Limits",
+        "shortDesc": "Equivalence between the $\\varepsilon$-$\\delta$ limit of a function and convergence along all sequences in $D \\setminus \\{a\\}$ (Prop. 5.9).",
+        "intuition": "Just as with sequential continuity, this criterion translates function limits into sequence limits — this time explicitly for sequences in $D \\setminus \\{a\\}$, so that the point $a$ itself is excluded."
+      }
+    },
+    "ana_thm_5_10": {
+      "text": {
+        "title": "Continuity as a Function Limit",
+        "shortDesc": "At an accumulation point $a \\in D$, $f$ is continuous if and only if $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
+        "intuition": "Continuity at an accumulation point means that the limit $\\lim_{x \\to a} f(x)$ expected from the neighborhood exists and matches the actual function value $f(a)$ exactly."
+      }
+    },
+    "ana_thm_5_11": {
+      "text": {
+        "title": "Continuous Extension",
+        "shortDesc": "If $\\lim_{x \\to a} f(x) = b$ exists, $f$ can be continuously extended to $D \\cup \\{a\\}$ by setting $\\tilde{f}(a) := b$ (Prop. 5.11).",
+        "intuition": "A removable discontinuity at $a$ (such as for $\\frac{\\sin x}{x}$ at $x = 0$) can be uniquely filled by assigning precisely the limit $b$ as the new function value."
+      }
+    },
+    "ana_thm_5_13": {
+      "text": {
+        "title": "Existence of the Limit via One-Sided Limits",
+        "shortDesc": "The two-sided limit exists if and only if both the left-hand and right-hand limits exist and agree (Prop. 5.13).",
+        "intuition": "The two-sided limit requires both sides to agree: if $\\lim_{x \\uparrow a} f(x)$ and $\\lim_{x \\downarrow a} f(x)$ both exist with the same value $b$, then $\\delta = \\min(\\delta_-, \\delta_+)$ works for the entire punctured interval."
+      }
+    },
+    "ana_thm_5_15": {
+      "text": {
+        "title": "One-Sided Limits of Monotone Functions",
+        "shortDesc": "Monotone functions on $[a; b]$ possess both one-sided limits at every point, given as a supremum or infimum (Prop. 5.15).",
+        "intuition": "A monotonically increasing function cannot oscillate wildly — its only possible discontinuity is a jump from $\\sup_{x < c} f(x)$ to $\\inf_{x > c} f(x)$."
+      }
+    },
+    "ana_thm_ivt": {
+      "text": {
+        "title": "Intermediate Value Theorem",
+        "shortDesc": "A sign change of a continuous function on $[a; b]$ forces a root (Thm. 5.16).",
+        "intuition": "An unbroken path crossing from below to above the $x$-axis cannot teleport past zero. Taking $c = \\sup\\{x\\in[a;b] : f(x)<0\\}$, continuity rules out both $f(c)>0$ and $f(c)<0$."
+      }
+    },
+    "ana_thm_5_17": {
+      "text": {
+        "title": "Continuity of the Inverse Function",
+        "shortDesc": "A continuous, strictly monotone function on $[a; b]$ is a bijection onto its image interval with a continuous inverse function $f^{-1}$ (Prop. 5.17).",
+        "intuition": "Strict monotonicity yields injectivity, the Intermediate Value Theorem fills the image interval without gaps, and the inverse function $f^{-1}$ is again strictly monotone without jumps because its range $\\operatorname{Ran} f^{-1} = [a; b]$ is connected."
+      }
+    },
+    "ana_thm_max": {
+      "text": {
+        "title": "Extreme Value Theorem",
+        "shortDesc": "Continuous functions on $[a; b]$ are bounded and attain their min and max (Thm. 5.18).",
+        "intuition": "Pick $x_n \\in [a;b]$ approaching $\\sup f$. Bolzano-Weierstrass extracts a convergent subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$, and sequential continuity locks in $f(x_{\\max}) = \\sup f$."
+      }
+    },
+    "ana_thm_unif_cont": {
+      "text": {
+        "title": "Uniform Continuity on $[a; b]$",
+        "shortDesc": "On closed bounded intervals, one $\\delta(\\varepsilon)$ works globally (Thm. 5.20).",
+        "intuition": "On $[a; b]$ there is nowhere to blow up: if arbitrarily close pairs $(x_n, y_n)$ kept $|f(x_n)-f(y_n)| > \\varepsilon$, Bolzano-Weierstrass forces both subsequences to a shared limit $c$, contradicting continuity at $c$."
+      }
+    },
+    "ana_thm_unif_lim": {
+      "text": {
+        "title": "Continuity of Uniform Limits",
+        "shortDesc": "A uniform limit of continuous functions remains continuous (Prop. 5.22).",
+        "intuition": "The classic $\\varepsilon/3$ three-step bridge: hop from $f(x)$ to a uniformly close approximant $f_{n_0}(x)$, slide continuously to $f_{n_0}(x_0)$, and hop back to $f(x_0)$."
+      }
+    },
+    "ana_thm_5_23": {
+      "text": {
+        "title": "Cauchy Criterion for Uniform Convergence",
+        "shortDesc": "A sequence of functions converges uniformly on $D$ if and only if it is uniformly Cauchy (Prop. 5.23).",
+        "intuition": "One does not need to know the limit function $f$ in advance: pointwise, the Cauchy criterion in $\\mathbb{R}$ yields the limit $f(x)$, and passing to the limit $m \\to \\infty$ transfers the uniform bound $\\varepsilon$ to $|f_n(x) - f(x)|$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_seq_cont": {
+      "reactionExplanation": "Feeding $x_n \\to a$ into $\\varepsilon$-$\\delta$ continuity yields $f(x_n) \\to f(a)$; conversely, failure of continuity at $\\delta = 1/n$ builds a counterexample sequence."
+    },
+    "ana_rec_5_3": {
+      "reactionExplanation": "Applying the limit laws for sequences to $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, sequential continuity immediately yields the continuity of $f+g$, $fg$, and $f/g$ (provided $g(a) \\neq 0$)."
+    },
+    "ana_rec_5_4": {
+      "reactionExplanation": "Since constants and $x \\mapsto x$ are continuous, mathematical induction together with the algebra of continuous functions first shows the continuity of all monomials $x^k$ and polynomials $p(x)$, and the quotient $p/q$ remains continuous away from the zeros of $q$."
+    },
+    "ana_rec_5_5": {
+      "reactionExplanation": "For any sequence $x_n \\to a$, the sequential continuity of $f$ first yields $f(x_n) \\to f(a)$, and then that of $g$ directly yields $g(f(x_n)) \\to g(f(a))$; hence $g \\circ f$ is continuous at $a$."
+    },
+    "ana_rec_5_7": {
+      "reactionExplanation": "If $a$ is an accumulation point of $D$, then for every $n \\in \\mathbb{N}$ one finds an $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, so that $x_n \\to a$; conversely, every convergent sequence in $D \\setminus \\{a\\}$ meets every punctured $\\varepsilon$-neighborhood."
+    },
+    "ana_rec_5_9": {
+      "reactionExplanation": "Combining the $\\varepsilon$-$\\delta$ definition of the limit of a function with the sequential criterion for accumulation points yields $f(x_n) \\to b$ for every sequence $x_n \\in D \\setminus \\{a\\}$ with $x_n \\to a$; conversely, a violation at $\\delta = \\frac{1}{n+1}$ produces a counterexample sequence."
+    },
+    "ana_rec_5_10": {
+      "reactionExplanation": "For $x = a$, $|f(x) - f(a)| = 0 < \\varepsilon$ holds trivially; therefore, $\\varepsilon$-$\\delta$ continuity at an accumulation point $a \\in D$ coincides exactly with the definition of $\\lim_{x \\to a} f(x) = f(a)$."
+    },
+    "ana_rec_5_11": {
+      "reactionExplanation": "If one defines the auxiliary function $\\tilde{f}$ on $D \\cup \\{a\\}$ by $\\tilde{f}(a) := b$, then $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, which by the limit characterization means precisely continuity at $a$."
+    },
+    "ana_rec_5_13": {
+      "reactionExplanation": "If $\\lim_{x \\to a} f(x) = b$, the same $\\delta$ works for both $x < a$ and $x > a$; conversely, $\\delta := \\min(\\delta_-, \\delta_+)$ from the left- and right-hand definitions immediately covers the entire punctured $\\delta$-neighborhood."
+    },
+    "ana_rec_5_15": {
+      "reactionExplanation": "For a monotonically increasing function, $\\{f(x) : a \\le x < c\\}$ is bounded above by $f(c)$; by the supremum property, $L = \\sup_{x<c} f(x)$ exists, and monotonicity forces $f(x)$ into every interval $(L-\\varepsilon; L]$ as $x \\uparrow c$. Analogously, the infimum yields $\\lim_{x \\downarrow c} f(x)$."
+    },
+    "ana_rec_ivt": {
+      "reactionExplanation": "Set $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. If $f(c) \\ne 0$, continuity preserves its sign on $[c-\\eta; c+\\eta]$, contradicting $c = \\sup A$. Hence $f(c) = 0$."
+    },
+    "ana_rec_5_17": {
+      "reactionExplanation": "Strict monotonicity makes $f$ injective, and the Intermediate Value Theorem guarantees that $f([a; b])$ is a closed interval; the inverse function $f^{-1}$ is itself strictly monotonic and cannot have jumps, since $\\operatorname{Ran} f^{-1} = [a; b]$ contains no gaps."
+    },
+    "ana_rec_max": {
+      "reactionExplanation": "A maximizing sequence $x_n \\in [a;b]$ is bounded, yields a subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$ via Bolzano-Weierstrass, and sequential continuity gives $f(x_{\\max}) = \\sup_{[a;b]} f$."
+    },
+    "ana_rec_unif_cont": {
+      "reactionExplanation": "If $f$ were not uniformly continuous on $[a;b]$, pairs $|x_n-y_n|<1/n$ with $|f(x_n)-f(y_n)|>\\varepsilon$ would by Bolzano-Weierstrass share a subsequential limit $c \\in [a;b]$, contradicting continuity at $c$."
+    },
+    "ana_rec_unif_lim": {
+      "reactionExplanation": "Choosing $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ and using continuity of $f_{n_0}$, the triangle inequality gives $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+    },
+    "ana_rec_5_23": {
+      "reactionExplanation": "If $(f_n)$ is uniformly Cauchy, then for each $x \\in D$ the sequence $(f_n(x))$ is a Cauchy sequence in $\\mathbb{R}$ and converges by the Cauchy criterion to some $f(x)$; passing to the limit $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ yields $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+    }
+  },
+  "nearMisses": {
+    "ana_cat_aux+ana_def_cont": {
+      "explanation": "Pointwise limits of continuous functions need NOT be continuous! Without uniform control ($\\varepsilon$-bound independent of $x$), a jump discontinuity can emerge in the limit."
+    },
+    "ana_cat_contra+ana_def_cont": {
+      "explanation": "Drop the closed bounded interval $[a; b]$ and both the Extreme Value Theorem and uniform continuity collapse: $1/x$ is continuous on $(0; 1)$ yet unbounded near $0$."
+    }
+  }
+}

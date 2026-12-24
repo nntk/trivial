@@ -1,0 +1,664 @@
+{
+  "counterexamples": {
+    "ce_ana_ivt": {
+      "theoremTitle": "Intermediate Value Theorem (IVT)",
+      "theoremStatement": "If $f : [a; b] \\to \\mathbb{R}$ is continuous on the interval $[a; b]$ with $f(a) < 0 < f(b)$, then $\\exists c \\in (a; b)$ with $f(c) = 0$.",
+      "hypotheses": {
+        "cont": {
+          "hypothesisLabel": "$f$ continuous",
+          "prompt": "Without continuity: which counterexample on $[-1; 1]$ has $f(-1) < 0 < f(1)$ yet no root?",
+          "options": {
+            "a": {
+              "text": "$f(x) = -1$ for $x < 0$, $f(x) = 1$ for $x \\ge 0$",
+              "explanation": "Correct! The jump discontinuity at $x = 0$ skips right over $0$."
+            },
+            "b": {
+              "text": "$f(x) = x^3$",
+              "explanation": "$f(x) = x^3$ is continuous and has root $c = 0$."
+            },
+            "c": {
+              "text": "$f(x) = x^2 + 1$",
+              "explanation": "Here $f(-1) = 2 > 0$, so $f(-1) < 0$ fails."
+            }
+          }
+        },
+        "domain": {
+          "hypothesisLabel": "Domain is an interval $[a; b]$",
+          "prompt": "Without a connected interval (e.g., $D = \\mathbb{R} \\setminus \\{0\\}$): which continuous $f : D \\to \\mathbb{R}$ changes sign with no root?",
+          "options": {
+            "a": {
+              "text": "$f(x) = 1/x$ on $[-1; 0) \\cup (0; 1]$",
+              "explanation": "Correct! $f(-1) = -1 < 0 < 1 = f(1)$ and $f$ is continuous on $D$, yet $1/x \\ne 0$ everywhere."
+            },
+            "b": {
+              "text": "$f(x) = x$ on $[-1; 1]$",
+              "explanation": "$[-1; 1]$ is an interval and $x = 0$ is a root."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_evt": {
+      "theoremTitle": "Extreme Value Theorem (EVT)",
+      "theoremStatement": "Every continuous $f : [a; b] \\to \\mathbb{R}$ on a compact (closed & bounded) interval $[a; b]$ attains its maximum and minimum.",
+      "hypotheses": {
+        "closed": {
+          "hypothesisLabel": "closed",
+          "prompt": "Drop closedness (open interval $(0; 1)$): which continuous function fails to attain a maximum?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x$ (or $1/x$) on $(0; 1)$",
+              "explanation": "Correct! $\\sup_{(0;1)} x = 1$ is never attained on $(0; 1)$, and $1/x$ is unbounded."
+            },
+            "b": {
+              "text": "$f(x) = -(x - 1/2)^2$ on $(0; 1)$",
+              "explanation": "This attains its maximum $0$ in the interior at $x = 1/2$!"
+            }
+          }
+        },
+        "bounded": {
+          "hypothesisLabel": "bounded",
+          "prompt": "Drop boundedness (closed $[0; \\infty)$): which continuous function fails to attain a maximum?",
+          "options": {
+            "a": {
+              "text": "$f(x) = \\frac{x}{1 + x}$ on $[0; \\infty)$",
+              "explanation": "Correct! Even *bounded* with $\\sup = 1$, yet $f(x) < 1$ for all $x \\ge 0$ — no maximum!"
+            },
+            "b": {
+              "text": "$f(x) = e^{-x}$ on $[0; \\infty)$",
+              "explanation": "$e^{-x}$ attains its maximum $1$ at $x = 0$ (only misses its minimum)."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_mvt": {
+      "theoremTitle": "Rolle's Theorem / Mean Value Theorem",
+      "theoremStatement": "If $f : [a; b] \\to \\mathbb{R}$ is continuous on $[a; b]$, differentiable on $(a; b)$, and $f(a) = f(b)$, then $\\exists \\xi \\in (a; b)$ with $f'(\\xi) = 0$.",
+      "hypotheses": {
+        "diff": {
+          "hypothesisLabel": "differentiable on $(a; b)$",
+          "prompt": "Without differentiability at one interior point: which continuous $f$ on $[-1; 1]$ has $f(-1) = f(1)$ yet nowhere $f'(\\xi) = 0$?",
+          "options": {
+            "a": {
+              "text": "$f(x) = |x|$ on $[-1; 1]$",
+              "explanation": "Correct! $f(-1) = f(1) = 1$, $f'(x) = \\pm 1 \\ne 0$ for $x \\ne 0$, and $|x|$ is not differentiable at $0$."
+            },
+            "b": {
+              "text": "$f(x) = x^2$ on $[-1; 1]$",
+              "explanation": "$x^2$ is differentiable everywhere and satisfies $f'(0) = 0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_unif": {
+      "theoremTitle": "Continuity of Uniform Limits",
+      "theoremStatement": "If continuous functions $f_n : [a; b] \\to \\mathbb{R}$ converge uniformly to $f$, then $f$ is continuous.",
+      "hypotheses": {
+        "uniform": {
+          "hypothesisLabel": "uniform convergence",
+          "prompt": "Replace uniform with pointwise convergence: which sequence of continuous functions on $[0; 1]$ has a discontinuous limit?",
+          "options": {
+            "a": {
+              "text": "$f_n(x) = x^n$ on $[0; 1]$",
+              "explanation": "Correct! $x^n \\to 0$ on $[0; 1)$ and $1^n = 1$, giving a jump discontinuity at $x = 1$."
+            },
+            "b": {
+              "text": "$f_n(x) = x / n$ on $[0; 1]$",
+              "explanation": "$\\sup_{[0;1]} |x/n| = 1/n \\to 0$, so $x/n$ actually converges uniformly to $0$!"
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_inj_comp": {
+      "theoremTitle": "Composition & Injectivity / Surjectivity",
+      "theoremStatement": "If $g \\circ f : A \\to C$ is injective, then $f$ is injective (but not necessarily $g$). If $g \\circ f$ is surjective, then $g$ is surjective (but not necessarily $f$).",
+      "hypotheses": {
+        "outer_inj": {
+          "hypothesisLabel": "Pitfall: $g \\circ f$ injective $\\Rightarrow g$ injective?",
+          "prompt": "Which pair $(f, g)$ shows that $g \\circ f$ can be injective even though $g$ is NOT injective?",
+          "options": {
+            "a": {
+              "text": "$f : \\{0\\} \\to \\{0, 1\\},\\; f(0) = 0$ and $g : \\{0, 1\\} \\to \\{0\\},\\; g(0)=g(1)=0$",
+              "explanation": "Correct! $g \\circ f : \\{0\\} \\to \\{0\\}$ is the identity (injective), yet $g(0) = g(1) = 0$ is not injective."
+            },
+            "b": {
+              "text": "$f(x) = x^2$ on $\\mathbb{R}$ and $g(y) = y$",
+              "explanation": "Here $(g \\circ f)(x) = x^2$ is not injective itself."
+            }
+          }
+        },
+        "inner_surj": {
+          "hypothesisLabel": "Pitfall: $g \\circ f$ surjective $\\Rightarrow f$ surjective?",
+          "prompt": "Which pair $(f, g)$ has surjective $g \\circ f$, even though $f$ is NOT surjective?",
+          "options": {
+            "a": {
+              "text": "$f : [0; \\infty) \\to \\mathbb{R},\\; f(x) = x$ and $g : \\mathbb{R} \\to [0; \\infty),\\; g(y) = y^2$",
+              "explanation": "Correct! $(g \\circ f)(x) = x^2$ is surjective from $[0; \\infty)$ onto $[0; \\infty)$, yet $f : [0; \\infty) \\to \\mathbb{R}$ misses all negative numbers."
+            },
+            "b": {
+              "text": "$f(x) = 2x$ and $g(y) = y + 1$ on $\\mathbb{R}$",
+              "explanation": "Here both $f$ and $g$ are bijective, so this is not a counterexample."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_supremum": {
+      "theoremTitle": "Supremum Principle in $\\mathbb{R}$",
+      "theoremStatement": "Every non-empty subset $A \\subseteq \\mathbb{R}$ bounded from above has a supremum $\\sup A \\in \\mathbb{R}$.",
+      "hypotheses": {
+        "complete_R": {
+          "hypothesisLabel": "Base field $\\mathbb{R}$ (instead of $\\mathbb{Q}$)",
+          "prompt": "Replacing $\\mathbb{R}$ with $\\mathbb{Q}$: which non-empty set bounded from above has NO supremum in $\\mathbb{Q}$?",
+          "options": {
+            "a": {
+              "text": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$",
+              "explanation": "Correct! The supremum in $\\mathbb{R}$ is $\\sqrt{2} \\notin \\mathbb{Q}$, so no least upper bound exists in $\\mathbb{Q}$."
+            },
+            "b": {
+              "text": "$A = \\{q \\in \\mathbb{Q} : q < 2\\}$",
+              "explanation": "Here the supremum $\\sup A = 2$ does lie in $\\mathbb{Q}$!"
+            }
+          }
+        },
+        "bounded_above": {
+          "hypothesisLabel": "Bounded from above",
+          "prompt": "Without being bounded from above: which subset of $\\mathbb{R}$ has no real supremum?",
+          "options": {
+            "a": {
+              "text": "$A = \\mathbb{N} = \\{0, 1, 2, \\dots\\}$",
+              "explanation": "Correct! By the Archimedean property, $\\mathbb{N}$ is unbounded from above and has no supremum in $\\mathbb{R}$."
+            },
+            "b": {
+              "text": "$A = \\{1 - 1/n : n \\ge 1\\}$",
+              "explanation": "This set is bounded above by $1$ with $\\sup A = 1 \\in \\mathbb{R}$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_bw": {
+      "theoremTitle": "Bolzano-Weierstrass Theorem",
+      "theoremStatement": "Every bounded real sequence $(a_n)_{n \\in \\mathbb{N}}$ has at least one convergent subsequence.",
+      "hypotheses": {
+        "bounded": {
+          "hypothesisLabel": "$(a_n)$ bounded",
+          "prompt": "Without boundedness: which sequence has NO convergent subsequence at all?",
+          "options": {
+            "a": {
+              "text": "$a_n = n$",
+              "explanation": "Correct! Every subsequence $(n_k)$ satisfies $n_k \\ge k \\to \\infty$, so it diverges to $+\\infty$."
+            },
+            "b": {
+              "text": "$a_n = (-1)^n \\cdot n$",
+              "explanation": "Also diverges to $\\pm\\infty$, but $a_n = n$ is the canonical minimal example — also check the subsequence trap below!"
+            },
+            "c": {
+              "text": "$a_{2k} = 0,\\; a_{2k+1} = k$",
+              "explanation": "Unbounded, yet the even subsequence $a_{2k} = 0$ still converges to $0$!"
+            }
+          }
+        },
+        "whole_seq": {
+          "hypothesisLabel": "Subsequence (not the whole sequence!)",
+          "prompt": "Which bounded sequence shows that the ENTIRE sequence need not converge?",
+          "options": {
+            "a": {
+              "text": "$a_n = (-1)^n$",
+              "explanation": "Correct! $|a_n| = 1$ is bounded with two accumulation points $\\pm 1$, so $(a_n)$ diverges."
+            },
+            "b": {
+              "text": "$a_n = (-1)^n / n$",
+              "explanation": "This sequence converges to $0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_monotone": {
+      "theoremTitle": "Monotone Convergence",
+      "theoremStatement": "Every monotonically increasing sequence $(a_n)$ in $\\mathbb{R}$ that is bounded from above converges to $\\sup_n a_n$.",
+      "hypotheses": {
+        "monotone": {
+          "hypothesisLabel": "Monotonicity",
+          "prompt": "Without monotonicity: which bounded sequence does NOT converge?",
+          "options": {
+            "a": {
+              "text": "$a_n = \\sin(n \\pi / 2)$",
+              "explanation": "Correct! It lies in $[-1; 1]$, yet cycles through $0, 1, 0, -1, \\dots$ with no limit."
+            },
+            "b": {
+              "text": "$a_n = 1 - 2^{-n}$",
+              "explanation": "This sequence is monotonically increasing and converges to $1$."
+            }
+          }
+        },
+        "bounded": {
+          "hypothesisLabel": "Bounded from above",
+          "prompt": "Which monotonically increasing sequence with $a_{n+1} - a_n \\to 0$ is still unbounded and diverges?",
+          "options": {
+            "a": {
+              "text": "$H_n = \\sum_{k=1}^n \\frac{1}{k}$ (harmonic partial sum)",
+              "explanation": "Correct! Even though $H_{n+1} - H_n = \\frac{1}{n+1} \\to 0$, $H_n$ grows like $\\log n \\to \\infty$."
+            },
+            "b": {
+              "text": "$s_n = \\sum_{k=1}^n \\frac{1}{k^2}$",
+              "explanation": "This sequence is bounded above by $2$ and converges to $\\pi^2/6$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_leibniz": {
+      "theoremTitle": "Leibniz Criterion for Alternating Series",
+      "theoremStatement": "If $(a_n)$ is a monotonically decreasing null sequence with $a_n \\ge 0$, then $\\sum_{n=1}^\\infty (-1)^n a_n$ converges.",
+      "hypotheses": {
+        "monotone_dec": {
+          "hypothesisLabel": "$(a_n)$ monotonically decreasing",
+          "prompt": "Without monotonicity: which alternating series has $a_n \\to 0$, yet still diverges?",
+          "options": {
+            "a": {
+              "text": "$a_{2k} = \\frac{1}{k}$, $a_{2k-1} = \\frac{1}{k^2}$ in $\\sum (-1)^n a_n$",
+              "explanation": "Correct! The even terms sum like $+\\sum 1/k = +\\infty$, while $-\\sum 1/k^2$ stays finite!"
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^\\infty \\frac{(-1)^n}{\\sqrt{n}}$",
+              "explanation": "Here $1/\\sqrt{n}$ decreases monotonically to $0$, so the series converges by Leibniz."
+            }
+          }
+        },
+        "null_seq": {
+          "hypothesisLabel": "$a_n \\to 0$",
+          "prompt": "Without $a_n \\to 0$: which monotonically decreasing sequence gives a divergent alternating series?",
+          "options": {
+            "a": {
+              "text": "$a_n = 1 + \\frac{1}{n}$",
+              "explanation": "Correct! $a_n \\searrow 1 \\ne 0$ violates the necessary condition for series convergence."
+            },
+            "b": {
+              "text": "$a_n = \\frac{1}{n}$",
+              "explanation": "Here $a_n \\to 0$ holds and $\\sum (-1)^n / n = -\\log 2$ converges."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_abs_conv": {
+      "theoremTitle": "Rearrangement Theorem & Cauchy Product",
+      "theoremStatement": "Absolutely convergent series may be rearranged arbitrarily (with unchanged sum), and their Cauchy product converges to the product of the limits.",
+      "hypotheses": {
+        "abs_cauchy": {
+          "hypothesisLabel": "Absolute convergence (for Cauchy product)",
+          "prompt": "Which conditionally convergent series has a DIVERGENT Cauchy product with itself?",
+          "options": {
+            "a": {
+              "text": "$a_n = \\frac{(-1)^n}{\\sqrt{n+1}}$",
+              "explanation": "Correct! The coefficients $c_n = \\sum_{k=0}^n a_k a_{n-k}$ satisfy $|c_n| \\ge \\frac{n+1}{(n/2)+1} \\not\\to 0$, so $\\sum c_n$ diverges."
+            },
+            "b": {
+              "text": "$a_n = \\frac{(-1)^n}{2^n}$",
+              "explanation": "This geometric series converges absolutely, so its Cauchy product converges without issue."
+            }
+          }
+        },
+        "abs_rearr": {
+          "hypothesisLabel": "Absolute convergence (for rearrangement)",
+          "prompt": "Which convergent series changes its sum under rearrangement (Riemann rearrangement theorem)?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n}$ (alternating harmonic series)",
+              "explanation": "Correct! It converges conditionally to $\\log 2$, but can be rearranged to converge to any real number (or $\\pm\\infty$)."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n^2}$",
+              "explanation": "This series converges absolutely (since $\\sum 1/n^2 < \\infty$), so every rearrangement has the same sum."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_lhopital": {
+      "theoremTitle": "Bernoulli–L’Hôpital’s Rule",
+      "theoremStatement": "If an indeterminate form $0/0$ or $\\infty/\\infty$ occurs and $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)} = L$ exists, then $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = L$ as well.",
+      "hypotheses": {
+        "indeterminate": {
+          "hypothesisLabel": "Indeterminate form ($0/0$ or $\\infty/\\infty$)",
+          "prompt": "Where does blindly differentiating numerator and denominator give a WRONG result?",
+          "options": {
+            "a": {
+              "text": "$\\lim_{x \\to 0} \\frac{x + 1}{x + 2}$ (equals $\\frac{1}{2}$, yet $f'/g' = 1$)",
+              "explanation": "Correct! At $x=0$ we get $\\frac{1}{2}$ — not an indeterminate $0/0$ form, so L’Hôpital is invalid!"
+            },
+            "b": {
+              "text": "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$",
+              "explanation": "Here we do have $0/0$ and $\\lim \\frac{\\cos x}{1} = 1$ is correct."
+            }
+          }
+        },
+        "deriv_lim": {
+          "hypothesisLabel": "Existence of $\\lim f'/g'$",
+          "prompt": "For which example does $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}$ exist even though $\\lim_{x \\to \\infty} \\frac{f'(x)}{g'(x)}$ does NOT exist?",
+          "options": {
+            "a": {
+              "text": "$\\frac{x + \\sin x}{x}$ as $x \\to \\infty$",
+              "explanation": "Correct! $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x} \\to 1$, yet $\\frac{f'(x)}{g'(x)} = 1 + \\cos x$ oscillates with no limit."
+            },
+            "b": {
+              "text": "$\\frac{e^x}{x}$ as $x \\to \\infty$",
+              "explanation": "Here $\\lim e^x / 1 = +\\infty$ does exist."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_riemann_ftc": {
+      "theoremTitle": "Fundamental Theorem of Calculus & Limit Interchange",
+      "theoremStatement": "If $f : [a; b] \\to \\mathbb{R}$ is continuous, then $F(x) = \\int_a^x f(t)\\,dt$ is differentiable with $F'(x) = f(x)$. If $f_n \\to f$ uniformly on $[a; b]$, then $\\lim \\int_a^b f_n = \\int_a^b f$.",
+      "hypotheses": {
+        "cont_ftc": {
+          "hypothesisLabel": "$f$ continuous (for FTC)",
+          "prompt": "Without continuity of $f$: for which integrable $f$ on $[-1; 1]$ is $F(x) = \\int_{-1}^x f(t)\\,dt$ NOT differentiable at $x = 0$?",
+          "options": {
+            "a": {
+              "text": "$f(t) = -1$ for $t < 0$ and $f(t) = 1$ for $t \\ge 0$ (then $F(x) = |x| - 1$)",
+              "explanation": "Correct! $F(x) = |x| - 1$ is continuous, but has a corner at the jump of $f$ at $x = 0$."
+            },
+            "b": {
+              "text": "$f(t) = |t|$",
+              "explanation": "$f(t) = |t|$ is continuous, so $F(x) = \\frac{1}{2} x |x| + \\frac{1}{2}$ is differentiable everywhere!"
+            }
+          }
+        },
+        "unif_int": {
+          "hypothesisLabel": "Uniform convergence (for $\\lim \\int = \\int \\lim$)",
+          "prompt": "Which sequence of functions $f_n : [0; 1] \\to \\mathbb{R}$ converges pointwise to $0$, yet satisfies $\\int_0^1 f_n(x)\\,dx = 1$ for all $n$?",
+          "options": {
+            "a": {
+              "text": "Narrow tent spike of width $2/n$ and height $n$ on $[0; 2/n]$",
+              "explanation": "Correct! For every $x \\in [0; 1]$, $f_n(x) = 0$ once $n > 2/x$, yet the triangle area stays $\\frac{1}{2} \\cdot \\frac{2}{n} \\cdot n = 1 \\ne 0$."
+            },
+            "b": {
+              "text": "$f_n(x) = x^n$ on $[0; 1]$",
+              "explanation": "Here $\\int_0^1 x^n\\,dx = \\frac{1}{n+1} \\to 0 = \\int_0^1 0\\,dx$, so it happens not to break limit-integral interchange!"
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_archimedes": {
+      "theoremTitle": "Archimedean Property & Density of $\\mathbb{Q}$",
+      "theoremStatement": "For all $x > 0$ and $y \\in \\mathbb{R}$, there exists $n \\in \\mathbb{N}$ with $n x > y$. Between any two reals $a < b$ lies some $q \\in \\mathbb{Q}$.",
+      "hypotheses": {
+        "pos_x": {
+          "hypothesisLabel": "$x > 0$ strictly positive",
+          "prompt": "Without $x > 0$ (allowing $x \\ge 0$): for which pair $(x, y)$ does no $n \\in \\mathbb{N}$ satisfy $n x > y$?",
+          "options": {
+            "a": {
+              "text": "$x = 0$ and $y = 1$",
+              "explanation": "Correct! For every $n \\in \\mathbb{N}$, $n \\cdot 0 = 0 < 1$, so $n x$ never exceeds $y$."
+            },
+            "b": {
+              "text": "$x = 10^{-9}$ and $y = 10^{9}$",
+              "explanation": "Here $x > 0$, and $n = 10^{18} + 1$ satisfies $n x > y$."
+            }
+          }
+        },
+        "dense_Z": {
+          "hypothesisLabel": "$\\mathbb{Q}$ rather than $\\mathbb{Z}$",
+          "prompt": "Replace $\\mathbb{Q}$ by $\\mathbb{Z}$: which open interval $(a; b)$ contains no integer?",
+          "options": {
+            "a": {
+              "text": "$(0; 1)$",
+              "explanation": "Correct! $(0; 1) \\cap \\mathbb{Z} = \\emptyset$ — $\\mathbb{Z}$ is discrete, not dense in $\\mathbb{R}$."
+            },
+            "b": {
+              "text": "$(-1; 2)$",
+              "explanation": "This interval contains $0$ and $1$ in $\\mathbb{Z}$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_cauchy": {
+      "theoremTitle": "Cauchy Criterion for Sequences",
+      "theoremStatement": "A sequence $(a_n)$ in $\\mathbb{R}$ converges if and only if it is Cauchy: $\\forall \\varepsilon > 0\\; \\exists N\\; \\forall m, n \\ge N : |a_m - a_n| < \\varepsilon$.",
+      "hypotheses": {
+        "complete_R": {
+          "hypothesisLabel": "Completeness of $\\mathbb{R}$",
+          "prompt": "Working in $\\mathbb{Q}$ instead of $\\mathbb{R}$: which Cauchy sequence in $\\mathbb{Q}$ has no limit in $\\mathbb{Q}$?",
+          "options": {
+            "a": {
+              "text": "Decimal truncations $a_n = \\lfloor 10^n \\sqrt{2} \\rfloor / 10^n \\in \\mathbb{Q}$",
+              "explanation": "Correct! $(a_n)$ is Cauchy in $\\mathbb{Q}$, yet its limit $\\sqrt{2}$ does not lie in $\\mathbb{Q}$."
+            },
+            "b": {
+              "text": "$a_n = 1/n$ for $n \\ge 1$",
+              "explanation": "$1/n$ converges to $0 \\in \\mathbb{Q}$, so the limit already exists in $\\mathbb{Q}$."
+            }
+          }
+        },
+        "all_mn": {
+          "hypothesisLabel": "All $m, n \\ge N$ (not just $m = n + 1$)",
+          "prompt": "Weaken Cauchy to $|a_{n+1} - a_n| \\to 0$: which sequence satisfies this yet still diverges?",
+          "options": {
+            "a": {
+              "text": "$a_n = \\sum_{k=1}^{n} \\frac{1}{k}$ (or $a_n = \\log(n+1)$)",
+              "explanation": "Correct! $|a_{n+1} - a_n| = \\frac{1}{n+1} \\to 0$, yet $|a_{2n} - a_n| \\ge \\frac{1}{2}$ shows divergence."
+            },
+            "b": {
+              "text": "$a_n = (-1)^n$",
+              "explanation": "Here $|a_{n+1} - a_n| = 2 \\not\\to 0$, so even the weakened condition fails."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_ratio_root": {
+      "theoremTitle": "Ratio & Root Tests",
+      "theoremStatement": "If there exists $q < 1$ with $|a_{n+1}/a_n| \\le q$ (or $\\sqrt[n]{|a_n|} \\le q$) for all $n \\ge N$, then $\\sum a_n$ converges absolutely.",
+      "hypotheses": {
+        "strict_q": {
+          "hypothesisLabel": "Uniform bound $q < 1$ (not just $< 1$)",
+          "prompt": "Allow $|a_{n+1}/a_n| < 1$ for all $n$ with no fixed $q < 1$: which series still diverges?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ with $\\frac{a_{n+1}}{a_n} = \\frac{n}{n+1} < 1$",
+              "explanation": "Correct! Every ratio is strictly less than $1$, yet $\\lim \\frac{n}{n+1} = 1$, so no uniform $q < 1$ exists."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{1}{2^n}$",
+              "explanation": "Here $\\frac{a_{n+1}}{a_n} = \\frac{1}{2} \\le q < 1$, so the series converges."
+            }
+          }
+        },
+        "limit_one": {
+          "hypothesisLabel": "Limit $\\ne 1$",
+          "prompt": "At the boundary $\\lim |a_{n+1}/a_n| = 1$ the test is inconclusive. Which pair demonstrates both outcomes?",
+          "options": {
+            "a": {
+              "text": "$\\sum \\frac{1}{n}$ (divergent) and $\\sum \\frac{1}{n^2}$ (convergent)",
+              "explanation": "Correct! Both have ratio and root limit $1$, yet behave oppositely."
+            },
+            "b": {
+              "text": "$\\sum 2^{-n}$ and $\\sum 3^{-n}$",
+              "explanation": "Both have limits $1/2$ and $1/3 < 1$ and both converge."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_unif_cont": {
+      "theoremTitle": "Uniform Continuity on Compact $[a; b]$",
+      "theoremStatement": "Every continuous function $f : [a; b] \\to \\mathbb{R}$ on a compact (closed & bounded) interval is uniformly continuous.",
+      "hypotheses": {
+        "closed": {
+          "hypothesisLabel": "closed",
+          "prompt": "Drop closedness (on $(0; 1)$): which continuous function is NOT uniformly continuous there?",
+          "options": {
+            "a": {
+              "text": "$f(x) = \\frac{1}{x}$ (or $\\sin(1/x)$) on $(0; 1)$",
+              "explanation": "Correct! Near $x = 0$ the slope blows up, so no single $\\delta(\\varepsilon)$ works across $(0; 1)$."
+            },
+            "b": {
+              "text": "$f(x) = 3x + 2$ on $(0; 1)$",
+              "explanation": "$3x + 2$ is Lipschitz with $L = 3$, hence uniformly continuous on all of $\\mathbb{R}$."
+            }
+          }
+        },
+        "bounded": {
+          "hypothesisLabel": "bounded",
+          "prompt": "Drop boundedness (on $[0; \\infty)$): which continuous function is NOT uniformly continuous?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x^2$ on $[0; \\infty)$",
+              "explanation": "Correct! With $x_n = n$ and $y_n = n + \\frac{1}{n}$, $|y_n - x_n| \\to 0$ while $|y_n^2 - x_n^2| \\ge 2$."
+            },
+            "b": {
+              "text": "$f(x) = \\sqrt{x}$ on $[0; \\infty)$",
+              "explanation": "Since $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$, $\\sqrt{x}$ IS uniformly continuous on $[0; \\infty)$!"
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_pow_series": {
+      "theoremTitle": "Power Series & Radius of Convergence $\\rho$",
+      "theoremStatement": "A power series $\\sum_{n=0}^{\\infty} a_n (x - x_0)^n$ with radius $\\rho > 0$ converges absolutely for $|x - x_0| < \\rho$ and uniformly on every compact $[x_0 - r; x_0 + r]$ ($r < \\rho$).",
+      "hypotheses": {
+        "strict_interior": {
+          "hypothesisLabel": "strict interior $|x - x_0| < \\rho$",
+          "prompt": "On the boundary $|x - x_0| = \\rho$ behavior varies: which series with $\\rho = 1$ converges at $x = -1$ but diverges at $x = 1$?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$",
+              "explanation": "Correct! At $x = -1$ Leibniz gives convergence ($-\\log 2$), while $x = 1$ gives the divergent harmonic series."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$",
+              "explanation": "This series converges absolutely at both endpoints $x = \\pm 1$."
+            }
+          }
+        },
+        "compact_sub": {
+          "hypothesisLabel": "compact $[-r; r]$ with $r < \\rho$",
+          "prompt": "Without restricting to $r < \\rho$: which power series with $\\rho = 1$ converges pointwise on $(-1; 1)$ but NOT uniformly?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1 - x}$ on $(-1; 1)$",
+              "explanation": "Correct! For any fixed $N$, the tail $\\frac{|x|^{N+1}}{1 - x}$ is unbounded as $x \\to 1^-$, so convergence is not uniform on $(-1; 1)$."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ on $(-1; 1)$",
+              "explanation": "Since $|x^n / n^2| \\le 1/n^2$, the Weierstrass M-test gives uniform convergence on all of $[-1; 1]$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_weierstrass_m": {
+      "theoremTitle": "Weierstrass M-Test for Series of Functions",
+      "theoremStatement": "If $|f_n(x)| \\le M_n$ for all $x \\in D$ with constants $M_n$ and $\\sum_{n=0}^{\\infty} M_n < \\infty$, then $\\sum f_n$ converges uniformly on $D$.",
+      "hypotheses": {
+        "x_indep": {
+          "hypothesisLabel": "$M_n$ independent of $x$",
+          "prompt": "Allow $x$-dependent bounds $M_n(x)$: which series on $[0; 1]$ converges pointwise everywhere yet NOT uniformly?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=0}^{\\infty} x^n (1 - x)$ on $[0; 1]$",
+              "explanation": "Correct! The sum equals $1$ on $[0; 1)$ and $0$ at $x = 1$ — a discontinuous limit of continuous terms!"
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{2^n}$ on $[0; 1]$",
+              "explanation": "Constant $M_n = 2^{-n}$ satisfies the M-test, proving uniform convergence."
+            }
+          }
+        },
+        "sum_Mn_conv": {
+          "hypothesisLabel": "$\\sum M_n < \\infty$ (not just $M_n \\to 0$)",
+          "prompt": "Require only $\\sup_{x \\in [0;1]} |f_n(x)| = M_n \\to 0$: which series diverges everywhere on $[0; 1]$?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ (constant functions $f_n(x) = 1/n$)",
+              "explanation": "Correct! $M_n = 1/n \\to 0$, yet $\\sum M_n = \\infty$ and the series diverges at every $x \\in [0; 1]$."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x}{n^2}$ on $[0; 1]$",
+              "explanation": "Here $\\sum M_n = \\sum 1/n^2 < \\infty$, so the series converges uniformly."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_fermat_extrema": {
+      "theoremTitle": "Fermat’s Theorem & Local Extrema",
+      "theoremStatement": "If $f : [a; b] \\to \\mathbb{R}$ has a local extremum at an interior point $x_0 \\in (a; b)$ and is differentiable there, then $f'(x_0) = 0$.",
+      "hypotheses": {
+        "interior": {
+          "hypothesisLabel": "interior point $x_0 \\in (a; b)$",
+          "prompt": "At a boundary point $x_0 \\in \\{a, b\\}$ an extremum can have $f'(x_0) \\ne 0$: which example on $[0; 1]$ shows this?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x$ on $[0; 1]$ (maximum at $x = 1$, $f'(1) = 1$)",
+              "explanation": "Correct! At the right endpoint $x = 1$ there are no points to the right, so the two-sided sign change fails."
+            },
+            "b": {
+              "text": "$f(x) = (x - \\frac{1}{2})^2$ on $[0; 1]$ at $x_0 = \\frac{1}{2}$",
+              "explanation": "$x_0 = \\frac{1}{2}$ is an interior point with $f'(\\frac{1}{2}) = 0$."
+            }
+          }
+        },
+        "converse": {
+          "hypothesisLabel": "Converse ($f'(x_0)=0 \\Rightarrow$ extremum)",
+          "prompt": "$f'(x_0) = 0$ is necessary but NOT sufficient: which smooth function has $f'(0) = 0$ with no local extremum at $0$?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x^3$ on $\\mathbb{R}$ (saddle point at $x = 0$)",
+              "explanation": "Correct! $f'(0) = 0$, yet $x^3 < 0$ for $x < 0$ and $x^3 > 0$ for $x > 0$, so no local extremum."
+            },
+            "b": {
+              "text": "$f(x) = x^4$ on $\\mathbb{R}$",
+              "explanation": "$x^4 \\ge 0$ has a strict global minimum at $x = 0$ (even though $f''(0) = 0$)."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_riemann_int": {
+      "theoremTitle": "Riemann Integrability",
+      "theoremStatement": "Every bounded function $f : [a; b] \\to \\mathbb{R}$ with at most finitely many discontinuities is Riemann integrable.",
+      "hypotheses": {
+        "finite_disc": {
+          "hypothesisLabel": "finitely many discontinuities",
+          "prompt": "Allow dense discontinuities: which bounded function on $[0; 1]$ is NOT Riemann integrable?",
+          "options": {
+            "a": {
+              "text": "Dirichlet function $f(x) = \\mathbf{1}_{\\mathbb{Q}}(x)$ on $[0; 1]$",
+              "explanation": "Correct! For every partition $T$, $\\underline{S}(T) = 0 < 1 = \\overline{S}(T)$ since both $\\mathbb{Q}$ and $\\mathbb{R} \\setminus \\mathbb{Q}$ are dense."
+            },
+            "b": {
+              "text": "$f(x) = 0$ for $x < \\frac{1}{2}$, $f(x) = 1$ for $x \\ge \\frac{1}{2}$",
+              "explanation": "A step function has only one jump and is easily Riemann integrable ($\\int_0^1 f = \\frac{1}{2}$)."
+            }
+          }
+        },
+        "bounded_f": {
+          "hypothesisLabel": "$f$ bounded on $[a; b]$",
+          "prompt": "Without boundedness: which function continuous on $(0; 1]$ is NOT (properly) Riemann integrable on $[0; 1]$?",
+          "options": {
+            "a": {
+              "text": "$f(x) = 1/x$ for $x \\in (0; 1]$, $f(0) = 0$",
+              "explanation": "Correct! On the first subinterval $[0; x_1]$, $\\sup f = +\\infty$, so no finite upper Darboux sum exists."
+            },
+            "b": {
+              "text": "$f(x) = \\sin(1/x)$ for $x \\in (0; 1]$, $f(0) = 0$",
+              "explanation": "$\\sin(1/x)$ is bounded by $1$ and discontinuous only at $0$, so it IS Riemann integrable!"
+            }
+          }
+        }
+      }
+    }
+  }
+}

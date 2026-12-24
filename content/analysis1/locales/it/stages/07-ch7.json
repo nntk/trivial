@@ -1,0 +1,363 @@
+{
+  "shortTitle": "Cap. 7 · Derivata",
+  "label": "Cap. 7: Calcolo differenziale",
+  "cards": {
+    "ana_def_diff": {
+      "text": {
+        "title": "Derivabilità",
+        "shortDesc": "Esistenza del limite del rapporto incrementale su $(a; b)$ (Def. 7.1).",
+        "intuition": "Se si ingrandisce all'infinito il grafico intorno a $x_0$, la curva si confonde con la sua tangente di pendenza $f'(x_0)$ — approssimazione lineare del primo ordine."
+      },
+      "operational": {
+        "proofOpener": "«Costruiamo il rapporto incrementale $\\frac{f(x_0 + h) - f(x_0)}{h}$ per $h \\neq 0$ e mostriamo che il limite bilatero per $h \\to 0$ esiste finito.»",
+        "negationNote": "Confutazioni tipiche: limiti destro e sinistro diversi (punto angoloso), oppure divergenza/oscillazione del rapporto.",
+        "boundaryExample": "$f(x) = x^2 \\sin(1/x)$ ($f(0) = 0$) è derivabile in $0$ ($f'(0) = 0$) pur avendo $f'$ discontinua in $0$!",
+        "boundaryNonExample": "$f(x) = |x|$ in $0$: il rapporto incrementale vale $+1$ per $h > 0$ e $-1$ per $h < 0$, quindi il limite non esiste."
+      }
+    },
+    "ana_thm_7_2": {
+      "text": {
+        "title": "La derivabilità implica la continuità",
+        "shortDesc": "Ogni funzione derivabile in $x_0$ è continua in $x_0$ (Prop. 7.2).",
+        "intuition": "Affinché il rapporto incrementale $\\frac{f(x)-f(x_0)}{x-x_0}$ rimanga finito, il numeratore deve tendere a $0$ almeno altrettanto rapidamente di $x - x_0$ — un salto è escluso."
+      }
+    },
+    "ana_thm_7_3": {
+      "text": {
+        "title": "Regole di derivazione",
+        "shortDesc": "Regole della somma, del prodotto e del quoziente per funzioni derivabili (Teorema 7.3).",
+        "intuition": "La derivata rispetta la struttura algebrica: le somme si derivano termine a termine, mentre nei prodotti le variazioni dei due fattori si sommano come i bordi di un rettangolo in crescita."
+      }
+    },
+    "ana_thm_7_4": {
+      "text": {
+        "title": "Caratterizzazione di Carathéodory",
+        "shortDesc": "Fattorizzazione locale $f(x) = f(x_0) + k(x)(x - x_0)$ con $k$ continua (Prop. 7.4).",
+        "intuition": "Invece di dividere per $x - x_0$, si racchiude la pendenza in una funzione continua $k(x)$ con $k(x_0) = f'(x_0)$ — così scompaiono i fastidiosi casi di divisione per zero nelle composizioni."
+      }
+    },
+    "ana_thm_7_5": {
+      "text": {
+        "title": "Regola della catena",
+        "shortDesc": "Derivata di una composizione come prodotto della derivata esterna e di quella interna (Prop. 7.5).",
+        "intuition": "Se $f$ amplifica localmente piccole variazioni di un fattore $f'(x_0)$ e poi $g$ di un fattore $g'(f(x_0))$, i fattori locali di dilatazione si moltiplicano nella composizione."
+      }
+    },
+    "ana_thm_7_6": {
+      "text": {
+        "title": "Derivata della funzione inversa",
+        "shortDesc": "Derivabilità di $f^{-1}$ con il reciproco della derivata in $x_0$ (Prop. 7.6).",
+        "intuition": "Riflettendo il grafico rispetto alla bisettrice $y = x$, si scambiano $\\Delta x$ e $\\Delta y$ — la pendenza della tangente diventa esattamente il suo reciproco, purché la tangente non sia orizzontale."
+      }
+    },
+    "ana_thm_7_7": {
+      "text": {
+        "title": "Teorema di Fermat",
+        "shortDesc": "Se $f'(x_0) \\ne 0$, allora $x_0$ non è un estremo locale interno (Prop. 7.7).",
+        "intuition": "Con pendenza positiva la funzione sale verso destra e scende verso sinistra; in un picco o in una valle interna la tangente deve quindi essere orizzontale."
+      }
+    },
+    "ana_thm_rolle": {
+      "text": {
+        "title": "Teorema di Rolle",
+        "shortDesc": "Valori uguali agli estremi impongono una tangente orizzontale all'interno (Teorema 7.8).",
+        "intuition": "Se un'escursione regolare inizia e termina alla stessa quota, lungo il percorso deve raggiungere un picco o una valle (teorema del massimo) — lì la pendenza è $f'(\\xi) = 0$."
+      }
+    },
+    "ana_thm_mvt": {
+      "text": {
+        "title": "Teorema del valor medio",
+        "shortDesc": "La pendenza media della secante viene assunta come pendenza istantanea (Teorema 7.9).",
+        "intuition": "Il teorema di Rolle inclinato: sottraendo la secante, la funzione ausiliaria $h(x)$ si annulla in $a$ e in $b$. Da ciò seguono il criterio di monotonia ($f'\\ge 0$), la costanza ($f'=0$) e le stime di Lipschitz."
+      }
+    },
+    "ana_thm_7_10": {
+      "text": {
+        "title": "Stima del valor medio in $\\mathbb{R}^m$",
+        "shortDesc": "Stima in norma per funzioni a valori vettoriali $f : [a; b] \\to \\mathbb{R}^m$ (Prop. 7.10).",
+        "intuition": "Per curve in $\\mathbb{R}^m$ non esiste in generale un punto intermedio esatto $\\xi$, ma il massimo della velocità limita sempre lo spostamento complessivo tra partenza e arrivo."
+      }
+    },
+    "ana_thm_7_11": {
+      "text": {
+        "title": "Criterio di costanza",
+        "shortDesc": "Se $f'$ si annulla ovunque su $(a; b)$, allora $f$ è costante su $[a; b]$ (Cor. 7.11).",
+        "intuition": "Chi ha velocità $0$ in ogni istante non va da nessuna parte — è però decisivo che il dominio formi un intervallo connesso."
+      }
+    },
+    "ana_thm_7_12": {
+      "text": {
+        "title": "Criterio di monotonia",
+        "shortDesc": "Caratterizzazione della monotonia tramite il segno di $f'$ (Prop. 7.12).",
+        "intuition": "L'informazione locale $f' \\ge 0$ si traduce, grazie al teorema del valor medio, direttamente nel comportamento globale $f(x_1) \\le f(x_2)$ per ogni $x_1 < x_2$."
+      }
+    },
+    "ana_thm_7_13": {
+      "text": {
+        "title": "Monotonia stretta",
+        "shortDesc": "Monotonia stretta se $f' \\ge 0$ non è identicamente $0$ su alcun sottointervallo (Prop. 7.13).",
+        "intuition": "Singoli punti di flesso a tangente orizzontale come per $x^3$ in $0$ non compromettono la crescita stretta — solo un intero tratto piatto distruggerebbe la monotonia stretta."
+      }
+    },
+    "ana_thm_7_14": {
+      "text": {
+        "title": "Teorema di Bernoulli-de L'Hôpital",
+        "shortDesc": "Valutazione delle forme indeterminate $0/0$ e $\\infty/\\infty$ tramite le derivate (Teorema 7.14).",
+        "intuition": "Quando numeratore e denominatore tendono insieme a $0$ o a $\\infty$, è il rapporto delle loro velocità locali di variazione $f'/g'$ a decidere il limite del quoziente."
+      }
+    },
+    "ana_thm_7_15": {
+      "text": {
+        "title": "Chiusura algebrica di $C^m$",
+        "shortDesc": "Lo spazio $C^m((a; b))$ è chiuso rispetto a somma e prodotto (Prop. 7.15).",
+        "intuition": "Le regole della somma e del prodotto di Leibniz esprimono le derivate di ordine superiore mediante prodotti di derivate di ordine inferiore, preservando così la derivabilità continua fino all'ordine $m$."
+      }
+    },
+    "ana_thm_7_16": {
+      "text": {
+        "title": "Composizione di funzioni $C^m$",
+        "shortDesc": "La composizione di due funzioni $C^m$ appartiene ancora a $C^m$ (Prop. 7.16).",
+        "intuition": "Ogni ulteriore derivazione applica la regola della catena e quella del prodotto a funzioni la cui regolarità è già garantita per induzione."
+      }
+    },
+    "ana_thm_7_17": {
+      "text": {
+        "title": "Regolarità della funzione inversa",
+        "shortDesc": "La funzione inversa di una funzione $C^m$ con $f' \\ne 0$ è in $C^m$ (Prop. 7.17).",
+        "intuition": "Poiché $(f^{-1})' = 1/(f' \\circ f^{-1})$, ogni ulteriore ordine di derivabilità di $f$ si trasmette automaticamente a $f^{-1}$, purché $f'$ non si annulli mai."
+      }
+    },
+    "ana_def_7_18": {
+      "text": {
+        "title": "Funzione convessa e concava",
+        "shortDesc": "Definizione di funzioni (strettamente) convesse e concave tramite le corde (Def. 7.18).",
+        "intuition": "Il grafico di una funzione convessa rimane sempre al di sotto o sulla corda rettilinea che unisce due punti qualsiasi $x$ e $y$ — come una coppa rivolta verso l'alto."
+      }
+    },
+    "ana_thm_7_19": {
+      "text": {
+        "title": "Monotonia della pendenza delle secanti",
+        "shortDesc": "Per le funzioni convesse la pendenza della secante $m(x, y)$ cresce in modo monotono (Lemma 7.19).",
+        "intuition": "Percorrendo una curva convessa da sinistra verso destra, le corde che uniscono i punti diventano sempre più ripide — il cuore geometrico della convessità."
+      }
+    },
+    "ana_thm_7_20": {
+      "text": {
+        "title": "Derivate laterali e continuità",
+        "shortDesc": "Le funzioni convesse su $(a; b)$ ammettono derivate laterali e sono continue (Prop. 7.20).",
+        "intuition": "Una funzione convessa può avere punti angolosi come $|x|$, ma non può mai saltare né oscillare selvaggiamente: le pendenze monotone delle secanti si stabilizzano da sinistra e da destra."
+      }
+    },
+    "ana_thm_7_21": {
+      "text": {
+        "title": "Criterio di convessità",
+        "shortDesc": "Caratterizzazione della convessità tramite derivata prima crescente oppure derivata seconda non negativa (Prop. 7.21).",
+        "intuition": "Al limite le pendenze delle secanti tendono alla pendenza della tangente $f'$; se questa cresce continuamente ($f'' \\ge 0$), il grafico volge la concavità verso l'alto ovunque."
+      }
+    },
+    "ana_def_7_22": {
+      "text": {
+        "title": "Funzione di supporto",
+        "shortDesc": "Retta affine passante per $(x_0, f(x_0))$ che giace globalmente al di sotto di $f$ (Def. 7.22).",
+        "intuition": "Una funzione di supporto generalizza la tangente ai punti angolosi: tocca il grafico in $x_0$ dal basso e non lo interseca in alcun punto."
+      }
+    },
+    "ana_thm_7_23": {
+      "text": {
+        "title": "Esistenza di funzioni di supporto",
+        "shortDesc": "Ogni funzione convessa ammette una funzione di supporto in ogni punto interno (Prop. 7.23).",
+        "intuition": "Ogni pendenza compresa tra la derivata sinistra e quella destra definisce una retta di supporto sotto il grafico — nei punti regolari esattamente l'unica tangente."
+      }
+    },
+    "ana_thm_7_24": {
+      "text": {
+        "title": "Disuguaglianza di Jensen",
+        "shortDesc": "Il valore della funzione nel baricentro è minore o uguale alla media ponderata dei valori (Prop. 7.24).",
+        "intuition": "La disuguaglianza della corda si generalizza da due a un numero arbitrario di punti: valutando una funzione di supporto nel baricentro ne segue immediatamente anche la disuguaglianza AM-GM."
+      }
+    },
+    "ana_thm_taylor": {
+      "text": {
+        "title": "Approssimazione di Taylor (resto di Lagrange)",
+        "shortDesc": "Approssimazione polinomiale di ordine $m-1$ con termine di errore esatto (Teor. 7.25).",
+        "intuition": "La generalizzazione di ordine superiore del Teorema del valor medio: facendo coincidere il valore della funzione e le prime $m-1$ derivate in $a$, la derivata $m$-esima in un punto intermedio $\\xi$ misura l'errore residuo esatto."
+      }
+    },
+    "ana_thm_7_26": {
+      "text": {
+        "title": "Stima del resto di Taylor",
+        "shortDesc": "Limitazione quantitativa dell'errore per il polinomio di Taylor tramite $M$ (Cor. 7.26).",
+        "intuition": "Raramente si conosce il punto intermedio esatto $\\xi$, ma una maggiorazione uniforme $M$ per $|f^{(m)}|$ fornisce subito una garanzia calcolabile sulla precisione dell'approssimazione."
+      }
+    },
+    "ana_thm_7_27": {
+      "text": {
+        "title": "Resto di Peano",
+        "shortDesc": "L'errore di approssimazione di $p_m$ si annulla più rapidamente di $(x - a)^m$ (Cor. 7.27).",
+        "intuition": "In notazione di Landau vale $f(x) = p_m(x) + o((x - a)^m)$: vicino ad $a$, il polinomio di Taylor di grado $m$ aderisce a $f$ più strettamente di qualsiasi altro polinomio dello stesso grado."
+      }
+    },
+    "ana_thm_7_28": {
+      "text": {
+        "title": "Classificazione degli estremi locali",
+        "shortDesc": "Determinazione di estremi e punti di flesso tramite la prima derivata non nulla (Prop. 7.28).",
+        "intuition": "Vicino a $x_0$, $f(x) - f(x_0)$ si comporta come $\\frac{f^{(m)}(x_0)}{m!}(x - x_0)^m$: per $m$ pari il segno resta costante (minimo o massimo), mentre per $m$ dispari cambia segno."
+      }
+    },
+    "ana_thm_7_29": {
+      "text": {
+        "title": "Scambio di limite e derivata",
+        "shortDesc": "La convergenza uniforme di $f_n'$ permette di scrivere $(\\lim f_n)' = \\lim f_n'$ (Prop. 7.29).",
+        "intuition": "La sola convergenza uniforme di $f_n$ non basta, perché possono nascondersi oscillazioni sempre più fitte — solo la convergenza uniforme delle pendenze $f_n'$ controlla la derivata del limite."
+      }
+    },
+    "ana_thm_7_30": {
+      "text": {
+        "title": "Derivazione termine a termine delle serie di potenze",
+        "shortDesc": "Le serie di potenze possono essere derivate termine a termine all'interno di $(-\\rho; \\rho)$ (Teor. 7.30).",
+        "intuition": "All'interno dell'intervallo di convergenza le serie di potenze si comportano come enormi polinomi: il fattore $n$ non altera il raggio di convergenza, cosicché si applica la convergenza uniforme su $[-r; r]$."
+      }
+    },
+    "ana_thm_7_31": {
+      "text": {
+        "title": "Le serie di potenze sono $C^\\infty$",
+        "shortDesc": "Le serie di potenze sono derivabili infinite volte con coefficienti di Taylor $a_j = f^{(j)}(0)/j!$ (Cor. 7.31).",
+        "intuition": "Poiché la derivata di una serie di potenze è ancora una serie di potenze con lo stesso raggio, si può continuare a derivare all'infinito — e ogni serie di potenze coincide con la propria serie di Taylor."
+      }
+    },
+    "ana_def_7_32": {
+      "text": {
+        "title": "Funzione analitica",
+        "shortDesc": "Funzione rappresentabile localmente intorno a $x_0$ (o a ogni punto di $I$) mediante una serie di potenze (Def. 7.32).",
+        "intuition": "Più forte di $C^\\infty$: una funzione analitica è determinata localmente in modo completo dalla sua serie di potenze — le sue derivate in un singolo punto racchiudono l'informazione dell'intero intorno."
+      }
+    },
+    "ana_thm_7_33": {
+      "text": {
+        "title": "Zeri isolati",
+        "shortDesc": "Gli zeri delle funzioni analitiche non identicamente nulle sono isolati (Prop. 7.33).",
+        "intuition": "Raccogliendo la potenza di grado minimo $(x - x_0)^k$, resta un fattore non nullo — gli zeri possono quindi accumularsi solo per la funzione identicamente nulla."
+      }
+    },
+    "ana_thm_7_34": {
+      "text": {
+        "title": "Principio di identità",
+        "shortDesc": "Se due funzioni analitiche coincidono su una successione convergente, allora sono identiche (Teor. 7.34).",
+        "intuition": "Le funzioni analitiche sono estremamente rigide: se due di esse sono costrette a coincidere su un insieme con un punto di accumulazione nell'intervallo, coincidono ovunque."
+      }
+    },
+    "ana_thm_7_35": {
+      "text": {
+        "title": "Risviluppo di una serie di potenze",
+        "shortDesc": "Una serie di potenze può essere nuovamente sviluppata intorno a ogni punto $x_1$ con $|x_1 - x_0| < \\rho$ (Prop. 7.35).",
+        "intuition": "Spostando il centro all'interno dell'intervallo di convergenza, la funzione resta analitica: ogni serie di potenze è analitica non solo nell'origine, ma su tutto $(x_0 - \\rho; x_0 + \\rho)$."
+      }
+    }
+  },
+  "recipes": {
+    "ana_rec_7_2": {
+      "reactionExplanation": "Per ogni successione $x_n \\to x_0$ si scrive $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$; per la continuità sequenziale, $f$ è continua in $x_0$."
+    },
+    "ana_rec_7_3": {
+      "reactionExplanation": "Nel rapporto incrementale di $fg$ rispettivamente di $f/g$ si aggiunge e sottrae un termine misto e si utilizza la continuità delle funzioni derivabili (Prop. 7.2), cosicché vale $g(x_0 + h) \\to g(x_0)$."
+    },
+    "ana_rec_7_4": {
+      "reactionExplanation": "La funzione ausiliaria $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ per $x \\ne x_0$ e $k(x_0) := f'(x_0)$ è continua in $x_0$ se e solo se $f$ è derivabile in $x_0$."
+    },
+    "ana_rec_7_5": {
+      "reactionExplanation": "Con la rappresentazione di Carathéodory vale $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$; grazie alla continuità di $f$ in $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ è continua in $x_0$ con valore $g'(f(x_0))f'(x_0)$."
+    },
+    "ana_rec_7_6": {
+      "reactionExplanation": "Da $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$ segue direttamente, grazie alla continuità di $f^{-1}$ e a $k(x_0) = f'(x_0) \\ne 0$, che $(f^{-1})'(y_0) = 1 / f'(x_0)$."
+    },
+    "ana_rec_7_7": {
+      "reactionExplanation": "Se fosse $f'(x_0) > 0$, il rapporto incrementale sarebbe positivo per $|h|$ piccolo, quindi $f(x_0 + h) > f(x_0)$ per $h > 0$ e $f(x_0 + h) < f(x_0)$ per $h < 0$ — in contraddizione con l'estremo locale."
+    },
+    "ana_rec_rolle": {
+      "reactionExplanation": "Il teorema del massimo fornisce un estremo $\\xi \\in [a;b]$. Se $f$ non è costante, poiché $f(a)=f(b)$, almeno un estremo giace in $(a;b)$, dove la derivabilità impone $f'(\\xi) = 0$."
+    },
+    "ana_rec_mvt": {
+      "reactionExplanation": "La funzione ausiliaria $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ soddisfa $h(a) = h(b) = 0$; il teorema di Rolle fornisce $h'(\\xi) = 0$, quindi $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$."
+    },
+    "ana_rec_7_10": {
+      "reactionExplanation": "Il teorema del valor medio applicato alla funzione ausiliaria reale $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ fornisce $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$."
+    },
+    "ana_rec_7_11": {
+      "reactionExplanation": "Se esistessero $x_1 < x_2$ in $[a; b]$ con $f(x_1) \\ne f(x_2)$, il teorema del valor medio fornirebbe un $\\xi \\in (x_1; x_2)$ con $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contraddizione con $f' \\equiv 0$."
+    },
+    "ana_rec_7_12": {
+      "reactionExplanation": "Analogamente al criterio di costanza, il teorema del valor medio fornisce $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ se $f' \\ge 0$; viceversa, la monotonia impone rapporti incrementali non negativi e quindi $f' \\ge 0$."
+    },
+    "ana_rec_7_13": {
+      "reactionExplanation": "Per la Prop. 7.12, $f$ è monotona crescente; se fosse $f(x_1) = f(x_2)$ per $x_1 < x_2$, allora $f$ dovrebbe essere costante su tutto $[x_1; x_2]$, quindi $f' \\equiv 0$ su $(x_1; x_2)$ — contraddizione."
+    },
+    "ana_rec_7_14": {
+      "reactionExplanation": "Il teorema del valor medio generalizzato (dimostrato tramite Rolle per $(f(b)-f(a))g - (g(b)-g(a))f$) sostituisce il quoziente delle funzioni $\\frac{f(x) - f(a)}{g(x) - g(a)}$ con $\\frac{f'(\\xi)}{g'(\\xi)}$ e trasferisce il limite."
+    },
+    "ana_rec_7_15": {
+      "reactionExplanation": "Per induzione su $m$, la regola della somma e la regola del prodotto esprimono $(f + g)^{(m)}$ e $(fg)^{(m)}$ come somme e prodotti di derivate continue fino all'ordine $m$."
+    },
+    "ana_rec_7_16": {
+      "reactionExplanation": "La regola della catena dà $(g \\circ f)' = (g' \\circ f) \\cdot f'$; per induzione su $m$ e per la chiusura di $C^{m-1}$ rispetto ai prodotti (Prop. 7.15) segue $g \\circ f \\in C^m$."
+    },
+    "ana_rec_7_17": {
+      "reactionExplanation": "Per la Prop. 7.6 vale $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$; poiché la composizione di funzioni di classe $C^{m-1}$ appartiene ancora a $C^{m-1}$ (Prop. 7.16), per induzione segue $f^{-1} \\in C^m$."
+    },
+    "ana_rec_7_19": {
+      "reactionExplanation": "Sostituendo il parametro ausiliario $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ nella disuguaglianza di convessità $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$, riordinando i termini segue $m(x, y) \\le m(x, z) \\le m(y, z)$."
+    },
+    "ana_rec_7_20": {
+      "reactionExplanation": "Per il Lemma 7.19, $y \\mapsto m(x, y)$ è monotona crescente e localmente limitata; il teorema della convergenza monotona fornisce i limiti $f'_-(x) \\le f'_+(x)$ e da ciò la continuità su $(a; b)$."
+    },
+    "ana_rec_7_21": {
+      "reactionExplanation": "Il passaggio al limite nella monotonia delle secanti (Lemma 7.19) mostra che $f'$ è crescente; viceversa, la crescenza di $f'$ (rispettivamente $f'' \\ge 0$ tramite la Prop. 7.12) implica per il teorema del valor medio la monotonia delle secanti e quindi la convessità."
+    },
+    "ana_rec_7_23": {
+      "reactionExplanation": "Dalla Prop. 7.20 esistono $f'_-(x_0) \\le f'_+(x_0)$ con $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ per $x < x_0 < y$, cosicché $g(x) = f(x_0) + m(x - x_0)$ è una funzione di supporto (Def. 7.22)."
+    },
+    "ana_rec_7_24": {
+      "reactionExplanation": "Applicando una funzione di supporto $g$ nel baricentro $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) a ciascun $x_j$ e sommando con i rispettivi pesi, si ottiene $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$."
+    },
+    "ana_rec_taylor": {
+      "reactionExplanation": "Applicando il teorema del valor medio (rispettivamente di Rolle) alla funzione resto $h(t)$ costruita con le derivate di ordine superiore, tutti i termini intermedi si semplificano telescopicamente ottenendo $f^{(m)}(\\xi) = c$."
+    },
+    "ana_rec_7_26": {
+      "reactionExplanation": "Stimando $|f^{(m)}(\\xi)|$ nel resto di Lagrange del Teorema 7.25 mediante il massimo o estremo superiore $M$ su $(a; x)$, si ottiene direttamente $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$."
+    },
+    "ana_rec_7_27": {
+      "reactionExplanation": "Per il Teorema 7.25 vale $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ con $\\xi \\in (a; x)$; per la continuità di $f^{(m)}$ in $a$, questa espressione converge a $0$ per $x \\downarrow a$."
+    },
+    "ana_rec_7_28": {
+      "reactionExplanation": "Il resto di Peano fornisce $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$; per $m$ pari il segno del termine dominante determina se si tratta di un minimo o di un massimo, mentre per $m$ dispari esclude l'esistenza di un estremo."
+    },
+    "ana_rec_7_29": {
+      "reactionExplanation": "Con il teorema del valor medio segue $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, cosicché la convergenza uniforme $f_n' \\rightrightarrows g$ giustifica il passaggio al limite nel rapporto incrementale."
+    },
+    "ana_rec_7_30": {
+      "reactionExplanation": "La serie di potenze derivata termine a termine ha lo stesso raggio di convergenza $\\rho$ e converge uniformemente su ogni sottointervallo compatto $[-r; r] \\subset (-\\rho; \\rho)$; la Prop. 7.29 fornisce $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$."
+    },
+    "ana_rec_7_31": {
+      "reactionExplanation": "L'applicazione ripetuta della derivazione termine a termine (Teorema 7.30) fornisce $f \\in C^{\\infty}((-\\rho; \\rho))$; sostituendo $x = 0$ in $f^{(j)}(x)$ si isola il termine costante $j!\\, a_j$."
+    },
+    "ana_rec_7_33": {
+      "reactionExplanation": "Se la serie di potenze di $f$ centrata in $x_0$ (Def. 7.32) non è identicamente $0$, il più piccolo indice $k$ tale che $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) fornisce la rappresentazione $f(x) = (x - x_0)^k g(x)$ con $g(x_0) \\ne 0$, e quindi nessun altro zero vicino a $x_0$."
+    },
+    "ana_rec_7_34": {
+      "reactionExplanation": "Per $h = f - g$, la Prop. 7.33 impone nel punto di accumulazione $x_0$ che $h$ sia localmente identicamente $0$; se fosse $h \\not\\equiv 0$ su tutto $I$, sul bordo dell'intorno massimale di zeri si otterrebbe una contraddizione con la Prop. 7.33."
+    },
+    "ana_rec_7_35": {
+      "reactionExplanation": "Sostituendo $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ mediante il teorema binomiale, la convergenza assoluta per $|x - x_1| < \\rho - |x_1 - x_0|$ consente il riordinamento in una serie di potenze centrata in $x_1$ — pertanto $f$ è analitica in $x_1$ secondo la Def. 7.32."
+    }
+  },
+  "nearMisses": {
+    "ana_def_cont+ana_def_diff": {
+      "explanation": "La derivabilità implica la continuità (Prop. 7.2), ma la continuità non è sufficiente per la derivabilità: un punto angoloso come quello di $|x|$ in $x_0 = 0$ non ammette un'unica tangente."
+    },
+    "ana_cat_aux+ana_thm_taylor": {
+      "explanation": "Infinitamente derivabile ($C^\\infty$) NON significa analitica! Tutte le derivate di questa funzione si annullano in $0$, cosicché la sua serie di Taylor è identicamente $0 \\ne f(x)$ per $x > 0$."
+    },
+    "ana_thm_mvt+ana_thm_pow_series": {
+      "explanation": "Il Teorema del valor medio (e di Rolle) in generale NON vale per funzioni a valori complessi! Sulla circonferenza unitaria, $e^{ix}$ ritorna al punto di partenza senza mai avere velocità $0$ (vale solo una stima, Prop. 7.10)."
+    }
+  }
+}

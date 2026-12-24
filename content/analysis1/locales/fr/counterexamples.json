@@ -1,0 +1,664 @@
+{
+  "counterexamples": {
+    "ce_ana_ivt": {
+      "theoremTitle": "Théorème des valeurs intermédiaires (TVI)",
+      "theoremStatement": "Si $f : [a; b] \\to \\mathbb{R}$ est continue sur $[a; b]$ avec $f(a) < 0 < f(b)$, alors $\\exists c \\in (a; b)$ tel que $f(c) = 0$.",
+      "hypotheses": {
+        "cont": {
+          "hypothesisLabel": "$f$ continue",
+          "prompt": "Sans continuité : quel contre-exemple sur $[-1; 1]$ vérifie $f(-1) < 0 < f(1)$ sans racine ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = -1$ si $x < 0$, $f(x) = 1$ si $x \\ge 0$",
+              "explanation": "Exact ! Le saut en $x = 0$ saute par-dessus la valeur $0$."
+            },
+            "b": {
+              "text": "$f(x) = x^3$",
+              "explanation": "$f(x) = x^3$ est continue et s'annule en $0$."
+            },
+            "c": {
+              "text": "$f(x) = x^2 + 1$",
+              "explanation": "Ici $f(-1) = 2 > 0$, donc $f(-1) < 0$ n'est pas satisfait."
+            }
+          }
+        },
+        "domain": {
+          "hypothesisLabel": "Domaine connexe $[a; b]$",
+          "prompt": "Sans intervalle connexe ($D = \\mathbb{R} \\setminus \\{0\\}$) : quelle fonction continue change de signe sans s'annuler ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = 1/x$ sur $[-1; 0) \\cup (0; 1]$",
+              "explanation": "Exact ! $f(-1) = -1 < 0 < 1 = f(1)$ et $1/x$ ne s'annule jamais."
+            },
+            "b": {
+              "text": "$f(x) = x$ sur $[-1; 1]$",
+              "explanation": "$[-1; 1]$ est un intervalle et $0$ est une racine."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_evt": {
+      "theoremTitle": "Théorème des bornes atteintes",
+      "theoremStatement": "Toute fonction continue $f : [a; b] \\to \\mathbb{R}$ sur un compact $[a; b]$ atteint son maximum et son minimum.",
+      "hypotheses": {
+        "closed": {
+          "hypothesisLabel": "fermé",
+          "prompt": "Sans fermeture (sur $(0; 1)$) : quelle fonction continue n'atteint pas son maximum ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x$ (ou $1/x$) sur $(0; 1)$",
+              "explanation": "Exact ! $\\sup_{(0;1)} x = 1$ n'est jamais atteint sur $(0; 1)$."
+            },
+            "b": {
+              "text": "$f(x) = -(x - 1/2)^2$ sur $(0; 1)$",
+              "explanation": "Elle atteint son maximum $0$ en $x = 1/2$ !"
+            }
+          }
+        },
+        "bounded": {
+          "hypothesisLabel": "borné",
+          "prompt": "Sans caractère borné (sur $[0; \\infty)$) : quelle fonction continue n'atteint pas de maximum ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = \\frac{x}{1 + x}$ sur $[0; \\infty)$",
+              "explanation": "Exact ! Même bornée par $1$, elle n'atteint jamais $1$."
+            },
+            "b": {
+              "text": "$f(x) = e^{-x}$ sur $[0; \\infty)$",
+              "explanation": "$e^{-x}$ atteint son maximum $1$ en $x = 0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_mvt": {
+      "theoremTitle": "Théorème de Rolle / TAF",
+      "theoremStatement": "Si $f$ est continue sur $[a; b]$, dérivable sur $(a; b)$ et $f(a) = f(b)$, alors $\\exists \\xi \\in (a; b)$ tel que $f'(\\xi) = 0$.",
+      "hypotheses": {
+        "diff": {
+          "hypothesisLabel": "dérivable sur $(a; b)$",
+          "prompt": "Sans dérivabilité en un point intérieur : quelle fonction continue sur $[-1; 1]$ vérifie $f(-1)=f(1)$ sans $f'(\\xi)=0$ ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = |x|$ sur $[-1; 1]$",
+              "explanation": "Exact ! $f'(x) = \\pm 1 \\ne 0$ pour $x \\ne 0$, et $|x|$ n'est pas dérivable en $0$."
+            },
+            "b": {
+              "text": "$f(x) = x^2$ sur $[-1; 1]$",
+              "explanation": "$x^2$ est dérivable partout avec $f'(0) = 0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_unif": {
+      "theoremTitle": "Continuité de la limite uniforme",
+      "theoremStatement": "Si des fonctions continues $f_n : [a; b] \\to \\mathbb{R}$ convergent uniformément vers $f$, alors $f$ est continue.",
+      "hypotheses": {
+        "uniform": {
+          "hypothesisLabel": "convergence uniforme",
+          "prompt": "En remplaçant uniforme par simple : quelle suite de fonctions continues sur $[0; 1]$ a une limite discontinue ?",
+          "options": {
+            "a": {
+              "text": "$f_n(x) = x^n$ sur $[0; 1]$",
+              "explanation": "Exact ! $x^n \\to 0$ sur $[0; 1)$ et $1$ en $1$, d'où une discontinuité en $1$."
+            },
+            "b": {
+              "text": "$f_n(x) = x / n$ sur $[0; 1]$",
+              "explanation": "$x/n$ converge uniformément vers $0$ !"
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_inj_comp": {
+      "theoremTitle": "Composition & injectivité / surjectivité",
+      "theoremStatement": "Si $g \\circ f : A \\to C$ est injective, alors $f$ est injective (mais pas nécessairement $g$). Si $g \\circ f$ est surjective, alors $g$ est surjective (mais pas nécessairement $f$).",
+      "hypotheses": {
+        "outer_inj": {
+          "hypothesisLabel": "Piège : $g \\circ f$ injective $\\Rightarrow g$ injective ?",
+          "prompt": "Quelle paire $(f, g)$ montre que $g \\circ f$ peut être injective alors que $g$ n'est PAS injective ?",
+          "options": {
+            "a": {
+              "text": "$f : \\{0\\} \\to \\{0, 1\\},\\; f(0) = 0$ et $g : \\{0, 1\\} \\to \\{0\\},\\; g(0)=g(1)=0$",
+              "explanation": "Exact ! $g \\circ f : \\{0\\} \\to \\{0\\}$ est l'identité (injective), mais $g(0) = g(1) = 0$ n'est pas injective."
+            },
+            "b": {
+              "text": "$f(x) = x^2$ sur $\\mathbb{R}$ et $g(y) = y$",
+              "explanation": "Ici $(g \\circ f)(x) = x^2$ n'est pas injective elle-même."
+            }
+          }
+        },
+        "inner_surj": {
+          "hypothesisLabel": "Piège : $g \\circ f$ surjective $\\Rightarrow f$ surjective ?",
+          "prompt": "Quelle paire $(f, g)$ a $g \\circ f$ surjective alors que $f$ n'est PAS surjective ?",
+          "options": {
+            "a": {
+              "text": "$f : [0; \\infty) \\to \\mathbb{R},\\; f(x) = x$ et $g : \\mathbb{R} \\to [0; \\infty),\\; g(y) = y^2$",
+              "explanation": "Exact ! $(g \\circ f)(x) = x^2$ est surjective de $[0; \\infty)$ sur $[0; \\infty)$, mais $f : [0; \\infty) \\to \\mathbb{R}$ n'atteint aucun nombre négatif."
+            },
+            "b": {
+              "text": "$f(x) = 2x$ et $g(y) = y + 1$ sur $\\mathbb{R}$",
+              "explanation": "Ici $f$ et $g$ sont toutes deux bijectives, donc ce n'est pas un contre-exemple."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_supremum": {
+      "theoremTitle": "Propriété de la borne supérieure dans $\\mathbb{R}$",
+      "theoremStatement": "Toute partie non vide et majorée $A \\subseteq \\mathbb{R}$ admet une borne supérieure $\\sup A \\in \\mathbb{R}$.",
+      "hypotheses": {
+        "complete_R": {
+          "hypothesisLabel": "Corps de base $\\mathbb{R}$ (au lieu de $\\mathbb{Q}$)",
+          "prompt": "En remplaçant $\\mathbb{R}$ par $\\mathbb{Q}$ : quelle partie non vide et majorée n'a PAS de borne supérieure dans $\\mathbb{Q}$ ?",
+          "options": {
+            "a": {
+              "text": "$A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$",
+              "explanation": "Exact ! La borne supérieure dans $\\mathbb{R}$ est $\\sqrt{2} \\notin \\mathbb{Q}$, il n'existe donc pas de plus petit majorant dans $\\mathbb{Q}$."
+            },
+            "b": {
+              "text": "$A = \\{q \\in \\mathbb{Q} : q < 2\\}$",
+              "explanation": "Ici la borne supérieure $\\sup A = 2$ appartient bien à $\\mathbb{Q}$ !"
+            }
+          }
+        },
+        "bounded_above": {
+          "hypothesisLabel": "Majorée",
+          "prompt": "Sans être majorée : quelle partie de $\\mathbb{R}$ n'a pas de borne supérieure réelle ?",
+          "options": {
+            "a": {
+              "text": "$A = \\mathbb{N} = \\{0, 1, 2, \\dots\\}$",
+              "explanation": "Exact ! Par la propriété d'Archimède, $\\mathbb{N}$ n'est pas majoré et n'a pas de borne supérieure dans $\\mathbb{R}$."
+            },
+            "b": {
+              "text": "$A = \\{1 - 1/n : n \\ge 1\\}$",
+              "explanation": "Cet ensemble est majoré par $1$ avec $\\sup A = 1 \\in \\mathbb{R}$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_bw": {
+      "theoremTitle": "Théorème de Bolzano-Weierstrass",
+      "theoremStatement": "Toute suite réelle bornée $(a_n)_{n \\in \\mathbb{N}}$ admet au moins une sous-suite convergente.",
+      "hypotheses": {
+        "bounded": {
+          "hypothesisLabel": "$(a_n)$ bornée",
+          "prompt": "Sans caractère borné : quelle suite n'admet AUCUNE sous-suite convergente ?",
+          "options": {
+            "a": {
+              "text": "$a_n = n$",
+              "explanation": "Exact ! Toute sous-suite $(n_k)$ vérifie $n_k \\ge k \\to \\infty$, donc diverge vers $+\\infty$."
+            },
+            "b": {
+              "text": "$a_n = (-1)^n \\cdot n$",
+              "explanation": "Diverge aussi vers $\\pm\\infty$, mais $a_n = n$ est l'exemple minimal canonique — vérifiez aussi le piège de sous-suite ci-dessous !"
+            },
+            "c": {
+              "text": "$a_{2k} = 0,\\; a_{2k+1} = k$",
+              "explanation": "Non bornée, mais la sous-suite paire $a_{2k} = 0$ converge tout de même vers $0$ !"
+            }
+          }
+        },
+        "whole_seq": {
+          "hypothesisLabel": "Sous-suite (pas toute la suite !)",
+          "prompt": "Quelle suite bornée montre que la suite ENTIÈRE ne converge pas nécessairement ?",
+          "options": {
+            "a": {
+              "text": "$a_n = (-1)^n$",
+              "explanation": "Exact ! $|a_n| = 1$ est bornée avec deux valeurs d'adhérence $\\pm 1$, donc $(a_n)$ diverge."
+            },
+            "b": {
+              "text": "$a_n = (-1)^n / n$",
+              "explanation": "Cette suite converge vers $0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_monotone": {
+      "theoremTitle": "Convergence monotone",
+      "theoremStatement": "Toute suite croissante et majorée $(a_n)$ dans $\\mathbb{R}$ converge vers $\\sup_n a_n$.",
+      "hypotheses": {
+        "monotone": {
+          "hypothesisLabel": "Monotonie",
+          "prompt": "Sans monotonie : quelle suite bornée ne converge PAS ?",
+          "options": {
+            "a": {
+              "text": "$a_n = \\sin(n \\pi / 2)$",
+              "explanation": "Exact ! Elle reste dans $[-1; 1]$, mais oscille cycliquement entre $0, 1, 0, -1, \\dots$ sans limite."
+            },
+            "b": {
+              "text": "$a_n = 1 - 2^{-n}$",
+              "explanation": "Cette suite est croissante et converge vers $1$."
+            }
+          }
+        },
+        "bounded": {
+          "hypothesisLabel": "Majorée",
+          "prompt": "Quelle suite croissante vérifiant $a_{n+1} - a_n \\to 0$ est néanmoins non majorée et diverge ?",
+          "options": {
+            "a": {
+              "text": "$H_n = \\sum_{k=1}^n \\frac{1}{k}$ (somme partielle harmonique)",
+              "explanation": "Exact ! Bien que $H_{n+1} - H_n = \\frac{1}{n+1} \\to 0$, $H_n$ croît comme $\\log n \\to \\infty$."
+            },
+            "b": {
+              "text": "$s_n = \\sum_{k=1}^n \\frac{1}{k^2}$",
+              "explanation": "Cette suite est majorée par $2$ et converge vers $\\pi^2/6$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_leibniz": {
+      "theoremTitle": "Critère de Leibniz pour les séries alternées",
+      "theoremStatement": "Si $(a_n)$ est une suite décroissante de limite nulle avec $a_n \\ge 0$, alors $\\sum_{n=1}^\\infty (-1)^n a_n$ converge.",
+      "hypotheses": {
+        "monotone_dec": {
+          "hypothesisLabel": "$(a_n)$ décroissante",
+          "prompt": "Sans monotonie : quelle série alternée vérifie $a_n \\to 0$ tout en divergeant ?",
+          "options": {
+            "a": {
+              "text": "$a_{2k} = \\frac{1}{k}$, $a_{2k-1} = \\frac{1}{k^2}$ dans $\\sum (-1)^n a_n$",
+              "explanation": "Exact ! Les termes pairs somment comme $+\\sum 1/k = +\\infty$, tandis que $-\\sum 1/k^2$ reste fini !"
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^\\infty \\frac{(-1)^n}{\\sqrt{n}}$",
+              "explanation": "Ici $1/\\sqrt{n}$ décroît vers $0$, donc la série converge par le critère de Leibniz."
+            }
+          }
+        },
+        "null_seq": {
+          "hypothesisLabel": "$a_n \\to 0$",
+          "prompt": "Sans $a_n \\to 0$ : quelle suite décroissante donne une série alternée divergente ?",
+          "options": {
+            "a": {
+              "text": "$a_n = 1 + \\frac{1}{n}$",
+              "explanation": "Exact ! $a_n \\searrow 1 \\ne 0$ viole la condition nécessaire de convergence."
+            },
+            "b": {
+              "text": "$a_n = \\frac{1}{n}$",
+              "explanation": "Ici $a_n \\to 0$ est vérifiée et $\\sum (-1)^n / n = -\\log 2$ converge."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_abs_conv": {
+      "theoremTitle": "Théorème de réarrangement & produit de Cauchy",
+      "theoremStatement": "Les séries absolument convergentes peuvent être réarrangées arbitrairement (sans changer leur somme), et leur produit de Cauchy converge vers le produit des sommes.",
+      "hypotheses": {
+        "abs_cauchy": {
+          "hypothesisLabel": "Convergence absolue (pour le produit de Cauchy)",
+          "prompt": "Quelle série semi-convergente a un produit de Cauchy DIVERGENT avec elle-même ?",
+          "options": {
+            "a": {
+              "text": "$a_n = \\frac{(-1)^n}{\\sqrt{n+1}}$",
+              "explanation": "Exact ! Les coefficients $c_n = \\sum_{k=0}^n a_k a_{n-k}$ vérifient $|c_n| \\ge \\frac{n+1}{(n/2)+1} \\not\\to 0$, donc $\\sum c_n$ diverge."
+            },
+            "b": {
+              "text": "$a_n = \\frac{(-1)^n}{2^n}$",
+              "explanation": "Cette série géométrique converge absolument, son produit de Cauchy converge sans problème."
+            }
+          }
+        },
+        "abs_rearr": {
+          "hypothesisLabel": "Convergence absolue (pour le réarrangement)",
+          "prompt": "Quelle série convergente change de somme par réarrangement (théorème de réarrangement de Riemann) ?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n}$ (série harmonique alternée)",
+              "explanation": "Exact ! Elle est semi-convergente de somme $\\log 2$, mais peut être réarrangée pour converger vers n'importe quel réel (ou $\\pm\\infty$)."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^\\infty \\frac{(-1)^{n-1}}{n^2}$",
+              "explanation": "Cette série converge absolument (car $\\sum 1/n^2 < \\infty$), tout réarrangement a la même somme."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_lhopital": {
+      "theoremTitle": "Règle de Bernoulli–de L’Hôpital",
+      "theoremStatement": "En présence d'une forme indéterminée $0/0$ ou $\\infty/\\infty$, si $\\lim_{x \\to a} \\frac{f'(x)}{g'(x)} = L$ existe, alors $\\lim_{x \\to a} \\frac{f(x)}{g(x)} = L$.",
+      "hypotheses": {
+        "indeterminate": {
+          "hypothesisLabel": "Forme indéterminée ($0/0$ ou $\\infty/\\infty$)",
+          "prompt": "Où la dérivation aveugle du numérateur et du dénominateur donne-t-elle un résultat FAUX ?",
+          "options": {
+            "a": {
+              "text": "$\\lim_{x \\to 0} \\frac{x + 1}{x + 2}$ (vaut $\\frac{1}{2}$, mais $f'/g' = 1$)",
+              "explanation": "Exact ! En $x=0$ on obtient $\\frac{1}{2}$ — pas une forme indéterminée $0/0$, donc L’Hôpital ne s'applique pas !"
+            },
+            "b": {
+              "text": "$\\lim_{x \\to 0} \\frac{\\sin x}{x}$",
+              "explanation": "Ici on a bien $0/0$ et $\\lim \\frac{\\cos x}{1} = 1$ est correct."
+            }
+          }
+        },
+        "deriv_lim": {
+          "hypothesisLabel": "Existence de $\\lim f'/g'$",
+          "prompt": "Pour quel exemple $\\lim_{x \\to \\infty} \\frac{f(x)}{g(x)}$ existe-t-elle alors que $\\lim_{x \\to \\infty} \\frac{f'(x)}{g'(x)}$ n'existe PAS ?",
+          "options": {
+            "a": {
+              "text": "$\\frac{x + \\sin x}{x}$ quand $x \\to \\infty$",
+              "explanation": "Exact ! $\\frac{x + \\sin x}{x} = 1 + \\frac{\\sin x}{x} \\to 1$, mais $\\frac{f'(x)}{g'(x)} = 1 + \\cos x$ oscille sans limite."
+            },
+            "b": {
+              "text": "$\\frac{e^x}{x}$ quand $x \\to \\infty$",
+              "explanation": "Ici $\\lim e^x / 1 = +\\infty$ existe bien."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_riemann_ftc": {
+      "theoremTitle": "Théorème fondamental du calcul & interversion limite-intégrale",
+      "theoremStatement": "Si $f : [a; b] \\to \\mathbb{R}$ est continue, alors $F(x) = \\int_a^x f(t)\\,dt$ est dérivable avec $F'(x) = f(x)$. Si $f_n \\to f$ uniformément sur $[a; b]$, alors $\\lim \\int_a^b f_n = \\int_a^b f$.",
+      "hypotheses": {
+        "cont_ftc": {
+          "hypothesisLabel": "$f$ continue (pour le TFC)",
+          "prompt": "Sans continuité de $f$ : pour quelle fonction intégrable $f$ sur $[-1; 1]$ l'intégrale $F(x) = \\int_{-1}^x f(t)\\,dt$ n'est-elle PAS dérivable en $x = 0$ ?",
+          "options": {
+            "a": {
+              "text": "$f(t) = -1$ pour $t < 0$ et $f(t) = 1$ pour $t \\ge 0$ (alors $F(x) = |x| - 1$)",
+              "explanation": "Exact ! $F(x) = |x| - 1$ est continue, mais présente un point anguleux au saut de $f$ en $x = 0$."
+            },
+            "b": {
+              "text": "$f(t) = |t|$",
+              "explanation": "$f(t) = |t|$ est continue, donc $F(x) = \\frac{1}{2} x |x| + \\frac{1}{2}$ est dérivable partout !"
+            }
+          }
+        },
+        "unif_int": {
+          "hypothesisLabel": "Convergence uniforme (pour $\\lim \\int = \\int \\lim$)",
+          "prompt": "Quelle suite de fonctions $f_n : [0; 1] \\to \\mathbb{R}$ converge simplement vers $0$ tout en vérifiant $\\int_0^1 f_n(x)\\,dx = 1$ pour tout $n$ ?",
+          "options": {
+            "a": {
+              "text": "Pic triangulaire étroit de largeur $2/n$ et de hauteur $n$ sur $[0; 2/n]$",
+              "explanation": "Exact ! Pour tout $x \\in [0; 1]$, $f_n(x) = 0$ dès que $n > 2/x$, mais l'aire du triangle reste $\\frac{1}{2} \\cdot \\frac{2}{n} \\cdot n = 1 \\ne 0$."
+            },
+            "b": {
+              "text": "$f_n(x) = x^n$ sur $[0; 1]$",
+              "explanation": "Ici $\\int_0^1 x^n\\,dx = \\frac{1}{n+1} \\to 0 = \\int_0^1 0\\,dx$, ce n'est donc pas un contre-exemple à l'interversion !"
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_archimedes": {
+      "theoremTitle": "Propriété d’Archimède & densité de $\\mathbb{Q}$",
+      "theoremStatement": "Pour tous $x > 0$ et $y \\in \\mathbb{R}$, il existe $n \\in \\mathbb{N}$ tel que $n x > y$. Entre deux réels $a < b$ se trouve un $q \\in \\mathbb{Q}$.",
+      "hypotheses": {
+        "pos_x": {
+          "hypothesisLabel": "$x > 0$ strictement positif",
+          "prompt": "Sans $x > 0$ (en autorisant $x \\ge 0$) : pour quel couple $(x, y)$ n’existe-t-il aucun $n \\in \\mathbb{N}$ avec $n x > y$ ?",
+          "options": {
+            "a": {
+              "text": "$x = 0$ et $y = 1$",
+              "explanation": "Exact ! Pour tout $n \\in \\mathbb{N}$, $n \\cdot 0 = 0 < 1$, donc $n x$ ne dépasse jamais $y$."
+            },
+            "b": {
+              "text": "$x = 10^{-9}$ et $y = 10^{9}$",
+              "explanation": "Ici $x > 0$, et $n = 10^{18} + 1$ vérifie $n x > y$."
+            }
+          }
+        },
+        "dense_Z": {
+          "hypothesisLabel": "$\\mathbb{Q}$ plutôt que $\\mathbb{Z}$",
+          "prompt": "En remplaçant $\\mathbb{Q}$ par $\\mathbb{Z}$ : quel intervalle ouvert $(a; b)$ ne contient aucun entier ?",
+          "options": {
+            "a": {
+              "text": "$(0; 1)$",
+              "explanation": "Exact ! $(0; 1) \\cap \\mathbb{Z} = \\emptyset$ — $\\mathbb{Z}$ est discret, pas dense dans $\\mathbb{R}$."
+            },
+            "b": {
+              "text": "$(-1; 2)$",
+              "explanation": "Cet intervalle contient $0$ et $1$ dans $\\mathbb{Z}$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_cauchy": {
+      "theoremTitle": "Critère de Cauchy pour les suites",
+      "theoremStatement": "Une suite $(a_n)$ de $\\mathbb{R}$ converge si et seulement si elle est de Cauchy : $\\forall \\varepsilon > 0\\; \\exists N\\; \\forall m, n \\ge N : |a_m - a_n| < \\varepsilon$.",
+      "hypotheses": {
+        "complete_R": {
+          "hypothesisLabel": "Complétude de $\\mathbb{R}$",
+          "prompt": "Dans $\\mathbb{Q}$ au lieu de $\\mathbb{R}$ : quelle suite de Cauchy dans $\\mathbb{Q}$ n’a pas de limite dans $\\mathbb{Q}$ ?",
+          "options": {
+            "a": {
+              "text": "Troncatures décimales $a_n = \\lfloor 10^n \\sqrt{2} \\rfloor / 10^n \\in \\mathbb{Q}$",
+              "explanation": "Exact ! $(a_n)$ est de Cauchy dans $\\mathbb{Q}$, mais sa limite $\\sqrt{2} \\notin \\mathbb{Q}$."
+            },
+            "b": {
+              "text": "$a_n = 1/n$ pour $n \\ge 1$",
+              "explanation": "$1/n$ converge vers $0 \\in \\mathbb{Q}$, donc la limite existe bien dans $\\mathbb{Q}$."
+            }
+          }
+        },
+        "all_mn": {
+          "hypothesisLabel": "Tous $m, n \\ge N$ (pas seulement $m = n + 1$)",
+          "prompt": "En affaiblissant Cauchy en $|a_{n+1} - a_n| \\to 0$ : quelle suite vérifie cela tout en divergeant ?",
+          "options": {
+            "a": {
+              "text": "$a_n = \\sum_{k=1}^{n} \\frac{1}{k}$ (ou $a_n = \\log(n+1)$)",
+              "explanation": "Exact ! $|a_{n+1} - a_n| = \\frac{1}{n+1} \\to 0$, mais $|a_{2n} - a_n| \\ge \\frac{1}{2}$ prouve la divergence."
+            },
+            "b": {
+              "text": "$a_n = (-1)^n$",
+              "explanation": "Ici $|a_{n+1} - a_n| = 2 \\not\\to 0$, donc même la condition affaiblie échoue."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_ratio_root": {
+      "theoremTitle": "Critères de d’Alembert & de Cauchy",
+      "theoremStatement": "S’il existe $q < 1$ tel que $|a_{n+1}/a_n| \\le q$ (ou $\\sqrt[n]{|a_n|} \\le q$) pour $n \\ge N$, alors $\\sum a_n$ converge absolument.",
+      "hypotheses": {
+        "strict_q": {
+          "hypothesisLabel": "Borne uniforme $q < 1$ (pas juste $< 1$)",
+          "prompt": "En autorisant $|a_{n+1}/a_n| < 1$ pour tout $n$ sans $q < 1$ fixe : quelle série diverge encore ?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ avec $\\frac{a_{n+1}}{a_n} = \\frac{n}{n+1} < 1$",
+              "explanation": "Exact ! Chaque rapport est $< 1$, mais $\\lim \\frac{n}{n+1} = 1$, donc aucun $q < 1$ n’existe."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{1}{2^n}$",
+              "explanation": "Ici $\\frac{a_{n+1}}{a_n} = \\frac{1}{2} \\le q < 1$, la série converge."
+            }
+          }
+        },
+        "limit_one": {
+          "hypothesisLabel": "Limite $\\ne 1$",
+          "prompt": "Au cas limite $\\lim |a_{n+1}/a_n| = 1$, le critère ne conclut pas. Quelle paire montre les deux issues ?",
+          "options": {
+            "a": {
+              "text": "$\\sum \\frac{1}{n}$ (divergente) et $\\sum \\frac{1}{n^2}$ (convergente)",
+              "explanation": "Exact ! Les deux ont pour limite $1$, mais des comportements opposés."
+            },
+            "b": {
+              "text": "$\\sum 2^{-n}$ et $\\sum 3^{-n}$",
+              "explanation": "Les deux ont des limites $1/2$ et $1/3 < 1$ et convergent."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_unif_cont": {
+      "theoremTitle": "Continuité uniforme sur un compact $[a; b]$",
+      "theoremStatement": "Toute fonction continue $f : [a; b] \\to \\mathbb{R}$ sur un intervalle compact (fermé et borné) est uniformément continue.",
+      "hypotheses": {
+        "closed": {
+          "hypothesisLabel": "fermé",
+          "prompt": "Sans fermeture (sur $(0; 1)$) : quelle fonction continue n’y est PAS uniformément continue ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = \\frac{1}{x}$ (ou $\\sin(1/x)$) sur $(0; 1)$",
+              "explanation": "Exact ! Près de $0$, la pente explose et aucun $\\delta(\\varepsilon)$ global ne convient."
+            },
+            "b": {
+              "text": "$f(x) = 3x + 2$ sur $(0; 1)$",
+              "explanation": "$3x + 2$ est lipschitzienne ($L = 3$), donc uniformément continue sur tout $\\mathbb{R}$."
+            }
+          }
+        },
+        "bounded": {
+          "hypothesisLabel": "borné",
+          "prompt": "Sans bornitude (sur $[0; \\infty)$) : quelle fonction continue n’est PAS uniformément continue ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x^2$ sur $[0; \\infty)$",
+              "explanation": "Exact ! Avec $x_n = n$ et $y_n = n + \\frac{1}{n}$, $|y_n - x_n| \\to 0$ mais $|y_n^2 - x_n^2| \\ge 2$."
+            },
+            "b": {
+              "text": "$f(x) = \\sqrt{x}$ sur $[0; \\infty)$",
+              "explanation": "Comme $|\\sqrt{x} - \\sqrt{y}| \\le \\sqrt{|x - y|}$, $\\sqrt{x}$ EST uniformément continue sur $[0; \\infty)$ !"
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_pow_series": {
+      "theoremTitle": "Séries entières & rayon de convergence $\\rho$",
+      "theoremStatement": "Une série entière $\\sum_{n=0}^{\\infty} a_n (x - x_0)^n$ de rayon $\\rho > 0$ converge absolument pour $|x - x_0| < \\rho$ et uniformément sur tout compact $[x_0 - r; x_0 + r]$ ($r < \\rho$).",
+      "hypotheses": {
+        "strict_interior": {
+          "hypothesisLabel": "intérieur strict $|x - x_0| < \\rho$",
+          "prompt": "Au bord $|x - x_0| = \\rho$, le comportement varie : quelle série de rayon $\\rho = 1$ converge en $x = -1$ mais diverge en $x = 1$ ?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$",
+              "explanation": "Exact ! En $x = -1$ Leibniz donne la convergence ($-\\log 2$), tandis que $x = 1$ donne la série harmonique divergente."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$",
+              "explanation": "Cette série converge absolument aux deux bornes $x = \\pm 1$."
+            }
+          }
+        },
+        "compact_sub": {
+          "hypothesisLabel": "compact $[-r; r]$ avec $r < \\rho$",
+          "prompt": "Sans se restreindre à $r < \\rho$ : quelle série entière de rayon $\\rho = 1$ converge simplement sur $(-1; 1)$ mais PAS uniformément ?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=0}^{\\infty} x^n = \\frac{1}{1 - x}$ sur $(-1; 1)$",
+              "explanation": "Exact ! Pour tout $N$ fixé, le reste $\\frac{|x|^{N+1}}{1 - x}$ n’est pas borné quand $x \\to 1^-$, donc pas de convergence uniforme sur $(-1; 1)$."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ sur $(-1; 1)$",
+              "explanation": "Comme $|x^n / n^2| \\le 1/n^2$, le test M de Weierstrass donne la convergence uniforme sur tout $[-1; 1]$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_weierstrass_m": {
+      "theoremTitle": "Critère M de Weierstrass (convergence normale)",
+      "theoremStatement": "Si $|f_n(x)| \\le M_n$ pour tout $x \\in D$ avec $M_n$ constants et $\\sum_{n=0}^{\\infty} M_n < \\infty$, alors $\\sum f_n$ converge uniformément sur $D$.",
+      "hypotheses": {
+        "x_indep": {
+          "hypothesisLabel": "$M_n$ indépendant de $x$",
+          "prompt": "Avec une borne $M_n(x)$ dépendant de $x$ : quelle série sur $[0; 1]$ converge simplement mais PAS uniformément ?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=0}^{\\infty} x^n (1 - x)$ sur $[0; 1]$",
+              "explanation": "Exact ! La somme vaut $1$ sur $[0; 1)$ et $0$ en $x = 1$ — une limite discontinue de termes continus !"
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{2^n}$ sur $[0; 1]$",
+              "explanation": "La constante $M_n = 2^{-n}$ vérifie le critère M et assure la convergence uniforme."
+            }
+          }
+        },
+        "sum_Mn_conv": {
+          "hypothesisLabel": "$\\sum M_n < \\infty$ (pas juste $M_n \\to 0$)",
+          "prompt": "En exigeant seulement $M_n = \\sup_{[0;1]} |f_n| \\to 0$ : quelle série diverge partout sur $[0; 1]$ ?",
+          "options": {
+            "a": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{1}{n}$ (fonctions constantes $f_n(x) = 1/n$)",
+              "explanation": "Exact ! $M_n = 1/n \\to 0$, mais $\\sum M_n = \\infty$ et la série diverge pour tout $x \\in [0; 1]$."
+            },
+            "b": {
+              "text": "$\\sum_{n=1}^{\\infty} \\frac{x}{n^2}$ sur $[0; 1]$",
+              "explanation": "Ici $\\sum M_n = \\sum 1/n^2 < \\infty$, la série converge uniformément."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_fermat_extrema": {
+      "theoremTitle": "Théorème de Fermat & extrema locaux",
+      "theoremStatement": "Si $f : [a; b] \\to \\mathbb{R}$ admet un extremum local en un point intérieur $x_0 \\in (a; b)$ où elle est dérivable, alors $f'(x_0) = 0$.",
+      "hypotheses": {
+        "interior": {
+          "hypothesisLabel": "point intérieur $x_0 \\in (a; b)$",
+          "prompt": "Au bord $x_0 \\in \\{a, b\\}$, un extremum peut vérifier $f'(x_0) \\ne 0$ : quel exemple sur $[0; 1]$ le montre ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x$ sur $[0; 1]$ (maximum en $x = 1$, $f'(1) = 1$)",
+              "explanation": "Exact ! Au bord droit $x = 1$, il n’y a aucun point à droite, donc $f'(1)$ n’a pas à s’annuler."
+            },
+            "b": {
+              "text": "$f(x) = (x - \\frac{1}{2})^2$ sur $[0; 1]$ en $x_0 = \\frac{1}{2}$",
+              "explanation": "$x_0 = \\frac{1}{2}$ est un point intérieur avec $f'(\\frac{1}{2}) = 0$."
+            }
+          }
+        },
+        "converse": {
+          "hypothesisLabel": "Réciproque ($f'(x_0)=0 \\Rightarrow$ extremum)",
+          "prompt": "$f'(x_0) = 0$ est nécessaire mais NON suffisante : quelle fonction lisse vérifie $f'(0) = 0$ sans extremum local en $0$ ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = x^3$ sur $\\mathbb{R}$ (point d’inflexion en $0$)",
+              "explanation": "Exact ! $f'(0) = 0$, mais $x^3$ change de signe en $0$, donc aucun extremum local."
+            },
+            "b": {
+              "text": "$f(x) = x^4$ sur $\\mathbb{R}$",
+              "explanation": "$x^4 \\ge 0$ admet un minimum global strict en $0$."
+            }
+          }
+        }
+      }
+    },
+    "ce_ana_riemann_int": {
+      "theoremTitle": "Intégrabilité au sens de Riemann",
+      "theoremStatement": "Toute fonction bornée $f : [a; b] \\to \\mathbb{R}$ n’ayant qu’un nombre fini de discontinuités est intégrable au sens de Riemann.",
+      "hypotheses": {
+        "finite_disc": {
+          "hypothesisLabel": "nombre fini de discontinuités",
+          "prompt": "Avec des discontinuités denses : quelle fonction bornée sur $[0; 1]$ n’est PAS intégrable au sens de Riemann ?",
+          "options": {
+            "a": {
+              "text": "Fonction de Dirichlet $f(x) = \\mathbf{1}_{\\mathbb{Q}}(x)$ sur $[0; 1]$",
+              "explanation": "Exact ! Pour toute subdivision $T$, $\\underline{S}(T) = 0 < 1 = \\overline{S}(T)$."
+            },
+            "b": {
+              "text": "$f(x) = 0$ si $x < \\frac{1}{2}$, $f(x) = 1$ si $x \\ge \\frac{1}{2}$",
+              "explanation": "Une fonction en escalier n’a qu’un seul saut et est intégrable ($\\int_0^1 f = \\frac{1}{2}$)."
+            }
+          }
+        },
+        "bounded_f": {
+          "hypothesisLabel": "$f$ bornée sur $[a; b]$",
+          "prompt": "Sans bornitude : quelle fonction continue sur $(0; 1]$ n’est PAS (proprement) intégrable au sens de Riemann sur $[0; 1]$ ?",
+          "options": {
+            "a": {
+              "text": "$f(x) = 1/x$ sur $(0; 1]$, $f(0) = 0$",
+              "explanation": "Exact ! Sur le premier sous-intervalle $[0; x_1]$, $\\sup f = +\\infty$, aucune somme supérieure finie n’existe."
+            },
+            "b": {
+              "text": "$f(x) = \\sin(1/x)$ sur $(0; 1]$, $f(0) = 0$",
+              "explanation": "$\\sin(1/x)$ est bornée par $1$ et discontinue seulement en $0$, donc elle EST intégrable !"
+            }
+          }
+        }
+      }
+    }
+  }
+}

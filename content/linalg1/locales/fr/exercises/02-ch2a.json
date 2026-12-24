@@ -1,0 +1,232 @@
+{
+  "exercises": {
+    "la_ex_2a_1": {
+      "title": "Réunion de deux sous-espaces vectoriels",
+      "prompt": "Si $U, W \\subset V$ sont des sous-espaces vectoriels de $V$, alors $U \\cup W$ est toujours un sous-espace vectoriel.",
+      "hints": [
+        "Prenez les deux axes de coordonnées dans $\\mathbb{R}^2$ et additionnez $(1, 0) + (0, 1)$."
+      ],
+      "solution": "**Faux.** Pour $U = \\mathbb{R}e_1$ et $W = \\mathbb{R}e_2$ dans $\\mathbb{R}^2$, $e_1 + e_2 \\notin U \\cup W$. $U \\cup W$ est un sous-espace ssi $U \\subset W$ ou $W \\subset U$."
+    },
+    "la_ex_2a_2": {
+      "title": "Calcul du rang par pivot de Gauss",
+      "prompt": "Quel est le rang $\\operatorname{rk}(A)$ de $$A = \\begin{pmatrix} 1 & 2 & 3 \\\\ 2 & 4 & 6 \\\\ 1 & 3 & 5 \\end{pmatrix} \\in \\mathrm{M}_3(\\mathbb{R}) ?$$",
+      "options": {
+        "a": {
+          "text": "$\\operatorname{rk}(A) = 2$"
+        },
+        "b": {
+          "text": "$\\operatorname{rk}(A) = 3$"
+        },
+        "c": {
+          "text": "$\\operatorname{rk}(A) = 1$"
+        },
+        "d": {
+          "text": "$\\operatorname{rk}(A) = 0$"
+        }
+      },
+      "hints": [
+        "Soustrayez $2 L_1$ de $L_2$ et $L_1$ de $L_3$."
+      ],
+      "solution": "La forme échelonnée réduite comporte exactement $2$ pivots, donc $\\operatorname{rk}(A) = 2$."
+    },
+    "la_ex_2a_3": {
+      "title": "Centre de l’anneau $\\mathrm{M}_n(K)$",
+      "prompt": "Déterminer toutes les matrices $A \\in \\mathrm{M}_n(K)$ qui commutent avec **toute** matrice $B \\in \\mathrm{M}_n(K)$ ($AB = BA$).",
+      "hints": [
+        "Testez avec les matrices élémentaires $E_{pq}$ (un seul $1$ en $(p, q)$)."
+      ],
+      "solution": "En comparant $AE_{pq} = E_{pq}A$, tous les coefficients hors diagonale sont nuls et $a_{pp} = a_{qq}$ pour tous $p, q$. Le centre est donc $\\{\\lambda E_n : \\lambda \\in K\\}$. $\\square$"
+    },
+    "la_ex_2a_4": {
+      "title": "Commutativité du produit matriciel dans $\\mathrm{M}_2(\\mathbb{R})$",
+      "prompt": "La multiplication matricielle dans $\\mathrm{M}_2(\\mathbb{R})$ est commutative, c’est-à-dire $AB = BA$ pour toutes $A, B \\in \\mathrm{M}_2(\\mathbb{R})$.",
+      "hints": [
+        "Testez avec $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ et $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$."
+      ],
+      "solution": "**Faux.** Pour $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ et $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$, on a $$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA.$$ Les coefficients en haut à gauche diffèrent ($2 \\ne 1$), donc $AB \\ne BA$."
+    },
+    "la_ex_2a_5": {
+      "title": "Critère d’inversibilité pour les matrices $2 \\times 2$",
+      "prompt": "À quelle condition une matrice $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\in \\mathrm{M}_2(K)$ sur un corps $K$ est-elle inversible ($A \\in GL_2(K)$) ?",
+      "options": {
+        "a": {
+          "text": "Si et seulement si $ad - bc \\ne 0$."
+        },
+        "b": {
+          "text": "Si et seulement si $a + d \\ne 0$."
+        },
+        "c": {
+          "text": "Si et seulement si les quatre coefficients $a, b, c, d \\ne 0$."
+        },
+        "d": {
+          "text": "Si et seulement si $ab - cd \\ne 0$."
+        }
+      },
+      "hints": [
+        "Multipliez $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ par $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$."
+      ],
+      "solution": "Avec $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$, on a $A A^\\# = A^\\# A = (ad - bc) E_2$. Si $ad - bc \\ne 0$, alors $A^{-1} = (ad - bc)^{-1} A^\\#$. Réciproquement, si $AB = E_2$ et $ad - bc = 0$, multiplier à gauche par $A^\\#$ donne $A^\\# = 0$, d’où $A = 0$, contradiction."
+    },
+    "la_ex_2a_6": {
+      "title": "Noyau et image d’une application linéaire comme sous-espaces",
+      "prompt": "Soit $f : V \\to W$ une application linéaire entre $K$-espaces vectoriels. Montrer directement à l’aide des axiomes de sous-espace (vecteur nul, addition, multiplication scalaire) que $\\ker(f) \\subset V$ et $\\operatorname{im}(f) \\subset W$ sont des sous-espaces vectoriels.",
+      "hints": [
+        "Utilisez $f(0) = 0$, $f(u + v) = f(u) + f(v)$ et $f(cv) = cf(v)$. Pour $\\operatorname{im}(f)$, écrivez $w_1 = f(v_1)$ et $w_2 = f(v_2)$."
+      ],
+      "solution": "**1. $\\ker(f) \\subset V$ :** $f(0_V) = 0_W$, et pour $u, v \\in \\ker(f)$ et $c \\in K$, $f(u + v) = 0$ et $f(cv) = 0$.\n**2. $\\operatorname{im}(f) \\subset W$ :** $0_W = f(0_V) \\in \\operatorname{im}(f)$, et pour $w_1 = f(v_1), w_2 = f(v_2)$ et $c \\in K$, $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$ et $cw = f(cv) \\in \\operatorname{im}(f)$.\nLes deux sont donc des sous-espaces vectoriels. $\\square$"
+    },
+    "la_ex_2a_7": {
+      "title": "Injectivité des applications linéaires et préservation de la liberté",
+      "prompt": "Soit $f : V \\to W$ une application linéaire entre $K$-espaces vectoriels. Montrer :\n1. $f$ est injective si et seulement si $\\ker(f) = \\{0_V\\}$.\n2. Si $f$ est injective et $(v_i)_{i \\in I}$ est une famille libre dans $V$, alors $(f(v_i))_{i \\in I}$ est libre dans $W$.",
+      "hints": [
+        "Pour (1), utilisez la linéarité de $f$ : $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$.",
+        "Pour (2), partez d’une combinaison linéaire finie $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$, utilisez la linéarité pour factoriser $f$, puis appliquez la partie (1)."
+      ],
+      "solution": "1. **Critère d’injectivité :**\n- ($\\Rightarrow$) Si $f$ est injective et $v \\in \\ker(f)$, alors $f(v) = 0_W = f(0_V)$ donc $v = 0_V$, d’où $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Si $\\ker(f) = \\{0_V\\}$ et $f(u) = f(v)$, alors par linéarité $$f(u - v) = f(u) - f(v) = 0_W,$$ donc $u - v \\in \\ker(f) = \\{0_V\\}$, d’où $u = v$. Ainsi $f$ est injective.\n2. **Préservation de la liberté :** Supposons $f$ injective (donc $\\ker(f) = \\{0_V\\}$) et considérons une relation finie $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ avec $c_k \\in K$ et $i_k$ distincts. Par linéarité, $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = 0_W,$$ donc $\\sum_{k=1}^m c_k v_{i_k} \\in \\ker(f) = \\{0_V\\}$. La liberté de $(v_i)_{i \\in I}$ dans $V$ entraîne alors $c_1 = \\dots = c_m = 0$, si bien que $(f(v_i))_{i \\in I}$ est libre dans $W$. $\\square$"
+    },
+    "la_ex_2a_8": {
+      "title": "Règles d’inversion et de transposition dans $GL_n(K)$",
+      "prompt": "Soient $A, B \\in GL_n(K)$ deux matrices inversibles sur un corps $K$. Montrer :\n1. Le produit $AB$ appartient à $GL_n(K)$ et vérifie $(AB)^{-1} = B^{-1} A^{-1}$.\n2. La transposée $A^t$ appartient à $GL_n(K)$ et vérifie $(A^t)^{-1} = (A^{-1})^t$.",
+      "hints": [
+        "Pour montrer qu’une matrice $X$ est l’inverse de $M \\in \\mathrm{M}_n(K)$, il suffit de vérifier $MX = E_n$ et $XM = E_n$ (unicité de l’inverse).",
+        "Pour la partie (2), appliquez la règle $(CD)^t = D^t C^t$ et $E_n^t = E_n$ aux égalités $A A^{-1} = E_n$ et $A^{-1} A = E_n$."
+      ],
+      "solution": "1. **Inverse d’un produit :** Par associativité du produit matriciel, vérifions avec $X = B^{-1} A^{-1}$ :\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nAinsi $AB \\in GL_n(K)$ et, par unicité de l’inverse, $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Inverse de la transposée :** En transposant $A A^{-1} = E_n$ et $A^{-1} A = E_n$ à l’aide de $(CD)^t = D^t C^t$ et $E_n^t = E_n$, on obtient :\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nDonc $A^t \\in GL_n(K)$ et son unique inverse est $(A^t)^{-1} = (A^{-1})^t$. $\\square$"
+    },
+    "la_gp_2a_1": {
+      "title": "Preuve guidée : $\\ker(f)$ est un sous-espace vectoriel de $V$",
+      "prompt": "Soit $f : V \\to W$ une application $K$-linéaire. Démontrez que $\\ker(f)$ est un sous-espace vectoriel de $V$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez les deux définitions : sous-espace et application linéaire / noyau.",
+          "canonicalProofLine": "Vérifions les critères de sous-espace pour $\\ker(f)$ par linéarité de $f$."
+        },
+        "s2": {
+          "prompt": "Vérifiez d'abord $0 \\in \\ker(f)$, puis la stabilité par combinaison linéaire.",
+          "template": "Par linéarité, $f(0) =$ {{b1}}, donc $0 \\in \\ker(f)$. Pour $v, w \\in \\ker(f)$ et $\\lambda \\in K$, $f(\\lambda v + w) =$ {{b2}} $= 0$.",
+          "tokens": {
+            "t_0": {
+              "label": "$0$"
+            },
+            "t_lin": {
+              "label": "$\\lambda f(v) + f(w)$"
+            },
+            "t_bad": {
+              "label": "$f(\\lambda) f(v) + f(w)$"
+            }
+          },
+          "canonicalProofLine": "$f(0) = 0 \\implies 0 \\in \\ker(f)$, et $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$."
+        },
+        "s3": {
+          "prompt": "Quelle conclusion termine la preuve ?",
+          "options": {
+            "o1": {
+              "text": "Donc $\\lambda v + w \\in \\ker(f)$ et $\\ker(f)$ est un sous-espace vectoriel de $V$."
+            },
+            "o2": {
+              "text": "Donc $\\ker(f)$ est un sous-espace de $W$.",
+              "feedback": "Attention : $\\ker(f)$ est dans $V$, pas dans $W$ !"
+            }
+          },
+          "canonicalProofLine": "Ainsi $\\ker(f)$ est un sous-espace vectoriel de $V$."
+        }
+      },
+      "hints": [
+        "Montrez $0 \\in \\ker(f)$ et la stabilité par $\\lambda v + w$."
+      ],
+      "solution": "$f(0)=0$ et $f(\\lambda v + w) = 0$, donc $\\ker(f)$ est un sous-espace vectoriel de $V$."
+    },
+    "la_gp_2a_2": {
+      "title": "Preuve guidée : Une application linéaire injective préserve l'indépendance linéaire",
+      "prompt": "Soit $f : V \\to W$ linéaire injective ($\\ker(f) = \\{0\\}$) et $v_1, \\dots, v_k$ linéairement indépendants. Démontrez que $f(v_1), \\dots, f(v_k)$ sont linéairement indépendants.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Sélectionnez la définition d'application linéaire et de noyau.",
+          "canonicalProofLine": "Utilisons la linéarité de $f$ et $\\ker(f) = \\{0\\}$."
+        },
+        "s2": {
+          "prompt": "Partez d'une combinaison linéaire nulle des images et factorisez $f$.",
+          "template": "Soient $c_i \\in K$ tels que $\\sum c_i f(v_i) = 0$. Par linéarité, {{b1}} $= 0$, donc $\\sum c_i v_i \\in$ {{b2}}.",
+          "tokens": {
+            "t_fsum": {
+              "label": "$f\\!\\left(\\sum_{i=1}^k c_i v_i\\right)$"
+            },
+            "t_ker": {
+              "label": "$\\ker(f)$"
+            },
+            "t_im": {
+              "label": "$\\operatorname{im}(f)$"
+            }
+          },
+          "canonicalProofLine": "Par linéarité, $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, d'où $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$."
+        },
+        "s3": {
+          "prompt": "Terminez en utilisant $\\ker(f) = \\{0\\}$ et l'indépendance de $v_1, \\dots, v_k$ pour conclure $c_1 = \\dots = c_k = 0$.",
+          "checklist": [
+            "Comme $\\ker(f) = \\{0\\}$, on a $\\sum_{i=1}^k c_i v_i = 0$.",
+            "L'indépendance des $v_i$ implique $c_1 = \\dots = c_k = 0$."
+          ],
+          "canonicalProofLine": "Comme $\\ker(f) = \\{0\\}$, $\\sum c_i v_i = 0$, d'où $c_1 = \\dots = c_k = 0$."
+        }
+      },
+      "hints": [
+        "Sortez $f$ par linéarité et utilisez $\\ker(f) = \\{0\\}$."
+      ],
+      "solution": "$\\sum c_i f(v_i) = 0 \\implies \\sum c_i v_i \\in \\ker(f) = \\{0\\} \\implies c_i = 0$."
+    },
+    "la_gp_2a_3": {
+      "title": "Preuve guidée : Intersection de deux sous-espaces vectoriels",
+      "prompt": "Soient $U, W \\subseteq V$ deux sous-espaces vectoriels d'un $K$-espace vectoriel $V$. Montrez que $U \\cap W$ est encore un sous-espace vectoriel de $V$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Choisissez la définition avec le critère de sous-espace vectoriel.",
+          "canonicalProofLine": "Nous vérifions les trois conditions de sous-espace vectoriel pour $U \\cap W$."
+        },
+        "s2": {
+          "prompt": "Vérifiez le vecteur nul et la stabilité par combinaisons linéaires.",
+          "template": "Comme $U, W$ sont des sous-espaces vectoriels, on a $0 \\in U$ et $0 \\in W$, donc $0 \\in$ {{b1}}. Pour $x, y \\in U \\cap W$ et $\\lambda \\in K$, $x + y$ et $\\lambda x$ appartiennent à la fois à $U$ et à {{b2}}, donc à $U \\cap W$.",
+          "tokens": {
+            "t1": {
+              "label": "$U \\cap W$"
+            },
+            "t2": {
+              "label": "$W$"
+            },
+            "t3": {
+              "label": "$U \\cup W$"
+            }
+          },
+          "canonicalProofLine": "$0 \\in U \\cap W$, et pour $x, y \\in U \\cap W$, $\\lambda \\in K$, $x+y$ et $\\lambda x$ appartiennent à $U$ et à $W$, donc à $U \\cap W$."
+        },
+        "s3": {
+          "prompt": "En est-il de même pour la réunion $U \\cup W$ ?",
+          "options": {
+            "o1": {
+              "text": "Non — $U \\cup W$ n'est un sous-espace vectoriel que si $U \\subseteq W$ ou $W \\subseteq U$."
+            },
+            "o2": {
+              "text": "Oui, la réunion de deux sous-espaces vectoriels est toujours un sous-espace vectoriel."
+            },
+            "o3": {
+              "text": "Seulement si $\\dim V$ est finie."
+            }
+          },
+          "canonicalProofLine": "Ainsi, $U \\cap W$ est un sous-espace vectoriel de $V$ (contrairement à la réunion $U \\cup W$)."
+        }
+      },
+      "hints": [
+        "Un vecteur appartient à $U \\cap W$ si et seulement s'il appartient à la fois à $U$ ET à $W$."
+      ],
+      "solution": "On a $0 \\in U$ et $0 \\in W$, donc $0 \\in U \\cap W$. Pour $x, y \\in U \\cap W$ et $\\lambda \\in K$, $x+y$ et $\\lambda x$ appartiennent à la fois à $U$ et à $W$, donc à $U \\cap W$."
+    },
+    "la_ex_2a_triage": {
+      "title": "Piège d'examen : Unicité de la forme échelonnée vs. RREF",
+      "prompt": "Vrai ou faux ? Toute matrice $A \\in \\operatorname{Mat}(m \\times n, K)$ possède **une** unique forme échelonnée (sans les conditions de la forme échelonnée *réduite*).",
+      "hints": [
+        "Avez-vous le droit de multiplier une ligne par $2$ dans une forme échelonnée ordinaire ?"
+      ],
+      "solution": "**Faux.** La forme échelonnée ordinaire n'est PAS unique (par ex., on peut multiplier les lignes pivots par un scalaire ou ajouter des multiples de lignes inférieures aux lignes supérieures). Seule la forme échelonnée **réduite** (RREF) de Gauss-Jordan est unique."
+    }
+  }
+}

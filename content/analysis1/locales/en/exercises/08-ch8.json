@@ -1,0 +1,269 @@
+{
+  "exercises": {
+    "ana_ex_8_1": {
+      "title": "Riemann Integrability with Finitely Many Jumps",
+      "prompt": "A bounded function $f : [a; b] \\to \\mathbb{R}$ that is discontinuous at exactly $5$ points in $[a; b]$ is always Riemann integrable.",
+      "hints": [
+        "Isolate the $5$ discontinuity points in tiny subintervals of total length $< \\frac{\\varepsilon}{2(M-m)}$ (Prop. 8.7)."
+      ],
+      "solution": "**True.** By **Prop. 8.7**, any bounded function on $[a; b]$ with finitely many discontinuities is Riemann integrable: isolate the jumps in arbitrarily thin intervals and apply Prop. 8.5 on the remaining closed subintervals."
+    },
+    "ana_ex_8_2": {
+      "title": "Fundamental Theorem with Variable Upper Limit",
+      "prompt": "Let $F(x) := \\int_0^{x^2} \\cos(t^2)\\,dt$ for $x \\in \\mathbb{R}$. What is $F'(x)$?",
+      "options": {
+        "a": {
+          "text": "$2x \\cos(x^4)$"
+        },
+        "b": {
+          "text": "$\\cos(x^4)$"
+        },
+        "c": {
+          "text": "$2x \\cos(x^2)$"
+        },
+        "d": {
+          "text": "$-2x \\sin(x^4)$"
+        }
+      },
+      "hints": [
+        "Write $F(x) = H(g(x))$ with $H(u) = \\int_0^u \\cos(t^2)\\,dt$ and $g(x) = x^2$, then apply the Chain Rule (Prop. 7.5) and FTC (Thm. 8.10)."
+      ],
+      "solution": "Setting $H(u) := \\int_0^u \\cos(t^2)\\,dt$, **Thm. 8.10 (FTC)** gives $H'(u) = \\cos(u^2)$. By the **Chain Rule (Prop. 7.5)**, $F'(x) = H'(x^2) \\cdot 2x = 2x \\cos(x^4)$."
+    },
+    "ana_ex_8_3": {
+      "title": "Antiderivative of $\\log x$ via Integration by Parts",
+      "prompt": "Evaluate $$\\int_1^e \\log x\\,dx$$ using integration by parts (Prop. 8.12).",
+      "hints": [
+        "Write $\\log x = 1 \\cdot \\log x$ with $v'(x) = 1$ ($v(x) = x$) and $u(x) = \\log x$ ($u'(x) = 1/x$)."
+      ],
+      "solution": "Taking $u(x) = \\log x$ and $v'(x) = 1$, **Prop. 8.12** gives $\\int_1^e \\log x\\,dx = [x \\log x]_1^e - \\int_1^e 1\\,dx = e - (e - 1) = 1$. $\\square$"
+    },
+    "ana_ex_8_4": {
+      "title": "Integral Test for $\\sum \\frac{1}{n (\\log n)^\\alpha}$",
+      "prompt": "Determine all $\\alpha > 0$ for which the series $$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\log n)^\\alpha}$$ converges.",
+      "hints": [
+        "$f(x) = \\frac{1}{x(\\log x)^\\alpha}$ is positive and decreasing on $[2; \\infty)$. Apply Prop. 8.16 and substitute $t = \\log x$ (Thm. 8.11)."
+      ],
+      "solution": "Since $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ is positive, continuous, and decreasing on $[2; \\infty)$, **Prop. 8.16 (Integral Test)** reduces convergence to $\\int_2^{\\infty} \\frac{dx}{x(\\log x)^\\alpha}$. Substituting $t = \\log x$ (**Thm. 8.11**) yields $\\int_{\\log 2}^{\\log R} t^{-\\alpha}\\,dt$, which converges as $R \\to \\infty$ if and only if **$\\alpha > 1$**. $\\square$"
+    },
+    "ana_ex_8_5": {
+      "title": "Monotonicity of the Riemann Integral",
+      "prompt": "Let $a \\le b$ and let $f, g : [a; b] \\to \\mathbb{R}$ be Riemann integrable with $f(x) \\le g(x)$ for all $x \\in [a; b]$. Then $$\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$$ always holds.",
+      "hints": [
+        "Compare the Riemann sums (or upper/lower sums) of $f$ and $g$ (Prop. 8.8), or use positivity on $g - f \\ge 0$."
+      ],
+      "solution": "**True.** By **Prop. 8.8**, the Riemann integral is monotone: for every partition $T$ of $[a; b]$, $g - f \\ge 0$ gives nonnegative Riemann sums, so $\\int_a^b (g - f) \\ge 0$, hence $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$."
+    },
+    "ana_ex_8_6": {
+      "title": "Power Integral $\\int_0^1 x^n\\,dx$",
+      "prompt": "For every $n \\in \\mathbb{N}$, what is the value of the definite integral $$\\int_0^1 x^n\\,dx\\,?$$",
+      "options": {
+        "a": {
+          "text": "$\\frac{1}{n + 1}$"
+        },
+        "b": {
+          "text": "$\\frac{1}{n}$"
+        },
+        "c": {
+          "text": "$\\frac{1}{n + 2}$"
+        },
+        "d": {
+          "text": "$n + 1$"
+        }
+      },
+      "hints": [
+        "Find an antiderivative $G(x)$ of $x^n$ and apply the Fundamental Theorem of Calculus (Thm. 8.10). Remember $0 \\in \\mathbb{N}$."
+      ],
+      "solution": "For every $n \\in \\mathbb{N}$ (including $n = 0$), $G(x) = \\frac{x^{n+1}}{n+1}$ satisfies $G'(x) = x^n$. By the **Fundamental Theorem of Calculus (Thm. 8.10)**, $\\int_0^1 x^n\\,dx = G(1) - G(0) = \\frac{1}{n+1}$."
+    },
+    "ana_ex_8_7": {
+      "title": "Triangle Inequality for Integrals",
+      "prompt": "Let $f \\in C([a; b])$ with $a \\le b$. Prove the triangle inequality for integrals: $$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx.$$",
+      "hints": [
+        "Combine $-|f(x)| \\le f(x) \\le |f(x)|$ on $[a; b]$ with continuity of $|f|$ (Prop. 8.5) and linearity/monotonicity of the integral (Prop. 8.8)."
+      ],
+      "solution": "Since $f$ is continuous on $[a; b]$, so is $|f|$, hence both are Riemann integrable (**Prop. 8.5**). From $-|f(x)| \\le f(x) \\le |f(x)|$ on $[a; b]$ and $a \\le b$, **monotonicity and linearity (Prop. 8.8)** yield $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$, i.e., $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$. $\\square$"
+    },
+    "ana_ex_8_8": {
+      "title": "Integral Mean-Value Bounds",
+      "prompt": "Let $a \\le b$, let $f \\in C([a; b])$, and let $m, M \\in \\mathbb{R}$ satisfy $m \\le f(x) \\le M$ for all $x \\in [a; b]$. Prove the integral mean-value bounds: $$m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a).$$",
+      "hints": [
+        "First justify via Prop. 8.5 that $f$ and the constant functions $x \\mapsto m$ and $x \\mapsto M$ are Riemann integrable on $[a; b]$, and recall $\\int_a^b c\\,dx = c(b - a)$.",
+        "Apply monotonicity of the Riemann integral (Prop. 8.8), using $a \\le b$, to the pointwise inequalities $m \\le f(x) \\le M$ on $[a; b]$."
+      ],
+      "solution": "1. **Integrability:** Since $f$ is continuous on $[a; b]$, $f$ is Riemann integrable on $[a; b]$ by **Prop. 8.5**. Likewise, the constant functions $g_m(x) := m$ and $g_M(x) := M$ are continuous and hence Riemann integrable on $[a; b]$.\n2. **Integral of constants:** For any constant $c \\in \\mathbb{R}$, every upper and lower sum over $[a; b]$ equals $c(b - a)$, giving $\\int_a^b c\\,dx = c(b - a)$ (**Thm. 8.9**).\n3. **Monotonicity:** Since $a \\le b$ and $m \\le f(x) \\le M$ for all $x \\in [a; b]$, **monotonicity of the integral (Prop. 8.8)** yields $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$"
+    },
+    "ana_ex_8_9": {
+      "title": "FTC Evaluation Pair: Exponential and Sine Integrals",
+      "prompt": "Using the Fundamental Theorem of Calculus (Thm. 8.10), prove both identities:\n1. For all $x \\in \\mathbb{R}$, $$\\int_0^x e^t\\,dt = e^x - 1.$$\n2. $$\\int_0^{\\pi} \\sin t\\,dt = 2.$$",
+      "hints": [
+        "For both continuous integrands (Prop. 8.5), find an antiderivative $G_1$ with $G_1'(t) = e^t$ and $G_2$ with $G_2'(t) = \\sin t$.",
+        "Apply Thm. 8.10 as $\\int_a^b f(t)\\,dt = G(b) - G(a)$; in (1) note that for $x < 0$, $\\int_0^x = -\\int_x^0$ yields the same formula, and in (2) use $\\cos(\\pi) = -1$ and $\\cos(0) = 1$."
+      ],
+      "solution": "1. **Exponential integral:** The integrand $t \\mapsto e^t$ is continuous on $\\mathbb{R}$ (hence Riemann integrable on every compact interval by **Prop. 8.5**), and $G_1(t) := e^t$ satisfies $G_1'(t) = e^t$ on $\\mathbb{R}$. By the **Fundamental Theorem of Calculus (Thm. 8.10)** (using $\\int_0^x = -\\int_x^0$ when $x < 0$, and trivial for $x = 0$), for every $x \\in \\mathbb{R}$: $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - e^0 = e^x - 1.$$\n2. **Sine integral:** The integrand $t \\mapsto \\sin t$ is continuous on $[0; \\pi]$ (**Prop. 8.5**), and $G_2(t) := -\\cos t$ satisfies $G_2'(t) = \\sin t$. By **Thm. 8.10**, $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) + \\cos(0) = -(-1) + 1 = 2.\\;\\square$$"
+    },
+    "ana_gp_8_1": {
+      "title": "Guided Proof: Integral Bounds $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$",
+      "prompt": "Let $f : [a; b] \\to \\mathbb{R}$ be Riemann integrable ($a < b$) with $m \\le f(x) \\le M$ on $[a; b]$. Prove $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the building block for monotonicity of the Riemann integral.",
+          "canonicalProofLine": "Use monotonicity of the Riemann integral."
+        },
+        "s2": {
+          "prompt": "Apply monotonicity to the constant bounding functions $m$ and $M$.",
+          "template": "From $m \\le f(x) \\le M$ on $[a; b]$, $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, where $\\int_a^b c\\,dx =$ {{b1}}.",
+          "tokens": {
+            "t_cba": {
+              "label": "$c(b - a)$"
+            },
+            "t_c": {
+              "label": "$c$"
+            },
+            "t_cb": {
+              "label": "$c(b + a)$"
+            }
+          },
+          "canonicalProofLine": "Monotonicity gives $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, with $\\int_a^b c\\,dx = c(b - a)$."
+        },
+        "s3": {
+          "prompt": "Which conclusion finishes the proof?",
+          "options": {
+            "o1": {
+              "text": "Substituting $c = m$ and $c = M$ yields $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+            },
+            "o2": {
+              "text": "In fact $\\int_a^b f(x)\\,dx = \\frac{m+M}{2}(b-a)$.",
+              "feedback": "No — that does not hold in general (and even for affine functions only when $m$ and $M$ are the exact minimum and maximum)!"
+            }
+          },
+          "canonicalProofLine": "Consequently, $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$."
+        }
+      },
+      "hints": [
+        "Integrate the constants $m$ and $M$ over $[a; b]$."
+      ],
+      "solution": "Monotonicity on $m \\le f \\le M$ gives $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+    },
+    "ana_gp_8_2": {
+      "title": "Guided Proof: Integral Triangle Inequality $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$",
+      "prompt": "Let $f : [a; b] \\to \\mathbb{R}$ ($a < b$) be Riemann integrable (with $|f|$ also integrable). Prove $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Select the integral properties needed to integrate a two-sided inequality.",
+          "canonicalProofLine": "Use linearity and monotonicity of the Riemann integral."
+        },
+        "s2": {
+          "prompt": "Write the pointwise two-sided bound on $f(x)$ in terms of $|f(x)|$.",
+          "template": "For every $x \\in [a; b]$, {{b1}} $\\le f(x) \\le$ {{b2}}.",
+          "tokens": {
+            "t_neg": {
+              "label": "$-|f(x)|$"
+            },
+            "t_pos": {
+              "label": "$|f(x)|$"
+            },
+            "t_zero": {
+              "label": "$0$"
+            }
+          },
+          "canonicalProofLine": "For all $x \\in [a; b]$, $-|f(x)| \\le f(x) \\le |f(x)|$."
+        },
+        "s3": {
+          "prompt": "Integrate all three sides over $[a; b]$ and use linearity to pull out the minus sign.",
+          "checklist": [
+            "You obtain $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          ],
+          "canonicalProofLine": "Monotonicity and linearity give $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+        },
+        "s4": {
+          "prompt": "How do you combine this two-sided inequality?",
+          "options": {
+            "o1": {
+              "text": "Since $-R \\le I \\le R \\iff |I| \\le R$, we conclude $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+            },
+            "o2": {
+              "text": "Only when $f(x) \\ge 0$ may we put the absolute value outside.",
+              "feedback": "No — the sandwich $-|f| \\le f \\le |f|$ works for sign-changing $f$!"
+            }
+          },
+          "canonicalProofLine": "This is equivalent to $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+        }
+      },
+      "hints": [
+        "Start with $-|f(x)| \\le f(x) \\le |f(x)|$ and integrate."
+      ],
+      "solution": "Integrating $-|f(x)| \\le f(x) \\le |f(x)|$ yields $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, i.e., $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$."
+    },
+    "ana_gp_8_3": {
+      "title": "Guided Proof: Mean Value Theorem for Integrals",
+      "prompt": "Let $f : [a; b] \\to \\mathbb{R}$ be continuous with $a < b$. Prove the existence of $\\xi \\in [a; b]$ such that $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+      "guidedSteps": {
+        "s1": {
+          "prompt": "Choose the two continuity theorems on $[a; b]$ that yield the minimum/maximum and hit the mean value.",
+          "canonicalProofLine": "By the Extreme Value Theorem, $f$ attains its minimum $m$ and maximum $M$ on $[a; b]$; later we apply the Intermediate Value Theorem."
+        },
+        "s2": {
+          "prompt": "Bound the integral using $m$ and $M$ and divide by $b - a > 0$.",
+          "template": "From $m \\le f(x) \\le M$ on $[a; b]$, monotonicity of the integral gives: {{b1}} $\\le \\int_a^b f(x)\\,dx \\le$ {{b2}}, hence $m \\le \\frac{1}{b-a} \\int_a^b f(x)\\,dx \\le M$.",
+          "tokens": {
+            "t1": {
+              "label": "$m(b - a)$"
+            },
+            "t2": {
+              "label": "$M(b - a)$"
+            },
+            "t3": {
+              "label": "$m$"
+            },
+            "t4": {
+              "label": "$M$"
+            }
+          },
+          "canonicalProofLine": "Monotonicity of the integral yields $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, hence $m \\le \\mu \\le M$ for $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+        },
+        "s3": {
+          "prompt": "How does the Intermediate Value Theorem finally yield $\\xi \\in [a; b]$?",
+          "options": {
+            "o1": {
+              "text": "Since $m = f(x_{\\min})$ and $M = f(x_{\\max})$ are attained by $f$ and $m \\le \\mu \\le M$, the IVT yields a $\\xi$ between $x_{\\min}$ and $x_{\\max}$ with $f(\\xi) = \\mu$."
+            },
+            "o2": {
+              "text": "Because $\\mu = f(a)$ always holds."
+            },
+            "o3": {
+              "text": "By differentiating $f$."
+            }
+          },
+          "canonicalProofLine": "By the Intermediate Value Theorem, there exists $\\xi \\in [a; b]$ with $f(\\xi) = \\mu$, i.e., $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$."
+        }
+      },
+      "hints": [
+        "Bound the mean value $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ between $\\min f$ and $\\max f$."
+      ],
+      "solution": "By the Extreme Value Theorem, there exist $x_{\\min}, x_{\\max} \\in [a; b]$ such that $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. Integration yields $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, and the Intermediate Value Theorem gives $\\xi \\in [a; b]$ with $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+    },
+    "ana_ex_8_triage": {
+      "title": "Exam Triage: Improper Integrals $\\int_1^\\infty x^{-p}\\,dx$ vs. $\\int_0^1 x^{-p}\\,dx$",
+      "prompt": "For which $p \\in \\mathbb{R}$ does the improper integral $\\int_0^1 \\frac{1}{x^p}\\,dx$ converge?",
+      "options": {
+        "a": {
+          "text": "Precisely for $p < 1$ (the opposite of $\\int_1^\\infty x^{-p}\\,dx$, which converges for $p > 1$!)."
+        },
+        "b": {
+          "text": "Precisely for $p > 1$."
+        },
+        "c": {
+          "text": "For all $p \\ge 0$."
+        },
+        "d": {
+          "text": "For no $p \\in \\mathbb{R}$."
+        }
+      },
+      "hints": [
+        "Integrate $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (for $p \\ne 1$) and let $\\varepsilon \\searrow 0$."
+      ],
+      "solution": "For $p \\ne 1$, we have $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$; as $\\varepsilon \\searrow 0$, this remains finite if and only if $1 - p > 0$, i.e. $p < 1$ (and for $p = 1$, $-\\log\\varepsilon \\to \\infty$ diverges)."
+    }
+  }
+}
