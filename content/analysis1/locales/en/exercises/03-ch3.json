@@ -55,14 +55,26 @@
       "solution": "1. **Upper bound ($a_n < 2$):** $a_0 = 1 < 2$, and $a_n < 2 \\implies a_{n+1} = \\sqrt{2 + a_n} < 2$. Also $a_n > 0$.\n2. **Monotonicity:** $a_{n+1}^2 - a_n^2 = (2 - a_n)(1 + a_n) > 0$, so $a_{n+1} > a_n$.\n3. **Limit:** By Monotone Convergence, $a = \\lim a_n \\in [1; 2]$ exists and satisfies $a^2 = 2 + a$, so $(a-2)(a+1) = 0$. Since $a \\ge 1$, $a = 2$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Boundedness $1 \\le a_n < 2$ proved completely by induction." },
-          "c2": { "label": "Monotonicity $a_{n+1} > a_n$ cleanly derived (e.g. via $a_{n+1}^2 - a_n^2 = (2-a_n)(1+a_n) > 0$)." },
-          "c3": { "label": "Existence of $a = \\lim a_n$ explicitly justified via Monotone Convergence." },
-          "c4": { "label": "Fixed-point equation $a^2 = 2 + a$ solved and $a = -1$ ruled out using $a \\ge 1$." }
+          "c1": {
+            "label": "Boundedness $1 \\le a_n < 2$ proved completely by induction."
+          },
+          "c2": {
+            "label": "Monotonicity $a_{n+1} > a_n$ cleanly derived (e.g. via $a_{n+1}^2 - a_n^2 = (2-a_n)(1+a_n) > 0$)."
+          },
+          "c3": {
+            "label": "Existence of $a = \\lim a_n$ explicitly justified via Monotone Convergence."
+          },
+          "c4": {
+            "label": "Fixed-point equation $a^2 = 2 + a$ solved and $a = -1$ ruled out using $a \\ge 1$."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Computed $a = \\sqrt{2+a}$ before proving the limit exists." },
-          "m2": { "label": "Did not explicitly exclude the negative solution $a = -1$." }
+          "m1": {
+            "label": "Computed $a = \\sqrt{2+a}$ before proving the limit exists."
+          },
+          "m2": {
+            "label": "Did not explicitly exclude the negative solution $a = -1$."
+          }
         }
       }
     },
@@ -111,12 +123,20 @@
       "solution": "1. **Case $q = 0$:** For all $n \\ge 1$, $q^n = 0$, so $q^n \\to 0$.\n2. **Case $0 < |q| < 1$:** Set $r := \\frac{1}{|q|} - 1 > 0$, so $|q| = \\frac{1}{1 + r}$. By Bernoulli’s inequality, $(1 + r)^n \\ge 1 + nr$, giving $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr}.$$ Since $\\frac{1}{1 + nr} \\to 0$ as $n \\to \\infty$, the Squeeze Theorem (Prop. 3.8) yields $|q^n| \\to 0$ and hence $\\lim_{n\\to\\infty} q^n = 0$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Special case $q = 0$ and setup $1/|q| = 1 + r$ ($r > 0$) stated cleanly." },
-          "c2": { "label": "Valid lower bound on $(1+r)^n$ (e.g. $\\binom{n}{2} r^2$) applied properly." },
-          "c3": { "label": "Squeeze Theorem concluded cleanly to $0$." }
+          "c1": {
+            "label": "Special case $q = 0$ and setup $1/|q| = 1 + r$ ($r > 0$) stated cleanly."
+          },
+          "c2": {
+            "label": "Valid lower bound on $(1+r)^n$ (e.g. $\\binom{n}{2} r^2$) applied properly."
+          },
+          "c3": {
+            "label": "Squeeze Theorem concluded cleanly to $0$."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Divided by $|q|$ without handling the case $q = 0$." }
+          "m1": {
+            "label": "Divided by $|q|$ without handling the case $q = 0$."
+          }
         }
       }
     },
@@ -131,13 +151,23 @@
       "solution": "1. **Product rule (Prop. 3.6):** Since $(a_n)$ converges, it is bounded (Prop. 3.4): there exists $M > 0$ with $|a_n| \\le M$ for all $n \\in \\mathbb{N}$. Given $\\varepsilon > 0$, set $C := \\max\\{M, |b|\\} > 0$ and pick $n_1, n_2 \\in \\mathbb{N}$ such that $|a_n - a| < \\frac{\\varepsilon}{2C}$ for $n > n_1$ and $|b_n - b| < \\frac{\\varepsilon}{2C}$ for $n > n_2$. For all $n > \\max\\{n_1, n_2\\}$, $$|a_n b_n - ab| = |a_n(b_n - b) + (a_n - a)b| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < M\\frac{\\varepsilon}{2C} + |b|\\frac{\\varepsilon}{2C} \\le \\varepsilon,$$ so $\\lim_{n\\to\\infty} (a_n b_n) = ab$.\n2. **Uniqueness (Prop. 3.2):** Suppose $a \\ne a'$ and set $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Since $a_n \\to a$ and $a_n \\to a'$, there exist $n_1, n_2 \\in \\mathbb{N}$ with $|a_n - a| < \\varepsilon$ for $n > n_1$ and $|a_n - a'| < \\varepsilon$ for $n > n_2$. For $n = \\max\\{n_1, n_2\\} + 1$, $$|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|,$$ a contradiction. Hence $a = a'$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Triangle inequality $|a_n b_n - ab| \\le |a_n||b_n-b| + |b||a_n-a|$ correct." },
-          "c2": { "label": "Uniform bound $|a_n| \\le B$ justified from convergence." },
-          "c3": { "label": "Valid $\\varepsilon$-split and case $|b|=0$ handled (e.g. $|b|+1$ in denominator)." },
-          "c4": { "label": "$n_0 = \\max(n_1, n_2)$ chosen properly and proof concluded." }
+          "c1": {
+            "label": "Triangle inequality $|a_n b_n - ab| \\le |a_n||b_n-b| + |b||a_n-a|$ correct."
+          },
+          "c2": {
+            "label": "Uniform bound $|a_n| \\le B$ justified from convergence."
+          },
+          "c3": {
+            "label": "Valid $\\varepsilon$-split and case $|b|=0$ handled (e.g. $|b|+1$ in denominator)."
+          },
+          "c4": {
+            "label": "$n_0 = \\max(n_1, n_2)$ chosen properly and proof concluded."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Divided by $|b|$ without guarding against $|b|=0$." }
+          "m1": {
+            "label": "Divided by $|b|$ without guarding against $|b|=0$."
+          }
         }
       }
     },
@@ -152,13 +182,23 @@
       "solution": "1. **Telescoping bound:** For any $m \\ge n \\ge 0$, the triangle inequality gives $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le \\sum_{j=n}^{m-1} |a_{j+1} - a_j| \\le C \\sum_{j=n}^{m-1} q^j.$$ Since $0 \\le q < 1$, the finite geometric sum satisfies $$\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q},$$ hence $|a_m - a_n| \\le \\frac{C}{1 - q} q^n$.\n2. **Cauchy property:** Given $\\varepsilon > 0$, since $0 \\le q < 1$ we have $q^n \\to 0$ (Lemma 3.9), so $\\frac{C}{1 - q} q^n \\to 0$. Choose $n_0 \\in \\mathbb{N}$ with $\\frac{C}{1 - q} q^n < \\varepsilon$ for all $n > n_0$. For any $m, n > n_0$, assuming without loss of generality $m \\ge n$, we obtain $$|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon,$$ so $(a_n)$ is a Cauchy sequence (Def. 3.22).\n3. **Convergence in $\\mathbb{R}$:** By the Cauchy Criterion (Thm. 3.23, completeness of $\\mathbb{R}$), there exists $L \\in \\mathbb{R}$ with $\\lim_{n\\to\\infty} a_n = L$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Telescoping sum and triangle inequality set up cleanly for $m > n$." },
-          "c2": { "label": "Geometric bound $C \\frac{q^n}{1-q}$ derived accurately." },
-          "c3": { "label": "$q^n \\to 0$ yields $n_0(\\varepsilon)$ valid for all $m, n > n_0$." },
-          "c4": { "label": "Convergence deduced via completeness of $\\mathbb{R}$ / Cauchy Criterion." }
+          "c1": {
+            "label": "Telescoping sum and triangle inequality set up cleanly for $m > n$."
+          },
+          "c2": {
+            "label": "Geometric bound $C \\frac{q^n}{1-q}$ derived accurately."
+          },
+          "c3": {
+            "label": "$q^n \\to 0$ yields $n_0(\\varepsilon)$ valid for all $m, n > n_0$."
+          },
+          "c4": {
+            "label": "Convergence deduced via completeness of $\\mathbb{R}$ / Cauchy Criterion."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Only showed $|a_{n+1} - a_n| \\to 0$ instead of $|a_m - a_n| < \\varepsilon$ for all $m, n > n_0$." }
+          "m1": {
+            "label": "Only showed $|a_{n+1} - a_n| \\to 0$ instead of $|a_m - a_n| < \\varepsilon$ for all $m, n > n_0$."
+          }
         }
       }
     },
@@ -167,13 +207,17 @@
       "prompt": "Let $(a_n)$ and $(b_n)$ converge in $\\mathbb{R}$ to $a$ and $b$. Prove $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ directly from the $\\varepsilon$-$N$ definition.",
       "guidedSteps": {
         "s1": {
-          "given": ["$a_n \\to a$ and $b_n \\to b$ in $\\mathbb{R}$."],
+          "given": [
+            "$a_n \\to a$ and $b_n \\to b$ in $\\mathbb{R}$."
+          ],
           "goal": "Select the building blocks for the $\\varepsilon$-proof.",
           "prompt": "Select the two building blocks needed for this direct $\\varepsilon$-$N$ proof.",
           "canonicalProofLine": "Use the $\\varepsilon$-$N$ definition of convergence and the triangle inequality."
         },
         "s2": {
-          "given": ["Given $\\varepsilon > 0$, we want $|(a_n + b_n) - (a+b)| < \\varepsilon$."],
+          "given": [
+            "Given $\\varepsilon > 0$, we want $|(a_n + b_n) - (a+b)| < \\varepsilon$."
+          ],
           "goal": "Adapt $\\varepsilon'$ and threshold index $n_0$.",
           "prompt": "Adapt $\\varepsilon'$ and the common index $N$ to hit $< \\varepsilon$.",
           "template": "Let $\\varepsilon > 0$. Choose $N_1, N_2 \\in \\mathbb{N}$ for tolerance $\\varepsilon' =$ {{b1}} and set $N =$ {{b2}}.",
@@ -202,13 +246,16 @@
           "canonicalProofLine": "Given $\\varepsilon > 0$, pick $N_1, N_2 \\in \\mathbb{N}$ with $|a_n - a| < \\varepsilon/2$ ($n \\ge N_1$) and $|b_n - b| < \\varepsilon/2$ ($n \\ge N_2$), and set $N = \\max(N_1, N_2)$."
         },
         "s3": {
-          "goal": "Conclude using the triangle inequality.",
+          "goal": "Close the triangle-inequality chain to $< \\varepsilon$.",
           "prompt": "For $n \\ge N$, write out the inequality chain from $|(a_n + b_n) - (a + b)|$ to $< \\varepsilon$ yourself.",
           "checklist": [
             "You regroup into $|(a_n - a) + (b_n - b)|$.",
             "You apply the triangle inequality and conclude $< \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$."
           ],
-          "canonicalProofLine": "For $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$."
+          "canonicalProofLine": "For $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
+          "given": [
+            "$|a_n - a| < \\varepsilon/2$ and $|b_n - b| < \\varepsilon/2$ for $n \\ge N$."
+          ]
         }
       },
       "hints": [
@@ -223,13 +270,17 @@
       "prompt": "Let $(a_n)$ be a real sequence with $|a_{n+1} - a_n| \\le C q^n$ for all $n \\in \\mathbb{N}$ ($C > 0$, $0 \\le q < 1$). Prove step by step that $(a_n)$ converges.",
       "guidedSteps": {
         "s1": {
-          "given": ["$|a_{n+1} - a_n| \\le C q^n$ with $0 \\le q < 1$."],
+          "given": [
+            "$|a_{n+1} - a_n| \\le C q^n$ with $0 \\le q < 1$."
+          ],
           "goal": "Pick a convergence criterion that does not require knowing the limit.",
           "prompt": "Which theorem lets us prove convergence without knowing the limit in advance?",
           "canonicalProofLine": "We show $(a_n)$ is a Cauchy sequence and apply the Cauchy Criterion in $\\mathbb{R}$."
         },
         "s2": {
-          "given": ["WLOG $m > n > n_0$."],
+          "given": [
+            "WLOG $m > n > n_0$."
+          ],
           "goal": "Expand $|a_m - a_n|$ via a telescoping sum.",
           "prompt": "Bound $|a_m - a_n|$ for $m > n$ via telescoping and the geometric series by a bound independent of $m$ that tends to $0$ as $n \\to \\infty$.",
           "template": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
@@ -252,16 +303,19 @@
           "canonicalProofLine": "For $m > n$, telescoping yields $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$."
         },
         "s3": {
-          "goal": "Bound the geometric sum uniformly from above.",
+          "goal": "Pick $N$ so $\\frac{C}{1-q} q^N < \\varepsilon$ (Cauchy sequence).",
           "prompt": "Explain how, given $\\varepsilon > 0$, you choose $N \\in \\mathbb{N}$ so that $|a_m - a_n| < \\varepsilon$ for all $m, n \\ge N$.",
           "checklist": [
             "You use $q^n \\to 0$ for $0 \\le q < 1$.",
             "You pick $N$ so $\\frac{C q^N}{1-q} < \\varepsilon$, using $q^n \\le q^N$ for $m > n \\ge N$."
           ],
-          "canonicalProofLine": "Since $q^n \\to 0$, choose $N$ with $\\frac{C q^N}{1-q} < \\varepsilon$. For $m > n \\ge N$, $|a_m - a_n| \\le \\frac{C q^N}{1-q} < \\varepsilon$."
+          "canonicalProofLine": "Since $q^n \\to 0$, choose $N$ with $\\frac{C q^N}{1-q} < \\varepsilon$. For $m > n \\ge N$, $|a_m - a_n| \\le \\frac{C q^N}{1-q} < \\varepsilon$.",
+          "given": [
+            "$|a_m - a_n| \\le \\frac{C}{1-q} q^n$ for $m > n$, $0 \\le q < 1$."
+          ]
         },
         "s4": {
-          "goal": "Apply the Cauchy Criterion in $\\mathbb{R}$.",
+          "goal": "Invoke completeness (Cauchy criterion) for convergence.",
           "prompt": "Which result turns the Cauchy property into convergence?",
           "options": {
             "o1": {
@@ -272,7 +326,10 @@
               "feedback": "$(a_n)$ need not be monotone — the signs of $a_{n+1} - a_n$ can alternate!"
             }
           },
-          "canonicalProofLine": "Thus $(a_n)$ is Cauchy and converges in $\\mathbb{R}$ by the Cauchy Criterion."
+          "canonicalProofLine": "Thus $(a_n)$ is Cauchy and converges in $\\mathbb{R}$ by the Cauchy Criterion.",
+          "given": [
+            "$(a_n)$ is a Cauchy sequence in $\\mathbb{R}$."
+          ]
         }
       },
       "hints": [
@@ -287,13 +344,17 @@
       "prompt": "Let $(a_n)$ be a null sequence ($a_n \\to 0$) and $(b_n)$ be bounded. Show directly using the $\\varepsilon$-$N$ definition that $a_n b_n \\to 0$.",
       "guidedSteps": {
         "s1": {
-          "given": ["$a_n \\to 0$ and $(b_n)$ is bounded."],
+          "given": [
+            "$a_n \\to 0$ and $(b_n)$ is bounded."
+          ],
           "goal": "Unpack the required definitions.",
           "prompt": "Choose the two definitions that you unpack in this proof.",
           "canonicalProofLine": "We unpack the boundedness of $(b_n)$ and the $\\varepsilon$-$N$ convergence $a_n \\to 0$."
         },
         "s2": {
-          "given": ["There exists $B > 0$ with $|b_n| \\le B$ for all $n$."],
+          "given": [
+            "There exists $B > 0$ with $|b_n| \\le B$ for all $n$."
+          ],
           "goal": "Choose the matching tolerance $\\varepsilon'$ for $a_n$.",
           "prompt": "Adjust the target tolerance for $|a_n|$ to the bound $M > 0$ (with $|b_n| \\le M$ for all $n$).",
           "template": "Since $(b_n)$ is bounded, there exists $M > 0$ such that $|b_n| \\le M$. Given $\\varepsilon > 0$, choose $N$ such that for all $n \\ge N$: $|a_n| <$ {{b1}}. Then it follows that $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
@@ -314,7 +375,7 @@
           "canonicalProofLine": "With $|b_n| \\le M$ ($M > 0$), there exists $N$ such that $|a_n| < \\varepsilon / M$ for $n \\ge N$, and hence $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
         },
         "s3": {
-          "goal": "Conclude the product estimate.",
+          "goal": "Avoid division by $0$ when $b_n \\equiv 0$.",
           "prompt": "Why must one choose $M > 0$ (and not merely $M \\ge 0$)?",
           "options": {
             "o1": {
@@ -327,7 +388,10 @@
               "text": "Because otherwise $a_n$ could diverge."
             }
           },
-          "canonicalProofLine": "Since $M > 0$ is guaranteed, $\\varepsilon / M > 0$ is well-defined; therefore $a_n b_n \\to 0$."
+          "canonicalProofLine": "Since $M > 0$ is guaranteed, $\\varepsilon / M > 0$ is well-defined; therefore $a_n b_n \\to 0$.",
+          "given": [
+            "Bound $|b_n| \\le M$ and target $\\varepsilon / M$."
+          ]
         }
       },
       "hints": [

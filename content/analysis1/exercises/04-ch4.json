@@ -46,7 +46,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Berechne $\\frac{a_{k+1}}{a_k} = \\frac{(k+1)^2}{3^{k+1}} \\cdot \\frac{3^k}{k^2}$."
+          "de": "Erkenne die Kombination aus Polynom $k^2$ und Exponentialterm $3^k$."
+        },
+        {
+          "de": "Wende das Quotientenkriterium an: $|a_{k+1}/a_k| = \\frac{1}{3}((k+1)/k)^2$."
+        },
+        {
+          "de": "Der Grenzwert ist $\\frac{1}{3} < 1$, also absolute Konvergenz!"
         }
       ],
       "solution": {
@@ -62,7 +68,8 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate lemma sq_le_two_pow (k : ℕ) (hk : 4 ≤ k) : k ^ 2 ≤ 2 ^ k := by\n  induction k, hk using Nat.le_induction with\n  | base => norm_num\n  | succ m hm ih =>\n    have h2m : 2 * m + 1 ≤ m ^ 2 := by nlinarith\n    calc (m + 1) ^ 2 = m ^ 2 + (2 * m + 1) := by ring\n      _ ≤ m ^ 2 + m ^ 2 := Nat.add_le_add_left h2m _\n      _ = 2 * m ^ 2 := by ring\n      _ ≤ 2 * 2 ^ m := Nat.mul_le_mul_left 2 ih\n      _ = 2 ^ (m + 1) := by ring\n\ntheorem ana_ex_4_1 :\n    Tendsto (fun k : ℕ => |(((k + 1 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 1)) / ((k : ℝ) ^ 2 / (3 : ℝ) ^ k)|)\n      atTop (nhds (1 / 3 : ℝ)) ∧\n    Summable (fun k : ℕ => |(k : ℝ) ^ 2 / (3 : ℝ) ^ k|) := by\n  constructor\n  · have hlim : Tendsto (fun k : ℕ => (1 + 1 / (k : ℝ)) ^ 2 / 3) atTop (nhds (1 / 3 : ℝ)) := by\n      have h1 : Tendsto (fun k : ℕ => (1 : ℝ) / (k : ℝ)) atTop (nhds 0) :=\n        tendsto_one_div_atTop_nhds_zero_nat\n      have h2 : Tendsto (fun k : ℕ => (1 + 1 / (k : ℝ)) ^ 2 / 3) atTop (nhds ((1 + 0) ^ 2 / 3)) :=\n        ((tendsto_const_nhds.add h1).pow 2).div_const 3\n      simpa using h2\n    refine hlim.congr' ?_\n    filter_upwards [eventually_ge_atTop 1] with k hk\n    have hk_pos : (0 : ℝ) < (k : ℝ) := by positivity\n    have h3_pos : (0 : ℝ) < (3 : ℝ) ^ k := by positivity\n    have hnonneg : 0 ≤ (((k + 1 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 1)) / ((k : ℝ) ^ 2 / (3 : ℝ) ^ k) := by\n      positivity\n    rw [abs_of_nonneg hnonneg, pow_succ]\n    push_cast\n    field_simp\n    ring\n  · rw [← summable_nat_add_iff 4]\n    refine Summable.of_nonneg_of_le (fun k => abs_nonneg _) (fun k => ?_)\n      ((summable_geometric_of_lt_one (by norm_num) (by norm_num : (2 / 3 : ℝ) < 1)).comp_injective\n        (add_left_injective 4))\n    have hnonneg : 0 ≤ ((k + 4 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 4) := by positivity\n    rw [abs_of_nonneg hnonneg]\n    have hsq : ((k + 4 : ℕ) : ℝ) ^ 2 ≤ (2 : ℝ) ^ (k + 4) := by\n      exact_mod_cast sq_le_two_pow (k + 4) (Nat.le_add_left 4 k)\n    calc ((k + 4 : ℕ) : ℝ) ^ 2 / (3 : ℝ) ^ (k + 4)\n        ≤ (2 : ℝ) ^ (k + 4) / (3 : ℝ) ^ (k + 4) := by gcongr\n      _ = (2 / 3 : ℝ) ^ (k + 4) := by rw [div_pow]",
         "verifiedAt": "2026-11-24T23:50:40Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_4_2",
@@ -82,7 +89,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Wähle auf geraden Indizes eine divergente positive Reihe (z.B. $1/k$) und auf ungeraden eine konvergente (z.B. $1/k^2$)."
+          "de": "Prüfe alle drei Bedingungen des Leibniz-Kriteriums."
+        },
+        {
+          "de": "Hier fehlt die *Monotonie* von $(b_k)$!"
+        },
+        {
+          "de": "Gegenbeispiel: $b_{2m} = 1/m$, $b_{2m+1} = 1/m^2$ (positive Nullfolge, aber $\\sum (-1)^k b_k$ divergiert!)."
         }
       ],
       "solution": {
@@ -98,7 +111,8 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\nimport Mathlib.Analysis.PSeries\n\nopen Filter Topology\n\nprivate noncomputable def counter_b (k : ℕ) : ℝ :=\n  if Even k then 1 / ((k / 2 : ℕ) + 1 : ℝ) else (1 / 2 : ℝ) ^ (k / 2 + 1)\n\nprivate lemma nat_add_one_le_two_pow (m : ℕ) : m + 1 ≤ 2 ^ (m + 1) := by\n  induction m with\n  | zero => norm_num\n  | succ m ih =>\n    calc m + 1 + 1 ≤ 2 ^ (m + 1) + 1 := Nat.add_le_add_right ih 1\n      _ ≤ 2 ^ (m + 1) + 2 ^ (m + 1) := Nat.add_le_add_left (Nat.one_le_two_pow) _\n      _ = 2 ^ (m + 2) := by ring\n\nprivate lemma sum_half_pow_le_one (N : ℕ) :\n    ∑ m ∈ Finset.range N, (1 / 2 : ℝ) ^ (m + 1) = 1 - (1 / 2 : ℝ) ^ N := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [Finset.sum_range_succ, ih, pow_succ]\n    ring\n\nprivate lemma counter_sum_even (N : ℕ) :\n    ∑ k ∈ Finset.range (2 * N), (-1 : ℝ) ^ (k + 1) * counter_b (k + 1) =\n      (∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 2)) -\n      (∑ m ∈ Finset.range N, (1 / 2 : ℝ) ^ (m + 1)) := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega]\n    rw [Finset.sum_range_succ, Finset.sum_range_succ, ih]\n    rw [Finset.sum_range_succ, Finset.sum_range_succ]\n    have hodd : ¬ Even (2 * n + 1) := by\n      intro ⟨r, hr⟩; omega\n    have heven : Even (2 * n + 1 + 1) := ⟨n + 1, by omega⟩\n    have hb1 : counter_b (2 * n + 1) = (1 / 2 : ℝ) ^ (n + 1) := by\n      unfold counter_b\n      rw [if_neg hodd]\n      have : (2 * n + 1) / 2 = n := by omega\n      rw [this]\n    have hb2 : counter_b (2 * n + 1 + 1) = 1 / ((n : ℝ) + 2) := by\n      unfold counter_b\n      rw [if_pos heven]\n      have : (2 * n + 1 + 1) / 2 = n + 1 := by omega\n      rw [this]\n      push_cast\n      ring\n    have hp1 : (-1 : ℝ) ^ (2 * n + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num\n    have hp2 : (-1 : ℝ) ^ (2 * n + 1 + 1) = 1 := by\n      rw [show 2 * n + 1 + 1 = 2 * (n + 1) by omega, pow_mul]; norm_num\n    rw [hb1, hb2, hp1, hp2]\n    ring\n\ntheorem ana_ex_4_2 :\n    ¬ (∀ b : ℕ → ℝ, (∀ k, 0 < b k) → Tendsto b atTop (nhds 0) →\n      ∃ S : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N, (-1 : ℝ) ^ (k + 1) * b (k + 1))\n        atTop (nhds S)) := by\n  intro h\n  have hpos : ∀ k, 0 < counter_b k := by\n    intro k\n    unfold counter_b\n    split_ifs <;> positivity\n  have hzero : Tendsto counter_b atTop (nhds 0) := by\n    refine squeeze_zero (fun k => le_of_lt (hpos k)) (g := fun k => 1 / ((k / 2 : ℕ) + 1 : ℝ)) ?_ ?_\n    · intro k\n      unfold counter_b\n      split_ifs\n      · exact le_rfl\n      · rw [one_div_pow]\n        have hle : ((k / 2 : ℕ) + 1 : ℝ) ≤ (2 : ℝ) ^ (k / 2 + 1) := by\n          exact_mod_cast nat_add_one_le_two_pow (k / 2)\n        exact one_div_le_one_div_of_le (by positivity) hle\n    · rw [Metric.tendsto_atTop]\n      intro ε hε\n      obtain ⟨M, hM⟩ := exists_nat_gt (1 / ε)\n      refine ⟨2 * M, fun k hk => ?_⟩\n      rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]\n      have hkm : M ≤ k / 2 := by omega\n      have hpos' : (0 : ℝ) < ((k / 2 : ℕ) : ℝ) + 1 := by positivity\n      rw [div_lt_iff₀ hpos']\n      have h1 : 1 < ε * (M : ℝ) := by\n        have := (div_lt_iff₀ hε).mp hM\n        linarith\n      have hMle : (M : ℝ) ≤ ((k / 2 : ℕ) : ℝ) := by exact_mod_cast hkm\n      nlinarith\n  rcases h counter_b hpos hzero with ⟨S, hS⟩\n  have heven_tend : Tendsto (fun N => ∑ k ∈ Finset.range (2 * N), (-1 : ℝ) ^ (k + 1) * counter_b (k + 1))\n      atTop (nhds S) :=\n    hS.comp (Filter.tendsto_atTop_mono (fun n => by dsimp; omega) tendsto_id)\n  rw [Metric.tendsto_atTop] at heven_tend\n  rcases heven_tend 1 zero_lt_one with ⟨N₀, hN₀⟩\n  have hbdd : ∀ N, ∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 2) ≤\n      max (∑ m ∈ Finset.range N₀, (1 : ℝ) / ((m : ℝ) + 2)) (S + 2) := by\n    intro N\n    by_cases hN : N₀ ≤ N\n    · refine le_trans ?_ (le_max_right _ _)\n      have hdist := hN₀ N hN\n      rw [Real.dist_eq, counter_sum_even, sum_half_pow_le_one] at hdist\n      have h1 : (∑ m ∈ Finset.range N, (1 : ℝ) / ((m : ℝ) + 2)) - (1 - (1 / 2 : ℝ) ^ N) - S < 1 :=\n        (abs_lt.mp hdist).2\n      have hpow : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ N := by positivity\n      linarith\n    · refine le_trans ?_ (le_max_left _ _)\n      have hle : N ≤ N₀ := by omega\n      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hle) fun _ _ _ => by positivity\n  have hsum : Summable (fun m : ℕ => (1 : ℝ) / ((m : ℝ) + 2)) :=\n    summable_of_sum_range_le (fun m => by positivity) hbdd\n  have hharm : Summable (fun m : ℕ => (1 : ℝ) / (m : ℝ)) := by\n    rw [← summable_nat_add_iff 2]\n    simpa [Nat.cast_add] using hsum\n  exact Real.not_summable_one_div_natCast hharm",
         "verifiedAt": "2026-11-24T23:54:15Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_4_3",
@@ -118,10 +132,13 @@
       },
       "hints": [
         {
-          "de": "Nutze das Nullfolgenkriterium: Ab einem $k_0$ gilt $0 \\le a_k \\le 1$, also $a_k^2 \\le a_k$."
+          "de": "Was folgt aus $\\sum a_k < \\infty$ für die Grösse von $a_k$ ab einem Index $N$?"
         },
         {
-          "de": "Für den zweiten Teil teste $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ (Leibniz vs. harmonische Reihe)."
+          "de": "Nach dem Nullfolgenkriterium gilt $a_k \\to 0$, also $0 \\le a_k \\le 1$ für alle $k \\ge N$."
+        },
+        {
+          "de": "Multipliziere $a_k \\le 1$ mit $a_k \\ge 0$: $0 \\le a_k^2 \\le a_k$, dann Majorantenkriterium!"
         }
       ],
       "solution": {
@@ -137,6 +154,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.Order.MonotoneConvergence\nimport Mathlib.Analysis.PSeries\n\nopen Filter Topology\n\nprivate noncomputable def alt_term (k : ℕ) : ℝ := (-1 : ℝ) ^ k / Real.sqrt ((k : ℝ) + 1)\n\nprivate noncomputable def alt_sum (N : ℕ) : ℝ := ∑ k ∈ Finset.range N, alt_term k\n\nprivate lemma alt_u_anti : Antitone (fun k : ℕ => 1 / Real.sqrt ((k : ℝ) + 1)) := by\n  intro a b hab\n  apply one_div_le_one_div_of_le (Real.sqrt_pos.mpr (by positivity))\n  apply Real.sqrt_le_sqrt\n  have : (a : ℝ) ≤ (b : ℝ) := by exact_mod_cast hab\n  linarith\n\nprivate lemma alt_sum_even_mono : Monotone (fun n => alt_sum (2 * n)) := by\n  refine monotone_nat_of_le_succ fun n => ?_\n  unfold alt_sum\n  rw [show 2 * (n + 1) = 2 * n + 1 + 1 by omega, Finset.sum_range_succ, Finset.sum_range_succ]\n  unfold alt_term\n  have hp1 : (-1 : ℝ) ^ (2 * n) = 1 := by rw [pow_mul]; norm_num\n  have hp2 : (-1 : ℝ) ^ (2 * n + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num\n  rw [hp1, hp2, neg_div]\n  have hanti : 1 / Real.sqrt (((2 * n + 1 : ℕ) : ℝ) + 1) ≤ 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1) :=\n    alt_u_anti (by omega)\n  linarith\n\nprivate lemma alt_sum_odd_anti : Antitone (fun n => alt_sum (2 * n + 1)) := by\n  refine antitone_nat_of_succ_le fun n => ?_\n  unfold alt_sum\n  rw [show 2 * (n + 1) + 1 = (2 * n + 1) + 1 + 1 by omega, Finset.sum_range_succ, Finset.sum_range_succ]\n  unfold alt_term\n  have hp1 : (-1 : ℝ) ^ (2 * n + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num\n  have hp2 : (-1 : ℝ) ^ (2 * n + 1 + 1) = 1 := by\n    rw [show 2 * n + 1 + 1 = 2 * (n + 1) by omega, pow_mul]; norm_num\n  rw [hp1, hp2, neg_div]\n  have hanti : 1 / Real.sqrt (((2 * n + 1 + 1 : ℕ) : ℝ) + 1) ≤ 1 / Real.sqrt (((2 * n + 1 : ℕ) : ℝ) + 1) :=\n    alt_u_anti (by omega)\n  have hcast : ((2 * n + 1 + 1 : ℕ) : ℝ) = ((2 * n + 2 : ℕ) : ℝ) := by push_cast; ring\n  rw [hcast] at hanti\n  linarith\n\nprivate lemma alt_sum_even_le_one (n : ℕ) : alt_sum (2 * n) ≤ 1 := by\n  have h1 : alt_sum (2 * n) ≤ alt_sum (2 * n + 1) := by\n    unfold alt_sum\n    rw [Finset.sum_range_succ]\n    unfold alt_term\n    rw [show (-1 : ℝ) ^ (2 * n) = 1 by rw [pow_mul]; norm_num]\n    have : 0 ≤ 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1) := by positivity\n    linarith\n  have h2 : alt_sum (2 * n + 1) ≤ alt_sum (2 * 0 + 1) := alt_sum_odd_anti (Nat.zero_le n)\n  have h3 : alt_sum (2 * 0 + 1) = 1 := by\n    unfold alt_sum alt_term\n    simp\n  linarith\n\nprivate lemma inv_sqrt_tendsto_zero :\n    Tendsto (fun k : ℕ => 1 / Real.sqrt ((k : ℝ) + 1)) atTop (nhds 0) := by\n  rw [Metric.tendsto_atTop]\n  intro ε hε\n  obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε ^ 2)\n  refine ⟨N, fun k hk => ?_⟩\n  rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]\n  have hpos : 0 < Real.sqrt ((k : ℝ) + 1) := Real.sqrt_pos.mpr (by positivity)\n  rw [div_lt_iff₀ hpos]\n  have h1 : 1 / ε ^ 2 < (k : ℝ) + 1 := by\n    have : (N : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk\n    linarith\n  have h2 : (1 / ε) ^ 2 < Real.sqrt ((k : ℝ) + 1) ^ 2 := by\n    rw [Real.sq_sqrt (by positivity), div_pow, one_pow]\n    exact h1\n  have h3 : 1 / ε < Real.sqrt ((k : ℝ) + 1) := by nlinarith [div_pos one_pos hε]\n  have := (div_lt_iff₀ hε).mp h3\n  linarith\n\ntheorem ana_ex_4_3 :\n    (∀ a : ℕ → ℝ, (∀ k, 0 ≤ a k) → Summable a → Summable (fun k => (a k) ^ 2)) ∧\n    ¬ (∀ a : ℕ → ℝ,\n      (∃ S : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N, a k) atTop (nhds S)) →\n      Summable (fun k => (a k) ^ 2)) := by\n  constructor\n  · intro a hnonneg hsum\n    have hzero : Tendsto a atTop (nhds 0) := hsum.tendsto_atTop_zero\n    rw [Metric.tendsto_atTop] at hzero\n    rcases hzero 1 zero_lt_one with ⟨N, hN⟩\n    rw [← summable_nat_add_iff N]\n    refine Summable.of_nonneg_of_le (fun k => sq_nonneg _) (fun k => ?_)\n      ((summable_nat_add_iff N).mpr hsum)\n    have hle1 : a (k + N) ≤ 1 := by\n      have hd := hN (k + N) (Nat.le_add_left N k)\n      rw [Real.dist_eq, sub_zero, abs_of_nonneg (hnonneg (k + N))] at hd\n      exact le_of_lt hd\n    nlinarith [hnonneg (k + N)]\n  · intro hfalse\n    have hconv : ∃ S : ℝ, Tendsto alt_sum atTop (nhds S) := by\n      have hbdd : BddAbove (Set.range (fun n => alt_sum (2 * n))) := by\n        refine ⟨1, ?_⟩\n        rintro _ ⟨n, rfl⟩\n        exact alt_sum_even_le_one n\n      set L : ℝ := ⨆ n, alt_sum (2 * n)\n      have heven : Tendsto (fun n => alt_sum (2 * n)) atTop (nhds L) :=\n        tendsto_atTop_ciSup alt_sum_even_mono hbdd\n      have hodd : Tendsto (fun n => alt_sum (2 * n + 1)) atTop (nhds L) := by\n        have hsum_eq : (fun n => alt_sum (2 * n + 1)) =\n            (fun n => alt_sum (2 * n) + 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1)) := by\n          ext n\n          unfold alt_sum alt_term\n          rw [Finset.sum_range_succ, show (-1 : ℝ) ^ (2 * n) = 1 by rw [pow_mul]; norm_num]\n        rw [hsum_eq]\n        have hu : Tendsto (fun n => 1 / Real.sqrt (((2 * n : ℕ) : ℝ) + 1)) atTop (nhds 0) :=\n          inv_sqrt_tendsto_zero.comp (Filter.tendsto_atTop_mono (fun n => by dsimp; omega) tendsto_id)\n        simpa using heven.add hu\n      refine ⟨L, ?_⟩\n      rw [Metric.tendsto_atTop] at heven hodd ⊢\n      intro ε hε\n      rcases heven ε hε with ⟨N₁, hN₁⟩\n      rcases hodd ε hε with ⟨N₂, hN₂⟩\n      refine ⟨2 * max N₁ N₂, fun N hN => ?_⟩\n      rcases Nat.even_or_odd N with ⟨m, hm⟩ | ⟨m, hm⟩\n      · subst hm\n        rw [← two_mul]\n        exact hN₁ m (by omega)\n      · subst hm\n        exact hN₂ m (by omega)\n    have hsq_sum : Summable (fun k => (alt_term k) ^ 2) := hfalse alt_term hconv\n    have hsq_eq : (fun k => (alt_term k) ^ 2) = (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) := by\n      ext k\n      unfold alt_term\n      rw [div_pow, ← pow_mul, mul_comm, pow_mul]\n      norm_num\n      rw [Real.sq_sqrt (by positivity)]\n    rw [hsq_eq] at hsq_sum\n    have hharm : Summable (fun k : ℕ => (1 : ℝ) / (k : ℝ)) := by\n      rw [← summable_nat_add_iff 1]\n      simpa [Nat.cast_add] using hsq_sum\n    exact Real.not_summable_one_div_natCast hharm",
         "verifiedAt": "2026-11-24T23:58:47Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Aus $\\sum a_k < \\infty$ via Nullfolgenkriterium $0 \\le a_k \\le 1$ für $k \\ge N$ gefolgert."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "$a_k^2 \\le a_k$ ab $N$ gezeigt und mit Majorantenkriterium sauber abgeschlossen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -156,7 +195,13 @@
       },
       "hints": [
         {
-          "de": "Berechne $a_k^{1/k}$ getrennt für gerade $k = 2m$ und ungerade $k = 2m + 1$ und bilde $\\limsup_{k\\to\\infty} a_k^{1/k}$."
+          "de": "Berechne $\\sqrt[k]{a_k}$ getrennt für gerade $k = 2m$ und ungerade $k = 2m+1$."
+        },
+        {
+          "de": "Die Grenzwerte sind $1/\\sqrt{2}$ und $1/\\sqrt{3}$, also $\\limsup = 1/\\sqrt{2} < 1$ (konvergent!)."
+        },
+        {
+          "de": "Beim Quotienten springt $a_{2m+1}/a_{2m} = (2/3)^m \\to 0$ vs. $a_{2m+2}/a_{2m+1} = \\frac{1}{2}(3/2)^m \\to \\infty$ — keine Entscheidung!"
         }
       ],
       "solution": {
@@ -172,6 +217,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Order.LiminfLimsup\nimport Mathlib.Analysis.SpecialFunctions.Pow.Real\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate noncomputable def seq_4_4 (k : ℕ) : ℝ :=\n  if Even k then (1 / 2 : ℝ) ^ (k / 2) else (1 / 3 : ℝ) ^ (k / 2)\n\nprivate lemma seq_4_4_even (m : ℕ) : seq_4_4 (2 * m) = (1 / 2 : ℝ) ^ m := by\n  unfold seq_4_4\n  rw [if_pos ⟨m, by omega⟩]\n  have : 2 * m / 2 = m := by omega\n  rw [this]\n\nprivate lemma seq_4_4_odd (m : ℕ) : seq_4_4 (2 * m + 1) = (1 / 3 : ℝ) ^ m := by\n  unfold seq_4_4\n  rw [if_neg (fun ⟨r, hr⟩ => by omega)]\n  have : (2 * m + 1) / 2 = m := by omega\n  rw [this]\n\nprivate lemma seq_4_4_pos (k : ℕ) : 0 < seq_4_4 k := by\n  unfold seq_4_4\n  split_ifs <;> positivity\n\nprivate lemma rpow_even_eq (m : ℕ) (hm : 1 ≤ m) :\n    (seq_4_4 (2 * m)) ^ ((1 : ℝ) / ((2 * m : ℕ) : ℝ)) = 1 / Real.sqrt 2 := by\n  rw [seq_4_4_even, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 1 / 2)]\n  have hm0 : (m : ℝ) ≠ 0 := by positivity\n  have hexp : (m : ℝ) * (1 / ((2 * m : ℕ) : ℝ)) = 1 / 2 := by\n    push_cast\n    field_simp\n    ring\n  rw [hexp, Real.div_rpow (by norm_num) (by norm_num), Real.one_rpow, Real.sqrt_eq_rpow]\n\nprivate lemma rpow_odd_le (m : ℕ) (hm : 1 ≤ m) :\n    (seq_4_4 (2 * m + 1)) ^ ((1 : ℝ) / ((2 * m + 1 : ℕ) : ℝ)) ≤ 1 / Real.sqrt 2 := by\n  rw [seq_4_4_odd, ← Real.rpow_natCast, ← Real.rpow_mul (by norm_num : (0 : ℝ) ≤ 1 / 3)]\n  have hexp : (1 / 3 : ℝ) ≤ (m : ℝ) * (1 / ((2 * m + 1 : ℕ) : ℝ)) := by\n    rw [mul_one_div, div_le_div_iff₀ (by norm_num) (by positivity)]\n    have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm\n    push_cast\n    linarith\n  have h1 : (1 / 3 : ℝ) ^ ((m : ℝ) * (1 / ((2 * m + 1 : ℕ) : ℝ))) ≤ (1 / 3 : ℝ) ^ (1 / 3 : ℝ) :=\n    Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num) hexp\n  have h2 : (1 / 3 : ℝ) ^ (1 / 3 : ℝ) ≤ 1 / Real.sqrt 2 := by\n    have hpow : ((1 / 3 : ℝ) ^ (1 / 3 : ℝ)) ^ (6 : ℝ) ≤ (1 / Real.sqrt 2) ^ (6 : ℝ) := by\n      rw [← Real.rpow_mul (by norm_num), show (1 / 3 : ℝ) * 6 = (2 : ℕ) by norm_num,\n        Real.rpow_natCast]\n      have h6 : (1 / Real.sqrt 2) ^ (6 : ℝ) = ((1 / Real.sqrt 2) ^ (2 : ℕ)) ^ (3 : ℕ) := by\n        rw [show (6 : ℝ) = (6 : ℕ) by norm_num, Real.rpow_natCast, ← pow_mul]\n      have hsq2 : (1 / Real.sqrt 2) ^ (2 : ℕ) = 1 / 2 := by\n        rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]\n      rw [h6, hsq2]\n      norm_num\n    have h6 : (0 : ℝ) < 6 := by norm_num\n    exact le_of_not_lt fun hlt => not_lt_of_ge hpow\n      (Real.rpow_lt_rpow (by positivity) hlt h6)\n  exact le_trans h1 h2\n\ntheorem ana_ex_4_4 :\n    Filter.limsup (fun k : ℕ => (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ))) atTop = 1 / Real.sqrt 2 ∧\n    Summable seq_4_4 ∧\n    Tendsto (fun m : ℕ => seq_4_4 (2 * m + 1) / seq_4_4 (2 * m)) atTop (nhds 0) ∧\n    Tendsto (fun m : ℕ => seq_4_4 (2 * m + 2) / seq_4_4 (2 * m + 1)) atTop atTop := by\n  have hev_le : ∀ᶠ k : ℕ in atTop, (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ)) ≤ 1 / Real.sqrt 2 := by\n    filter_upwards [eventually_ge_atTop 2] with k hk\n    rcases Nat.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩\n    · subst hm\n      rw [← two_mul]\n      exact le_of_eq (rpow_even_eq m (by omega))\n    · subst hm\n      exact rpow_odd_le m (by omega)\n  have hbdd_above : IsBoundedUnder (· ≤ ·) atTop (fun k : ℕ => (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ))) :=\n    ⟨1 / Real.sqrt 2, eventually_map.mpr hev_le⟩\n  have hbdd_below : IsBoundedUnder (· ≥ ·) atTop (fun k : ℕ => (seq_4_4 k) ^ ((1 : ℝ) / (k : ℝ))) :=\n    ⟨0, eventually_map.mpr (Eventually.of_forall fun k => Real.rpow_nonneg (le_of_lt (seq_4_4_pos k)) _)⟩\n  refine ⟨?_, ?_, ?_, ?_⟩\n  · apply le_antisymm\n    · exact Filter.limsup_le_of_le hbdd_below.isCoboundedUnder_le hev_le\n    · refine Filter.le_limsup_of_frequently_le ?_ hbdd_above\n      rw [Filter.frequently_atTop]\n      intro N\n      refine ⟨2 * max N 1, by omega, ?_⟩\n      exact ge_of_eq (rpow_even_eq (max N 1) (le_max_right _ _))\n  · have hgeom : Summable (fun k : ℕ => Real.sqrt 2 * (1 / Real.sqrt 2) ^ k) :=\n      (summable_geometric_of_lt_one (by positivity) (by\n        rw [div_lt_one (Real.sqrt_pos.mpr (by norm_num))]\n        rw [Real.lt_sqrt (by norm_num)]\n        norm_num)).mul_left _\n    refine Summable.of_nonneg_of_le (fun k => le_of_lt (seq_4_4_pos k)) (fun k => ?_) hgeom\n    have hle_half : seq_4_4 k ≤ (1 / 2 : ℝ) ^ (k / 2) := by\n      unfold seq_4_4\n      split_ifs\n      · exact le_rfl\n      · exact pow_le_pow_left₀ (by norm_num) (by norm_num) _\n    refine le_trans hle_half ?_\n    have hsq : (1 / Real.sqrt 2) ^ 2 = (1 / 2 : ℝ) := by\n      rw [div_pow, one_pow, Real.sq_sqrt (by norm_num)]\n    rcases Nat.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩\n    · subst hm\n      have hdiv : (m + m) / 2 = m := by omega\n      rw [hdiv, ← two_mul, pow_mul, hsq]\n      have h1 : (1 : ℝ) ≤ Real.sqrt 2 := by rw [Real.le_sqrt (by norm_num) (by norm_num)]; norm_num\n      have hpos : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ m := by positivity\n      nlinarith\n    · subst hm\n      have hdiv : (2 * m + 1) / 2 = m := by omega\n      rw [hdiv, pow_succ, pow_mul, hsq]\n      have hne : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))\n      have heq : Real.sqrt 2 * ((1 / 2 : ℝ) ^ m * (1 / Real.sqrt 2)) = (1 / 2 : ℝ) ^ m := by\n        field_simp [hne]\n        ring\n      linarith\n  · have heq : (fun m : ℕ => seq_4_4 (2 * m + 1) / seq_4_4 (2 * m)) = (fun m : ℕ => (2 / 3 : ℝ) ^ m) := by\n      ext m\n      rw [seq_4_4_odd, seq_4_4_even, ← div_pow]\n      norm_num\n    rw [heq]\n    exact tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)\n  · have heq : (fun m : ℕ => seq_4_4 (2 * m + 2) / seq_4_4 (2 * m + 1)) =\n        (fun m : ℕ => (1 / 2 : ℝ) * (3 / 2 : ℝ) ^ m) := by\n      ext m\n      rw [show 2 * m + 2 = 2 * (m + 1) by omega, seq_4_4_even, seq_4_4_odd, pow_succ,\n        mul_div_right_comm, ← div_pow]\n      norm_num\n      ring\n    rw [heq]\n    exact (tendsto_pow_atTop_atTop_of_one_lt (by norm_num : (1 : ℝ) < 3 / 2)).const_mul_atTop\n      (by norm_num)",
         "verifiedAt": "2026-11-24T23:59:18Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Wurzelkriterium: $\\limsup \\sqrt[k]{a_k} = 1/\\sqrt{2} < 1$ sauber nachgewiesen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Quotientenkriterium: beide Teilfolgen $a_{2m+1}/a_{2m} = (2/3)^m \\to 0$ und $a_{2m+2}/a_{2m+1} = \\frac{1}{2}(3/2)^m \\to \\infty$ gezeigt."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -193,7 +260,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Prüfe die harmonische Reihe $a_k = \\frac{1}{k+1}$ und schätze den Block $s_{2n} - s_n$ nach unten ab."
+          "de": "Ist das Nullfolgenkriterium notwendige oder hinreichende Bedingung?"
+        },
+        {
+          "de": "Teste die berühmteste divergente Nullfolgen-Reihe."
+        },
+        {
+          "de": "Die harmonische Reihe $\\sum_{k=1}^\\infty \\frac{1}{k}$ hat $1/k \\to 0$, divergiert aber!"
         }
       ],
       "solution": {
@@ -209,7 +282,8 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.PSeries\n\nopen Filter Topology\n\ntheorem ana_ex_4_5 :\n    ¬ (∀ a : ℕ → ℝ, Tendsto a atTop (nhds 0) →\n      ∃ S : ℝ, Tendsto (fun N => ∑ k ∈ Finset.range N, a k) atTop (nhds S)) := by\n  intro h\n  have hzero : Tendsto (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) atTop (nhds 0) :=\n    tendsto_one_div_add_atTop_nhds_zero_nat\n  rcases h (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) hzero with ⟨S, hS⟩\n  have hsum : Summable (fun k : ℕ => (1 : ℝ) / ((k : ℝ) + 1)) :=\n    ⟨S, (hasSum_iff_tendsto_nat_of_nonneg (fun k => by positivity) S).mpr hS⟩\n  have hharm : Summable (fun k : ℕ => (1 : ℝ) / (k : ℝ)) := by\n    rw [← summable_nat_add_iff 1]\n    simpa [Nat.cast_add] using hsum\n  exact Real.not_summable_one_div_natCast hharm",
         "verifiedAt": "2026-11-25T00:35:30Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_ex_4_6",
@@ -256,7 +330,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Zerlege $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ und berechne die $N$-te Partialsumme $s_N$."
+          "de": "Zerlege $\\frac{1}{k(k+1)}$ in Partialbrüche."
+        },
+        {
+          "de": "$\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$."
+        },
+        {
+          "de": "Partialsumme $s_N = 1 - \\frac{1}{N+1} \\to 1$!"
         }
       ],
       "solution": {
@@ -272,7 +352,8 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate lemma partial_sum_4_6 (N : ℕ) :\n    ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2)) =\n      1 - 1 / ((N : ℝ) + 1) := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [Finset.sum_range_succ, ih]\n    have h1 : (n : ℝ) + 1 ≠ 0 := by positivity\n    have h2 : (n : ℝ) + 2 ≠ 0 := by positivity\n    push_cast\n    field_simp [h1, h2]\n    ring\n\ntheorem ana_ex_4_6 :\n    Tendsto (fun N : ℕ => ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2)))\n      atTop (nhds 1) := by\n  have heq : (fun N : ℕ => ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2))) =\n      (fun N : ℕ => 1 - 1 / ((N : ℝ) + 1)) := funext partial_sum_4_6\n  rw [heq]\n  have h0 : Tendsto (fun N : ℕ => (1 : ℝ) / ((N : ℝ) + 1)) atTop (nhds 0) :=\n    tendsto_one_div_add_atTop_nhds_zero_nat\n  simpa using tendsto_const_nhds.sub h0",
         "verifiedAt": "2026-11-25T00:37:24Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_4_7",
@@ -292,7 +373,13 @@
       },
       "hints": [
         {
-          "de": "Wende das Cauchy-Kriterium für Reihen (Satz 4.5) auf $\\sum |a_k|$ an und schätze $\\left|\\sum_{j=n+1}^m a_j\\right|$ mit der Dreiecksungleichung ab."
+          "de": "Starte mit dem Cauchy-Kriterium für $\\sum |a_k|$."
+        },
+        {
+          "de": "Zu $\\varepsilon > 0$ wähle $N$ mit $\\sum_{k=m}^n |a_k| < \\varepsilon$ für alle $n \\ge m \\ge N$."
+        },
+        {
+          "de": "Wende die Dreiecksungleichung auf $|\\sum_{k=m}^n a_k|$ an und schliesse mit Satz 4.5!"
         }
       ],
       "solution": {
@@ -308,6 +395,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.Normed.Group.InfiniteSum\n\nopen Filter Topology\n\ntheorem ana_ex_4_7 (a : ℕ → ℝ) (habs : Summable (fun k => |a k|)) :\n    Summable a ∧ |∑' k, a k| ≤ ∑' k, |a k| := by\n  have hnorm : Summable (fun k => ‖a k‖) := by\n    simpa [Real.norm_eq_abs] using habs\n  have hsum : Summable a := Summable.of_norm hnorm\n  refine ⟨hsum, ?_⟩\n  simpa [Real.norm_eq_abs] using norm_tsum_le_tsum_norm hnorm",
         "verifiedAt": "2026-11-25T00:37:40Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Cauchy-Kriterium auf die konvergente Reihe $\\sum |a_k|$ angewendet ($\\sum_{k=m}^n |a_k| < \\varepsilon$)."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Dreiecksungleichung $|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k| < \\varepsilon$ und Vollständigkeit von $\\mathbb{R}$ geschlossen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -328,10 +437,13 @@
       },
       "hints": [
         {
-          "de": "Multipliziere $s_N = \\sum_{k=0}^{N-1} q^k$ mit $(1 - q)$ und beobachte die Teleskopsumme $\\sum_{k=0}^{N-1} (q^k - q^{k+1})$ (oder führe eine Induktion über $N$)."
+          "de": "Multipliziere $s_N = \\sum_{k=0}^{N-1} q^k$ mit $(1 - q)$ — alle inneren Terme heben sich auf!"
         },
         {
-          "de": "Da $0 \\le q < 1$, gilt $q^N \\to 0$ für $N \\to \\infty$, und der nichtnegative Restterm $\\frac{q^N}{1 - q}$ verschwindet im Limes."
+          "de": "Da $q \\ne 1$, darfst du durch $1 - q$ teilen: $s_N = \\frac{1 - q^N}{1 - q}$."
+        },
+        {
+          "de": "Für $q \\in [0; 1)$ gilt $q^N \\to 0$, also $\\lim s_N = \\frac{1}{1-q}$."
         }
       ],
       "solution": {
@@ -347,6 +459,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\ntheorem ana_ex_4_8 (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q < 1) :\n    (∀ N : ℕ, ∑ k ∈ Finset.range N, q ^ k = (1 - q ^ N) / (1 - q)) ∧\n    HasSum (fun k : ℕ => q ^ k) (1 / (1 - q)) := by\n  have h1q : 1 - q ≠ 0 := by linarith\n  constructor\n  · intro N\n    induction N with\n    | zero => simp\n    | succ n ih =>\n      rw [Finset.sum_range_succ, ih, pow_succ]\n      field_simp [h1q]\n      ring\n  · simpa [one_div] using hasSum_geometric_of_lt_one hq0 hq1",
         "verifiedAt": "2026-11-25T00:53:44Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Partialsummenformel $(1-q)\\sum_{k=0}^{N-1} q^k = 1 - q^N$ sauber per Induktion oder Teleskop bewiesen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Grenzübergang $q^N \\to 0$ (wegen $q \\in [0; 1)$) zum Grenzwert $\\frac{1}{1-q}$ sauber durchgeführt."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -367,10 +501,13 @@
       },
       "hints": [
         {
-          "de": "Vergleiche den Nenner $k^2 + k + 1$ mit $k(k + 1) = k^2 + k$ (oder mit $k^2$) für alle $k \\ge 1$."
+          "de": "Vergleiche den Nenner $k^2 + k + 1$ mit einem einfacheren Nenner wie $k^2$ oder $k(k+1)$."
         },
         {
-          "de": "Zeige die Konvergenz der Majorante $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ als Teleskopsumme $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ und wende Prop. 4.8 an."
+          "de": "Für $k \\ge 1$ gilt $k^2 + k + 1 > k(k+1)$, also $0 < \\frac{1}{k^2+k+1} < \\frac{1}{k(k+1)}$ (und $< 1/k^2$)."
+        },
+        {
+          "de": "Da $\\sum 1/(k(k+1)) = 1 < \\infty$ (bzw. $\\sum 1/k^2 < \\infty$), konvergiert die Reihe!"
         }
       ],
       "solution": {
@@ -386,6 +523,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\nprivate lemma partial_sum_tele_4_9 (N : ℕ) :\n    ∑ k ∈ Finset.range N, (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2)) =\n      1 - 1 / ((N : ℝ) + 1) := by\n  induction N with\n  | zero => simp\n  | succ n ih =>\n    rw [Finset.sum_range_succ, ih]\n    have h1 : (n : ℝ) + 1 ≠ 0 := by positivity\n    have h2 : (n : ℝ) + 2 ≠ 0 := by positivity\n    push_cast\n    field_simp [h1, h2]\n    ring\n\ntheorem ana_ex_4_9 :\n    Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) ^ 2 + ((k : ℝ) + 1) + 1)) := by\n  have htele_sum : Summable (fun k : ℕ => (1 : ℝ) / (((k : ℝ) + 1) * ((k : ℝ) + 2))) := by\n    refine summable_of_sum_range_le (c := 1) (fun k => by positivity) (fun N => ?_)\n    rw [partial_sum_tele_4_9]\n    have hpos : (0 : ℝ) ≤ 1 / ((N : ℝ) + 1) := by positivity\n    linarith\n  refine Summable.of_nonneg_of_le (fun k => by positivity) (fun k => ?_) htele_sum\n  have hpos : (0 : ℝ) < ((k : ℝ) + 1) * ((k : ℝ) + 2) := by positivity\n  have hle : ((k : ℝ) + 1) * ((k : ℝ) + 2) ≤ ((k : ℝ) + 1) ^ 2 + ((k : ℝ) + 1) + 1 := by\n    nlinarith\n  exact one_div_le_one_div_of_le hpos hle",
         "verifiedAt": "2026-11-25T00:54:52Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Gültige Majorante $0 < \\frac{1}{k^2+k+1} \\le \\frac{1}{k^2}$ (oder $\\frac{1}{k(k+1)}$) sauber begründet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Konvergenz der Majorante benannt und Majorantenkriterium korrekt abgeschlossen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -424,6 +583,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze die Definition absoluter Konvergenz und das Cauchy-Kriterium für Reihen."
+          },
+          "given": [
+            {
+              "de": "$\\sum_{k=0}^\\infty |a_k| < \\infty$."
+            }
+          ],
+          "goal": {
+            "de": "Cauchy-Kriterium für Reihen wählen."
           }
         },
         {
@@ -468,6 +635,14 @@
           ],
           "canonicalProofLine": {
             "de": "Per verallgemeinerter Dreiecksungleichung gilt $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ für alle $m \\ge n \\ge N$."
+          },
+          "given": [
+            {
+              "de": "$\\forall \\varepsilon > 0, \\exists N : \\sum_{k=m}^n |a_k| < \\varepsilon$."
+            }
+          ],
+          "goal": {
+            "de": "$|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k|$ anwenden."
           }
         },
         {
@@ -497,17 +672,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Damit erfüllt $\\sum_{k=0}^\\infty a_k$ das Cauchy-Kriterium und konvergiert."
+          },
+          "given": [
+            {
+              "de": "$|\\sum_{k=m}^n a_k| < \\varepsilon$ für alle $n \\ge m \\ge N$."
+            }
+          ],
+          "goal": {
+            "de": "Konvergenz von $\\sum a_k$ abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Wende das Cauchy-Kriterium auf $\\sum |a_k|$ und danach die Dreiecksungleichung an."
+          "de": "Wähle das Cauchy-Kriterium für Reihen (Satz 4.5)."
+        },
+        {
+          "de": "Wende die Dreiecksungleichung auf $|\\sum_{k=m}^n a_k|$ an."
+        },
+        {
+          "de": "Schliesse über die Vollständigkeit von $\\mathbb{R}$."
         }
       ],
       "solution": {
         "de": "Wegen $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ überträgt sich das Cauchy-Kriterium sofort von $\\sum |a_k|$ auf $\\sum a_k$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_gp_4_2",
@@ -544,6 +734,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze das notwendige Konvergenzkriterium ($a_k \\to 0$) und das Majorantenkriterium."
+          },
+          "given": [
+            {
+              "de": "$a_k \\ge 0$ und $\\sum a_k < \\infty$."
+            }
+          ],
+          "goal": {
+            "de": "Nullfolgen- und Majorantenkriterium wählen."
           }
         },
         {
@@ -583,6 +781,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wegen $a_k \\to 0$ gibt es zu $\\varepsilon = 1$ ein $N \\in \\mathbb{N}$ mit $0 \\le a_k \\le 1$ für alle $k \\ge N$."
+          },
+          "given": [
+            {
+              "de": "$a_k \\to 0$ und $a_k \\ge 0$."
+            }
+          ],
+          "goal": {
+            "de": "$\\varepsilon = 1$ wählen, um $a_k \\le 1$ ab $N$ zu erhalten."
           }
         },
         {
@@ -599,6 +805,14 @@
           ],
           "canonicalProofLine": {
             "de": "Für alle $k \\ge N$ folgt durch Multiplikation mit $a_k \\ge 0$ direkt $0 \\le a_k^2 \\le a_k$."
+          },
+          "given": [
+            {
+              "de": "$0 \\le a_k \\le 1$ für alle $k \\ge N$."
+            }
+          ],
+          "goal": {
+            "de": "$0 \\le a_k^2 \\le a_k$ herleiten."
           }
         },
         {
@@ -628,17 +842,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Nach dem Majorantenkriterium konvergiert $\\sum_{k=N}^\\infty a_k^2$ und damit auch $\\sum_{k=0}^\\infty a_k^2$."
+          },
+          "given": [
+            {
+              "de": "$\\sum_{k=N}^\\infty a_k^2 \\le \\sum_{k=N}^\\infty a_k < \\infty$."
+            }
+          ],
+          "goal": {
+            "de": "Begründen, warum endlicher Anfang egal ist."
           }
         }
       ],
       "hints": [
         {
-          "de": "Wegen $a_k \\to 0$ gilt ab einem Index $N$ stets $0 \\le a_k \\le 1$."
+          "de": "Wähle Nullfolgen- und Majorantenkriterium."
+        },
+        {
+          "de": "Wähle $\\varepsilon = 1$, sodass $0 \\le a_k \\le 1$ ab $N$."
+        },
+        {
+          "de": "Dann gilt $a_k^2 \\le a_k$ ab $N$, und endlich viele Anfangsterme ändern Konvergenz nie."
         }
       ],
       "solution": {
         "de": "Aus $\\sum a_k < \\infty$ folgt $a_k \\to 0$, also $0 \\le a_k \\le 1$ für $k \\ge N$. Damit $0 \\le a_k^2 \\le a_k$, und das Majorantenkriterium liefert $\\sum a_k^2 < \\infty$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_gp_4_3",
@@ -674,6 +903,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir wenden das Quotientenkriterium auf $a_n = \\frac{n^2}{2^n} > 0$ an."
+          },
+          "given": [
+            {
+              "de": "$\\sum_{n=1}^\\infty n^2 / 2^n$."
+            }
+          ],
+          "goal": {
+            "de": "Quotientenkriterium wählen."
           }
         },
         {
@@ -729,6 +966,14 @@
           ],
           "canonicalProofLine": {
             "de": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$."
+          },
+          "given": [
+            {
+              "de": "$a_n = n^2 / 2^n > 0$."
+            }
+          ],
+          "goal": {
+            "de": "$|a_{n+1}/a_n| = \\frac{1}{2}(1+1/n)^2$ vereinfachen."
           }
         },
         {
@@ -761,17 +1006,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Da $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, konvergiert $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ absolut nach dem Quotientenkriterium."
+          },
+          "given": [
+            {
+              "de": "$\\lim |a_{n+1}/a_n| = 1/2$."
+            }
+          ],
+          "goal": {
+            "de": "Aus $1/2 < 1$ absolute Konvergenz schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Kürze $2^n / 2^{n+1} = \\frac{1}{2}$ und schreibe $\\frac{(n+1)^2}{n^2} = (1 + 1/n)^2$."
+          "de": "Wähle das Quotientenkriterium (Satz 4.12)."
+        },
+        {
+          "de": "Kürze $|a_{n+1}/a_n| = \\frac{(n+1)^2}{2^{n+1}} \\cdot \\frac{2^n}{n^2} = \\frac{1}{2}\\left(1+\\frac{1}{n}\\right)^2$."
+        },
+        {
+          "de": "Grenzwert ist $\\frac{1}{2} < 1$ — also absolut konvergent!"
         }
       ],
       "solution": {
         "de": "Es gilt $\\frac{a_{n+1}}{a_n} = \\frac{1}{2}(1 + 1/n)^2 \\to \\frac{1}{2} < 1$, daher konvergiert die Reihe absolut nach dem Quotientenkriterium."
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_4_triage",
@@ -818,12 +1078,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Die ganze Basis steht in der $n$-ten Potenz — was hebt $(\\cdot)^n$ sofort weg?"
+          "de": "Der gesamte Ausdruck steht in der $n$-ten Potenz!"
+        },
+        {
+          "de": "Ziehe die $n$-te Wurzel: $\\sqrt[n]{|a_n|} = \\frac{2n+1}{3n+5}$."
+        },
+        {
+          "de": "Der Grenzwert ist $\\frac{2}{3} < 1$ — Wurzelkriterium gewinnt in einer Sekunde!"
         }
       ],
       "solution": {
         "de": "Bei einer $n$-ten Potenz im allgemeinen Glied ist das Wurzelkriterium ideal: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$, also absolute Konvergenz."
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     }
   ]
 }

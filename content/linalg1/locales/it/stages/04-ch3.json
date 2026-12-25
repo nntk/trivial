@@ -7,6 +7,11 @@
         "title": "Gruppo simmetrico $S_n$, inversioni e segno",
         "shortDesc": "Permutazioni $\\sigma \\in S_n$, insieme delle inversioni $\\operatorname{inv}(\\sigma)$ e segno $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
         "intuition": "Una permutazione riordina biettivamente $\\{1,\\dots,n\\}$; ogni inversione $(i,j)$ con $i<j$ e $\\sigma(i)>\\sigma(j)$ conta una coppia in ordine invertito, e $\\operatorname{sgn}(\\sigma)$ ne misura la parità."
+      },
+      "operational": {
+        "proofOpener": "Elenca le inversioni $\\operatorname{inv}(\\sigma) = \\{(i,j) : i < j,\\; \\sigma(i) > \\sigma(j)\\}$ e poni $\\operatorname{sgn}(\\sigma) = (-1)^{|\\operatorname{inv}(\\sigma)|}$.",
+        "boundaryExample": "Per il $3$-ciclo $(1\\;2\\;3)$, $\\operatorname{inv} = \\{(1,3),(2,3)\\}$, quindi $\\operatorname{sgn} = +1$.",
+        "boundaryNonExample": "Attenzione: un $r$-ciclo ha segno $(-1)^{r-1}$, **non** $(-1)^r$! Un $3$-ciclo è pari."
       }
     },
     "la_def_3_1": {
@@ -14,6 +19,11 @@
         "title": "Ciclo, gruppo alterno $A_n$ e discesa",
         "shortDesc": "Cicli $(i_1 \\; i_2 \\; \\dots \\; i_r)$ in $S_n$, sottogruppo $A_n$ delle permutazioni pari e discesa $\\sigma(k) > \\sigma(k+1)$.",
         "intuition": "Un $r$-ciclo sposta ciclicamente $r$ elementi; le trasposizioni sono $2$-cicli. Una discesa in posizione $k$ indica esattamente dove uno scambio di elementi adiacenti riduce il disordine."
+      },
+      "operational": {
+        "proofOpener": "Controlla prima se $\\sigma \\in S_n$ ha una discesa $\\sigma(k) > \\sigma(k+1)$; allora $\\sigma \\ne \\mathrm{id}$.",
+        "boundaryExample": "In $S_3$, $A_3 = \\{\\mathrm{id}, (1\\;2\\;3), (1\\;3\\;2)\\}$ è un sottogruppo di ordine $3$.",
+        "boundaryNonExample": "L’insieme delle permutazioni *dispari* $S_n \\setminus A_n$ non è un sottogruppo (manca $\\mathrm{id}$!)."
       }
     },
     "la_def_3_2": {
@@ -21,6 +31,11 @@
         "title": "Matrice di permutazione $P_\\sigma$",
         "shortDesc": "Matrice $P_\\sigma \\in \\mathrm{M}_n(R)$ la cui $i$-esima riga è il vettore della base canonica $e_{\\sigma(i)}$.",
         "intuition": "Le matrici di permutazione codificano gli elementi di $S_n$ come matrici $0$-$1$ con esattamente un $1$ per riga e per colonna — costituiscono l'impalcatura fondamentale della formula di Leibniz."
+      },
+      "operational": {
+        "proofOpener": "Poni la $i$-esima riga di $P_\\sigma$ uguale a $e_{\\sigma(i)}$ e verifica la sua azione.",
+        "boundaryExample": "Per $\\tau = (1\\;2)$, $P_\\tau = \\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, $P_\\tau^t = P_\\tau^{-1}$ e $\\det(P_\\tau) = -1$.",
+        "boundaryNonExample": "Non confondere convenzioni righe/colonne: resta coerente ($P_{\\sigma}^t = P_{\\sigma^{-1}}$)."
       }
     },
     "la_def_3_3": {
@@ -41,6 +56,11 @@
         "title": "Simmetrica, antisimmetrica e alternante",
         "shortDesc": "Applicazioni multilineari che, scambiando due argomenti, restano invarianti (simmetriche) o cambiano segno (antisimmetriche), oppure si annullano quando due argomenti coincidono (alternanti).",
         "intuition": "Ogni applicazione alternante è antisimmetrica; su anelli con $2 \\in R^\\times$ le due nozioni coincidono, mentre su un anello generale $R$ «alternante» è la condizione più forte ed esattamente quella adeguata."
+      },
+      "operational": {
+        "proofOpener": "Per dimostrare *alternante*: uguaglia due argomenti ($v_i = v_j$, $i \\ne j$) e mostra $f(\\dots) = 0$.",
+        "boundaryExample": "Il determinante su $\\mathrm{M}_n(R)$ è alternante su ogni anello commutativo $R$ (anche in caratteristica $2$).",
+        "boundaryNonExample": "Su $\\mathbb{F}_2$, $f(x, y) = xy$ è emisimmetrica ($-1 = 1$), ma **non** alternante poiché $f(1, 1) = 1 \\ne 0$."
       }
     },
     "la_def_3_5": {
@@ -48,6 +68,11 @@
         "title": "Applicazione normalizzata, $\\det(f)$ e $GL(V)$",
         "shortDesc": "Condizione di normalizzazione $f(E_n) = 1$, determinante di un endomorfismo $f \\in \\operatorname{End}(V)$ e gruppo lineare generale $GL(V)$.",
         "intuition": "La normalizzazione $f(E_n)=1$ fissa la scala del determinante (il cubo unitario ha volume $1$). $GL(V)$ comprende tutti gli endomorfismi invertibili di $V$."
+      },
+      "operational": {
+        "proofOpener": "Verifica la normalizzazione valutando $f$ sulla matrice identità $E_n$: controlla $f(E_n) = 1$.",
+        "boundaryExample": "Per $c \\in K^\\times$, $c \\cdot \\det$ è multilineare alternante, normalizzata solo se $c = 1$.",
+        "boundaryNonExample": "Il determinante di $f \\in \\operatorname{End}(V)$ usa una base — il Cor. 3.6 dimostra l’indipendenza dalla base!"
       }
     },
     "la_def_3_6": {
@@ -55,6 +80,11 @@
         "title": "Minori di ordine $k$ e matrice complementare $A^\\#$",
         "shortDesc": "Determinanti di sottomatrici $k \\times k$ ($k$-minori) e matrice complementare $A^\\#$ formata dai cofattori trasposti.",
         "intuition": "Sopprimendo la riga $j$ e la colonna $i$ di $A$ si ottiene il $(n-1)$-minore $\\det(A'_{ji})$. Disponendo questi valori in forma trasposta con il segno a scacchiera $(-1)^{i+j}$ si ottiene la matrice complementare $A^\\#$."
+      },
+      "operational": {
+        "proofOpener": "Per la voce $(i, j)$ di $A^\\#$: elimina riga $j$ e colonna $i$ (trasposizione!) e moltiplica per $(-1)^{i+j}$.",
+        "boundaryExample": "Per $A = \\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, $A^\\# = \\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$, dando $A A^\\# = (ad-bc)E_2$.",
+        "boundaryNonExample": "Errore frequente: dimenticare di trasporre la matrice dei cofattori — allora $AC \\ne \\det(A)E_n$."
       }
     },
     "la_def_3_7": {
@@ -62,6 +92,11 @@
         "title": "Regola di Cramer e $R$-moduli liberi finitamente generati",
         "shortDesc": "Formula con determinanti per le soluzioni di $Ax=b$ quando $\\det(A) \\in R^\\times$, insieme a moduli finitamente generati e liberi su un anello commutativo $R$.",
         "intuition": "Sostituendo la $j$-esima colonna di $A$ con $b$, il rapporto $\\det(A_j)/\\det(A)$ fornisce direttamente la $j$-esima coordinata della soluzione. Gli $R$-moduli liberi generalizzano gli spazi vettoriali agli anelli commutativi $R$."
+      },
+      "operational": {
+        "proofOpener": "Per la regola di Cramer: sostituisci la $j$-esima colonna di $A$ con $b$, verificando prima $\\det(A) \\in R^\\times$.",
+        "boundaryExample": "Il $\\mathbb{Z}$-modulo $\\mathbb{Z}^n$ è libero di rango $n$ con base standard $e_1, \\dots, e_n$.",
+        "boundaryNonExample": "$\\mathbb{Z}/6\\mathbb{Z}$ è finitamente generato come $\\mathbb{Z}$-modulo, ma **non** libero ($6 \\cdot \\bar{1} = \\bar{0}$)."
       }
     },
     "la_def_3_8": {
@@ -69,6 +104,11 @@
         "title": "Connessione per archi, orientazione e rivestimento 2 a 1",
         "shortDesc": "Componenti connesse per archi, orientazione e orientazione canonica di $\\mathbb{R}^n$, nonché il rivestimento di orientazione $2$-a-$1$.",
         "intuition": "Due basi di uno spazio vettoriale reale definiscono la stessa orientazione se e solo se la loro matrice di cambiamento di base ha determinante positivo — si ottengono così esattamente due orientazioni."
+      },
+      "operational": {
+        "proofOpener": "Per collegare due punti nella stessa componente connessa per archi, costruisci un cammino continuo $\\gamma : [0, 1] \\to X$.",
+        "boundaryExample": "In $GL_2(\\mathbb{R})$, la rotazione $\\gamma(t)$ di angolo $\\pi t$ collega $E_2$ e $-E_2$.",
+        "boundaryNonExample": "Nessun cammino continuo in $GL_n(\\mathbb{R})$ collega $\\det > 0$ e $\\det < 0$: il teorema dei valori intermedi imporrebbe $\\det = 0$."
       }
     },
     "la_thm_3_1": {
@@ -76,6 +116,14 @@
         "title": "Il segno come omomorfismo di gruppi",
         "shortDesc": "L'applicazione segno $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ è un omomorfismo di gruppi (Prop. 3.1).",
         "intuition": "Tramite il prodotto $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$ il segno si semplifica in modo moltiplicativo nella composizione — ogni trasposizione ha segno $-1$, e $A_n = \\ker(\\operatorname{sgn})$ è un sottogruppo."
+      },
+      "operational": {
+        "whenToApply": "Per usare $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$ o scomporre in trasposizioni.",
+        "hypothesisChecklist": [
+          "$\\sigma, \\tau \\in S_n$ per lo stesso $n$.",
+          "Ogni trasposizione ha segno $-1$."
+        ],
+        "typicalTrap": "Credere che il numero di inversioni sia additivo — solo la sua *parità* è un omomorfismo!"
       }
     },
     "la_thm_3_2": {
@@ -83,6 +131,14 @@
         "title": "Lemma della discesa per le inversioni",
         "shortDesc": "Se $\\sigma \\in S_n$ ha una discesa in $k$, la trasposizione adiacente $(k, k+1)$ diminuisce il numero di inversioni esattamente di $1$ (Lemma 3.2).",
         "intuition": "Scambiando due elementi adiacenti in ordine inverso, scompare esattamente la coppia di inversione $(k, k+1)$ mentre tutte le altre coppie restano inalterate — ideale per l'induzione su $|\\operatorname{inv}(\\sigma)|$."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrazioni per induzione sul numero di inversioni $|\\operatorname{inv}(\\sigma)|$ di $\\sigma \\in S_n$.",
+        "hypothesisChecklist": [
+          "$\\sigma$ ha una discesa $\\sigma(k) > \\sigma(k+1)$.",
+          "Composizione con la trasposizione *adiacente* $(k\\;k+1)$."
+        ],
+        "typicalTrap": "Una trasposizione *non adiacente* $(i\\;j)$ cambia in generale le inversioni di più di $1$ (un intero dispari)."
       }
     },
     "la_thm_3_3": {
@@ -90,6 +146,14 @@
         "title": "Applicazione antisimmetrica su $P_\\sigma$",
         "shortDesc": "Ogni applicazione multilineare antisimmetrica $f : \\mathrm{M}_n(R) \\to R$ soddisfa $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemma 3.3).",
         "intuition": "Induzione su $|\\operatorname{inv}(\\sigma)|$: una discesa consente di scambiare due righe adiacenti di $P_\\sigma$; ciò estrae un segno meno e riduce di $1$ il numero di inversioni, fino a raggiungere $E_n$."
+      },
+      "operational": {
+        "whenToApply": "Per dedurre l’unicità del determinante (Teorema 3.4) da multilinearità ed emisimmetria.",
+        "hypothesisChecklist": [
+          "$f : \\mathrm{M}_n(R) \\to R$ è multilineare nelle righe (o colonne).",
+          "$f$ è emisimmetrica."
+        ],
+        "typicalTrap": "Dimenticare che serve anche la normalizzazione $f(E_n) = 1$ per fissare $f = \\det$."
       }
     },
     "la_thm_det_exist": {
@@ -97,6 +161,14 @@
         "title": "Esistenza e formula di Leibniz del determinante",
         "shortDesc": "Unica applicazione multilineare alternante e normalizzata $\\det : \\mathrm{M}_n(R) \\to R$ (Teorema 3.4).",
         "intuition": "Scomponendo ciascuna riga nella base canonica, per la proprietà alternante sopravvivono solo le matrici di permutazione $P_\\sigma$ con valore $\\operatorname{sgn}(\\sigma)\\det(E_n)$ — ciò impone univocamente la formula di Leibniz."
+      },
+      "operational": {
+        "whenToApply": "Per calcolare determinanti su ogni anello commutativo $R$ tramite Leibniz o giustificare l’unicità.",
+        "hypothesisChecklist": [
+          "$R$ è un anello commutativo unitario.",
+          "$A \\in \\mathrm{M}_n(R)$ è quadrata ($n \\times n$)."
+        ],
+        "typicalTrap": "In generale $\\det(A+B) \\ne \\det(A)+\\det(B)$; il determinante è lineare solo *riga per riga*."
       }
     },
     "la_thm_det_mult": {
@@ -104,6 +176,14 @@
         "title": "Regole di calcolo e moltiplicatività di $\\det$",
         "shortDesc": "Formula del prodotto, trasposta, matrici triangolari/a blocchi, omomorfismi di anelli, $P_\\sigma$, operazioni elementari sulle righe e $cA$ (Prop. 3.5).",
         "intuition": "Poiché $A \\mapsto \\det(AB)$ è multilineare alternante e manda $E_n$ in $\\det(B)$, l'unicità implica subito $\\det(AB) = \\det(A)\\det(B)$. Anche trasposizione, matrici triangolari a blocchi e operazioni elementari sulle righe seguono direttamente."
+      },
+      "operational": {
+        "whenToApply": "Il tuo strumento principale: $\\det(AB)=\\det(A)\\det(B)$, $\\det(A^t)=\\det(A)$, $\\det(cA)=c^n\\det(A)$, matrici triangolari/a blocchi.",
+        "hypothesisChecklist": [
+          "Matrici quadrate sullo stesso anello commutativo $R$.",
+          "In $\\det(cA) = c^n\\det(A)$: l’esponente è la taglia $n$!"
+        ],
+        "typicalTrap": "Dimenticare l’esponente $n$ in $\\det(-A) = (-1)^n \\det(A)$ o il segno nello scambio di righe!"
       }
     },
     "la_thm_3_6": {
@@ -111,6 +191,13 @@
         "title": "Invarianza per similitudine e buona definizione di $\\det(f)$",
         "shortDesc": "Matrici simili hanno lo stesso determinante $\\det(BAB^{-1}) = \\det(A)$, per cui $\\det(f)$ è definito per gli endomorfismi indipendentemente dalla base (Cor. 3.6).",
         "intuition": "La moltiplicatività fornisce $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Il determinante di un endomorfismo $f \\in \\operatorname{End}(V)$ non dipende quindi dalla base scelta."
+      },
+      "operational": {
+        "whenToApply": "Per mostrare che matrici simili hanno lo stesso determinante, o calcolare $\\det(f)$ in una base comoda.",
+        "hypothesisChecklist": [
+          "$A \\in \\mathrm{M}_n(R)$ e $B \\in GL_n(R)$ (invertibile su $R$!)."
+        ],
+        "typicalTrap": "Per equivalenza $A \\mapsto BAC$ (non similitudine), $\\det(BAC) = \\det(B)\\det(A)\\det(C) \\ne \\det(A)$ in generale!"
       }
     },
     "la_thm_laplace": {
@@ -118,6 +205,14 @@
         "title": "Teorema di sviluppo di Laplace",
         "shortDesc": "Sviluppo ricorsivo del determinante rispetto a una riga $c$ o colonna $d$ arbitraria (Prop. 3.7).",
         "intuition": "Sviluppando la $c$-esima riga nei vettori della base canonica $e_j$ e spostando la riga $c$ e la colonna $j$ in posizione $(1,1)$ tramite matrici di permutazione, il segno $(-1)^{c+j}$ conta esattamente gli scambi necessari."
+      },
+      "operational": {
+        "whenToApply": "Per matrici sparse (riga/colonna con molti zeri) o formule ricorsive (es. tridiagonali).",
+        "hypothesisChecklist": [
+          "Segno a scacchiera corretto $(-1)^{i+j}$.",
+          "Sottomatrice $A_{ij}$ corretta (riga $i$, colonna $j$ rimosse)."
+        ],
+        "typicalTrap": "Iniziare la riga $2$ con $+$ invece di $-$ (dimenticare $(-1)^{i+j}$)."
       }
     },
     "la_thm_adjugate": {
@@ -125,6 +220,14 @@
         "title": "Matrice complementare $A^\\#$",
         "shortDesc": "Identità fondamentale $A^\\# A = A A^\\# = \\det(A) E_n$ su ogni anello commutativo unitario $R$ (Cor. 3.8).",
         "intuition": "Sulla diagonale di $AA^\\#$ si ottiene $\\det(A)$ per Laplace, mentre fuori diagonale compaiono determinanti con due righe uguali ($=0$). Così $A^\\#$ funziona persino su anelli come $R[T]$!"
+      },
+      "operational": {
+        "whenToApply": "Per l’inversa esplicita $A^{-1} = \\det(A)^{-1} A^\\#$, dimostrare $\\det(A^\\#) = \\det(A)^{n-1}$, o la regola di Cramer.",
+        "hypothesisChecklist": [
+          "$A \\in \\mathrm{M}_n(R)$ su un anello commutativo unitario $R$.",
+          "Nota: $A^\\# A = \\det(A) E_n$ vale anche se $\\det(A) = 0$!"
+        ],
+        "typicalTrap": "Dividere per $\\det(A)$ prima di verificare $\\det(A) \\in R^\\times$ (su $\\mathbb{Z}$, $\\det(A) \\ne 0$ non basta!)."
       }
     },
     "la_thm_3_9": {
@@ -132,6 +235,14 @@
         "title": "Criterio di invertibilità sugli anelli",
         "shortDesc": "Per $A \\in \\mathrm{M}_n(R)$, l'invertibilità, l'invertibilità a sinistra/destra e la condizione $\\det(A) \\in R^\\times$ sono equivalenti (Cor. 3.9).",
         "intuition": "Se $\\det(A)$ è un elemento invertibile in $R$, allora $A^{-1} = \\det(A)^{-1} A^\\#$ fornisce subito l'inversa bilatera. Viceversa, già $BA=E_n$ implica $\\det(B)\\det(A)=1$ e quindi $\\det(A) \\in R^\\times$."
+      },
+      "operational": {
+        "whenToApply": "Per decidere rapidamente l’invertibilità di una matrice quadrata su un anello commutativo $R$.",
+        "hypothesisChecklist": [
+          "$A \\in \\mathrm{M}_n(R)$ quadrata.",
+          "$R$ commutativo unitario; verificare $\\det(A) \\in R^\\times$ (non solo $\\det(A) \\ne 0$!)."
+        ],
+        "typicalTrap": "Affermare che $\\operatorname{diag}(2, 1) \\in GL_2(\\mathbb{Z})$ perché $\\det = 2 \\ne 0$ — falso poiché $2 \\notin \\mathbb{Z}^\\times$."
       }
     },
     "la_thm_vandermonde": {
@@ -139,6 +250,14 @@
         "title": "Determinante di Vandermonde",
         "shortDesc": "Formula chiusa a prodotto per matrici di potenze; su un campo $K$ è invertibile se e solo se tutti gli $x_i$ sono distinti (Prop. 3.10).",
         "intuition": "Con successive operazioni sulle colonne $C_k \\leftarrow C_k - x_1 C_{k-1}$ si raccoglie $(x_2-x_1)\\cdots(x_n-x_1)$ e ci si riduce alla dimensione $n-1$. Garantisce l'interpolazione polinomiale e l'indipendenza degli autovettori!"
+      },
+      "operational": {
+        "whenToApply": "Per matrici di potenze $(x_i^{j-1})$, interpolazione polinomiale o indipendenza lineare.",
+        "hypothesisChecklist": [
+          "Matrice nella forma $(x_i^{j-1})_{1\\le i,j\\le n}$ (o trasposta).",
+          "Su un campo $K$: invertibile sse gli $x_i$ sono a due a due distinti."
+        ],
+        "typicalTrap": "Invertire l’ordine in $\\prod_{i < j} (x_j - x_i)$ (errore di segno!) o assumere che distinti implichi unità su anelli."
       }
     },
     "la_thm_3_11": {
@@ -146,6 +265,14 @@
         "title": "Teorema di Binet-Cauchy",
         "shortDesc": "Il determinante di $AB^t$ per matrici $m \\times n$ è la somma dei prodotti dei corrispondenti $m$-minori $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
         "intuition": "Generalizza il teorema di moltiplicazione $\\det(AB)=\\det(A)\\det(B)$ alle matrici rettangolari: per $m > n$ la somma è vuota (dunque $0$), per $m=n$ resta l'unico termine $\\det(A)\\det(B)$, e per $A=B$ su $\\mathbb{R}$ si ottiene una somma di quadrati."
+      },
+      "operational": {
+        "whenToApply": "Per sviluppare $\\det(AB^t)$ per matrici rettangolari $m \\times n$ ($m \\le n$).",
+        "hypothesisChecklist": [
+          "$A, B \\in \\operatorname{Mat}(m \\times n, R)$ su $R$ commutativo.",
+          "Somma su tutti i sottoinsiemi $I \\subseteq \\{1, \\dots, n\\}$ di cardinalità $m$."
+        ],
+        "typicalTrap": "Per $m > n$, la somma vuota vale $0$ (coerente con $\\operatorname{rk}(AB^t) \\le n < m$!)."
       }
     },
     "la_thm_3_12": {
@@ -153,6 +280,14 @@
         "title": "Suriezione $R^n \\to R^m$ e $m$-minori",
         "shortDesc": "Se $f : R^n \\to R^m$ è un'applicazione $R$-lineare suriettiva con matrice $A$, allora $1$ è una combinazione $R$-lineare degli $m$-minori di $A$ (Prop. 3.12).",
         "intuition": "Poiché $f$ è suriettiva, le controimmagini della base canonica di $R^m$ possono essere riunite in una matrice $B^t$ tale che $AB^t = E_m$. La formula di Binet-Cauchy fornisce immediatamente $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      },
+      "operational": {
+        "whenToApply": "Per dedurre da una suriezione $R$-lineare $R^n \\to R^m$ che i $m$-minori generano $R$.",
+        "hypothesisChecklist": [
+          "$f : R^n \\to R^m$ suriettiva di matrice $A$.",
+          "$R$ anello commutativo unitario."
+        ],
+        "typicalTrap": "Non implica che un singolo $m$-minore sia un’unità — solo che una combinazione $R$-lineare vale $1$!"
       }
     },
     "la_thm_3_13": {
@@ -160,6 +295,13 @@
         "title": "Buona definizione della cardinalità delle basi di $R$-moduli liberi",
         "shortDesc": "Su un anello commutativo $R$ con $1 \\ne 0$, tutte le basi di un $R$-modulo libero finitamente generato hanno la stessa cardinalità (Cor. 3.13).",
         "intuition": "Se fosse $R^n \\cong R^m$ con $n < m$, esisterebbe un'applicazione suriettiva $R^n \\to R^m$. Poiché una matrice $m \\times n$ per $n < m$ non possiede $m$-minori, ne seguirebbe $1 = 0$ in $R$ — contraddizione!"
+      },
+      "operational": {
+        "whenToApply": "Per garantire che il rango di un $R$-modulo libero finitamente generato sia ben definito.",
+        "hypothesisChecklist": [
+          "$R$ è **commutativo** e **$1 \\ne 0$** (non l’anello nullo!)."
+        ],
+        "typicalTrap": "Sull’anello nullo, $R^m \\cong R^n$ per tutti $m, n$; su anelli non commutativi può fallire!"
       }
     },
     "la_thm_3_14": {
@@ -167,51 +309,311 @@
         "title": "Componenti connesse per archi di $GL_n(\\mathbb{R})$",
         "shortDesc": "$GL_n(\\mathbb{R})$ è costituito da esattamente due componenti connesse per archi: le matrici con $\\det > 0$ e quelle con $\\det < 0$ (Prop. 3.14).",
         "intuition": "Poiché $\\det$ è continuo, nessun cammino in $GL_n(\\mathbb{R})$ può cambiare segno. Viceversa, si può collegare ogni matrice, tramite riscalamento continuo di operazioni elementari sulle righe, a $E_n$ (se $\\det > 0$) oppure a $\\operatorname{diag}(-1,1,\\dots,1)$ (se $\\det < 0$)."
+      },
+      "operational": {
+        "whenToApply": "Per orientazione in $GL_n(\\mathbb{R})$: due matrici sono collegabili da un cammino sse i determinanti hanno lo stesso segno.",
+        "hypothesisChecklist": [
+          "Il campo è $\\mathbb{R}$ (falso su $\\mathbb{C}$!).",
+          "Ogni matrice lungo il cammino deve restare invertibile ($\\det \\ne 0$)."
+        ],
+        "typicalTrap": "Su $\\mathbb{C}$, $GL_n(\\mathbb{C})$ è **connesso per archi** (1 sola componente!) perché $\\mathbb{C} \\setminus \\{0\\}$ è connesso."
       }
     }
   },
   "recipes": {
     "la_rec_3_1": {
-      "reactionExplanation": "Dalla definizione di $\\operatorname{sgn}(\\sigma)$ tramite le inversioni e dalla decomposizione in cicli o in trasposizioni segue la moltiplicatività $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$."
+      "reactionExplanation": "Dalla definizione di $\\operatorname{sgn}(\\sigma)$ tramite le inversioni e dalla decomposizione in cicli o in trasposizioni segue la moltiplicatività $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$.",
+      "socraticHint": "Collega le inversioni alle trasposizioni per dimostrare la moltiplicatività di $\\operatorname{sgn}$.",
+      "justificationCheck": {
+        "prompt": "Perché basta dimostrare $\\operatorname{sgn}(\\tau \\sigma) = -\\operatorname{sgn}(\\sigma)$ per ogni trasposizione $\\tau$?",
+        "options": {
+          "o1": {
+            "text": "Perché le trasposizioni generano $S_n$: per induzione su $\\tau = \\tau_1\\cdots\\tau_r$, $\\operatorname{sgn}(\\tau\\sigma) = (-1)^r\\operatorname{sgn}(\\sigma)$.",
+            "feedback": "Esatto — ponendo $\\sigma = \\mathrm{id}$ si ottiene $\\operatorname{sgn}(\\tau) = (-1)^r$!"
+          },
+          "o2": {
+            "text": "Perché $S_n$ è abeliano per ogni $n$.",
+            "feedback": "$S_n$ è già non abeliano per $n \\ge 3$!"
+          },
+          "o3": {
+            "text": "Perché ogni permutazione è prodotto di esattamente due trasposizioni.",
+            "feedback": "Le trasposizioni stesse hanno lunghezza dispari!"
+          }
+        }
+      }
     },
     "la_rec_3_2": {
-      "reactionExplanation": "Una discesa $\\sigma(k) > \\sigma(k+1)$ fornisce il passo induttivo sul numero di inversioni: la trasposizione adiacente $(k, k+1)$ rimuove esattamente l'inversione $(k, k+1)$."
+      "reactionExplanation": "Una discesa $\\sigma(k) > \\sigma(k+1)$ fornisce il passo induttivo sul numero di inversioni: la trasposizione adiacente $(k, k+1)$ rimuove esattamente l'inversione $(k, k+1)$.",
+      "socraticHint": "Segui quali coppie $(i, j)$ mantengono il loro ordine sotto $\\sigma \\circ (k\\;k+1)$ e quale si inverte.",
+      "justificationCheck": {
+        "prompt": "Perché lo scambio adiacente in $k, k+1$ cambia le inversioni di esattamente $1$?",
+        "options": {
+          "o1": {
+            "text": "Le altre coppie vengono solo permutate; solo $(k, k+1)$ esce da $\\operatorname{inv}$.",
+            "feedback": "Perfetto! $\\sigma(k) > \\sigma(k+1)$ diventa $\\sigma'(k) < \\sigma'(k+1)$."
+          },
+          "o2": {
+            "text": "Perché $(k\\;k+1)$ è nel centro di $S_n$.",
+            "feedback": "Non commutano con $(k+1\\;k+2)$."
+          },
+          "o3": {
+            "text": "Vale anche per trasposizioni non adiacenti $(i\\;j)$.",
+            "feedback": "Su $(3,2,1)$, $(1\\;3)$ fa scendere le inversioni da $3$ a $0$."
+          }
+        }
+      }
     },
     "la_rec_3_3": {
-      "reactionExplanation": "Il lemma di discesa consente l'induzione su $|\\operatorname{inv}(\\sigma)|$: ogni scambio di righe adiacenti in $P_\\sigma$ cambia il segno per antisimmetria e porta infine a $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$."
+      "reactionExplanation": "Il lemma di discesa consente l'induzione su $|\\operatorname{inv}(\\sigma)|$: ogni scambio di righe adiacenti in $P_\\sigma$ cambia il segno per antisimmetria e porta infine a $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$.",
+      "socraticHint": "Riduci $P_\\sigma$ a $E_n$ per induzione su $|\\operatorname{inv}(\\sigma)|$ tramite una discesa.",
+      "justificationCheck": {
+        "prompt": "Quale proprietà di $f$ produce il fattore $-1$ a ogni scambio di righe?",
+        "options": {
+          "o1": {
+            "text": "L’emisimmetria di $f$: scambiare due righe cambia il segno.",
+            "feedback": "Esatto — dopo $|\\operatorname{inv}(\\sigma)|$ passi si ottiene $\\operatorname{sgn}(\\sigma) f(E_n)$."
+          },
+          "o2": {
+            "text": "La normalizzazione $f(E_n) = 1$.",
+            "feedback": "La normalizzazione fissa solo $f(E_n)$, non il segno."
+          },
+          "o3": {
+            "text": "La sola multilinearità.",
+            "feedback": "Il permanente è multilineare ma simmetrico (nessun segno meno)."
+          }
+        }
+      }
     },
     "la_rec_det_exist": {
-      "reactionExplanation": "L'induzione sul numero di inversioni $|\\operatorname{inv}(\\sigma)|$ fissa $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, e la multilinearità impone univocamente la formula di Leibniz."
+      "reactionExplanation": "L'induzione sul numero di inversioni $|\\operatorname{inv}(\\sigma)|$ fissa $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, e la multilinearità impone univocamente la formula di Leibniz.",
+      "socraticHint": "Sviluppa ogni riga nella base standard usando multilinearità e proprietà alternante.",
+      "justificationCheck": {
+        "prompt": "Perché sopravvivono solo le permutazioni $\\sigma \\in S_n$ nello sviluppo?",
+        "options": {
+          "o1": {
+            "text": "Per proprietà alternante, ogni termine con indici ripetuti si annulla; restano solo le biiezioni $\\sigma \\in S_n$.",
+            "feedback": "Esatto — spiega subito sia la formula di Leibniz sia l’unicità!"
+          },
+          "o2": {
+            "text": "Perché $a_{i, j} = 0$ altrimenti.",
+            "feedback": "I coefficienti $a_{ij}$ sono arbitrari!"
+          },
+          "o3": {
+            "text": "Solo su campi di caratteristica $0$.",
+            "feedback": "La proprietà alternante funziona su ogni anello $R$, anche $\\mathbb{F}_2$!"
+          }
+        }
+      }
     },
     "la_rec_det_mult": {
-      "reactionExplanation": "Poiché $A \\mapsto \\det(AB)$ è multilineare alternante, segue $\\det(AB) = \\det(A)\\det(B)$; mediante matrici elementari i determinanti possono essere calcolati in modo efficiente con il metodo di eliminazione di Gauss."
+      "reactionExplanation": "Poiché $A \\mapsto \\det(AB)$ è multilineare alternante, segue $\\det(AB) = \\det(A)\\det(B)$; mediante matrici elementari i determinanti possono essere calcolati in modo efficiente con il metodo di eliminazione di Gauss.",
+      "socraticHint": "Per $A$ fissata, $B \\mapsto \\det(AB)$ è multilineare alternante — valutala in $E_n$ tramite l’unicità.",
+      "justificationCheck": {
+        "prompt": "Cosa fornisce subito l’unicità di $\\det$ per $g(B) := \\det(AB)$?",
+        "options": {
+          "o1": {
+            "text": "$g$ è multilineare alternante, quindi $g(B) = g(E_n)\\det(B) = \\det(A)\\det(B)$ senza distinzione di casi!",
+            "feedback": "Elegantissimo: vale su ogni anello commutativo $R$!"
+          },
+          "o2": {
+            "text": "Bisogna comunque supporre $A$ invertibile.",
+            "feedback": "La formula vale anche se $\\det(A) = 0$!"
+          },
+          "o3": {
+            "text": "Fornisce $\\det(A + B) = \\det(A) + \\det(B)$.",
+            "feedback": "No! $\\det$ è moltiplicativo, non additivo."
+          }
+        }
+      }
     },
     "la_rec_3_6": {
-      "reactionExplanation": "La formula del prodotto fornisce $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; pertanto $\\det(f)$ è ben definito per ogni endomorfismo, indipendentemente dalla scelta della base."
+      "reactionExplanation": "La formula del prodotto fornisce $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; pertanto $\\det(f)$ è ben definito per ogni endomorfismo, indipendentemente dalla scelta della base.",
+      "socraticHint": "Applica $\\det(XY) = \\det(X)\\det(Y)$ a $B A B^{-1}$ e usa la commutatività in $R$.",
+      "justificationCheck": {
+        "prompt": "Perché si usa la commutatività di $R$ in $\\det(BAB^{-1}) = \\det(A)$?",
+        "options": {
+          "o1": {
+            "text": "Affinché $\\det(B)\\det(A)\\det(B^{-1}) = \\det(B)\\det(B^{-1})\\det(A) = \\det(A)$.",
+            "feedback": "Esatto — sono scalari in $R$ che commutano."
+          },
+          "o2": {
+            "text": "Affinché le matrici $A$ e $B$ commutino.",
+            "feedback": "Le matrici non commutano — solo i loro determinanti!"
+          },
+          "o3": {
+            "text": "Perché $\\det(B) = \\det(B^{-1})$.",
+            "feedback": "Falso: $\\det(B^{-1}) = \\det(B)^{-1}$!"
+          }
+        }
+      }
     },
     "la_rec_laplace": {
-      "reactionExplanation": "La scomposizione multilineare di una riga, la moltiplicazione per le matrici di permutazione $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$ e il determinante a blocchi forniscono il teorema di sviluppo di Laplace."
+      "reactionExplanation": "La scomposizione multilineare di una riga, la moltiplicazione per le matrici di permutazione $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$ e il determinante a blocchi forniscono il teorema di sviluppo di Laplace.",
+      "socraticHint": "Raggruppa i termini di Leibniz secondo $\\sigma(c) = d$ e riconosci il determinante $(n-1)\\times(n-1)$.",
+      "justificationCheck": {
+        "prompt": "Da dove viene il segno $(-1)^{c+d}$ nello sviluppo lungo la riga $c$?",
+        "options": {
+          "o1": {
+            "text": "Portare riga $c$ in posizione $1$ richiede $c-1$ scambi e colonna $d$ ne richiede $d-1$: $(-1)^{c+d-2} = (-1)^{c+d}$.",
+            "feedback": "Perfetto — mai più tirare a indovinare il segno!"
+          },
+          "o2": {
+            "text": "È una convenzione arbitraria.",
+            "feedback": "No, segue esattamente dalla parità degli scambi!"
+          },
+          "o3": {
+            "text": "Più solo per $c = d$, meno altrimenti.",
+            "feedback": "Anche $(1, 3)$ ha $(-1)^{1+3} = +1$!"
+          }
+        }
+      }
     },
     "la_rec_adjugate": {
-      "reactionExplanation": "Per il teorema di sviluppo di Laplace, gli elementi di $AA^\\#$ e $A^\\# A$ sono uguali a $\\det(A)$ sulla diagonale e a $0$ altrove — risultato valido su ogni anello commutativo $R$ con unità."
+      "reactionExplanation": "Per il teorema di sviluppo di Laplace, gli elementi di $AA^\\#$ e $A^\\# A$ sono uguali a $\\det(A)$ sulla diagonale e a $0$ altrove — risultato valido su ogni anello commutativo $R$ con unità.",
+      "socraticHint": "Scrivi la voce $(i, k)$ di $A A^\\#$ come sviluppo di Laplace ($i=k$) o riga ripetuta ($i \\ne k$).",
+      "justificationCheck": {
+        "prompt": "Perché tutte le voci fuori diagonale ($i \\ne k$) di $A A^\\#$ sono nulle?",
+        "options": {
+          "o1": {
+            "text": "È lo sviluppo di $A$ con riga $k$ sostituita da riga $i$ — due righe identiche forzano $\\det = 0$.",
+            "feedback": "Dimostrazione classica — senza divisione su ogni anello $R$!"
+          },
+          "o2": {
+            "text": "Perché $A$ deve essere simmetrica.",
+            "feedback": "L’identità vale per *ogni* matrice quadrata $A$!"
+          },
+          "o3": {
+            "text": "Perché si suppone $\\det(A) \\ne 0$.",
+            "feedback": "No, anche le matrici singolari verificano $A A^\\# = 0$!"
+          }
+        }
+      }
     },
     "la_rec_3_9": {
-      "reactionExplanation": "Con $A^\\# A = AA^\\# = \\det(A)E_n$ su un anello commutativo $R$, la condizione $\\det(A) \\in R^\\times$ fornisce direttamente l'inversa $\\det(A)^{-1}A^\\#$, e viceversa da $BA=E_n$ oppure $AC=E_n$ segue subito $\\det(A) \\in R^\\times$."
+      "reactionExplanation": "Con $A^\\# A = AA^\\# = \\det(A)E_n$ su un anello commutativo $R$, la condizione $\\det(A) \\in R^\\times$ fornisce direttamente l'inversa $\\det(A)^{-1}A^\\#$, e viceversa da $BA=E_n$ oppure $AC=E_n$ segue subito $\\det(A) \\in R^\\times$.",
+      "socraticHint": "Collega $A A^\\# = \\det(A) E_n$ a $R^\\times$: per «$\\Leftarrow$», poni $B := \\det(A)^{-1} A^\\#$.",
+      "justificationCheck": {
+        "prompt": "Perché una semplice **inversa sinistra** $BA = E_n$ basta su un anello commutativo $R$?",
+        "options": {
+          "o1": {
+            "text": "$BA = E_n$ dà $\\det(B)\\det(A) = 1$, quindi $\\det(A) \\in R^\\times$, e $\\det(A)^{-1} A^\\#$ è l’inversa bilatera.",
+            "feedback": "Esatto! Su anelli non commutativi può fallire."
+          },
+          "o2": {
+            "text": "Perché ogni matrice su un anello è invertibile.",
+            "feedback": "La matrice nulla ha $\\det = 0 \\notin R^\\times$."
+          },
+          "o3": {
+            "text": "Perché $\\det(A) \\ne 0$ implica già $\\det(A) \\in R^\\times$.",
+            "feedback": "In $\\mathbb{Z}$, $2 \\ne 0$ ma $2 \\notin \\mathbb{Z}^\\times$!"
+          }
+        }
+      }
     },
     "la_rec_vandermonde": {
-      "reactionExplanation": "Le operazioni elementari sulle colonne mettono in evidenza le differenze polinomiali $(x_j - x_1)$ dalla matrice delle potenze e forniscono ricorsivamente $\\prod_{i<j}(x_j - x_i)$."
+      "reactionExplanation": "Le operazioni elementari sulle colonne mettono in evidenza le differenze polinomiali $(x_j - x_1)$ dalla matrice delle potenze e forniscono ricorsivamente $\\prod_{i<j}(x_j - x_i)$.",
+      "socraticHint": "Sottrai $x_1$ volte la colonna $j-1$ dalla colonna $j$ (per $j=n,\\dots,2$).",
+      "justificationCheck": {
+        "prompt": "Perché eseguire $C_j \\leftarrow C_j - x_1 C_{j-1}$ scendendo da $j = n$ a $2$?",
+        "options": {
+          "o1": {
+            "text": "Così $C_{j-1}$ resta invariata; la riga $1$ diventa $(1,0,\\dots,0)$ e $(x_i - x_1)$ si raccoglie.",
+            "feedback": "Perfetto — l’induzione dà subito il prodotto!"
+          },
+          "o2": {
+            "text": "Perché l’ordine crescente altera il determinante.",
+            "feedback": "Le trasvezioni preservano $\\det$ — l’ordine lascia semplicemente intatta $C_{j-1}$!"
+          },
+          "o3": {
+            "text": "Perché bisogna dividere per $(x_i - x_1)$.",
+            "feedback": "Si raccoglie senza dividere — vale anche se $x_i = x_1$!"
+          }
+        }
+      }
     },
     "la_rec_3_11": {
-      "reactionExplanation": "La scomposizione multilineare delle righe di $AB^t$ e il raggruppamento secondo gli insiemi $I$ di $m$ indici di colonna conducono direttamente alla somma di minori $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      "reactionExplanation": "La scomposizione multilineare delle righe di $AB^t$ e il raggruppamento secondo gli insiemi $I$ di $m$ indici di colonna conducono direttamente alla somma di minori $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+      "socraticHint": "Applica la multilinearità riga per riga a $AB^t$ e raggruppa in $m$-minori.",
+      "justificationCheck": {
+        "prompt": "Perché compaiono solo sottoinsiemi strettamente crescenti $I = \\{j_1 < \\dots < j_m\\}$ in Binet-Cauchy?",
+        "options": {
+          "o1": {
+            "text": "Tutte le permutazioni di un $I$ fissato formano $\\det(B_I)$, e le ripetizioni si annullano.",
+            "feedback": "Esatto — riducendo $n^m$ termini a $\\binom{n}{m}$ prodotti!"
+          },
+          "o2": {
+            "text": "Perché $A$ e $B$ sono diagonali.",
+            "feedback": "Sono matrici rettangolari arbitrarie!"
+          },
+          "o3": {
+            "text": "Solo per $m = n$ su $\\mathbb{R}$.",
+            "feedback": "Binet-Cauchy brilla proprio per $m \\le n$ su ogni anello commutativo $R$!"
+          }
+        }
+      }
     },
     "la_rec_3_12": {
-      "reactionExplanation": "Un'applicazione $R$-lineare suriettiva $R^n \\to R^m$ con matrice $A$ ammette un'inversa destra $B^t$ ($AB^t = E_m$); il teorema di Binet-Cauchy fornisce $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      "reactionExplanation": "Un'applicazione $R$-lineare suriettiva $R^n \\to R^m$ con matrice $A$ ammette un'inversa destra $B^t$ ($AB^t = E_m$); il teorema di Binet-Cauchy fornisce $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+      "socraticHint": "Poiché $f_A$ è suriettiva, scegli $B^t$ con $AB^t = E_m$, poi applica Binet-Cauchy!",
+      "justificationCheck": {
+        "prompt": "Quale equazione matriciale traduce la suriettività di $f_A : R^n \\to R^m$?",
+        "options": {
+          "o1": {
+            "text": "$A B^t = E_m$: prendi controimmagini di $e_1, \\dots, e_m$ come righe di $B$, così $1 = \\sum_I \\det(A_I)\\det(B_I)$.",
+            "feedback": "Brillante! Una sola riga dà la combinazione uguale a $1$."
+          },
+          "o2": {
+            "text": "$B^t A = E_n$.",
+            "feedback": "È un’inversa *sinistra* (iniettività)!"
+          },
+          "o3": {
+            "text": "$A = E_m$.",
+            "feedback": "$A$ è rettangolare ($m \\times n$), non l’identità."
+          }
+        }
+      }
     },
     "la_rec_3_13": {
-      "reactionExplanation": "Se esistesse un isomorfismo $R^n \\cong R^m$ con $n < m$, la Prop. 3.12 fornirebbe la rappresentazione di $1$ come somma vuota di minori di ordine $m$ — in contraddizione con $1 \\ne 0$ in $R$."
+      "reactionExplanation": "Se esistesse un isomorfismo $R^n \\cong R^m$ con $n < m$, la Prop. 3.12 fornirebbe la rappresentazione di $1$ come somma vuota di minori di ordine $m$ — in contraddizione con $1 \\ne 0$ in $R$.",
+      "socraticHint": "Se $R^n \\cong R^m$ con $m > n$, la somma dei $m$-minori è vuota — forzando $1 = 0$!",
+      "justificationCheck": {
+        "prompt": "Perché l’ipotesi $1 \\ne 0$ è indispensabile nel Cor. 3.13?",
+        "options": {
+          "o1": {
+            "text": "Per $m > n$, la Prop. 3.12 dà $1 = 0$, contraddizione solo se $1 \\ne 0$.",
+            "feedback": "Nell’anello nullo, tutti gli $R^n$ sono singoletti isomorfi!"
+          },
+          "o2": {
+            "text": "Per poter dividere per $m - n$.",
+            "feedback": "Nessuna divisione — solo $1 = 0$!"
+          },
+          "o3": {
+            "text": "Affinché $R$ sia automaticamente un campo.",
+            "feedback": "$\\mathbb{Z}$ e $\\mathbb{Z}/6\\mathbb{Z}$ soddisfano $1 \\ne 0$ senza essere campi!"
+          }
+        }
+      }
     },
     "la_rec_3_14": {
-      "reactionExplanation": "La continuità di $\\det$ separa $GL_n^+(\\mathbb{R})$ e $GL_n^-(\\mathbb{R})$, mentre la deformazione continua delle operazioni elementari sulle righe collega ogni matrice, per connessione per archi, a $E_n$ oppure a $\\operatorname{diag}(-1,1,\\dots,1)$."
+      "reactionExplanation": "La continuità di $\\det$ separa $GL_n^+(\\mathbb{R})$ e $GL_n^-(\\mathbb{R})$, mentre la deformazione continua delle operazioni elementari sulle righe collega ogni matrice, per connessione per archi, a $E_n$ oppure a $\\operatorname{diag}(-1,1,\\dots,1)$.",
+      "socraticHint": "Collega ogni matrice di $GL_n(\\mathbb{R})$ con cammini continui elementari a $E_n$ o $\\operatorname{diag}(-1, 1, \\dots, 1)$.",
+      "justificationCheck": {
+        "prompt": "Perché un cammino continuo in $GL_n(\\mathbb{R})$ non può mai passare da $\\det > 0$ a $\\det < 0$?",
+        "options": {
+          "o1": {
+            "text": "$t \\mapsto \\det(\\gamma(t))$ è continua; il teorema dei valori intermedi imporrebbe uno zero.",
+            "feedback": "Esatto — almeno $2$ componenti, e Gauss mostra esattamente $2$!"
+          },
+          "o2": {
+            "text": "Perché anche $GL_n(\\mathbb{C})$ ha due componenti.",
+            "feedback": "$GL_n(\\mathbb{C})$ è connesso per archi ($1$ componente)!"
+          },
+          "o3": {
+            "text": "Perché $\\det$ assume solo $\\pm 1$.",
+            "feedback": "In $GL_n(\\mathbb{R})$, $\\det$ assume tutti i valori in $\\mathbb{R} \\setminus \\{0\\}$!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

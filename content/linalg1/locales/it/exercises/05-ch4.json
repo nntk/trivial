@@ -4,7 +4,9 @@
       "title": "Polinomio caratteristico che si spezza vs. diagonalizzabilità",
       "prompt": "Se il polinomio caratteristico $P_A(T) = \\det(TE_n - A)$ di una matrice $A \\in \\mathrm{M}_n(K)$ si spezza completamente in fattori lineari su $K$, allora $A$ è diagonalizzabile su $K$.",
       "hints": [
-        "Verifica con il blocco di Jordan $A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ (Prop. 4.4 vs. Prop. 4.7)."
+        "Prova $\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$.",
+        "$P_A(T) = T^2$ si spezza.",
+        "Ma $\\dim(E_0) = 1 < 2$ — Falso!"
       ],
       "solution": "**Falso.** Per $A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ il polinomio $P_A(T) = T^2$ si spezza completamente su ogni campo $K$, ma $\\dim\\operatorname{Eig}(A, 0) = 1 < 2$ (molteplicità algebrica). Lo spezzamento di $P_A$ è equivalente alla **triangolarizzabilità** (Prop. 4.4); per la diagonalizzabilità occorre inoltre che $\\mu_A$ sia privo di fattori quadratici, ossia che la molteplicità geometrica sia uguale a quella algebrica (Prop. 4.7)."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Usa la Prop. 4.5 (caratterizzazioni della nilpotenza): $A^m = 0 \\iff P_A(T) = T^n \\iff A^n = 0$."
+        "Applica $A^m = 0$ a $Av = \\lambda v$.",
+        "$\\lambda^m = 0$ in $K$.",
+        "Unico autovalore possibile: $0$!"
       ],
       "solution": "Per la **Prop. 4.5**, $A$ è nilpotente se e solo se $A$ è simile a una matrice triangolare superiore stretta — in tal caso si ha $P_A(T) = T^n$ e (per Cayley-Hamilton, Teor. 4.6) $A^n = 0$. Una matrice nilpotente è diagonalizzabile solo se $A = 0$."
     },
@@ -34,7 +38,9 @@
       "title": "Analisi simultanea degli autovalori di una matrice $2\\times 2$",
       "prompt": "Si consideri $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix} \\in \\mathrm{M}_2(\\mathbb{R})$. Determinare $P_A(T) = \\det(TE_2 - A)$, tutti gli autovalori, gli autospazi e una matrice invertibile $S \\in GL_2(\\mathbb{R})$ tale che $S^{-1} A S$ sia diagonale.",
       "hints": [
-        "Calcola $P_A(T) = (T - 2)^2 - 1 = (T - 3)(T - 1)$ e determina $\\ker(\\lambda E_2 - A)$ per $\\lambda = 3$ e $\\lambda = 1$."
+        "$P_A(T) = (T-3)(T-1)$.",
+        "Autovalori $3$ e $1$.",
+        "Autovettori $(1, 1)$ e $(1, -1)$!"
       ],
       "solution": "1. $P_A(T) = \\det\\begin{pmatrix} T - 2 & -1 \\\\ -1 & T - 2 \\end{pmatrix} = (T - 2)^2 - 1 = (T - 3)(T - 1)$.\n2. Autovalori: $\\lambda_1 = 3$ con $\\operatorname{Eig}(A, 3) = \\operatorname{span}\\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$ e $\\lambda_2 = 1$ con $\\operatorname{Eig}(A, 1) = \\operatorname{span}\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$.\n3. Con $S = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix} \\in GL_2(\\mathbb{R})$ si ha $S^{-1} A S = \\begin{pmatrix} 3 & 0 \\\\ 0 & 1 \\end{pmatrix}$. $\\square$",
       "rubric": {
@@ -55,7 +61,9 @@
       "title": "Traccia e determinante su $\\mathbb{C}$ tramite triangolarizzazione",
       "prompt": "Dimostra mediante il Cor. 4.10 che per ogni matrice $A \\in \\mathrm{M}_n(\\mathbb{C})$ con autovalori $\\lambda_1, \\dots, \\lambda_n \\in \\mathbb{C}$ (contati con le rispettive molteplicità algebriche) vale: $$\\operatorname{tr}(A) = \\sum_{i=1}^n \\lambda_i \\qquad \\text{e} \\qquad \\det(A) = \\prod_{i=1}^n \\lambda_i.$$",
       "hints": [
-        "Il Cor. 4.10 fornisce $S \\in GL_n(\\mathbb{C})$ tale che $B = S A S^{-1}$ sia una matrice triangolare superiore. Confronta la traccia e il determinante di $A$ e di $B$."
+        "Cor. 4.10 dà $B = SAS^{-1}$ triangolare superiore.",
+        "Diagonale = autovalori.",
+        "Invarianza per similitudine!"
       ],
       "solution": "Per il **Cor. 4.10** esiste $S \\in GL_n(\\mathbb{C})$ tale che $B := S A S^{-1}$ sia una matrice triangolare superiore. I suoi elementi diagonali sono, poiché $P_A(T) = P_B(T) = \\prod_{i=1}^n (T - b_{ii})$, esattamente gli autovalori $\\lambda_1, \\dots, \\lambda_n$ con le loro molteplicità algebriche. Poiché la traccia ($\\operatorname{tr}(XY) = \\operatorname{tr}(YX)$) e il determinante (Cor. 3.6) sono invarianti per similitudine, segue $$\\operatorname{tr}(A) = \\operatorname{tr}(B) = \\sum_{i=1}^n \\lambda_i \\quad\\text{e}\\quad \\det(A) = \\det(B) = \\prod_{i=1}^n \\lambda_i.\\;\\square$$",
       "rubric": {
@@ -73,7 +81,9 @@
       "title": "Autovalore $0$ e determinante",
       "prompt": "Per ogni matrice $A \\in \\mathrm{M}_n(K)$, $0$ è un autovalore di $A$ se e solo se $\\det(A) = 0$.",
       "hints": [
-        "Valuta il polinomio caratteristico $P_A(T) = \\det(TE_n - A)$ in $T = 0$ (Prop. 4.2)."
+        "Valuta $P_A(0) = (-1)^n \\det(A)$.",
+        "Si annulla sse $\\det(A) = 0$.",
+        "Vero!"
       ],
       "solution": "**Vero.** Per la **Prop. 4.2**, $0$ è un autovalore di $A$ se e solo se $P_A(0) = 0$. Poiché $P_A(0) = \\det(0 \\cdot E_n - A) = \\det(-A) = (-1)^n \\det(A)$, ciò è equivalente a $\\det(A) = 0$ (ovvero $\\ker(A) \\ne \\{0\\}$)."
     },
@@ -95,7 +105,9 @@
         }
       },
       "hints": [
-        "Applica $A^2 = A$ a un autovettore $v \\ne 0$ con $Av = \\lambda v$."
+        "$Av = \\lambda v, v \\ne 0$.",
+        "$\\lambda^2 v = \\lambda v$.",
+        "Quindi $\\lambda \\in \\{0, 1\\}$!"
       ],
       "solution": "Se $v \\ne 0$ è un autovettore relativo all'autovalore $\\lambda \\in K$, segue $\\lambda v = Av = A^2 v = A(\\lambda v) = \\lambda^2 v$, quindi $(\\lambda^2 - \\lambda)v = \\lambda(\\lambda - 1)v = 0$. Poiché $v \\ne 0$, deve valere $\\lambda(\\lambda - 1) = 0$, da cui $\\lambda \\in \\{0, 1\\}$."
     },
@@ -103,7 +115,9 @@
       "title": "Invarianza per similitudine di $P_A$",
       "prompt": "Se $A, B \\in \\mathrm{M}_n(K)$ sono simili (cioè $B = S A S^{-1}$ per una qualche $S \\in \\mathrm{GL}_n(K)$), allora hanno lo stesso polinomio caratteristico: $P_B(T) = P_A(T)$.",
       "hints": [
-        "Scrivi $TE_n - S A S^{-1} = S (TE_n - A) S^{-1}$ e utilizza la moltiplicatività del determinante."
+        "Fattorizza $S(TE_n - A)S^{-1}$.",
+        "Moltiplicatività di $\\det$.",
+        "Vero!"
       ],
       "solution": "**Vero.** Si ha $$P_B(T) = \\det(TE_n - S A S^{-1}) = \\det\\bigl(S(TE_n - A)S^{-1}\\bigr) = \\det(S)\\det(TE_n - A)\\det(S)^{-1} = P_A(T).$$ In particolare, determinante, traccia e autovalori di matrici simili coincidono."
     },
@@ -111,7 +125,9 @@
       "title": "Indipendenza lineare di autovettori relativi ad autovalori distinti",
       "prompt": "Sia $V$ uno spazio vettoriale su $K$ e sia $f \\in \\operatorname{End}_K(V)$. Dimostra direttamente: se $v, w \\in V \\setminus \\{0\\}$ sono autovettori di $f$ relativi a due autovalori distinti $\\lambda \\ne \\mu$ in $K$, allora $v$ e $w$ sono linearmente indipendenti.",
       "hints": [
-        "Parti da $a v + b w = 0$, applica $f$ e sottrai $\\mu$ volte l'equazione originale."
+        "Parti da $av + bw = 0$.",
+        "Applica $f$ e sottrai $\\mu(av + bw) = 0$.",
+        "Poiché $\\lambda \\ne \\mu$, $a = b = 0$!"
       ],
       "solution": "Siano $a, b \\in K$ tali che $a v + b w = 0$. Applicando $f$ si ottiene $$0 = f(a v + b w) = a f(v) + b f(w) = a \\lambda v + b \\mu w.$$ Sottraendo $\\mu(a v + b w) = 0$, otteniamo $a(\\lambda - \\mu) v = 0$. Poiché $v \\ne 0$ e $\\lambda \\ne \\mu$, segue $a = 0$. Sostituendo in $a v + b w = 0$ si ottiene $b w = 0$, e quindi, poiché $w \\ne 0$, anche $b = 0$. Pertanto $v$ e $w$ sono linearmente indipendenti (caso particolare della **Prop. 4.1**). $\\square$",
       "rubric": {
@@ -129,8 +145,9 @@
       "title": "Autovalori di potenze e polinomi di un endomorfismo",
       "prompt": "Sia $V$ uno spazio vettoriale su $K$, sia $f \\in \\operatorname{End}_K(V)$ e sia $v \\in V$ con $f(v) = \\lambda v$ per un $\\lambda \\in K$. Dimostra in due passi:\n1. Per ogni $k \\in \\mathbb{N}$ vale $f^k(v) = \\lambda^k v$.\n2. Per ogni polinomio $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$ vale $P(f)(v) = P(\\lambda) v$.",
       "hints": [
-        "Dimostra prima $f^k(v) = \\lambda^k v$ per induzione su $k \\in \\mathbb{N}$ (con $f^0 = \\operatorname{id}_V$ e $f^{k+1} = f \\circ f^k$).",
-        "Per il passo 2 utilizza la definizione dell'omomorfismo di valutazione $P(f) = \\sum_{k=0}^d a_k f^k$ e la linearità della valutazione in $v$."
+        "Induzione su $k$ per $f^k(v) = \\lambda^k v$.",
+        "Poi somma linearmente.",
+        "Si ottiene $p(f)(v) = p(\\lambda)v$!"
       ],
       "solution": "1. **Induzione su $k \\in \\mathbb{N}$:** Per $k = 0$ si ha $f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$. Se vale $f^k(v) = \\lambda^k v$ per un $k \\ge 0$, allora per la $K$-linearità di $f$ segue: $$f^{k+1}(v) = f(f^k(v)) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^k (\\lambda v) = \\lambda^{k+1} v.$$\n2. **Polinomi in $f$:** Scriviamo $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$. Allora $P(f) = \\sum_{k=0}^d a_k f^k \\in \\operatorname{End}_K(V)$ e, grazie al passo 1, segue $$P(f)(v) = \\sum_{k=0}^d a_k f^k(v) = \\sum_{k=0}^d a_k (\\lambda^k v) = \\left(\\sum_{k=0}^d a_k \\lambda^k\\right) v = P(\\lambda) v.$$ In particolare, per ogni autovettore $v \\ne 0$ di $f$ relativo all'autovalore $\\lambda$, lo stesso vettore $v$ è un autovettore di $P(f)$ relativo all'autovalore $P(\\lambda)$. $\\square$",
       "rubric": {
@@ -148,8 +165,9 @@
       "title": "Gli endomorfismi che commutano preservano gli autospazi",
       "prompt": "Sia $V$ uno spazio vettoriale su $K$ e siano $f, g \\in \\operatorname{End}_K(V)$ due endomorfismi che commutano, ossia $f \\circ g = g \\circ f$.\n1. Dimostra: per ogni scalare $\\lambda \\in K$ e ogni vettore $v \\in \\operatorname{Eig}(f, \\lambda)$ (cioè $f(v) = \\lambda v$) vale $f(g(v)) = \\lambda g(v)$, ossia $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. Spiega brevemente perché questa invarianza è un passo chiave per l'esistenza di autovettori comuni (cfr. Lemma 4.8).",
       "hints": [
-        "Parti da $f(g(v)) = (f \\circ g)(v)$ e sostituisci $f \\circ g$ con $g \\circ f$.",
-        "Applica poi l'equazione agli autovettori $f(v) = \\lambda v$ e la $K$-linearità di $g$; per la parte 2 considera la restrizione $g|_{\\operatorname{Eig}(f, \\lambda)}$."
+        "Sia $v \\in E_\\lambda(f)$.",
+        "Calcola $f(g(v)) = g(f(v))$.",
+        "Dà $\\lambda g(v)$, quindi $g(v) \\in E_\\lambda(f)$!"
       ],
       "solution": "1. **Invarianza dell'autospazio:** Sia $v \\in \\operatorname{Eig}(f, \\lambda)$, cioè $f(v) = \\lambda v$. Usando $f \\circ g = g \\circ f$ e la $K$-linearità di $g$ otteniamo $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Pertanto $g(v)$ appartiene ancora a $\\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, ossia $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Conseguenza per gli autovettori comuni:** Poiché $\\operatorname{Eig}(f, \\lambda)$ è un sottospazio $g$-invariante, $g$ induce un endomorfismo $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Se questa restrizione possiede un autovettore $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$, allora $w$ è automaticamente un autovettore comune di $f$ e $g$ (come utilizzato nella dimostrazione per induzione del **Lemma 4.8**). $\\square$",
       "rubric": {
@@ -169,7 +187,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli la definizione di autovalore e autovettore.",
-          "canonicalProofLine": "Esplicita la definizione di autovalore: esiste $v \\ne 0$ tale che $Av = \\lambda v$."
+          "canonicalProofLine": "Esplicita la definizione di autovalore: esiste $v \\ne 0$ tale che $Av = \\lambda v$.",
+          "given": [
+            "$A^2 = A$, $Av = \\lambda v$, $v \\ne 0$."
+          ],
+          "goal": "Scegliere autovalore."
         },
         "s2": {
           "prompt": "Applica $A$ una seconda volta a $Av = \\lambda v$ e confronta con $A^2 = A$.",
@@ -185,7 +207,11 @@
               "label": "$2\\lambda$"
             }
           },
-          "canonicalProofLine": "$\\lambda v = Av = A^2 v = \\lambda^2 v$, quindi $(\\lambda^2 - \\lambda)v = 0$."
+          "canonicalProofLine": "$\\lambda v = Av = A^2 v = \\lambda^2 v$, quindi $(\\lambda^2 - \\lambda)v = 0$.",
+          "given": [
+            "$Av = \\lambda v, A^2 = A$."
+          ],
+          "goal": "Ricavare $(\\lambda^2 - \\lambda)v = 0$."
         },
         "s3": {
           "prompt": "Perché da $(\\lambda^2 - \\lambda)v = 0$ possiamo concludere che $\\lambda \\in \\{0, 1\\}$?",
@@ -198,11 +224,17 @@
               "feedback": "Una proiezione con autovalore $0$ *non* è affatto invertibile!"
             }
           },
-          "canonicalProofLine": "Poiché $v \\ne 0$, segue $\\lambda(\\lambda - 1) = 0$ nel campo $K$, quindi $\\lambda \\in \\{0, 1\\}$."
+          "canonicalProofLine": "Poiché $v \\ne 0$, segue $\\lambda(\\lambda - 1) = 0$ nel campo $K$, quindi $\\lambda \\in \\{0, 1\\}$.",
+          "given": [
+            "$(\\lambda^2 - \\lambda)v = 0, v \\ne 0$."
+          ],
+          "goal": "Concludere $\\lambda \\in \\{0, 1\\}$."
         }
       },
       "hints": [
-        "Scegli un autovettore $v \\ne 0$ con $Av = \\lambda v$ e confronta $A^2 v$ con $Av$."
+        "Definizione autovalore/autovettore.",
+        "$\\lambda^2 v = \\lambda v$.",
+        "Poiché **$v \\ne 0$**, $\\lambda \\in \\{0, 1\\}$!"
       ],
       "solution": "Per $v \\ne 0$ con $Av = \\lambda v$ vale $\\lambda^2 v = A^2 v = Av = \\lambda v$, quindi $(\\lambda^2 - \\lambda)v = 0 \\implies \\lambda \\in \\{0, 1\\}$."
     },
@@ -212,7 +244,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli la definizione dell'autospazio $E_\\lambda(f)$.",
-          "canonicalProofLine": "Esplicita la definizione $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$."
+          "canonicalProofLine": "Esplicita la definizione $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$.",
+          "given": [
+            "$fg = gf$, $v \\in E_\\lambda(f)$."
+          ],
+          "goal": "Scegliere autospazio."
         },
         "s2": {
           "prompt": "Traduci la tesi $g(v) \\in E_\\lambda(f)$ in un'equazione.",
@@ -228,7 +264,11 @@
               "label": "$g(v)$"
             }
           },
-          "canonicalProofLine": "Per $v \\in E_\\lambda(f)$ vale $f(v) = \\lambda v$; bisogna mostrare che $f(g(v)) = \\lambda g(v)$."
+          "canonicalProofLine": "Per $v \\in E_\\lambda(f)$ vale $f(v) = \\lambda v$; bisogna mostrare che $f(g(v)) = \\lambda g(v)$.",
+          "given": [
+            "Scopo: $g(v) \\in E_\\lambda(f)$."
+          ],
+          "goal": "Scrivere $f(g(v)) = \\lambda g(v)$."
         },
         "s3": {
           "prompt": "Esegui ora autonomamente il calcolo da $f(g(v))$ fino a $\\lambda g(v)$ utilizzando $fg = gf$ e la linearità di $g$.",
@@ -236,11 +276,17 @@
             "Scambi l'ordine ottenendo $f(g(v)) = g(f(v))$ poiché $f \\circ g = g \\circ f$.",
             "Sostituisci $f(v) = \\lambda v$ e porti fuori $\\lambda$ per linearità di $g$: $g(\\lambda v) = \\lambda g(v)$."
           ],
-          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in E_\\lambda(f)$, cioè $g(E_\\lambda(f)) \\subset E_\\lambda(f)$."
+          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in E_\\lambda(f)$, cioè $g(E_\\lambda(f)) \\subset E_\\lambda(f)$.",
+          "given": [
+            "$fg = gf, f(v) = \\lambda v$."
+          ],
+          "goal": "Completare la catena."
         }
       },
       "hints": [
-        "Calcola $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$."
+        "Autospazio.",
+        "Scopo: $f(g(v)) = \\lambda g(v)$.",
+        "Usa $fg = gf$!"
       ],
       "solution": "Per $v \\in E_\\lambda(f)$ vale $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in E_\\lambda(f)$."
     },
@@ -250,7 +296,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli le due definizioni che combiniamo (autovettore e indipendenza lineare).",
-          "canonicalProofLine": "Partiamo da una combinazione lineare $c_1 v_1 + c_2 v_2 = 0$ e vi applichiamo $f$."
+          "canonicalProofLine": "Partiamo da una combinazione lineare $c_1 v_1 + c_2 v_2 = 0$ e vi applichiamo $f$.",
+          "given": [
+            "$f(v_i)=\\lambda_i v_i$, $\\lambda_1 \\ne \\lambda_2$."
+          ],
+          "goal": "Scegliere autovettore e indipendenza."
         },
         "s2": {
           "prompt": "Applica $f$ a $c_1 v_1 + c_2 v_2 = 0$ e sottrai $\\lambda_1$ volte l'equazione di partenza.",
@@ -269,7 +319,11 @@
               "label": "$1$"
             }
           },
-          "canonicalProofLine": "La sottrazione dà $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$; poiché $\\lambda_2 \\ne \\lambda_1$ e $v_2 \\ne 0$, segue $c_2 = 0$."
+          "canonicalProofLine": "La sottrazione dà $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$; poiché $\\lambda_2 \\ne \\lambda_1$ e $v_2 \\ne 0$, segue $c_2 = 0$.",
+          "given": [
+            "$c_1 v_1 + c_2 v_2 = 0$."
+          ],
+          "goal": "Ricavare $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$."
         },
         "s3": {
           "prompt": "Come ne segue infine che $c_1 = 0$?",
@@ -284,11 +338,17 @@
               "text": "Perché $f$ deve essere invertibile."
             }
           },
-          "canonicalProofLine": "Sostituendo $c_2 = 0$ si ottiene $c_1 v_1 = 0$, quindi $c_1 = 0$ poiché $v_1 \\ne 0$. Pertanto $v_1, v_2$ sono linearmente indipendenti."
+          "canonicalProofLine": "Sostituendo $c_2 = 0$ si ottiene $c_1 v_1 = 0$, quindi $c_1 = 0$ poiché $v_1 \\ne 0$. Pertanto $v_1, v_2$ sono linearmente indipendenti.",
+          "given": [
+            "$c_2 = 0, c_1 v_1 = 0$."
+          ],
+          "goal": "Concludere $c_1 = 0$."
         }
       },
       "hints": [
-        "Confronta $f(c_1 v_1 + c_2 v_2) = 0$ con $\\lambda_1 (c_1 v_1 + c_2 v_2) = 0$."
+        "Autovettore + indipendenza.",
+        "Applica $f$ e sottrai $\\lambda_1$.",
+        "$c_2 = c_1 = 0$!"
       ],
       "solution": "Da $c_1 v_1 + c_2 v_2 = 0$, applicando $f$ segue l'equazione $c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2 = 0$. Sottraendo $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$, si ottiene $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$, quindi $c_2 = 0$ (poiché $\\lambda_1 \\ne \\lambda_2$ e $v_2 \\ne 0$) e poi $c_1 v_1 = 0 \\implies c_1 = 0$."
     },
@@ -310,7 +370,9 @@
         }
       },
       "hints": [
-        "Fattorizza il polinomio annullatore $T^2 - 1$ su $\\mathbb{R}$ — ha radici multiple?"
+        "$T^2 - 1 = (T-1)(T+1)$ annulla $A$.",
+        "Radici distinte su $\\mathbb{R}$!",
+        "$A$ è quindi diagonalizzabile!"
       ],
       "solution": "Il polinomio $T^2 - 1 = (T - 1)(T + 1)$ annulla $A$ e si scompone su $\\mathbb{R}$ in fattori lineari a due a due distinti (poiché $1 \\ne -1$ in $\\mathbb{R}$). Pertanto anche $\\mu_A(T)$ si scompone in fattori lineari semplici, e $A$ è diagonalizzabile su $\\mathbb{R}$!"
     }

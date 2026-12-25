@@ -7,6 +7,11 @@
         "title": "Somme di Riemann $\\overline{S}(T), \\underline{S}(T)$",
         "shortDesc": "Somme superiori e inferiori su partizioni $T$ di $[a; b]$ (Def. 8.2).",
         "intuition": "Si racchiude l'area tra rettangoli dall'interno ($\\underline{S}(T)$) e dall'esterno ($\\overline{S}(T)$). Se lo scarto $\\overline{S}(T)-\\underline{S}(T)$ diventa arbitrariamente piccolo, l'area è determinata in modo univoco."
+      },
+      "operational": {
+        "proofOpener": "Fissa una partizione $T$, poni $M_k = \\sup_{I_k} f$, $m_k = \\inf_{I_k} f$ e verifica $\\sup \\underline{S} = \\inf \\overline{S}$.",
+        "boundaryExample": "Ogni costante $c$ verifica $\\underline{S}(T)=\\overline{S}(T)=c(b-a)$.",
+        "boundaryNonExample": "La funzione di Dirichlet $\\mathbf{1}_{\\mathbb{Q}}$ dà $\\underline{S}=0 \\ne 1 = \\overline{S}$!"
       }
     },
     "ana_def_8_14": {
@@ -14,6 +19,11 @@
         "title": "Integrali impropri",
         "shortDesc": "Integrazione su intervalli aperti o illimitati tramite limiti di integrali propri (Def. 8.14).",
         "intuition": "Quando il dominio di integrazione si estende all'infinito oppure $f$ esplode al bordo, si tronca inizialmente il problema in $y < b$ oppure $R < \\infty$ e solo in un secondo momento si fa tendere il punto di taglio al bordo."
+      },
+      "operational": {
+        "proofOpener": "Scrivi sempre prima il **limite**: $\\lim_{R\\to\\infty} \\int_a^R f$ o $\\lim_{\\varepsilon\\to 0^+} \\int_\\varepsilon^1 f$.",
+        "boundaryExample": "$\\int_1^\\infty x^{-p}$ converge sse $p > 1$; $\\int_0^1 x^{-p}$ sse $p < 1$!",
+        "boundaryNonExample": "I due limiti di $\\int_{-\\infty}^\\infty x\\,dx$ devono esistere indipendentemente!"
       }
     },
     "ana_thm_8_1": {
@@ -21,6 +31,14 @@
         "title": "Monotonia rispetto al raffinamento di $\\overline{S}(T), \\underline{S}(T)$",
         "shortDesc": "Raffinare una partizione aumenta le somme inferiori, diminuisce quelle superiori e garantisce $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemma 8.1).",
         "intuition": "Ogni punto di suddivisione aggiuntivo permette ai rettangoli di aderire più strettamente al grafico. Tramite il raffinamento comune $T_1 \\cup T_2$, ogni somma inferiore resta quindi al di sotto di ogni somma superiore."
+      },
+      "operational": {
+        "whenToApply": "Usa il raffinamento comune $T_1 \\cup T_2$ per mostrare $\\underline{S}(T_1) \\le \\overline{S}(T_2)$.",
+        "hypothesisChecklist": [
+          "$f$ è **limitata** su $[a; b]$!",
+          "$T' \\supseteq T$."
+        ],
+        "typicalTrap": "Raffinare fa *salire* $\\underline{S}$ e *scendere* $\\overline{S}$!"
       }
     },
     "ana_thm_8_3": {
@@ -28,6 +46,14 @@
         "title": "Criterio di integrabilità di Riemann",
         "shortDesc": "Una funzione limitata è integrabile se e solo se $\\overline{S}(T) - \\underline{S}(T)$ diventa arbitrariamente piccolo (Prop. 8.3).",
         "intuition": "Invece di calcolare separatamente l'integrale superiore e quello inferiore, basta trovare per ogni $\\varepsilon > 0$ un'unica partizione $T$ le cui strisce rettangolari di errore abbiano area complessiva minore di $\\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Criterio principale: «Per ogni $\\varepsilon > 0$, trova una partizione $T$ con $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$.»",
+        "hypothesisChecklist": [
+          "$f$ deve essere **limitata** su $[a; b]$.",
+          "Una sola $T$ per $\\varepsilon$ basta!"
+        ],
+        "typicalTrap": "Maggiora con cura l’oscillazione $M_k - m_k$!"
       }
     },
     "ana_thm_8_4": {
@@ -35,6 +61,14 @@
         "title": "Convergenza di somme di Riemann arbitrarie",
         "shortDesc": "Per una funzione $f$ integrabile, tutte le somme di Riemann convergono all'integrale non appena la finezza $\\|T_n\\| \\to 0$ (Prop. 8.4).",
         "intuition": "Qualunque punto $\\xi_j$ si scelga in ciascun sottointervallo, ogni somma di Riemann è compresa tra $\\underline{S}(T_n)$ e $\\overline{S}(T_n)$: quando la griglia diventa abbastanza fine, la forbice si chiude attorno all'integrale."
+      },
+      "operational": {
+        "whenToApply": "Per valutare somme di Riemann $\\frac{1}{n}\\sum f(k/n) \\to \\int_0^1 f(x)\\,dx$!",
+        "hypothesisChecklist": [
+          "$f$ integrabile su $[a; b]$.",
+          "Ampiezza $\\|T_n\\| \\to 0$!"
+        ],
+        "typicalTrap": "Attenzione alla larghezza $(b-a)/n$!"
       }
     },
     "ana_thm_riem_cont": {
@@ -42,6 +76,13 @@
         "title": "Integrabilità delle funzioni continue",
         "shortDesc": "Ogni funzione continua su $[a; b]$ è integrabile secondo Riemann (Prop. 8.5).",
         "intuition": "Grazie alla continuità uniforme, l'oscillazione $\\sigma(f, I_j)$ su ogni sottointervallo di una partizione sufficientemente fine può essere resa minore di $\\varepsilon/(b-a)$: la somma di tutti gli errori rettangolari rimane così inferiore a $\\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Per concludere subito che ogni funzione continua su $[a; b]$ è integrabile.",
+        "hypothesisChecklist": [
+          "$f$ continua sul compatto $[a; b]$."
+        ],
+        "typicalTrap": "Su $(0; 1]$ aperto, $1/x$ è continua ma non limitata!"
       }
     },
     "ana_thm_8_6": {
@@ -49,6 +90,13 @@
         "title": "Additività dell'integrale rispetto al dominio",
         "shortDesc": "L'integrabilità su $[a; c]$ è equivalente all'integrabilità su $[a; b]$ e $[b; c]$ con integrale additivo (Prop. 8.6).",
         "intuition": "Includendo il punto di taglio $b$ in ogni partizione, ciascuna somma rettangolare si spezza esattamente in una parte sinistra e una destra: le aree possono essere suddivise e ricomposte senza soluzione di continuità."
+      },
+      "operational": {
+        "whenToApply": "Per spezzare un integrale in $[a; b]$ e $[b; c]$.",
+        "hypothesisChecklist": [
+          "Integrabilità su $[a; c]$ sse su $[a; b]$ e $[b; c]$."
+        ],
+        "typicalTrap": "Con $\\int_b^a = -\\int_a^b$, vale per qualsiasi ordine di $a, b, c$!"
       }
     },
     "ana_thm_8_7": {
@@ -56,6 +104,14 @@
         "title": "Integrabilità con un numero finito di salti",
         "shortDesc": "Ogni funzione limitata con un numero finito di punti di discontinuità su $[a; b]$ è integrabile secondo Riemann (Prop. 8.7).",
         "intuition": "Si racchiude ogni singolo punto di discontinuità in un intervallo minuscolo: poiché $f$ rimane limitata, queste strisce sottili contribuiscono insieme in misura arbitrariamente piccola all'errore, mentre negli intervalli intermedi $f$ è continua."
+      },
+      "operational": {
+        "whenToApply": "Per giustificare l’integrabilità di funzioni continue a tratti.",
+        "hypothesisChecklist": [
+          "$f$ **limitata** su $[a; b]$.",
+          "Solo un numero **finito** di discontinuità!"
+        ],
+        "typicalTrap": "Non dimenticare **limitata**! $1/x$ ($f(0)=0$) **non** è integrabile su $[0; 1]$!"
       }
     },
     "ana_thm_8_8": {
@@ -63,6 +119,13 @@
         "title": "Linearità, monotonia e disuguaglianza triangolare",
         "shortDesc": "L'integrale di Riemann è lineare, monotono e soddisfa la disuguaglianza triangolare integrale (Prop. 8.8).",
         "intuition": "Poiché gli integrali sono limiti di somme finite pesate, linearità, monotonia e disuguaglianza triangolare si ereditano direttamente dalle somme ordinarie all'integrale."
+      },
+      "operational": {
+        "whenToApply": "Per ogni stima: linearità, monotonia e $|\\int f| \\le \\int |f|$.",
+        "hypothesisChecklist": [
+          "Per la monotonia: verificare **$a \\le b$**!"
+        ],
+        "typicalTrap": "Se $b < a$, la disuguaglianza si inverte!"
       }
     },
     "ana_thm_8_9": {
@@ -70,6 +133,14 @@
         "title": "Stime integrali e teorema della media integrale",
         "shortDesc": "Integrale di costanti, stime tramite $m, M$ e rappresentazione del valor medio $\\int_a^b f = f(\\xi)(b-a)$ (Teorema 8.9).",
         "intuition": "L'area sotto $f$ è compresa tra il rettangolo inscritto più piccolo e quello circoscritto più grande; se $f$ è continua, esiste almeno un'altezza media $f(\\xi)$ che produce un rettangolo con esattamente la stessa area."
+      },
+      "operational": {
+        "whenToApply": "Per limitare $\\int_a^b f$ o trovare $\\xi$ con $f(\\xi)(b-a) = \\int_a^b f$.",
+        "hypothesisChecklist": [
+          "Per la stima: integrabilità + $a \\le b$.",
+          "Il punto $\\xi$ richiede **$f$ continua su $[a; b]$**!"
+        ],
+        "typicalTrap": "Senza continuità, $\\xi$ può non esistere!"
       }
     },
     "ana_thm_ftc": {
@@ -77,6 +148,14 @@
         "title": "Teorema fondamentale del calcolo integrale",
         "shortDesc": "La derivata della funzione integrale fornisce $f$; calcolo tramite una primitiva $G$ (Teorema 8.10).",
         "intuition": "Il culmine di Analisi 1: una striscia sottile di area $\\int_{x_0}^{x_0+h} f(t)\\,dt$ ha, per il teorema della media integrale (Teorema 8.9c), altezza $f(\\xi) \\to f(x_0)$, rendendo derivazione e integrazione operazioni esattamente inverse."
+      },
+      "operational": {
+        "whenToApply": "Per calcolare tramite primitiva $G(b)-G(a)$ o derivare $\\int_a^{g(x)} f(t)\\,dt$.",
+        "hypothesisChecklist": [
+          "$f$ **continua** su $[a; b]$.",
+          "$g'$ **integrabile**!"
+        ],
+        "typicalTrap": "Con estremo variabile $g(x)$, non dimenticare $g'(x)$!"
       }
     },
     "ana_thm_8_11": {
@@ -84,6 +163,14 @@
         "title": "Formula di sostituzione",
         "shortDesc": "Cambio di variabile $t = g(x)$ nell'integrale definito per $g \\in C^1([a; b])$ e $f$ continua (Teorema 8.11).",
         "intuition": "La formula di sostituzione è la controparte integrale della regola della catena: il fattore $g'(x)$ misura esattamente lo stiramento locale dell'asse $x$ sotto $g$ e traduce $dx$ in $dt$."
+      },
+      "operational": {
+        "whenToApply": "Per $f(g(x))g'(x)$ — cambia variabile ED estremi!",
+        "hypothesisChecklist": [
+          "$g \\in C^1([a; b])$.",
+          "$f$ continua su $g([a; b])$."
+        ],
+        "typicalTrap": "Dimenticare di trasformare gli estremi in $g(a)$ e $g(b)$!"
       }
     },
     "ana_thm_8_12": {
@@ -91,6 +178,13 @@
         "title": "Integrazione per parti",
         "shortDesc": "Trasferimento della derivata da $v'$ a $u'$ con termine al bordo $[uv]_a^b$ per $u, v \\in C^1([a; b])$ (Prop. 8.12).",
         "intuition": "L'integrazione per parti inverte la regola del prodotto: spostando la derivata da un fattore all'altro, un integrale difficile può spesso essere trasformato in uno più semplice."
+      },
+      "operational": {
+        "whenToApply": "Per $xe^x$, $x\\sin x$, o $\\log x = 1 \\cdot \\log x$.",
+        "hypothesisChecklist": [
+          "$u, v \\in C^1([a; b])$."
+        ],
+        "typicalTrap": "Dimenticare il segno meno o il termine al bordo $[uv]_a^b$!"
       }
     },
     "ana_thm_lim_int": {
@@ -98,6 +192,14 @@
         "title": "Scambio tra limite e integrale",
         "shortDesc": "La convergenza uniforme permette di portare il limite sotto il segno di integrale (Teorema 8.13).",
         "intuition": "L'errore integrale è limitato da $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$: proprio perché la norma uniforme tende a $0$, nessun picco stretto e alto può nascondere area."
+      },
+      "operational": {
+        "whenToApply": "Per scambiare limite e integrale su $[a; b]$.",
+        "hypothesisChecklist": [
+          "$[a; b]$ è **compatto**!",
+          "$f_n \\to f$ **uniformemente** su $[a; b]$!"
+        ],
+        "typicalTrap": "Su $[0; \\infty)$, nemmeno la convergenza uniforme basta!"
       }
     },
     "ana_thm_8_15": {
@@ -105,6 +207,15 @@
         "title": "Criterio del confronto per integrali impropri",
         "shortDesc": "Se $|f|$ è dominata da una maggiorante integrabile $g$, allora esiste l'integrale improprio di $f$ (Prop. 8.15).",
         "intuition": "Come nel criterio del confronto per le serie, basta una maggiorante $g$ nota e più facile da integrare per rendere arbitrariamente piccole le code $\\int_{y_1}^{y_2} |f|$."
+      },
+      "operational": {
+        "whenToApply": "Per provare la convergenza di un integrale improprio tramite maggiorante.",
+        "hypothesisChecklist": [
+          "$|f| \\le g$.",
+          "$\\int g < \\infty$.",
+          "$f$ integrabile su ogni $[a; R]$."
+        ],
+        "typicalTrap": "Maggiora bene $|f(x)| \\le g(x)$!"
       }
     },
     "ana_thm_8_16": {
@@ -112,51 +223,311 @@
         "title": "Criterio integrale per le serie",
         "shortDesc": "Per $f \\ge 0$ monotona decrescente, $\\sum_{n=1}^{\\infty} f(n)$ converge se e solo se esiste $\\int_1^{\\infty} f(x)\\,dx$ (Prop. 8.16).",
         "intuition": "I termini della serie $f(n)$ formano rettangoli di base unitaria che racchiudono il grafico di $f$ una volta dall'alto e una volta, traslati di $1$, dal basso: somma discreta e area continua condividono lo stesso destino di convergenza."
+      },
+      "operational": {
+        "whenToApply": "Ideale per $\\sum n^{-p}$ o $\\sum (n(\\log n)^\\alpha)^{-1}$.",
+        "hypothesisChecklist": [
+          "$f \\ge 0$ su $[N; \\infty)$.",
+          "$f$ **decrescente**."
+        ],
+        "typicalTrap": "L’integrale decide la convergenza, non il valore della somma!"
       }
     }
   },
   "recipes": {
     "ana_rec_riem_cont": {
-      "reactionExplanation": "L'uniforme continuità su $[a;b]$ fornisce un $\\delta > 0$ con oscillazione $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ per ogni partizione con $\\|T\\| < \\delta$, quindi $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$."
+      "reactionExplanation": "L'uniforme continuità su $[a;b]$ fornisce un $\\delta > 0$ con oscillazione $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ per ogni partizione con $\\|T\\| < \\delta$, quindi $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$.",
+      "socraticHint": "Usa la continuità uniforme su $[a; b]$ per $M_k - m_k < \\varepsilon/(b-a)$.",
+      "justificationCheck": {
+        "prompt": "Perché serve la continuità *uniforme* e non puntuale?",
+        "options": {
+          "o1": {
+            "text": "Un solo $\\delta > 0$ limita $M_k - m_k$ su tutti gli $I_k$ insieme!",
+            "feedback": "Esatto — $\\sum \\Delta x_k = b - a$ semplifica $1/(b-a)$!"
+          },
+          "o2": {
+            "text": "Perché una funzione continua su $[a; b]$ può essere illimitata.",
+            "feedback": "Su $[a; b]$ compatto, continua implica limitata!"
+          },
+          "o3": {
+            "text": "Solo se $f$ non è monotona.",
+            "feedback": "Heine-Cantor vale per ogni continua!"
+          }
+        }
+      }
     },
     "ana_rec_ftc": {
-      "reactionExplanation": "Per $f$ continua esiste $F(x) = \\int_a^x f(t)\\,dt$. Il rapporto incrementale $\\frac{F(x_0+h)-F(x_0)}{h} = \\frac{1}{h}\\int_{x_0}^{x_0+h} f(t)\\,dt = f(\\xi)$ converge a $f(x_0)$."
+      "reactionExplanation": "Per $f$ continua esiste $F(x) = \\int_a^x f(t)\\,dt$. Il rapporto incrementale $\\frac{F(x_0+h)-F(x_0)}{h} = \\frac{1}{h}\\int_{x_0}^{x_0+h} f(t)\\,dt = f(\\xi)$ converge a $f(x_0)$.",
+      "socraticHint": "Scrivi $\\frac{1}{h}\\int_x^{x+h}(f(t)-f(x))\\,dt$ e usa la continuità in $x$.",
+      "justificationCheck": {
+        "prompt": "Perché $F'(x) = f(x)$ richiede la continuità di $f$ in $x$?",
+        "options": {
+          "o1": {
+            "text": "Per $0 < |h| < \\delta$, $|f(t)-f(x)| < \\varepsilon$ confina il rapporto incrementale.",
+            "feedback": "Esatto — il rapporto incrementale converge a $f(x)$!"
+          },
+          "o2": {
+            "text": "Perché altrimenti $f$ non sarebbe integrabile.",
+            "feedback": "Una funzione a gradini è integrabile ma $F$ ha un punto angoloso!"
+          },
+          "o3": {
+            "text": "Perché ogni continua è derivabile.",
+            "feedback": "$|x|$ non è derivabile in $0$!"
+          }
+        }
+      }
     },
     "ana_rec_lim_int": {
-      "reactionExplanation": "La stima uniforme $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ controlla simultaneamente somme superiori e inferiori e fornisce $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup |f-f_n| \\to 0$."
+      "reactionExplanation": "La stima uniforme $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ controlla simultaneamente somme superiori e inferiori e fornisce $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup |f-f_n| \\to 0$.",
+      "socraticHint": "Maggiora con $(b-a)\\|f_n - f\\|_\\infty$!",
+      "justificationCheck": {
+        "prompt": "Perché la finitezza di $[a; b]$ è cruciale?",
+        "options": {
+          "o1": {
+            "text": "Altrimenti $\\infty \\cdot 0$: $\\frac{1}{n}\\mathbf{1}_{[0; n]}$ ha integrale $1$!",
+            "feedback": "Perfetto — su $[0; \\infty)$ servirà convergenza dominata!"
+          },
+          "o2": {
+            "text": "Perché le costanti mancano su $[0; \\infty)$.",
+            "feedback": "Hanno solo integrale infinito!"
+          },
+          "o3": {
+            "text": "Perché $\\|f_n-f\\|_\\infty \\to 0$ anche puntualmente.",
+            "feedback": "È proprio la definizione di convergenza uniforme!"
+          }
+        }
+      }
     },
     "ana_rec_8_1": {
-      "reactionExplanation": "Sui sottointervalli di un raffinamento $T \\subset T'$ l'estremo inferiore cresce e l'estremo superiore decresce in modo monotono; tramite il raffinamento comune $T_1 \\cup T_2$ segue $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ e quindi $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$."
+      "reactionExplanation": "Sui sottointervalli di un raffinamento $T \\subset T'$ l'estremo inferiore cresce e l'estremo superiore decresce in modo monotono; tramite il raffinamento comune $T_1 \\cup T_2$ segue $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ e quindi $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$.",
+      "socraticHint": "Aggiungi un punto $p$: $\\inf$ sale e $\\sup$ scende sui sottointervalli!",
+      "justificationCheck": {
+        "prompt": "Perché $I' \\subseteq I$ implica $\\sup_{I'} f \\le \\sup_I f$?",
+        "options": {
+          "o1": {
+            "text": "Ogni maggiorante su $I$ maggiora $I'$, quindi $\\sup_{I'} f \\le \\sup_I f$!",
+            "feedback": "Esatto — analogamente $\\inf$ sale!"
+          },
+          "o2": {
+            "text": "Perché $f$ è crescente.",
+            "feedback": "Vale per ogni funzione limitata!"
+          },
+          "o3": {
+            "text": "Solo se $f$ è continua.",
+            "feedback": "Nessuna continuità richiesta!"
+          }
+        }
+      }
     },
     "ana_rec_8_3": {
-      "reactionExplanation": "Se $f$ è integrabile, approssimazioni a meno di $\\varepsilon/2$ forniscono partizioni $T_1, T_2$ il cui raffinamento comune $T = T_1 \\cup T_2$ soddisfa $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ per il Lemma 8.1; viceversa, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ impone l'uguaglianza tra integrale superiore e inferiore."
+      "reactionExplanation": "Se $f$ è integrabile, approssimazioni a meno di $\\varepsilon/2$ forniscono partizioni $T_1, T_2$ il cui raffinamento comune $T = T_1 \\cup T_2$ soddisfa $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ per il Lemma 8.1; viceversa, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ impone l'uguaglianza tra integrale superiore e inferiore.",
+      "socraticHint": "Combina $\\sup\\underline{S} = \\inf\\overline{S}$ con la caratterizzazione $\\varepsilon$.",
+      "justificationCheck": {
+        "prompt": "Perché $T = T_1 \\cup T_2$ conclude da $T_1, T_2$?",
+        "options": {
+          "o1": {
+            "text": "Il Lemma 8.1 dà $\\overline{S}(T) - \\underline{S}(T) \\le \\overline{S}(T_2) - \\underline{S}(T_1) < \\varepsilon$!",
+            "feedback": "Esatto — il raffinamento comune combina entrambe le stime!"
+          },
+          "o2": {
+            "text": "Perché $\\underline{S}(T_1) = \\overline{S}(T_2)$.",
+            "feedback": "La differenza è solo $< \\varepsilon$!"
+          },
+          "o3": {
+            "text": "Perché $T_1$ e $T_2$ coincidono.",
+            "feedback": "La loro unione collega due partizioni distinte!"
+          }
+        }
+      }
     },
     "ana_rec_8_4": {
-      "reactionExplanation": "Per ogni successione di partizioni $(T_n)$ con $\\|T_n\\| \\to 0$, la disuguaglianza $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ racchiude tutte le somme di Riemann; per le funzioni integrabili secondo Riemann, il teorema di Darboux garantisce che $\\overline{S}(T_n)$ e $\\underline{S}(T_n)$ convergano a $\\int_a^b f(x)\\,dx$ lungo ogni tale successione."
+      "reactionExplanation": "Per ogni successione di partizioni $(T_n)$ con $\\|T_n\\| \\to 0$, la disuguaglianza $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ racchiude tutte le somme di Riemann; per le funzioni integrabili secondo Riemann, il teorema di Darboux garantisce che $\\overline{S}(T_n)$ e $\\underline{S}(T_n)$ convergano a $\\int_a^b f(x)\\,dx$ lungo ogni tale successione.",
+      "socraticHint": "Racchiudi ogni somma di Riemann tra $\\underline{S}(T_n)$ e $\\overline{S}(T_n)$!",
+      "justificationCheck": {
+        "prompt": "Perché la scelta di $\\xi_k \\in I_k$ non influenza il limite?",
+        "options": {
+          "o1": {
+            "text": "Per il teorema dei carabinieri tra $\\underline{S}$ e $\\overline{S}$!",
+            "feedback": "Esatto — i carabinieri coprono ogni scelta di $\\xi_k$!"
+          },
+          "o2": {
+            "text": "Perché $f$ è costante su ogni $I_k$.",
+            "feedback": "Solo per funzioni a gradini!"
+          },
+          "o3": {
+            "text": "Solo per partizioni equidistanti.",
+            "feedback": "Ogni successione con ampiezza $\\to 0$ funziona!"
+          }
+        }
+      }
     },
     "ana_rec_8_6": {
-      "reactionExplanation": "Aggiungendo $b$ si raffina ogni partizione $T$ di $[a; c]$ in $T_{[a;b]} \\cup T_{[b;c]}$. Sia le somme superiori e inferiori sia la loro differenza si decompongono additivamente, cosicché il criterio di Riemann vale su $[a; c]$ se e solo se vale su $[a; b]$ e su $[b; c]$."
+      "reactionExplanation": "Aggiungendo $b$ si raffina ogni partizione $T$ di $[a; c]$ in $T_{[a;b]} \\cup T_{[b;c]}$. Sia le somme superiori e inferiori sia la loro differenza si decompongono additivamente, cosicché il criterio di Riemann vale su $[a; c]$ se e solo se vale su $[a; b]$ e su $[b; c]$.",
+      "socraticHint": "Inserisci $b$ in ogni partizione per separare $[a; b]$ e $[b; c]$.",
+      "justificationCheck": {
+        "prompt": "Perché aggiungere $b$ alla partizione $T$?",
+        "options": {
+          "o1": {
+            "text": "Il raffinamento riduce lo scarto e separa esattamente $[a; b]$ e $[b; c]$!",
+            "feedback": "Esatto — nessun sottointervallo scavalca $b$!"
+          },
+          "o2": {
+            "text": "Perché $f(b)$ non sarebbe definito.",
+            "feedback": "$f$ è definita su tutto $[a; c]$!"
+          },
+          "o3": {
+            "text": "Solo se $b$ è una discontinuità.",
+            "feedback": "Vale per ogni $b \\in (a; c)$!"
+          }
+        }
+      }
     },
     "ana_rec_8_7": {
-      "reactionExplanation": "Si racchiudono i punti di discontinuità, in numero finito, in piccoli intervalli di lunghezza complessiva $< \\frac{\\varepsilon}{4M}$, che contribuiscono al più per $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ a $\\overline{S} - \\underline{S}$. Sui restanti intervalli compatti di continuità la Prop. 8.5 fornisce partizioni con $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, applicando così il criterio di Riemann."
+      "reactionExplanation": "Si racchiudono i punti di discontinuità, in numero finito, in piccoli intervalli di lunghezza complessiva $< \\frac{\\varepsilon}{4M}$, che contribuiscono al più per $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ a $\\overline{S} - \\underline{S}$. Sui restanti intervalli compatti di continuità la Prop. 8.5 fornisce partizioni con $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, applicando così il criterio di Riemann.",
+      "socraticHint": "Isola i $m$ salti in intervalli di larghezza $\\delta$ (errore $\\le 2Mm\\delta$); altrove $f$ è continua!",
+      "justificationCheck": {
+        "prompt": "Perché serve comunque che $f$ sia *limitata* con finiti salti?",
+        "options": {
+          "o1": {
+            "text": "Affinché il contributo di ciascun intervallino sia $\\le 2M\\delta \\to 0$!",
+            "feedback": "Esatto — la somma finita tende a $0$!"
+          },
+          "o2": {
+            "text": "Perché la partizione sarebbe infinita.",
+            "feedback": "Le partizioni sono finite; $M$ limita l’oscillazione!"
+          },
+          "o3": {
+            "text": "Non serve affatto.",
+            "feedback": "$1/x$ su $[0; 1]$ non è integrabile!"
+          }
+        }
+      }
     },
     "ana_rec_8_8": {
-      "reactionExplanation": "Il criterio di Riemann assicura l'integrabilità di $\\alpha f + \\beta g$ e $|f|$. Passando al limite delle somme di Riemann, linearità, monotonia e disuguaglianza triangolare si trasferiscono immediatamente dalle somme finite all'integrale."
+      "reactionExplanation": "Il criterio di Riemann assicura l'integrabilità di $\\alpha f + \\beta g$ e $|f|$. Passando al limite delle somme di Riemann, linearità, monotonia e disuguaglianza triangolare si trasferiscono immediatamente dalle somme finite all'integrale.",
+      "socraticHint": "Passa al limite nelle somme di Riemann!",
+      "justificationCheck": {
+        "prompt": "Come si ricava $|\\int_a^b f| \\le \\int_a^b |f|$ da linearità e monotonia?",
+        "options": {
+          "o1": {
+            "text": "Integra $-|f| \\le f \\le |f|$ su $[a; b]$ ($a \\le b$).",
+            "feedback": "Dimostrazione in 2 righe!"
+          },
+          "o2": {
+            "text": "Portando dentro il modulo con uguaglianza.",
+            "feedback": "$\\int_{-1}^1 x\\,dx = 0 \\ne 1$!"
+          },
+          "o3": {
+            "text": "Solo per $f \\ge 0$.",
+            "feedback": "È banale per $f \\ge 0$!"
+          }
+        }
+      }
     },
     "ana_rec_8_9": {
-      "reactionExplanation": "La monotonia dell'integrale fornisce $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Per $f$ continua il valore medio $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ è compreso tra il minimo e il massimo e, per il Teorema dei valori intermedi, viene assunto in un punto $\\xi \\in [a; b]$."
+      "reactionExplanation": "La monotonia dell'integrale fornisce $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Per $f$ continua il valore medio $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ è compreso tra il minimo e il massimo e, per il Teorema dei valori intermedi, viene assunto in un punto $\\xi \\in [a; b]$.",
+      "socraticHint": "Racchiudi la media tra $m$ e $M$, poi applica il TVI!",
+      "justificationCheck": {
+        "prompt": "Quali due teoremi su $[a; b]$ si combinano nel Thm. 8.9?",
+        "options": {
+          "o1": {
+            "text": "Weierstrass (min/max raggiunti) + teorema dei valori intermedi!",
+            "feedback": "Duo classico del capitolo 5!"
+          },
+          "o2": {
+            "text": "Solo il teorema di Lagrange.",
+            "feedback": "$f$ non deve essere derivabile!"
+          },
+          "o3": {
+            "text": "Solo la monotonia senza continuità.",
+            "feedback": "Senza continuità, $\\xi$ può mancare!"
+          }
+        }
+      }
     },
     "ana_rec_8_11": {
-      "reactionExplanation": "Sia $F$ una primitiva di $f$ secondo il Teorema fondamentale del calcolo. Per la regola della catena vale $(F \\circ g)'(x) = f(g(x))g'(x)$, quindi una nuova applicazione del Teorema fondamentale fornisce $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$."
+      "reactionExplanation": "Sia $F$ una primitiva di $f$ secondo il Teorema fondamentale del calcolo. Per la regola della catena vale $(F \\circ g)'(x) = f(g(x))g'(x)$, quindi una nuova applicazione del Teorema fondamentale fornisce $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$.",
+      "socraticHint": "Poni $F(u) = \\int_{g(a)}^u f$ e deriva $F(g(x))$!",
+      "justificationCheck": {
+        "prompt": "Perché supporre $g \\in C^1([a; b])$?",
+        "options": {
+          "o1": {
+            "text": "Così $g'$ è continua e $f(g(x))g'(x)$ è integrabile per il teorema fondamentale!",
+            "feedback": "Esatto — la continuità assicura l’integrabilità!"
+          },
+          "o2": {
+            "text": "Affinché $g$ sia biiettiva.",
+            "feedback": "In questa direzione, $g$ non deve essere iniettiva!"
+          },
+          "o3": {
+            "text": "Perché gli estremi non cambiano.",
+            "feedback": "Bisogna trasformare gli estremi!"
+          }
+        }
+      }
     },
     "ana_rec_8_12": {
-      "reactionExplanation": "Integrando la regola del prodotto $(uv)' = u'v + uv'$ mediante la linearità dell'integrale e valutando $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ tramite il Teorema fondamentale, si ottiene direttamente la formula di integrazione per parti."
+      "reactionExplanation": "Integrando la regola del prodotto $(uv)' = u'v + uv'$ mediante la linearità dell'integrale e valutando $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ tramite il Teorema fondamentale, si ottiene direttamente la formula di integrazione per parti.",
+      "socraticHint": "Integra $(uv)' = u'v + uv'$ su $[a; b]$!",
+      "justificationCheck": {
+        "prompt": "Da quale regola di derivazione nasce l’integrazione per parti?",
+        "options": {
+          "o1": {
+            "text": "Dalla regola del prodotto $(uv)' = u'v + uv'$ e dal teorema fondamentale.",
+            "feedback": "Esatto — composta $\\leftrightarrow$ sostituzione, prodotto $\\leftrightarrow$ per parti!"
+          },
+          "o2": {
+            "text": "Dalla regola della catena.",
+            "feedback": "Quella dà la sostituzione!"
+          },
+          "o3": {
+            "text": "Dalla regola del quoziente.",
+            "feedback": "No, è un prodotto!"
+          }
+        }
+      }
     },
     "ana_rec_8_15": {
-      "reactionExplanation": "Da $|f| \\le g$ segue, per estremi arbitrari $y_1 < y_2$ vicini a $b$, la stima $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Poiché l'integrale improprio di $g$ converge, si applica il criterio di Cauchy per $y \\uparrow b$."
+      "reactionExplanation": "Da $|f| \\le g$ segue, per estremi arbitrari $y_1 < y_2$ vicini a $b$, la stima $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Poiché l'integrale improprio di $g$ converge, si applica il criterio di Cauchy per $y \\uparrow b$.",
+      "socraticHint": "Criterio di Cauchy: $|F(R_2)-F(R_1)| \\le \\int_{R_1}^{R_2} g < \\varepsilon$!",
+      "justificationCheck": {
+        "prompt": "Perché $\\int_{R_1}^{R_2} g < \\varepsilon$ basta anche se $f$ cambia segno?",
+        "options": {
+          "o1": {
+            "text": "Per disuguaglianza triangolare, $F(R)$ è di Cauchy in $\\mathbb{R}$!",
+            "feedback": "Esatto — la completezza di $\\mathbb{R}$ conclude!"
+          },
+          "o2": {
+            "text": "Perché $f$ diventa monotona.",
+            "feedback": "$f$ può oscillare (es. $\\sin(x)/x^2$)!"
+          },
+          "o3": {
+            "text": "Basta $f \\le g$ senza modulo.",
+            "feedback": "Controesempio: $-1 \\le 0$ diverge a $-\\infty$!"
+          }
+        }
+      }
     },
     "ana_rec_8_16": {
-      "reactionExplanation": "Per la monotonia di $f$ vale $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ per ogni $k \\ge 1$. Sommando fino a $N$ si racchiudono reciprocamente le somme parziali della serie e l'integrale $\\int_1^N f(x)\\,dx$, sicché entrambi convergono o divergono simultaneamente."
+      "reactionExplanation": "Per la monotonia di $f$ vale $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ per ogni $k \\ge 1$. Sommando fino a $N$ si racchiudono reciprocamente le somme parziali della serie e l'integrale $\\int_1^N f(x)\\,dx$, sicché entrambi convergono o divergono simultaneamente.",
+      "socraticHint": "Racchiudi su $[k; k+1]$: $f(k+1) \\le \\int_k^{k+1} f \\le f(k)$!",
+      "justificationCheck": {
+        "prompt": "Perché vale $\\sum_{k=2}^n f(k) \\le \\int_1^n f \\le \\sum_{k=1}^{n-1} f(k)$?",
+        "options": {
+          "o1": {
+            "text": "Perché $f$ è **decrescente**: $f(k+1) \\le f(x) \\le f(k)$ su $[k; k+1]$!",
+            "feedback": "Esatto — entrambe sono monotone, quindi equivalenti!"
+          },
+          "o2": {
+            "text": "Perché $f(x) \\to 0$ basta.",
+            "feedback": "$1/x \\to 0$ ma $\\sum 1/n$ diverge!"
+          },
+          "o3": {
+            "text": "Perché l’integrale uguaglia la somma.",
+            "feedback": "Differiscono (es. $\\sum 1/n^2 = \\pi^2/6 \\ne 1$)!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

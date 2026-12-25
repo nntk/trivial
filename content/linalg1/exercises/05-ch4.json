@@ -19,7 +19,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Teste den Jordan-Block $A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ (Prop. 4.4 vs. Prop. 4.7)."
+          "de": "Prüfe den einfachsten nicht-diagonalisierbaren $2\\times 2$-Block mit zerfallendem $P_A(T) = T^2$."
+        },
+        {
+          "de": "Teste $A = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$."
+        },
+        {
+          "de": "$P_A(T) = T^2$ zerfällt, aber $\\dim(E_0) = 1 < 2$ — nicht diagonalisierbar (Falsch!)."
         }
       ],
       "solution": {
@@ -35,7 +41,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Algebra.Polynomial.Splits\n\nopen Matrix Polynomial\n\ntheorem la_ex_4_1 :\n    ∀ (K : Type) [Field K],\n      ¬ (∀ A : Matrix (Fin 2) (Fin 2) K,\n          A.charpoly.Splits (RingHom.id K) →\n          ∃ (S : (Matrix (Fin 2) (Fin 2) K)ˣ) (d : Fin 2 → K),\n            S.inv * A * S.val = diagonal d) := by\n  intro K _ h\n  let A : Matrix (Fin 2) (Fin 2) K := !![0, 1; 0, 0]\n  have hchar : A.charpoly = X ^ 2 := by\n    rw [charpoly, det_fin_two]\n    simp [A, charmatrix, sq]\n  have hsplits : A.charpoly.Splits (RingHom.id K) := by\n    rw [hchar, sq]\n    exact splits_mul (RingHom.id K) (splits_X _) (splits_X _)\n  obtain ⟨S, d, hdiag⟩ := h A hsplits\n  have hA2 : A * A = 0 := by\n    ext i j\n    fin_cases i <;> fin_cases j <;> simp [A, Matrix.mul_apply]\n  have hd2 : diagonal d * diagonal d = 0 := by\n    calc\n      diagonal d * diagonal d\n          = (S.inv * A * S.val) * (S.inv * A * S.val) := by rw [hdiag]\n      _ = S.inv * A * (S.val * S.inv) * A * S.val := by simp only [Matrix.mul_assoc]\n      _ = S.inv * (A * A) * S.val := by rw [S.val_inv]; simp only [Matrix.mul_one, Matrix.mul_assoc]\n      _ = 0 := by simp [hA2]\n  have hd0 : d = 0 := by\n    funext i\n    have hEntry : (diagonal d * diagonal d) i i = 0 := by rw [hd2]; rfl\n    rw [diagonal_mul_diagonal, diagonal_apply_eq] at hEntry\n    exact mul_self_eq_zero.mp hEntry\n  have hA0 : A = 0 := by\n    have hdiag0 : S.inv * A * S.val = 0 := by\n      rw [hdiag, hd0]\n      ext i j\n      simp [diagonal_apply]\n    calc\n      A = S.val * (S.inv * A * S.val) * S.inv := by\n        rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, S.val_inv, Matrix.one_mul,\n          Matrix.mul_assoc, S.val_inv, Matrix.mul_one]\n      _ = 0 := by rw [hdiag0]; simp\n  have h10 : (1 : K) = 0 := by\n    have hEntry := congr_fun (congr_fun hA0 0) 1\n    simp [A] at hEntry\n  exact one_ne_zero h10",
         "verifiedAt": "2026-11-25T00:08:58Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "la_ex_4_2",
@@ -81,7 +88,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Nutze Prop. 4.5 (Nilpotenz-Charakterisierungen): $A^m = 0 \\iff P_A(T) = T^n \\iff A^n = 0$."
+          "de": "Wende $A^m = 0$ auf einen Eigenvektor $v \\ne 0$ mit $Av = \\lambda v$ an."
+        },
+        {
+          "de": "Es folgt $0 = A^m v = \\lambda^m v$, also $\\lambda^m = 0$ im Körper $K$."
+        },
+        {
+          "de": "Also ist $0$ der einzig mögliche Eigenwert (Prop. 4.5)!"
         }
       ],
       "solution": {
@@ -97,7 +110,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff\nimport Mathlib.LinearAlgebra.Matrix.Charpoly.LinearMap\nimport Mathlib.LinearAlgebra.Matrix.ToLinearEquiv\nimport Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure\n\nopen Matrix Polynomial\n\ntheorem la_ex_4_2 {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K)\n    (h : ∃ m : ℕ, 1 ≤ m ∧ A ^ m = 0) :\n    A.charpoly = X ^ n ∧ A ^ n = 0 ∧ (∀ lam : K, A.charpoly.IsRoot lam → lam = 0) := by\n  obtain ⟨m, hm1, hAm⟩ := h\n  let L := AlgebraicClosure K\n  let f : K →+* L := algebraMap K L\n  let B : Matrix (Fin n) (Fin n) L := f.mapMatrix A\n  have hBm : B ^ m = 0 := by\n    change (f.mapMatrix A) ^ m = 0\n    rw [← map_pow, hAm, map_zero]\n  have hBchar : B.charpoly = A.charpoly.map f := by\n    rw [Matrix.charpoly, Matrix.charpoly, ← Polynomial.coe_mapRingHom, RingHom.map_det]\n    congr 1\n    ext i j\n    by_cases hij : i = j <;> simp [B, Matrix.charmatrix, Matrix.diagonal_apply, hij]\n  have hBmonic : B.charpoly.Monic := B.charpoly_monic\n  have hBnatDeg : B.charpoly.natDegree = n := by\n    simp\n  have hBsplits : B.charpoly.Splits (RingHom.id L) :=\n    IsAlgClosed.splits_codomain B.charpoly\n  have hroots_zero : ∀ r ∈ B.charpoly.roots, r = 0 := by\n    intro r hr\n    have hroot : B.charpoly.IsRoot r := (mem_roots hBmonic.ne_zero).mp hr\n    have hdet : (r • (1 : Matrix (Fin n) (Fin n) L) - B).det = 0 := by\n      have heval : B.charpoly.eval r = (r • (1 : Matrix (Fin n) (Fin n) L) - B).det := by\n        rw [Matrix.charpoly, ← Polynomial.coe_evalRingHom, RingHom.map_det]\n        congr 1\n        ext i j\n        by_cases hij : i = j <;>\n          simp [Matrix.charmatrix, Matrix.diagonal_apply, Matrix.one_apply, hij]\n      rw [← heval]\n      exact hroot\n    obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr hdet\n    have hBv : B.mulVec v = r • v := by\n      have hsub : (r • (1 : Matrix (Fin n) (Fin n) L) - B).mulVec v = 0 := hv\n      rw [Matrix.sub_mulVec, Matrix.smul_mulVec_assoc, Matrix.one_mulVec, sub_eq_zero] at hsub\n      exact hsub.symm\n    have hBpow : ∀ k : ℕ, (B ^ k).mulVec v = r ^ k • v := by\n      intro k\n      induction k with\n      | zero => simp\n      | succ k ih =>\n        rw [pow_succ', ← Matrix.mulVec_mulVec, ih, Matrix.mulVec_smul, hBv, smul_smul, pow_succ]\n    have hrmv : r ^ m • v = 0 := by\n      rw [← hBpow m, hBm, Matrix.zero_mulVec]\n    have hrm : r ^ m = 0 := by\n      rcases smul_eq_zero.mp hrmv with h1 | h2\n      · exact h1\n      · exact absurd h2 hv0\n    exact (pow_eq_zero_iff (by omega : m ≠ 0)).mp hrm\n  have hBchar_eq : B.charpoly = X ^ n := by\n    have hprod := eq_prod_roots_of_monic_of_splits_id hBmonic hBsplits\n    have hcard : B.charpoly.roots.card = n := by\n      have h1 := natDegree_eq_card_roots' hBsplits\n      rw [Polynomial.map_id] at h1\n      exact h1.symm.trans hBnatDeg\n    have hmap : (B.charpoly.roots.map (fun a : L => X - C a)).prod =\n        (X : L[X]) ^ B.charpoly.roots.card := by\n      have hgen : ∀ s : Multiset L, (∀ r ∈ s, r = 0) →\n          (s.map (fun a : L => (X : L[X]) - C a)).prod = X ^ s.card := by\n        intro s\n        induction s using Multiset.induction_on with\n        | empty => intro _; simp\n        | cons a s ih =>\n          intro hs\n          have ha : a = 0 := hs a (Multiset.mem_cons_self a s)\n          have hs' : ∀ r ∈ s, r = 0 := fun r hr => hs r (Multiset.mem_cons_of_mem hr)\n          simp [ha, ih hs', pow_succ']\n      exact hgen B.charpoly.roots hroots_zero\n    rw [hprod, hmap, hcard]\n  have hchar : A.charpoly = X ^ n := by\n    apply Polynomial.map_injective f f.injective\n    rw [← hBchar, hBchar_eq]\n    simp\n  refine ⟨hchar, ?_, ?_⟩\n  · have hch := Matrix.aeval_self_charpoly A\n    rw [hchar, map_pow, aeval_X] at hch\n    exact hch\n  · intro lam hlam\n    rw [hchar, IsRoot.def, eval_pow, eval_X] at hlam\n    cases n with\n    | zero => simp at hlam\n    | succ k => exact pow_eq_zero hlam",
         "verifiedAt": "2026-11-25T00:13:19Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_4_3",
@@ -117,7 +131,13 @@
       },
       "hints": [
         {
-          "de": "Berechne $P_A(T) = (T - 2)^2 - 1 = (T - 3)(T - 1)$ und bestimme $\\ker(\\lambda E_2 - A)$ für $\\lambda = 3$ und $\\lambda = 1$."
+          "de": "Berechne $P_A(T) = \\det(TE_2 - A) = (T - 2)^2 - 1$."
+        },
+        {
+          "de": "Faktorisiere $(T - 3)(T - 1)$ für die Eigenwerte $\\lambda_1 = 3, \\lambda_2 = 1$."
+        },
+        {
+          "de": "Löse $(A - 3E_2)v = 0$ und $(A - E_2)v = 0$ für Eigenvektoren $(1, 1)$ und $(1, -1)$."
         }
       ],
       "solution": {
@@ -183,7 +203,13 @@
       },
       "hints": [
         {
-          "de": "Kor. 4.10 liefert $S \\in GL_n(\\mathbb{C})$ mit $B = S A S^{-1}$ oberer Dreiecksmatrix. Vergleiche Spur und Determinante von $A$ und $B$."
+          "de": "Nach Kor. 4.10 ist $A$ über $\\mathbb{C}$ ähnlich zu einer oberen Dreiecksmatrix $B = SAS^{-1}$."
+        },
+        {
+          "de": "Die Diagonaleinträge von $B$ sind exakt die Eigenwerte $\\lambda_1, \\dots, \\lambda_n$ (mit Vielfachheit)."
+        },
+        {
+          "de": "Nutze Ähnlichkeitsinvarianz: $\\operatorname{tr}(A) = \\operatorname{tr}(B) = \\sum \\lambda_i$ und $\\det(A) = \\det(B) = \\prod \\lambda_i$!"
         }
       ],
       "solution": {
@@ -242,7 +268,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Werte das charakteristische Polynom $P_A(T) = \\det(TE_n - A)$ an der Stelle $T = 0$ aus (Prop. 4.2)."
+          "de": "Werte $P_A(T) = \\det(TE_n - A)$ an der Stelle $T = 0$ aus."
+        },
+        {
+          "de": "$P_A(0) = \\det(-A) = (-1)^n \\det(A)$."
+        },
+        {
+          "de": "Genau dann $P_A(0) = 0$, wenn $\\det(A) = 0$ (Wahr!)."
         }
       ],
       "solution": {
@@ -258,7 +290,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv\n\nopen Matrix\n\ntheorem la_ex_4_5 {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K) :\n    (∃ v : Fin n → K, v ≠ 0 ∧ A.mulVec v = (0 : K) • v) ↔ A.det = 0 := by\n  simp only [zero_smul]\n  exact Matrix.exists_mulVec_eq_zero_iff",
         "verifiedAt": "2026-11-25T00:36:38Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "la_ex_4_6",
@@ -305,7 +338,13 @@
       "correctOptionId": "b",
       "hints": [
         {
-          "de": "Wende $A^2 = A$ auf einen Eigenvektor $v \\ne 0$ mit $Av = \\lambda v$ an."
+          "de": "Sei $v \\ne 0$ ein Eigenvektor von $A$ zum Eigenwert $\\lambda$."
+        },
+        {
+          "de": "Berechne $A^2 v$ auf zwei Arten: $\\lambda^2 v = A^2 v = Av = \\lambda v$."
+        },
+        {
+          "de": "Aus $(\\lambda^2 - \\lambda)v = 0$ und $v \\ne 0$ folgt $\\lambda(\\lambda - 1) = 0$, also $\\lambda \\in \\{0, 1\\}$!"
         }
       ],
       "solution": {
@@ -321,7 +360,8 @@
         ],
         "leanSource": "import Mathlib.Data.Matrix.Mul\nimport Mathlib.Algebra.Field.Basic\n\nopen Matrix\n\ntheorem la_ex_4_6 {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K)\n    (hproj : A * A = A) (lam : K) (v : Fin n → K) (hv0 : v ≠ 0) (heig : A.mulVec v = lam • v) :\n    lam = 0 ∨ lam = 1 := by\n  have h1 : (lam * lam) • v = lam • v := by\n    calc\n      (lam * lam) • v = lam • (lam • v) := by rw [MulAction.mul_smul]\n      _ = lam • A.mulVec v := by rw [heig]\n      _ = A.mulVec (lam • v) := by rw [Matrix.mulVec_smul]\n      _ = A.mulVec (A.mulVec v) := by rw [heig]\n      _ = (A * A).mulVec v := by rw [Matrix.mulVec_mulVec]\n      _ = A.mulVec v := by rw [hproj]\n      _ = lam • v := heig\n  have h2 : (lam * (lam - 1)) • v = 0 := by\n    have hsub : (lam * lam - lam) • v = 0 := by\n      rw [sub_smul, h1, sub_self]\n    rwa [mul_sub, mul_one]\n  rcases smul_eq_zero.mp h2 with hlam | hv\n  · rcases mul_eq_zero.mp hlam with h0 | h1'\n    · exact Or.inl h0\n    · exact Or.inr (sub_eq_zero.mp h1')\n  · exact absurd hv hv0",
         "verifiedAt": "2026-11-25T00:37:59Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_4_7",
@@ -341,7 +381,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Schreibe $TE_n - S A S^{-1} = S (TE_n - A) S^{-1}$ und verwende die Multiplikativität der Determinante."
+          "de": "Schreibe $TE_n - S A S^{-1} = S (TE_n - A) S^{-1}$."
+        },
+        {
+          "de": "Wende Multiplikativität der Determinante an."
+        },
+        {
+          "de": "$\\det(S)\\det(TE_n - A)\\det(S^{-1}) = \\det(TE_n - A)$ (Wahr!)."
         }
       ],
       "solution": {
@@ -357,7 +403,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic\n\nopen Matrix Polynomial\n\ntheorem la_ex_4_7 {K : Type*} [Field K] {n : ℕ}\n    (A : Matrix (Fin n) (Fin n) K) (S : (Matrix (Fin n) (Fin n) K)ˣ) :\n    (S.val * A * S.inv).charpoly = A.charpoly := by\n  let f : Matrix (Fin n) (Fin n) K →+* Matrix (Fin n) (Fin n) K[X] :=\n    RingHom.mapMatrix (Polynomial.C : K →+* K[X])\n  have hmul : f S.val * f S.inv = 1 := by\n    rw [← _root_.map_mul, S.val_inv, _root_.map_one]\n  have hsc : f S.val * scalar (Fin n) (X : K[X]) * f S.inv = scalar (Fin n) (X : K[X]) := by\n    have hX : scalar (Fin n) (X : K[X]) = (X : K[X]) • (1 : Matrix (Fin n) (Fin n) K[X]) := by\n      ext i j\n      by_cases hij : i = j <;> simp [Matrix.scalar_apply, Matrix.one_apply, hij]\n    rw [hX, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, hmul]\n  have hchar : (S.val * A * S.inv).charmatrix = f S.val * A.charmatrix * f S.inv := by\n    change scalar (Fin n) X - f (S.val * A * S.inv) =\n      f S.val * (scalar (Fin n) X - f A) * f S.inv\n    rw [Matrix.mul_sub, Matrix.sub_mul, hsc, _root_.map_mul, _root_.map_mul]\n  change (S.val * A * S.inv).charmatrix.det = A.charmatrix.det\n  rw [hchar, Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hmul,\n    Matrix.det_one, one_mul]",
         "verifiedAt": "2026-11-25T00:39:47Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_4_8",
@@ -376,7 +423,13 @@
       },
       "hints": [
         {
-          "de": "Starte mit $a v + b w = 0$, wende $f$ an und subtrahiere das $\\mu$-Fache der ursprünglichen Gleichung."
+          "de": "Starte mit einer Linearkombination $a v + b w = 0$."
+        },
+        {
+          "de": "Wende $f$ an: $a \\lambda v + b \\mu w = 0$, und subtrahiere $\\mu(av + bw) = 0$."
+        },
+        {
+          "de": "Es bleibt $a(\\lambda - \\mu)v = 0$; da $\\lambda \\ne \\mu$ und $v \\ne 0$, folgt $a = 0$, und dann $b = 0$!"
         }
       ],
       "solution": {
@@ -434,10 +487,13 @@
       },
       "hints": [
         {
-          "de": "Zeige zuerst $f^k(v) = \\lambda^k v$ durch vollständige Induktion nach $k \\in \\mathbb{N}$ (mit $f^0 = \\operatorname{id}_V$ und $f^{k+1} = f \\circ f^k$)."
+          "de": "Zeige zuerst $f^k(v) = \\lambda^k v$ per Induktion nach $k \\in \\mathbb{N}$ (Anfang $k = 0$: $f^0(v) = v = \\lambda^0 v$!)."
         },
         {
-          "de": "Nutze für Schritt 2 die Definition des Auswertungshomomorphismus $P(f) = \\sum_{k=0}^d a_k f^k$ und die Linearität der Auswertung an $v$."
+          "de": "Im Schritt: $f^{k+1}(v) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^{k+1} v$."
+        },
+        {
+          "de": "Summiere linear über alle Terme von $p(T) = \\sum c_k T^k$ zu $p(f)(v) = p(\\lambda)v$!"
         }
       ],
       "solution": {
@@ -494,10 +550,13 @@
       },
       "hints": [
         {
-          "de": "Starte mit $f(g(v)) = (f \\circ g)(v)$ und ersetze $f \\circ g$ durch $g \\circ f$."
+          "de": "Nimm ein beliebiges $v \\in E_\\lambda(f)$ (also $f(v) = \\lambda v$)."
         },
         {
-          "de": "Wende danach die Eigenvektorgleichung $f(v) = \\lambda v$ und die $K$-Linearität von $g$ an; für Teil 2 betrachte die Einschränkung $g|_{\\operatorname{Eig}(f, \\lambda)}$."
+          "de": "Berechne $f(g(v)) = g(f(v))$ mithilfe von $f \\circ g = g \\circ f$."
+        },
+        {
+          "de": "Ziehe $\\lambda$ per Linearität von $g$ heraus: $g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in E_\\lambda(f)$!"
         }
       ],
       "solution": {
@@ -570,6 +629,14 @@
           ],
           "canonicalProofLine": {
             "de": "Entfalte die Definition eines Eigenwerts: es existiert $v \\ne 0$ mit $Av = \\lambda v$."
+          },
+          "given": [
+            {
+              "de": "$A^2 = A$, $Av = \\lambda v$, $v \\ne 0$."
+            }
+          ],
+          "goal": {
+            "de": "Eigenwert-Definition wählen."
           }
         },
         {
@@ -621,6 +688,14 @@
           ],
           "canonicalProofLine": {
             "de": "$\\lambda v = Av = A^2 v = \\lambda^2 v$, also $(\\lambda^2 - \\lambda)v = 0$."
+          },
+          "given": [
+            {
+              "de": "$Av = \\lambda v$ und $A^2 = A$."
+            }
+          ],
+          "goal": {
+            "de": "$(\\lambda^2 - \\lambda)v = 0$ herleiten."
           }
         },
         {
@@ -650,18 +725,33 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Da $v \\ne 0$, folgt $\\lambda(\\lambda - 1) = 0$ im Körper $K$, also $\\lambda \\in \\{0, 1\\}$."
+          },
+          "given": [
+            {
+              "de": "$(\\lambda^2 - \\lambda)v = 0$ und $v \\ne 0$."
+            }
+          ],
+          "goal": {
+            "de": "Wegen $v \\ne 0$ auf $\\lambda \\in \\{0, 1\\}$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Wähle einen Eigenvektor $v \\ne 0$ mit $Av = \\lambda v$ und vergleiche $A^2 v$ mit $Av$."
+          "de": "Wähle die Definition von Eigenwert/Eigenvektor."
+        },
+        {
+          "de": "Wende $A$ auf $Av = \\lambda v$ an: $\\lambda^2 v = A^2 v = Av = \\lambda v$."
+        },
+        {
+          "de": "Weil **$v \\ne 0$** gilt, folgt $\\lambda^2 - \\lambda = 0$, also $\\lambda \\in \\{0, 1\\}$!"
         }
       ],
       "solution": {
         "de": "Für $v \\ne 0$ mit $Av = \\lambda v$ gilt $\\lambda^2 v = A^2 v = Av = \\lambda v$, also $(\\lambda^2 - \\lambda)v = 0 \\implies \\lambda \\in \\{0, 1\\}$."
       },
-      "visualLabId": "linmap_2d"
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_gp_4_2",
@@ -697,6 +787,14 @@
           ],
           "canonicalProofLine": {
             "de": "Entfalte $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$."
+          },
+          "given": [
+            {
+              "de": "$fg = gf$, $v \\in E_\\lambda(f)$."
+            }
+          ],
+          "goal": {
+            "de": "Eigenraum-Definition wählen."
           }
         },
         {
@@ -748,6 +846,14 @@
           ],
           "canonicalProofLine": {
             "de": "Für $v \\in E_\\lambda(f)$ gilt $f(v) = \\lambda v$; zu zeigen ist $f(g(v)) = \\lambda g(v)$."
+          },
+          "given": [
+            {
+              "de": "Ziel: $g(v) \\in E_\\lambda(f)$."
+            }
+          ],
+          "goal": {
+            "de": "Zielgleichung $f(g(v)) = \\lambda g(v)$ aufstellen."
           }
         },
         {
@@ -767,17 +873,32 @@
           ],
           "canonicalProofLine": {
             "de": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also liegt $g(v) \\in E_\\lambda(f)$, d.h. $g(E_\\lambda(f)) \\subset E_\\lambda(f)$."
+          },
+          "given": [
+            {
+              "de": "$fg = gf$ und $f(v) = \\lambda v$."
+            }
+          ],
+          "goal": {
+            "de": "Kette $f(g(v)) = g(f(v)) = \\lambda g(v)$ zeigen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Berechne $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$."
+          "de": "Wähle die Definition des Eigenraums $E_\\lambda(f)$."
+        },
+        {
+          "de": "Übersetze $g(v) \\in E_\\lambda(f)$ zu $f(g(v)) = \\lambda g(v)$."
+        },
+        {
+          "de": "Nutze $fg = gf$ und $f(v) = \\lambda v$!"
         }
       ],
       "solution": {
         "de": "Für $v \\in E_\\lambda(f)$ gilt $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in E_\\lambda(f)$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_gp_4_3",
@@ -814,6 +935,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir starten mit einer Linearkombination $c_1 v_1 + c_2 v_2 = 0$ und wenden $f$ darauf an."
+          },
+          "given": [
+            {
+              "de": "$f(v_1) = \\lambda_1 v_1, f(v_2) = \\lambda_2 v_2$, $\\lambda_1 \\ne \\lambda_2$."
+            }
+          ],
+          "goal": {
+            "de": "Eigenvektor und lineare Unabhängigkeit wählen."
           }
         },
         {
@@ -869,6 +998,14 @@
           ],
           "canonicalProofLine": {
             "de": "Subtraktion ergibt $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$; wegen $\\lambda_2 \\ne \\lambda_1$ und $v_2 \\ne 0$ folgt $c_2 = 0$."
+          },
+          "given": [
+            {
+              "de": "$c_1 v_1 + c_2 v_2 = 0$."
+            }
+          ],
+          "goal": {
+            "de": "$c_2(\\lambda_2 - \\lambda_1)v_2 = 0$ herleiten."
           }
         },
         {
@@ -901,18 +1038,33 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Einsetzen von $c_2 = 0$ liefert $c_1 v_1 = 0$, also $c_1 = 0$ wegen $v_1 \\ne 0$. Somit sind $v_1, v_2$ linear unabhängig."
+          },
+          "given": [
+            {
+              "de": "$c_2 = 0$ und $c_1 v_1 = 0$, $v_1 \\ne 0$."
+            }
+          ],
+          "goal": {
+            "de": "$c_1 = 0$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Vergleiche $f(c_1 v_1 + c_2 v_2) = 0$ mit $\\lambda_1 (c_1 v_1 + c_2 v_2) = 0$."
+          "de": "Wähle Eigenvektor und lineare Unabhängigkeit."
+        },
+        {
+          "de": "Wende $f$ auf $c_1 v_1 + c_2 v_2 = 0$ an und subtrahiere $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$."
+        },
+        {
+          "de": "Aus $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$ folgt $c_2 = 0$, dann $c_1 = 0$!"
         }
       ],
       "solution": {
         "de": "Aus $c_1 v_1 + c_2 v_2 = 0$ folgt durch Anwenden von $f$ die Gleichung $c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2 = 0$. Subtrahiert man $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$, erhält man $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$, also $c_2 = 0$ (da $\\lambda_1 \\ne \\lambda_2$ und $v_2 \\ne 0$) und dann $c_1 v_1 = 0 \\implies c_1 = 0$."
       },
-      "visualLabId": "linmap_2d"
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_ex_4_triage",
@@ -958,12 +1110,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Faktorisiere das annullierende Polynom $T^2 - 1$ über $\\mathbb{R}$ — hat es mehrfache Nullstellen?"
+          "de": "$A^2 = E_4$ heisst $p(A) = 0$ für $p(T) = T^2 - 1 = (T - 1)(T + 1)$."
+        },
+        {
+          "de": "Über $\\mathbb{R}$ (Charakteristik $\\ne 2$) zerfällt $T^2 - 1$ in *paarweise verschiedene* Linearfaktoren!"
+        },
+        {
+          "de": "Also teilt $\\mu_A(T)$ dieses quadratfreie Polynom — $A$ ist garantiert über $\\mathbb{R}$ diagonalisierbar!"
         }
       ],
       "solution": {
         "de": "Das Polynom $T^2 - 1 = (T - 1)(T + 1)$ annulliert $A$ und zerfällt über $\\mathbb{R}$ in paarweise verschiedene Linearfaktoren (da $1 \\ne -1$ in $\\mathbb{R}$). Daher zerfällt auch $\\mu_A(T)$ in einfache Linearfaktoren, und $A$ ist diagonalisierbar über $\\mathbb{R}$!"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     }
   ]
 }

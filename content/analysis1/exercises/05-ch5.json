@@ -19,7 +19,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Kann eine beschränkte Funktion nahe $0$ beliebig schnell oszillieren?"
+          "de": "Teste $f(x) = 1/x$ auf dem *offenen* Intervall $(0; 1)$."
+        },
+        {
+          "de": "Ist $1/x$ stetig auf $(0; 1)$? Ja — aber was passiert mit $|f(x_n) - f(y_n)|$ für $x_n = 1/n, y_n = 1/(n+1)$?"
+        },
+        {
+          "de": "$|x_n - y_n| \\to 0$, aber $|f(x_n) - f(y_n)| = 1$ — nicht gleichmässig stetig!"
         }
       ],
       "solution": {
@@ -83,7 +89,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Werte $f_n$ an der wandernden Stelle $x_n = \\frac{1}{n} \\in [0; 1]$ aus."
+          "de": "Prüfe zunächst den punktweisen Grenzwert $f(x)$ auf $[0; 1]$."
+        },
+        {
+          "de": "Bei $x^n$: punktweise unstetiger Grenzwert ($\\mathbf{1}_{\\{1\\}}$), also nicht gleichmässig!"
+        },
+        {
+          "de": "Vergleiche $\\sup_{x \\in [0; 1]} |f_n(x) - f(x)|$ für jede Option: nur $\\frac{\\sin(nx)}{n}$ hat Supremum $\\le 1/n \\to 0$."
         }
       ],
       "solution": {
@@ -120,7 +132,13 @@
       },
       "hints": [
         {
-          "de": "Definiere die Hilfsfunktion $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ auf $\\left[0; \\frac{1}{2}\\right]$ und vergleiche $g(0)$ mit $g\\left(\\frac{1}{2}\\right)$."
+          "de": "Definiere eine Hilfsfunktion $g : [0; 1/2] \\to \\mathbb{R}$, deren Nullstelle $f(c + 1/2) = f(c)$ löst."
+        },
+        {
+          "de": "Setze $g(x) := f(x + 1/2) - f(x)$ und berechne $g(0)$ sowie $g(1/2)$."
+        },
+        {
+          "de": "Wegen $f(0) = f(1)$ gilt $g(1/2) = -g(0)$: entweder $g(0) = 0$ oder Vorzeichenwechsel — ZWS!"
         }
       ],
       "solution": {
@@ -197,7 +215,13 @@
       },
       "hints": [
         {
-          "de": "Spalte $[0; \\infty)$ bei einem $R > 0$ auf, ab dem $|f(x) - L| < \\varepsilon/2$ gilt, und wende Satz 5.20 auf $[0; R + 1]$ an (mit Überlappung der Länge $1$!)."
+          "de": "Nutze $\\lim_{x\\to\\infty} f(x) = L$: wähle $R > 0$ so, dass $|f(x) - L| < \\varepsilon/2$ für alle $x \\ge R$."
+        },
+        {
+          "de": "Dann gilt für $x, y \\ge R$ sofort $|f(x) - f(y)| < \\varepsilon$!"
+        },
+        {
+          "de": "Auf dem kompakten Intervall $[0; R+1]$ liefert Heine-Cantor ein $\\delta \\in (0; 1]$ — beide Fälle zusammen decken $[0; \\infty)$ ab!"
         }
       ],
       "solution": {
@@ -264,7 +288,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Wähle zu gegebenem $\\varepsilon > 0$ einfach $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — dies funktioniert auch für $L = 0$."
+          "de": "Starte mit $|f(x) - f(y)| \\le L |x - y|$ ($L > 0$)."
+        },
+        {
+          "de": "Zu gegebenem $\\varepsilon > 0$ wähle $\\delta := \\varepsilon / L$ (unabhängig von $x, y$!)."
+        },
+        {
+          "de": "Dann folgt $|f(x) - f(y)| < L \\cdot (\\varepsilon/L) = \\varepsilon$ (Wahr!)."
         }
       ],
       "solution": {
@@ -280,7 +310,8 @@
         ],
         "leanSource": "import Mathlib.Topology.MetricSpace.Basic\n\nopen Metric\n\ntheorem ana_ex_5_5 (f : ℝ → ℝ) (L : ℝ) (hL : 0 ≤ L)\n    (hlip : ∀ x y : ℝ, |f x - f y| ≤ L * |x - y|) :\n    UniformContinuous f := by\n  rw [Metric.uniformContinuous_iff]\n  intro ε hε\n  have hL1 : 0 < L + 1 := by linarith [hL]\n  refine ⟨ε / (L + 1), div_pos hε hL1, ?_⟩\n  intro x y hxy\n  rw [Real.dist_eq] at hxy ⊢\n  have h1 : (L + 1) * |x - y| < ε := by\n    have := (lt_div_iff₀ hL1).mp hxy\n    linarith\n  have h2 : L * |x - y| ≤ (L + 1) * |x - y| :=\n    mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)\n  linarith [hlip x y]",
         "verifiedAt": "2026-11-25T00:35:15Z"
-      }
+      },
+      "misconceptionTag": "quantifier_order"
     },
     {
       "id": "ana_ex_5_6",
@@ -327,7 +358,13 @@
       "correctOptionId": "b",
       "hints": [
         {
-          "de": "Bei $g(f(x))$ wird $g$ nahe beim Bildpunkt $f(a)$ ausgewertet — wo muss $g$ also stetig sein?"
+          "de": "Erinnere dich an Satz 5.5 (Stetigkeit der Verkettung $g \\circ f$ an $x_0$)."
+        },
+        {
+          "de": "Zuerst wird $f$ bei $x_0$ ausgewertet, dann $g$ bei $f(x_0)$!"
+        },
+        {
+          "de": "Es genügt: $f$ stetig in $x_0$ und $g$ stetig in $f(x_0)$."
         }
       ],
       "solution": {
@@ -343,7 +380,8 @@
         ],
         "leanSource": "import Mathlib.Topology.MetricSpace.Basic\n\ntheorem ana_ex_5_6 (f g : ℝ → ℝ) (a : ℝ)\n    (hf : ContinuousAt f a) (hg : ContinuousAt g (f a)) :\n    ContinuousAt (fun x => g (f x)) a := by\n  rw [Metric.continuousAt_iff] at hf hg ⊢\n  intro ε hε\n  obtain ⟨η, hη, hgη⟩ := hg ε hε\n  obtain ⟨δ, hδ, hfδ⟩ := hf η hη\n  refine ⟨δ, hδ, ?_⟩\n  intro x hx\n  exact hgη (hfδ hx)",
         "verifiedAt": "2026-11-25T00:35:30Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_5_7",
@@ -362,7 +400,13 @@
       },
       "hints": [
         {
-          "de": "Wähle $M := |a| + |b| + |c| + 1 \\ge 1$ und zeige $p(-M) \\le 0 \\le p(M)$, indem du $|ax^2 + bx + c|$ für $|x| = M$ gegen $M^3$ abschätzt."
+          "de": "Teile durch den Leitkoeffizienten (o.B.d.A. normiert $p(x) = x^3 + ax^2 + bx + c$)."
+        },
+        {
+          "de": "Klammere $x^3$ aus: $p(x) = x^3(1 + a/x + b/x^2 + c/x^3)$."
+        },
+        {
+          "de": "Also $\\lim_{x\\to -\\infty} p(x) = -\\infty$ und $\\lim_{x\\to +\\infty} p(x) = +\\infty$ — der ZWS liefert eine reelle Nullstelle!"
         }
       ],
       "solution": {
@@ -419,10 +463,13 @@
       },
       "hints": [
         {
-          "de": "Schritt 1 (Stetigkeit): Wähle zu beliebigem $x \\in \\mathbb{R}$ und $\\varepsilon > 0$ das Eingabefenster $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (funktioniert auch für $q = 0$) und nutze Def. 5.1 bzw. Def. 5.19."
+          "de": "Kontraktion bedeutet $|f(x) - f(y)| \\le q|x - y|$ mit $0 \\le q < 1$ (also Lipschitz mit $L = q$!)."
         },
         {
-          "de": "Schritt 2 (Eindeutigkeit): Setze zwei Fixpunkte $x = f(x)$ und $y = f(y)$ in die Kontraktionsungleichung ein und forme zu $(1 - q)|x - y| \\le 0$ um."
+          "de": "Daraus folgt sofort gleichmässige Stetigkeit (also Stetigkeit)."
+        },
+        {
+          "de": "Eindeutigkeit per Widerspruch: sind $x, y$ zwei Fixpunkte, gilt $|x - y| = |f(x)-f(y)| \\le q|x - y|$, also $(1-q)|x-y| \\le 0 \\implies x = y$!"
         }
       ],
       "solution": {
@@ -479,10 +526,13 @@
       },
       "hints": [
         {
-          "de": "Warum genügt $\\inf_{x \\in [a; b]} f(x) \\ge 0$ allein noch nicht? Überlege, welcher Satz aus Kapitel 5 garantiert, dass das Infimum tatsächlich an einer Stelle $x_0 \\in [a; b]$ angenommen wird."
+          "de": "Da $f$ auf dem kompakten Intervall $[a; b]$ stetig ist, nimmt sie ihr Minimum an!"
         },
         {
-          "de": "Wende den Satz vom Maximum und Minimum (Satz 5.18) auf das nichtleere kompakte Intervall $[a; b]$ an und setze $m := f(x_0)$ für die Minimalstelle $x_0 \\in [a; b]$."
+          "de": "Nach Weierstrass existiert $x_0 \\in [a; b]$ mit $m := f(x_0) = \\min_{x \\in [a; b]} f(x)$."
+        },
+        {
+          "de": "Da $f(x) > 0$ überall auf $[a; b]$ gilt, ist insbesondere $m = f(x_0) > 0$!"
         }
       ],
       "solution": {
@@ -556,6 +606,14 @@
           ],
           "canonicalProofLine": {
             "de": "Entfalte die Definitionen von Lipschitz- und gleichmässiger Stetigkeit."
+          },
+          "given": [
+            {
+              "de": "$f : I \\to \\mathbb{R}$, $|f(x)-f(y)| \\le L|x-y|$ ($L > 0$)."
+            }
+          ],
+          "goal": {
+            "de": "Passende Stetigkeitsdefinition wählen."
           }
         },
         {
@@ -592,6 +650,14 @@
           ],
           "canonicalProofLine": {
             "de": "Sei $\\varepsilon > 0$ und wähle $\\delta = \\frac{\\varepsilon}{L} > 0$, unabhängig von $x, y \\in I$."
+          },
+          "given": [
+            {
+              "de": "$\\varepsilon > 0$ vorgegeben, $L > 0$."
+            }
+          ],
+          "goal": {
+            "de": "$\\delta = \\varepsilon / L$ wählen."
           }
         },
         {
@@ -621,12 +687,26 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Für alle $x, y \\in I$ mit $|x - y| < \\delta$ gilt $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$."
+          },
+          "given": [
+            {
+              "de": "$|x - y| < \\varepsilon / L$."
+            }
+          ],
+          "goal": {
+            "de": "$|f(x) - f(y)| < \\varepsilon$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Setze $\\delta = \\varepsilon / L$."
+          "de": "Wähle die Definition für gleichmässige und Lipschitz-Stetigkeit."
+        },
+        {
+          "de": "Wähle $\\delta = \\varepsilon / L$."
+        },
+        {
+          "de": "Setze $|x - y| < \\varepsilon/L$ in $L|x - y|$ ein."
         }
       ],
       "solution": {
@@ -670,6 +750,14 @@
           ],
           "canonicalProofLine": {
             "de": "Konstruiere eine Hilfsfunktion $g$ und wende den Zwischenwertsatz an."
+          },
+          "given": [
+            {
+              "de": "$f : [0; 1] \\to \\mathbb{R}$ stetig, $f(0) = f(1)$."
+            }
+          ],
+          "goal": {
+            "de": "Zwischenwertsatz und Hilfsfunktion wählen."
           }
         },
         {
@@ -714,6 +802,14 @@
           ],
           "canonicalProofLine": {
             "de": "Setze $g(x) = f(x + 1/2) - f(x)$ für $x \\in [0; 1/2]$; $g$ ist stetig auf $[0; 1/2]$."
+          },
+          "given": [
+            {
+              "de": "Ziel: $\\exists c \\in [0; 1/2] : f(c+1/2) = f(c)$."
+            }
+          ],
+          "goal": {
+            "de": "$g(x) = f(x+1/2) - f(x)$ definieren."
           }
         },
         {
@@ -733,6 +829,14 @@
           ],
           "canonicalProofLine": {
             "de": "Es gilt $g(0) = f(1/2) - f(0)$ und $g(1/2) = f(1) - f(1/2) = f(0) - f(1/2) = -g(0)$, also $g(0)g(1/2) = -g(0)^2 \\le 0$."
+          },
+          "given": [
+            {
+              "de": "$g(0) = f(1/2)-f(0)$, $g(1/2) = f(1)-f(1/2)$, $f(0)=f(1)$."
+            }
+          ],
+          "goal": {
+            "de": "$g(0) + g(1/2) = 0$ nachweisen."
           }
         },
         {
@@ -762,12 +866,26 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Nach dem Zwischenwertsatz existiert $c \\in [0; 1/2]$ mit $g(c) = 0$, also $f(c + 1/2) = f(c)$."
+          },
+          "given": [
+            {
+              "de": "$g$ stetig auf $[0; 1/2]$ mit $g(1/2) = -g(0)$."
+            }
+          ],
+          "goal": {
+            "de": "Nullstelle $c \\in [0; 1/2]$ per ZWS abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Betrachte $g(x) = f(x+1/2) - f(x)$ auf $[0; 1/2]$ und vergleiche $g(0)$ mit $g(1/2)$."
+          "de": "Wähle Zwischenwertsatz und Hilfsfunktion."
+        },
+        {
+          "de": "Definiere $g(x) = f(x + 1/2) - f(x)$ auf $[0; 1/2]$."
+        },
+        {
+          "de": "Nutze $f(0)=f(1)$ für $g(1/2) = -g(0)$ und wende ZWS an!"
         }
       ],
       "solution": {
@@ -811,6 +929,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir konstruieren eine stetige Hilfsfunktion und wenden den Zwischenwertsatz an."
+          },
+          "given": [
+            {
+              "de": "$f : [0; 1] \\to [0; 1]$ stetig."
+            }
+          ],
+          "goal": {
+            "de": "Zwischenwertsatz und Hilfsfunktion wählen."
           }
         },
         {
@@ -872,6 +998,14 @@
           ],
           "canonicalProofLine": {
             "de": "Setze $g(x) := f(x) - x$; dann ist $g$ stetig auf $[0; 1]$ mit $g(0) = f(0) \\ge 0$ und $g(1) = f(1) - 1 \\le 0$."
+          },
+          "given": [
+            {
+              "de": "$0 \\le f(0)$ und $f(1) \\le 1$."
+            }
+          ],
+          "goal": {
+            "de": "$g(x) = f(x) - x$ mit $g(0) \\ge 0 \\ge g(1)$ aufstellen."
           }
         },
         {
@@ -904,12 +1038,26 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Nach dem Zwischenwertsatz existiert $c \\in [0; 1]$ mit $g(c) = 0$, also $f(c) = c$."
+          },
+          "given": [
+            {
+              "de": "$g$ stetig auf $[0; 1]$, $g(1) \\le 0 \\le g(0)$."
+            }
+          ],
+          "goal": {
+            "de": "Fixpunkt $f(c) = c$ per ZWS abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Bringe $f(c) = c$ auf Nullstellenform: $g(x) := f(x) - x$."
+          "de": "Wähle Zwischenwertsatz und Hilfsfunktion."
+        },
+        {
+          "de": "Setze $g(x) = f(x) - x$: dann ist $g(0) \\ge 0$ und $g(1) \\le 0$."
+        },
+        {
+          "de": "Der ZWS liefert $c \\in [0; 1]$ mit $g(c) = 0$, also $f(c) = c$!"
         }
       ],
       "solution": {

@@ -20,6 +20,13 @@
         "title": "La derivabilità implica la continuità",
         "shortDesc": "Ogni funzione derivabile in $x_0$ è continua in $x_0$ (Prop. 7.2).",
         "intuition": "Affinché il rapporto incrementale $\\frac{f(x)-f(x_0)}{x-x_0}$ rimanga finito, il numeratore deve tendere a $0$ almeno altrettanto rapidamente di $x - x_0$ — un salto è escluso."
+      },
+      "operational": {
+        "whenToApply": "Per dedurre continuità da derivabilità.",
+        "hypothesisChecklist": [
+          "$f$ derivabile in $x_0$."
+        ],
+        "typicalTrap": "Inverso falso: $|x|$ in $0$!"
       }
     },
     "ana_thm_7_3": {
@@ -27,6 +34,13 @@
         "title": "Regole di derivazione",
         "shortDesc": "Regole della somma, del prodotto e del quoziente per funzioni derivabili (Teorema 7.3).",
         "intuition": "La derivata rispetta la struttura algebrica: le somme si derivano termine a termine, mentre nei prodotti le variazioni dei due fattori si sommano come i bordi di un rettangolo in crescita."
+      },
+      "operational": {
+        "whenToApply": "Per somme, prodotti e quozienti.",
+        "hypothesisChecklist": [
+          "$g(x_0) \\ne 0$ per il quoziente!"
+        ],
+        "typicalTrap": "Errore di segno: $f'g - fg'$!"
       }
     },
     "ana_thm_7_4": {
@@ -34,6 +48,13 @@
         "title": "Caratterizzazione di Carathéodory",
         "shortDesc": "Fattorizzazione locale $f(x) = f(x_0) + k(x)(x - x_0)$ con $k$ continua (Prop. 7.4).",
         "intuition": "Invece di dividere per $x - x_0$, si racchiude la pendenza in una funzione continua $k(x)$ con $k(x_0) = f'(x_0)$ — così scompaiono i fastidiosi casi di divisione per zero nelle composizioni."
+      },
+      "operational": {
+        "whenToApply": "Strumento ideale per catena e inversa evitando $0/0$!",
+        "hypothesisChecklist": [
+          "$\\varphi$ continua in $x_0$."
+        ],
+        "typicalTrap": "$\\varphi$ continua solo *in $x_0$*."
       }
     },
     "ana_thm_7_5": {
@@ -41,6 +62,13 @@
         "title": "Regola della catena",
         "shortDesc": "Derivata di una composizione come prodotto della derivata esterna e di quella interna (Prop. 7.5).",
         "intuition": "Se $f$ amplifica localmente piccole variazioni di un fattore $f'(x_0)$ e poi $g$ di un fattore $g'(f(x_0))$, i fattori locali di dilatazione si moltiplicano nella composizione."
+      },
+      "operational": {
+        "whenToApply": "Per derivare una composta $f \\circ g$.",
+        "hypothesisChecklist": [
+          "$g$ derivabile in $x_0$, $f$ in $g(x_0)$."
+        ],
+        "typicalTrap": "Valuta $f'$ in $g(x_0)$, non $x_0$!"
       }
     },
     "ana_thm_7_6": {
@@ -48,6 +76,14 @@
         "title": "Derivata della funzione inversa",
         "shortDesc": "Derivabilità di $f^{-1}$ con il reciproco della derivata in $x_0$ (Prop. 7.6).",
         "intuition": "Riflettendo il grafico rispetto alla bisettrice $y = x$, si scambiano $\\Delta x$ e $\\Delta y$ — la pendenza della tangente diventa esattamente il suo reciproco, purché la tangente non sia orizzontale."
+      },
+      "operational": {
+        "whenToApply": "Per la derivata dell’inversa ($\\log, \\arcsin$).",
+        "hypothesisChecklist": [
+          "$f^{-1}$ continua in $y_0 = f(x_0)$.",
+          "$f$ derivabile in $x_0$ con **$f'(x_0) \\ne 0$**!"
+        ],
+        "typicalTrap": "Se $f'(x_0)=0$, $f^{-1}$ non è derivabile!"
       }
     },
     "ana_thm_7_7": {
@@ -55,6 +91,14 @@
         "title": "Teorema di Fermat",
         "shortDesc": "Se $f'(x_0) \\ne 0$, allora $x_0$ non è un estremo locale interno (Prop. 7.7).",
         "intuition": "Con pendenza positiva la funzione sale verso destra e scende verso sinistra; in un picco o in una valle interna la tangente deve quindi essere orizzontale."
+      },
+      "operational": {
+        "whenToApply": "Per individuare estremi locali interni.",
+        "hypothesisChecklist": [
+          "$x_0$ punto **interno**!",
+          "$f$ derivabile in $x_0$."
+        ],
+        "typicalTrap": "Agli estremi $f' \\ne 0$; $x^3$ ha $f'(0)=0$ senza estremo!"
       }
     },
     "ana_thm_rolle": {
@@ -62,6 +106,15 @@
         "title": "Teorema di Rolle",
         "shortDesc": "Valori uguali agli estremi impongono una tangente orizzontale all'interno (Teorema 7.8).",
         "intuition": "Se un'escursione regolare inizia e termina alla stessa quota, lungo il percorso deve raggiungere un picco o una valle (teorema del massimo) — lì la pendenza è $f'(\\xi) = 0$."
+      },
+      "operational": {
+        "whenToApply": "Per trovare uno zero di $f'$ tra due zeri di $f$.",
+        "hypothesisChecklist": [
+          "$f$ continua su $[a; b]$.",
+          "$f$ derivabile su $(a; b)$.",
+          "$f(a) = f(b)$."
+        ],
+        "typicalTrap": "Senza derivabilità ($|x|$), Rolle fallisce!"
       }
     },
     "ana_thm_mvt": {
@@ -69,6 +122,15 @@
         "title": "Teorema del valor medio",
         "shortDesc": "La pendenza media della secante viene assunta come pendenza istantanea (Teorema 7.9).",
         "intuition": "Il teorema di Rolle inclinato: sottraendo la secante, la funzione ausiliaria $h(x)$ si annulla in $a$ e in $b$. Da ciò seguono il criterio di monotonia ($f'\\ge 0$), la costanza ($f'=0$) e le stime di Lipschitz."
+      },
+      "operational": {
+        "whenToApply": "Il tuo strumento n.1 per disuguaglianze e monotonia!",
+        "hypothesisChecklist": [
+          "$a < b$.",
+          "$f$ continua su $[a; b]$.",
+          "$f$ derivabile su $(a; b)$."
+        ],
+        "typicalTrap": "Su $\\mathbb{R}\\setminus\\{0\\}$, $f'=0$ non implica costante!"
       }
     },
     "ana_thm_7_10": {
@@ -76,6 +138,14 @@
         "title": "Stima del valor medio in $\\mathbb{R}^m$",
         "shortDesc": "Stima in norma per funzioni a valori vettoriali $f : [a; b] \\to \\mathbb{R}^m$ (Prop. 7.10).",
         "intuition": "Per curve in $\\mathbb{R}^m$ non esiste in generale un punto intermedio esatto $\\xi$, ma il massimo della velocità limita sempre lo spostamento complessivo tra partenza e arrivo."
+      },
+      "operational": {
+        "whenToApply": "Disuguaglianza di Lagrange in $\\mathbb{R}^m$!",
+        "hypothesisChecklist": [
+          "Codominio $\\mathbb{R}^m$ / $\\mathbb{C}$.",
+          "In $\\mathbb{R}^m$ vale solo la disuguaglianza!"
+        ],
+        "typicalTrap": "Controesempio: $e^{it}$ su $[0; 2\\pi]$!"
       }
     },
     "ana_thm_7_11": {
@@ -83,6 +153,14 @@
         "title": "Criterio di costanza",
         "shortDesc": "Se $f'$ si annulla ovunque su $(a; b)$, allora $f$ è costante su $[a; b]$ (Cor. 7.11).",
         "intuition": "Chi ha velocità $0$ in ogni istante non va da nessuna parte — è però decisivo che il dominio formi un intervallo connesso."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrare $g(x) = c$ mostrando $g' = 0$ su un intervallo!",
+        "hypothesisChecklist": [
+          "Il dominio $I$ deve essere un **intervallo**!",
+          "$f$ derivabile su $I$ con $f' = 0$."
+        ],
+        "typicalTrap": "$\\operatorname{sgn}(x)$ su $\\mathbb{R}^*$ non è costante!"
       }
     },
     "ana_thm_7_12": {
@@ -90,6 +168,13 @@
         "title": "Criterio di monotonia",
         "shortDesc": "Caratterizzazione della monotonia tramite il segno di $f'$ (Prop. 7.12).",
         "intuition": "L'informazione locale $f' \\ge 0$ si traduce, grazie al teorema del valor medio, direttamente nel comportamento globale $f(x_1) \\le f(x_2)$ per ogni $x_1 < x_2$."
+      },
+      "operational": {
+        "whenToApply": "Per $f \\ge g$: mostra $h(a) \\ge 0$ e $h' \\ge 0$!",
+        "hypothesisChecklist": [
+          "Dominio = **intervallo**!"
+        ],
+        "typicalTrap": "$-1/x$ ha $f' > 0$ ma non è crescente su $\\mathbb{R}^*$!"
       }
     },
     "ana_thm_7_13": {
@@ -97,6 +182,14 @@
         "title": "Monotonia stretta",
         "shortDesc": "Monotonia stretta se $f' \\ge 0$ non è identicamente $0$ su alcun sottointervallo (Prop. 7.13).",
         "intuition": "Singoli punti di flesso a tangente orizzontale come per $x^3$ in $0$ non compromettono la crescita stretta — solo un intero tratto piatto distruggerebbe la monotonia stretta."
+      },
+      "operational": {
+        "whenToApply": "Per provare l’iniettività tramite $f' > 0$.",
+        "hypothesisChecklist": [
+          "$I$ intervallo.",
+          "$f' > 0$!"
+        ],
+        "typicalTrap": "Inverso falso: $x^3$ ha $f'(0) = 0$!"
       }
     },
     "ana_thm_7_14": {
@@ -104,6 +197,15 @@
         "title": "Teorema di Bernoulli-de L'Hôpital",
         "shortDesc": "Valutazione delle forme indeterminate $0/0$ e $\\infty/\\infty$ tramite le derivate (Teorema 7.14).",
         "intuition": "Quando numeratore e denominatore tendono insieme a $0$ o a $\\infty$, è il rapporto delle loro velocità locali di variazione $f'/g'$ a decidere il limite del quoziente."
+      },
+      "operational": {
+        "whenToApply": "Per forme indeterminate $0/0$ o $\\infty/\\infty$.",
+        "hypothesisChecklist": [
+          "Verificare $0/0$ o $\\infty/\\infty$!",
+          "$g' \\ne 0$.",
+          "$\\lim f'/g'$ esiste!"
+        ],
+        "typicalTrap": "Se $\\lim f'/g'$ non esiste, $\\lim f/g$ può esistere!"
       }
     },
     "ana_thm_7_15": {
@@ -111,6 +213,13 @@
         "title": "Chiusura algebrica di $C^m$",
         "shortDesc": "Lo spazio $C^m((a; b))$ è chiuso rispetto a somma e prodotto (Prop. 7.15).",
         "intuition": "Le regole della somma e del prodotto di Leibniz esprimono le derivate di ordine superiore mediante prodotti di derivate di ordine inferiore, preservando così la derivabilità continua fino all'ordine $m$."
+      },
+      "operational": {
+        "whenToApply": "Per certificare funzioni razionali $C^m$.",
+        "hypothesisChecklist": [
+          "Denominatore non nullo su $I$."
+        ],
+        "typicalTrap": "Derivabile $\\ne C^1$!"
       }
     },
     "ana_thm_7_16": {
@@ -118,6 +227,13 @@
         "title": "Composizione di funzioni $C^m$",
         "shortDesc": "La composizione di due funzioni $C^m$ appartiene ancora a $C^m$ (Prop. 7.16).",
         "intuition": "Ogni ulteriore derivazione applica la regola della catena e quella del prodotto a funzioni la cui regolarità è già garantita per induzione."
+      },
+      "operational": {
+        "whenToApply": "Per certificare le composte $C^m$.",
+        "hypothesisChecklist": [
+          "$g(I) \\subseteq J$ e $C^m$."
+        ],
+        "typicalTrap": "Induzione su $m$!"
       }
     },
     "ana_thm_7_17": {
@@ -125,6 +241,13 @@
         "title": "Regolarità della funzione inversa",
         "shortDesc": "La funzione inversa di una funzione $C^m$ con $f' \\ne 0$ è in $C^m$ (Prop. 7.17).",
         "intuition": "Poiché $(f^{-1})' = 1/(f' \\circ f^{-1})$, ogni ulteriore ordine di derivabilità di $f$ si trasmette automaticamente a $f^{-1}$, purché $f'$ non si annulli mai."
+      },
+      "operational": {
+        "whenToApply": "Per dedurre che $\\log, \\arcsin$ sono $C^\\infty$.",
+        "hypothesisChecklist": [
+          "$f'(x) \\ne 0$ su $I$!"
+        ],
+        "typicalTrap": "Dove $f' = 0$, $f^{-1}$ non è più $C^1$!"
       }
     },
     "ana_def_7_18": {
@@ -132,6 +255,11 @@
         "title": "Funzione convessa e concava",
         "shortDesc": "Definizione di funzioni (strettamente) convesse e concave tramite le corde (Def. 7.18).",
         "intuition": "Il grafico di una funzione convessa rimane sempre al di sotto o sulla corda rettilinea che unisce due punti qualsiasi $x$ e $y$ — come una coppa rivolta verso l'alto."
+      },
+      "operational": {
+        "proofOpener": "Verifica $f(\\lambda x + (1-\\lambda)y) \\le \\lambda f(x) + (1-\\lambda)f(y)$ per ogni $\\lambda \\in [0; 1]$.",
+        "boundaryExample": "$x^2$ e $|x|$ sono convesse su $\\mathbb{R}$.",
+        "boundaryNonExample": "$x^3$ non è né convessa né concava su $\\mathbb{R}$!"
       }
     },
     "ana_thm_7_19": {
@@ -139,6 +267,13 @@
         "title": "Monotonia della pendenza delle secanti",
         "shortDesc": "Per le funzioni convesse la pendenza della secante $m(x, y)$ cresce in modo monotono (Lemma 7.19).",
         "intuition": "Percorrendo una curva convessa da sinistra verso destra, le corde che uniscono i punti diventano sempre più ripide — il cuore geometrico della convessità."
+      },
+      "operational": {
+        "whenToApply": "Per la monotonia delle pendenze delle secanti!",
+        "hypothesisChecklist": [
+          "$x < y < z$ e $f$ convessa."
+        ],
+        "typicalTrap": "La doppia disuguaglianza delle tre pendenze!"
       }
     },
     "ana_thm_7_20": {
@@ -146,6 +281,13 @@
         "title": "Derivate laterali e continuità",
         "shortDesc": "Le funzioni convesse su $(a; b)$ ammettono derivate laterali e sono continue (Prop. 7.20).",
         "intuition": "Una funzione convessa può avere punti angolosi come $|x|$, ma non può mai saltare né oscillare selvaggiamente: le pendenze monotone delle secanti si stabilizzano da sinistra e da destra."
+      },
+      "operational": {
+        "whenToApply": "Ogni funzione convessa su un *aperto* è continua!",
+        "hypothesisChecklist": [
+          "Intervallo $I$ **aperto**!"
+        ],
+        "typicalTrap": "Sul bordo chiuso un salto verso l’alto resta convesso!"
       }
     },
     "ana_thm_7_21": {
@@ -153,6 +295,13 @@
         "title": "Criterio di convessità",
         "shortDesc": "Caratterizzazione della convessità tramite derivata prima crescente oppure derivata seconda non negativa (Prop. 7.21).",
         "intuition": "Al limite le pendenze delle secanti tendono alla pendenza della tangente $f'$; se questa cresce continuamente ($f'' \\ge 0$), il grafico volge la concavità verso l'alto ovunque."
+      },
+      "operational": {
+        "whenToApply": "Test rapido: $f''(x) \\ge 0$ sull’intervallo!",
+        "hypothesisChecklist": [
+          "$I$ deve essere un **intervallo**!"
+        ],
+        "typicalTrap": "$1/x^2$ non è convessa su $\\mathbb{R}^*$!"
       }
     },
     "ana_def_7_22": {
@@ -160,6 +309,11 @@
         "title": "Funzione di supporto",
         "shortDesc": "Retta affine passante per $(x_0, f(x_0))$ che giace globalmente al di sotto di $f$ (Def. 7.22).",
         "intuition": "Una funzione di supporto generalizza la tangente ai punti angolosi: tocca il grafico in $x_0$ dal basso e non lo interseca in alcun punto."
+      },
+      "operational": {
+        "proofOpener": "Trova una pendenza $a$ con $f(x) \\ge f(x_0) + a(x - x_0)$ per **ogni** $x \\in I$.",
+        "boundaryExample": "Per $e^x$ in $0$, $e^x \\ge 1 + x$ per ogni $x \\in \\mathbb{R}$!",
+        "boundaryNonExample": "In $0$, $|x|$ ammette ogni pendenza $a \\in [-1; 1]$!"
       }
     },
     "ana_thm_7_23": {
@@ -167,6 +321,13 @@
         "title": "Esistenza di funzioni di supporto",
         "shortDesc": "Ogni funzione convessa ammette una funzione di supporto in ogni punto interno (Prop. 7.23).",
         "intuition": "Ogni pendenza compresa tra la derivata sinistra e quella destra definisce una retta di supporto sotto il grafico — nei punti regolari esattamente l'unica tangente."
+      },
+      "operational": {
+        "whenToApply": "Ogni punto di un aperto ammette una retta d’appoggio!",
+        "hypothesisChecklist": [
+          "$x_0$ interno a $I$."
+        ],
+        "typicalTrap": "Ogni pendenza tra derivata sinistra e destra funziona!"
       }
     },
     "ana_thm_7_24": {
@@ -174,6 +335,14 @@
         "title": "Disuguaglianza di Jensen",
         "shortDesc": "Il valore della funzione nel baricentro è minore o uguale alla media ponderata dei valori (Prop. 7.24).",
         "intuition": "La disuguaglianza della corda si generalizza da due a un numero arbitrario di punti: valutando una funzione di supporto nel baricentro ne segue immediatamente anche la disuguaglianza AM-GM."
+      },
+      "operational": {
+        "whenToApply": "Per AM-GM tramite convessità di $-\\log$!",
+        "hypothesisChecklist": [
+          "$f$ convessa su $I$.",
+          "$\\lambda_k \\ge 0$ e $\\sum \\lambda_k = 1$!"
+        ],
+        "typicalTrap": "Per $f$ concava ($\\log$), il verso si inverte!"
       }
     },
     "ana_thm_taylor": {
@@ -181,6 +350,14 @@
         "title": "Approssimazione di Taylor (resto di Lagrange)",
         "shortDesc": "Approssimazione polinomiale di ordine $m-1$ con termine di errore esatto (Teor. 7.25).",
         "intuition": "La generalizzazione di ordine superiore del Teorema del valor medio: facendo coincidere il valore della funzione e le prime $m-1$ derivate in $a$, la derivata $m$-esima in un punto intermedio $\\xi$ misura l'errore residuo esatto."
+      },
+      "operational": {
+        "whenToApply": "Per stime precise come $x - x^2/2 < \\log(1+x) < x$!",
+        "hypothesisChecklist": [
+          "$f \\in C^{n+1}$.",
+          "$\\xi$ tra $x_0$ e $x$!"
+        ],
+        "typicalTrap": "Non dimenticare $(n+1)!$ né il segno per $x < x_0$!"
       }
     },
     "ana_thm_7_26": {
@@ -188,6 +365,13 @@
         "title": "Stima del resto di Taylor",
         "shortDesc": "Limitazione quantitativa dell'errore per il polinomio di Taylor tramite $M$ (Cor. 7.26).",
         "intuition": "Raramente si conosce il punto intermedio esatto $\\xi$, ma una maggiorazione uniforme $M$ per $|f^{(m)}|$ fornisce subito una garanzia calcolabile sulla precisione dell'approssimazione."
+      },
+      "operational": {
+        "whenToApply": "Per limitare l’errore di Taylor uniformemente!",
+        "hypothesisChecklist": [
+          "Limitare $|f^{(n+1)}(t)| \\le M$."
+        ],
+        "typicalTrap": "Limita $f^{(n+1)}(\\xi)$ su tutto l’intervallo!"
       }
     },
     "ana_thm_7_27": {
@@ -195,6 +379,13 @@
         "title": "Resto di Peano",
         "shortDesc": "L'errore di approssimazione di $p_m$ si annulla più rapidamente di $(x - a)^m$ (Cor. 7.27).",
         "intuition": "In notazione di Landau vale $f(x) = p_m(x) + o((x - a)^m)$: vicino ad $a$, il polinomio di Taylor di grado $m$ aderisce a $f$ più strettamente di qualsiasi altro polinomio dello stesso grado."
+      },
+      "operational": {
+        "whenToApply": "Metodo più rapido per limiti locali in $0$!",
+        "hypothesisChecklist": [
+          "Solo locale in $x_0$!"
+        ],
+        "typicalTrap": "Peano non dà una stima numerica!"
       }
     },
     "ana_thm_7_28": {
@@ -202,6 +393,14 @@
         "title": "Classificazione degli estremi locali",
         "shortDesc": "Determinazione di estremi e punti di flesso tramite la prima derivata non nulla (Prop. 7.28).",
         "intuition": "Vicino a $x_0$, $f(x) - f(x_0)$ si comporta come $\\frac{f^{(m)}(x_0)}{m!}(x - x_0)^m$: per $m$ pari il segno resta costante (minimo o massimo), mentre per $m$ dispari cambia segno."
+      },
+      "operational": {
+        "whenToApply": "Classificare punti critici tramite la prima derivata non nulla!",
+        "hypothesisChecklist": [
+          "$f'(x_0)=\\dots=f^{(n-1)}(x_0)=0$ e $f^{(n)}(x_0)\\ne 0$.",
+          "$n$ pari $\\implies$ estremo; dispari $\\implies$ flesso!"
+        ],
+        "typicalTrap": "Se $f'=f''=0$, può succedere di tutto!"
       }
     },
     "ana_thm_7_29": {
@@ -209,6 +408,15 @@
         "title": "Scambio di limite e derivata",
         "shortDesc": "La convergenza uniforme di $f_n'$ permette di scrivere $(\\lim f_n)' = \\lim f_n'$ (Prop. 7.29).",
         "intuition": "La sola convergenza uniforme di $f_n$ non basta, perché possono nascondersi oscillazioni sempre più fitte — solo la convergenza uniforme delle pendenze $f_n'$ controlla la derivata del limite."
+      },
+      "operational": {
+        "whenToApply": "Richiede convergenza uniforme di **$f_n'$**!",
+        "hypothesisChecklist": [
+          "$[a; b]$ compatto.",
+          "$f_n(x_0)$ converge in un punto.",
+          "**$f_n'$ converge uniformemente**!"
+        ],
+        "typicalTrap": "La sola convergenza uniforme di $f_n$ fallisce!"
       }
     },
     "ana_thm_7_30": {
@@ -216,6 +424,13 @@
         "title": "Derivazione termine a termine delle serie di potenze",
         "shortDesc": "Le serie di potenze possono essere derivate termine a termine all'interno di $(-\\rho; \\rho)$ (Teor. 7.30).",
         "intuition": "All'interno dell'intervallo di convergenza le serie di potenze si comportano come enormi polinomi: il fattore $n$ non altera il raggio di convergenza, cosicché si applica la convergenza uniforme su $[-r; r]$."
+      },
+      "operational": {
+        "whenToApply": "Derivare termine a termine con lo *stesso* raggio $\\rho$!",
+        "hypothesisChecklist": [
+          "All’interno $|x - x_0| < \\rho$!"
+        ],
+        "typicalTrap": "Sul bordo la convergenza può perdersi!"
       }
     },
     "ana_thm_7_31": {
@@ -223,6 +438,13 @@
         "title": "Le serie di potenze sono $C^\\infty$",
         "shortDesc": "Le serie di potenze sono derivabili infinite volte con coefficienti di Taylor $a_j = f^{(j)}(0)/j!$ (Cor. 7.31).",
         "intuition": "Poiché la derivata di una serie di potenze è ancora una serie di potenze con lo stesso raggio, si può continuare a derivare all'infinito — e ogni serie di potenze coincide con la propria serie di Taylor."
+      },
+      "operational": {
+        "whenToApply": "Ogni serie di potenze è $C^\\infty$ con $a_k = f^{(k)}(x_0)/k!$!",
+        "hypothesisChecklist": [
+          "$|x - x_0| < \\rho$."
+        ],
+        "typicalTrap": "Inverso falso per $e^{-1/x^2}$!"
       }
     },
     "ana_def_7_32": {
@@ -230,6 +452,11 @@
         "title": "Funzione analitica",
         "shortDesc": "Funzione rappresentabile localmente intorno a $x_0$ (o a ogni punto di $I$) mediante una serie di potenze (Def. 7.32).",
         "intuition": "Più forte di $C^\\infty$: una funzione analitica è determinata localmente in modo completo dalla sua serie di potenze — le sue derivate in un singolo punto racchiudono l'informazione dell'intero intorno."
+      },
+      "operational": {
+        "proofOpener": "Dimostra l’analiticità rappresentando $f$ come serie di potenze attorno a $x_0$.",
+        "boundaryExample": "$\\exp, \\sin, \\cos$ e polinomi sono analitiche ovunque.",
+        "boundaryNonExample": "$e^{-1/x^2}$ è $C^\\infty$ ma **non analitica** in $0$!"
       }
     },
     "ana_thm_7_33": {
@@ -237,6 +464,13 @@
         "title": "Zeri isolati",
         "shortDesc": "Gli zeri delle funzioni analitiche non identicamente nulle sono isolati (Prop. 7.33).",
         "intuition": "Raccogliendo la potenza di grado minimo $(x - x_0)^k$, resta un fattore non nullo — gli zeri possono quindi accumularsi solo per la funzione identicamente nulla."
+      },
+      "operational": {
+        "whenToApply": "Gli zeri di una funzione analitica non nulla sono isolati.",
+        "hypothesisChecklist": [
+          "$f$ analitica non nulla."
+        ],
+        "typicalTrap": "Falso per $C^\\infty$ in generale!"
       }
     },
     "ana_thm_7_34": {
@@ -244,6 +478,14 @@
         "title": "Principio di identità",
         "shortDesc": "Se due funzioni analitiche coincidono su una successione convergente, allora sono identiche (Teor. 7.34).",
         "intuition": "Le funzioni analitiche sono estremamente rigide: se due di esse sono costrette a coincidere su un insieme con un punto di accumulazione nell'intervallo, coincidono ovunque."
+      },
+      "operational": {
+        "whenToApply": "Due analitiche uguali su un insieme con punto di accumulazione coincidono ovunque!",
+        "hypothesisChecklist": [
+          "Intervallo $I$.",
+          "Punto di accumulazione **in $I$**!"
+        ],
+        "typicalTrap": "$\\mathbb{Z}$ non ha punti di accumulazione!"
       }
     },
     "ana_thm_7_35": {
@@ -251,102 +493,667 @@
         "title": "Risviluppo di una serie di potenze",
         "shortDesc": "Una serie di potenze può essere nuovamente sviluppata intorno a ogni punto $x_1$ con $|x_1 - x_0| < \\rho$ (Prop. 7.35).",
         "intuition": "Spostando il centro all'interno dell'intervallo di convergenza, la funzione resta analitica: ogni serie di potenze è analitica non solo nell'origine, ma su tutto $(x_0 - \\rho; x_0 + \\rho)$."
+      },
+      "operational": {
+        "whenToApply": "Ricentrare una serie di potenze in $x_1$ con $|x_1 - x_0| < \\rho$.",
+        "hypothesisChecklist": [
+          "Nuovo raggio $\\ge \\rho - |x_1 - x_0|$."
+        ],
+        "typicalTrap": "Il raggio può crescere strettamente!"
       }
     }
   },
   "recipes": {
     "ana_rec_7_2": {
-      "reactionExplanation": "Per ogni successione $x_n \\to x_0$ si scrive $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$; per la continuità sequenziale, $f$ è continua in $x_0$."
+      "reactionExplanation": "Per ogni successione $x_n \\to x_0$ si scrive $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$; per la continuità sequenziale, $f$ è continua in $x_0$.",
+      "socraticHint": "Scrivi $f(x)-f(x_0) = \\frac{f(x)-f(x_0)}{x-x_0}(x-x_0)$!",
+      "justificationCheck": {
+        "prompt": "Perché $f(x) - f(x_0) \\to 0$?",
+        "options": {
+          "o1": {
+            "text": "$f'(x_0) \\cdot 0 = 0$.",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f'(x_0) = 0$.",
+            "feedback": "Ogni reale finito va bene!"
+          },
+          "o3": {
+            "text": "E continua implica derivabile.",
+            "feedback": "$|x|$ lo confuta!"
+          }
+        }
+      }
     },
     "ana_rec_7_3": {
-      "reactionExplanation": "Nel rapporto incrementale di $fg$ rispettivamente di $f/g$ si aggiunge e sottrae un termine misto e si utilizza la continuità delle funzioni derivabili (Prop. 7.2), cosicché vale $g(x_0 + h) \\to g(x_0)$."
+      "reactionExplanation": "Nel rapporto incrementale di $fg$ rispettivamente di $f/g$ si aggiunge e sottrae un termine misto e si utilizza la continuità delle funzioni derivabili (Prop. 7.2), cosicché vale $g(x_0 + h) \\to g(x_0)$.",
+      "socraticHint": "Inserisci $\\pm f(x_0)g(x)$ e usa la continuità di $g$!",
+      "justificationCheck": {
+        "prompt": "Dove usa la continuità la regola del prodotto?",
+        "options": {
+          "o1": {
+            "text": "Per ottenere $g(x) \\to g(x_0)$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Per dividere per $g(x)$.",
+            "feedback": "Solo per il quoziente!"
+          },
+          "o3": {
+            "text": "Da nessuna parte.",
+            "feedback": "Indispensabile per il limite!"
+          }
+        }
+      }
     },
     "ana_rec_7_4": {
-      "reactionExplanation": "La funzione ausiliaria $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ per $x \\ne x_0$ e $k(x_0) := f'(x_0)$ è continua in $x_0$ se e solo se $f$ è derivabile in $x_0$."
+      "reactionExplanation": "La funzione ausiliaria $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ per $x \\ne x_0$ e $k(x_0) := f'(x_0)$ è continua in $x_0$ se e solo se $f$ è derivabile in $x_0$.",
+      "socraticHint": "Poni $\\varphi(x) = \\frac{f(x)-f(x_0)}{x-x_0}$ e $\\varphi(x_0)=f'(x_0)$!",
+      "justificationCheck": {
+        "prompt": "Perché la continuità di $\\varphi$ equivale alla derivabilità?",
+        "options": {
+          "o1": {
+            "text": "È letteralmente la definizione di derivata!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $\\varphi$ deve essere derivabile.",
+            "feedback": "Solo continua in $x_0$!"
+          },
+          "o3": {
+            "text": "Perché $f(x)=f(x_0)$.",
+            "feedback": "Solo costanti."
+          }
+        }
+      }
     },
     "ana_rec_7_5": {
-      "reactionExplanation": "Con la rappresentazione di Carathéodory vale $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$; grazie alla continuità di $f$ in $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ è continua in $x_0$ con valore $g'(f(x_0))f'(x_0)$."
+      "reactionExplanation": "Con la rappresentazione di Carathéodory vale $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$; grazie alla continuità di $f$ in $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ è continua in $x_0$ con valore $g'(f(x_0))f'(x_0)$.",
+      "socraticHint": "Componi Carathéodory: $\\varphi(g(x))\\psi(x)(x-x_0)$!",
+      "justificationCheck": {
+        "prompt": "Perché Carathéodory evita la divisione per $g(x)-g(x_0)$?",
+        "options": {
+          "o1": {
+            "text": "Vale anche se $g(x)=g(x_0)$ infinite volte!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $g$ è monotona.",
+            "feedback": "$x^2\\sin(1/x)$ si annulla infinite volte!"
+          },
+          "o3": {
+            "text": "Perché $\\varphi$ è costante.",
+            "feedback": "Solo per $f$ affine!"
+          }
+        }
+      }
     },
     "ana_rec_7_6": {
-      "reactionExplanation": "Da $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$ segue direttamente, grazie alla continuità di $f^{-1}$ e a $k(x_0) = f'(x_0) \\ne 0$, che $(f^{-1})'(y_0) = 1 / f'(x_0)$."
+      "reactionExplanation": "Da $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$ segue direttamente, grazie alla continuità di $f^{-1}$ e a $k(x_0) = f'(x_0) \\ne 0$, che $(f^{-1})'(y_0) = 1 / f'(x_0)$.",
+      "socraticHint": "Sostituisci $x=f^{-1}(y)$ e dividi per $\\varphi \\to f'(x_0) \\ne 0$!",
+      "justificationCheck": {
+        "prompt": "Perché $f'(x_0) \\ne 0$?",
+        "options": {
+          "o1": {
+            "text": "Una tangente orizzontale diventa verticale!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Altrimenti $f$ non è iniettiva.",
+            "feedback": "$x^3$ è iniettiva con $f'(0)=0$!"
+          },
+          "o3": {
+            "text": "Solo pari.",
+            "feedback": "Generale!"
+          }
+        }
+      }
     },
     "ana_rec_7_7": {
-      "reactionExplanation": "Se fosse $f'(x_0) > 0$, il rapporto incrementale sarebbe positivo per $|h|$ piccolo, quindi $f(x_0 + h) > f(x_0)$ per $h > 0$ e $f(x_0 + h) < f(x_0)$ per $h < 0$ — in contraddizione con l'estremo locale."
+      "reactionExplanation": "Se fosse $f'(x_0) > 0$, il rapporto incrementale sarebbe positivo per $|h|$ piccolo, quindi $f(x_0 + h) > f(x_0)$ per $h > 0$ e $f(x_0 + h) < f(x_0)$ per $h < 0$ — in contraddizione con l'estremo locale.",
+      "socraticHint": "Rapporti sinistro $\\ge 0$ e destro $\\le 0$ forzano $f'(x_0)=0$!",
+      "justificationCheck": {
+        "prompt": "Perché $x_0$ deve essere *interno*?",
+        "options": {
+          "o1": {
+            "text": "Per avvicinarsi da sinistra E da destra!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "I bordi non sono mai estremi.",
+            "feedback": "$x$ su $[0; 1]$ raggiunge gli estremi!"
+          },
+          "o3": {
+            "text": "Altrimenti $f$ è discontinua.",
+            "feedback": "$f$ può essere liscia al bordo!"
+          }
+        }
+      }
     },
     "ana_rec_rolle": {
-      "reactionExplanation": "Il teorema del massimo fornisce un estremo $\\xi \\in [a;b]$. Se $f$ non è costante, poiché $f(a)=f(b)$, almeno un estremo giace in $(a;b)$, dove la derivabilità impone $f'(\\xi) = 0$."
+      "reactionExplanation": "Il teorema del massimo fornisce un estremo $\\xi \\in [a;b]$. Se $f$ non è costante, poiché $f(a)=f(b)$, almeno un estremo giace in $(a;b)$, dove la derivabilità impone $f'(\\xi) = 0$.",
+      "socraticHint": "Weierstrass: se non costante, un estremo è interno — Fermat!",
+      "justificationCheck": {
+        "prompt": "Perché continuità su $[a; b]$ e derivabilità solo su $(a; b)$?",
+        "options": {
+          "o1": {
+            "text": "Weierstrass richiede $[a; b]$; Fermat serve in $(a; b)$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Derivate al bordo vietate.",
+            "feedback": "Semplicemente non servono!"
+          },
+          "o3": {
+            "text": "Solo se $f(a)=f(b)=0$.",
+            "feedback": "Qualsiasi $f(a)=f(b)$ basta!"
+          }
+        }
+      }
     },
     "ana_rec_mvt": {
-      "reactionExplanation": "La funzione ausiliaria $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ soddisfa $h(a) = h(b) = 0$; il teorema di Rolle fornisce $h'(\\xi) = 0$, quindi $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$."
+      "reactionExplanation": "La funzione ausiliaria $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ soddisfa $h(a) = h(b) = 0$; il teorema di Rolle fornisce $h'(\\xi) = 0$, quindi $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$.",
+      "socraticHint": "Sottrai la secante e applica Rolle a $h$!",
+      "justificationCheck": {
+        "prompt": "Perché $h(x)$ soddisfa Rolle?",
+        "options": {
+          "o1": {
+            "text": "$h(a)=h(b)=0$ e $h'(\\xi)=0$ dà Lagrange!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f$ è lineare.",
+            "feedback": "Per ogni $f$!"
+          },
+          "o3": {
+            "text": "Perché $h' \\equiv 0$.",
+            "feedback": "Almeno *un* $\\xi$!"
+          }
+        }
+      }
     },
     "ana_rec_7_10": {
-      "reactionExplanation": "Il teorema del valor medio applicato alla funzione ausiliaria reale $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ fornisce $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$."
+      "reactionExplanation": "Il teorema del valor medio applicato alla funzione ausiliaria reale $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ fornisce $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$.",
+      "socraticHint": "Proietta su $v = f(b)-f(a)$ e applica Lagrange 1D!",
+      "justificationCheck": {
+        "prompt": "Perché applicare Lagrange a $\\langle f(t), v \\rangle$?",
+        "options": {
+          "o1": {
+            "text": "Cauchy-Schwarz dà $\\|v\\| \\le \\|f'(\\xi)\\|(b-a)$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché ogni coordinata ha lo stesso $\\xi$.",
+            "feedback": "No — da cui la proiezione!"
+          },
+          "o3": {
+            "text": "Fallisce se $f(b)=f(a)$.",
+            "feedback": "Allora $0 \\le \\dots$ è banale!"
+          }
+        }
+      }
     },
     "ana_rec_7_11": {
-      "reactionExplanation": "Se esistessero $x_1 < x_2$ in $[a; b]$ con $f(x_1) \\ne f(x_2)$, il teorema del valor medio fornirebbe un $\\xi \\in (x_1; x_2)$ con $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contraddizione con $f' \\equiv 0$."
+      "reactionExplanation": "Se esistessero $x_1 < x_2$ in $[a; b]$ con $f(x_1) \\ne f(x_2)$, il teorema del valor medio fornirebbe un $\\xi \\in (x_1; x_2)$ con $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contraddizione con $f' \\equiv 0$.",
+      "socraticHint": "Per $x < y$ in $I$, Lagrange dà $f(y)=f(x)$!",
+      "justificationCheck": {
+        "prompt": "Perché serve un **intervallo** $I$?",
+        "options": {
+          "o1": {
+            "text": "Affinché $[x; y] \\subseteq I$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Altrimenti $f'$ non esiste.",
+            "feedback": "Su $\\mathbb{R}^*$, $f' = 0$ ovunque!"
+          },
+          "o3": {
+            "text": "Solo chiusi.",
+            "feedback": "Vale anche su $(a; b)$ e $\\mathbb{R}$!"
+          }
+        }
+      }
     },
     "ana_rec_7_12": {
-      "reactionExplanation": "Analogamente al criterio di costanza, il teorema del valor medio fornisce $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ se $f' \\ge 0$; viceversa, la monotonia impone rapporti incrementali non negativi e quindi $f' \\ge 0$."
+      "reactionExplanation": "Analogamente al criterio di costanza, il teorema del valor medio fornisce $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ se $f' \\ge 0$; viceversa, la monotonia impone rapporti incrementali non negativi e quindi $f' \\ge 0$.",
+      "socraticHint": "Il segno di $f(y)-f(x)$ viene da $f'(\\xi)$!",
+      "justificationCheck": {
+        "prompt": "Perché $f' \\ge 0$ dimostra la monotonia?",
+        "options": {
+          "o1": {
+            "text": "$f(y)-f(x) = f'(\\xi)(y-x) \\ge 0$.",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f'$ non si annulla mai.",
+            "feedback": "Le costanti hanno $f' \\equiv 0$!"
+          },
+          "o3": {
+            "text": "Anche su $\\mathbb{R}^*$.",
+            "feedback": "Controesempio: $-1/x$!"
+          }
+        }
+      }
     },
     "ana_rec_7_13": {
-      "reactionExplanation": "Per la Prop. 7.12, $f$ è monotona crescente; se fosse $f(x_1) = f(x_2)$ per $x_1 < x_2$, allora $f$ dovrebbe essere costante su tutto $[x_1; x_2]$, quindi $f' \\equiv 0$ su $(x_1; x_2)$ — contraddizione."
+      "reactionExplanation": "Per la Prop. 7.12, $f$ è monotona crescente; se fosse $f(x_1) = f(x_2)$ per $x_1 < x_2$, allora $f$ dovrebbe essere costante su tutto $[x_1; x_2]$, quindi $f' \\equiv 0$ su $(x_1; x_2)$ — contraddizione.",
+      "socraticHint": "Con $f'(\\xi) > 0$, Lagrange dà $f(y) > f(x)$ strettamente!",
+      "justificationCheck": {
+        "prompt": "Strettamente crescente $\\implies f' > 0$ ovunque?",
+        "options": {
+          "o1": {
+            "text": "No! $x^3$ ha $f'(0) = 0$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Sì, sempre.",
+            "feedback": "Prova $x^3$ in $0$!"
+          },
+          "o3": {
+            "text": "Solo se $f' < 0$.",
+            "feedback": "Allora decrescente!"
+          }
+        }
+      }
     },
     "ana_rec_7_14": {
-      "reactionExplanation": "Il teorema del valor medio generalizzato (dimostrato tramite Rolle per $(f(b)-f(a))g - (g(b)-g(a))f$) sostituisce il quoziente delle funzioni $\\frac{f(x) - f(a)}{g(x) - g(a)}$ con $\\frac{f'(\\xi)}{g'(\\xi)}$ e trasferisce il limite."
+      "reactionExplanation": "Il teorema del valor medio generalizzato (dimostrato tramite Rolle per $(f(b)-f(a))g - (g(b)-g(a))f$) sostituisce il quoziente delle funzioni $\\frac{f(x) - f(a)}{g(x) - g(a)}$ con $\\frac{f'(\\xi)}{g'(\\xi)}$ e trasferisce il limite.",
+      "socraticHint": "Cauchy su $[a; x]$: $f(x)/g(x) = f'(\\xi)/g'(\\xi)$!",
+      "justificationCheck": {
+        "prompt": "Perché $g'(x) \\ne 0$ vicino ad $a$?",
+        "options": {
+          "o1": {
+            "text": "Per evitare divisioni per $0$ in $f'(\\xi)/g'(\\xi)$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Per $f/g \\to 1$.",
+            "feedback": "Qualsiasi limite è possibile!"
+          },
+          "o3": {
+            "text": "Solo per $0/0$.",
+            "feedback": "Vale anche per $\\infty/\\infty$!"
+          }
+        }
+      }
     },
     "ana_rec_7_15": {
-      "reactionExplanation": "Per induzione su $m$, la regola della somma e la regola del prodotto esprimono $(f + g)^{(m)}$ e $(fg)^{(m)}$ come somme e prodotti di derivate continue fino all'ordine $m$."
+      "reactionExplanation": "Per induzione su $m$, la regola della somma e la regola del prodotto esprimono $(f + g)^{(m)}$ e $(fg)^{(m)}$ come somme e prodotti di derivate continue fino all'ordine $m$.",
+      "socraticHint": "Induzione su $m$ con somma, prodotto, quoziente.",
+      "justificationCheck": {
+        "prompt": "Perché $fg$ resta $C^m$?",
+        "options": {
+          "o1": {
+            "text": "Leibniz esprime $(fg)^{(m)}$ come somma di prodotti continui!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $(fg)' = f'g'$.",
+            "feedback": "Errore classico!"
+          },
+          "o3": {
+            "text": "Solo se $f = g$.",
+            "feedback": "Tutti $f, g \\in C^m$!"
+          }
+        }
+      }
     },
     "ana_rec_7_16": {
-      "reactionExplanation": "La regola della catena dà $(g \\circ f)' = (g' \\circ f) \\cdot f'$; per induzione su $m$ e per la chiusura di $C^{m-1}$ rispetto ai prodotti (Prop. 7.15) segue $g \\circ f \\in C^m$."
+      "reactionExplanation": "La regola della catena dà $(g \\circ f)' = (g' \\circ f) \\cdot f'$; per induzione su $m$ e per la chiusura di $C^{m-1}$ rispetto ai prodotti (Prop. 7.15) segue $g \\circ f \\in C^m$.",
+      "socraticHint": "Induzione su $m$ via $(f\\circ g)' = (f'\\circ g)g'$!",
+      "justificationCheck": {
+        "prompt": "Perché $f, g \\in C^m \\implies (f\\circ g)' \\in C^{m-1}$?",
+        "options": {
+          "o1": {
+            "text": "Per ipotesi induttiva e algebra di $C^{m-1}$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $(f\\circ g)' = f'\\circ g'$.",
+            "feedback": "È $(f'\\circ g)\\cdot g'$!"
+          },
+          "o3": {
+            "text": "Solo $m = 1$.",
+            "feedback": "Vale per ogni $m$!"
+          }
+        }
+      }
     },
     "ana_rec_7_17": {
-      "reactionExplanation": "Per la Prop. 7.6 vale $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$; poiché la composizione di funzioni di classe $C^{m-1}$ appartiene ancora a $C^{m-1}$ (Prop. 7.16), per induzione segue $f^{-1} \\in C^m$."
+      "reactionExplanation": "Per la Prop. 7.6 vale $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$; poiché la composizione di funzioni di classe $C^{m-1}$ appartiene ancora a $C^{m-1}$ (Prop. 7.16), per induzione segue $f^{-1} \\in C^m$.",
+      "socraticHint": "Induzione su $m$ via $(f^{-1})' = 1/(f' \\circ f^{-1})$!",
+      "justificationCheck": {
+        "prompt": "Come passa $f^{-1}$ da $C^{m-1}$ a $C^m$?",
+        "options": {
+          "o1": {
+            "text": "Quindi $(f^{-1})' \\in C^{m-1}$, da cui $f^{-1} \\in C^m$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f^{-1}$ è polinomio.",
+            "feedback": "$\\log$ non è un polinomio!"
+          },
+          "o3": {
+            "text": "Anche se $f'(x_0)=0$.",
+            "feedback": "Divisione per $0$!"
+          }
+        }
+      }
     },
     "ana_rec_7_19": {
-      "reactionExplanation": "Sostituendo il parametro ausiliario $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ nella disuguaglianza di convessità $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$, riordinando i termini segue $m(x, y) \\le m(x, z) \\le m(y, z)$."
+      "reactionExplanation": "Sostituendo il parametro ausiliario $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ nella disuguaglianza di convessità $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$, riordinando i termini segue $m(x, y) \\le m(x, z) \\le m(y, z)$.",
+      "socraticHint": "Scrivi $y = \\lambda x + (1-\\lambda)z$ e applica la convessità!",
+      "justificationCheck": {
+        "prompt": "Cosa significa geometricamente la monotonia delle secanti?",
+        "options": {
+          "o1": {
+            "text": "Il punto $(y, f(y))$ sta sotto la corda $[x, z]$.",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Sopra la corda.",
+            "feedback": "È *concava*!"
+          },
+          "o3": {
+            "text": "Che $f$ è crescente.",
+            "feedback": "$x^2$ decresce su $(-\\infty; 0]$!"
+          }
+        }
+      }
     },
     "ana_rec_7_20": {
-      "reactionExplanation": "Per il Lemma 7.19, $y \\mapsto m(x, y)$ è monotona crescente e localmente limitata; il teorema della convergenza monotona fornisce i limiti $f'_-(x) \\le f'_+(x)$ e da ciò la continuità su $(a; b)$."
+      "reactionExplanation": "Per il Lemma 7.19, $y \\mapsto m(x, y)$ è monotona crescente e localmente limitata; il teorema della convergenza monotona fornisce i limiti $f'_-(x) \\le f'_+(x)$ e da ciò la continuità su $(a; b)$.",
+      "socraticHint": "Rapporti monotoni $\\implies f'_-(x_0) \\le f'_+(x_0)$ finiti $\\implies$ continuità!",
+      "justificationCheck": {
+        "prompt": "Perché $f'_-(x_0)$ e $f'_+(x_0)$ sono finiti?",
+        "options": {
+          "o1": {
+            "text": "Limitati da due pendenze di secanti a sinistra e destra!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché convessa implica $C^1$.",
+            "feedback": "$|x|$ ha un angolo in $0$!"
+          },
+          "o3": {
+            "text": "Perché $f'_- = f'_+$.",
+            "feedback": "Solo se derivabile!"
+          }
+        }
+      }
     },
     "ana_rec_7_21": {
-      "reactionExplanation": "Il passaggio al limite nella monotonia delle secanti (Lemma 7.19) mostra che $f'$ è crescente; viceversa, la crescenza di $f'$ (rispettivamente $f'' \\ge 0$ tramite la Prop. 7.12) implica per il teorema del valor medio la monotonia delle secanti e quindi la convessità."
+      "reactionExplanation": "Il passaggio al limite nella monotonia delle secanti (Lemma 7.19) mostra che $f'$ è crescente; viceversa, la crescenza di $f'$ (rispettivamente $f'' \\ge 0$ tramite la Prop. 7.12) implica per il teorema del valor medio la monotonia delle secanti e quindi la convessità.",
+      "socraticHint": "Collega convessa $\\iff f'$ crescente e $f'' \\ge 0$!",
+      "justificationCheck": {
+        "prompt": "Perché $f'' \\ge 0$ equivale alla convessità?",
+        "options": {
+          "o1": {
+            "text": "$f'' \\ge 0 \\iff f'$ crescente $\\iff$ convessa!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Serve $f'' > 0$ strettamente.",
+            "feedback": "$x^4$ ha $f''(0)=0$!"
+          },
+          "o3": {
+            "text": "Idem per $f' \\ge 0$.",
+            "feedback": "$f' \\ge 0$ dà la monotonia!"
+          }
+        }
+      }
     },
     "ana_rec_7_23": {
-      "reactionExplanation": "Dalla Prop. 7.20 esistono $f'_-(x_0) \\le f'_+(x_0)$ con $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ per $x < x_0 < y$, cosicché $g(x) = f(x_0) + m(x - x_0)$ è una funzione di supporto (Def. 7.22)."
+      "reactionExplanation": "Dalla Prop. 7.20 esistono $f'_-(x_0) \\le f'_+(x_0)$ con $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ per $x < x_0 < y$, cosicché $g(x) = f(x_0) + m(x - x_0)$ è una funzione di supporto (Def. 7.22).",
+      "socraticHint": "Ogni $a \\in [f'_-(x_0); f'_+(x_0)]$ dà una retta d’appoggio!",
+      "justificationCheck": {
+        "prompt": "Quali pendenze $a$ appoggiano $|x|$ in $0$?",
+        "options": {
+          "o1": {
+            "text": "Esattamente $a \\in [-1; 1]$.",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Solo $a = 0$.",
+            "feedback": "Anche $\\pm x$!"
+          },
+          "o3": {
+            "text": "Nessuna.",
+            "feedback": "Esistono anche nei punti angolosi!"
+          }
+        }
+      }
     },
     "ana_rec_7_24": {
-      "reactionExplanation": "Applicando una funzione di supporto $g$ nel baricentro $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) a ciascun $x_j$ e sommando con i rispettivi pesi, si ottiene $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$."
+      "reactionExplanation": "Applicando una funzione di supporto $g$ nel baricentro $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) a ciascun $x_j$ e sommando con i rispettivi pesi, si ottiene $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$.",
+      "socraticHint": "Applica la retta d’appoggio in $x_0 = \\sum \\lambda_k x_k$ e somma!",
+      "justificationCheck": {
+        "prompt": "Perché $a\\sum \\lambda_k(x_k - x_0)$ si annulla?",
+        "options": {
+          "o1": {
+            "text": "Perché $\\sum \\lambda_k x_k = x_0$ e $\\sum \\lambda_k = 1$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $a = 0$.",
+            "feedback": "$a$ può essere non nullo!"
+          },
+          "o3": {
+            "text": "Perché tutti gli $x_k$ sono uguali.",
+            "feedback": "Tutti $x_k \\in I$!"
+          }
+        }
+      }
     },
     "ana_rec_taylor": {
-      "reactionExplanation": "Applicando il teorema del valor medio (rispettivamente di Rolle) alla funzione resto $h(t)$ costruita con le derivate di ordine superiore, tutti i termini intermedi si semplificano telescopicamente ottenendo $f^{(m)}(\\xi) = c$."
+      "reactionExplanation": "Applicando il teorema del valor medio (rispettivamente di Rolle) alla funzione resto $h(t)$ costruita con le derivate di ordine superiore, tutti i termini intermedi si semplificano telescopicamente ottenendo $f^{(m)}(\\xi) = c$.",
+      "socraticHint": "Applica Rolle a $h(t) = f(x) - T_n f(x; t) - C(x - t)^{n+1}$!",
+      "justificationCheck": {
+        "prompt": "Perché scegliere $C$ con $h(x_0) = 0$?",
+        "options": {
+          "o1": {
+            "text": "$h(x)=h(x_0)=0$ attiva Rolle e dà $C = f^{(n+1)}(\\xi)/(n+1)!$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $C$ non dipende da $x$.",
+            "feedback": "Sia $C$ sia $\\xi$ dipendono da $x$!"
+          },
+          "o3": {
+            "text": "Per forzare $\\xi = x_0$.",
+            "feedback": "$\\xi$ è *tra* $x_0$ e $x$!"
+          }
+        }
+      }
     },
     "ana_rec_7_26": {
-      "reactionExplanation": "Stimando $|f^{(m)}(\\xi)|$ nel resto di Lagrange del Teorema 7.25 mediante il massimo o estremo superiore $M$ su $(a; x)$, si ottiene direttamente $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$."
+      "reactionExplanation": "Stimando $|f^{(m)}(\\xi)|$ nel resto di Lagrange del Teorema 7.25 mediante il massimo o estremo superiore $M$ su $(a; x)$, si ottiene direttamente $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$.",
+      "socraticHint": "Maggiora $|f^{(n+1)}(\\xi)|$ con $M = \\sup_I |f^{(n+1)}|$!",
+      "justificationCheck": {
+        "prompt": "Perché $|f^{(n+1)}(x_0)|$ non basta?",
+        "options": {
+          "o1": {
+            "text": "Perché $\\xi$ si trova *tra $x_0$ e $x$*!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f^{(n+1)}(x_0) = 0$.",
+            "feedback": "Di solito non nullo!"
+          },
+          "o3": {
+            "text": "Non dipende da $f^{(n+1)}$.",
+            "feedback": "È proprio al numeratore!"
+          }
+        }
+      }
     },
     "ana_rec_7_27": {
-      "reactionExplanation": "Per il Teorema 7.25 vale $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ con $\\xi \\in (a; x)$; per la continuità di $f^{(m)}$ in $a$, questa espressione converge a $0$ per $x \\downarrow a$."
+      "reactionExplanation": "Per il Teorema 7.25 vale $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ con $\\xi \\in (a; x)$; per la continuità di $f^{(m)}$ in $a$, questa espressione converge a $0$ per $x \\downarrow a$.",
+      "socraticHint": "Taylor di ordine $n-1$ e continuità di $f^{(n)}$ in $x_0$!",
+      "justificationCheck": {
+        "prompt": "Cosa significa esattamente $R_n(x) = o((x - x_0)^n)$?",
+        "options": {
+          "o1": {
+            "text": "$\\lim_{x\\to x_0} R_n(x)/(x - x_0)^n = 0$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "$R_n(x) = 0$ vicino a $x_0$.",
+            "feedback": "Solo per polinomi!"
+          },
+          "o3": {
+            "text": "$|R_n(x)| \\le (x-x_0)^n$ ovunque.",
+            "feedback": "Puramente locale!"
+          }
+        }
+      }
     },
     "ana_rec_7_28": {
-      "reactionExplanation": "Il resto di Peano fornisce $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$; per $m$ pari il segno del termine dominante determina se si tratta di un minimo o di un massimo, mentre per $m$ dispari esclude l'esistenza di un estremo."
+      "reactionExplanation": "Il resto di Peano fornisce $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$; per $m$ pari il segno del termine dominante determina se si tratta di un minimo o di un massimo, mentre per $m$ dispari esclude l'esistenza di un estremo.",
+      "socraticHint": "Vicino a $x_0$, il segno è quello di $f^{(n)}(x_0)(x-x_0)^n$!",
+      "justificationCheck": {
+        "prompt": "Perché la *parità* di $n$ decide?",
+        "options": {
+          "o1": {
+            "text": "$n$ pari mantiene il segno; $n$ dispari cambia segno!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $n! < 0$ per $n$ dispari.",
+            "feedback": "$n! > 0$ sempre!"
+          },
+          "o3": {
+            "text": "Mai un estremo se $f''=0$.",
+            "feedback": "$x^4$ ha un minimo in $0$!"
+          }
+        }
+      }
     },
     "ana_rec_7_29": {
-      "reactionExplanation": "Con il teorema del valor medio segue $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, cosicché la convergenza uniforme $f_n' \\rightrightarrows g$ giustifica il passaggio al limite nel rapporto incrementale."
+      "reactionExplanation": "Con il teorema del valor medio segue $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, cosicché la convergenza uniforme $f_n' \\rightrightarrows g$ giustifica il passaggio al limite nel rapporto incrementale.",
+      "socraticHint": "Applica Lagrange a $f_n - f_m$!",
+      "justificationCheck": {
+        "prompt": "Quale successione deve convergere *uniformemente*?",
+        "options": {
+          "o1": {
+            "text": "Le **derivate** $(f_n')$ (e $f_n(x_0)$ in un punto)!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Solo $(f_n)$.",
+            "feedback": "$\\sin(nx)/n$ fallisce!"
+          },
+          "o3": {
+            "text": "Basta convergenza puntuale.",
+            "feedback": "Falso!"
+          }
+        }
+      }
     },
     "ana_rec_7_30": {
-      "reactionExplanation": "La serie di potenze derivata termine a termine ha lo stesso raggio di convergenza $\\rho$ e converge uniformemente su ogni sottointervallo compatto $[-r; r] \\subset (-\\rho; \\rho)$; la Prop. 7.29 fornisce $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$."
+      "reactionExplanation": "La serie di potenze derivata termine a termine ha lo stesso raggio di convergenza $\\rho$ e converge uniformemente su ogni sottointervallo compatto $[-r; r] \\subset (-\\rho; \\rho)$; la Prop. 7.29 fornisce $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$.",
+      "socraticHint": "$\\sqrt[k]{k} \\to 1$ conserva $\\rho$, poi Thm. 7.29 su $|z| \\le r < \\rho$!",
+      "justificationCheck": {
+        "prompt": "Perché derivare conserva il raggio $\\rho$?",
+        "options": {
+          "o1": {
+            "text": "Perché $\\sqrt[k]{k} \\to 1$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Non cambia nulla sul bordo.",
+            "feedback": "Il bordo può cambiare!"
+          },
+          "o3": {
+            "text": "Perché $\\rho = \\infty$.",
+            "feedback": "$\\sum x^n$ ha $\\rho = 1$!"
+          }
+        }
+      }
     },
     "ana_rec_7_31": {
-      "reactionExplanation": "L'applicazione ripetuta della derivazione termine a termine (Teorema 7.30) fornisce $f \\in C^{\\infty}((-\\rho; \\rho))$; sostituendo $x = 0$ in $f^{(j)}(x)$ si isola il termine costante $j!\\, a_j$."
+      "reactionExplanation": "L'applicazione ripetuta della derivazione termine a termine (Teorema 7.30) fornisce $f \\in C^{\\infty}((-\\rho; \\rho))$; sostituendo $x = 0$ in $f^{(j)}(x)$ si isola il termine costante $j!\\, a_j$.",
+      "socraticHint": "Itera il Thm. 7.30 per induzione!",
+      "justificationCheck": {
+        "prompt": "Quanto vale $f^{(k)}(x_0)$?",
+        "options": {
+          "o1": {
+            "text": "$f^{(k)}(x_0) = k! \\, a_k$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "$a_k$ senza fattoriale.",
+            "feedback": "Non dimenticare $k!$!"
+          },
+          "o3": {
+            "text": "Solo $k=0, 1$.",
+            "feedback": "Tutti $k \\in \\mathbb{N}$!"
+          }
+        }
+      }
     },
     "ana_rec_7_33": {
-      "reactionExplanation": "Se la serie di potenze di $f$ centrata in $x_0$ (Def. 7.32) non è identicamente $0$, il più piccolo indice $k$ tale che $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) fornisce la rappresentazione $f(x) = (x - x_0)^k g(x)$ con $g(x_0) \\ne 0$, e quindi nessun altro zero vicino a $x_0$."
+      "reactionExplanation": "Se la serie di potenze di $f$ centrata in $x_0$ (Def. 7.32) non è identicamente $0$, il più piccolo indice $k$ tale che $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) fornisce la rappresentazione $f(x) = (x - x_0)^k g(x)$ con $g(x_0) \\ne 0$, e quindi nessun altro zero vicino a $x_0$.",
+      "socraticHint": "Fattorizza $(x - x_0)^m g(x)$ con $g(x_0) \\ne 0$!",
+      "justificationCheck": {
+        "prompt": "Perché un intorno bucato di $x_0$ è privo di zeri?",
+        "options": {
+          "o1": {
+            "text": "Per continuità, $g(x) \\ne 0$ vicino a $x_0$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f$ è un polinomio.",
+            "feedback": "Vale anche per $\\sin x$!"
+          },
+          "o3": {
+            "text": "Anche per $f \\equiv 0$.",
+            "feedback": "Se $f \\equiv 0$, nessun $a_m \\ne 0$!"
+          }
+        }
+      }
     },
     "ana_rec_7_34": {
-      "reactionExplanation": "Per $h = f - g$, la Prop. 7.33 impone nel punto di accumulazione $x_0$ che $h$ sia localmente identicamente $0$; se fosse $h \\not\\equiv 0$ su tutto $I$, sul bordo dell'intorno massimale di zeri si otterrebbe una contraddizione con la Prop. 7.33."
+      "reactionExplanation": "Per $h = f - g$, la Prop. 7.33 impone nel punto di accumulazione $x_0$ che $h$ sia localmente identicamente $0$; se fosse $h \\not\\equiv 0$ su tutto $I$, sul bordo dell'intorno massimale di zeri si otterrebbe una contraddizione con la Prop. 7.33.",
+      "socraticHint": "Usa la connessione di $I$ su $M = \\{x : \\forall k, h^{(k)}(x)=0\\}$!",
+      "justificationCheck": {
+        "prompt": "Perché $M$ non vuoto, aperto e chiuso in $I$ è tutto $I$?",
+        "options": {
+          "o1": {
+            "text": "Un intervallo è connesso!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Ogni sottoinsieme è chiuso e aperto.",
+            "feedback": "Solo $\\emptyset$ e $\\mathbb{R}$!"
+          },
+          "o3": {
+            "text": "Anche su $(-1; 0) \\cup (0; 1)$.",
+            "feedback": "Falso su domini non connessi!"
+          }
+        }
+      }
     },
     "ana_rec_7_35": {
-      "reactionExplanation": "Sostituendo $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ mediante il teorema binomiale, la convergenza assoluta per $|x - x_1| < \\rho - |x_1 - x_0|$ consente il riordinamento in una serie di potenze centrata in $x_1$ — pertanto $f$ è analitica in $x_1$ secondo la Def. 7.32."
+      "reactionExplanation": "Sostituendo $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ mediante il teorema binomiale, la convergenza assoluta per $|x - x_1| < \\rho - |x_1 - x_0|$ consente il riordinamento in una serie di potenze centrata in $x_1$ — pertanto $f$ è analitica in $x_1$ secondo la Def. 7.32.",
+      "socraticHint": "Sviluppa col binomio e scambia le somme per sommabilità assoluta!",
+      "justificationCheck": {
+        "prompt": "Su quale raggio attorno a $x_1$ vale la sommabilità assoluta?",
+        "options": {
+          "o1": {
+            "text": "Per $|x-x_1| < \\rho - |x_1-x_0|$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Su tutto $\\mathbb{R}$.",
+            "feedback": "Solo se $\\rho = \\infty$!"
+          },
+          "o3": {
+            "text": "Solo in $x_1$.",
+            "feedback": "Raggio strettamente positivo!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

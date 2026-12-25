@@ -18,7 +18,9 @@
         }
       },
       "hints": [
-        "Utilisez la formule de Grassmann (Cor. 2.13) et $\\dim(U + W) \\le 5$."
+        "Formule de Grassmann.",
+        "$\\dim(U+W) \\le 5$.",
+        "Donc $\\dim(U \\cap W) \\ge 1$ !"
       ],
       "solution": "Par le **Cor. 2.13**, $\\dim(U \\cap W) = 3 + 3 - \\dim(U + W) \\ge 1$, valeur atteinte pour $U = \\operatorname{span}(e_1,e_2,e_3)$ et $W = \\operatorname{span}(e_3,e_4,e_5)$."
     },
@@ -26,7 +28,9 @@
       "title": "Inverse unilatéral pour les matrices carrées",
       "prompt": "Si $A, B \\in \\mathrm{M}_n(K)$ sur un corps $K$ vérifient $BA = E_n$, alors $AB = E_n$ automatiquement.",
       "hints": [
-        "Déduisez de $BA = E_n$ que $A$ est injective, puis appliquez la Prop. 2.10."
+        "$BA = E_n \\implies$ injective.",
+        "Théorème du rang $\\implies$ bijective.",
+        "Donc $AB = E_n$ (Vrai !)."
       ],
       "solution": "**Vrai.** $BA = E_n$ implique l’injectivité de $A$ donc son inversibilité (**Prop. 2.10 / 2.17**), d’où $B = A^{-1}$ et $AB = E_n$."
     },
@@ -34,7 +38,9 @@
       "title": "Inégalité de rang pour un produit $\\operatorname{rk}(AB)$",
       "prompt": "Soient $A \\in \\operatorname{Mat}(m\\times n, K)$ et $B \\in \\operatorname{Mat}(n\\times p, K)$. Montrer que $$\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B)).$$",
       "hints": [
-        "Utilisez $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ puis la restriction à $\\operatorname{im}(B)$ (ou la transposée, Prop. 2.15)."
+        "1) $\\operatorname{im}(AB) \\subseteq \\operatorname{im}(A)$.",
+        "2) Transposez $(AB)^t = B^t A^t$.",
+        "Conclusion : $\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$ !"
       ],
       "solution": "1. $\\operatorname{im}(AB) \\subset \\operatorname{im}(A) \\implies \\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$.\n2. Par la **Prop. 2.15**, $\\operatorname{rk}(AB) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. $\\square$",
       "rubric": {
@@ -52,7 +58,9 @@
       "title": "Borne de rang pour $f \\circ f = 0$",
       "prompt": "Soit $V$ un $K$-espace de dimension $n$ et $f \\in \\operatorname{End}_K(V)$ tel que $f \\circ f = 0$. Montrer que $\\operatorname{rk}(f) \\le \\frac{n}{2}$.",
       "hints": [
-        "Traduisez $f \\circ f = 0$ en $\\operatorname{im}(f) \\subset \\ker(f)$, puis appliquez le théorème du rang (Prop. 2.12)."
+        "Traduisez en $\\operatorname{im}(f) \\subseteq \\ker(f)$.",
+        "Dimensions + théorème du rang.",
+        "$2\\operatorname{rk}(f) \\le n$ !"
       ],
       "solution": "De $f \\circ f = 0$ on déduit $\\operatorname{im}(f) \\subset \\ker(f)$, d’où $\\operatorname{rk}(f) \\le \\dim(\\ker(f))$. Par la **Prop. 2.12**, $n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$. $\\square$",
       "rubric": {
@@ -70,7 +78,9 @@
       "title": "Transposée d'un produit matriciel $(AB)^t$",
       "prompt": "Pour toutes matrices $A \\in \\operatorname{Mat}(m\\times n, K)$ et $B \\in \\operatorname{Mat}(n\\times p, K)$ sur un corps $K$, on a $(AB)^t = B^t A^t$.",
       "hints": [
-        "Comparez le coefficient $(i,j)$ des deux membres avec $(M^t)_{ij} = M_{ji}$."
+        "Comparez le coefficient $(i, j)$.",
+        "$\\sum_k A_{jk} B_{ki} = \\sum_k (B^t)_{ik}(A^t)_{kj}$.",
+        "Vrai !"
       ],
       "solution": "**Vrai.** Pour tous $i, j$, $$((AB)^t)_{ij} = (AB)_{ji} = \\sum_{k=1}^{n} a_{jk} b_{ki} = \\sum_{k=1}^{n} (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij}$$ par commutativité de $K$."
     },
@@ -92,7 +102,9 @@
         }
       },
       "hints": [
-        "Appliquez la formule de Grassmann (Cor. 2.13) avec $U + W = V$ et $U \\cap W = \\{0\\}$."
+        "Somme directe : $U \\cap W = \\{0\\}$.",
+        "Grassmann donne $\\dim(V) = \\dim(U) + \\dim(W)$.",
+        "C’est immédiat !"
       ],
       "solution": "Par le **Cor. 2.13**, $\\dim(U + W) + \\dim(U \\cap W) = \\dim(U) + \\dim(W)$. Comme $U + W = V$ et $\\dim(U \\cap W) = 0$, on obtient $$\\dim(V) = \\dim(U) + \\dim(W).$$"
     },
@@ -100,7 +112,9 @@
       "title": "Cardinal maximal d'une famille libre dans $K^n$",
       "prompt": "Montrer que toute famille libre $(v_1, \\dots, v_m)$ de vecteurs de $K^n$ vérifie $m \\le n$.",
       "hints": [
-        "Appliquez itérativement le lemme d'échange de Steinitz (Lemme 2.6) à la base canonique $(e_1, \\dots, e_n)$ de $K^n$, ou utilisez la Prop. 2.11."
+        "Utilisez la base canonique $(e_1,\\dots,e_n)$.",
+        "Appliquez le lemme d’échange.",
+        "On obtient $m \\le n$ !"
       ],
       "solution": "En appliquant itérativement le **lemme d'échange de Steinitz (Lemme 2.6)** à la base canonique $(e_1, \\dots, e_n)$ de $K^n$, si $m > n$, alors $(v_1, \\dots, v_n)$ serait déjà une base de $K^n$, contredisant la liberté de $(v_1, \\dots, v_m)$. D'où $m \\le n$ (ou par complétion en une base, **Prop. 2.11** et **Prop. 2.7**). $\\square$",
       "rubric": {
@@ -118,8 +132,9 @@
       "title": "Conservation de la dimension et image d'un isomorphisme $f : V \\xrightarrow{\\sim} W$",
       "prompt": "Soient $V, W$ deux $K$-espaces vectoriels de dimension finie et $f : V \\xrightarrow{\\sim} W$ un isomorphisme $K$-linéaire (c.-à-d. une application linéaire bijective). Montrer que :\n1. $\\operatorname{im}(f) = W$, et\n2. $\\dim(V) = \\dim(W)$.",
       "hints": [
-        "Étape 1 : Utilisez la surjectivité de $f$ pour $\\operatorname{im}(f) = W$ et l'injectivité de $f$ pour $\\ker(f) = \\{0\\}$.",
-        "Étape 2 : Appliquez le théorème du rang (Prop. 2.12) à $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (ou transportez une base de $V$ en une base de $W$ via la Prop. 2.7)."
+        "Bijective : $\\ker=\\{0\\}$ et $\\operatorname{im}=W$.",
+        "Rang : $\\dim(V)=\\dim(W)$.",
+        "$f(\\mathcal{B})$ est libre et génératrice !"
       ],
       "solution": "1. **Image totale :** Comme $f : V \\to W$ est bijective, elle est en particulier surjective : tout $w \\in W$ possède un antécédent $v \\in V$, donc $\\operatorname{im}(f) = W$.\n2. **Noyau trivial :** Par injectivité et linéarité de $f$, $f(v) = 0 = f(0)$ entraîne $v = 0$, d'où $\\ker(f) = \\{0\\}$ et $\\dim(\\ker(f)) = 0$.\n3. **Égalité des dimensions :** Le **théorème du rang (Prop. 2.12)** donne $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (De manière équivalente, $f$ envoie toute base de $V$ sur une base de $W$, d'où $\\dim(V) = \\dim(W)$ par la **Prop. 2.7**.) $\\square$",
       "rubric": {
@@ -137,8 +152,9 @@
       "title": "Décomposition en somme directe d'un projecteur ($p \\circ p = p$)",
       "prompt": "Soit $V$ un $K$-espace vectoriel et $p \\in \\operatorname{End}_K(V)$ un projecteur (c.-à-d. $p \\circ p = p$). Montrer que $V = \\ker(p) \\oplus \\operatorname{im}(p)$, autrement dit :\n1. $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, et\n2. $\\ker(p) + \\operatorname{im}(p) = V$.",
       "hints": [
-        "Pour $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ : écrivez $v = p(u)$ et appliquez $p$ en utilisant $p(p(u)) = p(u)$.",
-        "Pour $\\ker(p) + \\operatorname{im}(p) = V$ : décomposez tout $v \\in V$ sous la forme $v = (v - p(v)) + p(v)$ et vérifiez que $v - p(v) \\in \\ker(p)$."
+        "Somme : $v = (v-p(v)) + p(v)$.",
+        "Intersection : $w = p(u) \\in \\ker(p)$.",
+        "$w = p^2(u) = p(w) = 0$ !"
       ],
       "solution": "1. **Intersection triviale $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ :** Soit $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Comme $v \\in \\operatorname{im}(p)$, il existe $u \\in V$ tel que $v = p(u)$. Puisque $v \\in \\ker(p)$ et $p \\circ p = p$, $$0 = p(v) = p(p(u)) = p(u) = v.$$ Donc $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Somme égale à $V$ :** Pour tout $v \\in V$, écrivons $$v = (v - p(v)) + p(v).$$ On a $p(v) \\in \\operatorname{im}(p)$, et par linéarité jointe à $p \\circ p = p$, $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ d'où $v - p(v) \\in \\ker(p)$. Ainsi $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusion :** Par définition de la somme directe, $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$",
       "rubric": {
@@ -158,7 +174,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez le théorème du rang.",
-          "canonicalProofLine": "Utilisons le théorème du rang $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$."
+          "canonicalProofLine": "Utilisons le théorème du rang $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$.",
+          "given": [
+            "$\\dim(V) = n$, $f^2 = 0$."
+          ],
+          "goal": "Choisir le théorème du rang."
         },
         "s2": {
           "prompt": "Traduisez $f \\circ f = 0$ en une inclusion entre image et noyau.",
@@ -174,7 +194,11 @@
               "label": "$V$"
             }
           },
-          "canonicalProofLine": "De $f \\circ f = 0$ on tire $\\operatorname{im}(f) \\subset \\ker(f)$, donc $\\operatorname{rk}(f) \\le \\dim(\\ker f)$."
+          "canonicalProofLine": "De $f \\circ f = 0$ on tire $\\operatorname{im}(f) \\subset \\ker(f)$, donc $\\operatorname{rk}(f) \\le \\dim(\\ker f)$.",
+          "given": [
+            "$f(f(v)) = 0$."
+          ],
+          "goal": "Déduire $\\operatorname{im}(f) \\subseteq \\ker(f)$."
         },
         "s3": {
           "prompt": "Combinez avec le théorème du rang pour conclure :",
@@ -187,11 +211,17 @@
               "feedback": "L'inégalité est dans l'autre sens : $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$ !"
             }
           },
-          "canonicalProofLine": "Le théorème du rang donne $n \\ge 2\\operatorname{rk}(f)$, donc $\\operatorname{rk}(f) \\le n/2$."
+          "canonicalProofLine": "Le théorème du rang donne $n \\ge 2\\operatorname{rk}(f)$, donc $\\operatorname{rk}(f) \\le n/2$.",
+          "given": [
+            "$\\operatorname{rk}(f) \\le n - \\operatorname{rk}(f)$."
+          ],
+          "goal": "Conclure $\\operatorname{rk}(f) \\le n/2$."
         }
       },
       "hints": [
-        "Montrez $\\operatorname{im}(f) \\subset \\ker(f)$ puis appliquez le théorème du rang."
+        "Théorème du rang.",
+        "$\\operatorname{im}(f) \\subseteq \\ker(f)$.",
+        "$\\operatorname{rk}(f) \\le n/2$ !"
       ],
       "solution": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies 2\\operatorname{rk}(f) \\le n$."
     },
@@ -201,7 +231,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez la définition de la somme directe $U \\oplus W$.",
-          "canonicalProofLine": "Montrons $V = \\ker(p) + \\operatorname{im}(p)$ et $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$."
+          "canonicalProofLine": "Montrons $V = \\ker(p) + \\operatorname{im}(p)$ et $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+          "given": [
+            "$p^2 = p$ linéaire."
+          ],
+          "goal": "Choisir somme directe."
         },
         "s2": {
           "prompt": "Décomposez un vecteur $v \\in V$ en une partie dans $\\ker(p)$ et une dans $\\operatorname{im}(p)$.",
@@ -217,7 +251,11 @@
               "label": "$(v + p(v))$"
             }
           },
-          "canonicalProofLine": "Pour tout $v \\in V$, $v = (v - p(v)) + p(v)$ avec $p(v) \\in \\operatorname{im}(p)$."
+          "canonicalProofLine": "Pour tout $v \\in V$, $v = (v - p(v)) + p(v)$ avec $p(v) \\in \\operatorname{im}(p)$.",
+          "given": [
+            "$v \\in V$ quelconque."
+          ],
+          "goal": "Écrire $v = (v-p(v)) + p(v)$."
         },
         "s3": {
           "prompt": "Vérifiez avec $p^2 = p$ : (a) $v - p(v) \\in \\ker(p)$ et (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
@@ -225,11 +263,17 @@
             "(a) $p(v - p(v)) = p(v) - p^2(v) = 0$.",
             "(b) De $w = p(x)$ et $p(w) = 0$, on obtient $w = p^2(x) = p(w) = 0$."
           ],
-          "canonicalProofLine": "$p(v - p(v)) = 0$, et si $w = p(x) \\in \\ker(p)$ alors $w = p^2(x) = p(w) = 0$, d'où $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+          "canonicalProofLine": "$p(v - p(v)) = 0$, et si $w = p(x) \\in \\ker(p)$ alors $w = p^2(x) = p(w) = 0$, d'où $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+          "given": [
+            "$p^2 = p$."
+          ],
+          "goal": "Vérifier noyau et intersection nulle."
         }
       },
       "hints": [
-        "Utilisez $v = (v - p(v)) + p(v)$."
+        "Somme directe.",
+        "Décomposez $v = (v - p(v)) + p(v)$.",
+        "Vérifiez $p(v-p(v))=0$ et $w=0$ !"
       ],
       "solution": "$v = (v-p(v)) + p(v)$ donne la somme, et $w = p(x) \\in \\ker(p) \\implies w = p^2(x) = 0$ donne la somme directe."
     },
@@ -239,7 +283,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Choisissez l'élément fondamental qui définit la linéarité et le noyau.",
-          "canonicalProofLine": "Nous utilisons $f(0) = 0$ ainsi que la linéarité $f(x) - f(y) = f(x - y)$."
+          "canonicalProofLine": "Nous utilisons $f(0) = 0$ ainsi que la linéarité $f(x) - f(y) = f(x - y)$.",
+          "given": [
+            "$f : V \\to W$ linéaire."
+          ],
+          "goal": "Choisir linéaire et noyau."
         },
         "s2": {
           "prompt": "Montrez la réciproque ($\\ker(f) = \\{0\\} \\implies f$ injective) : soient $x, y \\in V$ tels que $f(x) = f(y)$.",
@@ -258,7 +306,11 @@
               "label": "$x + y$"
             }
           },
-          "canonicalProofLine": "De $f(x) = f(y)$ il découle que $f(x - y) = 0$, donc $x - y \\in \\ker(f) = \\{0\\}$ et par conséquent $x = y$."
+          "canonicalProofLine": "De $f(x) = f(y)$ il découle que $f(x - y) = 0$, donc $x - y \\in \\ker(f) = \\{0\\}$ et par conséquent $x = y$.",
+          "given": [
+            "$\\ker(f) = \\{0\\}$."
+          ],
+          "goal": "Montrer $x = y$."
         },
         "s3": {
           "prompt": "Comment montre-t-on le sens direct ($f$ injective $\\implies \\ker(f) = \\{0\\}$) ?",
@@ -273,11 +325,17 @@
               "text": "Uniquement grâce au théorème du rang en dimension finie."
             }
           },
-          "canonicalProofLine": "Réciproquement, par injectivité, $f(v) = 0 = f(0)$ impose $v = 0$, donc $\\ker(f) = \\{0\\}$ (valable en dimension quelconque !)."
+          "canonicalProofLine": "Réciproquement, par injectivité, $f(v) = 0 = f(0)$ impose $v = 0$, donc $\\ker(f) = \\{0\\}$ (valable en dimension quelconque !).",
+          "given": [
+            "$f$ injective."
+          ],
+          "goal": "Conclure $v = 0$."
         }
       },
       "hints": [
-        "Réécrivez $f(x) = f(y)$ sous la forme $f(x - y) = 0$."
+        "Linéaire/noyau.",
+        "« $\\Leftarrow$ » : $f(x-y)=0$.",
+        "« $\\Rightarrow$ » : $f(v)=f(0) \\implies v=0$."
       ],
       "solution": "($\\Rightarrow$) Pour $v \\in \\ker(f)$, on a $f(v) = 0 = f(0)$, donc $v = 0$ par injectivité. ($\\Leftarrow$) De $f(x) = f(y)$ on déduit $f(x - y) = 0$, donc $x - y \\in \\ker(f) = \\{0\\}$, d'où $x = y$."
     },
@@ -299,7 +357,9 @@
         }
       },
       "hints": [
-        "Appliquez $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ — que vaut $n$ (nombre de colonnes = ensemble de départ $\\mathbb{R}^5$) ?"
+        "$3 \\times 5$ envoie $\\mathbb{R}^5 \\to \\mathbb{R}^3$ !",
+        "$n = 5$ colonnes.",
+        "$\\dim(\\ker(A)) = 5 - 3 = 2$ !"
       ],
       "solution": "L'application $x \\mapsto Ax$ est une application $\\mathbb{R}^5 \\to \\mathbb{R}^3$. D'après le théorème du rang, $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$."
     }

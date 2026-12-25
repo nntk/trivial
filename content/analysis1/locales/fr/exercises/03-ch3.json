@@ -182,13 +182,23 @@
       "solution": "1. **Majoration télescopique :** Pour tous $m \\ge n \\ge 0$, l’inégalité triangulaire donne $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le \\sum_{j=n}^{m-1} |a_{j+1} - a_j| \\le C \\sum_{j=n}^{m-1} q^j \\le \\frac{C}{1 - q} q^n.$$\n2. **Propriété de Cauchy :** Pour $\\varepsilon > 0$, comme $q^n \\to 0$, choisissons $n_0 \\in \\mathbb{N}$ tel que $\\frac{C}{1 - q} q^n < \\varepsilon$ pour tout $n > n_0$. Alors pour tous $m, n > n_0$ (s.p.g. $m \\ge n$), $|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon$.\n3. **Convergence dans $\\mathbb{R}$ :** Par le critère de Cauchy (Thm. 3.23, complétude de $\\mathbb{R}$), il existe $L \\in \\mathbb{R}$ tel que $\\lim_{n\\to\\infty} a_n = L$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Somme télescopique et inégalité triangulaire proprement posées pour $m > n$." },
-          "c2": { "label": "Borne géométrique $C \\frac{q^n}{1-q}$ correctement établie." },
-          "c3": { "label": "$q^n \\to 0$ fournit un $n_0(\\varepsilon)$ valable pour tous $m, n > n_0$." },
-          "c4": { "label": "Convergence déduite par complétude de $\\mathbb{R}$ / critère de Cauchy." }
+          "c1": {
+            "label": "Somme télescopique et inégalité triangulaire proprement posées pour $m > n$."
+          },
+          "c2": {
+            "label": "Borne géométrique $C \\frac{q^n}{1-q}$ correctement établie."
+          },
+          "c3": {
+            "label": "$q^n \\to 0$ fournit un $n_0(\\varepsilon)$ valable pour tous $m, n > n_0$."
+          },
+          "c4": {
+            "label": "Convergence déduite par complétude de $\\mathbb{R}$ / critère de Cauchy."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Seulement montré $|a_{n+1} - a_n| \\to 0$ au lieu de $|a_m - a_n| < \\varepsilon$ pour tous $m, n > n_0$." }
+          "m1": {
+            "label": "Seulement montré $|a_{n+1} - a_n| \\to 0$ au lieu de $|a_m - a_n| < \\varepsilon$ pour tous $m, n > n_0$."
+          }
         }
       }
     },
@@ -197,13 +207,17 @@
       "prompt": "Soient $(a_n)$ et $(b_n)$ convergeant vers $a$ et $b$ dans $\\mathbb{R}$. Démontrez $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ par la définition en $\\varepsilon$-$N$.",
       "guidedSteps": {
         "s1": {
-          "given": ["$a_n \\to a$ et $b_n \\to b$ dans $\\mathbb{R}$."],
+          "given": [
+            "$a_n \\to a$ et $b_n \\to b$ dans $\\mathbb{R}$."
+          ],
           "goal": "Choisir les briques utiles pour la preuve en $\\varepsilon$.",
           "prompt": "Sélectionnez les deux outils nécessaires à cette preuve directe en $\\varepsilon$-$N$.",
           "canonicalProofLine": "Utilisons la définition en $\\varepsilon$-$N$ et l'inégalité triangulaire."
         },
         "s2": {
-          "given": ["Pour $\\varepsilon > 0$, on veut $|(a_n + b_n) - (a+b)| < \\varepsilon$."],
+          "given": [
+            "Pour $\\varepsilon > 0$, on veut $|(a_n + b_n) - (a+b)| < \\varepsilon$."
+          ],
           "goal": "Adapter $\\varepsilon'$ et l'indice seuil $n_0$.",
           "prompt": "Adaptez $\\varepsilon'$ et l'indice commun $N$ pour obtenir $< \\varepsilon$.",
           "template": "Soit $\\varepsilon > 0$. Choisissons $N_1, N_2 \\in \\mathbb{N}$ pour la tolérance $\\varepsilon' =$ {{b1}} et posons $N =$ {{b2}}.",
@@ -232,13 +246,16 @@
           "canonicalProofLine": "Pour $\\varepsilon > 0$, prenons $N_1, N_2$ associés à $\\varepsilon/2$ et posons $N = \\max(N_1, N_2)$."
         },
         "s3": {
-          "goal": "Conclure avec l'inégalité triangulaire.",
+          "goal": "Conclure par inégalité triangulaire à $< \\varepsilon$.",
           "prompt": "Pour $n \\ge N$, écrivez la chaîne d'inégalités de $|(a_n + b_n) - (a + b)|$ jusqu'à $< \\varepsilon$.",
           "checklist": [
             "Vous regroupez en $|(a_n - a) + (b_n - b)|$.",
             "Vous appliquez l'inégalité triangulaire et concluez $< \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$."
           ],
-          "canonicalProofLine": "Pour $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$."
+          "canonicalProofLine": "Pour $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
+          "given": [
+            "$|a_n - a| < \\varepsilon/2$ et $|b_n - b| < \\varepsilon/2$ pour $n \\ge N$."
+          ]
         }
       },
       "hints": [
@@ -253,13 +270,17 @@
       "prompt": "Soit $(a_n)$ réelle telle que $|a_{n+1} - a_n| \\le C q^n$ ($C > 0$, $0 \\le q < 1$). Démontrez qu'elle converge.",
       "guidedSteps": {
         "s1": {
-          "given": ["$|a_{n+1} - a_n| \\le C q^n$ avec $0 \\le q < 1$."],
+          "given": [
+            "$|a_{n+1} - a_n| \\le C q^n$ avec $0 \\le q < 1$."
+          ],
           "goal": "Choisir un critère de convergence sans connaître la limite.",
           "prompt": "Quel théorème permet de prouver la convergence sans connaître la limite ?",
           "canonicalProofLine": "Montrons que $(a_n)$ est de Cauchy puis appliquons le critère de Cauchy dans $\\mathbb{R}$."
         },
         "s2": {
-          "given": ["S.p.g. $m > n > n_0$."],
+          "given": [
+            "S.p.g. $m > n > n_0$."
+          ],
           "goal": "Décomposer $|a_m - a_n|$ par somme télescopique.",
           "prompt": "Majorez $|a_m - a_n|$ pour $m > n$ par télescopage et série géométrique par une borne indépendante de $m$ tendant vers $0$ quand $n \\to \\infty$.",
           "template": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
@@ -282,16 +303,19 @@
           "canonicalProofLine": "Pour $m > n$, le télescopage donne $|a_m - a_n| \\le \\frac{C q^n}{1-q}$."
         },
         "s3": {
-          "goal": "Majorer uniformément la somme géométrique.",
+          "goal": "Choisir $N$ tel que $\\frac{C}{1-q} q^N < \\varepsilon$.",
           "prompt": "Expliquez comment choisir $N \\in \\mathbb{N}$ pour $\\varepsilon > 0$ afin que $|a_m - a_n| < \\varepsilon$ pour tous $m, n \\ge N$.",
           "checklist": [
             "Vous utilisez $q^n \\to 0$ pour $0 \\le q < 1$.",
             "Vous choisissez $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$ et utilisez $q^n \\le q^N$."
           ],
-          "canonicalProofLine": "Comme $q^n \\to 0$, choisissons $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$. Alors $|a_m - a_n| < \\varepsilon$ pour $m > n \\ge N$."
+          "canonicalProofLine": "Comme $q^n \\to 0$, choisissons $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$. Alors $|a_m - a_n| < \\varepsilon$ pour $m > n \\ge N$.",
+          "given": [
+            "$|a_m - a_n| \\le \\frac{C}{1-q} q^n$ pour $m > n$."
+          ]
         },
         "s4": {
-          "goal": "Appliquer le critère de Cauchy dans $\\mathbb{R}$.",
+          "goal": "Invoquer la complétude pour conclure.",
           "prompt": "Quel résultat transforme la propriété de Cauchy en convergence ?",
           "options": {
             "o1": {
@@ -302,7 +326,10 @@
               "feedback": "$(a_n)$ n'est pas forcément monotone !"
             }
           },
-          "canonicalProofLine": "Ainsi $(a_n)$ est de Cauchy, donc converge dans $\\mathbb{R}$."
+          "canonicalProofLine": "Ainsi $(a_n)$ est de Cauchy, donc converge dans $\\mathbb{R}$.",
+          "given": [
+            "$(a_n)$ est de Cauchy dans $\\mathbb{R}$."
+          ]
         }
       },
       "hints": [
@@ -317,13 +344,17 @@
       "prompt": "Soit $(a_n)$ une suite convergeant vers 0 ($a_n \\to 0$) et $(b_n)$ une suite bornée. Montrez directement à l'aide de la définition en $\\varepsilon$-$N$ que $a_n b_n \\to 0$.",
       "guidedSteps": {
         "s1": {
-          "given": ["$a_n \\to 0$ et $(b_n)$ bornée."],
+          "given": [
+            "$a_n \\to 0$ et $(b_n)$ bornée."
+          ],
           "goal": "Déplier les définitions nécessaires.",
           "prompt": "Choisissez les deux définitions que vous développez dans cette preuve.",
           "canonicalProofLine": "Nous développons le caractère borné de $(b_n)$ et la convergence en $\\varepsilon$-$N$ de $a_n \\to 0$."
         },
         "s2": {
-          "given": ["Il existe $B > 0$ tel que $|b_n| \\le B$ pour tout $n$."],
+          "given": [
+            "Il existe $B > 0$ tel que $|b_n| \\le B$ pour tout $n$."
+          ],
           "goal": "Choisir la tolérance $\\varepsilon'$ adaptée à $a_n$.",
           "prompt": "Adaptez la tolérance cible pour $|a_n|$ à la borne $M > 0$ (avec $|b_n| \\le M$ pour tout $n$).",
           "template": "Comme $(b_n)$ est bornée, il existe $M > 0$ tel que $|b_n| \\le M$. Pour $\\varepsilon > 0$, choisissez $N$ tel que pour tout $n \\ge N$, on ait : $|a_n| <$ {{b1}}. Il s'ensuit que $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
@@ -344,7 +375,7 @@
           "canonicalProofLine": "Avec $|b_n| \\le M$ ($M > 0$), il existe $N$ tel que $|a_n| < \\varepsilon / M$ pour $n \\ge N$, d'où $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
         },
         "s3": {
-          "goal": "Conclure la majoration du produit.",
+          "goal": "Éviter la division par $0$ si $M = 0$.",
           "prompt": "Pourquoi doit-on choisir $M > 0$ (et pas seulement $M \\ge 0$) ?",
           "options": {
             "o1": {
@@ -357,7 +388,10 @@
               "text": "Parce que sinon $a_n$ pourrait diverger."
             }
           },
-          "canonicalProofLine": "Comme $M > 0$ est garanti, $\\varepsilon / M > 0$ est bien défini ; ainsi, $a_n b_n \\to 0$."
+          "canonicalProofLine": "Comme $M > 0$ est garanti, $\\varepsilon / M > 0$ est bien défini ; ainsi, $a_n b_n \\to 0$.",
+          "given": [
+            "Borne $|b_n| \\le M$ et seuil $\\varepsilon / M$."
+          ]
         }
       },
       "hints": [

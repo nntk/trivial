@@ -7,12 +7,39 @@
         "title": "Critère des mineurs pour $R^n \\to R^m$",
         "shortDesc": "Critère complet d’injectivité et de surjectivité sur un anneau commutatif $R$ (Prop. B.1).",
         "intuition": "Sur un anneau commutatif $R$, les idéaux de mineurs remplacent le rang : la surjectivité équivaut à engendrer $1$ par les $m$-mineurs, et l’injectivité à l’absence d’annulateur commun non nul des $n$-mineurs."
+      },
+      "operational": {
+        "whenToApply": "Pour tester l’injectivité ou la surjectivité de $f_A : R^n \\to R^m$ sur un anneau commutatif unitaire $R$ (p.ex. $\\mathbb{Z}$ ou $\\mathbb{Z}/6\\mathbb{Z}$).",
+        "hypothesisChecklist": [
+          "$R$ est un anneau commutatif unitaire.",
+          "Pour la surjectivité : $m \\le n$ et les $m$-mineurs engendrent l’idéal unité $R$.",
+          "Pour l’injectivité : $n \\le m$ et l’annulateur de tous les $n$-mineurs est $\\{0\\}$."
+        ],
+        "typicalTrap": "Exiger qu’un seul mineur soit une unité dans $R^\\times$ : pour $(2\\;3): \\mathbb{Z}^2 \\to \\mathbb{Z}$, aucune entrée n’est inversible, mais $f$ est surjective car $2(-1)+3(1)=1$."
       }
     }
   },
   "recipes": {
     "la_rec_b_1": {
-      "reactionExplanation": "La matrice complémentaire $A^\\#$ contrôle les annulateurs pour l’injectivité, tandis que la Prop. 3.12 caractérise la surjectivité par l’idéal des $m$-mineurs égal à $R$."
+      "reactionExplanation": "La matrice complémentaire $A^\\#$ contrôle les annulateurs pour l’injectivité, tandis que la Prop. 3.12 caractérise la surjectivité par l’idéal des $m$-mineurs égal à $R$.",
+      "socraticHint": "Combinez le critère d’idéal unité sur les $m$-mineurs (Prop. 3.12) avec la comatrice $A^\\#$ pour détecter les annulateurs de tous les $n$-mineurs.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\operatorname{Ann}_R(\\text{$n$-mineurs}) = \\{0\\}$ garantit-il l’injectivité de $f_A : R^n \\to R^m$ ($n \\le m$) sur tout anneau commutatif $R$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour tout $x \\in \\ker(f_A)$, $A_I^\\# A_I x = \\det(A_I) x = 0$ pour chaque sous-matrice $n\\times n$ $A_I$ ; un annulateur nul force $x = 0$.",
+            "feedback": "Exact — $A^\\# A = \\det(A) E_n$ fonctionne sur tout anneau commutatif sans diviser."
+          },
+          "o2": {
+            "text": "Uniquement parce qu’on peut diviser par tout mineur non nul dans un anneau.",
+            "feedback": "Les anneaux comme $\\mathbb{Z}/6\\mathbb{Z}$ ont des diviseurs de zéro ; on ne divise pas par des non-unités."
+          },
+          "o3": {
+            "text": "Elle ne vaut que pour $m = n$ sur un corps $K$.",
+            "feedback": "La Prop. B.1 vaut précisément pour les matrices rectangulaires sur tout anneau commutatif unitaire."
+          }
+        }
+      }
     }
   }
 }

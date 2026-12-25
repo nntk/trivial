@@ -18,7 +18,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Nimm die $x$-Achse und die $y$-Achse in $\\mathbb{R}^2$ und addiere $(1, 0) + (0, 1)$."
+          "de": "Prüfe die Abgeschlossenheit unter Addition für zwei verschiedene Geraden durch den Ursprung."
+        },
+        {
+          "de": "Nimm $U = \\operatorname{span}\\{(1, 0)\\}$ und $W = \\operatorname{span}\\{(0, 1)\\}$ in $\\mathbb{R}^2$."
+        },
+        {
+          "de": "$(1, 0) \\in U$ und $(0, 1) \\in W$, aber $(1, 0) + (0, 1) = (1, 1) \\notin U \\cup W$ — Falsch!"
         }
       ],
       "solution": {
@@ -34,7 +40,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Span.Basic\nimport Mathlib.Algebra.Module.Pi\nimport Mathlib.Data.Fin.VecNotation\nimport Mathlib.Data.Real.Basic\n\n/-- Counterexample: the union of the x-axis and y-axis in `ℝ²` is not a subspace. -/\ntheorem la_ex_2a_1 :\n    ¬ (∀ (U W : Submodule ℝ (Fin 2 → ℝ)),\n      ∃ S : Submodule ℝ (Fin 2 → ℝ),\n        (S : Set (Fin 2 → ℝ)) = (U : Set (Fin 2 → ℝ)) ∪ (W : Set (Fin 2 → ℝ))) := by\n  intro h\n  let e1 : Fin 2 → ℝ := ![1, 0]\n  let e2 : Fin 2 → ℝ := ![0, 1]\n  let U : Submodule ℝ (Fin 2 → ℝ) := Submodule.span ℝ {e1}\n  let W : Submodule ℝ (Fin 2 → ℝ) := Submodule.span ℝ {e2}\n  obtain ⟨S, hS⟩ := h U W\n  have he1 : e1 ∈ S := by\n    change e1 ∈ (S : Set (Fin 2 → ℝ))\n    rw [hS]\n    exact Or.inl (Submodule.subset_span rfl)\n  have he2 : e2 ∈ S := by\n    change e2 ∈ (S : Set (Fin 2 → ℝ))\n    rw [hS]\n    exact Or.inr (Submodule.subset_span rfl)\n  have hsum : e1 + e2 ∈ (S : Set (Fin 2 → ℝ)) := S.add_mem he1 he2\n  rw [hS] at hsum\n  rcases hsum with hU | hW\n  · rw [SetLike.mem_coe, Submodule.mem_span_singleton] at hU\n    obtain ⟨c, hc⟩ := hU\n    have h1 := congr_fun hc 1\n    simp [e1, e2] at h1\n  · rw [SetLike.mem_coe, Submodule.mem_span_singleton] at hW\n    obtain ⟨c, hc⟩ := hW\n    have h0 := congr_fun hc 0\n    simp [e1, e2] at h0",
         "verifiedAt": "2026-11-25T00:05:29Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_ex_2a_2",
@@ -80,7 +87,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Ziehe das Doppelte der 1. Zeile von der 2. Zeile ab und die 1. Zeile von der 3. Zeile."
+          "de": "Bringe $A$ per Gauss-Umformungen auf Zeilenstufenform."
+        },
+        {
+          "de": "Ziehe $2 Z_1$ von $Z_2$ ab und $Z_1$ von $Z_3$ ab."
+        },
+        {
+          "de": "Zähle die verbleibenden Nicht-Nullzeilen (= Pivots) als $\\operatorname{rk}(A)$!"
         }
       ],
       "solution": {
@@ -96,7 +109,8 @@
         ],
         "leanSource": "import Mathlib.Data.Matrix.Rank\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.FinCases\n\nopen Matrix\n\n/-- The matrix `A = !![1, 2, 3; 2, 4, 6; 1, 3, 5]` over `ℝ` has rank `2`. -/\ntheorem la_ex_2a_2 :\n    Matrix.rank (!![1, 2, 3; 2, 4, 6; 1, 3, 5] : Matrix (Fin 3) (Fin 3) ℝ) = 2 := by\n  let A : Matrix (Fin 3) (Fin 3) ℝ := !![1, 2, 3; 2, 4, 6; 1, 3, 5]\n  change Matrix.rank A = 2\n  rw [Matrix.rank]\n  -- Show range(A.mulVecLin) has finrank 2 by exhibiting a basis of 2 linearly independent columns\n  have hker : LinearMap.ker A.mulVecLin = Submodule.span ℝ {![1, -2, 1]} := by\n    ext v\n    simp only [LinearMap.mem_ker, Matrix.mulVecLin_apply, Submodule.mem_span_singleton]\n    constructor\n    · intro hv\n      have h0 : v 0 + 2 * v 1 + 3 * v 2 = 0 := by\n        have := congr_fun hv 0\n        simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at this\n        linarith\n      have h2 : v 0 + 3 * v 1 + 5 * v 2 = 0 := by\n        have := congr_fun hv 2\n        simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at this\n        linarith\n      refine ⟨v 2, ?_⟩\n      ext i\n      fin_cases i <;> simp <;> linarith\n    · rintro ⟨c, rfl⟩\n      ext i\n      fin_cases i <;> simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_three] <;> ring\n  have hker_dim : Module.finrank ℝ (LinearMap.ker A.mulVecLin) = 1 := by\n    rw [hker]\n    refine finrank_span_singleton ?_\n    intro h0\n    have := congr_fun h0 0\n    simp at this\n  have hnullity := LinearMap.finrank_range_add_finrank_ker A.mulVecLin\n  rw [Module.finrank_fin_fun, hker_dim] at hnullity\n  omega",
         "verifiedAt": "2026-11-25T00:05:50Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_2a_3",
@@ -115,7 +129,13 @@
       },
       "hints": [
         {
-          "de": "Teste $B = E_{pq}$ (Matrix mit genau einer $1$ an Position $(p, q)$ und sonst $0$) und vergleiche die Einträge von $AE_{pq}$ und $E_{pq}A$."
+          "de": "Teste $A B = B A$ mit den besonders einfachen Elementarmatrizen $B = E_{pq}$ (eine $1$ an $(p, q)$, sonst $0$)."
+        },
+        {
+          "de": "Vergleiche den $(i, j)$-Eintrag von $A E_{pq}$ und $E_{pq} A$."
+        },
+        {
+          "de": "Für $i \\ne p$ liefert $(A E_{pq})_{iq} = a_{ip} = 0$ (also diagonal), und $(A E_{pq})_{pq} = a_{pp} = a_{qq}$ — genau die Skalarmatrizen $\\lambda E_n$!"
         }
       ],
       "solution": {
@@ -173,7 +193,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Teste zwei einfache Dreiecksmatrizen wie $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ und $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$."
+          "de": "Denke an elementare Scherungen oder Projektionen in $\\mathrm{M}_2(\\mathbb{R})$."
+        },
+        {
+          "de": "Teste $A = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ und $B = \\begin{pmatrix}1&0\\\\1&1\\end{pmatrix}$ (oder $E_{12}, E_{21}$)."
+        },
+        {
+          "de": "$AB = \\begin{pmatrix}2&1\\\\1&1\\end{pmatrix} \\ne \\begin{pmatrix}1&1\\\\1&2\\end{pmatrix} = BA$ — Falsch!"
         }
       ],
       "solution": {
@@ -189,7 +215,8 @@
         ],
         "leanSource": "import Mathlib.Data.Matrix.Notation\nimport Mathlib.Data.Real.Basic\n\nopen Matrix\n\n/-- Counterexample: matrix multiplication in `M_2(ℝ)` is not commutative. -/\ntheorem la_ex_2a_4 :\n    ¬ (∀ A B : Matrix (Fin 2) (Fin 2) ℝ, A * B = B * A) := by\n  intro h\n  let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, 1]\n  let B : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 1, 1]\n  have hAB := congr_fun (congr_fun (h A B) 0) 0\n  simp [A, B, Matrix.mul_apply, Fin.sum_univ_two] at hAB",
         "verifiedAt": "2026-11-25T00:38:33Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "la_ex_2a_5",
@@ -235,7 +262,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Multipliziere $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ mit $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$."
+          "de": "Multipliziere $A = \\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ mit der Adjunkten $\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$."
+        },
+        {
+          "de": "Das Produkt ergibt exakt $(ad - bc) E_2$."
+        },
+        {
+          "de": "Über einem Körper $K$ ist $(ad - bc)$ genau dann invertierbar, wenn $ad - bc \\ne 0$!"
         }
       ],
       "solution": {
@@ -251,7 +284,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\nimport Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Data.Fin.VecNotation\n\nopen Matrix\n\n/-- A `2 × 2` matrix `A = !![a, b; c, d]` over a field `K` is invertible\n    if and only if `a * d - b * c ≠ 0`. -/\ntheorem la_ex_2a_5 {K : Type*} [Field K] (a b c d : K) :\n    IsUnit (!![a, b; c, d] : Matrix (Fin 2) (Fin 2) K) ↔ a * d - b * c ≠ 0 := by\n  rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two_of, isUnit_iff_ne_zero]",
         "verifiedAt": "2026-11-25T00:36:27Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_2a_6",
@@ -270,7 +304,13 @@
       },
       "hints": [
         {
-          "de": "Nutze $f(0) = 0$, $f(u + v) = f(u) + f(v)$ und $f(cv) = cf(v)$. Für $\\operatorname{im}(f)$ schreibe $w_1 = f(v_1)$ und $w_2 = f(v_2)$."
+          "de": "Prüfe für beide Mengen die 3 Unterraum-Axiome: $0$, Addition, Skalarmultiplikation."
+        },
+        {
+          "de": "Für $\\ker(f)$: $f(0) = 0$, $f(u+v) = 0+0 = 0$, $f(cv) = c\\cdot 0 = 0$."
+        },
+        {
+          "de": "Für $\\operatorname{im}(f)$: $0 = f(0)$, $f(u)+f(v) = f(u+v)$, $c f(u) = f(cu)$!"
         }
       ],
       "solution": {
@@ -327,10 +367,13 @@
       },
       "hints": [
         {
-          "de": "Für (1) nutze die Linearität von $f$: $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$."
+          "de": "Für (1): nutze $f(u) = f(v) \\iff f(u - v) = 0_W$ (Linearität!)."
         },
         {
-          "de": "Für (2) setze eine endliche Linearkombination $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ an, ziehe $f$ heraus und wende Teil (1) an."
+          "de": "Für (2): starte mit $\\sum c_i f(v_i) = 0_W$ und ziehe $f$ heraus: $f(\\sum c_i v_i) = 0_W$."
+        },
+        {
+          "de": "Aus $\\ker(f) = \\{0_V\\}$ folgt $\\sum c_i v_i = 0_V$, also alle $c_i = 0$!"
         }
       ],
       "solution": {
@@ -388,10 +431,13 @@
       },
       "hints": [
         {
-          "de": "Um nachzuweisen, dass eine Matrix $X$ das Inverse von $M \\in \\mathrm{M}_n(K)$ ist, genügt es, $MX = E_n$ und $XM = E_n$ zu überprüfen (Eindeutigkeit des Inversen)."
+          "de": "Prüfe eine Inverse stets durch direktes Ausmultiplizieren auf $E_n$!"
         },
         {
-          "de": "Nutze für Teil (2) die Umkehrregel $(CD)^t = D^t C^t$ sowie $E_n^t = E_n$ auf die Identitäten $A A^{-1} = E_n$ und $A^{-1} A = E_n$."
+          "de": "Für $(AB)^{-1}$ teste $B^{-1} A^{-1}$ (Reihenfolge dreht sich um!)."
+        },
+        {
+          "de": "Für $(A^t)^{-1}$ nutze $(XY)^t = Y^t X^t$ auf $A A^{-1} = E_n$ und erhalte $(A^{-1})^t A^t = E_n$!"
         }
       ],
       "solution": {
@@ -467,6 +513,14 @@
           ],
           "canonicalProofLine": {
             "de": "Prüfe die Unterraumkriterien für $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ mittels Linearität von $f$."
+          },
+          "given": [
+            {
+              "de": "$f : V \\to W$ linear."
+            }
+          ],
+          "goal": {
+            "de": "Unterraum- und Linearitäts-Definition wählen."
           }
         },
         {
@@ -518,6 +572,14 @@
           ],
           "canonicalProofLine": {
             "de": "Es gilt $f(0) = 0 \\implies 0 \\in \\ker(f)$, und für $v, w \\in \\ker(f), \\lambda \\in K$ ist $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$."
+          },
+          "given": [
+            {
+              "de": "$v, w \\in \\ker(f)$, $\\lambda \\in K$."
+            }
+          ],
+          "goal": {
+            "de": "$0 \\in \\ker(f)$ und $\\lambda v + w \\in \\ker(f)$ prüfen."
           }
         },
         {
@@ -547,18 +609,33 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Also gilt $\\lambda v + w \\in \\ker(f)$, womit $\\ker(f)$ ein Untervektorraum von $V$ ist."
+          },
+          "given": [
+            {
+              "de": "Beide Unterraum-Kriterien erfüllt."
+            }
+          ],
+          "goal": {
+            "de": "$\\ker(f) \\subseteq V$ Untervektorraum schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Zeige $0 \\in \\ker(f)$ und $v, w \\in \\ker(f) \\implies \\lambda v + w \\in \\ker(f)$."
+          "de": "Wähle die Definitionen von Untervektorraum und linearer Abbildung/Kern."
+        },
+        {
+          "de": "Prüfe $f(0) = 0$ und $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$."
+        },
+        {
+          "de": "Schliesse mit dem Unterraum-Kriterium ab."
         }
       ],
       "solution": {
         "de": "$f(0) = 0 \\implies 0 \\in \\ker(f)$ und $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0 \\implies \\lambda v + w \\in \\ker(f)$. Also ist $\\ker(f) \\le V$."
       },
-      "visualLabId": "linmap_2d"
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_gp_2a_2",
@@ -594,6 +671,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze Linearität von $f$ und das Injektivitätskriterium $\\ker(f) = \\{0\\}$."
+          },
+          "given": [
+            {
+              "de": "$f$ linear & injektiv, $v_1,\\dots,v_k$ linear unabhängig."
+            }
+          ],
+          "goal": {
+            "de": "Linearitäts-/Kern-Baustein wählen."
           }
         },
         {
@@ -645,6 +730,14 @@
           ],
           "canonicalProofLine": {
             "de": "Aus $\\sum_{i=1}^k c_i f(v_i) = 0$ folgt per Linearität $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, also $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$."
+          },
+          "given": [
+            {
+              "de": "$c_1 f(v_1) + \\dots + c_k f(v_k) = 0$."
+            }
+          ],
+          "goal": {
+            "de": "$f(\\sum c_i v_i) = 0$ herausziehen."
           }
         },
         {
@@ -664,18 +757,33 @@
           ],
           "canonicalProofLine": {
             "de": "Da $\\ker(f) = \\{0\\}$, folgt $\\sum_{i=1}^k c_i v_i = 0$, und die lineare Unabhängigkeit der $v_i$ ergibt $c_1 = \\dots = c_k = 0$."
+          },
+          "given": [
+            {
+              "de": "$\\sum c_i v_i \\in \\ker(f) = \\{0\\}$."
+            }
+          ],
+          "goal": {
+            "de": "$c_1 = \\dots = c_k = 0$ folgern."
           }
         }
       ],
       "hints": [
         {
-          "de": "Ziehe $f$ per Linearität aus der Summe heraus und nutze $\\ker(f) = \\{0\\}$."
+          "de": "Wähle den Baustein zur linearen Abbildung und Kern."
+        },
+        {
+          "de": "Schreibe $\\sum c_i f(v_i) = f(\\sum c_i v_i) = 0$."
+        },
+        {
+          "de": "Aus $\\ker(f) = \\{0\\}$ folgt $\\sum c_i v_i = 0$, also alle $c_i = 0$."
         }
       ],
       "solution": {
         "de": "$\\sum c_i f(v_i) = 0 \\implies f(\\sum c_i v_i) = 0 \\implies \\sum c_i v_i \\in \\ker(f) = \\{0\\} \\implies c_i = 0$."
       },
-      "visualLabId": "linmap_2d"
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_gp_2a_3",
@@ -710,6 +818,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir prüfen die drei Untervektorraum-Bedingungen für $U \\cap W$."
+          },
+          "given": [
+            {
+              "de": "$U, W \\subseteq V$ Untervektorräume."
+            }
+          ],
+          "goal": {
+            "de": "Unterraum-Kriterium wählen."
           }
         },
         {
@@ -759,6 +875,14 @@
           ],
           "canonicalProofLine": {
             "de": "$0 \\in U \\cap W$, und für $x, y \\in U \\cap W$, $\\lambda \\in K$ liegen $x+y$ und $\\lambda x$ in $U$ und in $W$, also in $U \\cap W$."
+          },
+          "given": [
+            {
+              "de": "$u, v \\in U \\cap W$, $\\lambda \\in K$."
+            }
+          ],
+          "goal": {
+            "de": "$0, \\lambda u + v \\in U \\cap W$ zeigen."
           }
         },
         {
@@ -791,17 +915,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Somit ist $U \\cap W$ ein Untervektorraum von $V$ (im Gegensatz zur Vereinigung $U \\cup W$)."
+          },
+          "given": [
+            {
+              "de": "Vergleich Schnitt vs. Vereinigung."
+            }
+          ],
+          "goal": {
+            "de": "Erkennen, dass $U \\cup W$ i.A. kein Unterraum ist."
           }
         }
       ],
       "hints": [
         {
-          "de": "Ein Vektor liegt in $U \\cap W$ genau dann, wenn er gleichzeitig in $U$ UND in $W$ liegt."
+          "de": "Wähle das Untervektorraum-Kriterium."
+        },
+        {
+          "de": "Prüfe $0 \\in U \\cap W$ und $\\lambda u + v \\in U \\cap W$ komponentenweise."
+        },
+        {
+          "de": "Für die Vereinigung $U \\cup W$ scheitert die Abgeschlossenheit ($x$- + $y$-Achse)!"
         }
       ],
       "solution": {
         "de": "Es gilt $0 \\in U$ und $0 \\in W$, also $0 \\in U \\cap W$. Für $x, y \\in U \\cap W$ und $\\lambda \\in K$ liegen $x+y$ und $\\lambda x$ sowohl in $U$ als auch in $W$, somit in $U \\cap W$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_ex_2a_triage",
@@ -821,12 +960,19 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Darfst du in einer gewöhnlichen Zeilenstufenform eine Zeile mit $2$ multiplizieren?"
+          "de": "Verwechsle nicht Zeilenstufenform (ZSF) und *reduzierte* Zeilenstufenform (RREF)!"
+        },
+        {
+          "de": "Darfst du in einer gewöhnlichen ZSF eine Zeile mit $2$ multiplizieren?"
+        },
+        {
+          "de": "Ja! Das ändert die ZSF, nicht aber die RREF — also ist nur die RREF eindeutig (Falsch!)."
         }
       ],
       "solution": {
         "de": "**Falsch.** Die gewöhnliche Zeilenstufenform ist NICHT eindeutig (z. B. darf man Pivotzeilen skalieren oder Vielfache unterer Zeilen zu oberen addieren). Eindeutig ist erst die **reduzierte** Zeilenstufenform (RREF) nach Gauss-Jordan."
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     }
   ]
 }

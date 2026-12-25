@@ -7,6 +7,11 @@
         "title": "Riemann Sums $\\overline{S}(T), \\underline{S}(T)$",
         "shortDesc": "Upper and lower sums over partitions $T$ of $[a; b]$ (Def. 8.2).",
         "intuition": "Trap the area between inner rectangles $\\underline{S}(T)$ and outer rectangles $\\overline{S}(T)$. When the gap $\\overline{S}(T)-\\underline{S}(T)$ can be made arbitrarily small, the integral is uniquely pinned down."
+      },
+      "operational": {
+        "proofOpener": "Set a partition $T$, $M_k = \\sup_{I_k} f$, $m_k = \\inf_{I_k} f$, and check $\\sup_T \\underline{S}(T) = \\inf_T \\overline{S}(T)$.",
+        "boundaryExample": "Any constant function $f(x)=c$ satisfies $\\underline{S}(T)=\\overline{S}(T)=c(b-a)$ for every partition $T$.",
+        "boundaryNonExample": "Dirichlet’s $\\mathbf{1}_{\\mathbb{Q}}$ on $[0; 1]$ has $\\underline{S}(T)=0$ and $\\overline{S}(T)=1$ for every $T$ — not Riemann integrable!"
       }
     },
     "ana_def_8_14": {
@@ -14,6 +19,11 @@
         "title": "Improper Integrals",
         "shortDesc": "Integration over open or unbounded intervals via limits of proper integrals (Def. 8.14).",
         "intuition": "When the domain of integration extends to infinity or $f$ blows up at the boundary, one first truncates the problem at $y < b$ or $R < \\infty$, and only in a second step lets the cutoff approach the boundary."
+      },
+      "operational": {
+        "proofOpener": "Always rewrite as a **limit**: $\\int_a^\\infty f = \\lim_{R\\to\\infty} \\int_a^R f$ or $\\int_0^1 f = \\lim_{\\varepsilon\\to 0^+} \\int_\\varepsilon^1 f$.",
+        "boundaryExample": "$\\int_1^\\infty x^{-p}\\,dx$ converges iff $p > 1$; $\\int_0^1 x^{-p}\\,dx$ converges iff $p < 1$!",
+        "boundaryNonExample": "For $\\int_{-\\infty}^\\infty x\\,dx$, both limits must exist **independently** — the symmetric principal value $0$ is not convergence!"
       }
     },
     "ana_thm_8_1": {
@@ -21,6 +31,14 @@
         "title": "Monotonicity of $\\overline{S}(T), \\underline{S}(T)$ under Refinement",
         "shortDesc": "Refining a partition raises lower sums, lowers upper sums, and guarantees $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemma 8.1).",
         "intuition": "Each additional partition point allows the rectangles to hug the graph more closely. Via the common refinement $T_1 \\cup T_2$, every lower sum therefore remains below every upper sum."
+      },
+      "operational": {
+        "whenToApply": "Use common refinement $T_1 \\cup T_2$ to show $\\underline{S}(T_1) \\le \\overline{S}(T_2)$.",
+        "hypothesisChecklist": [
+          "$f$ is **bounded** on $[a; b]$!",
+          "$T' \\supseteq T$ refines $T$."
+        ],
+        "typicalTrap": "Refining makes $\\underline{S}$ *increase* and $\\overline{S}$ *decrease* — never the reverse!"
       }
     },
     "ana_thm_8_3": {
@@ -28,6 +46,14 @@
         "title": "Riemann Criterion for Integrability",
         "shortDesc": "A bounded function is integrable if and only if $\\overline{S}(T) - \\underline{S}(T)$ becomes arbitrarily small (Prop. 8.3).",
         "intuition": "Instead of computing the upper and lower integrals separately, it suffices to find for every $\\varepsilon > 0$ a single partition $T$ whose rectangular error strips have total area less than $\\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Main criterion for proving integrability: “For every $\\varepsilon > 0$, find *one* partition $T$ with $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$.”",
+        "hypothesisChecklist": [
+          "$f$ must be **bounded** on $[a; b]$.",
+          "One partition $T$ per $\\varepsilon$ suffices!"
+        ],
+        "typicalTrap": "Bound the oscillation $M_k - m_k$ on each subinterval carefully!"
       }
     },
     "ana_thm_8_4": {
@@ -35,6 +61,14 @@
         "title": "Convergence of Arbitrary Riemann Sums",
         "shortDesc": "For integrable $f$, all Riemann sums converge to the integral as soon as the mesh $\\|T_n\\| \\to 0$ (Prop. 8.4).",
         "intuition": "No matter which sample point $\\xi_j$ one chooses in each subinterval, every Riemann sum lies between $\\underline{S}(T_n)$ and $\\overline{S}(T_n)$ — once the grid is fine enough, the pinch closes around the integral."
+      },
+      "operational": {
+        "whenToApply": "To evaluate limit sums $\\lim_{n\\to\\infty} \\frac{1}{n}\\sum_{k=1}^n f(k/n)$ as $\\int_0^1 f(x)\\,dx$!",
+        "hypothesisChecklist": [
+          "$f$ is Riemann integrable on $[a; b]$.",
+          "Mesh $\\|T_n\\| \\to 0$ (not merely $n \\to \\infty$!)."
+        ],
+        "typicalTrap": "Watch the interval width $(b-a)/n$ and sample-point shift!"
       }
     },
     "ana_thm_riem_cont": {
@@ -42,6 +76,13 @@
         "title": "Integrability of Continuous Functions",
         "shortDesc": "Every continuous function on $[a; b]$ is Riemann integrable (Prop. 8.5).",
         "intuition": "Uniform continuity lets us make the oscillation $\\sigma(f, I_j) \\le \\varepsilon/(b-a)$ simultaneously across every subinterval of a fine partition, collapsing $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "To conclude immediately that every continuous function on $[a; b]$ is Riemann integrable.",
+        "hypothesisChecklist": [
+          "$f$ continuous on **closed bounded** $[a; b]$."
+        ],
+        "typicalTrap": "On *open* $(0; 1]$, a continuous function like $1/x$ can be unbounded!"
       }
     },
     "ana_thm_8_6": {
@@ -49,6 +90,13 @@
         "title": "Additivity of the Integral over Intervals",
         "shortDesc": "Integrability on $[a; c]$ is equivalent to integrability on $[a; b]$ and $[b; c]$ with an additive integral (Prop. 8.6).",
         "intuition": "By including the cut point $b$ in every partition, every rectangular sum splits cleanly into a left and a right part — areas can be seamlessly cut apart and reassembled."
+      },
+      "operational": {
+        "whenToApply": "To split an integral at jumps or sign changes of $|f|$ into $[a; b]$ and $[b; c]$.",
+        "hypothesisChecklist": [
+          "Integrability on $[a; c]$ iff integrable on both $[a; b]$ and $[b; c]$."
+        ],
+        "typicalTrap": "With $\\int_b^a = -\\int_a^b$, additivity holds for any order of $a, b, c$!"
       }
     },
     "ana_thm_8_7": {
@@ -56,6 +104,14 @@
         "title": "Integrability with Finitely Many Discontinuities",
         "shortDesc": "Every bounded function with finitely many discontinuities on $[a; b]$ is Riemann integrable (Prop. 8.7).",
         "intuition": "One traps each discontinuity inside a tiny interval: since $f$ remains bounded, these narrow strips together contribute arbitrarily little to the error, while $f$ is continuous in between."
+      },
+      "operational": {
+        "whenToApply": "To justify integrability of step and piecewise-continuous functions on $[a; b]$.",
+        "hypothesisChecklist": [
+          "$f$ is **bounded** on $[a; b]$.",
+          "Only **finitely many** discontinuities!"
+        ],
+        "typicalTrap": "Never drop **boundedness**! $1/x$ ($f(0)=0$) has only *one* discontinuity on $[0; 1]$, yet is **not** Riemann integrable!"
       }
     },
     "ana_thm_8_8": {
@@ -63,6 +119,13 @@
         "title": "Linearity, Monotonicity & Triangle Inequality",
         "shortDesc": "The Riemann integral is linear, order-preserving, and satisfies the integral triangle inequality (Prop. 8.8).",
         "intuition": "Because integrals are limits of finite weighted sums, linearity, monotonicity, and the triangle inequality are inherited directly from ordinary sums."
+      },
+      "operational": {
+        "whenToApply": "For all integral bounds: linearity, monotonicity $f \\le g \\implies \\int f \\le \\int g$, and $|\\int f| \\le \\int |f|$.",
+        "hypothesisChecklist": [
+          "For monotonicity & triangle inequality: check **$a \\le b$**!"
+        ],
+        "typicalTrap": "If $b < a$, monotonicity flips!"
       }
     },
     "ana_thm_8_9": {
@@ -70,6 +133,14 @@
         "title": "Integral Bounds & Mean Value Theorem for Integrals",
         "shortDesc": "Integral of constants, bounds via $m, M$, and the mean value representation $\\int_a^b f = f(\\xi)(b-a)$ (Theorem 8.9).",
         "intuition": "The area under $f$ lies between the smallest and largest enclosing rectangles; if $f$ is continuous, there exists at least one average height $f(\\xi)$ that yields a rectangle of the exact same area."
+      },
+      "operational": {
+        "whenToApply": "To bracket $\\int_a^b f$ between $m(b-a)$ and $M(b-a)$ or find $\\xi$ with $f(\\xi)$ equal to the average.",
+        "hypothesisChecklist": [
+          "Bounds need only integrability + $a \\le b$.",
+          "Mean value point $\\xi$ needs **$f$ continuous on $[a; b]$**!"
+        ],
+        "typicalTrap": "Without continuity, $\\xi$ can fail to exist (step function jumping $0 \\to 1$ has average $1/2$)!"
       }
     },
     "ana_thm_ftc": {
@@ -77,6 +148,14 @@
         "title": "Fundamental Theorem of Calculus",
         "shortDesc": "Differentiating the area function recovers $f$; evaluate via antiderivative $G$ (Thm. 8.10).",
         "intuition": "The crown jewel of Analysis 1: by the integral Mean Value Theorem (Thm. 8.9c), a thin area slice divided by $h$ equals $f(\\xi) \\to f(x_0)$, uniting differentiation and integration as inverses."
+      },
+      "operational": {
+        "whenToApply": "To evaluate integrals via antiderivatives $G(b)-G(a)$ or differentiate $\\int_a^{g(x)} f(t)\\,dt$.",
+        "hypothesisChecklist": [
+          "$f$ **continuous** on $[a; b]$ (Part 1).",
+          "For $\\int_a^b g' = g(b)-g(a)$: **$g'$ integrable** (Part 2)!"
+        ],
+        "typicalTrap": "With a variable upper limit $g(x)$, never forget the **chain rule** factor $g'(x)$!"
       }
     },
     "ana_thm_8_11": {
@@ -84,6 +163,14 @@
         "title": "Substitution Formula",
         "shortDesc": "Change of variables $t = g(x)$ in a definite integral for $g \\in C^1([a; b])$ and continuous $f$ (Theorem 8.11).",
         "intuition": "The substitution formula is the integral counterpart of the chain rule: the factor $g'(x)$ measures precisely the local stretching of the $x$-axis under $g$ and translates $dx$ into $dt$."
+      },
+      "operational": {
+        "whenToApply": "For compositions $f(g(x))g'(x)$ — transform integrand AND limits together!",
+        "hypothesisChecklist": [
+          "$g \\in C^1([a; b])$.",
+          "$f$ continuous on $I \\supseteq g([a; b])$."
+        ],
+        "typicalTrap": "Forgetting to change limits from $[a; b]$ to $[g(a); g(b)]$!"
       }
     },
     "ana_thm_8_12": {
@@ -91,6 +178,13 @@
         "title": "Integration by Parts",
         "shortDesc": "Shifting the derivative from $v'$ onto $u'$ with boundary term $[uv]_a^b$ for $u, v \\in C^1([a; b])$ (Prop. 8.12).",
         "intuition": "Integration by parts reverses the product rule: by transferring the derivative from one factor to the other, a difficult integral can often be turned into a simpler one."
+      },
+      "operational": {
+        "whenToApply": "For products like $xe^x$, $x\\sin x$, or $\\log x = 1 \\cdot \\log x$ where differentiating one factor simplifies.",
+        "hypothesisChecklist": [
+          "$u, v \\in C^1([a; b])$."
+        ],
+        "typicalTrap": "Dropping the minus sign before $\\int_a^b u' v$ or the boundary term $[uv]_a^b$!"
       }
     },
     "ana_thm_lim_int": {
@@ -98,6 +192,14 @@
         "title": "Limit-Integral Exchange",
         "shortDesc": "Uniform convergence on $[a; b]$ allows passing limits inside the integral (Thm. 8.13).",
         "intuition": "The integral gap is bounded by $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$: forcing the supremum error to zero prevents skinny tall spikes from smuggling hidden area out of the limit."
+      },
+      "operational": {
+        "whenToApply": "To justify swapping $\\lim$ and $\\int_a^b$ (or integrating a series term by term).",
+        "hypothesisChecklist": [
+          "$[a; b]$ is **compact** (finite!).",
+          "$f_n \\to f$ **uniformly** on $[a; b]$!"
+        ],
+        "typicalTrap": "On *unbounded* $[0; \\infty)$, even uniform convergence fails ($f_n = \\frac{1}{n}\\mathbf{1}_{[0; n]}$ has $\\int f_n = 1 \\not\\to 0$)!"
       }
     },
     "ana_thm_8_15": {
@@ -105,6 +207,15 @@
         "title": "Comparison Test for Improper Integrals",
         "shortDesc": "If $|f|$ is dominated by an integrable majorant $g$, then the improper integral of $f$ exists (Prop. 8.15).",
         "intuition": "As with the comparison test for series, a known, more easily integrable upper bound $g$ suffices to keep the tails $\\int_{y_1}^{y_2} |f|$ arbitrarily small."
+      },
+      "operational": {
+        "whenToApply": "To prove convergence of an improper integral without an antiderivative using a majorant $g$.",
+        "hypothesisChecklist": [
+          "$|f(x)| \\le g(x)$.",
+          "$\\int g < \\infty$.",
+          "$f$ properly integrable on each $[a; R]$."
+        ],
+        "typicalTrap": "Always bound $|f(x)| \\le g(x)$ when $f$ changes sign!"
       }
     },
     "ana_thm_8_16": {
@@ -112,51 +223,311 @@
         "title": "Integral Test for Series",
         "shortDesc": "For monotonically decreasing $f \\ge 0$, $\\sum_{n=1}^{\\infty} f(n)$ converges if and only if $\\int_1^{\\infty} f(x)\\,dx$ exists (Prop. 8.16).",
         "intuition": "The series terms $f(n)$ form unit-width rectangles that bracket the graph of $f$ from above and, shifted by $1$, from below — the discrete sum and the continuous area share the same convergence fate."
+      },
+      "operational": {
+        "whenToApply": "Ideal for series like $\\sum n^{-p}$ or $\\sum (n(\\log n)^\\alpha)^{-1}$.",
+        "hypothesisChecklist": [
+          "$f \\ge 0$ on $[N; \\infty)$.",
+          "$f$ **monotonically decreasing**."
+        ],
+        "typicalTrap": "The integral determines convergence, not the exact value of the sum!"
       }
     }
   },
   "recipes": {
     "ana_rec_riem_cont": {
-      "reactionExplanation": "Uniform continuity on $[a;b]$ gives $\\delta > 0$ so oscillation $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ whenever $\\|T\\| < \\delta$, forcing $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$."
+      "reactionExplanation": "Uniform continuity on $[a;b]$ gives $\\delta > 0$ so oscillation $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ whenever $\\|T\\| < \\delta$, forcing $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$.",
+      "socraticHint": "Use uniform continuity on $[a; b]$ so $M_k - m_k \\le \\varepsilon/(b-a)$ on any mesh $< \\delta$.",
+      "justificationCheck": {
+        "prompt": "Why does the proof need *uniform* continuity rather than pointwise continuity?",
+        "options": {
+          "o1": {
+            "text": "One *single* $\\delta > 0$ bounds $M_k - m_k \\le \\varepsilon/(b-a)$ simultaneously across every subinterval $I_k$!",
+            "feedback": "Exact — $\\sum \\Delta x_k = b - a$ cancels $1/(b-a)$ cleanly!"
+          },
+          "o2": {
+            "text": "Because pointwise continuous functions on $[a; b]$ can be unbounded.",
+            "feedback": "On compact $[a; b]$, continuous implies bounded and uniformly continuous!"
+          },
+          "o3": {
+            "text": "Only for non-monotone functions.",
+            "feedback": "Heine-Cantor applies to every continuous function!"
+          }
+        }
+      }
     },
     "ana_rec_ftc": {
-      "reactionExplanation": "For continuous $f$, $F(x) = \\int_a^x f(t)\\,dt$ exists. Its difference quotient $\\frac{F(x_0+h)-F(x_0)}{h} = f(\\xi)$ (by the integral MVT) converges to $f(x_0)$ as $h\\to 0$."
+      "reactionExplanation": "For continuous $f$, $F(x) = \\int_a^x f(t)\\,dt$ exists. Its difference quotient $\\frac{F(x_0+h)-F(x_0)}{h} = f(\\xi)$ (by the integral MVT) converges to $f(x_0)$ as $h\\to 0$.",
+      "socraticHint": "Rewrite $\\frac{F(x+h)-F(x)}{h} - f(x) = \\frac{1}{h}\\int_x^{x+h}(f(t)-f(x))\\,dt$ and apply continuity at $x$.",
+      "justificationCheck": {
+        "prompt": "Why does $F'(x) = f(x)$ require continuity of $f$ at $x$?",
+        "options": {
+          "o1": {
+            "text": "For $0 < |h| < \\delta$, $|f(t)-f(x)|<\\varepsilon$ traps the difference quotient within $\\varepsilon$ of $f(x)$.",
+            "feedback": "Exact — the difference quotient converges cleanly to $f(x)$!"
+          },
+          "o2": {
+            "text": "Because $f$ would otherwise not be integrable.",
+            "feedback": "A step function is integrable yet $F$ has a corner where $f$ jumps!"
+          },
+          "o3": {
+            "text": "Because every continuous function is differentiable.",
+            "feedback": "$|x|$ is continuous yet not differentiable at $0$!"
+          }
+        }
+      }
     },
     "ana_rec_lim_int": {
-      "reactionExplanation": "Uniform closeness $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ controls upper and lower Riemann sums simultaneously and bounds $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup|f-f_n| \\to 0$."
+      "reactionExplanation": "Uniform closeness $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ controls upper and lower Riemann sums simultaneously and bounds $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup|f-f_n| \\to 0$.",
+      "socraticHint": "Bound $\\left|\\int_a^b f_n - \\int_a^b f\\right| \\le (b-a)\\|f_n - f\\|_\\infty$!",
+      "justificationCheck": {
+        "prompt": "Why is finiteness of $[a; b]$ crucial in $(b-a)\\|f_n - f\\|_\\infty \\to 0$?",
+        "options": {
+          "o1": {
+            "text": "If $b - a = \\infty$, we get $\\infty \\cdot 0$; $\\frac{1}{n}\\mathbf{1}_{[0; n]} \\to 0$ uniformly yet has integral $1$!",
+            "feedback": "Perfect — unbounded domains require dominated convergence later!"
+          },
+          "o2": {
+            "text": "Because constants fail on $[0; \\infty)$.",
+            "feedback": "Constants exist, they just have infinite integral!"
+          },
+          "o3": {
+            "text": "Because $\\|f_n-f\\|_\\infty \\to 0$ under pointwise convergence too.",
+            "feedback": "$\\|f_n-f\\|_\\infty \\to 0$ *is* uniform convergence!"
+          }
+        }
+      }
     },
     "ana_rec_8_1": {
-      "reactionExplanation": "On subintervals of a refinement $T \\subset T'$, the infimum increases monotonically and the supremum decreases monotonically; via the common refinement $T_1 \\cup T_2$, it follows that $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ and hence $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$."
+      "reactionExplanation": "On subintervals of a refinement $T \\subset T'$, the infimum increases monotonically and the supremum decreases monotonically; via the common refinement $T_1 \\cup T_2$, it follows that $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ and hence $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$.",
+      "socraticHint": "Insert one point $p$ into $[x_{k-1}; x_k]$: on smaller intervals $\\inf$ rises and $\\sup$ drops!",
+      "justificationCheck": {
+        "prompt": "Why does $I' \\subseteq I$ force $\\sup_{I'} f \\le \\sup_I f$?",
+        "options": {
+          "o1": {
+            "text": "Every upper bound on $I$ is also an upper bound on $I'$, so $\\sup_{I'} f \\le \\sup_I f$!",
+            "feedback": "Exact — analogously $\\inf$ rises on smaller intervals!"
+          },
+          "o2": {
+            "text": "Because $f$ is increasing.",
+            "feedback": "Holds for every bounded function!"
+          },
+          "o3": {
+            "text": "Only when $f$ is continuous.",
+            "feedback": "No continuity needed!"
+          }
+        }
+      }
     },
     "ana_rec_8_3": {
-      "reactionExplanation": "If $f$ is integrable, $\\varepsilon/2$-approximations yield partitions $T_1, T_2$ whose common refinement $T = T_1 \\cup T_2$ satisfies $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ by Lemma 8.1; conversely, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ forces the upper and lower integrals to be equal."
+      "reactionExplanation": "If $f$ is integrable, $\\varepsilon/2$-approximations yield partitions $T_1, T_2$ whose common refinement $T = T_1 \\cup T_2$ satisfies $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ by Lemma 8.1; conversely, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ forces the upper and lower integrals to be equal.",
+      "socraticHint": "Combine $\\sup\\underline{S} = \\inf\\overline{S}$ with the $\\varepsilon$-characterization of sup/inf.",
+      "justificationCheck": {
+        "prompt": "Why does taking $T = T_1 \\cup T_2$ finish the proof from $\\underline{S}(T_1) > I - \\varepsilon/2$ and $\\overline{S}(T_2) < I + \\varepsilon/2$?",
+        "options": {
+          "o1": {
+            "text": "Lemma 8.1 gives $\\overline{S}(T) - \\underline{S}(T) \\le \\overline{S}(T_2) - \\underline{S}(T_1) < \\varepsilon$!",
+            "feedback": "Exact — common refinement combines both bounds at once!"
+          },
+          "o2": {
+            "text": "Because $\\underline{S}(T_1) = \\overline{S}(T_2)$.",
+            "feedback": "Only $\\underline{S} \\le \\overline{S}$ with gap $< \\varepsilon$!"
+          },
+          "o3": {
+            "text": "Because $T_1$ and $T_2$ must coincide.",
+            "feedback": "Their union bridges two distinct partitions!"
+          }
+        }
+      }
     },
     "ana_rec_8_4": {
-      "reactionExplanation": "For every sequence of partitions $(T_n)$ with $\\|T_n\\| \\to 0$, $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ sandwiches all Riemann sums; for Riemann-integrable functions, Darboux's theorem ensures that both $\\overline{S}(T_n)$ and $\\underline{S}(T_n)$ converge to $\\int_a^b f(x)\\,dx$ along every such sequence."
+      "reactionExplanation": "For every sequence of partitions $(T_n)$ with $\\|T_n\\| \\to 0$, $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ sandwiches all Riemann sums; for Riemann-integrable functions, Darboux's theorem ensures that both $\\overline{S}(T_n)$ and $\\underline{S}(T_n)$ converge to $\\int_a^b f(x)\\,dx$ along every such sequence.",
+      "socraticHint": "Sandwich every Riemann sum between $\\underline{S}(T_n)$ and $\\overline{S}(T_n)$!",
+      "justificationCheck": {
+        "prompt": "Why do the sample points $\\xi_k \\in [x_{k-1}; x_k]$ not affect the limit?",
+        "options": {
+          "o1": {
+            "text": "$m_k \\le f(\\xi_k) \\le M_k$ squeezes the sum between $\\underline{S}(T_n)$ and $\\overline{S}(T_n)$, both tending to $\\int_a^b f$!",
+            "feedback": "Exact — the squeeze theorem handles every choice of sample points!"
+          },
+          "o2": {
+            "text": "Because $f$ is constant on each $I_k$.",
+            "feedback": "Only for step functions!"
+          },
+          "o3": {
+            "text": "Only for uniform partitions.",
+            "feedback": "Any sequence with $\\|T_n\\| \\to 0$ works!"
+          }
+        }
+      }
     },
     "ana_rec_8_6": {
-      "reactionExplanation": "By adding $b$, any partition $T$ of $[a; c]$ is refined into $T_{[a;b]} \\cup T_{[b;c]}$. Both the upper and lower sums as well as their difference split additively, so the Riemann criterion holds on $[a; c]$ if and only if it holds on $[a; b]$ and $[b; c]$."
+      "reactionExplanation": "By adding $b$, any partition $T$ of $[a; c]$ is refined into $T_{[a;b]} \\cup T_{[b;c]}$. Both the upper and lower sums as well as their difference split additively, so the Riemann criterion holds on $[a; c]$ if and only if it holds on $[a; b]$ and $[b; c]$.",
+      "socraticHint": "Include $b$ in any partition of $[a; c]$ so every Darboux sum splits cleanly at $b$.",
+      "justificationCheck": {
+        "prompt": "Why force $b$ into the partition $T$ of $[a; c]$?",
+        "options": {
+          "o1": {
+            "text": "Refining by $b$ shrinks the gap and splits $T \\cup \\{b\\}$ into exact partitions of $[a; b]$ and $[b; c]$!",
+            "feedback": "Exact — no subinterval straddles $b$!"
+          },
+          "o2": {
+            "text": "Because $f(b)$ is otherwise undefined.",
+            "feedback": "$f$ is defined on all of $[a; c]$!"
+          },
+          "o3": {
+            "text": "Only when $b$ is a discontinuity.",
+            "feedback": "Works for every $b \\in (a; c)$!"
+          }
+        }
+      }
     },
     "ana_rec_8_7": {
-      "reactionExplanation": "One encloses the finitely many discontinuities in tiny intervals of total length $< \\frac{\\varepsilon}{4M}$, contributing at most $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ to $\\overline{S} - \\underline{S}$. On the remaining compact continuity intervals, Prop. 8.5 yields partitions with $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, so the Riemann criterion applies."
+      "reactionExplanation": "One encloses the finitely many discontinuities in tiny intervals of total length $< \\frac{\\varepsilon}{4M}$, contributing at most $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ to $\\overline{S} - \\underline{S}$. On the remaining compact continuity intervals, Prop. 8.5 yields partitions with $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, so the Riemann criterion applies.",
+      "socraticHint": "Fence each of the $m$ jumps inside an interval of width $\\delta$ (contributing $\\le 2M\\cdot m\\delta$); elsewhere $f$ is continuous!",
+      "justificationCheck": {
+        "prompt": "Why is *boundedness* $|f(x)| \\le M$ still required with finitely many discontinuities?",
+        "options": {
+          "o1": {
+            "text": "So that the oscillation on each tiny fence interval is bounded by $2M\\delta$, which goes to $0$ as $\\delta \\to 0$!",
+            "feedback": "Exact — a finite sum of $2M\\delta$ shrinks to $0$!"
+          },
+          "o2": {
+            "text": "Because the partition would be infinite.",
+            "feedback": "Partitions are always finite; $M$ bounds the oscillation!"
+          },
+          "o3": {
+            "text": "Boundedness is not needed at all.",
+            "feedback": "$1/x$ on $[0; 1]$ has 1 discontinuity and fails Riemann integrability!"
+          }
+        }
+      }
     },
     "ana_rec_8_8": {
-      "reactionExplanation": "The Riemann criterion ensures the integrability of $\\alpha f + \\beta g$ and $|f|$. Via the limit of Riemann sums, linearity, monotonicity, and the triangle inequality carry over directly from finite sums to the integral."
+      "reactionExplanation": "The Riemann criterion ensures the integrability of $\\alpha f + \\beta g$ and $|f|$. Via the limit of Riemann sums, linearity, monotonicity, and the triangle inequality carry over directly from finite sums to the integral.",
+      "socraticHint": "Pass to limits of Riemann sums (Prop. 8.4): linearity and $f \\le g$ survive the limit!",
+      "justificationCheck": {
+        "prompt": "How do linearity and monotonicity yield $|\\int_a^b f| \\le \\int_a^b |f|$ in one line?",
+        "options": {
+          "o1": {
+            "text": "Integrate $-|f| \\le f \\le |f|$ over $[a; b]$ ($a \\le b$) to get $-\\int |f| \\le \\int f \\le \\int |f|$.",
+            "feedback": "Cleanest 2-line proof!"
+          },
+          "o2": {
+            "text": "By pulling $|\\cdot|$ inside with equality.",
+            "feedback": "$\\int_{-1}^1 x\\,dx = 0 \\ne 1 = \\int_{-1}^1 |x|\\,dx$!"
+          },
+          "o3": {
+            "text": "Only when $f \\ge 0$.",
+            "feedback": "For $f \\ge 0$ it is trivially an equality!"
+          }
+        }
+      }
     },
     "ana_rec_8_9": {
-      "reactionExplanation": "Monotonicity of the integral yields $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. For continuous $f$, the mean value $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ lies between the minimum and the maximum and is attained at some point $\\xi \\in [a; b]$ by the intermediate value theorem."
+      "reactionExplanation": "Monotonicity of the integral yields $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. For continuous $f$, the mean value $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ lies between the minimum and the maximum and is attained at some point $\\xi \\in [a; b]$ by the intermediate value theorem.",
+      "socraticHint": "Trap the average $\\frac{1}{b-a}\\int_a^b f$ between $m = \\min f$ and $M = \\max f$, then apply IVT!",
+      "justificationCheck": {
+        "prompt": "Which two theorems on continuous functions over $[a; b]$ combine in Thm. 8.9?",
+        "options": {
+          "o1": {
+            "text": "Extreme Value Theorem gives $f(x_1)=m, f(x_2)=M$, and IVT gives $\\xi$ attaining the average $\\mu \\in [m; M]$.",
+            "feedback": "Classic duo from Chapter 5!"
+          },
+          "o2": {
+            "text": "Only the Mean Value Theorem of derivatives.",
+            "feedback": "$f$ need not be differentiable here!"
+          },
+          "o3": {
+            "text": "Only monotonicity without continuity.",
+            "feedback": "Without continuity, $\\xi$ can miss!"
+          }
+        }
+      }
     },
     "ana_rec_8_11": {
-      "reactionExplanation": "Let $F$ be an antiderivative of $f$ given by the fundamental theorem of calculus. By the chain rule, $(F \\circ g)'(x) = f(g(x))g'(x)$, so applying the fundamental theorem of calculus again yields $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$."
+      "reactionExplanation": "Let $F$ be an antiderivative of $f$ given by the fundamental theorem of calculus. By the chain rule, $(F \\circ g)'(x) = f(g(x))g'(x)$, so applying the fundamental theorem of calculus again yields $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$.",
+      "socraticHint": "Let $F(u) = \\int_{g(a)}^u f(t)\\,dt$ and differentiate $H(x) = F(g(x))$ via chain rule!",
+      "justificationCheck": {
+        "prompt": "Why assume $g \\in C^1([a; b])$ in the substitution rule?",
+        "options": {
+          "o1": {
+            "text": "So $g'$ is continuous, guaranteeing $f(g(x))g'(x)$ is integrable for FTC!",
+            "feedback": "Exact — continuity cleanly secures integrability!"
+          },
+          "o2": {
+            "text": "So $g$ is bijective and monotone.",
+            "feedback": "In this direction, $g$ need **not** be injective!"
+          },
+          "o3": {
+            "text": "Because limits are left unchanged.",
+            "feedback": "Limits *must* change to $g(a)$ and $g(b)$!"
+          }
+        }
+      }
     },
     "ana_rec_8_12": {
-      "reactionExplanation": "Integrating the product rule $(uv)' = u'v + uv'$ using the linearity of the integral and evaluating $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ via the fundamental theorem of calculus directly yields the integration by parts formula."
+      "reactionExplanation": "Integrating the product rule $(uv)' = u'v + uv'$ using the linearity of the integral and evaluating $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ via the fundamental theorem of calculus directly yields the integration by parts formula.",
+      "socraticHint": "Integrate $(uv)' = u'v + uv'$ over $[a; b]$ and apply FTC to $\\int_a^b (uv)'$!",
+      "justificationCheck": {
+        "prompt": "Which differentiation rule directly produces integration by parts?",
+        "options": {
+          "o1": {
+            "text": "From the product rule $(uv)' = u'v + uv'$ plus $\\int_a^b (uv)' = [uv]_a^b$.",
+            "feedback": "Exact — chain rule gives substitution, product rule gives IBP!"
+          },
+          "o2": {
+            "text": "From the chain rule.",
+            "feedback": "Chain rule yields substitution, not IBP!"
+          },
+          "o3": {
+            "text": "From the quotient rule.",
+            "feedback": "No, $(uv)'$ is a product!"
+          }
+        }
+      }
     },
     "ana_rec_8_15": {
-      "reactionExplanation": "From $|f| \\le g$, it follows for any limits $y_1 < y_2$ close to $b$ that $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Since the improper integral of $g$ converges, the Cauchy criterion applies as $y \\uparrow b$."
+      "reactionExplanation": "From $|f| \\le g$, it follows for any limits $y_1 < y_2$ close to $b$ that $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Since the improper integral of $g$ converges, the Cauchy criterion applies as $y \\uparrow b$.",
+      "socraticHint": "Apply Cauchy’s criterion to $F(R) = \\int_a^R f$: $|F(R_2)-F(R_1)| \\le \\int_{R_1}^{R_2} g < \\varepsilon$!",
+      "justificationCheck": {
+        "prompt": "Why does $\\int_{R_1}^{R_2} g < \\varepsilon$ prove convergence even when $f$ changes sign?",
+        "options": {
+          "o1": {
+            "text": "By the triangle inequality, $|\\int_{R_1}^{R_2} f| \\le \\int_{R_1}^{R_2} |f| \\le \\int_{R_1}^{R_2} g < \\varepsilon$, so $F(R)$ is Cauchy in $\\mathbb{R}$!",
+            "feedback": "Exact — completeness of $\\mathbb{R}$ then delivers the limit!"
+          },
+          "o2": {
+            "text": "Because $f$ is then automatically monotone.",
+            "feedback": "$f$ can oscillate freely (like $\\sin(x)/x^2$)!"
+          },
+          "o3": {
+            "text": "One only needs $f(x) \\le g(x)$ without absolute values.",
+            "feedback": "Counterexample: $f(x) = -1 \\le 0 = g(x)$ diverges to $-\\infty$!"
+          }
+        }
+      }
     },
     "ana_rec_8_16": {
-      "reactionExplanation": "By the monotonicity of $f$, we have $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ for all $k \\ge 1$. Summing up to $N$ mutually bounds the partial sums of the series and the integral $\\int_1^N f(x)\\,dx$, so that both converge or diverge together."
+      "reactionExplanation": "By the monotonicity of $f$, we have $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ for all $k \\ge 1$. Summing up to $N$ mutually bounds the partial sums of the series and the integral $\\int_1^N f(x)\\,dx$, so that both converge or diverge together.",
+      "socraticHint": "Trap the integral on $[k; k+1]$ using monotonicity: $f(k+1) \\le \\int_k^{k+1} f \\le f(k)$!",
+      "justificationCheck": {
+        "prompt": "Why does $\\sum_{k=2}^n f(k) \\le \\int_1^n f(x)\\,dx \\le \\sum_{k=1}^{n-1} f(k)$ hold?",
+        "options": {
+          "o1": {
+            "text": "Because $f$ is **decreasing**: $f(k+1) \\le f(x) \\le f(k)$ on $[k; k+1]$, and integrating + summing gives both bounds!",
+            "feedback": "Exact — both are monotone, so boundedness decides convergence!"
+          },
+          "o2": {
+            "text": "Because $f(x) \\to 0$ alone forces convergence.",
+            "feedback": "$1/x \\to 0$ yet $\\sum 1/n$ diverges!"
+          },
+          "o3": {
+            "text": "Because the integral equals the exact sum.",
+            "feedback": "They differ by up to $f(1)$, not zero!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

@@ -7,6 +7,11 @@
         "title": "Fonction périodique & période fondamentale",
         "shortDesc": "Une fonction $f$ est dite $\\omega$-périodique si $f(z + \\omega) = f(z)$ ; une plus petite période positive définit la période fondamentale et le domaine fondamental (Déf. 6.7).",
         "intuition": "Si l'on connaît une fonction périodique sur un seul domaine fondamental — par exemple $[0; 2\\pi)$ pour $\\cos, \\sin$ ou $[0; 2\\pi i)$ pour $\\exp$ —, alors on la connaît partout par répétition périodique."
+      },
+      "operational": {
+        "proofOpener": "Vérifiez $\\omega > 0$ et $f(z + \\omega) = f(z)$ pour tout $z$ (plus minimalité !).",
+        "boundaryExample": "$\\exp$ est $2\\pi i$-périodique ; $\\sin, \\cos$ ont pour période fondamentale $2\\pi$.",
+        "boundaryNonExample": "La fonction constante $1$ n’a **pas** de période fondamentale !"
       }
     },
     "ana_thm_6_1": {
@@ -14,6 +19,14 @@
         "title": "Critère de Weierstrass pour les séries de fonctions",
         "shortDesc": "Si $|f_k(x)| \\le c_k$ sur $D$ est majoré par le terme général d'une série convergente, alors $\\sum_{k=0}^{\\infty} f_k$ converge absolument et uniformément (Théorème 6.1).",
         "intuition": "Le test M de Weierstrass étend le critère de majoration des nombres aux fonctions : comme la borne du reste $\\sum_{k=n+1}^{\\infty} c_k$ ne dépend pas de $x$, toutes les sommes partielles entrent simultanément dans le tube de rayon $\\varepsilon$ — et si les $f_k$ sont continues, la somme reste continue."
+      },
+      "operational": {
+        "whenToApply": "Votre critère principal de convergence uniforme d’une série de fonctions sur $D$.",
+        "hypothesisChecklist": [
+          "Trouver $c_k \\ge 0$ indépendant de $x$ tel que $|f_k(x)| \\le c_k$ sur $D$.",
+          "$\\sum c_k < \\infty$."
+        ],
+        "typicalTrap": "La majorante $c_k$ ne doit **pas** dépendre de $x$ !"
       }
     },
     "ana_thm_pow_series": {
@@ -21,6 +34,14 @@
         "title": "Séries entières & rayon de convergence $\\rho$",
         "shortDesc": "Convergence absolue et uniforme sur $|z| \\le r < \\rho$, définissant des fonctions continues comme $\\exp, \\sin, \\cos$ (Thm. 6.2).",
         "intuition": "Sur tout disque $|z|\\le r<\\rho$, le critère de Cauchy fournit une majorante géométrique ; la convergence uniforme des sommes partielles polynomiales assure alors la continuité."
+      },
+      "operational": {
+        "whenToApply": "Pour toute série entière $\\sum a_k(z-z_0)^k$ : convergence pour $|z-z_0|<\\rho$, continuité à l’intérieur.",
+        "hypothesisChecklist": [
+          "Tester le bord $|z - z_0| = \\rho$ **séparément** !",
+          "Convergence uniforme sur $|z-z_0| \\le r < \\rho$."
+        ],
+        "typicalTrap": "Une série entière ne converge pas en général uniformément sur $|z| < \\rho$ ouvert !"
       }
     },
     "ana_thm_6_3": {
@@ -28,6 +49,14 @@
         "title": "Formule du quotient pour le rayon de convergence",
         "shortDesc": "Si $\\lim_{k\\to\\infty} |a_k|/|a_{k+1}|$ existe dans $[0; \\infty]$, alors cette limite est le rayon de convergence $\\rho$ (Prop. 6.3).",
         "intuition": "En pratique, le quotient $|a_k|/|a_{k+1}|$ est souvent bien plus maniable que la racine $k$-ième $|a_k|^{1/k}$ — par exemple pour $\\exp(z) = \\sum_{k=0}^{\\infty} z^k/k!$, d'où l'on déduit immédiatement $\\rho = \\infty$."
+      },
+      "operational": {
+        "whenToApply": "Formule la plus rapide pour $\\rho$ quand $a_k \\ne 0$ contient des factorielles ou puissances.",
+        "hypothesisChecklist": [
+          "$a_k \\ne 0$ à partir d’un certain rang.",
+          "La limite doit exister dans $[0; \\infty]$."
+        ],
+        "typicalTrap": "Piège de l’inverse : $\\rho = \\lim |a_k/a_{k+1}|$, pas l’inverse ! Attention aux séries lacunaires !"
       }
     },
     "ana_thm_6_4": {
@@ -35,6 +64,14 @@
         "title": "Irrationalité de $e$",
         "shortDesc": "Le nombre d'Euler $e = \\exp(1)$ est irrationnel (Prop. 6.4).",
         "intuition": "Si l'on avait $e = p/q$, alors $q!\\,e$ serait un entier ; or, après avoir retranché $q!\\sum_{k=0}^{q} 1/k!$, le reste $q!\\sum_{k=q+1}^{\\infty} 1/k!$ se situe strictement entre $0$ et $1$ — contradiction."
+      },
+      "operational": {
+        "whenToApply": "Preuve modèle d’irrationalité via le reste de $e = \\sum 1/k!$.",
+        "hypothesisChecklist": [
+          "Supposer $e = p/q$ avec $q \\ge 1$.",
+          "Multiplier par $q!$ pour isoler un entier et un reste dans $(0; 1)$."
+        ],
+        "typicalTrap": "La majoration géométrique bloque $q! R_q$ dans $(0; 1)$ !"
       }
     },
     "ana_thm_6_5": {
@@ -42,6 +79,13 @@
         "title": "Existence de $\\pi$ & $2\\pi$-périodicité",
         "shortDesc": "Il existe un unique nombre $\\pi \\in [2; 4]$ tel que $\\cos(\\pi/2) = 0$, et $\\cos, \\sin$ sont $2\\pi$-périodiques (Théorème 6.5).",
         "intuition": "La série entière donne $\\cos(0) = 1 > 0$ et $\\cos(2) < 0$ ; le théorème des valeurs intermédiaires impose le premier zéro $\\pi/2 \\in (0; 2)$, et la formule d'addition $e^{i(x+y)} = e^{ix}e^{iy}$ entraîne $e^{2\\pi i} = 1$ ainsi que la $2\\pi$-périodicité."
+      },
+      "operational": {
+        "whenToApply": "Pour les zéros et la périodicité de $\\sin, \\cos$ à partir des séries entières.",
+        "hypothesisChecklist": [
+          "$\\pi/2$ est le plus petit zéro positif de $\\cos$."
+        ],
+        "typicalTrap": "La stricte décroissance de $\\cos$ sur $[0; 2]$ garantit l’*unicité* de $\\pi/2$ !"
       }
     },
     "ana_thm_6_6": {
@@ -49,27 +93,142 @@
         "title": "Paramétrisation bijective du cercle unité",
         "shortDesc": "L'application $t \\mapsto e^{it} = \\cos t + i\\sin t$ envoie $[0; 2\\pi)$ bijectivement sur le cercle unité $S^1$ (Prop. 6.6).",
         "intuition": "Tout nombre complexe $z \\ne 0$ admet ainsi une unique représentation polaire $z = |z| e^{i\\arg(z)}$ d'angle $\\arg(z) \\in [0; 2\\pi)$."
+      },
+      "operational": {
+        "whenToApply": "Pour paramétrer $S^1$ par $e^{it}$ ($t \\in [0; 2\\pi)$) et résoudre $e^z = w$.",
+        "hypothesisChecklist": [
+          "Utiliser $[0; 2\\pi)$ semi-ouvert !"
+        ],
+        "typicalTrap": "Sur $[0; 2\\pi]$ fermé, l’injectivité échoue car $e^0 = e^{2\\pi i}$."
       }
     }
   },
   "recipes": {
     "ana_rec_6_1": {
-      "reactionExplanation": "Si $\\sum c_k < \\infty$ domine tous les $|f_k(x)|$ uniformément sur $D$, le critère de comparaison fournit la convergence absolue ponctuelle, et la majoration du reste indépendante de $x$, $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$, donne la convergence uniforme (et, si les $f_k$ sont continues, la continuité de la somme)."
+      "reactionExplanation": "Si $\\sum c_k < \\infty$ domine tous les $|f_k(x)|$ uniformément sur $D$, le critère de comparaison fournit la convergence absolue ponctuelle, et la majoration du reste indépendante de $x$, $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$, donne la convergence uniforme (et, si les $f_k$ sont continues, la continuité de la somme).",
+      "socraticHint": "Majorez le reste de Cauchy uniformément par $\\sum_{k=m+1}^n c_k$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $|f_k(x)| \\le c_k$ avec $\\sum c_k < \\infty$ donne-t-il la convergence uniforme ?",
+        "options": {
+          "o1": {
+            "text": "Le reste $\\sum c_k < \\varepsilon$ ne dépend plus de $x$, donc le même $N(\\varepsilon)$ vaut pour tout $x$ !",
+            "feedback": "Exact — l’indépendance en $x$ est le cœur de la convergence uniforme !"
+          },
+          "o2": {
+            "text": "Car chaque $f_k$ est continue.",
+            "feedback": "Le M-test n’exige pas la continuité !"
+          },
+          "o3": {
+            "text": "Uniquement sur un compact $[a; b]$.",
+            "feedback": "Il fonctionne sur tout ensemble $D$ !"
+          }
+        }
+      }
     },
     "ana_rec_pow_series": {
-      "reactionExplanation": "Pour $0 < r < \\rho$, le critère de Cauchy assure la convergence de $\\sum |a_k| r^k$ ; les sommes partielles polynomiales convergent alors uniformément sur $|z|\\le r$ vers une limite continue."
+      "reactionExplanation": "Pour $0 < r < \\rho$, le critère de Cauchy assure la convergence de $\\sum |a_k| r^k$ ; les sommes partielles polynomiales convergent alors uniformément sur $|z|\\le r$ vers une limite continue.",
+      "socraticHint": "Fixez $r < s < \\rho$ pour obtenir une majorante géométrique $C(r/s)^k$ sur $|z| \\le r$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi travailler sur $|z| \\le r < \\rho$ au lieu de tout $|z| < \\rho$ ?",
+        "options": {
+          "o1": {
+            "text": "Sur $|z| \\le r < s < \\rho$, $\\sum (r/s)^k < \\infty$, et la continuité est locale !",
+            "feedback": "Exact — ainsi la continuité s’étend à tout $|z| < \\rho$ !"
+          },
+          "o2": {
+            "text": "Car les polynômes ne sont pas continus sur $|z| < \\rho$.",
+            "feedback": "Toute somme partielle est continue partout !"
+          },
+          "o3": {
+            "text": "Car elles convergent toujours uniformément sur $|z| < \\rho$.",
+            "feedback": "$\\sum z^k$ échoue sur $|z| < 1$ !"
+          }
+        }
+      }
     },
     "ana_rec_6_3": {
-      "reactionExplanation": "Pour $|z| < \\rho$, on a $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, de sorte que le critère de d'Alembert fournit la convergence absolue de la série entière ; pour $|z| > \\rho$, les termes croissent en module et la série diverge."
+      "reactionExplanation": "Pour $|z| < \\rho$, on a $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, de sorte que le critère de d'Alembert fournit la convergence absolue de la série entière ; pour $|z| > \\rho$, les termes croissent en module et la série diverge.",
+      "socraticHint": "Appliquez d’Alembert à $|a_k z^k|$ et résolvez en $|z|$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\rho = \\lim |a_k/a_{k+1}|$ et non l’inverse ?",
+        "options": {
+          "o1": {
+            "text": "Le critère demande $\\lim |a_{k+1}/a_k|\\cdot|z| < 1$, soit $|z| < \\lim |a_k/a_{k+1}|$.",
+            "feedback": "Test rapide : pour $\\sum k! z^k$, $1/(k+1) \\to 0$ !"
+          },
+          "o2": {
+            "text": "Car Cauchy donne $\\rho = \\lim \\sqrt[k]{|a_k|}$.",
+            "feedback": "Cauchy-Hadamard inverse aussi !"
+          },
+          "o3": {
+            "text": "Elle marche même sans limite.",
+            "feedback": "Il faut alors Cauchy-Hadamard !"
+          }
+        }
+      }
     },
     "ana_rec_6_4": {
-      "reactionExplanation": "À partir du développement en série entière $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$, supposer par l'absurde que $e = p/q$ implique que l'entier $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ est strictement compris entre $0$ et $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossible."
+      "reactionExplanation": "À partir du développement en série entière $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$, supposer par l'absurde que $e = p/q$ implique que l'entier $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ est strictement compris entre $0$ et $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossible.",
+      "socraticHint": "Supposer $e = p/q$, multiplier par $q!$, majorer géométriquement le reste.",
+      "justificationCheck": {
+        "prompt": "Pourquoi le reste $q! \\sum_{k=q+1}^\\infty \\frac{1}{k!}$ est-il $< 1$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour $k=q+j$, $q!/k! \\le (q+1)^{-j}$ (stricte pour $j\\ge 2$), donc $< 1/q \\le 1$ !",
+            "feedback": "Exact — $q! R_q \\in (0; 1)$ n’est pas entier !"
+          },
+          "o2": {
+            "text": "Car tous les termes s’annulent.",
+            "feedback": "Chaque terme est strictement positif !"
+          },
+          "o3": {
+            "text": "Seulement si $q$ est premier.",
+            "feedback": "Valable pour tout $q \\ge 1$ !"
+          }
+        }
+      }
     },
     "ana_rec_6_5": {
-      "reactionExplanation": "La série entière rend $\\cos$ continue avec $\\cos(0) = 1 > 0$ et $\\cos(2) < 0$ ; le théorème des valeurs intermédiaires garantit l'existence du premier zéro $\\pi/2 \\in (1; 2)$, et la formule d'addition de $\\exp(it)$ donne $e^{i\\pi/2} = i$, d'où $e^{2\\pi i} = 1$ et la $2\\pi$-périodicité."
+      "reactionExplanation": "La série entière rend $\\cos$ continue avec $\\cos(0) = 1 > 0$ et $\\cos(2) < 0$ ; le théorème des valeurs intermédiaires garantit l'existence du premier zéro $\\pi/2 \\in (1; 2)$, et la formule d'addition de $\\exp(it)$ donne $e^{i\\pi/2} = i$, d'où $e^{2\\pi i} = 1$ et la $2\\pi$-périodicité.",
+      "socraticHint": "Montrez $\\cos(0)>0$, $\\cos(2)<0$, appliquez le TVI et la stricte décroissance.",
+      "justificationCheck": {
+        "prompt": "Pourquoi le critère des séries alternées prouve-t-il $\\cos(2) < 0$ ?",
+        "options": {
+          "o1": {
+            "text": "Dès $k=1$, les termes décroissent, donc $\\cos(2) < S_2 = -1/3 < 0$ !",
+            "feedback": "Propre — purement analytique !"
+          },
+          "o2": {
+            "text": "Car $\\cos(2)$ est rationnel.",
+            "feedback": "Seul le signe compte !"
+          },
+          "o3": {
+            "text": "Parce qu’il faut connaître $\\pi$ avant.",
+            "feedback": "Ce serait circulaire — cela *définit* $\\pi$ !"
+          }
+        }
+      }
     },
     "ana_rec_6_6": {
-      "reactionExplanation": "Avec la période fondamentale $2\\pi$ et le domaine fondamental $[0; 2\\pi)$ issus de la périodicité de $\\cos$ et $\\sin$, la stricte monotonie de $\\cos$ sur $[0; \\pi]$ combinée au signe de $\\sin$ montre que chaque point $z \\in S^1$ est atteint exactement une fois sous la forme $e^{it} = \\cos t + i\\sin t$ avec $t \\in [0; 2\\pi)$."
+      "reactionExplanation": "Avec la période fondamentale $2\\pi$ et le domaine fondamental $[0; 2\\pi)$ issus de la périodicité de $\\cos$ et $\\sin$, la stricte monotonie de $\\cos$ sur $[0; \\pi]$ combinée au signe de $\\sin$ montre que chaque point $z \\in S^1$ est atteint exactement une fois sous la forme $e^{it} = \\cos t + i\\sin t$ avec $t \\in [0; 2\\pi)$.",
+      "socraticHint": "Surjectivité par quadrants, injectivité via $e^{i(t_1-t_2)} = 1$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $t \\mapsto e^{it}$ est-elle injective sur $[0; 2\\pi)$ mais pas sur $[0; 2\\pi]$ ?",
+        "options": {
+          "o1": {
+            "text": "Sur $[0; 2\\pi)$, $|t_1 - t_2| < 2\\pi$ force $k = 0$, soit $t_1 = t_2$.",
+            "feedback": "Exact — cela définit l’argument modulo $2\\pi$ !"
+          },
+          "o2": {
+            "text": "Car $\\cos(2\\pi) = 0$.",
+            "feedback": "$\\cos(2\\pi) = 1$ !"
+          },
+          "o3": {
+            "text": "Car $\\exp$ est injective sur $\\mathbb{C}$.",
+            "feedback": "$\\exp$ est $2\\pi i$-périodique sur $\\mathbb{C}$ !"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

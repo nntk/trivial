@@ -112,6 +112,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Per la **Prop. 3.5 (i) e (viii)** vale $$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A).$$\n2. Poiché $n$ è dispari, segue $\\det(A) = -\\det(A)$, quindi $2\\det(A) = 0$. Dato che $\\operatorname{char}(K) \\ne 2$, si ha $2 \\in K^\\times$ e pertanto $\\det(A) = 0$.\n3. Per il **criterio di invertibilità (Cor. 3.9)** vale $A \\in GL_n(K) \\iff \\det(A) \\ne 0$. Di conseguenza $A \\notin GL_n(K)$, $\\operatorname{rk}(A) < n$ e $\\ker(A) \\ne 0$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$K = \\mathbb{R}$ (non un campo generico con $\\operatorname{char}(K) \\ne 2$).",
+          "rejectReason": "La prova tramite $2\\det(A) = 0$ vale su ogni campo con $\\operatorname{char}(K) \\ne 2$!"
+        },
+        "d2": {
+          "text": "$A$ è diagonalizzabile.",
+          "rejectReason": "La diagonalizzabilità non serve — basta un calcolo sul determinante!"
+        }
+      },
+      "phase2Hints": [
+        "Applica il determinante all’equazione $A^t = -A$.",
+        "Usa $\\det(A^t) = \\det(A)$ e $\\det(-A) = (-1)^n \\det(A) = -\\det(A)$ per $n$ dispari.",
+        "Combina `la_b2_h1_card` con `la_thm_det_mult`."
+      ],
+      "phase3Hints": [
+        "Ottieni $2\\det(A) = 0$ e $\\operatorname{char}(K) \\ne 2$, quindi $\\det(A) = 0$.",
+        "Quale criterio lega $\\det(A) = 0$ a $A \\notin GL_n(K)$?",
+        "Combina `la_b2_aux` con `la_thm_invertible`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Che fattore esce portando $-1$ fuori da $\\det(-A)$?",
+          "options": {
+            "ok": {
+              "text": "$(-1)^n \\det(A)$, perché $A$ ha $n$ righe.",
+              "feedback": "Esatto! Per $n$ dispari, $(-1)^n = -1$."
+            },
+            "no": {
+              "text": "Sempre $-\\det(A)$, indipendentemente da $n$.",
+              "feedback": "Per $n$ pari, $\\det(-A) = +\\det(A)$!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Perché la conclusione fallisce se $\\operatorname{char}(K) = 2$?",
+          "options": {
+            "ok": {
+              "text": "In $\\operatorname{char}(K) = 2$ vale $2 = 0$, quindi $2\\det(A) = 0$ è banale ($E_3^t = -E_3$ su $\\mathbb{F}_2$).",
+              "feedback": "Controesempio perfetto su $\\mathbb{F}_2$!"
+            },
+            "no": {
+              "text": "Perché il determinante non è definito su $\\mathbb{F}_2$.",
+              "feedback": "Il determinante è definito su ogni anello commutativo!"
+            }
+          }
+        }
       }
     },
     "la_boss_3": {
@@ -130,6 +178,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Scrivi $P_A(T) = T\\cdot\\tilde{q}(T) + c_0 \\in K[T]$ con $\\deg(\\tilde{q}) = n - 1$ e $c_0 = P_A(0) = (-1)^n \\det(A)$.\n2. Poiché $A \\in GL_n(K)$, si ha $\\det(A) \\in K^\\times$, quindi $c_0 \\ne 0$.\n3. Per il **Teorema di Cayley-Hamilton (Teorema 4.6)** vale $0 = P_A(A) = A\\cdot\\tilde{q}(A) + c_0 E_n$. Poni $q(T) := -c_0^{-1}\\tilde{q}(T) \\in K[T]$ ($\\deg(q) = n-1 < n$); allora vale $$A \\cdot q(A) = E_n \\implies A^{-1} = q(A).\\;\\square$$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$A$ è diagonalizzabile su $K$.",
+          "rejectReason": "Cayley-Hamilton vale per ogni matrice quadrata!"
+        },
+        "d2": {
+          "text": "$K$ è algebricamente chiuso.",
+          "rejectReason": "Non servono radici di $P_A$ — basta $c_0 \\ne 0$!"
+        }
+      },
+      "phase2Hints": [
+        "Scrivi $P_A(T) = T \\cdot r(T) + c_0$ con $c_0 = P_A(0) = (-1)^n \\det(A)$.",
+        "Poiché $A \\in GL_n(K)$, $c_0 \\in K^\\times$, quindi puoi dividere per $-c_0$.",
+        "Combina `la_b3_h1_card` con `la_cat_poly`."
+      ],
+      "phase3Hints": [
+        "Valuta $P_A(A) = 0$ e ricava $E_n = A \\cdot q(A)$!",
+        "Quale teorema garantisce $P_A(A) = 0$?",
+        "Combina `la_b3_aux` con Cayley-Hamilton `la_thm_cayley_ham`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Qual è il grado di $q(T) = -\\frac{1}{c_0}(T^{n-1} + c_{n-1} T^{n-2} + \\dots + c_1)$?",
+          "options": {
+            "ok": {
+              "text": "$\\deg(q) = n - 1 < n$, perché raccogliere $T$ abbassa il grado di $1$.",
+              "feedback": "Esatto! E $A q(A) = E_n$ dà $A^{-1} = q(A)$."
+            },
+            "no": {
+              "text": "$\\deg(q) = n$.",
+              "feedback": "Il termine dominante $T^n$ diventa $T^{n-1}$!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Dove si usa esattamente l’ipotesi $A \\in GL_n(K)$?",
+          "options": {
+            "ok": {
+              "text": "Garantisce $c_0 = (-1)^n \\det(A) \\ne 0$, permettendo di dividere per $c_0$.",
+              "feedback": "Perfetto! Proprio $c_0 \\in K^\\times$ rende valida la divisione."
+            },
+            "no": {
+              "text": "Serve solo per applicare Cayley-Hamilton.",
+              "feedback": "Cayley-Hamilton vale anche per matrici singolari!"
+            }
+          }
+        }
       }
     },
     "la_boss_4": {

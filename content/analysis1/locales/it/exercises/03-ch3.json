@@ -55,14 +55,26 @@
       "solution": "1. **Limitatezza ($a_n < 2$):** $a_0 = 1 < 2$. Se $a_n < 2$, segue $a_{n+1} = \\sqrt{2 + a_n} < \\sqrt{4} = 2$. Inoltre $a_n > 0$.\n2. **Monotonia:** $a_{n+1}^2 - a_n^2 = 2 + a_n - a_n^2 = (2 - a_n)(1 + a_n) > 0$ poiché $0 < a_n < 2$, quindi $a_{n+1} > a_n$.\n3. **Limite:** Per il Teorema di convergenza monotona esiste $a = \\lim_{n\\to\\infty} a_n \\in [1; 2]$. Poiché $a_{n+1}^2 = 2 + a_n$, segue $a^2 = 2 + a \\implies (a - 2)(a + 1) = 0$. Poiché $a \\ge 1$, vale $\\lim_{n\\to\\infty} a_n = 2$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Limitatezza $1 \\le a_n < 2$ dimostrata completamente per induzione." },
-          "c2": { "label": "Monotonia $a_{n+1} > a_n$ dedotta correttamente (es. tramite $a_{n+1}^2 - a_n^2 = (2-a_n)(1+a_n) > 0$)." },
-          "c3": { "label": "Esistenza di $a = \\lim a_n$ giustificata esplicitamente con la convergenza monotona." },
-          "c4": { "label": "Equazione di punto fisso $a^2 = 2 + a$ risolta ed esclusione di $a = -1$ motivata con $a \\ge 1$." }
+          "c1": {
+            "label": "Limitatezza $1 \\le a_n < 2$ dimostrata completamente per induzione."
+          },
+          "c2": {
+            "label": "Monotonia $a_{n+1} > a_n$ dedotta correttamente (es. tramite $a_{n+1}^2 - a_n^2 = (2-a_n)(1+a_n) > 0$)."
+          },
+          "c3": {
+            "label": "Esistenza di $a = \\lim a_n$ giustificata esplicitamente con la convergenza monotona."
+          },
+          "c4": {
+            "label": "Equazione di punto fisso $a^2 = 2 + a$ risolta ed esclusione di $a = -1$ motivata con $a \\ge 1$."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Calcolato $a = \\sqrt{2+a}$ prima di dimostrare l'esistenza del limite." },
-          "m2": { "label": "Soluzione negativa $a = -1$ non esclusa esplicitamente." }
+          "m1": {
+            "label": "Calcolato $a = \\sqrt{2+a}$ prima di dimostrare l'esistenza del limite."
+          },
+          "m2": {
+            "label": "Soluzione negativa $a = -1$ non esclusa esplicitamente."
+          }
         }
       }
     },
@@ -111,12 +123,20 @@
       "solution": "1. **Caso $q = 0$:** Per ogni $n \\ge 1$ si ha $q^n = 0$, quindi $q^n \\to 0$.\n2. **Caso $0 < |q| < 1$:** Poniamo $r := \\frac{1}{|q|} - 1 > 0$, cosicché $|q| = \\frac{1}{1 + r}$. Per la disuguaglianza di Bernoulli vale $(1 + r)^n \\ge 1 + nr > nr$ per ogni $n \\ge 1$, dunque $$0 \\le |q^n| = |q|^n = \\frac{1}{(1 + r)^n} \\le \\frac{1}{1 + nr}.$$ Poiché $\\frac{1}{1 + nr} \\to 0$ per $n \\to \\infty$, per il teorema del confronto (Prop. 3.8) segue dapprima $|q^n| \\to 0$ e quindi $\\lim_{n\\to\\infty} q^n = 0$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Caso particolare $q = 0$ e impostazione $1/|q| = 1 + r$ ($r > 0$) formulati chiaramente." },
-          "c2": { "label": "Minorazione valida per $(1+r)^n$ (es. $\\binom{n}{2} r^2$) applicata correttamente." },
-          "c3": { "label": "Teorema dei carabinieri concluso correttamente verso $0$." }
+          "c1": {
+            "label": "Caso particolare $q = 0$ e impostazione $1/|q| = 1 + r$ ($r > 0$) formulati chiaramente."
+          },
+          "c2": {
+            "label": "Minorazione valida per $(1+r)^n$ (es. $\\binom{n}{2} r^2$) applicata correttamente."
+          },
+          "c3": {
+            "label": "Teorema dei carabinieri concluso correttamente verso $0$."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Divisione per $|q|$ senza trattare il caso $q = 0$." }
+          "m1": {
+            "label": "Divisione per $|q|$ senza trattare il caso $q = 0$."
+          }
         }
       }
     },
@@ -131,13 +151,23 @@
       "solution": "1. **Regola del prodotto (Prop. 3.6):** Poiché $(a_n)$ converge, per la Prop. 3.4 è limitata, cioè esiste $M > 0$ tale che $|a_n| \\le M$ per ogni $n \\in \\mathbb{N}$. Sia $\\varepsilon > 0$ e poniamo $C := \\max\\{M, |b|\\} > 0$. Scegliamo $n_1, n_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2C}$ per $n > n_1$ e $|b_n - b| < \\frac{\\varepsilon}{2C}$ per $n > n_2$. Per ogni $n > \\max\\{n_1, n_2\\}$ segue dalla disuguaglianza triangolare $$|a_n b_n - ab| = |a_n(b_n - b) + (a_n - a)b| \\le |a_n|\\,|b_n - b| + |a_n - a|\\,|b| < M\\frac{\\varepsilon}{2C} + |b|\\frac{\\varepsilon}{2C} \\le \\varepsilon.$$ Pertanto $\\lim_{n\\to\\infty} (a_n b_n) = ab$.\n2. **Unicità (Prop. 3.2):** Supponiamo per assurdo $a \\ne a'$. Poniamo $\\varepsilon := \\frac{|a - a'|}{2} > 0$. Poiché $a_n \\to a$ e $a_n \\to a'$, esistono $n_1, n_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\varepsilon$ per $n > n_1$ e $|a_n - a'| < \\varepsilon$ per $n > n_2$. Per $n = \\max\\{n_1, n_2\\} + 1$ la disuguaglianza triangolare fornisce $$|a - a'| \\le |a - a_n| + |a_n - a'| < \\varepsilon + \\varepsilon = |a - a'|,$$ che è assurdo. Dunque deve valere $a = a'$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Disuguaglianza triangolare $|a_n b_n - ab| \\le |a_n||b_n-b| + |b||a_n-a|$ corretta." },
-          "c2": { "label": "Stima uniforme $|a_n| \\le B$ giustificata dalla convergenza." },
-          "c3": { "label": "Suddivisione valida di $\\varepsilon$ e caso $|b|=0$ gestito (es. $|b|+1$ a denominatore)." },
-          "c4": { "label": "Scelta corretta di $n_0 = \\max(n_1, n_2)$ e conclusione rigorosa." }
+          "c1": {
+            "label": "Disuguaglianza triangolare $|a_n b_n - ab| \\le |a_n||b_n-b| + |b||a_n-a|$ corretta."
+          },
+          "c2": {
+            "label": "Stima uniforme $|a_n| \\le B$ giustificata dalla convergenza."
+          },
+          "c3": {
+            "label": "Suddivisione valida di $\\varepsilon$ e caso $|b|=0$ gestito (es. $|b|+1$ a denominatore)."
+          },
+          "c4": {
+            "label": "Scelta corretta di $n_0 = \\max(n_1, n_2)$ e conclusione rigorosa."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Divisione per $|b|$ senza escludere $|b|=0$." }
+          "m1": {
+            "label": "Divisione per $|b|$ senza escludere $|b|=0$."
+          }
         }
       }
     },
@@ -152,13 +182,23 @@
       "solution": "1. **Stima telescopica:** Siano $m \\ge n \\ge 0$. Con la rappresentazione telescopica e la disuguaglianza triangolare otteniamo $$|a_m - a_n| = \\left|\\sum_{j=n}^{m-1} (a_{j+1} - a_j)\\right| \\le \\sum_{j=n}^{m-1} |a_{j+1} - a_j| \\le C \\sum_{j=n}^{m-1} q^j.$$ Poiché $0 \\le q < 1$, la formula della somma geometrica finita fornisce $$\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q},$$ quindi $|a_m - a_n| \\le \\frac{C}{1 - q} q^n$.\n2. **Condizione di Cauchy:** Sia $\\varepsilon > 0$. Essendo $0 \\le q < 1$ si ha $q^n \\to 0$ (Lemma 3.9) e quindi $\\frac{C}{1 - q} q^n \\to 0$. Esiste dunque $n_0 \\in \\mathbb{N}$ tale che $\\frac{C}{1 - q} q^n < \\varepsilon$ per ogni $n > n_0$. Per arbitrari $m, n > n_0$ possiamo supporre senza perdita di generalità $m \\ge n > n_0$, cosicché $$|a_m - a_n| \\le \\frac{C}{1 - q} q^n < \\varepsilon.$$ Pertanto $(a_n)$ è una successione di Cauchy (Def. 3.22).\n3. **Convergenza in $\\mathbb{R}$:** Per il criterio di Cauchy per le successioni (Teorema 3.23, completezza di $\\mathbb{R}$) esiste un limite $L \\in \\mathbb{R}$ tale che $\\lim_{n\\to\\infty} a_n = L$. $\\square$",
       "rubric": {
         "criteria": {
-          "c1": { "label": "Somma telescopica e disuguaglianza triangolare impostate correttamente per $m > n$." },
-          "c2": { "label": "Stima geometrica $C \\frac{q^n}{1-q}$ derivata correttamente." },
-          "c3": { "label": "$q^n \\to 0$ fornisce un $n_0(\\varepsilon)$ valido per tutti gli $m, n > n_0$." },
-          "c4": { "label": "Convergenza dedotta tramite completezza di $\\mathbb{R}$ / criterio di Cauchy." }
+          "c1": {
+            "label": "Somma telescopica e disuguaglianza triangolare impostate correttamente per $m > n$."
+          },
+          "c2": {
+            "label": "Stima geometrica $C \\frac{q^n}{1-q}$ derivata correttamente."
+          },
+          "c3": {
+            "label": "$q^n \\to 0$ fornisce un $n_0(\\varepsilon)$ valido per tutti gli $m, n > n_0$."
+          },
+          "c4": {
+            "label": "Convergenza dedotta tramite completezza di $\\mathbb{R}$ / criterio di Cauchy."
+          }
         },
         "commonMistakes": {
-          "m1": { "label": "Mostrato solo $|a_{n+1} - a_n| \\to 0$ anziché $|a_m - a_n| < \\varepsilon$ per tutti gli $m, n > n_0$." }
+          "m1": {
+            "label": "Mostrato solo $|a_{n+1} - a_n| \\to 0$ anziché $|a_m - a_n| < \\varepsilon$ per tutti gli $m, n > n_0$."
+          }
         }
       }
     },
@@ -167,13 +207,17 @@
       "prompt": "Siano $(a_n)$ e $(b_n)$ successioni convergenti in $\\mathbb{R}$ con $\\lim a_n = a$ e $\\lim b_n = b$. Dimostra $\\lim_{n\\to\\infty}(a_n + b_n) = a + b$ direttamente mediante la definizione $\\varepsilon$-$N$.",
       "guidedSteps": {
         "s1": {
-          "given": ["$a_n \\to a$ e $b_n \\to b$ in $\\mathbb{R}$."],
+          "given": [
+            "$a_n \\to a$ e $b_n \\to b$ in $\\mathbb{R}$."
+          ],
           "goal": "Selezionare gli elementi necessari per la dimostrazione con $\\varepsilon$.",
           "prompt": "Seleziona i due elementi di cui abbiamo bisogno per questa dimostrazione diretta $\\varepsilon$-$N$.",
           "canonicalProofLine": "Usa la definizione $\\varepsilon$-$N$ di convergenza e la disuguaglianza triangolare."
         },
         "s2": {
-          "given": ["Dato $\\varepsilon > 0$, vogliamo $|(a_n + b_n) - (a+b)| < \\varepsilon$."],
+          "given": [
+            "Dato $\\varepsilon > 0$, vogliamo $|(a_n + b_n) - (a+b)| < \\varepsilon$."
+          ],
           "goal": "Adattare $\\varepsilon'$ e l'indice soglia $n_0$.",
           "prompt": "Adatta $\\varepsilon'$ e l'indice comune $N$ all'obiettivo $< \\varepsilon$.",
           "template": "Sia $\\varepsilon > 0$. Scegli $N_1, N_2 \\in \\mathbb{N}$ per la tolleranza $\\varepsilon' =$ {{b1}} e poni $N =$ {{b2}}.",
@@ -202,13 +246,16 @@
           "canonicalProofLine": "Dato $\\varepsilon > 0$, scegli $N_1, N_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2}$ ($n \\ge N_1$) e $|b_n - b| < \\frac{\\varepsilon}{2}$ ($n \\ge N_2$), e poni $N = \\max(N_1, N_2)$."
         },
         "s3": {
-          "goal": "Concludere con la disuguaglianza triangolare.",
+          "goal": "Concludere con la disuguaglianza triangolare a $< \\varepsilon$.",
           "prompt": "Scrivi autonomamente per $n \\ge N$ la catena di stime da $|(a_n + b_n) - (a + b)|$ fino a $< \\varepsilon$.",
           "checklist": [
             "Raggruppi i termini come $|(a_n - a) + (b_n - b)|$.",
             "Applichi la disuguaglianza triangolare e concludi con $< \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
           ],
-          "canonicalProofLine": "Per $n \\ge N$ si ha $|(a_n+b_n)-(a+b)| = |(a_n-a)+(b_n-b)| \\le |a_n-a| + |b_n-b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
+          "canonicalProofLine": "Per $n \\ge N$ si ha $|(a_n+b_n)-(a+b)| = |(a_n-a)+(b_n-b)| \\le |a_n-a| + |b_n-b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$.",
+          "given": [
+            "$|a_n - a| < \\varepsilon/2$ e $|b_n - b| < \\varepsilon/2$ per $n \\ge N$."
+          ]
         }
       },
       "hints": [
@@ -223,13 +270,17 @@
       "prompt": "Sia $(a_n)$ una successione reale tale che $|a_{n+1} - a_n| \\le C q^n$ per ogni $n \\in \\mathbb{N}$ ($C > 0$, $0 \\le q < 1$). Dimostra passo dopo passo che $(a_n)$ converge.",
       "guidedSteps": {
         "s1": {
-          "given": ["$|a_{n+1} - a_n| \\le C q^n$ con $0 \\le q < 1$."],
+          "given": [
+            "$|a_{n+1} - a_n| \\le C q^n$ con $0 \\le q < 1$."
+          ],
           "goal": "Scegliere un criterio di convergenza senza conoscere il limite.",
           "prompt": "Quale teorema ci permette di dimostrare la convergenza senza conoscere il limite?",
           "canonicalProofLine": "Dimostriamo che $(a_n)$ è una successione di Cauchy e utilizziamo il criterio di Cauchy in $\\mathbb{R}$."
         },
         "s2": {
-          "given": ["Senza perdita di generalità $m > n > n_0$."],
+          "given": [
+            "Senza perdita di generalità $m > n > n_0$."
+          ],
           "goal": "Scomporre $|a_m - a_n|$ mediante somma telescopica.",
           "prompt": "Stima $|a_m - a_n|$ per $m > n$ mediante somma telescopica e serie geometrica con una maggiorazione indipendente da $m$ che tende a $0$ per $n \\to \\infty$.",
           "template": "$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le C \\sum_{k=n}^{m-1} q^k \\le$ {{b1}}.",
@@ -252,16 +303,19 @@
           "canonicalProofLine": "Per $m > n$, la somma telescopica fornisce $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$."
         },
         "s3": {
-          "goal": "Stimare uniformemente la somma geometrica dall'alto.",
+          "goal": "Scegliere $N$ tale che $\\frac{C}{1-q} q^N < \\varepsilon$.",
           "prompt": "Spiega come scegliere, dato $\\varepsilon > 0$, un $N \\in \\mathbb{N}$ tale che $|a_m - a_n| < \\varepsilon$ per tutti gli $m, n \\ge N$.",
           "checklist": [
             "Sfrutti il fatto che $q^n \\to 0$ per $0 \\le q < 1$.",
             "Scegli $N$ in modo che $\\frac{C q^N}{1-q} < \\varepsilon$, e deduci per $m > n \\ge N$ la condizione di Cauchy grazie a $q^n \\le q^N$."
           ],
-          "canonicalProofLine": "Poiché $q^n \\to 0$, per ogni $\\varepsilon > 0$ esiste $N \\in \\mathbb{N}$ con $\\frac{C q^N}{1-q} < \\varepsilon$. Per $m > n \\ge N$ segue $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
+          "canonicalProofLine": "Poiché $q^n \\to 0$, per ogni $\\varepsilon > 0$ esiste $N \\in \\mathbb{N}$ con $\\frac{C q^N}{1-q} < \\varepsilon$. Per $m > n \\ge N$ segue $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$.",
+          "given": [
+            "$|a_m - a_n| \\le \\frac{C}{1-q} q^n$ per $m > n$."
+          ]
         },
         "s4": {
-          "goal": "Applicare il criterio di Cauchy in $\\mathbb{R}$.",
+          "goal": "Invocare la completezza per concludere.",
           "prompt": "Quale teorema trasforma la proprietà di Cauchy in convergenza?",
           "options": {
             "o1": {
@@ -272,7 +326,10 @@
               "feedback": "$(a_n)$ non deve necessariamente essere monotona — i segni di $a_{n+1} - a_n$ possono cambiare!"
             }
           },
-          "canonicalProofLine": "Pertanto $(a_n)$ è una successione di Cauchy e converge in $\\mathbb{R}$ per il criterio di Cauchy."
+          "canonicalProofLine": "Pertanto $(a_n)$ è una successione di Cauchy e converge in $\\mathbb{R}$ per il criterio di Cauchy.",
+          "given": [
+            "$(a_n)$ è di Cauchy in $\\mathbb{R}$."
+          ]
         }
       },
       "hints": [
@@ -287,13 +344,17 @@
       "prompt": "Siano $(a_n)$ una successione infinitesima ($a_n \\to 0$) e $(b_n)$ limitata. Dimostra direttamente mediante la definizione $\\varepsilon$-$N$ che $a_n b_n \\to 0$.",
       "guidedSteps": {
         "s1": {
-          "given": ["$a_n \\to 0$ e $(b_n)$ limitata."],
+          "given": [
+            "$a_n \\to 0$ e $(b_n)$ limitata."
+          ],
           "goal": "Esplicitare le definizioni necessarie.",
           "prompt": "Scegli le due definizioni che sviluppi in questa dimostrazione.",
           "canonicalProofLine": "Sviluppiamo la limitatezza di $(b_n)$ e la convergenza $\\varepsilon$-$N$ di $a_n \\to 0$."
         },
         "s2": {
-          "given": ["Esiste $B > 0$ con $|b_n| \\le B$ per ogni $n$."],
+          "given": [
+            "Esiste $B > 0$ con $|b_n| \\le B$ per ogni $n$."
+          ],
           "goal": "Scegliere la tolleranza $\\varepsilon'$ adatta per $a_n$.",
           "prompt": "Adatta la tolleranza obiettivo per $|a_n|$ alla maggiorazione $M > 0$ (con $|b_n| \\le M$ per ogni $n$).",
           "template": "Poiché $(b_n)$ è limitata, esiste $M > 0$ con $|b_n| \\le M$. Dato $\\varepsilon > 0$, scegli $N$ in modo che per ogni $n \\ge N$ valga: $|a_n| <$ {{b1}}. Allora segue $|a_n b_n| \\le |a_n| \\cdot M <$ {{b2}}.",
@@ -314,7 +375,7 @@
           "canonicalProofLine": "Con $|b_n| \\le M$ ($M > 0$) esiste $N$ tale che $|a_n| < \\varepsilon / M$ per $n \\ge N$, quindi $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
         },
         "s3": {
-          "goal": "Concludere la stima del prodotto.",
+          "goal": "Evitare la divisione per $0$ se $M = 0$.",
           "prompt": "Perché si deve scegliere $M > 0$ (e non soltanto $M \\ge 0$)?",
           "options": {
             "o1": {
@@ -327,7 +388,10 @@
               "text": "Perché altrimenti $a_n$ potrebbe divergere."
             }
           },
-          "canonicalProofLine": "Poiché è garantito che $M > 0$, $\\varepsilon / M > 0$ è ben definito; pertanto $a_n b_n \\to 0$."
+          "canonicalProofLine": "Poiché è garantito che $M > 0$, $\\varepsilon / M > 0$ è ben definito; pertanto $a_n b_n \\to 0$.",
+          "given": [
+            "Stima $|b_n| \\le M$ e soglia $\\varepsilon / M$."
+          ]
         }
       },
       "hints": [

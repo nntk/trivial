@@ -4,7 +4,9 @@
       "title": "Image d’une intersection",
       "prompt": "Pour toute fonction $f : M \\to N$ et toutes parties $A, B \\subset M$, on a toujours $f(A \\cap B) = f(A) \\cap f(B)$.",
       "hints": [
-        "L’inclusion $f(A \\cap B) \\subset f(A) \\cap f(B)$ est toujours vraie. Quand l’inclusion réciproque échoue-t-elle ?"
+        "Une inclusion vaut toujours — testez la réciproque sur une fonction non injective.",
+        "Prenez $f(x) = x^2$, $A = \\{-1\\}$, $B = \\{1\\}$.",
+        "$f(A\\cap B) = \\emptyset \\ne \\{1\\} = f(A)\\cap f(B)$."
       ],
       "solution": "**Faux.** Prenons $f(x) = x^2$, $A = \\{-1\\}$ et $B = \\{1\\}$. Alors $f(A \\cap B) = \\emptyset$, mais $f(A) \\cap f(B) = \\{1\\}$. L’égalité pour tous $A, B$ équivaut à l’injectivité de $f$."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Partez de $f(x_1) = f(x_2)$ et appliquez $g$ aux deux membres."
+        "Partez de $f(x_1) = f(x_2)$ et appliquez $g$.",
+        "On a $g(f(x_1)) = g(f(x_2))$, donc $x_1 = x_2$.",
+        "$f$ est nécessairement injective ; $g$ ne l’est pas toujours."
       ],
       "solution": "Si $f(x_1) = f(x_2)$, alors $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, donc $x_1 = x_2$ : $f$ est injective. En revanche, $g$ peut ne pas être injective hors de $\\operatorname{Ran} f$."
     },
@@ -34,7 +38,9 @@
       "title": "Élément maximal vs. maximum",
       "prompt": "Dans un ensemble partiellement ordonné $(M, \\preceq)$, tout élément maximal est automatiquement le maximum de $M$.",
       "hints": [
-        "Considérez l’inclusion $\\subset$ sur $M = \\{\\{1\\}, \\{2\\}\\}$."
+        "Comparez maximal et maximum dans un ordre *partiel*.",
+        "Considérez deux éléments incomparables.",
+        "Dans $(\\{\\{1\\}, \\{2\\}\\}, \\subseteq)$, les deux sont maximaux sans maximum !"
       ],
       "solution": "**Faux.** Dans $M = \\{\\{1\\}, \\{2\\}\\}$ muni de $\\subset$, $\\{1\\}$ et $\\{2\\}$ sont tous deux maximaux sans être des maxima. Dans un ordre **total**, les deux notions coïncident."
     },
@@ -42,16 +48,29 @@
       "title": "Ensemble quotient d’une relation de fibres",
       "prompt": "Soit $f : M \\to N$ une fonction, et définissons $x \\sim y \\iff f(x) = f(y)$. Montrer que $\\sim$ est une relation d’équivalence et construire une bijection entre $M/{\\sim}$ et $\\operatorname{Ran} f$.",
       "hints": [
-        "Définissez $\\tilde{f}([x]) := f(x)$. Vérifiez d’abord la bonne définition.",
-        "L’injectivité de $\\tilde{f}$ est la réciproque exacte de la bonne définition ; la surjectivité sur $\\operatorname{Ran} f$ est immédiate."
+        "Les trois axiomes viennent directement de l’égalité dans $N$.",
+        "Vérifiez réflexivité, symétrie et transitivité.",
+        "Chaque classe $[x]$ est la fibre $f^{-1}(\\{f(x)\\})$."
       ],
-      "solution": "1. **Relation d’équivalence :** Réflexivité, symétrie et transitivité découlent de l’égalité dans $N$.\n2. **Bonne définition et injectivité :** Posons $\\tilde{f}([x]) := f(x)$. On a $[x] = [y] \\iff f(x) = f(y)$, d’où la bonne définition ($\\Rightarrow$) et l’injectivité ($\\Leftarrow$).\n3. **Surjectivité :** Tout $z \\in \\operatorname{Ran} f$ s’écrit $f(x) = \\tilde{f}([x])$. Ainsi $\\tilde{f}$ est bijective. $\\square$"
+      "solution": "1. **Relation d’équivalence :** Réflexivité, symétrie et transitivité découlent de l’égalité dans $N$.\n2. **Bonne définition et injectivité :** Posons $\\tilde{f}([x]) := f(x)$. On a $[x] = [y] \\iff f(x) = f(y)$, d’où la bonne définition ($\\Rightarrow$) et l’injectivité ($\\Leftarrow$).\n3. **Surjectivité :** Tout $z \\in \\operatorname{Ran} f$ s’écrit $f(x) = \\tilde{f}([x])$. Ainsi $\\tilde{f}$ est bijective. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Prouvé réflexivité, symétrie et transitivité."
+          },
+          "c2": {
+            "label": "Identifié les classes aux fibres $f^{-1}(\\{f(x)\\})$."
+          }
+        }
+      }
     },
     "ana_ex_1_5": {
       "title": "Image réciproque d’une intersection",
       "prompt": "Pour toute fonction $f : M \\to N$ et toutes parties $A, B \\subset N$, on a toujours $f^{-1}(A \\cap B) = f^{-1}(A) \\cap f^{-1}(B)$.",
       "hints": [
-        "Traduisez $x \\in f^{-1}(A \\cap B)$ directement par la définition de l’image réciproque : $f(x) \\in A \\cap B$."
+        "Dépliez $x \\in f^{-1}(A \\cap B)$.",
+        "$f(x) \\in A \\wedge f(x) \\in B$.",
+        "Équivaut à $x \\in f^{-1}(A) \\cap f^{-1}(B)$ — toujours vrai !"
       ],
       "solution": "**Vrai.** Pour tout $x \\in M$, $$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\cap B \\iff (f(x) \\in A \\wedge f(x) \\in B) \\iff x \\in f^{-1}(A) \\cap f^{-1}(B).$$ Contrairement à l’image directe, l’image réciproque commute toujours avec l’intersection."
     },
@@ -73,7 +92,9 @@
         }
       },
       "hints": [
-        "Prenez $z \\in Z$ quelconque. Comme $g \\circ f$ est surjective, il existe $x \\in X$ tel que $g(f(x)) = z$. Quel élément de $Y$ a pour image $z$ par $g$ ?"
+        "Soit $z \\in Z$ ; utilisez la surjectivité de $g \\circ f$.",
+        "Il existe $x$ tel que $g(f(x)) = z$ ; posez $y = f(x)$.",
+        "Donc $g$ est nécessairement surjective !"
       ],
       "solution": "Pour tout $z \\in Z$, il existe $x \\in X$ tel que $g(f(x)) = z$ ; en posant $y := f(x) \\in Y$, on obtient $g(y) = z$, donc $g$ est surjective. En revanche, $f$ n’est pas forcément surjective : pour $f : \\{0\\} \\to \\{0, 1\\}$, $f(0)=0$ et $g : \\{0, 1\\} \\to \\{0\\}$ constante, $g \\circ f$ est surjective mais $1 \\notin \\operatorname{Ran} f$."
     },
@@ -81,28 +102,61 @@
       "title": "Inverse bilatère unique d’une bijection",
       "prompt": "Soit $f : M \\to N$ une bijection. Montrer qu’il existe une unique fonction $g : N \\to M$ vérifiant à la fois $g \\circ f = \\mathrm{id}_M$ et $f \\circ g = \\mathrm{id}_N$.",
       "hints": [
-        "Pour l’existence, utilisez la surjectivité et l’injectivité de $f$ afin d’associer à chaque $y \\in N$ son unique antécédent $x \\in M$.",
-        "Pour l’unicité, comparez deux inverses bilatères $g, g' : N \\to M$ à l’aide de $g' = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = g$."
+        "Séparez existence et unicité.",
+        "Existence : $g(y)$ est l’unique antécédent $x$ de $y$.",
+        "Unicité : $g_1 = g_1 \\circ (f \\circ g_2) = (g_1 \\circ f) \\circ g_2 = g_2$."
       ],
-      "solution": "1. **Existence :** Comme $f$ est surjective et injective, tout $y \\in N$ possède un unique antécédent $x \\in M$ tel que $f(x) = y$. En posant $g(y) := x$, on a $f(g(y)) = y$ pour tout $y \\in N$, et pour tout $x \\in M$, $f(g(f(x))) = f(x)$ entraîne $g(f(x)) = x$ par injectivité.\n2. **Unicité :** Si $g' : N \\to M$ vérifie également $g' \\circ f = \\mathrm{id}_M$ et $f \\circ g' = \\mathrm{id}_N$, alors par associativité $$g' = g' \\circ \\mathrm{id}_N = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = \\mathrm{id}_M \\circ g = g.$$ L’inverse $f^{-1} := g$ est donc unique. $\\square$"
+      "solution": "1. **Existence :** Comme $f$ est surjective et injective, tout $y \\in N$ possède un unique antécédent $x \\in M$ tel que $f(x) = y$. En posant $g(y) := x$, on a $f(g(y)) = y$ pour tout $y \\in N$, et pour tout $x \\in M$, $f(g(f(x))) = f(x)$ entraîne $g(f(x)) = x$ par injectivité.\n2. **Unicité :** Si $g' : N \\to M$ vérifie également $g' \\circ f = \\mathrm{id}_M$ et $f \\circ g' = \\mathrm{id}_N$, alors par associativité $$g' = g' \\circ \\mathrm{id}_N = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = \\mathrm{id}_M \\circ g = g.$$ L’inverse $f^{-1} := g$ est donc unique. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Construit $g$ et vérifié les deux identités."
+          },
+          "c2": {
+            "label": "Prouvé l’unicité via l’associativité."
+          }
+        }
+      }
     },
     "ana_ex_1_8": {
       "title": "Composition de bijections et bijection réciproque",
       "prompt": "Soient $f : X \\to Y$ et $g : Y \\to Z$ deux bijections d’inverses bilatères $f^{-1} : Y \\to X$ et $g^{-1} : Z \\to Y$. Montrer en deux étapes :\n1. La composée $g \\circ f : X \\to Z$ est bijective.\n2. La fonction $f^{-1} \\circ g^{-1} : Z \\to X$ est l’inverse bilatère de $g \\circ f$, c’est-à-dire $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$.",
       "hints": [
-        "Pour l’étape 1, montrez séparément l’injectivité (partez de $g(f(x_1)) = g(f(x_2))$ et utilisez l’injectivité de $g$, puis de $f$) et la surjectivité (trouvez un antécédent dans $Y$ par $g$, puis dans $X$ par $f$).",
-        "Pour l’étape 2, utilisez l’associativité de la composition (Théorème 1.4) : regroupez $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f)$ en $f^{-1} \\circ (g^{-1} \\circ g) \\circ f$, et de même dans l’autre sens."
+        "Règle chaussettes-chaussures : annulez d’abord $g$, puis $f$ !",
+        "Candidate : $h := f^{-1} \\circ g^{-1}$.",
+        "Vérifiez les deux composées avec l’associativité."
       ],
-      "solution": "1. **Bijectivité de $g \\circ f$ :**\n   - *Injectivité :* Si $g(f(x_1)) = g(f(x_2))$, l’injectivité de $g$ donne $f(x_1) = f(x_2)$, puis celle de $f$ donne $x_1 = x_2$.\n   - *Surjectivité :* Pour tout $z \\in Z$, il existe $y \\in Y$ tel que $g(y) = z$ (surjectivité de $g$), puis $x \\in X$ tel que $f(x) = y$ (surjectivité de $f$), d’où $(g \\circ f)(x) = z$.\n2. **Inverse bilatère $f^{-1} \\circ g^{-1}$ :** Par associativité de la composition, pour tout $x \\in X$, $$(f^{-1} \\circ g^{-1})((g \\circ f)(x)) = f^{-1}(g^{-1}(g(f(x)))) = f^{-1}(f(x)) = x,$$ donc $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f) = \\mathrm{id}_X$. De même, pour tout $z \\in Z$, $$(g \\circ f)((f^{-1} \\circ g^{-1})(z)) = g(f(f^{-1}(g^{-1}(z)))) = g(g^{-1}(z)) = z,$$ donc $(g \\circ f) \\circ (f^{-1} \\circ g^{-1}) = \\mathrm{id}_Z$. Par unicité de l’inverse, $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$. $\\square$"
+      "solution": "1. **Bijectivité de $g \\circ f$ :**\n   - *Injectivité :* Si $g(f(x_1)) = g(f(x_2))$, l’injectivité de $g$ donne $f(x_1) = f(x_2)$, puis celle de $f$ donne $x_1 = x_2$.\n   - *Surjectivité :* Pour tout $z \\in Z$, il existe $y \\in Y$ tel que $g(y) = z$ (surjectivité de $g$), puis $x \\in X$ tel que $f(x) = y$ (surjectivité de $f$), d’où $(g \\circ f)(x) = z$.\n2. **Inverse bilatère $f^{-1} \\circ g^{-1}$ :** Par associativité de la composition, pour tout $x \\in X$, $$(f^{-1} \\circ g^{-1})((g \\circ f)(x)) = f^{-1}(g^{-1}(g(f(x)))) = f^{-1}(f(x)) = x,$$ donc $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f) = \\mathrm{id}_X$. De même, pour tout $z \\in Z$, $$(g \\circ f)((f^{-1} \\circ g^{-1})(z)) = g(f(f^{-1}(g^{-1}(z)))) = g(g^{-1}(z)) = z,$$ donc $(g \\circ f) \\circ (f^{-1} \\circ g^{-1}) = \\mathrm{id}_Z$. Par unicité de l’inverse, $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Ordre correctement inversé : $f^{-1} \\circ g^{-1}$."
+          },
+          "c2": {
+            "label": "Vérifié les deux composées via l’associativité."
+          }
+        }
+      }
     },
     "ana_ex_1_9": {
       "title": "Adjonction image–image réciproque et injectivité",
       "prompt": "Soit $f : X \\to Y$ une fonction quelconque. Montrer en deux étapes :\n1. Pour toute partie $A \\subset X$, on a toujours $A \\subset f^{-1}(f(A))$.\n2. L’égalité $f^{-1}(f(A)) = A$ a lieu pour **toute** partie $A \\subset X$ si et seulement si $f$ est injective.",
       "hints": [
-        "Pour l’étape 1, traduisez directement $x \\in f^{-1}(f(A))$ par $f(x) \\in f(A)$.",
-        "Pour l’étape 2 ($\\Rightarrow$), appliquez l’égalité supposée à un singleton $A = \\{x_1\\}$. Pour ($\\Leftarrow$), il suffit de montrer l’inclusion réciproque $f^{-1}(f(A)) \\subset A$."
+        "Pour (1) : $a \\in A \\implies f(a) \\in f(A) \\implies a \\in f^{-1}(f(A))$.",
+        "Pour « $\\Leftarrow$ » : utilisez l’injectivité.",
+        "Pour « $\\Rightarrow$ » : testez $A = \\{x_1\\}$."
       ],
-      "solution": "1. **Inclusion universelle $A \\subset f^{-1}(f(A))$ :** Soit $x \\in A$. Par définition de l’image directe, $f(x) \\in f(A)$, ce qui équivaut par définition de l’image réciproque à $x \\in f^{-1}(f(A))$.\n2. **Équivalence avec l’injectivité :**\n   - *($\\Rightarrow$) :* Supposons $f^{-1}(f(A)) = A$ pour toute partie $A \\subset X$, et soient $x_1, x_2 \\in X$ tels que $f(x_1) = f(x_2)$. Pour $A := \\{x_1\\}$, on a $f(x_2) = f(x_1) \\in f(\\{x_1\\})$, donc $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, d’où $x_2 = x_1$. Ainsi $f$ est injective.\n   - *($\\Leftarrow$) :* Supposons $f$ injective et soit $A \\subset X$. D’après l’étape 1, il suffit de montrer $f^{-1}(f(A)) \\subset A$. Si $x \\in f^{-1}(f(A))$, alors $f(x) \\in f(A)$, donc il existe $a \\in A$ tel que $f(a) = f(x)$. Par injectivité, $x = a \\in A$, d’où $f^{-1}(f(A)) = A$. $\\square$"
+      "solution": "1. **Inclusion universelle $A \\subset f^{-1}(f(A))$ :** Soit $x \\in A$. Par définition de l’image directe, $f(x) \\in f(A)$, ce qui équivaut par définition de l’image réciproque à $x \\in f^{-1}(f(A))$.\n2. **Équivalence avec l’injectivité :**\n   - *($\\Rightarrow$) :* Supposons $f^{-1}(f(A)) = A$ pour toute partie $A \\subset X$, et soient $x_1, x_2 \\in X$ tels que $f(x_1) = f(x_2)$. Pour $A := \\{x_1\\}$, on a $f(x_2) = f(x_1) \\in f(\\{x_1\\})$, donc $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, d’où $x_2 = x_1$. Ainsi $f$ est injective.\n   - *($\\Leftarrow$) :* Supposons $f$ injective et soit $A \\subset X$. D’après l’étape 1, il suffit de montrer $f^{-1}(f(A)) \\subset A$. Si $x \\in f^{-1}(f(A))$, alors $f(x) \\in f(A)$, donc il existe $a \\in A$ tel que $f(a) = f(x)$. Par injectivité, $x = a \\in A$, d’où $f^{-1}(f(A)) = A$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Prouvé $A \\subset f^{-1}(f(A))$."
+          },
+          "c2": {
+            "label": "Prouvé les deux sens (dont $A = \\{x_1\\}$)."
+          }
+        }
+      }
     },
     "ana_gp_1_1": {
       "title": "Preuve guidée : $g \\circ f$ injective $\\implies f$ injective",
@@ -111,7 +165,11 @@
         "s1": {
           "prompt": "Sélectionnez la définition à déplier pour $f$ et $g \\circ f$.",
           "wrongFeedback": "Il faut déplier la définition d'injectivité.",
-          "canonicalProofLine": "Utilisons la définition de l'injectivité pour $f$ et $g \\circ f$."
+          "canonicalProofLine": "Utilisons la définition de l'injectivité pour $f$ et $g \\circ f$.",
+          "given": [
+            "$f: A \\to B$, $g: B \\to C$, $g \\circ f$ injective."
+          ],
+          "goal": "Choisir la définition d’injectivité."
         },
         "s2": {
           "prompt": "Dépliez l'objectif et appliquez $g$ aux deux membres.",
@@ -138,7 +196,11 @@
               "label": "$g(y_1) = g(y_2)$"
             }
           },
-          "canonicalProofLine": "Soient $x_1, x_2 \\in A$ tels que $f(x_1) = f(x_2)$. Alors $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$."
+          "canonicalProofLine": "Soient $x_1, x_2 \\in A$ tels que $f(x_1) = f(x_2)$. Alors $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$.",
+          "given": [
+            "$x_1, x_2 \\in A$ avec $f(x_1) = f(x_2)$."
+          ],
+          "goal": "Déduire $(g \\circ f)(x_1) = (g \\circ f)(x_2)$."
         },
         "s3": {
           "prompt": "Comment conclure la démonstration ?",
@@ -155,11 +217,17 @@
               "feedback": "La surjectivité n'est ni supposée ni nécessaire ici."
             }
           },
-          "canonicalProofLine": "Par injectivité de $g \\circ f$, on obtient $x_1 = x_2$. Ainsi $f$ est injective."
+          "canonicalProofLine": "Par injectivité de $g \\circ f$, on obtient $x_1 = x_2$. Ainsi $f$ est injective.",
+          "given": [
+            "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$ et $g \\circ f$ injective."
+          ],
+          "goal": "Conclure $x_1 = x_2$."
         }
       },
       "hints": [
-        "Commencez avec $x_1, x_2 \\in A$ vérifiant $f(x_1) = f(x_2)$."
+        "Dépliez l’objectif : $f(x_1) = f(x_2) \\implies x_1 = x_2$.",
+        "Appliquez $g$ aux deux membres.",
+        "Utilisez l’injectivité de $g \\circ f$."
       ],
       "solution": "De $f(x_1) = f(x_2)$ on tire $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, puis $x_1 = x_2$ par injectivité de $g \\circ f$."
     },
@@ -169,7 +237,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez les deux définitions fondamentales pour cette équivalence.",
-          "canonicalProofLine": "Utilisons les définitions d'image, d'image réciproque et d'injectivité."
+          "canonicalProofLine": "Utilisons les définitions d'image, d'image réciproque et d'injectivité.",
+          "given": [
+            "$f : M \\to N$ quelconque."
+          ],
+          "goal": "Choisir image/image réciproque et injectivité."
         },
         "s2": {
           "prompt": "Dépliez la signification de $x \\in f^{-1}(f(A))$.",
@@ -185,7 +257,11 @@
               "label": "$x = a$"
             }
           },
-          "canonicalProofLine": "$x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Le choix $a = x$ donne toujours $A \\subset f^{-1}(f(A))$."
+          "canonicalProofLine": "$x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Le choix $a = x$ donne toujours $A \\subset f^{-1}(f(A))$.",
+          "given": [
+            "$x \\in f^{-1}(f(A))$."
+          ],
+          "goal": "Déplier en $\\exists a \\in A : f(x) = f(a)$."
         },
         "s3": {
           "prompt": "Démontrez maintenant le sens ($\\Leftarrow$) : si $f$ est injective et $x \\in f^{-1}(f(A))$, pourquoi a-t-on $x \\in A$ ?",
@@ -193,7 +269,11 @@
             "Vous dépliez $x \\in f^{-1}(f(A))$ en $\\exists a \\in A$ tel que $f(x) = f(a)$.",
             "Vous appliquez l'injectivité de $f$ pour déduire $x = a \\in A$."
           ],
-          "canonicalProofLine": "($\\Leftarrow$) Si $f$ est injective et $x \\in f^{-1}(f(A))$, il existe $a \\in A$ avec $f(x) = f(a)$, d'où $x = a \\in A$."
+          "canonicalProofLine": "($\\Leftarrow$) Si $f$ est injective et $x \\in f^{-1}(f(A))$, il existe $a \\in A$ avec $f(x) = f(a)$, d'où $x = a \\in A$.",
+          "given": [
+            "$f$ injective et $\\exists a \\in A : f(x) = f(a)$."
+          ],
+          "goal": "Prouver $x \\in A$, donc l’égalité."
         },
         "s4": {
           "prompt": "Quel choix de $A \\subset M$ prouve le sens direct ($\\Rightarrow$) ?",
@@ -206,11 +286,17 @@
               "feedback": "$f^{-1}(f(M)) = M$ est vrai pour *toute* fonction $f$ !"
             }
           },
-          "canonicalProofLine": "($\\Rightarrow$) Si $f(x_1) = f(x_2)$, posons $A = \\{x_1\\}$. Alors $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, d'où $x_1 = x_2$."
+          "canonicalProofLine": "($\\Rightarrow$) Si $f(x_1) = f(x_2)$, posons $A = \\{x_1\\}$. Alors $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, d'où $x_1 = x_2$.",
+          "given": [
+            "$f(x_1) = f(x_2)$ et $\\forall A : f^{-1}(f(A)) = A$."
+          ],
+          "goal": "Choisir le singleton $A = \\{x_1\\}$."
         }
       },
       "hints": [
-        "Pour ($\\Rightarrow$), testez l'égalité sur le singleton $A = \\{x_1\\}$."
+        "Dépliez $x \\in f^{-1}(f(A))$ en $\\exists a \\in A : f(x) = f(a)$.",
+        "L’injectivité donne $x = a \\in A$.",
+        "Pour la réciproque, testez $A = \\{x_1\\}$."
       ],
       "solution": "$A \\subset f^{-1}(f(A))$ est toujours vrai. Si $f$ est injective, $f(x)=f(a) \\implies x=a\\in A$. Réciproquement, $A=\\{x_1\\}$ implique $x_2 \\in \\{x_1\\}$, donc $x_1=x_2$."
     },
@@ -220,7 +306,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez les deux définitions nécessaires pour cette caractérisation.",
-          "canonicalProofLine": "Nous utilisons les définitions d'image/image réciproque ainsi que celle de surjectivité."
+          "canonicalProofLine": "Nous utilisons les définitions d'image/image réciproque ainsi que celle de surjectivité.",
+          "given": [
+            "$f : M \\to N$."
+          ],
+          "goal": "Choisir image/image réciproque et surjectivité."
         },
         "s2": {
           "prompt": "Montrez d'abord $f(f^{-1}(B)) \\subseteq B$ : soit $y \\in f(f^{-1}(B))$. Développez la définition.",
@@ -239,7 +329,11 @@
               "label": "$M \\setminus B$"
             }
           },
-          "canonicalProofLine": "Si $y \\in f(f^{-1}(B))$, alors il existe $x \\in f^{-1}(B)$ tel que $y = f(x) \\in B$ ; donc $f(f^{-1}(B)) \\subseteq B$."
+          "canonicalProofLine": "Si $y \\in f(f^{-1}(B))$, alors il existe $x \\in f^{-1}(B)$ tel que $y = f(x) \\in B$ ; donc $f(f^{-1}(B)) \\subseteq B$.",
+          "given": [
+            "$y \\in f(f^{-1}(B))$."
+          ],
+          "goal": "Vérifier $y \\in B$."
         },
         "s3": {
           "prompt": "Comment déduit-on de $f(f^{-1}(B)) = B$ pour tout $B \\subseteq N$ que $f$ est surjective ?",
@@ -254,11 +348,17 @@
               "text": "Posez $B = M$ : on obtient alors $f(M) = M$."
             }
           },
-          "canonicalProofLine": "Pour $B = N$, on obtient $f(M) = f(f^{-1}(N)) = N$, donc $f$ est surjective. Réciproquement, la surjectivité fournit pour tout $y \\in B$ un $x \\in M$ tel que $f(x)=y$, donc $x \\in f^{-1}(B)$ et $y \\in f(f^{-1}(B))$."
+          "canonicalProofLine": "Pour $B = N$, on obtient $f(M) = f(f^{-1}(N)) = N$, donc $f$ est surjective. Réciproquement, la surjectivité fournit pour tout $y \\in B$ un $x \\in M$ tel que $f(x)=y$, donc $x \\in f^{-1}(B)$ et $y \\in f(f^{-1}(B))$.",
+          "given": [
+            "$\\forall B \\subseteq N : f(f^{-1}(B)) = B$."
+          ],
+          "goal": "Conclure la surjectivité via $B = \\{y\\}$ (ou $B = N$)."
         }
       },
       "hints": [
-        "Pour la réciproque, posez en particulier $B = N$ (ou des singletons $B = \\{y\\}$)."
+        "Si $y \\in f(f^{-1}(B))$, il existe $x \\in f^{-1}(B)$ avec $f(x) = y \\in B$.",
+        "Pour la réciproque, testez $B = \\{y\\}$.",
+        "Alors $f(f^{-1}(\\{y\\})) = \\{y\\} \\ne \\emptyset$."
       ],
       "solution": "On a toujours $f(f^{-1}(B)) \\subseteq B$. Si $f$ est surjective, alors pour tout $y \\in B$ il existe $x \\in M$ tel que $f(x) = y$, donc $x \\in f^{-1}(B)$ et $y = f(x) \\in f(f^{-1}(B))$. Réciproquement, $B = N$ donne immédiatement $f(M) = N$."
     }

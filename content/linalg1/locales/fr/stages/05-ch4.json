@@ -20,6 +20,11 @@
         "title": "Polynôme caractéristique & trace",
         "shortDesc": "Polynôme unitaire $P_A = \\det(TE_n - A)$ de degré $n$ et trace $\\operatorname{tr}(A)$ définie comme la somme des coefficients diagonaux.",
         "intuition": "Le polynôme caractéristique $P_A$ est invariant par similitude et regroupe les principaux invariants d'une matrice : le coefficient de $T^{n-1}$ est $-\\operatorname{tr}(A)$ et le terme constant est $(-1)^n \\det(A)$."
+      },
+      "operational": {
+        "proofOpener": "Convention : $P_A(T) = \\det(TE_n - A)$ est **unitaire**, coef. de $T^{n-1}$ $= -\\operatorname{tr}(A)$, terme constant $(-1)^n \\det(A)$ !",
+        "boundaryExample": "Pour $\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$, $P_A(T) = T^2 - 4T + 3$.",
+        "boundaryNonExample": "Attention au signe pour $n$ impair !"
       }
     },
     "la_def_4_2": {
@@ -27,6 +32,11 @@
         "title": "Matrice compagnon d'un polynôme unitaire",
         "shortDesc": "La matrice $n\\times n$ $C(P)$ associée à $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$, vérifiant $P_{C(P)} = P$.",
         "intuition": "La matrice compagnon réalise tout polynôme unitaire comme polynôme caractéristique d'une matrice concrète : elle décale les vecteurs de base $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ et referme le cycle à l'aide des coefficients de $P$."
+      },
+      "operational": {
+        "proofOpener": "Placez $-c_0, \\dots, -c_{n-1}$ en dernière colonne et des $1$ sous la diagonale.",
+        "boundaryExample": "Le polynôme caractéristique ET minimal de $C(p)$ valent $p(T)$ !",
+        "boundaryNonExample": "N’oubliez pas les signes moins !"
       }
     },
     "la_def_4_3": {
@@ -34,6 +44,11 @@
         "title": "Multiplicités, valeur propre simple & nilpotence",
         "shortDesc": "Multiplicité géométrique et multiplicité algébrique d'une valeur propre, valeurs propres simples ($m_{\\mathrm{alg}} = 1$) et matrices nilpotentes ($A^m = 0$).",
         "intuition": "La multiplicité algébrique compte combien de fois $(T-\\lambda)$ apparaît dans $P_f$, tandis que la multiplicité géométrique mesure la taille de l'espace propre. Les matrices nilpotentes s'annulent au bout d'un nombre fini de puissances."
+      },
+      "operational": {
+        "proofOpener": "Vérifiez $1 \\le g(\\lambda) \\le a(\\lambda)$ : diagonalisable ssi $P_A$ scindé ET $g = a$ !",
+        "boundaryExample": "Pour $\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$, $a(0)=2 > 1=g(0)$ !",
+        "boundaryNonExample": "La seule matrice nilpotente ET diagonalisable est $0$ !"
       }
     },
     "la_def_4_4": {
@@ -41,6 +56,11 @@
         "title": "Morphisme d'évaluation & polynôme minimal $\\mu_A$",
         "shortDesc": "Morphisme d'anneaux $P \\mapsto P(A)$ et l'unique polynôme unitaire de degré minimal tel que $\\mu_A(A) = 0$.",
         "intuition": "Le morphisme d'évaluation substitue la matrice $A$ à l'indéterminée $T$ (et $E_n$ à $1$). Son noyau dans $K[T]$ est engendré par le polynôme minimal $\\mu_A$."
+      },
+      "operational": {
+        "proofOpener": "Trouvez un $p$ unitaire tel que $p(A) = 0$ : alors $\\mu_A \\mid p$ !",
+        "boundaryExample": "$A^2 = E_n$ est annulée par $(T-1)(T+1)$ — diagonalisable sur $\\mathbb{R}$ !",
+        "boundaryNonExample": "En caractéristique $2$, $T^2 - 1 = (T-1)^2$ !"
       }
     },
     "la_def_4_5": {
@@ -48,6 +68,11 @@
         "title": "Matrices symétriques & hermitiennes",
         "shortDesc": "Le $\\mathbb{C}$-espace vectoriel $\\operatorname{Sym}_n(\\mathbb{C})$ et le $\\mathbb{R}$-espace vectoriel $\\operatorname{Herm}(n)$ des matrices autoadjointes.",
         "intuition": "Toute matrice complexe se décompose en une partie hermitienne et une partie antihermitienne ; $\\operatorname{Herm}(n)$ est de dimension réelle $n^2$ et joue un rôle central dans la démonstration de Derksen."
+      },
+      "operational": {
+        "proofOpener": "Symétrique : $A^t = A$. Hermitienne : $\\overline{A}^t = A$ (diagonale réelle !).",
+        "boundaryExample": "Toute matrice symétrique réelle ou hermitienne a ses valeurs propres réelles !",
+        "boundaryNonExample": "Symétrique complexe sans conjugaison peut être nilpotente !"
       }
     },
     "la_def_4_6": {
@@ -55,6 +80,11 @@
         "title": "Corps algébriquement clos",
         "shortDesc": "Un corps $K$ dans lequel tout polynôme non constant $P \\in K[T]$ possède une racine.",
         "intuition": "Dans un corps algébriquement clos comme $\\mathbb{C}$, tout polynôme se décompose complètement en facteurs linéaires, de sorte qu'aucune matrice ne fait défaut par manque de racines de $P_A$."
+      },
+      "operational": {
+        "proofOpener": "Tout polynôme non constant de $K[T]$ a une racine dans $K$.",
+        "boundaryExample": "$\\mathbb{C}$ est algébriquement clos.",
+        "boundaryNonExample": "Aucun corps fini ni $\\mathbb{Q}, \\mathbb{R}$ n’est algébriquement clos !"
       }
     },
     "la_def_4_7": {
@@ -62,6 +92,11 @@
         "title": "Test des racines rationnelles, lemme de Gauss & interpolation de Lagrange",
         "shortDesc": "Outils de l'annexe A : racines rationnelles des polynômes à coefficients entiers, factorisation dans $\\mathbb{Z}[T]$ vs $\\mathbb{Q}[T]$ et interpolation polynomiale.",
         "intuition": "Le test des racines rationnelles restreint les fractions $p/q$ possibles à un ensemble fini, le lemme de Gauss transfère l'irréductibilité entre $\\mathbb{Z}[T]$ et $\\mathbb{Q}[T]$, et les polynômes de Lagrange reconstruisent $P$ à partir de $n+1$ points d'interpolation."
+      },
+      "operational": {
+        "proofOpener": "Testez les racines rationnelles $p/q$ avec $p \\mid a_0$ et $q \\mid a_n$ !",
+        "boundaryExample": "Pour un polynôme unitaire, toute racine rationnelle est un diviseur entier de $a_0$ !",
+        "boundaryNonExample": "Absence de racine $\\implies$ irréductible seulement jusqu’au degré $3$ !"
       }
     },
     "la_thm_diag_eig": {
@@ -112,6 +147,13 @@
         "title": "Critère de trigonalisabilité",
         "shortDesc": "$f$ est trigonalisable ssi $P_f$ est scindé en facteurs linéaires dans $K[T]$ (Prop. 4.4).",
         "intuition": "Par récurrence sur $n = \\dim(V)$ : on choisit un vecteur propre $v_1$ pour $\\lambda_1$, on le complète en une base pour isoler la première colonne, puis on applique l’hypothèse au bloc $(n-1)\\times(n-1)$."
+      },
+      "operational": {
+        "whenToApply": "Quand $A$ est-elle trigonalisable ?",
+        "hypothesisChecklist": [
+          "$P_A(T)$ est scindé sur $K$ !"
+        ],
+        "typicalTrap": "Plus faible que diagonalisable !"
       }
     },
     "la_thm_4_5": {
@@ -119,6 +161,13 @@
         "title": "Caractérisations de la nilpotence",
         "shortDesc": "Équivalence entre la similitude à une matrice triangulaire supérieure stricte, $P_A = T^n$, $A^m = 0$ et $A^n = 0$ (Prop. 4.5).",
         "intuition": "Si $A^m = 0$, le polynôme minimal $\\mu_A$ divise $T^m$, de sorte que tout facteur irréductible de $P_A$ vaut $T$ et $P_A(T) = T^n$ se scinde en facteurs linéaires ; la trigonalisation fournit une matrice triangulaire supérieure stricte dont la $n$-ième puissance est déjà nulle."
+      },
+      "operational": {
+        "whenToApply": "Tests de nilpotence : $A^m=0 \\iff A^n=0 \\iff P_A(T)=T^n$ !",
+        "hypothesisChecklist": [
+          "$A$ carrée."
+        ],
+        "typicalTrap": "$\\det(A)=0$ ne suffit pas !"
       }
     },
     "la_thm_cayley_ham": {
@@ -154,6 +203,14 @@
         "title": "Vecteur propre commun en dimension impaire",
         "shortDesc": "Deux endomorphismes qui commutent sur un $\\mathbb{R}$-espace vectoriel de dimension impaire $2k+1$ possèdent un vecteur propre commun (Lemme 4.8).",
         "intuition": "Un polynôme réel de degré impair possède une racine réelle $\\lambda$. Le théorème du rang décompose $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ en un sous-espace $g$-invariant de dimension paire et un autre de dimension impaire pour la récurrence."
+      },
+      "operational": {
+        "whenToApply": "Lemme clé de la preuve de Derksen du théorème de d’Alembert-Gauss !",
+        "hypothesisChecklist": [
+          "Dimension **impaire** !",
+          "Endomorphismes qui **commutent** !"
+        ],
+        "typicalTrap": "Degré impair $\\implies$ racine réelle !"
       }
     },
     "la_thm_fta_complex": {
@@ -161,6 +218,13 @@
         "title": "Théorème fondamental de l’algèbre (preuve de Derksen)",
         "shortDesc": "Toute matrice complexe carrée $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) possède une valeur propre dans $\\mathbb{C}$ (Prop. 4.9).",
         "intuition": "Par récurrence sur la puissance de $2$ dans $n = 2^m k$ à l’aide d’opérateurs commutant sur $\\operatorname{Herm}(n)$ et $\\operatorname{Sym}_n(\\mathbb{C})$, la preuve de Derksen établit l’existence d’une valeur propre complexe."
+      },
+      "operational": {
+        "whenToApply": "Tout polynôme non constant sur $\\mathbb{C}$ est scindé.",
+        "hypothesisChecklist": [
+          "Corps **$\\mathbb{C}$**."
+        ],
+        "typicalTrap": "Preuve purement d’algèbre linéaire !"
       }
     },
     "la_thm_4_10": {
@@ -168,12 +232,37 @@
         "title": "Trigonalisabilité sur $\\mathbb{C}$",
         "shortDesc": "Toutes les matrices carrées sur $\\mathbb{C}$ sont trigonalisables (Cor. 4.10).",
         "intuition": "Comme toute matrice complexe possède une valeur propre, tout polynôme caractéristique $P_A \\in \\mathbb{C}[T]$ se décompose complètement en facteurs linéaires, et le critère de trigonalisabilité s'applique sans hypothèse supplémentaire."
+      },
+      "operational": {
+        "whenToApply": "Toute matrice de $\\mathrm{M}_n(\\mathbb{C})$ est trigonalisable !",
+        "hypothesisChecklist": [
+          "Sur **$\\mathbb{C}$** (faux sur $\\mathbb{R}$ !)."
+        ],
+        "typicalTrap": "Rotation d’angle $\\pi/2$ non trigonalisable sur $\\mathbb{R}$ !"
       }
     }
   },
   "recipes": {
     "la_rec_diag_eig": {
-      "reactionExplanation": "De $\\sum v_i = 0$ on tire $\\sum \\lambda_i^j v_i = 0$ ; Vandermonde prouve l’indépendance des espaces propres distincts et caractérise la diagonalisabilité par $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$."
+      "reactionExplanation": "De $\\sum v_i = 0$ on tire $\\sum \\lambda_i^j v_i = 0$ ; Vandermonde prouve l’indépendance des espaces propres distincts et caractérise la diagonalisabilité par $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$.",
+      "socraticHint": "Appliquez $A^0,\\dots,A^{k-1}$ et reconnaissez Vandermonde !",
+      "justificationCheck": {
+        "prompt": "Pourquoi Vandermonde donne-t-il la liberté pour des valeurs propres *distinctes* ?",
+        "options": {
+          "o1": {
+            "text": "$\\det(V) \\ne 0$ ssi les $\\lambda_i$ sont distinctes !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car ils sont toujours orthogonaux.",
+            "feedback": "Seulement symétriques/normales !"
+          },
+          "o3": {
+            "text": "Même si égales.",
+            "feedback": "Faux !"
+          }
+        }
+      }
     },
     "la_rec_charpoly": {
       "reactionExplanation": "$\\lambda$ est valeur propre ssi $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, c’est-à-dire $\\lambda E_n - A$ non inversible, ce que le déterminant traduit exactement par $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$.",
@@ -197,16 +286,88 @@
       }
     },
     "la_rec_4_3": {
-      "reactionExplanation": "En complétant une base de taille $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ en une base de $V$, la matrice triangulaire par blocs obtenue montre que $(T-\\lambda)^k \\mid P_f(T)$, donc $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$."
+      "reactionExplanation": "En complétant une base de taille $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ en une base de $V$, la matrice triangulaire par blocs obtenue montre que $(T-\\lambda)^k \\mid P_f(T)$, donc $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$.",
+      "socraticHint": "Complétez une base de $E_\\lambda$ : matrice triangulaire par blocs !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\dim(E_\\lambda) \\le \\operatorname{alg.}(\\lambda)$ ?",
+        "options": {
+          "o1": {
+            "text": "La forme par blocs factorise $(T - \\lambda)^g$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Toujours égalité.",
+            "feedback": "Bloc de Jordan : $1 < 2$ !"
+          },
+          "o3": {
+            "text": "Seulement sur $\\mathbb{C}$.",
+            "feedback": "Sur tout corps $K$ !"
+          }
+        }
+      }
     },
     "la_rec_trigonal": {
-      "reactionExplanation": "Si $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$, un vecteur propre $v_1$ isole la première colonne et laisse un bloc $B$ de taille $n-1$ à polynôme scindé, trigonalisé par récurrence."
+      "reactionExplanation": "Si $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$, un vecteur propre $v_1$ isole la première colonne et laisse un bloc $B$ de taille $n-1$ à polynôme scindé, trigonalisé par récurrence.",
+      "socraticHint": "Récurrence sur $n$ via le quotient $V / \\operatorname{span}(v_1)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi exiger $P_A(T)$ *scindé* ?",
+        "options": {
+          "o1": {
+            "text": "Pour disposer d’une racine à chaque étape !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Pour qu’elles soient distinctes.",
+            "feedback": "Valeurs propres multiples permises !"
+          },
+          "o3": {
+            "text": "Pour diagonaliser.",
+            "feedback": "Triangulaire supérieure seulement !"
+          }
+        }
+      }
     },
     "la_rec_4_5": {
-      "reactionExplanation": "Si $A^m = 0$, alors le polynôme minimal $\\mu_A$ divise $T^m$ ; comme $\\mu_A$ et $P_A$ ont les mêmes facteurs irréductibles, $P_A(T) = T^n$ se scinde en facteurs linéaires, et d'après le critère de trigonalisabilité $A$ est semblable à une matrice strictement triangulaire supérieure, d'où $A^n = 0$."
+      "reactionExplanation": "Si $A^m = 0$, alors le polynôme minimal $\\mu_A$ divise $T^m$ ; comme $\\mu_A$ et $P_A$ ont les mêmes facteurs irréductibles, $P_A(T) = T^n$ se scinde en facteurs linéaires, et d'après le critère de trigonalisabilité $A$ est semblable à une matrice strictement triangulaire supérieure, d'où $A^n = 0$.",
+      "socraticHint": "$A^m=0 \\implies \\lambda^m=0$ ; réciproque par Cayley-Hamilton !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $A^n = 0$ pour toute matrice nilpotente $n\\times n$ ?",
+        "options": {
+          "o1": {
+            "text": "Par $P_A(T) = T^n$ et Cayley-Hamilton !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $A = 0$.",
+            "feedback": "$J^{n-1} \\ne 0$ !"
+          },
+          "o3": {
+            "text": "Seulement si $m \\le n$.",
+            "feedback": "Même $A^{1000}=0$ force $A^n=0$ !"
+          }
+        }
+      }
     },
     "la_rec_cayley_ham": {
-      "reactionExplanation": "Dans l’anneau commutatif $R[A]$, la matrice $\\widetilde{B}$ a pour déterminant $P_A(A)$ ; la multiplication par sa comatrice $\\widetilde{B}^\\#$ donne $P_A(A)e_j = 0$ pour tout $j$, d’où $P_A(A) = 0$."
+      "reactionExplanation": "Dans l’anneau commutatif $R[A]$, la matrice $\\widetilde{B}$ a pour déterminant $P_A(A)$ ; la multiplication par sa comatrice $\\widetilde{B}^\\#$ donne $P_A(A)e_j = 0$ pour tout $j$, d’où $P_A(A) = 0$.",
+      "socraticHint": "Appliquez $B^\\# B = \\det(B)E_n$ à $B = TE_n - A$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi « poser $T = A$ dans $\\det(TE_n - A)$ » est-il **faux** ?",
+        "options": {
+          "o1": {
+            "text": "Confusion entre scalaire et matrice — interdit dans $\\det$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $\\det(0) = 1$.",
+            "feedback": "$\\det(0) = 0$ !"
+          },
+          "o3": {
+            "text": "C’est correct.",
+            "feedback": "Cela mènerait à des absurdités !"
+          }
+        }
+      }
     },
     "la_rec_minpoly_diag": {
       "reactionExplanation": "Cayley-Hamilton assure l’existence de $\\mu_A \\mid P_A$. Si $\\mu_A$ est scindé à racines simples, le théorème du rang itéré impose $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, soit la diagonalisabilité.",
@@ -230,13 +391,67 @@
       }
     },
     "la_rec_4_8": {
-      "reactionExplanation": "Sur un $\\mathbb{R}$-espace vectoriel de dimension impaire $2k+1$, $P_f$ possède une racine réelle $\\lambda$. Si $f = \\lambda \\operatorname{id}_V$, tout vecteur propre de $g$ est déjà commun ; sinon le théorème du rang $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fournit un sous-espace propre $g$-invariant de dimension impaire, et une récurrence conclut."
+      "reactionExplanation": "Sur un $\\mathbb{R}$-espace vectoriel de dimension impaire $2k+1$, $P_f$ possède une racine réelle $\\lambda$. Si $f = \\lambda \\operatorname{id}_V$, tout vecteur propre de $g$ est déjà commun ; sinon le théorème du rang $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fournit un sous-espace propre $g$-invariant de dimension impaire, et une récurrence conclut.",
+      "socraticHint": "Restreignez aux espaces propres de dimension impaire !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $fg = gf$ préserve-t-il $E_\\lambda(f)$ ?",
+        "options": {
+          "o1": {
+            "text": "$f(g(v)) = \\lambda g(v)$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Mêmes valeurs propres.",
+            "feedback": "Elles peuvent différer !"
+          },
+          "o3": {
+            "text": "Seulement $\\lambda = 0$.",
+            "feedback": "Tout $\\lambda \\in K$ !"
+          }
+        }
+      }
     },
     "la_rec_fta_complex": {
-      "reactionExplanation": "Dans la preuve de Derksen, le lemme du vecteur propre commun en dimension impaire est appliqué par récurrence sur la puissance de $2$ à des opérateurs commutant sur $\\operatorname{Herm}(n)$ et $\\operatorname{Sym}_n(\\mathbb{C})$, donnant une valeur propre pour tout $A \\in \\mathrm{M}_n(\\mathbb{C})$."
+      "reactionExplanation": "Dans la preuve de Derksen, le lemme du vecteur propre commun en dimension impaire est appliqué par récurrence sur la puissance de $2$ à des opérateurs commutant sur $\\operatorname{Herm}(n)$ et $\\operatorname{Sym}_n(\\mathbb{C})$, donnant une valeur propre pour tout $A \\in \\mathrm{M}_n(\\mathbb{C})$.",
+      "socraticHint": "Derksen : récurrence sur $k$ dans $n = 2^k m$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi le degré *impair* sur $\\mathbb{R}$ est-il la base facile ?",
+        "options": {
+          "o1": {
+            "text": "Un polynôme réel de degré impair a toujours une racine réelle (TVI) !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Toujours linéaires.",
+            "feedback": "Degrés $3, 5, \\dots$ !"
+          },
+          "o3": {
+            "text": "Seuls les complexes.",
+            "feedback": "Tout impair réel en a une !"
+          }
+        }
+      }
     },
     "la_rec_4_10": {
-      "reactionExplanation": "Comme toute matrice $A \\in \\mathrm{M}_n(\\mathbb{C})$ possède une valeur propre, $P_A \\in \\mathbb{C}[T]$ se scinde complètement en facteurs linéaires, et le critère de trigonalisabilité montre que toute matrice carrée complexe est trigonalisable."
+      "reactionExplanation": "Comme toute matrice $A \\in \\mathrm{M}_n(\\mathbb{C})$ possède une valeur propre, $P_A \\in \\mathbb{C}[T]$ se scinde complètement en facteurs linéaires, et le critère de trigonalisabilité montre que toute matrice carrée complexe est trigonalisable.",
+      "socraticHint": "Combinez le théorème de d’Alembert-Gauss et la trigonalisation !",
+      "justificationCheck": {
+        "prompt": "Pourquoi la trigonalisation donne-t-elle aussitôt trace et déterminant ?",
+        "options": {
+          "o1": {
+            "text": "Trace et déterminant invariants par similitude ; valeurs propres sur la diagonale !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Toute matrice complexe est diagonalisable.",
+            "feedback": "Faux — bloc de Jordan !"
+          },
+          "o3": {
+            "text": "Seulement symétriques.",
+            "feedback": "Toute matrice complexe !"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

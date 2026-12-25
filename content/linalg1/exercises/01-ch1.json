@@ -18,7 +18,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Teste $n = 6$ und multipliziere $\\bar{2} \\cdot \\bar{3}$ in $\\mathbb{Z}/6\\mathbb{Z}$ (Prop. 1.14)."
+          "de": "Gilt das für zusammengesetzte Zahlen $n$?"
+        },
+        {
+          "de": "Teste $n = 6$ und multipliziere $\\bar{2} \\cdot \\bar{3}$ in $\\mathbb{Z}/6\\mathbb{Z}$."
+        },
+        {
+          "de": "$\\bar{2} \\ne \\bar{0}$ und $\\bar{3} \\ne \\bar{0}$, aber $\\bar{2}\\cdot\\bar{3} = \\bar{0}$ — Nullteiler! Nach Prop. 1.14 muss $n$ prim sein."
         }
       ],
       "solution": {
@@ -34,7 +40,8 @@
         ],
         "leanSource": "import Mathlib.Data.ZMod.Basic\n\n/-- Counterexample: `ℤ/6ℤ` is not an integral domain, since `2 ≠ 0`, `3 ≠ 0`, yet `2 * 3 = 0`. -/\ntheorem la_ex_1_1 : ¬ (∀ n : ℕ, 2 ≤ n → IsDomain (ZMod n)) := by\n  intro h\n  have hdom : IsDomain (ZMod 6) := h 6 (by decide)\n  have hmul : (2 : ZMod 6) * (3 : ZMod 6) = 0 := by decide\n  have h2 : (2 : ZMod 6) ≠ 0 := by decide\n  have h3 : (3 : ZMod 6) ≠ 0 := by decide\n  exact (mul_eq_zero.mp hmul).elim h2 h3",
         "verifiedAt": "2026-11-25T00:02:42Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_1_2",
@@ -79,7 +86,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Betrachte den Kern des eindeutigen Ringhomomorphismus $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17 und Prop. 1.18)."
+          "de": "Betrachte den Kern $\\ker(\\varphi)$ des eindeutigen Ringhomomorphismus $\\varphi : \\mathbb{Z} \\to K$ (Prop. 1.17)."
+        },
+        {
+          "de": "Da $K$ ein Körper ist, hat $\\mathbb{Z}/\\ker(\\varphi) \\hookrightarrow K$ keine Nullteiler."
+        },
+        {
+          "de": "Nach Prop. 1.18 ist $\\operatorname{char}(K)$ entweder $0$ oder eine Primzahl $p$."
         }
       ],
       "solution": {
@@ -95,7 +108,8 @@
         ],
         "leanSource": "import Mathlib.Algebra.Field.Defs\nimport Mathlib.Algebra.CharP.Basic\n\n/-- The characteristic of any field `K` is either `0` or a prime number. -/\ntheorem la_ex_1_2 (K : Type*) [Field K] :\n    ringChar K = 0 ∨ Nat.Prime (ringChar K) := by\n  exact (CharP.char_is_prime_or_zero K (ringChar K)).symm",
         "verifiedAt": "2026-11-25T00:06:52Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_1_3",
@@ -114,7 +128,13 @@
       },
       "hints": [
         {
-          "de": "Führe eine Polynomdivision durch: $T^3 - 1 = T(T^2 - 1) + (T - 1)$."
+          "de": "Starte den euklidischen Algorithmus mit Division von $T^3 - 1$ durch $T^2 - 1$ in $\\mathbb{Q}[T]$."
+        },
+        {
+          "de": "Berechne $T^3 - 1 = T(T^2 - 1) + (T - 1)$ und prüfe den nächsten Rest."
+        },
+        {
+          "de": "Da $T^2 - 1 = (T+1)(T-1) + 0$, ist $\\operatorname{ggT} = T - 1$, und $1\\cdot(T^3-1) + (-T)(T^2-1) = T - 1$."
         }
       ],
       "solution": {
@@ -130,6 +150,28 @@
         ],
         "leanSource": "import Mathlib.Algebra.Polynomial.Basic\nimport Mathlib.Algebra.Polynomial.Monic\nimport Mathlib.Data.Rat.Defs\n\nopen Polynomial\n\n/-- In `ℚ[T]`, `T - 1` is the monic gcd of `T^3 - 1` and `T^2 - 1`,\n    with Bézout identity `1 * (T^3 - 1) + (-T) * (T^2 - 1) = T - 1`. -/\ntheorem la_ex_1_3 :\n    let a : ℚ[X] := X ^ 3 - 1\n    let b : ℚ[X] := X ^ 2 - 1\n    let d : ℚ[X] := X - 1\n    let s : ℚ[X] := 1\n    let t : ℚ[X] := -X\n    d.Monic ∧ d ∣ a ∧ d ∣ b ∧ (∀ c : ℚ[X], c ∣ a → c ∣ b → c ∣ d) ∧ s * a + t * b = d := by\n  intro a b d s t\n  have hbez : s * a + t * b = d := by\n    dsimp [a, b, d, s, t]\n    ring\n  refine ⟨?_, ?_, ?_, ?_, hbez⟩\n  · exact monic_X_sub_C 1\n  · refine ⟨X ^ 2 + X + 1, ?_⟩\n    dsimp [a, d]\n    ring\n  · refine ⟨X + 1, ?_⟩\n    dsimp [b, d]\n    ring\n  · intro c hca hcb\n    rw [← hbez]\n    exact dvd_add (dvd_mul_of_dvd_right hca s) (dvd_mul_of_dvd_right hcb t)",
         "verifiedAt": "2026-11-25T00:03:05Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Polynomdivisionen korrekt ausgeführt und normierten $\\operatorname{ggT} = T - 1$ bestimmt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Bézout-Koeffizienten $s(T) = 1, t(T) = -T$ bestimmt und rückgeprüft."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -149,7 +191,13 @@
       },
       "hints": [
         {
-          "de": "Ein Polynom vom Grad $2$ über $\\mathbb{F}_2$ ist genau dann irreduzibel, wenn es weder $0$ noch $1$ als Nullstelle hat."
+          "de": "Ein Grad-$2$-Polynom über einem Körper ist genau dann irreduzibel, wenn es keine Nullstelle im Körper besitzt."
+        },
+        {
+          "de": "Prüfe $p(0)$ und $p(1)$ in $\\mathbb{F}_2$ (denke daran: $1 + 1 = 0$!)."
+        },
+        {
+          "de": "Beide sind $1 \\ne 0$, also Körper mit Restklassen $\\{0, 1, \\bar{T}, \\bar{T}+1\\}$. Aus $\\bar{T}(\\bar{T}+1) = \\bar{T}^2+\\bar{T} = \\bar{1}$ folgt $\\bar{T}^{-1} = \\bar{T}+\\bar{1}$."
         }
       ],
       "solution": {
@@ -165,6 +213,28 @@
         ],
         "leanSource": "import Mathlib.Data.ZMod.Basic\nimport Mathlib.Algebra.Polynomial.Degree.Definitions\nimport Mathlib.RingTheory.AdjoinRoot\nimport Mathlib.RingTheory.Polynomial.Quotient\nimport Mathlib.SetTheory.Cardinal.Finite\n\nopen Polynomial\n\n/-- `K = 𝔽₂[T] / (T^2 + T + 1)` is a field with 4 elements, and `T̄ * (T̄ + 1) = 1` in `K`. -/\ntheorem la_ex_1_4 :\n    let p : (ZMod 2)[X] := X ^ 2 + X + 1\n    let I : Ideal (ZMod 2)[X] := Ideal.span {p}\n    let K := (ZMod 2)[X] ⧸ I\n    Irreducible p ∧\n    IsField K ∧\n    Nat.card K = 4 ∧\n    (Ideal.Quotient.mk I X) * (Ideal.Quotient.mk I (X + 1)) = 1 := by\n  intro p I K\n  have hdeg : p.natDegree = 2 := by\n    dsimp [p]\n    compute_degree!\n  have hmonic : p.Monic := by\n    dsimp [p]\n    monicity!\n  have hne : p ≠ 0 := hmonic.ne_zero\n  have hz2 : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide\n  have hirr : Irreducible p := by\n    refine ⟨?_, ?_⟩\n    · intro hu\n      have h0 : p.natDegree = 0 := Polynomial.natDegree_eq_zero_of_isUnit hu\n      omega\n    · intro a b hab\n      have ha0 : a ≠ 0 := by\n        intro h; rw [h, zero_mul] at hab; exact hne hab\n      have hb0 : b ≠ 0 := by\n        intro h; rw [h, mul_zero] at hab; exact hne hab\n      have hsum : a.natDegree + b.natDegree = 2 := by\n        rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, hdeg]\n      by_cases ha : a.natDegree = 0\n      · left\n        rw [Polynomial.eq_C_of_natDegree_eq_zero ha]\n        have hc : a.coeff 0 ≠ 0 := by\n          intro h\n          apply ha0\n          rw [Polynomial.eq_C_of_natDegree_eq_zero ha, h, map_zero]\n        exact (IsUnit.mk0 (a.coeff 0) hc).map C\n      · by_cases hb : b.natDegree = 0\n        · right\n          rw [Polynomial.eq_C_of_natDegree_eq_zero hb]\n          have hc : b.coeff 0 ≠ 0 := by\n            intro h\n            apply hb0\n            rw [Polynomial.eq_C_of_natDegree_eq_zero hb, h, map_zero]\n          exact (IsUnit.mk0 (b.coeff 0) hc).map C\n        · exfalso\n          have ha1 : a.natDegree = 1 := by omega\n          have hlc : a.leadingCoeff = 1 := by\n            have hne' : a.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr ha0\n            rcases hz2 a.leadingCoeff with h0 | h1\n            · exact (hne' h0).elim\n            · exact h1\n          have ha_eq : a = X + C (a.coeff 0) := by\n            ext n\n            match n with\n            | 0 => simp\n            | 1 =>\n              have h1 : a.coeff 1 = a.leadingCoeff := by\n                rw [← ha1]; rfl\n              simp [h1, hlc]\n            | n + 2 =>\n              have hgt : a.natDegree < n + 2 := by omega\n              simp [Polynomial.coeff_eq_zero_of_natDegree_lt hgt, Polynomial.coeff_X]\n          have hroot : p.eval (a.coeff 0) = 0 := by\n            rw [hab, Polynomial.eval_mul, ha_eq]\n            have hchar : a.coeff 0 + a.coeff 0 = 0 :=\n              (by decide : ∀ x : ZMod 2, x + x = 0) (a.coeff 0)\n            simp [hchar]\n          rcases hz2 (a.coeff 0) with hc | hc\n          · rw [hc] at hroot\n            have h0 : p.eval 0 = 1 := by dsimp [p]; simp\n            rw [hroot] at h0\n            exact zero_ne_one h0\n          · rw [hc] at hroot\n            have h1 : p.eval 1 = 1 := by dsimp [p]; simp; decide\n            rw [hroot] at h1\n            exact zero_ne_one h1\n  have hmax : I.IsMaximal := PrincipalIdealRing.isMaximal_of_irreducible hirr\n  have hfield : IsField K := (Ideal.Quotient.maximal_ideal_iff_isField_quotient I).mp hmax\n  have hinv : (Ideal.Quotient.mk I X) * (Ideal.Quotient.mk I (X + 1)) = 1 := by\n    rw [← map_mul, ← map_one (Ideal.Quotient.mk I), Ideal.Quotient.eq]\n    rw [Ideal.mem_span_singleton]\n    refine ⟨1, ?_⟩\n    dsimp [p]\n    have h2 : (2 : (ZMod 2)[X]) = 0 := by\n      have : (2 : ZMod 2) = 0 := by decide\n      rw [← map_ofNat C 2, this, map_zero]\n    calc\n      (X * (X + 1) - 1 : (ZMod 2)[X]) = (X ^ 2 + X + 1) - (2 : (ZMod 2)[X]) := by ring\n      _ = (X ^ 2 + X + 1) - 0 := by rw [h2]\n      _ = (X ^ 2 + X + 1) * 1 := by ring\n  have hcard : Nat.card K = 4 := by\n    let pb := AdjoinRoot.powerBasis hne\n    change Nat.card (AdjoinRoot p) = 4\n    rw [Nat.card_congr pb.basis.equivFun.toEquiv]\n    simp [pb, hdeg, Nat.card_eq_fintype_card]\n  exact ⟨hirr, hfield, hcard, hinv⟩",
         "verifiedAt": "2026-11-25T00:08:00Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Irreduzibilität von $T^2+T+1$ in $\\mathbb{F}_2[T]$ via Nullstellentest ($p(0)=p(1)=1$) und Prop. 1.14 gezeigt."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Kardinalität $|K| = 4$ begründet und Inverses $\\bar{T}^{-1} = \\bar{T} + \\bar{1}$ verifiziert."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -185,7 +255,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Prüfe die drei Untergruppen-Kriterien: $e_G \\in \\ker(f)$, Abgeschlossenheit unter der Verknüpfung $a, b \\in \\ker(f) \\implies ab \\in \\ker(f)$ und unter Inversen $a \\in \\ker(f) \\implies a^{-1} \\in \\ker(f)$."
+          "de": "Welche drei Axiome musst du für eine Untergruppe prüfen?"
+        },
+        {
+          "de": "Prüfe $e_G \\in \\ker(f)$, $a, b \\in \\ker(f) \\implies ab \\in \\ker(f)$ und $a \\in \\ker(f) \\implies a^{-1} \\in \\ker(f)$."
+        },
+        {
+          "de": "Alle drei folgen direkt aus $f(e_G)=e_H$, $f(ab)=f(a)f(b)$ und $f(a^{-1})=f(a)^{-1}$."
         }
       ],
       "solution": {
@@ -199,7 +275,8 @@
         ],
         "leanSource": "import Mathlib.Algebra.Group.Subgroup.Ker\n\n/-- The kernel of any group homomorphism `f : G →* H` is a subgroup of `G`:\n    it contains `1`, is closed under multiplication and inverses, and characterizes `f g = 1`. -/\ntheorem la_ex_1_5 {G H : Type*} [Group G] [Group H] (f : G →* H) :\n    (1 : G) ∈ f.ker ∧\n    (∀ a b : G, a ∈ f.ker → b ∈ f.ker → a * b ∈ f.ker) ∧\n    (∀ a : G, a ∈ f.ker → a⁻¹ ∈ f.ker) ∧\n    (∀ g : G, g ∈ f.ker ↔ f g = 1) := by\n  refine ⟨f.ker.one_mem, fun _ _ ha hb => f.ker.mul_mem ha hb,\n    fun _ ha => f.ker.inv_mem ha, fun _ => MonoidHom.mem_ker⟩",
         "verifiedAt": "2026-11-25T00:35:45Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_ex_1_6",
@@ -245,7 +322,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Betrachte den Leitkoeffizienten von $p \\cdot q$: Ist $a_m \\ne 0$ der Leitkoeffizient von $p$ und $b_n \\ne 0$ jener von $q$, warum ist $a_m b_n \\ne 0$?"
+          "de": "Betrachte den höchsten möglichen Term von $p \\cdot q$."
+        },
+        {
+          "de": "Ist $a_m \\ne 0$ Leitkoeffizient von $p$ und $b_n \\ne 0$ von $q$, so ist der Koeffizient von $T^{m+n}$ gleich $a_m b_n$."
+        },
+        {
+          "de": "Da $R$ ein Integritätsbereich ist (keine Nullteiler!), gilt $a_m b_n \\ne 0$, also $\\deg(pq) = \\deg(p) + \\deg(q)$."
         }
       ],
       "solution": {
@@ -261,7 +344,8 @@
         ],
         "leanSource": "import Mathlib.Algebra.Polynomial.Degree.Lemmas\n\nopen Polynomial\n\n/-- Over an integral domain `R`, for nonzero polynomials `p, q ∈ R[T]`,\n    `deg(p * q) = deg(p) + deg(q)`. -/\ntheorem la_ex_1_6 {R : Type*} [CommRing R] [IsDomain R]\n    (p q : R[X]) (hp : p ≠ 0) (hq : q ≠ 0) :\n    (p * q).natDegree = p.natDegree + q.natDegree ∧\n    (p * q).degree = p.degree + q.degree := by\n  exact ⟨Polynomial.natDegree_mul hp hq, Polynomial.degree_mul⟩",
         "verifiedAt": "2026-11-25T00:36:01Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_1_7",
@@ -281,7 +365,13 @@
       },
       "hints": [
         {
-          "de": "Wenn $p$ prim ist und $p \\nmid a$, was ist $\\operatorname{ggT}(a, p)$? Verwende die Bézout-Darstellung aus Prop. 1.13."
+          "de": "Übersetze $\\bar{a} \\ne \\bar{0}$ in eine Teilbarkeitsaussage in $\\mathbb{Z}$."
+        },
+        {
+          "de": "Da $p$ prim ist und $p \\nmid a$, gilt $\\operatorname{ggT}(a, p) = 1$."
+        },
+        {
+          "de": "Nach Bézout gibt es $s, t \\in \\mathbb{Z}$ mit $sa + tp = 1$; nimm beide Seiten modulo $p$."
         }
       ],
       "solution": {
@@ -297,6 +387,28 @@
         ],
         "leanSource": "import Mathlib.Data.ZMod.Basic\n\n/-- For every prime `p`, every nonzero element `a ∈ ℤ/pℤ` has a multiplicative inverse `b`\n    satisfying `a * b = 1` and `b * a = 1`. -/\ntheorem la_ex_1_7 (p : ℕ) (hp : Nat.Prime p) (a : ZMod p) (ha : a ≠ 0) :\n    ∃ b : ZMod p, a * b = 1 ∧ b * a = 1 := by\n  haveI : Fact p.Prime := ⟨hp⟩\n  exact ⟨a⁻¹, mul_inv_cancel₀ ha, inv_mul_cancel₀ ha⟩",
         "verifiedAt": "2026-11-25T00:36:18Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Aus $\\bar{a} \\ne \\bar{0}$ und $p$ prim sauber $\\operatorname{ggT}(a, p) = 1$ gefolgert."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Bézout-Identität $sa + tp = 1$ modulo $p$ reduziert zu $\\bar{s}\\bar{a} = \\bar{a}\\bar{s} = \\bar{1}$."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -316,10 +428,13 @@
       },
       "hints": [
         {
-          "de": "Für (1) nutze $e_G = e_G \\cdot e_G$ und kürze $f(e_G)$ in $H$. Für (2) berechne $f(g) \\cdot f(g^{-1})$ und verwende (1) sowie die Eindeutigkeit des Inversen."
+          "de": "Für (1) setze $e_G = e_G \\cdot e_G$ in $f$ ein; für (2) berechne $f(g)f(g^{-1})$."
         },
         {
-          "de": "Für (3) schreibe die Gleichung $f(a) = f(b)$ mithilfe von (2) um zu $f(a b^{-1}) = e_H$, also $a b^{-1} \\in \\ker(f)$."
+          "de": "Für (3) «$\\Rightarrow$» nutze (1): $f(g) = e_H = f(e_G)$."
+        },
+        {
+          "de": "Für (3) «$\\Leftarrow$»: forme $f(a) = f(b)$ mit (2) um zu $f(ab^{-1}) = e_H$, also $ab^{-1} \\in \\ker(f) = \\{e_G\\}$, d.h. $a = b$."
         }
       ],
       "solution": {
@@ -334,6 +449,28 @@
         ],
         "leanSource": "import Mathlib.Algebra.Group.Subgroup.Ker\n\n/-- For any group homomorphism `f : G →* H`, `f 1 = 1`, `f (g⁻¹) = (f g)⁻¹` for all `g`,\n    and `f` is injective if and only if `ker(f) = ⊥`. -/\ntheorem la_ex_1_8 {G H : Type*} [Group G] [Group H] (f : G →* H) :\n    f 1 = 1 ∧\n    (∀ g : G, f g⁻¹ = (f g)⁻¹) ∧\n    (Function.Injective f ↔ f.ker = ⊥) := by\n  refine ⟨map_one f, fun g => map_inv f g, ?_⟩\n  constructor\n  · intro hinj\n    rw [Subgroup.eq_bot_iff_forall]\n    intro g hg\n    apply hinj\n    rw [MonoidHom.mem_ker.mp hg, map_one]\n  · intro hker a b hab\n    have hmem : a * b⁻¹ ∈ f.ker := by\n      rw [MonoidHom.mem_ker, map_mul, map_inv, hab, mul_inv_cancel]\n    rw [hker, Subgroup.mem_bot] at hmem\n    exact mul_inv_eq_one.mp hmem",
         "verifiedAt": "2026-11-25T00:53:11Z"
+      },
+      "misconceptionTag": "converse_confusion",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Teile (1) und (2) sauber via Gruppenkürzung bewiesen ($f(e_G)=e_H$, $f(g^{-1})=f(g)^{-1}$)."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Teil (3): beide Richtungen von «$f$ injektiv $\\iff \\ker(f) = \\{e_G\\}$» gezeigt."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -353,10 +490,13 @@
       },
       "hints": [
         {
-          "de": "Wende Prop. 1.13 auf $\\operatorname{ggT}(a, b) = 1$ an: Es existieren ganze Zahlen $s, t \\in \\mathbb{Z}$ mit $sa + tb = 1$."
+          "de": "Übersetze $\\operatorname{ggT}(a, b) = 1$ mithilfe von Prop. 1.13 in eine Gleichung."
         },
         {
-          "de": "Multipliziere die Gleichung $sa + tb = 1$ mit $c$ und prüfe, dass jeder Summand der rechten Seite durch $a$ teilbar ist."
+          "de": "Multipliziere $sa + tb = 1$ mit $c$, um $c$ allein auf einer Seite zu erhalten."
+        },
+        {
+          "de": "Ersetze $bc$ durch $ak$ (da $a \\mid bc$) und klammere $a$ aus: $c = a(sc + tk)$."
         }
       ],
       "solution": {
@@ -371,6 +511,28 @@
         ],
         "leanSource": "import Mathlib.Data.Int.GCD\nimport Mathlib.Tactic.Ring\n\n/-- Euclid's lemma via Bézout's identity in `ℤ`:\n    if `gcd(a, b) = 1` and `a ∣ b * c`, then `a ∣ c`. -/\ntheorem la_ex_1_9 (a b c : ℤ) (hcop : Int.gcd a b = 1) (hdvd : a ∣ b * c) :\n    a ∣ c := by\n  have hbez : (1 : ℤ) = a * Int.gcdA a b + b * Int.gcdB a b := by\n    have h := Int.gcd_eq_gcd_ab a b\n    rw [hcop] at h\n    exact_mod_cast h\n  rcases hdvd with ⟨k, hk⟩\n  refine ⟨Int.gcdA a b * c + k * Int.gcdB a b, ?_⟩\n  calc\n    c = 1 * c := (one_mul c).symm\n    _ = (a * Int.gcdA a b + b * Int.gcdB a b) * c := by rw [← hbez]\n    _ = a * (Int.gcdA a b * c) + (b * c) * Int.gcdB a b := by ring\n    _ = a * (Int.gcdA a b * c) + (a * k) * Int.gcdB a b := by rw [hk]\n    _ = a * (Int.gcdA a b * c + k * Int.gcdB a b) := by ring",
         "verifiedAt": "2026-11-25T00:54:24Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Bézout-Gleichung $sa + tb = 1$ aus $\\operatorname{ggT}(a, b) = 1$ korrekt angesetzt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Mit $c$ multipliziert, $bc = ak$ eingesetzt und $c = a(sc + tk)$ ausgeklammert."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -408,6 +570,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze die Gruppenaxiome und die Homomorphieeigenschaft $f(xy) = f(x)f(y)$."
+          },
+          "given": [
+            {
+              "de": "$f : (G, \\cdot) \\to (H, \\cdot)$ Gruppenhomomorphismus."
+            }
+          ],
+          "goal": {
+            "de": "Definitionen von Gruppe und Gruppenhomomorphismus wählen."
           }
         },
         {
@@ -459,6 +629,14 @@
           ],
           "canonicalProofLine": {
             "de": "Aus $f(1_G) \\cdot 1_H = f(1_G) = f(1_G \\cdot 1_G) = f(1_G)f(1_G)$ folgt durch Kürzen $f(1_G) = 1_H$."
+          },
+          "given": [
+            {
+              "de": "$1_G = 1_G \\cdot 1_G$ und $f(ab) = f(a)f(b)$."
+            }
+          ],
+          "goal": {
+            "de": "$f(1_G) = 1_H$ durch Kürzen in $H$ zeigen."
           }
         },
         {
@@ -488,17 +666,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Wegen $f(g)f(g^{-1}) = f(1_G) = 1_H = f(g^{-1})f(g)$ folgt nach Eindeutigkeit des Inversen $f(g^{-1}) = f(g)^{-1}$."
+          },
+          "given": [
+            {
+              "de": "$f(1_G) = 1_H$ und $g \\cdot g^{-1} = 1_G$."
+            }
+          ],
+          "goal": {
+            "de": "Daraus $f(g^{-1}) = f(g)^{-1}$ ableiten."
           }
         }
       ],
       "hints": [
         {
-          "de": "Starte mit $f(1_G) = f(1_G \\cdot 1_G)$ und nutze Kürzbarkeit in der Gruppe $H$."
+          "de": "Starte mit der Identität $1_G = 1_G \\cdot 1_G$ in der Gruppe $G$."
+        },
+        {
+          "de": "Wende $f$ an: $f(1_G) = f(1_G) \\cdot f(1_G)$, und kürze $f(1_G)$ in $H$."
+        },
+        {
+          "de": "Für das Inverse betrachte $f(g) \\cdot f(g^{-1}) = f(g \\cdot g^{-1}) = f(1_G) = 1_H$."
         }
       ],
       "solution": {
         "de": "$f(1_G) = f(1_G)f(1_G) \\implies f(1_G) = 1_H$, und $f(g)f(g^{-1}) = f(1_G) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_gp_1_2",
@@ -534,6 +727,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze den Euklidischen Algorithmus / das Lemma von Bézout."
+          },
+          "given": [
+            {
+              "de": "$a, b, c \\in \\mathbb{Z}$ mit $\\operatorname{ggT}(a, b) = 1$ und $a \\mid bc$."
+            }
+          ],
+          "goal": {
+            "de": "Bézout-Satz (Prop. 1.13) auswählen."
           }
         },
         {
@@ -558,6 +759,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nach Bézout existieren $u, v \\in \\mathbb{Z}$ mit $ua + vb = 1$; Multiplikation mit $c$ ergibt $c = uac + v(bc)$."
+          },
+          "given": [
+            {
+              "de": "$ua + vb = 1$ für $u, v \\in \\mathbb{Z}$."
+            }
+          ],
+          "goal": {
+            "de": "Gleichung mit $c$ multiplizieren, um $c$ zu isolieren."
           }
         },
         {
@@ -577,17 +786,32 @@
           ],
           "canonicalProofLine": {
             "de": "Wegen $a \\mid bc$ gilt $bc = ak$ ($k \\in \\mathbb{Z}$), also $c = uac + vak = a(uc + vk)$, d.h. $a \\mid c$."
+          },
+          "given": [
+            {
+              "de": "$c = uac + vbc$ und $bc = ak$."
+            }
+          ],
+          "goal": {
+            "de": "$a$ ausklammern und $a \\mid c$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Multipliziere $ua + vb = 1$ mit $c$."
+          "de": "Welcher Satz liefert $ua + vb = 1$ aus $\\operatorname{ggT}(a, b) = 1$?"
+        },
+        {
+          "de": "Multipliziere $ua + vb = 1$ auf beiden Seiten mit $c$."
+        },
+        {
+          "de": "Ersetze $bc = ak$ und klammere $a$ aus: $c = a(uc + vk)$."
         }
       ],
       "solution": {
         "de": "Mit $ua + vb = 1$ und $bc = ak$ folgt $c = uac + vbc = a(uc + vk)$, also $a \\mid c$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_gp_1_3",
@@ -622,6 +846,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir verwenden die Gruppenaxiome (neutrales Element, Inverses und Assoziativität)."
+          },
+          "given": [
+            {
+              "de": "$(G, \\cdot)$ Gruppe mit neutralem Element $e$, $g \\in G$."
+            }
+          ],
+          "goal": {
+            "de": "Gruppenaxiome als Baustein wählen."
           }
         },
         {
@@ -677,6 +909,14 @@
           ],
           "canonicalProofLine": {
             "de": "$h_1 = h_1 \\cdot e = h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$."
+          },
+          "given": [
+            {
+              "de": "$h_1 g = e$ und $g h_2 = e$."
+            }
+          ],
+          "goal": {
+            "de": "Gleichungskette $h_1 = h_1(gh_2) = (h_1 g)h_2 = h_2$ schliessen."
           }
         },
         {
@@ -709,17 +949,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Dank der Assoziativität folgt $h_1 = h_2$ in jeder (auch nicht-abelschen) Gruppe."
+          },
+          "given": [
+            {
+              "de": "Schritt $h_1 (g h_2) = (h_1 g) h_2$."
+            }
+          ],
+          "goal": {
+            "de": "Assoziativität als Rechtfertigung identifizieren."
           }
         }
       ],
       "hints": [
         {
-          "de": "Starte mit $h_1 = h_1 \\cdot e$ und ersetze $e$ durch $g \\cdot h_2$."
+          "de": "Nimm zwei Inverse $h_1, h_2$ zu $g$ an: $h_1 g = e$ und $g h_2 = e$."
+        },
+        {
+          "de": "Schreibe $h_1 = h_1 e = h_1 (g h_2)$."
+        },
+        {
+          "de": "Nutze die Assoziativität der Gruppenverknüpfung: $(h_1 g) h_2 = e h_2 = h_2$."
         }
       ],
       "solution": {
         "de": "Sind $h_1, h_2$ Inverse zu $g$, so gilt $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. Das Inverse ist also eindeutig."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     }
   ]
 }

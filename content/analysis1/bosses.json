@@ -443,7 +443,111 @@
         ],
         "leanSource": "import Mathlib.Analysis.Calculus.MeanValue\nimport Mathlib.Analysis.SpecialFunctions.Log.Deriv\n\n/-- Proof Boss `ana_boss_3` (Logarithmische Tangenten-Schranke):\n    For every `x > 0`, `x / (1 + x) < log (1 + x)`.\n    Follows from the Mean Value Theorem applied to `g(t) = log (1 + t) - t / (1 + t)`. -/\ntheorem ana_boss_3\n    (x : ℝ)\n    (hx : 0 < x) :\n    x / (1 + x) < Real.log (1 + x) := by\n  let g : ℝ → ℝ := fun t => Real.log (1 + t) - t / (1 + t)\n  have hderiv : ∀ t ∈ Set.Icc (0 : ℝ) x, HasDerivAt g (t / (1 + t) ^ 2) t := by\n    intro t ht\n    have hpos : (0 : ℝ) < 1 + t := by linarith [ht.1]\n    have hne : (1 + t : ℝ) ≠ 0 := ne_of_gt hpos\n    have hlin : HasDerivAt (fun s : ℝ => 1 + s) 1 t := (hasDerivAt_id t).const_add 1\n    have hlog : HasDerivAt (fun s : ℝ => Real.log (1 + s)) (1 / (1 + t)) t := by\n      simpa [one_div] using hlin.log hne\n    have hfrac : HasDerivAt (fun s : ℝ => s / (1 + s)) (1 / (1 + t) ^ 2) t := by\n      have hq := (hasDerivAt_id t).div hlin hne\n      convert hq using 1\n      field_simp [hne]\n    have hsub := hlog.sub hfrac\n    convert hsub using 1\n    field_simp [hne]\n    ring\n  have hcont : ContinuousOn g (Set.Icc (0 : ℝ) x) :=\n    fun t ht => (hderiv t ht).continuousAt.continuousWithinAt\n  have hdiff : DifferentiableOn ℝ g (Set.Ioo (0 : ℝ) x) :=\n    fun t ht => (hderiv t ⟨le_of_lt ht.1, le_of_lt ht.2⟩).differentiableAt.differentiableWithinAt\n  obtain ⟨ξ, hξ, hmvt⟩ := exists_deriv_eq_slope g hx hcont hdiff\n  have hdξ : deriv g ξ = ξ / (1 + ξ) ^ 2 :=\n    (hderiv ξ ⟨le_of_lt hξ.1, le_of_lt hξ.2⟩).deriv\n  have hg0 : g 0 = 0 := by simp [g]\n  rw [hdξ, hg0, sub_zero, sub_zero] at hmvt\n  have hpos_slope : 0 < ξ / (1 + ξ) ^ 2 := by\n    apply div_pos hξ.1\n    exact sq_pos_of_pos (by linarith [hξ.1])\n  have hgx_pos : 0 < g x := by\n    have h1 : 0 < g x / x := by linarith\n    exact (div_pos_iff_of_pos_right hx).mp h1\n  simp only [g, sub_pos] at hgx_pos\n  exact hgx_pos",
         "verifiedAt": "2026-12-25T10:55:15Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "$x \\in \\mathbb{R}$ ist beliebig (auch negativ)."
+          },
+          "rejectReason": {
+            "de": "Für $x \\le -1$ ist $\\log(1+x)$ nicht definiert, und für $x = 0$ gilt Gleichheit statt strikter Ungleichung."
+          },
+          "misconceptionTag": "domain_or_char_edge_case"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "$\\log(1+t)$ ist auf $[0; x]$ zweimal differenzierbar."
+          },
+          "rejectReason": {
+            "de": "Die erste Ableitung genügt völlig — der Mittelwertsatz benötigt keine zweite Ableitung."
+          },
+          "misconceptionTag": "missing_hypothesis"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Bringe beide Seiten auf eine Seite, um eine Hilfsfunktion $g(t)$ mit $g(0) = 0$ zu definieren."
+        },
+        {
+          "de": "Wähle $g(t) = \\log(1+t) - \\frac{t}{1+t}$ und prüfe $g'(t) = \\frac{t}{(1+t)^2} > 0$ auf $(0; x)$."
+        },
+        {
+          "de": "Kombiniere `ana_b3_h2_card` mit dem Katalysator Hilfsfunktion-Konstruktion."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "Du kennst $g(0) = 0$ und $g'(t) > 0$ für alle $t \\in (0; x)$. Welcher Satz liefert $g(x) > g(0)$?"
+        },
+        {
+          "de": "Der Mittelwertsatz garantiert ein $\\xi \\in (0; x)$ mit $g(x) - g(0) = g'(\\xi) \\cdot x > 0$."
+        },
+        {
+          "de": "Kombiniere `ana_b3_aux` mit dem Mittelwertsatz `ana_thm_mvt`."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Was ist die korrekte Ableitung von $g(t) = \\log(1+t) - \\frac{t}{1+t}$ für $t > 0$?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "$\\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0$"
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Exakt! Wegen $t > 0$ ist $g'(t)$ strikt positiv."
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "$\\frac{1}{1+t} - \\frac{1}{1+t} = 0$"
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Die Quotientenregel auf $\\frac{t}{1+t}$ liefert $\\frac{1}{(1+t)^2}$, nicht $\\frac{1}{1+t}$!"
+              },
+              "misconceptionTag": "algebraic_bound"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Warum garantiert der MWS sogar die strikte Ungleichung $g(x) > 0$?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "Weil $\\xi \\in (0; x)$ strikt positiv ist und somit $g'(\\xi) = \\frac{\\xi}{(1+\\xi)^2} > 0$ sowie $x > 0$ gelten."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Sauber abgeschlossen: $g(x) = x \\cdot g'(\\xi) > 0$."
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "Weil $g'(0) > 0$ ist."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "$g'(0) = 0$! Entscheidend ist, dass der MWS ein $\\xi$ im offenen Intervall $(0; x)$ liefert."
+              },
+              "misconceptionTag": "missing_hypothesis"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "ana_boss_4",
@@ -504,7 +608,111 @@
         ],
         "leanSource": "import Mathlib.Analysis.NormedSpace.FunctionSeries\nimport Mathlib.Analysis.SpecificLimits.Basic\nimport Mathlib.MeasureTheory.Integral.IntervalIntegral\nimport Mathlib.MeasureTheory.Integral.DominatedConvergence\n\n/-- Proof Boss `ana_boss_4` (Gliedweise Integration einer Funktionenreihe):\n    If `f_n : [0; 1] → ℝ` are continuous with `|f_n(x)| ≤ (1/2)^n` on `[0; 1]`,\n    then `S(x) = ∑' n, f_n(x)` is continuous on `[0; 1]` and\n    `∫ x in 0..1, ∑' n, f_n(x) = ∑' n, ∫ x in 0..1, f_n(x)`. -/\ntheorem ana_boss_4\n    (f : ℕ → ℝ → ℝ)\n    (hcont : ∀ n : ℕ, ContinuousOn (f n) (Set.Icc (0 : ℝ) 1))\n    (hbound : ∀ n : ℕ, ∀ x ∈ Set.Icc (0 : ℝ) 1, |f n x| ≤ (1 / 2 : ℝ) ^ n) :\n    ContinuousOn (fun x => ∑' n, f n x) (Set.Icc (0 : ℝ) 1) ∧\n    (∫ x in (0 : ℝ)..1, ∑' n, f n x) = ∑' n, ∫ x in (0 : ℝ)..1, f n x := by\n  have hsum_geom : Summable (fun n : ℕ => (1 / 2 : ℝ) ^ n) :=\n    summable_geometric_of_lt_one (by norm_num) (by norm_num)\n  have hunif :\n      TendstoUniformlyOn\n        (fun N x => ∑ n ∈ Finset.range N, f n x)\n        (fun x => ∑' n, f n x)\n        Filter.atTop\n        (Set.Icc (0 : ℝ) 1) := by\n    refine tendstoUniformlyOn_tsum_nat hsum_geom ?_\n    intro n x hx\n    simpa [Real.norm_eq_abs] using hbound n x hx\n  have hS_cont : ContinuousOn (fun x => ∑' n, f n x) (Set.Icc (0 : ℝ) 1) := by\n    refine hunif.continuousOn ?_\n    filter_upwards with N\n    exact continuousOn_finset_sum _ (fun n _ => hcont n)\n  refine ⟨hS_cont, ?_⟩\n  have hS_sum : ∀ x ∈ Set.Icc (0 : ℝ) 1, Summable (fun n : ℕ => f n x) := by\n    intro x hx\n    exact Summable.of_norm_bounded (fun n => (1 / 2 : ℝ) ^ n) hsum_geom\n      (fun n => by simpa [Real.norm_eq_abs] using hbound n x hx)\n  have hlim_int :\n      Filter.Tendsto\n        (fun N : ℕ => ∫ x in (0 : ℝ)..1, ∑ n ∈ Finset.range N, f n x)\n        Filter.atTop\n        (nhds (∫ x in (0 : ℝ)..1, ∑' n, f n x)) := by\n    refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence\n      (fun _ => (2 : ℝ)) ?_ ?_ intervalIntegrable_const ?_\n    · filter_upwards with N\n      have hpc : ContinuousOn (fun x => ∑ n ∈ Finset.range N, f n x) (Set.Icc (0 : ℝ) 1) :=\n        continuousOn_finset_sum _ (fun n _ => hcont n)\n      exact (hpc.aestronglyMeasurable measurableSet_Icc).mono_set\n        (by rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)]; exact Set.Ioc_subset_Icc_self)\n    · filter_upwards with N\n      filter_upwards with x hx\n      rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hx\n      have hxIcc : x ∈ Set.Icc (0 : ℝ) 1 := Set.Ioc_subset_Icc_self hx\n      calc\n        ‖∑ n ∈ Finset.range N, f n x‖\n            ≤ ∑ n ∈ Finset.range N, ‖f n x‖ := norm_sum_le _ _\n        _ ≤ ∑ n ∈ Finset.range N, (1 / 2 : ℝ) ^ n :=\n            Finset.sum_le_sum (fun n _ => by simpa [Real.norm_eq_abs] using hbound n x hxIcc)\n        _ ≤ ∑' n : ℕ, (1 / 2 : ℝ) ^ n :=\n            sum_le_tsum (Finset.range N) (fun n _ => by positivity) hsum_geom\n        _ = 2 := by\n            rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)]\n            norm_num\n    · filter_upwards with x hx\n      rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hx\n      exact (hS_sum x (Set.Ioc_subset_Icc_self hx)).hasSum.tendsto_sum_nat\n  have hsum_eq :\n      ∀ N : ℕ,\n        (∫ x in (0 : ℝ)..1, ∑ n ∈ Finset.range N, f n x) =\n        ∑ n ∈ Finset.range N, ∫ x in (0 : ℝ)..1, f n x := by\n    intro N\n    exact intervalIntegral.integral_finset_sum\n      (fun n _ => (hcont n).intervalIntegrable_of_Icc (by norm_num))\n  simp_rw [hsum_eq] at hlim_int\n  have hnorm_int : ∀ n : ℕ, ‖∫ x in (0 : ℝ)..1, f n x‖ ≤ (1 / 2 : ℝ) ^ n := by\n    intro n\n    have hb := intervalIntegral.norm_integral_le_of_norm_le_const\n      (f := f n) (a := (0 : ℝ)) (b := 1) (C := (1 / 2 : ℝ) ^ n) (by\n        intro x hx\n        rw [Set.uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hx\n        simpa [Real.norm_eq_abs] using hbound n x (Set.Ioc_subset_Icc_self hx))\n    simpa using hb\n  have hint_summable : Summable (fun n : ℕ => ∫ x in (0 : ℝ)..1, f n x) :=\n    Summable.of_norm_bounded (fun n => (1 / 2 : ℝ) ^ n) hsum_geom hnorm_int\n  exact tendsto_nhds_unique hlim_int hint_summable.hasSum.tendsto_sum_nat",
         "verifiedAt": "2026-12-25T10:51:16Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "Jedes $f_n$ ist auf $[0; 1]$ differenzierbar."
+          },
+          "rejectReason": {
+            "de": "Differenzierbarkeit wird zum Integrieren nicht benötigt — Stetigkeit auf $[0; 1]$ reicht aus."
+          },
+          "misconceptionTag": "missing_hypothesis"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "Die Reihe konvergiert punktweise auf $[0; 1]$."
+          },
+          "rejectReason": {
+            "de": "Punktweise Konvergenz reicht niemals für Integral-Grenzwerttausch (Zelt-Peak-Gegenbeispiel)!"
+          },
+          "misconceptionTag": "quantifier_order"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Wie folgerst du aus $|f_n(x)| \\le 2^{-n}$ gleichmässige Konvergenz der Partialsummen $S_N$?"
+        },
+        {
+          "de": "Die geometrische Majorante $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$ aktiviert den Weierstrass-M-Test!"
+        },
+        {
+          "de": "Kombiniere `ana_b4_h2_card` mit dem Weierstrass-M-Test `ana_thm_6_1`."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "Du hast nun $S_N \\rightrightarrows S$ gleichmässig auf $[0; 1]$ mit stetigen $S_N$."
+        },
+        {
+          "de": "Gleichmässige Konvergenz erlaubt den Grenzwerttausch mit dem Riemann-Integral auf $[0; 1]$."
+        },
+        {
+          "de": "Kombiniere `ana_b4_aux` mit `ana_thm_lim_int`."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Warum ist $M_n = 2^{-n}$ eine gültige Weierstrass-Majorante?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "$M_n$ ist unabhängig von $x \\in [0; 1]$, es gilt $|f_n(x)| \\le M_n$, und $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Alle drei Bedingungen des M-Tests erfüllt!"
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "Es genügt bereits, dass $2^{-n} \\to 0$ gilt."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Nein — die Reihe $\\sum M_n$ muss konvergieren (für $M_n = 1/n$ scheitert der Test)!"
+              },
+              "misconceptionTag": "missing_hypothesis"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Welche Eigenschaft der Partialsummen $S_N$ überträgt sich auf $S$ durch gleichmässige Konvergenz?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "Sowohl Stetigkeit auf $[0; 1]$ als auch Vertauschbarkeit von Limes und Integral $\\lim \\int_0^1 S_N = \\int_0^1 S$."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Exakt! Und Linearität des Integrals zerlegt $\\int_0^1 S_N = \\sum_{n=0}^N \\int_0^1 f_n$."
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "Automatisch auch Differenzierbarkeit von $S$, selbst wenn $f_n$ nicht differenzierbar sind."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Gleichmässige Konvergenz allein erhält Differenzierbarkeit NICHT!"
+              },
+              "misconceptionTag": "converse_confusion"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

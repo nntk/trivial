@@ -7,6 +7,11 @@
         "title": "Ensemble des parties $P(M)$",
         "shortDesc": "Ensemble de tous les sous-ensembles d'un ensemble de base $M$, y compris $\\emptyset$ et $M$ (Déf. 1.2).",
         "intuition": "Plutôt que de considérer des éléments individuels de $M$, $P(M)$ s'élève d'un niveau pour considérer toutes les sélections possibles. Comme chaque sous-ensemble effectue un choix oui/non pour chaque élément, il croît exponentiellement jusqu'à $2^m$ lorsque $M$ est fini et n'est jamais vide."
+      },
+      "operational": {
+        "proofOpener": "Pour vérifier $A \\in P(M)$, montrez $A \\subset M$ (les éléments de $P(M)$ sont des *parties* !).",
+        "boundaryExample": "Pour $M = \\{1, 2\\}$, $P(M) = \\{\\emptyset, \\{1\\}, \\{2\\}, \\{1, 2\\}\\}$ avec $|P(M)| = 4$.",
+        "boundaryNonExample": "Ne confondez pas $x \\in M$ et $\\{x\\} \\in P(M)$ — et $P(\\emptyset) = \\{\\emptyset\\} \\ne \\emptyset$ !"
       }
     },
     "ana_def_1_3": {
@@ -14,6 +19,11 @@
         "title": "Fonction, image et image réciproque",
         "shortDesc": "Attribution unique $f : M \\to N$ avec image $\\operatorname{Ran} f$, image directe $f(X)$ et image réciproque $f^{-1}(Y)$ (Déf. 1.3).",
         "intuition": "À chaque entrée de $M$ est associée exactement une valeur cible dans $N$. Tandis que l'image $f(X)$ regarde vers l'avant pour savoir quelles cibles sont atteintes, l'image réciproque $f^{-1}(Y)$ remonte en arrière pour rassembler tous les points de départ — et est toujours bien définie pour tout sous-ensemble $Y \\subset N$."
+      },
+      "operational": {
+        "proofOpener": "Dépliez $y \\in f(X) \\iff \\exists x \\in X : f(x) = y$ et $x \\in f^{-1}(Y) \\iff f(x) \\in Y$.",
+        "boundaryExample": "Pour $f(x) = x^2$ sur $\\mathbb{R}$, $\\operatorname{Ran} f = [0; \\infty)$ et $f^{-1}(\\{4\\}) = \\{-2, 2\\}$.",
+        "boundaryNonExample": "L’image réciproque préserve toujours les intersections ; l’image directe seulement si $f$ est injective !"
       }
     },
     "ana_def_1_5": {
@@ -34,6 +44,11 @@
         "title": "Relation sur un ensemble",
         "shortDesc": "Lien entre éléments de $M$ défini comme un sous-ensemble $R \\subset M \\times M$ (Déf. 1.6).",
         "intuition": "Une relation assouplit la rigueur des graphes de fonctions : un élément $x$ peut être relié à aucun, un seul ou plusieurs $y$. Formellement, c'est simplement une sélection de couples ordonnés dans le produit cartésien $M \\times M$."
+      },
+      "operational": {
+        "proofOpener": "Vérifiez chaque propriété directement sur les couples $(x, y) \\in R \\subset M \\times M$.",
+        "boundaryExample": "L’égalité $\\{(x, x) : x \\in M\\}$ est la plus petite relation réflexive.",
+        "boundaryNonExample": "$R = \\emptyset$ n’est pas réflexive sur un ensemble non vide."
       }
     },
     "ana_def_1_7": {
@@ -41,6 +56,11 @@
         "title": "Relation d'équivalence",
         "shortDesc": "Relation réflexive, symétrique et transitive sur un ensemble $M$ (Déf. 1.7).",
         "intuition": "Une relation d'équivalence généralise le signe d'égalité à une ressemblance ciblée : chaque objet est équivalent à lui-même, les comparaisons peuvent être inversées et se transmettent via des étapes intermédiaires."
+      },
+      "operational": {
+        "proofOpener": "Trois vérifications : (1) réflexive, (2) symétrique, (3) transitive.",
+        "boundaryExample": "La relation $x \\sim y \\iff f(x) = f(y)$ est toujours une relation d’équivalence.",
+        "boundaryNonExample": "Piège classique : $|x - y| \\le 1$ n’est **pas** transitive."
       }
     },
     "ana_def_1_8": {
@@ -48,6 +68,11 @@
         "title": "Classe d'équivalence et ensemble quotient",
         "shortDesc": "Regroupement $[m]$ de tous les éléments équivalents à $m$ et ensemble $M/{\\sim}$ de ces classes (Déf. 1.8).",
         "intuition": "En regroupant tous les éléments équivalents entre eux dans un même paquet $[m]$ et en ne considérant plus que les paquets eux-mêmes dans $M/{\\sim}$, les différences sans importance disparaissent — c'est précisément ainsi que les fractions dans $\\mathbb{Q}$ sont construites à partir de couples d'entiers."
+      },
+      "operational": {
+        "proofOpener": "Posez $[m] := \\{x \\in M : x \\sim m\\}$. Pour $[m_1] = [m_2]$, montrez $m_1 \\sim m_2$ !",
+        "boundaryExample": "Modulo $2$ sur $\\mathbb{Z}$ donne exactement deux classes : $[0]$ et $[1]$.",
+        "boundaryNonExample": "$M/{\\sim}$ contient des *classes*, pas des éléments — vérifiez la bonne définition !"
       }
     },
     "ana_def_1_10": {
@@ -55,6 +80,11 @@
         "title": "Relation d'ordre et ordre total",
         "shortDesc": "Relation réflexive, transitive et antisymétrique $\\preceq$ ; totale si deux éléments quelconques sont comparables (Déf. 1.10).",
         "intuition": "Alors que les relations d'équivalence imitent l'égalité, $\\preceq$ modélise une hiérarchie sans cycles : l'antisymétrie interdit à deux éléments distincts de se dépasser mutuellement. Dans un ordre total, il n'existe en outre aucune paire d'éléments incomparables."
+      },
+      "operational": {
+        "proofOpener": "Vérifiez réflexivité, transitivité et **antisymétrie**.",
+        "boundaryExample": "$(\\mathcal{P}(M), \\subseteq)$ est partiellement ordonné, pas total si $|M| \\ge 2$.",
+        "boundaryNonExample": "$<$ n’est pas réflexive ; une équivalence est symétrique, pas antisymétrique."
       }
     },
     "ana_def_1_11": {
@@ -62,6 +92,11 @@
         "title": "Éléments maximaux et minimaux",
         "shortDesc": "Éléments $m \\in A$ au-dessus (resp. en dessous) desquels aucun élément plus grand (resp. plus petit) ne se trouve dans $A$ (Déf. 1.11).",
         "intuition": "Un élément maximal doit lui-même appartenir à $A$ et n'admet aucun successeur strictement plus grand dans $A$. Dans un ensemble totalement ordonné, un tel extremum, s'il existe, est automatiquement unique."
+      },
+      "operational": {
+        "proofOpener": "Maximal : rien au-dessus dans $A$. Maximum : au-dessus de *tout* $A$.",
+        "boundaryExample": "Dans un ensemble **totalement** ordonné, maximal et maximum coïncident.",
+        "boundaryNonExample": "Dans $\\{\\{1\\}, \\{2\\}\\}$ avec $\\subseteq$, les deux sont *maximaux* sans *maximum* !"
       }
     },
     "ana_def_1_12": {
@@ -82,6 +117,11 @@
         "title": "Raisonnement par l’absurde",
         "shortDesc": "Déduction indirecte par contraposition et négation de l’énoncé.",
         "intuition": "Supposer le contraire de l’énoncé pour aboutir à une contradiction logique : redoutable pour établir la non-bornitude ou l’unicité."
+      },
+      "operational": {
+        "proofOpener": "Par l’absurde : « Supposons la propriété fausse (niez proprement les quantificateurs !) et déduisons une contradiction. »",
+        "boundaryExample": "La contraposée de $A \\implies B$ est $\\neg B \\implies \\neg A$.",
+        "boundaryNonExample": "La négation de $A \\implies B$ est **$A \\wedge \\neg B$** !"
       }
     },
     "ana_thm_1_1": {
@@ -89,6 +129,14 @@
         "title": "Lois de De Morgan et contraposition",
         "shortDesc": "Négation des propositions « et » / « ou » ainsi qu'équivalence entre une implication et sa contraposée (Théorème 1.1).",
         "intuition": "Lorsqu'on nie une condition, « et » et « ou » basculent chacun vers leur opposé. En parallèle, la contraposition offre un changement de camp gratuit : plutôt que de déduire directement $B$ à partir de $A$, il suffit de déduire l'échec de $A$ à partir de $\\neg B$."
+      },
+      "operational": {
+        "whenToApply": "Pour simplifier des négations ou raisonner par contraposée.",
+        "hypothesisChecklist": [
+          "De Morgan échange $\\wedge$ et $\\vee$ !",
+          "La contraposée inverse la flèche ET nie les deux côtés."
+        ],
+        "typicalTrap": "Confondre réciproque et contraposée !"
       }
     },
     "ana_thm_1_4": {
@@ -96,6 +144,13 @@
         "title": "Associativité de la composition",
         "shortDesc": "La composition de fonctions peut être parenthésée de manière arbitraire (Théorème 1.4).",
         "intuition": "Que l'on regroupe d'abord $g$ après $h$ pour appliquer ensuite $f$, ou que l'on forme d'abord $f \\circ g$ pour l'évaluer en $h(x)$ — pour chaque $x$, on parcourt exactement la même chaîne $f(g(h(x)))$. Seul l'ordre des fonctions elles-mêmes ne peut pas être permuté."
+      },
+      "operational": {
+        "whenToApply": "Pour déplacer les parenthèses dans $h \\circ (g \\circ f) = (h \\circ g) \\circ f$.",
+        "hypothesisChecklist": [
+          "Compatibilité des domaines et codomaines."
+        ],
+        "typicalTrap": "Associative toujours, **commutative** presque jamais !"
       }
     },
     "ana_thm_1_9": {
@@ -103,18 +158,79 @@
         "title": "Partition en classes d'équivalence",
         "shortDesc": "Deux classes d'équivalence sont soit identiques soit disjointes, et forment une partition de $M$ (Théorème 1.9).",
         "intuition": "Dès que deux classes partagent ne serait-ce qu'un seul élément commun, la transitivité établit un pont entre tous les autres membres et fusionne entièrement les deux classes. Ainsi, $M$ se découpe proprement en blocs disjoints."
+      },
+      "operational": {
+        "whenToApply": "Pour partitionner $M$ en classes d’équivalence disjointes non vides.",
+        "hypothesisChecklist": [
+          "$\\sim$ doit être réflexive, symétrique **et** transitive."
+        ],
+        "typicalTrap": "Deux classes ne se chevauchent jamais : $[a] \\cap [b] \\ne \\emptyset \\implies [a] = [b]$ !"
       }
     }
   },
   "recipes": {
     "ana_rec_1_1": {
-      "reactionExplanation": "Les lois de De Morgan se reflètent directement dans les règles de passage au complémentaire dans $P(M)$, tandis que la contraposition $(A \\Rightarrow B) \\iff (\\neg B \\Rightarrow \\neg A)$ relie négation propositionnelle et complémentaires."
+      "reactionExplanation": "Les lois de De Morgan se reflètent directement dans les règles de passage au complémentaire dans $P(M)$, tandis que la contraposition $(A \\Rightarrow B) \\iff (\\neg B \\Rightarrow \\neg A)$ relie négation propositionnelle et complémentaires.",
+      "socraticHint": "Traduisez complémentaire en négation, intersection en $\\wedge$ et union en $\\vee$.",
+      "justificationCheck": {
+        "prompt": "Quelle est la négation exacte de $A \\implies B$ ?",
+        "options": {
+          "o1": {
+            "text": "$A \\wedge \\neg B$ : l’hypothèse est vraie mais la conclusion est fausse !",
+            "feedback": "Exact — c’est le principe du contre-exemple !"
+          },
+          "o2": {
+            "text": "$\\neg A \\implies \\neg B$.",
+            "feedback": "C’est la réciproque de la contraposée !"
+          },
+          "o3": {
+            "text": "$\\neg A \\wedge \\neg B$.",
+            "feedback": "Si $A$ est faux, $A \\implies B$ est vrai !"
+          }
+        }
+      }
     },
     "ana_rec_1_4": {
-      "reactionExplanation": "La définition de la composition de fonctions $(g \\circ f)(x) = g(f(x))$ s'étend aux compositions triples avec les propriétés des applications : déplacer les parenthèses ne modifie pour aucun $x$ la valeur image $f(g(h(x)))$."
+      "reactionExplanation": "La définition de la composition de fonctions $(g \\circ f)(x) = g(f(x))$ s'étend aux compositions triples avec les propriétés des applications : déplacer les parenthèses ne modifie pour aucun $x$ la valeur image $f(g(h(x)))$.",
+      "socraticHint": "Évaluez les deux membres en $x$ quelconque.",
+      "justificationCheck": {
+        "prompt": "Pourquoi les deux expressions coïncident-elles en tout $x$ ?",
+        "options": {
+          "o1": {
+            "text": "Les deux membres donnent $h(g(f(x)))$ par définition.",
+            "feedback": "Vérification directe !"
+          },
+          "o2": {
+            "text": "Car $f, g, h$ doivent être bijectives.",
+            "feedback": "Valable pour *toutes* les applications !"
+          },
+          "o3": {
+            "text": "Car la composition est commutative.",
+            "feedback": "$(x+1)^2 \\ne x^2 + 1$ !"
+          }
+        }
+      }
     },
     "ana_rec_1_9": {
-      "reactionExplanation": "De la réflexivité, de la symétrie et de la transitivité de la relation d'équivalence, il découle pour les classes $[m]$ ainsi formées qu'un élément commun $z \\in [x] \\cap [y]$ impose immédiatement $[x] = [y]$."
+      "reactionExplanation": "De la réflexivité, de la symétrie et de la transitivité de la relation d'équivalence, il découle pour les classes $[m]$ ainsi formées qu'un élément commun $z \\in [x] \\cap [y]$ impose immédiatement $[x] = [y]$.",
+      "socraticHint": "Prenez $z \\in [a] \\cap [b]$ et utilisez symétrie et transitivité.",
+      "justificationCheck": {
+        "prompt": "Quelles propriétés changent $z \\in [a] \\cap [b]$ en $a \\sim b$ ?",
+        "options": {
+          "o1": {
+            "text": "*Symétrie* donne $a \\sim z$, puis *transitivité* avec $z \\sim b$ donne $a \\sim b$.",
+            "feedback": "Parfait — la réflexivité assure $a \\in [a]$ !"
+          },
+          "o2": {
+            "text": "La réflexivité seule.",
+            "feedback": "La réflexivité ne relie pas deux éléments distincts !"
+          },
+          "o3": {
+            "text": "L’antisymétrie de $\\sim$.",
+            "feedback": "L’antisymétrie caractérise les ordres !"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

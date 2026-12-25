@@ -20,6 +20,13 @@
         "title": "La dérivabilité implique la continuité",
         "shortDesc": "Toute fonction dérivable en $x_0$ est continue en $x_0$ (Prop. 7.2).",
         "intuition": "Pour que le taux d'accroissement $\\frac{f(x)-f(x_0)}{x-x_0}$ reste fini, le numérateur doit tendre vers $0$ au moins aussi vite que $x - x_0$ — tout saut est exclu."
+      },
+      "operational": {
+        "whenToApply": "Pour déduire la continuité de la dérivabilité.",
+        "hypothesisChecklist": [
+          "$f$ dérivable en $x_0$."
+        ],
+        "typicalTrap": "Réciproque fausse : $|x|$ en $0$ !"
       }
     },
     "ana_thm_7_3": {
@@ -27,6 +34,13 @@
         "title": "Règles de dérivation",
         "shortDesc": "Règles de la somme, du produit et du quotient pour les fonctions dérivables (Théorème 7.3).",
         "intuition": "La dérivation respecte la structure algébrique : les sommes se dérivent terme à terme, et pour les produits les variations des deux facteurs s'additionnent comme les bords d'un rectangle qui grandit."
+      },
+      "operational": {
+        "whenToApply": "Pour sommes, produits et quotients.",
+        "hypothesisChecklist": [
+          "$g(x_0) \\ne 0$ pour le quotient !"
+        ],
+        "typicalTrap": "Erreur de signe : $f'g - fg'$ !"
       }
     },
     "ana_thm_7_4": {
@@ -34,6 +48,13 @@
         "title": "Caractérisation de Carathéodory",
         "shortDesc": "Factorisation locale $f(x) = f(x_0) + k(x)(x - x_0)$ avec $k$ continue (Prop. 7.4).",
         "intuition": "Plutôt que de diviser par $x - x_0$, on encapsule la pente dans une fonction continue $k(x)$ vérifiant $k(x_0) = f'(x_0)$ — cela évite les cas pénibles de division par zéro lors des compositions."
+      },
+      "operational": {
+        "whenToApply": "Outil idéal pour chaîne et réciproque sans diviser par $0$ !",
+        "hypothesisChecklist": [
+          "$\\varphi$ continue en $x_0$."
+        ],
+        "typicalTrap": "$\\varphi$ continue seulement *en $x_0$*."
       }
     },
     "ana_thm_7_5": {
@@ -41,6 +62,13 @@
         "title": "Règle de la chaîne",
         "shortDesc": "Dérivée d'une composée comme produit de la dérivée extérieure et de la dérivée intérieure (Prop. 7.5).",
         "intuition": "Si $f$ dilate localement les petites variations d'un facteur $f'(x_0)$ puis $g$ d'un facteur $g'(f(x_0))$, les facteurs de dilatation locaux se multiplient par composition."
+      },
+      "operational": {
+        "whenToApply": "Pour dériver une composée $f \\circ g$.",
+        "hypothesisChecklist": [
+          "$g$ dérivable en $x_0$, $f$ en $g(x_0)$."
+        ],
+        "typicalTrap": "Évaluez $f'$ en $g(x_0)$, pas $x_0$ !"
       }
     },
     "ana_thm_7_6": {
@@ -48,6 +76,14 @@
         "title": "Dérivée de la fonction réciproque",
         "shortDesc": "Dérivabilité de $f^{-1}$ avec l'inverse de la dérivée en $x_0$ (Prop. 7.6).",
         "intuition": "En symétrisant le graphe par rapport à la diagonale $y = x$, $\\Delta x$ et $\\Delta y$ s'échangent — la pente de la tangente devient exactement son inverse, tant que la tangente n'est pas horizontale."
+      },
+      "operational": {
+        "whenToApply": "Pour la dérivée de la réciproque ($\\log, \\arcsin$).",
+        "hypothesisChecklist": [
+          "$f^{-1}$ continue en $y_0 = f(x_0)$.",
+          "$f$ dérivable en $x_0$ avec **$f'(x_0) \\ne 0$** !"
+        ],
+        "typicalTrap": "Si $f'(x_0)=0$, $f^{-1}$ n’est pas dérivable !"
       }
     },
     "ana_thm_7_7": {
@@ -55,6 +91,14 @@
         "title": "Théorème de Fermat",
         "shortDesc": "Si $f'(x_0) \\ne 0$, alors $x_0$ n'est pas un extremum local intérieur (Prop. 7.7).",
         "intuition": "Avec une pente positive, la fonction monte vers la droite et descend vers la gauche ; en un sommet ou un creux intérieur, la tangente doit donc être horizontale."
+      },
+      "operational": {
+        "whenToApply": "Pour localiser les extrema locaux intérieurs.",
+        "hypothesisChecklist": [
+          "$x_0$ point **intérieur** !",
+          "$f$ dérivable en $x_0$."
+        ],
+        "typicalTrap": "Aux bords $f' \\ne 0$ ; $x^3$ a $f'(0)=0$ sans extremum !"
       }
     },
     "ana_thm_rolle": {
@@ -62,6 +106,15 @@
         "title": "Théorème de Rolle",
         "shortDesc": "Des valeurs égales aux bornes imposent une tangente horizontale dans $(a; b)$ (Thm. 7.8).",
         "intuition": "Une courbe lisse partant et arrivant à la même altitude atteint forcément un sommet ou un creux intérieur (bornes atteintes), où la dérivée s’annule : $f'(\\xi)=0$."
+      },
+      "operational": {
+        "whenToApply": "Pour trouver un zéro de $f'$ entre deux zéros de $f$.",
+        "hypothesisChecklist": [
+          "$f$ continue sur $[a; b]$.",
+          "$f$ dérivable sur $(a; b)$.",
+          "$f(a) = f(b)$."
+        ],
+        "typicalTrap": "Sans dérivabilité ($|x|$), Rolle échoue !"
       }
     },
     "ana_thm_mvt": {
@@ -69,6 +122,15 @@
         "title": "Théorème des accroissements finis",
         "shortDesc": "La pente moyenne de la sécante est atteinte comme dérivée en un $\\xi\\in(a;b)$ (Thm. 7.9).",
         "intuition": "C’est le théorème de Rolle incliné : en soustrayant la sécante, on obtient une fonction auxiliaire nulle aux bornes. Il relie le signe de $f'$ aux variations globales de $f$."
+      },
+      "operational": {
+        "whenToApply": "Votre outil n°1 pour les inégalités et la monotonie !",
+        "hypothesisChecklist": [
+          "$a < b$.",
+          "$f$ continue sur $[a; b]$.",
+          "$f$ dérivable sur $(a; b)$."
+        ],
+        "typicalTrap": "Sur $\\mathbb{R}\\setminus\\{0\\}$, $f'=0$ n’implique pas constante !"
       }
     },
     "ana_thm_7_10": {
@@ -76,6 +138,14 @@
         "title": "Inégalité des accroissements finis dans $\\mathbb{R}^m$",
         "shortDesc": "Estimation en norme pour les fonctions vectorielles $f : [a; b] \\to \\mathbb{R}^m$ (Prop. 7.10).",
         "intuition": "Pour les courbes dans $\\mathbb{R}^m$, il n'existe en général pas de point intermédiaire exact $\\xi$, mais la vitesse maximale borne toujours la distance totale entre le départ et l'arrivée."
+      },
+      "operational": {
+        "whenToApply": "Inégalité des accroissements finis dans $\\mathbb{R}^m$ !",
+        "hypothesisChecklist": [
+          "Espace d’arrivée $\\mathbb{R}^m$ / $\\mathbb{C}$.",
+          "Seule l’inégalité vaut dans $\\mathbb{R}^m$ !"
+        ],
+        "typicalTrap": "Contre-exemple : $e^{it}$ sur $[0; 2\\pi]$ !"
       }
     },
     "ana_thm_7_11": {
@@ -83,6 +153,14 @@
         "title": "Critère de constance",
         "shortDesc": "Si $f'$ s'annule partout sur $(a; b)$, alors $f$ est constante sur $[a; b]$ (Cor. 7.11).",
         "intuition": "Avoir une vitesse égale à $0$ à chaque instant ne mène nulle part — il est essentiel que le domaine de définition forme un intervalle connexe."
+      },
+      "operational": {
+        "whenToApply": "Pour prouver $g(x) = c$ en montrant $g' = 0$ sur un intervalle !",
+        "hypothesisChecklist": [
+          "Le domaine $I$ doit être un **intervalle** !",
+          "$f$ dérivable sur $I$ avec $f' = 0$."
+        ],
+        "typicalTrap": "$\\operatorname{sgn}(x)$ sur $\\mathbb{R}^*$ n’est pas constante !"
       }
     },
     "ana_thm_7_12": {
@@ -90,6 +168,13 @@
         "title": "Critère de monotonie",
         "shortDesc": "Caractérisation de la monotonie par le signe de $f'$ (Prop. 7.12).",
         "intuition": "Grâce au théorème des accroissements finis, l'information locale $f' \\ge 0$ se traduit directement en comportement global $f(x_1) \\le f(x_2)$ pour tous $x_1 < x_2$."
+      },
+      "operational": {
+        "whenToApply": "Pour $f \\ge g$ : montrez $h(a) \\ge 0$ et $h' \\ge 0$ !",
+        "hypothesisChecklist": [
+          "Domaine = **intervalle** !"
+        ],
+        "typicalTrap": "$-1/x$ a $f' > 0$ mais n’est pas croissante sur $\\mathbb{R}^*$ !"
       }
     },
     "ana_thm_7_13": {
@@ -97,6 +182,14 @@
         "title": "Stricte monotonie",
         "shortDesc": "Stricte monotonie si $f' \\ge 0$ n'est identiquement égale à $0$ sur aucun sous-intervalle (Prop. 7.13).",
         "intuition": "Des points d'inflexion horizontaux isolés comme pour $x^3$ en $0$ ne perturbent pas la croissance stricte — seul un plateau entièrement plat détruirait la stricte monotonie."
+      },
+      "operational": {
+        "whenToApply": "Pour prouver l’injectivité via $f' > 0$.",
+        "hypothesisChecklist": [
+          "$I$ intervalle.",
+          "$f' > 0$ !"
+        ],
+        "typicalTrap": "Réciproque fausse : $x^3$ a $f'(0) = 0$ !"
       }
     },
     "ana_thm_7_14": {
@@ -104,6 +197,15 @@
         "title": "Théorème de Bernoulli–de L'Hôpital",
         "shortDesc": "Évaluation des formes indéterminées $0/0$ et $\\infty/\\infty$ à l'aide des dérivées (Théorème 7.14).",
         "intuition": "Lorsque le numérateur et le dénominateur tendent ensemble vers $0$ ou $\\infty$, le rapport de leurs vitesses locales de variation $f'/g'$ détermine la limite du quotient."
+      },
+      "operational": {
+        "whenToApply": "Pour les formes indéterminées $0/0$ ou $\\infty/\\infty$.",
+        "hypothesisChecklist": [
+          "Vérifier $0/0$ ou $\\infty/\\infty$ !",
+          "$g' \\ne 0$.",
+          "$\\lim f'/g'$ existe !"
+        ],
+        "typicalTrap": "Si $\\lim f'/g'$ n’existe pas, $\\lim f/g$ peut exister !"
       }
     },
     "ana_thm_7_15": {
@@ -111,6 +213,13 @@
         "title": "Stabilité algébrique de $C^m$",
         "shortDesc": "L'espace $C^m((a; b))$ est stable par somme et par produit (Prop. 7.15).",
         "intuition": "La règle de la somme et la formule de Leibniz expriment les dérivées d'ordre supérieur comme produits de dérivées d'ordre inférieur, ce qui préserve la dérivabilité continue à l'ordre $m$."
+      },
+      "operational": {
+        "whenToApply": "Pour certifier que les fractions rationnelles sont $C^m$.",
+        "hypothesisChecklist": [
+          "Dénominateur non nul sur $I$."
+        ],
+        "typicalTrap": "Dérivable $\\ne C^1$ !"
       }
     },
     "ana_thm_7_16": {
@@ -118,6 +227,13 @@
         "title": "Composition de fonctions de classe $C^m$",
         "shortDesc": "La composée de deux fonctions de classe $C^m$ est encore de classe $C^m$ (Prop. 7.16).",
         "intuition": "Chaque dérivation supplémentaire applique la règle de la chaîne et la règle du produit à des fonctions dont la régularité est déjà assurée par récurrence."
+      },
+      "operational": {
+        "whenToApply": "Pour certifier les composées $C^m$.",
+        "hypothesisChecklist": [
+          "$g(I) \\subseteq J$ et $C^m$."
+        ],
+        "typicalTrap": "Récurrence sur $m$ !"
       }
     },
     "ana_thm_7_17": {
@@ -125,6 +241,13 @@
         "title": "Régularité de la fonction réciproque",
         "shortDesc": "La réciproque d'une fonction de classe $C^m$ vérifiant $f' \\ne 0$ est de classe $C^m$ (Prop. 7.17).",
         "intuition": "Comme $(f^{-1})' = 1/(f' \\circ f^{-1})$, chaque ordre de dérivabilité supplémentaire de $f$ se transmet automatiquement à $f^{-1}$, tant que $f'$ ne s'annule nulle part."
+      },
+      "operational": {
+        "whenToApply": "Pour déduire que $\\log, \\arcsin$ sont $C^\\infty$.",
+        "hypothesisChecklist": [
+          "$f'(x) \\ne 0$ sur $I$ !"
+        ],
+        "typicalTrap": "Là où $f' = 0$, $f^{-1}$ cesse d’être $C^1$ !"
       }
     },
     "ana_def_7_18": {
@@ -132,6 +255,11 @@
         "title": "Fonction convexe et concave",
         "shortDesc": "Définition des fonctions (strictement) convexes et concaves par les cordes (Déf. 7.18).",
         "intuition": "Entre deux points quelconques $x$ et $y$, le graphe d'une fonction convexe se situe toujours en dessous ou sur la corde droite qui les relie — comme un bol ouvert vers le haut."
+      },
+      "operational": {
+        "proofOpener": "Vérifiez $f(\\lambda x + (1-\\lambda)y) \\le \\lambda f(x) + (1-\\lambda)f(y)$ pour tout $\\lambda \\in [0; 1]$.",
+        "boundaryExample": "$x^2$ et $|x|$ sont convexes sur $\\mathbb{R}$.",
+        "boundaryNonExample": "$x^3$ n’est ni convexe ni concave sur $\\mathbb{R}$ !"
       }
     },
     "ana_thm_7_19": {
@@ -139,6 +267,13 @@
         "title": "Monotonie de la pente des sécantes",
         "shortDesc": "Pour les fonctions convexes, la pente des sécantes $m(x, y)$ est croissante (Lemme 7.19).",
         "intuition": "Lorsqu'on parcourt une courbe convexe de gauche à droite, les cordes qui relient ses points se redressent sans cesse — le cœur géométrique de la convexité."
+      },
+      "operational": {
+        "whenToApply": "Pour la croissance des pentes des cordes !",
+        "hypothesisChecklist": [
+          "$x < y < z$ et $f$ convexe."
+        ],
+        "typicalTrap": "La double inégalité des trois pentes !"
       }
     },
     "ana_thm_7_20": {
@@ -146,6 +281,13 @@
         "title": "Dérivées unilatérales & continuité",
         "shortDesc": "Les fonctions convexes sur $(a; b)$ admettent des dérivées à gauche et à droite et sont continues (Prop. 7.20).",
         "intuition": "Une fonction convexe peut présenter des points anguleux comme $|x|$, mais ne peut jamais sauter ni osciller violemment : les pentes monotones des sécantes se stabilisent à gauche et à droite."
+      },
+      "operational": {
+        "whenToApply": "Toute fonction convexe sur un *ouvert* est continue !",
+        "hypothesisChecklist": [
+          "Intervalle $I$ **ouvert** !"
+        ],
+        "typicalTrap": "Au bord fermé, un saut vers le haut reste convexe !"
       }
     },
     "ana_thm_7_21": {
@@ -153,6 +295,13 @@
         "title": "Critère de convexité",
         "shortDesc": "Caractérisation de la convexité par la croissance de la dérivée première ou la positivité de la dérivée seconde (Prop. 7.21).",
         "intuition": "À la limite, les pentes des sécantes deviennent la pente de la tangente $f'$ ; lorsqu'elle est croissante ($f'' \\ge 0$), le graphe s'incurve partout vers le haut."
+      },
+      "operational": {
+        "whenToApply": "Test rapide : $f''(x) \\ge 0$ sur l’intervalle !",
+        "hypothesisChecklist": [
+          "$I$ doit être un **intervalle** !"
+        ],
+        "typicalTrap": "$1/x^2$ n’est pas convexe sur $\\mathbb{R}^*$ !"
       }
     },
     "ana_def_7_22": {
@@ -160,6 +309,11 @@
         "title": "Fonction d'appui",
         "shortDesc": "Droite affine passant par $(x_0, f(x_0))$ qui reste globalement en dessous de $f$ (Déf. 7.22).",
         "intuition": "Une fonction d'appui généralise la tangente aux points anguleux : elle touche le graphe par en dessous en $x_0$ sans jamais le couper."
+      },
+      "operational": {
+        "proofOpener": "Trouvez une pente $a$ telle que $f(x) \\ge f(x_0) + a(x - x_0)$ pour **tout** $x \\in I$.",
+        "boundaryExample": "Pour $e^x$ en $0$, $e^x \\ge 1 + x$ pour tout $x \\in \\mathbb{R}$ !",
+        "boundaryNonExample": "En $0$, $|x|$ admet toute pente $a \\in [-1; 1]$ comme droite d’appui !"
       }
     },
     "ana_thm_7_23": {
@@ -167,6 +321,13 @@
         "title": "Existence de fonctions d'appui",
         "shortDesc": "Toute fonction convexe possède une fonction d'appui en chaque point intérieur (Prop. 7.23).",
         "intuition": "Toute pente comprise entre les dérivées à gauche et à droite définit une droite d'appui sous le graphe — aux points réguliers, il s'agit précisément de l'unique tangente."
+      },
+      "operational": {
+        "whenToApply": "Tout point d’un ouvert admet une droite d’appui !",
+        "hypothesisChecklist": [
+          "$x_0$ intérieur à $I$."
+        ],
+        "typicalTrap": "Toute pente entre les dérivées à gauche et droite convient !"
       }
     },
     "ana_thm_7_24": {
@@ -174,6 +335,14 @@
         "title": "Inégalité de Jensen",
         "shortDesc": "La valeur de la fonction au barycentre est inférieure à la moyenne pondérée (Prop. 7.24).",
         "intuition": "L'inégalité des cordes se généralise de deux à un nombre arbitraire de points : en appliquant une fonction d'appui au barycentre, on en déduit aussitôt l'inégalité arithmético-géométrique."
+      },
+      "operational": {
+        "whenToApply": "Pour AM-GM et inégalités de moyennes via $-\\log$ !",
+        "hypothesisChecklist": [
+          "$f$ convexe sur $I$.",
+          "$\\lambda_k \\ge 0$ et $\\sum \\lambda_k = 1$ !"
+        ],
+        "typicalTrap": "Pour $f$ concave ($\\log$), le sens s’inverse !"
       }
     },
     "ana_thm_taylor": {
@@ -181,6 +350,14 @@
         "title": "Formule de Taylor-Lagrange",
         "shortDesc": "Approximation polynomiale d’ordre $m-1$ avec reste exact (Thm. 7.25).",
         "intuition": "Généralisation d’ordre supérieur des accroissements finis : en ajustant les $m-1$ premières dérivées en $a$, l’erreur est exactement contrôlée par $f^{(m)}(\\xi)$."
+      },
+      "operational": {
+        "whenToApply": "Pour des encadrements fins comme $x - x^2/2 < \\log(1+x) < x$ !",
+        "hypothesisChecklist": [
+          "$f \\in C^{n+1}$.",
+          "$\\xi$ entre $x_0$ et $x$ !"
+        ],
+        "typicalTrap": "N’oubliez pas $(n+1)!$ ni le signe pour $x < x_0$ !"
       }
     },
     "ana_thm_7_26": {
@@ -188,6 +365,13 @@
         "title": "Estimation du reste de Taylor",
         "shortDesc": "Majoration quantitative de l'erreur du polynôme de Taylor à l'aide de $M$ (Cor. 7.26).",
         "intuition": "On connaît rarement le point intermédiaire exact $\\xi$, mais une borne uniforme $M$ sur $|f^{(m)}|$ fournit immédiatement une garantie calculable sur la précision de l'approximation."
+      },
+      "operational": {
+        "whenToApply": "Pour majorer l’erreur de Taylor uniformément !",
+        "hypothesisChecklist": [
+          "Borner $|f^{(n+1)}(t)| \\le M$."
+        ],
+        "typicalTrap": "Bornez $f^{(n+1)}(\\xi)$ sur tout l’intervalle !"
       }
     },
     "ana_thm_7_27": {
@@ -195,6 +379,13 @@
         "title": "Reste de Peano",
         "shortDesc": "L'erreur d'approximation de $p_m$ tend vers zéro plus vite que $(x - a)^m$ (Cor. 7.27).",
         "intuition": "En notation de Landau, $f(x) = p_m(x) + o((x - a)^m)$ : au voisinage de $a$, le polynôme de Taylor de degré $m$ épouse $f$ plus étroitement que tout autre polynôme du même degré."
+      },
+      "operational": {
+        "whenToApply": "Méthode la plus rapide pour les limites locales en $0$ !",
+        "hypothesisChecklist": [
+          "Uniquement local en $x_0$ !"
+        ],
+        "typicalTrap": "Peano ne donne pas de borne numérique !"
       }
     },
     "ana_thm_7_28": {
@@ -202,6 +393,14 @@
         "title": "Classification des extrema locaux",
         "shortDesc": "Détermination des extrema et points d'inflexion par la première dérivée non nulle (Prop. 7.28).",
         "intuition": "Près de $x_0$, $f(x) - f(x_0)$ se comporte comme $\\frac{f^{(m)}(x_0)}{m!}(x - x_0)^m$ : pour $m$ pair, le signe reste constant (minimum ou maximum), tandis que pour $m$ impair, il change de signe."
+      },
+      "operational": {
+        "whenToApply": "Classer les points critiques via la première dérivée non nulle !",
+        "hypothesisChecklist": [
+          "$f'(x_0)=\\dots=f^{(n-1)}(x_0)=0$ et $f^{(n)}(x_0)\\ne 0$.",
+          "$n$ pair $\\implies$ extremum ; impair $\\implies$ inflexion !"
+        ],
+        "typicalTrap": "Si $f'=f''=0$, tout est possible ($x^4, -x^4, x^3$) !"
       }
     },
     "ana_thm_7_29": {
@@ -209,6 +408,15 @@
         "title": "Interversion de la limite et de la dérivée",
         "shortDesc": "La convergence uniforme de $f_n'$ permet d'écrire $(\\lim f_n)' = \\lim f_n'$ (Prop. 7.29).",
         "intuition": "La convergence uniforme de $f_n$ seule ne suffit pas, car de fines dents de scie peuvent s'y cacher — seule la convergence uniforme des pentes $f_n'$ contrôle la dérivée de la limite."
+      },
+      "operational": {
+        "whenToApply": "Requiert la convergence uniforme de **$f_n'$** !",
+        "hypothesisChecklist": [
+          "$[a; b]$ compact.",
+          "$f_n(x_0)$ converge en un point.",
+          "**$f_n'$ converge uniformément** !"
+        ],
+        "typicalTrap": "Convergence uniforme de $f_n$ seule insuffisante !"
       }
     },
     "ana_thm_7_30": {
@@ -216,6 +424,13 @@
         "title": "Dérivation terme à terme des séries entières",
         "shortDesc": "Les séries entières peuvent être dérivées terme à terme sur $(-\\rho; \\rho)$ (Théorème 7.30).",
         "intuition": "À l'intérieur de l'intervalle de convergence, les séries entières se comportent comme d'immenses polynômes : le facteur $n$ ne modifie pas le rayon de convergence, si bien que la convergence uniforme sur $[-r; r]$ s'applique."
+      },
+      "operational": {
+        "whenToApply": "Dériver terme à terme avec le *même* rayon $\\rho$ !",
+        "hypothesisChecklist": [
+          "À l’intérieur $|x - x_0| < \\rho$ !"
+        ],
+        "typicalTrap": "Au bord, la convergence peut disparaître !"
       }
     },
     "ana_thm_7_31": {
@@ -223,6 +438,13 @@
         "title": "Les séries entières sont de classe $C^\\infty$",
         "shortDesc": "Les séries entières sont indéfiniment dérivables avec des coefficients de Taylor $a_j = f^{(j)}(0)/j!$ (Cor. 7.31).",
         "intuition": "Puisque la dérivée d'une série entière est encore une série entière de même rayon, on peut dériver indéfiniment — et toute série entière est sa propre série de Taylor."
+      },
+      "operational": {
+        "whenToApply": "Toute série entière est $C^\\infty$ avec $a_k = f^{(k)}(x_0)/k!$ !",
+        "hypothesisChecklist": [
+          "$|x - x_0| < \\rho$."
+        ],
+        "typicalTrap": "Réciproque fausse pour $e^{-1/x^2}$ !"
       }
     },
     "ana_def_7_32": {
@@ -230,6 +452,11 @@
         "title": "Fonction analytique",
         "shortDesc": "Fonction représentée localement au voisinage de $x_0$ (ou de tout point de $I$) par une série entière (Déf. 7.32).",
         "intuition": "Plus fort que $C^\\infty$ : une fonction analytique est entièrement déterminée localement par sa série entière — ses dérivées en un seul point connaissent tout son voisinage."
+      },
+      "operational": {
+        "proofOpener": "Montrez l’analyticité en développant $f$ en série entière autour de $x_0$.",
+        "boundaryExample": "$\\exp, \\sin, \\cos$ et polynômes sont analytiques partout.",
+        "boundaryNonExample": "$e^{-1/x^2}$ est $C^\\infty$ mais **pas analytique** en $0$ !"
       }
     },
     "ana_thm_7_33": {
@@ -237,6 +464,13 @@
         "title": "Zéros isolés",
         "shortDesc": "Les zéros des fonctions analytiques non triviales sont isolés (Prop. 7.33).",
         "intuition": "En mettant en facteur la plus petite puissance $(x - x_0)^k$, il reste un facteur qui ne s'annule pas — les zéros ne peuvent donc s'accumuler que pour la fonction nulle."
+      },
+      "operational": {
+        "whenToApply": "Les zéros d’une fonction analytique non nulle sont isolés.",
+        "hypothesisChecklist": [
+          "$f$ analytique non nulle."
+        ],
+        "typicalTrap": "Faux pour $C^\\infty$ en général !"
       }
     },
     "ana_thm_7_34": {
@@ -244,6 +478,14 @@
         "title": "Principe d'identité",
         "shortDesc": "Si deux fonctions analytiques coïncident sur une suite convergente, elles sont identiques (Thm. 7.34).",
         "intuition": "Les fonctions analytiques sont extrêmement rigides : si deux d'entre elles sont forcées de coïncider sur un ensemble possédant un point d'accumulation dans l'intervalle, elles coïncident partout."
+      },
+      "operational": {
+        "whenToApply": "Deux analytiques égales sur un ensemble à point d’accumulation coïncident partout !",
+        "hypothesisChecklist": [
+          "Intervalle $I$.",
+          "Point d’accumulation **dans $I$** !"
+        ],
+        "typicalTrap": "$\\mathbb{Z}$ n’a pas de point d’accumulation !"
       }
     },
     "ana_thm_7_35": {
@@ -251,102 +493,667 @@
         "title": "Redéveloppement d'une série entière",
         "shortDesc": "Une série entière peut être redéveloppée autour de tout point $x_1$ tel que $|x_1 - x_0| < \\rho$ (Prop. 7.35).",
         "intuition": "Déplacer le centre à l'intérieur de l'intervalle de convergence préserve l'analyticité : toute série entière est analytique non seulement à l'origine, mais sur tout $(x_0 - \\rho; x_0 + \\rho)$."
+      },
+      "operational": {
+        "whenToApply": "Récentrer une série entière en $x_1$ avec $|x_1 - x_0| < \\rho$.",
+        "hypothesisChecklist": [
+          "Nouveau rayon $\\ge \\rho - |x_1 - x_0|$."
+        ],
+        "typicalTrap": "Le rayon peut strictement augmenter !"
       }
     }
   },
   "recipes": {
     "ana_rec_7_2": {
-      "reactionExplanation": "Pour toute suite $x_n \\to x_0$, on écrit $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$ ; par continuité séquentielle, $f$ est continue en $x_0$."
+      "reactionExplanation": "Pour toute suite $x_n \\to x_0$, on écrit $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$ ; par continuité séquentielle, $f$ est continue en $x_0$.",
+      "socraticHint": "Écrivez $f(x)-f(x_0) = \\frac{f(x)-f(x_0)}{x-x_0}(x-x_0)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f(x) - f(x_0) \\to 0$ ?",
+        "options": {
+          "o1": {
+            "text": "$f'(x_0) \\cdot 0 = 0$.",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f'(x_0) = 0$.",
+            "feedback": "Tout réel fini convient !"
+          },
+          "o3": {
+            "text": "Et continue implique dérivable.",
+            "feedback": "$|x|$ le réfute !"
+          }
+        }
+      }
     },
     "ana_rec_7_3": {
-      "reactionExplanation": "Dans le taux d'accroissement de $fg$ ou de $f/g$, on introduit un terme croisé et on utilise la continuité des fonctions dérivables (Prop. 7.2), de sorte que $g(x_0 + h) \\to g(x_0)$."
+      "reactionExplanation": "Dans le taux d'accroissement de $fg$ ou de $f/g$, on introduit un terme croisé et on utilise la continuité des fonctions dérivables (Prop. 7.2), de sorte que $g(x_0 + h) \\to g(x_0)$.",
+      "socraticHint": "Insérez $\\pm f(x_0)g(x)$ et utilisez la continuité de $g$ !",
+      "justificationCheck": {
+        "prompt": "Où la règle du produit utilise-t-elle la continuité ?",
+        "options": {
+          "o1": {
+            "text": "Pour avoir $g(x) \\to g(x_0)$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Pour diviser par $g(x)$.",
+            "feedback": "Seulement pour le quotient !"
+          },
+          "o3": {
+            "text": "Nulle part.",
+            "feedback": "Indispensable pour la limite !"
+          }
+        }
+      }
     },
     "ana_rec_7_4": {
-      "reactionExplanation": "La fonction auxiliaire $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ pour $x \\ne x_0$ et $k(x_0) := f'(x_0)$ est continue en $x_0$ si et seulement si $f$ est dérivable en $x_0$."
+      "reactionExplanation": "La fonction auxiliaire $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ pour $x \\ne x_0$ et $k(x_0) := f'(x_0)$ est continue en $x_0$ si et seulement si $f$ est dérivable en $x_0$.",
+      "socraticHint": "Posez $\\varphi(x) = \\frac{f(x)-f(x_0)}{x-x_0}$ et $\\varphi(x_0)=f'(x_0)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi la continuité de $\\varphi$ équivaut-elle à la dérivabilité ?",
+        "options": {
+          "o1": {
+            "text": "C’est littéralement la définition de la dérivée !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $\\varphi$ doit être dérivable.",
+            "feedback": "Seulement continue en $x_0$ !"
+          },
+          "o3": {
+            "text": "Car $f(x)=f(x_0)$.",
+            "feedback": "Seulement constantes."
+          }
+        }
+      }
     },
     "ana_rec_7_5": {
-      "reactionExplanation": "D'après la caractérisation de Carathéodory, $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$ ; grâce à la continuité de $f$ en $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ est continue en $x_0$ et y prend la valeur $g'(f(x_0))f'(x_0)$."
+      "reactionExplanation": "D'après la caractérisation de Carathéodory, $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$ ; grâce à la continuité de $f$ en $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ est continue en $x_0$ et y prend la valeur $g'(f(x_0))f'(x_0)$.",
+      "socraticHint": "Composez Carathéodory : $\\varphi(g(x))\\psi(x)(x-x_0)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi Carathéodory évite-t-il la division par $g(x) - g(x_0)$ ?",
+        "options": {
+          "o1": {
+            "text": "Elle marche même si $g(x) = g(x_0)$ une infinité de fois !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $g$ est monotone.",
+            "feedback": "$x^2\\sin(1/x)$ s’annule infiniment souvent !"
+          },
+          "o3": {
+            "text": "Car $\\varphi$ est constante.",
+            "feedback": "Seulement pour $f$ affine !"
+          }
+        }
+      }
     },
     "ana_rec_7_6": {
-      "reactionExplanation": "De $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$, la continuité de $f^{-1}$ et le fait que $k(x_0) = f'(x_0) \\ne 0$ entraînent directement $(f^{-1})'(y_0) = 1 / f'(x_0)$."
+      "reactionExplanation": "De $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$, la continuité de $f^{-1}$ et le fait que $k(x_0) = f'(x_0) \\ne 0$ entraînent directement $(f^{-1})'(y_0) = 1 / f'(x_0)$.",
+      "socraticHint": "Substituez $x = f^{-1}(y)$ et divisez par $\\varphi \\to f'(x_0) \\ne 0$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f'(x_0) \\ne 0$ ?",
+        "options": {
+          "o1": {
+            "text": "Une tangente horizontale devient verticale !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Sinon $f$ n’est pas injective.",
+            "feedback": "$x^3$ est injective avec $f'(0)=0$ !"
+          },
+          "o3": {
+            "text": "Seulement paires.",
+            "feedback": "Général !"
+          }
+        }
+      }
     },
     "ana_rec_7_7": {
-      "reactionExplanation": "Si l'on avait $f'(x_0) > 0$, le taux d'accroissement serait positif pour $|h|$ petit, donc $f(x_0 + h) > f(x_0)$ pour $h > 0$ et $f(x_0 + h) < f(x_0)$ pour $h < 0$ — ce qui contredit l'existence d'un extremum local."
+      "reactionExplanation": "Si l'on avait $f'(x_0) > 0$, le taux d'accroissement serait positif pour $|h|$ petit, donc $f(x_0 + h) > f(x_0)$ pour $h > 0$ et $f(x_0 + h) < f(x_0)$ pour $h < 0$ — ce qui contredit l'existence d'un extremum local.",
+      "socraticHint": "Taux à gauche $\\ge 0$ et à droite $\\le 0$ forcent $f'(x_0) = 0$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $x_0$ doit-il être *intérieur* ?",
+        "options": {
+          "o1": {
+            "text": "Pour approcher par la gauche ET par la droite !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Les bords ne sont jamais extrema.",
+            "feedback": "$x$ sur $[0; 1]$ atteint ses bornes !"
+          },
+          "o3": {
+            "text": "Sinon $f$ est discontinue.",
+            "feedback": "$f$ peut être lisse au bord !"
+          }
+        }
+      }
     },
     "ana_rec_rolle": {
-      "reactionExplanation": "Le théorème des bornes atteintes fournit un extremum. Si $f$ n’est pas constante, $f(a)=f(b)$ place un extremum dans $(a;b)$, où la dérivabilité impose $f'(\\xi)=0$."
+      "reactionExplanation": "Le théorème des bornes atteintes fournit un extremum. Si $f$ n’est pas constante, $f(a)=f(b)$ place un extremum dans $(a;b)$, où la dérivabilité impose $f'(\\xi)=0$.",
+      "socraticHint": "Bornes atteintes : si non constante, un extremum est intérieur — Fermat !",
+      "justificationCheck": {
+        "prompt": "Pourquoi continuité sur $[a; b]$ et dérivabilité sur $(a; b)$ ?",
+        "options": {
+          "o1": {
+            "text": "Weierstrass exige $[a; b]$ compact ; Fermat sert dans $(a; b)$ ouvert !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Dérivées au bord interdites.",
+            "feedback": "Simplement inutiles ici !"
+          },
+          "o3": {
+            "text": "Seulement si $f(a)=f(b)=0$.",
+            "feedback": "Toute égalité $f(a)=f(b)$ suffit !"
+          }
+        }
+      }
     },
     "ana_rec_mvt": {
-      "reactionExplanation": "La fonction auxiliaire $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ vérifie $h(a)=h(b)=0$ ; Rolle donne $h'(\\xi)=0$, soit $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$."
+      "reactionExplanation": "La fonction auxiliaire $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ vérifie $h(a)=h(b)=0$ ; Rolle donne $h'(\\xi)=0$, soit $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$.",
+      "socraticHint": "Retranchez la sécante et appliquez Rolle à $h$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $h(x)$ vérifie-t-elle Rolle ?",
+        "options": {
+          "o1": {
+            "text": "$h(a) = h(b) = 0$ et $h'(\\xi) = 0$ donne le TAF !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f$ est linéaire.",
+            "feedback": "Pour tout $f$ !"
+          },
+          "o3": {
+            "text": "Car $h' \\equiv 0$.",
+            "feedback": "Au moins *un* $\\xi$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_10": {
-      "reactionExplanation": "Le théorème des accroissements finis appliqué à la fonction auxiliaire réelle $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ donne $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$."
+      "reactionExplanation": "Le théorème des accroissements finis appliqué à la fonction auxiliaire réelle $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ donne $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$.",
+      "socraticHint": "Projetez sur $v = f(b)-f(a)$ et appliquez le TAF 1D !",
+      "justificationCheck": {
+        "prompt": "Pourquoi appliquer le TAF à $\\langle f(t), v \\rangle$ ?",
+        "options": {
+          "o1": {
+            "text": "Cauchy-Schwarz donne $\\|v\\| \\le \\|f'(\\xi)\\|(b-a)$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car chaque coordonnée a le même $\\xi$.",
+            "feedback": "Non — d’où la projection !"
+          },
+          "o3": {
+            "text": "Échoue si $f(b)=f(a)$.",
+            "feedback": "C’est alors trivial ($0 \\le \\dots$) !"
+          }
+        }
+      }
     },
     "ana_rec_7_11": {
-      "reactionExplanation": "S'il existait $x_1 < x_2$ dans $[a; b]$ tels que $f(x_1) \\ne f(x_2)$, le théorème des accroissements finis fournirait un $\\xi \\in (x_1; x_2)$ tel que $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contradiction avec $f' \\equiv 0$."
+      "reactionExplanation": "S'il existait $x_1 < x_2$ dans $[a; b]$ tels que $f(x_1) \\ne f(x_2)$, le théorème des accroissements finis fournirait un $\\xi \\in (x_1; x_2)$ tel que $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contradiction avec $f' \\equiv 0$.",
+      "socraticHint": "Pour $x < y$ dans $I$, le TAF donne $f(y) = f(x)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi faut-il un **intervalle** $I$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour que $[x; y] \\subseteq I$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Sinon $f'$ n’existe pas.",
+            "feedback": "Sur $\\mathbb{R}^*$, $f' = 0$ partout !"
+          },
+          "o3": {
+            "text": "Seulement fermés.",
+            "feedback": "Vaut aussi sur $(a; b)$ et $\\mathbb{R}$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_12": {
-      "reactionExplanation": "De façon analogue au critère de constance, le théorème des accroissements finis donne $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ lorsque $f' \\ge 0$ ; réciproquement, la monotonie impose des taux d'accroissement positifs ou nuls et donc $f' \\ge 0$."
+      "reactionExplanation": "De façon analogue au critère de constance, le théorème des accroissements finis donne $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ lorsque $f' \\ge 0$ ; réciproquement, la monotonie impose des taux d'accroissement positifs ou nuls et donc $f' \\ge 0$.",
+      "socraticHint": "Le signe de $f(y)-f(x)$ vient directement de $f'(\\xi)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f' \\ge 0$ prouve-t-il la croissance ?",
+        "options": {
+          "o1": {
+            "text": "$f(y)-f(x) = f'(\\xi)(y-x) \\ge 0$.",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f'$ ne s’annule jamais.",
+            "feedback": "Les constantes ont $f' \\equiv 0$ !"
+          },
+          "o3": {
+            "text": "Même sur $\\mathbb{R}^*$.",
+            "feedback": "Contre-exemple : $-1/x$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_13": {
-      "reactionExplanation": "D'après la Prop. 7.12, $f$ est croissante ; si $f(x_1) = f(x_2)$ pour $x_1 < x_2$, alors $f$ devrait être constante sur tout $[x_1; x_2]$, donc $f' \\equiv 0$ sur $(x_1; x_2)$ — contradiction."
+      "reactionExplanation": "D'après la Prop. 7.12, $f$ est croissante ; si $f(x_1) = f(x_2)$ pour $x_1 < x_2$, alors $f$ devrait être constante sur tout $[x_1; x_2]$, donc $f' \\equiv 0$ sur $(x_1; x_2)$ — contradiction.",
+      "socraticHint": "Avec $f'(\\xi) > 0$, le TAF donne $f(y) > f(x)$ strictement !",
+      "justificationCheck": {
+        "prompt": "Strictement croissante $\\implies f' > 0$ partout ?",
+        "options": {
+          "o1": {
+            "text": "Non ! $x^3$ a $f'(0) = 0$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Oui, toujours.",
+            "feedback": "Testez $x^3$ en $0$ !"
+          },
+          "o3": {
+            "text": "Seulement si $f' < 0$.",
+            "feedback": "Alors décroissante !"
+          }
+        }
+      }
     },
     "ana_rec_7_14": {
-      "reactionExplanation": "Le théorème des accroissements finis généralisé (démontré via le théorème de Rolle appliqué à $(f(b)-f(a))g - (g(b)-g(a))f$) remplace le quotient $\\frac{f(x) - f(a)}{g(x) - g(a)}$ par $\\frac{f'(\\xi)}{g'(\\xi)}$ et transfère la limite."
+      "reactionExplanation": "Le théorème des accroissements finis généralisé (démontré via le théorème de Rolle appliqué à $(f(b)-f(a))g - (g(b)-g(a))f$) remplace le quotient $\\frac{f(x) - f(a)}{g(x) - g(a)}$ par $\\frac{f'(\\xi)}{g'(\\xi)}$ et transfère la limite.",
+      "socraticHint": "TAF généralisé sur $[a; x]$ : $f(x)/g(x) = f'(\\xi)/g'(\\xi)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $g'(x) \\ne 0$ près de $a$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour éviter les divisions par $0$ dans $f'(\\xi)/g'(\\xi)$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Pour $f/g \\to 1$.",
+            "feedback": "Toute limite est possible !"
+          },
+          "o3": {
+            "text": "Seulement pour $0/0$.",
+            "feedback": "Vaut aussi pour $\\infty/\\infty$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_15": {
-      "reactionExplanation": "Par récurrence sur $m$, les règles de dérivation d'une somme et d'un produit expriment $(f + g)^{(m)}$ ainsi que $(fg)^{(m)}$ comme sommes et produits de dérivées continues jusqu'à l'ordre $m$."
+      "reactionExplanation": "Par récurrence sur $m$, les règles de dérivation d'une somme et d'un produit expriment $(f + g)^{(m)}$ ainsi que $(fg)^{(m)}$ comme sommes et produits de dérivées continues jusqu'à l'ordre $m$.",
+      "socraticHint": "Récurrence sur $m$ avec somme, produit, quotient.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $fg$ reste-t-elle $C^m$ ?",
+        "options": {
+          "o1": {
+            "text": "La formule de Leibniz n’emploie que des dérivées continues d’ordre $\\le m$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $(fg)' = f'g'$.",
+            "feedback": "Erreur classique !"
+          },
+          "o3": {
+            "text": "Seulement si $f = g$.",
+            "feedback": "Tous $f, g \\in C^m$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_16": {
-      "reactionExplanation": "La règle de dérivation des fonctions composées donne $(g \\circ f)' = (g' \\circ f) \\cdot f'$ ; par récurrence sur $m$ et stabilité de $C^{m-1}$ par produit (Prop. 7.15), on obtient $g \\circ f \\in C^m$."
+      "reactionExplanation": "La règle de dérivation des fonctions composées donne $(g \\circ f)' = (g' \\circ f) \\cdot f'$ ; par récurrence sur $m$ et stabilité de $C^{m-1}$ par produit (Prop. 7.15), on obtient $g \\circ f \\in C^m$.",
+      "socraticHint": "Récurrence sur $m$ via $(f\\circ g)' = (f'\\circ g)g'$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f, g \\in C^m \\implies (f\\circ g)' \\in C^{m-1}$ ?",
+        "options": {
+          "o1": {
+            "text": "Par HR et algèbre des $C^{m-1}$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $(f\\circ g)' = f'\\circ g'$.",
+            "feedback": "C’est $(f'\\circ g)\\cdot g'$ !"
+          },
+          "o3": {
+            "text": "Seulement $m = 1$.",
+            "feedback": "Vaut pour tout $m$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_17": {
-      "reactionExplanation": "D'après la Prop. 7.6, $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$ ; comme la composée de fonctions de classe $C^{m-1}$ appartient encore à $C^{m-1}$ (Prop. 7.16), il vient par récurrence $f^{-1} \\in C^m$."
+      "reactionExplanation": "D'après la Prop. 7.6, $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$ ; comme la composée de fonctions de classe $C^{m-1}$ appartient encore à $C^{m-1}$ (Prop. 7.16), il vient par récurrence $f^{-1} \\in C^m$.",
+      "socraticHint": "Récurrence sur $m$ via $(f^{-1})' = 1/(f' \\circ f^{-1})$ !",
+      "justificationCheck": {
+        "prompt": "Comment la récurrence fait-elle passer $f^{-1}$ de $C^{m-1}$ à $C^m$ ?",
+        "options": {
+          "o1": {
+            "text": "Donc $(f^{-1})' \\in C^{m-1}$, d’où $f^{-1} \\in C^m$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f^{-1}$ est polynomial.",
+            "feedback": "$\\log$ n’est pas polynomial !"
+          },
+          "o3": {
+            "text": "Même si $f'(x_0)=0$.",
+            "feedback": "Division par $0$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_19": {
-      "reactionExplanation": "En substituant le paramètre auxiliaire $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ dans l'inégalité de convexité $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$ et en réarrangeant, on obtient $m(x, y) \\le m(x, z) \\le m(y, z)$."
+      "reactionExplanation": "En substituant le paramètre auxiliaire $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ dans l'inégalité de convexité $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$ et en réarrangeant, on obtient $m(x, y) \\le m(x, z) \\le m(y, z)$.",
+      "socraticHint": "Écrivez $y = \\lambda x + (1-\\lambda)z$ et appliquez la convexité !",
+      "justificationCheck": {
+        "prompt": "Que signifie géométriquement la croissance des pentes ?",
+        "options": {
+          "o1": {
+            "text": "Le point $(y, f(y))$ est sous la corde $[x, z]$.",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Au-dessus de la corde.",
+            "feedback": "C’est *concave* !"
+          },
+          "o3": {
+            "text": "Que $f$ est croissante.",
+            "feedback": "$x^2$ décroît sur $(-\\infty; 0]$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_20": {
-      "reactionExplanation": "D'après le Lemme 7.19, $y \\mapsto m(x, y)$ est croissante et localement bornée ; le théorème de la limite monotone fournit les limites $f'_-(x) \\le f'_+(x)$ et par suite la continuité sur $(a; b)$."
+      "reactionExplanation": "D'après le Lemme 7.19, $y \\mapsto m(x, y)$ est croissante et localement bornée ; le théorème de la limite monotone fournit les limites $f'_-(x) \\le f'_+(x)$ et par suite la continuité sur $(a; b)$.",
+      "socraticHint": "Quotients monotones $\\implies f'_-(x_0) \\le f'_+(x_0)$ finis $\\implies$ continuité !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f'_-(x_0)$ et $f'_+(x_0)$ sont-ils finis ?",
+        "options": {
+          "o1": {
+            "text": "Encadrés par deux pentes de cordes à gauche et à droite !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car convexe implique $C^1$.",
+            "feedback": "$|x|$ a un angle en $0$ !"
+          },
+          "o3": {
+            "text": "Car $f'_- = f'_+$.",
+            "feedback": "Seulement si dérivable !"
+          }
+        }
+      }
     },
     "ana_rec_7_21": {
-      "reactionExplanation": "Le passage à la limite dans la monotonie des pentes des sécantes (Lemme 7.19) montre que $f'$ est croissante ; réciproquement, la croissance de $f'$ (ou $f'' \\ge 0$ via la Prop. 7.12) implique par le théorème des accroissements finis la monotonie des sécantes et donc la convexité."
+      "reactionExplanation": "Le passage à la limite dans la monotonie des pentes des sécantes (Lemme 7.19) montre que $f'$ est croissante ; réciproquement, la croissance de $f'$ (ou $f'' \\ge 0$ via la Prop. 7.12) implique par le théorème des accroissements finis la monotonie des sécantes et donc la convexité.",
+      "socraticHint": "Reliez convexe $\\iff f'$ croissante et $f'' \\ge 0$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f'' \\ge 0$ équivaut-il à la convexité ?",
+        "options": {
+          "o1": {
+            "text": "$f'' \\ge 0 \\iff f'$ croissante $\\iff$ convexe !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Il faut $f'' > 0$ strictement.",
+            "feedback": "$x^4$ a $f''(0)=0$ !"
+          },
+          "o3": {
+            "text": "Idem pour $f' \\ge 0$.",
+            "feedback": "$f' \\ge 0$ donne la monotonie !"
+          }
+        }
+      }
     },
     "ana_rec_7_23": {
-      "reactionExplanation": "D'après la Prop. 7.20, il existe $f'_-(x_0) \\le f'_+(x_0)$ tels que $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ pour $x < x_0 < y$, de sorte que $g(x) = f(x_0) + m(x - x_0)$ est une fonction d'appui (Déf. 7.22)."
+      "reactionExplanation": "D'après la Prop. 7.20, il existe $f'_-(x_0) \\le f'_+(x_0)$ tels que $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ pour $x < x_0 < y$, de sorte que $g(x) = f(x_0) + m(x - x_0)$ est une fonction d'appui (Déf. 7.22).",
+      "socraticHint": "Tout $a \\in [f'_-(x_0); f'_+(x_0)]$ donne une droite d’appui !",
+      "justificationCheck": {
+        "prompt": "Quelles pentes $a$ appuient $|x|$ en $0$ ?",
+        "options": {
+          "o1": {
+            "text": "Exactement $a \\in [-1; 1]$.",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Seulement $a = 0$.",
+            "feedback": "$\\pm x$ aussi !"
+          },
+          "o3": {
+            "text": "Aucune.",
+            "feedback": "Les droites d’appui existent aux angles !"
+          }
+        }
+      }
     },
     "ana_rec_7_24": {
-      "reactionExplanation": "En appliquant une fonction d'appui $g$ au barycentre $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) à chaque $x_j$ puis en effectuant la somme pondérée, on obtient $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$."
+      "reactionExplanation": "En appliquant une fonction d'appui $g$ au barycentre $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) à chaque $x_j$ puis en effectuant la somme pondérée, on obtient $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$.",
+      "socraticHint": "Appliquez la droite d’appui en $x_0 = \\sum \\lambda_k x_k$ puis sommez !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $a\\sum \\lambda_k(x_k - x_0)$ s’annule-t-il ?",
+        "options": {
+          "o1": {
+            "text": "Car $\\sum \\lambda_k x_k = x_0$ et $\\sum \\lambda_k = 1$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $a = 0$.",
+            "feedback": "$a$ peut être non nul !"
+          },
+          "o3": {
+            "text": "Car tous les $x_k$ sont égaux.",
+            "feedback": "Tous $x_k \\in I$ !"
+          }
+        }
+      }
     },
     "ana_rec_taylor": {
-      "reactionExplanation": "En appliquant Rolle / les accroissements finis à la fonction de reste construite avec les dérivées successives, tous les termes intermédiaires se télescopent pour donner $f^{(m)}(\\xi) = c$."
+      "reactionExplanation": "En appliquant Rolle / les accroissements finis à la fonction de reste construite avec les dérivées successives, tous les termes intermédiaires se télescopent pour donner $f^{(m)}(\\xi) = c$.",
+      "socraticHint": "Appliquez Rolle à $h(t) = f(x) - T_n f(x; t) - C(x - t)^{n+1}$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi fixer $C$ tel que $h(x_0) = 0$ ?",
+        "options": {
+          "o1": {
+            "text": "$h(x)=h(x_0)=0$ déclenche Rolle et donne $C = f^{(n+1)}(\\xi)/(n+1)!$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $C$ est indépendant de $x$.",
+            "feedback": "$C$ et $\\xi$ dépendent de $x$ !"
+          },
+          "o3": {
+            "text": "Pour forcer $\\xi = x_0$.",
+            "feedback": "$\\xi$ est *entre* $x_0$ et $x$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_26": {
-      "reactionExplanation": "En majorant $|f^{(m)}(\\xi)|$ dans le reste de Lagrange du Théorème 7.25 par le maximum ou la borne supérieure $M$ sur $(a; x)$, on obtient directement $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$."
+      "reactionExplanation": "En majorant $|f^{(m)}(\\xi)|$ dans le reste de Lagrange du Théorème 7.25 par le maximum ou la borne supérieure $M$ sur $(a; x)$, on obtient directement $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$.",
+      "socraticHint": "Majorez $|f^{(n+1)}(\\xi)|$ par $M = \\sup_I |f^{(n+1)}|$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $|f^{(n+1)}(x_0)|$ ne suffit-il pas ?",
+        "options": {
+          "o1": {
+            "text": "Car $\\xi$ se trouve *entre $x_0$ et $x$* !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f^{(n+1)}(x_0) = 0$.",
+            "feedback": "Généralement non nul !"
+          },
+          "o3": {
+            "text": "Ne dépend pas de $f^{(n+1)}$.",
+            "feedback": "Il est au numérateur !"
+          }
+        }
+      }
     },
     "ana_rec_7_27": {
-      "reactionExplanation": "D'après le Théorème 7.25, $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ avec $\\xi \\in (a; x)$ ; par continuité de $f^{(m)}$ en $a$, cette expression tend vers $0$ lorsque $x \\downarrow a$."
+      "reactionExplanation": "D'après le Théorème 7.25, $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ avec $\\xi \\in (a; x)$ ; par continuité de $f^{(m)}$ en $a$, cette expression tend vers $0$ lorsque $x \\downarrow a$.",
+      "socraticHint": "Taylor à l’ordre $n-1$ et continuité de $f^{(n)}$ en $x_0$ !",
+      "justificationCheck": {
+        "prompt": "Que signifie $R_n(x) = o((x - x_0)^n)$ ?",
+        "options": {
+          "o1": {
+            "text": "$\\lim_{x\\to x_0} R_n(x)/(x - x_0)^n = 0$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "$R_n(x) = 0$ près de $x_0$.",
+            "feedback": "Seulement pour polynômes !"
+          },
+          "o3": {
+            "text": "$|R_n(x)| \\le (x-x_0)^n$ partout.",
+            "feedback": "Purement local !"
+          }
+        }
+      }
     },
     "ana_rec_7_28": {
-      "reactionExplanation": "Le reste de Peano donne $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$ ; le signe du terme dominant détermine un minimum ou un maximum lorsque $m$ est pair et exclut un extremum lorsque $m$ est impair."
+      "reactionExplanation": "Le reste de Peano donne $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$ ; le signe du terme dominant détermine un minimum ou un maximum lorsque $m$ est pair et exclut un extremum lorsque $m$ est impair.",
+      "socraticHint": "Près de $x_0$, le signe est celui de $f^{(n)}(x_0)(x-x_0)^n$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi la *parité* de $n$ tranche-t-elle ?",
+        "options": {
+          "o1": {
+            "text": "$n$ pair garde le même signe ; $n$ impair change de signe !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $n! < 0$ pour $n$ impair.",
+            "feedback": "$n! > 0$ toujours !"
+          },
+          "o3": {
+            "text": "Jamais d’extremum si $f''=0$.",
+            "feedback": "$x^4$ a un minimum en $0$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_29": {
-      "reactionExplanation": "Par le théorème des accroissements finis, $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, de sorte que la convergence uniforme $f_n' \\rightrightarrows g$ justifie le passage à la limite dans le taux d'accroissement."
+      "reactionExplanation": "Par le théorème des accroissements finis, $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, de sorte que la convergence uniforme $f_n' \\rightrightarrows g$ justifie le passage à la limite dans le taux d'accroissement.",
+      "socraticHint": "Appliquez le TAF à $f_n - f_m$ !",
+      "justificationCheck": {
+        "prompt": "Quelle suite doit converger *uniformément* ?",
+        "options": {
+          "o1": {
+            "text": "Les **dérivées** $(f_n')$ (et $f_n(x_0)$ en un point) !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Seulement $(f_n)$.",
+            "feedback": "$\\sin(nx)/n$ échoue !"
+          },
+          "o3": {
+            "text": "Convergence simple suffit.",
+            "feedback": "Faux !"
+          }
+        }
+      }
     },
     "ana_rec_7_30": {
-      "reactionExplanation": "La série entière dérivée terme à terme possède le même rayon de convergence $\\rho$ et converge uniformément sur tout sous-intervalle compact $[-r; r] \\subset (-\\rho; \\rho)$ ; la Prop. 7.29 donne $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$."
+      "reactionExplanation": "La série entière dérivée terme à terme possède le même rayon de convergence $\\rho$ et converge uniformément sur tout sous-intervalle compact $[-r; r] \\subset (-\\rho; \\rho)$ ; la Prop. 7.29 donne $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$.",
+      "socraticHint": "$\\sqrt[k]{k} \\to 1$ conserve $\\rho$, puis Thm. 7.29 sur $|z| \\le r < \\rho$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi dériver conserve-t-il le rayon $\\rho$ ?",
+        "options": {
+          "o1": {
+            "text": "Car $\\sqrt[k]{k} \\to 1$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Rien ne change au bord.",
+            "feedback": "Le bord peut changer !"
+          },
+          "o3": {
+            "text": "Car $\\rho = \\infty$.",
+            "feedback": "$\\sum x^n$ a $\\rho = 1$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_31": {
-      "reactionExplanation": "L'application répétée de la dérivation terme à terme (Théorème 7.30) donne $f \\in C^{\\infty}((-\\rho; \\rho))$ ; l'évaluation de $f^{(j)}(x)$ en $x = 0$ isole le terme constant $j!\\, a_j$."
+      "reactionExplanation": "L'application répétée de la dérivation terme à terme (Théorème 7.30) donne $f \\in C^{\\infty}((-\\rho; \\rho))$ ; l'évaluation de $f^{(j)}(x)$ en $x = 0$ isole le terme constant $j!\\, a_j$.",
+      "socraticHint": "Itérez le Thm. 7.30 par récurrence !",
+      "justificationCheck": {
+        "prompt": "Que vaut $f^{(k)}(x_0)$ ?",
+        "options": {
+          "o1": {
+            "text": "$f^{(k)}(x_0) = k! \\, a_k$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "$a_k$ sans factorielle.",
+            "feedback": "N’oubliez pas $k!$ !"
+          },
+          "o3": {
+            "text": "Seulement $k=0, 1$.",
+            "feedback": "Tous $k \\in \\mathbb{N}$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_33": {
-      "reactionExplanation": "Si la série entière de $f$ centrée en $x_0$ (Déf. 7.32) n'est pas identiquement égale à $0$, le plus petit indice $k$ tel que $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) donne la représentation $f(x) = (x - x_0)^k g(x)$ avec $g(x_0) \\ne 0$, donc aucun autre zéro au voisinage de $x_0$."
+      "reactionExplanation": "Si la série entière de $f$ centrée en $x_0$ (Déf. 7.32) n'est pas identiquement égale à $0$, le plus petit indice $k$ tel que $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) donne la représentation $f(x) = (x - x_0)^k g(x)$ avec $g(x_0) \\ne 0$, donc aucun autre zéro au voisinage de $x_0$.",
+      "socraticHint": "Factorisez $(x - x_0)^m g(x)$ avec $g(x_0) \\ne 0$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi un voisinage épointé de $x_0$ est-il sans zéro ?",
+        "options": {
+          "o1": {
+            "text": "Par continuité, $g(x) \\ne 0$ près de $x_0$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f$ est un polynôme.",
+            "feedback": "Vaut pour $\\sin x$ !"
+          },
+          "o3": {
+            "text": "Même si $f \\equiv 0$.",
+            "feedback": "Si $f \\equiv 0$, aucun $a_m \\ne 0$ !"
+          }
+        }
+      }
     },
     "ana_rec_7_34": {
-      "reactionExplanation": "Pour $h = f - g$, la Prop. 7.33 impose que $h$ soit localement identiquement égale à $0$ au point d'accumulation $x_0$ ; si l'on avait $h \\not\\equiv 0$ sur tout $I$, on obtiendrait une contradiction avec la Prop. 7.33 au bord du voisinage maximal d'annulation."
+      "reactionExplanation": "Pour $h = f - g$, la Prop. 7.33 impose que $h$ soit localement identiquement égale à $0$ au point d'accumulation $x_0$ ; si l'on avait $h \\not\\equiv 0$ sur tout $I$, on obtiendrait une contradiction avec la Prop. 7.33 au bord du voisinage maximal d'annulation.",
+      "socraticHint": "Utilisez la connexité de $I$ sur $M = \\{x : \\forall k, h^{(k)}(x) = 0\\}$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $M$ non vide, ouvert et fermé dans $I$ vaut-il $I$ ?",
+        "options": {
+          "o1": {
+            "text": "Un intervalle est connexe !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Toute partie est ouverte et fermée.",
+            "feedback": "Seulement $\\emptyset$ et $\\mathbb{R}$ !"
+          },
+          "o3": {
+            "text": "Même sur $(-1; 0) \\cup (0; 1)$.",
+            "feedback": "Faux sur un domaine non connexe !"
+          }
+        }
+      }
     },
     "ana_rec_7_35": {
-      "reactionExplanation": "En substituant $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ par la formule du binôme, la convergence absolue pour $|x - x_1| < \\rho - |x_1 - x_0|$ permet de réordonner en une série entière centrée en $x_1$ — ainsi $f$ est analytique en $x_1$ d'après la Déf. 7.32."
+      "reactionExplanation": "En substituant $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ par la formule du binôme, la convergence absolue pour $|x - x_1| < \\rho - |x_1 - x_0|$ permet de réordonner en une série entière centrée en $x_1$ — ainsi $f$ est analytique en $x_1$ d'après la Déf. 7.32.",
+      "socraticHint": "Développez par le binôme et intervertissez par sommabilité absolue !",
+      "justificationCheck": {
+        "prompt": "Sur quel rayon autour de $x_1$ a-t-on sommabilité absolue ?",
+        "options": {
+          "o1": {
+            "text": "Pour $|x-x_1| < \\rho - |x_1-x_0|$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Sur tout $\\mathbb{R}$.",
+            "feedback": "Seulement si $\\rho = \\infty$ !"
+          },
+          "o3": {
+            "text": "Seulement en $x_1$.",
+            "feedback": "Rayon strictement positif !"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

@@ -4,7 +4,9 @@
       "title": "Split Characteristic Polynomial vs. Diagonalizability",
       "prompt": "If the characteristic polynomial $P_A(T) = \\det(TE_n - A)$ of $A \\in \\mathrm{M}_n(K)$ splits into linear factors over $K$, then $A$ is diagonalizable over $K$.",
       "hints": [
-        "Test the Jordan block $A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$ (Prop. 4.4 vs. Prop. 4.7)."
+        "Test $A = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$.",
+        "$P_A(T) = T^2$ splits completely over any field.",
+        "Yet $\\dim(E_0) = 1 < 2$, so not diagonalizable (False!)."
       ],
       "solution": "**False.** For $A = \\begin{pmatrix} 0 & 1 \\\\ 0 & 0 \\end{pmatrix}$, $P_A(T) = T^2$ splits completely, yet $\\dim\\operatorname{Eig}(A, 0) = 1 < 2$. Splitting of $P_A$ characterizes **trigonalizability** (Prop. 4.4), not diagonalizability (Prop. 4.7)."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Recall Prop. 4.5: $A^m = 0 \\iff P_A(T) = T^n \\iff A^n = 0$."
+        "Apply $A^m = 0$ to an eigenvector $Av = \\lambda v$ ($v \\ne 0$).",
+        "Get $\\lambda^m v = 0$, so $\\lambda^m = 0$ in $K$.",
+        "Thus $\\lambda = 0$ is the only possible eigenvalue!"
       ],
       "solution": "By **Prop. 4.5**, nilpotent $A$ is similar to a strictly upper triangular matrix, so $P_A(T) = T^n$ and $A^n = 0$ (via Cayley-Hamilton, Thm. 4.6)."
     },
@@ -34,7 +38,9 @@
       "title": "Eigenvalue Analysis & Diagonalization of a $2\\times 2$ Matrix",
       "prompt": "Consider $A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\end{pmatrix} \\in \\mathrm{M}_2(\\mathbb{R})$. Compute $P_A(T) = \\det(TE_2 - A)$, all eigenvalues and eigenspaces, and $S \\in GL_2(\\mathbb{R})$ such that $S^{-1} A S$ is diagonal.",
       "hints": [
-        "Compute $P_A(T) = (T - 2)^2 - 1 = (T - 3)(T - 1)$ and find $\\ker(\\lambda E_2 - A)$ for $\\lambda = 3, 1$."
+        "Compute $P_A(T) = (T-2)^2 - 1 = (T-3)(T-1)$.",
+        "Eigenvalues are $3$ and $1$.",
+        "Solve kernels for eigenvectors $(1, 1)$ and $(1, -1)$!"
       ],
       "solution": "1. $P_A(T) = (T-2)^2 - 1 = (T-3)(T-1)$.\n2. Eigenvectors: $(1, 1)^t$ for $\\lambda = 3$ and $(1, -1)^t$ for $\\lambda = 1$.\n3. With $S = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$, $S^{-1}AS = \\operatorname{diag}(3, 1)$. $\\square$",
       "rubric": {
@@ -55,7 +61,9 @@
       "title": "Trace and Determinant over $\\mathbb{C}$ via Trigonalization",
       "prompt": "Using Cor. 4.10, prove that for every $A \\in \\mathrm{M}_n(\\mathbb{C})$ with eigenvalues $\\lambda_1, \\dots, \\lambda_n \\in \\mathbb{C}$ (counted with algebraic multiplicity), $\\operatorname{tr}(A) = \\sum_{i=1}^n \\lambda_i$ and $\\det(A) = \\prod_{i=1}^n \\lambda_i$.",
       "hints": [
-        "Cor. 4.10 gives $S \\in GL_n(\\mathbb{C})$ with $B = SAS^{-1}$ upper triangular; use similarity invariance of $\\operatorname{tr}$ and $\\det$."
+        "Cor. 4.10 gives upper-triangular $B = SAS^{-1}$ over $\\mathbb{C}$.",
+        "Diagonal of $B$ holds the eigenvalues $\\lambda_1,\\dots,\\lambda_n$.",
+        "Use similarity invariance of $\\operatorname{tr}$ and $\\det$!"
       ],
       "solution": "By **Cor. 4.10**, $B = SAS^{-1}$ is upper triangular with diagonal entries $\\lambda_1, \\dots, \\lambda_n$ (since $P_A = P_B = \\prod (T - b_{ii})$). Similarity invariance of trace ($\\operatorname{tr}(XY) = \\operatorname{tr}(YX)$) and determinant (**Cor. 3.6**) gives $\\operatorname{tr}(A) = \\operatorname{tr}(B) = \\sum \\lambda_i$ and $\\det(A) = \\det(B) = \\prod \\lambda_i$. $\\square$",
       "rubric": {
@@ -73,7 +81,9 @@
       "title": "Eigenvalue $0$ and Determinant",
       "prompt": "For every matrix $A \\in \\mathrm{M}_n(K)$, $0$ is an eigenvalue of $A$ if and only if $\\det(A) = 0$.",
       "hints": [
-        "Evaluate the characteristic polynomial $P_A(T) = \\det(TE_n - A)$ at $T = 0$ (Prop. 4.2)."
+        "Evaluate $P_A(T) = \\det(TE_n - A)$ at $T = 0$.",
+        "$P_A(0) = (-1)^n \\det(A)$.",
+        "Vanishes iff $\\det(A) = 0$ (True!)."
       ],
       "solution": "**True.** By **Prop. 4.2**, $0$ is an eigenvalue of $A$ iff $P_A(0) = 0$. Since $P_A(0) = \\det(0 \\cdot E_n - A) = (-1)^n \\det(A)$, this is equivalent to $\\det(A) = 0$ (i.e. $\\ker(A) \\ne \\{0\\}$)."
     },
@@ -95,7 +105,9 @@
         }
       },
       "hints": [
-        "Apply $A^2 = A$ to an eigenvector $v \\ne 0$ with $Av = \\lambda v$."
+        "Let $Av = \\lambda v$ with $v \\ne 0$.",
+        "Compare $A^2 v = \\lambda^2 v$ and $A^2 v = Av = \\lambda v$.",
+        "Since $v \\ne 0$, $\\lambda(\\lambda - 1) = 0$, so $\\lambda \\in \\{0, 1\\}$!"
       ],
       "solution": "If $v \\ne 0$ is an eigenvector for $\\lambda \\in K$, then $\\lambda v = Av = A^2 v = \\lambda^2 v$, so $\\lambda(\\lambda - 1)v = 0$. Since $v \\ne 0$, we obtain $\\lambda(\\lambda - 1) = 0$, hence $\\lambda \\in \\{0, 1\\}$."
     },
@@ -103,7 +115,9 @@
       "title": "Similarity Invariance of $P_A$",
       "prompt": "If $A, B \\in \\mathrm{M}_n(K)$ are similar (i.e. $B = S A S^{-1}$ for some $S \\in \\mathrm{GL}_n(K)$), then they have the same characteristic polynomial: $P_B(T) = P_A(T)$.",
       "hints": [
-        "Write $TE_n - S A S^{-1} = S (TE_n - A) S^{-1}$ and apply multiplicativity of the determinant."
+        "Factor $TE_n - SAS^{-1} = S(TE_n - A)S^{-1}$.",
+        "Apply multiplicativity of $\\det$.",
+        "$\\det(S)$ and $\\det(S^{-1})$ cancel (True!)."
       ],
       "solution": "**True.** We have $$P_B(T) = \\det(TE_n - S A S^{-1}) = \\det\\bigl(S(TE_n - A)S^{-1}\\bigr) = \\det(S)\\det(TE_n - A)\\det(S)^{-1} = P_A(T).$$ In particular, similar matrices share the same determinant, trace, and eigenvalues."
     },
@@ -111,7 +125,9 @@
       "title": "Linear Independence of Eigenvectors for Distinct Eigenvalues",
       "prompt": "Let $V$ be a $K$-vector space and $f \\in \\operatorname{End}_K(V)$. Prove directly that if $v, w \\in V \\setminus \\{0\\}$ are eigenvectors of $f$ for two distinct eigenvalues $\\lambda \\ne \\mu$ in $K$, then $v$ and $w$ are linearly independent.",
       "hints": [
-        "Start from $a v + b w = 0$, apply $f$, and subtract $\\mu$ times the original equation."
+        "Start with $av + bw = 0$.",
+        "Apply $f$ and subtract $\\mu(av + bw) = 0$.",
+        "Since $\\lambda \\ne \\mu$ and $v \\ne 0$, get $a = 0$, then $b = 0$!"
       ],
       "solution": "Let $a, b \\in K$ satisfy $a v + b w = 0$. Applying $f$ gives $$0 = f(a v + b w) = a \\lambda v + b \\mu w.$$ Subtracting $\\mu(a v + b w) = 0$ yields $a(\\lambda - \\mu) v = 0$. Since $v \\ne 0$ and $\\lambda \\ne \\mu$, we get $a = 0$; substituting back gives $b w = 0$, hence $b = 0$ as $w \\ne 0$. Thus $v$ and $w$ are linearly independent (a special case of **Prop. 4.1**). $\\square$",
       "rubric": {
@@ -129,8 +145,9 @@
       "title": "Eigenvalues of Powers and Polynomials of an Endomorphism",
       "prompt": "Let $V$ be a $K$-vector space, $f \\in \\operatorname{End}_K(V)$, and $v \\in V$ with $f(v) = \\lambda v$ for some $\\lambda \\in K$. Prove in two steps:\n1. For all $k \\in \\mathbb{N}$, $f^k(v) = \\lambda^k v$.\n2. For every polynomial $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$, $P(f)(v) = P(\\lambda) v$.",
       "hints": [
-        "First prove $f^k(v) = \\lambda^k v$ by induction on $k \\in \\mathbb{N}$ (with $f^0 = \\operatorname{id}_V$ and $f^{k+1} = f \\circ f^k$).",
-        "For step 2, use the evaluation homomorphism $P(f) = \\sum_{k=0}^d a_k f^k$ and linearity when applying it to $v$."
+        "Prove $f^k(v) = \\lambda^k v$ by induction on $k \\in \\mathbb{N}$.",
+        "Step uses linearity: $f(\\lambda^k v) = \\lambda^{k+1} v$.",
+        "Sum linearly to obtain $p(f)(v) = p(\\lambda)v$!"
       ],
       "solution": "1. **Induction on $k \\in \\mathbb{N}$:** For $k = 0$, $f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$. Assuming $f^k(v) = \\lambda^k v$, $K$-linearity of $f$ yields $$f^{k+1}(v) = f(f^k(v)) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^k(\\lambda v) = \\lambda^{k+1} v.$$\n2. **Polynomials in $f$:** Write $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$. By definition of the evaluation homomorphism, $P(f) = \\sum_{k=0}^d a_k f^k$, so step 1 gives $$P(f)(v) = \\sum_{k=0}^d a_k f^k(v) = \\sum_{k=0}^d a_k (\\lambda^k v) = \\left(\\sum_{k=0}^d a_k \\lambda^k\\right) v = P(\\lambda) v.$$ In particular, if $v \\ne 0$ is an eigenvector of $f$ for $\\lambda$, then $v$ is an eigenvector of $P(f)$ for $P(\\lambda)$. $\\square$",
       "rubric": {
@@ -148,8 +165,9 @@
       "title": "Commuting Endomorphisms Preserve Eigenspaces",
       "prompt": "Let $V$ be a $K$-vector space and let $f, g \\in \\operatorname{End}_K(V)$ be commuting endomorphisms, i.e. $f \\circ g = g \\circ f$.\n1. Prove that for every $\\lambda \\in K$ and every $v \\in \\operatorname{Eig}(f, \\lambda)$ (i.e. $f(v) = \\lambda v$), we have $f(g(v)) = \\lambda g(v)$, hence $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. Briefly explain why this invariance is a key ingredient for finding common eigenvectors (cf. Lemma 4.8).",
       "hints": [
-        "Start with $f(g(v)) = (f \\circ g)(v)$ and replace $f \\circ g$ by $g \\circ f$.",
-        "Then substitute $f(v) = \\lambda v$ and use $K$-linearity of $g$; for part 2 consider the restriction $g|_{\\operatorname{Eig}(f, \\lambda)}$."
+        "Take any $v \\in E_\\lambda(f)$ ($f(v) = \\lambda v$).",
+        "Compute $f(g(v)) = g(f(v))$.",
+        "Use linearity of $g$: $g(\\lambda v) = \\lambda g(v) \\implies g(v) \\in E_\\lambda(f)$!"
       ],
       "solution": "1. **Invariance of the eigenspace:** Let $v \\in \\operatorname{Eig}(f, \\lambda)$, so $f(v) = \\lambda v$. Using $f \\circ g = g \\circ f$ and $K$-linearity of $g$, we compute $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Hence $g(v) \\in \\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, so $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Consequence for common eigenvectors:** Because $\\operatorname{Eig}(f, \\lambda)$ is $g$-invariant, $g$ restricts to an endomorphism $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Any eigenvector $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$ of this restriction is simultaneously an eigenvector of both $f$ and $g$ (the key mechanism behind **Lemma 4.8**). $\\square$",
       "rubric": {
@@ -169,7 +187,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the definition of eigenvalue and eigenvector.",
-          "canonicalProofLine": "Unfold eigenvalue: there exists $v \\ne 0$ with $Av = \\lambda v$."
+          "canonicalProofLine": "Unfold eigenvalue: there exists $v \\ne 0$ with $Av = \\lambda v$.",
+          "given": [
+            "$A^2 = A$, $Av = \\lambda v$, $v \\ne 0$."
+          ],
+          "goal": "Select eigenvalue definition."
         },
         "s2": {
           "prompt": "Apply $A$ a second time to $Av = \\lambda v$ and compare with $A^2 = A$.",
@@ -185,7 +207,11 @@
               "label": "$2\\lambda$"
             }
           },
-          "canonicalProofLine": "$\\lambda v = Av = A^2 v = \\lambda^2 v$, so $(\\lambda^2 - \\lambda)v = 0$."
+          "canonicalProofLine": "$\\lambda v = Av = A^2 v = \\lambda^2 v$, so $(\\lambda^2 - \\lambda)v = 0$.",
+          "given": [
+            "$Av = \\lambda v$ and $A^2 = A$."
+          ],
+          "goal": "Derive $(\\lambda^2 - \\lambda)v = 0$."
         },
         "s3": {
           "prompt": "Why may we conclude $\\lambda \\in \\{0, 1\\}$ from $(\\lambda^2 - \\lambda)v = 0$?",
@@ -198,11 +224,17 @@
               "feedback": "A projection with eigenvalue $0$ is *not* invertible!"
             }
           },
-          "canonicalProofLine": "Since $v \\ne 0$, $\\lambda(\\lambda - 1) = 0$ in $K$, hence $\\lambda \\in \\{0, 1\\}$."
+          "canonicalProofLine": "Since $v \\ne 0$, $\\lambda(\\lambda - 1) = 0$ in $K$, hence $\\lambda \\in \\{0, 1\\}$.",
+          "given": [
+            "$(\\lambda^2 - \\lambda)v = 0$, $v \\ne 0$."
+          ],
+          "goal": "Use $v \\ne 0$ to conclude $\\lambda \\in \\{0, 1\\}$."
         }
       },
       "hints": [
-        "Pick an eigenvector $v \\ne 0$ and compare $A^2 v$ with $Av$."
+        "Select eigenvalue/eigenvector definition.",
+        "Compute $\\lambda^2 v = A^2 v = \\lambda v$.",
+        "Since **$v \\ne 0$**, $\\lambda(\\lambda - 1) = 0$!"
       ],
       "solution": "For $v \\ne 0$ with $Av = \\lambda v$, $\\lambda^2 v = A^2 v = Av = \\lambda v$, so $\\lambda(\\lambda-1)=0$."
     },
@@ -212,7 +244,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the definition of the eigenspace $E_\\lambda(f)$.",
-          "canonicalProofLine": "Unfold $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$."
+          "canonicalProofLine": "Unfold $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$.",
+          "given": [
+            "$fg = gf$, $v \\in E_\\lambda(f)$."
+          ],
+          "goal": "Select eigenspace definition."
         },
         "s2": {
           "prompt": "Translate the target $g(v) \\in E_\\lambda(f)$ into an equation.",
@@ -228,7 +264,11 @@
               "label": "$g(v)$"
             }
           },
-          "canonicalProofLine": "For $v \\in E_\\lambda(f)$, we have $f(v) = \\lambda v$ and must prove $f(g(v)) = \\lambda g(v)$."
+          "canonicalProofLine": "For $v \\in E_\\lambda(f)$, we have $f(v) = \\lambda v$ and must prove $f(g(v)) = \\lambda g(v)$.",
+          "given": [
+            "Goal: $g(v) \\in E_\\lambda(f)$."
+          ],
+          "goal": "Write goal $f(g(v)) = \\lambda g(v)$."
         },
         "s3": {
           "prompt": "Carry out the calculation from $f(g(v))$ to $\\lambda g(v)$ using $fg = gf$ and linearity of $g$.",
@@ -236,11 +276,17 @@
             "You commute $f(g(v)) = g(f(v))$ using $fg = gf$.",
             "You substitute $f(v) = \\lambda v$ and pull out $\\lambda$ by linearity of $g$: $g(\\lambda v) = \\lambda g(v)$."
           ],
-          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in E_\\lambda(f)$."
+          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in E_\\lambda(f)$.",
+          "given": [
+            "$fg = gf$ and $f(v) = \\lambda v$."
+          ],
+          "goal": "Complete $f(g(v)) = g(f(v)) = \\lambda g(v)$."
         }
       },
       "hints": [
-        "Compute $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$."
+        "Select eigenspace definition.",
+        "Goal translates to $f(g(v)) = \\lambda g(v)$.",
+        "Use $fg = gf$ and $f(v) = \\lambda v$!"
       ],
       "solution": "For $v \\in E_\\lambda(f)$, $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in E_\\lambda(f)$."
     },
@@ -250,7 +296,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the two definitions that we combine (eigenvector & linear independence).",
-          "canonicalProofLine": "We start with a linear combination $c_1 v_1 + c_2 v_2 = 0$ and apply $f$ to it."
+          "canonicalProofLine": "We start with a linear combination $c_1 v_1 + c_2 v_2 = 0$ and apply $f$ to it.",
+          "given": [
+            "$f(v_i)=\\lambda_i v_i$, $\\lambda_1 \\ne \\lambda_2$."
+          ],
+          "goal": "Select eigenvector and independence cards."
         },
         "s2": {
           "prompt": "Apply $f$ to $c_1 v_1 + c_2 v_2 = 0$ and subtract $\\lambda_1$ times the original equation.",
@@ -269,7 +319,11 @@
               "label": "$1$"
             }
           },
-          "canonicalProofLine": "Subtraction yields $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$; since $\\lambda_2 \\ne \\lambda_1$ and $v_2 \\ne 0$, it follows that $c_2 = 0$."
+          "canonicalProofLine": "Subtraction yields $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$; since $\\lambda_2 \\ne \\lambda_1$ and $v_2 \\ne 0$, it follows that $c_2 = 0$.",
+          "given": [
+            "$c_1 v_1 + c_2 v_2 = 0$."
+          ],
+          "goal": "Derive $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$."
         },
         "s3": {
           "prompt": "How does $c_1 = 0$ finally follow from this?",
@@ -284,11 +338,17 @@
               "text": "Because $f$ must be invertible."
             }
           },
-          "canonicalProofLine": "Substituting $c_2 = 0$ yields $c_1 v_1 = 0$, hence $c_1 = 0$ since $v_1 \\ne 0$. Therefore, $v_1, v_2$ are linearly independent."
+          "canonicalProofLine": "Substituting $c_2 = 0$ yields $c_1 v_1 = 0$, hence $c_1 = 0$ since $v_1 \\ne 0$. Therefore, $v_1, v_2$ are linearly independent.",
+          "given": [
+            "$c_2 = 0$, $c_1 v_1 = 0$, $v_1 \\ne 0$."
+          ],
+          "goal": "Conclude $c_1 = 0$."
         }
       },
       "hints": [
-        "Compare $f(c_1 v_1 + c_2 v_2) = 0$ with $\\lambda_1 (c_1 v_1 + c_2 v_2) = 0$."
+        "Select eigenvector & independence cards.",
+        "Apply $f$ and subtract $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$.",
+        "Use $\\lambda_2 \\ne \\lambda_1$ and $v_2 \\ne 0$ to get $c_2 = c_1 = 0$!"
       ],
       "solution": "From $c_1 v_1 + c_2 v_2 = 0$, applying $f$ yields the equation $c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2 = 0$. Subtracting $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$ gives $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$, hence $c_2 = 0$ (since $\\lambda_1 \\ne \\lambda_2$ and $v_2 \\ne 0$) and then $c_1 v_1 = 0 \\implies c_1 = 0$."
     },
@@ -310,7 +370,9 @@
         }
       },
       "hints": [
-        "Factor the annihilating polynomial $T^2 - 1$ over $\\mathbb{R}$ — does it have multiple roots?"
+        "$A^2 = E_4$ gives annihilator $T^2 - 1 = (T-1)(T+1)$.",
+        "Over $\\mathbb{R}$, the two roots $\\pm 1$ are distinct!",
+        "So $\\mu_A$ splits into distinct linear factors — $A$ is diagonalizable!"
       ],
       "solution": "The polynomial $T^2 - 1 = (T - 1)(T + 1)$ annihilates $A$ and splits over $\\mathbb{R}$ into pairwise distinct linear factors (since $1 \\ne -1$ in $\\mathbb{R}$). Hence $\\mu_A(T)$ also splits into simple linear factors, and $A$ is diagonalizable over $\\mathbb{R}$!"
     }

@@ -33,6 +33,11 @@
         "title": "Fiber of a Linear Map",
         "shortDesc": "Preimage $f^{-1}(w)$ of a target vector $w \\in W$; either empty or a shifted kernel $x^* + \\ker(f)$.",
         "intuition": "Once a single particular solution $x^*$ of $f(x) = w$ is known, all solutions are obtained by adding arbitrary vectors from $\\ker(f)$."
+      },
+      "operational": {
+        "proofOpener": "Write the fiber $f^{-1}(w)$ as $v_0 + \\ker(f)$: one particular solution plus the homogeneous kernel!",
+        "boundaryExample": "For $f(x, y) = x + y$, $f^{-1}(3) = (3, 0) + \\operatorname{span}\\{(1, -1)\\}$.",
+        "boundaryNonExample": "For $w \\ne 0$, $f^{-1}(w)$ is **not** a subspace (misses $0$) — it is empty or an affine translate!"
       }
     },
     "la_def_2_2": {
@@ -40,6 +45,11 @@
         "title": "Quotient Vector Space & Cokernel",
         "shortDesc": "Coset space $V/U$ modulo a subspace $U$ and the cokernel $\\operatorname{coker}(f) = W/\\operatorname{im}(f)$.",
         "intuition": "In the quotient $V/U$, one identifies vectors whose difference lies in $U$; dually to the kernel, the cokernel measures how far $f$ is from being surjective."
+      },
+      "operational": {
+        "proofOpener": "For any map on $V/U$, always verify **well-definedness** first: $v \\in U \\implies f(v) = 0$!",
+        "boundaryExample": "$\\operatorname{coker}(f) = W / \\operatorname{im}(f) = \\{0\\} \\iff f$ is surjective.",
+        "boundaryNonExample": "$v + U = 0$ in $V/U$ means $v \\in U$, not $v = 0$!"
       }
     },
     "la_def_2_3": {
@@ -47,6 +57,11 @@
         "title": "Column Vector & Matrix",
         "shortDesc": "Rectangular array $A \\in \\operatorname{Mat}(m\\times n, K)$ with $m$ rows and $n$ columns, together with column vectors in $K^n$.",
         "intuition": "An $m\\times n$ matrix stores $n$ column vectors from $K^m$ side by side — precisely the data of a linear map $K^n \\to K^m$."
+      },
+      "operational": {
+        "proofOpener": "Always read column $j$ of the matrix $A$ of $f : K^n \\to K^m$ as $f(e_j)$!",
+        "boundaryExample": "For $A \\in \\operatorname{Mat}(m\\times n, K)$: $m$ rows (codomain $K^m$), $n$ columns (domain $K^n$).",
+        "boundaryNonExample": "A $3 \\times 5$ matrix maps $K^5 \\to K^3$, NOT $K^3 \\to K^5$!"
       }
     },
     "la_def_2_4": {
@@ -54,6 +69,11 @@
         "title": "Matrix Multiplication & Ring $\\mathrm{M}_n(K)$",
         "shortDesc": "Associative row-by-column matrix product and the ring of square matrices $\\mathrm{M}_n(K)$.",
         "intuition": "Matrix multiplication is defined precisely so that it corresponds to the composition of linear maps — hence it is associative, but non-commutative for $n \\ge 2$."
+      },
+      "operational": {
+        "proofOpener": "Check inner dimensions before multiplying $AB$: $(m\\times n)(n\\times p) \\to (m\\times p)$!",
+        "boundaryExample": "Matrix multiplication is associative and matches composition: $M(g\\circ f) = M(g)M(f)$.",
+        "boundaryNonExample": "For $n \\ge 2$, $\\mathrm{M}_n(K)$ is **non-commutative** and has **zero-divisors** ($E_{12}^2 = 0$)!"
       }
     },
     "la_def_2_5": {
@@ -61,6 +81,11 @@
         "title": "Identity Matrix $E_n$ & Group $GL_n(K)$",
         "shortDesc": "Identity element $E_n$ for matrix multiplication and the general linear group $GL_n(K)$ of invertible matrices.",
         "intuition": "$E_n$ corresponds to the identity map $\\operatorname{id}_{K^n}$, and $GL_n(K)$ collects all invertible linear transformations of $K^n$."
+      },
+      "operational": {
+        "proofOpener": "To prove $X = A^{-1}$, verify $AX = E_n$ and $XA = E_n$!",
+        "boundaryExample": "Socks-and-shoes rule: $(AB)^{-1} = B^{-1} A^{-1}$.",
+        "boundaryNonExample": "$(AB)^{-1} = A^{-1} B^{-1}$ is generally **false**!"
       }
     },
     "la_def_2_6": {
@@ -68,6 +93,11 @@
         "title": "Homogeneous Linear System & Elementary Matrices",
         "shortDesc": "Homogeneous system of linear equations $Ax = 0$ and the three types of elementary transformation matrices.",
         "intuition": "Swapping two rows, scaling a row, and adding a multiple of one row to another can all be encoded as invertible matrices."
+      },
+      "operational": {
+        "proofOpener": "Every elementary row operation equals **left multiplication** by an invertible elementary matrix $E$!",
+        "boundaryExample": "Left-multiplying by invertible $E$ never alters $\\ker(A)$!",
+        "boundaryNonExample": "Column operations multiply on the **right** — they change $\\ker(A)$ while keeping $\\operatorname{rk}(A)$!"
       }
     },
     "la_def_2_7": {
@@ -75,6 +105,11 @@
         "title": "Row Echelon Form & Pivot",
         "shortDesc": "Staircase-shaped matrix structure with pivot columns moving strictly to the right, $j_1 < \\dots < j_r$.",
         "intuition": "In row echelon form, every linear system is solved mechanically from bottom to top by back-substitution."
+      },
+      "operational": {
+        "proofOpener": "Check row echelon form: (1) zero rows at bottom, (2) each pivot strictly right of the pivot above.",
+        "boundaryExample": "The number of pivots equals $\\operatorname{rk}(A)$.",
+        "boundaryNonExample": "Ordinary row echelon form is **not unique** — only RREF is unique!"
       }
     },
     "la_def_2_8": {
@@ -82,6 +117,11 @@
         "title": "Reduced Row Echelon Form & Rank $\\operatorname{rk}(A)$",
         "shortDesc": "Normalized pivots equal to $1$ with zeros above and below; the number of pivots defines the rank $\\operatorname{rk}(A)$.",
         "intuition": "The reduced row echelon form removes all arbitrary choices from row echelon form and makes a basis of the solution space of $Ax = 0$ directly readable."
+      },
+      "operational": {
+        "proofOpener": "RREF adds: (3) every pivot equals $1$, (4) zeros above and below every pivot.",
+        "boundaryExample": "Free variables correspond exactly to **non-pivot columns**: count is $n - \\operatorname{rk}(A)$.",
+        "boundaryNonExample": "Pick pivot columns from the **original** $A$, not from the RREF!"
       }
     },
     "la_cat_gauss": {
@@ -89,6 +129,11 @@
         "title": "Elementary Row & Column Operations",
         "shortDesc": "Left or right multiplication by elementary matrices in $GL_m(K), GL_n(K)$.",
         "intuition": "Every row operation is left-multiplication by an invertible matrix: it carves $A$ into echelon form while keeping $\\ker(A)$ untouched."
+      },
+      "operational": {
+        "proofOpener": "Eliminate left to right: swap nonzero pivot up, clear below, then normalize & clear above for RREF.",
+        "boundaryExample": "Apply row operations to the entire augmented matrix $(A \\mid b)$!",
+        "boundaryNonExample": "Never scale a row by $0$ or overwrite two rows simultaneously in a non-invertible step!"
       }
     },
     "la_thm_2_1": {
@@ -112,6 +157,13 @@
         "title": "Gaussian Elimination (Row Echelon Form)",
         "shortDesc": "Every matrix over $K$ can be brought into row echelon form by elementary row operations (Prop. 2.2).",
         "intuition": "Column by column, one picks a nonzero pivot, swaps it upward, and eliminates all entries below it — after finitely many steps, the echelon form is reached."
+      },
+      "operational": {
+        "whenToApply": "To solve any linear system, compute $\\operatorname{rk}(A)$, or invert $A$ via $(A \\mid E_n) \\leadsto (E_n \\mid A^{-1})$.",
+        "hypothesisChecklist": [
+          "Ground field **$K$** (pivot division required!)."
+        ],
+        "typicalTrap": "Rank equals the pivot count, not the total row count $m$!"
       }
     },
     "la_thm_rref": {
@@ -152,7 +204,25 @@
       }
     },
     "la_rec_2_2": {
-      "reactionExplanation": "Inductive application of elementary row operations successively eliminates all entries below each pivot and yields $SA$ in row echelon form."
+      "reactionExplanation": "Inductive application of elementary row operations successively eliminates all entries below each pivot and yields $SA$ in row echelon form.",
+      "socraticHint": "Pick a nonzero entry in the leftmost nonzero column, swap to row $1$, clear below, and recurse on the lower-right submatrix!",
+      "justificationCheck": {
+        "prompt": "Why do elementary row operations leave the solution set of $Ax = b$ unchanged?",
+        "options": {
+          "o1": {
+            "text": "Each row operation multiplies on the left by an **invertible** elementary matrix $E$: $Ax = b \\iff EAx = Eb$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $A$ does not change.",
+            "feedback": "$A$ changes; only the solution set is preserved!"
+          },
+          "o3": {
+            "text": "Only for homogeneous $Ax = 0$.",
+            "feedback": "Works equally for $(A \\mid b)$!"
+          }
+        }
+      }
     },
     "la_rec_rref": {
       "reactionExplanation": "Elementary row operations (left multiplication by $S\\in GL_m(K)$) preserve $\\ker(A)$ and bring every matrix to its unique reduced row echelon form.",

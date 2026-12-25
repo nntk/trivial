@@ -23,6 +23,17 @@
           "shortDesc": "Ober- und Untersummen über Teilungen $T$ von $[a; b]$ (Def. 8.2).",
           "intuition": "Man klemmt die Fläche zwischen Rechtecken von innen ($\\underline{S}(T)$) und von aussen ($\\overline{S}(T)$) ein. Schrumpft die Lücke $\\overline{S}(T)-\\underline{S}(T)$ beliebig klein, ist der Flächeninhalt eindeutig."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Definiere eine Teilung $T = \\{a = x_0 < x_1 < \\dots < x_n = b\\}$, setze $M_k = \\sup_{I_k} f$, $m_k = \\inf_{I_k} f$ und prüfe $\\sup_T \\underline{S}(T) = \\inf_T \\overline{S}(T)$."
+        },
+        "boundaryExample": {
+          "de": "Jede konstante Funktion $f(x) = c$ auf $[a; b]$ erfüllt $\\underline{S}(T) = \\overline{S}(T) = c(b-a)$ für *jede* Teilung $T$."
+        },
+        "boundaryNonExample": {
+          "de": "Die Dirichlet-Funktion $\\mathbf{1}_{\\mathbb{Q}}$ auf $[0; 1]$ hat $\\underline{S}(T) = 0$ und $\\overline{S}(T) = 1$ für *jede* Teilung — nicht Riemann-integrierbar!"
+        }
       }
     },
     {
@@ -36,6 +47,17 @@
           "title": "Uneigentliche Integrale",
           "shortDesc": "Integration auf offenen oder unbeschränkten Intervallen über Grenzwerte eigentlicher Integrale (Def. 8.14).",
           "intuition": "Wenn der Integrationsbereich ins Unendliche reicht oder $f$ am Rand explodiert, schneidet man das Problem zunächst bei $y < b$ bzw. $R < \\infty$ ab und lässt die Schnittstelle erst im zweiten Schritt an den Rand wandern."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Immer zuerst als **Grenzwert** schreiben: $\\int_a^\\infty f = \\lim_{R\\to\\infty} \\int_a^R f$ bzw. $\\int_0^1 f = \\lim_{\\varepsilon\\to 0^+} \\int_\\varepsilon^1 f$."
+        },
+        "boundaryExample": {
+          "de": "$\\int_1^\\infty x^{-p}\\,dx$ konvergiert g.d.w. $p > 1$; $\\int_0^1 x^{-p}\\,dx$ konvergiert g.d.w. $p < 1$!"
+        },
+        "boundaryNonExample": {
+          "de": "Beidseitige Integrale $\\int_{-\\infty}^\\infty x\\,dx$: die beiden Grenzen $R_1 \\to -\\infty$ und $R_2 \\to \\infty$ müssen **unabhängig** existieren — der symmetrische Cauchy-Hauptwert $0$ reicht nicht!"
         }
       }
     },
@@ -51,6 +73,22 @@
           "shortDesc": "Verfeinern einer Teilung hebt Untersummen, senkt Obersummen und garantiert $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemma 8.1).",
           "intuition": "Jeder zusätzliche Teilungspunkt erlaubt den Rechtecken, sich enger an den Graphen anzuschmiegen. Über die gemeinsame Verfeinerung $T_1 \\cup T_2$ bleibt deshalb jede Untersumme unterhalb jeder Obersumme."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn du eine gemeinsame Verfeinerung $T_1 \\cup T_2$ bildest, um $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ für zwei beliebige Teilungen zu zeigen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist auf $[a; b]$ **beschränkt**!"
+          },
+          {
+            "de": "$T' \\supseteq T$ ist eine Verfeinerung."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Verfeinern lässt $\\underline{S}$ *wachsen* und $\\overline{S}$ *fallen* — nicht umgekehrt!"
+        }
       }
     },
     {
@@ -64,6 +102,22 @@
           "title": "Riemann-Kriterium für Integrierbarkeit",
           "shortDesc": "Eine beschränkte Funktion ist genau dann integrierbar, wenn $\\overline{S}(T) - \\underline{S}(T)$ beliebig klein wird (Prop. 8.3).",
           "intuition": "Statt Ober- und Unterintegral getrennt zu berechnen, genügt es, für jedes $\\varepsilon > 0$ eine einzige Teilung $T$ zu finden, deren Rechteckfehler-Streifen insgesamt Fläche kleiner als $\\varepsilon$ hat."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Dein Hauptwerkzeug für abstrakte Integrierbarkeitsbeweise: «Zu jedem $\\varepsilon > 0$ finde *eine* Teilung $T$ mit $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$.»"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ muss auf $[a; b]$ **beschränkt** sein."
+          },
+          {
+            "de": "Ein einziges $T$ pro $\\varepsilon$ genügt!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf $\\overline{S}(T) - \\underline{S}(T) = \\sum (M_k - m_k)\\Delta x_k$ muss man die Schwingung $M_k - m_k$ sauber abschätzen."
         }
       }
     },
@@ -79,6 +133,22 @@
           "shortDesc": "Für integrierbares $f$ konvergieren alle Riemann-Summen gegen das Integral, sobald die Feinheit $\\|T_n\\| \\to 0$ geht (Prop. 8.4).",
           "intuition": "Egal welche Stützstelle $\\xi_j$ man im Teilintervall wählt, liegt jede Riemann-Summe zwischen $\\underline{S}(T_n)$ und $\\overline{S}(T_n)$ — wird das Gitter fein genug, schnappt die Schere um das Integral zu."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um komplizierte Grenzwertsummen $\\lim_{n\\to\\infty} \\frac{1}{n} \\sum_{k=1}^n f(k/n)$ als $\\int_0^1 f(x)\\,dx$ auszuwerten!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist Riemann-integrierbar auf $[a; b]$."
+          },
+          {
+            "de": "Feinheit $\\|T_n\\| = \\max_k \\Delta x_k \\to 0$ (nicht nur $n \\to \\infty$!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Achte auf die Intervallbreite $(b - a)/n$ und die richtige Verschiebung der Stützstellen $a + k(b-a)/n$!"
+        }
       }
     },
     {
@@ -92,6 +162,19 @@
           "title": "Integrierbarkeit stetiger Funktionen",
           "shortDesc": "Jede auf $[a; b]$ stetige Funktion ist Riemann-integrierbar (Prop. 8.5).",
           "intuition": "Dank gleichmässiger Stetigkeit lässt sich die Oszillation $\\sigma(f, I_j)$ auf jedem Teilintervall einer genügend feinen Teilung unter $\\varepsilon/(b-a)$ drücken — die Summe aller Rechteckfehler bleibt unter $\\varepsilon$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um sofort ohne Teilungen zu wissen, dass eine auf $[a; b]$ stetige Funktion Riemann-integrierbar ist."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ stetig auf dem **abgeschlossenen, beschränkten** Intervall $[a; b]$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf *offenen* Intervallen wie $(0; 1]$ kann eine stetige Funktion unbeschränkt sein (z.B. $1/x$)!"
         }
       }
     },
@@ -107,6 +190,19 @@
           "shortDesc": "Integrierbarkeit auf $[a; c]$ ist äquivalent zur Integrierbarkeit auf $[a; b]$ und $[b; c]$ mit additivem Integral (Prop. 8.6).",
           "intuition": "Nimmt man den Schnittpunkt $b$ in jede Teilung auf, zerfällt jede Rechtecksumme exakt in einen linken und einen rechten Teil — Flächen lassen sich nahtlos zerschneiden und wieder zusammensetzen."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um ein Integral bei Sprungstellen oder betragsabhängigen Integranden $|f|$ in Teilintervalle $[a; b]$ und $[b; c]$ aufzuspalten."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Integrierbarkeit auf $[a; c]$ ist äquivalent zur Integrierbarkeit auf beiden Teilintervallen $[a; b]$ und $[b; c]$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Mit der Konvention $\\int_b^a = -\\int_a^b$ gilt die Additivität sogar für beliebige Reihenfolge von $a, b, c$!"
+        }
       }
     },
     {
@@ -120,6 +216,22 @@
           "title": "Integrierbarkeit bei endlich vielen Sprüngen",
           "shortDesc": "Jede beschränkte Funktion mit endlich vielen Unstetigkeitsstellen auf $[a; b]$ ist Riemann-integrierbar (Prop. 8.7).",
           "intuition": "Man sperrt jede einzelne Unstetigkeitsstelle in ein winziges Intervall ein: Weil $f$ beschränkt bleibt, tragen diese schmalen Streifen zusammen beliebig wenig zum Fehler bei, während $f$ dazwischen stetig ist."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Integrierbarkeit von Treppen- und stückweise stetigen Funktionen auf $[a; b]$ sofort zu rechtfertigen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist **beschränkt** auf $[a; b]$."
+          },
+          {
+            "de": "Nur **endlich** viele Unstetigkeitsstellen (abzählbar unendlich wie Thomae geht nur manchmal, $\\mathbf{1}_{\\mathbb{Q}}$ nie!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "**Beschränktheit** nicht vergessen! $f(x) = 1/x$ ($x > 0$), $f(0) = 0$ hat nur *eine* Unstetigkeitsstelle auf $[0; 1]$, ist aber **nicht** Riemann-integrierbar!"
         }
       }
     },
@@ -135,6 +247,19 @@
           "shortDesc": "Das Riemann-Integral ist linear, ordnungserhaltend und erfüllt die Integral-Dreiecksungleichung (Prop. 8.8).",
           "intuition": "Weil Integrale Grenzwerte endlicher gewichteter Summen sind, vererben sich Linearität, Monotonie und die Dreiecksungleichung direkt von gewöhnlichen Summen auf das Integral."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für alle Abschätzungen von Integralen: Linearität, $f \\le g \\implies \\int f \\le \\int g$ und $|\\int f| \\le \\int |f|$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Für Monotonie und Dreiecksungleichung: unbedingt **$a \\le b$** prüfen!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei vertauschten Grenzen $b < a$ kehrt sich die Monotonie um, und $|\\int_a^b f| \\le \\int_b^a |f|$!"
+        }
       }
     },
     {
@@ -148,6 +273,22 @@
           "title": "Integralschranken & Mittelwertsatz für Integrale",
           "shortDesc": "Integral von Konstanten, Schranken durch $m, M$ sowie Mittelwertdarstellung $\\int_a^b f = f(\\xi)(b-a)$ (Satz 8.9).",
           "intuition": "Die Fläche unter $f$ liegt zwischen dem kleinsten und grössten umschliessenden Rechteck; ist $f$ stetig, existiert mindestens eine mittlere Höhe $f(\\xi)$, die exakt dasselbe Flächenrechteck ergibt."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $\\int_a^b f$ durch $m(b-a)$ und $M(b-a)$ einzuschliessen oder eine Stelle $\\xi$ mit $f(\\xi) = \\frac{1}{b-a}\\int_a^b f$ zu erhalten."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Für die Schranken $m(b-a) \\le \\int f \\le M(b-a)$: nur Integrierbarkeit + $a \\le b$."
+          },
+          {
+            "de": "Für die Mittelwertstelle $\\xi \\in [a; b]$: **$f$ stetig auf $[a; b]$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Ohne Stetigkeit kann $\\xi$ fehlen (z.B. Sprungfunktion von $0$ auf $1$ hat Mittelwert $1/2$, der nie angenommen wird!)."
         }
       }
     },
@@ -163,6 +304,22 @@
           "shortDesc": "Ableitung der Flächenfunktion liefert $f$; Berechnung über Stammfunktion $G$ (Satz 8.10).",
           "intuition": "Die Krönung von Analysis 1: Ein schmaler Flächenstreifen $\\int_{x_0}^{x_0+h} f(t)\\,dt$ hat nach dem Mittelwertsatz für Integrale (Satz 8.9c) die Höhe $f(\\xi) \\to f(x_0)$, womit Ableiten und Integrieren exakt invers sind."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Integrale über Stammfunktionen $G(b) - G(a)$ auszurechnen oder $\\frac{d}{dx} \\int_a^{g(x)} f(t)\\,dt = f(g(x)) g'(x)$ abzuleiten."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist **stetig** auf $[a; b]$ (Teil 1)."
+          },
+          {
+            "de": "Für $\\int_a^b g' = g(b) - g(a)$: $g$ diff’bar und **$g'$ Riemann-integrierbar** (Teil 2)!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei variabler oberer Grenze $g(x)$ die **Kettenregel** $g'(x)$ nicht vergessen!"
+        }
       }
     },
     {
@@ -176,6 +333,22 @@
           "title": "Substitutionsformel",
           "shortDesc": "Koordinatenwechsel $t = g(x)$ im bestimmten Integral für $g \\in C^1([a; b])$ und stetiges $f$ (Satz 8.11).",
           "intuition": "Die Substitutionsformel ist das integrale Gegenstück zur Kettenregel: Der Faktor $g'(x)$ misst genau die lokale Streckung der $x$-Achse unter $g$ und übersetzt $dx$ in $dt$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Bei zusammengesetzten Integranden $f(g(x)) g'(x)$ — verwandle Integrationsvariable UND Grenzen zugleich!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$g \\in C^1([a; b])$."
+          },
+          {
+            "de": "$f$ stetig auf einem Intervall $I \\supseteq g([a; b])$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die alten Grenzen $[a; b]$ versehentlich für $t$ stehen lassen statt sie auf $[g(a); g(b)]$ zu transformieren!"
         }
       }
     },
@@ -191,6 +364,19 @@
           "shortDesc": "Umwälzen der Ableitung von $v'$ auf $u'$ mit Randterm $[uv]_a^b$ für $u, v \\in C^1([a; b])$ (Prop. 8.12).",
           "intuition": "Die partielle Integration kehrt die Produktregel um: Indem man die Ableitung von einem Faktor auf den anderen schiebt, lässt sich ein schwieriges Integral oft in ein einfacheres verwandeln."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Bei Produkten wie $x e^x$, $x \\sin x$ oder $\\log x = 1 \\cdot \\log x$, wenn Ableiten eines Faktors vereinfacht."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$u, v \\in C^1([a; b])$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Das Minuszeichen vor $\\int_a^b u' v$ oder die Auswertung des Randterms $[uv]_a^b$ vergessen!"
+        }
       }
     },
     {
@@ -204,6 +390,22 @@
           "title": "Vertauschung von Grenzwert & Integral",
           "shortDesc": "Gleichmässige Konvergenz erlaubt das Ziehen des Limes ins Integral (Satz 8.13).",
           "intuition": "Der Integralfehler ist durch $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$ beschränkt — nur weil die Supremumsnorm gegen $0$ geht, kann kein schmaler hoher Peak Fläche verstecken."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $\\lim_{n\\to\\infty} \\int_a^b f_n(x)\\,dx = \\int_a^b f(x)\\,dx$ oder gliedweise Integration einer Funktionenreihe zu rechtfertigen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$[a; b]$ ist **kompakt** (endlich!)."
+          },
+          {
+            "de": "$f_n \\to f$ **gleichmässig** auf $[a; b]$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei *unbeschränktem* Intervall $[0; \\infty)$ reicht selbst gleichmässige Konvergenz nicht (Beispiel: $f_n = \\frac{1}{n} \\mathbf{1}_{[0; n]}$ hat $\\int f_n = 1 \\not\\to 0$)!"
         }
       }
     },
@@ -219,6 +421,25 @@
           "shortDesc": "Wird $|f|$ durch eine integrierbare Majorante $g$ dominiert, so existiert das uneigentliche Integral von $f$ (Prop. 8.15).",
           "intuition": "Wie beim Majorantenkriterium für Reihen genügt eine bekannte, leichter integrierbare Obergrenze $g$, um die Schwanzstücke $\\int_{y_1}^{y_2} |f|$ beliebig klein zu halten."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Konvergenz eines uneigentlichen Integrals ohne Stammfunktion durch eine einfachere Majorante $g$ (wie $x^{-p}$ oder $e^{-x}$) nachzuweisen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$|f(x)| \\le g(x)$ für alle $x$ im Bereich."
+          },
+          {
+            "de": "$g \\ge 0$ ist uneigentlich integrierbar."
+          },
+          {
+            "de": "$f$ ist auf jedem kompakten Teilintervall $[a; R]$ eigentlich integrierbar."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Für $f$ mit Vorzeichenwechsel Betrag $|f(x)| \\le g(x)$ abschätzen (nicht nur $f(x) \\le g(x)$)!"
+        }
       }
     },
     {
@@ -233,6 +454,22 @@
           "shortDesc": "Für monoton fallendes $f \\ge 0$ konvergiert $\\sum_{n=1}^{\\infty} f(n)$ genau dann, wenn $\\int_1^{\\infty} f(x)\\,dx$ existiert (Prop. 8.16).",
           "intuition": "Die Reihenglieder $f(n)$ bilden Einheitsbreiten-Rechtecke, die den Graphen von $f$ einmal von oben und einmal um $1$ verschoben von unten einrahmen — diskrete Summe und kontinuierliche Fläche teilen dasselbe Konvergenzschicksal."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Perfekt für Reihen wie $\\sum \\frac{1}{n^p}$ oder $\\sum \\frac{1}{n (\\log n)^\\alpha}$, deren Integral sich per Substitution lösen lässt."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f : [N; \\infty) \\to [0; \\infty)$ ist **nichtnegativ**."
+          },
+          {
+            "de": "$f$ ist **monoton fallend** (für $x \\ge N$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Das Integral entscheidet über Konvergenz, liefert aber **nicht** denselben Zahlenwert wie die Reihensumme!"
+        }
       }
     }
   ],
@@ -246,6 +483,48 @@
       "outputCardId": "ana_thm_riem_cont",
       "reactionExplanation": {
         "de": "Gleichmässige Stetigkeit auf $[a;b]$ liefert ein $\\delta > 0$ mit Oszillation $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ auf jeder Teilung mit $\\|T\\| < \\delta$, also $\\overline{S}(T) - \\underline{S}(T) \\le \\varepsilon$."
+      },
+      "socraticHint": {
+        "de": "Nutze die gleichmässige Stetigkeit auf dem kompakten Intervall $[a; b]$: wähle $\\delta > 0$, sodass $|x-y|<\\delta \\implies |f(x)-f(y)| < \\varepsilon/(b-a)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht man im Beweis *gleichmässige* Stetigkeit statt blosser punktweiser Stetigkeit?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit ein *einziges* $\\delta > 0$ auf allen Teilintervallen $I_k$ gleichzeitig $M_k - m_k \\le \\frac{\\varepsilon}{b-a}$ garantiert, was zu $\\sum (M_k-m_k)\\Delta x_k \\le \\varepsilon$ führt."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — die Teleskopsumme $\\sum \\Delta x_k = b - a$ kürzt sich exakt gegen $1/(b-a)$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil punktweise stetige Funktionen unbeschränkt sein können."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auf kompaktem $[a; b]$ sind stetige Funktionen stets beschränkt (und sogar gleichmässig stetig)!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei nicht-monotonen Funktionen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Der Beweis nutzt Heine-Cantor für *jede* stetige Funktion!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -257,6 +536,48 @@
       "outputCardId": "ana_thm_ftc",
       "reactionExplanation": {
         "de": "Für stetiges $f$ existiert $F(x) = \\int_a^x f(t)\\,dt$. Der Differenzenquotient $\\frac{F(x_0+h)-F(x_0)}{h} = \\frac{1}{h}\\int_{x_0}^{x_0+h} f(t)\\,dt = f(\\xi)$ konvergiert gegen $f(x_0)$."
+      },
+      "socraticHint": {
+        "de": "Schreibe $\\frac{F(x+h)-F(x)}{h} - f(x) = \\frac{1}{h} \\int_x^{x+h} (f(t) - f(x))\\,dt$ und nutze die Stetigkeit von $f$ in $x$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht $F'(x) = f(x)$ genau die Stetigkeit von $f$ in $x$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $|t - x| < \\delta$ gilt $|f(t) - f(x)| < \\varepsilon$, sodass $\\left|\\frac{F(x+h)-F(x)}{h} - f(x)\\right| \\le \\varepsilon$ für $0 < |h| < \\delta$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — damit konvergiert der Differenzenquotient sauber gegen $f(x)$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ sonst nicht integrierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Eine Sprungfunktion ist integrierbar, aber ihre Flächenfunktion hat dort einen Knick (nicht diff’bar)!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil jede stetige Funktion differenzierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$|x|$ ist stetig, aber in $0$ nicht differenzierbar!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -268,6 +589,48 @@
       "outputCardId": "ana_thm_lim_int",
       "reactionExplanation": {
         "de": "Die gleichmässige Schranke $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ kontrolliert Ober- und Untersummen gleichzeitig und ergibt $\\left|\\int_a^b f\\,dx - \\int_a^b f_n\\,dx\\right| \\le (b-a)\\sup |f-f_n| \\to 0$."
+      },
+      "socraticHint": {
+        "de": "Schätze $\\left|\\int_a^b f_n - \\int_a^b f\\right| \\le \\int_a^b |f_n - f| \\le (b-a) \\|f_n - f\\|_\\infty$ ab!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wird in der Abschätzung $(b-a)\\|f_n - f\\|_\\infty \\to 0$ die *Endlichkeit* von $[a; b]$ gebraucht?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Bei $b - a = \\infty$ entsteht $\\infty \\cdot 0$; die gleichmässig gegen $0$ fallende Folge $\\frac{1}{n}\\mathbf{1}_{[0; n]}$ hat stets Integral $1 \\not\\to 0$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt — auf unbeschränkten Gebieten braucht man erst in Analysis II majorisierte Konvergenz!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil konstante Funktionen auf $[0; \\infty)$ nicht existieren."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Konstanten existieren, sind aber nicht integrierbar!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\|f_n - f\\|_\\infty$ für punktweise Konvergenz auch gegen $0$ geht."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\|f_n-f\\|_\\infty \\to 0$ *ist* die Definition gleichmässiger Konvergenz!"
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -279,6 +642,48 @@
       "outputCardId": "ana_thm_8_1",
       "reactionExplanation": {
         "de": "Auf Teilintervallen einer Verfeinerung $T \\subset T'$ wächst das Infimum und schrumpft das Supremum monoton; über die gemeinsame Verfeinerung $T_1 \\cup T_2$ folgt $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ und damit $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$."
+      },
+      "socraticHint": {
+        "de": "Füge zuerst einen einzelnen Punkt $p$ in $[x_{k-1}; x_k]$ ein und zeige, dass $\\inf$ nur wachsen und $\\sup$ nur fallen kann!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum gilt für $I = I' \\cup I''$ stets $\\sup_{I'} f \\le \\sup_I f$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Jede obere Schranke von $f$ auf dem grösseren Intervall $I$ ist erst recht eine obere Schranke auf $I'$ — also ist das kleinste solche ($\\sup_{I'}$) höchstens so gross!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — analog steigt $\\inf$ beim Verkleinern des Intervalls!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ monoton steigend ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das gilt für jede beschränkte Funktion!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur wenn $f$ stetig ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Keine Stetigkeit nötig!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -290,6 +695,48 @@
       "outputCardId": "ana_thm_8_3",
       "reactionExplanation": {
         "de": "Ist $f$ integrierbar, liefern $\\varepsilon/2$-Approximationen Teilungen $T_1, T_2$, deren gemeinsame Verfeinerung $T = T_1 \\cup T_2$ nach Lemma 8.1 $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ erfüllt; umgekehrt erzwingt $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ die Gleichheit von Ober- und Unterintegral."
+      },
+      "socraticHint": {
+        "de": "Verknüpfe $\\sup \\underline{S} = \\inf \\overline{S}$ mit der $\\varepsilon$-Charakterisierung von Supremum und Infimum."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum reicht *eine* Teilung $T = T_1 \\cup T_2$ aus zwei getrennten Teilungen $T_1, T_2$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Verfeinerungsmonotonie (Lemma 8.1) gibt $\\overline{S}(T) - \\underline{S}(T) \\le \\overline{S}(T_2) - \\underline{S}(T_1) < \\varepsilon$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — die gemeinsame Verfeinerung vereinigt beide Schranken!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\underline{S}(T_1) = \\overline{S}(T_2)$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur $\\underline{S} \\le \\overline{S}$, die Differenz wird $< \\varepsilon$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $T_1 = T_2$ immer identisch sein müssen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gerade die Vereinigung $T_1 \\cup T_2$ überbrückt zwei verschiedene Teilungen!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -301,6 +748,48 @@
       "outputCardId": "ana_thm_8_4",
       "reactionExplanation": {
         "de": "Für jede Teilungsfolge $(T_n)$ mit $\\|T_n\\| \\to 0$ schliesst $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ alle Riemann-Summen ein; für Riemann-integrierbare Funktionen garantiert der Satz von Darboux, dass $\\overline{S}(T_n)$ und $\\underline{S}(T_n)$ entlang jeder solchen Folge gegen $\\int_a^b f(x)\\,dx$ konvergieren."
+      },
+      "socraticHint": {
+        "de": "Schliesse jede Riemann-Summe $S(f, T_n, \\xi)$ zwischen $\\underline{S}(T_n)$ und $\\overline{S}(T_n)$ ein und wende das Sandwich-Kriterium an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist die Wahl der Zwischenpunkte $\\xi_k \\in [x_{k-1}; x_k]$ für den Grenzwert völlig egal?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Stets gilt $m_k \\le f(\\xi_k) \\le M_k$, also $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$, und beide Schranken konvergieren gegen $\\int_a^b f$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — Sandwich erledigt alle Stützstellen auf einen Schlag!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ auf jedem $I_k$ konstant ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur bei Treppenfunktionen, nicht allgemein!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei äquidistanten Teilungen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jede Folge mit $\\|T_n\\| \\to 0$ funktioniert!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -312,6 +801,48 @@
       "outputCardId": "ana_thm_8_6",
       "reactionExplanation": {
         "de": "Durch Hinzufügen von $b$ verfeinert man jede Teilung $T$ von $[a; c]$ in $T_{[a;b]} \\cup T_{[b;c]}$. Sowohl Ober- und Untersummen als auch deren Differenz zerfallen additiv, sodass das Riemann-Kriterium auf $[a; c]$ genau dann gilt, wenn es auf $[a; b]$ und $[b; c]$ gilt."
+      },
+      "socraticHint": {
+        "de": "Füge den Teilungspunkt $b$ in jede Teilung $T$ von $[a; c]$ ein: dann zerfällt jede Ober-/Untersumme exakt in die Summe der Teile auf $[a; b]$ und $[b; c]$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum fügt man $b$ zu jeder Teilung $T$ von $[a; c]$ hinzu?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Nach Verfeinerungsmonotonie wird $\\overline{S}(T \\cup \\{b\\}) - \\underline{S}(T \\cup \\{b\\}) \\le \\overline{S}(T) - \\underline{S}(T) < \\varepsilon$, und jetzt zerfällt die Summe genau in $T_1$ auf $[a; b]$ und $T_2$ auf $[b; c]$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — so geht kein einzelnes Teilintervall über $b$ hinweg!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil sonst $f(b)$ nicht definiert ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f$ ist auf ganz $[a; c]$ definiert!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur wenn $b$ eine Unstetigkeitsstelle ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jedes $b \\in (a; c)$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -323,6 +854,48 @@
       "outputCardId": "ana_thm_8_7",
       "reactionExplanation": {
         "de": "Man schliesst die endlich vielen Unstetigkeitsstellen in kleinen Intervallen der Gesamtlänge $< \\frac{\\varepsilon}{4M}$ ein; dort trägt die Oszillation höchstens $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ zu $\\overline{S} - \\underline{S}$ bei. Auf den verbleibenden kompakten Stetigkeitsintervallen liefert Prop. 8.5 Teilungen mit $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, sodass das Riemann-Kriterium greift."
+      },
+      "socraticHint": {
+        "de": "Isoliere jede der $m$ Sprungstellen in einem winzigen Intervall der Breite $\\delta$; dort beträgt der Fehler höchstens $2M \\cdot m\\delta$, ausserhalb ist $f$ stetig!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wird *Beschränktheit* $|f(x)| \\le M$ benötigt, wenn es doch nur endlich viele Sprungstellen gibt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit der Beitrag eines winzigen Isolationsintervalls der Länge $\\delta$ durch $2M\\delta < \\varepsilon$ klein gemacht werden kann!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — endliche Summe von $2M\\delta$ geht mit $\\delta \\to 0$ gegen $0$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil sonst die Teilung unendlich viele Punkte hätte."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Teilung ist immer endlich — $M$ wird für die Grösse der Obersummen gebraucht!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Beschränktheit wird gar nicht gebraucht."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f(x) = 1/x$ ($f(0)=0$) auf $[0; 1]$ hat nur 1 Unstetigkeit und ist nicht Riemann-integrierbar!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -334,6 +907,48 @@
       "outputCardId": "ana_thm_8_8",
       "reactionExplanation": {
         "de": "Das Riemann-Kriterium sichert die Integrierbarkeit von $\\alpha f + \\beta g$ und $|f|$. Über den Grenzwert von Riemann-Summen übertragen sich Linearität, Monotonie und die Dreiecksungleichung unmittelbar von endlichen Summen auf das Integral."
+      },
+      "socraticHint": {
+        "de": "Verwende konvergierende Riemann-Summen (Prop. 8.4): Linearität und $f \\le g$ gelten bereits für jede endliche Summe und vererben sich im Limes!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie beweist man $|\\int_a^b f| \\le \\int_a^b |f|$ elegant aus Linearität und Monotonie?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Integriere $-|f(x)| \\le f(x) \\le |f(x)|$ über $[a; b]$ ($a \\le b$): das gibt $-\\int |f| \\le \\int f \\le \\int |f|$, also $|\\int f| \\le \\int |f|$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Super sauber und 2 Zeilen lang!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man darf $|\\cdot|$ einfach in jedes Integral hineinziehen und erhält Gleichheit."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\int_{-1}^1 x\\,dx = 0 \\ne 1 = \\int_{-1}^1 |x|\\,dx$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für positive Funktionen $f \\ge 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $f \\ge 0$ ist es trivial mit Gleichheit!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -345,6 +960,48 @@
       "outputCardId": "ana_thm_8_9",
       "reactionExplanation": {
         "de": "Monotonie des Integrals liefert $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Für stetiges $f$ liegt der Mittelwert $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ zwischen Minimum und Maximum und wird nach dem Zwischenwertsatz an einer Stelle $\\xi \\in [a; b]$ angenommen."
+      },
+      "socraticHint": {
+        "de": "Schliesse $\\frac{1}{b-a}\\int_a^b f$ zwischen Minimum $m$ und Maximum $M$ von $f$ ein und wende den Zwischenwertsatz an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche beiden Sätze über stetige Funktionen auf $[a; b]$ wirken in Satz 8.9 zusammen?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Min-Max-Satz (liefert $x_1, x_2$ mit $f(x_1) = m$, $f(x_2) = M$) und Zwischenwertsatz (liefert $\\xi$ zwischen $x_1$ und $x_2$ mit $f(\\xi) = \\mu$)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfektes Zusammenspiel der beiden Hauptsätze aus Kapitel 5!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur der Mittelwertsatz der Differentialrechnung."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f$ muss hier gar nicht differenzierbar sein!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur Monotonie des Integrals ohne Stetigkeit."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Ohne Stetigkeit kann $\\xi$ fehlen!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -356,6 +1013,48 @@
       "outputCardId": "ana_thm_8_11",
       "reactionExplanation": {
         "de": "Sei $F$ eine Stammfunktion von $f$ gemäss Hauptsatz. Nach der Kettenregel gilt $(F \\circ g)'(x) = f(g(x))g'(x)$, also liefert nochmaliges Anwenden des Hauptsatzes $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$."
+      },
+      "socraticHint": {
+        "de": "Setze $F(u) := \\int_{g(a)}^u f(t)\\,dt$ und leite $H(x) := F(g(x))$ per Kettenregel ab!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht man im Beweis der Substitutionsregel $g \\in C^1([a; b])$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit $g'$ stetig ist und somit $f(g(x)) g'(x)$ sicher Riemann-integrierbar ist, sodass der Hauptsatz auf $(F \\circ g)'$ anwendbar wird!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — Stetigkeit sichert hier die Integrierbarkeit ohne Umwege!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Damit $g$ bijektiv und streng monoton ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für diese Richtung muss $g$ **nicht** injektiv sein!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil man die Grenzen nicht mittransformiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Grenzen *müssen* zu $g(a)$ und $g(b)$ transformiert werden!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -367,6 +1066,48 @@
       "outputCardId": "ana_thm_8_12",
       "reactionExplanation": {
         "de": "Integriert man die Produktregel $(uv)' = u'v + uv'$ mittels Linearität des Integrals und wertet $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ über den Hauptsatz aus, erhält man direkt die Formel der partiellen Integration."
+      },
+      "socraticHint": {
+        "de": "Integriere die Produktregel $(uv)' = u'v + uv'$ über $[a; b]$ und wende den Hauptsatz auf $\\int_a^b (uv)'$ an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Aus welchem Differenziationsgesetz entsteht die partielle Integration sofort?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Aus der Produktregel $(uv)' = u'v + uv'$ kombiniert mit $\\int_a^b (uv)' = [uv]_a^b$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — die Kettenregel liefert Substitution, die Produktregel partielle Integration!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Aus der Kettenregel."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Kettenregel liefert die Substitutionsformel, nicht partielle Integration!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Aus der Quotientenregel."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nein, $(uv)'$ ist ein Produkt!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -378,6 +1119,48 @@
       "outputCardId": "ana_thm_8_15",
       "reactionExplanation": {
         "de": "Aus $|f| \\le g$ folgt für beliebige Grenzen $y_1 < y_2$ nahe $b$ die Abschätzung $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Da das uneigentliche Integral von $g$ konvergiert, greift das Cauchy-Kriterium für $y \\uparrow b$."
+      },
+      "socraticHint": {
+        "de": "Prüfe das Cauchy-Kriterium für $F(R) = \\int_a^R f$: $|F(R_2) - F(R_1)| \\le \\int_{R_1}^{R_2} |f| \\le \\int_{R_1}^{R_2} g < \\varepsilon$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum genügt $\\int_{R_1}^{R_2} g < \\varepsilon$, um auch für vorzeichenwechselndes $f$ Konvergenz zu sichern?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Über die Integral-Dreiecksungleichung gilt $|\\int_{R_1}^{R_2} f| \\le \\int_{R_1}^{R_2} |f| \\le \\int_{R_1}^{R_2} g < \\varepsilon$, also ist $F(R)$ Cauchy in $\\mathbb{R}$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — Vollständigkeit von $\\mathbb{R}$ garantiert dann die Existenz des Grenzwerts!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ dann automatisch monoton ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f$ kann beliebig oszillieren (wie $\\frac{\\sin x}{x^2}$)!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Man braucht nur $f(x) \\le g(x)$ ohne Betrag."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gegenbeispiel: $f(x) = -1 \\le 0 = g(x)$ divergiert gegen $-\\infty$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -389,6 +1172,48 @@
       "outputCardId": "ana_thm_8_16",
       "reactionExplanation": {
         "de": "Wegen der Monotonie von $f$ gilt $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ für alle $k \\ge 1$. Aufsummieren bis $N$ klemmt die Partialsummen der Reihe und das Integral $\\int_1^N f(x)\\,dx$ gegenseitig ein, sodass beide zugleich konvergieren oder divergieren."
+      },
+      "socraticHint": {
+        "de": "Vergleiche $f(k)$ auf $[k; k+1]$ (unten) und $[k-1; k]$ (oben): $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist die Ungleichung $\\sum_{k=2}^n f(k) \\le \\int_1^n f(x)\\,dx \\le \\sum_{k=1}^{n-1} f(k)$ gültig?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $f$ monoton **fallend** ist: auf jedem Einheitsintervall $[k; k+1]$ gilt $f(k+1) \\le f(x) \\le f(k)$; Integrieren und Summieren liefert beide Schranken!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — die monotone Summe konvergiert genau dann, wenn die monotone Integralfunktion beschränkt bleibt!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f(x) \\to 0$ allein schon Konvergenz erzwingt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f(x) = 1/x \\to 0$, doch $\\sum 1/n$ divergiert!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil das Integral stets exakt gleich der Reihensumme ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur die Differenz ist durch $f(1)$ beschränkt — nicht null!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     }
   ],

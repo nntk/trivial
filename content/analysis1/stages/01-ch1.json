@@ -23,6 +23,17 @@
           "shortDesc": "Menge aller Teilmengen einer Grundmenge $M$ inklusive $\\emptyset$ und $M$ (Def. 1.2).",
           "intuition": "Statt einzelne Elemente von $M$ zu betrachten, hebt $P(M)$ eine Stufe höher auf die Ebene aller Auswahlen. Weil jede Teilmenge für jedes Element eine Ja/Nein-Entscheidung trifft, wächst sie bei endlichem $M$ exponentiell auf $2^m$ an und ist niemals leer."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Um $A \\in P(M)$ zu prüfen, weise $A \\subset M$ nach (Elemente von $P(M)$ sind *Mengen*, keine Elemente von $M$!)."
+        },
+        "boundaryExample": {
+          "de": "Für $M = \\{1, 2\\}$ gilt $P(M) = \\{\\emptyset, \\{1\\}, \\{2\\}, \\{1, 2\\}\\}$ mit $|P(M)| = 2^2 = 4$."
+        },
+        "boundaryNonExample": {
+          "de": "Verwechsle nicht $x \\in M$ mit $\\{x\\} \\in P(M)$ — ebenso ist $P(\\emptyset) = \\{\\emptyset\\} \\ne \\emptyset$!"
+        }
       }
     },
     {
@@ -36,6 +47,17 @@
           "title": "Funktion, Bild & Urbild",
           "shortDesc": "Eindeutige Zuordnung $f : M \\to N$ mit Wertebereich $\\operatorname{Ran} f$, Bild $f(X)$ und Urbild $f^{-1}(Y)$ (Def. 1.3).",
           "intuition": "Jeder Eingabe aus $M$ wird exakt ein Zielwert in $N$ zugewiesen. Während das Bild $f(X)$ vorwärts fragt, welche Ziele erreicht werden, sammelt das Urbild $f^{-1}(Y)$ rückwärts alle Startpunkte ein — und ist für jede Teilmenge $Y \\subset N$ immer wohldefiniert."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Entfalte $y \\in f(X) \\iff \\exists x \\in X : f(x) = y$ und $x \\in f^{-1}(Y) \\iff f(x) \\in Y$ (für Urbilder braucht $f$ *nicht* bijektiv zu sein!)."
+        },
+        "boundaryExample": {
+          "de": "Für $f(x) = x^2$ auf $\\mathbb{R}$ ist $\\operatorname{Ran} f = [0; \\infty)$ und $f^{-1}(\\{4\\}) = \\{-2, 2\\}$."
+        },
+        "boundaryNonExample": {
+          "de": "Urbild erhält Durchschnitte immer: $f^{-1}(A\\cap B) = f^{-1}(A)\\cap f^{-1}(B)$; Bild nur bei Injektivität!"
         }
       }
     },
@@ -80,6 +102,17 @@
           "shortDesc": "Beziehung zwischen Elementen von $M$ als Teilmenge $R \\subset M \\times M$ (Def. 1.6).",
           "intuition": "Eine Relation lockert die Strenge von Funktionsgraphen: Ein Element $x$ darf mit keinem, einem oder vielen $y$ in Beziehung stehen. Formal ist sie einfach eine Auswahl geordneter Paare im Kreuzprodukt $M \\times M$."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe jede Relationseigenschaft über Paare $(x, y) \\in R \\subset M \\times M$."
+        },
+        "boundaryExample": {
+          "de": "Die Gleichheitsrelation $\\{(x, x) : x \\in M\\}$ ist die kleinste reflexive Relation auf $M$."
+        },
+        "boundaryNonExample": {
+          "de": "Eine Relation muss weder funktional noch symmetrisch sein — das leere $R = \\emptyset$ ist auf nichtleeren $M$ nicht reflexiv."
+        }
       }
     },
     {
@@ -93,6 +126,17 @@
           "title": "Äquivalenzrelation",
           "shortDesc": "Reflexive, symmetrische und transitive Relation auf einer Menge $M$ (Def. 1.7).",
           "intuition": "Eine Äquivalenzrelation verallgemeinert das Gleichheitszeichen auf gezielte Ähnlichkeit: Jedes Objekt gleicht sich selbst, Vergleiche lassen sich umdrehen und über Zwischenstationen weiterreichen."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Drei Pflichtschritte: (1) Reflexiv ($x \\sim x$), (2) Symmetrisch ($x \\sim y \\implies y \\sim x$), (3) Transitiv ($x \\sim y \\wedge y \\sim z \\implies x \\sim z$)."
+        },
+        "boundaryExample": {
+          "de": "Die Faser-Relation $x \\sim y \\iff f(x) = f(y)$ ist für *jede* Funktion $f : M \\to N$ eine Äquivalenzrelation."
+        },
+        "boundaryNonExample": {
+          "de": "Der Klassiker: $x \\sim y \\iff |x - y| \\le 1$ ist reflexiv und symmetrisch, aber **nicht** transitiv ($0 \\sim 1 \\sim 2$, aber $0 \\not\\sim 2$)."
         }
       }
     },
@@ -108,6 +152,17 @@
           "shortDesc": "Bündel $[m]$ aller zu $m$ äquivalenten Elemente und die Menge $M/{\\sim}$ dieser Klassen (Def. 1.8).",
           "intuition": "Indem man alle zueinander äquivalenten Elemente in einen Topf $[m]$ wirft und nur noch die Töpfe selbst in $M/{\\sim}$ betrachtet, verschwinden unwichtige Unterschiede — genau so entstehen etwa Brüche in $\\mathbb{Q}$ aus Paaren ganzer Zahlen."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Definiere $[m] := \\{x \\in M : x \\sim m\\}$. Um $[m_1] = [m_2]$ zu zeigen, weise einfach $m_1 \\sim m_2$ nach!"
+        },
+        "boundaryExample": {
+          "de": "Modulo $2$ auf $\\mathbb{Z}$ gibt es genau zwei Äquivalenzklassen: $[0] = 2\\mathbb{Z}$ und $[1] = 2\\mathbb{Z} + 1$."
+        },
+        "boundaryNonExample": {
+          "de": "Die Quotientenmenge $M/{\\sim}$ besteht aus *Klassen* $[m]$, nicht aus Elementen von $M$ — Abbildungen darauf brauchen Wohldefiniertheit!"
+        }
       }
     },
     {
@@ -122,6 +177,17 @@
           "shortDesc": "Reflexive, transitive und identive Relation $\\preceq$; total, falls je zwei Elemente vergleichbar sind (Def. 1.10).",
           "intuition": "Während Äquivalenzrelationen Gleichheit imitieren, modelliert $\\preceq$ Hierarchie ohne Zyklen: Die Identivität verbietet gegenseitiges Überholen verschiedener Elemente. Bei einer totalen Ordnung gibt es zudem keine unvergleichbaren Paare."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe Reflexivität ($a \\preceq a$), Transitivität und **Identitivität** ($a \\preceq b \\wedge b \\preceq a \\implies a = b$)."
+        },
+        "boundaryExample": {
+          "de": "$(\\mathcal{P}(M), \\subseteq)$ ist partiell geordnet; für $|M| \\ge 2$ aber nicht total."
+        },
+        "boundaryNonExample": {
+          "de": "Strenge Ungleichung $<$ ist **nicht** reflexiv; und Äquivalenzrelationen sind symmetrisch statt antisymmetrisch."
+        }
       }
     },
     {
@@ -135,6 +201,17 @@
           "title": "Maximale und minimale Elemente",
           "shortDesc": "Elemente $m \\in A$, über (bzw. unter) denen innerhalb von $A$ kein grösseres (bzw. kleineres) liegt (Def. 1.11).",
           "intuition": "Ein maximales Element muss selbst in $A$ liegen und duldet in $A$ keinen echt grösseren Nachfolger. In total geordneten Mengen ist ein solches Extremum, sofern es existiert, automatisch eindeutig."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Maximal: $\\forall x \\in A : (m \\preceq x \\implies x = m)$. Maximum: $\\forall x \\in A : x \\preceq m$."
+        },
+        "boundaryExample": {
+          "de": "In einer **total** geordneten Menge fällt «maximal» mit «Maximum» zusammen."
+        },
+        "boundaryNonExample": {
+          "de": "In $\\{\\{1\\}, \\{2\\}\\}$ mit $\\subseteq$ sind beide Elemente *maximal*, aber keines ist das *Maximum*!"
         }
       }
     },
@@ -179,6 +256,17 @@
           "shortDesc": "Indirektes Schliessen über Kontraposition und Verneinung der Behauptung.",
           "intuition": "Nimm das Gegenteil an und treibe die Annahme in eine logische Sackgasse — ideal, um Unbeschränktheit, Irrationalität oder strenge Schranken zu erzwingen."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Widerspruchsbeweis: «Angenommen, die Behauptung ist falsch (negiere alle Quantoren sauber!). Wir leiten daraus einen Widerspruch her.»"
+        },
+        "boundaryExample": {
+          "de": "Die Kontraposition von $A \\implies B$ lautet $\\neg B \\implies \\neg A$ und ist logisch exakt äquivalent."
+        },
+        "boundaryNonExample": {
+          "de": "Die Verneinung von $A \\implies B$ ist **$A \\wedge \\neg B$** (nicht $\\neg A \\implies \\neg B$!)."
+        }
       }
     },
     {
@@ -192,6 +280,22 @@
           "title": "De Morgan’sche Gesetze & Kontraposition",
           "shortDesc": "Verneinung von Und/Oder-Aussagen sowie Äquivalenz von Implikation und Kontraposition (Satz 1.1).",
           "intuition": "Beim Verneinen einer Bedingung kippen Und und Oder in ihr jeweiliges Gegenstück. Zugleich liefert die Kontraposition einen kostenlosen Seitenwechsel: Statt direkt von $A$ auf $B$ zu schliessen, genügt es, aus $\\neg B$ das Scheitern von $A$ herzuleiten."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um komplexe Verneinungen ($\\neg(A \\wedge B) \\iff \\neg A \\vee \\neg B$) umzuformen oder eine Implikation per Kontraposition zu beweisen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Bei De Morgan: $\\wedge$ und $\\vee$ tauschen!"
+          },
+          {
+            "de": "Bei Kontraposition: Pfeilrichtung umkehren UND beide Seiten negieren."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Umkehrung $B \\implies A$ mit der Kontraposition $\\neg B \\implies \\neg A$ zu verwechseln!"
         }
       }
     },
@@ -207,6 +311,19 @@
           "shortDesc": "Hintereinanderausführung von Funktionen darf beliebig geklammert werden (Satz 1.4).",
           "intuition": "Ob man zuerst $g$ nach $h$ bündelt und dann $f$ anwendet, oder erst $f \\circ g$ bildet und auf $h(x)$ auswertet — für jedes $x$ durchläuft man dieselbe Kette $f(g(h(x)))$. Nur die Reihenfolge der Funktionen selbst darf man nicht vertauschen."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Klammern bei mehrfachen Kompositionen $h \\circ (g \\circ f) = (h \\circ g) \\circ f$ frei umzusetzen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Zielbereich der inneren Funktion liegt im Definitionsbereich der äusseren."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Assoziativität gilt immer, **Kommutativität** ($g \\circ f = f \\circ g$) fast nie!"
+        }
       }
     },
     {
@@ -221,6 +338,19 @@
           "shortDesc": "Zwei Äquivalenzklassen sind entweder identisch oder disjunkt und partitionieren $M$ (Satz 1.9).",
           "intuition": "Sobald zwei Klassen auch nur ein einziges gemeinsames Element teilen, schlägt die Transitivität eine Brücke zwischen allen anderen Mitgliedern und verschmilzt beide Klassen vollständig. So zerfällt $M$ sauber in nicht überlappende Bausteine."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu zeigen, dass Äquivalenzklassen eine Menge $M$ sauber in paarweise disjunkte, nichtleere Teile zerlegen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\sim$ muss reflexiv, symmetrisch **und** transitiv sein."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Zwei verschiedene Klassen sind stets *disjunkt*: sobald $[a] \\cap [b] \\ne \\emptyset$, sind sie identisch ($[a] = [b]$)!"
+        }
       }
     }
   ],
@@ -234,6 +364,48 @@
       "outputCardId": "ana_thm_1_1",
       "reactionExplanation": {
         "de": "Die Gesetze von De Morgan spiegeln sich direkt in den Komplementregeln für Teilmengen in $P(M)$ wider, während die Kontraposition $(A \\Rightarrow B) \\iff (\\neg B \\Rightarrow \\neg A)$ Aussagenlogik und Mengenkomplemente verbindet."
+      },
+      "socraticHint": {
+        "de": "Übersetze Komplemente in logische Verneinungen, Schnitt in $\\wedge$ und Vereinigung in $\\vee$, und prüfe die Wahrheitstafel."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Was ist die korrekte Verneinung der Implikation $A \\implies B$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "$A \\wedge \\neg B$: Die Voraussetzung gilt, aber die Behauptung scheitert (genau ein Gegenbeispiel!)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — genau so widerlegt man Sätze!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "$\\neg A \\implies \\neg B$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das ist die Umkehrung der Kontraposition, nicht die Verneinung!"
+            },
+            "misconceptionTag": "logical_negation"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "$\\neg A \\wedge \\neg B$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Bei falschem $A$ ist $A \\implies B$ stets wahr!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -245,6 +417,48 @@
       "outputCardId": "ana_thm_1_4",
       "reactionExplanation": {
         "de": "Die Funktionsdefinition $(g \\circ f)(x) = g(f(x))$ überträgt sich auf dreifache Verkettungen mit Abbildungseigenschaften: Klammern verschieben ändert für kein $x$ den Zielwert $f(g(h(x)))$."
+      },
+      "socraticHint": {
+        "de": "Werte beide Seiten $(h \\circ (g \\circ f))(x)$ und $((h \\circ g) \\circ f)(x)$ an einem beliebigen $x$ aus."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum stimmt $(h \\circ (g \\circ f))(x) = ((h \\circ g) \\circ f)(x)$ für alle $x$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Beide Seiten ergeben nach Definition der Komposition punktweise $h(g(f(x)))$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Direkt und punktweise geprüft — sauber!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f, g, h$ bijektiv sein müssen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Assoziativität gilt für *beliebige* Abbildungen!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil Funktionskomposition kommutativ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$(x+1)^2 \\ne x^2 + 1$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -256,6 +470,48 @@
       "outputCardId": "ana_thm_1_9",
       "reactionExplanation": {
         "de": "Aus Reflexivität, Symmetrie und Transitivität der Äquivalenzrelation folgt für die gebildeten Klassen $[m]$, dass ein gemeinsames Element $z \\in [x] \\cap [y]$ sofort $[x] = [y]$ erzwingt."
+      },
+      "socraticHint": {
+        "de": "Nimm an, $[a] \\cap [b] \\ne \\emptyset$, wähle $z \\in [a] \\cap [b]$ und nutze Symmetrie + Transitivität, um $[a] = [b]$ zu zeigen."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welcher Schritt verwandelt $z \\in [a] \\cap [b]$ in $a \\sim b$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Aus $z \\sim a$ folgt per *Symmetrie* $a \\sim z$; zusammen mit $z \\sim b$ folgt per *Transitivität* $a \\sim b$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt — Reflexivität stellt ausserdem sicher, dass $a \\in [a]$, also keine Klasse leer ist!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Allein die Reflexivität von $\\sim$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Reflexivität verknüpft keine verschiedenen Elemente $a$ und $b$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Die Antisymmetrie von $\\sim$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Antisymmetrie gehört zu Ordnungen, nicht Äquivalenzrelationen!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     }
   ],

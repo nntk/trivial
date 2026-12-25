@@ -4,7 +4,9 @@
       "title": "Integrabilità secondo Riemann con un numero finito di salti",
       "prompt": "Una funzione limitata $f : [a; b] \\to \\mathbb{R}$ che è discontinua in esattamente $5$ punti di $[a; b]$ è sempre integrabile secondo Riemann.",
       "hints": [
-        "Isola i $5$ punti di discontinuità in piccolissimi sottointervalli di lunghezza complessiva $< \\frac{\\varepsilon}{2(M-m)}$ (Prop. 8.7)."
+        "Controlla le due ipotesi di Prop. 8.7.",
+        "Limitata? Sì! Discontinuità? $5$ (finite!).",
+        "Quindi integrabile (Vero)."
       ],
       "solution": "**Vero.** Per la **Prop. 8.7**, ogni funzione limitata su $[a; b]$ con un numero finito di punti di discontinuità è integrabile secondo Riemann: si racchiudono i punti di salto in sottointervalli arbitrariamente stretti e si applica la Prop. 8.5 sugli intervalli compatti di continuità compresi tra essi."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Scrivi $F(x) = H(g(x))$ con $H(u) = \\int_0^u \\cos(t^2)\\,dt$ e $g(x) = x^2$, quindi applica la regola della catena (Prop. 7.5) e il Teorema fondamentale (Teorema 8.10)."
+        "Poni $G(u) = \\int_0^u \\cos(t^2)\\,dt$.",
+        "Si ha $G'(u) = \\cos(u^2)$.",
+        "Catena: $F'(x) = 2x \\cos(x^4)$!"
       ],
       "solution": "Posto $H(u) := \\int_0^u \\cos(t^2)\\,dt$, per il **Teorema fondamentale (Teorema 8.10)** si ha $H'(u) = \\cos(u^2)$. La **regola della catena (Prop. 7.5)** applicata a $F(x) = H(x^2)$ fornisce $$F'(x) = H'(x^2) \\cdot 2x = 2x \\cos(x^4).$$"
     },
@@ -34,23 +38,49 @@
       "title": "Primitiva di $\\log x$ mediante integrazione per parti",
       "prompt": "Calcola $$\\int_1^e \\log x\\,dx$$ mediante integrazione per parti (Prop. 8.12).",
       "hints": [
-        "Scrivi $\\log x = 1 \\cdot \\log x$ con $v'(x) = 1$ (dunque $v(x) = x$) e $u(x) = \\log x$ ($u'(x) = 1/x$)."
+        "Scrivi $\\log x = 1 \\cdot \\log x$.",
+        "Poni $u = \\log x$, $v' = 1$.",
+        "$[x\\log x]_1^e - (e - 1) = 1$."
       ],
-      "solution": "Con $u(x) = \\log x$ e $v'(x) = 1$, la **Prop. 8.12** fornisce: $$\\int_1^e 1 \\cdot \\log x\\,dx = \\Big[x \\log x\\Big]_1^e - \\int_1^e x \\cdot \\frac{1}{x}\\,dx = (e \\cdot 1 - 1 \\cdot 0) - (e - 1) = 1.\\;\\square$$"
+      "solution": "Con $u(x) = \\log x$ e $v'(x) = 1$, la **Prop. 8.12** fornisce: $$\\int_1^e 1 \\cdot \\log x\\,dx = \\Big[x \\log x\\Big]_1^e - \\int_1^e x \\cdot \\frac{1}{x}\\,dx = (e \\cdot 1 - 1 \\cdot 0) - (e - 1) = 1.\\;\\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Scelti $u = \\log x$ e $v' = 1$."
+          },
+          "c2": {
+            "label": "Calcolato $[x\\log x]_1^e - (e-1) = 1$."
+          }
+        }
+      }
     },
     "ana_ex_8_4": {
       "title": "Criterio integrale per $\\sum \\frac{1}{n (\\log n)^\\alpha}$",
       "prompt": "Determina tutti gli $\\alpha > 0$ per i quali la serie $$\\sum_{n=2}^{\\infty} \\frac{1}{n (\\log n)^\\alpha}$$ converge.",
       "hints": [
-        "La funzione $f(x) = \\frac{1}{x (\\log x)^\\alpha}$ è positiva e monotona decrescente su $[2; \\infty)$. Applica la Prop. 8.16 e la sostituzione $t = \\log x$ (Teorema 8.11)."
+        "Verifica positività e decrescenza su $[2; \\infty)$.",
+        "Sostituisci $u = \\log x, du = dx/x$.",
+        "$\\int_{\\log 2}^{\\infty} u^{-\\alpha}\\,du$ converge sse $\\alpha > 1$!"
       ],
-      "solution": "Poiché $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ è positiva, continua e monotona decrescente su $[2; \\infty)$, per il **criterio integrale (Prop. 8.16)** la serie converge se e solo se esiste $\\int_2^{\\infty} \\frac{dx}{x(\\log x)^\\alpha}$. Con la **sostituzione (Teorema 8.11)** $t = \\log x$, $dt = \\frac{dx}{x}$, si ha $$\\int_2^R \\frac{dx}{x(\\log x)^\\alpha} = \\int_{\\log 2}^{\\log R} \\frac{dt}{t^\\alpha}.$$ Per $\\alpha = 1$ questo dà $\\log(\\log R) - \\log(\\log 2) \\to +\\infty$ (divergenza). Per $\\alpha \\ne 1$ questo dà $\\frac{(\\log R)^{1-\\alpha} - (\\log 2)^{1-\\alpha}}{1-\\alpha}$, che ammette limite finito per $R \\to \\infty$ se e solo se **$\\alpha > 1$**. $\\square$"
+      "solution": "Poiché $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ è positiva, continua e monotona decrescente su $[2; \\infty)$, per il **criterio integrale (Prop. 8.16)** la serie converge se e solo se esiste $\\int_2^{\\infty} \\frac{dx}{x(\\log x)^\\alpha}$. Con la **sostituzione (Teorema 8.11)** $t = \\log x$, $dt = \\frac{dx}{x}$, si ha $$\\int_2^R \\frac{dx}{x(\\log x)^\\alpha} = \\int_{\\log 2}^{\\log R} \\frac{dt}{t^\\alpha}.$$ Per $\\alpha = 1$ questo dà $\\log(\\log R) - \\log(\\log 2) \\to +\\infty$ (divergenza). Per $\\alpha \\ne 1$ questo dà $\\frac{(\\log R)^{1-\\alpha} - (\\log 2)^{1-\\alpha}}{1-\\alpha}$, che ammette limite finito per $R \\to \\infty$ se e solo se **$\\alpha > 1$**. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Verificate positività e decrescenza su $[2; \\infty)$."
+          },
+          "c2": {
+            "label": "Sostituito $u = \\log x$, trattato $\\alpha = 1$ e concluso $\\alpha > 1$."
+          }
+        }
+      }
     },
     "ana_ex_8_5": {
       "title": "Monotonia dell'integrale di Riemann",
       "prompt": "Siano $a \\le b$ e $f, g : [a; b] \\to \\mathbb{R}$ integrabili secondo Riemann con $f(x) \\le g(x)$ per ogni $x \\in [a; b]$. Allora vale sempre $$\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx.$$",
       "hints": [
-        "Confronta le somme di Riemann oppure le somme superiori e inferiori di $f$ e $g$ (Prop. 8.8), o applica la positività a $g - f \\ge 0$."
+        "Poni $h = g - f \\ge 0$.",
+        "Per linearità e positività, $\\int_a^b h \\ge 0$.",
+        "Quindi $\\int_a^b f \\le \\int_a^b g$ (Vero!)."
       ],
       "solution": "**Vero.** Per la **Prop. 8.8** l'integrale di Riemann è monotono: per ogni partizione $T$ di $[a; b]$ si ha $g(x) - f(x) \\ge 0$ e $x_j - x_{j-1} \\ge 0$, cosicché ogni somma di Riemann di $g - f$ è non negativa. Passando al limite segue $\\int_a^b (g(x) - f(x))\\,dx \\ge 0$ e, per linearità, $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$."
     },
@@ -72,7 +102,9 @@
         }
       },
       "hints": [
-        "Determina una primitiva $G(x)$ di $x^n$ e applica il Teorema fondamentale del calcolo integrale (Teorema 8.10). Nota che $0 \\in \\mathbb{N}$."
+        "Cerca una primitiva $G$ di $x^n$.",
+        "Prova $G(x) = x^{n+1}/(n+1)$.",
+        "$G(1) - G(0) = 1/(n+1)$."
       ],
       "solution": "La funzione $G(x) := \\frac{x^{n+1}}{n+1}$ è, per ogni $n \\in \\mathbb{N}$ (in particolare anche per $n = 0$), una primitiva di $f(x) = x^n$, poiché $G'(x) = x^n$. Per il **Teorema fondamentale del calcolo integrale (Teorema 8.10)** si ha $$\\int_0^1 x^n\\,dx = \\left[\\frac{x^{n+1}}{n+1}\\right]_0^1 = \\frac{1^{n+1} - 0^{n+1}}{n+1} = \\frac{1}{n+1}.$$"
     },
@@ -80,27 +112,61 @@
       "title": "Disuguaglianza triangolare per gli integrali",
       "prompt": "Sia $f \\in C([a; b])$ con $a \\le b$. Dimostra la disuguaglianza triangolare integrale $$\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx.$$",
       "hints": [
-        "Usa $-|f(x)| \\le f(x) \\le |f(x)|$ per ogni $x \\in [a; b]$ insieme alla continuità di $|f|$ (Prop. 8.5) nonché alla linearità e alla monotonia dell'integrale (Prop. 8.8)."
+        "Parti da $-|f(x)| \\le f(x) \\le |f(x)|$.",
+        "Integra su $[a; b]$ ($a \\le b$).",
+        "Concludi $|\\int f| \\le \\int |f|$."
       ],
-      "solution": "Poiché $f$ è continua su $[a; b]$, anche $|f|$ è continua su $[a; b]$; per la **Prop. 8.5**, sia $f$ sia $|f|$ sono quindi integrabili secondo Riemann su $[a; b]$. Per ogni $x \\in [a; b]$ vale $$-|f(x)| \\le f(x) \\le |f(x)|.$$ Poiché $a \\le b$, la **monotonia e linearità dell'integrale (Prop. 8.8)** fornisce $$-\\int_a^b |f(x)|\\,dx = \\int_a^b (-|f(x)|)\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx,$$ che significa esattamente $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$. $\\square$"
+      "solution": "Poiché $f$ è continua su $[a; b]$, anche $|f|$ è continua su $[a; b]$; per la **Prop. 8.5**, sia $f$ sia $|f|$ sono quindi integrabili secondo Riemann su $[a; b]$. Per ogni $x \\in [a; b]$ vale $$-|f(x)| \\le f(x) \\le |f(x)|.$$ Poiché $a \\le b$, la **monotonia e linearità dell'integrale (Prop. 8.8)** fornisce $$-\\int_a^b |f(x)|\\,dx = \\int_a^b (-|f(x)|)\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx,$$ che significa esattamente $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Impostata $-|f(x)| \\le f(x) \\le |f(x)|$."
+          },
+          "c2": {
+            "label": "Integrato per monotonia/linearità e concluso."
+          }
+        }
+      }
     },
     "ana_ex_8_8": {
       "title": "Stime integrali (disuguaglianza della media per integrali)",
       "prompt": "Siano $a \\le b$, $f \\in C([a; b])$ e $m, M \\in \\mathbb{R}$ tali che $m \\le f(x) \\le M$ per ogni $x \\in [a; b]$. Dimostra la stima integrale $$m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a).$$",
       "hints": [
-        "Giustifica innanzitutto mediante la Prop. 8.5 che $f$ e le funzioni costanti $x \\mapsto m$ e $x \\mapsto M$ sono integrabili secondo Riemann su $[a; b]$, e calcola $\\int_a^b c\\,dx$ per una costante $c \\in \\mathbb{R}$.",
-        "Applica la monotonia dell'integrale di Riemann (Prop. 8.8), poiché $a \\le b$, alle disuguaglianze puntuali $m \\le f(x) \\le M$ su $[a; b]$."
+        "Considera $m, M$ funzioni costanti.",
+        "Applica la monotonia.",
+        "Valuta $m(b-a)$ e $M(b-a)$."
       ],
-      "solution": "1. **Integrabilità:** Poiché $f$ è continua su $[a; b]$, per la **Prop. 8.5** $f$ è integrabile secondo Riemann su $[a; b]$. Analogamente, le funzioni costanti $g_m(x) := m$ e $g_M(x) := M$ sono continue e quindi integrabili secondo Riemann su $[a; b]$.\n2. **Integrale di funzioni costanti:** Per ogni costante $c \\in \\mathbb{R}$ e ogni partizione $T$ di $[a; b]$, la somma superiore e la somma inferiore sono uguali a $c(b - a)$, cosicché $\\int_a^b c\\,dx = c(b - a)$ (**Teorema 8.9**).\n3. **Monotonia dell'integrale:** Poiché $a \\le b$ e $m \\le f(x) \\le M$ per ogni $x \\in [a; b]$, la **monotonia dell'integrale (Prop. 8.8)** fornisce $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$"
+      "solution": "1. **Integrabilità:** Poiché $f$ è continua su $[a; b]$, per la **Prop. 8.5** $f$ è integrabile secondo Riemann su $[a; b]$. Analogamente, le funzioni costanti $g_m(x) := m$ e $g_M(x) := M$ sono continue e quindi integrabili secondo Riemann su $[a; b]$.\n2. **Integrale di funzioni costanti:** Per ogni costante $c \\in \\mathbb{R}$ e ogni partizione $T$ di $[a; b]$, la somma superiore e la somma inferiore sono uguali a $c(b - a)$, cosicché $\\int_a^b c\\,dx = c(b - a)$ (**Teorema 8.9**).\n3. **Monotonia dell'integrale:** Poiché $a \\le b$ e $m \\le f(x) \\le M$ per ogni $x \\in [a; b]$, la **monotonia dell'integrale (Prop. 8.8)** fornisce $$m(b - a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b - a).\\;\\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Applicata la monotonia alle costanti $m, M$."
+          },
+          "c2": {
+            "label": "Valutati $m(b-a)$ e $M(b-a)$."
+          }
+        }
+      }
     },
     "ana_ex_8_9": {
       "title": "Calcolo di due integrali elementari mediante il Teorema fondamentale",
       "prompt": "Dimostra mediante il Teorema fondamentale del calcolo integrale (Teorema 8.10) entrambe le identità:\n1. Per ogni $x \\in \\mathbb{R}$ vale $$\\int_0^x e^t\\,dt = e^x - 1.$$\n2. Vale $$\\int_0^{\\pi} \\sin t\\,dt = 2.$$",
       "hints": [
-        "Determina per entrambe le funzioni integrande continue (Prop. 8.5) una primitiva $G_1$ rispettivamente $G_2$ tale che $G_1'(t) = e^t$ e $G_2'(t) = \\sin t$.",
-        "Applica il Teorema 8.10 nella forma $\\int_a^b f(t)\\,dt = G(b) - G(a)$; in (1), per $x < 0$, tieni conto dell'orientamento $\\int_0^x = -\\int_x^0$, e in (2) dei valori $\\cos(\\pi) = -1$ e $\\cos(0) = 1$."
+        "Trova una primitiva $G$ ($G'=f$).",
+        "Per $\\exp$: $e^t$; per $\\sin$: $-\\cos t$.",
+        "Calcola $G(x)-G(0)$: $e^x - 1$ e $1 - \\cos x$."
       ],
-      "solution": "1. **Integrale esponenziale:** La funzione integranda $t \\mapsto e^t$ è continua su $\\mathbb{R}$ (quindi integrabile secondo Riemann su ogni intervallo compatto per la **Prop. 8.5**), e $G_1(t) := e^t$ soddisfa $G_1'(t) = e^t$ per ogni $t \\in \\mathbb{R}$. Per il **Teorema fondamentale del calcolo integrale (Teorema 8.10)** (per $x < 0$ tramite $\\int_0^x = -\\int_x^0$, per $x = 0$ banale) vale per ogni $x \\in \\mathbb{R}$: $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - e^0 = e^x - 1.$$\n2. **Integrale del seno:** La funzione integranda $t \\mapsto \\sin t$ è continua su $[0; \\pi]$ (**Prop. 8.5**), e $G_2(t) := -\\cos t$ è una primitiva poiché $G_2'(t) = -(-\\sin t) = \\sin t$. Dal **Teorema 8.10** segue $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) - (-\\cos(0)) = -(-1) + 1 = 2.\\;\\square$$"
+      "solution": "1. **Integrale esponenziale:** La funzione integranda $t \\mapsto e^t$ è continua su $\\mathbb{R}$ (quindi integrabile secondo Riemann su ogni intervallo compatto per la **Prop. 8.5**), e $G_1(t) := e^t$ soddisfa $G_1'(t) = e^t$ per ogni $t \\in \\mathbb{R}$. Per il **Teorema fondamentale del calcolo integrale (Teorema 8.10)** (per $x < 0$ tramite $\\int_0^x = -\\int_x^0$, per $x = 0$ banale) vale per ogni $x \\in \\mathbb{R}$: $$\\int_0^x e^t\\,dt = G_1(x) - G_1(0) = e^x - e^0 = e^x - 1.$$\n2. **Integrale del seno:** La funzione integranda $t \\mapsto \\sin t$ è continua su $[0; \\pi]$ (**Prop. 8.5**), e $G_2(t) := -\\cos t$ è una primitiva poiché $G_2'(t) = -(-\\sin t) = \\sin t$. Dal **Teorema 8.10** segue $$\\int_0^{\\pi} \\sin t\\,dt = \\bigl[-\\cos t\\bigr]_0^{\\pi} = -\\cos(\\pi) - (-\\cos(0)) = -(-1) + 1 = 2.\\;\\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Identificate le primitive $e^t$ e $-\\cos t$."
+          },
+          "c2": {
+            "label": "Valutato il teorema fondamentale agli estremi."
+          }
+        }
+      }
     },
     "ana_gp_8_1": {
       "title": "Dimostrazione guidata: Stime integrali $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$",
@@ -108,7 +174,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Seleziona il passo relativo alla monotonia dell'integrale di Riemann.",
-          "canonicalProofLine": "Utilizza la monotonia dell'integrale di Riemann."
+          "canonicalProofLine": "Utilizza la monotonia dell'integrale di Riemann.",
+          "given": [
+            "$f$ integrabile su $[a; b]$, $m \\le f(x) \\le M$."
+          ],
+          "goal": "Scegliere la monotonia (Prop. 8.8)."
         },
         "s2": {
           "prompt": "Applica la monotonia alle funzioni costanti di confronto $m$ e $M$.",
@@ -124,7 +194,11 @@
               "label": "$c(b + a)$"
             }
           },
-          "canonicalProofLine": "La monotonia fornisce $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, e per le costanti vale $\\int_a^b c\\,dx = c(b - a)$."
+          "canonicalProofLine": "La monotonia fornisce $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, e per le costanti vale $\\int_a^b c\\,dx = c(b - a)$.",
+          "given": [
+            "Costanti $m, M$ con $m \\le f \\le M$."
+          ],
+          "goal": "Scrivere $\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$."
         },
         "s3": {
           "prompt": "Quale conclusione completa la dimostrazione?",
@@ -137,11 +211,17 @@
               "feedback": "No — ciò non vale in generale (e persino per le funzioni affini solo quando $m$ e $M$ sono esattamente il minimo e il massimo)!"
             }
           },
-          "canonicalProofLine": "Di conseguenza vale $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$."
+          "canonicalProofLine": "Di conseguenza vale $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$.",
+          "given": [
+            "$\\int_a^b m = m(b-a)$, $\\int_a^b M = M(b-a)$."
+          ],
+          "goal": "Concludere la stima."
         }
       },
       "hints": [
-        "Integra le costanti $m$ e $M$ su $[a; b]$."
+        "Scegli la monotonia (Prop. 8.8).",
+        "Integra $m \\le f(x) \\le M$.",
+        "Usa $\\int_a^b c = c(b-a)$."
       ],
       "solution": "La monotonia applicata a $m \\le f \\le M$ fornisce $m(b-a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b-a)$."
     },
@@ -151,7 +231,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Seleziona le proprietà dell'integrale necessarie per integrare una doppia disuguaglianza.",
-          "canonicalProofLine": "Utilizza la linearità e la monotonia dell'integrale di Riemann."
+          "canonicalProofLine": "Utilizza la linearità e la monotonia dell'integrale di Riemann.",
+          "given": [
+            "$f, |f|$ integrabili su $[a; b]$."
+          ],
+          "goal": "Scegliere linearità e monotonia."
         },
         "s2": {
           "prompt": "Scrivi la stima puntuale per $f(x)$ mediante $|f(x)|$.",
@@ -167,14 +251,22 @@
               "label": "$0$"
             }
           },
-          "canonicalProofLine": "Per ogni $x \\in [a; b]$ vale $-|f(x)| \\le f(x) \\le |f(x)|$."
+          "canonicalProofLine": "Per ogni $x \\in [a; b]$ vale $-|f(x)| \\le f(x) \\le |f(x)|$.",
+          "given": [
+            "Reale $f(x)$ e $|f(x)|$."
+          ],
+          "goal": "Scrivere $-|f(x)| \\le f(x) \\le |f(x)|$."
         },
         "s3": {
           "prompt": "Integra tutti e tre i membri su $[a; b]$ e usa la linearità per portare il segno meno fuori dall'integrale.",
           "checklist": [
             "Ottieni $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
           ],
-          "canonicalProofLine": "La monotonia e la linearità forniscono $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          "canonicalProofLine": "La monotonia e la linearità forniscono $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$.",
+          "given": [
+            "$-|f| \\le f \\le |f|$ su $[a; b]$."
+          ],
+          "goal": "Ricavare $-\\int |f| \\le \\int f \\le \\int |f|$."
         },
         "s4": {
           "prompt": "Come riassumi questa doppia disuguaglianza?",
@@ -187,11 +279,17 @@
               "feedback": "No — la doppia disuguaglianza $-|f| \\le f \\le |f|$ è fatta proprio per funzioni $f$ che cambiano segno arbitrariamente!"
             }
           },
-          "canonicalProofLine": "Questo è equivalente a $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+          "canonicalProofLine": "Questo è equivalente a $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$.",
+          "given": [
+            "$-\\int |f| \\le \\int f \\le \\int |f|$."
+          ],
+          "goal": "Concludere $|\\int_a^b f| \\le \\int_a^b |f|$."
         }
       },
       "hints": [
-        "Parti da $-|f(x)| \\le f(x) \\le |f(x)|$ e integra."
+        "Parti da $-|f(x)| \\le f(x) \\le |f(x)|$.",
+        "Integra e porta fuori il segno meno.",
+        "Raggruppa nel valore assoluto."
       ],
       "solution": "Integrando $-|f(x)| \\le f(x) \\le |f(x)|$ si ottiene $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, dunque $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$."
     },
@@ -201,7 +299,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli i due teoremi sulla continuità su $[a; b]$ che forniscono minimo/massimo e raggiungono il valore medio.",
-          "canonicalProofLine": "Per il Teorema di Weierstrass, $f$ assume su $[a; b]$ il suo minimo $m$ e il suo massimo $M$; in seguito applichiamo il Teorema dei valori intermedi."
+          "canonicalProofLine": "Per il Teorema di Weierstrass, $f$ assume su $[a; b]$ il suo minimo $m$ e il suo massimo $M$; in seguito applichiamo il Teorema dei valori intermedi.",
+          "given": [
+            "$f : [a; b] \\to \\mathbb{R}$ continua, $a < b$."
+          ],
+          "goal": "Scegliere Weierstrass e TVI."
         },
         "s2": {
           "prompt": "Stima l'integrale mediante $m$ e $M$ e dividi per $b - a > 0$.",
@@ -220,7 +322,11 @@
               "label": "$M$"
             }
           },
-          "canonicalProofLine": "La monotonia dell'integrale fornisce $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, quindi $m \\le \\mu \\le M$ per $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+          "canonicalProofLine": "La monotonia dell'integrale fornisce $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, quindi $m \\le \\mu \\le M$ per $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$.",
+          "given": [
+            "$m = f(x_1) \\le f(x) \\le f(x_2) = M$."
+          ],
+          "goal": "Ricavare $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$."
         },
         "s3": {
           "prompt": "Come fornisce infine il Teorema dei valori intermedi un punto $\\xi \\in [a; b]$?",
@@ -235,11 +341,17 @@
               "text": "Derivando $f$."
             }
           },
-          "canonicalProofLine": "Per il Teorema dei valori intermedi esiste $\\xi \\in [a; b]$ tale che $f(\\xi) = \\mu$, cioè $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$."
+          "canonicalProofLine": "Per il Teorema dei valori intermedi esiste $\\xi \\in [a; b]$ tale che $f(\\xi) = \\mu$, cioè $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$.",
+          "given": [
+            "La media è tra $f(x_1)$ e $f(x_2)$."
+          ],
+          "goal": "Concludere $\\xi \\in [a; b]$ per TVI."
         }
       },
       "hints": [
-        "Racchiudi il valore medio $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ tra $\\min f$ e $\\max f$."
+        "Combina Weierstrass e TVI.",
+        "Racchiudi la media in $[m; M]$.",
+        "Il TVI fornisce $\\xi \\in [a; b]$."
       ],
       "solution": "Per il Teorema di Weierstrass esistono $x_{\\min}, x_{\\max} \\in [a; b]$ tali che $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. L'integrazione fornisce $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, e il Teorema dei valori intermedi dà $\\xi \\in [a; b]$ tale che $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
     },
@@ -261,7 +373,9 @@
         }
       },
       "hints": [
-        "Integra $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (per $p \\ne 1$) e fai tendere $\\varepsilon \\searrow 0$."
+        "Attenzione: la singolarità è in $0$, non in $\\infty$!",
+        "Calcola $(1 - \\varepsilon^{1-p})/(1-p)$.",
+        "Converge sse $p < 1$!"
       ],
       "solution": "Per $p \\ne 1$ si ha $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$; ciò rimane finito per $\\varepsilon \\searrow 0$ se e solo se $1 - p > 0$, ovvero $p < 1$ (e per $p = 1$ diverge $-\\log\\varepsilon \\to \\infty$)."
     }

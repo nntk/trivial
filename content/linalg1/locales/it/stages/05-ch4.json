@@ -20,6 +20,11 @@
         "title": "Polinomio caratteristico e traccia",
         "shortDesc": "Polinomio monico $P_A = \\det(TE_n - A)$ di grado $n$ e traccia $\\operatorname{tr}(A)$ come somma degli elementi diagonali.",
         "intuition": "Il polinomio caratteristico $P_A$ è invariante per similitudine e raccoglie gli invarianti principali di una matrice: il coefficiente di $T^{n-1}$ è $-\\operatorname{tr}(A)$ e il termine noto è $(-1)^n \\det(A)$."
+      },
+      "operational": {
+        "proofOpener": "Convenzione: $P_A(T) = \\det(TE_n - A)$ è **monico**, coeff. di $T^{n-1}$ $= -\\operatorname{tr}(A)$, termine noto $(-1)^n \\det(A)$!",
+        "boundaryExample": "Per $\\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$, $P_A(T) = T^2 - 4T + 3$.",
+        "boundaryNonExample": "Attenzione al segno per $n$ dispari!"
       }
     },
     "la_def_4_2": {
@@ -27,6 +32,11 @@
         "title": "Matrice compagna di un polinomio monico",
         "shortDesc": "La matrice $n\\times n$ $C(P)$ associata a $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$ con $P_{C(P)} = P$.",
         "intuition": "La matrice compagna realizza ogni polinomio monico come polinomio caratteristico di una matrice concreta: trasla i vettori della base $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ e chiude il ciclo tramite i coefficienti di $P$."
+      },
+      "operational": {
+        "proofOpener": "Poni $-c_0, \\dots, -c_{n-1}$ nell’ultima colonna e $1$ sulla sottodiagonale.",
+        "boundaryExample": "Polinomio caratteristico E minimo di $C(p)$ coincidono con $p(T)$!",
+        "boundaryNonExample": "Non dimenticare i segni meno!"
       }
     },
     "la_def_4_3": {
@@ -34,6 +44,11 @@
         "title": "Molteplicità, autovalore semplice e nilpotenza",
         "shortDesc": "Molteplicità geometrica e algebrica di un autovalore, autovalori semplici ($m_{\\mathrm{alg}} = 1$) e matrici nilpotenti ($A^m = 0$).",
         "intuition": "La molteplicità algebrica conta quante volte $(T-\\lambda)$ compare in $P_f$, mentre quella geometrica misura la dimensione dell'autospazio. Le matrici nilpotenti si annullano dopo un numero finito di potenze."
+      },
+      "operational": {
+        "proofOpener": "Verifica $1 \\le g(\\lambda) \\le a(\\lambda)$: diagonalizzabile sse $P_A$ si spezza E $g = a$!",
+        "boundaryExample": "Per $\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$, $a(0)=2 > 1=g(0)$!",
+        "boundaryNonExample": "L’unica matrice nilpotente E diagonalizzabile è $0$!"
       }
     },
     "la_def_4_4": {
@@ -41,6 +56,11 @@
         "title": "Omomorfismo di valutazione e polinomio minimo $\\mu_A$",
         "shortDesc": "Omomorfismo di anelli $P \\mapsto P(A)$ e l'unico polinomio monico di grado minimo tale che $\\mu_A(A) = 0$.",
         "intuition": "L'omomorfismo di valutazione sostituisce la variabile $T$ con la matrice $A$ (e $1$ con $E_n$). Il suo nucleo in $K[T]$ è generato dal polinomio minimo $\\mu_A$."
+      },
+      "operational": {
+        "proofOpener": "Trova un $p$ monico con $p(A) = 0$: allora $\\mu_A \\mid p$!",
+        "boundaryExample": "$A^2 = E_n$ è annullata da $(T-1)(T+1)$ — diagonalizzabile su $\\mathbb{R}$!",
+        "boundaryNonExample": "In caratteristica $2$, $T^2 - 1 = (T-1)^2$!"
       }
     },
     "la_def_4_5": {
@@ -48,6 +68,11 @@
         "title": "Matrici simmetriche ed hermitiane",
         "shortDesc": "Il $\\mathbb{C}$-spazio vettoriale $\\operatorname{Sym}_n(\\mathbb{C})$ e l'$\\mathbb{R}$-spazio vettoriale $\\operatorname{Herm}(n)$ delle matrici autoaggiunte.",
         "intuition": "Ogni matrice complessa si scompone in una parte hermitiana e una parte antihermitiana; $\\operatorname{Herm}(n)$ ha dimensione reale $n^2$ e svolge un ruolo centrale nella dimostrazione di Derksen."
+      },
+      "operational": {
+        "proofOpener": "Simmetrica: $A^t = A$. Hermitiana: $\\overline{A}^t = A$ (diagonale reale!).",
+        "boundaryExample": "Ogni matrice simmetrica reale o hermitiana ha autovalori reali!",
+        "boundaryNonExample": "Simmetrica complessa (non hermitiana) può essere nilpotente!"
       }
     },
     "la_def_4_6": {
@@ -55,6 +80,11 @@
         "title": "Campo algebricamente chiuso",
         "shortDesc": "Un campo $K$ in cui ogni polinomio non costante $P \\in K[T]$ possiede una radice.",
         "intuition": "In un campo algebricamente chiuso come $\\mathbb{C}$ ogni polinomio si fattorizza completamente in fattori lineari, cosicché nessuna matrice fallisce per mancanza di radici di $P_A$."
+      },
+      "operational": {
+        "proofOpener": "Ogni polinomio non costante in $K[T]$ ha una radice in $K$.",
+        "boundaryExample": "$\\mathbb{C}$ è algebricamente chiuso.",
+        "boundaryNonExample": "Nessun campo finito né $\\mathbb{Q}, \\mathbb{R}$ è algebricamente chiuso!"
       }
     },
     "la_def_4_7": {
@@ -62,6 +92,11 @@
         "title": "Criterio delle radici razionali, lemma di Gauss e interpolazione di Lagrange",
         "shortDesc": "Strumenti dall'Appendice A: radici razionali di polinomi a coefficienti interi, fattorizzazione in $\\mathbb{Z}[T]$ vs. $\\mathbb{Q}[T]$ e interpolazione polinomiale.",
         "intuition": "Il criterio delle radici razionali riduce a un insieme finito le possibili frazioni $p/q$, il lemma di Gauss trasferisce l'irriducibilità tra $\\mathbb{Z}[T]$ e $\\mathbb{Q}[T]$, e i polinomi di Lagrange ricostruiscono $P$ a partire da $n+1$ nodi."
+      },
+      "operational": {
+        "proofOpener": "Prova radici razionali $p/q$ con $p \\mid a_0$ e $q \\mid a_n$!",
+        "boundaryExample": "Per un polinomio monico, ogni radice razionale è un divisore intero di $a_0$!",
+        "boundaryNonExample": "Assenza di radici $\\implies$ irriducibile solo fino al grado $3$!"
       }
     },
     "la_thm_diag_eig": {
@@ -112,6 +147,13 @@
         "title": "Criterio di triangolarizzabilità",
         "shortDesc": "$f$ è triangolarizzabile sse $P_f$ si fattorizza in fattori lineari in $K[T]$ (Prop. 4.4).",
         "intuition": "Per induzione su $n = \\dim(V)$: si sceglie un autovettore $v_1$ relativo a $\\lambda_1$, lo si completa a una base e si ottiene una matrice a blocchi con un blocco $(n-1)\\times(n-1)$ più piccolo $B$, a cui si applica l'ipotesi induttiva."
+      },
+      "operational": {
+        "whenToApply": "Quando $A$ è triangolarizzabile?",
+        "hypothesisChecklist": [
+          "$P_A(T)$ si spezza su $K$!"
+        ],
+        "typicalTrap": "Più debole di diagonalizzabile!"
       }
     },
     "la_thm_4_5": {
@@ -119,6 +161,13 @@
         "title": "Caratterizzazioni della nilpotenza",
         "shortDesc": "Equivalenza tra similitudine a una matrice strettamente triangolare superiore, $P_A = T^n$, $A^m = 0$ e $A^n = 0$ (Prop. 4.5).",
         "intuition": "Se $A^m = 0$, il polinomio minimo $\\mu_A$ divide $T^m$, quindi ogni fattore irriducibile di $P_A$ è $T$ e $P_A(T) = T^n$ si spezza in fattori lineari; la triangolarizzazione fornisce una matrice strettamente triangolare superiore, la cui potenza $n$-esima è già nulla."
+      },
+      "operational": {
+        "whenToApply": "Test di nilpotenza: $A^m=0 \\iff A^n=0 \\iff P_A(T)=T^n$!",
+        "hypothesisChecklist": [
+          "$A$ quadrata."
+        ],
+        "typicalTrap": "$\\det(A)=0$ non basta!"
       }
     },
     "la_thm_cayley_ham": {
@@ -154,6 +203,14 @@
         "title": "Autovettore comune in dimensione dispari",
         "shortDesc": "Due endomorfismi che commutano su un $\\mathbb{R}$-spazio vettoriale di dimensione dispari $2k+1$ possiedono un autovettore comune (Lemma 4.8).",
         "intuition": "Un polinomio reale di grado dispari ammette una radice reale $\\lambda$. Il teorema del rango suddivide $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ in un sottospazio $g$-invariante di dimensione pari e uno di dimensione dispari per l'induzione."
+      },
+      "operational": {
+        "whenToApply": "Lemma chiave nella prova di Derksen del teorema fondamentale dell’algebra!",
+        "hypothesisChecklist": [
+          "Dimensione **dispari**!",
+          "Operatori che **commutano**!"
+        ],
+        "typicalTrap": "Grado dispari $\\implies$ radice reale!"
       }
     },
     "la_thm_fta_complex": {
@@ -161,6 +218,13 @@
         "title": "Teorema fondamentale dell'algebra (dimostrazione di Derksen)",
         "shortDesc": "Ogni matrice quadrata complessa $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) possiede un autovalore in $\\mathbb{C}$ (Prop. 4.9).",
         "intuition": "Per induzione sulla potenza di $2$ in $n = 2^m k$ e tramite operatori che commutano su $\\operatorname{Herm}(n)$ e $\\operatorname{Sym}_n(\\mathbb{C})$, la dimostrazione di Derksen fornisce in modo puramente lineare-algebrico un autovalore complesso (e quindi la chiusura algebrica di $\\mathbb{C}$)."
+      },
+      "operational": {
+        "whenToApply": "Ogni polinomio non costante su $\\mathbb{C}$ si spezza.",
+        "hypothesisChecklist": [
+          "Campo **$\\mathbb{C}$**."
+        ],
+        "typicalTrap": "Dimostrazione di pura algebra lineare!"
       }
     },
     "la_thm_4_10": {
@@ -168,12 +232,37 @@
         "title": "Triangolarizzabilità su $\\mathbb{C}$",
         "shortDesc": "Tutte le matrici quadrate su $\\mathbb{C}$ sono triangolarizzabili (Cor. 4.10).",
         "intuition": "Poiché ogni matrice complessa possiede un autovalore, ogni polinomio caratteristico $P_A \\in \\mathbb{C}[T]$ si fattorizza completamente in fattori lineari e il criterio di triangolarizzabilità si applica senza ulteriori ipotesi."
+      },
+      "operational": {
+        "whenToApply": "Ogni matrice in $\\mathrm{M}_n(\\mathbb{C})$ è triangolarizzabile!",
+        "hypothesisChecklist": [
+          "Su **$\\mathbb{C}$** (falso su $\\mathbb{R}$!)."
+        ],
+        "typicalTrap": "La rotazione di $\\pi/2$ non è triangolarizzabile su $\\mathbb{R}$!"
       }
     }
   },
   "recipes": {
     "la_rec_diag_eig": {
-      "reactionExplanation": "Da $\\sum v_i = 0$ segue $\\sum \\lambda_i^j v_i = 0$; la matrice di Vandermonde mostra che autovettori relativi ad autovalori distinti sono linearmente indipendenti e che $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$ caratterizza la diagonalizzabilità."
+      "reactionExplanation": "Da $\\sum v_i = 0$ segue $\\sum \\lambda_i^j v_i = 0$; la matrice di Vandermonde mostra che autovettori relativi ad autovalori distinti sono linearmente indipendenti e che $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$ caratterizza la diagonalizzabilità.",
+      "socraticHint": "Applica $A^0,\\dots,A^{k-1}$ e riconosci Vandermonde!",
+      "justificationCheck": {
+        "prompt": "Perché Vandermonde garantisce indipendenza per autovalori *distinti*?",
+        "options": {
+          "o1": {
+            "text": "$\\det(V) \\ne 0$ sse gli $\\lambda_i$ sono distinti!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché sono sempre ortogonali.",
+            "feedback": "Solo simmetriche/normali!"
+          },
+          "o3": {
+            "text": "Anche se uguali.",
+            "feedback": "Falso!"
+          }
+        }
+      }
     },
     "la_rec_charpoly": {
       "reactionExplanation": "$\\lambda$ è un autovalore se e solo se $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, cioè $\\lambda E_n - A$ non è invertibile — tramite il determinante ciò equivale esattamente a $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$.",
@@ -197,16 +286,88 @@
       }
     },
     "la_rec_4_3": {
-      "reactionExplanation": "Completando una base di cardinalità $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ a una base di $V$, la matrice triangolare a blocchi risultante mostra che $(T-\\lambda)^k \\mid P_f(T)$, quindi $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$."
+      "reactionExplanation": "Completando una base di cardinalità $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ a una base di $V$, la matrice triangolare a blocchi risultante mostra che $(T-\\lambda)^k \\mid P_f(T)$, quindi $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$.",
+      "socraticHint": "Completa una base di $E_\\lambda$: matrice a blocchi triangolare!",
+      "justificationCheck": {
+        "prompt": "Perché $\\dim(E_\\lambda) \\le \\operatorname{alg.}(\\lambda)$?",
+        "options": {
+          "o1": {
+            "text": "La forma a blocchi fattorizza $(T - \\lambda)^g$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Sempre uguaglianza.",
+            "feedback": "Blocco di Jordan: $1 < 2$!"
+          },
+          "o3": {
+            "text": "Solo su $\\mathbb{C}$.",
+            "feedback": "Su ogni campo $K$!"
+          }
+        }
+      }
     },
     "la_rec_trigonal": {
-      "reactionExplanation": "Se $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$ si scompone completamente, $\\lambda_1$ fornisce un autovettore $v_1$; dopo il completamento della base, $P_B = (T-\\lambda_2)\\cdots(T-\\lambda_n)$ si scompone anch'esso, e l'induzione su $n$ triangolarizza $B$."
+      "reactionExplanation": "Se $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$ si scompone completamente, $\\lambda_1$ fornisce un autovettore $v_1$; dopo il completamento della base, $P_B = (T-\\lambda_2)\\cdots(T-\\lambda_n)$ si scompone anch'esso, e l'induzione su $n$ triangolarizza $B$.",
+      "socraticHint": "Induzione su $n$ sul quoziente $V / \\operatorname{span}(v_1)$!",
+      "justificationCheck": {
+        "prompt": "Perché richiedere $P_A(T)$ *totalmente spezzato*?",
+        "options": {
+          "o1": {
+            "text": "Per avere una radice a ogni passo!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Affinché siano distinti.",
+            "feedback": "Autovalori multipli ammessi!"
+          },
+          "o3": {
+            "text": "Per diagonalizzare.",
+            "feedback": "Solo triangolare superiore!"
+          }
+        }
+      }
     },
     "la_rec_4_5": {
-      "reactionExplanation": "Se $A^m = 0$, allora il polinomio minimo $\\mu_A$ divide $T^m$; poiché $\\mu_A$ e $P_A$ hanno gli stessi fattori irriducibili, $P_A(T) = T^n$ si scompone in fattori lineari, e per il criterio di triangolarizzabilità $A$ è simile a una matrice triangolare superiore stretta, da cui segue già $A^n = 0$."
+      "reactionExplanation": "Se $A^m = 0$, allora il polinomio minimo $\\mu_A$ divide $T^m$; poiché $\\mu_A$ e $P_A$ hanno gli stessi fattori irriducibili, $P_A(T) = T^n$ si scompone in fattori lineari, e per il criterio di triangolarizzabilità $A$ è simile a una matrice triangolare superiore stretta, da cui segue già $A^n = 0$.",
+      "socraticHint": "$A^m=0 \\implies \\lambda^m=0$; inverso da Cayley-Hamilton!",
+      "justificationCheck": {
+        "prompt": "Perché $A^n = 0$ per ogni nilpotente $n\\times n$?",
+        "options": {
+          "o1": {
+            "text": "Da $P_A(T) = T^n$ e Cayley-Hamilton!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $A = 0$.",
+            "feedback": "$J^{n-1} \\ne 0$!"
+          },
+          "o3": {
+            "text": "Solo se $m \\le n$.",
+            "feedback": "Anche $A^{1000}=0$ forza $A^n=0$!"
+          }
+        }
+      }
     },
     "la_rec_cayley_ham": {
-      "reactionExplanation": "Sull'anello commutativo $R[A]$ la matrice $\\widetilde{B}$ ha determinante $P_A(A)$; la moltiplicazione a sinistra per la sua matrice aggiunta classica $\\widetilde{B}^\\#$ fornisce $P_A(A)e_j = 0$ per ogni $j$, quindi $P_A(A) = 0$."
+      "reactionExplanation": "Sull'anello commutativo $R[A]$ la matrice $\\widetilde{B}$ ha determinante $P_A(A)$; la moltiplicazione a sinistra per la sua matrice aggiunta classica $\\widetilde{B}^\\#$ fornisce $P_A(A)e_j = 0$ per ogni $j$, quindi $P_A(A) = 0$.",
+      "socraticHint": "Applica $B^\\# B = \\det(B)E_n$ a $B = TE_n - A$!",
+      "justificationCheck": {
+        "prompt": "Perché «porre $T = A$ in $\\det(TE_n - A)$» è **sbagliato**?",
+        "options": {
+          "o1": {
+            "text": "Confusione tra scalare e matrice — vietato in $\\det$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $\\det(0) = 1$.",
+            "feedback": "$\\det(0) = 0$!"
+          },
+          "o3": {
+            "text": "È corretto.",
+            "feedback": "Porterebbe ad assurdità!"
+          }
+        }
+      }
     },
     "la_rec_minpoly_diag": {
       "reactionExplanation": "Il teorema di Cayley-Hamilton garantisce l'esistenza del polinomio minimo $\\mu_A \\mid P_A$. Se $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ si scompone senza fattori multipli, l'applicazione iterata del teorema della dimensione impone $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, quindi la diagonalizzabilità.",
@@ -230,13 +391,67 @@
       }
     },
     "la_rec_4_8": {
-      "reactionExplanation": "Su uno spazio vettoriale su $\\mathbb{R}$ di dimensione dispari $2k+1$, $P_f$ ha una radice reale $\\lambda$. Se $f = \\lambda \\operatorname{id}_V$, ogni autovettore di $g$ è già comune; altrimenti il teorema della dimensione $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fornisce un sottospazio proprio $g$-invariante di dimensione dispari, cosicché per induzione si trova un autovettore comune."
+      "reactionExplanation": "Su uno spazio vettoriale su $\\mathbb{R}$ di dimensione dispari $2k+1$, $P_f$ ha una radice reale $\\lambda$. Se $f = \\lambda \\operatorname{id}_V$, ogni autovettore di $g$ è già comune; altrimenti il teorema della dimensione $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fornisce un sottospazio proprio $g$-invariante di dimensione dispari, cosicché per induzione si trova un autovettore comune.",
+      "socraticHint": "Restringi agli autospazi di dimensione dispari!",
+      "justificationCheck": {
+        "prompt": "Perché $fg = gf$ preserva $E_\\lambda(f)$?",
+        "options": {
+          "o1": {
+            "text": "$f(g(v)) = \\lambda g(v)$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Stessi autovalori.",
+            "feedback": "Possono differire!"
+          },
+          "o3": {
+            "text": "Solo $\\lambda = 0$.",
+            "feedback": "Ogni $\\lambda \\in K$!"
+          }
+        }
+      }
     },
     "la_rec_fta_complex": {
-      "reactionExplanation": "Nella dimostrazione di Derksen, il lemma sugli autovettori comuni in dimensione dispari viene applicato per induzione sulla potenza di $2$ a operatori commutanti su $\\operatorname{Herm}(n)$ e $\\operatorname{Sym}_n(\\mathbb{C})$, fornendo un autovalore per ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$."
+      "reactionExplanation": "Nella dimostrazione di Derksen, il lemma sugli autovettori comuni in dimensione dispari viene applicato per induzione sulla potenza di $2$ a operatori commutanti su $\\operatorname{Herm}(n)$ e $\\operatorname{Sym}_n(\\mathbb{C})$, fornendo un autovalore per ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$.",
+      "socraticHint": "Derksen: induzione su $k$ in $n = 2^k m$!",
+      "justificationCheck": {
+        "prompt": "Perché il grado *dispari* su $\\mathbb{R}$ è il caso base facile?",
+        "options": {
+          "o1": {
+            "text": "Grado dispari su $\\mathbb{R}$ ha sempre una radice reale (TVI)!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Sempre lineari.",
+            "feedback": "Gradi $3, 5, \\dots$!"
+          },
+          "o3": {
+            "text": "Solo i complessi.",
+            "feedback": "Ogni dispari reale ne ha una!"
+          }
+        }
+      }
     },
     "la_rec_4_10": {
-      "reactionExplanation": "Poiché ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$ possiede un autovalore, $P_A \\in \\mathbb{C}[T]$ si scompone completamente in fattori lineari, e il criterio di triangolarizzabilità mostra che ogni matrice quadrata complessa è triangolarizzabile."
+      "reactionExplanation": "Poiché ogni $A \\in \\mathrm{M}_n(\\mathbb{C})$ possiede un autovalore, $P_A \\in \\mathbb{C}[T]$ si scompone completamente in fattori lineari, e il criterio di triangolarizzabilità mostra che ogni matrice quadrata complessa è triangolarizzabile.",
+      "socraticHint": "Combina il teorema fondamentale dell’algebra con la triangolarizzazione!",
+      "justificationCheck": {
+        "prompt": "Perché la triangolarizzazione dà subito traccia e determinante?",
+        "options": {
+          "o1": {
+            "text": "Traccia e determinante invarianti per similitudine; autovalori sulla diagonale!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Ogni matrice complessa è diagonalizzabile.",
+            "feedback": "Falso — blocco di Jordan!"
+          },
+          "o3": {
+            "text": "Solo simmetriche.",
+            "feedback": "Ogni matrice complessa!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

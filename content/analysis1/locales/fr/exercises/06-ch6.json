@@ -18,7 +18,9 @@
         }
       },
       "hints": [
-        "Utilisez $\\rho = 1/\\limsup |a_k|^{1/k}$ (Thm. 6.2) ou $\\rho = \\lim |a_k|/|a_{k+1}|$ (Prop. 6.3)."
+        "Appliquez $\\rho = \\lim |a_k/a_{k+1}|$ à $a_k = 2^k/k^3$.",
+        "$a_k/a_{k+1} = \\frac{1}{2}((k+1)/k)^3$.",
+        "La limite vaut $\\rho = 1/2$."
       ],
       "solution": "Avec $a_k = 2^k/k^3$, $|a_k|^{1/k} \\to 2$, d’où $\\rho = 1/2$ par le Thm. 6.2."
     },
@@ -26,7 +28,9 @@
       "title": "Convergence uniforme sur tout le disque ouvert",
       "prompt": "Toute série entière $\\sum_{k=0}^{\\infty} a_k z^k$ de rayon $\\rho = 1$ converge uniformément sur tout le disque ouvert $\\{|z| < 1\\}$.",
       "hints": [
-        "Testez la série géométrique $\\sum z^k$ et son reste $|z^{N+1}/(1-z)|$ quand $z \\uparrow 1$."
+        "Testez la série géométrique $\\sum z^k$ ($\rho = 1$).",
+        "Quand $z \\to 1^-$, $|z^k| \\not\\to 0$ uniformément.",
+        "Faux — convergence uniforme seulement sur $|z| \\le r < 1$ !"
       ],
       "solution": "**Faux.** Pour $\\sum z^k$ ($\\rho = 1$), le reste a un supremum infini sur $|z| < 1$. La convergence est uniforme seulement sur chaque disque fermé $|z| \\le r < \\rho$."
     },
@@ -48,7 +52,9 @@
         }
       },
       "hints": [
-        "Écrivez $z = x + iy$ et comparez module et argument (Prop. 6.6)."
+        "Écrivez $z = x + iy$ : $e^x = 1 \\implies x = 0$.",
+        "Il reste $e^{iy} = -1$.",
+        "Solutions : $z = (2k+1)\\pi i$, $k \\in \\mathbb{Z}$."
       ],
       "solution": "Avec $z = x + iy$, $|e^z| = e^x = 1 \\implies x = 0$, puis $e^{iy} = e^{i\\pi} \\iff y = \\pi + 2\\pi k$ ($k \\in \\mathbb{Z}$)."
     },
@@ -56,15 +62,29 @@
       "title": "Continuité d’une série de fonctions via Weierstrass",
       "prompt": "Montrer que $$f(x) := \\sum_{k=1}^{\\infty} \\frac{\\cos(kx)}{k^2 + x^2}$$ converge uniformément sur tout $\\mathbb{R}$ et définit une fonction continue.",
       "hints": [
-        "Majorez le terme général indépendamment de $x$ par $M_k := 1/k^2$, puis appliquez le Thm. 6.1 et la Prop. 5.22."
+        "Majorez indépendamment de $x$.",
+        "$|\\cos(kx)| \\le 1$ et $x^2 \\ge 0$ donnent $1/k^2$.",
+        "$\\sum 1/k^2 < \\infty$ implique convergence uniforme et continuité."
       ],
-      "solution": "Pour tout $x \\in \\mathbb{R}$, $|\\cos(kx)/(k^2+x^2)| \\le 1/k^2$ et $\\sum 1/k^2 < \\infty$. Par le **Thm. 6.1**, la série converge uniformément sur $\\mathbb{R}$ ; chaque somme partielle étant continue, $f$ est continue par la **Prop. 5.22**. $\\square$"
+      "solution": "Pour tout $x \\in \\mathbb{R}$, $|\\cos(kx)/(k^2+x^2)| \\le 1/k^2$ et $\\sum 1/k^2 < \\infty$. Par le **Thm. 6.1**, la série converge uniformément sur $\\mathbb{R}$ ; chaque somme partielle étant continue, $f$ est continue par la **Prop. 5.22**. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Justifié $|f_k(x)| \\le 1/k^2$ indépendant de $x$."
+          },
+          "c2": {
+            "label": "Combiné $\\sum 1/k^2 < \\infty$, M-test et continuité."
+          }
+        }
+      }
     },
     "ana_ex_6_5": {
       "title": "Équation fonctionnelle et positivité de $\\exp$",
       "prompt": "Pour tous $x, y \\in \\mathbb{R}$, on a à la fois l’équation fonctionnelle $\\exp(x + y) = \\exp(x) \\cdot \\exp(y)$ et l’inégalité stricte $\\exp(x) > 0$.",
       "hints": [
-        "Le produit de Cauchy des séries absolument convergentes donne $\\exp(x+y) = \\exp(x)\\exp(y)$ ; utilisez $\\exp(x) = \\exp(x/2)^2$ et $\\exp(x)\\exp(-x) = 1$ pour la positivité."
+        "Rappelez $\\exp(x+y) = \\exp(x)\\exp(y)$.",
+        "Pour $x \\ge 0$, les termes sont positifs.",
+        "Pour $x < 0$, $\\exp(x) = 1/\\exp(-x) > 0$."
       ],
       "solution": "**Vrai.** La série entière $\\exp(z) = \\sum_{k=0}^{\\infty} \\frac{z^k}{k!}$ converge absolument sur $\\mathbb{C}$ ($\\rho = \\infty$ par la Prop. 6.3). Le produit de Cauchy et la formule du binôme donnent $\\exp(x + y) = \\exp(x)\\exp(y)$. Pour tout $x \\in \\mathbb{R}$, on en déduit $\\exp(x) = \\exp(x/2)^2 \\ge 0$ et $\\exp(x)\\exp(-x) = 1 \\neq 0$, donc $\\exp(x) > 0$."
     },
@@ -86,7 +106,9 @@
         }
       },
       "hints": [
-        "Calculez le quotient $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ d’après la Prop. 6.3."
+        "Appliquez Prop. 6.3 à $a_k = k!$.",
+        "$a_k/a_{k+1} = 1/(k+1) \\to 0$.",
+        "Donc $\\rho = 0$."
       ],
       "solution": "Avec $a_k = k!$, la **Prop. 6.3** donne $\\rho = \\lim_{k \\to \\infty} \\frac{k!}{(k+1)!} = \\lim_{k \\to \\infty} \\frac{1}{k+1} = 0$. Pour $z = 0$ la série vaut $1$ et converge ; pour tout $z \\neq 0$, $|k!\\, z^k|$ ne tend pas vers $0$, donc la série diverge."
     },
@@ -94,27 +116,61 @@
       "title": "Identité de Pythagore et majoration élémentaire du sinus",
       "prompt": "Montrer que pour tout $x \\in \\mathbb{R}$, $$\\sin^2(x) + \\cos^2(x) = 1 \\qquad\\text{et}\\qquad |\\sin(x)| \\le |x|.$$",
       "hints": [
-        "Pour la première identité, utilisez $e^{ix} e^{-ix} = 1$. Pour $|\\sin x| \\le |x|$, la parité ramène à $x \\ge 0$ : pour $x \\ge 1$, $|\\sin x| \\le 1 \\le x$, et pour $x \\in [0; 1]$, regroupez par paires les termes de la série alternée de $\\sin x$."
+        "Écrivez $\\cos^2 x + \\sin^2 x = e^{ix}e^{-ix} = 1$.",
+        "On en déduit $|\\cos t| \\le 1$.",
+        "Le TAF donne $|\\sin x| \\le |x|$."
       ],
-      "solution": "**Partie 1 :** Comme $e^{ix} = \\cos x + i\\sin x$ et $\\overline{e^{ix}} = e^{-ix}$ pour $x \\in \\mathbb{R}$, on a $\\cos^2(x) + \\sin^2(x) = e^{ix} e^{-ix} = 1$. **Partie 2 :** Par parité, supposons $x \\ge 0$. Si $x \\ge 1$, alors $|\\sin x| \\le 1 \\le x$. Si $x \\in [0; 1]$, le regroupement par paires dans la série alternée de $\\sin x$ donne $0 \\le \\sin x \\le x$, d’où $|\\sin x| \\le |x|$ pour tout $x \\in \\mathbb{R}$. $\\square$"
+      "solution": "**Partie 1 :** Comme $e^{ix} = \\cos x + i\\sin x$ et $\\overline{e^{ix}} = e^{-ix}$ pour $x \\in \\mathbb{R}$, on a $\\cos^2(x) + \\sin^2(x) = e^{ix} e^{-ix} = 1$. **Partie 2 :** Par parité, supposons $x \\ge 0$. Si $x \\ge 1$, alors $|\\sin x| \\le 1 \\le x$. Si $x \\in [0; 1]$, le regroupement par paires dans la série alternée de $\\sin x$ donne $0 \\le \\sin x \\le x$, d’où $|\\sin x| \\le |x|$ pour tout $x \\in \\mathbb{R}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Déduit $\\sin^2 x + \\cos^2 x = 1$ de $e^{ix}e^{-ix} = 1$."
+          },
+          "c2": {
+            "label": "Prouvé $|\\sin x| \\le |x|$ via le TAF."
+          }
+        }
+      }
     },
     "ana_ex_6_8": {
       "title": "Identité hyperbolique et minoration $\\cosh(x) \\ge 1$",
       "prompt": "Pour $x \\in \\mathbb{R}$, on définit les fonctions hyperboliques par $$\\cosh(x) := \\frac{e^x + e^{-x}}{2} \\qquad\\text{et}\\qquad \\sinh(x) := \\frac{e^x - e^{-x}}{2}.$$ Montrer que pour tout $x \\in \\mathbb{R}$ : (1) $\\cosh^2(x) - \\sinh^2(x) = 1$ et (2) $\\cosh(x) \\ge 1$.",
       "hints": [
-        "Étape 1 : Factorisez $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ ou développez les carrés, puis utilisez $e^x e^{-x} = e^0 = 1$.",
-        "Étape 2 : Déduisez de (1) que $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$, puis utilisez $e^x > 0$ et $e^{-x} > 0$ pour justifier $\\cosh(x) > 0$."
+        "Factorisez $\\cosh^2 x - \\sinh^2 x = e^{-x} e^x = 1$.",
+        "On a $\\cosh^2 x = 1 + \\sinh^2 x \\ge 1$.",
+        "Comme $\\cosh x > 0$, on conclut $\\cosh x \\ge 1$."
       ],
-      "solution": "**1. Identité $\\cosh^2(x) - \\sinh^2(x) = 1$ :** Par l’équation fonctionnelle de $\\exp$ (**Thm. 6.2**, **Prop. 6.3**), $e^x e^{-x} = e^0 = 1$. On obtient $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = e^x e^{-x} = 1.$$ **2. Minoration $\\cosh(x) \\ge 1$ :** D’après (1), $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$. Or $e^x > 0$ et $e^{-x} > 0$ impliquent $\\cosh(x) > 0$. Si $\\cosh(x) < 1$, alors $\\cosh^2(x) < 1$, contradiction. Donc $\\cosh(x) \\ge 1$ pour tout $x \\in \\mathbb{R}$. $\\square$"
+      "solution": "**1. Identité $\\cosh^2(x) - \\sinh^2(x) = 1$ :** Par l’équation fonctionnelle de $\\exp$ (**Thm. 6.2**, **Prop. 6.3**), $e^x e^{-x} = e^0 = 1$. On obtient $$\\cosh^2(x) - \\sinh^2(x) = \\frac{(e^x + e^{-x})^2 - (e^x - e^{-x})^2}{4} = e^x e^{-x} = 1.$$ **2. Minoration $\\cosh(x) \\ge 1$ :** D’après (1), $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$. Or $e^x > 0$ et $e^{-x} > 0$ impliquent $\\cosh(x) > 0$. Si $\\cosh(x) < 1$, alors $\\cosh^2(x) < 1$, contradiction. Donc $\\cosh(x) \\ge 1$ pour tout $x \\in \\mathbb{R}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Vérifié $\\cosh^2 x - \\sinh^2 x = 1$."
+          },
+          "c2": {
+            "label": "Déduit $\\cosh x \\ge 1$ de $\\sinh^2 x \\ge 0$ et $\\cosh x > 0$."
+          }
+        }
+      }
     },
     "ana_ex_6_9": {
       "title": "Équation fonctionnelle et monotonie du logarithme",
       "prompt": "Soit le logarithme naturel $\\log : (0; \\infty) \\to \\mathbb{R}$ défini comme la réciproque de la bijection strictement croissante $\\exp : \\mathbb{R} \\to (0; \\infty)$. Montrer que pour tous $x, y \\in (0; \\infty)$ : (1) $\\log(x \\cdot y) = \\log x + \\log y$ et (2) $x \\le y \\implies \\log x \\le \\log y$.",
       "hints": [
-        "Étape 1 : Posez $u := \\log x$ et $v := \\log y$ (donc $e^u = x$ et $e^v = y$), appliquez l’équation fonctionnelle de $\\exp$ à $u + v$, puis prenez $\\log$ des deux côtés.",
-        "Étape 2 : Raisonnez par l’absurde : si $\\log x > \\log y$, qu’implique la stricte croissance de $\\exp$ pour $x = \\exp(\\log x)$ et $y = \\exp(\\log y)$ ?"
+        "Posez $u = \\log x, v = \\log y$.",
+        "Calculez $xy = e^{u+v}$ et appliquez $\\log$.",
+        "Monotonie par l’absurde via celle de $\\exp$."
       ],
-      "solution": "**1. Équation fonctionnelle $\\log(x \\cdot y) = \\log x + \\log y$ :** Comme $\\exp : \\mathbb{R} \\to (0; \\infty)$ est bijective de réciproque $\\log$ (**Prop. 5.17**, **Thm. 6.2**), posons $u := \\log x$ et $v := \\log y$, de sorte que $\\exp(u) = x$ et $\\exp(v) = y$. Par l’équation fonctionnelle de $\\exp$, $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ En appliquant $\\log$, on obtient $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonie $x \\le y \\implies \\log x \\le \\log y$ :** Supposons par l’absurde que $\\log x > \\log y$. Par stricte croissance de $\\exp$, il vient $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ ce qui contredit $x \\le y$. Donc $\\log x \\le \\log y$. $\\square$"
+      "solution": "**1. Équation fonctionnelle $\\log(x \\cdot y) = \\log x + \\log y$ :** Comme $\\exp : \\mathbb{R} \\to (0; \\infty)$ est bijective de réciproque $\\log$ (**Prop. 5.17**, **Thm. 6.2**), posons $u := \\log x$ et $v := \\log y$, de sorte que $\\exp(u) = x$ et $\\exp(v) = y$. Par l’équation fonctionnelle de $\\exp$, $$\\exp(u + v) = \\exp(u)\\exp(v) = x \\cdot y.$$ En appliquant $\\log$, on obtient $$\\log(x \\cdot y) = \\log(\\exp(u + v)) = u + v = \\log x + \\log y.$$ **2. Monotonie $x \\le y \\implies \\log x \\le \\log y$ :** Supposons par l’absurde que $\\log x > \\log y$. Par stricte croissance de $\\exp$, il vient $$x = \\exp(\\log x) > \\exp(\\log y) = y,$$ ce qui contredit $x \\le y$. Donc $\\log x \\le \\log y$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Prouvé $\\log(xy) = \\log x + \\log y$."
+          },
+          "c2": {
+            "label": "Prouvé la stricte croissance de $\\log$."
+          }
+        }
+      }
     },
     "ana_gp_6_1": {
       "title": "Preuve guidée : Continuité de $\\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2 + x^2}$",
@@ -122,7 +178,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez le critère de convergence uniforme des séries de fonctions.",
-          "canonicalProofLine": "Utilisons le critère M de Weierstrass."
+          "canonicalProofLine": "Utilisons le critère M de Weierstrass.",
+          "given": [
+            "$F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2+x^2}$ sur $\\mathbb{R}$."
+          ],
+          "goal": "Choisir le M-test (Thm. 6.1)."
         },
         "s2": {
           "prompt": "Trouvez un majorant $M_k$ indépendant de $x$ pour $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
@@ -132,7 +192,11 @@
               "wrongFeedback": "Comme $x^2 \\ge 0$, on minore le dénominateur par $k^2$ : $M_k = 1/k^2$."
             }
           },
-          "canonicalProofLine": "Pour tout $x \\in \\mathbb{R}$, $|f_k(x)| \\le 1/k^2 =: M_k$ et $\\sum 1/k^2 < \\infty$."
+          "canonicalProofLine": "Pour tout $x \\in \\mathbb{R}$, $|f_k(x)| \\le 1/k^2 =: M_k$ et $\\sum 1/k^2 < \\infty$.",
+          "given": [
+            "$|\\cos(kx)| \\le 1$ et $k^2 + x^2 \\ge k^2$."
+          ],
+          "goal": "Donner la majorante $M_k = 1/k^2$."
         },
         "s3": {
           "prompt": "Pourquoi la fonction limite $F$ est-elle continue sur $\\mathbb{R}$ ?",
@@ -145,11 +209,17 @@
               "feedback": "Faux ! La convergence simple ne suffit pas, il faut la convergence *uniforme*."
             }
           },
-          "canonicalProofLine": "La série converge donc uniformément sur $\\mathbb{R}$, d'où la continuité de $F$."
+          "canonicalProofLine": "La série converge donc uniformément sur $\\mathbb{R}$, d'où la continuité de $F$.",
+          "given": [
+            "Convergence uniforme et continuité des sommes partielles."
+          ],
+          "goal": "Justifier la continuité de $F$ sur $\\mathbb{R}$."
         }
       },
       "hints": [
-        "Majorez $|\\cos(kx)| \\le 1$ et minorez $k^2 + x^2 \\ge k^2$."
+        "Choisissez le M-test de Weierstrass.",
+        "Majorez $|f_k(x)| \\le 1/k^2$.",
+        "Limite uniforme de fonctions continues = continue !"
       ],
       "solution": "$|f_k(x)| \\le 1/k^2$ sur $\\mathbb{R}$ avec $\\sum 1/k^2 < \\infty$, donc convergence uniforme et continuité de $F$."
     },
@@ -159,7 +229,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez la brique sur la série entière exponentielle.",
-          "canonicalProofLine": "Utilisons $\\exp(u+v) = \\exp(u)\\exp(v)$ et la bijectivité de $\\exp$."
+          "canonicalProofLine": "Utilisons $\\exp(u+v) = \\exp(u)\\exp(v)$ et la bijectivité de $\\exp$.",
+          "given": [
+            "$x, y > 0$, $\\log = \\exp^{-1}$."
+          ],
+          "goal": "Choisir la carte exponentielle."
         },
         "s2": {
           "prompt": "Réécrivez $x, y > 0$ sous forme exponentielle via $\\log$.",
@@ -175,7 +249,11 @@
               "label": "$e^x$"
             }
           },
-          "canonicalProofLine": "Posons $u = \\log x$ et $v = \\log y$, d'où $e^u = x$ et $e^v = y$."
+          "canonicalProofLine": "Posons $u = \\log x$ et $v = \\log y$, d'où $e^u = x$ et $e^v = y$.",
+          "given": [
+            "$x = e^{\\log x}$, $y = e^{\\log y}$."
+          ],
+          "goal": "Substituer les formes exponentielles."
         },
         "s3": {
           "prompt": "Calculez $xy$ via $e^u e^v = e^{u+v}$ et appliquez $\\log$ aux deux membres.",
@@ -183,11 +261,17 @@
             "Vous écrivez $xy = e^u e^v = e^{u+v}$.",
             "Vous appliquez $\\log$ pour obtenir $\\log(xy) = u + v = \\log x + \\log y$."
           ],
-          "canonicalProofLine": "D'où $xy = e^{u+v}$ et $\\log(xy) = u + v = \\log x + \\log y$."
+          "canonicalProofLine": "D'où $xy = e^{u+v}$ et $\\log(xy) = u + v = \\log x + \\log y$.",
+          "given": [
+            "$xy = e^{\\log x + \\log y}$."
+          ],
+          "goal": "Appliquer $\\log$ et conclure."
         }
       },
       "hints": [
-        "Écrivez $x = e^{\\log x}$ et $y = e^{\\log y}$."
+        "Écrivez $x = e^u, y = e^v$.",
+        "Utilisez $e^u e^v = e^{u+v}$.",
+        "Appliquez $\\log$ à $xy = e^{u+v}$."
       ],
       "solution": "Avec $x = e^{\\log x}$ et $y = e^{\\log y}$, $xy = e^{\\log x + \\log y}$, donc $\\log(xy) = \\log x + \\log y$."
     },
@@ -197,7 +281,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Choisissez la théorie des séries entières et le critère pour l'extrémité alternée.",
-          "canonicalProofLine": "Nous déterminons $\\rho$ à l'aide de la formule des séries entières et testons les extrémités (notamment avec le critère de Leibniz)."
+          "canonicalProofLine": "Nous déterminons $\\rho$ à l'aide de la formule des séries entières et testons les extrémités (notamment avec le critère de Leibniz).",
+          "given": [
+            "Série entière $\\sum_{n=1}^\\infty x^n/n$."
+          ],
+          "goal": "Choisir séries entières et Leibniz."
         },
         "s2": {
           "prompt": "Déterminez $\\rho$ à l'aide de $\\sqrt[n]{1/n} \\to 1$ et évaluez la série aux bornes $x = 1$ et $x = -1$.",
@@ -216,7 +304,11 @@
               "label": "$\\infty$"
             }
           },
-          "canonicalProofLine": "On a $\\rho = 1$ ; en $x = 1$, $\\sum 1/n$ diverge, et en $x = -1$, $\\sum (-1)^n/n$ converge d'après le critère de Leibniz."
+          "canonicalProofLine": "On a $\\rho = 1$ ; en $x = 1$, $\\sum 1/n$ diverge, et en $x = -1$, $\\sum (-1)^n/n$ converge d'après le critère de Leibniz.",
+          "given": [
+            "$\\sqrt[n]{1/n} \\to 1$, donc $\\rho = 1$."
+          ],
+          "goal": "Classer les bornes $x = 1$ et $x = -1$."
         },
         "s3": {
           "prompt": "Quel est alors l'ensemble exact de tous les $x \\in \\mathbb{R}$ pour lesquels la série converge ?",
@@ -231,11 +323,17 @@
               "text": "$[-1; 1]$"
             }
           },
-          "canonicalProofLine": "Le domaine de convergence réel exact est donc l'intervalle semi-ouvert $[-1; 1)$."
+          "canonicalProofLine": "Le domaine de convergence réel exact est donc l'intervalle semi-ouvert $[-1; 1)$.",
+          "given": [
+            "Converge sur $(-1; 1)$ et en $-1$, diverge en $1$."
+          ],
+          "goal": "Donner le domaine exact $[-1; 1)$."
         }
       },
       "hints": [
-        "Utilisez $\\sqrt[n]{n} \\to 1$ pour $\\rho$ et vérifiez séparément $x = 1$ ainsi que $x = -1$."
+        "Trouvez d’abord $\\rho = 1$.",
+        "En $x = 1$ : divergente ; en $x = -1$ : convergente (Leibniz).",
+        "Domaine : $[-1; 1)$."
       ],
       "solution": "De $\\sqrt[n]{1/n} \\to 1$, il découle que $\\rho = 1$. Pour $x=1$, $\\sum 1/n$ diverge ; pour $x=-1$, $\\sum (-1)^n/n$ converge d'après le critère de Leibniz. Le domaine de convergence est $[-1; 1)$."
     },
@@ -257,7 +355,9 @@
         }
       },
       "hints": [
-        "Attention à l'exposant $2k$ ! Posez $a_{2k} = 4^k$ et calculez $\\sqrt[2k]{4^k}$."
+        "Posez $w = x^2$ : $\\sum (4w)^k$ converge pour $|w| < 1/4$.",
+        "Donc $x^2 < 1/4$.",
+        "Prenez la racine : $\\rho = 1/2$ !"
       ],
       "solution": "Pour $n = 2k$, on a $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (et pour $n$ impair, $a_n = 0$), donc $\\limsup \\sqrt[n]{|a_n|} = 2$ et $\\rho = \\frac{1}{2}$."
     }

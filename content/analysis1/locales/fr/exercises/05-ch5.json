@@ -4,7 +4,9 @@
       "title": "Continuité vs. continuité uniforme sur $(0; 1)$",
       "prompt": "Toute fonction continue et bornée $f : (0; 1) \\to \\mathbb{R}$ sur l’intervalle ouvert borné $(0; 1)$ est automatiquement uniformément continue sur $(0; 1)$.",
       "hints": [
-        "Une fonction bornée peut-elle osciller arbitrairement vite près de $0$ ?"
+        "Testez $1/x$ sur $(0; 1)$.",
+        "Prenez $x_n = 1/n, y_n = 1/(n+1)$.",
+        "$|f(x_n)-f(y_n)| = 1$ — Faux !"
       ],
       "solution": "**Faux.** $f(x) = \\sin(1/x)$ est continue et bornée sur $(0; 1)$, mais non uniformément continue : avec $x_n = \\frac{1}{2\\pi n}$ et $y_n = \\frac{1}{2\\pi n + \\pi/2}$, $|x_n - y_n| \\to 0$ mais $|f(x_n) - f(y_n)| = 1$."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Évaluez $f_n$ au point mobile $x_n = \\frac{1}{n} \\in [0; 1]$."
+        "Trouvez d’abord la limite simple sur $[0; 1]$.",
+        "$x^n$ a une limite discontinue.",
+        "$\\sup |\\sin(nx)/n| \\le 1/n \\to 0$."
       ],
       "solution": "Pour tout $x \\in [0; 1]$, $f_n(x) \\to 0$ simplement. Mais $\\sup_{[0;1]} |f_n| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$ : la convergence n’est pas uniforme."
     },
@@ -34,7 +38,9 @@
       "title": "Corde horizontale par valeurs intermédiaires",
       "prompt": "Soit $f : [0; 1] \\to \\mathbb{R}$ continue telle que $f(0) = f(1)$. Montrer qu’il existe $c \\in \\left[0; \\frac{1}{2}\\right]$ vérifiant $f\\left(c + \\frac{1}{2}\\right) = f(c)$.",
       "hints": [
-        "Posez $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ sur $\\left[0; \\frac{1}{2}\\right]$ et comparez $g(0)$ et $g\\left(\\frac{1}{2}\\right)$."
+        "Posez $g(x) = f(x+1/2) - f(x)$ sur $[0; 1/2]$.",
+        "On a $g(1/2) = -g(0)$.",
+        "TVI conclut !"
       ],
       "solution": "Posons $g(x) := f(x+1/2) - f(x)$ sur $[0; 1/2]$. Alors $g$ est continue et $g(0) = -g(1/2)$. Si $g(0)=0$, $c=0$ convient ; sinon le **théorème des valeurs intermédiaires (Thm. 5.16)** donne $c \\in (0; 1/2)$ tel que $g(c)=0$. $\\square$",
       "rubric": {
@@ -60,7 +66,9 @@
       "title": "Fonction continue admettant une limite en $+\\infty$",
       "prompt": "Soit $f : [0; \\infty) \\to \\mathbb{R}$ continue telle que $L := \\lim_{x\\to\\infty} f(x) \\in \\mathbb{R}$ existe. Montrer que $f$ est uniformément continue sur $[0; \\infty)$.",
       "hints": [
-        "Découpez $[0; \\infty)$ en un $R > 0$ tel que $|f(x) - L| < \\varepsilon/2$ pour $x \\ge R$, et appliquez le Thm. 5.20 sur $[0; R+1]$."
+        "Choisissez $R$ tel que $|f(x) - L| < \\varepsilon/2$ pour $x \\ge R$.",
+        "Heine-Cantor sur $[0; R+1]$ avec $\\delta \\le 1$.",
+        "Le chevauchement $[R; R+1]$ couvre tout !"
       ],
       "solution": "Pour $\\varepsilon > 0$, choisissons $R > 0$ tel que $|f(x)-L| < \\varepsilon/2$ pour $x \\ge R$. Par le **Thm. 5.20**, $f$ est uniformément continue sur $[0; R+1]$ (module $\\delta_1$). Avec $\\delta := \\min(\\delta_1, 1)$, deux points $x, y$ à distance $< \\delta$ sont soit tous deux dans $[0; R+1]$, soit tous deux dans $[R; \\infty)$ ; dans les deux cas $|f(x)-f(y)| < \\varepsilon$. $\\square$",
       "rubric": {
@@ -81,7 +89,9 @@
       "title": "La continuité lipschitzienne implique la continuité uniforme",
       "prompt": "Toute fonction lipschitzienne $f : \\mathbb{R} \\to \\mathbb{R}$ (c.-à-d. il existe $L \\ge 0$ tel que $|f(x) - f(y)| \\le L|x - y|$ pour tous $x, y \\in \\mathbb{R}$) est uniformément continue sur $\\mathbb{R}$.",
       "hints": [
-        "Pour $\\varepsilon > 0$ donné, choisissez $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — ce choix fonctionne aussi pour $L = 0$."
+        "Partez de $|f(x)-f(y)| \\le L|x-y|$.",
+        "Choisissez $\\delta = \\varepsilon / L$.",
+        "Vrai !"
       ],
       "solution": "**Vrai.** Pour $\\varepsilon > 0$, posons $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ (indépendant de $x, y$). Alors pour tous $x, y \\in \\mathbb{R}$ tels que $|x - y| < \\delta$, $$|f(x) - f(y)| \\le L|x - y| \\le (L + 1)|x - y| < \\varepsilon,$$ donc $f$ est uniformément continue sur $\\mathbb{R}$ (Déf. 5.19)."
     },
@@ -103,7 +113,9 @@
         }
       },
       "hints": [
-        "Dans $g(f(x))$, $g$ est évaluée près de $f(a)$ : en quel point $g$ doit-elle être continue ?"
+        "Thm. 5.5 : $f$ continue en $x_0$ et $g$ en $f(x_0)$.",
+        "Pas besoin que $g$ soit continue en $x_0$ !",
+        "Choisissez la bonne paire !"
       ],
       "solution": "Par la **Prop. 5.5**, $g \\circ f$ est continue en $a$ dès que $f$ est continue en $a$ et $g$ est continue en $f(a)$. Pour $\\varepsilon > 0$, la continuité de $g$ en $f(a)$ fournit $\\eta > 0$, puis celle de $f$ en $a$ fournit $\\delta > 0$ tel que $|x - a| < \\delta \\implies |f(x) - f(a)| < \\eta \\implies |g(f(x)) - g(f(a))| < \\varepsilon$."
     },
@@ -111,7 +123,9 @@
       "title": "Racine réelle de tout polynôme cubique par le TVI",
       "prompt": "Soient $a, b, c \\in \\mathbb{R}$. Montrer à l’aide du théorème des valeurs intermédiaires que le polynôme cubique $$p(x) := x^3 + ax^2 + bx + c$$ possède au moins une racine réelle $x_0 \\in \\mathbb{R}$.",
       "hints": [
-        "Posez $M := |a| + |b| + |c| + 1 \\ge 1$ et montrez $p(-M) \\le 0 \\le p(M)$ en majorant $|ax^2 + bx + c|$ par rapport à $M^3$ pour $|x| = M$."
+        "Normalisez le coefficient dominant à $1$.",
+        "Limites $-\\infty$ en $-\\infty$ et $+\\infty$ en $+\\infty$.",
+        "Le TVI donne une racine réelle !"
       ],
       "solution": "Par le **Cor. 5.4**, le polynôme $p$ est continu sur $\\mathbb{R}$. Posons $M := |a| + |b| + |c| + 1 \\ge 1$. Comme $1 \\le M \\le M^2$, on a pour $|x| = M$ : $|ax^2 + bx + c| \\le (M - 1)M^2 < M^3$, d’où $p(M) \\ge M^2 > 0$ et $p(-M) \\le -M^2 < 0$. Le **théorème des valeurs intermédiaires (Thm. 5.16)** sur $[-M; M]$ donne alors $x_0 \\in [-M; M]$ tel que $p(x_0) = 0$. $\\square$",
       "rubric": {
@@ -129,8 +143,9 @@
       "title": "Application contractante sur $\\mathbb{R}$ : continuité et unicité du point fixe",
       "prompt": "Soit $f : \\mathbb{R} \\to \\mathbb{R}$ une contraction, c.-à-d. qu’il existe $q \\in [0; 1)$ tel que $$|f(x) - f(y)| \\le q|x - y| \\qquad \\forall x, y \\in \\mathbb{R}.$$ Montrer en deux étapes que (1) $f$ est continue sur tout $\\mathbb{R}$ et (2) $f$ possède au plus un point fixe (c.-à-d. $f(x) = x$ et $f(y) = y$ impliquent $x = y$).",
       "hints": [
-        "Étape 1 (Continuité) : Pour tout $x \\in \\mathbb{R}$ et $\\varepsilon > 0$, choisissez $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (valable même pour $q = 0$) et appliquez la Déf. 5.1 / Déf. 5.19.",
-        "Étape 2 (Unicité) : Injectez deux points fixes $x = f(x)$ et $y = f(y)$ dans l’inégalité de contraction et réécrivez-la sous la forme $(1 - q)|x - y| \\le 0$."
+        "Contraction $\\implies$ lipschitzienne $\\implies$ continue.",
+        "Pour deux points fixes : $|x-y| \\le q|x-y|$.",
+        "Donc $x = y$ !"
       ],
       "solution": "**1. Continuité sur $\\mathbb{R}$ :** Soient $x \\in \\mathbb{R}$ et $\\varepsilon > 0$. Posons $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (car $q + 1 \\ge 1 > 0$). Pour tout $y \\in \\mathbb{R}$ tel que $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Ainsi $f$ est continue en tout $x \\in \\mathbb{R}$ (Déf. 5.1, et même lipschitzienne par la Déf. 5.19). **2. Unicité du point fixe :** Si $f(x) = x$ et $f(y) = y$, alors $$|x - y| = |f(x) - f(y)| \\le q|x - y| \\implies (1 - q)|x - y| \\le 0.$$ Comme $1 - q > 0$, on obtient $|x - y| \\le 0$, d’où $|x - y| = 0$ et donc $x = y$. $\\square$",
       "rubric": {
@@ -148,8 +163,9 @@
       "title": "Minoration uniforme strictement positive sur $[a; b]$",
       "prompt": "Soient $a, b \\in \\mathbb{R}$ avec $a \\le b$, et $f : [a; b] \\to \\mathbb{R}$ continue telle que $f(x) > 0$ pour tout $x \\in [a; b]$. Montrer qu’il existe une borne inférieure uniforme $m > 0$ telle que $$f(x) \\ge m \\qquad \\forall x \\in [a; b].$$",
       "hints": [
-        "Pourquoi $\\inf_{x \\in [a; b]} f(x) \\ge 0$ ne suffit-il pas ? Quel théorème du chapitre 5 garantit que l’infimum est effectivement atteint en un point $x_0 \\in [a; b]$ ?",
-        "Appliquez le théorème des bornes atteintes (Thm. 5.18) au segment non vide $[a; b]$ et posez $m := f(x_0)$ où $x_0 \\in [a; b]$ est un point de minimum."
+        "Appliquez Weierstrass sur $[a; b]$ compact.",
+        "Le minimum est atteint en $x_0 \\in [a; b]$.",
+        "Donc $m = f(x_0) > 0$ !"
       ],
       "solution": "**1. Existence d’un minimum atteint :** Comme $a \\le b$, $[a; b]$ est un segment non vide. Puisque $f$ est continue sur $[a; b]$, le **théorème des bornes atteintes (Thm. 5.18)** assure l’existence d’un point $x_0 \\in [a; b]$ tel que $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Positivité stricte :** Posons $m := f(x_0)$. Comme $x_0 \\in [a; b]$, l’hypothèse donne directement $m = f(x_0) > 0$. **3. Conclusion :** On obtient bien $m > 0$ et $f(x) \\ge m$ pour tout $x \\in [a; b]$. (Sur un intervalle ouvert comme $(0; 1)$, l’énoncé est faux, p. ex. pour $f(x) = x$.) $\\square$",
       "rubric": {
@@ -169,7 +185,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez la définition de la continuité uniforme et lipschitzienne.",
-          "canonicalProofLine": "Déplions les définitions de continuité lipschitzienne et uniforme."
+          "canonicalProofLine": "Déplions les définitions de continuité lipschitzienne et uniforme.",
+          "given": [
+            "$f$ $L$-lipschitzienne ($L > 0$)."
+          ],
+          "goal": "Choisir uniforme/Lipschitz."
         },
         "s2": {
           "prompt": "Pour $\\varepsilon > 0$, choisissez le bon $\\delta$ (saisissez une expression en eps et L).",
@@ -179,7 +199,11 @@
               "wrongFeedback": "Avec $|x-y| < \\delta$, on veut $L|x-y| < L\\delta = \\varepsilon$."
             }
           },
-          "canonicalProofLine": "Soit $\\varepsilon > 0$ et posons $\\delta = \\varepsilon / L > 0$, indépendant de $x, y \\in I$."
+          "canonicalProofLine": "Soit $\\varepsilon > 0$ et posons $\\delta = \\varepsilon / L > 0$, indépendant de $x, y \\in I$.",
+          "given": [
+            "$\\varepsilon > 0, L > 0$."
+          ],
+          "goal": "Choisir $\\delta = \\varepsilon / L$."
         },
         "s3": {
           "prompt": "Complétez la majoration pour tous $x, y \\in I$ tels que $|x - y| < \\delta$.",
@@ -192,11 +216,17 @@
               "feedback": "Cela oublie la constante $L$ !"
             }
           },
-          "canonicalProofLine": "Pour $|x - y| < \\delta$, $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$."
+          "canonicalProofLine": "Pour $|x - y| < \\delta$, $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$.",
+          "given": [
+            "$|x - y| < \\varepsilon / L$."
+          ],
+          "goal": "Conclure $|f(x)-f(y)| < \\varepsilon$."
         }
       },
       "hints": [
-        "Posez $\\delta = \\varepsilon / L$."
+        "Choisissez Lipschitz / uniforme continuité.",
+        "Posez $\\delta = \\varepsilon / L$.",
+        "Concluez $< \\varepsilon$."
       ],
       "solution": "Pour $\\varepsilon > 0$, $\\delta = \\varepsilon/L$ donne $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$."
     },
@@ -206,7 +236,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez le théorème et le catalyseur adaptés.",
-          "canonicalProofLine": "Construisons une fonction auxiliaire $g$ et appliquons le TVI."
+          "canonicalProofLine": "Construisons une fonction auxiliaire $g$ et appliquons le TVI.",
+          "given": [
+            "$f$ continue sur $[0; 1]$, $f(0)=f(1)$."
+          ],
+          "goal": "Choisir TVI et fonction auxiliaire."
         },
         "s2": {
           "prompt": "Définissez la fonction auxiliaire $g$ sur $[0; 1/2]$ dont un zéro donne $f(c+1/2) = f(c)$.",
@@ -222,7 +256,11 @@
               "label": "$f(x + 1/2) + f(x)$"
             }
           },
-          "canonicalProofLine": "Posons $g(x) = f(x + 1/2) - f(x)$ sur $[0; 1/2]$, continue sur $[0; 1/2]$."
+          "canonicalProofLine": "Posons $g(x) = f(x + 1/2) - f(x)$ sur $[0; 1/2]$, continue sur $[0; 1/2]$.",
+          "given": [
+            "But : $f(c+1/2) = f(c)$."
+          ],
+          "goal": "Définir $g(x) = f(x+1/2) - f(x)$."
         },
         "s3": {
           "prompt": "Calculez $g(0)$ et $g(1/2)$ en utilisant $f(0) = f(1)$ et montrez $g(0) + g(1/2) = 0$.",
@@ -230,7 +268,11 @@
             "Vous calculez $g(0) = f(1/2) - f(0)$ et $g(1/2) = f(1) - f(1/2)$.",
             "Avec $f(0) = f(1)$, vous déduisez $g(1/2) = -g(0)$, donc $g(0)g(1/2) \\le 0$."
           ],
-          "canonicalProofLine": "On a $g(0) = f(1/2) - f(0)$ et $g(1/2) = f(1) - f(1/2) = -g(0)$, donc $g(0)g(1/2) \\le 0$."
+          "canonicalProofLine": "On a $g(0) = f(1/2) - f(0)$ et $g(1/2) = f(1) - f(1/2) = -g(0)$, donc $g(0)g(1/2) \\le 0$.",
+          "given": [
+            "$f(0)=f(1)$."
+          ],
+          "goal": "Vérifier $g(0) + g(1/2) = 0$."
         },
         "s4": {
           "prompt": "Comment le TVI conclut-il la preuve ?",
@@ -243,11 +285,17 @@
               "feedback": "$f$ est seulement continue, pas dérivable !"
             }
           },
-          "canonicalProofLine": "Par le TVI, il existe $c \\in [0; 1/2]$ avec $g(c) = 0$, donc $f(c + 1/2) = f(c)$."
+          "canonicalProofLine": "Par le TVI, il existe $c \\in [0; 1/2]$ avec $g(c) = 0$, donc $f(c + 1/2) = f(c)$.",
+          "given": [
+            "$g(1/2) = -g(0)$."
+          ],
+          "goal": "Conclure par TVI."
         }
       },
       "hints": [
-        "Considérez $g(x) = f(x+1/2) - f(x)$ sur $[0; 1/2]$ et comparez $g(0)$ et $g(1/2)$."
+        "TVI + fonction auxiliaire.",
+        "Posez $g(x) = f(x+1/2) - f(x)$.",
+        "Utilisez $g(1/2)=-g(0)$ et TVI !"
       ],
       "solution": "Pour $g(x) = f(x+1/2) - f(x)$, on a $g(1/2) = -g(0)$, donc le TVI donne $c \\in [0; 1/2]$ avec $g(c) = 0$."
     },
@@ -257,7 +305,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Choisissez le théorème principal et la stratégie de démonstration qui transforment une équation de point fixe en un problème de recherche de zéro.",
-          "canonicalProofLine": "On construit une fonction auxiliaire continue et on applique le théorème des valeurs intermédiaires."
+          "canonicalProofLine": "On construit une fonction auxiliaire continue et on applique le théorème des valeurs intermédiaires.",
+          "given": [
+            "$f : [0; 1] \\to [0; 1]$ continue."
+          ],
+          "goal": "Choisir TVI et fonction auxiliaire."
         },
         "s2": {
           "prompt": "Définissez la fonction auxiliaire $g$ et vérifiez ses signes aux bornes $0$ et $1$.",
@@ -276,7 +328,11 @@
               "label": "$1$"
             }
           },
-          "canonicalProofLine": "Posons $g(x) := f(x) - x$ ; alors $g$ est continue sur $[0; 1]$ avec $g(0) = f(0) \\ge 0$ et $g(1) = f(1) - 1 \\le 0$."
+          "canonicalProofLine": "Posons $g(x) := f(x) - x$ ; alors $g$ est continue sur $[0; 1]$ avec $g(0) = f(0) \\ge 0$ et $g(1) = f(1) - 1 \\le 0$.",
+          "given": [
+            "$0 \\le f(0)$ et $f(1) \\le 1$."
+          ],
+          "goal": "Poser $g(x) = f(x) - x$."
         },
         "s3": {
           "prompt": "Comment le théorème des valeurs intermédiaires fournit-il le point fixe ?",
@@ -291,11 +347,17 @@
               "text": "Il faut en outre supposer que $f$ est dérivable."
             }
           },
-          "canonicalProofLine": "D'après le théorème des valeurs intermédiaires, il existe $c \\in [0; 1]$ tel que $g(c) = 0$, donc $f(c) = c$."
+          "canonicalProofLine": "D'après le théorème des valeurs intermédiaires, il existe $c \\in [0; 1]$ tel que $g(c) = 0$, donc $f(c) = c$.",
+          "given": [
+            "$g(1) \\le 0 \\le g(0)$."
+          ],
+          "goal": "Conclure $f(c) = c$ par TVI."
         }
       },
       "hints": [
-        "Ramenez $f(c) = c$ à la recherche d'un zéro : $g(x) := f(x) - x$."
+        "TVI + fonction auxiliaire.",
+        "Posez $g(x) = f(x) - x$.",
+        "$g(0) \\ge 0 \\ge g(1)$ et TVI !"
       ],
       "solution": "La fonction auxiliaire $g(x) = f(x) - x$ est continue sur $[0; 1]$ avec $g(0) = f(0) \\ge 0$ et $g(1) = f(1) - 1 \\le 0$. D'après le théorème des valeurs intermédiaires, il existe $c \\in [0; 1]$ tel que $g(c) = 0$, c'est-à-dire $f(c) = c$."
     }

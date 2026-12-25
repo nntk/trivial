@@ -18,7 +18,9 @@
         }
       },
       "hints": [
-        "Use $\\det(cM) = c^n \\det(M)$ and $\\det(A^t) = \\det(A)$ (Prop. 3.5)."
+        "Split $\\det(-2 A^t)$ into the rules for scalar scaling and transposition.",
+        "For $A \\in \\mathrm{M}_4(\\mathbb{R})$, $\\det(c M) = c^4 \\det(M)$ (not $c \\cdot \\det(M)$!).",
+        "Compute $(-2)^4 \\cdot \\det(A^t) = 16 \\cdot 3 = 48$."
       ],
       "solution": "By **Prop. 3.5**, $\\det(-2A^t) = (-2)^4 \\det(A^t) = 16 \\cdot 3 = 48$."
     },
@@ -26,7 +28,9 @@
       "title": "Invertibility over $\\mathbb{Z}$",
       "prompt": "A matrix $A \\in \\mathrm{M}_n(\\mathbb{Z})$ belongs to $GL_n(\\mathbb{Z})$ if and only if $\\det(A) \\in \\{-1, 1\\}$.",
       "hints": [
-        "What is the unit group $\\mathbb{Z}^\\times$ in Cor. 3.9?"
+        "Recall Cor. 3.9: when does $A \\in \\mathrm{M}_n(R)$ lie in $GL_n(R)$?",
+        "The criterion is $\\det(A) \\in R^\\times$ — compute the unit group $\\mathbb{Z}^\\times$.",
+        "The only units in $\\mathbb{Z}$ are $-1$ and $1$, so $A \\in GL_n(\\mathbb{Z}) \\iff \\det(A) \\in \\{-1, 1\\}$."
       ],
       "solution": "**True.** By **Cor. 3.9**, $A \\in GL_n(R) \\iff \\det(A) \\in R^\\times$ (with $A^{-1} = \\det(A)^{-1} A^\\#$ via Cor. 3.8), and $\\mathbb{Z}^\\times = \\{-1, 1\\}$."
     },
@@ -34,23 +38,49 @@
       "title": "Vandermonde Determinant & Polynomial Interpolation",
       "prompt": "Compute $$D := \\det \\begin{pmatrix} 1 & 1 & 1 \\\\ 1 & 2 & 4 \\\\ 1 & 3 & 9 \\end{pmatrix}$$ and explain why for any $n$ distinct nodes $x_1, \\dots, x_n \\in K$ and values $y_1, \\dots, y_n \\in K$ there is a unique polynomial $p \\in K[T]$ of degree $< n$ with $p(x_i) = y_i$.",
       "hints": [
-        "Apply Prop. 3.10 (Vandermonde) to $x_1 = 1, x_2 = 2, x_3 = 3$."
+        "Recognize the Vandermonde matrix $V(1, 2, 3)$ (Prop. 3.10).",
+        "Compute $\\prod_{1\\le i < j \\le 3} (x_j - x_i) = (2-1)(3-1)(3-2)$.",
+        "Write $p(x_i) = y_i$ as $Vc = y$ and use $\\det(V) \\ne 0 \\iff x_i$ pairwise distinct over $K$."
       ],
-      "solution": "1. By **Prop. 3.10**, $D = (2-1)(3-1)(3-2) = 2$.\n2. $p(x_i) = y_i$ is a linear system with Vandermonde matrix $V$; since the $x_i$ are distinct, $\\det(V) = \\prod_{i<j}(x_j - x_i) \\ne 0$, so $V \\in GL_n(K)$ yields a unique solution. $\\square$"
+      "solution": "1. By **Prop. 3.10**, $D = (2-1)(3-1)(3-2) = 2$.\n2. $p(x_i) = y_i$ is a linear system with Vandermonde matrix $V$; since the $x_i$ are distinct, $\\det(V) = \\prod_{i<j}(x_j - x_i) \\ne 0$, so $V \\in GL_n(K)$ yields a unique solution. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Applied Vandermonde formula correctly and obtained $D = 2$."
+          },
+          "c2": {
+            "label": "Justified unique solvability of the interpolation system via $\\det(V) \\ne 0$."
+          }
+        }
+      }
     },
     "la_ex_3_4": {
       "title": "Determinant of the Complementary Matrix $\\det(A^\\#)$",
       "prompt": "Let $A \\in \\mathrm{M}_n(K)$ ($n \\ge 2$) over a field $K$. Prove that $$\\det(A^\\#) = \\det(A)^{n-1}$$ (covering both $\\det(A) \\ne 0$ and $\\det(A) = 0$!).",
       "hints": [
-        "Take $\\det$ of $A A^\\# = \\det(A) E_n$ (Cor. 3.8). If $\\det(A) = 0$, show $A^\\#$ cannot be invertible (otherwise $A A^\\# = 0 \\implies A = 0 \\implies A^\\# = 0$)."
+        "Start with $A A^\\# = \\det(A) E_n$ (Cor. 3.8) and take $\\det$.",
+        "When $\\det(A) \\ne 0$, cancel $\\det(A)$ from $\\det(A)\\det(A^\\#) = \\det(A)^n$.",
+        "When $\\det(A) = 0$: if $A^\\#$ were invertible, $AA^\\# = 0$ would force $A = 0$, hence $A^\\# = 0$ ($n \\ge 2$) — contradiction!"
       ],
-      "solution": "By **Cor. 3.8**, $AA^\\# = \\det(A)E_n$.\n1. If $\\det(A) \\ne 0$, **Prop. 3.5** gives $\\det(A)\\det(A^\\#) = \\det(A)^n \\implies \\det(A^\\#) = \\det(A)^{n-1}$.\n2. If $\\det(A) = 0$, $A^\\#$ cannot be invertible (else $AA^\\#=0 \\implies A=0 \\implies A^\\#=0$, contradiction since $n \\ge 2$), so $\\det(A^\\#) = 0 = 0^{n-1}$. $\\square$"
+      "solution": "By **Cor. 3.8**, $AA^\\# = \\det(A)E_n$.\n1. If $\\det(A) \\ne 0$, **Prop. 3.5** gives $\\det(A)\\det(A^\\#) = \\det(A)^n \\implies \\det(A^\\#) = \\det(A)^{n-1}$.\n2. If $\\det(A) = 0$, $A^\\#$ cannot be invertible (else $AA^\\#=0 \\implies A=0 \\implies A^\\#=0$, contradiction since $n \\ge 2$), so $\\det(A^\\#) = 0 = 0^{n-1}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Case $\\det(A) \\ne 0$: deduced $\\det(A^\\#) = \\det(A)^{n-1}$ from $AA^\\# = \\det(A)E_n$."
+          },
+          "c2": {
+            "label": "Case $\\det(A) = 0$ rigorously handled (via $AA^\\# = 0$ and $n \\ge 2$)."
+          }
+        }
+      }
     },
     "la_ex_3_5": {
       "title": "Is the Determinant Additive?",
       "prompt": "For all matrices $A, B \\in \\mathrm{M}_2(\\mathbb{R})$, we have $\\det(A + B) = \\det(A) + \\det(B)$.",
       "hints": [
-        "Test the statement with $A = B = E_2$."
+        "Distinguish *multilinear* (one row at a time) from *linear* (all rows at once).",
+        "Test the simplest choice $A = B = E_2$.",
+        "$\\det(E_2 + E_2) = \\det(2E_2) = 4 \\ne 1 + 1 = 2$."
       ],
       "solution": "**False.** The determinant is multilinear in the rows separately, not linear on $\\mathrm{M}_2(\\mathbb{R})$. Taking $A = B = E_2$ gives $$\\det(E_2 + E_2) = \\det(2 E_2) = 2^2 \\det(E_2) = 4 \\ne 2 = \\det(E_2) + \\det(E_2).$$"
     },
@@ -72,7 +102,9 @@
         }
       },
       "hints": [
-        "Examine the Leibniz formula (Theorem 3.4): which permutations $\\sigma \\in S_n$ can yield a nonzero term?"
+        "Look at the Leibniz formula $\\det(A) = \\sum_{\\sigma \\in S_n} \\operatorname{sgn}(\\sigma) \\prod_{i=1}^n a_{i, \\sigma(i)}$.",
+        "Which $\\sigma \\in S_n$ satisfy $\\sigma(i) \\ge i$ for all $i = 1, \\dots, n$?",
+        "Only $\\sigma = \\mathrm{id}$, leaving the diagonal product $\\prod_{i=1}^n a_{ii}$."
       ],
       "solution": "In the **Leibniz formula (Theorem 3.4)**, $\\prod_{i=1}^{n} a_{i,\\sigma(i)} = 0$ whenever $i > \\sigma(i)$ for some $i$. Only $\\sigma = \\mathrm{id}$ survives, giving $$\\det(A) = \\prod_{i=1}^{n} a_{ii}$$ (see also **Prop. 3.5**)."
     },
@@ -80,7 +112,9 @@
       "title": "Similarity Invariance of the Determinant",
       "prompt": "For all $A \\in \\mathrm{M}_n(K)$ and every invertible matrix $B \\in GL_n(K)$, we have $\\det(B A B^{-1}) = \\det(A)$.",
       "hints": [
-        "Apply multiplicativity of the determinant (Prop. 3.5) to $B A B^{-1}$."
+        "Apply multiplicativity of $\\det$ (Prop. 3.5) to $BAB^{-1}$.",
+        "Commute the scalar factors in $K$.",
+        "$\\det(B)\\det(A)\\det(B^{-1}) = \\det(B B^{-1})\\det(A) = \\det(E_n)\\det(A) = \\det(A)$."
       ],
       "solution": "**True.** By **Prop. 3.5** and **Cor. 3.6**, $$\\det(B A B^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(B)\\det(B)^{-1}\\det(A) = \\det(A).$$"
     },
@@ -88,27 +122,61 @@
       "title": "Determinant of the Inverse Matrix $\\det(A^{-1})$",
       "prompt": "Let $A \\in GL_n(K)$ be an invertible matrix over a field $K$. Prove that $\\det(A) \\ne 0$ and $$\\det(A^{-1}) = \\det(A)^{-1}.$$",
       "hints": [
-        "Apply $\\det$ to $A A^{-1} = E_n$ using Prop. 3.5 and $\\det(E_n) = 1$."
+        "Start from the definition $A A^{-1} = E_n$.",
+        "Take $\\det$ on both sides using Prop. 3.5 and $\\det(E_n) = 1$.",
+        "From $\\det(A)\\det(A^{-1}) = 1$ in $K$, $\\det(A) \\ne 0$ and $\\det(A^{-1}) = \\det(A)^{-1}$."
       ],
-      "solution": "Since $A \\in GL_n(K)$, $A A^{-1} = E_n$. Taking determinants and using multiplicativity (**Prop. 3.5**) with $\\det(E_n) = 1$ yields $$\\det(A)\\det(A^{-1}) = \\det(A A^{-1}) = \\det(E_n) = 1.$$ Hence $\\det(A) \\ne 0$ (**Cor. 3.9**) and $\\det(A^{-1}) = \\det(A)^{-1}$. $\\square$"
+      "solution": "Since $A \\in GL_n(K)$, $A A^{-1} = E_n$. Taking determinants and using multiplicativity (**Prop. 3.5**) with $\\det(E_n) = 1$ yields $$\\det(A)\\det(A^{-1}) = \\det(A A^{-1}) = \\det(E_n) = 1.$$ Hence $\\det(A) \\ne 0$ (**Cor. 3.9**) and $\\det(A^{-1}) = \\det(A)^{-1}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Applied $\\det$ to $AA^{-1} = E_n$ to get $\\det(A)\\det(A^{-1}) = 1$."
+          },
+          "c2": {
+            "label": "Concluded $\\det(A) \\ne 0$ and $\\det(A^{-1}) = \\det(A)^{-1}$ in $K$."
+          }
+        }
+      }
     },
     "la_ex_3_9": {
       "title": "Determinants of Orthogonal and Odd Skew-Symmetric Matrices",
       "prompt": "Let $K$ be a field with $\\operatorname{char}(K) \\ne 2$ (e.g., $K = \\mathbb{R}$) and $A \\in \\mathrm{M}_n(K)$. Prove that:\n1. If $A$ is orthogonal, i.e. $A^t A = E_n$, then $\\det(A) \\in \\{-1, 1\\}$.\n2. If $n$ is odd and $A$ is skew-symmetric, i.e. $A^t = -A$, then $\\det(A) = 0$.",
       "hints": [
-        "Use the determinant rules from Prop. 3.5: $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^t) = \\det(A)$, and $\\det(cA) = c^n \\det(A)$.",
-        "For part 1, this yields $\\det(A)^2 = 1$; for part 2, $(-1)^n = -1$ when $n$ is odd gives $2\\det(A) = 0$, and $\\operatorname{char}(K) \\ne 2$ forces $\\det(A) = 0$."
+        "Take $\\det$ of each defining equation ($A^t A = E_n$ and $A^t = -A$).",
+        "Use $\\det(A^t) = \\det(A)$, multiplicativity, and $\\det(-A) = (-1)^n \\det(A)$.",
+        "Part 1: $(\\det(A)-1)(\\det(A)+1)=0$ in $K$. Part 2: $2\\det(A)=0$ with $2 \\ne 0$ since $\\operatorname{char}(K) \\ne 2$."
       ],
-      "solution": "1. **Orthogonal case ($A^t A = E_n$):** Taking determinants and applying **Prop. 3.5** (multiplicativity and transpose invariance) with $\\det(E_n) = 1$ gives $$1 = \\det(E_n) = \\det(A^t A) = \\det(A^t)\\det(A) = \\det(A)^2.$$ Since $K$ is a field, $(\\det(A) - 1)(\\det(A) + 1) = 0$, so $\\det(A) \\in \\{-1, 1\\}$.\n2. **Skew-symmetric case ($A^t = -A$, $n$ odd):** By **Prop. 3.5**, $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A)$. Because $n$ is odd, $(-1)^n = -1$, hence $$\\det(A) = \\det(A^t) = \\det(-A) = -\\det(A),$$ so $2\\det(A) = 0$. Since $\\operatorname{char}(K) \\ne 2$, we conclude $\\det(A) = 0$. $\\square$"
+      "solution": "1. **Orthogonal case ($A^t A = E_n$):** Taking determinants and applying **Prop. 3.5** (multiplicativity and transpose invariance) with $\\det(E_n) = 1$ gives $$1 = \\det(E_n) = \\det(A^t A) = \\det(A^t)\\det(A) = \\det(A)^2.$$ Since $K$ is a field, $(\\det(A) - 1)(\\det(A) + 1) = 0$, so $\\det(A) \\in \\{-1, 1\\}$.\n2. **Skew-symmetric case ($A^t = -A$, $n$ odd):** By **Prop. 3.5**, $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A)$. Because $n$ is odd, $(-1)^n = -1$, hence $$\\det(A) = \\det(A^t) = \\det(-A) = -\\det(A),$$ so $2\\det(A) = 0$. Since $\\operatorname{char}(K) \\ne 2$, we conclude $\\det(A) = 0$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Orthogonal case: $\\det(A)^2 = 1$ in field $K$, hence $\\det(A) \\in \\{-1, 1\\}$."
+          },
+          "c2": {
+            "label": "Skew-symmetric case: $\\det(A) = -\\det(A)$ and explicitly invoked $\\operatorname{char}(K) \\ne 2$."
+          }
+        }
+      }
     },
     "la_ex_3_10": {
       "title": "Determinant of a Block Upper-Triangular Matrix",
       "prompt": "Let $A \\in \\mathrm{M}_m(K)$, $D \\in \\mathrm{M}_n(K)$, and $B \\in \\operatorname{Mat}(m \\times n, K)$ over a field $K$. Prove that the $(m+n) \\times (m+n)$ block matrix satisfies $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(A)\\det(D).$$",
       "hints": [
-        "Factor the block matrix as $\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ and apply multiplicativity of the determinant (Prop. 3.5).",
-        "Eliminate the block $B$ in $\\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ via elementary row operations (adding multiples of the last $n$ rows to the first $m$ rows) and apply uniqueness of the determinant (Theorem 3.4) to the two block-diagonal matrices."
+        "Factor the block matrix so that $B$ sits next to $E_n$.",
+        "Check $\\begin{pmatrix}E_m & 0 \\\\ 0 & D\\end{pmatrix}\\begin{pmatrix}A & B \\\\ 0 & E_n\\end{pmatrix}$ — requires no invertibility!",
+        "Clear $B$ via elementary operations (or Leibniz formula) so the factors give $\\det(D)$ and $\\det(A)$."
       ],
-      "solution": "1. **Block factorization:** Direct block multiplication shows that for all $A, B, D$ (without assuming invertibility), $$\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$ By multiplicativity of the determinant (**Prop. 3.5**), $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$\n2. **Eliminating $B$:** Subtracting $b_{ij}$ times row $(m+j)$ from row $i$ leaves $A$ unchanged (since the last $n$ rows vanish in the first $m$ columns) and turns $B$ into $0$. By **Prop. 3.5**, these elementary row operations preserve the determinant: $$\\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix} = \\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix}.$$\n3. **Uniqueness on the diagonal blocks:** The map $X \\mapsto \\det \\begin{pmatrix} X & 0 \\\\ 0 & E_n \\end{pmatrix}$ on $\\mathrm{M}_m(K)$ is multilinear, alternating in the rows of $X$, and normalized ($E_m \\mapsto \\det(E_{m+n}) = 1$). By **Theorem 3.4**, it equals $\\det(X)$. Analogously, $\\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} = \\det(D)$. Combining both factors yields $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(D)\\det(A) = \\det(A)\\det(D).\\;\\square$$"
+      "solution": "1. **Block factorization:** Direct block multiplication shows that for all $A, B, D$ (without assuming invertibility), $$\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$ By multiplicativity of the determinant (**Prop. 3.5**), $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}.$$\n2. **Eliminating $B$:** Subtracting $b_{ij}$ times row $(m+j)$ from row $i$ leaves $A$ unchanged (since the last $n$ rows vanish in the first $m$ columns) and turns $B$ into $0$. By **Prop. 3.5**, these elementary row operations preserve the determinant: $$\\det \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix} = \\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix}.$$\n3. **Uniqueness on the diagonal blocks:** The map $X \\mapsto \\det \\begin{pmatrix} X & 0 \\\\ 0 & E_n \\end{pmatrix}$ on $\\mathrm{M}_m(K)$ is multilinear, alternating in the rows of $X$, and normalized ($E_m \\mapsto \\det(E_{m+n}) = 1$). By **Theorem 3.4**, it equals $\\det(X)$. Analogously, $\\det \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} = \\det(D)$. Combining both factors yields $$\\det \\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\det(D)\\det(A) = \\det(A)\\det(D).\\;\\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Provided valid block factorization (without assuming $A$ or $D$ invertible!)."
+          },
+          "c2": {
+            "label": "Evaluated both factors cleanly to $\\det(A)\\det(D)$."
+          }
+        }
+      }
     },
     "la_gp_3_1": {
       "title": "Guided Proof: Similarity Invariance $\\det(BAB^{-1}) = \\det(A)$",
@@ -116,7 +184,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the theorem for multiplicativity of the determinant.",
-          "canonicalProofLine": "Use multiplicativity $\\det(XY) = \\det(X)\\det(Y)$."
+          "canonicalProofLine": "Use multiplicativity $\\det(XY) = \\det(X)\\det(Y)$.",
+          "given": [
+            "$A \\in \\mathrm{M}_n(K)$, $B \\in GL_n(K)$."
+          ],
+          "goal": "Select the multiplicativity theorem for $\\det$."
         },
         "s2": {
           "prompt": "Expand $\\det(BAB^{-1})$ and use commutativity in the field $K$.",
@@ -132,11 +204,17 @@
               "label": "$0$"
             }
           },
-          "canonicalProofLine": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(E_n) = \\det(A)$."
+          "canonicalProofLine": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(E_n) = \\det(A)$.",
+          "given": [
+            "$\\det(XY) = \\det(X)\\det(Y)$ and $B B^{-1} = E_n$."
+          ],
+          "goal": "Conclude $\\det(BAB^{-1}) = \\det(A)$ by commutativity in $K$."
         }
       },
       "hints": [
-        "Use $\\det(XY) = \\det(X)\\det(Y)$ and $\\det(B)\\det(B^{-1}) = 1$."
+        "Which theorem lets you distribute $\\det$ across matrix products?",
+        "Apply $\\det(XY) = \\det(X)\\det(Y)$ twice to $B A B^{-1}$.",
+        "Commute scalars in $K$ to cancel $\\det(B)\\det(B^{-1}) = \\det(E_n) = 1$."
       ],
       "solution": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(E_n) = \\det(A)$."
     },
@@ -146,7 +224,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the building block for determinant rules ($\\det(A^t)$ and multilinearity).",
-          "canonicalProofLine": "Use $\\det(A^t) = \\det(A)$ and $\\det(\\lambda A) = \\lambda^n \\det(A)$."
+          "canonicalProofLine": "Use $\\det(A^t) = \\det(A)$ and $\\det(\\lambda A) = \\lambda^n \\det(A)$.",
+          "given": [
+            "$A \\in \\mathrm{M}_n(\\mathbb{R})$, $A^t = -A$, $n$ odd."
+          ],
+          "goal": "Select the determinant transposition and scaling rules."
         },
         "s2": {
           "prompt": "Apply $\\det$ to $A^t = -A$ and pull $-1$ out of all $n$ columns.",
@@ -167,7 +249,11 @@
               "label": "$-n$"
             }
           },
-          "canonicalProofLine": "We have $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A)$."
+          "canonicalProofLine": "We have $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A)$.",
+          "given": [
+            "$\\det(A^t) = \\det(A)$ and $\\det(cA) = c^n \\det(A)$."
+          ],
+          "goal": "Derive $\\det(A) = (-1)^n \\det(A)$."
         },
         "s3": {
           "prompt": "Now use that $n$ is odd (and $2 \\ne 0$ in $\\mathbb{R}$) to deduce $\\det(A) = 0$.",
@@ -175,11 +261,17 @@
             "Since $n$ is odd, $(-1)^n = -1$, so $\\det(A) = -\\det(A)$.",
             "Hence $2\\det(A) = 0$, so $\\det(A) = 0$ in $\\mathbb{R}$."
           ],
-          "canonicalProofLine": "Since $n$ is odd, $(-1)^n = -1$, giving $2\\det(A) = 0 \\implies \\det(A) = 0$."
+          "canonicalProofLine": "Since $n$ is odd, $(-1)^n = -1$, giving $2\\det(A) = 0 \\implies \\det(A) = 0$.",
+          "given": [
+            "$\\det(A) = (-1)^n \\det(A)$, $n$ odd, $2 \\ne 0$ in $\\mathbb{R}$."
+          ],
+          "goal": "Divide by $2$ and conclude $\\det(A) = 0$."
         }
       },
       "hints": [
-        "Use $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A)$."
+        "Combine $\\det(A^t) = \\det(A)$ with $\\det(-A) = (-1)^n \\det(A)$.",
+        "Since $A^t = -A$, we have $\\det(A) = (-1)^n \\det(A)$.",
+        "For odd $n$, $(-1)^n = -1$, so $2\\det(A) = 0$, giving $\\det(A) = 0$ in $\\mathbb{R}$."
       ],
       "solution": "For odd $n$, $\\det(A) = \\det(A^t) = \\det(-A) = -\\det(A)$, so $2\\det(A) = 0 \\implies \\det(A) = 0$."
     },
@@ -201,7 +293,9 @@
         }
       },
       "hints": [
-        "Use $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A)$ for odd $n = 5$."
+        "Check the parity of dimension $n = 5$.",
+        "Compute $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A)$.",
+        "From $\\det(A) = -\\det(A)$ in $\\mathbb{R}$, $2\\det(A) = 0$, hence $\\det(A) = 0$."
       ],
       "solution": "We have $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$, so $2\\det(A) = 0$ and hence $\\det(A) = 0$ (over any field with $\\operatorname{char}(K) \\ne 2$)."
     }

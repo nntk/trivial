@@ -4,7 +4,9 @@
       "title": "Continuity vs. Uniform Continuity on $(0; 1)$",
       "prompt": "Every continuous and bounded function $f : (0; 1) \\to \\mathbb{R}$ on the bounded open interval $(0; 1)$ is automatically uniformly continuous on $(0; 1)$.",
       "hints": [
-        "Can a bounded function oscillate arbitrarily fast near $0$?"
+        "Test $f(x) = 1/x$ on *open* $(0; 1)$.",
+        "Take $x_n = 1/n$ and $y_n = 1/(n+1)$.",
+        "$|x_n - y_n| \\to 0$ yet $|f(x_n) - f(y_n)| = 1$!"
       ],
       "solution": "**False.** $f(x) = \\sin(1/x)$ is continuous and bounded by $1$ on $(0; 1)$, yet not uniformly continuous: taking $x_n = \\frac{1}{2\\pi n}$ and $y_n = \\frac{1}{2\\pi n + \\pi/2}$ gives $|x_n - y_n| \\to 0$ while $|f(x_n) - f(y_n)| = 1$. Thm. 5.20 requires a **closed** bounded interval $[a; b]$."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Evaluate $f_n$ at the moving point $x_n = \\frac{1}{n} \\in [0; 1]$."
+        "Check the pointwise limit on $[0; 1]$ first.",
+        "A discontinuous limit of continuous functions ($x^n$) fails uniform convergence.",
+        "Compute $\\sup_{x\\in[0;1]} |f_n(x) - f(x)|$: $\\sin(nx)/n$ has sup $\\le 1/n \\to 0$."
       ],
       "solution": "At $x = 0$, $f_n(0) = 0$; for any fixed $x > 0$, $f_n(x) \\to 0$. Thus $f_n \\to 0$ pointwise. However, $\\sup_{x\\in[0;1]} |f_n(x)| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$, so convergence is not uniform (showing the converse of Prop. 5.22 is false)."
     },
@@ -34,7 +38,9 @@
       "title": "Horizontal Chord via Intermediate Value Theorem",
       "prompt": "Let $f : [0; 1] \\to \\mathbb{R}$ be continuous with $f(0) = f(1)$. Prove that there exists $c \\in \\left[0; \\frac{1}{2}\\right]$ such that $f\\left(c + \\frac{1}{2}\\right) = f(c)$.",
       "hints": [
-        "Define $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ on $\\left[0; \\frac{1}{2}\\right]$ and compare $g(0)$ with $g\\left(\\frac{1}{2}\\right)$."
+        "Define $g(x) := f(x + 1/2) - f(x)$ on $[0; 1/2]$.",
+        "Evaluate $g(0)$ and $g(1/2)$ using $f(0) = f(1)$.",
+        "Since $g(1/2) = -g(0)$, either $g(0)=0$ or IVT yields $c \\in (0; 1/2)$."
       ],
       "solution": "Define $g(x) := f(x + 1/2) - f(x)$ on $[0; 1/2]$. Then $g$ is continuous and $g(0) = f(1/2) - f(0) = -(f(1) - f(1/2)) = -g(1/2)$. If $g(0)=0$, pick $c=0$; otherwise $g(0)$ and $g(1/2)$ have opposite signs, so the **Intermediate Value Theorem (Thm. 5.16)** gives $c \\in (0; 1/2)$ with $g(c)=0$. $\\square$",
       "rubric": {
@@ -60,7 +66,9 @@
       "title": "Continuous Function with Finite Limit at $\\infty$ Is Uniformly Continuous",
       "prompt": "Let $f : [0; \\infty) \\to \\mathbb{R}$ be continuous with finite limit $L := \\lim_{x\\to\\infty} f(x) \\in \\mathbb{R}$. Prove that $f$ is uniformly continuous on all of $[0; \\infty)$.",
       "hints": [
-        "Split $[0; \\infty)$ at $R > 0$ where $|f(x) - L| < \\varepsilon/2$ for $x \\ge R$, and apply Thm. 5.20 on $[0; R + 1]$ (note the overlap of width $1$!)."
+        "Pick $R$ so $|f(x) - L| < \\varepsilon/2$ for $x \\ge R$.",
+        "Use Heine-Cantor on compact $[0; R+1]$ with $\\delta \\le 1$.",
+        "Overlap at $[R; R+1]$ handles every pair $x, y \\ge 0$ with $|x - y| < \\delta$!"
       ],
       "solution": "Given $\\varepsilon > 0$, choose $R > 0$ so $|f(x) - L| < \\varepsilon/2$ for all $x \\ge R$. By **Thm. 5.20**, $f$ is uniformly continuous on $[0; R + 1]$, giving $\\delta_1 > 0$. Set $\\delta := \\min(\\delta_1, 1)$. Any $x, y \\ge 0$ with $|x - y| < \\delta$ lie either both in $[0; R + 1]$ or both in $[R; \\infty)$; in both cases $|f(x) - f(y)| < \\varepsilon$. $\\square$",
       "rubric": {
@@ -81,7 +89,9 @@
       "title": "Lipschitz Continuity Implies Uniform Continuity",
       "prompt": "Every Lipschitz continuous function $f : \\mathbb{R} \\to \\mathbb{R}$ (i.e. there exists $L \\ge 0$ such that $|f(x) - f(y)| \\le L|x - y|$ for all $x, y \\in \\mathbb{R}$) is uniformly continuous on $\\mathbb{R}$.",
       "hints": [
-        "Given $\\varepsilon > 0$, choose $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ — this also handles the case $L = 0$."
+        "Start from $|f(x) - f(y)| \\le L|x - y|$.",
+        "Choose $\\delta := \\varepsilon / L$ (independent of $x, y$!).",
+        "Then $|f(x) - f(y)| < \\varepsilon$ (True!)."
       ],
       "solution": "**True.** Given $\\varepsilon > 0$, set $\\delta := \\frac{\\varepsilon}{L + 1} > 0$ (independent of $x, y$). For all $x, y \\in \\mathbb{R}$ with $|x - y| < \\delta$, $$|f(x) - f(y)| \\le L|x - y| \\le (L + 1)|x - y| < (L + 1)\\delta = \\varepsilon.$$ By Def. 5.19, $f$ is uniformly continuous on $\\mathbb{R}$."
     },
@@ -103,7 +113,9 @@
         }
       },
       "hints": [
-        "In $g(f(x))$, the outer map $g$ is evaluated near $f(a)$ — where must $g$ be continuous?"
+        "Recall Thm. 5.5 (continuity of $g \\circ f$ at $x_0$).",
+        "First evaluate $f$ at $x_0$, then $g$ at $f(x_0)$.",
+        "Sufficient: $f$ continuous at $x_0$ and $g$ continuous at $f(x_0)$."
       ],
       "solution": "By **Prop. 5.5**, $g \\circ f$ is continuous at $a$ whenever $f$ is continuous at $a$ and $g$ is continuous at $f(a)$. Proof via $\\varepsilon$-$\\delta$: given $\\varepsilon > 0$, continuity of $g$ at $f(a)$ gives $\\eta > 0$ such that $|y - f(a)| < \\eta \\implies |g(y) - g(f(a))| < \\varepsilon$; continuity of $f$ at $a$ then gives $\\delta > 0$ such that $|x - a| < \\delta \\implies |f(x) - f(a)| < \\eta$, hence $|g(f(x)) - g(f(a))| < \\varepsilon$."
     },
@@ -111,7 +123,9 @@
       "title": "Real Root of Every Cubic Polynomial via IVT",
       "prompt": "Let $a, b, c \\in \\mathbb{R}$. Prove using the Intermediate Value Theorem that the cubic polynomial $$p(x) := x^3 + ax^2 + bx + c$$ has at least one real root $x_0 \\in \\mathbb{R}$.",
       "hints": [
-        "Set $M := |a| + |b| + |c| + 1 \\ge 1$ and show $p(-M) \\le 0 \\le p(M)$ by bounding $|ax^2 + bx + c|$ against $M^3$ for $|x| = M$."
+        "Normalize leading coefficient to $1$.",
+        "Factor out $x^3$ to check limits at $\\pm\\infty$.",
+        "Since $p(-R) < 0 < p(R)$ for large $R$, IVT gives a real root!"
       ],
       "solution": "By **Cor. 5.4**, the polynomial $p$ is continuous on $\\mathbb{R}$. Set $M := |a| + |b| + |c| + 1 \\ge 1$. Since $1 \\le M \\le M^2$, for $|x| = M$ we have $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Thus $p(M) \\ge M^2 > 0$ and $p(-M) \\le -M^2 < 0$. By the **Intermediate Value Theorem (Thm. 5.16)** on $[-M; M]$, there exists $x_0 \\in [-M; M]$ with $p(x_0) = 0$. $\\square$",
       "rubric": {
@@ -129,8 +143,9 @@
       "title": "Contraction Mapping on $\\mathbb{R}$: Continuity and Fixed-Point Uniqueness",
       "prompt": "Let $f : \\mathbb{R} \\to \\mathbb{R}$ be a contraction, i.e. there exists $q \\in [0; 1)$ such that $$|f(x) - f(y)| \\le q|x - y| \\qquad \\forall x, y \\in \\mathbb{R}.$$ Prove in two steps that (1) $f$ is continuous on all of $\\mathbb{R}$ and (2) $f$ has at most one fixed point (i.e. $f(x) = x$ and $f(y) = y$ imply $x = y$).",
       "hints": [
-        "Step 1 (Continuity): For any $x \\in \\mathbb{R}$ and $\\varepsilon > 0$, choose $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (which also works when $q = 0$) and apply Def. 5.1 / Def. 5.19.",
-        "Step 2 (Uniqueness): Substitute two fixed points $x = f(x)$ and $y = f(y)$ into the contraction inequality and rearrange to $(1 - q)|x - y| \\le 0$."
+        "A contraction is Lipschitz with $q < 1$, hence continuous.",
+        "Assume two fixed points $x, y$.",
+        "Get $|x - y| \\le q|x - y|$, forcing $x = y$!"
       ],
       "solution": "**1. Continuity on $\\mathbb{R}$:** Let $x \\in \\mathbb{R}$ and $\\varepsilon > 0$. Set $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (since $q \\ge 0$, $q + 1 \\ge 1 > 0$). For every $y \\in \\mathbb{R}$ with $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Thus $f$ is continuous at every $x \\in \\mathbb{R}$ by **Def. 5.1** (in fact Lipschitz and uniformly continuous by **Def. 5.19**). **2. At most one fixed point:** Suppose $x, y \\in \\mathbb{R}$ satisfy $f(x) = x$ and $f(y) = y$. The contraction bound yields $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ hence $(1 - q)|x - y| \\le 0$. Since $q < 1$, we have $1 - q > 0$, so $|x - y| \\le 0$. Combined with $|x - y| \\ge 0$, this forces $|x - y| = 0$, i.e. $x = y$. $\\square$",
       "rubric": {
@@ -148,8 +163,9 @@
       "title": "Uniform Positive Lower Bound on Compact $[a; b]$",
       "prompt": "Let $a, b \\in \\mathbb{R}$ with $a \\le b$, and let $f : [a; b] \\to \\mathbb{R}$ be continuous with $f(x) > 0$ for all $x \\in [a; b]$. Prove that there exists a uniform positive lower bound $m > 0$ such that $$f(x) \\ge m \\qquad \\forall x \\in [a; b].$$",
       "hints": [
-        "Why is $\\inf_{x \\in [a; b]} f(x) \\ge 0$ alone not enough? Recall which theorem from Chapter 5 guarantees that the infimum is actually attained at some point $x_0 \\in [a; b]$.",
-        "Apply the Extreme Value Theorem (Thm. 5.18) to the non-empty compact interval $[a; b]$ and set $m := f(x_0)$ for the minimizer $x_0 \\in [a; b]$."
+        "Apply the Extreme Value Theorem to $f$ on compact $[a; b]$.",
+        "Find $x_0 \\in [a; b]$ attaining the minimum $m = f(x_0)$.",
+        "Since $f(x_0) > 0$ by assumption, $m > 0$ is a uniform positive lower bound!"
       ],
       "solution": "**1. Existence of a minimizer:** Since $a \\le b$, the interval $[a; b]$ is non-empty, closed, and bounded. Because $f$ is continuous on $[a; b]$, the **Extreme Value Theorem (Thm. 5.18)** guarantees a point $x_0 \\in [a; b]$ such that $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Strict positivity of the bound:** Define $m := f(x_0)$. Since $x_0 \\in [a; b]$, the hypothesis immediately yields $m = f(x_0) > 0$. **3. Conclusion:** We have $m > 0$ and $f(x) \\ge m$ for all $x \\in [a; b]$. (On an open interval such as $(0; 1)$ the claim fails, e.g. for $f(x) = x$.) $\\square$",
       "rubric": {
@@ -169,7 +185,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the definition card covering uniform and Lipschitz continuity.",
-          "canonicalProofLine": "Unfold the definitions of Lipschitz and uniform continuity."
+          "canonicalProofLine": "Unfold the definitions of Lipschitz and uniform continuity.",
+          "given": [
+            "$f : I \\to \\mathbb{R}$, $|f(x)-f(y)| \\le L|x-y|$ ($L > 0$)."
+          ],
+          "goal": "Select uniform/Lipschitz continuity."
         },
         "s2": {
           "prompt": "Given $\\varepsilon > 0$, choose the right $\\delta$ (type an expression in eps and L).",
@@ -179,7 +199,11 @@
               "wrongFeedback": "With $|x-y| < \\delta$, we want $L|x-y| < L\\delta = \\varepsilon$."
             }
           },
-          "canonicalProofLine": "Let $\\varepsilon > 0$ and set $\\delta = \\varepsilon / L > 0$, independent of $x, y \\in I$."
+          "canonicalProofLine": "Let $\\varepsilon > 0$ and set $\\delta = \\varepsilon / L > 0$, independent of $x, y \\in I$.",
+          "given": [
+            "Given $\\varepsilon > 0$, $L > 0$."
+          ],
+          "goal": "Choose $\\delta = \\varepsilon / L$."
         },
         "s3": {
           "prompt": "Complete the estimate for all $x, y \\in I$ with $|x - y| < \\delta$.",
@@ -192,11 +216,17 @@
               "feedback": "That omits the Lipschitz constant $L$!"
             }
           },
-          "canonicalProofLine": "For all $x, y \\in I$ with $|x - y| < \\delta$, $|f(x) - f(y)| \\le L|x - y| < L(\\varepsilon/L) = \\varepsilon$."
+          "canonicalProofLine": "For all $x, y \\in I$ with $|x - y| < \\delta$, $|f(x) - f(y)| \\le L|x - y| < L(\\varepsilon/L) = \\varepsilon$.",
+          "given": [
+            "$|x - y| < \\varepsilon / L$."
+          ],
+          "goal": "Conclude $|f(x)-f(y)| < \\varepsilon$."
         }
       },
       "hints": [
-        "Set $\\delta = \\varepsilon / L$."
+        "Select the Lipschitz/uniform continuity card.",
+        "Set $\\delta = \\varepsilon / L$.",
+        "Conclude $|f(x)-f(y)| \\le L|x-y| < \\varepsilon$."
       ],
       "solution": "Given $\\varepsilon > 0$, set $\\delta = \\varepsilon/L$. Then $|x - y| < \\delta \\implies |f(x) - f(y)| \\le L|x - y| < \\varepsilon$."
     },
@@ -206,7 +236,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the theorem and catalyst for this chord problem.",
-          "canonicalProofLine": "Construct an auxiliary function $g$ and apply the Intermediate Value Theorem."
+          "canonicalProofLine": "Construct an auxiliary function $g$ and apply the Intermediate Value Theorem.",
+          "given": [
+            "$f$ continuous on $[0; 1]$, $f(0)=f(1)$."
+          ],
+          "goal": "Select IVT and auxiliary-function catalyst."
         },
         "s2": {
           "prompt": "Define the auxiliary function $g$ on $[0; 1/2]$ whose zero gives $f(c+1/2) = f(c)$.",
@@ -222,7 +256,11 @@
               "label": "$f(x + 1/2) + f(x)$"
             }
           },
-          "canonicalProofLine": "Set $g(x) = f(x + 1/2) - f(x)$ on $[0; 1/2]$; $g$ is continuous on $[0; 1/2]$."
+          "canonicalProofLine": "Set $g(x) = f(x + 1/2) - f(x)$ on $[0; 1/2]$; $g$ is continuous on $[0; 1/2]$.",
+          "given": [
+            "Goal: $f(c+1/2) = f(c)$."
+          ],
+          "goal": "Define $g(x) = f(x+1/2) - f(x)$."
         },
         "s3": {
           "prompt": "Compute $g(0)$ and $g(1/2)$ using $f(0) = f(1)$ and show $g(0) + g(1/2) = 0$.",
@@ -230,7 +268,11 @@
             "You compute $g(0) = f(1/2) - f(0)$ and $g(1/2) = f(1) - f(1/2)$.",
             "Using $f(0) = f(1)$, you deduce $g(1/2) = -g(0)$, so $g(0)g(1/2) \\le 0$."
           ],
-          "canonicalProofLine": "We have $g(0) = f(1/2) - f(0)$ and $g(1/2) = f(1) - f(1/2) = -g(0)$, hence $g(0)g(1/2) \\le 0$."
+          "canonicalProofLine": "We have $g(0) = f(1/2) - f(0)$ and $g(1/2) = f(1) - f(1/2) = -g(0)$, hence $g(0)g(1/2) \\le 0$.",
+          "given": [
+            "$g(0) = f(1/2)-f(0)$, $g(1/2) = f(1)-f(1/2)$."
+          ],
+          "goal": "Verify $g(0) + g(1/2) = 0$."
         },
         "s4": {
           "prompt": "How does the Intermediate Value Theorem close the proof?",
@@ -243,11 +285,17 @@
               "feedback": "$f$ is only continuous, not differentiable!"
             }
           },
-          "canonicalProofLine": "By IVT, there exists $c \\in [0; 1/2]$ with $g(c) = 0$, i.e., $f(c + 1/2) = f(c)$."
+          "canonicalProofLine": "By IVT, there exists $c \\in [0; 1/2]$ with $g(c) = 0$, i.e., $f(c + 1/2) = f(c)$.",
+          "given": [
+            "$g$ continuous on $[0; 1/2]$, $g(1/2) = -g(0)$."
+          ],
+          "goal": "Conclude root $c \\in [0; 1/2]$ via IVT."
         }
       },
       "hints": [
-        "Consider $g(x) = f(x+1/2) - f(x)$ on $[0; 1/2]$ and compare $g(0)$ and $g(1/2)$."
+        "Select IVT and auxiliary function.",
+        "Set $g(x) = f(x+1/2) - f(x)$ on $[0; 1/2]$.",
+        "Use $g(1/2)=-g(0)$ and invoke IVT!"
       ],
       "solution": "Let $g(x) = f(x+1/2) - f(x)$ on $[0; 1/2]$. Then $g(1/2) = -g(0)$, so IVT yields $c \\in [0; 1/2]$ with $g(c) = 0$."
     },
@@ -257,7 +305,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Choose the main theorem and proof strategy that turns a fixed-point equation into a root-finding problem.",
-          "canonicalProofLine": "We construct a continuous auxiliary function and apply the Intermediate Value Theorem."
+          "canonicalProofLine": "We construct a continuous auxiliary function and apply the Intermediate Value Theorem.",
+          "given": [
+            "$f : [0; 1] \\to [0; 1]$ continuous."
+          ],
+          "goal": "Select IVT and auxiliary function."
         },
         "s2": {
           "prompt": "Define the auxiliary function $g$ and check its signs at the endpoints $0$ and $1$.",
@@ -276,7 +328,11 @@
               "label": "$1$"
             }
           },
-          "canonicalProofLine": "Set $g(x) := f(x) - x$; then $g$ is continuous on $[0; 1]$ with $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$."
+          "canonicalProofLine": "Set $g(x) := f(x) - x$; then $g$ is continuous on $[0; 1]$ with $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$.",
+          "given": [
+            "$0 \\le f(0)$ and $f(1) \\le 1$."
+          ],
+          "goal": "Set $g(x) = f(x) - x$ with $g(0) \\ge 0 \\ge g(1)$."
         },
         "s3": {
           "prompt": "How does the Intermediate Value Theorem yield the fixed point?",
@@ -291,11 +347,17 @@
               "text": "One must additionally assume that $f$ is differentiable."
             }
           },
-          "canonicalProofLine": "By the Intermediate Value Theorem, there exists $c \\in [0; 1]$ with $g(c) = 0$, i.e., $f(c) = c$."
+          "canonicalProofLine": "By the Intermediate Value Theorem, there exists $c \\in [0; 1]$ with $g(c) = 0$, i.e., $f(c) = c$.",
+          "given": [
+            "$g$ continuous, $g(1) \\le 0 \\le g(0)$."
+          ],
+          "goal": "Conclude fixed point $f(c) = c$ via IVT."
         }
       },
       "hints": [
-        "Rewrite $f(c) = c$ as a root-finding problem: $g(x) := f(x) - x$."
+        "Select IVT and auxiliary function.",
+        "Set $g(x) = f(x) - x$: $g(0) \\ge 0 \\ge g(1)$.",
+        "IVT gives $c \\in [0; 1]$ with $f(c) = c$!"
       ],
       "solution": "The auxiliary function $g(x) = f(x) - x$ is continuous on $[0; 1]$ with $g(0) = f(0) \\ge 0$ and $g(1) = f(1) - 1 \\le 0$. By the Intermediate Value Theorem, there exists $c \\in [0; 1]$ with $g(c) = 0$, i.e., $f(c) = c$."
     }

@@ -44,7 +44,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Nutze $\\rho = 1 / \\limsup |a_k|^{1/k}$ (Satz 6.2) oder $\\rho = \\lim |a_k| / |a_{k+1}|$ (Prop. 6.3)."
+          "de": "Wende Prop. 6.3 ($\\rho = \\lim |a_k/a_{k+1}|$) auf $a_k = 2^k / k^3$ an."
+        },
+        {
+          "de": "Berechne $\\frac{a_k}{a_{k+1}} = \\frac{1}{2} \\left(\\frac{k+1}{k}\\right)^3$."
+        },
+        {
+          "de": "Da $(1 + 1/k)^3 \\to 1$, folgt $\\rho = \\frac{1}{2}$."
         }
       ],
       "solution": {
@@ -60,7 +66,8 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecificLimits.Normed\nimport Mathlib.Analysis.Complex.Basic\n\nopen Filter\n\ntheorem ana_ex_6_1 :\n    (∀ z : ℂ, ‖z‖ < 1 / 2 →\n      Summable (fun k : ℕ => ((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1))) ∧\n    (∀ z : ℂ, 1 / 2 < ‖z‖ →\n      ¬ Summable (fun k : ℕ => ((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1))) := by\n  have hnorm_term : ∀ (z : ℂ) (k : ℕ),\n      ‖((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1)‖ =\n        (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3 := by\n    intro z k\n    rw [norm_mul, norm_div, norm_pow, norm_pow, norm_pow, Complex.norm_ofNat, Complex.norm_natCast,\n      mul_pow, div_mul_eq_mul_div]\n  constructor\n  · intro z hz\n    have hr_nonneg : 0 ≤ 2 * ‖z‖ := by positivity\n    have hr_lt : 2 * ‖z‖ < 1 := by linarith\n    have hgeom : Summable (fun k : ℕ => (2 * ‖z‖) ^ (k + 1)) :=\n      (summable_geometric_of_lt_one hr_nonneg hr_lt).comp_injective Nat.succ_injective\n    refine Summable.of_norm_bounded (fun k : ℕ => (2 * ‖z‖) ^ (k + 1)) hgeom ?_\n    intro k\n    have hk_ge1 : (1 : ℝ) ≤ (k + 1 : ℕ) := by exact_mod_cast Nat.succ_pos k\n    have hk3_ge1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) ^ 3 := one_le_pow₀ hk_ge1\n    rw [hnorm_term]\n    calc\n      (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3\n          ≤ (2 * ‖z‖) ^ (k + 1) / 1 :=\n            div_le_div_of_nonneg_left (pow_nonneg hr_nonneg _) zero_lt_one hk3_ge1\n      _ = (2 * ‖z‖) ^ (k + 1) := div_one _\n  · intro z hz hsum\n    have hr_gt1 : 1 < 2 * ‖z‖ := by linarith\n    have htend0 :\n        Tendsto (fun k : ℕ => ‖((2 : ℂ) ^ (k + 1) / (((k + 1 : ℕ) : ℂ) ^ 3)) * z ^ (k + 1)‖)\n          atTop (nhds 0) := by\n      simpa using hsum.tendsto_atTop_zero.norm\n    have htend0_eq :\n        Tendsto (fun k : ℕ => (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3) atTop (nhds 0) :=\n      htend0.congr (fun k => hnorm_term z k)\n    have h0 : Tendsto (fun n : ℕ => (n : ℝ) ^ 3 / (2 * ‖z‖) ^ n) atTop (nhds 0) :=\n      tendsto_pow_const_div_const_pow_of_one_lt 3 hr_gt1\n    have h0_succ : Tendsto (fun k : ℕ => ((k + 1 : ℕ) : ℝ) ^ 3 / (2 * ‖z‖) ^ (k + 1)) atTop (nhds 0) :=\n      h0.comp (tendsto_add_atTop_nat 1)\n    have hle1 : ∀ᶠ k : ℕ in atTop, ((k + 1 : ℕ) : ℝ) ^ 3 / (2 * ‖z‖) ^ (k + 1) < 1 :=\n      h0_succ.eventually (gt_mem_nhds zero_lt_one)\n    have hlt1 : ∀ᶠ k : ℕ in atTop, (2 * ‖z‖) ^ (k + 1) / ((k + 1 : ℕ) : ℝ) ^ 3 < 1 :=\n      htend0_eq.eventually (gt_mem_nhds zero_lt_one)\n    obtain ⟨k, hk1, hk2⟩ := (hle1.and hlt1).exists\n    have hpos1 : (0 : ℝ) < (2 * ‖z‖) ^ (k + 1) := by positivity\n    have hpos2 : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 3 := by positivity\n    rw [div_lt_one hpos1] at hk1\n    rw [div_lt_one hpos2] at hk2\n    linarith",
         "verifiedAt": "2026-11-24T23:57:06Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_6_2",
@@ -80,7 +87,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Teste die geometrische Reihe $\\sum_{k=0}^{\\infty} z^k$ mit Restglied $\\left|\\frac{z^{N+1}}{1-z}\\right|$ für $z \\uparrow 1$."
+          "de": "Denke an die einfachste Potenzreihe mit Konvergenzradius $\\rho = 1$."
+        },
+        {
+          "de": "Teste die geometrische Reihe $\\sum_{k=0}^\\infty z^k$."
+        },
+        {
+          "de": "Für $z \\to 1^-$ sind die Terme $z^k$ beliebig nah an $1$ — keine gleichmässige Konvergenz auf $|z| < 1$ (nur auf $|z| \\le r < 1$)!"
         }
       ],
       "solution": {
@@ -96,7 +109,8 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecificLimits.Normed\nimport Mathlib.Analysis.Complex.Basic\nimport Mathlib.Topology.UniformSpace.UniformConvergence\n\nopen Filter Set Metric\n\ntheorem ana_ex_6_2 :\n    ¬ (∀ a : ℕ → ℂ,\n        ((∀ z : ℂ, ‖z‖ < 1 → Summable (fun k => a k * z ^ k)) ∧\n         (∀ z : ℂ, 1 < ‖z‖ → ¬ Summable (fun k => a k * z ^ k))) →\n        TendstoUniformlyOn\n          (fun N (z : ℂ) => ∑ k ∈ Finset.range N, a k * z ^ k)\n          (fun z : ℂ => ∑' k, a k * z ^ k)\n          atTop {z : ℂ | ‖z‖ < 1}) := by\n  intro h\n  have ha_rad :\n      (∀ z : ℂ, ‖z‖ < 1 → Summable (fun k => (1 : ℂ) * z ^ k)) ∧\n      (∀ z : ℂ, 1 < ‖z‖ → ¬ Summable (fun k => (1 : ℂ) * z ^ k)) := by\n    constructor\n    · intro z hz\n      simpa using summable_geometric_of_norm_lt_one hz\n    · intro z hz hsum\n      have htend : Tendsto (fun k : ℕ => ‖(1 : ℂ) * z ^ k‖) atTop (nhds 0) := by\n        simpa using hsum.tendsto_atTop_zero.norm\n      have hge1 : ∀ k : ℕ, (1 : ℝ) ≤ ‖(1 : ℂ) * z ^ k‖ := fun k => by\n        rw [one_mul, norm_pow]\n        exact one_le_pow₀ hz.le\n      have hlt1 : ∀ᶠ k : ℕ in atTop, ‖(1 : ℂ) * z ^ k‖ < 1 :=\n        htend.eventually (gt_mem_nhds zero_lt_one)\n      obtain ⟨k, hk⟩ := hlt1.exists\n      linarith [hge1 k]\n  have hunif := h (fun _ => 1) ha_rad\n  rw [Metric.tendstoUniformlyOn_iff] at hunif\n  obtain ⟨N, hN⟩ := (hunif 1 zero_lt_one).exists_forall_of_atTop\n  let r : ℝ := 1 - 1 / (2 * (N + 1 : ℝ))\n  have hr_pos : 0 < r := by\n    dsimp only [r]\n    have : 1 / (2 * (N + 1 : ℝ)) ≤ 1 / 2 := by\n      rw [div_le_div_iff₀ (by positivity) (by norm_num)]\n      linarith\n    linarith\n  have hr_lt1 : r < 1 := by\n    dsimp only [r]\n    have : (0 : ℝ) < 1 / (2 * (N + 1 : ℝ)) := by positivity\n    linarith\n  let z : ℂ := (r : ℂ)\n  have hz_mem : z ∈ {w : ℂ | ‖w‖ < 1} := by\n    simp only [mem_setOf_eq, z, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos]\n    exact hr_lt1\n  have hz_ne1 : z ≠ 1 := by\n    intro heq\n    have : r = 1 := Complex.ofReal_injective (by simpa [z] using heq)\n    linarith\n  have h1z : (1 : ℂ) - z ≠ 0 := sub_ne_zero.mpr hz_ne1.symm\n  have hcontra := hN N le_rfl z hz_mem\n  have htsum : (∑' k : ℕ, (1 : ℂ) * z ^ k) = (1 - z)⁻¹ := by\n    simpa using tsum_geometric_of_norm_lt_one hz_mem\n  have hpart : (∑ k ∈ Finset.range N, (1 : ℂ) * z ^ k) = (z ^ N - 1) / (z - 1) := by\n    simpa using geom_sum_eq hz_ne1 N\n  have hdiff : (∑' k : ℕ, (1 : ℂ) * z ^ k) - (∑ k ∈ Finset.range N, (1 : ℂ) * z ^ k) =\n      z ^ N / (1 - z) := by\n    rw [htsum, hpart]\n    have hz1 : z - 1 ≠ 0 := sub_ne_zero.mpr hz_ne1\n    field_simp [h1z, hz1]\n    ring\n  rw [dist_eq_norm, hdiff] at hcontra\n  have hnorm_eq : ‖z ^ N / (1 - z)‖ = r ^ N / (1 - r) := by\n    have h1r_pos : 0 < 1 - r := sub_pos.mpr hr_lt1\n    have h1z_cast : (1 : ℂ) - z = ((1 - r : ℝ) : ℂ) := by simp [z]\n    rw [norm_div, norm_pow, h1z_cast, Complex.norm_real, Complex.norm_real,\n      Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hr_pos, abs_of_pos h1r_pos]\n  rw [hnorm_eq] at hcontra\n  have hbern : 1 - (N : ℝ) / (2 * (N + 1 : ℝ)) ≤ r ^ N := by\n    have hneg : (-2 : ℝ) ≤ -(1 / (2 * (N + 1 : ℝ))) := by\n      have : 1 / (2 * (N + 1 : ℝ)) ≤ 1 := by\n        rw [div_le_one (by positivity)]\n        linarith\n      linarith\n    have h0 := one_add_mul_le_pow hneg N\n    have hsub : 1 + -(1 / (2 * (N + 1 : ℝ))) = r := by dsimp only [r]; ring\n    rw [hsub] at h0\n    have hmul : 1 + (N : ℝ) * -(1 / (2 * (N + 1 : ℝ))) = 1 - (N : ℝ) / (2 * (N + 1 : ℝ)) := by ring\n    linarith\n  have hrN_ge : (1 / 2 : ℝ) ≤ r ^ N := by\n    have : (N : ℝ) / (2 * (N + 1 : ℝ)) ≤ 1 / 2 := by\n      rw [div_le_div_iff₀ (by positivity) (by norm_num)]\n      linarith\n    linarith\n  have h1r_eq : 1 - r = 1 / (2 * (N + 1 : ℝ)) := by dsimp only [r]; ring\n  have hge1 : (1 : ℝ) ≤ r ^ N / (1 - r) := by\n    rw [h1r_eq, le_div_iff₀ (by positivity)]\n    have : 1 / (2 * (N + 1 : ℝ)) ≤ 1 / 2 := by\n      rw [div_le_div_iff₀ (by positivity) (by norm_num)]\n      linarith\n    linarith\n  linarith",
         "verifiedAt": "2026-11-24T23:57:59Z"
-      }
+      },
+      "misconceptionTag": "quantifier_order"
     },
     {
       "id": "ana_ex_6_3",
@@ -143,7 +157,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Schreibe $z = x + iy$ mit $x, y \\in \\mathbb{R}$, also $e^z = e^x(\\cos y + i\\sin y)$, und vergleiche Betrag und Argument (Prop. 6.6)."
+          "de": "Schreibe $z = x + iy$ ($x, y \\in \\mathbb{R}$) und nutze $|e^z| = e^x$ sowie $e^{iy} = \\cos y + i\\sin y$."
+        },
+        {
+          "de": "Aus $e^x = |-1| = 1$ folgt $x = 0$, also $e^{iy} = -1$."
+        },
+        {
+          "de": "Wegen $2\\pi$-Periodizität sind alle Lösungen $y = \\pi + 2k\\pi = (2k+1)\\pi$, $k \\in \\mathbb{Z}$."
         }
       ],
       "solution": {
@@ -159,7 +179,8 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Complex.Log\n\ntheorem ana_ex_6_3 (z : ℂ) :\n    Complex.exp z = -1 ↔ ∃ k : ℤ, z = Complex.I * (Real.pi + 2 * Real.pi * k) := by\n  rw [← Complex.exp_pi_mul_I, Complex.exp_eq_exp_iff_exists_int]\n  constructor\n  · rintro ⟨k, hk⟩\n    exact ⟨k, by rw [hk]; ring⟩\n  · rintro ⟨k, hk⟩\n    exact ⟨k, by rw [hk]; ring⟩",
         "verifiedAt": "2026-11-24T23:51:29Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "ana_ex_6_4",
@@ -179,7 +200,13 @@
       },
       "hints": [
         {
-          "de": "Schätze den Summanden unabhängig von $x \\in \\mathbb{R}$ durch $M_k := \\frac{1}{k^2}$ ab und wende Satz 6.1 sowie Prop. 5.22 an."
+          "de": "Schätze Zähler und Nenner von $\\frac{\\cos(kx)}{k^2 + x^2}$ unabhängig von $x$ ab."
+        },
+        {
+          "de": "Nutze $|\\cos(kx)| \\le 1$ und $x^2 \\ge 0$, also $|f_k(x)| \\le \\frac{1}{k^2}$."
+        },
+        {
+          "de": "Da $\\sum 1/k^2 < \\infty$ und jedes $f_k$ auf $\\mathbb{R}$ stetig ist, liefert Satz 6.1 gleichmässige Konvergenz und Stetigkeit."
         }
       ],
       "solution": {
@@ -195,6 +222,28 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Analysis.PSeries\nimport Mathlib.Topology.UniformSpace.UniformConvergence\nimport Mathlib.Analysis.Normed.Group.InfiniteSum\n\nopen Filter Metric\n\ntheorem ana_ex_6_4 :\n    TendstoUniformly\n      (fun N (x : ℝ) => ∑ k ∈ Finset.range N, Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2))\n      (fun x : ℝ => ∑' k : ℕ, Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2))\n      atTop ∧\n    Continuous (fun x : ℝ => ∑' k : ℕ, Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2)) := by\n  let f : ℕ → ℝ → ℝ := fun k x => Real.cos ((k + 1 : ℕ) * x) / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2)\n  let u : ℕ → ℝ := fun k => (1 : ℝ) / ((k + 1 : ℕ) : ℝ) ^ 2\n  have hu : Summable u := by\n    have h2 : Summable (fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) :=\n      Real.summable_nat_pow_inv.mpr (by norm_num)\n    have hshift := h2.comp_injective Nat.succ_injective\n    simpa [u, one_div, Function.comp_def, Nat.cast_succ] using hshift\n  have hbound : ∀ (k : ℕ) (x : ℝ), ‖f k x‖ ≤ u k := by\n    intro k x\n    have hk_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 2 := by positivity\n    have hden_pos : (0 : ℝ) < ((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2 := by positivity\n    simp only [f, u, Real.norm_eq_abs, abs_div, abs_of_pos hden_pos]\n    calc\n      |Real.cos ((k + 1 : ℕ) * x)| / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2)\n          ≤ 1 / (((k + 1 : ℕ) : ℝ) ^ 2 + x ^ 2) :=\n            div_le_div_of_nonneg_right (Real.abs_cos_le_one _) hden_pos.le\n      _ ≤ 1 / ((k + 1 : ℕ) : ℝ) ^ 2 :=\n            div_le_div_of_nonneg_left zero_le_one hk_pos (le_add_of_nonneg_right (sq_nonneg x))\n  have hunif :\n      TendstoUniformly\n        (fun N (x : ℝ) => ∑ k ∈ Finset.range N, f k x)\n        (fun x : ℝ => ∑' k : ℕ, f k x)\n        atTop := by\n    rw [Metric.tendstoUniformly_iff]\n    intro ε hε\n    have hsum_u := hu.hasSum.tendsto_sum_nat\n    rw [Metric.tendsto_atTop] at hsum_u\n    obtain ⟨N, hN⟩ := hsum_u ε hε\n    filter_upwards [eventually_ge_atTop N] with n hn x\n    have hfx_sum : Summable (fun k => f k x) :=\n      Summable.of_norm_bounded u hu (fun k => hbound k x)\n    have htail_f : (∑' k : ℕ, f k x) - (∑ k ∈ Finset.range n, f k x) = ∑' k : ℕ, f (k + n) x := by\n      have := sum_add_tsum_nat_add n hfx_sum\n      linarith\n    have htail_u : (∑' k : ℕ, u k) - (∑ k ∈ Finset.range n, u k) = ∑' k : ℕ, u (k + n) := by\n      have := sum_add_tsum_nat_add n hu\n      linarith\n    have hu_shift : Summable (fun k : ℕ => u (k + n)) :=\n      (summable_nat_add_iff n).mpr hu\n    have hf_shift_norm : Summable (fun k : ℕ => ‖f (k + n) x‖) :=\n      Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => hbound (k + n) x) hu_shift\n    have hdist_u : dist (∑ k ∈ Finset.range n, u k) (∑' k : ℕ, u k) < ε := hN n hn\n    have htail_u_nonneg : 0 ≤ ∑' k : ℕ, u (k + n) :=\n      tsum_nonneg (fun k => by simp only [u]; positivity)\n    have htail_u_lt : (∑' k : ℕ, u (k + n)) < ε := by\n      rw [Real.dist_eq, abs_sub_comm, htail_u, abs_of_nonneg htail_u_nonneg] at hdist_u\n      exact hdist_u\n    calc\n      dist (∑' k : ℕ, f k x) (∑ k ∈ Finset.range n, f k x)\n          = ‖(∑' k : ℕ, f k x) - (∑ k ∈ Finset.range n, f k x)‖ := dist_eq_norm _ _\n      _ = ‖∑' k : ℕ, f (k + n) x‖ := by rw [htail_f]\n      _ ≤ ∑' k : ℕ, ‖f (k + n) x‖ := norm_tsum_le_tsum_norm hf_shift_norm\n      _ ≤ ∑' k : ℕ, u (k + n) := tsum_le_tsum (fun k => hbound (k + n) x) hf_shift_norm hu_shift\n      _ < ε := htail_u_lt\n  have hcont : Continuous (fun x : ℝ => ∑' k : ℕ, f k x) := by\n    refine hunif.continuous (Eventually.of_forall (fun N => ?_))\n    refine continuous_finset_sum _ (fun k _ => ?_)\n    refine (Real.continuous_cos.comp (continuous_const.mul continuous_id)).div\n      (continuous_const.add (continuous_id.pow 2)) ?_\n    intro x\n    positivity\n  exact ⟨hunif, hcont⟩",
         "verifiedAt": "2026-11-24T23:58:20Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$x$-unabhängige Majorante $|f_k(x)| \\le \\frac{1}{k^2}$ für alle $x \\in \\mathbb{R}$ begründet ($|\\cos|\\le 1$, $x^2 \\ge 0$)."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Konvergenz von $\\sum 1/k^2$, M-Test (Satz 6.1) und Stetigkeit jeder Teilsumme zur Stetigkeit von $f$ verbunden."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -215,7 +264,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Das Cauchy-Produkt absolut konvergenter Potenzreihen liefert $\\exp(x+y) = \\exp(x)\\exp(y)$; nutze $\\exp(x) = \\exp(x/2)^2$ und $\\exp(x)\\exp(-x) = 1$ für die Positivität."
+          "de": "Prüfe die Funktionalgleichung $\\exp(x+y) = \\exp(x)\\exp(y)$ und setze $y = -x$."
+        },
+        {
+          "de": "Aus $\\exp(x)\\exp(-x) = \\exp(0) = 1$ folgt $\\exp(x) \\ne 0$."
+        },
+        {
+          "de": "Für $x \\ge 0$ ist die Reihe positiv; für $x < 0$ ist $\\exp(x) = 1/\\exp(-x) > 0$."
         }
       ],
       "solution": {
@@ -231,7 +286,8 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Complex.Log\n\ntheorem ana_ex_6_5 :\n    (∀ x y : ℝ, Real.exp (x + y) = Real.exp x * Real.exp y) ∧\n    (∀ x : ℝ, 0 < Real.exp x) :=\n  ⟨Real.exp_add, Real.exp_pos⟩",
         "verifiedAt": "2026-11-25T00:37:58Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_6_6",
@@ -277,7 +333,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Berechne das Verhältnis $\\frac{|a_k|}{|a_{k+1}|} = \\frac{k!}{(k+1)!}$ gemäss Prop. 6.3."
+          "de": "Wende Prop. 6.3 auf $a_k = k!$ an."
+        },
+        {
+          "de": "Berechne $\\frac{a_k}{a_{k+1}} = \\frac{k!}{(k+1)!} = \\frac{1}{k+1}$."
+        },
+        {
+          "de": "Der Grenzwert für $k \\to \\infty$ ist $\\rho = 0$ (Konvergenz nur für $z = 0$!)."
         }
       ],
       "solution": {
@@ -293,7 +355,8 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecificLimits.Normed\nimport Mathlib.Analysis.Complex.Basic\n\nopen Filter\n\ntheorem ana_ex_6_6 :\n    Summable (fun k : ℕ => ((k.factorial : ℕ) : ℂ) * (0 : ℂ) ^ k) ∧\n    (∀ z : ℂ, z ≠ 0 → ¬ Summable (fun k : ℕ => ((k.factorial : ℕ) : ℂ) * z ^ k)) := by\n  constructor\n  · refine summable_of_ne_finset_zero (s := {0}) ?_\n    intro k hk\n    simp only [Finset.mem_singleton] at hk\n    rw [zero_pow hk, mul_zero]\n  · intro z hz hsum\n    have hr_pos : 0 < ‖z‖ := norm_pos_iff.mpr hz\n    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ‖z‖)\n    have hNr : (1 : ℝ) ≤ ((N + 1 : ℕ) : ℝ) * ‖z‖ := by\n      have h1 : 1 < (N : ℝ) * ‖z‖ := (div_lt_iff₀ hr_pos).mp hN\n      have h2 : (N : ℝ) * ‖z‖ ≤ ((N + 1 : ℕ) : ℝ) * ‖z‖ := by\n        apply mul_le_mul_of_nonneg_right _ hr_pos.le\n        exact_mod_cast Nat.le_succ N\n      linarith\n    have hmono : ∀ m : ℕ, (N.factorial : ℝ) * ‖z‖ ^ N ≤\n        ((N + m).factorial : ℝ) * ‖z‖ ^ (N + m) := by\n      intro m\n      induction m with\n      | zero => simp\n      | succ m ih =>\n        have hstep : (1 : ℝ) ≤ ((N + m + 1 : ℕ) : ℝ) * ‖z‖ := by\n          have : ((N + 1 : ℕ) : ℝ) ≤ ((N + m + 1 : ℕ) : ℝ) := by\n            exact_mod_cast (by omega : N + 1 ≤ N + m + 1)\n          have := mul_le_mul_of_nonneg_right this hr_pos.le\n          linarith\n        have hpos_ih : 0 ≤ ((N + m).factorial : ℝ) * ‖z‖ ^ (N + m) := by positivity\n        have hfac : ((N + (m + 1)).factorial : ℝ) * ‖z‖ ^ (N + (m + 1)) =\n            (((N + m + 1 : ℕ) : ℝ) * ‖z‖) * (((N + m).factorial : ℝ) * ‖z‖ ^ (N + m)) := by\n          have h1 : N + (m + 1) = (N + m) + 1 := by omega\n          rw [h1, Nat.factorial_succ, pow_succ]\n          push_cast\n          ring\n        rw [hfac]\n        calc\n          (N.factorial : ℝ) * ‖z‖ ^ N\n              ≤ 1 * (((N + m).factorial : ℝ) * ‖z‖ ^ (N + m)) := by linarith\n          _ ≤ (((N + m + 1 : ℕ) : ℝ) * ‖z‖) * (((N + m).factorial : ℝ) * ‖z‖ ^ (N + m)) :=\n                mul_le_mul_of_nonneg_right hstep hpos_ih\n    have hc_pos : 0 < (N.factorial : ℝ) * ‖z‖ ^ N := by\n      have hfac_pos : (0 : ℝ) < N.factorial := Nat.cast_pos.mpr (Nat.factorial_pos N)\n      positivity\n    have htend : Tendsto (fun k : ℕ => ‖((k.factorial : ℕ) : ℂ) * z ^ k‖) atTop (nhds 0) := by\n      simpa using hsum.tendsto_atTop_zero.norm\n    have hev : ∀ᶠ k : ℕ in atTop, ‖((k.factorial : ℕ) : ℂ) * z ^ k‖ < (N.factorial : ℝ) * ‖z‖ ^ N :=\n      htend.eventually (gt_mem_nhds hc_pos)\n    obtain ⟨k, hk_ge, hk_lt⟩ := (eventually_ge_atTop N |>.and hev).exists\n    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk_ge\n    have hnorm : ‖(((N + m).factorial : ℕ) : ℂ) * z ^ (N + m)‖ =\n        ((N + m).factorial : ℝ) * ‖z‖ ^ (N + m) := by\n      rw [norm_mul, norm_pow, Complex.norm_natCast]\n    rw [hnorm] at hk_lt\n    linarith [hmono m]",
         "verifiedAt": "2026-11-25T00:36:31Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_6_7",
@@ -313,7 +376,13 @@
       },
       "hints": [
         {
-          "de": "Nutze für den ersten Teil $e^{ix} e^{-ix} = 1$ mit $e^{ix} = \\cos x + i\\sin x$. Für $|\\sin x| \\le |x|$ genügt wegen Symmetrie $x \\ge 0$; für $x \\ge 1$ ist $|\\sin x| \\le 1 \\le x$, und für $x \\in [0; 1]$ vergleiche man aufeinanderfolgende Paare der alternierenden Potenzreihe von $\\sin x$."
+          "de": "Schreibe $\\cos^2 x + \\sin^2 x = |e^{ix}|^2 = e^{ix} \\cdot \\overline{e^{ix}}$."
+        },
+        {
+          "de": "Da $x \\in \\mathbb{R}$, ist $\\overline{e^{ix}} = e^{-ix}$, also $e^{ix}e^{-ix} = e^0 = 1$."
+        },
+        {
+          "de": "Daraus folgt $|\\cos t| \\le 1$; der Mittelwertsatz auf $[0; x]$ liefert $|\\sin x| = |\\cos\\xi|\\,|x| \\le |x|$."
         }
       ],
       "solution": {
@@ -329,6 +398,28 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds\n\ntheorem ana_ex_6_7 :\n    (∀ x : ℝ, Real.sin x ^ 2 + Real.cos x ^ 2 = 1) ∧\n    (∀ x : ℝ, |Real.sin x| ≤ |x|) :=\n  ⟨Real.sin_sq_add_cos_sq, fun _ => Real.abs_sin_le_abs⟩",
         "verifiedAt": "2026-11-25T00:38:18Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Pythagoras aus $|e^{ix}|^2 = e^{ix}e^{-ix} = 1$ sauber abgeleitet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "$|\\sin x| \\le |x|$ rigoros via MWS ($|\\cos \\xi| \\le 1$) oder Integral/Reihe begründet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -348,10 +439,13 @@
       },
       "hints": [
         {
-          "de": "Schritt 1: Multipliziere $\\cosh^2(x) - \\sinh^2(x) = (\\cosh x + \\sinh x)(\\cosh x - \\sinh x)$ aus oder quadriere direkt und verwende die Funktionalgleichung $e^x e^{-x} = e^0 = 1$."
+          "de": "Setze die Definitionen von $\\cosh x$ und $\\sinh x$ in $\\cosh^2 x - \\sinh^2 x$ ein (oder nutze $a^2 - b^2 = (a-b)(a+b)$)."
         },
         {
-          "de": "Schritt 2: Folgere aus (1) zunächst $\\cosh^2(x) = 1 + \\sinh^2(x) \\ge 1$ und begründe mithilfe von $e^x > 0$ und $e^{-x} > 0$, warum $\\cosh(x) > 0$ gilt."
+          "de": "Mit $\\cosh x + \\sinh x = e^x$ und $\\cosh x - \\sinh x = e^{-x}$ ergibt sich sofort $e^x e^{-x} = 1$."
+        },
+        {
+          "de": "Aus $\\cosh^2 x = 1 + \\sinh^2 x \\ge 1$ und $\\cosh x > 0$ folgt $\\cosh x \\ge 1$."
         }
       ],
       "solution": {
@@ -367,6 +461,28 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\n\ntheorem ana_ex_6_8 :\n    (∀ x : ℝ, Real.cosh x ^ 2 - Real.sinh x ^ 2 = 1) ∧\n    (∀ x : ℝ, 1 ≤ Real.cosh x) := by\n  have hid : ∀ x : ℝ, Real.cosh x ^ 2 - Real.sinh x ^ 2 = 1 := by\n    intro x\n    rw [Real.cosh_eq, Real.sinh_eq]\n    have hmul : Real.exp x * Real.exp (-x) = 1 := by\n      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]\n    linear_combination hmul\n  refine ⟨hid, fun x => ?_⟩\n  have hsq : Real.cosh x ^ 2 = 1 + Real.sinh x ^ 2 := by linarith [hid x]\n  have hcosh_pos : 0 < Real.cosh x := Real.cosh_pos x\n  have h1 : 1 ≤ Real.cosh x ^ 2 := by nlinarith [sq_nonneg (Real.sinh x)]\n  nlinarith",
         "verifiedAt": "2026-11-25T00:53:09Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$\\cosh^2 x - \\sinh^2 x = 1$ sauber über binomische Formeln und $e^x e^{-x} = 1$ gezeigt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "$\\cosh x \\ge 1$ über $\\sinh^2 x \\ge 0$ und $\\cosh x > 0$ (oder AM-GM) gefolgert."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -386,10 +502,13 @@
       },
       "hints": [
         {
-          "de": "Schritt 1: Setze $u := \\log x$ und $v := \\log y$ (also $e^u = x$ und $e^v = y$), wende die Funktionalgleichung von $\\exp$ auf $u + v$ an und nimm beidseitig $\\log$."
+          "de": "Setze $u := \\log x$ und $v := \\log y$, sodass $x = e^u, y = e^v$."
         },
         {
-          "de": "Schritt 2: Führe einen Widerspruchsbeweis: Wäre $\\log x > \\log y$, was liefert die strenge Monotonie von $\\exp$ für $x = \\exp(\\log x)$ und $y = \\exp(\\log y)$?"
+          "de": "Berechne $xy = e^u e^v = e^{u+v}$ und wende $\\log$ auf beide Seiten an."
+        },
+        {
+          "de": "Für Monotonie: aus $0 < x < y$ kann nicht $\\log x \\ge \\log y$ folgen, sonst wäre $x = e^{\\log x} \\ge e^{\\log y} = y$."
         }
       ],
       "solution": {
@@ -405,6 +524,28 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Log.Basic\n\ntheorem ana_ex_6_9 (x y : ℝ) (hx : 0 < x) (hy : 0 < y) :\n    Real.log (x * y) = Real.log x + Real.log y ∧\n    (x ≤ y → Real.log x ≤ Real.log y) := by\n  constructor\n  · exact Real.log_mul (ne_of_gt hx) (ne_of_gt hy)\n  · intro hxy\n    exact Real.log_le_log hx hxy",
         "verifiedAt": "2026-11-25T00:53:32Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$\\log(xy) = \\log x + \\log y$ sauber über $\\exp(\\log x + \\log y) = xy$ und Injektivität von $\\exp$ gezeigt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Strenge Monotonie von $\\log$ auf $(0; \\infty)$ sauber per Widerspruch aus der Monotonie von $\\exp$ begründet."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -441,6 +582,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze das Weierstrass'sche Majorantenkriterium für Funktionenreihen."
+          },
+          "given": [
+            {
+              "de": "$F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2+x^2}$ auf $\\mathbb{R}$."
+            }
+          ],
+          "goal": {
+            "de": "Majorantenkriterium (Satz 6.1) wählen."
           }
         },
         {
@@ -473,6 +622,14 @@
           ],
           "canonicalProofLine": {
             "de": "Für alle $x \\in \\mathbb{R}$ gilt $\\left|\\frac{\\cos(kx)}{k^2 + x^2}\\right| \\le \\frac{1}{k^2} =: M_k$, und $\\sum_{k=1}^\\infty \\frac{1}{k^2} < \\infty$."
+          },
+          "given": [
+            {
+              "de": "$|\\cos(kx)| \\le 1$ und $k^2 + x^2 \\ge k^2$."
+            }
+          ],
+          "goal": {
+            "de": "$x$-unabhängige Majorante $M_k = 1/k^2$ angeben."
           }
         },
         {
@@ -502,17 +659,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Somit konvergiert die Reihe gleichmässig auf $\\mathbb{R}$; da alle Summanden stetig sind, ist $F$ stetig auf $\\mathbb{R}$."
+          },
+          "given": [
+            {
+              "de": "Gleichmässige Konvergenz und Stetigkeit jeder Teilsumme."
+            }
+          ],
+          "goal": {
+            "de": "Stetigkeit von $F$ auf $\\mathbb{R}$ begründen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Schätze $|\\cos(kx)| \\le 1$ und $k^2 + x^2 \\ge k^2$ ab."
+          "de": "Wähle den Weierstrass M-Test (Satz 6.1)."
+        },
+        {
+          "de": "Schätze $|f_k(x)| \\le 1/k^2$ unabhängig von $x \\in \\mathbb{R}$ ab."
+        },
+        {
+          "de": "Gleichmässiger Grenzwert stetiger Partialsummen ist stetig!"
         }
       ],
       "solution": {
         "de": "Es gilt $|f_k(x)| \\le 1/k^2$ für alle $x \\in \\mathbb{R}$. Da $\\sum 1/k^2 < \\infty$, liefert der Weierstrass M-Test gleichmässige Konvergenz und somit Stetigkeit von $F$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_gp_6_2",
@@ -548,6 +720,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze die Funktionalgleichung $\\exp(u + v) = \\exp(u)\\exp(v)$ und die Bijektivität von $\\exp : \\mathbb{R} \\to (0; \\infty)$."
+          },
+          "given": [
+            {
+              "de": "$x, y > 0$, $\\log = \\exp^{-1}$."
+            }
+          ],
+          "goal": {
+            "de": "Exponential-Potenzreihe als Baustein wählen."
           }
         },
         {
@@ -599,6 +779,14 @@
           ],
           "canonicalProofLine": {
             "de": "Setze $u = \\log x$ und $v = \\log y$, sodass $e^u = x$ und $e^v = y$."
+          },
+          "given": [
+            {
+              "de": "$x = e^{\\log x}$, $y = e^{\\log y}$."
+            }
+          ],
+          "goal": {
+            "de": "Exponentialdarstellung von $x$ und $y$ einsetzen."
           }
         },
         {
@@ -618,17 +806,32 @@
           ],
           "canonicalProofLine": {
             "de": "Es folgt $xy = e^u e^v = e^{u+v}$, und Anwenden von $\\log$ liefert $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$."
+          },
+          "given": [
+            {
+              "de": "$xy = e^{\\log x + \\log y}$."
+            }
+          ],
+          "goal": {
+            "de": "$\\log$ anwenden und $\\log(xy) = \\log x + \\log y$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Schreibe $x = e^{\\log x}$ und $y = e^{\\log y}$."
+          "de": "Schreibe $x = e^u$ und $y = e^v$ mit $u = \\log x, v = \\log y$."
+        },
+        {
+          "de": "Nutze die Funktionalgleichung $e^u e^v = e^{u+v}$."
+        },
+        {
+          "de": "Wende $\\log$ auf $xy = e^{u+v}$ an: $\\log(xy) = u + v = \\log x + \\log y$."
         }
       ],
       "solution": {
         "de": "Mit $x = e^{\\log x}$ und $y = e^{\\log y}$ folgt $xy = e^{\\log x + \\log y}$, also $\\log(xy) = \\log x + \\log y$."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "ana_gp_6_3",
@@ -666,6 +869,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir bestimmen $\\rho$ mittels Potenzreihen-Formel und testen die Randpunkte (u. a. mit dem Leibniz-Kriterium)."
+          },
+          "given": [
+            {
+              "de": "Potenzreihe $\\sum_{n=1}^\\infty x^n/n$."
+            }
+          ],
+          "goal": {
+            "de": "Potenzreihen-Satz und Leibniz-Kriterium wählen."
           }
         },
         {
@@ -721,6 +932,14 @@
           ],
           "canonicalProofLine": {
             "de": "Es ist $\\rho = 1$; bei $x = 1$ divergiert $\\sum 1/n$, bei $x = -1$ konvergiert $\\sum (-1)^n/n$ nach Leibniz."
+          },
+          "given": [
+            {
+              "de": "$\\sqrt[n]{1/n} \\to 1$, also $\\rho = 1$."
+            }
+          ],
+          "goal": {
+            "de": "Beide Randpunkte $x = 1$ und $x = -1$ separat klassifizieren."
           }
         },
         {
@@ -753,17 +972,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Der exakte reelle Konvergenzbereich ist somit das halboffene Intervall $[-1; 1)$."
+          },
+          "given": [
+            {
+              "de": "Konvergenz in $(-1; 1)$ und in $x = -1$, Divergenz in $x = 1$."
+            }
+          ],
+          "goal": {
+            "de": "Exakten Konvergenzbereich $[-1; 1)$ angeben."
           }
         }
       ],
       "hints": [
         {
-          "de": "Nutze $\\sqrt[n]{n} \\to 1$ für $\\rho$ und prüfe $x = 1$ sowie $x = -1$ separat."
+          "de": "Bestimme zuerst $\\rho = 1$ via Wurzel-/Quotientenkriterium."
+        },
+        {
+          "de": "Prüfe $x = 1$ (harmonische Reihe: divergiert!)."
+        },
+        {
+          "de": "Prüfe $x = -1$ (alternierende harmonische Reihe: konvergiert nach Leibniz!). Ergebnis: $[-1; 1)$."
         }
       ],
       "solution": {
         "de": "Aus $\\sqrt[n]{1/n} \\to 1$ folgt $\\rho = 1$. Für $x=1$ divergiert $\\sum 1/n$; für $x=-1$ konvergiert $\\sum (-1)^n/n$ nach dem Leibniz-Kriterium. Der Konvergenzbereich ist $[-1; 1)$."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "ana_ex_6_triage",
@@ -809,12 +1043,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Achtung auf den Exponenten $2k$! Setze $a_{2k} = 4^k$ und berechne $\\sqrt[2k]{4^k}$."
+          "de": "Setze $w := x^2$ und bestimme zunächst den Konvergenzradius $\\rho_w$ von $\\sum 4^k w^k$."
+        },
+        {
+          "de": "Die geometrische Reihe konvergiert genau für $|4w| < 1$, also $|x^2| < \\frac{1}{4}$."
+        },
+        {
+          "de": "Ziehe die Wurzel: $|x| < \\frac{1}{2}$, also $\\rho = \\frac{1}{2}$ (nicht $\\frac{1}{4}$!)."
         }
       ],
       "solution": {
         "de": "Für $n = 2k$ ist $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (und für ungerades $n$ ist $a_n = 0$), also $\\limsup \\sqrt[n]{|a_n|} = 2$ und $\\rho = \\frac{1}{2}$."
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     }
   ]
 }

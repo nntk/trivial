@@ -7,6 +7,11 @@
         "title": "Symmetric Group $S_n$, Inversions & Sign",
         "shortDesc": "Permutations $\\sigma \\in S_n$, inversion set $\\operatorname{inv}(\\sigma)$, and sign $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
         "intuition": "A permutation bijectively reorders $\\{1,\\dots,n\\}$; each inversion $(i,j)$ with $i<j$ and $\\sigma(i)>\\sigma(j)$ counts a reversed pair, and $\\operatorname{sgn}(\\sigma)$ records the parity."
+      },
+      "operational": {
+        "proofOpener": "List inversions $\\operatorname{inv}(\\sigma) = \\{(i,j) : i < j,\\; \\sigma(i) > \\sigma(j)\\}$ and set $\\operatorname{sgn}(\\sigma) = (-1)^{|\\operatorname{inv}(\\sigma)|}$.",
+        "boundaryExample": "For the $3$-cycle $(1\\;2\\;3)$, $\\operatorname{inv} = \\{(1,3),(2,3)\\}$, so $\\operatorname{sgn} = +1$.",
+        "boundaryNonExample": "Careful: an $r$-cycle has sign $(-1)^{r-1}$, **not** $(-1)^r$! A $3$-cycle is even."
       }
     },
     "la_def_3_1": {
@@ -14,6 +19,11 @@
         "title": "Cycle, Alternating Group $A_n$ & Descent",
         "shortDesc": "Cycles $(i_1 \\; i_2 \\; \\dots \\; i_r)$ in $S_n$, the subgroup $A_n$ of even permutations, and a descent $\\sigma(k) > \\sigma(k+1)$.",
         "intuition": "An $r$-cycle cyclically shifts $r$ elements; transpositions are $2$-cycles. A descent at position $k$ pinpoints exactly where swapping adjacent entries reduces disorder."
+      },
+      "operational": {
+        "proofOpener": "First check whether $\\sigma \\in S_n$ has a descent $\\sigma(k) > \\sigma(k+1)$; if so, $\\sigma \\ne \\mathrm{id}$.",
+        "boundaryExample": "In $S_3$, $A_3 = \\{\\mathrm{id}, (1\\;2\\;3), (1\\;3\\;2)\\}$ is a subgroup of order $3$.",
+        "boundaryNonExample": "The set of *odd* permutations $S_n \\setminus A_n$ is not a subgroup (misses $\\mathrm{id}$!)."
       }
     },
     "la_def_3_2": {
@@ -21,6 +31,11 @@
         "title": "Permutation Matrix $P_\\sigma$",
         "shortDesc": "Matrix $P_\\sigma \\in \\mathrm{M}_n(R)$ whose $i$-th row is the standard basis vector $e_{\\sigma(i)}$.",
         "intuition": "Permutation matrices encode elements of $S_n$ as $0$-$1$ matrices with exactly one $1$ in each row and column — they form the backbone of the Leibniz formula."
+      },
+      "operational": {
+        "proofOpener": "Set row $i$ of $P_\\sigma$ to $e_{\\sigma(i)}$ and test its action on rows/columns explicitly.",
+        "boundaryExample": "For the transposition $\\tau = (1\\;2)$, $P_\\tau = \\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, $P_\\tau^t = P_\\tau^{-1}$, and $\\det(P_\\tau) = -1$.",
+        "boundaryNonExample": "Do not mix conventions: keep row vs. column convention consistent ($P_{\\sigma}^t = P_{\\sigma^{-1}}$)."
       }
     },
     "la_def_3_3": {
@@ -41,6 +56,11 @@
         "title": "Symmetric, Skew-Symmetric & Alternating",
         "shortDesc": "Multilinear maps that remain invariant (symmetric) or change sign (skew-symmetric) when swapping two arguments, or vanish when two arguments coincide (alternating).",
         "intuition": "Every alternating map is skew-symmetric; over rings with $2 \\in R^\\times$ both notions coincide, whereas over a general ring $R$, \"alternating\" is the stronger and exact right condition."
+      },
+      "operational": {
+        "proofOpener": "To prove *alternating*: set two arguments equal ($v_i = v_j$, $i \\ne j$) and show $f(\\dots) = 0$.",
+        "boundaryExample": "The determinant on $\\mathrm{M}_n(R)$ is alternating over every commutative ring $R$ (even in characteristic $2$).",
+        "boundaryNonExample": "Over $\\mathbb{F}_2$, $f(x, y) = xy$ is skew-symmetric (since $-1 = 1$), yet **not** alternating because $f(1, 1) = 1 \\ne 0$."
       }
     },
     "la_def_3_5": {
@@ -48,6 +68,11 @@
         "title": "Normalized Map, $\\det(f)$ & $GL(V)$",
         "shortDesc": "Normalization condition $f(E_n) = 1$, determinant of an endomorphism $f \\in \\operatorname{End}(V)$, and general linear group $GL(V)$.",
         "intuition": "The normalization $f(E_n)=1$ fixes the scaling of the determinant (the unit cube has volume $1$). $GL(V)$ consists of all invertible endomorphisms of $V$."
+      },
+      "operational": {
+        "proofOpener": "Check normalization by evaluating $f$ on the identity matrix $E_n$: verify $f(E_n) = 1$.",
+        "boundaryExample": "For $c \\in K^\\times$, $c \\cdot \\det$ is alternating multilinear, and normalized only when $c = 1$.",
+        "boundaryNonExample": "The determinant of $f \\in \\operatorname{End}(V)$ uses a basis representation — Cor. 3.6 is required to prove basis independence!"
       }
     },
     "la_def_3_6": {
@@ -55,6 +80,11 @@
         "title": "$k$-th Order Minors & Adjugate Matrix $A^\\#$",
         "shortDesc": "Determinants of $k \\times k$ submatrices ($k$-minors) and the adjugate matrix $A^\\#$ formed from transposed cofactors.",
         "intuition": "Deleting row $j$ and column $i$ of $A$ yields the $(n-1)$-minor $\\det(A'_{ji})$. Arranging these with the checkerboard sign $(-1)^{i+j}$ and transposing produces the adjugate matrix $A^\\#$."
+      },
+      "operational": {
+        "proofOpener": "For entry $(i, j)$ of $A^\\#$: delete row $j$ and column $i$ (do not forget the transpose!) and multiply by $(-1)^{i+j}$.",
+        "boundaryExample": "For $A = \\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$, $A^\\# = \\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$, giving $A A^\\# = (ad-bc)E_2$.",
+        "boundaryNonExample": "Common mistake: forgetting to transpose the cofactor matrix — then $A C$ fails to equal $\\det(A) E_n$."
       }
     },
     "la_def_3_7": {
@@ -62,6 +92,11 @@
         "title": "Cramer's Rule & Finitely Generated Free $R$-Modules",
         "shortDesc": "Determinant formula for solutions of $Ax=b$ when $\\det(A) \\in R^\\times$, together with finitely generated and free modules over a commutative ring $R$.",
         "intuition": "Replacing the $j$-th column of $A$ by $b$, $\\det(A_j)/\\det(A)$ directly gives the $j$-th coordinate of the solution. Free $R$-modules generalize vector spaces to commutative rings $R$."
+      },
+      "operational": {
+        "proofOpener": "For Cramer’s rule: replace column $j$ of $A$ with $b$, after verifying $\\det(A) \\in R^\\times$.",
+        "boundaryExample": "The $\\mathbb{Z}$-module $\\mathbb{Z}^n$ is free of rank $n$ with standard basis $e_1, \\dots, e_n$.",
+        "boundaryNonExample": "$\\mathbb{Z}/6\\mathbb{Z}$ is finitely generated as a $\\mathbb{Z}$-module, yet **not** free (since $6 \\cdot \\bar{1} = \\bar{0}$)."
       }
     },
     "la_def_3_8": {
@@ -69,6 +104,11 @@
         "title": "Path-Connectedness, Orientation & 2-to-1 Cover",
         "shortDesc": "Path-connected components, orientation and standard orientation of $\\mathbb{R}^n$, as well as the $2$-to-$1$ orientation cover.",
         "intuition": "Two bases of a real vector space define the same orientation if and only if their change-of-basis matrix has positive determinant — this yields exactly two orientations."
+      },
+      "operational": {
+        "proofOpener": "To show two points lie in the same path component, construct an explicit continuous path $\\gamma : [0, 1] \\to X$.",
+        "boundaryExample": "In $GL_2(\\mathbb{R})$, $\\gamma(t) = \\begin{pmatrix}\\cos(\\pi t)&-\\sin(\\pi t)\\\\\\sin(\\pi t)&\\cos(\\pi t)\\end{pmatrix}$ connects $E_2$ and $-E_2$.",
+        "boundaryNonExample": "No continuous path in $GL_n(\\mathbb{R})$ links $\\det > 0$ and $\\det < 0$: IVT would force $\\det(\\gamma(t_0)) = 0$."
       }
     },
     "la_thm_3_1": {
@@ -76,6 +116,14 @@
         "title": "Sign as a Group Homomorphism",
         "shortDesc": "The sign map $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ is a group homomorphism (Prop. 3.1).",
         "intuition": "Via the product $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$, signs cancel multiplicatively under composition — every transposition has sign $-1$, and $A_n = \\ker(\\operatorname{sgn})$ is a subgroup."
+      },
+      "operational": {
+        "whenToApply": "To use $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$ or compute signs via transposition factorizations.",
+        "hypothesisChecklist": [
+          "$\\sigma, \\tau \\in S_n$ on the same $n$.",
+          "Every transposition has $\\operatorname{sgn} = -1$."
+        ],
+        "typicalTrap": "Assuming inversion count itself is additive — only its *parity* defines a homomorphism!"
       }
     },
     "la_thm_3_2": {
@@ -83,6 +131,14 @@
         "title": "Descent Lemma for Inversions",
         "shortDesc": "If $\\sigma \\in S_n$ has a descent at $k$, then the adjacent transposition $(k, k+1)$ decreases the number of inversions by exactly $1$ (Lemma 3.2).",
         "intuition": "Swapping two adjacent out-of-order entries eliminates precisely the inversion pair $(k, k+1)$ while leaving all other pairs unaffected — ideal for induction on $|\\operatorname{inv}(\\sigma)|$."
+      },
+      "operational": {
+        "whenToApply": "For induction proofs on the inversion count $|\\operatorname{inv}(\\sigma)|$ of $\\sigma \\in S_n$.",
+        "hypothesisChecklist": [
+          "$\\sigma$ has a descent $\\sigma(k) > \\sigma(k+1)$.",
+          "Multiplying by the *adjacent* transposition $(k\\;k+1)$."
+        ],
+        "typicalTrap": "A *non-adjacent* transposition $(i\\;j)$ generally changes the inversion count by more than $1$ (some odd number)."
       }
     },
     "la_thm_3_3": {
@@ -90,6 +146,14 @@
         "title": "Skew-Symmetric Map on $P_\\sigma$",
         "shortDesc": "Every skew-symmetric multilinear map $f : \\mathrm{M}_n(R) \\to R$ satisfies $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemma 3.3).",
         "intuition": "Induction on $|\\operatorname{inv}(\\sigma)|$: a descent allows swapping two adjacent rows of $P_\\sigma$; this pulls out a minus sign and decreases the number of inversions by $1$ until $E_n$ is reached."
+      },
+      "operational": {
+        "whenToApply": "To derive uniqueness of the determinant (Theorem 3.4) from multilinearity and skew-symmetry.",
+        "hypothesisChecklist": [
+          "$f : \\mathrm{M}_n(R) \\to R$ is multilinear in rows (or columns).",
+          "$f$ is skew-symmetric."
+        ],
+        "typicalTrap": "Forgetting that normalization $f(E_n) = 1$ is also needed to pin down $f = \\det$."
       }
     },
     "la_thm_det_exist": {
@@ -97,6 +161,14 @@
         "title": "Existence & Leibniz Formula for $\\det$",
         "shortDesc": "Unique normalized alternating multilinear map $\\det : \\mathrm{M}_n(R) \\to R$ (Theorem 3.4).",
         "intuition": "Expanding each row in the standard basis kills every repeated-row term, leaving only permutation matrices $P_\\sigma$ weighted by $\\operatorname{sgn}(\\sigma)\\det(E_n)$—uniquely fixing the Leibniz sum."
+      },
+      "operational": {
+        "whenToApply": "To evaluate determinants over any commutative ring $R$ via Leibniz formula or justify uniqueness from the three axioms.",
+        "hypothesisChecklist": [
+          "$R$ is a commutative ring with $1$.",
+          "$A \\in \\mathrm{M}_n(R)$ is square ($n \\times n$)."
+        ],
+        "typicalTrap": "In general $\\det(A+B) \\ne \\det(A)+\\det(B)$; the determinant is linear only *per row/column*."
       }
     },
     "la_thm_det_mult": {
@@ -104,6 +176,14 @@
         "title": "Rules & Multiplicativity of $\\det$",
         "shortDesc": "Product rule, transpose invariance, triangular/block matrices, ring homomorphisms, $P_\\sigma$, row operations, and $cA$ (Prop. 3.5).",
         "intuition": "Because $A \\mapsto \\det(AB)$ is alternating multilinear and sends $E_n$ to $\\det(B)$, uniqueness instantly yields $\\det(AB) = \\det(A)\\det(B)$, along with transpose, block-triangular, and row-operation rules."
+      },
+      "operational": {
+        "whenToApply": "Your main computational toolkit: $\\det(AB)=\\det(A)\\det(B)$, $\\det(A^t)=\\det(A)$, $\\det(cA)=c^n\\det(A)$, triangular/block matrices, and row operations.",
+        "hypothesisChecklist": [
+          "Square matrices over the same commutative ring $R$.",
+          "In $\\det(cA) = c^n\\det(A)$: exponent is matrix size $n$!"
+        ],
+        "typicalTrap": "Dropping the exponent $n$ in $\\det(-A) = (-1)^n \\det(A)$ or the sign flip on a row swap!"
       }
     },
     "la_thm_3_6": {
@@ -111,6 +191,13 @@
         "title": "Similarity Invariance & Well-Definedness of $\\det(f)$",
         "shortDesc": "Similar matrices have the same determinant $\\det(BAB^{-1}) = \\det(A)$, so $\\det(f)$ is defined independently of the basis for endomorphisms (Cor. 3.6).",
         "intuition": "Multiplicativity gives $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Hence the determinant of an endomorphism $f \\in \\operatorname{End}(V)$ does not depend on the choice of basis."
+      },
+      "operational": {
+        "whenToApply": "To prove similar matrices share the same determinant, or compute $\\det(f)$ in a convenient basis.",
+        "hypothesisChecklist": [
+          "$A \\in \\mathrm{M}_n(R)$ and $B \\in GL_n(R)$ (invertible over $R$!)."
+        ],
+        "typicalTrap": "Under equivalence $A \\mapsto B A C$ (not similarity), $\\det(BAC) = \\det(B)\\det(A)\\det(C)$ usually differs from $\\det(A)$!"
       }
     },
     "la_thm_laplace": {
@@ -118,6 +205,14 @@
         "title": "Laplace Cofactor Expansion",
         "shortDesc": "Recursive determinant expansion along any row $c$ or column $d$ (Prop. 3.7).",
         "intuition": "Split row $c$ into standard basis vectors $e_j$, then permute row $c$ and column $j$ to the top-left corner—$(-1)^{c+j}$ counts the exact sign of those row/column shifts."
+      },
+      "operational": {
+        "whenToApply": "For sparse matrices (a row/column with many zeros) or recursive determinant formulas (e.g. tridiagonal matrices).",
+        "hypothesisChecklist": [
+          "Correct checkerboard sign $(-1)^{i+j}$.",
+          "Correct minor $A_{ij}$ (delete row $i$, column $j$)."
+        ],
+        "typicalTrap": "Starting the sign pattern with $+$ instead of $(-1)^{i+j}$ (e.g. starting row $2$ with $+$ instead of $-$)."
       }
     },
     "la_thm_adjugate": {
@@ -125,6 +220,14 @@
         "title": "Complementary Matrix $A^\\#$",
         "shortDesc": "Fundamental identity $A^\\# A = A A^\\# = \\det(A) E_n$ over any commutative ring $R$ with unity (Cor. 3.8).",
         "intuition": "Laplace expansion puts $\\det(A)$ on the diagonal of $AA^\\#$ and repeated-row determinants ($0$) off-diagonal—making $A^\\#$ work over general rings like $R[T]$ where Gauss fails!"
+      },
+      "operational": {
+        "whenToApply": "For the explicit ring inverse $A^{-1} = \\det(A)^{-1} A^\\#$, proving $\\det(A^\\#) = \\det(A)^{n-1}$, or Cramer’s rule.",
+        "hypothesisChecklist": [
+          "$A \\in \\mathrm{M}_n(R)$ over a commutative ring $R$ with $1$.",
+          "Note: $A^\\# A = \\det(A) E_n$ holds even when $\\det(A) = 0$!"
+        ],
+        "typicalTrap": "Dividing by $\\det(A)$ before checking $\\det(A) \\in R^\\times$ (over $\\mathbb{Z}$, $\\det(A) \\ne 0$ does not imply invertibility!)."
       }
     },
     "la_thm_3_9": {
@@ -132,6 +235,14 @@
         "title": "Invertibility Criterion over Rings",
         "shortDesc": "For $A \\in \\mathrm{M}_n(R)$, invertibility, left/right invertibility, and $\\det(A) \\in R^\\times$ are equivalent (Cor. 3.9).",
         "intuition": "If $\\det(A)$ is a unit in $R$, then $A^{-1} = \\det(A)^{-1} A^\\#$ immediately gives the two-sided inverse. Conversely, $BA=E_n$ alone already forces $\\det(B)\\det(A)=1$ and thus $\\det(A) \\in R^\\times$."
+      },
+      "operational": {
+        "whenToApply": "To test invertibility of square matrices over any commutative ring $R$ (e.g., $\\mathbb{Z}$, $\\mathbb{Z}/n\\mathbb{Z}$, $K[T]$).",
+        "hypothesisChecklist": [
+          "$A \\in \\mathrm{M}_n(R)$ square.",
+          "$R$ commutative with $1$; check $\\det(A) \\in R^\\times$ (not just $\\det(A) \\ne 0$!)."
+        ],
+        "typicalTrap": "Claiming $\\begin{pmatrix}2&0\\\\0&1\\end{pmatrix} \\in GL_2(\\mathbb{Z})$ because $\\det = 2 \\ne 0$ — false since $2 \\notin \\mathbb{Z}^\\times = \\{\\pm 1\\}$."
       }
     },
     "la_thm_vandermonde": {
@@ -139,6 +250,14 @@
         "title": "Vandermonde Determinant",
         "shortDesc": "Closed product formula for power matrices; over a field $K$, invertible iff all $x_i$ are distinct (Prop. 3.10).",
         "intuition": "Column reductions $C_k \\leftarrow C_k - x_1 C_{k-1}$ factor out $(x_2-x_1)\\cdots(x_n-x_1)$ and drop the size to $n-1$—driving both polynomial interpolation and eigenvector independence!"
+      },
+      "operational": {
+        "whenToApply": "For power matrices $(x_i^{j-1})$, polynomial interpolation, or linear independence arguments.",
+        "hypothesisChecklist": [
+          "Matrix has the form $(x_i^{j-1})_{1\\le i,j\\le n}$ (or its transpose).",
+          "Over a field $K$: invertible iff all $x_i$ are pairwise distinct."
+        ],
+        "typicalTrap": "Reversing factor order in $\\prod_{1 \\le i < j \\le n} (x_j - x_i)$ (sign error!), or assuming distinct entries imply a unit over rings with zero-divisors."
       }
     },
     "la_thm_3_11": {
@@ -146,6 +265,14 @@
         "title": "Cauchy–Binet Formula",
         "shortDesc": "The determinant of $AB^t$ for $m \\times n$ matrices is the sum of products of corresponding $m$-minors $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
         "intuition": "Generalizes the multiplication theorem $\\det(AB)=\\det(A)\\det(B)$ to rectangular matrices: for $m > n$ the sum is empty (hence $0$), for $m=n$ only the single term $\\det(A)\\det(B)$ remains, and for $A=B$ over $\\mathbb{R}$ it yields a sum of squares."
+      },
+      "operational": {
+        "whenToApply": "To expand $\\det(AB^t)$ for rectangular $m \\times n$ matrices ($m \\le n$) as a sum of products of $m$-minors.",
+        "hypothesisChecklist": [
+          "$A, B \\in \\operatorname{Mat}(m \\times n, R)$ over commutative $R$.",
+          "Sum runs over all $m$-element subsets $I \\subseteq \\{1, \\dots, n\\}$."
+        ],
+        "typicalTrap": "When $m > n$, the empty sum equals $0$ (matching $\\operatorname{rk}(AB^t) \\le n < m$!)."
       }
     },
     "la_thm_3_12": {
@@ -153,6 +280,14 @@
         "title": "Surjection $R^n \\to R^m$ & $m$-Minors",
         "shortDesc": "If $f : R^n \\to R^m$ is a surjective $R$-linear map with matrix $A$, then $1$ is an $R$-linear combination of the $m$-minors of $A$ (Prop. 3.12).",
         "intuition": "Since $f$ is surjective, preimages of the standard basis of $R^m$ can be assembled into a matrix $B^t$ with $AB^t = E_m$. The Cauchy–Binet formula immediately yields $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      },
+      "operational": {
+        "whenToApply": "To deduce from a surjective $R$-linear map $R^n \\to R^m$ that the $m$-minors generate the unit ideal $R$.",
+        "hypothesisChecklist": [
+          "$f : R^n \\to R^m$ surjective with matrix $A$.",
+          "$R$ commutative ring with $1$."
+        ],
+        "typicalTrap": "It does not imply a single $m$-minor is a unit — only that $1$ is an $R$-linear combination of all $m$-minors!"
       }
     },
     "la_thm_3_13": {
@@ -160,6 +295,13 @@
         "title": "Well-Definedness of Basis Cardinality of Free $R$-Modules",
         "shortDesc": "Over a commutative ring $R$ with $1 \\ne 0$, all bases of a finitely generated free $R$-module have the same cardinality (Cor. 3.13).",
         "intuition": "If $R^n \\cong R^m$ with $n < m$, there would be a surjective map $R^n \\to R^m$. Since an $m \\times n$ matrix for $n < m$ has no $m$-minors, it would follow that $1 = 0$ in $R$ — contradiction!"
+      },
+      "operational": {
+        "whenToApply": "To guarantee the rank of a finitely generated free $R$-module is well-defined over rings, not only fields.",
+        "hypothesisChecklist": [
+          "$R$ is **commutative** and **$1 \\ne 0$** (not the zero ring!)."
+        ],
+        "typicalTrap": "Over the zero ring $R = \\{0\\}$, $R^m \\cong R^n$ for all $m, n$; over non-commutative rings invariant basis number can fail!"
       }
     },
     "la_thm_3_14": {
@@ -167,51 +309,311 @@
         "title": "Path-Connected Components of $GL_n(\\mathbb{R})$",
         "shortDesc": "$GL_n(\\mathbb{R})$ consists of exactly two path-connected components: the matrices with $\\det > 0$ and those with $\\det < 0$ (Prop. 3.14).",
         "intuition": "Since $\\det$ is continuous, no path in $GL_n(\\mathbb{R})$ can change sign. Conversely, continuously scaling elementary row operations connects every matrix to $E_n$ (when $\\det > 0$) or to $\\operatorname{diag}(-1,1,\\dots,1)$ (when $\\det < 0$)."
+      },
+      "operational": {
+        "whenToApply": "For orientation and path-connectedness in $GL_n(\\mathbb{R})$: two matrices lie in the same component iff their determinants share the same sign.",
+        "hypothesisChecklist": [
+          "Ground field is $\\mathbb{R}$ (false over $\\mathbb{C}$!).",
+          "Every point on the path must remain invertible ($\\det \\ne 0$)."
+        ],
+        "typicalTrap": "Over $\\mathbb{C}$, $GL_n(\\mathbb{C})$ is **path-connected** (only 1 component!) because $\\mathbb{C} \\setminus \\{0\\}$ is connected."
       }
     }
   },
   "recipes": {
     "la_rec_3_1": {
-      "reactionExplanation": "From the inversion definition of $\\operatorname{sgn}(\\sigma)$ and the decomposition into cycles or transpositions, we obtain the multiplicativity $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$."
+      "reactionExplanation": "From the inversion definition of $\\operatorname{sgn}(\\sigma)$ and the decomposition into cycles or transpositions, we obtain the multiplicativity $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$.",
+      "socraticHint": "Connect inversion counting to transpositions/cycles to prove multiplicativity of $\\operatorname{sgn}$.",
+      "justificationCheck": {
+        "prompt": "Why does it suffice to prove $\\operatorname{sgn}(\\tau \\sigma) = -\\operatorname{sgn}(\\sigma)$ for every transposition $\\tau$?",
+        "options": {
+          "o1": {
+            "text": "Because transpositions generate $S_n$: induction on $\\tau = \\tau_1\\cdots\\tau_r$ yields $\\operatorname{sgn}(\\tau\\sigma) = (-1)^r\\operatorname{sgn}(\\sigma)$.",
+            "feedback": "Exactly — setting $\\sigma = \\mathrm{id}$ gives $\\operatorname{sgn}(\\tau) = (-1)^r$!"
+          },
+          "o2": {
+            "text": "Because $S_n$ is abelian for all $n$.",
+            "feedback": "$S_n$ is already non-abelian for $n \\ge 3$!"
+          },
+          "o3": {
+            "text": "Because every permutation is a product of exactly two transpositions.",
+            "feedback": "Transpositions themselves have odd length!"
+          }
+        }
+      }
     },
     "la_rec_3_2": {
-      "reactionExplanation": "A descent $\\sigma(k) > \\sigma(k+1)$ provides the induction step on the inversion number: the adjacent transposition $(k, k+1)$ removes precisely the inversion $(k, k+1)$."
+      "reactionExplanation": "A descent $\\sigma(k) > \\sigma(k+1)$ provides the induction step on the inversion number: the adjacent transposition $(k, k+1)$ removes precisely the inversion $(k, k+1)$.",
+      "socraticHint": "Track which pairs $(i, j)$ keep their relative order under $\\sigma \\circ (k\\;k+1)$ and which single pair flips.",
+      "justificationCheck": {
+        "prompt": "Why does swapping adjacent entries at $k, k+1$ change the inversion count by exactly $1$?",
+        "options": {
+          "o1": {
+            "text": "All pairs touching outside $\\{k, k+1\\}$ just permute bijectively; only $(k, k+1)$ drops out of $\\operatorname{inv}$.",
+            "feedback": "Clean! $\\sigma(k) > \\sigma(k+1)$ flips to $\\sigma'(k) < \\sigma'(k+1)$."
+          },
+          "o2": {
+            "text": "Because $(k\\;k+1)$ lies in the center of $S_n$.",
+            "feedback": "Adjacent transpositions do not commute with $(k+1\\;k+2)$."
+          },
+          "o3": {
+            "text": "This holds equally for non-adjacent transpositions $(i\\;j)$.",
+            "feedback": "On $(3,2,1)$, applying $(1\\;3)$ drops inversions from $3$ to $0$ (by $3$, not $1$!)."
+          }
+        }
+      }
     },
     "la_rec_3_3": {
-      "reactionExplanation": "The descent lemma allows induction on $|\\operatorname{inv}(\\sigma)|$: each swap of adjacent rows in $P_\\sigma$ flips the sign by skew-symmetry and ultimately yields $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$."
+      "reactionExplanation": "The descent lemma allows induction on $|\\operatorname{inv}(\\sigma)|$: each swap of adjacent rows in $P_\\sigma$ flips the sign by skew-symmetry and ultimately yields $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$.",
+      "socraticHint": "Reduce $P_\\sigma$ to $E_n$ by induction on $|\\operatorname{inv}(\\sigma)|$ using a descent.",
+      "justificationCheck": {
+        "prompt": "Which property of $f$ produces the factor $-1$ on each adjacent row swap?",
+        "options": {
+          "o1": {
+            "text": "Skew-symmetry of $f$: swapping two arguments (rows $k$ and $k+1$) negates the value.",
+            "feedback": "Exactly — after $|\\operatorname{inv}(\\sigma)|$ steps you land on $(-1)^{|\\operatorname{inv}(\\sigma)|} f(E_n)$."
+          },
+          "o2": {
+            "text": "Normalization $f(E_n) = 1$.",
+            "feedback": "Normalization only fixes $f(E_n)$, not the sign flip."
+          },
+          "o3": {
+            "text": "Multilinearity alone.",
+            "feedback": "The permanent is also multilinear yet symmetric (no minus sign)."
+          }
+        }
+      }
     },
     "la_rec_det_exist": {
-      "reactionExplanation": "Induction on inversion count $|\\operatorname{inv}(\\sigma)|$ fixes $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, and row-by-row multilinearity forces the Leibniz sum uniquely."
+      "reactionExplanation": "Induction on inversion count $|\\operatorname{inv}(\\sigma)|$ fixes $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, and row-by-row multilinearity forces the Leibniz sum uniquely.",
+      "socraticHint": "Expand every row of $A$ in the standard basis $e_1, \\dots, e_n$ using multilinearity and the alternating property.",
+      "justificationCheck": {
+        "prompt": "Why do only permutations $\\sigma \\in S_n$ survive when expanding $\\det(\\sum a_{1,j_1} e_{j_1}, \\dots, \\sum a_{n,j_n} e_{j_n})$?",
+        "options": {
+          "o1": {
+            "text": "By the alternating property, every term with a repeated basis vector vanishes; only bijections $\\sigma \\in S_n$ survive.",
+            "feedback": "Exactly — that immediately explains both Leibniz formula and uniqueness!"
+          },
+          "o2": {
+            "text": "Because $a_{i, j} = 0$ for non-bijective indices.",
+            "feedback": "Matrix entries $a_{ij}$ are completely arbitrary!"
+          },
+          "o3": {
+            "text": "Only over fields of characteristic $0$.",
+            "feedback": "The alternating axiom kills duplicates over every ring $R$, even $\\mathbb{F}_2$!"
+          }
+        }
+      }
     },
     "la_rec_det_mult": {
-      "reactionExplanation": "Since $A \\mapsto \\det(AB)$ is alternating multilinear, uniqueness gives $\\det(AB)=\\det(A)\\det(B)$; combined with elementary matrices, Gauss reduction computes $\\det(A)$ as the pivot product."
+      "reactionExplanation": "Since $A \\mapsto \\det(AB)$ is alternating multilinear, uniqueness gives $\\det(AB)=\\det(A)\\det(B)$; combined with elementary matrices, Gauss reduction computes $\\det(A)$ as the pivot product.",
+      "socraticHint": "For fixed $A$, the map $B \\mapsto \\det(AB)$ is multilinear and alternating — compare its value on $E_n$ using uniqueness.",
+      "justificationCheck": {
+        "prompt": "What does uniqueness of $\\det$ immediately give for $g(B) := \\det(AB)$?",
+        "options": {
+          "o1": {
+            "text": "$g$ is alternating multilinear, so $g(B) = g(E_n)\\det(B) = \\det(A)\\det(B)$ — no case split on invertibility of $A$!",
+            "feedback": "Super clean: works over every commutative ring $R$!"
+          },
+          "o2": {
+            "text": "One must still assume $A$ is invertible.",
+            "feedback": "It holds even when $\\det(A) = 0$ (and over rings with zero-divisors)!"
+          },
+          "o3": {
+            "text": "It gives $\\det(A + B) = \\det(A) + \\det(B)$.",
+            "feedback": "No! $\\det$ is multiplicative, not additive."
+          }
+        }
+      }
     },
     "la_rec_3_6": {
-      "reactionExplanation": "The product formula gives $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; hence $\\det(f)$ is well-defined for every endomorphism independently of the choice of basis."
+      "reactionExplanation": "The product formula gives $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; hence $\\det(f)$ is well-defined for every endomorphism independently of the choice of basis.",
+      "socraticHint": "Apply $\\det(XY) = \\det(X)\\det(Y)$ to $B A B^{-1}$ and commute scalars in $R$ (or $K$).",
+      "justificationCheck": {
+        "prompt": "Why is commutativity of the base ring $R$ used in $\\det(BAB^{-1}) = \\det(A)$?",
+        "options": {
+          "o1": {
+            "text": "So that $\\det(B)\\det(A)\\det(B^{-1}) = \\det(B)\\det(B^{-1})\\det(A) = \\det(E_n)\\det(A) = \\det(A)$.",
+            "feedback": "Exactly — the factors are scalars in $R$ and commute."
+          },
+          "o2": {
+            "text": "So that matrices $A$ and $B$ commute ($AB = BA$).",
+            "feedback": "Matrices do not commute — only their determinants in $R$!"
+          },
+          "o3": {
+            "text": "Because $\\det(B) = \\det(B^{-1})$.",
+            "feedback": "False: $\\det(B^{-1}) = \\det(B)^{-1}$, equal only when $\\det(B) = \\pm 1$!"
+          }
+        }
+      }
     },
     "la_rec_laplace": {
-      "reactionExplanation": "Expanding one row by multilinearity, multiplying by permutation matrices $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$, and applying block determinants yields Laplace expansion."
+      "reactionExplanation": "Expanding one row by multilinearity, multiplying by permutation matrices $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$, and applying block determinants yields Laplace expansion.",
+      "socraticHint": "Group terms in the Leibniz formula by the value $\\sigma(c) = d$ and recognize the remaining sum as the $(n-1)\\times(n-1)$ determinant.",
+      "justificationCheck": {
+        "prompt": "Where does the sign $(-1)^{c+d}$ come from when expanding along row $c$?",
+        "options": {
+          "o1": {
+            "text": "Moving row $c$ to position $1$ takes $c-1$ swaps and column $d$ takes $d-1$ swaps: $(-1)^{(c-1)+(d-1)} = (-1)^{c+d}$.",
+            "feedback": "Perfect — never guess checkerboard signs again!"
+          },
+          "o2": {
+            "text": "It is an arbitrary convention unrelated to Leibniz.",
+            "feedback": "No, it follows exactly from the parity of row/column swaps!"
+          },
+          "o3": {
+            "text": "Plus only when $c = d$, always minus otherwise.",
+            "feedback": "$(1, 3)$ also has $(-1)^{1+3} = +1$!"
+          }
+        }
+      }
     },
     "la_rec_adjugate": {
-      "reactionExplanation": "Laplace expansion evaluates the entries of $AA^\\#$ and $A^\\# A$ as $\\det(A)$ on the diagonal and $0$ elsewhere, holding over any commutative ring $R$ with unity."
+      "reactionExplanation": "Laplace expansion evaluates the entries of $AA^\\#$ and $A^\\# A$ as $\\det(A)$ on the diagonal and $0$ elsewhere, holding over any commutative ring $R$ with unity.",
+      "socraticHint": "Write entry $(i, k)$ of $A A^\\#$ as $\\sum_j a_{ij} (-1)^{k+j} \\det(A_{kj})$: Laplace expansion for $i=k$, repeated row for $i \\ne k$.",
+      "justificationCheck": {
+        "prompt": "Why are all off-diagonal entries ($i \\ne k$) of $A A^\\#$ equal to $0$?",
+        "options": {
+          "o1": {
+            "text": "The sum is the Laplace expansion of $A$ with row $k$ replaced by row $i$ — two identical rows force $\\det = 0$.",
+            "feedback": "Classic proof — completely division-free over any ring $R$!"
+          },
+          "o2": {
+            "text": "Because $A$ must be symmetric.",
+            "feedback": "The identity holds for *every* square matrix $A$!"
+          },
+          "o3": {
+            "text": "Because $\\det(A) \\ne 0$ is assumed.",
+            "feedback": "No, even singular matrices give $A A^\\# = 0$!"
+          }
+        }
+      }
     },
     "la_rec_3_9": {
-      "reactionExplanation": "Using $A^\\# A = AA^\\# = \\det(A)E_n$ over a commutative ring $R$, $\\det(A) \\in R^\\times$ directly yields the inverse $\\det(A)^{-1}A^\\#$, and conversely $BA=E_n$ or $AC=E_n$ immediately implies $\\det(A) \\in R^\\times$."
+      "reactionExplanation": "Using $A^\\# A = AA^\\# = \\det(A)E_n$ over a commutative ring $R$, $\\det(A) \\in R^\\times$ directly yields the inverse $\\det(A)^{-1}A^\\#$, and conversely $BA=E_n$ or $AC=E_n$ immediately implies $\\det(A) \\in R^\\times$.",
+      "socraticHint": "Link $A A^\\# = \\det(A) E_n$ to $R^\\times$: for “$\\Leftarrow$”, set $B := \\det(A)^{-1} A^\\#$.",
+      "justificationCheck": {
+        "prompt": "Why does a mere **left inverse** $BA = E_n$ already force full invertibility over a commutative ring $R$?",
+        "options": {
+          "o1": {
+            "text": "$BA = E_n$ gives $\\det(B)\\det(A) = 1$, so $\\det(A) \\in R^\\times$; then $\\det(A)^{-1} A^\\#$ is a two-sided inverse (hence equals $B$).",
+            "feedback": "Exact! Over non-commutative rings this can actually fail."
+          },
+          "o2": {
+            "text": "Because every matrix over a ring is invertible.",
+            "feedback": "The zero matrix has $\\det = 0 \\notin R^\\times$."
+          },
+          "o3": {
+            "text": "Because $\\det(A) \\ne 0$ already implies $\\det(A) \\in R^\\times$.",
+            "feedback": "In $\\mathbb{Z}$, $2 \\ne 0$ yet $2 \\notin \\mathbb{Z}^\\times$!"
+          }
+        }
+      }
     },
     "la_rec_vandermonde": {
-      "reactionExplanation": "Column operations factor out the polynomial differences $(x_j - x_1)$ from the power matrix, yielding $\\prod_{i<j}(x_j - x_i)$ recursively."
+      "reactionExplanation": "Column operations factor out the polynomial differences $(x_j - x_1)$ from the power matrix, yielding $\\prod_{i<j}(x_j - x_i)$ recursively.",
+      "socraticHint": "Subtract $x_1$ times column $j-1$ from column $j$ (for $j=n,\\dots,2$), or view $D$ as a polynomial in $x_n$.",
+      "justificationCheck": {
+        "prompt": "Why do we perform $C_j \\leftarrow C_j - x_1 C_{j-1}$ descending from $j = n$ down to $2$?",
+        "options": {
+          "o1": {
+            "text": "That keeps $C_{j-1}$ unmodified when updating $C_j$; row $1$ becomes $(1,0,\\dots,0)$ and $(x_i - x_1)$ factors out of row $i$.",
+            "feedback": "Perfect — induction immediately gives $\\prod_{1 \\le i < j \\le n}(x_j - x_i)$!"
+          },
+          "o2": {
+            "text": "Because column operations only alter $\\det$ in ascending order.",
+            "feedback": "Column shears never change $\\det$ — descending order simply keeps $C_{j-1}$ intact!"
+          },
+          "o3": {
+            "text": "Because you must divide by $(x_i - x_1)$.",
+            "feedback": "You factor $(x_i - x_1)$ *out* (multilinearity) with no division — works even if $x_i = x_1$!"
+          }
+        }
+      }
     },
     "la_rec_3_11": {
-      "reactionExplanation": "Multilinear expansion of the rows of $AB^t$ and grouping by $m$-element column index sets $I$ leads directly to the sum of minors $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      "reactionExplanation": "Multilinear expansion of the rows of $AB^t$ and grouping by $m$-element column index sets $I$ leads directly to the sum of minors $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+      "socraticHint": "Apply multilinearity row by row to $AB^t$ and group repeated column-index tuples into $m$-minors.",
+      "justificationCheck": {
+        "prompt": "Why do only *strictly increasing* index subsets $I = \\{j_1 < \\dots < j_m\\}$ appear in Binet-Cauchy?",
+        "options": {
+          "o1": {
+            "text": "All permutations of a fixed set $I$ combine with $\\operatorname{sgn}(\\tau)$ into $\\det(B_I)$, while repeated indices vanish.",
+            "feedback": "Exact — cutting $n^m$ terms down to $\\binom{n}{m}$ products $\\det(A_I)\\det(B_I)$!"
+          },
+          "o2": {
+            "text": "Because $A$ and $B$ are diagonal.",
+            "feedback": "They are arbitrary rectangular $m \\times n$ matrices!"
+          },
+          "o3": {
+            "text": "Only when $m = n$ over $\\mathbb{R}$.",
+            "feedback": "Binet-Cauchy shines precisely for $m \\le n$ over any commutative ring $R$!"
+          }
+        }
+      }
     },
     "la_rec_3_12": {
-      "reactionExplanation": "A surjective $R$-linear map $R^n \\to R^m$ with matrix $A$ admits a right inverse $B^t$ ($AB^t = E_m$); the Binet-Cauchy theorem gives $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      "reactionExplanation": "A surjective $R$-linear map $R^n \\to R^m$ with matrix $A$ admits a right inverse $B^t$ ($AB^t = E_m$); the Binet-Cauchy theorem gives $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$.",
+      "socraticHint": "Since $f_A : R^n \\to R^m$ is surjective, pick a right inverse $B^t$ with $AB^t = E_m$ — then apply Binet-Cauchy!",
+      "justificationCheck": {
+        "prompt": "Which matrix equation translates surjectivity of $f_A : R^n \\to R^m$ for Binet-Cauchy?",
+        "options": {
+          "o1": {
+            "text": "$A B^t = E_m$: take preimages of $e_1, \\dots, e_m$ as rows of $B$, then $1 = \\det(AB^t) = \\sum_I \\det(A_I)\\det(B_I)$.",
+            "feedback": "Brilliant! One line yields the unit-ideal linear combination."
+          },
+          "o2": {
+            "text": "$B^t A = E_n$.",
+            "feedback": "That describes a *left inverse* (injectivity), not surjectivity!"
+          },
+          "o3": {
+            "text": "$A = E_m$.",
+            "feedback": "$A$ is rectangular ($m \\times n$), not generally the identity."
+          }
+        }
+      }
     },
     "la_rec_3_13": {
-      "reactionExplanation": "If there were an isomorphism $R^n \\cong R^m$ with $n < m$, Prop. 3.12 would represent $1$ as an empty sum of $m$-minors — contradicting $1 \\ne 0$ in $R$."
+      "reactionExplanation": "If there were an isomorphism $R^n \\cong R^m$ with $n < m$, Prop. 3.12 would represent $1$ as an empty sum of $m$-minors — contradicting $1 \\ne 0$ in $R$.",
+      "socraticHint": "If $R^n \\cong R^m$ with $m > n$, the sum over $m$-minors is empty — forcing $1 = 0$!",
+      "justificationCheck": {
+        "prompt": "Why is the assumption $1 \\ne 0$ strictly required in Cor. 3.13?",
+        "options": {
+          "o1": {
+            "text": "For a surjection $R^n \\to R^m$ with $m > n$, Prop. 3.12 yields $1 = 0$, which contradicts only $1 \\ne 0$.",
+            "feedback": "In the zero ring $R = \\{0\\}$, every $R^n$ is a singleton and mutually isomorphic!"
+          },
+          "o2": {
+            "text": "So we can divide by $m - n$.",
+            "feedback": "There is no division at all — we get the direct contradiction $1 = 0$!"
+          },
+          "o3": {
+            "text": "So that $R$ is automatically a field.",
+            "feedback": "$\\mathbb{Z}$ and $\\mathbb{Z}/6\\mathbb{Z}$ are not fields, yet satisfy $1 \\ne 0$!"
+          }
+        }
+      }
     },
     "la_rec_3_14": {
-      "reactionExplanation": "Continuity of $\\det$ separates $GL_n^+(\\mathbb{R})$ and $GL_n^-(\\mathbb{R})$, while continuous deformation of elementary row operations connects every matrix by a continuous path to $E_n$ or $\\operatorname{diag}(-1,1,\\dots,1)$."
+      "reactionExplanation": "Continuity of $\\det$ separates $GL_n^+(\\mathbb{R})$ and $GL_n^-(\\mathbb{R})$, while continuous deformation of elementary row operations connects every matrix by a continuous path to $E_n$ or $\\operatorname{diag}(-1,1,\\dots,1)$.",
+      "socraticHint": "Connect every matrix in $GL_n(\\mathbb{R})$ via continuous elementary paths (shears + positive scalings) to $E_n$ or $\\operatorname{diag}(-1, 1, \\dots, 1)$.",
+      "justificationCheck": {
+        "prompt": "Why can a continuous path $\\gamma$ in $GL_n(\\mathbb{R})$ never cross from $\\det > 0$ to $\\det < 0$?",
+        "options": {
+          "o1": {
+            "text": "$t \\mapsto \\det(\\gamma(t))$ is continuous (a polynomial); IVT would force a zero, contradicting $\\gamma(t) \\in GL_n(\\mathbb{R})$.",
+            "feedback": "Exact — at least $2$ components, and Gauss paths show exactly $2$!"
+          },
+          "o2": {
+            "text": "Because $GL_n(\\mathbb{C})$ also has exactly two components.",
+            "feedback": "$GL_n(\\mathbb{C})$ is path-connected (only $1$ component)!"
+          },
+          "o3": {
+            "text": "Because $\\det$ takes only values $\\pm 1$.",
+            "feedback": "In $GL_n(\\mathbb{R})$, $\\det$ attains all values in $\\mathbb{R} \\setminus \\{0\\}$!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

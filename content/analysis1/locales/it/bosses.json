@@ -178,6 +178,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Definiamo $g(t) := \\log(1+t) - \\frac{t}{1+t}$ su $[0; x]$. Si ha $g(0) = 0$, $g$ è continua su $[0; x]$ e derivabile su $(0; x)$ con $$g'(t) = \\frac{1}{1+t} - \\frac{(1+t)-t}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0 \\quad (\\forall t \\in (0; x)).$$\n2. Per il **Teorema del valor medio (Teorema 7.9)** esiste un $\\xi \\in (0; x)$ tale che $$g(x) - g(0) = g'(\\xi)(x - 0) = \\frac{\\xi x}{(1 + \\xi)^2} > 0.$$\n3. Di conseguenza $\\log(1 + x) > \\frac{x}{1 + x}$ per ogni $x > 0$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$x \\in \\mathbb{R}$ è arbitrario (anche negativo).",
+          "rejectReason": "Per $x \\le -1$, $\\log(1+x)$ non è definito, e in $x = 0$ vale l’uguaglianza."
+        },
+        "d2": {
+          "text": "$\\log(1+t)$ è derivabile due volte su $[0; x]$.",
+          "rejectReason": "La derivata prima basta — il teorema del valor medio non richiede la derivata seconda."
+        }
+      },
+      "phase2Hints": [
+        "Porta entrambi i membri da una parte per definire una funzione ausiliaria $g(t)$ con $g(0) = 0$.",
+        "Poni $g(t) = \\log(1+t) - \\frac{t}{1+t}$ e verifica $g'(t) = \\frac{t}{(1+t)^2} > 0$ su $(0; x)$.",
+        "Combina `ana_b3_h2_card` con il catalizzatore funzione ausiliaria."
+      ],
+      "phase3Hints": [
+        "Sai che $g(0) = 0$ e $g'(t) > 0$ su $(0; x)$. Quale teorema dà $g(x) > g(0)$?",
+        "Il TVM fornisce $\\xi \\in (0; x)$ tale che $g(x) - g(0) = g'(\\xi) \\cdot x > 0$.",
+        "Combina `ana_b3_aux` con il TVM `ana_thm_mvt`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Qual è la derivata corretta di $g(t) = \\log(1+t) - \\frac{t}{1+t}$ per $t > 0$?",
+          "options": {
+            "ok": {
+              "text": "$\\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0$",
+              "feedback": "Esatto! Poiché $t > 0$, $g'(t)$ è strettamente positiva."
+            },
+            "no": {
+              "text": "$\\frac{1}{1+t} - \\frac{1}{1+t} = 0$",
+              "feedback": "La regola del quoziente su $\\frac{t}{1+t}$ dà $\\frac{1}{(1+t)^2}$, non $\\frac{1}{1+t}$!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Perché il TVM garantisce addirittura la disuguaglianza stretta $g(x) > 0$?",
+          "options": {
+            "ok": {
+              "text": "Perché $\\xi \\in (0; x)$ è strettamente positivo, quindi $g'(\\xi) > 0$ e $x > 0$.",
+              "feedback": "Conclusione rigorosa: $g(x) = x \\cdot g'(\\xi) > 0$."
+            },
+            "no": {
+              "text": "Perché $g'(0) > 0$.",
+              "feedback": "$g'(0) = 0$! Conta che il TVM dia $\\xi$ nell’aperto $(0; x)$."
+            }
+          }
+        }
       }
     },
     "ana_boss_4": {
@@ -196,6 +244,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Poiché $|f_n(x)| \\le 2^{-n}$ su $[0; 1]$ e $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$, la successione delle somme parziali $S_N(x) := \\sum_{n=0}^N f_n(x)$ converge uniformemente a $S(x)$ su $[0; 1]$ per il **criterio di Weierstrass (Teorema 6.1)**.\n2. Poiché ogni $S_N$ è continua, per la **Prop. 5.22** anche $S$ è continua (e dunque integrabile) su $[0; 1]$.\n3. Per il **Teorema 8.13 (passaggio al limite sotto il segno di integrale)** e la linearità dell'integrale (Prop. 8.8) segue $$\\int_0^1 S(x)\\,dx = \\lim_{N\\to\\infty} \\int_0^1 S_N(x)\\,dx = \\lim_{N\\to\\infty} \\sum_{n=0}^N \\int_0^1 f_n(x)\\,dx = \\sum_{n=0}^{\\infty} \\int_0^1 f_n(x)\\,dx.\\;\\square$$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "Ogni $f_n$ è derivabile su $[0; 1]$.",
+          "rejectReason": "La derivabilità non serve per integrare — basta la continuità su $[0; 1]$."
+        },
+        "d2": {
+          "text": "La serie converge puntualmente su $[0; 1]$.",
+          "rejectReason": "La convergenza puntuale non giustifica mai lo scambio limite-integrale!"
+        }
+      },
+      "phase2Hints": [
+        "Come deduci da $|f_n(x)| \\le 2^{-n}$ la convergenza uniforme delle somme parziali $S_N$?",
+        "La maggiorante geometrica $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$ attiva il test M di Weierstrass!",
+        "Combina `ana_b4_h2_card` con `ana_thm_6_1`."
+      ],
+      "phase3Hints": [
+        "Ora hai $S_N \\rightrightarrows S$ uniformemente su $[0; 1]$ con $S_N$ continue.",
+        "La convergenza uniforme permette di scambiare limite e integrale su $[0; 1]$.",
+        "Combina `ana_b4_aux` con `ana_thm_lim_int`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Perché $M_n = 2^{-n}$ è una maggiorante di Weierstrass valida?",
+          "options": {
+            "ok": {
+              "text": "$M_n$ è indipendente da $x \\in [0; 1]$, $|f_n(x)| \\le M_n$ e $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$.",
+              "feedback": "Tutte e tre le condizioni del test M sono soddisfatte!"
+            },
+            "no": {
+              "text": "Basta già $2^{-n} \\to 0$.",
+              "feedback": "No — la serie $\\sum M_n$ deve convergere ($M_n = 1/n$ fallisce)!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Quale proprietà delle somme parziali $S_N$ passa a $S$ tramite convergenza uniforme?",
+          "options": {
+            "ok": {
+              "text": "Sia la continuità su $[0; 1]$ sia lo scambio $\\lim \\int_0^1 S_N = \\int_0^1 S$.",
+              "feedback": "Esatto! E la linearità dà $\\int_0^1 S_N = \\sum_{n=0}^N \\int_0^1 f_n$."
+            },
+            "no": {
+              "text": "Automaticamente anche la derivabilità di $S$.",
+              "feedback": "La convergenza uniforme da sola NON preserva la derivabilità!"
+            }
+          }
+        }
       }
     }
   }

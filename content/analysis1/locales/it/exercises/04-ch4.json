@@ -18,7 +18,9 @@
         }
       },
       "hints": [
-        "Calcola $\\frac{a_{k+1}}{a_k} = \\frac{(k+1)^2}{3^{k+1}} \\cdot \\frac{3^k}{k^2}$."
+        "Nota $k^2 / 3^k$.",
+        "Rapporto: $\\frac{1}{3}((k+1)/k)^2$.",
+        "Limite $1/3 < 1$: convergenza assoluta!"
       ],
       "solution": "Vale $\\frac{a_{k+1}}{a_k} = \\frac{1}{3}\\left(1 + \\frac{1}{k}\\right)^2 \\to \\frac{1}{3} < 1$. Per il criterio del rapporto (Teorema 4.12) la serie converge assolutamente (così come per il criterio della radice, poiché $(k^2/3^k)^{1/k} = (k^{1/k})^2 / 3 \\to 1/3$)."
     },
@@ -26,7 +28,9 @@
       "title": "Criterio di Leibniz senza monotonia",
       "prompt": "Se $(b_k)$ è una successione infinitesima positiva ($b_k > 0$ e $b_k \\to 0$), allora la serie a segni alterni $\\sum_{k=1}^{\\infty} (-1)^k b_k$ converge sempre — anche senza la monotonia di $(b_k)$.",
       "hints": [
-        "Scegli sugli indici pari una serie positiva divergente (ad es. $1/k$) e su quelli dispari una serie convergente (ad es. $1/k^2$)."
+        "Manca la *decrescenza*!",
+        "Controesempio: $b_{2m}=1/m, b_{2m+1}=1/m^2$.",
+        "Quindi Falso!"
       ],
       "solution": "**Falso.** Definisci $b_{2m} = \\frac{1}{m}$ e $b_{2m-1} = \\frac{1}{m^2}$ per $m \\ge 1$. Allora $b_k > 0$ e $b_k \\to 0$, ma le somme parziali soddisfano $s_{2N} = \\sum_{m=1}^N \\left(\\frac{1}{m} - \\frac{1}{m^2}\\right) \\to +\\infty$, poiché $\\sum \\frac{1}{m}$ diverge e $\\sum \\frac{1}{m^2}$ converge. La monotonia $b_{k+1} \\le b_k$ nel criterio di Leibniz è indispensabile!"
     },
@@ -34,24 +38,49 @@
       "title": "Quadrati di serie positive convergenti",
       "prompt": "Sia $(a_k)$ una successione con $a_k \\ge 0$ e $\\sum_{k=0}^{\\infty} a_k < \\infty$. Dimostra che vale anche $\\sum_{k=0}^{\\infty} a_k^2 < \\infty$. L'enunciato rimane vero se si rinuncia all'ipotesi $a_k \\ge 0$?",
       "hints": [
-        "Usa la condizione necessaria di convergenza: da un certo $k_0$ in poi vale $0 \\le a_k \\le 1$, quindi $a_k^2 \\le a_k$.",
-        "Per la seconda parte prova $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ (Leibniz contro serie armonica)."
+        "$a_k \\to 0$ implica $0 \\le a_k \\le 1$ da $N$.",
+        "Quindi $a_k^2 \\le a_k$ da $N$.",
+        "Concludi per confronto!"
       ],
-      "solution": "1. **Con $a_k \\ge 0$:** Poiché $\\sum a_k$ converge, $(a_k)$ è una successione infinitesima (Prop. 4.2). Esiste $k_0 \\in \\mathbb{N}$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge k_0$. Ne segue $0 \\le a_k^2 \\le a_k$ per $k \\ge k_0$. Per il criterio del confronto, $\\sum_{k=k_0}^{\\infty} a_k^2$ converge e dunque anche $\\sum_{k=0}^{\\infty} a_k^2$.\n2. **Falso senza $a_k \\ge 0$:** Per $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$, $\\sum a_k$ converge per il criterio di Leibniz, ma $\\sum a_k^2 = \\sum \\frac{1}{k+1} = +\\infty$. $\\square$"
+      "solution": "1. **Con $a_k \\ge 0$:** Poiché $\\sum a_k$ converge, $(a_k)$ è una successione infinitesima (Prop. 4.2). Esiste $k_0 \\in \\mathbb{N}$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge k_0$. Ne segue $0 \\le a_k^2 \\le a_k$ per $k \\ge k_0$. Per il criterio del confronto, $\\sum_{k=k_0}^{\\infty} a_k^2$ converge e dunque anche $\\sum_{k=0}^{\\infty} a_k^2$.\n2. **Falso senza $a_k \\ge 0$:** Per $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$, $\\sum a_k$ converge per il criterio di Leibniz, ma $\\sum a_k^2 = \\sum \\frac{1}{k+1} = +\\infty$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Dedotto $0 \\le a_k \\le 1$ da $N$."
+          },
+          "c2": {
+            "label": "Dimostrato $a_k^2 \\le a_k$ e concluso per confronto."
+          }
+        }
+      }
     },
     "ana_ex_4_4": {
       "title": "Il criterio della radice batte il criterio del rapporto",
       "prompt": "Sia $a_{2m} = 2^{-m}$ e $a_{2m+1} = 3^{-m}$ per $m \\in \\mathbb{N}$. Dimostra che il criterio della radice prova la convergenza di $\\sum_{k=0}^{\\infty} a_k$, mentre il criterio del rapporto non è conclusivo.",
       "hints": [
-        "Calcola $a_k^{1/k}$ separatamente per $k = 2m$ pari e $k = 2m + 1$ dispari e determina $\\limsup_{k\\to\\infty} a_k^{1/k}$."
+        "Calcola $\\sqrt[k]{a_k}$ per $k=2m$ e $k=2m+1$.",
+        "$\\limsup = 1/\\sqrt{2} < 1$.",
+        "I rapporti tendono a $0$ e $\\infty$!"
       ],
-      "solution": "1. **Criterio della radice:** Per $k = 2m$ vale $a_{2m}^{1/(2m)} = 2^{-1/2} = \\frac{1}{\\sqrt{2}}$; per $k = 2m + 1$ vale $a_{2m+1}^{1/(2m+1)} = 3^{-m/(2m+1)} \\to \\frac{1}{\\sqrt{3}}$. Pertanto $\\limsup_{k\\to\\infty} a_k^{1/k} = \\max\\left(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{3}}\\right) = \\frac{1}{\\sqrt{2}} < 1$, quindi la serie converge assolutamente.\n2. **Criterio del rapporto:** Vale $\\frac{a_{2m+1}}{a_{2m}} = \\left(\\frac{2}{3}\\right)^m \\to 0$, ma $\\frac{a_{2m+2}}{a_{2m+1}} = \\frac{2^{-m-1}}{3^{-m}} = \\frac{1}{2}\\left(\\frac{3}{2}\\right)^m \\to +\\infty$. Dunque $\\liminf = 0 < 1 < +\\infty = \\limsup$: non conclusivo! $\\square$"
+      "solution": "1. **Criterio della radice:** Per $k = 2m$ vale $a_{2m}^{1/(2m)} = 2^{-1/2} = \\frac{1}{\\sqrt{2}}$; per $k = 2m + 1$ vale $a_{2m+1}^{1/(2m+1)} = 3^{-m/(2m+1)} \\to \\frac{1}{\\sqrt{3}}$. Pertanto $\\limsup_{k\\to\\infty} a_k^{1/k} = \\max\\left(\\frac{1}{\\sqrt{2}}, \\frac{1}{\\sqrt{3}}\\right) = \\frac{1}{\\sqrt{2}} < 1$, quindi la serie converge assolutamente.\n2. **Criterio del rapporto:** Vale $\\frac{a_{2m+1}}{a_{2m}} = \\left(\\frac{2}{3}\\right)^m \\to 0$, ma $\\frac{a_{2m+2}}{a_{2m+1}} = \\frac{2^{-m-1}}{3^{-m}} = \\frac{1}{2}\\left(\\frac{3}{2}\\right)^m \\to +\\infty$. Dunque $\\liminf = 0 < 1 < +\\infty = \\limsup$: non conclusivo! $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Dimostrato $\\limsup \\sqrt[k]{a_k} = 1/\\sqrt{2} < 1$."
+          },
+          "c2": {
+            "label": "Mostrato che il rapporto oscilla tra $0$ e $\\infty$."
+          }
+        }
+      }
     },
     "ana_ex_4_5": {
       "title": "Condizione necessaria di convergenza: è sufficiente?",
       "prompt": "Se vale $\\lim_{k\\to\\infty} a_k = 0$, allora la serie $\\sum_{k=0}^{\\infty} a_k$ converge sempre.",
       "hints": [
-        "Esamina la serie armonica $a_k = \\frac{1}{k+1}$ e stima dal basso il blocco $s_{2n} - s_n$."
+        "Necessaria o sufficiente?",
+        "Prova la serie armonica $\\sum 1/k$.",
+        "Falso — diverge!"
       ],
       "solution": "**Falso.** La condizione $a_k \\to 0$ è solo necessaria (Prop. 4.2), ma non sufficiente per la convergenza della serie. Un controesempio è la serie armonica $\\sum_{k=0}^{\\infty} \\frac{1}{k+1}$: sebbene valga $\\frac{1}{k+1} \\to 0$, per le sue somme parziali $s_n = \\sum_{j=1}^n \\frac{1}{j}$ si ha $s_{2n} - s_n = \\sum_{j=n+1}^{2n} \\frac{1}{j} \\ge n \\cdot \\frac{1}{2n} = \\frac{1}{2}$, il che viola il criterio di Cauchy (Teorema 4.5)."
     },
@@ -73,7 +102,9 @@
         }
       },
       "hints": [
-        "Scomponi $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ e calcola la $N$-esima somma parziale $s_N$."
+        "Scomponi in fratti semplici: $1/k - 1/(k+1)$.",
+        "Somma parziale $s_N = 1 - 1/(N+1)$.",
+        "Limite uguale a $1$!"
       ],
       "solution": "Con la scomposizione in fratti semplici $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, la $N$-esima somma parziale si semplifica secondo la Prop. 4.13 in $$s_N = \\sum_{k=1}^{N} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right) = 1 - \\frac{1}{N+1}.$$ Per $N \\to \\infty$ segue $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)} = \\lim_{N\\to\\infty} \\left(1 - \\frac{1}{N+1}\\right) = 1$."
     },
@@ -81,27 +112,61 @@
       "title": "La convergenza assoluta implica la convergenza",
       "prompt": "Sia $(a_k)_{k\\in\\mathbb{N}}$ una successione reale tale che $\\sum_{k=0}^{\\infty} |a_k| < \\infty$. Dimostra che $\\sum_{k=0}^{\\infty} a_k$ converge e che vale $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$.",
       "hints": [
-        "Applica il criterio di Cauchy per le serie (Teorema 4.5) a $\\sum |a_k|$ e stima $\\left|\\sum_{j=n+1}^m a_j\\right|$ tramite la disuguaglianza triangolare."
+        "Parti dal criterio di Cauchy per $\\sum |a_k|$.",
+        "Applica la disuguaglianza triangolare.",
+        "Concludi col criterio di Cauchy!"
       ],
-      "solution": "1. **Convergenza:** Sia $\\varepsilon > 0$. Poiché $\\sum_{k=0}^{\\infty} |a_k|$ converge, per il criterio di Cauchy (Teorema 4.5) esiste un $n_0 \\in \\mathbb{N}$ tale che $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ per ogni $m > n > n_0$. Per la disuguaglianza triangolare segue $$\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon.$$ Pertanto $\\sum a_k$ soddisfa il criterio di Cauchy e converge.\n2. **Disuguaglianza triangolare generalizzata:** Per ogni somma parziale vale $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$. Il passaggio al limite $N \\to \\infty$ fornisce $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$"
+      "solution": "1. **Convergenza:** Sia $\\varepsilon > 0$. Poiché $\\sum_{k=0}^{\\infty} |a_k|$ converge, per il criterio di Cauchy (Teorema 4.5) esiste un $n_0 \\in \\mathbb{N}$ tale che $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ per ogni $m > n > n_0$. Per la disuguaglianza triangolare segue $$\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon.$$ Pertanto $\\sum a_k$ soddisfa il criterio di Cauchy e converge.\n2. **Disuguaglianza triangolare generalizzata:** Per ogni somma parziale vale $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$. Il passaggio al limite $N \\to \\infty$ fornisce $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Applicato Cauchy a $\\sum |a_k|$."
+          },
+          "c2": {
+            "label": "Usata disuguaglianza triangolare e completezza di $\\mathbb{R}$."
+          }
+        }
+      }
     },
     "ana_ex_4_8": {
       "title": "Serie geometrica: somma parziale e limite",
       "prompt": "Sia $q \\in [0; 1)$. Dimostra:\n1. Per ogni $N \\in \\mathbb{N}$ vale la formula della somma parziale $$\\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. La serie geometrica converge al valore esatto $$\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}.$$",
       "hints": [
-        "Moltiplica $s_N = \\sum_{k=0}^{N-1} q^k$ per $(1 - q)$ e osserva la somma telescopica $\\sum_{k=0}^{N-1} (q^k - q^{k+1})$ (oppure procedi per induzione su $N$).",
-        "Poiché $0 \\le q < 1$, vale $q^N \\to 0$ per $N \\to \\infty$, e il termine di resto non negativo $\\frac{q^N}{1 - q}$ si annulla al limite."
+        "Moltiplica $s_N$ per $(1-q)$ (telescopica).",
+        "Dividi per $1-q$.",
+        "Poiché $q \\in [0; 1)$, $q^N \\to 0$."
       ],
-      "solution": "1. **Formula della somma parziale:** Per ogni $N \\in \\mathbb{N}$ vale (per $N = 0$ la somma vuota è $0 = \\frac{1 - q^0}{1 - q}$): $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = q^0 - q^N = 1 - q^N$$ come somma telescopica (Prop. 4.13; in alternativa direttamente per induzione su $N$). Poiché $q < 1$, si ha $1 - q > 0$, quindi dividendo si ottiene $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Passaggio al limite e somma esatta:** Poiché $0 \\le q < 1$, vale $q^N \\ge 0$ e $\\lim_{N\\to\\infty} q^N = 0$. In particolare, $s_N = \\frac{1}{1 - q} - \\frac{q^N}{1 - q} \\le \\frac{1}{1 - q}$ (coda non negativa $\\frac{q^N}{1 - q} \\ge 0$), e per $N \\to \\infty$ segue per la Def. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1 - 0}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$"
+      "solution": "1. **Formula della somma parziale:** Per ogni $N \\in \\mathbb{N}$ vale (per $N = 0$ la somma vuota è $0 = \\frac{1 - q^0}{1 - q}$): $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = q^0 - q^N = 1 - q^N$$ come somma telescopica (Prop. 4.13; in alternativa direttamente per induzione su $N$). Poiché $q < 1$, si ha $1 - q > 0$, quindi dividendo si ottiene $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Passaggio al limite e somma esatta:** Poiché $0 \\le q < 1$, vale $q^N \\ge 0$ e $\\lim_{N\\to\\infty} q^N = 0$. In particolare, $s_N = \\frac{1}{1 - q} - \\frac{q^N}{1 - q} \\le \\frac{1}{1 - q}$ (coda non negativa $\\frac{q^N}{1 - q} \\ge 0$), e per $N \\to \\infty$ segue per la Def. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1 - 0}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Dimostrata $(1-q^N)/(1-q)$."
+          },
+          "c2": {
+            "label": "Passato al limite $q^N \\to 0$ ottenendo $1/(1-q)$."
+          }
+        }
+      }
     },
     "ana_ex_4_9": {
       "title": "Criterio del confronto per $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$",
       "prompt": "Dimostra mediante il criterio del confronto che la serie $$\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$$ converge.",
       "hints": [
-        "Confronta il denominatore $k^2 + k + 1$ con $k(k + 1) = k^2 + k$ (oppure con $k^2$) per ogni $k \\ge 1$.",
-        "Mostra la convergenza della maggiorante $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ come somma telescopica $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ e applica la Prop. 4.8."
+        "Stima dal basso il denominatore: $k^2+k+1 > k(k+1)$.",
+        "Quindi $0 < \\frac{1}{k^2+k+1} < \\frac{1}{k(k+1)}$.",
+        "Concludi per confronto!"
       ],
-      "solution": "1. **Stima termine a termine:** Per ogni $k \\ge 1$ vale $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, dunque $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Convergenza della maggiorante:** Con la decomposizione in fratti semplici $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ forma una serie telescopica (Prop. 4.13) con somma parziale $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1.$$ Per $N \\to \\infty$ la maggiorante converge a $1$ (oppure è convergente per il Teorema 4.4 avendo somme parziali limitate).\n3. **Conclusione:** Per il criterio del confronto (Prop. 4.8) la serie $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ converge (e la sua somma è al più $1$). $\\square$"
+      "solution": "1. **Stima termine a termine:** Per ogni $k \\ge 1$ vale $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, dunque $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Convergenza della maggiorante:** Con la decomposizione in fratti semplici $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ forma una serie telescopica (Prop. 4.13) con somma parziale $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1.$$ Per $N \\to \\infty$ la maggiorante converge a $1$ (oppure è convergente per il Teorema 4.4 avendo somme parziali limitate).\n3. **Conclusione:** Per il criterio del confronto (Prop. 4.8) la serie $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ converge (e la sua somma è al più $1$). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Giustificata la maggiorante $1/k^2$."
+          },
+          "c2": {
+            "label": "Citata la convergenza della maggiorante e concluso."
+          }
+        }
+      }
     },
     "ana_gp_4_1": {
       "title": "Dimostrazione guidata: la convergenza assoluta implica la convergenza",
@@ -109,7 +174,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli lo strumento con cui verifichiamo la convergenza delle serie tramite le somme residue.",
-          "canonicalProofLine": "Usa la definizione di convergenza assoluta e il criterio di Cauchy per le serie."
+          "canonicalProofLine": "Usa la definizione di convergenza assoluta e il criterio di Cauchy per le serie.",
+          "given": [
+            "$\\sum_{k=0}^\\infty |a_k| < \\infty$."
+          ],
+          "goal": "Scegliere il criterio di Cauchy."
         },
         "s2": {
           "prompt": "Collega la somma residua di $\\sum a_k$ con la somma residua di $\\sum |a_k|$.",
@@ -125,7 +194,11 @@
               "label": "$\\max_{n \\le k \\le m} |a_k|$"
             }
           },
-          "canonicalProofLine": "Per la disuguaglianza triangolare generalizzata vale $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ per ogni $m \\ge n \\ge N$."
+          "canonicalProofLine": "Per la disuguaglianza triangolare generalizzata vale $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ per ogni $m \\ge n \\ge N$.",
+          "given": [
+            "$\\sum_{k=m}^n |a_k| < \\varepsilon$."
+          ],
+          "goal": "Applicare la disuguaglianza triangolare."
         },
         "s3": {
           "prompt": "Qual è la conclusione?",
@@ -138,11 +211,17 @@
               "feedback": "No — segue solo la *convergenza*; in generale si ha $|\\sum a_k| \\le \\sum |a_k|$."
             }
           },
-          "canonicalProofLine": "Così $\\sum_{k=0}^\\infty a_k$ soddisfa il criterio di Cauchy e converge."
+          "canonicalProofLine": "Così $\\sum_{k=0}^\\infty a_k$ soddisfa il criterio di Cauchy e converge.",
+          "given": [
+            "$|\\sum_{k=m}^n a_k| < \\varepsilon$."
+          ],
+          "goal": "Concludere la convergenza di $\\sum a_k$."
         }
       },
       "hints": [
-        "Applica il criterio di Cauchy a $\\sum |a_k|$ e successivamente la disuguaglianza triangolare."
+        "Scegli il criterio di Cauchy.",
+        "Applica la disuguaglianza triangolare.",
+        "Concludi per completezza di $\\mathbb{R}$."
       ],
       "solution": "Poiché $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$, il criterio di Cauchy si trasferisce immediatamente da $\\sum |a_k|$ a $\\sum a_k$."
     },
@@ -152,7 +231,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli i due teoremi: criterio della successione infinitesima e criterio del confronto.",
-          "canonicalProofLine": "Usa la condizione necessaria di convergenza ($a_k \\to 0$) e il criterio del confronto."
+          "canonicalProofLine": "Usa la condizione necessaria di convergenza ($a_k \\to 0$) e il criterio del confronto.",
+          "given": [
+            "$a_k \\ge 0$ e $\\sum a_k < \\infty$."
+          ],
+          "goal": "Scegliere termine generale e confronto."
         },
         "s2": {
           "prompt": "Scegli in $a_k \\to 0$ lo $\\varepsilon$ appropriato affinché si ottenga $a_k^2 \\le a_k$.",
@@ -162,14 +245,22 @@
               "wrongFeedback": "Ci serve $a_k \\le 1$ affinché la moltiplicazione per $a_k \\ge 0$ dia esattamente $a_k^2 \\le a_k$."
             }
           },
-          "canonicalProofLine": "Poiché $a_k \\to 0$, per $\\varepsilon = 1$ esiste un $N \\in \\mathbb{N}$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge N$."
+          "canonicalProofLine": "Poiché $a_k \\to 0$, per $\\varepsilon = 1$ esiste un $N \\in \\mathbb{N}$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge N$.",
+          "given": [
+            "$a_k \\to 0$ e $a_k \\ge 0$."
+          ],
+          "goal": "Scegliere $\\varepsilon = 1$."
         },
         "s3": {
           "prompt": "Deduci da $0 \\le a_k \\le 1$ la disuguaglianza di maggiorazione per $a_k^2$.",
           "checklist": [
             "Moltiplichi $a_k \\le 1$ per $a_k \\ge 0$ e ottieni $0 \\le a_k^2 \\le a_k$ per $k \\ge N$."
           ],
-          "canonicalProofLine": "Per ogni $k \\ge N$, moltiplicando per $a_k \\ge 0$ segue direttamente $0 \\le a_k^2 \\le a_k$."
+          "canonicalProofLine": "Per ogni $k \\ge N$, moltiplicando per $a_k \\ge 0$ segue direttamente $0 \\le a_k^2 \\le a_k$.",
+          "given": [
+            "$0 \\le a_k \\le 1$ da $N$."
+          ],
+          "goal": "Ricavare $0 \\le a_k^2 \\le a_k$."
         },
         "s4": {
           "prompt": "Perché la parte iniziale finita $k < N$ non influisce sulla convergenza?",
@@ -182,11 +273,17 @@
               "feedback": "Falso! Ad esempio potrebbe essere $a_0 = 10$, nel qual caso $a_0^2 = 100 > 10$."
             }
           },
-          "canonicalProofLine": "Per il criterio del confronto converge $\\sum_{k=N}^\\infty a_k^2$ e dunque anche $\\sum_{k=0}^\\infty a_k^2$."
+          "canonicalProofLine": "Per il criterio del confronto converge $\\sum_{k=N}^\\infty a_k^2$ e dunque anche $\\sum_{k=0}^\\infty a_k^2$.",
+          "given": [
+            "$\\sum_{k=N}^\\infty a_k^2 < \\infty$."
+          ],
+          "goal": "Giustificare che i primi termini non contano."
         }
       },
       "hints": [
-        "Poiché $a_k \\to 0$, a partire da un certo indice $N$ vale sempre $0 \\le a_k \\le 1$."
+        "Scegli $a_k \\to 0$ e confronto.",
+        "Prendi $\\varepsilon = 1$ per $0 \\le a_k \\le 1$.",
+        "Allora $a_k^2 \\le a_k$ da $N$."
       ],
       "solution": "Da $\\sum a_k < \\infty$ segue $a_k \\to 0$, quindi $0 \\le a_k \\le 1$ per $k \\ge N$. Pertanto $0 \\le a_k^2 \\le a_k$, e il criterio del confronto fornisce $\\sum a_k^2 < \\infty$."
     },
@@ -196,7 +293,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli il criterio di convergenza più adatto per quozienti di potenze e termini esponenziali.",
-          "canonicalProofLine": "Applichiamo il criterio del rapporto ad $a_n = \\frac{n^2}{2^n} > 0$."
+          "canonicalProofLine": "Applichiamo il criterio del rapporto ad $a_n = \\frac{n^2}{2^n} > 0$.",
+          "given": [
+            "$\\sum_{n=1}^\\infty n^2 / 2^n$."
+          ],
+          "goal": "Scegliere il rapporto."
         },
         "s2": {
           "prompt": "Calcola e semplifica il rapporto $|a_{n+1} / a_n|$.",
@@ -215,7 +316,11 @@
               "label": "$0$"
             }
           },
-          "canonicalProofLine": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$."
+          "canonicalProofLine": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$.",
+          "given": [
+            "$a_n = n^2 / 2^n > 0$."
+          ],
+          "goal": "Semplificare $|a_{n+1}/a_n|$."
         },
         "s3": {
           "prompt": "Perché il limite $\\frac{1}{2}$ garantisce la convergenza assoluta?",
@@ -230,11 +335,17 @@
               "text": "Perché $a_n$ è a segni alterni."
             }
           },
-          "canonicalProofLine": "Poiché $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, la serie $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge assolutamente per il criterio del rapporto."
+          "canonicalProofLine": "Poiché $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, la serie $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge assolutamente per il criterio del rapporto.",
+          "given": [
+            "$\\lim |a_{n+1}/a_n| = 1/2$."
+          ],
+          "goal": "Concludere da $1/2 < 1$."
         }
       },
       "hints": [
-        "Semplifica $2^n / 2^{n+1} = \\frac{1}{2}$ e riscrivi $\\frac{(n+1)^2}{n^2} = (1 + 1/n)^2$."
+        "Scegli il criterio del rapporto (Thm. 4.12).",
+        "Semplifica in $\\frac{1}{2}(1+1/n)^2$.",
+        "Limite $1/2 < 1$!"
       ],
       "solution": "Si ha $\\frac{a_{n+1}}{a_n} = \\frac{1}{2}(1 + 1/n)^2 \\to \\frac{1}{2} < 1$, pertanto la serie converge assolutamente per il criterio del rapporto."
     },
@@ -256,7 +367,9 @@
         }
       },
       "hints": [
-        "L'intera base è elevata alla $n$-esima potenza — cosa elimina subito $(\\cdot)^n$?"
+        "Tutto è elevato alla $n$!",
+        "Estrai la radice $n$-esima: $(2n+1)/(3n+5)$.",
+        "Limite $2/3 < 1$ — radice!"
       ],
       "solution": "Con una $n$-esima potenza nel termine generale, il criterio della radice è ideale: $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$, quindi convergenza assoluta."
     }

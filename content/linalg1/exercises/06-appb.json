@@ -18,7 +18,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Die $1$-Minoren von $A = (6 \\; 10)$ sind $6$ und $10$. Erzeugen sie das Einheitsideal $\\mathbb{Z}$ (Prop. B.1)?"
+          "de": "Prüfe die Parität von $6x + 10y$ für alle $x, y \\in \\mathbb{Z}$ (oder nutze die $1$-Minoren)."
+        },
+        {
+          "de": "Die $1$-Minoren von $A = (6\\;10)$ sind $6$ und $10$, mit $\\operatorname{ggT}(6, 10) = 2$."
+        },
+        {
+          "de": "Es gibt keine $x, y \\in \\mathbb{Z}$ mit $6x + 10y = 1$, da die linke Seite immer gerade ist; also $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$."
         }
       ],
       "solution": {
@@ -33,7 +39,8 @@
         ],
         "leanSource": "import Mathlib.Logic.Function.Basic\n\ntheorem la_ex_b_1 : ¬ Function.Surjective (fun p : Int × Int => 6 * p.1 + 10 * p.2) := by\n  intro h\n  obtain ⟨⟨x, y⟩, hxy⟩ := h 1\n  dsimp at hxy\n  omega",
         "verifiedAt": "2026-11-25T00:10:49Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_b_2",
@@ -51,7 +58,13 @@
       },
       "hints": [
         {
-          "de": "Die $1$-Minoren sind $\\bar{2}$ und $\\bar{3}$. Gibt es ein $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$ mit $r \\cdot \\bar{2} = \\bar{0}$ UND $r \\cdot \\bar{3} = \\bar{0}$?"
+          "de": "Bestimme die $1$-Minoren von $A$ und frage: Wann gilt $r \\cdot A = 0$ in $(\\mathbb{Z}/6\\mathbb{Z})^2$?"
+        },
+        {
+          "de": "Wenn $r \\cdot \\bar{2} = \\bar{0}$ und $r \\cdot \\bar{3} = \\bar{0}$, bilde die Differenz $r(\\bar{3} - \\bar{2})$."
+        },
+        {
+          "de": "Es folgt $r = \\bar{0}$, also injektiv. Für Surjektivität prüfe z.B., ob $(\\bar{1}, \\bar{0})$ im Bild liegt (aus $\\bar{2}x = \\bar{1}$ folgt sofort ein Widerspruch mod $2$)."
         }
       ],
       "solution": {
@@ -67,6 +80,28 @@
         ],
         "leanSource": "import Mathlib.Data.ZMod.Basic\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Data.Matrix.Mul\n\nopen Matrix\n\ntheorem la_ex_b_2 :\n    let A : Matrix (Fin 2) (Fin 1) (ZMod 6) := ![![2], ![3]]\n    Function.Injective A.mulVec ∧ ¬ Function.Surjective A.mulVec := by\n  intro A\n  constructor\n  · intro x y hxy\n    have h0 : (2 : ZMod 6) * x 0 = 2 * y 0 := by\n      have := congr_fun hxy 0\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    have h1 : (3 : ZMod 6) * x 0 = 3 * y 0 := by\n      have := congr_fun hxy 1\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    ext i\n    fin_cases i\n    calc\n      x 0 = 3 * x 0 - 2 * x 0 := by ring\n      _ = 3 * y 0 - 2 * y 0 := by rw [h1, h0]\n      _ = y 0 := by ring\n  · intro hsurj\n    obtain ⟨x, hx⟩ := hsurj ![0, 1]\n    have h0 : (2 : ZMod 6) * x 0 = 0 := by\n      have := congr_fun hx 0\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    have h1 : (3 : ZMod 6) * x 0 = 1 := by\n      have := congr_fun hx 1\n      simpa [A, Matrix.mulVec, dotProduct] using this\n    have hx0 : x 0 = 1 := by\n      calc\n        x 0 = 3 * x 0 - 2 * x 0 := by ring\n        _ = 1 - 0 := by rw [h1, h0]\n        _ = 1 := by ring\n    rw [hx0, mul_one] at h0\n    exact (by decide : (2 : ZMod 6) ≠ 0) h0",
         "verifiedAt": "2026-11-25T00:09:43Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Annulator der $1$-Minoren $\\{\\bar{2}, \\bar{3}\\}$ in $\\mathbb{Z}/6\\mathbb{Z}$ als $\\{\\bar{0}\\}$ nachgewiesen."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Nicht-Surjektivität über $m > n$ bzw. explizite Lücke im Bild begründet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -86,7 +121,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Berechne den grössten gemeinsamen Teiler $\\operatorname{ggT}(2, 3)$ der $1$-Minoren $2$ und $3$ und wende Prop. B.1 an."
+          "de": "Reicht es, $1 \\in \\operatorname{im}(f)$ zu zeigen?"
+        },
+        {
+          "de": "Berechne $\\operatorname{ggT}(2, 3)$ und schreibe $1$ als $\\mathbb{Z}$-Linearkombination von $2$ und $3$."
+        },
+        {
+          "de": "Aus $2(-1) + 3(1) = 1$ folgt $f(-m, m) = m$ für jedes $m \\in \\mathbb{Z}$ — also surjektiv."
         }
       ],
       "solution": {
@@ -101,7 +142,8 @@
         ],
         "leanSource": "import Mathlib.Logic.Function.Basic\n\ntheorem la_ex_b_3 : Function.Surjective (fun p : Int × Int => 2 * p.1 + 3 * p.2) := by\n  intro z\n  refine ⟨(-z, z), ?_⟩\n  dsimp\n  omega",
         "verifiedAt": "2026-11-25T00:36:51Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_b_4",
@@ -119,7 +161,13 @@
       },
       "hints": [
         {
-          "de": "Die $1$-Minoren von $A$ sind $\\bar{2}$ und $\\bar{4}$. Finde ein $r \\in \\mathbb{Z}/6\\mathbb{Z} \\setminus \\{\\bar{0}\\}$, das beide annulliert."
+          "de": "Suche ein von $\\bar{0}$ verschiedenes Element $r \\in \\mathbb{Z}/6\\mathbb{Z}$, das sowohl $\\bar{2}$ als auch $\\bar{4}$ vernichtet."
+        },
+        {
+          "de": "Da $2$ und $4$ gerade sind, teste einen Teiler von $6$ mit $\\bar{r} \\cdot \\bar{2} = \\bar{0}$."
+        },
+        {
+          "de": "Setze $r = \\bar{3}$: $\\bar{3}\\bar{2} = \\bar{6} = \\bar{0}$ und $\\bar{3}\\bar{4} = \\bar{12} = \\bar{0}$, also $\\bar{3} \\in \\ker(f_A)$."
         }
       ],
       "solution": {
@@ -135,6 +183,28 @@
         ],
         "leanSource": "import Mathlib.Data.ZMod.Basic\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Data.Matrix.Mul\nimport Mathlib.Tactic.FinCases\n\nopen Matrix\n\ntheorem la_ex_b_4 :\n    let A : Matrix (Fin 2) (Fin 1) (ZMod 6) := ![![2], ![4]]\n    ((3 : ZMod 6) ≠ 0 ∧ (3 : ZMod 6) * 2 = 0 ∧ (3 : ZMod 6) * 4 = 0) ∧\n    ¬ Function.Injective A.mulVec := by\n  intro A\n  refine ⟨by decide, ?_⟩\n  intro hinj\n  have hmul : A.mulVec ![3] = A.mulVec ![0] := by\n    ext i\n    fin_cases i <;> decide\n  have h30 : (![3] : Fin 1 → ZMod 6) = ![0] := hinj hmul\n  have hval : (3 : ZMod 6) = 0 := congr_fun h30 0\n  exact (by decide : (3 : ZMod 6) ≠ 0) hval",
         "verifiedAt": "2026-11-25T00:37:05Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Nichttriviales $r \\in \\mathbb{Z}/6\\mathbb{Z}$ gefunden, das beide $1$-Minoren $\\bar{2}, \\bar{4}$ annulliert."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Explizites $r = \\bar{3} \\in \\ker(f_A) \\setminus \\{\\bar{0}\\}$ verifiziert."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -153,10 +223,13 @@
       },
       "hints": [
         {
-          "de": "Für «$\\Rightarrow$»: Wähle Urbilder $u_1, u_2 \\in \\mathbb{Z}^2$ der Standardbasisvektoren $e_1, e_2$, bilde die Matrix $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ mit $AB = E_2$ und wende die Determinante an."
+          "de": "«$\\Rightarrow$» übersetzt Surjektivität in $AB = E_2$ über $\\mathbb{Z}$; «$\\Leftarrow$» braucht die komplementäre Matrix $A^\\#$."
         },
         {
-          "de": "Für «$\\Leftarrow$»: Verwende die komplementäre Matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ mit $A A^\\# = \\det(A) E_2$, um für jedes $w \\in \\mathbb{Z}^2$ ein explizites Urbild anzugeben."
+          "de": "Wähle Urbilder $u_1, u_2 \\in \\mathbb{Z}^2$ von $e_1, e_2$, setze $B = (u_1\\;u_2)$ und wende $\\det$ auf $AB = E_2$ an."
+        },
+        {
+          "de": "Da $\\mathbb{Z}^\\times = \\{\\pm 1\\}$, folgt $\\det(A) \\in \\{\\pm 1\\}$. Umgekehrt löst $x = \\det(A)^{-1} A^\\# b \\in \\mathbb{Z}^2$ stets $Ax = b$."
         }
       ],
       "solution": {
@@ -172,6 +245,28 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Adjugate\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Tactic.FinCases\n\nopen Matrix\n\ntheorem la_ex_b_5 (A : Matrix (Fin 2) (Fin 2) ℤ) :\n    Function.Surjective A.mulVec ↔ (A.det = 1 ∨ A.det = -1) := by\n  constructor\n  · intro hsurj\n    obtain ⟨u0, hu0⟩ := hsurj ![1, 0]\n    obtain ⟨u1, hu1⟩ := hsurj ![0, 1]\n    let B : Matrix (Fin 2) (Fin 2) ℤ := Matrix.of (fun i j => if j = 0 then u0 i else u1 i)\n    have hAB : A * B = 1 := by\n      ext i j\n      fin_cases j\n      · have h0 := congr_fun hu0 i\n        fin_cases i <;>\n          simpa [B, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.one_apply] using h0\n      · have h1 := congr_fun hu1 i\n        fin_cases i <;>\n          simpa [B, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.one_apply] using h1\n    have hdet : A.det * B.det = 1 := by\n      rw [← Matrix.det_mul, hAB, Matrix.det_one]\n    exact Int.isUnit_iff.mp (isUnit_of_mul_eq_one A.det B.det hdet)\n  · intro hdet w\n    rcases hdet with h1 | hm1\n    · refine ⟨A.adjugate.mulVec w, ?_⟩\n      rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, h1, one_smul, Matrix.one_mulVec]\n    · refine ⟨(-A.adjugate).mulVec w, ?_⟩\n      rw [Matrix.mulVec_mulVec, Matrix.mul_neg, Matrix.mul_adjugate, hm1, neg_smul, one_smul,\n        neg_neg, Matrix.one_mulVec]",
         "verifiedAt": "2026-11-25T00:55:13Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "«$\\Rightarrow$»: Rechtsinverse $B \\in \\mathrm{M}_2(\\mathbb{Z})$ konstruiert und $\\det(A)\\det(B) = 1$ in $\\mathbb{Z}$ ausgewertet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "«$\\Leftarrow$»: Mit $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ und $\\det(A) \\in \\{\\pm 1\\}$ explizites Urbild $x = \\det(A) A^\\# b \\in \\mathbb{Z}^2$ angegeben."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -190,10 +285,13 @@
       },
       "hints": [
         {
-          "de": "Setze $g(y, z) := -y + z$ und prüfe zunächst, dass $g$ eine $\\mathbb{Z}$-lineare Abbildung $\\mathbb{Z}^2 \\to \\mathbb{Z}$ ist."
+          "de": "Lies die Koeffizienten der Linksinversen $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ direkt aus der Bézout-Identität $(-1)\\cdot 2 + 1\\cdot 3 = 1$ ab."
         },
         {
-          "de": "Berechne $g(f(x)) = g(2x, 3x)$ für alle $x \\in \\mathbb{Z}$. Jede Abbildung mit einer Linksinversen ist automatisch injektiv."
+          "de": "Setze $g(y, z) := -y + z$ (Matrix $(-1\\;1)$) und prüfe die $\\mathbb{Z}$-Linearität."
+        },
+        {
+          "de": "Berechne $g(f(x)) = -2x + 3x = x$; aus $f(x_1) = f(x_2)$ folgt $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$."
         }
       ],
       "solution": {
@@ -208,6 +306,28 @@
         ],
         "leanSource": "import Mathlib.Algebra.Module.LinearMap.Defs\nimport Mathlib.Algebra.Module.Prod\nimport Mathlib.Tactic.Ring\n\ntheorem la_ex_b_6 :\n    let f : ℤ →ₗ[ℤ] (ℤ × ℤ) :=\n      { toFun := fun x => (2 * x, 3 * x)\n        map_add' := fun x y => by ext <;> dsimp <;> ring\n        map_smul' := fun r x => by ext <;> simp <;> ring }\n    let g : (ℤ × ℤ) →ₗ[ℤ] ℤ :=\n      { toFun := fun p => -p.1 + p.2\n        map_add' := fun p q => by dsimp; ring\n        map_smul' := fun r p => by simp; ring }\n    Function.Injective f ∧ g.comp f = LinearMap.id := by\n  intro f g\n  have hcomp : g.comp f = LinearMap.id := by\n    apply LinearMap.ext\n    intro x\n    change -(2 * x) + 3 * x = x\n    ring\n  refine ⟨?_, hcomp⟩\n  intro x y hxy\n  have hgx := congr_arg g hxy\n  have h1 : g (f x) = x := LinearMap.congr_fun hcomp x\n  have h2 : g (f y) = y := LinearMap.congr_fun hcomp y\n  rw [← h1, ← h2, hgx]",
         "verifiedAt": "2026-11-25T00:55:24Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$\\mathbb{Z}$-lineare Abbildung $g(y, z) = -y + z$ definiert und $g(f(x)) = x$ nachgewiesen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Injektivität aus Linksinverser gefolgert und mit Prop. B.1 ($\\operatorname{Ann}(\\{2,3\\})=\\{0\\}$) verglichen."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -244,6 +364,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nach Prop. B.1 ist $(2\\;3)$ surjektiv genau dann, wenn die $1$-Minoren $2, 3$ das Ideal $\\mathbb{Z}$ erzeugen (d.h. $1$ darstellen)."
+          },
+          "given": [
+            {
+              "de": "$f(x, y) = 2x + 3y$, Matrix $A = (2\\;3) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$."
+            }
+          ],
+          "goal": {
+            "de": "Passenden Ring-Satz für Surjektivität auswählen."
           }
         },
         {
@@ -283,6 +411,14 @@
           ],
           "canonicalProofLine": {
             "de": "Mit $(x_0, y_0) = (-1, 1)$ gilt $2(-1) + 3(1) = 1$, also $(2, 3) = \\mathbb{Z}$."
+          },
+          "given": [
+            {
+              "de": "Prop. B.1: $(2, 3) = \\mathbb{Z} \\iff \\exists x_0, y_0 \\in \\mathbb{Z}: 2x_0 + 3y_0 = 1$."
+            }
+          ],
+          "goal": {
+            "de": "Konkrete Bézout-Darstellung für $1$ angeben."
           }
         },
         {
@@ -312,17 +448,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Für jedes $m \\in \\mathbb{Z}$ liefert $(-m, m) \\in \\mathbb{Z}^2$ das Bild $2(-m) + 3m = m$; also ist $(2\\;3)$ surjektiv."
+          },
+          "given": [
+            {
+              "de": "$2(-1) + 3(1) = 1$ und beliebiges $m \\in \\mathbb{Z}$."
+            }
+          ],
+          "goal": {
+            "de": "Urbild in $\\mathbb{Z}^2$ für $m$ ablesen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Nutze $2(-1) + 3(1) = 1$ und skaliere mit $m \\in \\mathbb{Z}$."
+          "de": "Welche $1$-Minoren hat $A = (2\\;3)$ über $\\mathbb{Z}$?"
+        },
+        {
+          "de": "Schreibe $1$ als $\\mathbb{Z}$-Linearkombination von $2$ und $3$."
+        },
+        {
+          "de": "Nutze $2(-1) + 3(1) = 1$ und skaliere beide Seiten mit beliebigem $m \\in \\mathbb{Z}$: $f(-m, m) = m$."
         }
       ],
       "solution": {
         "de": "Da $2(-1) + 3(1) = 1$, erfüllt $(-m, m) \\in \\mathbb{Z}^2$ stets $2(-m) + 3m = m$, also ist $(2\\;3)$ surjektiv."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_gp_b_2",
@@ -359,6 +510,14 @@
           ],
           "canonicalProofLine": {
             "de": "Da $\\operatorname{ggT}(2, 3) = 1$, lässt sich $1$ als $\\mathbb{Z}$-Linearkombination der Einträge von $A$ schreiben."
+          },
+          "given": [
+            {
+              "de": "$A = \\binom{2}{3} \\in \\mathrm{M}_{2\\times 1}(\\mathbb{Z})$."
+            }
+          ],
+          "goal": {
+            "de": "Bausteine für Minoren-Kriterium und Bézout wählen."
           }
         },
         {
@@ -403,6 +562,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wähle $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$."
+          },
+          "given": [
+            {
+              "de": "$(-1)\\cdot 2 + 1 \\cdot 3 = 1$."
+            }
+          ],
+          "goal": {
+            "de": "Linksinverse Zeilenmatrix $L \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ bauen."
           }
         },
         {
@@ -422,17 +589,32 @@
           ],
           "canonicalProofLine": {
             "de": "Es gilt $LA = (-1)\\cdot 2 + 1\\cdot 3 = (1)$, also $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$; somit folgt aus $Ax = Ay$ sofort $x = LAx = LAy = y$, d.h. $A$ ist injektiv."
+          },
+          "given": [
+            {
+              "de": "$L = (-1\\;1)$ und $A = \\binom{2}{3}$."
+            }
+          ],
+          "goal": {
+            "de": "$LA = (1)$ prüfen und Injektivität schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Wähle $L = (-1\\;\\;1)$ und berechne $L\\binom{2}{3}$."
+          "de": "Gesucht ist eine Zeilenmatrix $L = (s\\;t) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ mit $2s + 3t = 1$."
+        },
+        {
+          "de": "Wähle $s = -1, t = 1$, also $L = (-1\\;1)$."
+        },
+        {
+          "de": "Prüfe $LA = (-1\\;1)\\binom{2}{3} = (1)$; jede Abbildung mit Linksinverser ist injektiv."
         }
       ],
       "solution": {
         "de": "Für $L = (-1\\;\\;1) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ gilt $L\\binom{2}{3} = (1)$, also ist $L$ ein $\\mathbb{Z}$-lineares Linksinverses und $A$ injektiv."
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_gp_b_3",
@@ -469,6 +651,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir nutzen $B B^\\# = \\det(B) E_m$ und die Invertierbarkeit von $\\det(B)$ in $R^\\times$."
+          },
+          "given": [
+            {
+              "de": "$A \\in \\mathrm{M}_{m\\times n}(R)$ mit $m\\times m$-Teilmatrix $B$, $\\det(B) \\in R^\\times$."
+            }
+          ],
+          "goal": {
+            "de": "Satz über $B^\\#$ für die Ring-Inverse wählen."
           }
         },
         {
@@ -524,6 +714,14 @@
           ],
           "canonicalProofLine": {
             "de": "Mit $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ wählen wir auf den $B$-Spalten den Vektor $B^{-1} y$ und sonst $0$."
+          },
+          "given": [
+            {
+              "de": "$B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ und $y \\in R^m$."
+            }
+          ],
+          "goal": {
+            "de": "Urbild $x \\in R^n$ mit Null-Padding konstruieren."
           }
         },
         {
@@ -556,17 +754,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Dann gilt $Ax = B(B^{-1} y) = y$ für jedes $y \\in R^m$, also ist $f_A$ surjektiv."
+          },
+          "given": [
+            {
+              "de": "$x$ hat $B^{-1} y$ auf den $B$-Indizes und sonst $0$."
+            }
+          ],
+          "goal": {
+            "de": "Produkt $Ax = BB^{-1}y = y$ bestätigen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Die übrigen $n - m$ Spalten von $A$ kannst du durch Nullsetzen der zugehörigen Koordinaten von $x$ einfach ausschalten."
+          "de": "Welche $m$ Spalten von $A$ brauchst du nur, um ganz $R^m$ zu erreichen?"
+        },
+        {
+          "de": "Da $\\det(B) \\in R^\\times$, ist $B$ über $R$ invertierbar via $B^{-1} = \\det(B)^{-1} B^\\#$."
+        },
+        {
+          "de": "Setze $x$ auf den Spaltenindizes von $B$ gleich $B^{-1} y$ und auf allen übrigen $n - m$ Koordinaten gleich $0$."
         }
       ],
       "solution": {
         "de": "Da $\\det(B) \\in R^\\times$, existiert $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$. Für jedes $y \\in R^m$ setzt man $x$ auf den zu $B$ gehörenden Indizes gleich $B^{-1} y$ und sonst gleich $0$; dann ist $Ax = B B^{-1} y = y$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_ex_b_mc1",
@@ -612,12 +825,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Die $1$-Minoren von $(a \\quad b)$ sind $a$ und $b$; wann enthält das von ihnen erzeugte Ideal die $1$?"
+          "de": "Für $(a\\;b): \\mathbb{Z}^2 \\to \\mathbb{Z}$ ist Surjektivität äquivalent zu $\\operatorname{ggT}(a, b) = 1$."
+        },
+        {
+          "de": "Berechne den $\\operatorname{ggT}$ der beiden Einträge jeder Option."
+        },
+        {
+          "de": "Nur bei $(2\\;3)$ gilt $\\operatorname{ggT}(2, 3) = 1$ mit $2(-1) + 3(1) = 1$."
         }
       ],
       "solution": {
         "de": "Nach dem Minoren-Kriterium (Bézout) ist $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ genau dann surjektiv, wenn $\\operatorname{ggT}(a, b) = 1$, d. h. $(a, b) = \\mathbb{Z}$. Für $(2 \\quad 3)$ gilt $2(-1) + 3(1) = 1$."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_b_mc2",
@@ -663,12 +883,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Denke an $A = (2 \\quad 3)$ über $\\mathbb{Z}$: kein einzelner Minor ist in $\\mathbb{Z}^\\times$, aber zusammen erzeugen sie $1$!"
+          "de": "Erinnere dich an $(2\\;3): \\mathbb{Z}^2 \\to \\mathbb{Z}$: surjektiv, aber kein einzelner Eintrag ist in $\\mathbb{Z}^\\times$."
+        },
+        {
+          "de": "Du brauchst keine einzelne Einheit, sondern eine $R$-Linearkombination der $m$-Minoren gleich $1$."
+        },
+        {
+          "de": "Genau dann ist $f_A : R^n \\to R^m$ surjektiv, wenn die $m\\times m$-Minoren das Einheitsideal $R$ erzeugen."
         }
       ],
       "solution": {
         "de": "Anhang B zeigt: $f_A : R^n \\to R^m$ ist genau dann surjektiv, wenn die $m \\times m$-Minoren von $A$ das Einheitsideal $R$ erzeugen ($\\sum c_I \\det(A_I) = 1$)."
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     }
   ]
 }

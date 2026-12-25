@@ -44,7 +44,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Beachte $0 \\in \\mathbb{N}$ und schreibe $\\frac{n}{n+1} = 1 - \\frac{1}{n+1}$."
+          "de": "Beachte Schleins Konvention **$0 \\in \\mathbb{N}$**!"
+        },
+        {
+          "de": "Setze $n = 0$ für das Infimum ($0/(0+1) = 0 \\in A$) und prüfe $n \\to \\infty$ für $\\sup$."
+        },
+        {
+          "de": "$\\inf A = 0$ (Minimum!) und $\\sup A = 1 \\notin A$!"
         }
       ],
       "solution": {
@@ -60,7 +66,8 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Archimedean\nimport Mathlib.Order.ConditionallyCompleteLattice.Basic\n\n/-- Analysis 1 Exercise `ana_ex_2_1` (Supremum and Infimum of a Set):\n    For `A = {n / (n + 1) | n ∈ ℕ} ⊂ ℝ`, we have\n    `inf A = 0 = min A`, `sup A = 1`, and `1 ∉ A` (no maximum). -/\ntheorem ana_ex_2_1 :\n    let A : Set ℝ := {x | ∃ n : ℕ, x = (n : ℝ) / ((n : ℝ) + 1)}\n    IsLeast A 0 ∧ sInf A = 0 ∧ IsLUB A 1 ∧ sSup A = 1 ∧ (1 : ℝ) ∉ A := by\n  intro A\n  have h0_mem : (0 : ℝ) ∈ A := ⟨0, by norm_num⟩\n  have h0_lb : (0 : ℝ) ∈ lowerBounds A := by\n    rintro x ⟨n, rfl⟩\n    positivity\n  have hleast : IsLeast A 0 := ⟨h0_mem, h0_lb⟩\n  have h1_ub : (1 : ℝ) ∈ upperBounds A := by\n    rintro x ⟨n, rfl⟩\n    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n    rw [div_le_one hpos]\n    linarith\n  have hlub : IsLUB A 1 := by\n    refine ⟨h1_ub, ?_⟩\n    intro b hb\n    by_contra hlt\n    push_neg at hlt\n    have hε : 0 < 1 - b := sub_pos.mpr hlt\n    obtain ⟨n, hn⟩ := exists_nat_gt (1 / (1 - b))\n    have hmem : ((n : ℝ) / ((n : ℝ) + 1)) ∈ A := ⟨n, rfl⟩\n    have hle : (n : ℝ) / ((n : ℝ) + 1) ≤ b := hb hmem\n    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n    have h1 : 1 < (1 - b) * ((n : ℝ) + 1) := by\n      have hdiv : 1 / (1 - b) < (n : ℝ) + 1 := lt_trans hn (lt_add_one (n : ℝ))\n      have := (div_lt_iff₀ hε).mp hdiv\n      linarith\n    have h2 : (n : ℝ) ≤ b * ((n : ℝ) + 1) := (div_le_iff₀ hpos).mp hle\n    linarith\n  have h1_not_mem : (1 : ℝ) ∉ A := by\n    rintro ⟨n, hn⟩\n    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n    have h1 : (n : ℝ) / ((n : ℝ) + 1) * ((n : ℝ) + 1) = (n : ℝ) :=\n      div_mul_cancel₀ _ (ne_of_gt hpos)\n    rw [← hn] at h1\n    linarith\n  exact ⟨hleast, hleast.csInf_eq, hlub, hlub.csSup_eq ⟨0, h0_mem⟩, h1_not_mem⟩",
         "verifiedAt": "2026-11-24T23:52:37Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "ana_ex_2_2",
@@ -81,7 +88,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Welche klassische Menge von rationalen Zahlen nähert $\\sqrt{2}$ von unten an?"
+          "de": "Dichtheit ist nicht dasselbe wie Ordnungsvollständigkeit!"
+        },
+        {
+          "de": "Betrachte $A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$."
+        },
+        {
+          "de": "$\\sup A = \\sqrt{2} \\notin \\mathbb{Q}$ — also Falsch!"
         }
       ],
       "solution": {
@@ -97,7 +110,8 @@
         ],
         "leanSource": "import Mathlib.Data.Rat.Cast.Order\nimport Mathlib.Order.Bounds.Basic\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\n\n/-- Counterexample for Analysis 1 Exercise `ana_ex_2_2` (Density of `ℚ` vs. Completeness):\n    It is FALSE that every nonempty subset `A ⊂ ℚ` bounded above has a supremum in `ℚ`.\n    Witness: `A = {q : ℚ | 0 < q ∧ q ^ 2 < 2}` is nonempty (`1 ∈ A`) and bounded above (`2`),\n    yet has no least upper bound in `ℚ`. -/\ntheorem ana_ex_2_2 :\n    ¬ (∀ A : Set ℚ, A.Nonempty → BddAbove A → ∃ s : ℚ, IsLUB A s) := by\n  intro h\n  let A : Set ℚ := {q : ℚ | 0 < q ∧ q ^ 2 < 2}\n  have h1_mem : (1 : ℚ) ∈ A := by norm_num [A]\n  have hne : A.Nonempty := ⟨1, h1_mem⟩\n  have hbdd : BddAbove A := by\n    refine ⟨2, ?_⟩\n    rintro q ⟨_, hq2⟩\n    by_contra hgt\n    push_neg at hgt\n    nlinarith\n  obtain ⟨s, hs_ub, hs_lub⟩ := h A hne hbdd\n  have hs1 : (1 : ℚ) ≤ s := hs_ub h1_mem\n  have hs2_ne : s ^ 2 ≠ 2 := by\n    intro hsq\n    have hden0 : (s.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr s.den_nz\n    have hmul : s * (s.den : ℚ) = (s.num : ℚ) := by\n      calc\n        s * (s.den : ℚ) = ((s.num : ℚ) / (s.den : ℚ)) * (s.den : ℚ) := by rw [Rat.num_div_den]\n        _ = (s.num : ℚ) := div_mul_cancel₀ _ hden0\n    have hqeq : (s.num : ℚ) ^ 2 = 2 * (s.den : ℚ) ^ 2 := by\n      calc\n        (s.num : ℚ) ^ 2 = (s * (s.den : ℚ)) ^ 2 := by rw [hmul]\n        _ = s ^ 2 * (s.den : ℚ) ^ 2 := by ring\n        _ = 2 * (s.den : ℚ) ^ 2 := by rw [hsq]\n    have hint : s.num * s.num = 2 * ((s.den : ℤ) * (s.den : ℤ)) := by\n      have : (s.num : ℚ) * (s.num : ℚ) = 2 * ((s.den : ℚ) * (s.den : ℚ)) := by\n        simpa [sq] using hqeq\n      exact_mod_cast this\n    have hnat : s.num.natAbs * s.num.natAbs = 2 * (s.den * s.den) := by\n      have hz : ((s.num.natAbs * s.num.natAbs : ℕ) : ℤ) = ((2 * (s.den * s.den) : ℕ) : ℤ) := by\n        push_cast\n        rcases le_total 0 s.num with hnn | hnp\n        · rw [abs_of_nonneg hnn]; exact hint\n        · rw [abs_of_nonpos hnp, neg_mul_neg]; exact hint\n      exact Int.ofNat.inj hz\n    set a := s.num.natAbs\n    set b := s.den\n    have ha_even : 2 ∣ a := by\n      have hmod : a % 2 = 0 := by\n        by_contra h1\n        have hodd : a % 2 = 1 := by omega\n        have hlhs : (a * a) % 2 = 1 := by simp [Nat.mul_mod, hodd]\n        have hrhs : (2 * (b * b)) % 2 = 0 := by omega\n        omega\n      exact Nat.dvd_of_mod_eq_zero hmod\n    obtain ⟨k, hk⟩ := ha_even\n    have hb_eq : b * b = 2 * (k * k) := by nlinarith\n    have hb_even : 2 ∣ b := by\n      have hmod : b % 2 = 0 := by\n        by_contra h1\n        have hodd : b % 2 = 1 := by omega\n        have hlhs : (b * b) % 2 = 1 := by simp [Nat.mul_mod, hodd]\n        have hrhs : (2 * (k * k)) % 2 = 0 := by omega\n        omega\n      exact Nat.dvd_of_mod_eq_zero hmod\n    have hdvd1 : 2 ∣ Nat.gcd a b := Nat.dvd_gcd ⟨k, hk⟩ hb_even\n    rw [s.reduced] at hdvd1\n    omega\n  have hden : (0 : ℚ) < s + 2 := by linarith\n  let q : ℚ := (2 * s + 2) / (s + 2)\n  have hq0 : 0 < q := div_pos (by linarith) hden\n  rcases lt_or_gt_of_ne hs2_ne with hlt | hgt\n  · have hq2 : q ^ 2 < 2 := by\n      dsimp only [q]\n      rw [div_pow, div_lt_iff₀ (pow_pos hden 2)]\n      nlinarith\n    have hq_mem : q ∈ A := ⟨hq0, hq2⟩\n    have hqs : q ≤ s := hs_ub hq_mem\n    have hsq_lt : s < q := by\n      dsimp only [q]\n      rw [lt_div_iff₀ hden]\n      nlinarith\n    linarith\n  · have hq_lt_s : q < s := by\n      dsimp only [q]\n      rw [div_lt_iff₀ hden]\n      nlinarith\n    have hq2 : 2 < q ^ 2 := by\n      dsimp only [q]\n      rw [div_pow, lt_div_iff₀ (pow_pos hden 2)]\n      nlinarith\n    have hq_ub : q ∈ upperBounds A := by\n      rintro a ⟨_, ha2⟩\n      by_contra hlt'\n      push_neg at hlt'\n      nlinarith\n    have hsq : s ≤ q := hs_lub hq_ub\n    linarith",
         "verifiedAt": "2026-11-24T23:56:02Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_2_3",
@@ -116,7 +130,13 @@
       },
       "hints": [
         {
-          "de": "Zeige zwei Ungleichungen: (1) $\\sup A + \\sup B$ ist eine obere Schranke von $A + B$; (2) für jedes $\\varepsilon > 0$ finde $a \\in A$, $b \\in B$ mit $a > \\sup A - \\varepsilon/2$ und $b > \\sup B - \\varepsilon/2$."
+          "de": "Zeige beide Ungleichungen $\\le$ und $\\ge$ getrennt."
+        },
+        {
+          "de": "Für $\\le$: aus $a \\le \\sup A$ und $b \\le \\sup B$ folgt $a + b \\le \\sup A + \\sup B$."
+        },
+        {
+          "de": "Für $\\ge$: wähle zu $\\varepsilon > 0$ Elemente $a > \\sup A - \\varepsilon/2$ und $b > \\sup B - \\varepsilon/2$!"
         }
       ],
       "solution": {
@@ -132,6 +152,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Archimedean\nimport Mathlib.Order.ConditionallyCompleteLattice.Basic\nimport Mathlib.Tactic.Linarith\n\n/-- Analysis 1 Exercise `ana_ex_2_3` (Supremum of a Sumset):\n    If `A, B ⊂ ℝ` are nonempty and bounded above, then `A + B = {a + b | a ∈ A, b ∈ B}`\n    is bounded above and `sSup (A + B) = sSup A + sSup B`. -/\ntheorem ana_ex_2_3 (A B : Set ℝ) (hA : A.Nonempty) (hB : B.Nonempty)\n    (hbA : BddAbove A) (hbB : BddAbove B) :\n    let S : Set ℝ := {x | ∃ a ∈ A, ∃ b ∈ B, x = a + b}\n    BddAbove S ∧ sSup S = sSup A + sSup B := by\n  intro S\n  have hS_ne : S.Nonempty := by\n    obtain ⟨a, ha⟩ := hA\n    obtain ⟨b, hb⟩ := hB\n    exact ⟨a + b, a, ha, b, hb, rfl⟩\n  have hS_ub : sSup A + sSup B ∈ upperBounds S := by\n    rintro x ⟨a, ha, b, hb, rfl⟩\n    exact add_le_add (le_csSup hbA ha) (le_csSup hbB hb)\n  have hS_bdd : BddAbove S := ⟨sSup A + sSup B, hS_ub⟩\n  refine ⟨hS_bdd, le_antisymm (csSup_le hS_ne hS_ub) ?_⟩\n  have h1 : sSup A ≤ sSup S - sSup B := by\n    refine csSup_le hA (fun a ha => ?_)\n    have h2 : sSup B ≤ sSup S - a := by\n      refine csSup_le hB (fun b hb => ?_)\n      have hab : a + b ≤ sSup S := le_csSup hS_bdd ⟨a, ha, b, hb, rfl⟩\n      linarith\n    linarith\n  linarith",
         "verifiedAt": "2026-11-24T23:52:55Z"
+      },
+      "misconceptionTag": "quantifier_order",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Obere Schranke $\\sup(A+B) \\le \\sup A + \\sup B$ sauber begründet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "$\\varepsilon/2$-Trick mit $\\varepsilon$-Charakterisierung sauber zu $\\sup(A+B) \\ge \\sup A + \\sup B$ abgeschlossen."
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -152,7 +194,13 @@
       },
       "hints": [
         {
-          "de": "Im Induktionsschritt multiplizierst du die Induktionsvoraussetzung mit $(1 + x)$. Warum bleibt dabei das Ungleichheitszeichen erhalten?"
+          "de": "Starte bei $n = 0$ (Verankerung!)."
+        },
+        {
+          "de": "Multipliziere die IV $(1+x)^n \\ge 1 + nx$ mit $(1 + x)$ — warum bleibt das Zeichen $\\ge$? Wegen $x \\ge -1$!"
+        },
+        {
+          "de": "Ausmultiplizieren gibt $1 + (n+1)x + nx^2 \\ge 1 + (n+1)x$, da $nx^2 \\ge 0$."
         }
       ],
       "solution": {
@@ -168,6 +216,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\n\n/-- Analysis 1 Exercise `ana_ex_2_4` (Bernoulli's Inequality by Induction):\n    For every real `x ≥ -1` and every natural number `n`, `(1 + x) ^ n ≥ 1 + n * x`. -/\ntheorem ana_ex_2_4 (x : ℝ) (hx : -1 ≤ x) (n : ℕ) :\n    1 + (n : ℝ) * x ≤ (1 + x) ^ n := by\n  induction n with\n  | zero => simp\n  | succ n ih =>\n    have h1x : 0 ≤ 1 + x := by linarith\n    have hnx2 : 0 ≤ (n : ℝ) * x ^ 2 := mul_nonneg (Nat.cast_nonneg n) (sq_nonneg x)\n    calc\n      1 + ((n + 1 : ℕ) : ℝ) * x\n          = 1 + ((n : ℝ) + 1) * x := by push_cast; rfl\n      _ ≤ 1 + ((n : ℝ) + 1) * x + (n : ℝ) * x ^ 2 := by linarith\n      _ = (1 + (n : ℝ) * x) * (1 + x) := by ring\n      _ ≤ (1 + x) ^ n * (1 + x) := mul_le_mul_of_nonneg_right ih h1x\n      _ = (1 + x) ^ (n + 1) := by rw [pow_succ]",
         "verifiedAt": "2026-11-24T23:53:10Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Induktionsanfang $n = 0$: $(1+x)^0 = 1 \\ge 1 + 0$ geprüft."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Induktionsschritt nutzt explizit $1 + x \\ge 0$ und $n x^2 \\ge 0$."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -188,7 +258,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Schreibe $x = (x - y) + y$ sowie $y = (y - x) + x$ und wende jeweils die gewöhnliche Dreiecksungleichung an."
+          "de": "Wende die gewöhnliche Dreiecksungleichung auf $x = (x - y) + y$ an."
+        },
+        {
+          "de": "Das ergibt $|x| - |y| \\le |x - y|$; vertausche $x$ und $y$ für $|y| - |x| \\le |x - y|$."
+        },
+        {
+          "de": "Beide zusammen ergeben $\\bigl||x| - |y|\\bigr| \\le |x - y|$ (Wahr!)."
         }
       ],
       "solution": {
@@ -204,7 +280,8 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\n\n/-- Analysis 1 Exercise `ana_ex_2_5` (Reverse Triangle Inequality):\n    For all real numbers `x, y : ℝ`, `|(|x| - |y|)| ≤ |x - y|`. -/\ntheorem ana_ex_2_5 (x y : ℝ) : |(|x| - |y|)| ≤ |x - y| := by\n  exact abs_abs_sub_abs_le_abs_sub x y",
         "verifiedAt": "2026-11-25T00:35:21Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_2_6",
@@ -250,7 +327,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Achte auf die Quantorenreihenfolge: Darf $n$ von $\\varepsilon$ abhängen? Und was passiert bei $\\varepsilon = 0$?"
+          "de": "Achtung auf $0 \\in \\mathbb{N}$: vermeide $1/n$ ohne $n \\ge 1$!"
+        },
+        {
+          "de": "Für jedes $\\varepsilon > 0$ liefert Archimedes ein $n \\in \\mathbb{N}$ mit $n + 1 > 1/\\varepsilon$."
+        },
+        {
+          "de": "Invertieren gibt $\\frac{1}{n+1} < \\varepsilon$!"
         }
       ],
       "solution": {
@@ -266,7 +349,8 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Archimedean\nimport Mathlib.Tactic.Positivity\n\n/-- Analysis 1 Exercise `ana_ex_2_6` (Archimedean Consequence):\n    For every real `ε > 0`, there exists `n : ℕ` such that `1 / ((n : ℝ) + 1) < ε`. -/\ntheorem ana_ex_2_6 (ε : ℝ) (hε : 0 < ε) :\n    ∃ n : ℕ, 1 / ((n : ℝ) + 1) < ε := by\n  obtain ⟨n, hn⟩ := exists_nat_gt (1 / ε)\n  refine ⟨n, ?_⟩\n  have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n  rw [div_lt_iff₀ hpos]\n  have h1 : 1 / ε < (n : ℝ) + 1 := lt_trans hn (lt_add_one (n : ℝ))\n  have h2 : 1 < ((n : ℝ) + 1) * ε := (div_lt_iff₀ hε).mp h1\n  rwa [mul_comm] at h2",
         "verifiedAt": "2026-11-25T00:35:35Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "ana_ex_2_7",
@@ -286,7 +370,13 @@
       },
       "hints": [
         {
-          "de": "Zeige zuerst, dass $-\\sup A$ eine untere Schranke von $-A$ ist, und nutze dann, dass Multiplikation mit $-1$ jede untere Schranke von $-A$ in eine obere Schranke von $A$ überführt."
+          "de": "Setze $s := \\sup A$; zeige, dass $-s$ die *grösste* untere Schranke von $-A$ ist."
+        },
+        {
+          "de": "Für $-a \\in -A$ gilt $a \\le s \\implies -s \\le -a$."
+        },
+        {
+          "de": "Ist $u$ irgendeine untere Schranke von $-A$, so ist $-u$ obere Schranke von $A$, also $s \\le -u \\implies u \\le -s$!"
         }
       ],
       "solution": {
@@ -302,6 +392,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Archimedean\nimport Mathlib.Order.ConditionallyCompleteLattice.Basic\nimport Mathlib.Tactic.Linarith\n\n/-- Analysis 1 Exercise `ana_ex_2_7` (Infimum of the Negated Set):\n    If `A ⊂ ℝ` is nonempty and bounded above, then `-A = {x | ∃ a ∈ A, x = -a}`\n    is bounded below and `sInf (-A) = -sSup A`. -/\ntheorem ana_ex_2_7 (A : Set ℝ) (hA : A.Nonempty) (hbA : BddAbove A) :\n    let negA : Set ℝ := {x | ∃ a ∈ A, x = -a}\n    BddBelow negA ∧ sInf negA = -sSup A := by\n  intro negA\n  have hne : negA.Nonempty := by\n    obtain ⟨a, ha⟩ := hA\n    exact ⟨-a, a, ha, rfl⟩\n  have hlb : -sSup A ∈ lowerBounds negA := by\n    rintro x ⟨a, ha, rfl⟩\n    have hle : a ≤ sSup A := le_csSup hbA ha\n    linarith\n  have hbdd : BddBelow negA := ⟨-sSup A, hlb⟩\n  refine ⟨hbdd, le_antisymm ?_ (le_csInf hne hlb)⟩\n  have hsup : sSup A ≤ -sInf negA := by\n    refine csSup_le hA (fun a ha => ?_)\n    have hle : sInf negA ≤ -a := csInf_le hbdd ⟨a, ha, rfl⟩\n    linarith\n  linarith",
         "verifiedAt": "2026-11-25T00:35:51Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$-s$ als untere Schranke von $-A$ über Multiplikation mit $-1$ nachgewiesen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Grösste untere Schranke (jede untere Schranke $u$ liefert $-u \\ge s$, also $u \\le -s$) gezeigt."
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -322,10 +434,13 @@
       },
       "hints": [
         {
-          "de": "Nutze für Schritt 1 im geordneten Körper $\\mathbb{R}$, dass jedes Quadrat nichtnegativ ist: $(a - b)^2 \\ge 0$."
+          "de": "Für (1): starte mit $(a - b)^2 \\ge 0$ und entwickle die binomische Formel."
         },
         {
-          "de": "Multipliziere für Schritt 2 beide Seiten der Cauchy-Schwarz-Ungleichung aus und wende Schritt 1 auf die gemischten Terme $a = a_1 b_2$ und $b = a_2 b_1$ an."
+          "de": "Für (2): vergleiche $(x_1^2+x_2^2)(y_1^2+y_2^2) - (x_1 y_1 + x_2 y_2)^2$."
+        },
+        {
+          "de": "Die Differenz ist exakt $(x_1 y_2 - x_2 y_1)^2 \\ge 0$!"
         }
       ],
       "solution": {
@@ -341,6 +456,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\n\n/-- Analysis 1 Exercise `ana_ex_2_8` (Quadratic Inequality and 2D Cauchy-Schwarz):\n    For all real numbers, `2 * a * b ≤ a ^ 2 + b ^ 2`, and the 2D Cauchy-Schwarz\n    inequality `(a₁ * b₁ + a₂ * b₂) ^ 2 ≤ (a₁ ^ 2 + a₂ ^ 2) * (b₁ ^ 2 + b₂ ^ 2)` holds. -/\ntheorem ana_ex_2_8 :\n    (∀ a b : ℝ, 2 * a * b ≤ a ^ 2 + b ^ 2) ∧\n    (∀ a₁ a₂ b₁ b₂ : ℝ,\n      (a₁ * b₁ + a₂ * b₂) ^ 2 ≤ (a₁ ^ 2 + a₂ ^ 2) * (b₁ ^ 2 + b₂ ^ 2)) := by\n  have h1 : ∀ a b : ℝ, 2 * a * b ≤ a ^ 2 + b ^ 2 := by\n    intro a b\n    have hsq : 0 ≤ (a - b) ^ 2 := sq_nonneg (a - b)\n    linarith\n  refine ⟨h1, ?_⟩\n  intro a₁ a₂ b₁ b₂\n  have hcross : 2 * (a₁ * b₂) * (a₂ * b₁) ≤ (a₁ * b₂) ^ 2 + (a₂ * b₁) ^ 2 :=\n    h1 (a₁ * b₂) (a₂ * b₁)\n  have hid :\n      (a₁ ^ 2 + a₂ ^ 2) * (b₁ ^ 2 + b₂ ^ 2) - (a₁ * b₁ + a₂ * b₂) ^ 2 =\n        (a₁ * b₂) ^ 2 + (a₂ * b₁) ^ 2 - 2 * (a₁ * b₂) * (a₂ * b₁) := by\n    ring\n  linarith",
         "verifiedAt": "2026-11-25T00:53:58Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$2ab \\le a^2 + b^2$ sauber aus $(a - b)^2 \\ge 0$ abgeleitet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "2D-Cauchy-Schwarz durch Ausmultiplizieren von $(x_1 y_2 - x_2 y_1)^2 \\ge 0$ (oder (1)) bewiesen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -361,10 +498,13 @@
       },
       "hints": [
         {
-          "de": "Zeige zuerst mit $c > 0$, dass $c \\cdot \\sup A + d$ eine obere Schranke von $c \\cdot A + d$ ist. Das liefert Beschränktheit nach oben sowie $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$."
+          "de": "Prüfe beide Schritte der Supremumsdefinition für $s := c \\sup A + d$."
         },
         {
-          "de": "Für die umgekehrte Ungleichung nutze, dass für jede obere Schranke $M$ von $c \\cdot A + d$ (insbesondere $M = \\sup(c \\cdot A + d)$) die Zahl $(M - d)/c$ eine obere Schranke von $A$ ist — alternativ verwende die $\\varepsilon$-Charakterisierung mit $\\varepsilon / c$."
+          "de": "Wegen $c > 0$ folgt aus $a \\le \\sup A$ sofort $ca + d \\le c \\sup A + d$."
+        },
+        {
+          "de": "Ist $u$ irgendeine obere Schranke von $cA + d$, dann gilt $a \\le (u - d)/c$, also $\\sup A \\le (u - d)/c \\implies s \\le u$."
         }
       ],
       "solution": {
@@ -380,6 +520,28 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Archimedean\nimport Mathlib.Order.ConditionallyCompleteLattice.Basic\nimport Mathlib.Tactic.Linarith\n\n/-- Analysis 1 Exercise `ana_ex_2_9` (Affine Supremum Law):\n    For every nonempty bounded-above subset `A ⊂ ℝ`, every `c > 0`, and every `d ∈ ℝ`,\n    the affine image `c · A + d = {c * a + d | a ∈ A}` is bounded above and\n    `sSup (c · A + d) = c * sSup A + d`. -/\ntheorem ana_ex_2_9 (A : Set ℝ) (hA : A.Nonempty) (hbA : BddAbove A)\n    (c d : ℝ) (hc : 0 < c) :\n    let S : Set ℝ := {x | ∃ a ∈ A, x = c * a + d}\n    BddAbove S ∧ sSup S = c * sSup A + d := by\n  intro S\n  have hS_ne : S.Nonempty := by\n    obtain ⟨a, ha⟩ := hA\n    exact ⟨c * a + d, a, ha, rfl⟩\n  have hS_ub : c * sSup A + d ∈ upperBounds S := by\n    rintro x ⟨a, ha, rfl⟩\n    have hle : a ≤ sSup A := le_csSup hbA ha\n    have hmul : c * a ≤ c * sSup A := mul_le_mul_of_nonneg_left hle (le_of_lt hc)\n    linarith\n  have hS_bdd : BddAbove S := ⟨c * sSup A + d, hS_ub⟩\n  refine ⟨hS_bdd, le_antisymm (csSup_le hS_ne hS_ub) ?_⟩\n  have hsup : sSup A ≤ (sSup S - d) / c := by\n    refine csSup_le hA (fun a ha => ?_)\n    have hle : c * a + d ≤ sSup S := le_csSup hS_bdd ⟨a, ha, rfl⟩\n    rw [le_div_iff₀ hc]\n    linarith\n  have hmul : sSup A * c ≤ sSup S - d := (le_div_iff₀ hc).mp hsup\n  linarith",
         "verifiedAt": "2026-11-25T00:54:12Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Obere Schranke $c\\sup A + d$ unter expliziter Nutzung von $c > 0$ bewiesen."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Kleinste obere Schranke via $\\varepsilon/c$ (oder Vergleich einer beliebigen Schranke $u$) sauber abgeschlossen."
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -417,6 +579,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze das Archimedes-Prinzip: $\\forall x \\in \\mathbb{R}\\;\\exists n \\in \\mathbb{N}: n > x$."
+          },
+          "given": [
+            {
+              "de": "$\\varepsilon > 0$ beliebig vorgegeben."
+            }
+          ],
+          "goal": {
+            "de": "Archimedes-Prinzip auswählen."
           }
         },
         {
@@ -453,6 +623,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wende das Archimedes-Prinzip auf $x = \\frac{1}{\\varepsilon} > 0$ an: es existiert $n \\in \\mathbb{N}$ mit $n + 1 > n > \\frac{1}{\\varepsilon}$."
+          },
+          "given": [
+            {
+              "de": "$\\forall x \\in \\mathbb{R}, \\exists n \\in \\mathbb{N} : n > x$."
+            }
+          ],
+          "goal": {
+            "de": "$x = 1/\\varepsilon$ einsetzen."
           }
         },
         {
@@ -482,17 +660,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Da $\\varepsilon > 0$ und $n + 1 > 0$, liefert Multiplikation mit $\\frac{\\varepsilon}{n+1}$ genau $\\frac{1}{n+1} < \\varepsilon$."
+          },
+          "given": [
+            {
+              "de": "$n + 1 > n > 1/\\varepsilon > 0$."
+            }
+          ],
+          "goal": {
+            "de": "Kehrwertbildung zu $\\frac{1}{n+1} < \\varepsilon$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Wähle $x = 1/\\varepsilon$ im Archimedes-Prinzip."
+          "de": "Wähle das Archimedes-Prinzip (Satz 2.13)."
+        },
+        {
+          "de": "Setze $x = 1/\\varepsilon$ ein (möglich, da $\\varepsilon > 0$!)."
+        },
+        {
+          "de": "Aus $n + 1 > n > 1/\\varepsilon$ folgt durch Invertieren $\\frac{1}{n+1} < \\varepsilon$."
         }
       ],
       "solution": {
         "de": "Für $x = 1/\\varepsilon$ liefert das Archimedes-Prinzip $n \\in \\mathbb{N}$ mit $n + 1 > 1/\\varepsilon$, also $\\frac{1}{n+1} < \\varepsilon$."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "ana_gp_2_2",
@@ -530,6 +723,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze das Supremumprinzip und die $\\varepsilon$-Charakterisierung des Supremums."
+          },
+          "given": [
+            {
+              "de": "$A, B \\subset \\mathbb{R}$ nichtleer und nach oben beschränkt."
+            }
+          ],
+          "goal": {
+            "de": "Supremumprinzip und $\\varepsilon$-Charakterisierung wählen."
           }
         },
         {
@@ -581,6 +782,14 @@
           ],
           "canonicalProofLine": {
             "de": "($\\le$) Für alle $a \\in A, b \\in B$ gilt $a + b \\le \\sup A + \\sup B$, also ist $\\sup A + \\sup B$ obere Schranke von $A + B$, d.h. $\\sup(A+B) \\le \\sup A + \\sup B$."
+          },
+          "given": [
+            {
+              "de": "$\\forall a \\in A : a \\le \\sup A$ und $\\forall b \\in B : b \\le \\sup B$."
+            }
+          ],
+          "goal": {
+            "de": "$\\sup(A+B) \\le \\sup A + \\sup B$ zeigen."
           }
         },
         {
@@ -600,6 +809,14 @@
           ],
           "canonicalProofLine": {
             "de": "($\\ge$) Sei $\\varepsilon > 0$. Wähle $a \\in A$ mit $a > \\sup A - \\frac{\\varepsilon}{2}$ und $b \\in B$ mit $b > \\sup B - \\frac{\\varepsilon}{2}$. Dann gilt $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+          },
+          "given": [
+            {
+              "de": "$\\varepsilon > 0$ beliebig vorgegeben."
+            }
+          ],
+          "goal": {
+            "de": "Elemente $a, b$ mit $a + b > \\sup A + \\sup B - \\varepsilon$ konstruieren."
           }
         },
         {
@@ -629,17 +846,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Da $\\varepsilon > 0$ beliebig war, gilt $\\sup(A+B) \\ge \\sup A + \\sup B$, also $\\sup(A+B) = \\sup A + \\sup B$."
+          },
+          "given": [
+            {
+              "de": "$\\forall \\varepsilon > 0 : \\sup(A+B) > \\sup A + \\sup B - \\varepsilon$."
+            }
+          ],
+          "goal": {
+            "de": "$\\sup(A+B) = \\sup A + \\sup B$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Teile $\\varepsilon$ symmetrisch in $\\varepsilon/2 + \\varepsilon/2$ auf."
+          "de": "Wähle Supremumprinzip und $\\varepsilon$-Charakterisierung."
+        },
+        {
+          "de": "Für $\\le$: $a + b \\le \\sup A + \\sup B$."
+        },
+        {
+          "de": "Für $\\ge$: wähle $a > \\sup A - \\varepsilon/2$, $b > \\sup B - \\varepsilon/2$, addiere und nutze $\\forall \\varepsilon > 0$!"
         }
       ],
       "solution": {
         "de": "Obere Schranke: $a + b \\le \\sup A + \\sup B$. Gegenrichtung: Wähle $a > \\sup A - \\varepsilon/2$, $b > \\sup B - \\varepsilon/2$, addiere und lasse $\\varepsilon \\to 0^+$."
-      }
+      },
+      "misconceptionTag": "quantifier_order"
     }
   ]
 }

@@ -54,6 +54,17 @@
           "shortDesc": "Normiertes Polynom $P_A = \\det(TE_n - A)$ vom Grad $n$ und die Spur $\\operatorname{tr}(A)$ als Diagonalsumme.",
           "intuition": "Das charakteristische Polynom $P_A$ ist ähnlichkeitsinvariant und bündelt die wichtigsten Invarianten einer Matrix: Der Koeffizient von $T^{n-1}$ ist $-\\operatorname{tr}(A)$ und der konstante Term ist $(-1)^n \\det(A)$."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Kresch-Konvention: $P_A(T) = \\det(T E_n - A)$ ist **normiert** vom Grad $n$ mit Koeffizient von $T^{n-1}$ gleich $-\\operatorname{tr}(A)$ und konstantem Term $(-1)^n \\det(A)$!"
+        },
+        "boundaryExample": {
+          "de": "Für $A = \\begin{pmatrix}2&1\\\\1&2\\end{pmatrix}$: $\\operatorname{tr}(A) = 4$, $\\det(A) = 3$, also $P_A(T) = T^2 - 4T + 3$."
+        },
+        "boundaryNonExample": {
+          "de": "Vorzeichenfehler bei $\\det(A - TE_n)$ vs. $\\det(TE_n - A)$: bei ungeradem $n$ unterscheidet sich das Vorzeichen um $-1$!"
+        }
       }
     },
     {
@@ -67,6 +78,17 @@
           "title": "Begleitmatrix eines normierten Polynoms",
           "shortDesc": "Die zu $P(T) = T^n + a_{n-1}T^{n-1} + \\cdots + a_0$ gehörige $n\\times n$-Matrix $C(P)$ mit $P_{C(P)} = P$.",
           "intuition": "Die Begleitmatrix realisiert jedes normierte Polynom als charakteristisches Polynom einer konkreten Matrix: Sie verschiebt die Basisvektoren $e_1 \\mapsto e_2 \\mapsto \\cdots \\mapsto e_n$ und schliesst den Zyklus durch die Koeffizienten von $P$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Bei einem normierten Polynom $p(T) = T^n + c_{n-1}T^{n-1} + \\dots + c_0$ schreibe $-c_0, \\dots, -c_{n-1}$ in die letzte Spalte (und Einsen auf die untere Nebendiagonale)."
+        },
+        "boundaryExample": {
+          "de": "Sowohl charakteristisches als auch Minimalpolynom der Begleitmatrix $C(p)$ sind exakt $p(T)$!"
+        },
+        "boundaryNonExample": {
+          "de": "Minuszeichen bei $-c_k$ nicht vergessen!"
         }
       }
     },
@@ -82,6 +104,17 @@
           "shortDesc": "Geometrische und algebraische Vielfachheit eines Eigenwerts, einfache Eigenwerte ($m_{\\mathrm{alg}} = 1$) sowie nilpotente Matrizen ($A^m = 0$).",
           "intuition": "Die algebraische Vielfachheit zählt, wie oft $(T-\\lambda)$ in $P_f$ vorkommt, während die geometrische die Grösse des Eigenraums misst. Nilpotente Matrizen verschwinden nach endlich vielen Potenzen."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe stets $1 \\le \\operatorname{geom.}(\\lambda) \\le \\operatorname{alg.}(\\lambda)$: diagonalisierbar $\\iff P_A$ zerfällt in Linearfaktoren UND $\\operatorname{geom.} = \\operatorname{alg.}$ für *jeden* Eigenwert!"
+        },
+        "boundaryExample": {
+          "de": "Für den Jordan-Block $J = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ ist $a(0) = 2 > 1 = g(0)$ — nilpotent und **nicht** diagonalisierbar!"
+        },
+        "boundaryNonExample": {
+          "de": "Die einzige zugleich nilpotente *und* diagonalisierbare Matrix ist die **Nullmatrix** $0$!"
+        }
       }
     },
     {
@@ -95,6 +128,17 @@
           "title": "Auswertungshomomorphismus & Minimalpolynom $\\mu_A$",
           "shortDesc": "Ringhomomorphismus $P \\mapsto P(A)$ und das eindeutig bestimmte normierte Polynom kleinsten Grades mit $\\mu_A(A) = 0$.",
           "intuition": "Der Auswertungshomomorphismus ersetzt die Variable $T$ durch die Matrix $A$ (und $1$ durch $E_n$). Sein Kern in $K[T]$ wird vom Minimalpolynom $\\mu_A$ erzeugt."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Um $\\mu_A$ zu bestimmen: finde ein normiertes annullierendes Polynom $p(A) = 0$ — dann gilt $\\mu_A \\mid p$ und $\\mu_A$ hat genau dieselben Nullstellen wie $P_A$!"
+        },
+        "boundaryExample": {
+          "de": "Eine Involution $A^2 = E_n$ erfüllt $T^2 - 1 = (T - 1)(T + 1)$ — über $\\mathbb{R}$ sofort diagonalisierbar!"
+        },
+        "boundaryNonExample": {
+          "de": "Achtung in Charakteristik $2$: dort ist $T^2 - 1 = (T - 1)^2$ **nicht** quadratfrei — $A = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix} \\in \\mathrm{M}_2(\\mathbb{F}_2)$ erfüllt $A^2 = E_2$, ist aber nicht diagonalisierbar!"
         }
       }
     },
@@ -110,6 +154,17 @@
           "shortDesc": "Der $\\mathbb{C}$-Vektorraum $\\operatorname{Sym}_n(\\mathbb{C})$ und der $\\mathbb{R}$-Vektorraum $\\operatorname{Herm}(n)$ der selbstadjungierten Matrizen.",
           "intuition": "Jede komplexe Matrix lässt sich in einen Hermiteschen und einen schief-Hermiteschen Anteil zerlegen; $\\operatorname{Herm}(n)$ hat reelle Dimension $n^2$ und spielt im Derksen-Beweis eine zentrale Rolle."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Symmetrisch (über $\\mathbb{R}$): $A^t = A$. Hermitesch (über $\\mathbb{C}$): $\\overline{A}^t = A$ (insbes. sind Diagonaleinträge immer **reell**!)."
+        },
+        "boundaryExample": {
+          "de": "Jede reell-symmetrische (bzw. hermitesche) Matrix hat ausschliesslich *reelle* Eigenwerte!"
+        },
+        "boundaryNonExample": {
+          "de": "Eine *komplex*-symmetrische Matrix wie $\\begin{pmatrix}1&i\\\\i&-1\\end{pmatrix}$ kann nilpotent ($\\ne 0$) und nicht diagonalisierbar sein!"
+        }
       }
     },
     {
@@ -124,6 +179,17 @@
           "shortDesc": "Ein Körper $K$, in dem jedes nicht-konstante Polynom $P \\in K[T]$ eine Nullstelle besitzt.",
           "intuition": "In einem algebraisch abgeschlossenen Körper wie $\\mathbb{C}$ zerfällt jedes Polynom vollständig in Linearfaktoren, sodass keine Matrix an fehlenden Nullstellen von $P_A$ scheitert."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe: jedes nicht-konstante Polynom $p \\in K[T]$ besitzt mindestens eine Nullstelle in $K$ (äquivalent: zerfällt vollständig in Linearfaktoren)."
+        },
+        "boundaryExample": {
+          "de": "$\\mathbb{C}$ ist algebraisch abgeschlossen (Fundamentalsatz der Algebra!)."
+        },
+        "boundaryNonExample": {
+          "de": "**Kein** endlicher Körper $\\mathbb{F}_q$ ist algebraisch abgeschlossen (teste $1 + \\prod_{a \\in \\mathbb{F}_q} (T - a)$) — ebensowenig $\\mathbb{Q}$ oder $\\mathbb{R}$!"
+        }
       }
     },
     {
@@ -137,6 +203,17 @@
           "title": "Rationaler Nullstellentest, Lemma von Gauss & Lagrange-Interpolation",
           "shortDesc": "Werkzeuge aus Anhang A: rationale Nullstellen ganzzahliger Polynome, Faktorisierung in $\\mathbb{Z}[T]$ vs. $\\mathbb{Q}[T]$ und Polynominterpolation.",
           "intuition": "Der rationale Nullstellentest schränkt mögliche Brüche $p/q$ endlich ein, das Lemma von Gauss überträgt Irreduzibilität zwischen $\\mathbb{Z}[T]$ und $\\mathbb{Q}[T]$, und Lagrange-Polynome rekonstruieren $P$ aus $n+1$ Stützstellen."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Für ganzzahlige Polynome $a_n T^n + \\dots + a_0$ teste zuerst rationale Nullstellen $p/q$ mit $p \\mid a_0$ und $q \\mid a_n$!"
+        },
+        "boundaryExample": {
+          "de": "Bei normierten Polynomen in $\\mathbb{Z}[T]$ kommen nur *ganze* Teiler von $a_0$ als rationale Nullstellen infrage."
+        },
+        "boundaryNonExample": {
+          "de": "Dass $p$ keine rationale Nullstelle hat, beweist Irreduzibilität nur bis Grad $3$ (bei Grad $4$: $(T^2+1)^2$)!"
         }
       }
     },
@@ -239,6 +316,19 @@
           "shortDesc": "$f$ ist trigonalisierbar g.d.w. $P_f$ in $K[T]$ in Linearfaktoren zerfällt (Prop. 4.4).",
           "intuition": "Per Induktion nach $n = \\dim(V)$: Wähle einen Eigenvektor $v_1$ zu $\\lambda_1$, ergänze zur Basis und erhalte eine Blockmatrix mit kleinerem $(n-1)\\times(n-1)$-Block $B$, auf den die Induktion greift."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu wissen, wann $A$ zu einer oberen Dreiecksmatrix ähnlich ist (sodass $\\operatorname{tr} = \\sum \\lambda_i$ und $\\det = \\prod \\lambda_i$!)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$P_A(T)$ **zerfällt vollständig** in Linearfaktoren über $K$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Trigonalisierbar ist deutlich schwächer als diagonalisierbar: $\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ ist trigonalisierbar, nicht diagonalisierbar!"
+        }
       }
     },
     {
@@ -252,6 +342,19 @@
           "title": "Nilpotenz-Charakterisierungen",
           "shortDesc": "Äquivalenz von Ähnlichkeit zu einer echt oberen Dreiecksmatrix, $P_A = T^n$, $A^m = 0$ und $A^n = 0$ (Prop. 4.5).",
           "intuition": "Ist $A^m = 0$, so teilt das Minimalpolynom $\\mu_A$ das Polynom $T^m$, sodass jeder irreduzible Faktor von $P_A$ gleich $T$ ist und $P_A(T) = T^n$ zerfällt; Trigonalisierung liefert eine echt obere Dreiecksmatrix, deren $n$-te Potenz bereits null ist."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Schnelltest für Nilpotenz: $A^m = 0 \\iff A^n = 0 \\iff P_A(T) = T^n \\iff$ nur Eigenwert $0$ (nach Zerfall)!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$A \\in \\mathrm{M}_n(K)$ quadratisch."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Allein $\\det(A) = 0$ reicht nicht — nur $P_A(T) = T^n$ (alle Eigenwerte $0$ mit voller Vielfachheit) erzwingt Nilpotenz!"
         }
       }
     },
@@ -322,6 +425,22 @@
           "shortDesc": "Zwei kommutierende Endomorphismen auf einem $\\mathbb{R}$-Vektorraum ungerader Dimension $2k+1$ besitzen einen gemeinsamen Eigenvektor (Lemma 4.8).",
           "intuition": "Ein reelles Polynom ungeraden Grades hat eine reelle Nullstelle $\\lambda$. Der Rangsatz teilt $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ in einen geraden und einen ungeraden $g$-invarianten Unterraum für die Induktion."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Schlüsselbaustein in Derksens rein algebraischem Beweis des Fundamentalsatzes der Algebra!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\dim(V)$ ist **ungerade**."
+          },
+          {
+            "de": "Die Endomorphismen **kommutieren** paarweise!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Über $\\mathbb{R}$ existiert in *ungerader* Dimension immer mindestens ein reeller Eigenwert (weil ungerades Grad-Polynom eine reelle Nullstelle hat)!"
+        }
       }
     },
     {
@@ -335,6 +454,19 @@
           "title": "Fundamentalsatz der Algebra (Derksen-Beweis)",
           "shortDesc": "Jede komplexe quadratische Matrix $A \\in \\mathrm{M}_n(\\mathbb{C})$ ($n > 0$) besitzt einen Eigenwert in $\\mathbb{C}$ (Prop. 4.9).",
           "intuition": "Mit Induktion nach der $2$-Potenz in $n = 2^m k$ und kommutierenden Operatoren auf $\\operatorname{Herm}(n)$ und $\\operatorname{Sym}_n(\\mathbb{C})$ liefert der Derksen-Beweis rein linear-algebraisch einen komplexen Eigenwert (und damit die algebraische Abgeschlossenheit von $\\mathbb{C}$)."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Garantiert, dass jedes nicht-konstante Polynom über $\\mathbb{C}$ (insbes. jedes $P_A(T)$!) vollständig in Linearfaktoren zerfällt."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Grundkörper **$\\mathbb{C}$**."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Derksen beweist ihn rein linear-algebraisch über gemeinsame Eigenvektoren hermitescher Matrizen!"
         }
       }
     },
@@ -350,6 +482,19 @@
           "shortDesc": "Alle quadratischen Matrizen über $\\mathbb{C}$ sind trigonalisierbar (Kor. 4.10).",
           "intuition": "Da jede komplexe Matrix einen Eigenwert hat, zerfällt jedes charakteristische Polynom $P_A \\in \\mathbb{C}[T]$ vollständig in Linearfaktoren, und das Trigonalisierbarkeitskriterium greift ohne weitere Voraussetzung."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Jede komplexe Matrix $A \\in \\mathrm{M}_n(\\mathbb{C})$ ist trigonalisierbar — sofort $\\operatorname{tr}(A) = \\sum \\lambda_i$ und $\\det(A) = \\prod \\lambda_i$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Grundkörper **$\\mathbb{C}$** (über $\\mathbb{R}$ hat eine Drehung um $\\pi/2$ keine reellen Eigenwerte!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Über $\\mathbb{R}$ ist $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ **nicht** trigonalisierbar!"
+        }
       }
     }
   ],
@@ -363,6 +508,48 @@
       "outputCardId": "la_thm_diag_eig",
       "reactionExplanation": {
         "de": "Aus $\\sum v_i = 0$ folgt $\\sum \\lambda_i^j v_i = 0$; die Vandermonde-Matrix zeigt, dass Eigenvektoren zu verschiedenen Eigenwerten linear unabhängig sind und $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$ Diagonalisierbarkeit charakterisiert."
+      },
+      "socraticHint": {
+        "de": "Bilde aus Eigenvektoren zu paarweise verschiedenen Eigenwerten $\\lambda_1,\\dots,\\lambda_k$ eine Linearkombination $= 0$ und wende $A, A^2, \\dots, A^{k-1}$ an — Vandermonde!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erzwingt Vandermonde lineare Unabhängigkeit von Eigenvektoren zu *verschiedenen* Eigenwerten?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "$\\det(V(\\lambda_1,\\dots,\\lambda_k)) = \\prod_{i<j}(\\lambda_j - \\lambda_i) \\ne 0$ genau dann, wenn alle $\\lambda_i$ paarweise verschieden sind!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil Eigenvektoren immer paarweise orthogonal sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur bei symmetrischen/normalen Matrizen!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Gilt auch bei gleichen Eigenwerten."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann kann $\\det(V) = 0$ sein und $v, 2v$ sind abhängig!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -427,6 +614,48 @@
       "outputCardId": "la_thm_4_3",
       "reactionExplanation": {
         "de": "Ergänzt man eine Basis der Grösse $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ zu einer Basis von $V$, zeigt die entstehende Blockdreiecksmatrix $(T-\\lambda)^k \\mid P_f(T)$, also $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$."
+      },
+      "socraticHint": {
+        "de": "Ergänze eine Basis von $E_\\lambda$ zu einer Basis von $V$: die Matrix wird block-oberdreieckig mit $\\lambda E_g$ oben links!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum gilt immer $\\dim(E_\\lambda) \\le \\operatorname{alg.}(\\lambda)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "In einer Basis, die mit $E_\\lambda$ beginnt, ist $P_A(T) = (T - \\lambda)^g \\cdot P_D(T)$ — also teilt $(T - \\lambda)^g$ das charakteristische Polynom!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil immer Gleichheit gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jordan-Block hat $g = 1 < 2 = a$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur über $\\mathbb{C}$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Über jedem Körper $K$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -438,6 +667,48 @@
       "outputCardId": "la_thm_trigonal",
       "reactionExplanation": {
         "de": "Zerfällt $P_f = (T-\\lambda_1)\\cdots(T-\\lambda_n)$, liefert $\\lambda_1$ einen Eigenvektor $v_1$; nach Basiserweiterung zerfällt $P_B = (T-\\lambda_2)\\cdots(T-\\lambda_n)$, und Induktion nach $n$ trigonalisiert $B$."
+      },
+      "socraticHint": {
+        "de": "Induziere über $n = \\dim(V)$: wähle einen Eigenvektor $v_1$ zu einer Nullstelle $\\lambda_1$ von $P_A$ und wende IV auf $V / \\operatorname{span}(v_1)$ an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wird in der Induktion verlangt, dass $P_A(T)$ *vollständig* in Linearfaktoren zerfällt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Man braucht eine Nullstelle $\\lambda_1 \\in K$ für den ersten Basisvektor, und der verbleibende Faktor $P_A(T)/(T-\\lambda_1)$ muss für den Quotientenraum erneut zerfallen!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Damit alle Eigenwerte verschieden sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Mehrfache Eigenwerte sind bei Trigonalisierung völlig erlaubt!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Um Diagonalisierung zu erzwingen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur obere Dreiecksform!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -449,6 +720,48 @@
       "outputCardId": "la_thm_4_5",
       "reactionExplanation": {
         "de": "Ist $A^m = 0$, so teilt das Minimalpolynom $\\mu_A$ das Polynom $T^m$; da $\\mu_A$ und $P_A$ dieselben irreduziblen Faktoren haben, gilt $P_A(T) = T^n$, und nach dem Trigonalisierbarkeitskriterium ist $A$ ähnlich zu einer echt oberen Dreiecksmatrix, weshalb bereits $A^n = 0$ gilt."
+      },
+      "socraticHint": {
+        "de": "Aus $A^m = 0$ folgt für jeden Eigenwert $\\lambda^m = 0$, also $\\lambda = 0$ — und umgekehrt aus $P_A(T) = T^n$ sofort $A^n = 0$ (Cayley-Hamilton)!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist jede nilpotente $n \\times n$-Matrix bereits nach höchstens $n$ Potenzen gleich $0$ ($A^n = 0$)?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $P_A(T) = T^n$ gilt (alle Eigenwerte sind $0$), und Cayley-Hamilton ergibt sofort $A^n = P_A(A) = 0$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $A = 0$ sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jordan-Block $J_n(0)$ hat $J^{n-1} \\ne 0$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für $m \\le n$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Selbst $A^{1000} = 0$ erzwingt schon $A^n = 0$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -460,6 +773,48 @@
       "outputCardId": "la_thm_cayley_ham",
       "reactionExplanation": {
         "de": "Über dem kommutativen Ring $R[A]$ hat die Matrix $\\widetilde{B}$ Determinante $P_A(A)$; Linksmultiplikation mit ihrer komplementären Matrix $\\widetilde{B}^\\#$ ergibt $P_A(A)e_j = 0$ für alle $j$, also $P_A(A) = 0$."
+      },
+      "socraticHint": {
+        "de": "Wende die Adjunkten-Identität $B^\\# B = \\det(B) E_n$ auf $B = T E_n - A$ im Polynomring $\\mathrm{M}_n(K)[T]$ an und vergleiche Matrixkoeffizienten!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist «setze $T = A$ in $\\det(TE_n - A)$ ein und erhalte $\\det(0) = 0$» ein **fehlerhafter** Beweis von Cayley-Hamilton?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Man verwechselt Skalar $0 \\in K$ mit der Nullmatrix $0 \\in \\mathrm{M}_n(K)$, und $T$ darf nicht einfach in eine Determinante als Matrix eingesetzt werden!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\det(0) = 1$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\det(0) = 0$ für $n \\ge 1$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Es ist gar kein falscher Beweis."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auf diese Art würde man fälschlich beweisen, dass *jede* Matrix $A$ jedes Polynom erfüllt!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -524,6 +879,48 @@
       "outputCardId": "la_thm_4_8",
       "reactionExplanation": {
         "de": "Auf einem $\\mathbb{R}$-Vektorraum ungerader Dimension $2k+1$ existiert eine reelle Nullstelle $\\lambda$ von $P_f$. Ist $f = \\lambda \\operatorname{id}_V$, so ist jeder Eigenvektor von $g$ bereits gemeinsam; andernfalls liefert der Rangsatz $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ einen echten $g$-invarianten Unterraum ungerader Dimension, sodass Induktion einen gemeinsamen Eigenvektor findet."
+      },
+      "socraticHint": {
+        "de": "Induziere über die Anzahl der kommutierenden Endomorphismen: schränke auf einen Eigenraum ein und wähle die Dimension clever!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erhalten kommutierende Endomorphismen $fg = gf$ die Eigenräume $E_\\lambda(f)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $v \\in E_\\lambda(f)$ gilt $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in E_\\lambda(f)$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ und $g$ dieselben Eigenwerte haben."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Sie können völlig verschiedene Eigenwerte haben!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei $\\lambda = 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jedes $\\lambda \\in K$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -535,6 +932,48 @@
       "outputCardId": "la_thm_fta_complex",
       "reactionExplanation": {
         "de": "Im Derksen-Beweis wird das Lemma über gemeinsame Eigenvektoren in ungerader Dimension per Induktion nach der $2$-Potenz auf kommutierende Operatoren auf $\\operatorname{Herm}(n)$ und $\\operatorname{Sym}_n(\\mathbb{C})$ angewandt und liefert einen Eigenwert für jedes $A \\in \\mathrm{M}_n(\\mathbb{C})$."
+      },
+      "socraticHint": {
+        "de": "Derksen: zerlege $n = 2^k m$ ($m$ ungerade) und wende Induktion über $k$ auf kommutierende hermitesche Operatoren auf $\\operatorname{Sym}_n(\\mathbb{R})$ an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist der Fall *ungeraden* Grades $n = 2m+1$ in $\\mathbb{R}[T]$ der einfache Induktionsanfang?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Jedes reelle Polynom ungeraden Grades wechselt zwischen $-\\infty$ und $+\\infty$ das Vorzeichen und besitzt daher nach ZWS mindestens eine reelle Nullstelle!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil ungerade Polynome immer linear sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Grad $3, 5, 7, \\dots$ sind nicht linear!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil nur komplexe Polynome Nullstellen haben."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jedes ungerade reelle Polynom hat eine reelle Nullstelle!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -546,6 +985,48 @@
       "outputCardId": "la_thm_4_10",
       "reactionExplanation": {
         "de": "Da jedes $A \\in \\mathrm{M}_n(\\mathbb{C})$ einen Eigenwert besitzt, zerfällt $P_A \\in \\mathbb{C}[T]$ vollständig in Linearfaktoren, und das Trigonalisierbarkeitskriterium zeigt, dass jede komplexe quadratische Matrix trigonalisierbar ist."
+      },
+      "socraticHint": {
+        "de": "Kombiniere den Fundamentalsatz der Algebra ($P_A$ zerfällt über $\\mathbb{C}$!) mit dem Trigonalisierbarkeitskriterium!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum garantiert Trigonalisierbarkeit über $\\mathbb{C}$ sofort $\\operatorname{tr}(A) = \\sum \\lambda_i$ und $\\det(A) = \\prod \\lambda_i$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Spur und Determinante sind ähnlichkeitsinvariant; in der oberen Dreiecksmatrix $SAS^{-1}$ stehen die Eigenwerte genau auf der Diagonalen!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede komplexe Matrix diagonalisierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ ist auch über $\\mathbb{C}$ nicht diagonalisierbar!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei symmetrischen Matrizen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für *jede* komplexe Matrix!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     }
   ],

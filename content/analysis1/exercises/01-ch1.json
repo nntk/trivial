@@ -18,7 +18,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Die Inklusion $f(A \\cap B) \\subset f(A) \\cap f(B)$ gilt immer. Wann kann die umgekehrte Inklusion scheitern?"
+          "de": "Eine Inklusion ($f(A\\cap B) \\subset f(A)\\cap f(B)$) gilt immer — teste die andere an einer nicht-injektiven Funktion."
+        },
+        {
+          "de": "Nimm $f(x) = x^2$ und zwei disjunkte Mengen $A, B$ mit demselben Bildwert."
+        },
+        {
+          "de": "Setze $A = \\{-1\\}, B = \\{1\\}$: $f(A \\cap B) = f(\\emptyset) = \\emptyset$, aber $f(A) \\cap f(B) = \\{1\\}$."
         }
       ],
       "solution": {
@@ -30,7 +36,8 @@
         "axioms": [],
         "leanSource": "/-- Counterexample for Analysis 1 Exercise `ana_ex_1_1`:\n    It is FALSE that `f(A ∩ B) = f(A) ∩ f(B)` for all functions `f` and sets `A, B`.\n    Witness: `f(x) = x * x` on `Int`, `A = {-1}`, `B = {1}`.\n    Then `1 ∈ f(A) ∩ f(B)` since `f(-1) = 1 = f(1)`, while `A ∩ B = ∅`. -/\ntheorem ana_ex_1_1 :\n    ¬ (∀ (f : Int → Int) (A B : Int → Prop) (y : Int),\n        ((∃ x, A x ∧ f x = y) ∧ (∃ x, B x ∧ f x = y)) →\n        (∃ x, (A x ∧ B x) ∧ f x = y)) := by\n  intro h\n  have h1 := h (fun x => x * x) (fun x => x = -1) (fun x => x = 1) 1\n    ⟨⟨-1, rfl, rfl⟩, ⟨1, rfl, rfl⟩⟩\n  rcases h1 with ⟨x, ⟨hx1, hx2⟩, _⟩\n  rw [hx1] at hx2\n  exact absurd hx2 (by decide)",
         "verifiedAt": "2026-11-24T23:31:03Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_ex_1_2",
@@ -76,7 +83,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Starte mit $f(x_1) = f(x_2)$ und wende $g$ auf beiden Seiten an."
+          "de": "Starte mit $f(x_1) = f(x_2)$ und versuche $g \\circ f$ anzuwenden."
+        },
+        {
+          "de": "Aus $f(x_1) = f(x_2)$ folgt $g(f(x_1)) = g(f(x_2))$, also $x_1 = x_2$."
+        },
+        {
+          "de": "Damit ist $f$ zwingend injektiv; $g$ muss es nicht sein (Gegenbeispiel leicht konstruierbar)."
         }
       ],
       "solution": {
@@ -88,7 +101,8 @@
         "axioms": [],
         "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_2` (Composition and Injectivity):\n    If `g ∘ f` is injective, then `f` must be injective,\n    whereas `g` need not be injective. -/\ntheorem ana_ex_1_2 :\n    (∀ {X Y Z : Type} (f : X → Y) (g : Y → Z),\n      Function.Injective (g ∘ f) → Function.Injective f) ∧\n    ¬ (∀ (X Y Z : Type) (f : X → Y) (g : Y → Z),\n      Function.Injective (g ∘ f) → Function.Injective g) := by\n  constructor\n  · intro X Y Z f g hgf x₁ x₂ hfx\n    apply hgf\n    exact congrArg g hfx\n  · intro h\n    have hg : Function.Injective (fun _ : Bool => ()) :=\n      h Unit Bool Unit (fun _ => true) (fun _ => ()) (fun a b _ => Subsingleton.elim a b)\n    have htf : true = false := hg rfl\n    exact Bool.noConfusion htf",
         "verifiedAt": "2026-11-24T23:52:09Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_ex_1_3",
@@ -109,7 +123,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Betrachte die Inklusionsordnung $\\subset$ auf $M = \\{\\{1\\}, \\{2\\}\\}$."
+          "de": "Vergleiche die Quantoren in «maximal» und «Maximum» auf einer *partiellen* Ordnung."
+        },
+        {
+          "de": "Konstruiere eine Menge mit zwei unvergleichbaren Elementen."
+        },
+        {
+          "de": "In $(\\{\\{1\\}, \\{2\\}\\}, \\subseteq)$ sind beide maximal, aber keines liegt über dem anderen — kein Maximum!"
         }
       ],
       "solution": {
@@ -121,7 +141,8 @@
         "axioms": [],
         "leanSource": "import Mathlib.Order.Defs.PartialOrder\n\n/-- Counterexample for Analysis 1 Exercise `ana_ex_1_3` (Maximal Element vs. Maximum):\n    It is FALSE that in every partially ordered set `(M, ≤)`, every maximal element\n    is automatically the maximum of `M`.\n    Witness: a two-element antichain (isomorphic to `{{1}, {2}}` under inclusion `⊆`),\n    modeled on `Bool` with the discrete partial order `a ≤ b ↔ a = b`.\n    `true` is maximal, yet `false` is not `≤ true`, so `true` is not the maximum. -/\ntheorem ana_ex_1_3 :\n    ¬ (∀ (M : Type) [PartialOrder M] (m : M),\n        (∀ x : M, m ≤ x → x = m) → (∀ x : M, x ≤ m)) := by\n  intro h\n  let po : PartialOrder Bool :=\n    { le := Eq\n      lt := fun _ _ => False\n      le_refl := fun _ => rfl\n      le_trans := fun _ _ _ h1 h2 => h1.trans h2\n      lt_iff_le_not_le := fun _ _ => ⟨False.elim, fun ⟨h1, h2⟩ => h2 h1.symm⟩\n      le_antisymm := fun _ _ h1 _ => h1 }\n  have hmax : ∀ x : Bool, po.le true x → x = true := fun _ hx => hx.symm\n  have hft : po.le false true := @h Bool po true hmax false\n  exact Bool.noConfusion hft",
         "verifiedAt": "2026-11-24T23:54:04Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_ex_1_4",
@@ -141,10 +162,13 @@
       },
       "hints": [
         {
-          "de": "Definiere $\\tilde{f}([x]) := f(x)$. Prüfe zuerst die Wohldefiniertheit: Hängt der Wert vom Repräsentanten $x$ ab?"
+          "de": "Alle drei Eigenschaften vererben sich unmittelbar von der Gleichheit $=$ in $N$."
         },
         {
-          "de": "Injektivität von $\\tilde{f}$ ist genau die Umkehrung der Wohldefiniertheit; Surjektivität auf $\\operatorname{Ran} f$ folgt direkt aus der Definition von $\\operatorname{Ran} f$."
+          "de": "Prüfe: $f(x)=f(x)$; aus $f(x)=f(y)$ folgt $f(y)=f(x)$; aus $f(x)=f(y)$ und $f(y)=f(z)$ folgt $f(x)=f(z)$."
+        },
+        {
+          "de": "Die Äquivalenzklasse $[x]$ ist genau die Faser $f^{-1}(\\{f(x)\\})$."
         }
       ],
       "solution": {
@@ -158,6 +182,28 @@
         ],
         "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_4` (Quotient Set of a Fiber Relation):\n    For any function `f : M → N`, the fiber relation `x ~ y ↔ f x = f y` is an\n    equivalence relation on `M`, and the induced map `[x] ↦ f x` is a bijection\n    between the quotient `M / ~` and the range `{y : N // ∃ x : M, f x = y}`. -/\ntheorem ana_ex_1_4 {M N : Type} (f : M → N) :\n    let rel : M → M → Prop := fun x y => f x = f y\n    ∃ hEq : Equivalence rel,\n      ∃ g : Quotient (Setoid.mk rel hEq) → {y : N // ∃ x : M, f x = y},\n        Function.Bijective g := by\n  intro rel\n  have hEq : Equivalence rel :=\n    ⟨fun _ => rfl, fun h => h.symm, fun h1 h2 => h1.trans h2⟩\n  refine ⟨hEq, ?_⟩\n  let s : Setoid M := ⟨rel, hEq⟩\n  refine ⟨Quotient.lift (fun x => ⟨f x, x, rfl⟩) (fun _ _ h => Subtype.ext h), ?_, ?_⟩\n  · intro q₁ q₂ hq\n    refine Quotient.inductionOn₂ q₁ q₂ ?_ hq\n    intro x y hxy\n    exact Quotient.sound (congrArg Subtype.val hxy)\n  · rintro ⟨y, x, rfl⟩\n    exact ⟨Quotient.mk s x, rfl⟩",
         "verifiedAt": "2026-11-24T23:52:18Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Reflexivität, Symmetrie und Transitivität von $f(x)=f(y)$ sauber bewiesen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Äquivalenzklassen als Fasern $f^{-1}(\\{f(x)\\})$ identifiziert."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -177,7 +223,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Übersetze $x \\in f^{-1}(A \\cap B)$ direkt mit der Definition des Urbilds $f(x) \\in A \\cap B$."
+          "de": "Entfalte $x \\in f^{-1}(A \\cap B)$ über die Urbild-Definition."
+        },
+        {
+          "de": "$x \\in f^{-1}(A \\cap B) \\iff f(x) \\in A \\cap B \\iff f(x) \\in A \\wedge f(x) \\in B$."
+        },
+        {
+          "de": "Das ist exakt äquivalent zu $x \\in f^{-1}(A) \\cap f^{-1}(B)$ — immer wahr!"
         }
       ],
       "solution": {
@@ -192,7 +244,8 @@
         ],
         "leanSource": "import Mathlib.Data.Set.Basic\n\n/-- Analysis 1 Exercise `ana_ex_1_5` (Preimage of an Intersection):\n    For every function `f : M → N` and all subsets `A, B ⊆ N`,\n    `f ⁻¹' (A ∩ B) = f ⁻¹' A ∩ f ⁻¹' B`. -/\ntheorem ana_ex_1_5 {M N : Type*} (f : M → N) (A B : Set N) :\n    f ⁻¹' (A ∩ B) = f ⁻¹' A ∩ f ⁻¹' B := by\n  ext x\n  rfl",
         "verifiedAt": "2026-11-25T00:34:54Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_ex_1_6",
@@ -238,7 +291,13 @@
       "correctOptionId": "b",
       "hints": [
         {
-          "de": "Wähle ein beliebiges $z \\in Z$. Da $g \\circ f$ surjektiv ist, existiert $x \\in X$ mit $g(f(x)) = z$. Welches Element in $Y$ wird von $g$ auf $z$ abgebildet?"
+          "de": "Nimm ein beliebiges $z \\in Z$ und nutze die Surjektivität von $g \\circ f$."
+        },
+        {
+          "de": "Es existiert $x \\in X$ mit $g(f(x)) = z$; setze $y := f(x) \\in Y$."
+        },
+        {
+          "de": "Dann ist $g(y) = z$, also ist $g$ zwingend surjektiv ($f$ nicht!)."
         }
       ],
       "solution": {
@@ -250,7 +309,8 @@
         "axioms": [],
         "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_6` (Composition and Surjectivity):\n    If `g ∘ f` is surjective, then `g` must be surjective,\n    whereas `f` need not be surjective. -/\ntheorem ana_ex_1_6 :\n    (∀ {X Y Z : Type} (f : X → Y) (g : Y → Z),\n      Function.Surjective (g ∘ f) → Function.Surjective g) ∧\n    ¬ (∀ (X Y Z : Type) (f : X → Y) (g : Y → Z),\n      Function.Surjective (g ∘ f) → Function.Surjective f) := by\n  constructor\n  · intro X Y Z f g hgf z\n    obtain ⟨x, hx⟩ := hgf z\n    exact ⟨f x, hx⟩\n  · intro h\n    have hf : Function.Surjective (fun _ : Unit => true) :=\n      h Unit Bool Unit (fun _ => true) (fun _ => ()) (fun z => ⟨(), Subsingleton.elim () z⟩)\n    obtain ⟨_, hfalse⟩ := hf false\n    exact Bool.noConfusion hfalse",
         "verifiedAt": "2026-11-25T00:34:58Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_ex_1_7",
@@ -270,10 +330,13 @@
       },
       "hints": [
         {
-          "de": "Für die Existenz nutze Surjektivität und Injektivität von $f$, um jedem $y \\in N$ sein eindeutiges Urbild $x \\in M$ zuzuordnen."
+          "de": "Teile den Beweis in Existenz und Eindeutigkeit."
         },
         {
-          "de": "Für die Eindeutigkeit vergleiche zwei beliebige zweiseitige Inverse $g, g' : N \\to M$ mittels $g' = g' \\circ (f \\circ g) = (g' \\circ f) \\circ g = g$."
+          "de": "Existenz: zu jedem $y \\in N$ gibt es wegen Bijektivität genau ein $x \\in M$ mit $f(x) = y$; setze $g(y) := x$."
+        },
+        {
+          "de": "Eindeutigkeit: sind $g_1, g_2$ Inverse, nutze Assoziativität: $g_1 = g_1 \\circ (f \\circ g_2) = (g_1 \\circ f) \\circ g_2 = g_2$."
         }
       ],
       "solution": {
@@ -288,6 +351,28 @@
         ],
         "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_7` (Unique Two-Sided Inverse of a Bijection):\n    Every bijective function `f : M → N` admits a unique two-sided inverse `g : N → M`\n    satisfying `∀ x, g (f x) = x` and `∀ y, f (g y) = y`. -/\ntheorem ana_ex_1_7 {M N : Type*} (f : M → N) (hf : Function.Bijective f) :\n    ∃ g : N → M,\n      ((∀ x : M, g (f x) = x) ∧ (∀ y : N, f (g y) = y)) ∧\n      ∀ g' : N → M,\n        ((∀ x : M, g' (f x) = x) ∧ (∀ y : N, f (g' y) = y)) → g' = g := by\n  let g : N → M := fun y => Classical.choose (hf.2 y)\n  have hg : ∀ y : N, f (g y) = y := fun y => Classical.choose_spec (hf.2 y)\n  refine ⟨g, ⟨fun x => hf.1 (hg (f x)), hg⟩, ?_⟩\n  rintro g' ⟨hleft, _⟩\n  funext y\n  calc\n    g' y = g' (f (g y)) := by rw [hg y]\n    _ = g y := hleft (g y)",
         "verifiedAt": "2026-11-25T00:36:18Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Existenz von $g$ sauber über Eindeutigkeit der Urbilder (bijektiv) konstruiert und beide Identitäten geprüft."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Eindeutigkeit via $g_1 = g_1 \\circ (f \\circ g_2) = (g_1 \\circ f) \\circ g_2 = g_2$ bewiesen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -308,10 +393,13 @@
       },
       "hints": [
         {
-          "de": "Zeige für Schritt 1 getrennt Injektivität (starte mit $g(f(x_1)) = g(f(x_2))$ und nutze erst die Injektivität von $g$, dann die von $f$) und Surjektivität (ziehe $z \\in Z$ erst per $g$ nach $Y$, dann per $f$ nach $X$ zurück)."
+          "de": "Achte auf die «Socken-und-Schuhe»-Regel: was zuletzt angewandt wurde ($g$), muss zuerst rückgängig gemacht werden!"
         },
         {
-          "de": "Nutze für Schritt 2 die Assoziativität der Verknüpfung (Satz 1.4): Klammere $(f^{-1} \\circ g^{-1}) \\circ (g \\circ f)$ zu $f^{-1} \\circ (g^{-1} \\circ g) \\circ f$ um, und analog für die andere Reihenfolge."
+          "de": "Kandidat für die Umkehrfunktion ist $h := f^{-1} \\circ g^{-1}$."
+        },
+        {
+          "de": "Prüfe sowohl $h \\circ (g \\circ f) = \\mathrm{id}_X$ als auch $(g \\circ f) \\circ h = \\mathrm{id}_Z$ mit Satz 1.4."
         }
       ],
       "solution": {
@@ -325,6 +413,28 @@
         ],
         "leanSource": "import Mathlib.Logic.Function.Defs\n\n/-- Analysis 1 Exercise `ana_ex_1_8` (Composition of Bijections and Its Inverse):\n    If `f : X → Y` and `g : Y → Z` are bijective with two-sided inverses\n    `f_inv : Y → X` and `g_inv : Z → Y`, then `g ∘ f` is bijective and\n    `f_inv ∘ g_inv` is its two-sided inverse. -/\ntheorem ana_ex_1_8 {X Y Z : Type*} (f : X → Y) (g : Y → Z)\n    (f_inv : Y → X) (g_inv : Z → Y)\n    (hf : Function.Bijective f) (hg : Function.Bijective g)\n    (hf_left : ∀ x : X, f_inv (f x) = x) (hf_right : ∀ y : Y, f (f_inv y) = y)\n    (hg_left : ∀ y : Y, g_inv (g y) = y) (hg_right : ∀ z : Z, g (g_inv z) = z) :\n    Function.Bijective (g ∘ f) ∧\n      (∀ x : X, (f_inv ∘ g_inv) ((g ∘ f) x) = x) ∧\n      (∀ z : Z, (g ∘ f) ((f_inv ∘ g_inv) z) = z) := by\n  refine ⟨⟨fun _ _ h => hf.1 (hg.1 h), fun z => ?_⟩, ?_, ?_⟩\n  · obtain ⟨y, hy⟩ := hg.2 z\n    obtain ⟨x, hx⟩ := hf.2 y\n    exact ⟨x, by simp [Function.comp, hx, hy]⟩\n  · intro x\n    calc\n      (f_inv ∘ g_inv) ((g ∘ f) x) = f_inv (g_inv (g (f x))) := rfl\n      _ = f_inv (f x) := by rw [hg_left (f x)]\n      _ = x := hf_left x\n  · intro z\n    calc\n      (g ∘ f) ((f_inv ∘ g_inv) z) = g (f (f_inv (g_inv z))) := rfl\n      _ = g (g_inv z) := by rw [hf_right (g_inv z)]\n      _ = z := hg_right z",
         "verifiedAt": "2026-11-25T00:53:27Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Reihenfolge der Inversen korrekt als $(g \\circ f)^{-1} = f^{-1} \\circ g^{-1}$ aufgestellt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Beide Verknüpfungen $(f^{-1}\\circ g^{-1})\\circ(g\\circ f) = \\mathrm{id}_X$ und umgekehrt mit Assoziativität geprüft."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -344,10 +454,13 @@
       },
       "hints": [
         {
-          "de": "Für Schritt 1 übersetze $x \\in f^{-1}(f(A))$ direkt über die Definition des Urbilds: $f(x) \\in f(A)$."
+          "de": "Für (1): Sei $a \\in A$. Dann ist $f(a) \\in f(A)$, also $a \\in f^{-1}(f(A))$."
         },
         {
-          "de": "Für Schritt 2 ($\\Rightarrow$) wende die vorausgesetzte Gleichheit auf eine einelementige Menge $A = \\{x_1\\}$ an. Für ($\\Leftarrow$) zeige nur noch die umgekehrte Inklusion $f^{-1}(f(A)) \\subset A$."
+          "de": "Für «$\\Leftarrow$»: Sei $x \\in f^{-1}(f(A))$; dann existiert $a \\in A$ mit $f(x) = f(a)$. Nutze Injektivität!"
+        },
+        {
+          "de": "Für «$\\Rightarrow$»: Bei $f(x_1) = f(x_2)$ wähle die einpunktige Menge $A = \\{x_1\\}$ — dann liegt $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$."
         }
       ],
       "solution": {
@@ -362,6 +475,28 @@
         ],
         "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Analysis 1 Exercise `ana_ex_1_9` (Image-Preimage Adjunction and Injectivity):\n    For any function `f : X → Y`, every subset `A ⊆ X` satisfies `A ⊆ f ⁻¹' (f '' A)`,\n    and equality `f ⁻¹' (f '' A) = A` holds for all `A ⊆ X` if and only if `f` is injective. -/\ntheorem ana_ex_1_9 {X Y : Type*} (f : X → Y) :\n    (∀ A : Set X, A ⊆ f ⁻¹' (f '' A)) ∧\n    ((∀ A : Set X, f ⁻¹' (f '' A) = A) ↔ Function.Injective f) := by\n  have hsub : ∀ A : Set X, A ⊆ f ⁻¹' (f '' A) := fun _ x hx => ⟨x, hx, rfl⟩\n  refine ⟨hsub, ?_, ?_⟩\n  · intro heq x₁ x₂ hfx\n    have hx₂ : x₂ ∈ f ⁻¹' (f '' ({x₁} : Set X)) := ⟨x₁, rfl, hfx⟩\n    rw [heq {x₁}] at hx₂\n    exact hx₂.symm\n  · intro hinj A\n    apply Set.Subset.antisymm _ (hsub A)\n    rintro x ⟨a, ha, hfa⟩\n    rwa [← hinj hfa]",
         "verifiedAt": "2026-11-25T00:53:37Z"
+      },
+      "misconceptionTag": "converse_confusion",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$A \\subset f^{-1}(f(A))$ direkt aus der Definition bewiesen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Äquivalenz zu Injektivität in beiden Richtungen (inkl. Singleton-Test $A = \\{x_1\\}$) gezeigt."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -402,6 +537,14 @@
           },
           "canonicalProofLine": {
             "de": "Nutze die Definition der Injektivität für $f$ und $g \\circ f$."
+          },
+          "given": [
+            {
+              "de": "$f: A \\to B$, $g: B \\to C$, $g \\circ f$ injektiv."
+            }
+          ],
+          "goal": {
+            "de": "Definition von Injektivität wählen."
           }
         },
         {
@@ -465,6 +608,14 @@
           ],
           "canonicalProofLine": {
             "de": "Seien $x_1, x_2 \\in A$ mit $f(x_1) = f(x_2)$. Dann folgt $(g \\circ f)(x_1) = g(f(x_1)) = g(f(x_2)) = (g \\circ f)(x_2)$."
+          },
+          "given": [
+            {
+              "de": "$x_1, x_2 \\in A$ mit $f(x_1) = f(x_2)$."
+            }
+          ],
+          "goal": {
+            "de": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$ folgern."
           }
         },
         {
@@ -503,17 +654,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Wegen der Injektivität von $g \\circ f$ folgt $x_1 = x_2$. Somit ist $f$ injektiv."
+          },
+          "given": [
+            {
+              "de": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$ und $g \\circ f$ injektiv."
+            }
+          ],
+          "goal": {
+            "de": "$x_1 = x_2$ abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Starte mit zwei beliebigen Punkten $x_1, x_2 \\in A$ mit $f(x_1) = f(x_2)$."
+          "de": "Entfalte zuerst, was «$f$ injektiv» zu beweisen verlangt: $f(x_1) = f(x_2) \\implies x_1 = x_2$."
+        },
+        {
+          "de": "Wende die Abbildung $g$ auf beide Seiten von $f(x_1) = f(x_2)$ an."
+        },
+        {
+          "de": "Nutze die vorausgesetzte Injektivität von $g \\circ f$, um $x_1 = x_2$ zu schliessen."
         }
       ],
       "solution": {
         "de": "Aus $f(x_1) = f(x_2)$ folgt $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, und wegen der Injektivität von $g \\circ f$ sofort $x_1 = x_2$."
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_gp_1_2",
@@ -550,6 +716,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze die Definitionen von Bild/Urbild und Injektivität."
+          },
+          "given": [
+            {
+              "de": "$f : M \\to N$ beliebige Funktion."
+            }
+          ],
+          "goal": {
+            "de": "Definitionen für Bild/Urbild und Injektivität wählen."
           }
         },
         {
@@ -601,6 +775,14 @@
           ],
           "canonicalProofLine": {
             "de": "Es gilt $x \\in f^{-1}(f(A)) \\iff f(x) \\in f(A) \\iff \\exists a \\in A : f(x) = f(a)$. Für $x \\in A$ wähle $a = x$, also stets $A \\subset f^{-1}(f(A))$."
+          },
+          "given": [
+            {
+              "de": "$x \\in f^{-1}(f(A))$."
+            }
+          ],
+          "goal": {
+            "de": "Bedeutung $f(x) = f(a)$ für ein $a \\in A$ entfalten."
           }
         },
         {
@@ -620,6 +802,14 @@
           ],
           "canonicalProofLine": {
             "de": "($\\Leftarrow$) Sei $f$ injektiv und $x \\in f^{-1}(f(A))$. Dann gibt es $a \\in A$ mit $f(x) = f(a)$; Injektivität liefert $x = a \\in A$."
+          },
+          "given": [
+            {
+              "de": "$f$ injektiv und $\\exists a \\in A : f(x) = f(a)$."
+            }
+          ],
+          "goal": {
+            "de": "$x \\in A$ und damit $f^{-1}(f(A)) = A$ zeigen."
           }
         },
         {
@@ -649,17 +839,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "($\\Rightarrow$) Für $f(x_1) = f(x_2)$ wähle $A = \\{x_1\\}$. Dann ist $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, also $x_1 = x_2$."
+          },
+          "given": [
+            {
+              "de": "$f(x_1) = f(x_2)$ und $\\forall A : f^{-1}(f(A)) = A$."
+            }
+          ],
+          "goal": {
+            "de": "Singleton-Wahl $A = \\{x_1\\}$ erkennen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Für ($\\Rightarrow$) teste die Gleichheit an einer einelementigen Menge $A = \\{x_1\\}$."
+          "de": "Entfalte $x \\in f^{-1}(f(A))$ als $\\exists a \\in A : f(x) = f(a)$."
+        },
+        {
+          "de": "Injektivität verwandelt $f(x) = f(a)$ sofort in $x = a \\in A$."
+        },
+        {
+          "de": "Für die Rückrichtung teste das Singleton $A = \\{x_1\\}$."
         }
       ],
       "solution": {
         "de": "Aus der Definition folgt stets $A \\subset f^{-1}(f(A))$. Ist $f$ injektiv, liefert $f(x) = f(a)$ sofort $x = a \\in A$. Umgekehrt ergibt $A = \\{x_1\\}$ aus $f(x_1) = f(x_2)$ direkt $x_2 \\in \\{x_1\\}$, also $x_1 = x_2$."
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_gp_1_3",
@@ -696,6 +901,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir nutzen die Definitionen von Bild/Urbild sowie Surjektivität."
+          },
+          "given": [
+            {
+              "de": "$f : M \\to N$."
+            }
+          ],
+          "goal": {
+            "de": "Definitionen von Bild/Urbild und Surjektivität wählen."
           }
         },
         {
@@ -751,6 +964,14 @@
           ],
           "canonicalProofLine": {
             "de": "Ist $y \\in f(f^{-1}(B))$, so gibt es $x \\in f^{-1}(B)$ mit $y = f(x) \\in B$; also $f(f^{-1}(B)) \\subseteq B$."
+          },
+          "given": [
+            {
+              "de": "$y \\in f(f^{-1}(B))$."
+            }
+          ],
+          "goal": {
+            "de": "$y \\in B$ nachweisen."
           }
         },
         {
@@ -783,17 +1004,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Für $B = N$ folgt $f(M) = f(f^{-1}(N)) = N$, also ist $f$ surjektiv. Umgekehrt liefert Surjektivität zu jedem $y \\in B$ ein $x \\in M$ mit $f(x)=y$, also $x \\in f^{-1}(B)$ und $y \\in f(f^{-1}(B))$."
+          },
+          "given": [
+            {
+              "de": "$\\forall B \\subseteq N : f(f^{-1}(B)) = B$."
+            }
+          ],
+          "goal": {
+            "de": "Mit $B = \\{y\\}$ (oder $B = N$) Surjektivität folgern."
           }
         }
       ],
       "hints": [
         {
-          "de": "Für die Rückrichtung setze speziell $B = N$ (oder Einermengen $B = \\{y\\}$)."
+          "de": "Für $y \\in f(f^{-1}(B))$ gibt es $x \\in f^{-1}(B)$ mit $f(x) = y$, also $y = f(x) \\in B$."
+        },
+        {
+          "de": "Für «$\\Rightarrow$» der Gleichheit wähle zu beliebigem $y \\in N$ die Menge $B = \\{y\\}$."
+        },
+        {
+          "de": "Dann ist $f(f^{-1}(\\{y\\})) = \\{y\\} \\ne \\emptyset$, also existiert ein Urbild $x \\in M$ mit $f(x) = y$."
         }
       ],
       "solution": {
         "de": "Stets gilt $f(f^{-1}(B)) \\subseteq B$. Ist $f$ surjektiv, existiert zu jedem $y \\in B$ ein $x \\in M$ mit $f(x) = y$, also $x \\in f^{-1}(B)$ und $y = f(x) \\in f(f^{-1}(B))$. Umgekehrt ergibt $B = N$ sofort $f(M) = N$."
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     }
   ]
 }

@@ -4,7 +4,9 @@
       "title": "Surjectivity over $\\mathbb{Z}$ via $1$-Minors",
       "prompt": "The $\\mathbb{Z}$-linear map $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, is surjective.",
       "hints": [
-        "The $1$-minors of $A = (6 \\; 10)$ are $6$ and $10$. Do they generate the unit ideal $\\mathbb{Z}$ (Prop. B.1)?"
+        "Check the parity of $6x + 10y$ for all $x, y \\in \\mathbb{Z}$ (or use the $1$-minors).",
+        "The $1$-minors of $A = (6\\;10)$ are $6$ and $10$, with $\\gcd(6, 10) = 2$.",
+        "No $x, y \\in \\mathbb{Z}$ satisfy $6x + 10y = 1$ since the left-hand side is always even; thus $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$."
       ],
       "solution": "**False.** The $1$-minors $6$ and $10$ generate $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$, so $1 \\notin \\operatorname{im}(f)$ and $f$ is not surjective (**Prop. B.1**)."
     },
@@ -12,15 +14,29 @@
       "title": "Testing Injectivity over $\\mathbb{Z}/6\\mathbb{Z}$ via Prop. B.1",
       "prompt": "Using Prop. B.1, decide whether $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ defines an injective and/or surjective $\\mathbb{Z}/6\\mathbb{Z}$-linear map $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$.",
       "hints": [
-        "The $1$-minors are $\\bar{2}$ and $\\bar{3}$. Is there any nonzero $r \\in \\mathbb{Z}/6\\mathbb{Z}$ annihilating both $\\bar{2}$ and $\\bar{3}$?"
+        "List the $1$-minors of $A$ and ask: when does $r \\cdot A = 0$ in $(\\mathbb{Z}/6\\mathbb{Z})^2$?",
+        "If $r \\cdot \\bar{2} = \\bar{0}$ and $r \\cdot \\bar{3} = \\bar{0}$, subtract them: $r(\\bar{3} - \\bar{2})$.",
+        "This gives $r = \\bar{0}$, so injective. For surjectivity, test $(\\bar{1}, \\bar{0})$: $\\bar{2}x = \\bar{1}$ is impossible mod $2$."
       ],
-      "solution": "1. **Injective:** If $r\\bar{2} = \\bar{0}$ and $r\\bar{3} = \\bar{0}$, then $r = r(\\bar{3} - \\bar{2}) = \\bar{0}$. The annihilator of the $1$-minors is $\\{\\bar{0}\\}$, so $f_A$ is **injective** by **Prop. B.1**.\n2. **Not surjective:** $m = 2 > 1 = n$ (no $2$-minors, and $6 < 36$). $\\square$"
+      "solution": "1. **Injective:** If $r\\bar{2} = \\bar{0}$ and $r\\bar{3} = \\bar{0}$, then $r = r(\\bar{3} - \\bar{2}) = \\bar{0}$. The annihilator of the $1$-minors is $\\{\\bar{0}\\}$, so $f_A$ is **injective** by **Prop. B.1**.\n2. **Not surjective:** $m = 2 > 1 = n$ (no $2$-minors, and $6 < 36$). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Proved the annihilator of the $1$-minors $\\{\\bar{2}, \\bar{3}\\}$ in $\\mathbb{Z}/6\\mathbb{Z}$ is $\\{\\bar{0}\\}$."
+          },
+          "c2": {
+            "label": "Justified non-surjectivity via $m > n$ or an explicit element outside the image."
+          }
+        }
+      }
     },
     "la_ex_b_3": {
       "title": "Surjectivity of $(x, y) \\mapsto 2x + 3y$ over $\\mathbb{Z}$",
       "prompt": "The $\\mathbb{Z}$-linear map $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, is surjective.",
       "hints": [
-        "Compute $\\gcd(2, 3)$ for the $1$-minors $2$ and $3$ and apply Prop. B.1."
+        "Is it enough to show $1 \\in \\operatorname{im}(f)$?",
+        "Compute $\\gcd(2, 3)$ and write $1$ as a $\\mathbb{Z}$-linear combination of $2$ and $3$.",
+        "From $2(-1) + 3(1) = 1$ we get $f(-m, m) = m$ for every $m \\in \\mathbb{Z}$ — hence surjective."
       ],
       "solution": "**True.** The $1$-minors of $(2 \\; 3)$ are $2$ and $3$. Since $\\gcd(2, 3) = 1$ (explicitly $2(-1) + 3(1) = 1$), they generate the unit ideal $(2, 3) = \\mathbb{Z}$. By **Prop. B.1** (and directly via $f(-z, z) = z$ for all $z \\in \\mathbb{Z}$), $f$ is surjective."
     },
@@ -28,27 +44,61 @@
       "title": "Non-Injectivity over $\\mathbb{Z}/6\\mathbb{Z}$ via Annihilator of $1$-Minors",
       "prompt": "Using Prop. B.1, show that the matrix $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ does **not** define an injective $\\mathbb{Z}/6\\mathbb{Z}$-linear map $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$, and exhibit a nonzero vector in its kernel.",
       "hints": [
-        "The $1$-minors of $A$ are $\\bar{2}$ and $\\bar{4}$. Find a nonzero $r \\in \\mathbb{Z}/6\\mathbb{Z}$ that annihilates both."
+        "Look for a nonzero $r \\in \\mathbb{Z}/6\\mathbb{Z}$ that kills both $\\bar{2}$ and $\\bar{4}$.",
+        "Since $2$ and $4$ are even, try the factor of $6$ giving $\\bar{r} \\cdot \\bar{2} = \\bar{0}$.",
+        "Set $r = \\bar{3}$: $\\bar{3}\\bar{2} = \\bar{6} = \\bar{0}$ and $\\bar{3}\\bar{4} = \\bar{12} = \\bar{0}$, so $\\bar{3} \\in \\ker(f_A)$."
       ],
-      "solution": "The $1$-minors of $A$ are $\\bar{2}$ and $\\bar{4}$. For $r = \\bar{3} \\ne \\bar{0}$ in $\\mathbb{Z}/6\\mathbb{Z}$, we have $\\bar{3} \\cdot \\bar{2} = \\bar{0}$ and $\\bar{3} \\cdot \\bar{4} = \\bar{0}$. Hence $\\bar{3} \\in \\operatorname{Ann}_{\\mathbb{Z}/6\\mathbb{Z}}(\\bar{2}, \\bar{4}) \\ne \\{\\bar{0}\\}$, so $f_A$ is **not injective** by **Prop. B.1**. Directly, $(\\bar{3}) \\ne (\\bar{0})$ lies in $\\ker(f_A)$ since $A \\cdot (\\bar{3}) = \\begin{pmatrix} \\bar{0} \\\\ \\bar{0} \\end{pmatrix}$. $\\square$"
+      "solution": "The $1$-minors of $A$ are $\\bar{2}$ and $\\bar{4}$. For $r = \\bar{3} \\ne \\bar{0}$ in $\\mathbb{Z}/6\\mathbb{Z}$, we have $\\bar{3} \\cdot \\bar{2} = \\bar{0}$ and $\\bar{3} \\cdot \\bar{4} = \\bar{0}$. Hence $\\bar{3} \\in \\operatorname{Ann}_{\\mathbb{Z}/6\\mathbb{Z}}(\\bar{2}, \\bar{4}) \\ne \\{\\bar{0}\\}$, so $f_A$ is **not injective** by **Prop. B.1**. Directly, $(\\bar{3}) \\ne (\\bar{0})$ lies in $\\ker(f_A)$ since $A \\cdot (\\bar{3}) = \\begin{pmatrix} \\bar{0} \\\\ \\bar{0} \\end{pmatrix}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Found a nonzero $r \\in \\mathbb{Z}/6\\mathbb{Z}$ annihilating both $1$-minors $\\bar{2}, \\bar{4}$."
+          },
+          "c2": {
+            "label": "Explicitly verified $r = \\bar{3} \\in \\ker(f_A) \\setminus \\{\\bar{0}\\}$."
+          }
+        }
+      }
     },
     "la_ex_b_5": {
       "title": "Surjectivity of $2\\times 2$ Matrices over $\\mathbb{Z}$ via Determinant",
       "prompt": "Let $A \\in \\mathrm{M}_2(\\mathbb{Z})$ be an integer $2\\times 2$ matrix and $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, the associated $\\mathbb{Z}$-linear map. Prove directly (without using Prop. B.1 as a black box) that\n$$f_A \\text{ is surjective} \\iff \\det(A) \\in \\{1, -1\\}.$$",
       "hints": [
-        "For “$\\Rightarrow$”: pick preimages $u_1, u_2 \\in \\mathbb{Z}^2$ of the standard basis vectors $e_1, e_2$, assemble $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ with $AB = E_2$, and take determinants.",
-        "For “$\\Leftarrow$”: use the complementary matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ satisfying $A A^\\# = \\det(A) E_2$ to construct an explicit preimage for every $w \\in \\mathbb{Z}^2$."
+        "“$\\Rightarrow$” turns surjectivity into $AB = E_2$ over $\\mathbb{Z}$; “$\\Leftarrow$” uses the adjugate $A^\\#$.",
+        "Pick preimages $u_1, u_2 \\in \\mathbb{Z}^2$ of $e_1, e_2$, set $B = (u_1\\;u_2)$, and take $\\det$ of $AB = E_2$.",
+        "Since $\\mathbb{Z}^\\times = \\{\\pm 1\\}$, $\\det(A) \\in \\{\\pm 1\\}$. Conversely, $x = \\det(A)^{-1} A^\\# b \\in \\mathbb{Z}^2$ solves $Ax = b$."
       ],
-      "solution": "1. **“$\\Rightarrow$”:** If $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$ is surjective, pick $u_1, u_2 \\in \\mathbb{Z}^2$ with $A u_1 = e_1$ and $A u_2 = e_2$. The matrix $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ satisfies $AB = E_2$. Taking determinants yields $$\\det(A)\\det(B) = \\det(AB) = \\det(E_2) = 1.$$ Since $\\det(A), \\det(B) \\in \\mathbb{Z}$, it follows that $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **“$\\Leftarrow$”:** Conversely, suppose $\\det(A) = \\varepsilon \\in \\{1, -1\\}$. The complementary matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ has integer entries and satisfies $A A^\\# = \\det(A) E_2 = \\varepsilon E_2$. Setting $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ gives $AB = \\varepsilon^2 E_2 = E_2$. Hence for every $w \\in \\mathbb{Z}^2$, $v := Bw \\in \\mathbb{Z}^2$ satisfies $f_A(v) = A(Bw) = w$, so $f_A$ is surjective (matching **Prop. B.1**, as the unique $2$-minor $\\det(A)$ generates $\\mathbb{Z}$ iff $\\det(A) = \\pm 1$). $\\square$"
+      "solution": "1. **“$\\Rightarrow$”:** If $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$ is surjective, pick $u_1, u_2 \\in \\mathbb{Z}^2$ with $A u_1 = e_1$ and $A u_2 = e_2$. The matrix $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ satisfies $AB = E_2$. Taking determinants yields $$\\det(A)\\det(B) = \\det(AB) = \\det(E_2) = 1.$$ Since $\\det(A), \\det(B) \\in \\mathbb{Z}$, it follows that $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **“$\\Leftarrow$”:** Conversely, suppose $\\det(A) = \\varepsilon \\in \\{1, -1\\}$. The complementary matrix $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ has integer entries and satisfies $A A^\\# = \\det(A) E_2 = \\varepsilon E_2$. Setting $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ gives $AB = \\varepsilon^2 E_2 = E_2$. Hence for every $w \\in \\mathbb{Z}^2$, $v := Bw \\in \\mathbb{Z}^2$ satisfies $f_A(v) = A(Bw) = w$, so $f_A$ is surjective (matching **Prop. B.1**, as the unique $2$-minor $\\det(A)$ generates $\\mathbb{Z}$ iff $\\det(A) = \\pm 1$). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "“$\\Rightarrow$”: Built right inverse $B \\in \\mathrm{M}_2(\\mathbb{Z})$ and evaluated $\\det(A)\\det(B) = 1$ in $\\mathbb{Z}$."
+          },
+          "c2": {
+            "label": "“$\\Leftarrow$”: Used $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ and $\\det(A) \\in \\{\\pm 1\\}$ to give preimage $x = \\det(A) A^\\# b \\in \\mathbb{Z}^2$."
+          }
+        }
+      }
     },
     "la_ex_b_6": {
       "title": "Injectivity and $\\mathbb{Z}$-Linear Left Inverse via Bézout’s Identity",
       "prompt": "Consider the $\\mathbb{Z}$-linear map $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. Using Bézout’s identity $(-1)\\cdot 2 + 1 \\cdot 3 = 1$, construct an explicit $\\mathbb{Z}$-linear map $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ satisfying $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. Deduce that $f$ is injective, and compare this with the criterion in Prop. B.1.",
       "hints": [
-        "Define $g(y, z) := -y + z$ and first verify that $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ is $\\mathbb{Z}$-linear.",
-        "Evaluate $g(f(x)) = g(2x, 3x)$ for all $x \\in \\mathbb{Z}$. Any map admitting a left inverse is automatically injective."
+        "Read the coefficients of the left inverse $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ directly from $(-1)\\cdot 2 + 1\\cdot 3 = 1$.",
+        "Set $g(y, z) := -y + z$ (matrix $(-1\\;1)$) and verify $\\mathbb{Z}$-linearity.",
+        "Compute $g(f(x)) = -2x + 3x = x$; $f(x_1) = f(x_2)$ implies $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$."
       ],
-      "solution": "1. **Constructing the $\\mathbb{Z}$-linear left inverse:** Define $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ by $g(y, z) := -y + z$. Clearly $g$ is $\\mathbb{Z}$-linear (represented by the row matrix $(-1 \\; 1)$). For every $x \\in \\mathbb{Z}$, Bézout’s identity $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ gives $$g(f(x)) = g(2x, 3x) = -2x + 3x = ((-1)\\cdot 2 + 1 \\cdot 3)x = x,$$ so $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injectivity and comparison with Prop. B.1:** If $f(x_1) = f(x_2)$, applying $g$ yields $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, so $f$ is injective. By **Prop. B.1**, injectivity only requires the annihilator of the $1$-minors $2, 3$ to be $\\{0\\}$ (which already holds for $x \\mapsto (2x, 4x)$ over $\\mathbb{Z}$); here the $1$-minors generate the unit ideal $(2, 3) = \\mathbb{Z}$, which additionally guarantees a $\\mathbb{Z}$-linear left inverse $g$. $\\square$"
+      "solution": "1. **Constructing the $\\mathbb{Z}$-linear left inverse:** Define $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ by $g(y, z) := -y + z$. Clearly $g$ is $\\mathbb{Z}$-linear (represented by the row matrix $(-1 \\; 1)$). For every $x \\in \\mathbb{Z}$, Bézout’s identity $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ gives $$g(f(x)) = g(2x, 3x) = -2x + 3x = ((-1)\\cdot 2 + 1 \\cdot 3)x = x,$$ so $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injectivity and comparison with Prop. B.1:** If $f(x_1) = f(x_2)$, applying $g$ yields $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, so $f$ is injective. By **Prop. B.1**, injectivity only requires the annihilator of the $1$-minors $2, 3$ to be $\\{0\\}$ (which already holds for $x \\mapsto (2x, 4x)$ over $\\mathbb{Z}$); here the $1$-minors generate the unit ideal $(2, 3) = \\mathbb{Z}$, which additionally guarantees a $\\mathbb{Z}$-linear left inverse $g$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Defined $\\mathbb{Z}$-linear map $g(y, z) = -y + z$ and verified $g(f(x)) = x$."
+          },
+          "c2": {
+            "label": "Deduced injectivity from left inverse and compared with Prop. B.1 ($\\operatorname{Ann}(\\{2,3\\})=\\{0\\}$)."
+          }
+        }
+      }
     },
     "la_gp_b_1": {
       "title": "Guided Proof: $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ Is Surjective",
@@ -56,12 +106,20 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the Minor Criterion over rings (Prop. B.1).",
-          "canonicalProofLine": "By Prop. B.1, $(2\\;3)$ is surjective iff its $1$-minors $2, 3$ generate $\\mathbb{Z}$ (represent $1$)."
+          "canonicalProofLine": "By Prop. B.1, $(2\\;3)$ is surjective iff its $1$-minors $2, 3$ generate $\\mathbb{Z}$ (represent $1$).",
+          "given": [
+            "$f(x, y) = 2x + 3y$, matrix $A = (2\\;3) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$."
+          ],
+          "goal": "Select the matching ring criterion for surjectivity."
         },
         "s2": {
           "prompt": "Give a concrete Bézout combination $2x_0 + 3y_0 = 1$ in $\\mathbb{Z}$.",
           "template": "Choose $x_0 =$ {{b1}} and $y_0 =$ {{b2}} so that $2x_0 + 3y_0 = 1$.",
-          "canonicalProofLine": "With $(x_0, y_0) = (-1, 1)$, we have $2(-1) + 3(1) = 1$, so $(2, 3) = \\mathbb{Z}$."
+          "canonicalProofLine": "With $(x_0, y_0) = (-1, 1)$, we have $2(-1) + 3(1) = 1$, so $(2, 3) = \\mathbb{Z}$.",
+          "given": [
+            "Prop. B.1: $(2, 3) = \\mathbb{Z} \\iff \\exists x_0, y_0 \\in \\mathbb{Z}: 2x_0 + 3y_0 = 1$."
+          ],
+          "goal": "Give an explicit Bézout identity for $1$."
         },
         "s3": {
           "prompt": "Which preimage hits an arbitrary $m \\in \\mathbb{Z}$?",
@@ -74,11 +132,17 @@
               "feedback": "$m/2$ is not in $\\mathbb{Z}$ when $m$ is odd!"
             }
           },
-          "canonicalProofLine": "For any $m \\in \\mathbb{Z}$, $f(-m, m) = m$, so $(2\\;3)$ is surjective."
+          "canonicalProofLine": "For any $m \\in \\mathbb{Z}$, $f(-m, m) = m$, so $(2\\;3)$ is surjective.",
+          "given": [
+            "$2(-1) + 3(1) = 1$ and arbitrary $m \\in \\mathbb{Z}$."
+          ],
+          "goal": "Read off the preimage in $\\mathbb{Z}^2$ for $m$."
         }
       },
       "hints": [
-        "Use $2(-1) + 3(1) = 1$ and scale by $m \\in \\mathbb{Z}$."
+        "What are the $1$-minors of $A = (2\\;3)$ over $\\mathbb{Z}$?",
+        "Write $1$ as a $\\mathbb{Z}$-linear combination of $2$ and $3$.",
+        "Use $2(-1) + 3(1) = 1$ and scale both sides by any $m \\in \\mathbb{Z}$: $f(-m, m) = m$."
       ],
       "solution": "Since $2(-1) + 3(1) = 1$, $(-m, m) \\in \\mathbb{Z}^2$ maps to $m$ for all $m \\in \\mathbb{Z}$."
     },
@@ -88,7 +152,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the two building blocks: Minor Criterion (Prop. B.1) and Bézout.",
-          "canonicalProofLine": "Since $\\gcd(2, 3) = 1$, $1$ is a $\\mathbb{Z}$-linear combination of the entries of $A$."
+          "canonicalProofLine": "Since $\\gcd(2, 3) = 1$, $1$ is a $\\mathbb{Z}$-linear combination of the entries of $A$.",
+          "given": [
+            "$A = \\binom{2}{3} \\in \\mathrm{M}_{2\\times 1}(\\mathbb{Z})$."
+          ],
+          "goal": "Select building blocks for minor criterion and Bézout."
         },
         "s2": {
           "prompt": "Choose the row matrix $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ such that $L \\binom{2}{3} = (1)$.",
@@ -104,7 +172,11 @@
               "label": "$(1/2\\;\\;0)$"
             }
           },
-          "canonicalProofLine": "Choose $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$."
+          "canonicalProofLine": "Choose $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+          "given": [
+            "$(-1)\\cdot 2 + 1 \\cdot 3 = 1$."
+          ],
+          "goal": "Build the left-inverse row matrix $L \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$."
         },
         "s3": {
           "prompt": "Verify $L A = (1)$ and explain why injectivity of $A$ follows immediately.",
@@ -112,11 +184,17 @@
             "You compute $L \\binom{2}{3} = (-1)\\cdot 2 + 1\\cdot 3 = 1$, so $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$.",
             "From $Ax = Ay$ we get $x = L(Ax) = L(Ay) = y$, so $A$ is injective."
           ],
-          "canonicalProofLine": "$LA = (1)$ so $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$; hence $Ax = Ay \\implies x = y$, so $A$ is injective."
+          "canonicalProofLine": "$LA = (1)$ so $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$; hence $Ax = Ay \\implies x = y$, so $A$ is injective.",
+          "given": [
+            "$L = (-1\\;1)$ and $A = \\binom{2}{3}$."
+          ],
+          "goal": "Verify $LA = (1)$ and deduce injectivity."
         }
       },
       "hints": [
-        "Pick $L = (-1\\;\\;1)$ and compute $L\\binom{2}{3}$."
+        "Find a row matrix $L = (s\\;t) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ with $2s + 3t = 1$.",
+        "Choose $s = -1, t = 1$, so $L = (-1\\;1)$.",
+        "Verify $LA = (-1\\;1)\\binom{2}{3} = (1)$; any map with a left inverse is injective."
       ],
       "solution": "With $L = (-1\\;\\;1)$, $L\\binom{2}{3} = (1)$, so $L$ is a $\\mathbb{Z}$-linear left inverse and $A$ is injective."
     },
@@ -126,7 +204,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the theorem on the adjugate matrix $B^\\#$ that yields the inverse $B^{-1}$ over a ring.",
-          "canonicalProofLine": "We use $B B^\\# = \\det(B) E_m$ and the invertibility of $\\det(B)$ in $R^\\times$."
+          "canonicalProofLine": "We use $B B^\\# = \\det(B) E_m$ and the invertibility of $\\det(B)$ in $R^\\times$.",
+          "given": [
+            "$A \\in \\mathrm{M}_{m\\times n}(R)$ with $m\\times m$ submatrix $B$, $\\det(B) \\in R^\\times$."
+          ],
+          "goal": "Pick the theorem giving $B^{-1}$ over $R$ via $B^\\#$."
         },
         "s2": {
           "prompt": "For an arbitrary $y \\in R^m$, construct a preimage $x \\in R^n$ with $Ax = y$.",
@@ -145,7 +227,11 @@
               "label": "$1$"
             }
           },
-          "canonicalProofLine": "With $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$, we choose the vector $B^{-1} y$ on the columns of $B$ and $0$ elsewhere."
+          "canonicalProofLine": "With $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$, we choose the vector $B^{-1} y$ on the columns of $B$ and $0$ elsewhere.",
+          "given": [
+            "$B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ and $y \\in R^m$."
+          ],
+          "goal": "Construct preimage $x \\in R^n$ using zero-padding."
         },
         "s3": {
           "prompt": "What value does $Ax$ yield for this $x \\in R^n$?",
@@ -160,11 +246,17 @@
               "text": "$Ax = 0$."
             }
           },
-          "canonicalProofLine": "Then $Ax = B(B^{-1} y) = y$ holds for every $y \\in R^m$, so $f_A$ is surjective."
+          "canonicalProofLine": "Then $Ax = B(B^{-1} y) = y$ holds for every $y \\in R^m$, so $f_A$ is surjective.",
+          "given": [
+            "$x$ equals $B^{-1} y$ on $B$-indices and $0$ elsewhere."
+          ],
+          "goal": "Confirm $Ax = BB^{-1}y = y$."
         }
       },
       "hints": [
-        "You can simply eliminate the remaining $n - m$ columns of $A$ by setting the corresponding coordinates of $x$ to zero."
+        "Which $m$ columns of $A$ are enough to hit all of $R^m$?",
+        "Since $\\det(B) \\in R^\\times$, $B$ is invertible over $R$ via $B^{-1} = \\det(B)^{-1} B^\\#$.",
+        "Set $x$ to $B^{-1} y$ on the column indices of $B$ and to $0$ on all remaining $n - m$ coordinates."
       ],
       "solution": "Since $\\det(B) \\in R^\\times$, the inverse $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ exists. For every $y \\in R^m$, one sets $x$ equal to $B^{-1} y$ on the indices corresponding to $B$ and equal to $0$ elsewhere; then $Ax = B B^{-1} y = y$."
     },
@@ -186,7 +278,9 @@
         }
       },
       "hints": [
-        "The $1$-minors of $(a \\quad b)$ are $a$ and $b$; when does the ideal they generate contain $1$?"
+        "For $(a\\;b): \\mathbb{Z}^2 \\to \\mathbb{Z}$, surjectivity is equivalent to $\\gcd(a, b) = 1$.",
+        "Compute the $\\gcd$ of the two entries of each option.",
+        "Only $(2\\;3)$ has $\\gcd(2, 3) = 1$ with $2(-1) + 3(1) = 1$."
       ],
       "solution": "By the minors criterion (Bézout), $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ is surjective if and only if $\\operatorname{ggT}(a, b) = 1$, i.e., $(a, b) = \\mathbb{Z}$. For $(2 \\quad 3)$, we have $2(-1) + 3(1) = 1$."
     },
@@ -208,7 +302,9 @@
         }
       },
       "hints": [
-        "Think of $A = (2 \\quad 3)$ over $\\mathbb{Z}$: no single minor is in $\\mathbb{Z}^\\times$, yet together they generate $1$!"
+        "Recall $(2\\;3): \\mathbb{Z}^2 \\to \\mathbb{Z}$: surjective, yet no single entry is in $\\mathbb{Z}^\\times$.",
+        "You do not need a single unit, only an $R$-linear combination of $m$-minors equal to $1$.",
+        "$f_A : R^n \\to R^m$ is surjective iff the $m\\times m$ minors generate the unit ideal $R$."
       ],
       "solution": "Appendix B shows: $f_A : R^n \\to R^m$ is surjective if and only if the $m \\times m$-minors of $A$ generate the unit ideal $R$ ($\\sum c_I \\det(A_I) = 1$)."
     }

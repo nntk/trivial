@@ -7,6 +7,11 @@
         "title": "Funzione periodica e periodo fondamentale",
         "shortDesc": "Una funzione $f$ si dice $\\omega$-periodica se $f(z + \\omega) = f(z)$; un minimo periodo positivo definisce il periodo fondamentale e il dominio fondamentale (Def. 6.7).",
         "intuition": "Se si conosce una funzione periodica su un singolo dominio fondamentale — ad esempio $[0; 2\\pi)$ per $\\cos, \\sin$ oppure $[0; 2\\pi i)$ per $\\exp$ —, la si conosce ovunque per ripetizione periodica."
+      },
+      "operational": {
+        "proofOpener": "Verifica $\\omega > 0$ e $f(z + \\omega) = f(z)$ per ogni $z$ (più minimalità!).",
+        "boundaryExample": "$\\exp$ è $2\\pi i$-periodica; $\\sin, \\cos$ hanno periodo fondamentale $2\\pi$.",
+        "boundaryNonExample": "La funzione costante $1$ **non** ha periodo fondamentale!"
       }
     },
     "ana_thm_6_1": {
@@ -14,6 +19,14 @@
         "title": "Criterio della maggiorante per serie di funzioni",
         "shortDesc": "Se $|f_k(x)| \\le c_k$ su $D$ è maggiorato dal termine generale di una serie convergente, $\\sum_{k=0}^{\\infty} f_k$ converge assolutamente e uniformemente (Teorema 6.1).",
         "intuition": "Il criterio M di Weierstrass estende il criterio del confronto dalle serie numeriche alle serie di funzioni: poiché la stima del resto $\\sum_{k=n+1}^{\\infty} c_k$ non dipende da $x$, tutte le somme parziali entrano simultaneamente nella striscia di raggio $\\varepsilon$ — e se le $f_k$ sono continue, la somma rimane continua."
+      },
+      "operational": {
+        "whenToApply": "Il tuo criterio principale per la convergenza uniforme di $\\sum f_k(x)$ su $D$.",
+        "hypothesisChecklist": [
+          "Trovare $c_k \\ge 0$ indipendente da $x$ con $|f_k(x)| \\le c_k$ su $D$.",
+          "$\\sum c_k < \\infty$."
+        ],
+        "typicalTrap": "La maggiorante $c_k$ **non** deve dipendere da $x$!"
       }
     },
     "ana_thm_pow_series": {
@@ -21,6 +34,14 @@
         "title": "Serie di potenze e raggio di convergenza $\\rho$",
         "shortDesc": "Convergenza assoluta e uniforme sui compatti per $|z| < \\rho$; definisce funzioni continue come $\\exp, \\sin, \\cos$ (Teorema 6.2).",
         "intuition": "All'interno di ogni disco più piccolo $|z| \\le r < \\rho$ la serie è dominata da una serie geometrica; il criterio della maggiorante fornisce la convergenza uniforme delle somme parziali polinomiali e quindi la continuità (la derivazione termine a termine dà poi la regolarità $C^\\infty$)."
+      },
+      "operational": {
+        "whenToApply": "Per ogni serie di potenze $\\sum a_k(z-z_0)^k$: convergenza per $|z-z_0|<\\rho$, continuità all’interno.",
+        "hypothesisChecklist": [
+          "Testare il bordo $|z - z_0| = \\rho$ **separatamente**!",
+          "Convergenza uniforme su $|z-z_0| \\le r < \\rho$."
+        ],
+        "typicalTrap": "Una serie di potenze in genere non converge uniformemente su $|z| < \\rho$ aperto!"
       }
     },
     "ana_thm_6_3": {
@@ -28,6 +49,14 @@
         "title": "Formula del rapporto per il raggio di convergenza",
         "shortDesc": "Se esiste $\\lim_{k\\to\\infty} |a_k|/|a_{k+1}|$ in $[0; \\infty]$, allora tale limite è il raggio di convergenza $\\rho$ (Prop. 6.3).",
         "intuition": "In pratica il rapporto $|a_k|/|a_{k+1}|$ è spesso molto più maneggevole della radice $k$-esima $|a_k|^{1/k}$ — ad esempio per $\\exp(z) = \\sum_{k=0}^{\\infty} z^k/k!$, da cui segue subito $\\rho = \\infty$."
+      },
+      "operational": {
+        "whenToApply": "Formula più rapida per $\\rho$ con fattoriali o potenze ($a_k \\ne 0$).",
+        "hypothesisChecklist": [
+          "$a_k \\ne 0$ definitivamente.",
+          "Il limite deve esistere in $[0; \\infty]$."
+        ],
+        "typicalTrap": "Trappola del reciproco: $\\rho = \\lim |a_k/a_{k+1}|$! Attenzione alle serie lacunari!"
       }
     },
     "ana_thm_6_4": {
@@ -35,6 +64,14 @@
         "title": "Irrazionalità di $e$",
         "shortDesc": "Il numero di Eulero $e = \\exp(1)$ è irrazionale (Prop. 6.4).",
         "intuition": "Se fosse $e = p/q$, allora $q!\\,e$ sarebbe un intero; tuttavia, separando $q!\\sum_{k=0}^{q} 1/k!$, il resto rimanente $q!\\sum_{k=q+1}^{\\infty} 1/k!$ è strettamente compreso tra $0$ e $1$ — una contraddizione."
+      },
+      "operational": {
+        "whenToApply": "Dimostrazione modello di irrazionalità tramite il resto di $e = \\sum 1/k!$.",
+        "hypothesisChecklist": [
+          "Supporre $e = p/q$ con $q \\ge 1$.",
+          "Moltiplicare per $q!$ isolando un intero e un resto in $(0; 1)$."
+        ],
+        "typicalTrap": "La maggiorazione geometrica intrappola $q! R_q$ in $(0; 1)$!"
       }
     },
     "ana_thm_6_5": {
@@ -42,6 +79,13 @@
         "title": "Esistenza di $\\pi$ e $2\\pi$-periodicità",
         "shortDesc": "Esiste un unico numero $\\pi \\in [2; 4]$ tale che $\\cos(\\pi/2) = 0$, e $\\cos, \\sin$ sono $2\\pi$-periodiche (Teorema 6.5).",
         "intuition": "La serie di potenze fornisce $\\cos(0) = 1 > 0$ e $\\cos(2) < 0$; il Teorema dei valori intermedi impone il primo zero $\\pi/2 \\in (0; 2)$, e la formula di addizione $e^{i(x+y)} = e^{ix}e^{iy}$ produce $e^{2\\pi i} = 1$ nonché la $2\\pi$-periodicità."
+      },
+      "operational": {
+        "whenToApply": "Per gli zeri e la periodicità di $\\sin, \\cos$ dalle serie di potenze.",
+        "hypothesisChecklist": [
+          "$\\pi/2$ è il minimo zero positivo di $\\cos$."
+        ],
+        "typicalTrap": "La stretta decrescenza di $\\cos$ su $[0; 2]$ garantisce l’*unicità* di $\\pi/2$!"
       }
     },
     "ana_thm_6_6": {
@@ -49,27 +93,142 @@
         "title": "Parametrizzazione biettiva della circonferenza unitaria",
         "shortDesc": "L'applicazione $t \\mapsto e^{it} = \\cos t + i\\sin t$ mappa $[0; 2\\pi)$ biettivamente sulla circonferenza unitaria $S^1$ (Prop. 6.6).",
         "intuition": "Ogni numero complesso $z \\ne 0$ ammette quindi un'unica rappresentazione polare $z = |z| e^{i\\arg(z)}$ con angolo $\\arg(z) \\in [0; 2\\pi)$."
+      },
+      "operational": {
+        "whenToApply": "Per parametrizzare $S^1$ come $e^{it}$ ($t \\in [0; 2\\pi)$) e risolvere $e^z = w$.",
+        "hypothesisChecklist": [
+          "Usare $[0; 2\\pi)$ semiaperto!"
+        ],
+        "typicalTrap": "Su $[0; 2\\pi]$ chiuso l’iniettività fallisce perché $e^0 = e^{2\\pi i}$."
       }
     }
   },
   "recipes": {
     "ana_rec_6_1": {
-      "reactionExplanation": "Se $\\sum c_k < \\infty$ domina ogni $|f_k(x)|$ uniformemente su $D$, il criterio del confronto fornisce la convergenza assoluta puntuale e la stima del resto indipendente da $x$ $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$ garantisce la convergenza uniforme (e, se le $f_k$ sono continue, la continuità della somma)."
+      "reactionExplanation": "Se $\\sum c_k < \\infty$ domina ogni $|f_k(x)|$ uniformemente su $D$, il criterio del confronto fornisce la convergenza assoluta puntuale e la stima del resto indipendente da $x$ $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$ garantisce la convergenza uniforme (e, se le $f_k$ sono continue, la continuità della somma).",
+      "socraticHint": "Maggiora la coda di Cauchy uniformemente con $\\sum_{k=m+1}^n c_k$.",
+      "justificationCheck": {
+        "prompt": "Perché $|f_k(x)| \\le c_k$ con $\\sum c_k < \\infty$ dà convergenza uniforme?",
+        "options": {
+          "o1": {
+            "text": "La coda $\\sum c_k < \\varepsilon$ non dipende da $x$, quindi un solo $N(\\varepsilon)$ vale per tutti!",
+            "feedback": "Esatto — l’indipendenza da $x$ è il cuore della convergenza uniforme!"
+          },
+          "o2": {
+            "text": "Perché ogni $f_k$ è continua.",
+            "feedback": "L’M-test non richiede continuità!"
+          },
+          "o3": {
+            "text": "Solo su intervalli compatti $[a; b]$.",
+            "feedback": "Funziona su ogni insieme $D$!"
+          }
+        }
+      }
     },
     "ana_rec_pow_series": {
-      "reactionExplanation": "Per $0 < r < \\rho$, il criterio della radice mostra che $\\sum |a_k| r^k$ converge; di conseguenza, le somme parziali polinomiali continue convergono uniformemente su $|z| \\le r$ a una funzione continua."
+      "reactionExplanation": "Per $0 < r < \\rho$, il criterio della radice mostra che $\\sum |a_k| r^k$ converge; di conseguenza, le somme parziali polinomiali continue convergono uniformemente su $|z| \\le r$ a una funzione continua.",
+      "socraticHint": "Fissa $r < s < \\rho$ per ottenere la maggiorante geometrica $C(r/s)^k$ su $|z| \\le r$.",
+      "justificationCheck": {
+        "prompt": "Perché lavorare su $|z| \\le r < \\rho$ invece di tutto $|z| < \\rho$?",
+        "options": {
+          "o1": {
+            "text": "Su $|z| \\le r < s < \\rho$, $\\sum (r/s)^k < \\infty$, e la continuità è locale!",
+            "feedback": "Esatto — così la continuità si estende a tutto $|z| < \\rho$!"
+          },
+          "o2": {
+            "text": "Perché i polinomi non sono continui su $|z| < \\rho$.",
+            "feedback": "Ogni somma parziale è continua ovunque!"
+          },
+          "o3": {
+            "text": "Perché convergono sempre uniformemente su $|z| < \\rho$.",
+            "feedback": "$\\sum z^k$ fallisce su $|z| < 1$!"
+          }
+        }
+      }
     },
     "ana_rec_6_3": {
-      "reactionExplanation": "Per $|z| < \\rho$ vale $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, sicché il criterio del rapporto fornisce la convergenza assoluta della serie di potenze; per $|z| > \\rho$ i termini crescono in modulo e la serie diverge."
+      "reactionExplanation": "Per $|z| < \\rho$ vale $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, sicché il criterio del rapporto fornisce la convergenza assoluta della serie di potenze; per $|z| > \\rho$ i termini crescono in modulo e la serie diverge.",
+      "socraticHint": "Applica il criterio del rapporto a $|a_k z^k|$ e risolvi rispetto a $|z|$.",
+      "justificationCheck": {
+        "prompt": "Perché $\\rho = \\lim |a_k/a_{k+1}|$ e non il reciproco?",
+        "options": {
+          "o1": {
+            "text": "Il criterio richiede $\\lim |a_{k+1}/a_k|\\cdot|z| < 1$, ossia $|z| < \\lim |a_k/a_{k+1}|$.",
+            "feedback": "Check rapido: per $\\sum k! z^k$, $1/(k+1) \\to 0$!"
+          },
+          "o2": {
+            "text": "Perché il criterio della radice dà $\\lim \\sqrt[k]{|a_k|}$.",
+            "feedback": "Anche Cauchy-Hadamard prende il reciproco!"
+          },
+          "o3": {
+            "text": "Funziona anche senza limite.",
+            "feedback": "Allora serve Cauchy-Hadamard!"
+          }
+        }
+      }
     },
     "ana_rec_6_4": {
-      "reactionExplanation": "Dalla rappresentazione in serie di potenze $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$ segue per assurdo, supponendo $e = p/q$, che il numero intero $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ è strettamente compreso tra $0$ e $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossibile."
+      "reactionExplanation": "Dalla rappresentazione in serie di potenze $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$ segue per assurdo, supponendo $e = p/q$, che il numero intero $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ è strettamente compreso tra $0$ e $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossibile.",
+      "socraticHint": "Supponi $e = p/q$, moltiplica per $q!$, maggiora geometricamente il resto.",
+      "justificationCheck": {
+        "prompt": "Perché il resto $q! \\sum_{k=q+1}^\\infty \\frac{1}{k!}$ è $< 1$?",
+        "options": {
+          "o1": {
+            "text": "Per $k=q+j$, $q!/k! \\le (q+1)^{-j}$ (stretta per $j\\ge 2$), quindi $< 1/q \\le 1$!",
+            "feedback": "Esatto — $q! R_q \\in (0; 1)$ non è intero!"
+          },
+          "o2": {
+            "text": "Perché tutti i termini sono nulli.",
+            "feedback": "Ogni termine è strettamente positivo!"
+          },
+          "o3": {
+            "text": "Solo se $q$ è primo.",
+            "feedback": "Vale per ogni $q \\ge 1$!"
+          }
+        }
+      }
     },
     "ana_rec_6_5": {
-      "reactionExplanation": "La serie di potenze rende $\\cos$ continua con $\\cos(0) = 1 > 0$ e $\\cos(2) < 0$; il Teorema dei valori intermedi garantisce il primo zero $\\pi/2 \\in (1; 2)$, e la formula di addizione di $\\exp(it)$ fornisce $e^{i\\pi/2} = i$, quindi $e^{2\\pi i} = 1$ e la $2\\pi$-periodicità."
+      "reactionExplanation": "La serie di potenze rende $\\cos$ continua con $\\cos(0) = 1 > 0$ e $\\cos(2) < 0$; il Teorema dei valori intermedi garantisce il primo zero $\\pi/2 \\in (1; 2)$, e la formula di addizione di $\\exp(it)$ fornisce $e^{i\\pi/2} = i$, quindi $e^{2\\pi i} = 1$ e la $2\\pi$-periodicità.",
+      "socraticHint": "Mostra $\\cos(0)>0$, $\\cos(2)<0$, applica TVI e stretta decrescenza.",
+      "justificationCheck": {
+        "prompt": "Perché il criterio di Leibniz dimostra $\\cos(2) < 0$?",
+        "options": {
+          "o1": {
+            "text": "Da $k=1$ i termini decrescono, quindi $\\cos(2) < S_2 = -1/3 < 0$!",
+            "feedback": "Pulito — puramente analitico!"
+          },
+          "o2": {
+            "text": "Perché $\\cos(2)$ è razionale.",
+            "feedback": "Conta solo il segno!"
+          },
+          "o3": {
+            "text": "Perché serve conoscere $\\pi$ prima.",
+            "feedback": "Sarebbe circolare — questo *definisce* $\\pi$!"
+          }
+        }
+      }
     },
     "ana_rec_6_6": {
-      "reactionExplanation": "Con il periodo fondamentale $2\\pi$ e il dominio fondamentale $[0; 2\\pi)$ derivanti dalla periodicità di $\\cos$ e $\\sin$, la stretta monotonia di $\\cos$ su $[0; \\pi]$ insieme al segno di $\\sin$ mostra che ogni punto $z \\in S^1$ è raggiunto esattamente una volta nella forma $e^{it} = \\cos t + i\\sin t$ con $t \\in [0; 2\\pi)$."
+      "reactionExplanation": "Con il periodo fondamentale $2\\pi$ e il dominio fondamentale $[0; 2\\pi)$ derivanti dalla periodicità di $\\cos$ e $\\sin$, la stretta monotonia di $\\cos$ su $[0; \\pi]$ insieme al segno di $\\sin$ mostra che ogni punto $z \\in S^1$ è raggiunto esattamente una volta nella forma $e^{it} = \\cos t + i\\sin t$ con $t \\in [0; 2\\pi)$.",
+      "socraticHint": "Suriettività per quadranti, iniettività tramite $e^{i(t_1-t_2)} = 1$.",
+      "justificationCheck": {
+        "prompt": "Perché $t \\mapsto e^{it}$ è iniettiva su $[0; 2\\pi)$ ma non su $[0; 2\\pi]$?",
+        "options": {
+          "o1": {
+            "text": "Su $[0; 2\\pi)$, $|t_1 - t_2| < 2\\pi$ forza $k = 0$, cioè $t_1 = t_2$.",
+            "feedback": "Esatto — definisce l’argomento modulo $2\\pi$!"
+          },
+          "o2": {
+            "text": "Perché $\\cos(2\\pi) = 0$.",
+            "feedback": "$\\cos(2\\pi) = 1$!"
+          },
+          "o3": {
+            "text": "Perché $\\exp$ è iniettiva su $\\mathbb{C}$.",
+            "feedback": "$\\exp$ è $2\\pi i$-periodica su $\\mathbb{C}$!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

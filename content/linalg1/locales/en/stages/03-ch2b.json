@@ -20,6 +20,11 @@
         "title": "Spanning Set & Linear Span $\\operatorname{span}$",
         "shortDesc": "Smallest subspace $\\operatorname{span}(v_i)_{i\\in I}$ containing all vectors $v_i$; spanning set if equal to $V$.",
         "intuition": "The linear span collects everything that can be built from the given vectors via finite linear combinations."
+      },
+      "operational": {
+        "proofOpener": "Prove $\\operatorname{span}(S) = V$ by writing every $v \\in V$ as a finite linear combination of elements of $S$.",
+        "boundaryExample": "$\\operatorname{span}(\\emptyset) = \\{0\\}$ and $\\operatorname{span}(e_1,\\dots,e_n) = K^n$.",
+        "boundaryNonExample": "Spans allow only **finite** sums (power series do NOT lie in $K[T]$)!"
       }
     },
     "la_def_2_10": {
@@ -40,6 +45,11 @@
         "title": "Finite-Dimensional, $\\dim(V)$ & Zorn's Lemma",
         "shortDesc": "Finite-dimensional spaces with dimension $\\dim(V)$, as well as Zorn's lemma for infinite-dimensional spaces.",
         "intuition": "Finite-dimensional spaces have a finite number of coordinates $\\dim(V)$; in the infinite-dimensional case, Zorn's lemma replaces finite induction."
+      },
+      "operational": {
+        "proofOpener": "To prove $\\dim(V) = n$, exhibit a basis of size $n$ (or $n$ independent vectors if $\\dim(V)=n$ is known).",
+        "boundaryExample": "$\\dim(\\{0\\}) = 0$ and $\\dim(\\mathrm{M}_{m\\times n}(K)) = mn$.",
+        "boundaryNonExample": "$K[T]$ is **infinite-dimensional**!"
       }
     },
     "la_def_2_12": {
@@ -47,6 +57,11 @@
         "title": "Column/Row Space, Transpose $A^t$ & Dual Space $V^*$",
         "shortDesc": "Column space $SR(A)$, row space $ZR(A)$, transpose matrix $A^t$, and dual space $V^* = \\operatorname{Hom}_K(V, K)$.",
         "intuition": "Transposing reflects a matrix across its main diagonal and swaps row and column spaces—conceptually, this corresponds to passing to the dual map $f^*$."
+      },
+      "operational": {
+        "proofOpener": "Remember reversal on transpose: **$(AB)^t = B^t A^t$**!",
+        "boundaryExample": "Row rank always equals column rank $= \\operatorname{rk}(A)$.",
+        "boundaryNonExample": "Common mistake: $(AB)^t = A^t B^t$ fails even on dimensions!"
       }
     },
     "la_def_2_13": {
@@ -54,6 +69,11 @@
         "title": "Matrix Equivalence, $\\operatorname{rk}(f)$ & Invertibility",
         "shortDesc": "Equivalence of matrices $SAT = B$, rank of a linear map $\\operatorname{rk}(f)$, and invertible matrix.",
         "intuition": "Two matrices are equivalent if and only if they represent the same linear map with respect to different bases of the domain and codomain."
+      },
+      "operational": {
+        "proofOpener": "$A, B$ are equivalent iff $B = SAT$ ($S \\in GL_m, T \\in GL_n$), representing basis changes in domain and codomain!",
+        "boundaryExample": "Equivalent matrices share the exact same rank.",
+        "boundaryNonExample": "Do not confuse **equivalence** ($SAT$) with **similarity** ($SAS^{-1}$)!"
       }
     },
     "la_def_2_14": {
@@ -74,6 +94,11 @@
         "title": "$R$-Module, Submodule, Quotient & $GL_n(R)$",
         "shortDesc": "Generalization of vector spaces to commutative rings $R$ with unity: $R$-modules, homomorphisms, and $GL_n(R)$.",
         "intuition": "An $R$-module satisfies the exact same axioms as a vector space, except scalars come only from a ring $R$—without division by arbitrary nonzero elements."
+      },
+      "operational": {
+        "proofOpener": "Same axioms as vector spaces — except **never** divide by non-units $r \\notin R^\\times$!",
+        "boundaryExample": "Every abelian group is a $\\mathbb{Z}$-module.",
+        "boundaryNonExample": "Basis theorems break over rings: $\\mathbb{Z}/2\\mathbb{Z}$ has no $\\mathbb{Z}$-basis!"
       }
     },
     "la_cat_dim_count": {
@@ -81,6 +106,11 @@
         "title": "Basis & Dimension Counting",
         "shortDesc": "Iterative basis exchange, basis extension, and dimension bookkeeping.",
         "intuition": "In finite dimensions, counting beats calculation: too many vectors force a dependency, too few fail to span, and exactly $n$ independent vectors automatically form a basis."
+      },
+      "operational": {
+        "proofOpener": "In an $n$-dimensional space, any independent set has size $\\le n$ and any spanning set has size $\\ge n$!",
+        "boundaryExample": "In $K^n$, $n$ independent vectors are automatically a basis!",
+        "boundaryNonExample": "Without **$\\dim(V) < \\infty$**, dimension counting collapses!"
       }
     },
     "la_thm_2_4": {
@@ -88,6 +118,13 @@
         "title": "Unique Coordinate Representation in a Basis",
         "shortDesc": "A family is a basis if and only if every vector $w \\in V$ has a unique expression as a linear combination (Prop. 2.4).",
         "intuition": "Spanning guarantees the existence of a representation, and linear independence guarantees its uniqueness—together they provide a perfect coordinate system."
+      },
+      "operational": {
+        "whenToApply": "To assign unique coordinates $(c_1,\\dots,c_n) \\in K^n$ relative to a basis.",
+        "hypothesisChecklist": [
+          "Spanning (existence) AND independent (uniqueness)!"
+        ],
+        "typicalTrap": "Spanning alone lacks uniqueness; independence alone misses vectors."
       }
     },
     "la_thm_2_5": {
@@ -95,6 +132,14 @@
         "title": "Extending & Pruning Families of Vectors",
         "shortDesc": "Adding a vector outside the span preserves independence; redundant vectors can be removed from spanning sets (Lemma 2.5).",
         "intuition": "The two elementary moves for building a basis: growing from below without creating dependence, or shedding redundant vectors from above."
+      },
+      "operational": {
+        "whenToApply": "To shrink a spanning set or extend an independent set to a basis.",
+        "hypothesisChecklist": [
+          "To extend: add $w \\notin \\operatorname{span}(v_1,\\dots,v_k)$.",
+          "To shrink: drop a vector in the span of the others."
+        ],
+        "typicalTrap": "Never add a vector already in the span."
       }
     },
     "la_thm_exchange": {
@@ -116,6 +161,13 @@
         "title": "Well-Definedness of Dimension $\\dim(V)$",
         "shortDesc": "All finite bases of a vector space $V$ have the same number of elements $\\dim(V)$ (Prop. 2.7).",
         "intuition": "By repeatedly applying the exchange lemma, no linearly independent family can have more elements than a basis—hence all bases have the same size."
+      },
+      "operational": {
+        "whenToApply": "To ensure $\\dim(V)$ does not depend on the chosen basis.",
+        "hypothesisChecklist": [
+          "$V$ finite-dimensional over $K$."
+        ],
+        "typicalTrap": "Exchange lemma yields both $m \\le n$ and $n \\le m$."
       }
     },
     "la_thm_2_8": {
@@ -123,6 +175,13 @@
         "title": "Existence of a Complement",
         "shortDesc": "For every subspace $U \\subset W$, there exists a complementary subspace $V$ such that $W = U \\oplus V$ (Lemma 2.8).",
         "intuition": "If you extend a basis of $U$ to a basis of $W$, the newly added basis vectors span a direct complement $V$."
+      },
+      "operational": {
+        "whenToApply": "To build a complement $W$ with $V = U \\oplus W$ for any subspace $U$.",
+        "hypothesisChecklist": [
+          "Extend a basis of $U$ to $V$; span the added vectors."
+        ],
+        "typicalTrap": "The complement $W$ is **not unique**!"
       }
     },
     "la_thm_2_9": {
@@ -130,6 +189,13 @@
         "title": "Characterization of Infinite-Dimensional Spaces",
         "shortDesc": "A space is infinite-dimensional if and only if it admits an injective, non-surjective linear self-map (Prop. 2.9).",
         "intuition": "Like Hilbert's hotel for sets: precisely in infinite dimension can an infinite linearly independent sequence be shifted one step to the right without preserving surjectivity."
+      },
+      "operational": {
+        "whenToApply": "To prove $V$ is infinite-dimensional: exhibit an infinite independent family!",
+        "hypothesisChecklist": [
+          "Any finite subfamily must stay independent."
+        ],
+        "typicalTrap": "Infinitely many vectors alone do not prove $\\dim = \\infty$!"
       }
     },
     "la_thm_bij_crit": {
@@ -152,6 +218,13 @@
         "title": "Subspace Dimension & Basis Extension",
         "shortDesc": "Subspaces of finite-dimensional spaces are finite-dimensional with $\\dim(U) \\le \\dim(V)$ and admit basis extension (Prop. 2.11).",
         "intuition": "In an $n$-dimensional space, adding linearly independent vectors terminates after at most $n$ steps at a complete basis."
+      },
+      "operational": {
+        "whenToApply": "To apply $\\dim(U) \\le \\dim(V)$ and $\\dim(U)=\\dim(V) \\implies U = V$!",
+        "hypothesisChecklist": [
+          "$U \\subseteq V$ and **$\\dim(V) < \\infty$**!"
+        ],
+        "typicalTrap": "Fails in infinite dimension!"
       }
     },
     "la_thm_rank_nullity": {
@@ -174,6 +247,14 @@
         "title": "Dimension Formula for Subspaces (Grassmann)",
         "shortDesc": "The sum of the dimensions of two subspaces equals the dimension of their sum plus their intersection (Cor. 2.13).",
         "intuition": "Applying the rank-nullity theorem to $(u, w) \\mapsto u - w$ on $U \\oplus W \\to U + W$, the intersection $U \\cap W$ accounts for exactly the kernel."
+      },
+      "operational": {
+        "whenToApply": "Grassmann formula: $\\dim(U+W) = \\dim(U) + \\dim(W) - \\dim(U \\cap W)$!",
+        "hypothesisChecklist": [
+          "$U, W \\subseteq V$ finite-dimensional.",
+          "Use $\\dim(U+W) \\le \\dim(V)$ to lower-bound $\\dim(U \\cap W)$!"
+        ],
+        "typicalTrap": "No naive analogue holds for 3 subspaces!"
       }
     },
     "la_thm_2_14": {
@@ -181,6 +262,13 @@
         "title": "General Basis Existence & Extension Theorem",
         "shortDesc": "Every $K$-vector space (even infinite-dimensional) has a basis by Zorn's Lemma (Prop. 2.14).",
         "intuition": "The union of a chain of linearly independent subsets remains linearly independent, so Zorn's Lemma yields a maximal element — that is, a basis."
+      },
+      "operational": {
+        "whenToApply": "Guarantees every vector space (even infinite-dimensional) has a basis via Zorn’s lemma.",
+        "hypothesisChecklist": [
+          "Uses Zorn’s lemma (AC) when $\\dim = \\infty$."
+        ],
+        "typicalTrap": "Hamel bases permit only *finite* sums!"
       }
     },
     "la_thm_normalform": {
@@ -188,6 +276,13 @@
         "title": "Equivalence Normal Form $SAT$ & Row/Column Rank",
         "shortDesc": "Every rank-$r$ matrix reduces to $\\operatorname{diag}(E_r, 0)$ with $\\dim SR(A) = \\dim ZR(A) = \\operatorname{rk}(A)$ (Prop. 2.15).",
         "intuition": "Allowing both row and column operations strips any matrix down to an $r\\times r$ identity block $E_r$, where row and column ranks trivially equal $r$."
+      },
+      "operational": {
+        "whenToApply": "Proves row rank $=$ column rank and reduces any rank-$r$ matrix to $\\operatorname{diag}(E_r, 0)$ via $SAT$.",
+        "hypothesisChecklist": [
+          "$S \\in GL_m(K)$ and $T \\in GL_n(K)$."
+        ],
+        "typicalTrap": "Equivalence destroys eigenvalues!"
       }
     },
     "la_thm_2_16": {
@@ -195,6 +290,13 @@
         "title": "Dimension of the Solution Space $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
         "shortDesc": "The dimension of the solution space of $Ax = 0$ equals the number of columns minus the rank (Cor. 2.16).",
         "intuition": "Each pivot column binds one variable, while each of the $n - \\operatorname{rk}(A)$ non-pivot columns yields exactly one free parameter in the solution space."
+      },
+      "operational": {
+        "whenToApply": "Compute solution-space dimension $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ instantly!",
+        "hypothesisChecklist": [
+          "**$n$** is the number of **columns** (variables), not rows $m$!"
+        ],
+        "typicalTrap": "Classic error: writing $m - \\operatorname{rk}(A)$ instead of $n - \\operatorname{rk}(A)$!"
       }
     },
     "la_thm_invertible": {
@@ -202,27 +304,142 @@
         "title": "Invertibility Criteria ($GL_n(K)$)",
         "shortDesc": "Equivalent conditions for invertibility; elementary matrices generate $GL_n(K)$ (Prop. 2.17).",
         "intuition": "For square matrices over a field, a one-sided inverse or full rank $n$ suffices: Gauss-Jordan transforms $(A \\mid E_n)$ directly into $(E_n \\mid A^{-1})$."
+      },
+      "operational": {
+        "whenToApply": "Grand equivalence for square $A \\in \\mathrm{M}_n(K)$: invertible $\\iff$ left/right-inv. $\\iff \\operatorname{rk}=n \\iff \\ker=\\{0\\} \\iff \\operatorname{im}=K^n$!",
+        "hypothesisChecklist": [
+          "**Square** matrix over a **field $K$**!"
+        ],
+        "typicalTrap": "Fails for rectangular matrices and over rings like $\\mathbb{Z}$!"
       }
     }
   },
   "recipes": {
     "la_rec_2_4": {
-      "reactionExplanation": "The spanning property yields at least one representation of every vector $w \\in V$, and linear independence forces the difference of two representations to have all zero coefficients."
+      "reactionExplanation": "The spanning property yields at least one representation of every vector $w \\in V$, and linear independence forces the difference of two representations to have all zero coefficients.",
+      "socraticHint": "Existence from spanning; uniqueness by subtracting two expansions!",
+      "justificationCheck": {
+        "prompt": "Why does independence give uniqueness of coordinates?",
+        "options": {
+          "o1": {
+            "text": "Subtracting gives $\\sum(c_i - d_i)v_i = 0$, forcing $c_i = d_i$.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because every vector sits in one row.",
+            "feedback": "Without independence, infinitely many representations exist!"
+          },
+          "o3": {
+            "text": "Only in $\\mathbb{R}^n$.",
+            "feedback": "In every $K$-vector space!"
+          }
+        }
+      }
     },
     "la_rec_2_5": {
-      "reactionExplanation": "If $w$ lies outside $\\operatorname{span}(v_i)$, its coefficient in a linear combination equal to zero cannot be nonzero; conversely, removing a dependent vector does not change the span."
+      "reactionExplanation": "If $w$ lies outside $\\operatorname{span}(v_i)$, its coefficient in a linear combination equal to zero cannot be nonzero; conversely, removing a dependent vector does not change the span.",
+      "socraticHint": "If $w \\notin \\operatorname{span}$, its coefficient in any zero combination must be $0$!",
+      "justificationCheck": {
+        "prompt": "Why does adding $w \\notin \\operatorname{span}$ preserve independence?",
+        "options": {
+          "o1": {
+            "text": "If $c \\ne 0$, solving for $w$ puts $w \\in \\operatorname{span}$, contradiction!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $w \\ne 0$ alone suffices.",
+            "feedback": "$w = v_1 \\ne 0$ is dependent!"
+          },
+          "o3": {
+            "text": "Only over $\\mathbb{R}$.",
+            "feedback": "Any field $K$!"
+          }
+        }
+      }
     },
     "la_rec_exchange": {
-      "reactionExplanation": "Solving $w = \\sum a_i v_i$ for $v_{i_0}$ (since $a_{i_0} \\ne 0$ is invertible in $K$) keeps the swapped family both linearly independent and spanning."
+      "reactionExplanation": "Solving $w = \\sum a_i v_i$ for $v_{i_0}$ (since $a_{i_0} \\ne 0$ is invertible in $K$) keeps the swapped family both linearly independent and spanning.",
+      "socraticHint": "Induct on $k$: swap each independent $v_j$ in by kicking out an unused $w_i$ with nonzero coefficient!",
+      "justificationCheck": {
+        "prompt": "Why must an *unswapped* $w_i$ have nonzero coefficient?",
+        "options": {
+          "o1": {
+            "text": "Otherwise $v_j \\in \\operatorname{span}(v_1,\\dots,v_{j-1})$, contradicting linear independence!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because all coefficients equal $1$.",
+            "feedback": "Arbitrary scalars in $K$!"
+          },
+          "o3": {
+            "text": "We can kick out an already placed $v_i$.",
+            "feedback": "That defeats the induction!"
+          }
+        }
+      }
     },
     "la_rec_2_7": {
-      "reactionExplanation": "Iterated application of the exchange lemma shows that every linearly independent family has at most as many elements as a finite basis — hence all bases have the same cardinality $\\dim(V)$."
+      "reactionExplanation": "Iterated application of the exchange lemma shows that every linearly independent family has at most as many elements as a finite basis — hence all bases have the same cardinality $\\dim(V)$.",
+      "socraticHint": "Apply exchange lemma both ways to two bases: $m \\le n$ and $n \\le m \\implies m = n$!",
+      "justificationCheck": {
+        "prompt": "Why does Steinitz exchange instantly force $m = n$?",
+        "options": {
+          "o1": {
+            "text": "Independent $\\le$ spanning both ways gives $m \\le n$ and $n \\le m$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because every basis is standard.",
+            "feedback": "Infinitely many bases exist!"
+          },
+          "o3": {
+            "text": "Holds over the zero ring.",
+            "feedback": "Zero ring breaks IBN!"
+          }
+        }
+      }
     },
     "la_rec_2_8": {
-      "reactionExplanation": "Extending a basis of $U$ to a basis of $W$, the added vectors span a subspace $V$ with $U \\cap V = \\{0\\}$ and $U + V = W$."
+      "reactionExplanation": "Extending a basis of $U$ to a basis of $W$, the added vectors span a subspace $V$ with $U \\cap V = \\{0\\}$ and $U + V = W$.",
+      "socraticHint": "Extend a basis of $U$ to $V$ and set $W$ to the span of the newly added vectors!",
+      "justificationCheck": {
+        "prompt": "Why is $U \\cap W = \\{0\\}$?",
+        "options": {
+          "o1": {
+            "text": "Independence of the full basis forces all coefficients in both sums to vanish!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $W$ is unique.",
+            "feedback": "Many complements exist!"
+          },
+          "o3": {
+            "text": "Only for orthogonal subspaces.",
+            "feedback": "No inner product is needed!"
+          }
+        }
+      }
     },
     "la_rec_2_9": {
-      "reactionExplanation": "If $V$ has no finite spanning set, Lemma 2.5 inductively yields an infinite linearly independent sequence $v_0, v_1, \\dots$; defining the right shift $v_k \\mapsto v_{k+1}$ on $\\operatorname{span}(v_0, v_1, \\dots)$ and extending it (via a complementary subspace / basis extension) as the identity to all of $V$ gives an injective but non-surjective endomorphism."
+      "reactionExplanation": "If $V$ has no finite spanning set, Lemma 2.5 inductively yields an infinite linearly independent sequence $v_0, v_1, \\dots$; defining the right shift $v_k \\mapsto v_{k+1}$ on $\\operatorname{span}(v_0, v_1, \\dots)$ and extending it (via a complementary subspace / basis extension) as the identity to all of $V$ gives an injective but non-surjective endomorphism.",
+      "socraticHint": "If $V$ has no finite spanning set, inductively pick $v_{k+1} \\notin \\operatorname{span}(v_1,\\dots,v_k)$!",
+      "justificationCheck": {
+        "prompt": "Why does picking $v_{k+1} \\notin \\operatorname{span}(v_1,\\dots,v_k)$ never stop?",
+        "options": {
+          "o1": {
+            "text": "If it stopped at $k$, $(v_1,\\dots,v_k)$ would span all of $V$, contradicting $\\dim(V)=\\infty$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $V$ is countable.",
+            "feedback": "Need not be countable!"
+          },
+          "o3": {
+            "text": "Because $v_k = 0$ is allowed.",
+            "feedback": "$0$ is always in the span!"
+          }
+        }
+      }
     },
     "la_rec_bij_crit": {
       "reactionExplanation": "When $\\dim(V) = \\dim(W) = n$, an injective $f$ maps a basis to $n$ independent vectors, which by the Exchange Lemma form a basis of $W$—making $f$ surjective (and vice versa).",
@@ -246,7 +463,25 @@
       }
     },
     "la_rec_2_11": {
-      "reactionExplanation": "Since every linearly independent family in $V$ contains at most $\\dim(V)$ elements, stepwise extension in any subspace $U \\subset V$ terminates at a basis with $\\dim(U) \\le \\dim(V)$."
+      "reactionExplanation": "Since every linearly independent family in $V$ contains at most $\\dim(V)$ elements, stepwise extension in any subspace $U \\subset V$ terminates at a basis with $\\dim(U) \\le \\dim(V)$.",
+      "socraticHint": "An independent family in $U$ stays independent in $V$, so size $\\le \\dim(V)$!",
+      "justificationCheck": {
+        "prompt": "Why does $\\dim(U) = \\dim(V) < \\infty$ force $U = V$?",
+        "options": {
+          "o1": {
+            "text": "Any $v \\in V \\setminus U$ extends a basis of $U$ to $\\dim(V)+1$ independent vectors in $V$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Even in infinite dimension.",
+            "feedback": "Fails for $K[T^2] \\subsetneq K[T]$!"
+          },
+          "o3": {
+            "text": "Only for $U = \\{0\\}$.",
+            "feedback": "All subspaces $U$!"
+          }
+        }
+      }
     },
     "la_rec_rank_nullity": {
       "reactionExplanation": "Extending a basis of $U = \\ker(f)$ to $V$ gives cosets forming a basis of $V/\\ker(f) \\cong \\operatorname{im}(f)$, proving $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
@@ -270,19 +505,109 @@
       }
     },
     "la_rec_2_13": {
-      "reactionExplanation": "Applying the rank-nullity theorem to the surjective map $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ with kernel $\\cong U \\cap W$ immediately yields $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."
+      "reactionExplanation": "Applying the rank-nullity theorem to the surjective map $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ with kernel $\\cong U \\cap W$ immediately yields $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$.",
+      "socraticHint": "Apply rank-nullity to $\\alpha : U \\times W \\to U + W$, $(u, w) \\mapsto u + w$!",
+      "justificationCheck": {
+        "prompt": "What is the kernel of $\\alpha : U \\times W \\to U + W$, $(u, w) \\mapsto u + w$?",
+        "options": {
+          "o1": {
+            "text": "$\\ker(\\alpha) = \\{(x, -x) : x \\in U \\cap W\\} \\cong U \\cap W$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "$\\ker(\\alpha) = U \\times W$.",
+            "feedback": "Only for zero spaces!"
+          },
+          "o3": {
+            "text": "$\\ker(\\alpha) = \\{0\\}$ always.",
+            "feedback": "Only when the sum is direct!"
+          }
+        }
+      }
     },
     "la_rec_2_14": {
-      "reactionExplanation": "In the set of all linearly independent extensions ordered by inclusion, every chain has its union as an upper bound; Zorn's lemma yields a maximal linearly independent set, hence a basis."
+      "reactionExplanation": "In the set of all linearly independent extensions ordered by inclusion, every chain has its union as an upper bound; Zorn's lemma yields a maximal linearly independent set, hence a basis.",
+      "socraticHint": "Order independent subsets by $\\subseteq$; the union of any chain stays independent — invoke Zorn!",
+      "justificationCheck": {
+        "prompt": "Why is the union of a chain of independent sets still independent?",
+        "options": {
+          "o1": {
+            "text": "Every linear combination involves only **finitely** many vectors, all lying in one member of the chain!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Any union of independent sets is independent.",
+            "feedback": "False — needs a *chain*!"
+          },
+          "o3": {
+            "text": "Chains are always finite.",
+            "feedback": "Chains can be infinite!"
+          }
+        }
+      }
     },
     "la_rec_normalform": {
-      "reactionExplanation": "Row echelon reduction followed by column operations gives $SAT = \\operatorname{diag}(E_r, 0)$; invertible $S, T$ preserve column and row space dimensions, proving both equal $r = \\operatorname{rk}(A)$."
+      "reactionExplanation": "Row echelon reduction followed by column operations gives $SAT = \\operatorname{diag}(E_r, 0)$; invertible $S, T$ preserve column and row space dimensions, proving both equal $r = \\operatorname{rk}(A)$.",
+      "socraticHint": "Row-reduce via $S$ to RREF, then clear non-pivot entries via column operations $T$!",
+      "justificationCheck": {
+        "prompt": "Why does normal form prove row rank $=$ column rank?",
+        "options": {
+          "o1": {
+            "text": "Both invertible $S$ and $T$ preserve row and column ranks, which visibly equal $r$ in the normal form!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "$S = T$ always.",
+            "feedback": "Different sizes $m \\ne n$!"
+          },
+          "o3": {
+            "text": "Only for square matrices.",
+            "feedback": "Every $m \\times n$ matrix!"
+          }
+        }
+      }
     },
     "la_rec_2_16": {
-      "reactionExplanation": "From $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ and the rank-nullity theorem on $K^n \\to K^m$, it immediately follows that $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$."
+      "reactionExplanation": "From $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ and the rank-nullity theorem on $K^n \\to K^m$, it immediately follows that $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$.",
+      "socraticHint": "Apply rank-nullity to $f_A : K^n \\to K^m$!",
+      "justificationCheck": {
+        "prompt": "What fills the blank in $\\dim(\\ker(A)) + \\operatorname{rk}(A) = \\text{?}$ for a $3 \\times 7$ matrix?",
+        "options": {
+          "o1": {
+            "text": "$7$ — dimension of the *domain* $K^7$ (number of columns $n$)!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "$3$ — row count $m$.",
+            "feedback": "Wrong space — domain is $K^7$!"
+          },
+          "o3": {
+            "text": "$21$ — $m \\cdot n$.",
+            "feedback": "That is matrix-space dimension!"
+          }
+        }
+      }
     },
     "la_rec_invertible": {
-      "reactionExplanation": "For $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A) = n$ gives $SAT = E_n$ with elementary products $S, T$; combined with Prop. 2.10, even a one-sided inverse ensures $A \\in GL_n(K)$."
+      "reactionExplanation": "For $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A) = n$ gives $SAT = E_n$ with elementary products $S, T$; combined with Prop. 2.10, even a one-sided inverse ensures $A \\in GL_n(K)$.",
+      "socraticHint": "From $BA = E_n$, $f_A$ is injective; rank-nullity on $K^n \\to K^n$ forces surjectivity, hence $B = A^{-1}$!",
+      "justificationCheck": {
+        "prompt": "Why does one-sided $BA = E_n$ force two-sided invertibility for square $A$?",
+        "options": {
+          "o1": {
+            "text": "$\\ker(A)=\\{0\\}$ plus rank-nullity gives $\\operatorname{im}(A)=K^n$, so $A^{-1}$ exists and equals $B$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Works for rectangular matrices too.",
+            "feedback": "Fails immediately for $1\\times 2$ and $2\\times 1$!"
+          },
+          "o3": {
+            "text": "Because all matrices commute.",
+            "feedback": "That is the conclusion, not an assumption!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

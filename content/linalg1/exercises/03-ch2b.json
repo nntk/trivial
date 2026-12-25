@@ -44,7 +44,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Nutze die Dimensionsformel (Kor. 2.13) und $\\dim(U + W) \\le \\dim(\\mathbb{R}^5) = 5$."
+          "de": "Schreibe die Grassmann-Formel: $\\dim(U \\cap W) = \\dim(U) + \\dim(W) - \\dim(U + W)$."
+        },
+        {
+          "de": "Da $U + W \\subseteq \\mathbb{R}^5$, gilt $\\dim(U + W) \\le 5$."
+        },
+        {
+          "de": "Also $\\dim(U \\cap W) \\ge 3 + 3 - 5 = 1$!"
         }
       ],
       "solution": {
@@ -60,7 +66,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.FinCases\n\ntheorem la_ex_2b_1 :\n    (∀ U W : Submodule ℝ (Fin 5 → ℝ),\n      Module.finrank ℝ U = 3 → Module.finrank ℝ W = 3 →\n      1 ≤ Module.finrank ℝ (U ⊓ W : Submodule ℝ (Fin 5 → ℝ))) ∧\n    (∃ U W : Submodule ℝ (Fin 5 → ℝ),\n      Module.finrank ℝ U = 3 ∧ Module.finrank ℝ W = 3 ∧\n      Module.finrank ℝ (U ⊓ W : Submodule ℝ (Fin 5 → ℝ)) = 1) := by\n  constructor\n  · intro U W hU hW\n    have hsum := Submodule.finrank_sup_add_finrank_inf_eq U W\n    have hle : Module.finrank ℝ (U ⊔ W : Submodule ℝ (Fin 5 → ℝ)) ≤ 5 := by\n      simpa using Submodule.finrank_le (U ⊔ W)\n    omega\n  · let f : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 5 → ℝ) :=\n      { toFun := fun x => ![x 0, x 1, x 2, 0, 0]\n        map_add' := fun x y => by ext i; fin_cases i <;> simp\n        map_smul' := fun c x => by ext i; fin_cases i <;> simp }\n    let g : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 5 → ℝ) :=\n      { toFun := fun x => ![0, 0, x 0, x 1, x 2]\n        map_add' := fun x y => by ext i; fin_cases i <;> simp\n        map_smul' := fun c x => by ext i; fin_cases i <;> simp }\n    let h : (Fin 1 → ℝ) →ₗ[ℝ] (Fin 5 → ℝ) :=\n      { toFun := fun x => ![0, 0, x 0, 0, 0]\n        map_add' := fun x y => by ext i; fin_cases i <;> simp\n        map_smul' := fun c x => by ext i; fin_cases i <;> simp }\n    have hf : Function.Injective f := by\n      intro x y hxy\n      ext i\n      fin_cases i\n      · exact congrFun hxy 0\n      · exact congrFun hxy 1\n      · exact congrFun hxy 2\n    have hg : Function.Injective g := by\n      intro x y hxy\n      ext i\n      fin_cases i\n      · exact congrFun hxy 2\n      · exact congrFun hxy 3\n      · exact congrFun hxy 4\n    have hh : Function.Injective h := by\n      intro x y hxy\n      ext i\n      fin_cases i\n      exact congrFun hxy 2\n    refine ⟨LinearMap.range f, LinearMap.range g, ?_, ?_, ?_⟩\n    · rw [LinearMap.finrank_range_of_inj hf, Module.finrank_fin_fun]\n    · rw [LinearMap.finrank_range_of_inj hg, Module.finrank_fin_fun]\n    · have hinf : LinearMap.range f ⊓ LinearMap.range g = LinearMap.range h := by\n        ext v\n        simp only [Submodule.mem_inf, LinearMap.mem_range]\n        constructor\n        · rintro ⟨⟨x, rfl⟩, ⟨y, hy⟩⟩\n          refine ⟨fun _ => x 2, ?_⟩\n          have h0 : (0 : ℝ) = x 0 := congrFun hy 0\n          have h1 : (0 : ℝ) = x 1 := congrFun hy 1\n          ext i\n          fin_cases i <;> simp [f, h, ← h0, ← h1]\n        · rintro ⟨z, rfl⟩\n          refine ⟨⟨![0, 0, z 0], ?_⟩, ⟨![z 0, 0, 0], ?_⟩⟩\n          · ext i; fin_cases i <;> simp [f, h]\n          · ext i; fin_cases i <;> simp [g, h]\n      rw [hinf, LinearMap.finrank_range_of_inj hh, Module.finrank_fin_fun]",
         "verifiedAt": "2026-11-25T00:07:19Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_2b_2",
@@ -80,7 +87,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Folgere aus $BA = E_n$, dass $A$ injektiv ist, und wende Prop. 2.10 (bzw. Prop. 2.17) an."
+          "de": "Prüfe: aus $BA = E_n$ folgt, dass $f_A : K^n \\to K^n$ injektiv ist."
+        },
+        {
+          "de": "In endlicher Dimension ($n = n$) erzwingt der Rangsatz automatisch Surjektivität!"
+        },
+        {
+          "de": "Also ist $A$ invertierbar und $B = B(AA^{-1}) = (BA)A^{-1} = A^{-1}$, somit $AB = E_n$ (Wahr!)."
         }
       ],
       "solution": {
@@ -96,7 +109,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_2b_2 {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]\n    (A B : Matrix n n K) (h : B * A = 1) : A * B = 1 :=\n  Matrix.mul_eq_one_comm.mp h",
         "verifiedAt": "2026-11-25T00:03:04Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_ex_2b_3",
@@ -116,7 +130,13 @@
       },
       "hints": [
         {
-          "de": "Vergleiche einerseits $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ und andererseits wende den Rangsatz auf $f_A|_{\\operatorname{im}(B)}$ an (oder transponiere mit Prop. 2.15)."
+          "de": "Beide Schranken $\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$ und $\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$ werden getrennt gezeigt."
+        },
+        {
+          "de": "Erstens: $\\operatorname{im}(AB) = A(\\operatorname{im}(B)) \\subseteq \\operatorname{im}(A)$ gibt sofort $\\le \\operatorname{rk}(A)$."
+        },
+        {
+          "de": "Zweitens: $\\operatorname{rk}(AB) = \\dim(\\operatorname{im}(B)) - \\dim(\\ker(A) \\cap \\operatorname{im}(B)) \\le \\operatorname{rk}(B)$ (oder über $(AB)^t = B^t A^t$)!"
         }
       ],
       "solution": {
@@ -174,7 +194,13 @@
       },
       "hints": [
         {
-          "de": "Übersetze $f \\circ f = 0$ in eine Inklusion zwischen $\\operatorname{im}(f)$ und $\\ker(f)$, dann wende den Rangsatz (Prop. 2.12) an."
+          "de": "Übersetze $f \\circ f = 0$ in eine Unterraum-Inklusion."
+        },
+        {
+          "de": "Für jedes $w = f(v) \\in \\operatorname{im}(f)$ gilt $f(w) = f(f(v)) = 0$, also $\\operatorname{im}(f) \\subseteq \\ker(f)$!"
+        },
+        {
+          "de": "Daraus folgt $\\operatorname{rk}(f) \\le \\dim(\\ker(f)) = n - \\operatorname{rk}(f)$, also $2\\operatorname{rk}(f) \\le n$!"
         }
       ],
       "solution": {
@@ -233,7 +259,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Vergleiche den $(i,j)$-ten Eintrag beider Seiten mithilfe von $(M^t)_{ij} = M_{ji}$."
+          "de": "Berechne den $(i, j)$-Eintrag von $(AB)^t$ und von $B^t A^t$."
+        },
+        {
+          "de": "$((AB)^t)_{ij} = (AB)_{ji} = \\sum_k A_{jk} B_{ki}$."
+        },
+        {
+          "de": "Das ist exakt $\\sum_k (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij}$ (Wahr!)."
         }
       ],
       "solution": {
@@ -248,7 +280,8 @@
         ],
         "leanSource": "import Mathlib.Data.Matrix.Mul\n\ntheorem la_ex_2b_5 {K : Type*} [Field K] {m n p : Type*} [Fintype n]\n    (A : Matrix m n K) (B : Matrix n p K) :\n    (A * B).transpose = B.transpose * A.transpose :=\n  Matrix.transpose_mul A B",
         "verifiedAt": "2026-11-25T00:35:38Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_2b_6",
@@ -294,7 +327,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Wende die Dimensionsformel für Unterräume (Kor. 2.13) auf $U + W = V$ und $U \\cap W = \\{0\\}$ an."
+          "de": "Was bedeutet direkte Summe $V = U \\oplus W$ für $U + W$ und $U \\cap W$?"
+        },
+        {
+          "de": "$U + W = V$ und $U \\cap W = \\{0\\}$, also $\\dim(U \\cap W) = 0$."
+        },
+        {
+          "de": "Grassmann liefert $\\dim(V) = \\dim(U) + \\dim(W)$!"
         }
       ],
       "solution": {
@@ -310,7 +349,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_6 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    [Module.Finite K V] (U W : Submodule K V)\n    (hinf : U ⊓ W = ⊥) (hsup : U ⊔ W = ⊤) :\n    Module.finrank K V = Module.finrank K U + Module.finrank K W := by\n  have h := Submodule.finrank_sup_add_finrank_inf_eq U W\n  rw [hsup, hinf, finrank_top, finrank_bot, add_zero] at h\n  exact h",
         "verifiedAt": "2026-11-25T00:35:56Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_2b_7",
@@ -330,7 +370,13 @@
       },
       "hints": [
         {
-          "de": "Wende das Austauschlemma (Lemma 2.6) iterativ auf die Standardbasis $(e_1, \\dots, e_n)$ von $K^n$ an oder benutze die Basisergänzung (Prop. 2.11)."
+          "de": "Wähle als Erzeugendensystem von $K^n$ die Standardbasis $(e_1, \\dots, e_n)$ der Länge $n$."
+        },
+        {
+          "de": "Wende das Austauschlemma (Lemma 2.6) auf die linear unabhängige Familie $(v_1,\\dots,v_m)$ und die Basis $(e_1,\\dots,e_n)$ an."
+        },
+        {
+          "de": "Das Austauschlemma liefert direkt $m \\le n$!"
         }
       ],
       "solution": {
@@ -389,10 +435,13 @@
       },
       "hints": [
         {
-          "de": "Schritt 1: Nutze die Surjektivität von $f$ für $\\operatorname{im}(f) = W$ und die Injektivität von $f$ für $\\ker(f) = \\{0\\}$."
+          "de": "Da $f$ Isomorphismus ist, ist $f$ zugleich injektiv ($\\ker(f) = \\{0\\}$) und surjektiv ($\\operatorname{im}(f) = W$)."
         },
         {
-          "de": "Schritt 2: Wende den Rangsatz (Prop. 2.12) an, um $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ auszuwerten (alternativ bilde eine Basis von $V$ auf eine Basis von $W$ ab und wende Prop. 2.7 an)."
+          "de": "Der Rangsatz ergibt $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W)$."
+        },
+        {
+          "de": "Für eine Basis $\\mathcal{B}$ von $V$: Injektivität erhält Unabhängigkeit, Surjektivität erhält Erzeugendensystem — also ist $f(\\mathcal{B})$ Basis von $W$!"
         }
       ],
       "solution": {
@@ -451,10 +500,13 @@
       },
       "hints": [
         {
-          "de": "Für $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$: Schreibe ein Element $v \\in \\ker(p) \\cap \\operatorname{im}(p)$ als $v = p(u)$ und wende $p$ unter Verwendung von $p(p(u)) = p(u)$ an."
+          "de": "Für die Summe: schreibe jedes $v \\in V$ als $v = (v - p(v)) + p(v)$ und prüfe $p(v - p(v)) = p(v) - p^2(v) = 0$."
         },
         {
-          "de": "Für $\\ker(p) + \\operatorname{im}(p) = V$: Zerlege einen beliebigen Vektor $v \\in V$ als $v = (v - p(v)) + p(v)$ und prüfe, dass der erste Summand in $\\ker(p)$ liegt."
+          "de": "Für den Schnitt: sei $w \\in \\ker(p) \\cap \\operatorname{im}(p)$, schreibe $w = p(u)$."
+        },
+        {
+          "de": "Dann ist $w = p(u) = p(p(u)) = p(w) = 0$!"
         }
       ],
       "solution": {
@@ -529,6 +581,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze den Rangsatz $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$."
+          },
+          "given": [
+            {
+              "de": "$\\dim(V) = n$, $f \\circ f = 0$."
+            }
+          ],
+          "goal": {
+            "de": "Rangsatz auswählen."
           }
         },
         {
@@ -580,6 +640,14 @@
           ],
           "canonicalProofLine": {
             "de": "Aus $f \\circ f = 0$ folgt $\\operatorname{im}(f) \\subset \\ker(f)$, also $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f) \\le \\dim(\\ker f)$."
+          },
+          "given": [
+            {
+              "de": "$f(f(v)) = 0$ für alle $v \\in V$."
+            }
+          ],
+          "goal": {
+            "de": "$\\operatorname{im}(f) \\subseteq \\ker(f)$ herleiten."
           }
         },
         {
@@ -609,18 +677,33 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Der Rangsatz liefert $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, also $\\operatorname{rk}(f) \\le n/2$."
+          },
+          "given": [
+            {
+              "de": "$\\operatorname{rk}(f) \\le \\dim(\\ker(f)) = n - \\operatorname{rk}(f)$."
+            }
+          ],
+          "goal": {
+            "de": "$\\operatorname{rk}(f) \\le n/2$ abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Zeige zuerst $\\operatorname{im}(f) \\subset \\ker(f)$ und wende dann den Rangsatz an."
+          "de": "Wähle den Rangsatz."
+        },
+        {
+          "de": "Zeige $\\operatorname{im}(f) \\subseteq \\ker(f)$ aus $f(f(v)) = 0$."
+        },
+        {
+          "de": "Aus $2\\operatorname{rk}(f) \\le \\operatorname{rk}(f) + \\dim(\\ker(f)) = n$ folgt $\\operatorname{rk}(f) \\le n/2$."
         }
       ],
       "solution": {
         "de": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies \\operatorname{rk}(f) \\le \\dim(\\ker f)$, und $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$."
       },
-      "visualLabId": "linmap_2d"
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_gp_2b_2",
@@ -656,6 +739,14 @@
           ],
           "canonicalProofLine": {
             "de": "Zeige $V = \\ker(p) + \\operatorname{im}(p)$ und $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$."
+          },
+          "given": [
+            {
+              "de": "$p : V \\to V$ linear, $p^2 = p$."
+            }
+          ],
+          "goal": {
+            "de": "Definition der direkten Summe wählen."
           }
         },
         {
@@ -707,6 +798,14 @@
           ],
           "canonicalProofLine": {
             "de": "Für jedes $v \\in V$ schreibe $v = (v - p(v)) + p(v)$; hier ist $p(v) \\in \\operatorname{im}(p)$."
+          },
+          "given": [
+            {
+              "de": "Beliebiges $v \\in V$."
+            }
+          ],
+          "goal": {
+            "de": "Zerlegung $v = (v - p(v)) + p(v)$ aufstellen."
           }
         },
         {
@@ -726,17 +825,32 @@
           ],
           "canonicalProofLine": {
             "de": "Es gilt $p(v - p(v)) = p(v) - p^2(v) = 0 \\implies v - p(v) \\in \\ker(p)$. Ist $w = p(x) \\in \\ker(p)$, so folgt $w = p(x) = p^2(x) = p(w) = 0$, also $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+          },
+          "given": [
+            {
+              "de": "$p^2 = p$ und $v = (v - p(v)) + p(v)$."
+            }
+          ],
+          "goal": {
+            "de": "Kern-Zugehörigkeit und trivialen Schnitt zeigen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Nutze die Zerlegung $v = (v - p(v)) + p(v)$."
+          "de": "Wähle die Definition der direkten Summe."
+        },
+        {
+          "de": "Zerlege $v = (v - p(v)) + p(v)$."
+        },
+        {
+          "de": "Zeige $p(v-p(v)) = 0$ und für $w \\in \\ker \\cap \\operatorname{im}$: $w = p(w) = 0$."
         }
       ],
       "solution": {
         "de": "$v = (v - p(v)) + p(v)$ zeigt $V = \\ker(p) + \\operatorname{im}(p)$ wegen $p(v - p(v)) = 0$. Für $w = p(x) \\in \\ker(p)$ gilt $w = p^2(x) = p(w) = 0$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "la_gp_2b_3",
@@ -771,6 +885,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir nutzen $f(0) = 0$ sowie die Linearität $f(x) - f(y) = f(x - y)$."
+          },
+          "given": [
+            {
+              "de": "$f : V \\to W$ linear."
+            }
+          ],
+          "goal": {
+            "de": "Linearitäts- und Kern-Baustein wählen."
           }
         },
         {
@@ -826,6 +948,14 @@
           ],
           "canonicalProofLine": {
             "de": "Aus $f(x) = f(y)$ folgt $f(x - y) = 0$, also $x - y \\in \\ker(f) = \\{0\\}$ und damit $x = y$."
+          },
+          "given": [
+            {
+              "de": "$\\ker(f) = \\{0\\}$, $f(x) = f(y)$."
+            }
+          ],
+          "goal": {
+            "de": "$f(x - y) = 0 \\implies x = y$ zeigen."
           }
         },
         {
@@ -858,18 +988,33 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Umgekehrt erzwingt $f(v) = 0 = f(0)$ bei Injektivität $v = 0$, also $\\ker(f) = \\{0\\}$ (gilt in beliebiger Dimension!)."
+          },
+          "given": [
+            {
+              "de": "$f$ injektiv und $v \\in \\ker(f)$."
+            }
+          ],
+          "goal": {
+            "de": "$f(v) = f(0) \\implies v = 0$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Schreibe $f(x) = f(y)$ als $f(x - y) = 0$ um."
+          "de": "Wähle die Definition von Linearität und Kern."
+        },
+        {
+          "de": "Für «$\\Leftarrow$»: $f(x) = f(y) \\implies f(x-y) = 0 \\implies x - y = 0$."
+        },
+        {
+          "de": "Für «$\\Rightarrow$»: $v \\in \\ker(f) \\implies f(v) = 0 = f(0) \\implies v = 0$."
         }
       ],
       "solution": {
         "de": "($\\Rightarrow$) Für $v \\in \\ker(f)$ gilt $f(v) = 0 = f(0)$, also $v = 0$ wegen Injektivität. ($\\Leftarrow$) Aus $f(x) = f(y)$ folgt $f(x - y) = 0$, also $x - y \\in \\ker(f) = \\{0\\}$, somit $x = y$."
       },
-      "visualLabId": "linmap_2d"
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "la_ex_2b_triage",
@@ -915,12 +1060,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Wende $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ an — was ist $n$ (Anzahl Spalten = Definitionsbereich $\\mathbb{R}^5$)?"
+          "de": "Achtung: $A$ ist eine $3 \\times 5$-Matrix — sie bildet $\\mathbb{R}^5 \\to \\mathbb{R}^3$ ab!"
+        },
+        {
+          "de": "Der Rangsatz lautet $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ mit Spaltenzahl $n = 5$."
+        },
+        {
+          "de": "Also $\\dim(\\ker(A)) = 5 - 3 = 2$ (und nicht $3 - 3 = 0$)!"
         }
       ],
       "solution": {
         "de": "Die Abbildung $x \\mapsto Ax$ geht von $\\mathbb{R}^5 \\to \\mathbb{R}^3$. Nach dem Rangsatz gilt $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$."
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     }
   ]
 }

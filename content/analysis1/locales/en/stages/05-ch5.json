@@ -20,6 +20,11 @@
         "title": "Accumulation Point of a Set",
         "shortDesc": "Every punctured $\\varepsilon$-neighborhood of $a$ intersects $D$ (Def. 5.6).",
         "intuition": "An accumulation point $a$ need not itself belong to $D$, but one can get arbitrarily close to it from $D \\setminus \\{a\\}$. Only at accumulation points of $D$ does it make sense to consider the limit of a function as $x \\to a$."
+      },
+      "operational": {
+        "proofOpener": "Check limit point $x_0$ of $D$: “For every $\\delta > 0$, there exists $x \\in D$ with **$x \\ne x_0$** and $|x - x_0| < \\delta$.”",
+        "boundaryExample": "$0$ is a limit point of $(0; 1]$ even though $0 \\notin (0; 1]$!",
+        "boundaryNonExample": "An isolated point ($0$ in $\\{0\\}\\cup[1; 2]$) lies in $D$ yet is **not** a limit point!"
       }
     },
     "ana_def_5_8": {
@@ -27,6 +32,11 @@
         "title": "Limit of a Function",
         "shortDesc": "$\\varepsilon$-$\\delta$ definition of the limit of a function at an accumulation point $a$ (Def. 5.8).",
         "intuition": "The value $f(a)$ plays no role and need not even exist — only the behavior of $f(x)$ for $x \\in D \\setminus \\{a\\}$ close to $a$ matters."
+      },
+      "operational": {
+        "proofOpener": "Limit $\\lim_{x\\to x_0} f(x) = L$: $x_0$ must be a limit point of $D$, and $x \\ne x_0$ is excluded!",
+        "boundaryExample": "$\\lim_{x\\to 0} \\sin(x)/x = 1$, even though $0$ is not in the domain.",
+        "boundaryNonExample": "The value $f(x_0)$ itself never affects $\\lim_{x\\to x_0} f(x)$!"
       }
     },
     "ana_def_5_12": {
@@ -34,6 +44,11 @@
         "title": "One-Sided Limits",
         "shortDesc": "Left-hand ($x < a$) and right-hand ($x > a$) limits of a function (Def. 5.12).",
         "intuition": "By approaching $a$ only from the left ($a - \\delta < x < a$) or only from the right ($a < x < a + \\delta$), jump discontinuities can also be described precisely."
+      },
+      "operational": {
+        "proofOpener": "Restrict to $D \\cap (-\\infty; x_0)$ (left) or $D \\cap (x_0; \\infty)$ (right) and take the limit.",
+        "boundaryExample": "$\\operatorname{sgn}$ has left limit $-1$ and right limit $+1$ at $0$.",
+        "boundaryNonExample": "Even if both one-sided limits exist, the two-sided limit exists only when $L_- = L_+$!"
       }
     },
     "ana_def_5_14": {
@@ -41,6 +56,11 @@
         "title": "Monotone Functions",
         "shortDesc": "Monotonically increasing, decreasing, and strictly monotone functions on $[a; b]$ (Def. 5.14).",
         "intuition": "A monotone function never reverses direction; with strict monotonicity ($f(x) < f(y)$), distinct inputs are guaranteed to map to distinct values, ensuring injectivity."
+      },
+      "operational": {
+        "proofOpener": "Increasing: “Let $x < y$ in $D$; prove $f(x) \\le f(y)$ (strict $<$ for strictly increasing).”",
+        "boundaryExample": "$f(x) = x^3$ is strictly increasing on all of $\\mathbb{R}$ (despite $f'(0)=0$!).",
+        "boundaryNonExample": "$-1/x$ increases on each branch separately, NOT on $\\mathbb{R}\\setminus\\{0\\}$!"
       }
     },
     "ana_def_5_19": {
@@ -74,6 +94,11 @@
         "title": "Auxiliary Function Construction",
         "shortDesc": "Reframing a problem as finding a root via a custom helper function.",
         "intuition": "Instead of attacking an inequality or secant directly, engineer a custom helper $h(x)$ whose boundary values vanish, unlocking standard existence theorems."
+      },
+      "operational": {
+        "proofOpener": "Turn $f(c) = g(c)$ into a root problem by defining $h(x) := \\text{LHS} - \\text{RHS}$!",
+        "boundaryExample": "For fixed points use $h(x) = f(x) - x$; for MVT subtract the secant line.",
+        "boundaryNonExample": "Always verify the auxiliary function $h$ inherits continuity/differentiability on the right interval!"
       }
     },
     "ana_thm_seq_cont": {
@@ -95,6 +120,14 @@
         "title": "Algebra of Continuous Functions",
         "shortDesc": "The sum, product, and quotient (when $g(a) \\neq 0$) of continuous functions are continuous (Prop. 5.3).",
         "intuition": "Via the sequential criterion, the arithmetic rules for limits carry over directly to continuous functions: from $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, convergence immediately follows for the sum, product, and quotient."
+      },
+      "operational": {
+        "whenToApply": "To combine continuous functions under $+, -, \\cdot, /$ without fresh $\\varepsilon$-$\\delta$.",
+        "hypothesisChecklist": [
+          "$f, g$ continuous at $x_0$.",
+          "For $f/g$: **$g(x_0) \\ne 0$**!"
+        ],
+        "typicalTrap": "$f + g$ can be continuous even when both $f, g$ are discontinuous!"
       }
     },
     "ana_thm_5_4": {
@@ -102,6 +135,13 @@
         "title": "Continuity of Polynomials & Rational Functions",
         "shortDesc": "Every polynomial is continuous on $\\mathbb{R}$, and every rational function is continuous away from the zeros of its denominator (Cor. 5.4).",
         "intuition": "Constant functions and the identity $x \\mapsto x$ are obviously continuous. Inductive application of the product and sum rules builds every polynomial from them, and the quotient rule yields all rational functions."
+      },
+      "operational": {
+        "whenToApply": "To cite continuity of polynomials and rational functions instantly.",
+        "hypothesisChecklist": [
+          "Exclude zeros of the denominator $q(x) = 0$!"
+        ],
+        "typicalTrap": "Points outside $D$ (like $0$ for $1/x$) are outside the domain of continuity."
       }
     },
     "ana_thm_5_5": {
@@ -109,6 +149,14 @@
         "title": "Continuity of Composition",
         "shortDesc": "The composition $g \\circ f$ of two continuous functions is again continuous (Prop. 5.5).",
         "intuition": "If small changes in $x$ cause only small changes in $y = f(x)$, and small changes in $y$ cause only small changes in $g(y)$, then the entire chain $x \\mapsto g(f(x))$ remains stable."
+      },
+      "operational": {
+        "whenToApply": "To prove compositions like $\\sin(e^{x^2})$ are continuous.",
+        "hypothesisChecklist": [
+          "$f$ continuous at $x_0$.",
+          "$g$ continuous at **$f(x_0)$**!"
+        ],
+        "typicalTrap": "Check continuity of $g$ at $f(x_0)$, not $x_0$!"
       }
     },
     "ana_thm_5_7": {
@@ -116,6 +164,13 @@
         "title": "Sequential Criterion for Accumulation Points",
         "shortDesc": "A point $a$ is an accumulation point of $D$ if and only if there is a sequence in $D \\setminus \\{a\\}$ converging to $a$ (Prop. 5.7).",
         "intuition": "For each radius $\\varepsilon = \\frac{1}{n+1}$, choose a point $x_n \\in D \\setminus \\{a\\}$ in the punctured interval around $a$ — this explicitly produces an approximating sequence converging to $a$."
+      },
+      "operational": {
+        "whenToApply": "Exhibit a sequence $x_n \\in D \\setminus \\{x_0\\}$ converging to $x_0$.",
+        "hypothesisChecklist": [
+          "**$x_n \\ne x_0$** for all $n$!"
+        ],
+        "typicalTrap": "The constant sequence $x_n = x_0$ proves nothing!"
       }
     },
     "ana_thm_5_9": {
@@ -123,6 +178,13 @@
         "title": "Sequential Criterion for Function Limits",
         "shortDesc": "Equivalence between the $\\varepsilon$-$\\delta$ limit of a function and convergence along all sequences in $D \\setminus \\{a\\}$ (Prop. 5.9).",
         "intuition": "Just as with sequential continuity, this criterion translates function limits into sequence limits — this time explicitly for sequences in $D \\setminus \\{a\\}$, so that the point $a$ itself is excluded."
+      },
+      "operational": {
+        "whenToApply": "Best tool to **disprove** $\\lim_{x\\to x_0} f(x)$: find two sequences $x_n, y_n \\to x_0$ with distinct limits!",
+        "hypothesisChecklist": [
+          "*Every* sequence $x_n \\ne x_0$ tending to $x_0$ must give the same $L$!"
+        ],
+        "typicalTrap": "$\\sin(1/x)$ gives $0$ and $1$ along two null sequences — no limit!"
       }
     },
     "ana_thm_5_10": {
@@ -130,6 +192,13 @@
         "title": "Continuity as a Function Limit",
         "shortDesc": "At an accumulation point $a \\in D$, $f$ is continuous if and only if $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
         "intuition": "Continuity at an accumulation point means that the limit $\\lim_{x \\to a} f(x)$ expected from the neighborhood exists and matches the actual function value $f(a)$ exactly."
+      },
+      "operational": {
+        "whenToApply": "To test continuity at $x_0$ via $\\lim_{x\\to x_0} f(x) = f(x_0)$ (especially piecewise maps!).",
+        "hypothesisChecklist": [
+          "$x_0$ is a limit point of $D$."
+        ],
+        "typicalTrap": "Existence of the limit is not enough — it must equal $f(x_0)$!"
       }
     },
     "ana_thm_5_11": {
@@ -137,6 +206,14 @@
         "title": "Continuous Extension",
         "shortDesc": "If $\\lim_{x \\to a} f(x) = b$ exists, $f$ can be continuously extended to $D \\cup \\{a\\}$ by setting $\\tilde{f}(a) := b$ (Prop. 5.11).",
         "intuition": "A removable discontinuity at $a$ (such as for $\\frac{\\sin x}{x}$ at $x = 0$) can be uniquely filled by assigning precisely the limit $b$ as the new function value."
+      },
+      "operational": {
+        "whenToApply": "To plug removable gaps like $\\sin(x)/x$ at $0$ via $f(0) := \\lim_{x\\to 0} f(x)$.",
+        "hypothesisChecklist": [
+          "$x_0$ is a limit point of $D \\setminus \\{x_0\\}$.",
+          "Finite limit $L$ must exist!"
+        ],
+        "typicalTrap": "No continuous extension exists when the limit is $\\pm\\infty$ or fails to exist!"
       }
     },
     "ana_thm_5_13": {
@@ -144,6 +221,13 @@
         "title": "Existence of the Limit via One-Sided Limits",
         "shortDesc": "The two-sided limit exists if and only if both the left-hand and right-hand limits exist and agree (Prop. 5.13).",
         "intuition": "The two-sided limit requires both sides to agree: if $\\lim_{x \\uparrow a} f(x)$ and $\\lim_{x \\downarrow a} f(x)$ both exist with the same value $b$, then $\\delta = \\min(\\delta_-, \\delta_+)$ works for the entire punctured interval."
+      },
+      "operational": {
+        "whenToApply": "Standard check at gluing points of piecewise functions: verify $L_- = f(x_0) = L_+$!",
+        "hypothesisChecklist": [
+          "Both one-sided limits exist and **match**!"
+        ],
+        "typicalTrap": "For continuity, also check $L_- = L_+ = f(x_0)$!"
       }
     },
     "ana_thm_5_15": {
@@ -151,6 +235,13 @@
         "title": "One-Sided Limits of Monotone Functions",
         "shortDesc": "Monotone functions on $[a; b]$ possess both one-sided limits at every point, given as a supremum or infimum (Prop. 5.15).",
         "intuition": "A monotonically increasing function cannot oscillate wildly — its only possible discontinuity is a jump from $\\sup_{x < c} f(x)$ to $\\inf_{x > c} f(x)$."
+      },
+      "operational": {
+        "whenToApply": "Monotone functions admit only jump discontinuities (never oscillations!).",
+        "hypothesisChecklist": [
+          "$f$ monotone on $(a; b)$."
+        ],
+        "typicalTrap": "Left limit is $\\sup_{t<x_0} f(t)$, right limit is $\\inf_{t>x_0} f(t)$."
       }
     },
     "ana_thm_ivt": {
@@ -174,6 +265,14 @@
         "title": "Continuity of the Inverse Function",
         "shortDesc": "A continuous, strictly monotone function on $[a; b]$ is a bijection onto its image interval with a continuous inverse function $f^{-1}$ (Prop. 5.17).",
         "intuition": "Strict monotonicity yields injectivity, the Intermediate Value Theorem fills the image interval without gaps, and the inverse function $f^{-1}$ is again strictly monotone without jumps because its range $\\operatorname{Ran} f^{-1} = [a; b]$ is connected."
+      },
+      "operational": {
+        "whenToApply": "To certify continuity of roots, $\\log$, and $\\arcsin$ as inverses.",
+        "hypothesisChecklist": [
+          "$I$ is an **interval**!",
+          "$f$ continuous and **strictly monotone**!"
+        ],
+        "typicalTrap": "On disconnected domains, the inverse of a continuous bijection can be discontinuous!"
       }
     },
     "ana_thm_max": {
@@ -226,6 +325,13 @@
         "title": "Cauchy Criterion for Uniform Convergence",
         "shortDesc": "A sequence of functions converges uniformly on $D$ if and only if it is uniformly Cauchy (Prop. 5.23).",
         "intuition": "One does not need to know the limit function $f$ in advance: pointwise, the Cauchy criterion in $\\mathbb{R}$ yields the limit $f(x)$, and passing to the limit $m \\to \\infty$ transfers the uniform bound $\\varepsilon$ to $|f_n(x) - f(x)|$."
+      },
+      "operational": {
+        "whenToApply": "To prove uniform convergence of $(f_n)$ without knowing $f$ in advance!",
+        "hypothesisChecklist": [
+          "Uniform bound over all $x \\in D$!"
+        ],
+        "typicalTrap": "Taking $N$ independent of $x$ is what separates uniform from pointwise Cauchy!"
       }
     }
   },
@@ -252,31 +358,193 @@
       }
     },
     "ana_rec_5_3": {
-      "reactionExplanation": "Applying the limit laws for sequences to $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, sequential continuity immediately yields the continuity of $f+g$, $fg$, and $f/g$ (provided $g(a) \\neq 0$)."
+      "reactionExplanation": "Applying the limit laws for sequences to $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, sequential continuity immediately yields the continuity of $f+g$, $fg$, and $f/g$ (provided $g(a) \\neq 0$).",
+      "socraticHint": "Apply sequential continuity and sequence limit laws to $f(x_n), g(x_n)$!",
+      "justificationCheck": {
+        "prompt": "Why does sequential continuity transfer sequence limit laws in 1 line?",
+        "options": {
+          "o1": {
+            "text": "From $x_n \\to x_0$ we get $f(x_n)\\to f(x_0)$ and $g(x_n)\\to g(x_0)$, then apply Satz 3.6!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f, g$ must be linear.",
+            "feedback": "Any continuous functions!"
+          },
+          "o3": {
+            "text": "Works even if $g(x_0) = 0$.",
+            "feedback": "Cannot divide by $0$!"
+          }
+        }
+      }
     },
     "ana_rec_5_4": {
-      "reactionExplanation": "Since constants and $x \\mapsto x$ are continuous, mathematical induction together with the algebra of continuous functions first shows the continuity of all monomials $x^k$ and polynomials $p(x)$, and the quotient $p/q$ remains continuous away from the zeros of $q$."
+      "reactionExplanation": "Since constants and $x \\mapsto x$ are continuous, mathematical induction together with the algebra of continuous functions first shows the continuity of all monomials $x^k$ and polynomials $p(x)$, and the quotient $p/q$ remains continuous away from the zeros of $q$.",
+      "socraticHint": "Start from constants and $x \\mapsto x$, then induct on degree using Thm. 5.3!",
+      "justificationCheck": {
+        "prompt": "Why do rational functions $p/q$ need an extra condition?",
+        "options": {
+          "o1": {
+            "text": "We must require $q(x) \\ne 0$ to invoke the quotient rule in Thm. 5.3.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Need $\\deg p < \\deg q$.",
+            "feedback": "Irrelevant for continuity!"
+          },
+          "o3": {
+            "text": "Polynomials are continuous only on $[0; 1]$.",
+            "feedback": "Everywhere on $\\mathbb{R}$ and $\\mathbb{C}$!"
+          }
+        }
+      }
     },
     "ana_rec_5_5": {
-      "reactionExplanation": "For any sequence $x_n \\to a$, the sequential continuity of $f$ first yields $f(x_n) \\to f(a)$, and then that of $g$ directly yields $g(f(x_n)) \\to g(f(a))$; hence $g \\circ f$ is continuous at $a$."
+      "reactionExplanation": "For any sequence $x_n \\to a$, the sequential continuity of $f$ first yields $f(x_n) \\to f(a)$, and then that of $g$ directly yields $g(f(x_n)) \\to g(f(a))$; hence $g \\circ f$ is continuous at $a$.",
+      "socraticHint": "From $x_n \\to x_0$, continuity of $f$ gives $f(x_n) \\to f(x_0)$, then continuity of $g$ gives $g(f(x_n)) \\to g(f(x_0))$!",
+      "justificationCheck": {
+        "prompt": "At which point must the outer function $g$ be continuous?",
+        "options": {
+          "o1": {
+            "text": "At $y_0 = f(x_0)$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "At $x_0$.",
+            "feedback": "Wrong point — $g$ is evaluated at $f(x_0)$!"
+          },
+          "o3": {
+            "text": "Only at $0$.",
+            "feedback": "At the relevant $f(x_0)$!"
+          }
+        }
+      }
     },
     "ana_rec_5_7": {
-      "reactionExplanation": "If $a$ is an accumulation point of $D$, then for every $n \\in \\mathbb{N}$ one finds an $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, so that $x_n \\to a$; conversely, every convergent sequence in $D \\setminus \\{a\\}$ meets every punctured $\\varepsilon$-neighborhood."
+      "reactionExplanation": "If $a$ is an accumulation point of $D$, then for every $n \\in \\mathbb{N}$ one finds an $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, so that $x_n \\to a$; conversely, every convergent sequence in $D \\setminus \\{a\\}$ meets every punctured $\\varepsilon$-neighborhood.",
+      "socraticHint": "For each $n \\in \\mathbb{N}$, pick $x_n \\in D \\setminus \\{x_0\\}$ with $|x_n - x_0| < 1/(n+1)$!",
+      "justificationCheck": {
+        "prompt": "Why explicitly require $x_n \\ne x_0$?",
+        "options": {
+          "o1": {
+            "text": "Otherwise every isolated point would count via constant $x_n = x_0$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $x_0$ cannot lie in $D$.",
+            "feedback": "$x_0$ may lie in $D$!"
+          },
+          "o3": {
+            "text": "So $|x_n| \\to \\infty$.",
+            "feedback": "$x_n \\to x_0$!"
+          }
+        }
+      }
     },
     "ana_rec_5_9": {
-      "reactionExplanation": "Combining the $\\varepsilon$-$\\delta$ definition of the limit of a function with the sequential criterion for accumulation points yields $f(x_n) \\to b$ for every sequence $x_n \\in D \\setminus \\{a\\}$ with $x_n \\to a$; conversely, a violation at $\\delta = \\frac{1}{n+1}$ produces a counterexample sequence."
+      "reactionExplanation": "Combining the $\\varepsilon$-$\\delta$ definition of the limit of a function with the sequential criterion for accumulation points yields $f(x_n) \\to b$ for every sequence $x_n \\in D \\setminus \\{a\\}$ with $x_n \\to a$; conversely, a violation at $\\delta = \\frac{1}{n+1}$ produces a counterexample sequence.",
+      "socraticHint": "Prove the converse by contrapositive: pick $x_n \\ne x_0$ within $1/(n+1)$ violating $|f(x_n)-L| < \\varepsilon$!",
+      "justificationCheck": {
+        "prompt": "How does Thm. 5.9 prove $\\lim_{x\\to 0} \\sin(1/x)$ does *not* exist?",
+        "options": {
+          "o1": {
+            "text": "Build two nonzero null sequences giving limits $0$ and $1$.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $\\sin(1/0)$ is undefined.",
+            "feedback": "$\\sin(x)/x$ is undefined at $0$ yet has limit $1$!"
+          },
+          "o3": {
+            "text": "Need infinitely many sequences.",
+            "feedback": "One divergent or two disagreeing sequences suffice!"
+          }
+        }
+      }
     },
     "ana_rec_5_10": {
-      "reactionExplanation": "For $x = a$, $|f(x) - f(a)| = 0 < \\varepsilon$ holds trivially; therefore, $\\varepsilon$-$\\delta$ continuity at an accumulation point $a \\in D$ coincides exactly with the definition of $\\lim_{x \\to a} f(x) = f(a)$."
+      "reactionExplanation": "For $x = a$, $|f(x) - f(a)| = 0 < \\varepsilon$ holds trivially; therefore, $\\varepsilon$-$\\delta$ continuity at an accumulation point $a \\in D$ coincides exactly with the definition of $\\lim_{x \\to a} f(x) = f(a)$.",
+      "socraticHint": "Compare $\\varepsilon$-$\\delta$ definitions: $x = x_0$ satisfies $|f(x_0)-f(x_0)|=0 < \\varepsilon$ automatically!",
+      "justificationCheck": {
+        "prompt": "Why is $x = x_0$ trivial in passing from limit to continuity?",
+        "options": {
+          "o1": {
+            "text": "Because $|f(x_0)-f(x_0)| = 0 < \\varepsilon$ holds automatically!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f(x_0) = 0$.",
+            "feedback": "Arbitrary!"
+          },
+          "o3": {
+            "text": "Because $x_0$ is isolated.",
+            "feedback": "Thm. 5.10 is about limit points!"
+          }
+        }
+      }
     },
     "ana_rec_5_11": {
-      "reactionExplanation": "If one defines the auxiliary function $\\tilde{f}$ on $D \\cup \\{a\\}$ by $\\tilde{f}(a) := b$, then $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, which by the limit characterization means precisely continuity at $a$."
+      "reactionExplanation": "If one defines the auxiliary function $\\tilde{f}$ on $D \\cup \\{a\\}$ by $\\tilde{f}(a) := b$, then $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, which by the limit characterization means precisely continuity at $a$.",
+      "socraticHint": "Define $\\tilde{f}(x_0) := L$ and keep $f$ on $D$; Thm. 5.10 gives continuity immediately!",
+      "justificationCheck": {
+        "prompt": "Why is the continuous extension value $\\tilde{f}(x_0)$ unique?",
+        "options": {
+          "o1": {
+            "text": "Uniqueness of limits forces $\\tilde{f}(x_0) = \\lim_{x\\to x_0} f(x) = L$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Any value works.",
+            "feedback": "Any other value is discontinuous!"
+          },
+          "o3": {
+            "text": "Only linear maps.",
+            "feedback": "Works whenever the finite limit exists!"
+          }
+        }
+      }
     },
     "ana_rec_5_13": {
-      "reactionExplanation": "If $\\lim_{x \\to a} f(x) = b$, the same $\\delta$ works for both $x < a$ and $x > a$; conversely, $\\delta := \\min(\\delta_-, \\delta_+)$ from the left- and right-hand definitions immediately covers the entire punctured $\\delta$-neighborhood."
+      "reactionExplanation": "If $\\lim_{x \\to a} f(x) = b$, the same $\\delta$ works for both $x < a$ and $x > a$; conversely, $\\delta := \\min(\\delta_-, \\delta_+)$ from the left- and right-hand definitions immediately covers the entire punctured $\\delta$-neighborhood.",
+      "socraticHint": "Pick $\\delta_-$ (left) and $\\delta_+$ (right), then set $\\delta := \\min(\\delta_-, \\delta_+)$!",
+      "justificationCheck": {
+        "prompt": "Why take $\\min(\\delta_-, \\delta_+)$ instead of $\\max$?",
+        "options": {
+          "o1": {
+            "text": "So $|x - x_0| < \\delta$ satisfies *both* left and right conditions simultaneously!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "$\\max$ is bigger hence better.",
+            "feedback": "Too large a $\\delta$ breaks the tighter side!"
+          },
+          "o3": {
+            "text": "Even when $L_- \\ne L_+$.",
+            "feedback": "Two-sided limit fails when $L_- \\ne L_+$!"
+          }
+        }
+      }
     },
     "ana_rec_5_15": {
-      "reactionExplanation": "For a monotonically increasing function, $\\{f(x) : a \\le x < c\\}$ is bounded above by $f(c)$; by the supremum property, $L = \\sup_{x<c} f(x)$ exists, and monotonicity forces $f(x)$ into every interval $(L-\\varepsilon; L]$ as $x \\uparrow c$. Analogously, the infimum yields $\\lim_{x \\downarrow c} f(x)$."
+      "reactionExplanation": "For a monotonically increasing function, $\\{f(x) : a \\le x < c\\}$ is bounded above by $f(c)$; by the supremum property, $L = \\sup_{x<c} f(x)$ exists, and monotonicity forces $f(x)$ into every interval $(L-\\varepsilon; L]$ as $x \\uparrow c$. Analogously, the infimum yields $\\lim_{x \\downarrow c} f(x)$.",
+      "socraticHint": "Let $L_- = \\sup\\{f(t) : t < x_0\\}$ (bounded by $f(x_0)$!) and apply $\\varepsilon$-characterization!",
+      "justificationCheck": {
+        "prompt": "Why is $\\{f(t) : t < x_0\\}$ guaranteed bounded above for increasing $f$?",
+        "options": {
+          "o1": {
+            "text": "Monotonicity gives $f(t) \\le f(x_0)$ for every $t < x_0$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Every monotone function is bounded.",
+            "feedback": "$x$ is unbounded!"
+          },
+          "o3": {
+            "text": "Because $f$ must be continuous.",
+            "feedback": "Works for monotone jump functions too!"
+          }
+        }
+      }
     },
     "ana_rec_ivt": {
       "reactionExplanation": "Set $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. If $f(c) \\ne 0$, continuity preserves its sign on $[c-\\eta; c+\\eta]$, contradicting $c = \\sup A$. Hence $f(c) = 0$.",
@@ -300,7 +568,25 @@
       }
     },
     "ana_rec_5_17": {
-      "reactionExplanation": "Strict monotonicity makes $f$ injective, and the Intermediate Value Theorem guarantees that $f([a; b])$ is a closed interval; the inverse function $f^{-1}$ is itself strictly monotonic and cannot have jumps, since $\\operatorname{Ran} f^{-1} = [a; b]$ contains no gaps."
+      "reactionExplanation": "Strict monotonicity makes $f$ injective, and the Intermediate Value Theorem guarantees that $f([a; b])$ is a closed interval; the inverse function $f^{-1}$ is itself strictly monotonic and cannot have jumps, since $\\operatorname{Ran} f^{-1} = [a; b]$ contains no gaps.",
+      "socraticHint": "IVT makes $J = f(I)$ an interval, and a monotone bijection onto an interval has no jumps — hence continuous!",
+      "justificationCheck": {
+        "prompt": "Why can $f^{-1}$ have no jump discontinuity on the interval $J = f(I)$?",
+        "options": {
+          "o1": {
+            "text": "A jump would punch a gap in $\\operatorname{Ran}(f^{-1}) = I$, impossible since $I$ is an interval!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f^{-1}$ is differentiable.",
+            "feedback": "$\\sqrt[3]{y}$ is continuous yet not diff. at $0$!"
+          },
+          "o3": {
+            "text": "Works without $I$ being an interval.",
+            "feedback": "Can jump on disconnected domains!"
+          }
+        }
+      }
     },
     "ana_rec_max": {
       "reactionExplanation": "A maximizing sequence $x_n \\in [a;b]$ is bounded, yields a subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$ via Bolzano-Weierstrass, and sequential continuity gives $f(x_{\\max}) = \\sup_{[a;b]} f$.",
@@ -366,7 +652,25 @@
       }
     },
     "ana_rec_5_23": {
-      "reactionExplanation": "If $(f_n)$ is uniformly Cauchy, then for each $x \\in D$ the sequence $(f_n(x))$ is a Cauchy sequence in $\\mathbb{R}$ and converges by the Cauchy criterion to some $f(x)$; passing to the limit $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ yields $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+      "reactionExplanation": "If $(f_n)$ is uniformly Cauchy, then for each $x \\in D$ the sequence $(f_n(x))$ is a Cauchy sequence in $\\mathbb{R}$ and converges by the Cauchy criterion to some $f(x)$; passing to the limit $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ yields $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$.",
+      "socraticHint": "Define $f(x) = \\lim f_n(x)$ pointwise via completeness, then send $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$!",
+      "justificationCheck": {
+        "prompt": "Why does letting $m \\to \\infty$ preserve uniformity in $x$?",
+        "options": {
+          "o1": {
+            "text": "Because $N$ is independent of $x$: taking $m \\to \\infty$ at each $x$ keeps the same $N$ for all $x \\in D$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because each $f_n$ is continuous.",
+            "feedback": "No continuity needed!"
+          },
+          "o3": {
+            "text": "Because $D$ must be finite.",
+            "feedback": "Any set $D$!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

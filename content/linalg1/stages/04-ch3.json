@@ -23,6 +23,17 @@
           "shortDesc": "Permutationen $\\sigma \\in S_n$, Fehlstandsmenge $\\operatorname{inv}(\\sigma)$ und Vorzeichen $\\operatorname{sgn}(\\sigma) \\in \\{\\pm 1\\}$.",
           "intuition": "Eine Permutation ordnet $\\{1,\\dots,n\\}$ bijektiv um; jeder Fehlstand $(i,j)$ mit $i<j$ und $\\sigma(i)>\\sigma(j)$ zählt eine vertauschte Reihenfolge, und $\\operatorname{sgn}(\\sigma)$ misst deren Parität."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Definiere $\\operatorname{inv}(\\sigma) = \\{(i,j) : i < j,\\; \\sigma(i) > \\sigma(j)\\}$ und setze $\\operatorname{sgn}(\\sigma) = (-1)^{|\\operatorname{inv}(\\sigma)|}$."
+        },
+        "boundaryExample": {
+          "de": "Für den $3$-Zyklus $(1\\;2\\;3)$ ist $\\operatorname{inv} = \\{(1,3),(2,3)\\}$, also $\\operatorname{sgn} = +1$."
+        },
+        "boundaryNonExample": {
+          "de": "Achtung: Ein $r$-Zyklus hat Signum $(-1)^{r-1}$, **nicht** $(-1)^r$! Ein $3$-Zyklus ist gerade."
+        }
       }
     },
     {
@@ -37,6 +48,17 @@
           "shortDesc": "Zyklen $(i_1 \\; i_2 \\; \\dots \\; i_r)$ in $S_n$, Untergruppe $A_n$ der geraden Permutationen und Abstieg $\\sigma(k) > \\sigma(k+1)$.",
           "intuition": "Ein $r$-Zyklus schiebt $r$ Elemente zyklisch weiter; Transpositionen sind $2$-Zyklen. Ein Abstieg an Position $k$ zeigt genau an, wo eine Nachbarvertauschung die Unordnung abbaut."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe zuerst, ob $\\sigma \\in S_n$ einen Abstieg $\\sigma(k) > \\sigma(k+1)$ besitzt; dann ist $\\sigma \\ne \\mathrm{id}$."
+        },
+        "boundaryExample": {
+          "de": "In $S_3$ ist $A_3 = \\{\\mathrm{id}, (1\\;2\\;3), (1\\;3\\;2)\\}$ eine Untergruppe der Ordnung $3$."
+        },
+        "boundaryNonExample": {
+          "de": "Die Menge der *ungeraden* Permutationen $S_n \\setminus A_n$ ist keine Untergruppe (enthält $\\mathrm{id}$ nicht!)."
+        }
       }
     },
     {
@@ -50,6 +72,17 @@
           "title": "Permutationsmatrix $P_\\sigma$",
           "shortDesc": "Matrix $P_\\sigma \\in \\mathrm{M}_n(R)$, deren $i$-te Zeile der Standardbasisvektor $e_{\\sigma(i)}$ ist.",
           "intuition": "Permutationsmatrizen kodieren Elemente von $S_n$ als $0$-$1$-Matrizen mit genau einer $1$ pro Zeile und Spalte — sie bilden das Grundgerüst für die Leibniz-Formel."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Setze die $i$-te Zeile von $P_\\sigma$ gleich $e_{\\sigma(i)}$ und teste die Wirkung auf Zeilen/Spalten explizit."
+        },
+        "boundaryExample": {
+          "de": "Für die Transposition $\\tau = (1\\;2)$ gilt $P_\\tau = \\begin{pmatrix}0&1\\\\1&0\\end{pmatrix}$, $P_\\tau^t = P_\\tau^{-1}$ und $\\det(P_\\tau) = -1$."
+        },
+        "boundaryNonExample": {
+          "de": "Nicht verwechseln: Bei $P_{\\sigma\\tau}$ muss man die Zeilen-/Spaltenkonvention konsequent halten ($P_{\\sigma}^t = P_{\\sigma^{-1}}$)."
         }
       }
     },
@@ -94,6 +127,17 @@
           "shortDesc": "Multilineare Abbildungen, die bei Vertauschung zweier Argumente invariant (symmetrisch) oder vorzeichenwechselnd (schiefsymmetrisch) sind bzw. bei gleichen Argumenten verschwinden (alternierend).",
           "intuition": "Jede alternierende Abbildung ist schiefsymmetrisch; über Ringen mit $2 \\in R^\\times$ fallen beide Begriffe zusammen, über allgemeinem $R$ ist «alternierend» die stärkere und genau richtige Bedingung."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Zum Nachweis von *alternierend*: setze zwei Argumente gleich ($v_i = v_j$, $i \\ne j$) und zeige $f(\\dots) = 0$."
+        },
+        "boundaryExample": {
+          "de": "Die Determinante auf $\\mathrm{M}_n(R)$ ist über jedem kommutativen Ring $R$ alternierend (auch in Charakteristik $2$)."
+        },
+        "boundaryNonExample": {
+          "de": "Über $\\mathbb{F}_2$ ist $f(x, y) = xy$ schiefsymmetrisch (da $-1 = 1$), aber **nicht** alternierend, da $f(1, 1) = 1 \\ne 0$."
+        }
       }
     },
     {
@@ -107,6 +151,17 @@
           "title": "Normierte Abbildung, $\\det(f)$ & $GL(V)$",
           "shortDesc": "Normierungsbedingung $f(E_n) = 1$, Determinante eines Endomorphismus $f \\in \\operatorname{End}(V)$ und allgemeine lineare Gruppe $GL(V)$.",
           "intuition": "Die Normierung $f(E_n)=1$ fixiert die Skalierung der Determinante (Einheitswürfel hat Volumen $1$). $GL(V)$ umfasst alle invertierbaren Endomorphismen von $V$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Normierung prüfen: Werte $f$ auf der Einheitsmatrix $E_n$ aus und kontrolliere $f(E_n) = 1$."
+        },
+        "boundaryExample": {
+          "de": "Für $c \\in K^\\times$ liefert $c \\cdot \\det$ eine alternierende multilineare Abbildung, die erst für $c = 1$ normiert ist."
+        },
+        "boundaryNonExample": {
+          "de": "Die Determinante eines Endomorphismus $f \\in \\operatorname{End}(V)$ wird über eine Basisdarstellung definiert — erst Kor. 3.6 zeigt die Basisunabhängigkeit!"
         }
       }
     },
@@ -122,6 +177,17 @@
           "shortDesc": "Determinanten von $k \\times k$-Untermatrizen ($k$-Minoren) sowie die komplementäre Matrix $A^\\#$ aus transponierten Kofaktoren.",
           "intuition": "Streicht man Zeile $j$ und Spalte $i$ von $A$, erhält man den $(n-1)$-Minor $\\det(A'_{ji})$. Mit dem Schachbrettvorzeichen $(-1)^{i+j}$ transponiert angeordnet entsteht die komplementäre Matrix $A^\\#$."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Für den Eintrag $(i, j)$ von $A^\\#$: streiche Zeile $j$ und Spalte $i$ (Transponierung nicht vergessen!) und multipliziere mit $(-1)^{i+j}$."
+        },
+        "boundaryExample": {
+          "de": "Für $A = \\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}$ ist $A^\\# = \\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$, also $A A^\\# = (ad-bc)E_2$."
+        },
+        "boundaryNonExample": {
+          "de": "Häufiger Fehler: Die Kofaktormatrix nicht zu transponieren — dann ergibt $A C$ nicht $\\det(A) E_n$."
+        }
       }
     },
     {
@@ -135,6 +201,17 @@
           "title": "Cramersche Regel & endlich erzeugte freie $R$-Moduln",
           "shortDesc": "Determinantenformel für Lösungen von $Ax=b$ bei $\\det(A) \\in R^\\times$ sowie endlich erzeugte und freie Moduln über einem kommutativen Ring $R$.",
           "intuition": "Ersetzt man die $j$-te Spalte von $A$ durch $b$, liefert $\\det(A_j)/\\det(A)$ direkt die $j$-te Koordinate der Lösung. Freie $R$-Moduln verallgemeinern Vektorräume auf kommutative Ringe $R$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Bei Cramers Regel: ersetze exakt die $j$-te Spalte von $A$ durch $b$, und prüfe zuerst $\\det(A) \\in R^\\times$."
+        },
+        "boundaryExample": {
+          "de": "Der $\\mathbb{Z}$-Modul $\\mathbb{Z}^n$ ist frei vom Rang $n$ mit Standardbasis $e_1, \\dots, e_n$."
+        },
+        "boundaryNonExample": {
+          "de": "$\\mathbb{Z}/6\\mathbb{Z}$ ist als $\\mathbb{Z}$-Modul endlich erzeugt, aber **nicht** frei (da $6 \\cdot \\bar{1} = \\bar{0}$)."
         }
       }
     },
@@ -150,6 +227,17 @@
           "shortDesc": "Wegzusammenhangskomponenten, Orientierung und Standardorientierung von $\\mathbb{R}^n$ sowie die $2$-zu-$1$-Orientierungsabdeckung.",
           "intuition": "Zwei Basen eines reellen Vektorraums definieren genau dann dieselbe Orientierung, wenn ihre Basiswechselmatrix positive Determinante hat — dadurch entstehen exakt zwei Orientierungen."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Um zu zeigen, dass zwei Punkte in derselben Wegzusammenhangskomponente liegen, gib explizit einen stetigen Weg $\\gamma : [0, 1] \\to X$ an."
+        },
+        "boundaryExample": {
+          "de": "In $GL_2(\\mathbb{R})$ verbindet $\\gamma(t) = \\begin{pmatrix}\\cos(\\pi t)&-\\sin(\\pi t)\\\\\\sin(\\pi t)&\\cos(\\pi t)\\end{pmatrix}$ die Matrizen $E_2$ und $-E_2$."
+        },
+        "boundaryNonExample": {
+          "de": "Kein stetiger Weg in $GL_n(\\mathbb{R})$ verbindet $\\det > 0$ mit $\\det < 0$: nach dem Zwischenwertsatz müsste $\\det(\\gamma(t_0)) = 0$ auftreten."
+        }
       }
     },
     {
@@ -163,6 +251,22 @@
           "title": "Signum als Gruppenhomomorphismus",
           "shortDesc": "Die Signumabbildung $\\operatorname{sgn} : S_n \\to \\{\\pm 1\\}$ ist ein Gruppenhomomorphismus (Prop. 3.1).",
           "intuition": "Über das Produkt $\\prod_{i<j} (\\sigma(j)-\\sigma(i))/(j-i)$ kürzt sich das Vorzeichen bei Komposition multiplikativ — jede Transposition hat Signum $-1$, und $A_n = \\ker(\\operatorname{sgn})$ ist eine Untergruppe."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$ oder die Signum-Multiplikativität bei Zerlegung in Transpositionen zu nutzen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\sigma, \\tau \\in S_n$ für dieselbe Zahl $n$."
+          },
+          {
+            "de": "Jede Transposition hat $\\operatorname{sgn} = -1$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Zu glauben, die Anzahl der Fehlstände selbst sei additiv — nur ihre *Parität* ist ein Homomorphismus!"
         }
       }
     },
@@ -178,6 +282,22 @@
           "shortDesc": "Hat $\\sigma \\in S_n$ einen Abstieg an $k$, so verringert die Nachbartransposition $(k, k+1)$ die Fehlstandszahl genau um $1$ (Lemma 3.2).",
           "intuition": "Vertauscht man zwei benachbarte Einträge, die falsch herum stehen, verschwindet exakt das Fehlstandspaar $(k, k+1)$, während alle übrigen Paare unberührt bleiben — perfekt für Induktion nach $|\\operatorname{inv}(\\sigma)|$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für Induktionsbeweise über die Fehlstandszahl $|\\operatorname{inv}(\\sigma)|$ einer Permutation $\\sigma \\in S_n$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\sigma$ hat einen Abstieg $\\sigma(k) > \\sigma(k+1)$."
+          },
+          {
+            "de": "Multiplikation mit der *Nachbar*transposition $(k\\;k+1)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Eine *nicht* benachbarte Transposition $(i\\;j)$ ändert die Fehlstandszahl im Allgemeinen um mehr als $1$ (z.B. um eine ungerade Zahl)."
+        }
       }
     },
     {
@@ -191,6 +311,22 @@
           "title": "Schiefsymmetrische Abbildung auf $P_\\sigma$",
           "shortDesc": "Jede schiefsymmetrische multilineare Abbildung $f : \\mathrm{M}_n(R) \\to R$ erfüllt $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$ (Lemma 3.3).",
           "intuition": "Induktion nach $|\\operatorname{inv}(\\sigma)|$: Ein Abstieg erlaubt es, zwei benachbarte Zeilen von $P_\\sigma$ zu tauschen; das zieht ein Minuszeichen heraus und senkt die Fehlstandszahl um $1$, bis $E_n$ erreicht ist."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um die Eindeutigkeit der Determinante (Theorem 3.4) aus Multilinearität + Schiefsymmetrie herzuleiten."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f : \\mathrm{M}_n(R) \\to R$ ist multilinear in den Zeilen (bzw. Spalten)."
+          },
+          {
+            "de": "$f$ ist schiefsymmetrisch."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Vergessen, dass man zusätzlich $f(E_n) = 1$ (Normierung) braucht, um $f = \\det$ eindeutig festzulegen."
         }
       }
     },
@@ -206,6 +342,22 @@
           "shortDesc": "Eindeutige normierte alternierende multilineare Abbildung $\\det : \\mathrm{M}_n(R) \\to R$ (Theorem 3.4).",
           "intuition": "Zerlegt man jede Zeile in die Standardbasis, überleben wegen der alternierenden Eigenschaft nur Permutationsmatrizen $P_\\sigma$ mit Wert $\\operatorname{sgn}(\\sigma)\\det(E_n)$ — das erzwingt die Leibniz-Formel eindeutig."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Determinanten über beliebigen kommutativen Ringen $R$ mittels Leibniz-Formel zu berechnen oder Eindeutigkeit über die drei Axiome zu begründen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$R$ ist kommutativer Ring mit Eins."
+          },
+          {
+            "de": "$A \\in \\mathrm{M}_n(R)$ ist quadratisch ($n \\times n$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Im Allgemeinen gilt nicht $\\det(A+B) = \\det(A)+\\det(B)$; die Determinante ist nur *zeilen-/spaltenweise* linear."
+        }
       }
     },
     {
@@ -219,6 +371,22 @@
           "title": "Rechenregeln & Multiplikativität von $\\det$",
           "shortDesc": "Produktformel, Transponierte, Dreiecks-/Blockmatrizen, Ringhomomorphismen, $P_\\sigma$, Zeilenumformungen und $cA$ (Prop. 3.5).",
           "intuition": "Da $A \\mapsto \\det(AB)$ alternierend multilinear ist und $E_n$ auf $\\det(B)$ schickt, erzwingt die Eindeutigkeit sofort $\\det(AB) = \\det(A)\\det(B)$. Auch Transposition, Blockdreiecksmatrizen und elementare Zeilenumformungen folgen direkt."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Dein Hauptwerkzeug für Rechenaufgaben: $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^t) = \\det(A)$, $\\det(cA) = c^n \\det(A)$, Dreiecks-/Blockmatrizen und Gauss-Umformungen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Quadratische Matrizen über demselben kommutativen Ring $R$."
+          },
+          {
+            "de": "Bei $\\det(cA) = c^n\\det(A)$: Exponent ist die Matrixgrösse $n$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Den Exponenten $n$ bei $\\det(-A) = (-1)^n \\det(A)$ oder das Vorzeichen bei Zeilentausch vergessen!"
         }
       }
     },
@@ -234,6 +402,19 @@
           "shortDesc": "Ähnliche Matrizen haben dieselbe Determinante $\\det(BAB^{-1}) = \\det(A)$, wodurch $\\det(f)$ für Endomorphismen basisunabhängig definiert ist (Kor. 3.6).",
           "intuition": "Multiplikativität liefert $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$. Damit hängt die Determinante eines Endomorphismus $f \\in \\operatorname{End}(V)$ nicht von der gewählten Basis ab."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu zeigen, dass ähnliche Matrizen dieselbe Determinante haben, oder um $\\det(f)$ eines Endomorphismus in einer günstigen Basis (z.B. diagonal/dreieckig) zu berechnen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$A \\in \\mathrm{M}_n(R)$ und $B \\in GL_n(R)$ (invertierbar über $R$!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $A \\mapsto B A C$ (Äquivalenz statt Ähnlichkeit) gilt $\\det(BAC) = \\det(B)\\det(A)\\det(C) \\ne \\det(A)$ im Allgemeinen!"
+        }
       }
     },
     {
@@ -247,6 +428,22 @@
           "title": "Laplacescher Entwicklungssatz",
           "shortDesc": "Rekursive Entwicklung der Determinante nach einer beliebigen Zeile $c$ oder Spalte $d$ (Prop. 3.7).",
           "intuition": "Entwickle die $c$-te Zeile in Standardbasisvektoren $e_j$ und schiebe Zeile $c$ sowie Spalte $j$ mit Permutationsmatrizen an Position $(1,1)$ — das Vorzeichen $(-1)^{c+j}$ zählt exakt die nötigen Vertauschungen."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für dünn besetzte Matrizen (Zeile/Spalte mit vielen Nullen) oder rekursive Determinantenformeln (z.B. Tridiagonalmatrizen)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Korrektes Schachbrettvorzeichen $(-1)^{i+j}$."
+          },
+          {
+            "de": "Korrekte Streichmatrix $A_{ij}$ (Zeile $i$, Spalte $j$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Das Vorzeichen $(-1)^{i+j}$ für die gewählte Zeile $i$ bzw. Spalte $j$ falsch starten (z.B. in Zeile $2$ mit $+$ statt $-$ beginnen)."
         }
       }
     },
@@ -262,6 +459,22 @@
           "shortDesc": "Grundidentität $A^\\# A = A A^\\# = \\det(A) E_n$ über jedem kommutativen Ring $R$ mit Eins (Kor. 3.8).",
           "intuition": "Auf der Diagonalen von $AA^\\#$ entsteht nach Laplace $\\det(A)$, abseits der Diagonalen Determinanten mit zwei gleichen Zeilen ($=0$). Damit funktioniert $A^\\#$ sogar über Ringen wie $R[T]$!"
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für die explizite Ring-Inverse $A^{-1} = \\det(A)^{-1} A^\\#$, Beweise von $\\det(A^\\#) = \\det(A)^{n-1}$ oder Cramers Regel."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$A \\in \\mathrm{M}_n(R)$ über einem kommutativen Ring $R$ mit Eins."
+          },
+          {
+            "de": "Achtung: $A^\\#$ funktioniert auch für $\\det(A) = 0$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Durch $\\det(A)$ zu teilen, bevor man geprüft hat, ob $\\det(A) \\in R^\\times$ (über $\\mathbb{Z}$ heisst $\\det(A) \\ne 0$ noch lange nicht invertierbar!)."
+        }
       }
     },
     {
@@ -275,6 +488,22 @@
           "title": "Invertierbarkeitskriterium über Ringen",
           "shortDesc": "Für $A \\in \\mathrm{M}_n(R)$ sind Invertierbarkeit, Links-/Rechtsinvertierbarkeit und $\\det(A) \\in R^\\times$ äquivalent (Kor. 3.9).",
           "intuition": "Ist $\\det(A)$ eine Einheit in $R$, liefert $A^{-1} = \\det(A)^{-1} A^\\#$ sofort das beidseitige Inverse. Umgekehrt erzwingt schon $BA=E_n$ die Gleichung $\\det(B)\\det(A)=1$ und damit $\\det(A) \\in R^\\times$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Invertierbarkeit quadratischer Matrizen über beliebigen kommutativen Ringen $R$ (z.B. $\\mathbb{Z}$, $\\mathbb{Z}/n\\mathbb{Z}$, $K[T]$) blitzschnell zu entscheiden."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$A \\in \\mathrm{M}_n(R)$ quadratisch."
+          },
+          {
+            "de": "$R$ kommutativ mit Eins; prüfe $\\det(A) \\in R^\\times$ (nicht bloss $\\det(A) \\ne 0$!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Zu behaupten, $\\begin{pmatrix}2&0\\\\0&1\\end{pmatrix} \\in GL_2(\\mathbb{Z})$ weil $\\det = 2 \\ne 0$ — falsch, denn $2 \\notin \\mathbb{Z}^\\times = \\{\\pm 1\\}$."
         }
       }
     },
@@ -290,6 +519,22 @@
           "shortDesc": "Geschlossene Produktformel für Potenzmatrizen; über einem Körper $K$ invertierbar g.d.w. alle $x_i$ verschieden sind (Prop. 3.10).",
           "intuition": "Durch sukzessive Spaltenumformungen $C_k \\leftarrow C_k - x_1 C_{k-1}$ klammert man $(x_2-x_1)\\cdots(x_n-x_1)$ aus und reduziert auf Grösse $n-1$. Garantiert Polynominterpolation und Eigenvektor-Unabhängigkeit!"
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Bei Potenzmatrizen $(x_i^{j-1})$, Polynominterpolation oder dem Nachweis der linearen Unabhängigkeit von Potenz-/Exponentialfunktionen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Matrix hat die Form $(x_i^{j-1})_{1\\le i,j\\le n}$ (oder ihre Transponierte)."
+          },
+          {
+            "de": "Über einem Körper $K$: invertierbar g.d.w. alle $x_i$ paarweise verschieden sind."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Differenzreihenfolge im Produkt $\\prod_{1 \\le i < j \\le n} (x_j - x_i)$ umzudrehen (Vorzeichenfehler!) oder über Ringen mit Nullteilern fälschlich Invertierbarkeit zu folgern."
+        }
       }
     },
     {
@@ -303,6 +548,22 @@
           "title": "Satz von Binet-Cauchy",
           "shortDesc": "Die Determinante von $AB^t$ für $m \\times n$-Matrizen ist die Summe der Produkte entsprechender $m$-Minoren $\\det(A_I)\\det(B_I)$ (Prop. 3.11).",
           "intuition": "Verallgemeinert den Multiplikationssatz $\\det(AB)=\\det(A)\\det(B)$ auf rechteckige Matrizen: Für $m > n$ ist die Summe leer (also $0$), für $m=n$ bleibt der einzige Term $\\det(A)\\det(B)$, und für $A=B$ über $\\mathbb{R}$ entsteht eine Quadratsumme."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $\\det(AB^t)$ für rechteckige $m \\times n$-Matrizen ($m \\le n$) als Summe von $m$-Minoren-Produkten zu berechnen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$A, B \\in \\operatorname{Mat}(m \\times n, R)$ über kommutativem Ring $R$."
+          },
+          {
+            "de": "Summe läuft über alle $m$-elementigen Teilmengen $I \\subseteq \\{1, \\dots, n\\}$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Für $m > n$ ist die leere Summe gleich $0$ (was sinnvoll ist, da $\\operatorname{rk}(AB^t) \\le n < m$!)."
         }
       }
     },
@@ -318,6 +579,22 @@
           "shortDesc": "Ist $f : R^n \\to R^m$ eine surjektive $R$-lineare Abbildung mit Matrix $A$, so ist $1$ eine $R$-Linearkombination der $m$-Minoren von $A$ (Prop. 3.12).",
           "intuition": "Da $f$ surjektiv ist, lassen sich Urbilder der Standardbasis von $R^m$ zu einer Matrix $B^t$ mit $AB^t = E_m$ zusammensetzen. Binet-Cauchy liefert sofort $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um aus einer surjektiven $R$-linearen Abbildung $R^n \\to R^m$ das Einheitsideal der $m$-Minoren abzuleiten (z.B. für Ranginvarianz freier Moduln)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f : R^n \\to R^m$ surjektiv mit Matrix $A$."
+          },
+          {
+            "de": "$R$ kommutativer Ring mit Eins."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Daraus folgt nicht, dass ein einzelner $m$-Minor gleich $1$ oder eine Einheit ist — nur dass $1$ eine $R$-Linearkombination aller $m$-Minoren ist!"
+        }
       }
     },
     {
@@ -331,6 +608,19 @@
           "title": "Wohldefiniertheit der Basiskardinalität freier $R$-Moduln",
           "shortDesc": "Über einem kommutativen Ring $R$ mit $1 \\ne 0$ besitzen alle Basen eines endlich erzeugten freien $R$-Moduls dieselbe Kardinalität (Kor. 3.13).",
           "intuition": "Wäre $R^n \\cong R^m$ mit $n < m$, gäbe es eine surjektive Abbildung $R^n \\to R^m$. Da eine $m \\times n$-Matrix für $n < m$ keine $m$-Minoren hat, würde $1 = 0$ in $R$ folgen — Widerspruch!"
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um sicherzustellen, dass der Rang eines endlich erzeugten freien $R$-Moduls (auch über Ringen, nicht nur Körpern!) wohldefiniert ist."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$R$ ist **kommutativ** und **$1 \\ne 0$** (nicht der Nullring!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Im Nullring $R = \\{0\\}$ ist $R^m \\cong R^n$ für alle $m, n$; und über nicht-kommutativen Ringen kann IBN (invariant basis number) scheitern!"
         }
       }
     },
@@ -346,6 +636,22 @@
           "shortDesc": "$GL_n(\\mathbb{R})$ besteht aus genau zwei Wegzusammenhangskomponenten: den Matrizen mit $\\det > 0$ und denen mit $\\det < 0$ (Prop. 3.14).",
           "intuition": "Da $\\det$ stetig ist, kann kein Weg in $GL_n(\\mathbb{R})$ das Vorzeichen wechseln. Umgekehrt verbindet man jede Matrix mittels stetiger Skalierung elementarer Zeilenumformungen mit $E_n$ (bei $\\det > 0$) oder $\\operatorname{diag}(-1,1,\\dots,1)$ (bei $\\det < 0$)."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für Orientierungs- und Stetigkeitsfragen in $GL_n(\\mathbb{R})$: Zwei Matrizen sind genau dann durch einen Weg in $GL_n(\\mathbb{R})$ verbindbar, wenn ihre Determinanten gleiches Vorzeichen haben."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Grundkörper ist $\\mathbb{R}$ (für $\\mathbb{C}$ gilt dies nicht!)."
+          },
+          {
+            "de": "Alle Punkte auf dem Weg müssen invertierbar bleiben ($\\det \\ne 0$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Über $\\mathbb{C}$ ist $GL_n(\\mathbb{C})$ **zusammenhängend** (nur 1 Komponente!), weil $\\mathbb{C} \\setminus \\{0\\}$ wegzusammenhängend ist."
+        }
       }
     }
   ],
@@ -359,6 +665,48 @@
       "outputCardId": "la_thm_3_1",
       "reactionExplanation": {
         "de": "Aus der Fehlstandsdefinition von $\\operatorname{sgn}(\\sigma)$ und der Zerlegung in Zyklen bzw. Transpositionen folgt die Multiplikativität $\\operatorname{sgn}(\\sigma\\tau) = \\operatorname{sgn}(\\sigma)\\operatorname{sgn}(\\tau)$."
+      },
+      "socraticHint": {
+        "de": "Verbinde die Fehlstandsmenge aus der Definition von $\\operatorname{sgn}$ mit den Zyklen/Transpositionen, um Multiplikativität nachzuweisen."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum genügt es zu zeigen, dass $\\operatorname{sgn}(\\tau \\sigma) = -\\operatorname{sgn}(\\sigma)$ für jede Transposition $\\tau$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $S_n$ von Transpositionen erzeugt wird: Per Induktion über die Länge von $\\tau = \\tau_1 \\cdots \\tau_r$ folgt $\\operatorname{sgn}(\\tau\\sigma) = (-1)^r \\operatorname{sgn}(\\sigma)$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — und $\\tau\\sigma$ für $\\sigma = \\mathrm{id}$ gibt sofort $\\operatorname{sgn}(\\tau) = (-1)^r$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $S_n$ für alle $n$ abelsch ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$S_n$ ist schon für $n \\ge 3$ nicht abelsch!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil jede Permutation ein Produkt von genau zwei Transpositionen ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Transpositionen selbst haben ungerade Länge!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -370,6 +718,48 @@
       "outputCardId": "la_thm_3_2",
       "reactionExplanation": {
         "de": "Ein Abstieg $\\sigma(k) > \\sigma(k+1)$ liefert den Induktionsschritt über die Fehlstandszahl: Die Nachbarvertauschung $(k, k+1)$ entfernt genau den Fehlstand $(k, k+1)$."
+      },
+      "socraticHint": {
+        "de": "Verfolge bei $\\sigma' = \\sigma \\circ (k\\;k+1)$, welche Paare $(i, j)$ ihren Vergleich behalten und welches Paar sein Vorzeichen umkehrt."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ändert der Tausch benachbarter Werte an $k, k+1$ die Fehlstandszahl genau um $1$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Alle Paare mit mindestens einem Index ausserhalb $\\{k, k+1\\}$ werden nur bijektiv umgeordnet; nur das Paar $(k, k+1)$ verliert seinen Fehlstand."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Sauber! Aus $\\sigma(k) > \\sigma(k+1)$ wird $\\sigma'(k) < \\sigma'(k+1)$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $(k\\;k+1)$ stets im Zentrum von $S_n$ liegt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nachbartranspositionen kommutieren nicht mit $(k+1\\;k+2)$."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Das gilt auch für nicht-benachbarte Transpositionen $(i\\;j)$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Bei $(1\\;3)$ auf $(3,2,1)$ sinkt die Fehlstandszahl von $3$ auf $0$ (um $3$, nicht $1$!)."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -381,6 +771,48 @@
       "outputCardId": "la_thm_3_3",
       "reactionExplanation": {
         "de": "Das Abstiegs-Lemma erlaubt Induktion nach $|\\operatorname{inv}(\\sigma)|$: Jeder Nachbarzeilentausch in $P_\\sigma$ wechselt wegen Schiefsymmetrie das Vorzeichen und führt schliesslich auf $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$."
+      },
+      "socraticHint": {
+        "de": "Reduziere $P_\\sigma$ per Induktion über $|\\operatorname{inv}(\\sigma)|$ mithilfe eines Abstiegs auf $E_n$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche Eigenschaft von $f$ erzeugt den Faktor $-1$ bei jedem Nachbarzeilentausch?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Schiefsymmetrie von $f$: Vertauschen zweier Argumente (hier Zeilen $k$ und $k+1$) wechselt das Vorzeichen."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau, und nach $|\\operatorname{inv}(\\sigma)|$ Schritten landet man bei $(-1)^{|\\operatorname{inv}(\\sigma)|} f(E_n)$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Die Normierung $f(E_n) = 1$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Normierung bestimmt nur den Skalierungsfaktor $f(E_n)$, nicht den Vorzeichenwechsel."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Die Multilinearität allein."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Permanente ist auch multilinear, aber symmetrisch (kein Minuszeichen)."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -392,6 +824,48 @@
       "outputCardId": "la_thm_det_exist",
       "reactionExplanation": {
         "de": "Induktion nach der Fehlstandszahl $|\\operatorname{inv}(\\sigma)|$ fixiert $f(P_\\sigma) = \\operatorname{sgn}(\\sigma)f(E_n)$, und Multilinearität erzwingt die Leibniz-Formel eindeutig."
+      },
+      "socraticHint": {
+        "de": "Entwickle jede Zeile von $A$ in der Standardbasis $e_1, \\dots, e_n$ und nutze Multilinearität + alternierend."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum überleben beim Ausmultiplizieren von $\\det(\\sum a_{1,j_1} e_{j_1}, \\dots, \\sum a_{n,j_n} e_{j_n})$ genau die Permutationen $\\sigma \\in S_n$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wegen der alternierenden Eigenschaft verschwinden alle Terme mit wiederholtem Basisvektor ($j_p = j_q$); übrig bleiben genau die bijektiven Indizes $\\sigma \\in S_n$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — das erklärt sofort sowohl die Leibniz-Formel als auch die Eindeutigkeit!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $a_{i, j} = 0$ für nicht-bijektive Indizes."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Matrixeinträge $a_{ij}$ sind völlig beliebig!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur über Körpern der Charakteristik $0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die alternierende Eigenschaft eliminiert Duplikate über jedem Ring $R$, sogar $\\mathbb{F}_2$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -403,6 +877,48 @@
       "outputCardId": "la_thm_det_mult",
       "reactionExplanation": {
         "de": "Da $A \\mapsto \\det(AB)$ alternierend multilinear ist, folgt $\\det(AB) = \\det(A)\\det(B)$; mit Elementarmatrizen lassen sich Determinanten über das Gauss-Verfahren effizient berechnen."
+      },
+      "socraticHint": {
+        "de": "Für festes $A$ ist die Abbildung $B \\mapsto \\det(AB)$ multilinear und alternierend — vergleiche ihren Wert auf $E_n$ mit der Eindeutigkeit aus Theorem 3.4."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Was liefert die Eindeutigkeit der Determinante für die Hilfsabbildung $g(B) := \\det(AB)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "$g$ ist alternierend multilinear, also $g(B) = g(E_n)\\det(B) = \\det(A)\\det(B)$ — ohne Fallunterscheidung über Invertierbarkeit von $A$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Super elegant: funktioniert über jedem kommutativen Ring $R$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man muss trotzdem voraussetzen, dass $A$ invertierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Formel gilt auch für $\\det(A) = 0$ (und über Ringen mit Nullteilern)!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Es liefert $\\det(A + B) = \\det(A) + \\det(B)$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nein! $\\det$ ist multiplikativ, nicht additiv."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -414,6 +930,48 @@
       "outputCardId": "la_thm_3_6",
       "reactionExplanation": {
         "de": "Die Produktformel liefert $\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B)^{-1} = \\det(A)$; damit ist $\\det(f)$ für jeden Endomorphismus unabhängig von der Basiswahl wohldefiniert."
+      },
+      "socraticHint": {
+        "de": "Wende $\\det(XY) = \\det(X)\\det(Y)$ auf $B A B^{-1}$ an und nutze die Kommutativität im Ring $R$ (bzw. Körper $K$)."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht man Kommutativität des Grundrings $R$ für $\\det(BAB^{-1}) = \\det(A)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit $\\det(B)\\det(A)\\det(B^{-1}) = \\det(B)\\det(B^{-1})\\det(A) = \\det(E_n)\\det(A) = \\det(A)$ gilt."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — die Faktoren sind Skalare in $R$ und dürfen vertauscht werden."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Damit $A$ und $B$ als Matrizen kommutieren ($AB = BA$)."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Matrizen kommutieren nicht — nur ihre Determinanten im Ring $R$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\det(B) = \\det(B^{-1})$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Falsch: $\\det(B^{-1}) = \\det(B)^{-1}$, nur gleich bei $\\det(B) = \\pm 1$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -425,6 +983,48 @@
       "outputCardId": "la_thm_laplace",
       "reactionExplanation": {
         "de": "Multilineares Aufspalten einer Zeile, Multiplikation mit Permutationsmatrizen $P_{(c,\\dots,1)}, P_{(1,\\dots,j)}$ und die Blockdeterminante liefern den Laplaceschen Entwicklungssatz."
+      },
+      "socraticHint": {
+        "de": "Sortiere die Terme der Leibniz-Formel nach dem Wert $\\sigma(c) = d$ und erkenne die verbleibende Summe als $(n-1)\\times(n-1)$-Leibniz-Summe."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Woher stammt der Vorzeichenfaktor $(-1)^{c+d}$ bei der Entwicklung nach Zeile $c$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Verschieben von Zeile $c$ nach Position $1$ braucht $c-1$ Zeilentausche, und Spalte $d$ nach Position $1$ braucht $d-1$ Spaltentausche: $(-1)^{(c-1)+(d-1)} = (-1)^{c+d}$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt — nie wieder Schachbrett-Vorzeichen raten!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Er ist eine willkürliche Konvention, die sich nicht aus Leibniz ergibt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nein, er folgt exakt aus der Fehlstandsänderung bei den Zeilen-/Spaltentauschen!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei $c = d$ gibt es ein Pluszeichen, sonst immer Minus."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auch $(1, 3)$ hat $(-1)^{1+3} = +1$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -436,6 +1036,48 @@
       "outputCardId": "la_thm_adjugate",
       "reactionExplanation": {
         "de": "Die Einträge von $AA^\\#$ und $A^\\# A$ sind nach dem Laplaceschen Entwicklungssatz gleich $\\det(A)$ auf der Diagonalen und $0$ sonst — gültig über jedem kommutativen Ring $R$ mit Eins."
+      },
+      "socraticHint": {
+        "de": "Berechne den Eintrag $(i, k)$ von $A A^\\#$ als Summe $\\sum_j a_{ij} (-1)^{k+j} \\det(A_{kj})$ und erkenne Laplace-Entwicklung für $i = k$ bzw. eine Matrix mit zwei gleichen Zeilen für $i \\ne k$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum sind alle Nicht-Diagonaleinträge ($i \\ne k$) von $A A^\\#$ gleich $0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Summe ist die Laplace-Entwicklung einer Matrix, die entsteht, indem Zeile $k$ durch Zeile $i$ ersetzt wird — sie hat zwei identische Zeilen, also $\\det = 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Klassischer Beweis — sauber und divisionsfrei über jedem Ring $R$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $A$ symmetrisch sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Identität $A A^\\# = \\det(A) E_n$ gilt für *jede* quadratische Matrix $A$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\det(A) \\ne 0$ vorausgesetzt wird."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nein, selbst für singuläre Matrizen ergibt $A A^\\# = 0$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -447,6 +1089,48 @@
       "outputCardId": "la_thm_3_9",
       "reactionExplanation": {
         "de": "Mit $A^\\# A = AA^\\# = \\det(A)E_n$ über einem kommutativen Ring $R$ liefert $\\det(A) \\in R^\\times$ direkt das Inverse $\\det(A)^{-1}A^\\#$, und umgekehrt folgt aus $BA=E_n$ oder $AC=E_n$ sofort $\\det(A) \\in R^\\times$."
+      },
+      "socraticHint": {
+        "de": "Verknüpfe $A A^\\# = \\det(A) E_n$ mit der Definition von $R^\\times$: für «$\\Leftarrow$» setze $B := \\det(A)^{-1} A^\\#$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum reicht über einem kommutativen Ring $R$ schon eine **Linksinverse** $BA = E_n$ für volle Invertierbarkeit?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Aus $BA = E_n$ folgt $\\det(B)\\det(A) = 1$, also $\\det(A) \\in R^\\times$; damit liefert $\\det(A)^{-1} A^\\#$ eine zweiseitige Inverse (gleich $B$)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Exakt! Und über Ringen ohne Kommutativität kann das schiefgehen."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede Matrix über jedem Ring invertierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Nullmatrix hat $\\det = 0 \\notin R^\\times$."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\det(A) \\ne 0$ bereits $\\det(A) \\in R^\\times$ impliziert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "In $\\mathbb{Z}$ ist $2 \\ne 0$, aber $2 \\notin \\mathbb{Z}^\\times$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -458,6 +1142,48 @@
       "outputCardId": "la_thm_vandermonde",
       "reactionExplanation": {
         "de": "Elementare Spaltenumformungen ziehen die Polynomdifferenzen $(x_j - x_1)$ aus der Potenzmatrix heraus und liefern rekursiv $\\prod_{i<j}(x_j - x_i)$."
+      },
+      "socraticHint": {
+        "de": "Subtrahiere für $j = n, n-1, \\dots, 2$ das $x_1$-Fache der $(j-1)$-ten Spalte von der $j$-ten Spalte (oder fasse $D$ als Polynom in $x_n$ auf)."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum liefert der Spaltenschritt $S_j \\leftarrow S_j - x_1 S_{j-1}$ ab $j = n$ absteigend sofort die Faktoren $(x_i - x_1)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "So bleibt $S_{j-1}$ noch unverändert, wenn $S_j$ aktualisiert wird; in Zeile $1$ entstehen lauter Nullen ausser $1$, und aus Zeile $i$ zieht man $(x_i - x_1)$ heraus."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt — danach folgt per Induktion exakt $\\prod_{1 \\le i < j \\le n}(x_j - x_i)$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil Spaltenumformungen nur bei aufsteigender Reihenfolge die Determinante ändern."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Eine Scherung lässt $\\det$ immer unverändert — die Reihenfolge zählt nur, damit $S_{j-1}$ noch $x_i^{j-2}$ enthält!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil man durch $(x_i - x_1)$ teilen muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Man zieht den Faktor *heraus* (Multilinearität), ohne zu dividieren — es gilt sogar bei $x_i = x_1$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -469,6 +1195,48 @@
       "outputCardId": "la_thm_3_11",
       "reactionExplanation": {
         "de": "Multilineares Zerlegen der Zeilen von $AB^t$ und Sortieren nach $m$-elementigen Spaltenindexmengen $I$ führt direkt auf die Minorensumme $\\det(AB^t) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      },
+      "socraticHint": {
+        "de": "Wende Multilinearität zeilenweise auf die Zeilen von $AB^t$ an und sammle gleiche Spaltenindex-Tupel als $m$-Minoren."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wieso tauchen im Binet-Cauchy-Satz nur *streng steigende* Indexmengen $I = \\{j_1 < \\dots < j_m\\}$ auf?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Alle Permutationen einer festen Menge $I$ bündeln sich mit $\\operatorname{sgn}(\\tau)$ genau zu $\\det(B_I)$, während Tupel mit Wiederholung durch $\\det$ verschwinden."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — das reduziert $n^m$ Summanden auf $\\binom{n}{m}$ Produkte $\\det(A_I)\\det(B_I)$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $A$ und $B$ diagonal sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Sie sind beliebige rechteckige $m \\times n$-Matrizen!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für $m = n$ über $\\mathbb{R}$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gerade für $m \\le n$ über jedem kommutativen Ring $R$ zeigt Binet-Cauchy seine Stärke!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -480,6 +1248,48 @@
       "outputCardId": "la_thm_3_12",
       "reactionExplanation": {
         "de": "Eine surjektive $R$-lineare Abbildung $R^n \\to R^m$ mit Matrix $A$ besitzt eine Rechtsinverse $B^t$ ($AB^t = E_m$); der Satz von Binet-Cauchy liefert $1 = \\det(E_m) = \\sum_{|I|=m} \\det(A_I)\\det(B_I)$."
+      },
+      "socraticHint": {
+        "de": "Da $f_A : R^n \\to R^m$ surjektiv ist, existiert eine Rechtsinverse $B^t$ mit $AB^t = E_m$ — wende Binet-Cauchy an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche Matrixgleichung übersetzt Surjektivität von $f_A : R^n \\to R^m$ für Binet-Cauchy?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "$A B^t = E_m$: wähle Urbilder der Standardbasis $e_1, \\dots, e_m \\in R^m$ als Zeilen von $B$, dann ergibt $\\det(AB^t) = 1 = \\sum_I \\det(A_I)\\det(B_I)$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genial! In einer einzigen Zeile steht die Linearkombination gleich $1$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "$B^t A = E_n$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das beschreibt eine *Linksinverse* (Injektivität), nicht Surjektivität!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "$A = E_m$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$A$ ist rechteckig ($m \\times n$) und im Allgemeinen keine Einheitsmatrix."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -491,6 +1301,48 @@
       "outputCardId": "la_thm_3_13",
       "reactionExplanation": {
         "de": "Gäbe es einen Isomorphismus $R^n \\cong R^m$ mit $n < m$, lieferte Prop. 3.12 die Darstellung von $1$ als leere Summe von $m$-Minoren — Widerspruch zu $1 \\ne 0$ in $R$."
+      },
+      "socraticHint": {
+        "de": "Gäbe es einen Isomorphismus $R^n \\xrightarrow{\\sim} R^m$ mit $m > n$, so wäre die Summe der $m$-Minoren leer — also $1 = 0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wird die Voraussetzung $1 \\ne 0$ in Kor. 3.13 zwingend gebraucht?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Prop. 3.12 liefert für eine Surjektion $R^n \\to R^m$ mit $m > n$ die Gleichung $1 = 0$, was nur für $1 \\ne 0$ ein Widerspruch ist."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Im Nullring $R = \\{0\\}$ sind tatsächlich alle $R^n$ einpunktig und isomorph!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Damit man durch $m - n$ teilen kann."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Es wird überhaupt nicht dividiert — es entsteht ein direkter Widerspruch $1 = 0$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Damit $R$ automatisch ein Körper ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\mathbb{Z}$ und $\\mathbb{Z}/6\\mathbb{Z}$ sind keine Körper, erfüllen aber $1 \\ne 0$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -502,6 +1354,48 @@
       "outputCardId": "la_thm_3_14",
       "reactionExplanation": {
         "de": "Stetigkeit von $\\det$ trennt $GL_n^+(\\mathbb{R})$ und $GL_n^-(\\mathbb{R})$, während stetige Deformation elementarer Zeilenumformungen jede Matrix wegzusammenhängend mit $E_n$ oder $\\operatorname{diag}(-1,1,\\dots,1)$ verbindet."
+      },
+      "socraticHint": {
+        "de": "Verbinde jede Matrix in $GL_n(\\mathbb{R})$ durch elementare Zeilenumformungen (stetige Scherungen + positive Skalierungen) mit $E_n$ oder $\\operatorname{diag}(-1, 1, \\dots, 1)$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum kann ein stetiger Weg $\\gamma$ in $GL_n(\\mathbb{R})$ niemals von $\\det > 0$ nach $\\det < 0$ wechseln?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Funktion $t \\mapsto \\det(\\gamma(t))$ ist stetig (ein Polynom in den Einträgen); nach dem Zwischenwertsatz müsste sie $0$ annehmen, im Widerspruch zu $\\gamma(t) \\in GL_n(\\mathbb{R})$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — mindestens $2$ Komponenten, und die Gauss-Wege zeigen genau $2$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil auch $GL_n(\\mathbb{C})$ genau zwei Komponenten hat."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$GL_n(\\mathbb{C})$ ist wegzusammenhängend (nur $1$ Komponente)!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\det$ nur die Werte $\\pm 1$ annimmt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "In $GL_n(\\mathbb{R})$ nimmt $\\det$ alle Werte in $\\mathbb{R} \\setminus \\{0\\}$ an!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     }
   ],

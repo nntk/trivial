@@ -7,6 +7,11 @@
         "title": "ZFC Axioms & Natural Numbers $\\mathbb{N}$",
         "shortDesc": "Set-theoretic foundations (ZFC), successor $S(X) = X \\cup \\{X\\}$, and the set $\\mathbb{N}$.",
         "intuition": "Starting from the empty set $\\emptyset$, the successor operation $S(X)$ step by step generates all natural numbers as the smallest inductive set."
+      },
+      "operational": {
+        "proofOpener": "For statements over all $n \\in \\mathbb{N}$: define $M = \\{n \\in \\mathbb{N} : P(n)\\}$ and show $0 \\in M$ and $n \\in M \\implies S(n) \\in M$.",
+        "boundaryExample": "In the von Neumann construction, $0 = \\emptyset$, $1 = \\{\\emptyset\\}$, $2 = \\{\\emptyset, \\{\\emptyset\\}\\}$.",
+        "boundaryNonExample": "An inductive set like $\\mathbb{R}_{\\ge 0}$ is far larger than $\\mathbb{N}$ — $\\mathbb{N}$ is the *smallest* inductive set."
       }
     },
     "la_def_1_2": {
@@ -14,6 +19,11 @@
         "title": "Order Relations & Well-Ordering",
         "shortDesc": "Relations $X < Y$ and $X \\le Y$ on $\\mathbb{N}$, as well as partial, total, and well-orderings.",
         "intuition": "A well-ordering guarantees that every nonempty subset has a smallest element — the foundation for proof arguments by descent."
+      },
+      "operational": {
+        "proofOpener": "Verify all three partial-order axioms: reflexivity, antisymmetry ($a \\le b \\wedge b \\le a \\implies a = b$), and transitivity.",
+        "boundaryExample": "$(\\mathbb{N}, \\le)$ is well-ordered: every nonempty subset $A \\subseteq \\mathbb{N}$ has a least element.",
+        "boundaryNonExample": "$(\\mathbb{Z}, \\le)$ and $(\\mathbb{Q}_{\\ge 0}, \\le)$ are totally ordered, yet **not** well-ordered ($\\mathbb{Q}_{>0}$ has no minimum)."
       }
     },
     "la_def_1_3": {
@@ -21,6 +31,11 @@
         "title": "Maps, Image $\\operatorname{im}(f)$ & Bijectivity",
         "shortDesc": "Map $f: A \\to B$, image $\\operatorname{im}(f)$, and injective, surjective, and bijective maps.",
         "intuition": "Injectivity prevents collisions, surjectivity hits every target, and bijectivity establishes a one-to-one correspondence between two sets."
+      },
+      "operational": {
+        "proofOpener": "Injective: “Let $x_1, x_2 \\in A$ with $f(x_1) = f(x_2)$; prove $x_1 = x_2$.” Surjective: “Let $y \\in B$; exhibit $x \\in A$ with $f(x) = y$.”",
+        "boundaryExample": "$f : \\mathbb{N} \\to \\mathbb{N}$, $n \\mapsto n+1$, is injective but not surjective ($0 \\notin \\operatorname{im}(f)$).",
+        "boundaryNonExample": "Codomain matters: $x \\mapsto x^2$ is neither on $\\mathbb{R} \\to \\mathbb{R}$, yet bijective on $\\mathbb{R}_{\\ge 0} \\to \\mathbb{R}_{\\ge 0}$!"
       }
     },
     "la_def_1_4": {
@@ -28,6 +43,11 @@
         "title": "Finite & Infinite Sets, Cardinality $|A|$",
         "shortDesc": "Finite set of cardinality $|A| = n \\in \\mathbb{N}$ and infinite sets.",
         "intuition": "Mathematically, counting means establishing a bijection between the set $A$ and a natural number $n = \\{0, \\dots, n-1\\}$."
+      },
+      "operational": {
+        "proofOpener": "Prove $|A| = n$ by constructing an explicit bijection $f : \\{1, \\dots, n\\} \\to A$.",
+        "boundaryExample": "The empty set $\\emptyset$ is finite with cardinality $|\\emptyset| = 0$.",
+        "boundaryNonExample": "Pigeonhole fails for infinite sets: $\\mathbb{N} \\setminus \\{0\\}$ is a proper subset of $\\mathbb{N}$ yet has the same cardinality."
       }
     },
     "la_def_1_5": {
@@ -35,6 +55,11 @@
         "title": "Countably Infinite & Uncountable",
         "shortDesc": "Countably infinite sets (equipotent to $\\mathbb{N}$) and uncountable sets.",
         "intuition": "Infinite sets can be distinguished even more finely: some like $\\mathbb{Z}$ or $\\mathbb{Q}$ can be enumerated, while others like $\\mathbb{R}$ cannot."
+      },
+      "operational": {
+        "proofOpener": "To prove countability, give a bijection (or surjection) $\\mathbb{N} \\to A$. For uncountability, use Cantor diagonalization.",
+        "boundaryExample": "$\\mathbb{Z}$ and $\\mathbb{Q}$ are countably infinite; $\\mathbb{R}$ and $\\mathcal{P}(\\mathbb{N})$ are uncountable.",
+        "boundaryNonExample": "Watch the terminology: finite sets are *at most countable*, not *countably infinite*."
       }
     },
     "la_def_1_6": {
@@ -55,6 +80,11 @@
         "title": "Equivalence Relation & Quotient Set $A/{\\sim}$",
         "shortDesc": "Reflexive, symmetric, and transitive relation $\\sim$, and equivalence classes $A/{\\sim}$.",
         "intuition": "Equivalence relations group objects considered equal into classes and allow constructing new number systems such as $\\mathbb{Z}$ and $\\mathbb{Q}$."
+      },
+      "operational": {
+        "proofOpener": "To check well-definedness on $A/{\\sim}$: “Suppose $a \\sim a'$ represent the same class; prove $g(a) = g(a')$.”",
+        "boundaryExample": "Congruence modulo $n$ on $\\mathbb{Z}$ is an equivalence relation with $n$ classes.",
+        "boundaryNonExample": "$a \\le b$ is reflexive and transitive, yet **not** symmetric — not an equivalence relation!"
       }
     },
     "la_def_1_8": {
@@ -62,6 +92,11 @@
         "title": "Integers $\\mathbb{Z}$",
         "shortDesc": "Construction of $\\mathbb{Z} = (\\mathbb{N} \\times \\mathbb{N})/{\\sim}$ as the quotient set of formal differences.",
         "intuition": "Each pair $(a,b)$ represents the formal difference $a - b$; this produces negative numbers solely from addition on $\\mathbb{N}$."
+      },
+      "operational": {
+        "proofOpener": "Read $(a, b) \\in \\mathbb{N} \\times \\mathbb{N}$ as the formal difference $a - b$, with $(a, b) \\sim (c, d) \\iff a + d = b + c$.",
+        "boundaryExample": "$[(2, 5)] = [(0, 3)] = -3$ and the additive inverse of $[(a, b)]$ is $[(b, a)]$.",
+        "boundaryNonExample": "Never define $(a, b) \\sim (c, d)$ as $a - b = c - d$ — subtraction is not yet defined on $\\mathbb{N}$!"
       }
     },
     "la_def_1_9": {
@@ -82,6 +117,11 @@
         "title": "Ring, Unity & Commutative Ring",
         "shortDesc": "Ring $(R, +, \\cdot)$ with distributivity, unity $1_R$, and commutative multiplication.",
         "intuition": "A ring combines an additive abelian group with an associative multiplication via the distributive laws."
+      },
+      "operational": {
+        "proofOpener": "Ring check: $(R, +)$ abelian group, associative multiplication, both distributive laws; add $ab = ba$ and $1_R$ for commutative unital rings.",
+        "boundaryExample": "$(\\mathbb{Z}, +, \\cdot)$ and $\\mathrm{M}_n(K)$ are unital rings ($mathrm{M}_n(K)$ non-commutative for $n \\ge 2$!).",
+        "boundaryNonExample": "A general ring need not be commutative, integral, or have inverses — in the zero ring even $1 = 0$!"
       }
     },
     "la_def_1_11": {
@@ -89,6 +129,11 @@
         "title": "Ring Homomorphism & Kernel $\\ker(f)$",
         "shortDesc": "Ring homomorphism, homomorphism of unital rings, and the kernel $\\ker(f) = f^{-1}(0)$.",
         "intuition": "The kernel measures the exact loss of information of a ring homomorphism: $f$ is injective if and only if $\\ker(f) = \\{0\\}$."
+      },
+      "operational": {
+        "proofOpener": "Check all three for a unital ring homomorphism: additivity, multiplicativity, and **$f(1_R) = 1_S$**!",
+        "boundaryExample": "The projection $\\mathbb{Z} \\to \\mathbb{Z}/n\\mathbb{Z}$ is a surjective unital ring homomorphism with kernel $n\\mathbb{Z}$.",
+        "boundaryNonExample": "$a \\mapsto (a, 0) : \\mathbb{Z} \\to \\mathbb{Z}\\times\\mathbb{Z}$ preserves $+$ and $\\cdot$, yet sends $1 \\mapsto (1, 0) \\ne (1, 1)$ — not unital!"
       }
     },
     "la_def_ring_field": {
@@ -109,6 +154,11 @@
         "title": "Rational Numbers $\\mathbb{Q}$",
         "shortDesc": "Construction of $\\mathbb{Q} = (\\mathbb{Z} \\times (\\mathbb{Z}\\setminus\\{0\\}))/{\\sim}$ as the set of fractions $a/b$.",
         "intuition": "By formally cancelling and expanding via $(a,b) \\sim (c,d) \\iff ad = bc$, the field of fractions arises from $\\mathbb{Z}$."
+      },
+      "operational": {
+        "proofOpener": "Write fractions as classes $[(a, b)]$ with $b \\ne 0$ and $(a, b) \\sim (c, d) \\iff ad = bc$. Always check $b \\ne 0$!",
+        "boundaryExample": "$[(2, 4)] = [(1, 2)]$ since $2 \\cdot 2 = 4 \\cdot 1$.",
+        "boundaryNonExample": "Allowing $b = 0$ (or zero-divisors in the denominator) destroys transitivity of $\\sim$!"
       }
     },
     "la_def_1_13": {
@@ -116,6 +166,11 @@
         "title": "Integral Domain & Euclidean Domain",
         "shortDesc": "Commutative ring without zero divisors with $1 \\ne 0$, Euclidean function $f: R\\setminus\\{0\\} \\to \\mathbb{N}$, and division with remainder.",
         "intuition": "A Euclidean function measures the size of elements so that every division leaves a strictly smaller remainder."
+      },
+      "operational": {
+        "proofOpener": "Euclidean division: for $a \\in R$ and $b \\ne 0$, find $q, r \\in R$ with $a = qb + r$ and ($r = 0$ or $f(r) < f(b)$).",
+        "boundaryExample": "$(\\mathbb{Z}, |\\cdot|)$ and $(K[T], \\deg)$ are Euclidean domains.",
+        "boundaryNonExample": "$\\mathbb{Z}[T]$ (over $\\mathbb{Z}$, not a field!) fails division with remainder by $2T$ — not Euclidean."
       }
     },
     "la_def_1_14": {
@@ -123,6 +178,11 @@
         "title": "Polynomial Ring $K[T]$, Degree $\\deg$ & Monic",
         "shortDesc": "Polynomial ring $K[T]$ over a field $K$, degree function $\\deg(p)$, and monic polynomials.",
         "intuition": "Polynomials in one indeterminate $T$ behave algebraically like integers, with the degree $\\deg(p)$ taking the role of size."
+      },
+      "operational": {
+        "proofOpener": "Compare polynomials by their coefficients, not by evaluation (over $\\mathbb{F}_p$, $T^p$ and $T$ are distinct polynomials!).",
+        "boundaryExample": "$p(T) = T^2 + 1 \\in \\mathbb{R}[T]$ is monic of degree $2$ with no real root.",
+        "boundaryNonExample": "Over $\\mathbb{F}_2$, $T^2 + T$ evaluates to $0$ everywhere, yet is *not* the zero polynomial!"
       }
     },
     "la_def_1_15": {
@@ -130,6 +190,11 @@
         "title": "$\\operatorname{ggT}$, coprime, irreducible & prime",
         "shortDesc": "Greatest common divisor $\\operatorname{ggT}(a,b)$, coprimality, and irreducible and prime elements.",
         "intuition": "Irreducible elements cannot be factored further; prime elements always divide at least one factor of any product they divide."
+      },
+      "operational": {
+        "proofOpener": "Irreducible: “If $a = bc$, prove $b \\in R^\\times$ or $c \\in R^\\times$.” Prime: “If $p \\mid bc$, prove $p \\mid b$ or $p \\mid c$.”",
+        "boundaryExample": "In every Euclidean domain (especially $\\mathbb{Z}$ and $K[T]$), “irreducible” and “prime” coincide.",
+        "boundaryNonExample": "A polynomial of degree $\\ge 4$ with no root in $K$ can still be **reducible**! E.g. $(T^2 + 1)^2 \\in \\mathbb{R}[T]$."
       }
     },
     "la_def_1_16": {
@@ -137,6 +202,11 @@
         "title": "Field extension, field of fractions & $\\operatorname{char}(K)$",
         "shortDesc": "Field embedding, field extension $L/K$, residue field $R/pR$, field of fractions, characteristic $\\operatorname{char}(K)$, and $\\mathbb{F}_p$.",
         "intuition": "The characteristic $\\operatorname{char}(K)$ counts how many times $1_K$ must be added to itself to obtain $0$ — either a prime number $p$ or $0$."
+      },
+      "operational": {
+        "proofOpener": "Find $\\operatorname{char}(K)$ as the least $n \\ge 1$ with $n \\cdot 1_K = 0_K$ (or $0$ if none exists).",
+        "boundaryExample": "$\\operatorname{char}(\\mathbb{Q}) = 0$; $\\operatorname{char}(\\mathbb{F}_p) = p$, and $\\operatorname{char}(\\mathbb{F}_4) = 2$ (order $4$, characteristic $2$!).",
+        "boundaryNonExample": "Never confuse $|K|$ with $\\operatorname{char}(K)$: $\\operatorname{char}(K)$ is always $0$ or a **prime** $p$, never $4$ or $6$!"
       }
     },
     "la_def_1_17": {
@@ -144,6 +214,11 @@
         "title": "Ordered field, $\\mathbb{C}$ & conjugation $\\bar{z}$",
         "shortDesc": "Ordered fields such as $\\mathbb{Q}, \\mathbb{R}$ as well as the complex numbers $\\mathbb{C}$ with complex conjugation $\\bar{z}$.",
         "intuition": "In $\\mathbb{C}$, $T^2 + 1 = 0$ gains a solution $i$, but the order structure of $\\mathbb{R}$ is lost; conjugation $z \\mapsto \\bar{z}$ is a field automorphism."
+      },
+      "operational": {
+        "proofOpener": "For $z = x + iy \\in \\mathbb{C}$ ($x, y \\in \\mathbb{R}$), use $\\bar{z} = x - iy$ and $z\\bar{z} = x^2 + y^2 = |z|^2 \\in \\mathbb{R}_{\\ge 0}$.",
+        "boundaryExample": "$\\mathbb{Q}$ and $\\mathbb{R}$ are ordered fields; on $\\mathbb{C}$, conjugation $z \\mapsto \\bar{z}$ is a field automorphism.",
+        "boundaryNonExample": "$\\mathbb{C}$ **cannot** be ordered: in any ordered field squares are $\\ge 0$, yet $i^2 = -1 < 0$."
       }
     },
     "la_cat_induction": {
@@ -151,6 +226,11 @@
         "title": "Mathematical Induction",
         "shortDesc": "Induction on dimension $n$, polynomial degree $\\deg$, or inversions $|\\operatorname{inv}(\\sigma)|$.",
         "intuition": "Peel an $n$-dimensional object down to size $n-1$—the backbone behind unique factorization, Leibniz determinant uniqueness, and triangularization."
+      },
+      "operational": {
+        "proofOpener": "Induction template: (1) Base case, (2) IH for $n$ (or all $k < n$ for strong induction), (3) Step $n \\to n + 1$.",
+        "boundaryExample": "Prime factorization uses *strong* induction on the Euclidean norm $f(a)$ (factors are strictly smaller, not necessarily $a - 1$).",
+        "boundaryNonExample": "Missing base case! Without it, the induction step alone can “prove” false statements like $n = n + 1$."
       }
     },
     "la_cat_poly": {
@@ -158,6 +238,11 @@
         "title": "Polynomial Ring $K[T]$ & Evaluation",
         "shortDesc": "Division with remainder in $K[T]$ and matrix evaluation $f \\mapsto f(A)$.",
         "intuition": "Even though $\\mathrm{M}_n(K)$ is non-commutative, polynomials in a single matrix $A$ form a commutative ring $K[A]$, letting $K[T]$ factorizations act directly on $A$."
+      },
+      "operational": {
+        "proofOpener": "Use evaluation $\\operatorname{ev}_A : K[T] \\to \\mathrm{M}_n(K)$ or polynomial division $p = q d + r$ with $\\deg(r) < \\deg(d)$.",
+        "boundaryExample": "If $p(c) = 0$, dividing by $(T - c)$ leaves remainder $p(c) = 0$, so $(T - c) \\mid p(T)$.",
+        "boundaryNonExample": "When plugging a matrix $A$ into $p(T) = T^2 + 1$, the constant term is **$E_n$**, and general matrices do not commute!"
       }
     },
     "la_thm_1_1": {
@@ -165,6 +250,14 @@
         "title": "Minimality of $\\mathbb{N}$ & principle of induction",
         "shortDesc": "$\\emptyset \\in \\mathbb{N}$, $S(X) \\in \\mathbb{N}$, and every inductive subset of $\\mathbb{N}$ is all of $\\mathbb{N}$ (Prop. 1.1).",
         "intuition": "Because $\\mathbb{N}$ is the intersection of all inductive sets, proving a statement for all $n \\in \\mathbb{N}$ reduces to verifying the base case $0$ and the inductive step $X \\mapsto S(X)$."
+      },
+      "operational": {
+        "whenToApply": "As the foundation for every induction proof over $\\mathbb{N}$.",
+        "hypothesisChecklist": [
+          "$M \\subseteq \\mathbb{N}$ contains $0 = \\emptyset$.",
+          "Whenever $X \\in M$, also $S(X) \\in M$."
+        ],
+        "typicalTrap": "Starting at $n = 1$ misses $n = 0$ — check $0 \\in \\mathbb{N}$!"
       }
     },
     "la_thm_1_2": {
@@ -172,6 +265,13 @@
         "title": "Total order $\\le$ & successor monotonicity on $\\mathbb{N}$",
         "shortDesc": "Transitivity and total ordering of $\\le$ on $\\mathbb{N}$, as well as $X < Y \\iff S(X) < S(Y)$ (Prop. 1.2).",
         "intuition": "Set inclusion arranges $\\mathbb{N}$ linearly without gaps, and passing to the successor strictly preserves this order."
+      },
+      "operational": {
+        "whenToApply": "To use totality of $\\le$ on $\\mathbb{N}$ or successor monotonicity $X < Y \\iff S(X) < S(Y)$.",
+        "hypothesisChecklist": [
+          "$X, Y \\in \\mathbb{N}$."
+        ],
+        "typicalTrap": "On $\\mathbb{N}$, $X < Y \\iff S(X) \\le Y$ — obviously false in $\\mathbb{R}$!"
       }
     },
     "la_thm_1_3": {
@@ -179,6 +279,13 @@
         "title": "Unique predecessor in $\\mathbb{N}$",
         "shortDesc": "Every natural number $Y \\ne 0$ has a unique predecessor $X \\in \\mathbb{N}$ with $S(X) = Y$ (Cor. 1.3).",
         "intuition": "The successor map $S: \\mathbb{N} \\to \\mathbb{N}\\setminus\\{0\\}$ is bijective — counting backward from $Y > 0$ is always unique."
+      },
+      "operational": {
+        "whenToApply": "In Peano proofs, to extract the unique predecessor of any $n \\ne 0$.",
+        "hypothesisChecklist": [
+          "$Y \\in \\mathbb{N}$ and **$Y \\ne 0$**."
+        ],
+        "typicalTrap": "Do not forget $Y \\ne 0$ — $0$ has no predecessor in $\\mathbb{N}$!"
       }
     },
     "la_thm_1_4": {
@@ -186,6 +293,13 @@
         "title": "Existence & uniqueness of iteration $I_f$",
         "shortDesc": "For every map $f: A \\to A$, there exists a unique iteration $I_f: A \\times \\mathbb{N} \\to A$, which defines $+$ on $\\mathbb{N}$ (Prop. 1.4).",
         "intuition": "Recursively applying a function $f$ $n$ times is uniquely determined; for $f = S$, $I_S(m, n)$ yields precisely the addition $m + n$."
+      },
+      "operational": {
+        "whenToApply": "To rigorously justify recursive definitions on $\\mathbb{N}$ (like addition $m + n = I_S(m, n)$).",
+        "hypothesisChecklist": [
+          "$f : A \\to A$ self-map on a set $A$."
+        ],
+        "typicalTrap": "Do not assume recursive functions exist without invoking the recursion theorem!"
       }
     },
     "la_thm_1_5": {
@@ -193,6 +307,14 @@
         "title": "Compatibility of iteration with addition",
         "shortDesc": "Repeated iteration satisfies $I_f(X, m + n) = I_f(I_f(X, m), n)$ for all $m, n \\in \\mathbb{N}$ (Prop. 1.5).",
         "intuition": "Applying $f$ first $m$ times and then $n$ times is the same as applying it $(m+n)$ times — this directly yields the associativity of addition."
+      },
+      "operational": {
+        "whenToApply": "To derive associativity of addition and composition laws $f^{m+n} = f^m \\circ f^n$.",
+        "hypothesisChecklist": [
+          "$I_f$ defined as in Prop. 1.4.",
+          "$m, n \\in \\mathbb{N}$."
+        ],
+        "typicalTrap": "Pick the right induction variable: induct on $n$ with $X, m$ fixed."
       }
     },
     "la_thm_1_6": {
@@ -200,6 +322,13 @@
         "title": "Order on $\\mathbb{N}$ via addition",
         "shortDesc": "For $m, n \\in \\mathbb{N}$, $m \\le n$ holds if and only if $\\ell + m = n$ for some $\\ell \\in \\mathbb{N}$ (Prop. 1.6).",
         "intuition": "The order relation $\\le$ on $\\mathbb{N}$ coincides precisely with the existence of a nonnegative additive difference."
+      },
+      "operational": {
+        "whenToApply": "To switch between set-theoretic order and algebraic order ($\\exists \\ell \\in \\mathbb{N}: \\ell + m = n$).",
+        "hypothesisChecklist": [
+          "$m, n \\in \\mathbb{N}$ with $\\ell \\in \\mathbb{N}$."
+        ],
+        "typicalTrap": "Over $\\mathbb{Z}$, $\\ell = n - m$ always exists — $\\ell \\in \\mathbb{N}$ is essential!"
       }
     },
     "la_thm_1_7": {
@@ -207,6 +336,13 @@
         "title": "Well-definedness of cardinality $|A|$",
         "shortDesc": "The cardinality $|A| = n \\in \\mathbb{N}$ of a finite set is uniquely determined (Prop. 1.7).",
         "intuition": "Two different countings of the same finite set always yield the same count $n$ — a bijection between $m$ and $n$ forces $m = n$."
+      },
+      "operational": {
+        "whenToApply": "To guarantee $|A|$ does not depend on the chosen bijection (pigeonhole principle!).",
+        "hypothesisChecklist": [
+          "$A$ is a *finite* set."
+        ],
+        "typicalTrap": "Infinite sets admit bijections onto proper subsets!"
       }
     },
     "la_thm_1_8": {
@@ -214,6 +350,13 @@
         "title": "Characterization of infinite sets",
         "shortDesc": "Being infinite is equivalent to $\\mathbb{N} \\hookrightarrow A$ as well as to the existence of an injective, non-surjective self-map $A \\to A$ (Prop. 1.8).",
         "intuition": "Unlike finite sets, an infinite set can be shifted injectively into a proper subset of itself (such as $n \\mapsto n+1$)."
+      },
+      "operational": {
+        "whenToApply": "To prove a set is infinite (embed $\\mathbb{N} \\hookrightarrow A$ or exhibit an injective non-surjective self-map).",
+        "hypothesisChecklist": [
+          "Self-map must be injective AND non-surjective."
+        ],
+        "typicalTrap": "Injective $\\implies$ surjective fails on infinite sets: witness $n \\mapsto n+1$ on $\\mathbb{N}$!"
       }
     },
     "la_thm_1_9": {
@@ -221,6 +364,13 @@
         "title": "Abelian group $(\\mathbb{Z}, +)$",
         "shortDesc": "The integers $(\\mathbb{Z}, +)$ form an abelian group under componentwise addition (Prop. 1.9).",
         "intuition": "The equivalence classes of pairs $(a,b) \\in \\mathbb{N}^2$ inherit associativity and commutativity from $\\mathbb{N}$ and acquire additive inverses via $(b,a)$."
+      },
+      "operational": {
+        "whenToApply": "When you need abelian group axioms or well-definedness of addition on $\\mathbb{Z}$.",
+        "hypothesisChecklist": [
+          "Verify independence of representatives for $[(a,b)] + [(c,d)]$."
+        ],
+        "typicalTrap": "Always prove *well-definedness* on a quotient before checking algebraic axioms!"
       }
     },
     "la_thm_1_10": {
@@ -228,6 +378,13 @@
         "title": "Commutative ring $(\\mathbb{Z}, +, \\cdot)$",
         "shortDesc": "With its well-defined multiplication, $(\\mathbb{Z}, +, \\cdot)$ is a commutative ring with unity $1$ (Prop. 1.10).",
         "intuition": "The formula $(a,b) \\cdot (c,d) = (ac+bd, ad+bc)$ cleanly translates $(a-b)(c-d)$ to equivalence classes and satisfies all ring axioms."
+      },
+      "operational": {
+        "whenToApply": "To use $\\mathbb{Z}$ as a commutative unital ring (foundation for $\\mathbb{Q}$ and $\\mathbb{Z} \\to R$).",
+        "hypothesisChecklist": [
+          "Multiplication $[(ac+bd, ad+bc)]$ well-defined."
+        ],
+        "typicalTrap": "The naive formula $[(ac, bd)]$ is **not** well-defined (test $(0,0) \\sim (1,1)$!)."
       }
     },
     "la_thm_1_11": {
@@ -235,6 +392,13 @@
         "title": "Field of rational numbers $\\mathbb{Q}$",
         "shortDesc": "The rational numbers $(\\mathbb{Q}, +, \\cdot)$ form a field under fraction arithmetic (Prop. 1.11).",
         "intuition": "Since $\\mathbb{Z}$ has no zero divisors, fraction addition and multiplication are well-defined, and every fraction $a/b \\ne 0$ has the inverse $b/a$."
+      },
+      "operational": {
+        "whenToApply": "To invoke field axioms for $\\mathbb{Q}$ (in particular inverses for $a \\ne 0$).",
+        "hypothesisChecklist": [
+          "For $[(a,b)]^{-1}=[(b,a)]$: check $a \\ne 0$!"
+        ],
+        "typicalTrap": "The fraction construction works for any integral domain $R$, but fails if $R$ has zero-divisors!"
       }
     },
     "la_thm_1_12": {
@@ -242,6 +406,13 @@
         "title": "Euclidean Functions on $\\mathbb{Z}$ and $K[T]$",
         "shortDesc": "The absolute value $|\\cdot|$ on $\\mathbb{Z}$ and the degree $\\deg$ on $K[T]$ are Euclidean functions (Prop. 1.12).",
         "intuition": "Both integers and polynomials over a field $K$ admit division with a smaller remainder — they are Euclidean domains."
+      },
+      "operational": {
+        "whenToApply": "To apply Euclidean algorithm and UFD results to $\\mathbb{Z}$ and $K[T]$.",
+        "hypothesisChecklist": [
+          "For $K[T]$: **$K$ must be a field!**"
+        ],
+        "typicalTrap": "Polynomial division divides by the leading coefficient — impossible in $\\mathbb{Z}[T]$!"
       }
     },
     "la_thm_euclid_ggt": {
@@ -249,6 +420,14 @@
         "title": "Euclidean Algorithm & Bézout GCD",
         "shortDesc": "In a Euclidean domain, $d = sa + tb$ divides $a, b$ and is unique up to $R^{\\times}$ (Prop. 1.13).",
         "intuition": "Integers $\\mathbb{Z}$ and polynomials $K[T]$ share one unified engine: repeated division with shrinking remainder constructs the $\\gcd$ explicitly as $sa + tb$."
+      },
+      "operational": {
+        "whenToApply": "Your go-to theorem for Bézout identities $sa + tb = \\gcd(a, b)$, inverses mod $p$, and Euclid’s lemma.",
+        "hypothesisChecklist": [
+          "$R$ is a Euclidean domain (e.g. $\\mathbb{Z}$ or $K[T]$).",
+          "$a, b$ not both $0$ (unique up to $R^\\times$)."
+        ],
+        "typicalTrap": "The $\\gcd$ is unique only up to units $R^\\times$ (normalize monic in $K[T]$!)."
       }
     },
     "la_thm_1_14": {
@@ -256,6 +435,14 @@
         "title": "Residue Fields & Irreducibility",
         "shortDesc": "In a Euclidean domain, for $a \\ne 0$, $R/aR$ being a field, $R/aR$ being an integral domain, and $a$ being irreducible are equivalent (Prop. 1.14).",
         "intuition": "By Bézout's identity, every element coprime to an irreducible $a$ becomes invertible modulo $a$ — this yields finite fields $\\mathbb{F}_p$ and field extensions $K[T]/pK[T]$."
+      },
+      "operational": {
+        "whenToApply": "To test whether $R/aR$ (like $\\mathbb{Z}/n\\mathbb{Z}$ or $\\mathbb{F}_p[T]/(f)$) is a field or integral domain.",
+        "hypothesisChecklist": [
+          "$R$ Euclidean.",
+          "$a \\ne 0$ (and $a$ non-unit for a nonzero field!)."
+        ],
+        "typicalTrap": "Irreducibility depends on the ground field: $T^2+1$ is irreducible over $\\mathbb{R}$ yet reducible over $\\mathbb{C}$ and $\\mathbb{F}_2$!"
       }
     },
     "la_thm_1_15": {
@@ -263,6 +450,14 @@
         "title": "Existence of Prime Factorization",
         "shortDesc": "Every nonzero non-unit element in a Euclidean domain is a product of irreducible elements $a = p_1 \\cdots p_m$ (Lem. 1.15).",
         "intuition": "Since the Euclidean function strictly decreases with every proper factorization, repeated factoring terminates after finitely many steps."
+      },
+      "operational": {
+        "whenToApply": "For the existence half of unique factorization in $\\mathbb{Z}$ or $K[T]$.",
+        "hypothesisChecklist": [
+          "$R$ Euclidean.",
+          "$a \\ne 0$ and $a \\notin R^\\times$."
+        ],
+        "typicalTrap": "Do not conflate *existence* with *uniqueness*: uniqueness needs Euclid’s lemma (irreducible $\\implies$ prime)!"
       }
     },
     "la_thm_ufd": {
@@ -270,6 +465,14 @@
         "title": "Unique Prime Factorization",
         "shortDesc": "Every non-zero element of a Euclidean domain factors uniquely as $a = u p_1 \\cdots p_m$ up to units $u \\in R^{\\times}$ and order (Prop. 1.16).",
         "intuition": "Because irreducibles in a Euclidean domain are prime, induction breaks every element into unique atomic factors—primes in $\\mathbb{Z}$ and monic irreducibles in $K[T]$."
+      },
+      "operational": {
+        "whenToApply": "To cancel irreducible factors or compare divisibility via exponents in $\\mathbb{Z}$ or $K[T]$.",
+        "hypothesisChecklist": [
+          "$R$ Euclidean.",
+          "$a \\ne 0$."
+        ],
+        "typicalTrap": "In $\\mathbb{Z}[\\sqrt{-5}]$, $6 = 2\\cdot 3 = (1+\\sqrt{-5})(1-\\sqrt{-5})$ — unique factorization fails!"
       }
     },
     "la_thm_1_17": {
@@ -277,6 +480,14 @@
         "title": "Unique Ring Homomorphism $\\mathbb{Z} \\to R$",
         "shortDesc": "For every ring $R$ with unity, there exists a unique unital ring homomorphism $\\mathbb{Z} \\to R$ (Prop. 1.17).",
         "intuition": "Since $1 \\mapsto 1_R$ is fixed, the image of every integer $n$ is uniquely determined by repeated addition of $1_R$ — $\\mathbb{Z}$ is the initial ring."
+      },
+      "operational": {
+        "whenToApply": "To define the characteristic of a ring/field via $\\ker(\\varphi : \\mathbb{Z} \\to R)$.",
+        "hypothesisChecklist": [
+          "$R$ is a unital ring.",
+          "$\\varphi(1) = 1_R$ is required!"
+        ],
+        "typicalTrap": "Without $\\varphi(1) = 1_R$, the zero map is also allowed and uniqueness fails!"
       }
     },
     "la_thm_1_18": {
@@ -284,63 +495,394 @@
         "title": "Prime Subfield Embedding into $K$",
         "shortDesc": "Every field $K$ contains either $\\mathbb{Q}$ ($\\operatorname{char}(K) = 0$) or $\\mathbb{Z}/p\\mathbb{Z}$ ($\\operatorname{char}(K) = p$, $\\ker = p\\mathbb{Z}$) (Prop. 1.18).",
         "intuition": "The kernel of $\\mathbb{Z} \\to K$ determines the innermost arithmetic of $K$: either $\\mathbb{Q}$ sits inside it, or a finite prime field $\\mathbb{F}_p$."
+      },
+      "operational": {
+        "whenToApply": "To determine whether $K$ contains $\\mathbb{Q}$ ($\\operatorname{char}(K) = 0$) or $\\mathbb{F}_p$ ($\\operatorname{char}(K) = p$).",
+        "hypothesisChecklist": [
+          "$K$ is a **field** (so $\\mathbb{Z}/\\ker\\varphi$ is a domain!)."
+        ],
+        "typicalTrap": "A general ring like $\\mathbb{Z}/6\\mathbb{Z}$ can have composite characteristic — prime characteristic needs a domain/field!"
       }
     }
   },
   "recipes": {
     "la_rec_1_1": {
-      "reactionExplanation": "From the construction of $\\mathbb{N}$ as the intersection of all inductive sets, it follows that $\\emptyset \\in \\mathbb{N}$, closure under $S(X)$, and the principle of mathematical induction."
+      "reactionExplanation": "From the construction of $\\mathbb{N}$ as the intersection of all inductive sets, it follows that $\\emptyset \\in \\mathbb{N}$, closure under $S(X)$, and the principle of mathematical induction.",
+      "socraticHint": "Form $M = \\{n \\in \\mathbb{N} : P(n)\\}$ and conclude $M = \\mathbb{N}$ by minimality of $\\mathbb{N}$.",
+      "justificationCheck": {
+        "prompt": "Why do $0 \\in M$ and $(n \\in M \\implies S(n) \\in M)$ force $M = \\mathbb{N}$?",
+        "options": {
+          "o1": {
+            "text": "$\\mathbb{N}$ is the intersection of all inductive sets, so $\\mathbb{N} \\subseteq M$ for every inductive $M \\subseteq \\mathbb{N}$.",
+            "feedback": "Exactly — that derives induction from ZFC!"
+          },
+          "o2": {
+            "text": "Because every subset of $\\mathbb{N}$ is inductive.",
+            "feedback": "$\\{0, 2, 4, \\dots\\}$ is not inductive!"
+          },
+          "o3": {
+            "text": "Only assuming the Axiom of Choice.",
+            "feedback": "Induction needs only Infinity, not Choice!"
+          }
+        }
+      }
     },
     "la_rec_1_2": {
-      "reactionExplanation": "Mathematical induction on the relation $X < Y \\iff X \\in Y$ proves transitivity, that $\\le$ is a total order on $\\mathbb{N}$, and successor monotonicity $X < Y \\iff S(X) < S(Y)$."
+      "reactionExplanation": "Mathematical induction on the relation $X < Y \\iff X \\in Y$ proves transitivity, that $\\le$ is a total order on $\\mathbb{N}$, and successor monotonicity $X < Y \\iff S(X) < S(Y)$.",
+      "socraticHint": "Use induction on $Y \\in \\mathbb{N}$ to prove totality and successor monotonicity.",
+      "justificationCheck": {
+        "prompt": "Why is induction needed to prove $\\le$ is a total order on $\\mathbb{N}$?",
+        "options": {
+          "o1": {
+            "text": "Induction on $Y$ shows every $X \\in \\mathbb{N}$ is comparable to $Y$.",
+            "feedback": "Clean! For $Y = 0$, $0 \\le X$ always holds."
+          },
+          "o2": {
+            "text": "Because every partial order is automatically total.",
+            "feedback": "Divisibility and $\\subseteq$ are partial orders that are not total!"
+          },
+          "o3": {
+            "text": "Only for finite subsets of $\\mathbb{N}$.",
+            "feedback": "It holds on all of $\\mathbb{N}$!"
+          }
+        }
+      }
     },
     "la_rec_1_3": {
-      "reactionExplanation": "Induction shows the existence of a predecessor for every $Y \\ne 0$, and successor monotonicity forces the uniqueness of $X$ with $S(X) = Y$."
+      "reactionExplanation": "Induction shows the existence of a predecessor for every $Y \\ne 0$, and successor monotonicity forces the uniqueness of $X$ with $S(X) = Y$.",
+      "socraticHint": "Induct on $Y \\in \\mathbb{N}$: $Y=0$ holds vacuously; $S(Y)$ has unique predecessor $Y$.",
+      "justificationCheck": {
+        "prompt": "Why is the predecessor $X$ satisfying $S(X) = Y$ unique?",
+        "options": {
+          "o1": {
+            "text": "By $X_1 < X_2 \\implies S(X_1) < S(X_2)$, the successor map $S$ is injective!",
+            "feedback": "Exactly — injectivity of $S$ yields uniqueness of the predecessor immediately!"
+          },
+          "o2": {
+            "text": "Because $S$ is surjective onto $\\mathbb{N}$.",
+            "feedback": "$0 \\notin \\operatorname{im}(S)$, and surjectivity never implies uniqueness!"
+          },
+          "o3": {
+            "text": "Because every $Y \\in \\mathbb{N}$ including $0$ has a predecessor.",
+            "feedback": "$0$ has no predecessor in $\\mathbb{N}$!"
+          }
+        }
+      }
     },
     "la_rec_1_4": {
-      "reactionExplanation": "By induction over $\\mathbb{N}$, one constructs for every map $f: A \\to A$ the unique iteration $I_f: A \\times \\mathbb{N} \\to A$, and uses it to define addition on $\\mathbb{N}$."
+      "reactionExplanation": "By induction over $\\mathbb{N}$, one constructs for every map $f: A \\to A$ the unique iteration $I_f: A \\times \\mathbb{N} \\to A$, and uses it to define addition on $\\mathbb{N}$.",
+      "socraticHint": "Define the graph of $I_f$ as the smallest closed subset of $A \\times \\mathbb{N} \\times A$ and verify functionality by induction.",
+      "justificationCheck": {
+        "prompt": "Which two conditions uniquely specify $I_f : A \\times \\mathbb{N} \\to A$?",
+        "options": {
+          "o1": {
+            "text": "$I_f(X, 0) = X$ and $I_f(X, S(n)) = f(I_f(X, n))$ for all $X \\in A, n \\in \\mathbb{N}$.",
+            "feedback": "Exactly — setting $f = S$ defines addition $m + n := I_S(m, n)$!"
+          },
+          "o2": {
+            "text": "Only $I_f(X, 0) = X$ with no step rule.",
+            "feedback": "Without the step rule, $n \\ge 1$ is completely undetermined!"
+          },
+          "o3": {
+            "text": "$I_f(X, n)$ must be bijective.",
+            "feedback": "$f$ can be any map at all, even constant!"
+          }
+        }
+      }
     },
     "la_rec_1_5": {
-      "reactionExplanation": "Induction on $n$ applied to the unique iteration map $I_f$ proves the compatibility $I_f(X, m + n) = I_f(I_f(X, m), n)$."
+      "reactionExplanation": "Induction on $n$ applied to the unique iteration map $I_f$ proves the compatibility $I_f(X, m + n) = I_f(I_f(X, m), n)$.",
+      "socraticHint": "Fix $X$ and $m$, then induct on $n \\in \\mathbb{N}$.",
+      "justificationCheck": {
+        "prompt": "What is the base case $n = 0$ of $I_f(X, m + n) = I_f(I_f(X, m), n)$?",
+        "options": {
+          "o1": {
+            "text": "LHS is $I_f(X, m + 0) = I_f(X, m)$ and RHS is $I_f(I_f(X, m), 0) = I_f(X, m)$!",
+            "feedback": "Exactly — step $n \\to S(n)$ applies $f$ once to both sides."
+          },
+          "o2": {
+            "text": "That $f$ must commute with everything.",
+            "feedback": "It is just one map $f$ iterating with itself!"
+          },
+          "o3": {
+            "text": "It holds only for $m > 0$.",
+            "feedback": "Holds for all $m, n \\in \\mathbb{N}$ including $0$!"
+          }
+        }
+      }
     },
     "la_rec_1_6": {
-      "reactionExplanation": "The total order on $\\mathbb{N}$ together with addition defined via iteration yields the equivalence $m \\le n \\iff \\exists \\ell \\in \\mathbb{N}: \\ell + m = n$."
+      "reactionExplanation": "The total order on $\\mathbb{N}$ together with addition defined via iteration yields the equivalence $m \\le n \\iff \\exists \\ell \\in \\mathbb{N}: \\ell + m = n$.",
+      "socraticHint": "Connect $m \\le n$ to applying the successor map $S$ exactly $\\ell$ times to $m$.",
+      "justificationCheck": {
+        "prompt": "Why is $\\ell \\in \\mathbb{N}$ with $\\ell + m = n$ unique when $m \\le n$?",
+        "options": {
+          "o1": {
+            "text": "By strict monotonicity of addition: $\\ell_1 < \\ell_2 \\implies \\ell_1 + m < \\ell_2 + m$.",
+            "feedback": "Exactly — that justifies $n - m$ for $m \\le n$!"
+          },
+          "o2": {
+            "text": "Because $(\\mathbb{N}, +)$ is already a group.",
+            "feedback": "$\\mathbb{N}$ has no additive inverses!"
+          },
+          "o3": {
+            "text": "Only when $m = 0$.",
+            "feedback": "True for all $m \\le n$ in $\\mathbb{N}$!"
+          }
+        }
+      }
     },
     "la_rec_1_7": {
-      "reactionExplanation": "By repeatedly removing an element and passing to the unique predecessor, it follows that a bijection between finite sets forces equal cardinality $|A| = n$."
+      "reactionExplanation": "By repeatedly removing an element and passing to the unique predecessor, it follows that a bijection between finite sets forces equal cardinality $|A| = n$.",
+      "socraticHint": "Induct on $m$ to rule out any bijection between $\\{1, \\dots, m\\}$ and $\\{1, \\dots, n\\}$ when $m \\ne n$.",
+      "justificationCheck": {
+        "prompt": "What does uniqueness of $|A| = n$ imply for a map $f : A \\to A$ on a finite set?",
+        "options": {
+          "o1": {
+            "text": "It ensures $|A|$ is well-defined and yields pigeonhole: injective $\\iff$ surjective $\\iff$ bijective on finite sets.",
+            "feedback": "Perfect — the exact same backbone later supports $\\dim(V)$!"
+          },
+          "o2": {
+            "text": "That every injective self-map on an infinite set is surjective.",
+            "feedback": "False — $n \\mapsto n+1$ on $\\mathbb{N}$ refutes this!"
+          },
+          "o3": {
+            "text": "That $\\emptyset$ is not finite.",
+            "feedback": "$|\\emptyset| = 0$ is the base case of the induction!"
+          }
+        }
+      }
     },
     "la_rec_1_8": {
-      "reactionExplanation": "Iterating an injective, non-surjective map starting from an element outside its image embeds $\\mathbb{N}$ into $A$; conversely, the image of $\\mathbb{N}$ shifts elements by $1$."
+      "reactionExplanation": "Iterating an injective, non-surjective map starting from an element outside its image embeds $\\mathbb{N}$ into $A$; conversely, the image of $\\mathbb{N}$ shifts elements by $1$.",
+      "socraticHint": "If $f : A \\to A$ is injective and misses $a_0$, the orbit $n \\mapsto f^n(a_0)$ embeds $\\mathbb{N} \\hookrightarrow A$!",
+      "justificationCheck": {
+        "prompt": "Why can no two terms in the orbit $a_0, f(a_0), f^2(a_0), \\dots$ coincide?",
+        "options": {
+          "o1": {
+            "text": "If $f^m(a_0) = f^n(a_0)$ with $m < n$, cancelling $f$ $m$ times (injectivity!) gives $a_0 = f^{n-m}(a_0) \\in \\operatorname{im}(f)$, contradiction!",
+            "feedback": "Super elegant Dedekind trick!"
+          },
+          "o2": {
+            "text": "Because $f$ is surjective.",
+            "feedback": "Precisely *non*-surjectivity produces $a_0 \\notin \\operatorname{im}(f)$!"
+          },
+          "o3": {
+            "text": "Because every sequence in a set is injective.",
+            "feedback": "Constant sequences are not injective!"
+          }
+        }
+      }
     },
     "la_rec_1_9": {
-      "reactionExplanation": "The addition induced on $\\mathbb{Z} = (\\mathbb{N} \\times \\mathbb{N})/{\\sim}$ is well-defined, associative, commutative, and has neutral element $[(0,0)]$ as well as inverses $[(b,a)]$."
+      "reactionExplanation": "The addition induced on $\\mathbb{Z} = (\\mathbb{N} \\times \\mathbb{N})/{\\sim}$ is well-defined, associative, commutative, and has neutral element $[(0,0)]$ as well as inverses $[(b,a)]$.",
+      "socraticHint": "First verify well-definedness of addition on the quotient, then check neutral $[(0,0)]$ and inverse $[(b,a)]$.",
+      "justificationCheck": {
+        "prompt": "Why is $[(b, a)]$ the additive inverse of $[(a, b)]$ in $\\mathbb{Z}$?",
+        "options": {
+          "o1": {
+            "text": "$[(a, b)] + [(b, a)] = [(a+b, b+a)] = [(0, 0)]$ since $(a+b)+0 = (b+a)+0$.",
+            "feedback": "Direct and crystal clear!"
+          },
+          "o2": {
+            "text": "Because $a - b + b - a = 0$ already holds in $\\mathbb{N}$.",
+            "feedback": "Subtraction does not exist yet in $\\mathbb{N}$!"
+          },
+          "o3": {
+            "text": "Because $[(a, a)] = [(1, 0)]$.",
+            "feedback": "$[(a, a)] = [(0, 0)]$, not $[(1, 0)]$!"
+          }
+        }
+      }
     },
     "la_rec_1_10": {
-      "reactionExplanation": "Together with the abelian group $(\\mathbb{Z}, +)$, the well-defined multiplication on $\\mathbb{Z}$ satisfies distributivity, commutativity, and has the multiplicative identity $1$."
+      "reactionExplanation": "Together with the abelian group $(\\mathbb{Z}, +)$, the well-defined multiplication on $\\mathbb{Z}$ satisfies distributivity, commutativity, and has the multiplicative identity $1$.",
+      "socraticHint": "Motivate $(a-b)(c-d)=(ac+bd)-(ad+bc)$, check well-definedness, unit $[(1,0)]$, and distributivity.",
+      "justificationCheck": {
+        "prompt": "Why is $[(a,b)]\\cdot[(c,d)] := [(ac+bd, ad+bc)]$ compatible with replacing $(0,0)$ by $(k,k)$?",
+        "options": {
+          "o1": {
+            "text": "$[(k,k)]\\cdot[(c,d)] = [(kc+kd, kd+kc)] = [(0,0)]$!",
+            "feedback": "Exactly — the naive $[(ac, bd)]$ fails immediately!"
+          },
+          "o2": {
+            "text": "Because $(a,b) \\mapsto ab$ is commutative.",
+            "feedback": "Commutativity alone never ensures well-definedness!"
+          },
+          "o3": {
+            "text": "Because $[(0, 0)]$ is the multiplicative identity.",
+            "feedback": "The unit is $[(1, 0)]$, not $[(0, 0)]$!"
+          }
+        }
+      }
     },
     "la_rec_1_11": {
-      "reactionExplanation": "On the quotient set $\\mathbb{Q}$, addition and multiplication are well-defined, and every element $a/b \\ne 0$ has the multiplicative inverse $b/a$, so that $\\mathbb{Q}$ is a field."
+      "reactionExplanation": "On the quotient set $\\mathbb{Q}$, addition and multiplication are well-defined, and every element $a/b \\ne 0$ has the multiplicative inverse $b/a$, so that $\\mathbb{Q}$ is a field.",
+      "socraticHint": "Verify $1 \\ne 0$ and that every nonzero $[(a,b)]$ ($a \\ne 0$) has inverse $[(b,a)]$.",
+      "justificationCheck": {
+        "prompt": "Which property of $\\mathbb{Z}$ is essential for transitivity of fraction equivalence $ad = bc$?",
+        "options": {
+          "o1": {
+            "text": "$\\mathbb{Z}$ is an integral domain: from $d(af - be) = 0$ and $d \\ne 0$, we may cancel $d$!",
+            "feedback": "Exactly — that generalizes to any integral domain!"
+          },
+          "o2": {
+            "text": "That $\\mathbb{Z}$ is finite.",
+            "feedback": "$\\mathbb{Z}$ is infinite!"
+          },
+          "o3": {
+            "text": "That $\\mathbb{Z}$ is already a field.",
+            "feedback": "$2$ has no inverse in $\\mathbb{Z}$!"
+          }
+        }
+      }
     },
     "la_rec_1_12": {
-      "reactionExplanation": "Euclidean division in $\\mathbb{Z}$ and in $K[T]$ shows that $|\\cdot|$ on $\\mathbb{Z}$ and the degree $\\deg$ on $K[T]$ are Euclidean functions."
+      "reactionExplanation": "Euclidean division in $\\mathbb{Z}$ and in $K[T]$ shows that $|\\cdot|$ on $\\mathbb{Z}$ and the degree $\\deg$ on $K[T]$ are Euclidean functions.",
+      "socraticHint": "Prove polynomial division in $K[T]$ by strong induction on $\\deg(p)$: cancel the leading term!",
+      "justificationCheck": {
+        "prompt": "Where in polynomial division over $K[T]$ do we strictly need $K$ to be a **field**?",
+        "options": {
+          "o1": {
+            "text": "To invert the nonzero leading coefficient $b_m$ of $g$ and subtract $(a_n b_m^{-1}) T^{n-m} g$.",
+            "feedback": "Exact — over a ring $R[T]$, division works only when $g$ has a unit leading coefficient!"
+          },
+          "o2": {
+            "text": "So that $\\deg(p + q) \\le \\max(\\deg p, \\deg q)$.",
+            "feedback": "That inequality holds over every ring!"
+          },
+          "o3": {
+            "text": "Only when $\\operatorname{char}(K) = 0$.",
+            "feedback": "$\\mathbb{F}_p[T]$ is equally Euclidean!"
+          }
+        }
+      }
     },
     "la_rec_euclid_ggt": {
-      "reactionExplanation": "Using the Euclidean norm, repeated division with remainder runs the Euclidean algorithm and writes the $\\gcd(a,b)$, unique up to $R^{\\times}$, as $d = sa + tb$."
+      "reactionExplanation": "Using the Euclidean norm, repeated division with remainder runs the Euclidean algorithm and writes the $\\gcd(a,b)$, unique up to $R^{\\times}$, as $d = sa + tb$.",
+      "socraticHint": "Consider $I = \\{sa + tb : s, t \\in R\\}$ and pick a nonzero $d \\in I$ of minimal Euclidean norm $f(d)$!",
+      "justificationCheck": {
+        "prompt": "Why does the minimal element $d = sa + tb \\in I \\setminus \\{0\\}$ divide both $a$ and $b$?",
+        "options": {
+          "o1": {
+            "text": "Dividing $a = qd + r$ puts $r = a - qd \\in I$; minimality of $f(d)$ forces $r = 0$, so $d \\mid a$ (and similarly $d \\mid b$).",
+            "feedback": "One of the cleanest proofs in all of algebra!"
+          },
+          "o2": {
+            "text": "Because $d$ is a unit in $R^\\times$.",
+            "feedback": "$d$ is a unit only when $a, b$ are coprime!"
+          },
+          "o3": {
+            "text": "Because one can always pick $d = a$.",
+            "feedback": "$a$ does not generally divide $b$!"
+          }
+        }
+      }
     },
     "la_rec_1_14": {
-      "reactionExplanation": "If $a$ is irreducible, then Bézout's identity yields an inverse modulo $a$ for every $b$ not divisible by $a$, so that $R/aR$ is a field — equivalently, $R/aR$ is an integral domain."
+      "reactionExplanation": "If $a$ is irreducible, then Bézout's identity yields an inverse modulo $a$ for every $b$ not divisible by $a$, so that $R/aR$ is a field — equivalently, $R/aR$ is an integral domain.",
+      "socraticHint": "If $a$ is irreducible and $\\bar{b} \\ne \\bar{0}$, then $a \\nmid b$, so $\\gcd(a, b) = 1$ — apply Bézout!",
+      "justificationCheck": {
+        "prompt": "How does Bézout construct the inverse of $\\bar{b} \\ne \\bar{0}$ in $R/aR$ when $a$ is irreducible?",
+        "options": {
+          "o1": {
+            "text": "$a \\nmid b$ and irreducibility give $\\gcd(a, b) = 1$, so $sa + tb = 1$; mod $a$ that reads $\\bar{t} \\cdot \\bar{b} = \\bar{1}$.",
+            "feedback": "Exactly — that builds $\\mathbb{F}_p$, $\\mathbb{F}_4$, and $\\mathbb{C}$!"
+          },
+          "o2": {
+            "text": "Because $R/aR$ is a field for every $a \\ne 0$.",
+            "feedback": "$\\mathbb{Z}/6\\mathbb{Z}$ is not even a domain!"
+          },
+          "o3": {
+            "text": "By dividing directly by $b$ in $R$.",
+            "feedback": "$b$ is not a unit in $R$!"
+          }
+        }
+      }
     },
     "la_rec_1_15": {
-      "reactionExplanation": "Mathematical induction on the Euclidean function factors every nonzero non-unit element into a finite product of irreducible elements $a = p_1 \\cdots p_m$."
+      "reactionExplanation": "Mathematical induction on the Euclidean function factors every nonzero non-unit element into a finite product of irreducible elements $a = p_1 \\cdots p_m$.",
+      "socraticHint": "Use strong induction on $f(a)$: if $a$ is irreducible, done; else write $a = bc$ with $f(b), f(c) < f(a)$!",
+      "justificationCheck": {
+        "prompt": "Why does existence of factorization require **strong** induction on $f(a)$?",
+        "options": {
+          "o1": {
+            "text": "In $a = bc$ we only know $f(b) < f(a)$ and $f(c) < f(a)$, not $f(b) = f(a) - 1$!",
+            "feedback": "Exactly — strong induction handles every smaller norm at once."
+          },
+          "o2": {
+            "text": "Because $R$ has no units.",
+            "feedback": "$\\mathbb{Z}$ has $\\pm 1$ and $K[T]$ has all of $K^\\times$!"
+          },
+          "o3": {
+            "text": "Because irreducible factors have larger norm than the product.",
+            "feedback": "Opposite: $f(b) < f(a)$ for proper divisors!"
+          }
+        }
+      }
     },
     "la_rec_ufd": {
-      "reactionExplanation": "Since irreducibles in a Euclidean domain are prime, existence of factorization combines with induction to prove uniqueness of $a = u p_1 \\cdots p_m$."
+      "reactionExplanation": "Since irreducibles in a Euclidean domain are prime, existence of factorization combines with induction to prove uniqueness of $a = u p_1 \\cdots p_m$.",
+      "socraticHint": "Combine existence (Lem. 1.15) with irreducible $\\implies$ prime (Prop. 1.14) to cancel factors one by one!",
+      "justificationCheck": {
+        "prompt": "Why is Prop. 1.14 (irreducible $\\implies$ prime) needed for uniqueness?",
+        "options": {
+          "o1": {
+            "text": "From $p_1\\cdots p_m = u q_1\\cdots q_r$, primality of $p_1$ yields some $q_j$ with $p_1 \\mid q_j$, so they are associates and cancel!",
+            "feedback": "Exactly! Then cancel in the domain $R$ and induct."
+          },
+          "o2": {
+            "text": "Because every factorization has at most two factors.",
+            "feedback": "$2^n$ has arbitrarily many factors!"
+          },
+          "o3": {
+            "text": "Because one may not multiply by units.",
+            "feedback": "Associates up to $R^\\times$ are exactly the point!"
+          }
+        }
+      }
     },
     "la_rec_1_17": {
-      "reactionExplanation": "A homomorphism of unital rings $\\varphi: \\mathbb{Z} \\to R$ is uniquely determined on all of $\\mathbb{Z}$ by $\\varphi(1) = 1_R$."
+      "reactionExplanation": "A homomorphism of unital rings $\\varphi: \\mathbb{Z} \\to R$ is uniquely determined on all of $\\mathbb{Z}$ by $\\varphi(1) = 1_R$.",
+      "socraticHint": "Set $\\varphi(1) = 1_R$ and force $\\varphi(n) = n \\cdot 1_R$ by additivity, with $\\varphi(-n) = -\\varphi(n)$.",
+      "justificationCheck": {
+        "prompt": "Why is there a **unique** unital ring homomorphism $\\varphi : \\mathbb{Z} \\to R$?",
+        "options": {
+          "o1": {
+            "text": "$\\varphi(1) = 1_R$ is fixed, and every $n \\in \\mathbb{Z}$ is built by repeated addition/negation of $1$!",
+            "feedback": "Exactly — $\\mathbb{Z}$ is the initial object among unital rings!"
+          },
+          "o2": {
+            "text": "Because $\\mathbb{Z}$ is isomorphic to every ring $R$.",
+            "feedback": "$\\mathbb{Z}$ is not isomorphic to $\\mathbb{R}$ or $\\mathbb{F}_p$!"
+          },
+          "o3": {
+            "text": "Because $\\varphi$ must always be injective.",
+            "feedback": "For $R = \\mathbb{F}_p$, $\\ker(\\varphi) = p\\mathbb{Z} \\ne \\{0\\}$!"
+          }
+        }
+      }
     },
     "la_rec_1_18": {
-      "reactionExplanation": "For the unique ring homomorphism $\\varphi: \\mathbb{Z} \\to K$, either $\\ker(\\varphi) = \\{0\\}$ (embedding $\\mathbb{Q} \\hookrightarrow K$) or $\\ker(\\varphi) = p\\mathbb{Z}$ (embedding $\\mathbb{Z}/p\\mathbb{Z} \\hookrightarrow K$)."
+      "reactionExplanation": "For the unique ring homomorphism $\\varphi: \\mathbb{Z} \\to K$, either $\\ker(\\varphi) = \\{0\\}$ (embedding $\\mathbb{Q} \\hookrightarrow K$) or $\\ker(\\varphi) = p\\mathbb{Z}$ (embedding $\\mathbb{Z}/p\\mathbb{Z} \\hookrightarrow K$).",
+      "socraticHint": "Look at $\\ker(\\varphi)$ for $\\varphi : \\mathbb{Z} \\to K$: either $\\{0\\}$ (extends to $\\mathbb{Q}$) or $p\\mathbb{Z}$ with $p$ prime.",
+      "justificationCheck": {
+        "prompt": "Why can $\\ker(\\varphi : \\mathbb{Z} \\to K)$ never equal $6\\mathbb{Z}$ for a field $K$?",
+        "options": {
+          "o1": {
+            "text": "Then $\\varphi(2)\\varphi(3) = \\varphi(6) = 0$ in $K$; since $K$ has no zero-divisors, $2 \\in \\ker$ or $3 \\in \\ker$, contradiction!",
+            "feedback": "Exactly — $\\mathbb{Z}/\\ker\\varphi$ must be an integral domain!"
+          },
+          "o2": {
+            "text": "Because $6$ is even.",
+            "feedback": "$2$ is even too, yet $\\mathbb{F}_2$ has $\\ker = 2\\mathbb{Z}$!"
+          },
+          "o3": {
+            "text": "Because every field is infinite.",
+            "feedback": "$\\mathbb{F}_p$ is a finite field!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

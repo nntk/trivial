@@ -7,6 +7,11 @@
         "title": "Periodic Function & Fundamental Period",
         "shortDesc": "A function $f$ is called $\\omega$-periodic if $f(z + \\omega) = f(z)$; a smallest positive period defines the fundamental period and fundamental domain (Def. 6.7).",
         "intuition": "If you know a periodic function on a single fundamental domain — such as $[0; 2\\pi)$ for $\\cos, \\sin$ or $[0; 2\\pi i)$ for $\\exp$ — then you know it everywhere by periodic repetition."
+      },
+      "operational": {
+        "proofOpener": "Verify $\\omega > 0$ and $f(z + \\omega) = f(z)$ for *all* $z$ in the domain (plus minimality for fundamental period!).",
+        "boundaryExample": "$\\exp(z)$ is $2\\pi i$-periodic on $\\mathbb{C}$; $\\sin, \\cos$ have fundamental period $2\\pi$ on $\\mathbb{R}$.",
+        "boundaryNonExample": "The constant function $f(x) = 1$ is $\\omega$-periodic for every $\\omega > 0$, so it has **no** fundamental period!"
       }
     },
     "ana_thm_6_1": {
@@ -14,6 +19,14 @@
         "title": "Weierstrass M-Test for Series of Functions",
         "shortDesc": "If $|f_k(x)| \\le c_k$ on $D$ is bounded by a convergent series, then $\\sum_{k=0}^{\\infty} f_k$ converges absolutely and uniformly (Theorem 6.1).",
         "intuition": "The Weierstrass M-test lifts the comparison test from numbers to functions: because the tail bound $\\sum_{k=n+1}^{\\infty} c_k$ does not depend on $x$, all partial sums enter the $\\varepsilon$-tube simultaneously — and if the $f_k$ are continuous, the sum remains continuous."
+      },
+      "operational": {
+        "whenToApply": "Your go-to test for uniform convergence and continuity of a series of functions $\\sum f_k(x)$ on $D$.",
+        "hypothesisChecklist": [
+          "Find $x$-independent $c_k \\ge 0$ with $|f_k(x)| \\le c_k$ for *all* $x \\in D$.",
+          "$\\sum_{k=0}^\\infty c_k < \\infty$."
+        ],
+        "typicalTrap": "The bound $c_k$ must **not** depend on $x$! Otherwise you only prove pointwise convergence."
       }
     },
     "ana_thm_pow_series": {
@@ -21,6 +34,14 @@
         "title": "Power Series & Radius of Convergence $\\rho$",
         "shortDesc": "Absolute and compactly uniform convergence on $|z| < \\rho$, defining continuous functions like $\\exp, \\sin, \\cos$ (Thm. 6.2).",
         "intuition": "On any smaller disk $|z| \\le r < \\rho$, the root test supplies a geometric majorant; uniform convergence of the polynomial partial sums then guarantees continuity (termwise differentiation later yields $C^\\infty$ smoothness)."
+      },
+      "operational": {
+        "whenToApply": "For any power series $\\sum a_k(z - z_0)^k$: convergence inside $|z-z_0|<\\rho$, divergence outside, continuity inside.",
+        "hypothesisChecklist": [
+          "Test boundary points $|z - z_0| = \\rho$ **separately**!",
+          "Uniform convergence holds on closed disks $|z - z_0| \\le r$ with $r < \\rho$."
+        ],
+        "typicalTrap": "Power series generally do **not** converge uniformly on the whole open disk $|z| < \\rho$ (e.g. $\\sum z^k$)!"
       }
     },
     "ana_thm_6_3": {
@@ -28,6 +49,14 @@
         "title": "Ratio Formula for the Radius of Convergence",
         "shortDesc": "If $\\lim_{k\\to\\infty} |a_k|/|a_{k+1}|$ exists in $[0; \\infty]$, then this limit is the radius of convergence $\\rho$ (Prop. 6.3).",
         "intuition": "In practice, the ratio $|a_k|/|a_{k+1}|$ is often much easier to handle than the $k$-th root $|a_k|^{1/k}$ — for instance, for $\\exp(z) = \\sum_{k=0}^{\\infty} z^k/k!$, where $\\rho = \\infty$ follows immediately."
+      },
+      "operational": {
+        "whenToApply": "Fastest formula for $\\rho$ when coefficients involve factorials or powers ($a_k \\ne 0$).",
+        "hypothesisChecklist": [
+          "$a_k \\ne 0$ eventually.",
+          "Limit $\\lim |a_k|/|a_{k+1}|$ must exist in $[0; \\infty]$."
+        ],
+        "typicalTrap": "Reciprocal trap! $\\rho = \\lim |a_k/a_{k+1}|$, **not** $|a_{k+1}/a_k|$! And watch lacunary series like $\\sum 4^k z^{2k}$!"
       }
     },
     "ana_thm_6_4": {
@@ -35,6 +64,14 @@
         "title": "Irrationality of $e$",
         "shortDesc": "Euler's number $e = \\exp(1)$ is irrational (Prop. 6.4).",
         "intuition": "If $e = p/q$, then $q!\\,e$ would be an integer; yet after subtracting $q!\\sum_{k=0}^{q} 1/k!$, the remaining tail $q!\\sum_{k=q+1}^{\\infty} 1/k!$ lies strictly between $0$ and $1$ — a contradiction."
+      },
+      "operational": {
+        "whenToApply": "Model irrationality proof via the Taylor tail of $e = \\sum_{k=0}^\\infty \\frac{1}{k!}$.",
+        "hypothesisChecklist": [
+          "Assume $e = p/q$ with $q \\ge 1$.",
+          "Multiply by $q!$ to isolate an integer plus a tail strictly in $(0; 1)$."
+        ],
+        "typicalTrap": "The geometric tail bound traps $q! R_q$ strictly inside $(0; 1)$, contradicting integrality!"
       }
     },
     "ana_thm_6_5": {
@@ -42,6 +79,13 @@
         "title": "Existence of $\\pi$ & $2\\pi$-Periodicity",
         "shortDesc": "There exists a unique number $\\pi \\in [2; 4]$ such that $\\cos(\\pi/2) = 0$, and $\\cos, \\sin$ are $2\\pi$-periodic (Theorem 6.5).",
         "intuition": "The power series yields $\\cos(0) = 1 > 0$ and $\\cos(2) < 0$; the intermediate value theorem forces the first zero $\\pi/2 \\in (0; 2)$, and the addition formula $e^{i(x+y)} = e^{ix}e^{iy}$ gives $e^{2\\pi i} = 1$ as well as $2\\pi$-periodicity."
+      },
+      "operational": {
+        "whenToApply": "To locate zeros and periodicity of $\\sin, \\cos$ rigorously from power series (no circular geometry!).",
+        "hypothesisChecklist": [
+          "$\\pi/2$ is the *smallest* positive zero of $\\cos$ (in $[1; 2]$)."
+        ],
+        "typicalTrap": "Strict monotonicity of $\\cos$ on $[0; 2]$ is needed for *uniqueness* of $\\pi/2$!"
       }
     },
     "ana_thm_6_6": {
@@ -49,27 +93,142 @@
         "title": "Bijective Parametrization of the Unit Circle",
         "shortDesc": "The map $t \\mapsto e^{it} = \\cos t + i\\sin t$ maps $[0; 2\\pi)$ bijectively onto the unit circle $S^1$ (Prop. 6.6).",
         "intuition": "Every complex number $z \\ne 0$ thus admits a unique polar representation $z = |z| e^{i\\arg(z)}$ with angle $\\arg(z) \\in [0; 2\\pi)$."
+      },
+      "operational": {
+        "whenToApply": "To uniquely parameterize $|z| = 1$ as $e^{it}$ ($t \\in [0; 2\\pi)$) and solve $e^z = w$.",
+        "hypothesisChecklist": [
+          "Use half-open $[0; 2\\pi)$ — exclude $2\\pi$!"
+        ],
+        "typicalTrap": "On *closed* $[0; 2\\pi]$, injectivity fails because $e^0 = e^{2\\pi i} = 1$."
       }
     }
   },
   "recipes": {
     "ana_rec_6_1": {
-      "reactionExplanation": "If $\\sum c_k < \\infty$ dominates all $|f_k(x)|$ uniformly on $D$, the comparison test yields pointwise absolute convergence, and the $x$-independent remainder bound $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$ yields uniform convergence (and, when the $f_k$ are continuous, continuity of the sum)."
+      "reactionExplanation": "If $\\sum c_k < \\infty$ dominates all $|f_k(x)|$ uniformly on $D$, the comparison test yields pointwise absolute convergence, and the $x$-independent remainder bound $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$ yields uniform convergence (and, when the $f_k$ are continuous, continuity of the sum).",
+      "socraticHint": "Bound the Cauchy tail $|\\sum_{k=m+1}^n f_k(x)|$ uniformly by $\\sum_{k=m+1}^n c_k$.",
+      "justificationCheck": {
+        "prompt": "Why does $|f_k(x)| \\le c_k$ with $\\sum c_k < \\infty$ yield uniform convergence?",
+        "options": {
+          "o1": {
+            "text": "The tail $\\sum_{k=m+1}^n c_k < \\varepsilon$ is independent of $x \\in D$, so one $N(\\varepsilon)$ works for all $x$!",
+            "feedback": "Exact — independence from $x$ is the heart of uniform convergence!"
+          },
+          "o2": {
+            "text": "Because each $f_k$ is continuous.",
+            "feedback": "The M-test does not require continuity of $f_k$!"
+          },
+          "o3": {
+            "text": "Only on compact intervals $[a; b]$.",
+            "feedback": "The M-test works on any set $D$ (even all of $\\mathbb{R}$)!"
+          }
+        }
+      }
     },
     "ana_rec_pow_series": {
-      "reactionExplanation": "For any $0 < r < \\rho$, the root test makes $\\sum |a_k| r^k$ converge; polynomial partial sums therefore converge uniformly on $|z| \\le r$ to a continuous limit."
+      "reactionExplanation": "For any $0 < r < \\rho$, the root test makes $\\sum |a_k| r^k$ converge; polynomial partial sums therefore converge uniformly on $|z| \\le r$ to a continuous limit.",
+      "socraticHint": "Fix $r < s < \\rho$; boundedness of $|a_k s^k|$ yields a geometric majorant $C(r/s)^k$ on $|z| \\le r$.",
+      "justificationCheck": {
+        "prompt": "Why prove uniform convergence on $|z| \\le r$ with $r < \\rho$ instead of all of $|z| < \\rho$?",
+        "options": {
+          "o1": {
+            "text": "On $|z| \\le r < s < \\rho$, $\\sum (r/s)^k < \\infty$ gives uniform convergence, and continuity is local!",
+            "feedback": "Exact — compactness of $|z| \\le r$ transfers continuity everywhere inside $|z| < \\rho$!"
+          },
+          "o2": {
+            "text": "Because polynomials are discontinuous on $|z| < \\rho$.",
+            "feedback": "Every partial sum is continuous everywhere!"
+          },
+          "o3": {
+            "text": "Because power series always converge uniformly on $|z| < \\rho$.",
+            "feedback": "$\\sum z^k$ fails uniform convergence on $|z| < 1$!"
+          }
+        }
+      }
     },
     "ana_rec_6_3": {
-      "reactionExplanation": "For $|z| < \\rho$, we have $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, so the ratio test yields absolute convergence of the power series; for $|z| > \\rho$, the terms grow in absolute value and the series diverges."
+      "reactionExplanation": "For $|z| < \\rho$, we have $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, so the ratio test yields absolute convergence of the power series; for $|z| > \\rho$, the terms grow in absolute value and the series diverges.",
+      "socraticHint": "Apply the ratio test to $|a_k z^k|$ and solve $\\lim |a_{k+1}/a_k| \\cdot |z| < 1$.",
+      "justificationCheck": {
+        "prompt": "Why is $\\rho = \\lim |a_k/a_{k+1}|$ rather than $\\lim |a_{k+1}/a_k|$?",
+        "options": {
+          "o1": {
+            "text": "The ratio test asks $\\lim |a_{k+1}/a_k| \\cdot |z| < 1$, i.e. $|z| < \\lim |a_k/a_{k+1}|$.",
+            "feedback": "Quick sanity check: for $\\sum k! z^k$, $1/(k+1) \\to 0 = \\rho$!"
+          },
+          "o2": {
+            "text": "Because the root test gives $\\rho = \\lim \\sqrt[k]{|a_k|}$.",
+            "feedback": "Cauchy-Hadamard also takes the reciprocal!"
+          },
+          "o3": {
+            "text": "It works even when $|a_k/a_{k+1}|$ diverges.",
+            "feedback": "Then you need Cauchy-Hadamard ($\\limsup$)!"
+          }
+        }
+      }
     },
     "ana_rec_6_4": {
-      "reactionExplanation": "From the power series representation $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$, assuming $e = p/q$ for contradiction implies that the integer $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ lies strictly between $0$ and $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossible."
+      "reactionExplanation": "From the power series representation $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$, assuming $e = p/q$ for contradiction implies that the integer $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ lies strictly between $0$ and $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ — impossible.",
+      "socraticHint": "Assume $e = p/q$, multiply by $q!$, and bound the tail $k \\ge q+1$ geometrically.",
+      "justificationCheck": {
+        "prompt": "Why is the tail $q! \\sum_{k=q+1}^\\infty \\frac{1}{k!}$ strictly less than $1$?",
+        "options": {
+          "o1": {
+            "text": "For $k=q+j$, $q!/k! \\le (q+1)^{-j}$ with strict inequality for $j \\ge 2$, giving $< \\sum_{j=1}^\\infty (q+1)^{-j} = 1/q \\le 1$!",
+            "feedback": "Exactly — trapping $q! R_q \\in (0; 1)$ forbids integrality!"
+          },
+          "o2": {
+            "text": "Because all terms vanish for $k \\ge q+1$.",
+            "feedback": "Every term is strictly positive, so $q! R_q > 0$!"
+          },
+          "o3": {
+            "text": "Only when $q$ is prime.",
+            "feedback": "It works for every $q \\ge 1$!"
+          }
+        }
+      }
     },
     "ana_rec_6_5": {
-      "reactionExplanation": "The power series makes $\\cos$ continuous with $\\cos(0) = 1 > 0$ and $\\cos(2) < 0$; the intermediate value theorem guarantees the first zero $\\pi/2 \\in (1; 2)$, and the addition formula for $\\exp(it)$ yields $e^{i\\pi/2} = i$, hence $e^{2\\pi i} = 1$ and $2\\pi$-periodicity."
+      "reactionExplanation": "The power series makes $\\cos$ continuous with $\\cos(0) = 1 > 0$ and $\\cos(2) < 0$; the intermediate value theorem guarantees the first zero $\\pi/2 \\in (1; 2)$, and the addition formula for $\\exp(it)$ yields $e^{i\\pi/2} = i$, hence $e^{2\\pi i} = 1$ and $2\\pi$-periodicity.",
+      "socraticHint": "Show $\\cos(0)=1>0$, $\\cos(2)<0$, invoke IVT, and check $\\cos$ is strictly decreasing on $[0; 2]$.",
+      "justificationCheck": {
+        "prompt": "Why does the alternating series bound prove $\\cos(2) < 0$?",
+        "options": {
+          "o1": {
+            "text": "By Leibniz, $S_2 = 1 - 2 + 2/3 = -1/3 < 0$ upper-bounds $\\cos(2)$ once term magnitudes decrease!",
+            "feedback": "Clean — zero calculators, pure analysis!"
+          },
+          "o2": {
+            "text": "Because $\\cos(2)$ is rational.",
+            "feedback": "$\\cos(2)$ is irrational — only the sign matters!"
+          },
+          "o3": {
+            "text": "Because $\\pi \\approx 3.14$ must be assumed first.",
+            "feedback": "That would be circular — this *defines* $\\pi$!"
+          }
+        }
+      }
     },
     "ana_rec_6_6": {
-      "reactionExplanation": "With the fundamental period $2\\pi$ and the fundamental domain $[0; 2\\pi)$ from the periodicity of $\\cos$ and $\\sin$, the strict monotonicity of $\\cos$ on $[0; \\pi]$ together with the sign of $\\sin$ shows that every point $z \\in S^1$ is attained exactly once as $e^{it} = \\cos t + i\\sin t$ with $t \\in [0; 2\\pi)$."
+      "reactionExplanation": "With the fundamental period $2\\pi$ and the fundamental domain $[0; 2\\pi)$ from the periodicity of $\\cos$ and $\\sin$, the strict monotonicity of $\\cos$ on $[0; \\pi]$ together with the sign of $\\sin$ shows that every point $z \\in S^1$ is attained exactly once as $e^{it} = \\cos t + i\\sin t$ with $t \\in [0; 2\\pi)$.",
+      "socraticHint": "Show surjectivity via quadrants from $[0; \\pi/2]$ and injectivity via $e^{i(t_1-t_2)}=1 \\implies t_1-t_2 \\in 2\\pi\\mathbb{Z}$.",
+      "justificationCheck": {
+        "prompt": "Why is $t \\mapsto e^{it}$ injective on $[0; 2\\pi)$ but not on $[0; 2\\pi]$?",
+        "options": {
+          "o1": {
+            "text": "$e^{i(t_1-t_2)} = 1 \\iff t_1 - t_2 \\in 2\\pi\\mathbb{Z}$; on $[0; 2\\pi)$, $|t_1 - t_2| < 2\\pi$ forces $t_1 = t_2$.",
+            "feedback": "Exact — that defines the argument uniquely mod $2\\pi$!"
+          },
+          "o2": {
+            "text": "Because $\\cos(2\\pi) = 0$.",
+            "feedback": "$\\cos(2\\pi) = 1$, not $0$!"
+          },
+          "o3": {
+            "text": "Because $\\exp$ is injective on all of $\\mathbb{C}$.",
+            "feedback": "$\\exp$ is injective only on $\\mathbb{R}$; on $\\mathbb{C}$ it is $2\\pi i$-periodic!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

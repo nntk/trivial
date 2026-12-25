@@ -18,7 +18,9 @@
         }
       },
       "hints": [
-        "Calculez $\\frac{a_{k+1}}{a_k} = \\frac{(k+1)^2}{3^{k+1}} \\cdot \\frac{3^k}{k^2}$."
+        "Repérez $k^2 / 3^k$.",
+        "D’Alembert donne $\\frac{1}{3}((k+1)/k)^2$.",
+        "Limite $1/3 < 1$ : convergence absolue !"
       ],
       "solution": "On a $\\frac{a_{k+1}}{a_k} = \\frac{1}{3}(1 + 1/k)^2 \\to \\frac{1}{3} < 1$, donc la série converge absolument."
     },
@@ -26,7 +28,9 @@
       "title": "Critère de Leibniz sans monotonie",
       "prompt": "Si $b_k > 0$ et $b_k \\to 0$, alors la série alternée $\\sum_{k=1}^{\\infty} (-1)^k b_k$ converge toujours, même sans décroissance de $(b_k)$.",
       "hints": [
-        "Placez une série divergente ($1/k$) aux indices pairs et une convergente ($1/k^2$) aux indices impairs."
+        "La *décroissance* manque !",
+        "Contre-exemple : $b_{2m}=1/m, b_{2m+1}=1/m^2$.",
+        "Donc Faux !"
       ],
       "solution": "**Faux.** Avec $b_{2m} = 1/m$ et $b_{2m-1} = 1/m^2$, on a $b_k \\to 0$ mais $s_{2N} = \\sum_{m=1}^N (1/m - 1/m^2) \\to +\\infty$. La décroissance est indispensable !"
     },
@@ -34,24 +38,49 @@
       "title": "Carrés d’une série positive convergente",
       "prompt": "Soit $a_k \\ge 0$ telle que $\\sum_{k=0}^{\\infty} a_k < \\infty$. Montrer que $\\sum_{k=0}^{\\infty} a_k^2 < \\infty$. Cela reste-t-il vrai sans $a_k \\ge 0$ ?",
       "hints": [
-        "Utilisez $a_k \\to 0$ : à partir d’un rang $k_0$, $0 \\le a_k \\le 1$, donc $a_k^2 \\le a_k$.",
-        "Pour la seconde partie, testez $a_k = \\frac{(-1)^k}{\\sqrt{k+1}}$ (Leibniz vs. série harmonique)."
+        "$a_k \\to 0$ implique $0 \\le a_k \\le 1$ dès $N$.",
+        "Donc $a_k^2 \\le a_k$ dès $N$.",
+        "Concluez par comparaison !"
       ],
-      "solution": "1. **Avec $a_k \\ge 0$ :** Comme $a_k \\to 0$, on a $0 \\le a_k \\le 1$ pour $k \\ge k_0$, donc $a_k^2 \\le a_k$ et $\\sum a_k^2$ converge par comparaison.\n2. **Faux sans $a_k \\ge 0$ :** Pour $a_k = (-1)^k / \\sqrt{k+1}$, $\\sum a_k$ converge (Leibniz) mais $\\sum a_k^2 = \\sum 1/(k+1)$ diverge. $\\square$"
+      "solution": "1. **Avec $a_k \\ge 0$ :** Comme $a_k \\to 0$, on a $0 \\le a_k \\le 1$ pour $k \\ge k_0$, donc $a_k^2 \\le a_k$ et $\\sum a_k^2$ converge par comparaison.\n2. **Faux sans $a_k \\ge 0$ :** Pour $a_k = (-1)^k / \\sqrt{k+1}$, $\\sum a_k$ converge (Leibniz) mais $\\sum a_k^2 = \\sum 1/(k+1)$ diverge. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Déduit $0 \\le a_k \\le 1$ dès $N$."
+          },
+          "c2": {
+            "label": "Prouvé $a_k^2 \\le a_k$ et conclu par comparaison."
+          }
+        }
+      }
     },
     "ana_ex_4_4": {
       "title": "Critère de Cauchy plus fin que d’Alembert",
       "prompt": "Soient $a_{2m} = 2^{-m}$ et $a_{2m+1} = 3^{-m}$ pour $m \\in \\mathbb{N}$. Montrer que le critère de la racine prouve la convergence de $\\sum a_k$, tandis que le critère du quotient ne conclut pas.",
       "hints": [
-        "Calculez $a_k^{1/k}$ pour $k = 2m$ et $k = 2m + 1$, puis prenez le $\\limsup$."
+        "Calculez $\\sqrt[k]{a_k}$ pour $k=2m$ et $k=2m+1$.",
+        "$\\limsup = 1/\\sqrt{2} < 1$.",
+        "Les quotients tendent vers $0$ et $\\infty$ !"
       ],
-      "solution": "1. **Racine :** $\\limsup a_k^{1/k} = 1/\\sqrt{2} < 1$, donc la série converge absolument.\n2. **Quotient :** $a_{2m+1}/a_{2m} \\to 0$ tandis que $a_{2m+2}/a_{2m+1} \\to +\\infty$ : le critère du quotient ne permet pas de conclure. $\\square$"
+      "solution": "1. **Racine :** $\\limsup a_k^{1/k} = 1/\\sqrt{2} < 1$, donc la série converge absolument.\n2. **Quotient :** $a_{2m+1}/a_{2m} \\to 0$ tandis que $a_{2m+2}/a_{2m+1} \\to +\\infty$ : le critère du quotient ne permet pas de conclure. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Prouvé $\\limsup \\sqrt[k]{a_k} = 1/\\sqrt{2} < 1$."
+          },
+          "c2": {
+            "label": "Montré que le quotient oscille entre $0$ et $\\infty$."
+          }
+        }
+      }
     },
     "ana_ex_4_5": {
       "title": "La condition $a_k \\to 0$ est-elle suffisante ?",
       "prompt": "Si $\\lim_{k\\to\\infty} a_k = 0$, alors la série $\\sum_{k=0}^{\\infty} a_k$ converge toujours.",
       "hints": [
-        "Testez la série harmonique $a_k = \\frac{1}{k+1}$ et minorez le bloc $s_{2n} - s_n$."
+        "Nécessaire ou suffisante ?",
+        "Testez la série harmonique $\\sum 1/k$.",
+        "Faux — elle diverge !"
       ],
       "solution": "**Faux.** La condition $a_k \\to 0$ est nécessaire (Prop. 4.2) mais pas suffisante. Contre-exemple : la série harmonique $\\sum_{k=0}^{\\infty} \\frac{1}{k+1}$ vérifie $\\frac{1}{k+1} \\to 0$, mais pour ses sommes partielles $s_n = \\sum_{j=1}^n \\frac{1}{j}$ on a $s_{2n} - s_n = \\sum_{j=n+1}^{2n} \\frac{1}{j} \\ge \\frac{1}{2}$, ce qui contredit le critère de Cauchy (Thm. 4.5)."
     },
@@ -73,7 +102,9 @@
         }
       },
       "hints": [
-        "Décomposez $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ et calculez la somme partielle $s_N$."
+        "Décomposez en fractions simples : $1/k - 1/(k+1)$.",
+        "Somme partielle $s_N = 1 - 1/(N+1)$.",
+        "Limite égale à $1$ !"
       ],
       "solution": "Par décomposition en éléments simples, $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, donc la somme partielle télescope (Prop. 4.13) en $$s_N = \\sum_{k=1}^{N} \\left(\\frac{1}{k} - \\frac{1}{k+1}\\right) = 1 - \\frac{1}{N+1} \\to 1.$$"
     },
@@ -81,27 +112,61 @@
       "title": "La convergence absolue implique la convergence",
       "prompt": "Soit $(a_k)_{k\\in\\mathbb{N}}$ une suite réelle telle que $\\sum_{k=0}^{\\infty} |a_k| < \\infty$. Montrer que $\\sum_{k=0}^{\\infty} a_k$ converge et vérifie $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$.",
       "hints": [
-        "Appliquez le critère de Cauchy pour les séries (Thm. 4.5) à $\\sum |a_k|$ et majorez $\\left|\\sum_{j=n+1}^m a_j\\right|$ par l’inégalité triangulaire."
+        "Partez du critère de Cauchy pour $\\sum |a_k|$.",
+        "Appliquez l’inégalité triangulaire.",
+        "Concluez par le critère de Cauchy !"
       ],
-      "solution": "1. **Convergence :** Soit $\\varepsilon > 0$. Comme $\\sum |a_k|$ converge, le critère de Cauchy (Thm. 4.5) donne $n_0 \\in \\mathbb{N}$ tel que $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ pour $m > n > n_0$. Par l’inégalité triangulaire, $\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon$, donc $\\sum a_k$ converge.\n2. **Inégalité triangulaire généralisée :** En passant à la limite dans $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$, on obtient $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$"
+      "solution": "1. **Convergence :** Soit $\\varepsilon > 0$. Comme $\\sum |a_k|$ converge, le critère de Cauchy (Thm. 4.5) donne $n_0 \\in \\mathbb{N}$ tel que $\\sum_{j=n+1}^m |a_j| < \\varepsilon$ pour $m > n > n_0$. Par l’inégalité triangulaire, $\\left|\\sum_{j=n+1}^m a_j\\right| \\le \\sum_{j=n+1}^m |a_j| < \\varepsilon$, donc $\\sum a_k$ converge.\n2. **Inégalité triangulaire généralisée :** En passant à la limite dans $\\left|\\sum_{k=0}^N a_k\\right| \\le \\sum_{k=0}^N |a_k|$, on obtient $\\left|\\sum_{k=0}^{\\infty} a_k\\right| \\le \\sum_{k=0}^{\\infty} |a_k|$ (Prop. 4.7). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Appliqué Cauchy à $\\sum |a_k|$."
+          },
+          "c2": {
+            "label": "Utilisé inégalité triangulaire et complétude de $\\mathbb{R}$."
+          }
+        }
+      }
     },
     "ana_ex_4_8": {
       "title": "Série géométrique : somme partielle et somme exacte",
       "prompt": "Soit $q \\in [0; 1)$. Montrer :\n1. Pour tout $N \\in \\mathbb{N}$, la somme partielle vaut $$\\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. La série géométrique converge et sa somme exacte est $$\\sum_{k=0}^{\\infty} q^k = \\frac{1}{1 - q}.$$",
       "hints": [
-        "Multipliez $s_N = \\sum_{k=0}^{N-1} q^k$ par $(1 - q)$ pour faire apparaître une somme télescopique $\\sum_{k=0}^{N-1} (q^k - q^{k+1})$ (ou procédez par récurrence sur $N$).",
-        "Comme $0 \\le q < 1$, on a $q^N \\to 0$ lorsque $N \\to \\infty$, de sorte que le reste positif $\\frac{q^N}{1 - q}$ tend vers $0$."
+        "Multipliez $s_N$ par $(1-q)$ (télescopage).",
+        "Divisez par $1-q$.",
+        "Comme $q \\in [0; 1)$, $q^N \\to 0$."
       ],
-      "solution": "1. **Formule de la somme partielle :** Pour tout $N \\in \\mathbb{N}$, la somme télescopique (Prop. 4.13, ou par récurrence sur $N$) donne $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = 1 - q^N.$$ Comme $1 - q > 0$, on obtient $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Passage à la limite :** Puisque $0 \\le q < 1$, on a $q^N \\ge 0$ et $\\lim_{N\\to\\infty} q^N = 0$. Le reste positif $\\frac{q^N}{1 - q}$ tend vers $0$, d’où par Déf. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$"
+      "solution": "1. **Formule de la somme partielle :** Pour tout $N \\in \\mathbb{N}$, la somme télescopique (Prop. 4.13, ou par récurrence sur $N$) donne $$(1 - q)\\sum_{k=0}^{N-1} q^k = \\sum_{k=0}^{N-1} (q^k - q^{k+1}) = 1 - q^N.$$ Comme $1 - q > 0$, on obtient $$s_N := \\sum_{k=0}^{N-1} q^k = \\frac{1 - q^N}{1 - q}.$$\n2. **Passage à la limite :** Puisque $0 \\le q < 1$, on a $q^N \\ge 0$ et $\\lim_{N\\to\\infty} q^N = 0$. Le reste positif $\\frac{q^N}{1 - q}$ tend vers $0$, d’où par Déf. 4.1 $$\\sum_{k=0}^{\\infty} q^k = \\lim_{N\\to\\infty} \\frac{1 - q^N}{1 - q} = \\frac{1}{1 - q}. \\quad \\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Prouvé $(1-q^N)/(1-q)$."
+          },
+          "c2": {
+            "label": "Passé à la limite $q^N \\to 0$ pour $1/(1-q)$."
+          }
+        }
+      }
     },
     "ana_ex_4_9": {
       "title": "Critère de majoration pour $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$",
       "prompt": "Montrer à l’aide du critère de majoration que la série $$\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$$ converge.",
       "hints": [
-        "Comparez le dénominateur $k^2 + k + 1$ à $k(k + 1) = k^2 + k$ (ou à $k^2$) pour tout $k \\ge 1$.",
-        "Établissez la convergence de la majorante $\\sum_{k=1}^{\\infty} \\frac{1}{k(k+1)}$ par télescopage $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$, puis appliquez la Prop. 4.8."
+        "Minorez le dénominateur : $k^2+k+1 > k(k+1)$.",
+        "Donc $0 < \\frac{1}{k^2+k+1} < \\frac{1}{k(k+1)}$.",
+        "Concluez par comparaison !"
       ],
-      "solution": "1. **Majoration terme à terme :** Pour tout $k \\ge 1$, on a $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, donc $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Convergence de la majorante :** Par télescopage (Prop. 4.13), $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ donne $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1,$$ donc la majorante converge vers $1$ (Thm. 4.4).\n3. **Conclusion :** Par le critère de majoration (Prop. 4.8), la série $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ converge. $\\square$"
+      "solution": "1. **Majoration terme à terme :** Pour tout $k \\ge 1$, on a $0 < k(k + 1) = k^2 + k < k^2 + k + 1$, donc $$0 < \\frac{1}{k^2 + k + 1} < \\frac{1}{k(k + 1)}.$$\n2. **Convergence de la majorante :** Par télescopage (Prop. 4.13), $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$ donne $$\\sum_{k=1}^{N} \\frac{1}{k(k+1)} = 1 - \\frac{1}{N+1} \\le 1,$$ donc la majorante converge vers $1$ (Thm. 4.4).\n3. **Conclusion :** Par le critère de majoration (Prop. 4.8), la série $\\sum_{k=1}^{\\infty} \\frac{1}{k^2 + k + 1}$ converge. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Justifié la majorante $1/k^2$."
+          },
+          "c2": {
+            "label": "Cité la convergence de la majorante et conclu."
+          }
+        }
+      }
     },
     "ana_gp_4_1": {
       "title": "Preuve guidée : La convergence absolue implique la convergence",
@@ -109,7 +174,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez le critère permettant de tester la convergence d'une série via ses restes.",
-          "canonicalProofLine": "Utilisons la convergence absolue et le critère de Cauchy pour les séries."
+          "canonicalProofLine": "Utilisons la convergence absolue et le critère de Cauchy pour les séries.",
+          "given": [
+            "$\\sum_{k=0}^\\infty |a_k| < \\infty$."
+          ],
+          "goal": "Choisir le critère de Cauchy."
         },
         "s2": {
           "prompt": "Reliez le reste de $\\sum a_k$ à celui de $\\sum |a_k|$.",
@@ -125,7 +194,11 @@
               "label": "$\\max_{n \\le k \\le m} |a_k|$"
             }
           },
-          "canonicalProofLine": "Par inégalité triangulaire, $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ pour $m \\ge n \\ge N$."
+          "canonicalProofLine": "Par inégalité triangulaire, $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$ pour $m \\ge n \\ge N$.",
+          "given": [
+            "$\\sum_{k=m}^n |a_k| < \\varepsilon$."
+          ],
+          "goal": "Appliquer l’inégalité triangulaire."
         },
         "s3": {
           "prompt": "Comment conclure ?",
@@ -138,11 +211,17 @@
               "feedback": "Non — seule la convergence suit !"
             }
           },
-          "canonicalProofLine": "Ainsi $\\sum_{k=0}^\\infty a_k$ vérifie le critère de Cauchy et converge."
+          "canonicalProofLine": "Ainsi $\\sum_{k=0}^\\infty a_k$ vérifie le critère de Cauchy et converge.",
+          "given": [
+            "$|\\sum_{k=m}^n a_k| < \\varepsilon$."
+          ],
+          "goal": "Conclure la convergence de $\\sum a_k$."
         }
       },
       "hints": [
-        "Appliquez le critère de Cauchy à $\\sum |a_k|$ puis l'inégalité triangulaire."
+        "Choisissez le critère de Cauchy.",
+        "Appliquez l’inégalité triangulaire.",
+        "Concluez par complétude de $\\mathbb{R}$."
       ],
       "solution": "Comme $\\left|\\sum_{k=n}^m a_k\\right| \\le \\sum_{k=n}^m |a_k| < \\varepsilon$, le critère de Cauchy se transfère à $\\sum a_k$."
     },
@@ -152,7 +231,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez les deux théorèmes : condition nécessaire ($a_k \\to 0$) et critère de comparaison.",
-          "canonicalProofLine": "Utilisons $a_k \\to 0$ et le critère de comparaison."
+          "canonicalProofLine": "Utilisons $a_k \\to 0$ et le critère de comparaison.",
+          "given": [
+            "$a_k \\ge 0$ et $\\sum a_k < \\infty$."
+          ],
+          "goal": "Choisir terme général et comparaison."
         },
         "s2": {
           "prompt": "Choisissez $\\varepsilon$ dans $a_k \\to 0$ pour obtenir $a_k^2 \\le a_k$.",
@@ -162,14 +245,22 @@
               "wrongFeedback": "Il faut $a_k \\le 1$ pour obtenir $a_k^2 \\le a_k$."
             }
           },
-          "canonicalProofLine": "Comme $a_k \\to 0$, pour $\\varepsilon = 1$ il existe $N$ tel que $0 \\le a_k \\le 1$ pour $k \\ge N$."
+          "canonicalProofLine": "Comme $a_k \\to 0$, pour $\\varepsilon = 1$ il existe $N$ tel que $0 \\le a_k \\le 1$ pour $k \\ge N$.",
+          "given": [
+            "$a_k \\to 0$ et $a_k \\ge 0$."
+          ],
+          "goal": "Choisir $\\varepsilon = 1$."
         },
         "s3": {
           "prompt": "Déduisez de $0 \\le a_k \\le 1$ la majoration de $a_k^2$.",
           "checklist": [
             "Vous multipliez $a_k \\le 1$ par $a_k \\ge 0$ pour obtenir $0 \\le a_k^2 \\le a_k$."
           ],
-          "canonicalProofLine": "Pour $k \\ge N$, multiplier par $a_k \\ge 0$ donne $0 \\le a_k^2 \\le a_k$."
+          "canonicalProofLine": "Pour $k \\ge N$, multiplier par $a_k \\ge 0$ donne $0 \\le a_k^2 \\le a_k$.",
+          "given": [
+            "$0 \\le a_k \\le 1$ dès $N$."
+          ],
+          "goal": "Déduire $0 \\le a_k^2 \\le a_k$."
         },
         "s4": {
           "prompt": "Pourquoi les premiers termes $k < N$ ne changent-ils pas la convergence ?",
@@ -182,11 +273,17 @@
               "feedback": "Faux ! Par exemple $a_0 = 10$ donne $a_0^2 = 100 > 10$."
             }
           },
-          "canonicalProofLine": "Par comparaison $\\sum_{k=N}^\\infty a_k^2$ converge, donc $\\sum_{k=0}^\\infty a_k^2$ aussi."
+          "canonicalProofLine": "Par comparaison $\\sum_{k=N}^\\infty a_k^2$ converge, donc $\\sum_{k=0}^\\infty a_k^2$ aussi.",
+          "given": [
+            "$\\sum_{k=N}^\\infty a_k^2 < \\infty$."
+          ],
+          "goal": "Justifier que le début fini importe peu."
         }
       },
       "hints": [
-        "Comme $a_k \\to 0$, on a $0 \\le a_k \\le 1$ à partir d'un rang $N$."
+        "Choisissez $a_k \\to 0$ et comparaison.",
+        "Prenez $\\varepsilon = 1$ pour $0 \\le a_k \\le 1$.",
+        "Alors $a_k^2 \\le a_k$ dès $N$."
       ],
       "solution": "Comme $a_k \\to 0$, $0 \\le a_k \\le 1$ pour $k \\ge N$, d'où $0 \\le a_k^2 \\le a_k$ et la comparaison conclut."
     },
@@ -196,7 +293,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Choisissez le critère de convergence approprié pour les quotients de puissances et de termes exponentiels.",
-          "canonicalProofLine": "Nous appliquons le critère de d'Alembert à $a_n = \\frac{n^2}{2^n} > 0$."
+          "canonicalProofLine": "Nous appliquons le critère de d'Alembert à $a_n = \\frac{n^2}{2^n} > 0$.",
+          "given": [
+            "$\\sum_{n=1}^\\infty n^2 / 2^n$."
+          ],
+          "goal": "Choisir d’Alembert."
         },
         "s2": {
           "prompt": "Calculez et simplifiez le quotient $|a_{n+1} / a_n|$.",
@@ -215,7 +316,11 @@
               "label": "$0$"
             }
           },
-          "canonicalProofLine": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$."
+          "canonicalProofLine": "$\\left|\\frac{a_{n+1}}{a_n}\\right| = \\frac{1}{2}\\left(1 + \\frac{1}{n}\\right)^2 \\to \\frac{1}{2}$.",
+          "given": [
+            "$a_n = n^2 / 2^n > 0$."
+          ],
+          "goal": "Simplifier $|a_{n+1}/a_n|$."
         },
         "s3": {
           "prompt": "Pourquoi la limite $\\frac{1}{2}$ garantit-elle la convergence absolue ?",
@@ -230,11 +335,17 @@
               "text": "Parce que $a_n$ est alternée."
             }
           },
-          "canonicalProofLine": "Comme $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge absolument d'après le critère de d'Alembert."
+          "canonicalProofLine": "Comme $\\lim_{n\\to\\infty} |a_{n+1}/a_n| = \\frac{1}{2} < 1$, $\\sum_{n=1}^\\infty \\frac{n^2}{2^n}$ converge absolument d'après le critère de d'Alembert.",
+          "given": [
+            "$\\lim |a_{n+1}/a_n| = 1/2$."
+          ],
+          "goal": "Conclure par $1/2 < 1$."
         }
       },
       "hints": [
-        "Simplifiez $2^n / 2^{n+1} = \\frac{1}{2}$ et écrivez $\\frac{(n+1)^2}{n^2} = (1 + 1/n)^2$."
+        "Choisissez d’Alembert (Thm. 4.12).",
+        "Simplifiez en $\\frac{1}{2}(1+1/n)^2$.",
+        "Limite $1/2 < 1$ !"
       ],
       "solution": "On a $\\frac{a_{n+1}}{a_n} = \\frac{1}{2}(1 + 1/n)^2 \\to \\frac{1}{2} < 1$, donc la série converge absolument d'après le critère de d'Alembert."
     },
@@ -256,7 +367,9 @@
         }
       },
       "hints": [
-        "Toute la base est élevée à la $n$-ième puissance — qu'est-ce qui annule immédiatement $(\\cdot)^n$ ?"
+        "Tout est à la puissance $n$ !",
+        "Prenez la racine $n$-ième : $(2n+1)/(3n+5)$.",
+        "Limite $2/3 < 1$ — critère de Cauchy !"
       ],
       "solution": "Avec une $n$-ième puissance dans le terme général, le critère de la racine est idéal : $\\sqrt[n]{a_n} = \\frac{2n+1}{3n+5} \\to \\frac{2}{3} < 1$, donc convergence absolue."
     }

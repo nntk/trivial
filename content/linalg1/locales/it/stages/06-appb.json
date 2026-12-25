@@ -7,12 +7,39 @@
         "title": "Criterio dei minori per $R^n \\to R^m$",
         "shortDesc": "Criterio completo di iniettività e suriettività su anelli commutativi $R$ (Prop. B.1).",
         "intuition": "Su un qualsiasi anello commutativo $R$ con unità, gli ideali dei minori sostituiscono il rango su un campo: la suriettività richiede che gli $m$-minori generino $1$, mentre l'iniettività significa che nessun $r \\ne 0$ annulla tutti gli $n$-minori."
+      },
+      "operational": {
+        "whenToApply": "Per verificare iniettività o suriettività di $f_A : R^n \\to R^m$ su un anello commutativo unitario $R$ (es. $\\mathbb{Z}$ o $\\mathbb{Z}/6\\mathbb{Z}$).",
+        "hypothesisChecklist": [
+          "$R$ è un anello commutativo unitario.",
+          "Per la suriettività: $m \\le n$ e i $m$-minori generano l’ideale unità $R$.",
+          "Per l’iniettività: $n \\le m$ e l’annullatore di tutti gli $n$-minori è $\\{0\\}$."
+        ],
+        "typicalTrap": "Pretendere che un singolo minore sia un’unità in $R^\\times$: per $(2\\;3): \\mathbb{Z}^2 \\to \\mathbb{Z}$ nessun elemento è in $\\mathbb{Z}^\\times$, eppure $f$ è suriettiva poiché $2(-1)+3(1)=1$."
       }
     }
   },
   "recipes": {
     "la_rec_b_1": {
-      "reactionExplanation": "La matrice complementare $A^\\#$ fornisce il controllo dell'annullatore per l'iniettività, mentre la Prop. 3.12 caratterizza la suriettività esattamente mediante l'ideale unitario degli $m$-minori."
+      "reactionExplanation": "La matrice complementare $A^\\#$ fornisce il controllo dell'annullatore per l'iniettività, mentre la Prop. 3.12 caratterizza la suriettività esattamente mediante l'ideale unitario degli $m$-minori.",
+      "socraticHint": "Combina il criterio dell’ideale unità sui $m$-minori (Prop. 3.12) con la matrice aggiunta $A^\\#$ per rilevare gli annullatori di tutti gli $n$-minori.",
+      "justificationCheck": {
+        "prompt": "Perché $\\operatorname{Ann}_R(\\text{$n$-minori}) = \\{0\\}$ garantisce l’iniettività di $f_A : R^n \\to R^m$ ($n \\le m$) su ogni anello commutativo $R$?",
+        "options": {
+          "o1": {
+            "text": "Per ogni $x \\in \\ker(f_A)$, $A_I^\\# A_I x = \\det(A_I) x = 0$ per ogni sottomatrice $n\\times n$ $A_I$; annullatore nullo forza $x = 0$.",
+            "feedback": "Esatto — $A^\\# A = \\det(A) E_n$ funziona su ogni anello commutativo senza dividere."
+          },
+          "o2": {
+            "text": "Solo perché si può dividere per ogni minore non nullo in un anello.",
+            "feedback": "Anelli come $\\mathbb{Z}/6\\mathbb{Z}$ hanno divisori dello zero; non si può dividere per non-unità."
+          },
+          "o3": {
+            "text": "Vale solo per $m = n$ su un campo $K$.",
+            "feedback": "La Prop. B.1 vale proprio per matrici rettangolari su anelli commutativi unitari arbitrari."
+          }
+        }
+      }
     }
   }
 }

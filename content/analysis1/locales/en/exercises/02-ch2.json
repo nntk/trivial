@@ -18,7 +18,9 @@
         }
       },
       "hints": [
-        "Remember $0 \\in \\mathbb{N}$ and write $\\frac{n}{n+1} = 1 - \\frac{1}{n+1}$."
+        "Remember Schlein’s convention **$0 \\in \\mathbb{N}$**!",
+        "Plug in $n = 0$ for $\\inf A = 0$, and let $n \\to \\infty$ for $\\sup A = 1$.",
+        "$\\inf A = 0 \\in A$, $\\sup A = 1 \\notin A$!"
       ],
       "solution": "For $n = 0$ we get $0 \\in A$, and all elements are $\\ge 0$, so $\\inf A = \\min A = 0$. Since $1 - \\frac{1}{n+1} < 1$, $1$ is an upper bound not in $A$. By the Archimedean property, for every $\\varepsilon > 0$ there is $n$ with $\\frac{1}{n+1} < \\varepsilon$, so $\\sup A = 1$."
     },
@@ -26,7 +28,9 @@
       "title": "Density of $\\mathbb{Q}$ vs. Completeness",
       "prompt": "Every nonempty subset $A \\subset \\mathbb{Q}$ bounded above has a supremum in $\\mathbb{Q}$.",
       "hints": [
-        "Which classic set of rationals approaches $\\sqrt{2}$ from below?"
+        "Density is not completeness!",
+        "Consider $A = \\{q \\in \\mathbb{Q} : q^2 < 2\\}$.",
+        "$\\sup A = \\sqrt{2} \\notin \\mathbb{Q}$ — False!"
       ],
       "solution": "**False.** The set $A = \\{q \\in \\mathbb{Q} : q > 0,\\; q^2 < 2\\}$ is nonempty ($1 \\in A$) and bounded above by $2$, but has no supremum in $\\mathbb{Q}$: by the density of $\\mathbb{Q}$ in $\\mathbb{R}$, any rational upper bound $u > \\sqrt{2}$ has a smaller rational upper bound $u' \\in (\\sqrt{2}, u)$, so the only candidate is $\\sup_{\\mathbb{R}} A = \\sqrt{2} \\notin \\mathbb{Q}$."
     },
@@ -34,23 +38,49 @@
       "title": "Supremum of a Sumset",
       "prompt": "Let $A, B \\subset \\mathbb{R}$ be nonempty and bounded above, and define $A + B := \\{a + b : a \\in A,\\; b \\in B\\}$. Prove that $A + B$ is bounded above and $\\sup(A + B) = \\sup A + \\sup B$.",
       "hints": [
-        "Prove two inequalities: (1) $\\sup A + \\sup B$ is an upper bound of $A + B$; (2) for any $\\varepsilon > 0$, pick $a > \\sup A - \\varepsilon/2$ and $b > \\sup B - \\varepsilon/2$."
+        "Prove $\\le$ and $\\ge$ separately.",
+        "For $\\le$: $a+b \\le \\sup A + \\sup B$ for all $a \\in A, b \\in B$.",
+        "For $\\ge$: pick $a > \\sup A - \\varepsilon/2$ and $b > \\sup B - \\varepsilon/2$!"
       ],
-      "solution": "1. For all $a \\in A, b \\in B$, $a + b \\le \\sup A + \\sup B$, so $A + B$ is bounded above and $\\sup(A + B) \\le \\sup A + \\sup B$.\n2. Given $\\varepsilon > 0$, choose $a \\in A, b \\in B$ with $a > \\sup A - \\varepsilon/2$ and $b > \\sup B - \\varepsilon/2$. Then $\\sup(A + B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$. Letting $\\varepsilon > 0$ be arbitrary yields $\\sup(A + B) \\ge \\sup A + \\sup B$. $\\square$"
+      "solution": "1. For all $a \\in A, b \\in B$, $a + b \\le \\sup A + \\sup B$, so $A + B$ is bounded above and $\\sup(A + B) \\le \\sup A + \\sup B$.\n2. Given $\\varepsilon > 0$, choose $a \\in A, b \\in B$ with $a > \\sup A - \\varepsilon/2$ and $b > \\sup B - \\varepsilon/2$. Then $\\sup(A + B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$. Letting $\\varepsilon > 0$ be arbitrary yields $\\sup(A + B) \\ge \\sup A + \\sup B$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Proved upper bound $\\sup(A+B) \\le \\sup A + \\sup B$."
+          },
+          "c2": {
+            "label": "Used $\\varepsilon/2$-characterization cleanly for reverse inequality."
+          }
+        }
+      }
     },
     "ana_ex_2_4": {
       "title": "Bernoulli’s Inequality by Induction",
       "prompt": "Prove by induction on $n \\in \\mathbb{N}$ that $(1 + x)^n \\ge 1 + nx$ for all $x \\ge -1$ and all $n \\in \\mathbb{N}$. Where exactly is $x \\ge -1$ used?",
       "hints": [
-        "In the inductive step, you multiply the induction hypothesis by $(1 + x)$. Why does the inequality sign stay preserved?"
+        "Base case $n = 0$.",
+        "Multiply IH by $(1+x) \\ge 0$ (uses $x \\ge -1$!).",
+        "Expand to $1 + (n+1)x + nx^2 \\ge 1 + (n+1)x$ since $nx^2 \\ge 0$."
       ],
-      "solution": "**Base case ($n = 0$):** $(1 + x)^0 = 1 \\ge 1 + 0$.\n**Inductive step ($n \\to n + 1$):** Since $x \\ge -1$, we have $1 + x \\ge 0$ (this is exactly where $x \\ge -1$ is used!). Multiplying the IH by $1 + x \\ge 0$ gives $$(1 + x)^{n+1} \\ge (1 + nx)(1 + x) = 1 + (n+1)x + nx^2 \\ge 1 + (n+1)x.$$ $\\square$"
+      "solution": "**Base case ($n = 0$):** $(1 + x)^0 = 1 \\ge 1 + 0$.\n**Inductive step ($n \\to n + 1$):** Since $x \\ge -1$, we have $1 + x \\ge 0$ (this is exactly where $x \\ge -1$ is used!). Multiplying the IH by $1 + x \\ge 0$ gives $$(1 + x)^{n+1} \\ge (1 + nx)(1 + x) = 1 + (n+1)x + nx^2 \\ge 1 + (n+1)x.$$ $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Checked base case $n = 0$."
+          },
+          "c2": {
+            "label": "Induction step explicitly cites $1 + x \\ge 0$ and $nx^2 \\ge 0$."
+          }
+        }
+      }
     },
     "ana_ex_2_5": {
       "title": "Reverse Triangle Inequality",
       "prompt": "For all real numbers $x, y \\in \\mathbb{R}$, we always have $\\bigl||x| - |y|\\bigr| \\le |x - y|$.",
       "hints": [
-        "Write $x = (x - y) + y$ and $y = (y - x) + x$, and apply the standard triangle inequality to both."
+        "Apply triangle inequality to $x = (x-y) + y$.",
+        "Get $|x| - |y| \\le |x - y|$; swap $x, y$ for $|y| - |x| \\le |x - y|$.",
+        "Combine into $||x| - |y|| \\le |x - y|$ (True!)."
       ],
       "solution": "**True.** By the triangle inequality, $|x| = |(x - y) + y| \\le |x - y| + |y|$, so $|x| - |y| \\le |x - y|$. Swapping $x$ and $y$ yields $|y| - |x| \\le |y - x| = |x - y|$. Combining both inequalities gives $\\bigl||x| - |y|\\bigr| \\le |x - y|$."
     },
@@ -72,7 +102,9 @@
         }
       },
       "hints": [
-        "Watch the quantifier order: may $n$ depend on $\\varepsilon$? And what happens when $\\varepsilon = 0$?"
+        "Mind $0 \\in \\mathbb{N}$: use $1/(n+1)$!",
+        "Archimedes gives $n \\in \\mathbb{N}$ with $n+1 > 1/\\varepsilon$.",
+        "Invert to get $1/(n+1) < \\varepsilon$!"
       ],
       "solution": "By the Archimedean property, $\\mathbb{N}$ is unbounded above, so for every $\\varepsilon > 0$ there exists $n \\in \\mathbb{N}$ with $n > 1/\\varepsilon$. Then $n + 1 > 1/\\varepsilon > 0$, hence $1/(n + 1) < \\varepsilon$ (option a). Option b swaps the quantifiers, option c fails for $\\varepsilon = 0$, and option d fails for $x = 1$."
     },
@@ -80,27 +112,61 @@
       "title": "Infimum of the Negated Set $-A$",
       "prompt": "Let $A \\subset \\mathbb{R}$ be nonempty and bounded above, and define $-A := \\{-a : a \\in A\\}$. Prove that $-A$ is bounded below and $\\inf(-A) = -\\sup A$.",
       "hints": [
-        "First show that $-\\sup A$ is a lower bound of $-A$, then note that multiplying by $-1$ turns any lower bound of $-A$ into an upper bound of $A$."
+        "Set $s := \\sup A$; prove $-s$ is the greatest lower bound of $-A$.",
+        "From $a \\le s$, get $-s \\le -a$.",
+        "If $u$ lower-bounds $-A$, then $-u$ upper-bounds $A$, so $s \\le -u \\implies u \\le -s$!"
       ],
-      "solution": "1. **Lower bound:** Since $A$ is nonempty and bounded above, $s := \\sup A \\in \\mathbb{R}$ exists. For every $a \\in A$, $a \\le s$ implies $-s \\le -a$. Thus $-s = -\\sup A$ is a lower bound of $-A$, so $-A$ is bounded below and $-\\sup A \\le \\inf(-A)$.\n2. **Greatest lower bound:** For any lower bound $m$ of $-A$ (in particular $m = \\inf(-A)$), $m \\le -a$ for all $a \\in A$ gives $a \\le -m$, so $-m$ is an upper bound of $A$. Hence $\\sup A \\le -m$, i.e. $m \\le -\\sup A$. Taking $m = \\inf(-A)$ yields $\\inf(-A) \\le -\\sup A$, so $\\inf(-A) = -\\sup A$. $\\square$"
+      "solution": "1. **Lower bound:** Since $A$ is nonempty and bounded above, $s := \\sup A \\in \\mathbb{R}$ exists. For every $a \\in A$, $a \\le s$ implies $-s \\le -a$. Thus $-s = -\\sup A$ is a lower bound of $-A$, so $-A$ is bounded below and $-\\sup A \\le \\inf(-A)$.\n2. **Greatest lower bound:** For any lower bound $m$ of $-A$ (in particular $m = \\inf(-A)$), $m \\le -a$ for all $a \\in A$ gives $a \\le -m$, so $-m$ is an upper bound of $A$. Hence $\\sup A \\le -m$, i.e. $m \\le -\\sup A$. Taking $m = \\inf(-A)$ yields $\\inf(-A) \\le -\\sup A$, so $\\inf(-A) = -\\sup A$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Proved $-s$ is a lower bound of $-A$."
+          },
+          "c2": {
+            "label": "Proved every lower bound $u$ of $-A$ satisfies $u \\le -s$."
+          }
+        }
+      }
     },
     "ana_ex_2_8": {
       "title": "Quadratic Inequality and 2D Cauchy–Schwarz",
       "prompt": "Prove in two linked steps for all real numbers:\n1. For all $a, b \\in \\mathbb{R}$, we have $2ab \\le a^2 + b^2$.\n2. Deduce the 2-dimensional Cauchy–Schwarz inequality: for all $a_1, a_2, b_1, b_2 \\in \\mathbb{R}$, $$(a_1 b_1 + a_2 b_2)^2 \\le (a_1^2 + a_2^2)(b_1^2 + b_2^2).$$",
       "hints": [
-        "For step 1, use the fact that every square is nonnegative in the ordered field $\\mathbb{R}$: $(a - b)^2 \\ge 0$.",
-        "For step 2, expand both sides of the Cauchy–Schwarz inequality and apply step 1 to the cross terms $a = a_1 b_2$ and $b = a_2 b_1$."
+        "For (1): expand $(a - b)^2 \\ge 0$.",
+        "For (2): expand $(x_1^2+x_2^2)(y_1^2+y_2^2) - (x_1 y_1 + x_2 y_2)^2$.",
+        "The difference equals $(x_1 y_2 - x_2 y_1)^2 \\ge 0$!"
       ],
-      "solution": "1. **Base inequality $2ab \\le a^2 + b^2$:** In the ordered field $\\mathbb{R}$, every square is nonnegative, so $$0 \\le (a - b)^2 = a^2 - 2ab + b^2.$$ Adding $2ab$ to both sides immediately gives $2ab \\le a^2 + b^2$.\n2. **2D Cauchy–Schwarz inequality:** Expanding the difference of the two sides yields Lagrange’s identity $$(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2 = (a_1 b_2)^2 + (a_2 b_1)^2 - 2(a_1 b_2)(a_2 b_1).$$ Applying step 1 to $a := a_1 b_2$ and $b := a_2 b_1$ shows $2(a_1 b_2)(a_2 b_1) \\le (a_1 b_2)^2 + (a_2 b_1)^2$, so the difference is nonnegative (equivalently $(a_1 b_2 - a_2 b_1)^2 \\ge 0$). Hence $(a_1 b_1 + a_2 b_2)^2 \\le (a_1^2 + a_2^2)(b_1^2 + b_2^2)$. $\\square$"
+      "solution": "1. **Base inequality $2ab \\le a^2 + b^2$:** In the ordered field $\\mathbb{R}$, every square is nonnegative, so $$0 \\le (a - b)^2 = a^2 - 2ab + b^2.$$ Adding $2ab$ to both sides immediately gives $2ab \\le a^2 + b^2$.\n2. **2D Cauchy–Schwarz inequality:** Expanding the difference of the two sides yields Lagrange’s identity $$(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2 = (a_1 b_2)^2 + (a_2 b_1)^2 - 2(a_1 b_2)(a_2 b_1).$$ Applying step 1 to $a := a_1 b_2$ and $b := a_2 b_1$ shows $2(a_1 b_2)(a_2 b_1) \\le (a_1 b_2)^2 + (a_2 b_1)^2$, so the difference is nonnegative (equivalently $(a_1 b_2 - a_2 b_1)^2 \\ge 0$). Hence $(a_1 b_1 + a_2 b_2)^2 \\le (a_1^2 + a_2^2)(b_1^2 + b_2^2)$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Derived $2ab \\le a^2 + b^2$ from $(a - b)^2 \\ge 0$."
+          },
+          "c2": {
+            "label": "Proved 2D Cauchy-Schwarz via $(x_1 y_2 - x_2 y_1)^2 \\ge 0$."
+          }
+        }
+      }
     },
     "ana_ex_2_9": {
       "title": "Affine Supremum Law",
       "prompt": "Let $A \\subset \\mathbb{R}$ be nonempty and bounded above, and let $c > 0$ and $d \\in \\mathbb{R}$. Define the affine image $$c \\cdot A + d := \\{c a + d : a \\in A\\}.$$ Prove that $c \\cdot A + d$ is bounded above and $\\sup(c \\cdot A + d) = c \\cdot \\sup A + d$.",
       "hints": [
-        "First use $c > 0$ to show that $c \\cdot \\sup A + d$ is an upper bound of $c \\cdot A + d$, giving both boundedness above and $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$.",
-        "For the reverse inequality, observe that for any upper bound $M$ of $c \\cdot A + d$ (in particular $M = \\sup(c \\cdot A + d)$), $(M - d)/c$ is an upper bound of $A$—or use the $\\varepsilon$-characterisation with $\\varepsilon / c$."
+        "Check upper bound + leastness for $s := c\\sup A + d$.",
+        "Since $c > 0$, $a \\le \\sup A \\implies ca + d \\le s$.",
+        "If $u$ upper-bounds $cA + d$, then $(u-d)/c$ upper-bounds $A$, so $s \\le u$!"
       ],
-      "solution": "1. **Upper bound and $\\le$:** Since $A$ is nonempty and bounded above, $s := \\sup A \\in \\mathbb{R}$ exists. For every $a \\in A$, $a \\le s$; multiplying by $c > 0$ and adding $d$ gives $ca + d \\le cs + d$. Hence $cs + d$ is an upper bound of the nonempty set $c \\cdot A + d$, so $c \\cdot A + d$ is bounded above and $$\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d.$$\n2. **Least upper bound and $\\ge$:** Let $M := \\sup(c \\cdot A + d)$. For every $a \\in A$, $ca + d \\le M$, so $ca \\le M - d$, and dividing by $c > 0$ yields $a \\le \\frac{M - d}{c}$. Thus $\\frac{M - d}{c}$ is an upper bound of $A$, whence $\\sup A \\le \\frac{M - d}{c}$. Multiplying by $c > 0$ and adding $d$ gives $$c \\cdot \\sup A + d \\le M = \\sup(c \\cdot A + d).$$\n3. **Conclusion:** Combining both inequalities proves $\\sup(c \\cdot A + d) = c \\cdot \\sup A + d$. $\\square$"
+      "solution": "1. **Upper bound and $\\le$:** Since $A$ is nonempty and bounded above, $s := \\sup A \\in \\mathbb{R}$ exists. For every $a \\in A$, $a \\le s$; multiplying by $c > 0$ and adding $d$ gives $ca + d \\le cs + d$. Hence $cs + d$ is an upper bound of the nonempty set $c \\cdot A + d$, so $c \\cdot A + d$ is bounded above and $$\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d.$$\n2. **Least upper bound and $\\ge$:** Let $M := \\sup(c \\cdot A + d)$. For every $a \\in A$, $ca + d \\le M$, so $ca \\le M - d$, and dividing by $c > 0$ yields $a \\le \\frac{M - d}{c}$. Thus $\\frac{M - d}{c}$ is an upper bound of $A$, whence $\\sup A \\le \\frac{M - d}{c}$. Multiplying by $c > 0$ and adding $d$ gives $$c \\cdot \\sup A + d \\le M = \\sup(c \\cdot A + d).$$\n3. **Conclusion:** Combining both inequalities proves $\\sup(c \\cdot A + d) = c \\cdot \\sup A + d$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Proved upper bound $c\\sup A + d$ explicitly invoking $c > 0$."
+          },
+          "c2": {
+            "label": "Concluded least upper bound via $\\varepsilon/c$ or arbitrary bound $u$."
+          }
+        }
+      }
     },
     "ana_gp_2_1": {
       "title": "Guided Proof: Archimedean Corollary $\\frac{1}{n+1} < \\varepsilon$",
@@ -108,7 +174,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the building block guaranteeing an $n \\in \\mathbb{N}$ larger than any real number.",
-          "canonicalProofLine": "Use the Archimedean Principle: $\\forall x \\in \\mathbb{R}\\;\\exists n \\in \\mathbb{N}: n > x$."
+          "canonicalProofLine": "Use the Archimedean Principle: $\\forall x \\in \\mathbb{R}\\;\\exists n \\in \\mathbb{N}: n > x$.",
+          "given": [
+            "Arbitrary $\\varepsilon > 0$."
+          ],
+          "goal": "Select the Archimedean property."
         },
         "s2": {
           "prompt": "Plug the right real number $x$ into the Archimedean Principle (type an expression in eps).",
@@ -118,7 +188,11 @@
               "wrongFeedback": "We want $n + 1 > 1/\\varepsilon$ so taking reciprocals yields $\\frac{1}{n+1} < \\varepsilon$."
             }
           },
-          "canonicalProofLine": "Apply Archimedes to $x = 1/\\varepsilon > 0$: there exists $n \\in \\mathbb{N}$ with $n + 1 > n > 1/\\varepsilon$."
+          "canonicalProofLine": "Apply Archimedes to $x = 1/\\varepsilon > 0$: there exists $n \\in \\mathbb{N}$ with $n + 1 > n > 1/\\varepsilon$.",
+          "given": [
+            "$\\forall x \\in \\mathbb{R}, \\exists n \\in \\mathbb{N} : n > x$."
+          ],
+          "goal": "Substitute $x = 1/\\varepsilon$."
         },
         "s3": {
           "prompt": "Which step cleanly concludes the inequality?",
@@ -131,11 +205,17 @@
               "feedback": "That flips the inequality the wrong way! $n+1 > 1/\\varepsilon$ gives $(n+1)\\varepsilon > 1$."
             }
           },
-          "canonicalProofLine": "Since $\\varepsilon > 0$ and $n + 1 > 0$, multiplying by $\\frac{\\varepsilon}{n+1}$ gives $\\frac{1}{n+1} < \\varepsilon$."
+          "canonicalProofLine": "Since $\\varepsilon > 0$ and $n + 1 > 0$, multiplying by $\\frac{\\varepsilon}{n+1}$ gives $\\frac{1}{n+1} < \\varepsilon$.",
+          "given": [
+            "$n + 1 > n > 1/\\varepsilon > 0$."
+          ],
+          "goal": "Invert to conclude $1/(n+1) < \\varepsilon$."
         }
       },
       "hints": [
-        "Choose $x = 1/\\varepsilon$ in the Archimedean Principle."
+        "Select the Archimedean property (Thm. 2.13).",
+        "Plug in $x = 1/\\varepsilon$ ($\\varepsilon > 0$).",
+        "Invert $n + 1 > 1/\\varepsilon$ to get $1/(n+1) < \\varepsilon$."
       ],
       "solution": "Applying Archimedes to $x = 1/\\varepsilon$ gives $n \\in \\mathbb{N}$ with $n + 1 > 1/\\varepsilon$, hence $\\frac{1}{n+1} < \\varepsilon$."
     },
@@ -145,7 +225,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the two building blocks for existence and the $\\varepsilon$-characterization of the supremum.",
-          "canonicalProofLine": "Use the Supremum Principle and the $\\varepsilon$-characterization of the supremum."
+          "canonicalProofLine": "Use the Supremum Principle and the $\\varepsilon$-characterization of the supremum.",
+          "given": [
+            "$A, B \\subset \\mathbb{R}$ nonempty, bounded above."
+          ],
+          "goal": "Select supremum principle and $\\varepsilon$-characterization."
         },
         "s2": {
           "prompt": "First prove the upper bound $\\sup(A + B) \\le \\sup A + \\sup B$.",
@@ -161,7 +245,11 @@
               "label": "$\\sup A \\cdot \\sup B$"
             }
           },
-          "canonicalProofLine": "($\\le$) For all $a \\in A, b \\in B$, $a + b \\le \\sup A + \\sup B$, so $\\sup(A+B) \\le \\sup A + \\sup B$."
+          "canonicalProofLine": "($\\le$) For all $a \\in A, b \\in B$, $a + b \\le \\sup A + \\sup B$, so $\\sup(A+B) \\le \\sup A + \\sup B$.",
+          "given": [
+            "$\\forall a \\in A : a \\le \\sup A$, $\\forall b \\in B : b \\le \\sup B$."
+          ],
+          "goal": "Prove $\\sup(A+B) \\le \\sup A + \\sup B$."
         },
         "s3": {
           "prompt": "Unfold the $\\varepsilon$-characterization for $\\sup A$ and $\\sup B$ using $\\varepsilon/2$ to build $a + b > \\sup A + \\sup B - \\varepsilon$.",
@@ -169,7 +257,11 @@
             "You pick $a \\in A$ with $a > \\sup A - \\varepsilon/2$ and $b \\in B$ with $b > \\sup B - \\varepsilon/2$.",
             "You add both inequalities to get $\\sup(A + B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
           ],
-          "canonicalProofLine": "($\\ge$) Given $\\varepsilon > 0$, pick $a \\in A$ with $a > \\sup A - \\varepsilon/2$ and $b \\in B$ with $b > \\sup B - \\varepsilon/2$. Then $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+          "canonicalProofLine": "($\\ge$) Given $\\varepsilon > 0$, pick $a \\in A$ with $a > \\sup A - \\varepsilon/2$ and $b \\in B$ with $b > \\sup B - \\varepsilon/2$. Then $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$.",
+          "given": [
+            "Arbitrary $\\varepsilon > 0$."
+          ],
+          "goal": "Find $a \\in A, b \\in B$ with $a+b > \\sup A + \\sup B - \\varepsilon$."
         },
         "s4": {
           "prompt": "Why does $\\sup(A+B) > \\sup A + \\sup B - \\varepsilon$ for all $\\varepsilon > 0$ finish the proof?",
@@ -182,11 +274,17 @@
               "feedback": "The $\\varepsilon$-characterization only holds for strictly positive $\\varepsilon > 0$ (the supremum need not be attained!)."
             }
           },
-          "canonicalProofLine": "Since $\\varepsilon > 0$ was arbitrary, $\\sup(A+B) \\ge \\sup A + \\sup B$, hence $\\sup(A+B) = \\sup A + \\sup B$."
+          "canonicalProofLine": "Since $\\varepsilon > 0$ was arbitrary, $\\sup(A+B) \\ge \\sup A + \\sup B$, hence $\\sup(A+B) = \\sup A + \\sup B$.",
+          "given": [
+            "$\\forall \\varepsilon > 0 : \\sup(A+B) > \\sup A + \\sup B - \\varepsilon$."
+          ],
+          "goal": "Conclude $\\sup(A+B) = \\sup A + \\sup B$."
         }
       },
       "hints": [
-        "Split $\\varepsilon$ symmetrically into $\\varepsilon/2 + \\varepsilon/2$."
+        "Select supremum principle and $\\varepsilon$-characterization.",
+        "For $\\le$: $a+b \\le \\sup A + \\sup B$.",
+        "For $\\ge$: add $\\varepsilon/2$-witnesses and conclude using $\\forall \\varepsilon > 0$!"
       ],
       "solution": "Upper bound: $a + b \\le \\sup A + \\sup B$. Reverse: pick $a > \\sup A - \\varepsilon/2$, $b > \\sup B - \\varepsilon/2$, add, and let $\\varepsilon \\to 0^+$."
     }

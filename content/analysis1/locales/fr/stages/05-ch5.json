@@ -20,6 +20,11 @@
         "title": "Point d'accumulation d'un ensemble",
         "shortDesc": "Tout $\\varepsilon$-voisinage épointé de $a$ rencontre $D$ (Déf. 5.6).",
         "intuition": "Un point d'accumulation $a$ n'appartient pas nécessairement à $D$, mais on peut s'en approcher arbitrairement depuis $D \\setminus \\{a\\}$. Ce n'est qu'aux points d'accumulation de $D$ qu'il a un sens de considérer la limite d'une fonction pour $x \\to a$."
+      },
+      "operational": {
+        "proofOpener": "Point d’accumulation $x_0$ de $D$ : « $\\forall \\delta > 0, \\exists x \\in D \\setminus \\{x_0\\} : |x - x_0| < \\delta$. »",
+        "boundaryExample": "$0$ est un point d’accumulation de $(0; 1]$ même si $0 \\notin (0; 1]$ !",
+        "boundaryNonExample": "Un point isolé ($0$ dans $\\{0\\} \\cup [1; 2]$) n’est **pas** un point d’accumulation !"
       }
     },
     "ana_def_5_8": {
@@ -27,6 +32,11 @@
         "title": "Limite d'une fonction",
         "shortDesc": "Définition en $\\varepsilon$-$\\delta$ de la limite d'une fonction en un point d'accumulation $a$ (Déf. 5.8).",
         "intuition": "La valeur $f(a)$ ne joue aucun rôle et n'a même pas besoin d'exister — seul compte le comportement de $f(x)$ pour $x \\in D \\setminus \\{a\\}$ proche de $a$."
+      },
+      "operational": {
+        "proofOpener": "Limite $\\lim_{x\\to x_0} f(x) = L$ : $x_0$ point d’accumulation, et $x \\ne x_0$ !",
+        "boundaryExample": "$\\lim_{x\\to 0} \\sin(x)/x = 1$, bien que non définie en $0$.",
+        "boundaryNonExample": "La valeur $f(x_0)$ n’affecte jamais la limite !"
       }
     },
     "ana_def_5_12": {
@@ -34,6 +44,11 @@
         "title": "Limites latérales",
         "shortDesc": "Limite à gauche ($x < a$) et limite à droite ($x > a$) d'une fonction (Déf. 5.12).",
         "intuition": "En s'approchant de $a$ uniquement par la gauche ($a - \\delta < x < a$) ou uniquement par la droite ($a < x < a + \\delta$), on peut aussi décrire avec précision les points de discontinuité par saut."
+      },
+      "operational": {
+        "proofOpener": "Restreignez à $x < x_0$ (gauche) ou $x > x_0$ (droite).",
+        "boundaryExample": "$\\operatorname{sgn}$ a pour limites $-1$ à gauche et $+1$ à droite.",
+        "boundaryNonExample": "La limite n’existe que si $L_- = L_+$ !"
       }
     },
     "ana_def_5_14": {
@@ -41,6 +56,11 @@
         "title": "Fonctions monotones",
         "shortDesc": "Fonctions croissantes, décroissantes et strictement monotones sur $[a; b]$ (Déf. 5.14).",
         "intuition": "Une fonction monotone ne change jamais de sens de variation ; en cas de stricte monotonie ($f(x) < f(y)$), des entrées distinctes ont nécessairement des images distinctes, ce qui garantit l'injectivité."
+      },
+      "operational": {
+        "proofOpener": "Croissante : « Soient $x < y$ ; montrez $f(x) \\le f(y)$. »",
+        "boundaryExample": "$x^3$ est strictement croissante sur $\\mathbb{R}$.",
+        "boundaryNonExample": "$-1/x$ n’est pas croissante sur $\\mathbb{R}^*$ !"
       }
     },
     "ana_def_5_19": {
@@ -74,6 +94,11 @@
         "title": "Construction de fonction auxiliaire",
         "shortDesc": "Ramener une équation ou sécante à une recherche de zéro.",
         "intuition": "Plutôt que d’attaquer le problème frontalement, on fabrique une fonction auxiliaire $h(x)$ qui s’annule aux bornes afin d’appliquer directement les grands théorèmes."
+      },
+      "operational": {
+        "proofOpener": "Transformez $f(c) = g(c)$ en recherche de zéro : $h(x) := \\text{LHS} - \\text{RHS}$ !",
+        "boundaryExample": "Point fixe : $h(x) = f(x) - x$ ; TAF : soustrayez la sécante.",
+        "boundaryNonExample": "Vérifiez toujours que $h$ garde les mêmes hypothèses !"
       }
     },
     "ana_thm_seq_cont": {
@@ -95,6 +120,14 @@
         "title": "Algèbre des fonctions continues",
         "shortDesc": "La somme, le produit et le quotient (si $g(a) \\neq 0$) de fonctions continues sont continus (Prop. 5.3).",
         "intuition": "Grâce à la caractérisation séquentielle, les règles de calcul sur les limites se transfèrent directement aux fonctions continues : de $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$ découle aussitôt la convergence pour la somme, le produit et le quotient."
+      },
+      "operational": {
+        "whenToApply": "Pour combiner des fonctions continues par $+, -, \\cdot, /$.",
+        "hypothesisChecklist": [
+          "$f, g$ continues en $x_0$.",
+          "Pour $f/g$ : **$g(x_0) \\ne 0$** !"
+        ],
+        "typicalTrap": "$f + g$ peut être continue même si $f$ et $g$ ne le sont pas !"
       }
     },
     "ana_thm_5_4": {
@@ -102,6 +135,13 @@
         "title": "Continuité des polynômes et des fonctions rationnelles",
         "shortDesc": "Tout polynôme est continu sur $\\mathbb{R}$, et toute fonction rationnelle est continue hors des zéros de son dénominateur (Cor. 5.4).",
         "intuition": "Les fonctions constantes et l'identité $x \\mapsto x$ sont manifestement continues. L'application par récurrence des règles du produit et de la somme permet d'en construire tout polynôme, et la règle du quotient fournit toutes les fonctions rationnelles."
+      },
+      "operational": {
+        "whenToApply": "Continuité immédiate des polynômes et fractions rationnelles.",
+        "hypothesisChecklist": [
+          "Exclure les zéros du dénominateur !"
+        ],
+        "typicalTrap": "Les pôles sont hors du domaine de définition."
       }
     },
     "ana_thm_5_5": {
@@ -109,6 +149,14 @@
         "title": "Continuité de la composition",
         "shortDesc": "La composée $g \\circ f$ de deux fonctions continues est encore continue (Prop. 5.5).",
         "intuition": "Si de petites variations de $x$ n'entraînent que de petites variations de $y = f(x)$, et que de petites variations de $y$ n'entraînent que de petites variations de $g(y)$, alors toute la chaîne $x \\mapsto g(f(x))$ reste stable."
+      },
+      "operational": {
+        "whenToApply": "Pour la continuité des composées.",
+        "hypothesisChecklist": [
+          "$f$ continue en $x_0$.",
+          "$g$ continue en **$f(x_0)$** !"
+        ],
+        "typicalTrap": "En $f(x_0)$, pas en $x_0$ !"
       }
     },
     "ana_thm_5_7": {
@@ -116,6 +164,13 @@
         "title": "Caractérisation séquentielle des points d'accumulation",
         "shortDesc": "Un point $a$ est un point d'accumulation de $D$ si et seulement s'il existe une suite dans $D \\setminus \\{a\\}$ convergeant vers $a$ (Prop. 5.7).",
         "intuition": "Pour chaque rayon $\\varepsilon = \\frac{1}{n+1}$, on choisit un point $x_n \\in D \\setminus \\{a\\}$ dans l'intervalle épointé autour de $a$ — on obtient ainsi explicitement une suite qui s'approche de $a$."
+      },
+      "operational": {
+        "whenToApply": "Exhiber une suite $x_n \\in D \\setminus \\{x_0\\}$ tendant vers $x_0$.",
+        "hypothesisChecklist": [
+          "**$x_n \\ne x_0$** pour tout $n$ !"
+        ],
+        "typicalTrap": "La suite constante $x_n = x_0$ ne prouve rien !"
       }
     },
     "ana_thm_5_9": {
@@ -123,6 +178,13 @@
         "title": "Caractérisation séquentielle des limites de fonctions",
         "shortDesc": "Équivalence entre la limite d'une fonction en $\\varepsilon$-$\\delta$ et la convergence le long de toute suite dans $D \\setminus \\{a\\}$ (Prop. 5.9).",
         "intuition": "Comme pour la continuité séquentielle, ce critère traduit les limites de fonctions en limites de suites — cette fois explicitement pour les suites dans $D \\setminus \\{a\\}$, afin d'exclure le point $a$ lui-même."
+      },
+      "operational": {
+        "whenToApply": "Idéal pour **réfuter** une limite : deux suites $x_n, y_n \\to x_0$ donnant deux limites distinctes !",
+        "hypothesisChecklist": [
+          "*Toute* suite $x_n \\ne x_0$ doit donner la même limite $L$ !"
+        ],
+        "typicalTrap": "$\\sin(1/x)$ n’a pas de limite en $0$ !"
       }
     },
     "ana_thm_5_10": {
@@ -130,6 +192,13 @@
         "title": "Continuité comme limite d'une fonction",
         "shortDesc": "En un point d'accumulation $a \\in D$, $f$ est continue si et seulement si $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
         "intuition": "La continuité en un point d'accumulation signifie que la limite $\\lim_{x \\to a} f(x)$ attendue d'après le voisinage existe et coïncide exactement avec la valeur effective $f(a)$."
+      },
+      "operational": {
+        "whenToApply": "Pour tester la continuité via $\\lim_{x\\to x_0} f(x) = f(x_0)$.",
+        "hypothesisChecklist": [
+          "$x_0$ point d’accumulation de $D$."
+        ],
+        "typicalTrap": "Il faut que la limite égale $f(x_0)$ !"
       }
     },
     "ana_thm_5_11": {
@@ -137,6 +206,14 @@
         "title": "Prolongement par continuité",
         "shortDesc": "Si $\\lim_{x \\to a} f(x) = b$ existe, $f$ se prolonge continûment à $D \\cup \\{a\\}$ en posant $\\tilde{f}(a) := b$ (Prop. 5.11).",
         "intuition": "Une discontinuité effaçable en $a$ (comme pour $\\frac{\\sin x}{x}$ en $x = 0$) se comble de manière unique en attribuant précisément la limite $b$ comme nouvelle valeur de la fonction."
+      },
+      "operational": {
+        "whenToApply": "Pour prolonger par continuité une fonction comme $\\sin(x)/x$ en $0$.",
+        "hypothesisChecklist": [
+          "$x_0$ point d’accumulation de $D \\setminus \\{x_0\\}$.",
+          "La limite finie $L$ doit exister !"
+        ],
+        "typicalTrap": "Impossible si la limite est infinie ou n’existe pas !"
       }
     },
     "ana_thm_5_13": {
@@ -144,6 +221,13 @@
         "title": "Existence de la limite via les limites latérales",
         "shortDesc": "La limite bilatérale existe si et seulement si les limites à gauche et à droite existent et coïncident (Prop. 5.13).",
         "intuition": "La limite bilatérale exige l'accord des deux côtés : si $\\lim_{x \\uparrow a} f(x)$ et $\\lim_{x \\downarrow a} f(x)$ existent avec la même valeur $b$, alors $\\delta = \\min(\\delta_-, \\delta_+)$ convient pour tout l'intervalle épointé."
+      },
+      "operational": {
+        "whenToApply": "Vérifiez $L_- = f(x_0) = L_+$ aux points de raccord !",
+        "hypothesisChecklist": [
+          "Les deux limites existent et sont **égales** !"
+        ],
+        "typicalTrap": "Pour la continuité, vérifiez aussi $= f(x_0)$ !"
       }
     },
     "ana_thm_5_15": {
@@ -151,6 +235,13 @@
         "title": "Limites unilatérales des fonctions monotones",
         "shortDesc": "Les fonctions monotones sur $[a; b]$ admettent en tout point les deux limites unilatérales comme borne supérieure ou borne inférieure (Prop. 5.15).",
         "intuition": "Une fonction croissante ne peut pas osciller sauvagement — sa seule discontinuité possible est un saut de $\\sup_{x < c} f(x)$ à $\\inf_{x > c} f(x)$."
+      },
+      "operational": {
+        "whenToApply": "Les fonctions monotones n’ont que des sauts !",
+        "hypothesisChecklist": [
+          "$f$ monotone sur $(a; b)$."
+        ],
+        "typicalTrap": "Limite à gauche = $\\sup$, à droite = $\\inf$."
       }
     },
     "ana_thm_ivt": {
@@ -174,6 +265,14 @@
         "title": "Continuité de la fonction réciproque",
         "shortDesc": "Une fonction continue et strictement monotone sur $[a; b]$ est bijective sur son intervalle image, avec une fonction réciproque $f^{-1}$ continue (Prop. 5.17).",
         "intuition": "La stricte monotonie assure l'injectivité, le théorème des valeurs intermédiaires remplit l'intervalle image sans lacune, et la fonction réciproque $f^{-1}$ est à nouveau strictement monotone sans saut car son image $\\operatorname{Ran} f^{-1} = [a; b]$ est connexe."
+      },
+      "operational": {
+        "whenToApply": "Continuité de $\\sqrt[n]{x}$, $\\log$, $\\arcsin$ comme réciproques.",
+        "hypothesisChecklist": [
+          "$I$ **intervalle** !",
+          "$f$ continue et **strictement monotone** !"
+        ],
+        "typicalTrap": "Sur un domaine non connexe, $f^{-1}$ peut être discontinue !"
       }
     },
     "ana_thm_max": {
@@ -226,6 +325,13 @@
         "title": "Critère de Cauchy pour la convergence uniforme",
         "shortDesc": "Une suite de fonctions converge uniformément sur $D$ si et seulement si elle est uniformément de Cauchy (Prop. 5.23).",
         "intuition": "Il n'est pas nécessaire de connaître la fonction limite $f$ à l'avance : ponctuellement, le critère de Cauchy dans $\\mathbb{R}$ fournit la limite $f(x)$, et le passage à la limite $m \\to \\infty$ transmet la borne uniforme $\\varepsilon$ à $|f_n(x) - f(x)|$."
+      },
+      "operational": {
+        "whenToApply": "Pour prouver la convergence uniforme sans connaître $f$ !",
+        "hypothesisChecklist": [
+          "Borne uniforme pour tout $x \\in D$ !"
+        ],
+        "typicalTrap": "$N$ doit être indépendant de $x$ !"
       }
     }
   },
@@ -252,31 +358,193 @@
       }
     },
     "ana_rec_5_3": {
-      "reactionExplanation": "En appliquant les règles de calcul sur les limites de suites à $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$, la continuité séquentielle donne immédiatement la continuité de $f+g$, $fg$ et $f/g$ (pourvu que $g(a) \\neq 0$)."
+      "reactionExplanation": "En appliquant les règles de calcul sur les limites de suites à $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$, la continuité séquentielle donne immédiatement la continuité de $f+g$, $fg$ et $f/g$ (pourvu que $g(a) \\neq 0$).",
+      "socraticHint": "Appliquez la caractérisation séquentielle et les règles de limites !",
+      "justificationCheck": {
+        "prompt": "Pourquoi la caractérisation séquentielle transfère-t-elle tout en 1 ligne ?",
+        "options": {
+          "o1": {
+            "text": "On applique directement les opérations sur les limites de suites !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f, g$ sont linéaires.",
+            "feedback": "Toutes fonctions continues !"
+          },
+          "o3": {
+            "text": "Même si $g(x_0) = 0$.",
+            "feedback": "Division par $0$ interdite !"
+          }
+        }
+      }
     },
     "ana_rec_5_4": {
-      "reactionExplanation": "Comme les fonctions constantes et $x \\mapsto x$ sont continues, une récurrence utilisant l'algèbre des fonctions continues montre d'abord la continuité de tous les monômes $x^k$ et polynômes $p(x)$, et le quotient $p/q$ reste continu en dehors des zéros de $q$."
+      "reactionExplanation": "Comme les fonctions constantes et $x \\mapsto x$ sont continues, une récurrence utilisant l'algèbre des fonctions continues montre d'abord la continuité de tous les monômes $x^k$ et polynômes $p(x)$, et le quotient $p/q$ reste continu en dehors des zéros de $q$.",
+      "socraticHint": "Constantes et $x \\mapsto x$, puis récurrence sur le degré !",
+      "justificationCheck": {
+        "prompt": "Pourquoi les fractions rationnelles exigent-elles une condition ?",
+        "options": {
+          "o1": {
+            "text": "Il faut $q(x) \\ne 0$ pour la règle du quotient.",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Il faut $\\deg p < \\deg q$.",
+            "feedback": "Sans importance !"
+          },
+          "o3": {
+            "text": "Seulement sur $[0; 1]$.",
+            "feedback": "Partout sur $\\mathbb{R}$ et $\\mathbb{C}$ !"
+          }
+        }
+      }
     },
     "ana_rec_5_5": {
-      "reactionExplanation": "Pour toute suite $x_n \\to a$, la continuité séquentielle de $f$ donne d'abord $f(x_n) \\to f(a)$, puis celle de $g$ donne directement $g(f(x_n)) \\to g(f(a))$ ; ainsi $g \\circ f$ est continue en $a$."
+      "reactionExplanation": "Pour toute suite $x_n \\to a$, la continuité séquentielle de $f$ donne d'abord $f(x_n) \\to f(a)$, puis celle de $g$ donne directement $g(f(x_n)) \\to g(f(a))$ ; ainsi $g \\circ f$ est continue en $a$.",
+      "socraticHint": "$x_n \\to x_0 \\implies f(x_n) \\to f(x_0) \\implies g(f(x_n)) \\to g(f(x_0))$ !",
+      "justificationCheck": {
+        "prompt": "En quel point $g$ doit-elle être continue ?",
+        "options": {
+          "o1": {
+            "text": "En $y_0 = f(x_0)$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "En $x_0$.",
+            "feedback": "Mauvais point !"
+          },
+          "o3": {
+            "text": "Seulement en $0$.",
+            "feedback": "En $f(x_0)$ !"
+          }
+        }
+      }
     },
     "ana_rec_5_7": {
-      "reactionExplanation": "Si $a$ est un point d'accumulation de $D$, on trouve pour tout $n \\in \\mathbb{N}$ un élément $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, de sorte que $x_n \\to a$ ; réciproquement, toute suite convergente de $D \\setminus \\{a\\}$ rencontre tout $\\varepsilon$-voisinage épointé."
+      "reactionExplanation": "Si $a$ est un point d'accumulation de $D$, on trouve pour tout $n \\in \\mathbb{N}$ un élément $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, de sorte que $x_n \\to a$ ; réciproquement, toute suite convergente de $D \\setminus \\{a\\}$ rencontre tout $\\varepsilon$-voisinage épointé.",
+      "socraticHint": "Prenez $x_n \\in D \\setminus \\{x_0\\}$ avec $|x_n - x_0| < 1/(n+1)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi exiger $x_n \\ne x_0$ ?",
+        "options": {
+          "o1": {
+            "text": "Sinon tout point isolé serait point d’accumulation !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $x_0 \\notin D$.",
+            "feedback": "$x_0$ peut être dans $D$ !"
+          },
+          "o3": {
+            "text": "Pour $|x_n| \\to \\infty$.",
+            "feedback": "$x_n \\to x_0$ !"
+          }
+        }
+      }
     },
     "ana_rec_5_9": {
-      "reactionExplanation": "En combinant la définition en $\\varepsilon$-$\\delta$ de la limite d'une fonction avec le critère séquentiel des points d'accumulation, on obtient $f(x_n) \\to b$ pour toute suite $x_n \\in D \\setminus \\{a\\}$ telle que $x_n \\to a$, et réciproquement, une violation pour $\\delta = \\frac{1}{n+1}$ fournit une suite contre-exemple."
+      "reactionExplanation": "En combinant la définition en $\\varepsilon$-$\\delta$ de la limite d'une fonction avec le critère séquentiel des points d'accumulation, on obtient $f(x_n) \\to b$ pour toute suite $x_n \\in D \\setminus \\{a\\}$ telle que $x_n \\to a$, et réciproquement, une violation pour $\\delta = \\frac{1}{n+1}$ fournit une suite contre-exemple.",
+      "socraticHint": "Réciproque par contraposée avec $\\delta = 1/(n+1)$ !",
+      "justificationCheck": {
+        "prompt": "Comment prouver que $\\lim_{x\\to 0} \\sin(1/x)$ n’existe pas ?",
+        "options": {
+          "o1": {
+            "text": "Deux suites tendant vers $0$ donnant $0$ et $1$.",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $\\sin(1/0)$ n’existe pas.",
+            "feedback": "$\\sin(x)/x$ a pourtant pour limite $1$ !"
+          },
+          "o3": {
+            "text": "Il faut une infinité de suites.",
+            "feedback": "Deux limites distinctes suffisent !"
+          }
+        }
+      }
     },
     "ana_rec_5_10": {
-      "reactionExplanation": "Pour $x = a$, l'inégalité $|f(x) - f(a)| = 0 < \\varepsilon$ est trivialement vérifiée ; par conséquent, la continuité en $\\varepsilon$-$\\delta$ en un point d'accumulation $a \\in D$ coïncide exactement avec la définition de $\\lim_{x \\to a} f(x) = f(a)$."
+      "reactionExplanation": "Pour $x = a$, l'inégalité $|f(x) - f(a)| = 0 < \\varepsilon$ est trivialement vérifiée ; par conséquent, la continuité en $\\varepsilon$-$\\delta$ en un point d'accumulation $a \\in D$ coïncide exactement avec la définition de $\\lim_{x \\to a} f(x) = f(a)$.",
+      "socraticHint": "Pour $x = x_0$, $|f(x_0)-f(x_0)| = 0 < \\varepsilon$ est trivial !",
+      "justificationCheck": {
+        "prompt": "Pourquoi le cas $x = x_0$ est-il trivial ?",
+        "options": {
+          "o1": {
+            "text": "Car $|f(x_0)-f(x_0)| = 0 < \\varepsilon$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f(x_0) = 0$.",
+            "feedback": "Arbitraire !"
+          },
+          "o3": {
+            "text": "Car $x_0$ est isolé.",
+            "feedback": "Pour les points d’accumulation !"
+          }
+        }
+      }
     },
     "ana_rec_5_11": {
-      "reactionExplanation": "Si l'on définit la fonction auxiliaire $\\tilde{f}$ sur $D \\cup \\{a\\}$ par $\\tilde{f}(a) := b$, alors $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, ce qui, d'après la caractérisation par la limite, signifie exactement la continuité en $a$."
+      "reactionExplanation": "Si l'on définit la fonction auxiliaire $\\tilde{f}$ sur $D \\cup \\{a\\}$ par $\\tilde{f}(a) := b$, alors $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, ce qui, d'après la caractérisation par la limite, signifie exactement la continuité en $a$.",
+      "socraticHint": "Posez $\\tilde{f}(x_0) = L$ et appliquez le Thm. 5.10 !",
+      "justificationCheck": {
+        "prompt": "Pourquoi la valeur $\\tilde{f}(x_0)$ est-elle unique ?",
+        "options": {
+          "o1": {
+            "text": "Par unicité de la limite !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Toute valeur convient.",
+            "feedback": "Sinon discontinuité !"
+          },
+          "o3": {
+            "text": "Seulement linéaires.",
+            "feedback": "Vaut dès que la limite existe !"
+          }
+        }
+      }
     },
     "ana_rec_5_13": {
-      "reactionExplanation": "Si $\\lim_{x \\to a} f(x) = b$, le même $\\delta$ convient pour $x < a$ et pour $x > a$ ; réciproquement, $\\delta := \\min(\\delta_-, \\delta_+)$ issu des définitions à gauche et à droite couvre immédiatement tout le $\\delta$-voisinage épointé."
+      "reactionExplanation": "Si $\\lim_{x \\to a} f(x) = b$, le même $\\delta$ convient pour $x < a$ et pour $x > a$ ; réciproquement, $\\delta := \\min(\\delta_-, \\delta_+)$ issu des définitions à gauche et à droite couvre immédiatement tout le $\\delta$-voisinage épointé.",
+      "socraticHint": "Posez $\\delta := \\min(\\delta_-, \\delta_+)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\min(\\delta_-, \\delta_+)$ et pas $\\max$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour satisfaire les deux côtés simultanément !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "$\\max$ est meilleur.",
+            "feedback": "Trop grand viole le côté le plus strict !"
+          },
+          "o3": {
+            "text": "Même si $L_- \\ne L_+$.",
+            "feedback": "La limite n’existe pas !"
+          }
+        }
+      }
     },
     "ana_rec_5_15": {
-      "reactionExplanation": "Pour une fonction croissante, l'ensemble $\\{f(x) : a \\le x < c\\}$ est majoré par $f(c)$ ; d'après la propriété de la borne supérieure, $L = \\sup_{x<c} f(x)$ existe, et la monotonie contraint $f(x)$ à appartenir à tout intervalle $(L-\\varepsilon; L]$ lorsque $x \\uparrow c$. De manière analogue, la borne inférieure donne $\\lim_{x \\downarrow c} f(x)$."
+      "reactionExplanation": "Pour une fonction croissante, l'ensemble $\\{f(x) : a \\le x < c\\}$ est majoré par $f(c)$ ; d'après la propriété de la borne supérieure, $L = \\sup_{x<c} f(x)$ existe, et la monotonie contraint $f(x)$ à appartenir à tout intervalle $(L-\\varepsilon; L]$ lorsque $x \\uparrow c$. De manière analogue, la borne inférieure donne $\\lim_{x \\downarrow c} f(x)$.",
+      "socraticHint": "Posez $L_- = \\sup_{t < x_0} f(t)$ (majoré par $f(x_0)$) !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\{f(t) : t < x_0\\}$ est-il majoré ?",
+        "options": {
+          "o1": {
+            "text": "$f(x_0)$ majore tous les $f(t)$ pour $t < x_0$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Toute monotone est bornée.",
+            "feedback": "$x$ n’est pas bornée !"
+          },
+          "o3": {
+            "text": "Car $f$ doit être continue.",
+            "feedback": "Vaut avec des sauts !"
+          }
+        }
+      }
     },
     "ana_rec_ivt": {
       "reactionExplanation": "Posons $c := \\sup\\{x\\in[a;b] : f(x)<0\\}$. Si $f(c)\\ne 0$, la continuité conserve ce signe sur $[c-\\eta; c+\\eta]$, ce qui contredit $c = \\sup A$. Donc $f(c)=0$.",
@@ -300,7 +568,25 @@
       }
     },
     "ana_rec_5_17": {
-      "reactionExplanation": "La stricte monotonie rend $f$ injective et le théorème des valeurs intermédiaires garantit que $f([a; b])$ est un intervalle fermé ; la fonction réciproque $f^{-1}$ est elle-même strictement monotone et ne peut pas présenter de sauts, car $\\operatorname{Ran} f^{-1} = [a; b]$ ne contient aucune lacune."
+      "reactionExplanation": "La stricte monotonie rend $f$ injective et le théorème des valeurs intermédiaires garantit que $f([a; b])$ est un intervalle fermé ; la fonction réciproque $f^{-1}$ est elle-même strictement monotone et ne peut pas présenter de sauts, car $\\operatorname{Ran} f^{-1} = [a; b]$ ne contient aucune lacune.",
+      "socraticHint": "Par TVI, $f(I)$ est un intervalle, donc $f^{-1}$ monotone sans saut est continue !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f^{-1}$ ne peut-elle pas avoir de saut sur $f(I)$ ?",
+        "options": {
+          "o1": {
+            "text": "Un saut créerait un trou dans l’intervalle $I$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car $f^{-1}$ est dérivable.",
+            "feedback": "$\\sqrt[3]{y}$ n’est pas dérivable en $0$ !"
+          },
+          "o3": {
+            "text": "Sans que $I$ soit un intervalle.",
+            "feedback": "Peut sauter !"
+          }
+        }
+      }
     },
     "ana_rec_max": {
       "reactionExplanation": "Une suite maximisante $x_n\\in[a;b]$ est bornée, possède une sous-suite $x_{n_j}\\to x_{\\max}\\in[a;b]$ par Bolzano-Weierstrass, et la continuité séquentielle donne $f(x_{\\max}) = \\sup_{[a;b]} f$.",
@@ -366,7 +652,25 @@
       }
     },
     "ana_rec_5_23": {
-      "reactionExplanation": "Si $(f_n)$ est uniformément de Cauchy, alors pour tout $x \\in D$, $(f_n(x))$ est une suite de Cauchy dans $\\mathbb{R}$ et converge d'après le critère de Cauchy vers un réel $f(x)$ ; le passage à la limite $m \\to \\infty$ dans $|f_n(x) - f_m(x)| < \\varepsilon$ donne $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+      "reactionExplanation": "Si $(f_n)$ est uniformément de Cauchy, alors pour tout $x \\in D$, $(f_n(x))$ est une suite de Cauchy dans $\\mathbb{R}$ et converge d'après le critère de Cauchy vers un réel $f(x)$ ; le passage à la limite $m \\to \\infty$ dans $|f_n(x) - f_m(x)| < \\varepsilon$ donne $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$.",
+      "socraticHint": "Définissez $f(x) = \\lim f_n(x)$ puis faites $m \\to \\infty$ dans $|f_n(x)-f_m(x)| < \\varepsilon$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $m \\to \\infty$ préserve-t-il l’uniformité en $x$ ?",
+        "options": {
+          "o1": {
+            "text": "Car $N$ ne dépend pas de $x$ !",
+            "feedback": "Exact !"
+          },
+          "o2": {
+            "text": "Car chaque $f_n$ est continue.",
+            "feedback": "Aucune continuité requise !"
+          },
+          "o3": {
+            "text": "Car $D$ est fini.",
+            "feedback": "Tout ensemble $D$ !"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

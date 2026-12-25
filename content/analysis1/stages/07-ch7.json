@@ -52,6 +52,19 @@
           "shortDesc": "Jede in $x_0$ differenzierbare Funktion ist in $x_0$ stetig (Prop. 7.2).",
           "intuition": "Damit der Differenzenquotient $\\frac{f(x)-f(x_0)}{x-x_0}$ endlich bleibt, muss der Zähler mindestens so schnell wie $x - x_0$ gegen $0$ schrumpfen — ein Sprung ist ausgeschlossen."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um sofort Stetigkeit aus Differenzierbarkeit zu schliessen (z.B. für die Produkt- und Kettenregel)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ differenzierbar in $x_0$ (lokal!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Umkehrung falsch: $f(x) = |x|$ ist stetig in $0$, aber dort nicht differenzierbar!"
+        }
       }
     },
     {
@@ -65,6 +78,19 @@
           "title": "Ableitungsregeln",
           "shortDesc": "Summen-, Produkt- und Quotientenregel für differenzierbare Funktionen (Satz 7.3).",
           "intuition": "Die Ableitung respektiert die algebraische Struktur: Summen leitet man gliedweise ab, bei Produkten addieren sich die Änderungen beider Faktoren wie die Ränder eines wachsenden Rechtecks."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für Summe, Produkt und Quotient differenzierbarer Funktionen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f, g$ diff’bar in $x_0$; beim Quotienten **$g(x_0) \\ne 0$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Vorzeichenfehler in der Quotientenregel: Zähler ist $f'g - fg'$, **nicht** $fg' - f'g$!"
         }
       }
     },
@@ -80,6 +106,19 @@
           "shortDesc": "Lokale Faktorisierung $f(x) = f(x_0) + k(x)(x - x_0)$ mit stetigem $k$ (Prop. 7.4).",
           "intuition": "Statt durch $x - x_0$ zu dividieren, kapselt man die Steigung in einer stetigen Funktion $k(x)$ mit $k(x_0) = f'(x_0)$ — so entfallen lästige Division-durch-Null-Fälle bei Verkettungen."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Der sauberste Weg, Kettenregel und Umkehrableitung ohne Division durch $0$ ($g(x) = g(x_0)$!) zu beweisen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f(x) = f(x_0) + \\varphi(x)(x - x_0)$ mit $\\varphi$ **stetig in $x_0$** und $\\varphi(x_0) = f'(x_0)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "$\\varphi$ muss nur *in $x_0$* stetig sein, nicht zwingend auf der ganzen Umgebung."
+        }
       }
     },
     {
@@ -93,6 +132,19 @@
           "title": "Kettenregel",
           "shortDesc": "Ableitung einer Verknüpfung als Produkt von äusserer und innerer Ableitung (Prop. 7.5).",
           "intuition": "Vergrössert $f$ kleine Änderungen lokal um den Faktor $f'(x_0)$ und $g$ danach um $g'(f(x_0))$, so multiplizieren sich die lokalen Streckungsfaktoren bei Hintereinanderausführung."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Zum Ableiten jeder Verkettung $(f \\circ g)'(x_0) = f'(g(x_0)) \\cdot g'(x_0)$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$g$ diff’bar in $x_0$ und $f$ diff’bar in **$g(x_0)$**."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Äussere Ableitung an $g(x_0)$ auswerten, nicht an $x_0$!"
         }
       }
     },
@@ -108,6 +160,22 @@
           "shortDesc": "Differenzierbarkeit von $f^{-1}$ mit Kehrwert der Ableitung an $x_0$ (Prop. 7.6).",
           "intuition": "Spiegelt man den Graphen an der Diagonalen $y = x$, vertauschen sich $\\Delta x$ und $\\Delta y$ — die Tangentensteigung wird genau zu ihrem Kehrwert, solange die Tangente nicht waagrecht ist."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für Ableitungen wie $(\\log)'(y) = 1/y$ oder $(\\arcsin)'(y) = 1/\\sqrt{1-y^2}$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f^{-1}$ stetig in $y_0 = f(x_0)$."
+          },
+          {
+            "de": "$f$ diff’bar in $x_0$ mit **$f'(x_0) \\ne 0$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $f'(x_0) = 0$ (z.B. $f(x) = x^3$ bei $0$) ist $f^{-1}(y) = \\sqrt[3]{y}$ in $0$ **nicht** differenzierbar!"
+        }
       }
     },
     {
@@ -121,6 +189,22 @@
           "title": "Satz von Fermat",
           "shortDesc": "Gilt $f'(x_0) \\ne 0$, ist $x_0$ kein lokales Extremum im Inneren (Prop. 7.7).",
           "intuition": "Bei positiver Steigung geht es nach rechts hinauf und nach links hinab; an einem inneren Gipfel oder Tal muss die Tangente deshalb waagrecht sein."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um innere lokale Extrema als Nullstellen von $f'$ zu finden (oder Rolle zu beweisen)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$x_0$ ist ein **innerer** Punkt des Definitionsbereichs (nicht Randpunkt!)."
+          },
+          {
+            "de": "$f$ diff’bar in $x_0$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf $[0; 1]$ hat $f(x) = x$ Extrema in $0$ und $1$ mit $f' = 1 \\ne 0$ — und umgekehrt hat $x^3$ $f'(0) = 0$ ohne Extremum!"
         }
       }
     },
@@ -136,6 +220,25 @@
           "shortDesc": "Gleiche Randwerte erzwingen eine waagrechte Tangente im Inneren (Satz 7.8).",
           "intuition": "Startet und endet eine glatte Wanderung auf derselben Höhe, muss sie unterwegs irgendwo einen Gipfel oder ein Tal (Satz vom Maximum) erreichen — dort ist die Steigung $f'(\\xi) = 0$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zwischen zwei Nullstellen von $f$ eine Nullstelle von $f'$ zu finden — und per Widerspruch Nullstellen-Eindeutigkeit zu zeigen!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ **stetig** auf $[a; b]$."
+          },
+          {
+            "de": "$f$ **diff’bar** auf $(a; b)$."
+          },
+          {
+            "de": "$f(a) = f(b)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Ohne Differenzierbarkeit im Inneren (z.B. $|x|$ auf $[-1; 1]$) existiert kein $\\xi$ mit $f'(\\xi) = 0$!"
+        }
       }
     },
     {
@@ -149,6 +252,25 @@
           "title": "Mittelwertsatz",
           "shortDesc": "Die mittlere Sekantensteigung wird als Momentansteigung angenommen (Satz 7.9).",
           "intuition": "Der gekippte Satz von Rolle: Subtrahiert man die Sekante, verschwindet die Hilfsfunktion $h(x)$ an $a$ und $b$. Daraus folgen Monotoniekriterium ($f'\\ge 0$), Konstanz ($f'=0$) und Lipschitz-Schranken."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Dein wichtigstes Werkzeug für Ungleichungen ($|\\sin x - \\sin y| \\le |x - y|$, $\\log(1+x) < x$) und Monotonie!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a < b$."
+          },
+          {
+            "de": "$f$ **stetig** auf $[a; b]$."
+          },
+          {
+            "de": "$f$ **diff’bar** auf $(a; b)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf *nicht zusammenhängenden* Gebieten wie $\\mathbb{R}\\setminus\\{0\\}$ versagen Konsequenzen wie das Konstanzkriterium!"
         }
       }
     },
@@ -164,6 +286,22 @@
           "shortDesc": "Normabschätzung für vektorwertige Funktionen $f : [a; b] \\to \\mathbb{R}^m$ (Prop. 7.10).",
           "intuition": "Für Kurven im $\\mathbb{R}^m$ gibt es im Allgemeinen keine exakte Zwischenstelle $\\xi$, doch beschränkt das Maximum der Geschwindigkeit stets die Gesamtstrecke zwischen Start und Ziel."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Vektorwertige Version des MWS: liefert $\\|f(b) - f(a)\\| \\le \\sup \\|f'(\\xi)\\| \\cdot (b - a)$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Zielraum ist $\\mathbb{R}^m$ (oder $\\mathbb{C}$!)."
+          },
+          {
+            "de": "Achtung: exakte Gleichheit $f(b)-f(a)=f'(\\xi)(b-a)$ gilt **nicht**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Gegenbeispiel zur Gleichheit: $f(t) = e^{it}$ auf $[0; 2\\pi]$ hat $f(2\\pi)-f(0)=0$, aber $|f'(t)| = 1 \\ne 0$!"
+        }
       }
     },
     {
@@ -177,6 +315,22 @@
           "title": "Konstanzkriterium",
           "shortDesc": "Verschwindet $f'$ überall auf $(a; b)$, ist $f$ konstant auf $[a; b]$ (Kor. 7.11).",
           "intuition": "Wer zu jedem Zeitpunkt Geschwindigkeit $0$ hat, kommt nirgendwo hin — entscheidend ist dabei, dass der Definitionsbereich ein zusammenhängendes Intervall bildet."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um eine Identität $g(x) = c$ (z.B. $\\arctan x + \\arctan(1/x) = \\pi/2$) über $g'(x) = 0$ zu beweisen!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Definitionsbereich $I$ ist ein **Intervall** (zusammenhängend!)."
+          },
+          {
+            "de": "$f$ diff’bar auf $I$ mit $f' = 0$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf $\\mathbb{R}\\setminus\\{0\\}$ hat $\\operatorname{sgn}(x)$ überall $f' = 0$, ist aber **nicht** konstant!"
         }
       }
     },
@@ -192,6 +346,19 @@
           "shortDesc": "Charakterisierung der Monotonie über das Vorzeichen von $f'$ (Prop. 7.12).",
           "intuition": "Die lokale Information $f' \\ge 0$ übersetzt sich dank Mittelwertsatz nahtlos in das globale Verhalten $f(x_1) \\le f(x_2)$ für alle $x_1 < x_2$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $f(x) \\ge g(x)$ zu zeigen: bilde $h = f - g$, zeige $h(a) \\ge 0$ und $h' \\ge 0$ auf $[a; b]$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Definitionsbereich ist ein **Intervall**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Nur auf Intervallen gültig: $-1/x$ hat $f' = 1/x^2 > 0$ auf $\\mathbb{R}\\setminus\\{0\\}$, ist aber dort *nicht* monoton wachsend!"
+        }
       }
     },
     {
@@ -205,6 +372,22 @@
           "title": "Strenge Monotonie",
           "shortDesc": "Strenge Monotonie, falls $f' \\ge 0$ auf keinem Teilintervall identisch $0$ ist (Prop. 7.13).",
           "intuition": "Einzelne Sattelpunkte wie bei $x^3$ in $0$ stören strenges Wachstum nicht — erst ein ganzes flaches Plateau würde die strenge Monotonie zerstören."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Injektivität oder eindeutige Nullstelle von $f$ über $f' > 0$ (bzw. $f' < 0$) sofort nachzuweisen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$I$ ist ein Intervall."
+          },
+          {
+            "de": "$f'(x) > 0$ (höchstens isolierte Nullstellen von $f'$, wie bei $x^3$!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Umkehrung falsch: $f(x) = x^3$ ist streng monoton wachsend, hat aber $f'(0) = 0$!"
         }
       }
     },
@@ -220,6 +403,25 @@
           "shortDesc": "Auswertung unbestimmter Ausdrücke $0/0$ und $\\infty/\\infty$ über Ableitungen (Satz 7.14).",
           "intuition": "Laufen Zähler und Nenner gemeinsam gegen $0$ oder $\\infty$, entscheidet das Verhältnis ihrer lokalen Änderungsgeschwindigkeiten $f'/g'$ über den Grenzwert des Quotienten."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für unbestimmte Formen $\\frac{0}{0}$ oder $\\frac{\\infty}{\\infty}$ — oft ist Taylor aber noch schneller und sicherer!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Vor **jeder** Anwendung $0/0$ oder $\\infty/\\infty$ prüfen!"
+          },
+          {
+            "de": "$g'(x) \\ne 0$ auf der punktierten Umgebung."
+          },
+          {
+            "de": "$\\lim f'(x)/g'(x)$ muss **existieren** (in $[-\\infty; \\infty]$)!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Aus Nicht-Existenz von $\\lim f'/g'$ folgt **nicht** Nicht-Existenz von $\\lim f/g$ (Klassiker: $\\frac{x + \\sin x}{x}$ bei $x \\to \\infty$)!"
+        }
       }
     },
     {
@@ -233,6 +435,19 @@
           "title": "Algebraische Abgeschlossenheit von $C^m$",
           "shortDesc": "Der Raum $C^m((a; b))$ ist abgeschlossen unter Summe und Produkt (Prop. 7.15).",
           "intuition": "Summen- und Leibniz-Produktregel drücken höhere Ableitungen durch Produkte niederer Ableitungen aus, sodass $m$-fache stetige Differenzierbarkeit erhalten bleibt."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu wissen, dass Polynome und rationale Funktionen $C^m$ (sogar $C^\\infty$) auf ihrem Definitionsbereich sind."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Für Quotienten: Nenner $g(x) \\ne 0$ überall auf $I$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Stetigkeit der $m$-ten Ableitung nicht vergessen — differenzierbar allein ist schwächer als $C^1$!"
         }
       }
     },
@@ -248,6 +463,19 @@
           "shortDesc": "Die Komposition zweier $C^m$-Funktionen liegt wieder in $C^m$ (Prop. 7.16).",
           "intuition": "Jedes weitere Differenzieren wendet Ketten- und Produktregel auf Funktionen an, deren Glattheit per Induktion bereits gesichert ist."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Verkettungen wie $e^{\\sin x}$ als $C^\\infty$ zu klassifizieren."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f, g \\in C^m$ und $g(I) \\subseteq J$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Ableitungsordnung wird per Induktion über Ketten- und Produktregel erhalten."
+        }
       }
     },
     {
@@ -261,6 +489,19 @@
           "title": "Glattheit der Umkehrfunktion",
           "shortDesc": "Die Umkehrfunktion einer $C^m$-Funktion mit $f' \\ne 0$ ist in $C^m$ (Prop. 7.17).",
           "intuition": "Da $(f^{-1})' = 1/(f' \\circ f^{-1})$ gilt, vererbt sich jede zusätzliche Ableitungsordnung von $f$ automatisch auf $f^{-1}$, solange $f'$ nirgends verschwindet."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $\\log \\in C^\\infty((0; \\infty))$ oder $\\arcsin \\in C^\\infty((-1; 1))$ sofort zu begründen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f \\in C^m$ und **$f'(x) \\ne 0$** überall auf dem offenen Intervall $I$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "An Randpunkten wie $x = \\pm 1$ bei $\\arcsin$ verschwindet $\\cos'$ — dort bricht $C^1$ der Umkehrfunktion ab!"
         }
       }
     },
@@ -276,6 +517,17 @@
           "shortDesc": "Definition (streng) konvexer und konkaver Funktionen über Sehnen (Def. 7.18).",
           "intuition": "Der Graph einer konvexen Funktion hängt zwischen je zwei Punkten $x$ und $y$ stets unterhalb oder auf der geraden Verbindungssehne — wie eine nach oben offene Schale."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe die Sekantenungleichung $f(\\lambda x + (1-\\lambda)y) \\le \\lambda f(x) + (1-\\lambda)f(y)$ für alle $x, y \\in I$ und $\\lambda \\in [0; 1]$."
+        },
+        "boundaryExample": {
+          "de": "$f(x) = x^2$ und $f(x) = |x|$ sind konvex auf ganz $\\mathbb{R}$ ($|x|$ auch ohne Differenzierbarkeit!)."
+        },
+        "boundaryNonExample": {
+          "de": "$f(x) = x^3$ ist konvex auf $[0; \\infty)$, konkav auf $(-\\infty; 0]$, und insgesamt **weder** konvex noch konkav auf $\\mathbb{R}$!"
+        }
       }
     },
     {
@@ -289,6 +541,19 @@
           "title": "Monotonie der Sekantensteigung",
           "shortDesc": "Bei konvexen Funktionen wächst die Sekantensteigung $m(x, y)$ monoton (Lemma 7.19).",
           "intuition": "Geht man entlang einer konvexen Kurve von links nach rechts, richten sich die Verbindungssehnen immer steiler auf — das geometrische Herzstück der Konvexität."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für Ungleichungen zwischen Steigungen $x < y < z$ bei konvexen Funktionen (auch ohne Differenzierbarkeit!)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$x < y < z$ im Intervall $I$ und $f$ konvex."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Alle drei Steigungen sind geordnet: $\\frac{f(y)-f(x)}{y-x} \\le \\frac{f(z)-f(x)}{z-x} \\le \\frac{f(z)-f(y)}{z-y}$."
         }
       }
     },
@@ -304,6 +569,19 @@
           "shortDesc": "Konvexe Funktionen auf $(a; b)$ haben einseitige Ableitungen und sind stetig (Prop. 7.20).",
           "intuition": "Eine konvexe Funktion kann zwar Knicke wie $|x|$ haben, aber niemals springen oder wild oszillieren: Die monotonen Sekantensteigungen stabilisieren sich von links und rechts."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Zeigt, dass jede konvexe Funktion auf einem *offenen* Intervall automatisch stetig ist!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Intervall $I$ muss **offen** sein (an Randpunkten darf $f$ nach oben springen!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf $[0; 1]$ ist $f(0) = 1$, $f(x) = 0$ ($x > 0$) konvex, aber in $0$ unstetig!"
+        }
       }
     },
     {
@@ -317,6 +595,19 @@
           "title": "Konvexitätskriterium",
           "shortDesc": "Charakterisierung der Konvexität durch wachsende erste bzw. nichtnegative zweite Ableitung (Prop. 7.21).",
           "intuition": "Die Sekantensteigungen gehen im Grenzfall in die Tangentensteigung $f'$ über; wächst diese stetig nach oben ($f'' \\ge 0$), biegt sich der Graph überall linksgekrümmt."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Schnelltest für Konvexität: für $C^2$-Funktionen einfach $f''(x) \\ge 0$ auf dem Intervall prüfen!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ zweimal diff’bar auf einem **Intervall** $I$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Ohne Intervall falsch: $f(x) = 1/x^2$ hat $f'' > 0$ auf $\\mathbb{R}\\setminus\\{0\\}$, ist aber dort nicht konvex!"
         }
       }
     },
@@ -332,6 +623,17 @@
           "shortDesc": "Affine Gerade durch $(x_0, f(x_0))$, die global unterhalb von $f$ liegt (Def. 7.22).",
           "intuition": "Eine Stützfunktion verallgemeinert die Tangente auf Stellen mit Knick: Sie berührt den Graphen bei $x_0$ von unten und schneidet ihn nirgends."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Für eine Stützfunktion in $x_0$: suche eine Steigung $a \\in \\mathbb{R}$ mit $f(x) \\ge f(x_0) + a(x - x_0)$ für **alle** $x \\in I$."
+        },
+        "boundaryExample": {
+          "de": "Für $f(x) = e^x$ in $x_0 = 0$ ist die Tangente $1 + x$ eine Stützgerade: $e^x \\ge 1 + x$ für alle $x \\in \\mathbb{R}$!"
+        },
+        "boundaryNonExample": {
+          "de": "Im Knick von $|x|$ bei $x_0 = 0$ gibt es *unendlich viele* Stützgeraden $ax$ (für jedes $a \\in [-1; 1]$)!"
+        }
       }
     },
     {
@@ -345,6 +647,19 @@
           "title": "Existenz von Stützfunktionen",
           "shortDesc": "Jede konvexe Funktion besitzt in jedem inneren Punkt eine Stützfunktion (Prop. 7.23).",
           "intuition": "Jede Steigung zwischen links- und rechtsseitiger Ableitung legt eine stützende Gerade unter den Graphen — an glatten Punkten genau die eindeutige Tangente."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Zeigt, dass konvexe Funktionen auf offenen Intervallen an *jedem* Punkt unterhalb einer Stützgerade liegen (also oberhalb!)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$x_0$ im **Inneren** von $I$, $f$ konvex."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Jede Steigung $a \\in [f'_-(x_0); f'_+(x_0)]$ liefert eine gültige Stützgerade!"
         }
       }
     },
@@ -360,6 +675,22 @@
           "shortDesc": "Der Funktionswert am Schwerpunkt liegt unterhalb des gewichteten Mittels (Prop. 7.24).",
           "intuition": "Die Sehnenungleichung verallgemeinert sich von zwei auf beliebig viele Punkte: Durch Einsetzen einer Stützfunktion am Schwerpunkt folgt daraus sofort auch die AM-GM-Ungleichung."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für Ungleichungen wie AM-GM ($\\sqrt[n]{x_1\\cdots x_n} \\le \\frac{1}{n}\\sum x_i$ via Konvexität von $-\\log$)!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ konvex auf $I$."
+          },
+          {
+            "de": "Gewichte $\\lambda_k \\ge 0$ mit **$\\sum \\lambda_k = 1$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Für konkaves $f$ (wie $\\log$) dreht sich das Zeichen zu $f(\\sum \\lambda_k x_k) \\ge \\sum \\lambda_k f(x_k)$ um!"
+        }
       }
     },
     {
@@ -373,6 +704,22 @@
           "title": "Taylor-Approximation (Lagrange-Restglied)",
           "shortDesc": "Polynomapproximation der Ordnung $m-1$ mit exaktem Fehlerterm (Satz 7.25).",
           "intuition": "Die höhere Verallgemeinerung des Mittelwertsatzes: Durch Abgleich von Funktionswert und $m-1$ Ableitungen in $a$ misst die $m$-te Ableitung an einer Zwischenstelle $\\xi$ den genauen Restfehler."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für präzise Schranken wie $x - x^2/2 < \\log(1+x) < x$ oder Abschätzungen von $e^x, \\sin x$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist $(n+1)$-mal differenzierbar auf dem Intervall zwischen $x_0$ und $x$."
+          },
+          {
+            "de": "Zwischenstelle $\\xi$ liegt **zwischen $x_0$ und $x$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Fakultät $(n+1)!$ im Restglied nicht vergessen und das Vorzeichen für $x < x_0$ kontrollieren!"
         }
       }
     },
@@ -388,6 +735,19 @@
           "shortDesc": "Quantitative Fehlerschranke für das Taylor-Polynom via $M$ (Kor. 7.26).",
           "intuition": "Die genaue Zwischenstelle $\\xi$ kennt man selten, doch eine uniforme Schranke $M$ für $|f^{(m)}|$ liefert sofort eine berechenbare Garantie für die Näherungsgenauigkeit."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um den Fehler $|f(x) - T_n f(x)|$ gleichmässig auf einem Intervall $[x_0 - r; x_0 + r]$ abzuschätzen!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$M := \\sup_{t \\in I} |f^{(n+1)}(t)| < \\infty$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Schätze $f^{(n+1)}(\\xi)$ für *alle* $\\xi$ zwischen $x_0$ und $x$ ab, nicht bloss an $x_0$!"
+        }
       }
     },
     {
@@ -401,6 +761,19 @@
           "title": "Peano-Restglied",
           "shortDesc": "Der Approximationsfehler von $p_m$ verschwindet schneller als $(x - a)^m$ (Kor. 7.27).",
           "intuition": "In Landau-Notation gilt $f(x) = p_m(x) + o((x - a)^m)$: Nahe bei $a$ schmiegt sich das Taylor-Polynom $m$-ten Grades enger an $f$ an als jedes andere Polynom desselben Grades."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Schnellste Methode für lokale Grenzwerte wie $\\lim_{x\\to 0} \\frac{e^x - 1 - x}{x^2} = \\frac{1}{2}$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ $n$-mal diff’bar in $x_0$; Restglied ist $o(|x - x_0|^n)$ für $x \\to x_0$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Peano liefert keine numerische Fehlerschranke für festes $x \\ne x_0$ — dafür brauchst du Lagrange!"
         }
       }
     },
@@ -416,6 +789,22 @@
           "shortDesc": "Entscheidung über Extrema und Wendepunkte durch die erste nichtverschwindende Ableitung (Prop. 7.28).",
           "intuition": "Nahe $x_0$ verhält sich $f(x) - f(x_0)$ wie $\\frac{f^{(m)}(x_0)}{m!}(x - x_0)^m$: Bei geradem $m$ behält das Vorzeichen eine Seite (Minimum oder Maximum), bei ungeradem $m$ wechselt es."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Klassifikation von kritischen Stellen $f'(x_0) = 0$ via erste von $0$ verschiedene höhere Ableitung $f^{(n)}(x_0) \\ne 0$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f'(x_0) = \\dots = f^{(n-1)}(x_0) = 0$ und $f^{(n)}(x_0) \\ne 0$."
+          },
+          {
+            "de": "$n$ **gerade**: Extremum ($>0$ Min, $<0$ Max). $n$ **ungerade**: Sattelpunkt!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $f'(x_0) = f''(x_0) = 0$ kann **alles** passieren ($x^4$: Min; $-x^4$: Max; $x^3$: keines)!"
+        }
       }
     },
     {
@@ -429,6 +818,25 @@
           "title": "Vertauschung von Limes und Ableitung",
           "shortDesc": "Gleichmässige Konvergenz von $f_n'$ erlaubt $(\\lim f_n)' = \\lim f_n'$ (Prop. 7.29).",
           "intuition": "Gleichmässige Konvergenz von $f_n$ allein reicht nicht, weil sich feine Zacken verstecken können — erst gleichmässige Konvergenz der Steigungen $f_n'$ bändigt die Ableitung des Grenzwerts."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $(\\lim f_n)' = \\lim f_n'$ zu rechtfertigen — Vorsicht: gleichmässige Konvergenz von **$f_n'$** (nicht bloss $f_n$!) ist nötig!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$[a; b]$ kompakt."
+          },
+          {
+            "de": "$f_n(x_0)$ konvergiert in *einem* Punkt $x_0$."
+          },
+          {
+            "de": "**$f_n'$ konvergiert gleichmässig** auf $[a; b]$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Selbst gleichmässige Konvergenz von $f_n \\to f$ reicht **nicht** ($f_n(x) = \\frac{\\sin(nx)}{n} \\to 0$ uniform, aber $f_n'(x) = \\cos(nx)$ divergiert)!"
         }
       }
     },
@@ -444,6 +852,19 @@
           "shortDesc": "Potenzreihen dürfen innerhalb $(-\\rho; \\rho)$ gliedweise abgeleitet werden (Satz 7.30).",
           "intuition": "Im Inneren des Konvergenzintervalls verhalten sich Potenzreihen wie riesige Polynome: Der Faktor $n$ ändert den Konvergenzradius nicht, sodass gleichmässige Konvergenz auf $[-r; r]$ greift."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Erlaubt gliedweises Ableiten einer Potenzreihe $\\sum a_k x^k$ bei *exakt demselben* Konvergenzradius $\\rho$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Streng im Inneren $|x - x_0| < \\rho$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "An den **Randpunkten** $|x - x_0| = \\rho$ kann Konvergenz beim Ableiten verloren gehen ($\\sum x^n/n$ konv. bei $-1$, aber $\\sum x^{n-1}$ nicht)!"
+        }
       }
     },
     {
@@ -457,6 +878,19 @@
           "title": "Potenzreihen sind $C^\\infty$",
           "shortDesc": "Potenzreihen sind beliebig oft differenzierbar mit Taylor-Koeffizienten $a_j = f^{(j)}(0)/j!$ (Kor. 7.31).",
           "intuition": "Da die Ableitung einer Potenzreihe wieder eine Potenzreihe mit demselben Radius ist, lässt sich endlos weiterdifferenzieren — und jede Potenzreihe ist ihre eigene Taylorreihe."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Sofortiges Ergebnis: jede Potenzreihe ist im Inneren ihres Konvergenzintervalls $C^\\infty$, und $a_k = f^{(k)}(x_0)/k!$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\rho > 0$ und $|x - x_0| < \\rho$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Umkehrung gilt nur für *analytische* Funktionen, nicht für alle $C^\\infty$-Funktionen ($e^{-1/x^2}$)!"
         }
       }
     },
@@ -472,6 +906,17 @@
           "shortDesc": "Funktion, die lokal um $x_0$ (bzw. jeden Punkt in $I$) durch eine Potenzreihe dargestellt wird (Def. 7.32).",
           "intuition": "Stärker als $C^\\infty$: Eine analytische Funktion wird lokal vollständig durch ihre Potenzreihe bestimmt — ihre Ableitungen in einem einzigen Punkt kennen die ganze Nachbarschaft."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Zeige Analytizität in $x_0$, indem du eine konvergente Potenzreihe $\\sum c_k (x - x_0)^k$ auf einer offenen Umgebung von $x_0$ angibst."
+        },
+        "boundaryExample": {
+          "de": "$\\exp, \\sin, \\cos$ und alle Polynome sind analytisch auf ganz $\\mathbb{R}$ (sogar $\\mathbb{C}$)."
+        },
+        "boundaryNonExample": {
+          "de": "Die berühmte $C^\\infty$-Funktion $e^{-1/x^2}$ ($f(0)=0$) hat alle Ableitungen $f^{(k)}(0) = 0$, ist aber in $0$ **nicht analytisch**!"
+        }
       }
     },
     {
@@ -485,6 +930,19 @@
           "title": "Isolierte Nullstellen",
           "shortDesc": "Nullstellen nichttrivialer analytischer Funktionen liegen isoliert (Prop. 7.33).",
           "intuition": "Klammert man die niedrigste Potenz $(x - x_0)^k$ aus, bleibt ein nichtverschwindender Faktor übrig — Nullstellen können sich daher nur bei der Nullfunktion häufen."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Zeigt, dass die Nullstellen einer nicht-identisch verschwindenden analytischen Funktion auf einem Intervall isoliert liegen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ analytisch auf einem Intervall $I$ und $f \\not\\equiv 0$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Nicht für blosse $C^\\infty$-Funktionen gültig ($e^{-1/x^2}$)!"
         }
       }
     },
@@ -500,6 +958,22 @@
           "shortDesc": "Stimmen zwei analytische Funktionen auf einer konvergenten Folge überein, sind sie identisch (Thm. 7.34).",
           "intuition": "Analytische Funktionen sind extrem starr: Werden zwei von ihnen auf einer Menge mit Häufungspunkt im Intervall gezwungen gleich zu sein, decken sie sich überall."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn zwei analytische Funktionen auf einer Menge mit Häufungspunkt im Intervall übereinstimmen, sind sie *überall* identisch!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Definitionsbereich ist ein **Intervall** (zusammenhängend!)."
+          },
+          {
+            "de": "Übereinstimmungsmenge hat einen **Häufungspunkt in $I$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "$\\sin(\\pi x)$ verschwindet auf ganz $\\mathbb{Z}$, ist aber $\\not\\equiv 0$, weil $\\mathbb{Z}$ keinen Häufungspunkt in $\\mathbb{R}$ hat!"
+        }
       }
     },
     {
@@ -514,6 +988,19 @@
           "shortDesc": "Eine Potenzreihe lässt sich um jeden Punkt $x_1$ mit $|x_1 - x_0| < \\rho$ neu entwickeln (Prop. 7.35).",
           "intuition": "Verschiebt man das Zentrum innerhalb des Konvergenzintervalls, bleibt die Funktion analytisch: Jede Potenzreihe ist nicht nur im Ursprung, sondern auf ganz $(x_0 - \\rho; x_0 + \\rho)$ analytisch."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Erlaubt das Verschieben des Entwicklungspunktes einer Potenzreihe von $x_0$ nach $x_1$ mit $|x_1 - x_0| < \\rho$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Neuer Konvergenzradius ist **mindestens** $\\rho - |x_1 - x_0|$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Er kann sogar *grösser* werden (Beispiel: $\\frac{1}{1-x}$ um $x_1 = -1$ hat $\\rho = 2$ statt $1$)!"
+        }
       }
     }
   ],
@@ -527,6 +1014,48 @@
       "outputCardId": "ana_thm_7_2",
       "reactionExplanation": {
         "de": "Für jede Folge $x_n \\to x_0$ schreibt man $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$; nach der Folgenstetigkeit ist $f$ stetig in $x_0$."
+      },
+      "socraticHint": {
+        "de": "Schreibe $f(x) - f(x_0) = \\frac{f(x) - f(x_0)}{x - x_0} \\cdot (x - x_0)$ und lass $x \\to x_0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum geht $f(x) - f(x_0) \\to 0$ bei $x \\to x_0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Produktregel für Grenzwerte: Differenzenquotient $\\to f'(x_0)$ (endlich!) mal $(x - x_0) \\to 0$ ergibt $0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f'(x_0)$ gleich $0$ sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jede endliche Zahl $f'(x_0) \\in \\mathbb{R}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Und jede stetige Funktion ist auch differenzierbar."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$|x|$ widerlegt das!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -538,6 +1067,48 @@
       "outputCardId": "ana_thm_7_3",
       "reactionExplanation": {
         "de": "Im Differenzenquotienten von $fg$ bzw. $f/g$ ergänzt man einen Mischterm und nutzt die Stetigkeit differenzierbarer Funktionen (Prop. 7.2), sodass $g(x_0 + h) \\to g(x_0)$ gilt."
+      },
+      "socraticHint": {
+        "de": "Füge für die Produktregel $\\pm f(x_0)g(x)$ im Zähler ein und nutze Stetigkeit von $g$ in $x_0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wo nutzt der Beweis der Produktregel Satz 7.2 (diff’bar $\\implies$ stetig)?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Im Term $f'(x_0) \\cdot g(x)$ geht $g(x) \\to g(x_0)$ für $x \\to x_0$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Um durch $g(x)$ zu teilen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das ist erst in der Quotientenregel nötig!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Gar nicht."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Ohne $g(x) \\to g(x_0)$ klappt der Grenzübergang nicht!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -549,6 +1120,48 @@
       "outputCardId": "ana_thm_7_4",
       "reactionExplanation": {
         "de": "Die Hilfsfunktion $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ für $x \\ne x_0$ und $k(x_0) := f'(x_0)$ ist genau dann stetig in $x_0$, wenn $f$ in $x_0$ differenzierbar ist."
+      },
+      "socraticHint": {
+        "de": "Definiere $\\varphi(x) := \\frac{f(x)-f(x_0)}{x-x_0}$ für $x \\ne x_0$ und $\\varphi(x_0) := f'(x_0)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist $\\varphi$ genau dann stetig in $x_0$, wenn $f$ in $x_0$ differenzierbar ist?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $\\lim_{x\\to x_0} \\varphi(x) = \\varphi(x_0)$ wortwörtlich die Existenz des Grenzwerts $\\lim \\frac{f(x)-f(x_0)}{x-x_0}$ ausdrückt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\varphi$ differenzierbar sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur stetig in $x_0$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $f(x) = f(x_0)$ sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur für konstante Funktionen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -560,6 +1173,48 @@
       "outputCardId": "ana_thm_7_5",
       "reactionExplanation": {
         "de": "Mit der Carathéodory-Darstellung gilt $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$; dank Stetigkeit von $f$ in $x_0$ (Prop. 7.2) ist $k_g \\circ f \\cdot k_f$ stetig in $x_0$ mit Wert $g'(f(x_0))f'(x_0)$."
+      },
+      "socraticHint": {
+        "de": "Multipliziere die beiden Carathéodory-Darstellungen: $f(g(x)) - f(g(x_0)) = \\varphi(g(x))\\psi(x)(x - x_0)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum umgeht Carathéodory den klassischen Fehler der Division durch $g(x) - g(x_0)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Gleichung $f(g(x))-f(g(x_0)) = \\varphi(g(x))\\psi(x)(x-x_0)$ funktioniert sogar, wenn $g(x) = g(x_0)$ unendlich oft nahe $x_0$ auftritt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $g$ stets streng monoton ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$x^2\\sin(1/x)$ oszilliert um $0$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\varphi$ konstant ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur bei affin-linearen $f$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -571,6 +1226,48 @@
       "outputCardId": "ana_thm_7_6",
       "reactionExplanation": {
         "de": "Aus $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$ folgt dank Stetigkeit von $f^{-1}$ und $k(x_0) = f'(x_0) \\ne 0$ direkt $(f^{-1})'(y_0) = 1 / f'(x_0)$."
+      },
+      "socraticHint": {
+        "de": "Setze $x = f^{-1}(y)$ in die Carathéodory-Formel von $f$ ein und teile durch $\\varphi(f^{-1}(y)) \\to f'(x_0) \\ne 0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum verlangt die Umkehrregel $f'(x_0) \\ne 0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $(f^{-1})'(y_0) = 1/f'(x_0)$ — bei $f'(x_0) = 0$ hätte die Inverse eine senkrechte Tangente (nicht diff’bar)!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ sonst nicht injektiv ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$x^3$ ist injektiv mit $f'(0) = 0$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei geraden Funktionen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jede diff’bare Bijektion!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -582,6 +1279,48 @@
       "outputCardId": "ana_thm_7_7",
       "reactionExplanation": {
         "de": "Wäre $f'(x_0) > 0$, so wäre der Differenzenquotient für kleine $|h|$ positiv, also $f(x_0 + h) > f(x_0)$ für $h > 0$ und $f(x_0 + h) < f(x_0)$ für $h < 0$ — ein Widerspruch zum lokalen Extremum."
+      },
+      "socraticHint": {
+        "de": "Betrachte für ein lokales Maximum $x_0$ links- und rechtsseitigen Differenzenquotienten: $\\le 0$ von rechts und $\\ge 0$ von links — zwingt $f'(x_0) = 0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht Fermat, dass $x_0$ ein *innerer* Punkt ist?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit man sich $x_0$ sowohl von links ($h < 0$) als auch von rechts ($h > 0$) nähern kann — an einem Randpunkt existiert nur ein Vorzeichen!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil Randpunkte nie Extrema sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f(x)=x$ auf $[0; 1]$ hat Min in $0$, Max in $1$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $f$ sonst unstetig ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f$ kann bis zum Rand glatt sein!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -593,6 +1332,48 @@
       "outputCardId": "ana_thm_rolle",
       "reactionExplanation": {
         "de": "Der Satz vom Maximum liefert ein Extremum $\\xi \\in [a;b]$. Ist $f$ nicht konstant, liegt wegen $f(a)=f(b)$ mindestens ein Extremum in $(a;b)$, wo Differenzierbarkeit $f'(\\xi) = 0$ erzwingt."
+      },
+      "socraticHint": {
+        "de": "Weierstrass liefert Min & Max auf $[a; b]$: ist $f$ konstant, fertig; sonst liegt mindestens ein Extremum *im Inneren* — Fermat!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht Rolle *Stetigkeit auf $[a; b]$* (abgeschlossen), aber Differenzierbarkeit nur auf $(a; b)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weierstrass braucht das *kompakte* Intervall $[a; b]$ für Min/Max; Fermat wird nur im *inneren* Extremum $\\xi \\in (a; b)$ angewandt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil Ableitungen an Randpunkten verboten sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Einseitige Ableitungen dürfen existieren — sie sind nur unnötig!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei $f(a) = f(b) = 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jedes $f(a) = f(b)$ reicht!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -604,6 +1385,48 @@
       "outputCardId": "ana_thm_mvt",
       "reactionExplanation": {
         "de": "Die Hilfsfunktion $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ erfüllt $h(a) = h(b) = 0$; der Satz von Rolle liefert $h'(\\xi) = 0$, also $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$."
+      },
+      "socraticHint": {
+        "de": "Drehe die Sekante waagerecht: setze $h(x) := f(x) - f(a) - \\frac{f(b)-f(a)}{b-a}(x - a)$ und wende Rolle auf $h$ an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erfüllt die Hilfsfunktion $h(x) := f(x) - f(a) - \\frac{f(b)-f(a)}{b-a}(x-a)$ den Satz von Rolle?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Man prüft $h(a) = 0$ und $h(b) = 0$, also $h(a) = h(b)$; $h'(\\xi) = 0$ ergibt sofort $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ linear sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für jedes $f$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $h'$ überall $0$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur an mindestens *einer* Stelle $\\xi$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -615,6 +1438,48 @@
       "outputCardId": "ana_thm_7_10",
       "reactionExplanation": {
         "de": "Der Mittelwertsatz auf die reelle Hilfsfunktion $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ liefert $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$."
+      },
+      "socraticHint": {
+        "de": "Projiziere auf die Richtung $v = f(b) - f(a)$ via $\\varphi(t) := \\langle f(t), v \\rangle$ und wende den 1D-MWS auf $\\varphi$ an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wendet man den 1D-MWS auf das Skalarprodukt $\\varphi(t) = \\langle f(t), v \\rangle$ an?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "So erhält man eine reelle Funktion mit $\\varphi(b)-\\varphi(a) = \\|v\\|^2 = \\langle f'(\\xi), v \\rangle (b-a) \\le \\|f'(\\xi)\\|\\,\\|v\\|(b-a)$ (Cauchy-Schwarz)!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede Komponente dasselbe $\\xi_j$ hat."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Eben nicht — deshalb die Projektion!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Für $f(b) = f(a)$ versagt das Argument."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann ist die Ungleichung $0 \\le \\dots$ trivial wahr!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -626,6 +1491,48 @@
       "outputCardId": "ana_thm_7_11",
       "reactionExplanation": {
         "de": "Gäbe es $x_1 < x_2$ in $[a; b]$ mit $f(x_1) \\ne f(x_2)$, so lieferte der Mittelwertsatz ein $\\xi \\in (x_1; x_2)$ mit $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — Widerspruch zu $f' \\equiv 0$."
+      },
+      "socraticHint": {
+        "de": "Wähle zwei beliebige Punkte $x < y$ im Intervall $I$: der MWS gibt $f(y) - f(x) = f'(\\xi)(y - x) = 0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht das Konstanzkriterium ein **Intervall** $I$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit für je zwei Punkte $x < y$ in $I$ auch das gesamte abgeschlossene Intervall $[x; y]$ in $I$ liegt (Voraussetzung des MWS)!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f'$ sonst nicht existiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auf $\\mathbb{R}\\setminus\\{0\\}$ existiert $f' = 0$ überall!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für geschlossene Intervalle $[a; b]$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt auch für $(a; b)$ und $\\mathbb{R}$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -637,6 +1544,48 @@
       "outputCardId": "ana_thm_7_12",
       "reactionExplanation": {
         "de": "Analog zum Konstanzkriterium liefert der Mittelwertsatz $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ bei $f' \\ge 0$; umgekehrt erzwingt Monotonie nichtnegative Differenzenquotienten und damit $f' \\ge 0$."
+      },
+      "socraticHint": {
+        "de": "Aus $f(y) - f(x) = f'(\\xi)(y - x)$ mit $y - x > 0$ liest du das Vorzeichen von $f(y) - f(x)$ direkt an $f'(\\xi)$ ab!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum beweist $f' \\ge 0$ auf einem Intervall sofort Monotonie?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $x < y$ liefert MWS $f(y) - f(x) = f'(\\xi)(y - x) \\ge 0$, also $f(x) \\le f(y)$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f'(x) = 0$ nie vorkommen darf."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Konstante Funktionen haben $f' \\equiv 0$ und sind monoton wachsend!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Auch auf $\\mathbb{R}\\setminus\\{0\\}$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gegenbeispiel: $-1/x$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -648,6 +1597,48 @@
       "outputCardId": "ana_thm_7_13",
       "reactionExplanation": {
         "de": "Nach Prop. 7.12 ist $f$ monoton wachsend; wäre $f(x_1) = f(x_2)$ für $x_1 < x_2$, müsste $f$ auf ganz $[x_1; x_2]$ konstant sein, also $f' \\equiv 0$ auf $(x_1; x_2)$ — Widerspruch."
+      },
+      "socraticHint": {
+        "de": "Mit $f'(\\xi) > 0$ und $y - x > 0$ ergibt MWS sofort die strikte Ungleichung $f(y) > f(x)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Gilt die Umkehrung: «$f$ streng monoton wachsend & diff’bar $\\implies f'(x) > 0$»?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Nein! $f(x) = x^3$ ist streng monoton wachsend auf ganz $\\mathbb{R}$, hat aber $f'(0) = 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Ja, immer."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Teste $f(x) = x^3$ bei $x = 0$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei $f'(x) < 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann wäre $f$ streng fallend!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -659,6 +1650,48 @@
       "outputCardId": "ana_thm_7_14",
       "reactionExplanation": {
         "de": "Der erweiterte Mittelwertsatz (bewiesen via Rolle für $(f(b)-f(a))g - (g(b)-g(a))f$) ersetzt den Funktionsquotienten $\\frac{f(x) - f(a)}{g(x) - g(a)}$ durch $\\frac{f'(\\xi)}{g'(\\xi)}$ und überträgt den Grenzwert."
+      },
+      "socraticHint": {
+        "de": "Wende den erweiterten MWS (Cauchy) auf $(f, g)$ auf $[a; x]$ an: $\\frac{f(x)}{g(x)} = \\frac{f'(\\xi)}{g'(\\xi)}$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum verlangt L’Hôpital die Voraussetzung $g'(x) \\ne 0$ nahe $a$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit weder $g(x) - g(a)$ (durch Rolle!) noch der Nenner $g'(\\xi)$ im Quotienten $f'(\\xi)/g'(\\xi)$ verschwinden!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Damit $f/g$ stets gegen $1$ konvergiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Der Grenzwert kann jede Zahl oder $\\pm\\infty$ sein!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $f/g$ nur für $0/0$, nie für $\\infty/\\infty$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt auch für $\\infty/\\infty$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -670,6 +1703,48 @@
       "outputCardId": "ana_thm_7_15",
       "reactionExplanation": {
         "de": "Per Induktion über $m$ drücken Summen- und Produktregel $(f + g)^{(m)}$ sowie $(fg)^{(m)}$ als Summen und Produkte stetiger Ableitungen bis zur Ordnung $m$ aus."
+      },
+      "socraticHint": {
+        "de": "Induziere über $m$ mithilfe von Summen-, Produkt- und Quotientenregel (sowie Stetigkeit)."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum überträgt sich $C^m$ auf $f \\cdot g$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Leibniz-Produktformel drückt $(fg)^{(m)}$ als Summe von Produkten $f^{(k)} g^{(m-k)}$ aus, die alle stetig sind!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $(fg)' = f'g'$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Klassischer Fehler! $(fg)' = f'g + fg'$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur wenn $f = g$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für beliebige $f, g \\in C^m$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -681,6 +1756,48 @@
       "outputCardId": "ana_thm_7_16",
       "reactionExplanation": {
         "de": "Die Kettenregel ergibt $(g \\circ f)' = (g' \\circ f) \\cdot f'$; per Induktion über $m$ und Abgeschlossenheit von $C^{m-1}$ unter Produkten (Prop. 7.15) folgt $g \\circ f \\in C^m$."
+      },
+      "socraticHint": {
+        "de": "Führe Induktion über $m$: $(f \\circ g)' = (f' \\circ g) \\cdot g'$ ist Produkt/Komposition von $C^{m-1}$-Funktionen!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum reicht $f, g \\in C^m$ für $(f \\circ g)' \\in C^{m-1}$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "In $(f' \\circ g) \\cdot g'$ sind $f', g' \\in C^{m-1}$ und $g \\in C^m \\subset C^{m-1}$; per IV und Satz 7.15 ist das Produkt in $C^{m-1}$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $(f \\circ g)' = f' \\circ g'$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Kettenregel lautet $(f'\\circ g)\\cdot g'$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für $m = 1$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jedes $m \\in \\mathbb{N}$ und $m = \\infty$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -692,6 +1809,48 @@
       "outputCardId": "ana_thm_7_17",
       "reactionExplanation": {
         "de": "Nach Prop. 7.6 gilt $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$; da die Verknüpfung von $C^{m-1}$-Funktionen wieder in $C^{m-1}$ liegt (Prop. 7.16), folgt per Induktion $f^{-1} \\in C^m$."
+      },
+      "socraticHint": {
+        "de": "Induziere über $m$ mithilfe von $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$ und Satz 7.16!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erhöht sich die Glattheit von $f^{-1}$ im Induktionsschritt von $C^{m-1}$ auf $C^m$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Ist $f^{-1} \\in C^{m-1}$ und $f' \\in C^{m-1}$ (ohne Nullstellen!), so ist $(f^{-1})' = (f' \\circ f^{-1})^{-1} \\in C^{m-1}$, also $f^{-1} \\in C^m$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f^{-1}$ ein Polynom ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\log$ ist kein Polynom!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Auch bei $f'(x_0) = 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann teilt man durch $0$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -703,6 +1862,48 @@
       "outputCardId": "ana_thm_7_19",
       "reactionExplanation": {
         "de": "Setzt man den Hilfsparameter $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ in die Konvexitätsungleichung $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$ ein, folgt nach Umformen $m(x, y) \\le m(x, z) \\le m(y, z)$."
+      },
+      "socraticHint": {
+        "de": "Schreibe $y = \\lambda x + (1-\\lambda)z$ mit $\\lambda = \\frac{z-y}{z-x} \\in (0; 1)$ und setze in die Konvexitätsungleichung ein!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Was drückt die Monotonie der Sekantensteigung geometrisch aus?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Der Punkt $(y, f(y))$ liegt stets auf oder *unterhalb* der Sekante zwischen $(x, f(x))$ und $(z, f(z))$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Der Graph liegt *oberhalb* der Sekante."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das ist *konkav*!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Dass $f$ selbst monoton wachsend ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$x^2$ ist konvex und auf $(-\\infty; 0]$ fallend!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -714,6 +1915,48 @@
       "outputCardId": "ana_thm_7_20",
       "reactionExplanation": {
         "de": "Nach Lemma 7.19 ist $y \\mapsto m(x, y)$ monoton wachsend und lokal beschränkt; der Satz über monotone Konvergenz liefert die Grenzwerte $f'_-(x) \\le f'_+(x)$ und daraus die Stetigkeit auf $(a; b)$."
+      },
+      "socraticHint": {
+        "de": "Aus der Monotonie der Differenzenquotienten folgen einseitige Grenzwerte $f'_-(x_0) \\le f'_+(x_0)$ (endlich!) und damit Stetigkeit!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum sind $f'_-(x_0)$ und $f'_+(x_0)$ für inneres $x_0$ sicher *endlich*?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Man schliesst sie zwischen je einer Sekantensteigung links ($a < x_0$) und rechts ($b > x_0$) ein — monoton und beschränkt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil konvexe Funktionen immer $C^1$ sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$|x|$ hat einen Knick in $0$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $f'_-(x_0) = f'_+(x_0)$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur bei Differenzierbarkeit!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -725,6 +1968,48 @@
       "outputCardId": "ana_thm_7_21",
       "reactionExplanation": {
         "de": "Grenzübergang in der Sekantenmonotonie (Lemma 7.19) zeigt $f'$ wachsend; umgekehrt impliziert wachsendes $f'$ (bzw. $f'' \\ge 0$ via Prop. 7.12) per Mittelwertsatz die Monotonie der Sekanten und damit Konvexität."
+      },
+      "socraticHint": {
+        "de": "Verknüpfe «$f$ konvex $\\iff f'$ monoton wachsend» mit Satz 7.12 («$f'$ wachsend $\\iff f'' \\ge 0$»)!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist $f'' \\ge 0$ auf einem Intervall hinreichend (und bei $C^2$ äquivalent) für Konvexität?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Nach Satz 7.12 bedeutet $f'' \\ge 0$ genau, dass $f'$ monoton wächst; per MWS liefert das exakt die Monotonie der Sekantensteigungen!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man braucht sogar $f'' > 0$ strikt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$x^4$ ist strikt konvex mit $f''(0) = 0$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Das gilt auch für $f' \\ge 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f' \\ge 0$ bedeutet Monotonie, nicht Konvexität!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -736,6 +2021,48 @@
       "outputCardId": "ana_thm_7_23",
       "reactionExplanation": {
         "de": "Aus Prop. 7.20 existieren $f'_-(x_0) \\le f'_+(x_0)$ mit $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ für $x < x_0 < y$, sodass $g(x) = f(x_0) + m(x - x_0)$ eine Stützfunktion (Def. 7.22) ist."
+      },
+      "socraticHint": {
+        "de": "Wähle irgendein $a \\in [f'_-(x_0); f'_+(x_0)]$: die Sekantensteigungs-Ungleichung liefert sofort $f(x) \\ge f(x_0) + a(x - x_0)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche Steigungen $a$ liefern bei $|x|$ in $x_0 = 0$ eine gültige Stützgerade?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Genau alle $a \\in [-1; 1] = [f'_-(0); f'_+(0)]$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur $a = 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auch $\\pm x$ und $\\frac{1}{2}x$ liegen unter $|x|$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Gar keine, weil $|x|$ in $0$ nicht diff’bar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Stützgeraden brauchen keine Differenzierbarkeit!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -747,6 +2074,48 @@
       "outputCardId": "ana_thm_7_24",
       "reactionExplanation": {
         "de": "Wendet man eine Stützfunktion $g$ im Schwerpunkt $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) auf jedes $x_j$ an und summiert gewichtet, erhält man $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$."
+      },
+      "socraticHint": {
+        "de": "Wähle $x_0 := \\sum \\lambda_k x_k$ als Schwerpunkt und setze jedes $x_k$ in die Stützgerade bei $x_0$ ein — dann gewichtet summieren!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum fällt der Steigungsterm $a \\sum \\lambda_k (x_k - x_0)$ beim Summieren weg?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $x_0 = \\sum \\lambda_k x_k$ und $\\sum \\lambda_k = 1$, also $\\sum \\lambda_k (x_k - x_0) = x_0 - x_0 = 0$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $a = 0$ sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$a$ ist beliebig in $[f'_-(x_0); f'_+(x_0)]$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil alle $x_k$ gleich sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für beliebige $x_k \\in I$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -758,6 +2127,48 @@
       "outputCardId": "ana_thm_taylor",
       "reactionExplanation": {
         "de": "Wendet man den Mittelwertsatz (bzw. Rolle) auf die mit höheren Ableitungen gebildete Restfunktion $h(t)$ an, kollabieren alle Zwischenterme teleskopisch zu $f^{(m)}(\\xi) = c$."
+      },
+      "socraticHint": {
+        "de": "Wende den verallgemeinerten Rolle-Satz auf $h(t) := f(x) - T_n f(x; t) - C (x - t)^{n+1}$ an (wähle $C$ so, dass $h(x_0) = 0$)!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wählt man $C$ gerade so, dass $h(x_0) = 0$ gilt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Da bereits $h(x) = 0$ gilt, erzwingt $h(x_0) = 0$ Rolle: es gibt $\\xi$ zwischen $x_0$ und $x$ mit $h'(\\xi) = 0$, was exakt $C = \\frac{f^{(n+1)}(\\xi)}{(n+1)!}$ ergibt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $C$ unabhängig von $x$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Sowohl $C$ als auch $\\xi$ hängen von $x$ ab!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Damit $\\xi = x_0$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\xi$ liegt *strikt zwischen* $x_0$ und $x$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -769,6 +2180,48 @@
       "outputCardId": "ana_thm_7_26",
       "reactionExplanation": {
         "de": "Schätzt man $|f^{(m)}(\\xi)|$ im Lagrange-Restglied aus Satz 7.25 durch das Maximum bzw. Supremum $M$ auf $(a; x)$ ab, ergibt sich direkt $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$."
+      },
+      "socraticHint": {
+        "de": "Ersetze $|f^{(n+1)}(\\xi)|$ im Lagrange-Restglied einfach durch das globale Maximum $M := \\sup_I |f^{(n+1)}|$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum reicht $M = |f^{(n+1)}(x_0)|$ im Allgemeinen **nicht** als Restschranke?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil die unbekannte Stelle $\\xi$ irgendwo *zwischen $x_0$ und $x$* liegt — man muss über das ganze Intervall maximieren!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f^{(n+1)}(x_0) = 0$ stets gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Im Allgemeinen $\\ne 0$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil der Rest gar nicht von $f^{(n+1)}$ abhängt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gerade $f^{(n+1)}$ steckt im Zähler!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -780,6 +2233,48 @@
       "outputCardId": "ana_thm_7_27",
       "reactionExplanation": {
         "de": "Nach Satz 7.25 gilt $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ mit $\\xi \\in (a; x)$; wegen der Stetigkeit von $f^{(m)}$ in $a$ konvergiert dieser Ausdruck für $x \\downarrow a$ gegen $0$."
+      },
+      "socraticHint": {
+        "de": "Vergleiche $T_n f(x)$ mit $T_{n-1} f(x)$ und nutze die Stetigkeit von $f^{(n)}$ an $x_0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Was bedeutet $R_n(x) = o((x - x_0)^n)$ für $x \\to x_0$ exakt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "$\\lim_{x \\to x_0} \\frac{R_n(x)}{(x - x_0)^n} = 0$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "$R_n(x) = 0$ für alle $x$ nahe $x_0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur bei Polynomen vom Grad $\\le n$!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "$|R_n(x)| \\le (x - x_0)^n$ für alle $x \\in \\mathbb{R}$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Peano ist rein lokal für $x \\to x_0$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -791,6 +2286,48 @@
       "outputCardId": "ana_thm_7_28",
       "reactionExplanation": {
         "de": "Das Peano-Restglied liefert $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$; das Vorzeichen des führenden Terms entscheidet bei geradem $m$ über Minimum/Maximum und schliesst bei ungeradem $m$ ein Extremum aus."
+      },
+      "socraticHint": {
+        "de": "Mit $f'(x_0)=\\dots=f^{(n-1)}(x_0)=0$ gilt nahe $x_0$: $f(x) - f(x_0) = \\left(\\frac{f^{(n)}(x_0)}{n!} + o(1)\\right)(x - x_0)^n$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum entscheidet die *Parität* von $n$ über Extremum vs. Sattelpunkt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für gerades $n$ hat $(x - x_0)^n > 0$ auf beiden Seiten dasselbe Vorzeichen; für ungerades $n$ wechselt es das Vorzeichen bei $x_0$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $n!$ für ungerades $n$ negativ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$n! > 0$ immer!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Bei $f''(x_0) = 0$ liegt nie ein Extremum vor."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f(x) = x^4$ hat globales Minimum in $0$!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -802,6 +2339,48 @@
       "outputCardId": "ana_thm_7_29",
       "reactionExplanation": {
         "de": "Mit dem Mittelwertsatz folgt $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, sodass die gleichmässige Konvergenz von $f_n' \\rightrightarrows g$ den Grenzübergang im Differenzenquotienten rechtfertigt."
+      },
+      "socraticHint": {
+        "de": "Wende den MWS auf $f_n - f_m$ an, um gleichmässige Konvergenz von $f_n$ (und der Differenzenquotienten!) aus $\\|f_n' - f_m'\\|_\\infty < \\varepsilon$ zu erzwingen!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche Konvergenz muss *gleichmässig* sein, damit $(\\lim f_n)' = \\lim f_n'$ gilt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Folge der **Ableitungen** $(f_n')$ (plus punktweise Konvergenz von $(f_n)$ in einem Punkt $x_0$)!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur die Folge $(f_n)$ selbst."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\sin(nx)/n \\to 0$ gleichmässig, aber Ableitung $\\cos(nx)$ divergiert!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Gar keine — punktweise Konvergenz beider reicht."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Falsch — Beispiel $x^n$ auf $[0; 1]$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -813,6 +2392,48 @@
       "outputCardId": "ana_thm_7_30",
       "reactionExplanation": {
         "de": "Die gliedweise abgeleitete Potenzreihe besitzt denselben Konvergenzradius $\\rho$ und konvergiert auf jedem kompakten Teilintervall $[-r; r] \\subset (-\\rho; \\rho)$ gleichmässig; Prop. 7.29 liefert $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$."
+      },
+      "socraticHint": {
+        "de": "Prüfe per Cauchy-Hadamard, dass $\\sum k a_k z^{k-1}$ denselben Konvergenzradius $\\rho$ hat (da $\\sqrt[k]{k} \\to 1$), und wende Satz 7.29 auf $|z| \\le r < \\rho$ an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ändert gliedweises Ableiten den Konvergenzradius $\\rho$ einer Potenzreihe nicht?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $\\lim_{k\\to\\infty} \\sqrt[k]{k} = 1$, sodass $\\limsup \\sqrt[k]{k|a_k|} = \\limsup \\sqrt[k]{|a_k|}$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil auch an den Randpunkten nichts passiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\sum x^n/n$ konv. bei $-1$, aber $\\sum x^{n-1}$ divergiert bei $-1$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\rho$ immer $\\infty$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\sum x^n$ hat $\\rho = 1$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -824,6 +2445,48 @@
       "outputCardId": "ana_thm_7_31",
       "reactionExplanation": {
         "de": "Wiederholtes Anwenden der gliedweisen Differentiation (Satz 7.30) ergibt $f \\in C^{\\infty}((-\\rho; \\rho))$; Einsetzen von $x = 0$ in $f^{(j)}(x)$ isoliert den konstanten Term $j!\\, a_j$."
+      },
+      "socraticHint": {
+        "de": "Iteriere Satz 7.30 per Induktion über $m$: jede Ableitung ist wieder eine Potenzreihe mit demselben $\\rho$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Was ergibt die $k$-te Ableitung von $f(x) = \\sum_{j=0}^\\infty a_j (x - x_0)^j$ in $x = x_0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "$f^{(k)}(x_0) = k! \\, a_k$, also ist die Potenzreihe eindeutig als Taylor-Reihe bestimmt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "$f^{(k)}(x_0) = a_k$ ohne Fakultät."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Vergiss das $k!$ vom $k$-fachen Ableiten nicht!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für $k = 0, 1$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für alle $k \\in \\mathbb{N}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -835,6 +2498,48 @@
       "outputCardId": "ana_thm_7_33",
       "reactionExplanation": {
         "de": "Ist die Potenzreihe von $f$ um $x_0$ (Def. 7.32) nicht identisch $0$, liefert der kleinste Index $k$ mit $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Kor. 7.31) die Darstellung $f(x) = (x - x_0)^k g(x)$ mit $g(x_0) \\ne 0$, also keine weitere Nullstelle nahe $x_0$."
+      },
+      "socraticHint": {
+        "de": "Entwickle $f$ um eine Nullstelle $x_0$: ist $m$ der kleinste Index mit $a_m \\ne 0$, schreibe $f(x) = (x - x_0)^m g(x)$ mit $g(x_0) = a_m \\ne 0$ und Stetigkeit!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum gibt es um jede Nullstelle $x_0$ einer analytischen Funktion ($a_m \\ne 0$) eine nullstellenfreie punktierte Umgebung?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "In $f(x) = (x - x_0)^m g(x)$ ist $g$ stetig mit $g(x_0) = a_m \\ne 0$, also $g(x) \\ne 0$ auf $(x_0-\\delta; x_0+\\delta)$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ ein Polynom ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jede analytische Funktion wie $\\sin x$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $f(x) = 0$ keine Häufungspunkte haben darf, selbst bei $f \\equiv 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $f \\equiv 0$ sind alle $a_m = 0$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -846,6 +2551,48 @@
       "outputCardId": "ana_thm_7_34",
       "reactionExplanation": {
         "de": "Für $h = f - g$ erzwingt Prop. 7.33 am Häufungspunkt $x_0$, dass $h$ lokal identisch $0$ ist; wäre $h \\not\\equiv 0$ auf ganz $I$, ergäbe sich am Rand der maximalen Nullumgebung ein Widerspruch zu Prop. 7.33."
+      },
+      "socraticHint": {
+        "de": "Betrachte die Differenz $h = f - g$ und die Menge $M = \\{x \\in I : h^{(k)}(x) = 0 \\;\\forall k \\in \\mathbb{N}\\}$ — sie ist nichtleer, offen und abgeschlossen im Intervall $I$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist $M = \\{x \\in I : \\forall k, (f-g)^{(k)}(x) = 0\\}$ in einem Intervall $I$ ganz $I$, sobald sie einen Häufungspunkt hat?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Ein Intervall ist zusammenhängend: die einzige nichtleere zugleich offene und abgeschlossene Teilmenge ist $I$ selbst!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede Teilmenge von $\\mathbb{R}$ offen und abgeschlossen ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur $\\emptyset$ und $\\mathbb{R}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Auch auf $I = (-1; 0) \\cup (0; 1)$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nicht zusammenhängend: $0$ links, $1$ rechts ist analytisch!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -857,6 +2604,48 @@
       "outputCardId": "ana_thm_7_35",
       "reactionExplanation": {
         "de": "Ersetzt man $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ per Binomischem Satz, erlaubt die absolute Konvergenz für $|x - x_1| < \\rho - |x_1 - x_0|$ das Umsortieren zu einer Potenzreihe um $x_1$ — damit ist $f$ nach Def. 7.32 analytisch in $x_1$."
+      },
+      "socraticHint": {
+        "de": "Schreibe $x - x_0 = (x - x_1) + (x_1 - x_0)$, entwickle binomisch und vertausche die Doppelsumme via absoluter Summierbarkeit!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Auf welchem Radius um $x_1$ garantiert absolute Summierbarkeit das Umsortieren der Doppelsumme?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $|x - x_1| + |x_1 - x_0| < \\rho$, also genau $|x - x_1| < \\rho - |x_1 - x_0|$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Auf ganz $\\mathbb{R}$, egal wie gross $\\rho$ war."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur bei $\\rho = \\infty$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur im Punkt $x = x_1$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Solange $|x_1 - x_0| < \\rho$, bleibt der neue Radius echt positiv!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     }
   ],

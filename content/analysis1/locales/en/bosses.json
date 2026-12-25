@@ -178,6 +178,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Define $g(t) := \\log(1+t) - \\frac{t}{1+t}$ on $[0; x]$. Then $g(0) = 0$, $g$ is continuous on $[0; x]$ and differentiable on $(0; x)$ with $$g'(t) = \\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0 \\quad (\\forall t \\in (0; x)).$$\n2. By the **Mean Value Theorem (Thm. 7.9)**, there exists $\\xi \\in (0; x)$ with $$g(x) - g(0) = g'(\\xi)x = \\frac{\\xi x}{(1 + \\xi)^2} > 0.$$\n3. Therefore $\\log(1 + x) > \\frac{x}{1 + x}$ for all $x > 0$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$x \\in \\mathbb{R}$ is arbitrary (possibly negative).",
+          "rejectReason": "For $x \\le -1$, $\\log(1+x)$ is undefined, and at $x = 0$ equality holds instead of strict inequality."
+        },
+        "d2": {
+          "text": "$\\log(1+t)$ is twice differentiable on $[0; x]$.",
+          "rejectReason": "The first derivative suffices — the Mean Value Theorem needs no second derivative."
+        }
+      },
+      "phase2Hints": [
+        "Move both sides together to define an auxiliary function $g(t)$ with $g(0) = 0$.",
+        "Set $g(t) = \\log(1+t) - \\frac{t}{1+t}$ and verify $g'(t) = \\frac{t}{(1+t)^2} > 0$ on $(0; x)$.",
+        "Combine `ana_b3_h2_card` with the auxiliary-function catalyst."
+      ],
+      "phase3Hints": [
+        "You know $g(0) = 0$ and $g'(t) > 0$ for all $t \\in (0; x)$. Which theorem yields $g(x) > g(0)$?",
+        "The Mean Value Theorem yields $\\xi \\in (0; x)$ with $g(x) - g(0) = g'(\\xi) \\cdot x > 0$.",
+        "Combine `ana_b3_aux` with the Mean Value Theorem `ana_thm_mvt`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "What is the correct derivative of $g(t) = \\log(1+t) - \\frac{t}{1+t}$ for $t > 0$?",
+          "options": {
+            "ok": {
+              "text": "$\\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0$",
+              "feedback": "Exact! Since $t > 0$, $g'(t)$ is strictly positive."
+            },
+            "no": {
+              "text": "$\\frac{1}{1+t} - \\frac{1}{1+t} = 0$",
+              "feedback": "The quotient rule on $\\frac{t}{1+t}$ yields $\\frac{1}{(1+t)^2}$, not $\\frac{1}{1+t}$!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Why does the MVT guarantee the strict inequality $g(x) > 0$?",
+          "options": {
+            "ok": {
+              "text": "Because $\\xi \\in (0; x)$ is strictly positive, so both $g'(\\xi) = \\frac{\\xi}{(1+\\xi)^2} > 0$ and $x > 0$.",
+              "feedback": "Cleanly concluded: $g(x) = x \\cdot g'(\\xi) > 0$."
+            },
+            "no": {
+              "text": "Because $g'(0) > 0$.",
+              "feedback": "$g'(0) = 0$! The key is that MVT gives $\\xi$ in the open interval $(0; x)$."
+            }
+          }
+        }
       }
     },
     "ana_boss_4": {
@@ -196,6 +244,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Since $|f_n(x)| \\le 2^{-n}$ on $[0; 1]$ and $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$, the partial sums $S_N(x) := \\sum_{n=0}^N f_n(x)$ converge uniformly to $S(x)$ on $[0; 1]$ by the **Comparison Test (Thm. 6.1)**.\n2. Each $S_N$ is continuous, so $S$ is continuous (hence integrable) on $[0; 1]$ by **Prop. 5.22**.\n3. By **Thm. 8.13 (Limit-Integral Exchange)** and linearity of the integral (Prop. 8.8), $$\\int_0^1 S(x)\\,dx = \\lim_{N\\to\\infty} \\int_0^1 S_N(x)\\,dx = \\sum_{n=0}^{\\infty} \\int_0^1 f_n(x)\\,dx.\\;\\square$$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "Each $f_n$ is differentiable on $[0; 1]$.",
+          "rejectReason": "Differentiability is unnecessary for integration — continuity on $[0; 1]$ suffices."
+        },
+        "d2": {
+          "text": "The series converges pointwise on $[0; 1]$.",
+          "rejectReason": "Pointwise convergence never justifies swapping limits and integrals (tent-peak counterexample)!"
+        }
+      },
+      "phase2Hints": [
+        "How do you deduce uniform convergence of the partial sums $S_N$ from $|f_n(x)| \\le 2^{-n}$?",
+        "The geometric majorant $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$ triggers the Weierstrass M-test!",
+        "Combine `ana_b4_h2_card` with the Weierstrass M-test `ana_thm_6_1`."
+      ],
+      "phase3Hints": [
+        "You now have $S_N \\rightrightarrows S$ uniformly on $[0; 1]$ with continuous $S_N$.",
+        "Uniform convergence permits swapping limit and Riemann integral on $[0; 1]$.",
+        "Combine `ana_b4_aux` with `ana_thm_lim_int`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Why is $M_n = 2^{-n}$ a valid Weierstrass majorant?",
+          "options": {
+            "ok": {
+              "text": "$M_n$ is independent of $x \\in [0; 1]$, $|f_n(x)| \\le M_n$, and $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$.",
+              "feedback": "All three conditions of the M-test are satisfied!"
+            },
+            "no": {
+              "text": "$2^{-n} \\to 0$ alone already suffices.",
+              "feedback": "No — the series $\\sum M_n$ must converge ($M_n = 1/n$ fails)!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Which property of the partial sums $S_N$ transfers to $S$ via uniform convergence?",
+          "options": {
+            "ok": {
+              "text": "Both continuity on $[0; 1]$ and swapping limit and integral $\\lim \\int_0^1 S_N = \\int_0^1 S$.",
+              "feedback": "Exact! Linearity splits $\\int_0^1 S_N = \\sum_{n=0}^N \\int_0^1 f_n$."
+            },
+            "no": {
+              "text": "Automatically also differentiability of $S$, even if $f_n$ are non-differentiable.",
+              "feedback": "Uniform convergence alone does NOT preserve differentiability!"
+            }
+          }
+        }
       }
     }
   }

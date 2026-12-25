@@ -7,6 +7,11 @@
         "title": "Serie e somma parziale",
         "shortDesc": "Somma infinita definita come limite della successione delle somme parziali $s_n$ (Def. 4.1).",
         "intuition": "Una serie non è una misteriosa addizione infinita, bensì semplicemente il limite delle sue somme parziali finite $s_n$. Tutti gli strumenti per le successioni si applicano direttamente a $s_n$."
+      },
+      "operational": {
+        "proofOpener": "Traduci ogni serie nelle **somme parziali** $s_n := \\sum_{k=0}^n a_k$!",
+        "boundaryExample": "La serie geometrica converge a $1/(1-q)$ per $|q| < 1$.",
+        "boundaryNonExample": "$\\sum (-1)^k$ ha somme parziali $(1, 0, 1, 0, \\dots)$ — divergente!"
       }
     },
     "ana_def_4_6": {
@@ -27,6 +32,11 @@
         "title": "Numero di Eulero $e$",
         "shortDesc": "Definizione del numero $e$ come serie convergente dei reciproci dei fattoriali (Def. 4.9).",
         "intuition": "Poiché $1/j! \\le 2 \\cdot 2^{-j}$ per $j \\ge 1$, la serie geometrica maggiora sicuramente $\\sum 1/j!$ — il suo limite si chiama $e$ (che coincide con il limite di $(1+1/n)^n$)."
+      },
+      "operational": {
+        "proofOpener": "Usa $e = \\sum 1/k!$ e confronta $k! \\ge 2^{k-1}$.",
+        "boundaryExample": "$2.5 \\le e \\le 3$.",
+        "boundaryNonExample": "Attenzione: $(1+1/n)^{n^2} \\to \\infty$, non $e$!"
       }
     },
     "ana_def_4_20": {
@@ -34,6 +44,11 @@
         "title": "Sommabilità su insiemi di indici numerabili",
         "shortDesc": "Somma indipendente dall'ordine su un insieme di indici numerabile $I$ tramite una biiezione $\\psi:\\mathbb{N}\\to I$ (Def. 4.20).",
         "intuition": "Se un'enumerazione $\\psi : \\mathbb{N} \\to I$ è assolutamente convergente, per il teorema di riordinamento ogni altra biiezione $\\varphi : \\mathbb{N} \\to I$ fornisce esattamente lo stesso valore — ideale per somme doppie su $\\mathbb{N}\\times\\mathbb{N}$."
+      },
+      "operational": {
+        "proofOpener": "Verifica $\\sup\\{\\sum_{i \\in F} |a_i| : F \\text{ finito}\\} < \\infty$ — indipendente dall’ordine!",
+        "boundaryExample": "$(2^{-m-n})$ è sommabile su $\\mathbb{N}^2$ con somma $4$.",
+        "boundaryNonExample": "$((-1)^n/n)$ *non* è sommabile perché $\\sum 1/n = \\infty$!"
       }
     },
     "ana_thm_4_2": {
@@ -41,6 +56,13 @@
         "title": "Condizione necessaria di convergenza",
         "shortDesc": "Se la serie $\\sum_{j=0}^\\infty a_j$ converge, i suoi termini formano una successione infinitesima (Prop. 4.2).",
         "intuition": "I termini della serie sono gli incrementi $a_{n+1} = s_{n+1} - s_n$ delle somme parziali; se $s_n$ si avvicina a un limite $s$, i singoli passi devono tendere a $0$ (attenzione: il viceversa non vale, come mostra $\\sum 1/j$!)."
+      },
+      "operational": {
+        "whenToApply": "Primo **test rapido di divergenza**: se $a_k \\not\\to 0$, la serie diverge!",
+        "hypothesisChecklist": [
+          "Solo in un senso: convergente $\\implies a_k \\to 0$!"
+        ],
+        "typicalTrap": "Trappola fatale: $a_k \\to 0$ non basta ($\\sum 1/k$ diverge)!"
       }
     },
     "ana_thm_4_3": {
@@ -48,6 +70,13 @@
         "title": "Linearità delle serie convergenti",
         "shortDesc": "Somma e multipli scalari di serie convergenti convergono alla corrispondente combinazione lineare (Prop. 4.3).",
         "intuition": "A livello delle somme parziali finite, addizione e moltiplicazione per uno scalare sono lineari; nel passaggio al limite questa struttura si conserva."
+      },
+      "operational": {
+        "whenToApply": "Per separare $\\sum (\\alpha a_k + \\beta b_k)$ quando entrambe convergono.",
+        "hypothesisChecklist": [
+          "**Entrambe** le serie devono convergere!"
+        ],
+        "typicalTrap": "Non separare una serie convergente in due divergenti!"
       }
     },
     "ana_thm_4_4": {
@@ -55,6 +84,13 @@
         "title": "Criterio di convergenza per serie a termini non negativi",
         "shortDesc": "Una serie con $a_n \\ge 0$ converge se e solo se le sue somme parziali sono limitate (Teorema 4.4).",
         "intuition": "Addendi non negativi fanno solo crescere le somme parziali $s_n$; se questa crescita incontra un maggiorante, la convergenza è garantita."
+      },
+      "operational": {
+        "whenToApply": "Se $a_k \\ge 0$: convergenza $\\iff$ somme parziali limitate!",
+        "hypothesisChecklist": [
+          "$a_k \\ge 0$ da un indice $N$."
+        ],
+        "typicalTrap": "Con cambi di segno, limitata non basta ($\\sum (-1)^k$)!"
       }
     },
     "ana_thm_4_5": {
@@ -62,6 +98,13 @@
         "title": "Criterio di Cauchy per le serie",
         "shortDesc": "Una serie converge se e solo se i suoi blocchi finali finiti $|\\sum_{j=n+1}^m a_j|$ diventano arbitrariamente piccoli (Teorema 4.5).",
         "intuition": "La differenza $s_m - s_n$ di due somme parziali è semplicemente il blocco $\\sum_{j=n+1}^m a_j$ — se tutti i blocchi avanzati si annullano, il limite è determinato."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrazioni teoriche tramite code $\\left|\\sum_{k=m}^n a_k\\right| < \\varepsilon$.",
+        "hypothesisChecklist": [
+          "Deve valere per **tutti** $n \\ge m \\ge N$!"
+        ],
+        "typicalTrap": "Controllare solo $n = m$ ($a_n \\to 0$) non basta!"
       }
     },
     "ana_thm_4_7": {
@@ -69,6 +112,13 @@
         "title": "Convergenza assoluta e disuguaglianza triangolare generalizzata",
         "shortDesc": "Ogni serie assolutamente convergente converge e soddisfa $|\\sum_{j=0}^\\infty a_j| \\le \\sum_{j=0}^\\infty |a_j|$ (Prop. 4.7).",
         "intuition": "L'usuale disuguaglianza triangolare maggiora i blocchi finali $|\\sum_{j=n+1}^m a_j|$ con $\\sum_{j=n+1}^m |a_j|$ e si estende al limite all'intera somma infinita."
+      },
+      "operational": {
+        "whenToApply": "Per dedurre convergenza e $|\\sum a_k| \\le \\sum |a_k|$ da $\\sum |a_k| < \\infty$.",
+        "hypothesisChecklist": [
+          "$\\sum |a_k| < \\infty$."
+        ],
+        "typicalTrap": "Inverso falso: $\\sum (-1)^k/k$ non converge assolutamente!"
       }
     },
     "ana_thm_majorant": {
@@ -76,6 +126,14 @@
         "title": "Criterio del confronto",
         "shortDesc": "La maggiorazione da parte di una serie convergente a termini positivi implica la convergenza assoluta (Prop. 4.8).",
         "intuition": "Se $|a_n| < c_n$ definitivamente rimane al di sotto di una serie maggiorante convergente $\\sum c_n$, le somme parziali $\\sum_{j=0}^n |a_j|$ sono limitate — quindi $\\sum |a_n|$ converge immediatamente."
+      },
+      "operational": {
+        "whenToApply": "Criterio chiave: confronta $|a_k| \\le b_k$ con una serie $p$ o geometrica!",
+        "hypothesisChecklist": [
+          "$|a_k| \\le b_k$ da $N$.",
+          "$\\sum b_k < \\infty$."
+        ],
+        "typicalTrap": "Il verso conta: stare sotto una divergente non dimostra nulla!"
       }
     },
     "ana_thm_4_10": {
@@ -83,6 +141,14 @@
         "title": "Criterio del confronto asintotico",
         "shortDesc": "Per serie a termini definitivamente positivi ($a_n, b_n > 0$), il rapporto $b_n/a_n$ trasferisce convergenza o divergenza tramite $\\limsup$ e $\\liminf$ (Prop. 4.10).",
         "intuition": "Con termini definitivamente positivi $a_n, b_n > 0$, un $\\limsup b_n/a_n$ finito significa che $b_n$ rimane definitivamente al di sotto di un multiplo $r \\cdot a_n$ e $\\sum b_n$ eredita la convergenza; un $\\liminf b_n/a_n$ positivo mantiene $b_n \\ge c \\cdot a_n$ e trasferisce la divergenza."
+      },
+      "operational": {
+        "whenToApply": "Quando $|a_k|/b_k \\to c \\in (0; \\infty)$ è immediato!",
+        "hypothesisChecklist": [
+          "$b_k > 0$.",
+          "Per equivalenza: **$c \\in (0; \\infty)$**."
+        ],
+        "typicalTrap": "Se $c = 0$, vale solo un’implicazione!"
       }
     },
     "ana_thm_4_11": {
@@ -90,6 +156,14 @@
         "title": "Criterio della radice",
         "shortDesc": "Il comportamento asintotico di $|a_n|^{1/n}$ rispetto a $1$ decide la convergenza assoluta (Prop. 4.11).",
         "intuition": "Se $\\limsup |a_n|^{1/n}$ è strettamente minore di $1$, i termini decrescono definitivamente più rapidamente di una serie geometrica $q^n$ ($0 < q < 1$); se $\\liminf |a_n|^{1/n} > 1$, superano persino $1$."
+      },
+      "operational": {
+        "whenToApply": "Ideale per potenze $k$-esime — più forte del rapporto tramite $\\limsup$!",
+        "hypothesisChecklist": [
+          "Calcolare $\\alpha = \\limsup \\sqrt[k]{|a_k|}$.",
+          "$\\alpha = 1$ non conclude!"
+        ],
+        "typicalTrap": "Per $\\sum 1/k$ e $\\sum 1/k^2$, $\\alpha = 1$ — inutile!"
       }
     },
     "ana_thm_4_12": {
@@ -97,6 +171,14 @@
         "title": "Criterio del rapporto",
         "shortDesc": "Se $|a_{n+1}/a_n|$ scende definitivamente sotto $q < 1$, allora $\\sum a_n$ converge assolutamente (Teorema 4.12).",
         "intuition": "Ogni volta che termini consecutivi si riducono di almeno un fattore fisso $q < 1$, domina una serie geometrica — ideale per fattoriali e potenze."
+      },
+      "operational": {
+        "whenToApply": "Scelta migliore per fattoriali $k!$ o $k^2 / 3^k$!",
+        "hypothesisChecklist": [
+          "$a_k \\ne 0$.",
+          "$\\limsup < 1$ conv., $\\liminf > 1$ div."
+        ],
+        "typicalTrap": "Mostrare $|a_{k+1}/a_k| < 1$ non basta ($1/k$!) — serve $\\le q < 1$!"
       }
     },
     "ana_thm_4_13": {
@@ -104,6 +186,13 @@
         "title": "Somma telescopica",
         "shortDesc": "Con $a_n = b_n - b_{n-1}$ tutti i termini intermedi della somma parziale si elidono riducendosi a $b_n - b_0$ (Prop. 4.13).",
         "intuition": "Come un cannocchiale richiudibile, $+b_1 - b_1, +b_2 - b_2, \\dots$ si cancellano a coppie; restano soltanto il termine finale e quello iniziale $b_n - b_0$."
+      },
+      "operational": {
+        "whenToApply": "Quando un termine si scrive $b_k - b_{k+1}$.",
+        "hypothesisChecklist": [
+          "Calcola $s_N = b_1 - b_{N+1}$ prima del limite."
+        ],
+        "typicalTrap": "Controlla sempre $N = 1, 2$ per evitare errori di indice!"
       }
     },
     "ana_thm_4_14": {
@@ -111,6 +200,13 @@
         "title": "Criterio di condensazione di Cauchy",
         "shortDesc": "La convergenza di una serie positiva monotona decrescente dipende solo dai blocchi di lunghezza $2^k$ (Prop. 4.14).",
         "intuition": "Si raggruppano gli addendi in blocchi diadici di lunghezze $1, 2, 4, 8, \\dots$: poiché $a_n$ è decrescente, $2^\\ell a_{2^\\ell}$ e $2^{\\ell-1} a_{2^{\\ell-1}}$ racchiudono ogni blocco — ciò decide immediatamente la convergenza di $\\sum 1/n^\\alpha$."
+      },
+      "operational": {
+        "whenToApply": "Arma segreta per $\\sum \\frac{1}{k(\\log k)^\\alpha}$ tramite $\\sum 2^k a_{2^k}$!",
+        "hypothesisChecklist": [
+          "$a_k \\ge 0$ e **decrescente**!"
+        ],
+        "typicalTrap": "Senza monotonia il teorema fallisce!"
       }
     },
     "ana_thm_4_15": {
@@ -118,6 +214,15 @@
         "title": "Criterio di Leibniz",
         "shortDesc": "Le serie a segni alterni con valori assoluti monotoni decrescenti verso $0$ convergono (Prop. 4.15).",
         "intuition": "Ogni passo avanti e indietro è più piccolo del precedente; perciò ogni blocco finale soddisfa $\\bigl|\\sum_{j=n+1}^m (-1)^{j-1} a_j\\bigr| \\le a_{n+1} \\to 0$."
+      },
+      "operational": {
+        "whenToApply": "Per le serie a segni alterni $\\sum (-1)^k b_k$.",
+        "hypothesisChecklist": [
+          "Segno alterno $(-1)^k$.",
+          "$b_k \\to 0$.",
+          "$b_k$ **decrescente**!"
+        ],
+        "typicalTrap": "Controlla tutte e tre — senza decrescenza può divergere!"
       }
     },
     "ana_thm_4_16": {
@@ -125,6 +230,13 @@
         "title": "Disuguaglianza di Cauchy-Schwarz per le serie",
         "shortDesc": "Se $\\sum a_n^2$ e $\\sum b_n^2$ convergono, allora $\\sum a_n b_n$ è assolutamente convergente con la stima $\\ell^2$ (Teorema 4.16).",
         "intuition": "Da $2|a_n||b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ per ogni $\\alpha > 0$, la scelta ottimale di $\\alpha$ fornisce la media geometrica delle due somme di quadrati."
+      },
+      "operational": {
+        "whenToApply": "Per provare $\\sum |a_k b_k| < \\infty$ da $\\sum |a_k|^2$ e $\\sum |b_k|^2$.",
+        "hypothesisChecklist": [
+          "Entrambe le serie dei quadrati convergono."
+        ],
+        "typicalTrap": "$\\sum a_k^2 < \\infty$ non implica $\\sum |a_k| < \\infty$!"
       }
     },
     "ana_thm_4_17": {
@@ -132,6 +244,13 @@
         "title": "Teorema di riordinamento per serie assolutamente convergenti",
         "shortDesc": "Qualsiasi riordinamento di una serie assolutamente convergente è assolutamente convergente con lo stesso valore (Teorema 4.17).",
         "intuition": "Non appena $\\phi(0), \\dots, \\phi(n)$ hanno raccolto tutti gli indici $\\{0, \\dots, m_0\\}$, l'intero errore residuo è contenuto nella coda $\\sum_{j > m_0} |a_j| < \\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Per riordinare liberamente una serie assolutamente convergente.",
+        "hypothesisChecklist": [
+          "Convergenza **assoluta**!"
+        ],
+        "typicalTrap": "Non riordinare mai una serie solo condizionatamente convergente!"
       }
     },
     "ana_thm_4_18": {
@@ -139,6 +258,13 @@
         "title": "Sottoserie di serie assolutamente convergenti",
         "shortDesc": "Ogni sottoserie di una serie assolutamente convergente $\\sum a_n$ su $X \\subset \\mathbb{N}$ è assolutamente convergente e additiva su insiemi disgiunti (Lemma 4.18).",
         "intuition": "Per una serie assolutamente convergente $\\sum a_n$, $|a_n|$ maggiora immediatamente i termini $|a_n^X| \\le |a_n|$ ottenuti annullando quelli fuori da $X$; su insiemi disgiunti $X_1, X_2$ le serie indicatrici si sommano termine a termine."
+      },
+      "operational": {
+        "whenToApply": "Per estrarre sottoserie (indici pari/dispari) in sicurezza.",
+        "hypothesisChecklist": [
+          "$\\sum |a_k| < \\infty$."
+        ],
+        "typicalTrap": "La sottoserie positiva di $\\sum (-1)^k/k$ diverge!"
       }
     },
     "ana_thm_4_19": {
@@ -146,6 +272,13 @@
         "title": "Teorema di riordinamento di Riemann",
         "shortDesc": "Una serie solo condizionatamente convergente può essere riordinata tramite una biiezione $\\phi:\\mathbb{N}\\to\\mathbb{N}$ verso qualsiasi limite $\\sigma \\in \\mathbb{R}$ oppure verso $\\pm\\infty$ (Prop. 4.19).",
         "intuition": "La sottoserie positiva diverge a $+\\infty$ e quella negativa diverge a $-\\infty$; accumulando termini positivi finché si supera $\\sigma$ e aggiungendo poi quelli negativi, si guida la somma parziale verso qualsiasi obiettivo $\\sigma$."
+      },
+      "operational": {
+        "whenToApply": "Avviso: ogni serie reale condizionatamente convergente può essere riordinata a *qualunque* $c$!",
+        "hypothesisChecklist": [
+          "Reale, convergente, ma **non** assolutamente!"
+        ],
+        "typicalTrap": "Entrambe le sottoserie di segno fisso divergono."
       }
     },
     "ana_thm_4_21": {
@@ -153,6 +286,13 @@
         "title": "Scomposizione di serie sommabili",
         "shortDesc": "Se $(a_i)_{i\\in I}$ è sommabile (risp. $\\sum_n \\sum_{i\\in I_n}|a_i| < \\infty$), ogni partizione disgiunta $I = \\bigsqcup_{n=0}^\\infty I_n$ consente la somma iterata (Prop. 4.21).",
         "intuition": "Se $(a_i)_{i\\in I}$ è sommabile, si può partizionare arbitrariamente l'insieme numerabile di indici $I$ in blocchi disgiunti $I_n$, sommare prima all'interno di ciascun blocco e poi sommare con convergenza assoluta su tutti i blocchi."
+      },
+      "operational": {
+        "whenToApply": "Per scambiare due somme (Fubini discreto).",
+        "hypothesisChecklist": [
+          "Sommabilità **assoluta**!"
+        ],
+        "typicalTrap": "Senza convergenza assoluta, le somme per righe e colonne possono differire!"
       }
     },
     "ana_thm_4_22": {
@@ -160,63 +300,394 @@
         "title": "Prodotto di Cauchy di due serie",
         "shortDesc": "Per serie assolutamente convergenti, $a_n b_m$ è sommabile su $\\mathbb{N}\\times\\mathbb{N}$ e coincide con la somma diagonale (Teorema 4.22).",
         "intuition": "Si raggruppa il reticolo prodotto $\\mathbb{N}\\times\\mathbb{N}$ prima per righe (prodotto delle serie) e poi lungo le diagonali $n+m=k$ (prodotto di Cauchy) — in caso di convergenza assoluta i due risultati coincidono."
+      },
+      "operational": {
+        "whenToApply": "Per moltiplicare due serie (es. $e^x \\cdot e^y = e^{x+y}$).",
+        "hypothesisChecklist": [
+          "**Entrambe** convergono **assolutamente**!"
+        ],
+        "typicalTrap": "Per $(-1)^k/\\sqrt{k+1}$, il prodotto di Cauchy **diverge**!"
       }
     }
   },
   "recipes": {
     "ana_rec_4_2": {
-      "reactionExplanation": "Dalla Def. 4.1 convergono $s_n \\to s$ e $s_{n+1} \\to s$; la regola della differenza per i limiti (Prop. 3.6) fornisce $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$."
+      "reactionExplanation": "Dalla Def. 4.1 convergono $s_n \\to s$ e $s_{n+1} \\to s$; la regola della differenza per i limiti (Prop. 3.6) fornisce $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$.",
+      "socraticHint": "Scrivi $a_n = s_n - s_{n-1}$ e passa al limite.",
+      "justificationCheck": {
+        "prompt": "Perché $\\sum a_k = s$ forza $\\lim a_n = 0$?",
+        "options": {
+          "o1": {
+            "text": "$a_n = s_n - s_{n-1} \\to s - s = 0$.",
+            "feedback": "Esatto — una sola riga!"
+          },
+          "o2": {
+            "text": "Perché $a_n = s_n$.",
+            "feedback": "$a_n$ è la differenza!"
+          },
+          "o3": {
+            "text": "E viceversa $a_n \\to 0$ implica convergenza.",
+            "feedback": "Falso — $\\sum 1/n$!"
+          }
+        }
+      }
     },
     "ana_rec_4_3": {
-      "reactionExplanation": "Le somme parziali (Def. 4.1) soddisfano la linearità dello spazio vettoriale (Def. 2.32), che si trasmette al limite della serie tramite le regole di calcolo."
+      "reactionExplanation": "Le somme parziali (Def. 4.1) soddisfano la linearità dello spazio vettoriale (Def. 2.32), che si trasmette al limite della serie tramite le regole di calcolo.",
+      "socraticHint": "Applica la linearità alle somme parziali.",
+      "justificationCheck": {
+        "prompt": "Quando vale $\\sum(a_k+b_k) = \\sum a_k + \\sum b_k$?",
+        "options": {
+          "o1": {
+            "text": "Quando entrambe convergono.",
+            "feedback": "Linearità ereditata da $(s_n)$!"
+          },
+          "o2": {
+            "text": "Anche se $\\sum a_k$ diverge.",
+            "feedback": "Allora diverge anche $\\sum(a_k+b_k)$!"
+          },
+          "o3": {
+            "text": "Solo con convergenza assoluta.",
+            "feedback": "La convergenza ordinaria basta!"
+          }
+        }
+      }
     },
     "ana_rec_4_4": {
-      "reactionExplanation": "Per $a_n \\ge 0$ la successione delle somme parziali $s_n$ (Def. 4.1) è monotona crescente; la convergenza monotona (Prop. 3.11) fornisce esattamente l'equivalenza con la limitatezza."
+      "reactionExplanation": "Per $a_n \\ge 0$ la successione delle somme parziali $s_n$ (Def. 4.1) è monotona crescente; la convergenza monotona (Prop. 3.11) fornisce esattamente l'equivalenza con la limitatezza.",
+      "socraticHint": "Da $a_k \\ge 0$, $(s_n)$ è crescente — usa la convergenza monotona!",
+      "justificationCheck": {
+        "prompt": "Che ruolo ha $a_k \\ge 0$?",
+        "options": {
+          "o1": {
+            "text": "Rende $(s_n)$ crescente, quindi limitata $\\implies$ convergente.",
+            "feedback": "Esatto — altrimenti $s_n \\to +\\infty$!"
+          },
+          "o2": {
+            "text": "Forza $a_k \\to 0$.",
+            "feedback": "$1 \\not\\to 0$!"
+          },
+          "o3": {
+            "text": "Ogni serie positiva converge.",
+            "feedback": "$\\sum 1/k$ diverge!"
+          }
+        }
+      }
     },
     "ana_rec_4_5": {
-      "reactionExplanation": "Applica direttamente il criterio di Cauchy per le successioni (Teorema 3.23) alla successione delle somme parziali $s_n$ (Def. 4.1), poiché $s_m - s_n = \\sum_{j=n+1}^m a_j$."
+      "reactionExplanation": "Applica direttamente il criterio di Cauchy per le successioni (Teorema 3.23) alla successione delle somme parziali $s_n$ (Def. 4.1), poiché $s_m - s_n = \\sum_{j=n+1}^m a_j$.",
+      "socraticHint": "Applica Cauchy a $(s_n)$ tramite $s_n - s_{m-1} = \\sum_{k=m}^n a_k$.",
+      "justificationCheck": {
+        "prompt": "Cosa dice il criterio di Cauchy per $\\sum a_k$?",
+        "options": {
+          "o1": {
+            "text": "$\\forall \\varepsilon > 0, \\exists N, \\forall n \\ge m \\ge N : |\\sum_{k=m}^n a_k| < \\varepsilon$.",
+            "feedback": "Esatto — senza conoscere il limite $s$!"
+          },
+          "o2": {
+            "text": "Solo $|a_n| < \\varepsilon$.",
+            "feedback": "È solo $a_n \\to 0$!"
+          },
+          "o3": {
+            "text": "Che $|s_n| < \\varepsilon$.",
+            "feedback": "Forzerebbe la somma a $0$!"
+          }
+        }
+      }
     },
     "ana_rec_4_7": {
-      "reactionExplanation": "La convergenza assoluta (Def. 4.6) fornisce, per il Teorema 4.5, blocchi piccoli $\\sum_{j=n+1}^m |a_j| < \\varepsilon$; per la disuguaglianza triangolare anche $\\sum a_n$ soddisfa il criterio di Cauchy."
+      "reactionExplanation": "La convergenza assoluta (Def. 4.6) fornisce, per il Teorema 4.5, blocchi piccoli $\\sum_{j=n+1}^m |a_j| < \\varepsilon$; per la disuguaglianza triangolare anche $\\sum a_n$ soddisfa il criterio di Cauchy.",
+      "socraticHint": "Maggiora $|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k| < \\varepsilon$.",
+      "justificationCheck": {
+        "prompt": "Quali due strumenti provano «abs. conv. $\\implies$ conv.»?",
+        "options": {
+          "o1": {
+            "text": "Disuguaglianza triangolare e criterio di Cauchy.",
+            "feedback": "Pulito! Falso su $\\mathbb{Q}$!"
+          },
+          "o2": {
+            "text": "Solo il criterio della successione infinitesima.",
+            "feedback": "Troppo debole!"
+          },
+          "o3": {
+            "text": "Solo la monotonia.",
+            "feedback": "I termini possono cambiare segno!"
+          }
+        }
+      }
     },
     "ana_rec_majorant": {
-      "reactionExplanation": "Se $|a_j| \\le c_j$ per ogni $j \\ge n_0$, allora $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ rimane limitata superiormente; per il Teorema 4.4 la serie $\\sum_{j=n_0}^\\infty |a_j|$ converge e (poiché un numero finito di termini iniziali non influisce) $\\sum a_n$ è assolutamente convergente (Def. 4.6)."
+      "reactionExplanation": "Se $|a_j| \\le c_j$ per ogni $j \\ge n_0$, allora $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ rimane limitata superiormente; per il Teorema 4.4 la serie $\\sum_{j=n_0}^\\infty |a_j|$ converge e (poiché un numero finito di termini iniziali non influisce) $\\sum a_n$ è assolutamente convergente (Def. 4.6).",
+      "socraticHint": "Maggiora $\\sum |a_k| \\le \\sum b_k < \\infty$!",
+      "justificationCheck": {
+        "prompt": "Perché il confronto dimostra addirittura convergenza *assoluta*?",
+        "options": {
+          "o1": {
+            "text": "Perché $|a_k| \\le b_k$ maggiora direttamente $\\sum |a_k|$.",
+            "feedback": "Esatto — i primi termini non contano!"
+          },
+          "o2": {
+            "text": "Perché tutti gli $a_k$ devono essere positivi.",
+            "feedback": "I segni possono alternare!"
+          },
+          "o3": {
+            "text": "Solo per $b_k$ geometrica.",
+            "feedback": "Ogni maggiorante convergente va bene!"
+          }
+        }
+      }
     },
     "ana_rec_4_10": {
-      "reactionExplanation": "La caratterizzazione di $\\limsup$ (Teorema 3.15) fornisce $b_n < r a_n$ per quasi tutti gli $n$, permettendo di applicare il criterio del confronto (Prop. 4.8) a $c_n = r a_n$ (parte ii analogamente tramite minorante)."
+      "reactionExplanation": "La caratterizzazione di $\\limsup$ (Teorema 3.15) fornisce $b_n < r a_n$ per quasi tutti gli $n$, permettendo di applicare il criterio del confronto (Prop. 4.8) a $c_n = r a_n$ (parte ii analogamente tramite minorante).",
+      "socraticHint": "Ricava $\\frac{c}{2} b_k \\le |a_k| \\le 2c b_k$ definitivamente!",
+      "justificationCheck": {
+        "prompt": "Perché serve $c > 0$ per l’equivalenza?",
+        "options": {
+          "o1": {
+            "text": "Se $c = 0$, manca la stima dal basso ($1/k^2$ vs $1/k$)!",
+            "feedback": "Esatto — solo un verso per $c = 0$!"
+          },
+          "o2": {
+            "text": "Perché altrimenti $b_k = 0$.",
+            "feedback": "$b_k > 0$ è già supposto."
+          },
+          "o3": {
+            "text": "Perché $c$ deve valere $1$.",
+            "feedback": "Ogni $c \\in (0; \\infty)$ va bene!"
+          }
+        }
+      }
     },
     "ana_rec_4_11": {
-      "reactionExplanation": "Da $\\limsup |a_n|^{1/n} < 1$ segue $|a_n| \\le q^n$ ($0 < q < 1$) per quasi tutti gli $n$; il criterio del confronto (Prop. 4.8) con $\\sum q^n$ garantisce la convergenza assoluta."
+      "reactionExplanation": "Da $\\limsup |a_n|^{1/n} < 1$ segue $|a_n| \\le q^n$ ($0 < q < 1$) per quasi tutti gli $n$; il criterio del confronto (Prop. 4.8) con $\\sum q^n$ garantisce la convergenza assoluta.",
+      "socraticHint": "Scegli $\\alpha < q < 1$ per ottenere $|a_k| \\le q^k$!",
+      "justificationCheck": {
+        "prompt": "Perché inserire $q$ tra $\\alpha$ e $1$?",
+        "options": {
+          "o1": {
+            "text": "Solo $q < 1$ dà $\\sum q^k < \\infty$!",
+            "feedback": "Esatto — il margine $q < 1$ è essenziale!"
+          },
+          "o2": {
+            "text": "Perché $\\alpha$ può essere negativo.",
+            "feedback": "$\\sqrt[k]{|a_k|} \\ge 0$ sempre!"
+          },
+          "o3": {
+            "text": "Per coprire anche $\\alpha = 1$.",
+            "feedback": "Per $\\alpha = 1$, non esiste alcun $q$!"
+          }
+        }
+      }
     },
     "ana_rec_4_12": {
-      "reactionExplanation": "Da $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$) segue per induzione (Prop. 2.3) che $|a_n| \\le q^{n-n_0}|a_{n_0}|$, così che si applica il criterio del confronto (Prop. 4.8) con $\\sum q^n$."
+      "reactionExplanation": "Da $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$) segue per induzione (Prop. 2.3) che $|a_n| \\le q^{n-n_0}|a_{n_0}|$, così che si applica il criterio del confronto (Prop. 4.8) con $\\sum q^n$.",
+      "socraticHint": "Per induzione, $|a_k| \\le |a_N| q^{k-N}$!",
+      "justificationCheck": {
+        "prompt": "Perché $|a_{k+1}/a_k| < 1$ per ogni $k$ non basta?",
+        "options": {
+          "o1": {
+            "text": "Il rapporto può tendere a $1$ (es. $\\sum 1/k$ diverge)!",
+            "feedback": "Esatto — serve $\\limsup < 1$!"
+          },
+          "o2": {
+            "text": "Perché il rapporto deve essere costante.",
+            "feedback": "Un maggiorante $q < 1$ basta!"
+          },
+          "o3": {
+            "text": "Perché serve $a_k > 0$.",
+            "feedback": "Vale anche in $\\mathbb{C}$!"
+          }
+        }
+      }
     },
     "ana_rec_4_13": {
-      "reactionExplanation": "La somma parziale (Def. 4.1) di $b_j - b_{j-1}$ si semplifica in $s_n = b_n - b_0$, la cui convergenza e linearità (Prop. 4.3) dipendono direttamente da $(b_n)$."
+      "reactionExplanation": "La somma parziale (Def. 4.1) di $b_j - b_{j-1}$ si semplifica in $s_n = b_n - b_0$, la cui convergenza e linearità (Prop. 4.3) dipendono direttamente da $(b_n)$.",
+      "socraticHint": "Cancellazione a catena: $s_N = b_0 - b_{N+1}$!",
+      "justificationCheck": {
+        "prompt": "Quando converge $\\sum (b_k - b_{k+1})$?",
+        "options": {
+          "o1": {
+            "text": "Sse $(b_n)$ converge, con somma $b_0 - \\lim b_n$!",
+            "feedback": "Esatto — equivalenza diretta!"
+          },
+          "o2": {
+            "text": "Solo se $b_n \\to 0$.",
+            "feedback": "Se $b_n \\to c$, somma $b_0 - c$!"
+          },
+          "o3": {
+            "text": "Sempre.",
+            "feedback": "Per $b_n = n$, $s_N \\to -\\infty$!"
+          }
+        }
+      }
     },
     "ana_rec_4_14": {
-      "reactionExplanation": "Poiché $a_n > 0$ (vale dunque il Teorema 4.4), è sufficiente la limitatezza della sottosuccessione $s_{2^k-1}$ (idea delle sottosuccessioni), i cui blocchi diadici sono racchiusi da $2^\\ell a_{2^\\ell}$."
+      "reactionExplanation": "Poiché $a_n > 0$ (vale dunque il Teorema 4.4), è sufficiente la limitatezza della sottosuccessione $s_{2^k-1}$ (idea delle sottosuccessioni), i cui blocchi diadici sono racchiusi da $2^\\ell a_{2^\\ell}$.",
+      "socraticHint": "Raggruppa in blocchi diadici $[2^m; 2^{m+1}-1]$!",
+      "justificationCheck": {
+        "prompt": "Perché compaiono i fattori $2^k$?",
+        "options": {
+          "o1": {
+            "text": "Ogni blocco ha $2^k$ termini compresi tra $a_{2^{k+1}}$ e $a_{2^k}$!",
+            "feedback": "Esatto — riconduce alle serie $p$!"
+          },
+          "o2": {
+            "text": "Perché $a_k = 2^{-k}$.",
+            "feedback": "Vale per ogni successione decrescente $\\ge 0$!"
+          },
+          "o3": {
+            "text": "Solo per $k$ pari.",
+            "feedback": "Tutti gli $k \\in \\mathbb{N}$!"
+          }
+        }
+      }
     },
     "ana_rec_4_15": {
-      "reactionExplanation": "La decrescenza monotona (Def. 3.10) limita ogni coda $|\\sum_{j=n+1}^m (-1)^j a_j|$ mediante $a_{n+1} \\to 0$, soddisfacendo così la condizione di Cauchy per le serie (Teorema 4.5)."
+      "reactionExplanation": "La decrescenza monotona (Def. 3.10) limita ogni coda $|\\sum_{j=n+1}^m (-1)^j a_j|$ mediante $a_{n+1} \\to 0$, soddisfacendo così la condizione di Cauchy per le serie (Teorema 4.5).",
+      "socraticHint": "Mostra $(s_{2n})$ decresce, $(s_{2n+1})$ cresce e $b_{2n+1} \\to 0$!",
+      "justificationCheck": {
+        "prompt": "Dove è indispensabile la **decrescenza** $b_{k+1} \\le b_k$?",
+        "options": {
+          "o1": {
+            "text": "Per ottenere la monotonia delle sottosuccessioni pari e dispari!",
+            "feedback": "Esatto — e la stima $|s - s_n| \\le b_{n+1}$!"
+          },
+          "o2": {
+            "text": "Solo per $b_n \\to 0$.",
+            "feedback": "$b_n \\to 0$ è un’ipotesi separata!"
+          },
+          "o3": {
+            "text": "Da nessuna parte — basta $b_n \\to 0$.",
+            "feedback": "Controesempio: $b_{2k}=1/k, b_{2k+1}=1/k^2$!"
+          }
+        }
+      }
     },
     "ana_rec_4_16": {
-      "reactionExplanation": "La maggiorante $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ garantisce, grazie alla linearità (Prop. 4.3) e al criterio del confronto (Prop. 4.8), la convergenza assoluta e, con la scelta ottimale di $\\alpha$, la disuguaglianza."
+      "reactionExplanation": "La maggiorante $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ garantisce, grazie alla linearità (Prop. 4.3) e al criterio del confronto (Prop. 4.8), la convergenza assoluta e, con la scelta ottimale di $\\alpha$, la disuguaglianza.",
+      "socraticHint": "Applica Cauchy-Schwarz finito e fai $N \\to \\infty$!",
+      "justificationCheck": {
+        "prompt": "Perché questa stima implica subito la convergenza di $\\sum |a_k b_k|$?",
+        "options": {
+          "o1": {
+            "text": "Somme parziali non negative limitate superiormente (Thm. 4.4)!",
+            "feedback": "Perfetto — il cuore della disuguaglianza $\\ell^2$!"
+          },
+          "o2": {
+            "text": "Perché $|a_k b_k| \\le |a_k|$.",
+            "feedback": "Falso se $|b_k| > 1$!"
+          },
+          "o3": {
+            "text": "Perché $\\sqrt{\\sum a_k^2} = \\sum |a_k|$.",
+            "feedback": "La radice non si distribuisce sulla somma!"
+          }
+        }
+      }
     },
     "ana_rec_4_17": {
-      "reactionExplanation": "Scomponendo $\\sum a_j$ tramite il Lemma 4.18 su $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ e $X_n^c$, la disuguaglianza triangolare generalizzata (Prop. 4.7) stima il resto su $X_n^c$ al di sotto di $\\varepsilon$."
+      "reactionExplanation": "Scomponendo $\\sum a_j$ tramite il Lemma 4.18 su $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ e $X_n^c$, la disuguaglianza triangolare generalizzata (Prop. 4.7) stima il resto su $X_n^c$ al di sotto di $\\varepsilon$.",
+      "socraticHint": "Scegli $N$ col resto $< \\varepsilon$, poi $M$ che copra $\\{0,\\dots,N\\}$!",
+      "justificationCheck": {
+        "prompt": "Perché i primi $N+1$ termini si cancellano?",
+        "options": {
+          "o1": {
+            "text": "Per biiezione di $\\pi$, restano solo termini di indice $> N$!",
+            "feedback": "Esatto — stessa somma per ogni riordinamento!"
+          },
+          "o2": {
+            "text": "Perché $\\pi$ sposta solo finiti indici.",
+            "feedback": "Vale per *ogni* biiezione!"
+          },
+          "o3": {
+            "text": "Anche senza convergenza assoluta.",
+            "feedback": "Falso — teorema di Riemann!"
+          }
+        }
+      }
     },
     "ana_rec_4_18": {
-      "reactionExplanation": "Se $\\sum a_n$ è assolutamente convergente (Def. 4.6), poiché $|a_n^X| \\le |a_n|$, la convergenza assoluta di ogni sottoserie segue dal criterio del confronto (Prop. 4.8); su insiemi disgiunti vale $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$."
+      "reactionExplanation": "Se $\\sum a_n$ è assolutamente convergente (Def. 4.6), poiché $|a_n^X| \\le |a_n|$, la convergenza assoluta di ogni sottoserie segue dal criterio del confronto (Prop. 4.8); su insiemi disgiunti vale $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$.",
+      "socraticHint": "Maggiora $\\sum |a_{n_k}|$ direttamente con $\\sum |a_j| < \\infty$!",
+      "justificationCheck": {
+        "prompt": "Perché ogni sottoserie di una serie ass. conv. converge?",
+        "options": {
+          "o1": {
+            "text": "Somme parziali limitate da $\\sum |a_j| < \\infty$!",
+            "feedback": "Esatto — il Thm. 4.4 conclude!"
+          },
+          "o2": {
+            "text": "Perché ha la stessa somma.",
+            "feedback": "La somma è in generale diversa!"
+          },
+          "o3": {
+            "text": "Vale anche per convergenza condizionata.",
+            "feedback": "La sottoserie pari di $\\sum (-1)^k/k$ diverge!"
+          }
+        }
+      }
     },
     "ana_rec_4_19": {
-      "reactionExplanation": "Se manca la convergenza assoluta (Def. 4.6), divergono sia la parte positiva sia quella negativa, mentre $a_n \\to 0$ (Prop. 4.2) spinge a $0$ gli errori di superamento attorno al valore obiettivo $\\sigma$."
+      "reactionExplanation": "Se manca la convergenza assoluta (Def. 4.6), divergono sia la parte positiva sia quella negativa, mentre $a_n \\to 0$ (Prop. 4.2) spinge a $0$ gli errori di superamento attorno al valore obiettivo $\\sigma$.",
+      "socraticHint": "Separa positivi e negativi: ciascuno diverge a $\\pm\\infty$ con termini $\\to 0$!",
+      "justificationCheck": {
+        "prompt": "Perché entrambe le parti positiva e negativa divergono?",
+        "options": {
+          "o1": {
+            "text": "Se entrambe convergessero, convergerebbe $\\sum |a_k|$; se solo una, $\\sum a_k = \\pm\\infty$!",
+            "feedback": "Esatto — così si può oscillare attorno a qualsiasi $c$!"
+          },
+          "o2": {
+            "text": "Perché $a_k \\not\\to 0$.",
+            "feedback": "Converge, quindi $a_k \\to 0$!"
+          },
+          "o3": {
+            "text": "Perché solo finiti termini sono negativi.",
+            "feedback": "Convergerebbe assolutamente!"
+          }
+        }
+      }
     },
     "ana_rec_4_21": {
-      "reactionExplanation": "Le somme parziali dei valori assoluti su unioni finite $I_0 \\cup \\dots \\cup I_m$ rimangono limitate per il Teorema 4.4, il che fornisce la sommabilità (Def. 4.20) in entrambe le direzioni e l'uguaglianza delle somme."
+      "reactionExplanation": "Le somme parziali dei valori assoluti su unioni finite $I_0 \\cup \\dots \\cup I_m$ rimangono limitate per il Teorema 4.4, il che fornisce la sommabilità (Def. 4.20) in entrambe le direzioni e l'uguaglianza delle somme.",
+      "socraticHint": "Confronta i sottoinsiemi finiti con la partizione $I = \\bigsqcup_m I_m$.",
+      "justificationCheck": {
+        "prompt": "Perché la sommabilità permette di scambiare $\\sum_m$ e $\\sum_n$?",
+        "options": {
+          "o1": {
+            "text": "Il resto fuori da un rettangolo finito ha somma assoluta $< \\varepsilon$!",
+            "feedback": "Esatto — l’analogo discreto di Fubini!"
+          },
+          "o2": {
+            "text": "Perché ogni somma doppia si scambia.",
+            "feedback": "Controesempio: righe $= 0$, colonne $= 1$!"
+          },
+          "o3": {
+            "text": "Solo per termini $\\ge 0$.",
+            "feedback": "Vale anche in $\\mathbb{C}$!"
+          }
+        }
+      }
     },
     "ana_rec_4_22": {
-      "reactionExplanation": "Poiché $\\mathbb{N}\\times\\mathbb{N}$ è numerabile (Teorema 2.23), la scomposizione (Prop. 4.21) fornisce da un lato il prodotto delle serie lungo le righe $I_n$ e dall'altro il prodotto di Cauchy lungo le diagonali $I_k = \\{n+m=k\\}$."
+      "reactionExplanation": "Poiché $\\mathbb{N}\\times\\mathbb{N}$ è numerabile (Teorema 2.23), la scomposizione (Prop. 4.21) fornisce da un lato il prodotto delle serie lungo le righe $I_n$ e dall'altro il prodotto di Cauchy lungo le diagonali $I_k = \\{n+m=k\\}$.",
+      "socraticHint": "Somma $a_k b_\\ell$ per rettangoli e poi per diagonali $k+\\ell=n$!",
+      "justificationCheck": {
+        "prompt": "Perché $(a_k b_\\ell)$ è sommabile su $\\mathbb{N}^2$?",
+        "options": {
+          "o1": {
+            "text": "Ogni somma finita è limitata da $(\\sum |a_k|)(\\sum |b_\\ell|) < \\infty$!",
+            "feedback": "Esatto — sommare per diagonali dà subito il prodotto di Cauchy!"
+          },
+          "o2": {
+            "text": "Perché $a_k, b_\\ell \\to 0$.",
+            "feedback": "Troppo debole!"
+          },
+          "o3": {
+            "text": "Anche senza convergenza assoluta.",
+            "feedback": "Per $(-1)^k/\\sqrt{k+1}$ diverge!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

@@ -20,6 +20,11 @@
         "title": "Sistema di generatori e sottospazio generato $\\operatorname{span}$",
         "shortDesc": "Il più piccolo sottospazio $\\operatorname{span}(v_i)_{i\\in I}$ contenente tutti i vettori $v_i$; sistema di generatori se coincide con $V$.",
         "intuition": "Il sottospazio generato raccoglie tutto ciò che si può costruire tramite combinazioni lineari finite dei vettori dati."
+      },
+      "operational": {
+        "proofOpener": "Mostra che ogni $v \\in V$ è combinazione lineare finita di elementi di $S$.",
+        "boundaryExample": "$\\operatorname{span}(\\emptyset) = \\{0\\}$ e $\\operatorname{span}(e_i) = K^n$.",
+        "boundaryNonExample": "Le combinazioni lineari sono sempre **finite**!"
       }
     },
     "la_def_2_10": {
@@ -40,6 +45,11 @@
         "title": "Dimensione finita, $\\dim(V)$ e Lemma di Zorn",
         "shortDesc": "Spazi di dimensione finita con dimensione $\\dim(V)$ e Lemma di Zorn per gli spazi di dimensione infinita.",
         "intuition": "Gli spazi di dimensione finita hanno un numero finito di coordinate $\\dim(V)$; nel caso di dimensione infinita il Lemma di Zorn sostituisce l'induzione finita."
+      },
+      "operational": {
+        "proofOpener": "Esibisci una base di cardinalità $n$.",
+        "boundaryExample": "$\\dim(\\{0\\}) = 0$ e $\\dim(\\mathrm{M}_{m\\times n}(K)) = mn$.",
+        "boundaryNonExample": "$K[T]$ ha dimensione **infinita**!"
       }
     },
     "la_def_2_12": {
@@ -47,6 +57,11 @@
         "title": "Spazio delle colonne/righe, trasposta $A^t$ e spazio duale $V^*$",
         "shortDesc": "Spazio delle colonne $SR(A)$, spazio delle righe $ZR(A)$, matrice trasposta $A^t$ e spazio duale $V^* = \\operatorname{Hom}_K(V, K)$.",
         "intuition": "La trasposizione riflette una matrice rispetto alla diagonale principale e scambia lo spazio delle righe con quello delle colonne — concettualmente ciò corrisponde al passaggio all'applicazione duale $f^*$."
+      },
+      "operational": {
+        "proofOpener": "Inversione con la trasposta: **$(AB)^t = B^t A^t$**!",
+        "boundaryExample": "Rango per righe $=$ rango per colonne $= \\operatorname{rk}(A)$.",
+        "boundaryNonExample": "Errore frequente: $(AB)^t = A^t B^t$!"
       }
     },
     "la_def_2_13": {
@@ -54,6 +69,11 @@
         "title": "Equivalenza tra matrici, $\\operatorname{rk}(f)$ e invertibilità",
         "shortDesc": "Equivalenza tra matrici $SAT = B$, rango di un'applicazione lineare $\\operatorname{rk}(f)$ e matrice invertibile.",
         "intuition": "Due matrici sono equivalenti se e solo se descrivono la stessa applicazione lineare rispetto a basi diverse nel dominio e nel codominio."
+      },
+      "operational": {
+        "proofOpener": "$B = SAT$ ($S, T$ invertibili): cambi di base in dominio e codominio!",
+        "boundaryExample": "Matrici equivalenti hanno lo stesso rango.",
+        "boundaryNonExample": "Non confondere equivalenza ($SAT$) e similitudine ($SAS^{-1}$)!"
       }
     },
     "la_def_2_14": {
@@ -74,6 +94,11 @@
         "title": "$R$-modulo, sottomodulo, quoziente e $GL_n(R)$",
         "shortDesc": "Generalizzazione degli spazi vettoriali ad anelli commutativi $R$ con unità: $R$-moduli, omomorfismi e $GL_n(R)$.",
         "intuition": "Un $R$-modulo soddisfa esattamente gli assiomi di spazio vettoriale, ma gli scalari provengono solo da un anello $R$ — senza poter dividere per arbitrari elementi non nulli."
+      },
+      "operational": {
+        "proofOpener": "Stessi assiomi — ma **mai** dividere per $r \\notin R^\\times$!",
+        "boundaryExample": "Ogni gruppo abeliano è un $\\mathbb{Z}$-modulo.",
+        "boundaryNonExample": "I teoremi sulle basi falliscono sugli anelli!"
       }
     },
     "la_cat_dim_count": {
@@ -81,6 +106,11 @@
         "title": "Conteggio di basi e dimensioni",
         "shortDesc": "Scambio iterato di base, completamento a base e confronto delle dimensioni.",
         "intuition": "Negli spazi di dimensione finita le dimensioni funzionano come una contabilità: troppi vettori risultano linearmente dipendenti, troppo pochi non generano lo spazio — esattamente $n$ vettori indipendenti formano automaticamente una base."
+      },
+      "operational": {
+        "proofOpener": "In dimensione $n$: indipendente $\\implies \\le n$, generatore $\\implies \\ge n$!",
+        "boundaryExample": "In $K^n$, $n$ vettori indipendenti formano una base!",
+        "boundaryNonExample": "Senza dimensione finita questo conteggio fallisce!"
       }
     },
     "la_thm_2_4": {
@@ -88,6 +118,13 @@
         "title": "Rappresentazione unica in coordinate rispetto a una base",
         "shortDesc": "Una famiglia è una base se e solo se ogni vettore $w \\in V$ si scrive in modo unico come combinazione lineare (Prop. 2.4).",
         "intuition": "Generare garantisce l'esistenza di una rappresentazione, l'indipendenza lineare ne garantisce l'unicità — insieme forniscono un sistema di coordinate perfetto."
+      },
+      "operational": {
+        "whenToApply": "Per identificare $v$ con le sue coordinate uniche.",
+        "hypothesisChecklist": [
+          "Generatrice (esistenza) E indipendente (unicità)!"
+        ],
+        "typicalTrap": "Servono entrambe!"
       }
     },
     "la_thm_2_5": {
@@ -95,6 +132,14 @@
         "title": "Estensione e riduzione di famiglie di vettori",
         "shortDesc": "Aggiungere un vettore esterno allo span preserva l'indipendenza; i vettori ridondanti possono essere rimossi da un sistema di generatori (Lemma 2.5).",
         "intuition": "Le due mosse elementari per costruire una base: crescere dal basso senza introdurre dipendenze, oppure eliminare dall'alto ciò che è superfluo."
+      },
+      "operational": {
+        "whenToApply": "Per estrarre o completare una base.",
+        "hypothesisChecklist": [
+          "Per completare: aggiungi $w \\notin \\operatorname{span}$.",
+          "Per ridurre: togli un vettore ridondante."
+        ],
+        "typicalTrap": "Mai aggiungere un vettore già nello span."
       }
     },
     "la_thm_exchange": {
@@ -116,6 +161,13 @@
         "title": "Buona definizione della dimensione $\\dim(V)$",
         "shortDesc": "Tutte le basi finite di uno spazio vettoriale $V$ hanno lo stesso numero di elementi $\\dim(V)$ (Prop. 2.7).",
         "intuition": "Applicando ripetutamente il lemma di scambio, nessuna famiglia linearmente indipendente può avere più elementi di una base — quindi tutte le basi hanno la stessa cardinalità."
+      },
+      "operational": {
+        "whenToApply": "Indipendenza di $\\dim(V)$ dalla base.",
+        "hypothesisChecklist": [
+          "$V$ finito-dimensionale su $K$."
+        ],
+        "typicalTrap": "Lo scambio dà sia $m \\le n$ sia $n \\le m$."
       }
     },
     "la_thm_2_8": {
@@ -123,6 +175,13 @@
         "title": "Esistenza di un complementare",
         "shortDesc": "Per ogni sottospazio vettoriale $U \\subset W$ esiste un sottospazio complementare $V$ tale che $W = U \\oplus V$ (Lemma 2.8).",
         "intuition": "Completando una base di $U$ a una base di $W$, i vettori di base aggiunti generano un complementare diretto $V$."
+      },
+      "operational": {
+        "whenToApply": "Per costruire un complemento $W$ di $U$.",
+        "hypothesisChecklist": [
+          "Completa una base di $U$ a base di $V$."
+        ],
+        "typicalTrap": "Il complemento $W$ **non** è unico!"
       }
     },
     "la_thm_2_9": {
@@ -130,6 +189,13 @@
         "title": "Caratterizzazione degli spazi di dimensione infinita",
         "shortDesc": "Uno spazio ha dimensione infinita se e solo se ammette un'applicazione in sé iniettiva ma non suriettiva (Prop. 2.9).",
         "intuition": "Come l'albergo di Hilbert per gli insiemi: esattamente in dimensione infinita una successione infinita di vettori indipendenti può essere traslata di un posto a destra perdendo la suriettività."
+      },
+      "operational": {
+        "whenToApply": "Per mostrare $\\dim(V) = \\infty$: esibisci una famiglia indipendente infinita!",
+        "hypothesisChecklist": [
+          "Ogni sottofamiglia finita è indipendente."
+        ],
+        "typicalTrap": "Serve l’indipendenza lineare!"
       }
     },
     "la_thm_bij_crit": {
@@ -152,6 +218,13 @@
         "title": "Dimensione di un sottospazio e completamento a base",
         "shortDesc": "I sottospazi di spazi di dimensione finita hanno dimensione finita con $\\dim(U) \\le \\dim(V)$ e ammettono il completamento a base (Prop. 2.11).",
         "intuition": "In uno spazio di dimensione $n$, l'aggiunta di vettori linearmente indipendenti termina al più dopo $n$ passi raggiungendo una base completa."
+      },
+      "operational": {
+        "whenToApply": "Per $\\dim(U) \\le \\dim(V)$ e l’uguaglianza $\\implies U = V$!",
+        "hypothesisChecklist": [
+          "$U \\subseteq V$ e **$\\dim(V) < \\infty$**!"
+        ],
+        "typicalTrap": "Fallisce in dimensione infinita!"
       }
     },
     "la_thm_rank_nullity": {
@@ -174,6 +247,14 @@
         "title": "Formula di Grassmann per i sottospazi",
         "shortDesc": "La somma delle dimensioni di due sottospazi è uguale alla dimensione della somma più quella dell'intersezione (Cor. 2.13).",
         "intuition": "Applicando il teorema del rango a $(u, w) \\mapsto u - w$ su $U \\oplus W \\to U + W$, l'intersezione $U \\cap W$ corrisponde esattamente al nucleo."
+      },
+      "operational": {
+        "whenToApply": "Formula di Grassmann: $\\dim(U+W) = \\dim(U) + \\dim(W) - \\dim(U\\cap W)$!",
+        "hypothesisChecklist": [
+          "$U, W \\subseteq V$ finito-dimensionali.",
+          "Usa $\\dim(U+W) \\le \\dim(V)$!"
+        ],
+        "typicalTrap": "Nessuna formula ingenua per 3 sottospazi!"
       }
     },
     "la_thm_2_14": {
@@ -181,6 +262,13 @@
         "title": "Teorema generale di esistenza e completamento della base",
         "shortDesc": "Ogni $K$-spazio vettoriale (anche di dimensione infinita) ammette una base tramite il Lemma di Zorn (Prop. 2.14).",
         "intuition": "L'unione di una catena di sottoinsiemi linearmente indipendenti rimane linearmente indipendente, cosicché il Lemma di Zorn fornisce un elemento massimale — cioè una base."
+      },
+      "operational": {
+        "whenToApply": "Garantisce una base in ogni spazio vettoriale (Zorn).",
+        "hypothesisChecklist": [
+          "Usa Zorn se $\\dim = \\infty$."
+        ],
+        "typicalTrap": "Una base di Hamel ammette solo somme *finite*!"
       }
     },
     "la_thm_normalform": {
@@ -188,6 +276,13 @@
         "title": "Forma normale di equivalenza $SAT$ e rango per righe/colonne",
         "shortDesc": "Ogni matrice di rango $r$ è equivalente a $\\operatorname{diag}(E_r, 0)$ e soddisfa $\\dim SR(A) = \\dim ZR(A) = \\operatorname{rk}(A)$ (Prop. 2.15).",
         "intuition": "Con operazioni elementari su righe E colonne (cambi di base nel dominio e nel codominio), ogni matrice si riduce a un blocco identità $r\\times r$, cioè $E_r$ — lì lo spazio delle righe e lo spazio delle colonne hanno entrambi ovviamente dimensione $r$."
+      },
+      "operational": {
+        "whenToApply": "Dimostra rango righe $=$ rango colonne tramite la forma normale $SAT$.",
+        "hypothesisChecklist": [
+          "$S \\in GL_m(K), T \\in GL_n(K)$."
+        ],
+        "typicalTrap": "L’equivalenza non preserva gli autovalori!"
       }
     },
     "la_thm_2_16": {
@@ -195,6 +290,13 @@
         "title": "Dimensione dello spazio delle soluzioni $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$",
         "shortDesc": "La dimensione dello spazio delle soluzioni di $Ax = 0$ è uguale al numero di colonne meno il rango (Cor. 2.16).",
         "intuition": "Ogni colonna pivot vincola una variabile, mentre ciascuna delle $n - \\operatorname{rk}(A)$ colonne non pivot fornisce esattamente un parametro libero nello spazio delle soluzioni."
+      },
+      "operational": {
+        "whenToApply": "Dimensione del nucleo: $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$!",
+        "hypothesisChecklist": [
+          "**$n$** è il numero di **colonne** (variabili), non di righe $m$!"
+        ],
+        "typicalTrap": "Errore classico: $m - \\operatorname{rk}(A)$!"
       }
     },
     "la_thm_invertible": {
@@ -202,27 +304,142 @@
         "title": "Criterio di invertibilità ($GL_n(K)$)",
         "shortDesc": "Caratterizzazioni equivalenti delle matrici invertibili; le matrici elementari generano $GL_n(K)$ (Prop. 2.17).",
         "intuition": "Per le matrici quadrate su un campo è sufficiente un'inversa unilaterale o il rango massimo $n$: l'algoritmo di Gauss-Jordan trasforma direttamente $(A \\mid E_n)$ in $(E_n \\mid A^{-1})$."
+      },
+      "operational": {
+        "whenToApply": "Grande equivalenza per $A \\in \\mathrm{M}_n(K)$!",
+        "hypothesisChecklist": [
+          "Matrice **quadrata** su un **campo $K$**!"
+        ],
+        "typicalTrap": "Fallisce per rettangolari e su $\\mathbb{Z}$!"
       }
     }
   },
   "recipes": {
     "la_rec_2_4": {
-      "reactionExplanation": "Essere un sistema di generatori fornisce almeno una rappresentazione di ogni vettore $w \\in V$, mentre l'indipendenza lineare impone che la differenza di due rappresentazioni abbia solo coefficienti nulli."
+      "reactionExplanation": "Essere un sistema di generatori fornisce almeno una rappresentazione di ogni vettore $w \\in V$, mentre l'indipendenza lineare impone che la differenza di due rappresentazioni abbia solo coefficienti nulli.",
+      "socraticHint": "Esistenza da generatore; unicità per sottrazione e indipendenza!",
+      "justificationCheck": {
+        "prompt": "Perché l’indipendenza garantisce l’unicità?",
+        "options": {
+          "o1": {
+            "text": "La differenza dà $\\sum(c_i-d_i)v_i = 0$, quindi $c_i = d_i$.",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché ogni vettore è unico.",
+            "feedback": "Senza indipendenza, infinite rappresentazioni!"
+          },
+          "o3": {
+            "text": "Solo in $\\mathbb{R}^n$.",
+            "feedback": "In ogni $K$-spazio!"
+          }
+        }
+      }
     },
     "la_rec_2_5": {
-      "reactionExplanation": "Se $w$ non appartiene a $\\operatorname{span}(v_i)$, il suo coefficiente in una combinazione lineare nulla non può essere diverso da zero; viceversa, l'eliminazione di un vettore dipendente non modifica il sottospazio generato."
+      "reactionExplanation": "Se $w$ non appartiene a $\\operatorname{span}(v_i)$, il suo coefficiente in una combinazione lineare nulla non può essere diverso da zero; viceversa, l'eliminazione di un vettore dipendente non modifica il sottospazio generato.",
+      "socraticHint": "Se $w \\notin \\operatorname{span}$, il suo coefficiente deve essere $0$!",
+      "justificationCheck": {
+        "prompt": "Perché aggiungere $w \\notin \\operatorname{span}$ preserva l’indipendenza?",
+        "options": {
+          "o1": {
+            "text": "Se $c \\ne 0$, allora $w \\in \\operatorname{span}$, contraddizione!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $w \\ne 0$ basta.",
+            "feedback": "$w = v_1$ è dipendente!"
+          },
+          "o3": {
+            "text": "Solo su $\\mathbb{R}$.",
+            "feedback": "Ogni campo $K$!"
+          }
+        }
+      }
     },
     "la_rec_exchange": {
-      "reactionExplanation": "Risolvendo $w = \\sum a_i v_i$ rispetto a $v_{i_0}$ (poiché $a_{i_0} \\ne 0$ è invertibile in $K$), dopo lo scambio la famiglia rimane sia linearmente indipendente sia un sistema di generatori."
+      "reactionExplanation": "Risolvendo $w = \\sum a_i v_i$ rispetto a $v_{i_0}$ (poiché $a_{i_0} \\ne 0$ è invertibile in $K$), dopo lo scambio la famiglia rimane sia linearmente indipendente sia un sistema di generatori.",
+      "socraticHint": "Scambia ogni $v_j$ con un $w_i$ a coefficiente non nullo!",
+      "justificationCheck": {
+        "prompt": "Perché un $w_i$ *non scambiato* deve avere coefficiente non nullo?",
+        "options": {
+          "o1": {
+            "text": "Altrimenti $v_j \\in \\operatorname{span}(v_1,\\dots,v_{j-1})$, contraddizione!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché valgono tutti $1$.",
+            "feedback": "Scalari arbitrari!"
+          },
+          "o3": {
+            "text": "Si può togliere un $v_i$.",
+            "feedback": "Distrugge l’induzione!"
+          }
+        }
+      }
     },
     "la_rec_2_7": {
-      "reactionExplanation": "L'applicazione iterata del lemma di scambio mostra che ogni famiglia linearmente indipendente ha al più tanti elementi quanti una base finita — pertanto tutte le basi hanno la stessa cardinalità $\\dim(V)$."
+      "reactionExplanation": "L'applicazione iterata del lemma di scambio mostra che ogni famiglia linearmente indipendente ha al più tanti elementi quanti una base finita — pertanto tutte le basi hanno la stessa cardinalità $\\dim(V)$.",
+      "socraticHint": "Lemma di scambio in entrambi i versi: $m \\le n$ e $n \\le m$!",
+      "justificationCheck": {
+        "prompt": "Perché lo scambio impone $m = n$?",
+        "options": {
+          "o1": {
+            "text": "Indipendente $\\le$ generatore in entrambi i versi!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché ogni base è standard.",
+            "feedback": "Infinite basi!"
+          },
+          "o3": {
+            "text": "Sull’anello nullo.",
+            "feedback": "Falso sull’anello nullo!"
+          }
+        }
+      }
     },
     "la_rec_2_8": {
-      "reactionExplanation": "Completando una base di $U$ a una base di $W$, i vettori aggiunti generano un sottospazio $V$ con $U \\cap V = \\{0\\}$ e $U + V = W$."
+      "reactionExplanation": "Completando una base di $U$ a una base di $W$, i vettori aggiunti generano un sottospazio $V$ con $U \\cap V = \\{0\\}$ e $U + V = W$.",
+      "socraticHint": "Completa una base di $U$ a base di $V$!",
+      "justificationCheck": {
+        "prompt": "Perché $U \\cap W = \\{0\\}$?",
+        "options": {
+          "o1": {
+            "text": "L’indipendenza della base completa annulla tutti i coefficienti!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $W$ è unico.",
+            "feedback": "Esistono molti complementi!"
+          },
+          "o3": {
+            "text": "Solo ortogonali.",
+            "feedback": "Nessun prodotto scalare richiesto!"
+          }
+        }
+      }
     },
     "la_rec_2_9": {
-      "reactionExplanation": "Se $V$ non ammette un sistema finito di generatori, il Lemma 2.5 fornisce induttivamente una successione infinita linearmente indipendente $v_0, v_1, \\dots$; definendo lo shift a destra $v_k \\mapsto v_{k+1}$ su $\\operatorname{span}(v_0, v_1, \\dots)$ ed estendendolo (tramite un sottospazio complementare / completamento a base) come identità su tutto $V$ si ottiene un endomorfismo iniettivo ma non suriettivo."
+      "reactionExplanation": "Se $V$ non ammette un sistema finito di generatori, il Lemma 2.5 fornisce induttivamente una successione infinita linearmente indipendente $v_0, v_1, \\dots$; definendo lo shift a destra $v_k \\mapsto v_{k+1}$ su $\\operatorname{span}(v_0, v_1, \\dots)$ ed estendendolo (tramite un sottospazio complementare / completamento a base) come identità su tutto $V$ si ottiene un endomorfismo iniettivo ma non suriettivo.",
+      "socraticHint": "Se non finitamente generato, scegli $v_{k+1} \\notin \\operatorname{span}(v_1,\\dots,v_k)$!",
+      "justificationCheck": {
+        "prompt": "Perché questa scelta non si arresta mai?",
+        "options": {
+          "o1": {
+            "text": "Altrimenti $V$ avrebbe dimensione finita $k$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $V$ è numerabile.",
+            "feedback": "Non necessariamente!"
+          },
+          "o3": {
+            "text": "Perché $0$ è permesso.",
+            "feedback": "$0$ è sempre nello span!"
+          }
+        }
+      }
     },
     "la_rec_bij_crit": {
       "reactionExplanation": "Quando $\\dim(V) = \\dim(W) = n$, un'applicazione iniettiva $f$ manda una base in $n$ vettori linearmente indipendenti, che per il lemma di scambio formano una base di $W$ — dunque $f$ è suriettiva (e viceversa).",
@@ -246,7 +463,25 @@
       }
     },
     "la_rec_2_11": {
-      "reactionExplanation": "Poiché ogni famiglia linearmente indipendente in $V$ contiene al più $\\dim(V)$ elementi, l'estensione passo dopo passo in ogni sottospazio $U \\subset V$ termina con una base tale che $\\dim(U) \\le \\dim(V)$."
+      "reactionExplanation": "Poiché ogni famiglia linearmente indipendente in $V$ contiene al più $\\dim(V)$ elementi, l'estensione passo dopo passo in ogni sottospazio $U \\subset V$ termina con una base tale che $\\dim(U) \\le \\dim(V)$.",
+      "socraticHint": "Una famiglia indipendente in $U$ lo è anche in $V$, quindi $\\le \\dim(V)$!",
+      "justificationCheck": {
+        "prompt": "Perché $\\dim(U) = \\dim(V) < \\infty$ forza $U = V$?",
+        "options": {
+          "o1": {
+            "text": "Qualsiasi $v \\in V \\setminus U$ darebbe $\\dim(V)+1$ vettori indipendenti!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Anche in dimensione infinita.",
+            "feedback": "Falso per $K[T^2] \\subsetneq K[T]$!"
+          },
+          "o3": {
+            "text": "Solo per $U=\\{0\\}$.",
+            "feedback": "Tutti i sottospazi!"
+          }
+        }
+      }
     },
     "la_rec_rank_nullity": {
       "reactionExplanation": "Completando una base di $U = \\ker(f)$ a una base di $V$, le classi laterali formano una base di $V/\\ker(f) \\cong \\operatorname{im}(f)$, quindi $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
@@ -270,19 +505,109 @@
       }
     },
     "la_rec_2_13": {
-      "reactionExplanation": "Il teorema del rango applicato all'applicazione suriettiva $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$, con nucleo $\\cong U \\cap W$, fornisce immediatamente $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."
+      "reactionExplanation": "Il teorema del rango applicato all'applicazione suriettiva $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$, con nucleo $\\cong U \\cap W$, fornisce immediatamente $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$.",
+      "socraticHint": "Teorema del rango su $\\alpha(u, w) = u + w$!",
+      "justificationCheck": {
+        "prompt": "Qual è il nucleo di $\\alpha(u, w) = u + w$?",
+        "options": {
+          "o1": {
+            "text": "$\\ker(\\alpha) \\cong U \\cap W$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "$U \\times W$.",
+            "feedback": "Solo se nulli!"
+          },
+          "o3": {
+            "text": "Sempre $\\{0\\}$.",
+            "feedback": "Solo se somma diretta!"
+          }
+        }
+      }
     },
     "la_rec_2_14": {
-      "reactionExplanation": "Nell'insieme, ordinato per inclusione, di tutte le estensioni linearmente indipendenti, ogni catena ha la propria unione come maggiorante; il lemma di Zorn fornisce un insieme linearmente indipendente massimale, ovvero una base."
+      "reactionExplanation": "Nell'insieme, ordinato per inclusione, di tutte le estensioni linearmente indipendenti, ogni catena ha la propria unione come maggiorante; il lemma di Zorn fornisce un insieme linearmente indipendente massimale, ovvero una base.",
+      "socraticHint": "Ordina i sottoinsiemi indipendenti per $\\subseteq$: l’unione di una catena resta indipendente (Zorn)!",
+      "justificationCheck": {
+        "prompt": "Perché l’unione di una catena di insiemi indipendenti resta indipendente?",
+        "options": {
+          "o1": {
+            "text": "Ogni combinazione è **finita**, quindi contenuta in un solo membro della catena!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Ogni unione è indipendente.",
+            "feedback": "Falso — serve una *catena*!"
+          },
+          "o3": {
+            "text": "Le catene sono finite.",
+            "feedback": "Possono essere infinite!"
+          }
+        }
+      }
     },
     "la_rec_normalform": {
-      "reactionExplanation": "La forma a scalini per righe insieme alle operazioni elementari sulle colonne forniscono $SAT = \\operatorname{diag}(E_r, 0)$; poiché $S, T$ sono invertibili, le dimensioni dello spazio delle colonne e dello spazio delle righe si conservano e sono uguali a $r = \\operatorname{rk}(A)$."
+      "reactionExplanation": "La forma a scalini per righe insieme alle operazioni elementari sulle colonne forniscono $SAT = \\operatorname{diag}(E_r, 0)$; poiché $S, T$ sono invertibili, le dimensioni dello spazio delle colonne e dello spazio delle righe si conservano e sono uguali a $r = \\operatorname{rk}(A)$.",
+      "socraticHint": "Porta in RREF con $S$, poi pulisci le colonne con $T$!",
+      "justificationCheck": {
+        "prompt": "Perché la forma normale prova rango righe $=$ rango colonne?",
+        "options": {
+          "o1": {
+            "text": "$S$ e $T$ preservano entrambi i ranghi, che valgono $r$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "$S = T$.",
+            "feedback": "Dimensioni diverse!"
+          },
+          "o3": {
+            "text": "Solo quadrate.",
+            "feedback": "Ogni matrice $m \\times n$!"
+          }
+        }
+      }
     },
     "la_rec_2_16": {
-      "reactionExplanation": "Da $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ e dal teorema del rango applicato a $K^n \\to K^m$ segue immediatamente $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$."
+      "reactionExplanation": "Da $\\dim(\\operatorname{im}(A)) = \\dim SR(A) = \\operatorname{rk}(A)$ e dal teorema del rango applicato a $K^n \\to K^m$ segue immediatamente $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$.",
+      "socraticHint": "Teorema del rango su $f_A : K^n \\to K^m$!",
+      "justificationCheck": {
+        "prompt": "Quale numero completa $\\dim(\\ker(A)) + \\operatorname{rk}(A) = \\text{?}$ per $3 \\times 7$?",
+        "options": {
+          "o1": {
+            "text": "$7$ — la dimensione del *dominio* $K^7$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "$3$ — righe $m$.",
+            "feedback": "Spazio sbagliato!"
+          },
+          "o3": {
+            "text": "$21$.",
+            "feedback": "Quella è la dimensione delle matrici!"
+          }
+        }
+      }
     },
     "la_rec_invertible": {
-      "reactionExplanation": "Per $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A) = n$ significa che $SAT = E_n$ per opportuni prodotti di matrici elementari $S, T$; per la Prop. 2.10 è sufficiente anche un'inversa unilaterale."
+      "reactionExplanation": "Per $A \\in \\mathrm{M}_n(K)$, $\\operatorname{rk}(A) = n$ significa che $SAT = E_n$ per opportuni prodotti di matrici elementari $S, T$; per la Prop. 2.10 è sufficiente anche un'inversa unilaterale.",
+      "socraticHint": "$BA = E_n \\implies$ iniettiva $\\implies$ biiettiva per il teorema del rango!",
+      "justificationCheck": {
+        "prompt": "Perché $BA = E_n$ basta per $A$ quadrata?",
+        "options": {
+          "o1": {
+            "text": "Per il teorema del rango, $A$ è biiettiva quindi $B = A^{-1}$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Anche per rettangolari.",
+            "feedback": "Fallisce per rettangolari!"
+          },
+          "o3": {
+            "text": "Perché tutte commutano.",
+            "feedback": "È ciò che si dimostra!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

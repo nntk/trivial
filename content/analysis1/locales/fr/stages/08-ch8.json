@@ -7,6 +7,11 @@
         "title": "Sommes de Riemann $\\overline{S}(T), \\underline{S}(T)$",
         "shortDesc": "Sommes supérieures et inférieures sur les subdivisions $T$ de $[a; b]$ (Déf. 8.2).",
         "intuition": "On encadre l’aire entre des rectangles intérieurs $\\underline{S}(T)$ et extérieurs $\\overline{S}(T)$. Si l’écart $\\overline{S}(T)-\\underline{S}(T)$ peut être rendu arbitrairement petit, la fonction est intégrable."
+      },
+      "operational": {
+        "proofOpener": "Fixez une subdivision $T$, posez $M_k = \\sup_{I_k} f$, $m_k = \\inf_{I_k} f$ et vérifiez $\\sup \\underline{S} = \\inf \\overline{S}$.",
+        "boundaryExample": "Toute fonction constante $c$ vérifie $\\underline{S}(T)=\\overline{S}(T)=c(b-a)$.",
+        "boundaryNonExample": "La fonction de Dirichlet $\\mathbf{1}_{\\mathbb{Q}}$ donne $\\underline{S}=0 \\ne 1 = \\overline{S}$ !"
       }
     },
     "ana_def_8_14": {
@@ -14,6 +19,11 @@
         "title": "Intégrales impropres",
         "shortDesc": "Intégration sur des intervalles ouverts ou non bornés par limites d'intégrales propres (Déf. 8.14).",
         "intuition": "Lorsque le domaine d'intégration s'étend à l'infini ou que $f$ explose au bord, on tronque d'abord le problème en $y < b$ ou $R < \\infty$, puis on fait tendre la coupure vers le bord dans un second temps."
+      },
+      "operational": {
+        "proofOpener": "Écrivez toujours d’abord la **limite** : $\\lim_{R\\to\\infty} \\int_a^R f$ ou $\\lim_{\\varepsilon\\to 0^+} \\int_\\varepsilon^1 f$.",
+        "boundaryExample": "$\\int_1^\\infty x^{-p}$ converge ssi $p > 1$ ; $\\int_0^1 x^{-p}$ ssi $p < 1$ !",
+        "boundaryNonExample": "Les deux limites de $\\int_{-\\infty}^\\infty x\\,dx$ doivent exister indépendamment !"
       }
     },
     "ana_thm_8_1": {
@@ -21,6 +31,14 @@
         "title": "Monotonie de $\\overline{S}(T), \\underline{S}(T)$ par raffinement",
         "shortDesc": "Raffiner une subdivision augmente les sommes inférieures, diminue les sommes supérieures et garantit $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$ (Lemme 8.1).",
         "intuition": "Chaque point de subdivision supplémentaire permet aux rectangles d'épouser plus étroitement le graphe. Via le raffinement commun $T_1 \\cup T_2$, toute somme inférieure reste donc inférieure à toute somme supérieure."
+      },
+      "operational": {
+        "whenToApply": "Utilisez le raffinement commun $T_1 \\cup T_2$ pour montrer $\\underline{S}(T_1) \\le \\overline{S}(T_2)$.",
+        "hypothesisChecklist": [
+          "$f$ est **bornée** sur $[a; b]$ !",
+          "$T' \\supseteq T$."
+        ],
+        "typicalTrap": "Raffiner fait *monter* $\\underline{S}$ et *descendre* $\\overline{S}$ !"
       }
     },
     "ana_thm_8_3": {
@@ -28,6 +46,14 @@
         "title": "Critère d'intégrabilité de Riemann",
         "shortDesc": "Une fonction bornée est intégrable si et seulement si $\\overline{S}(T) - \\underline{S}(T)$ devient arbitrairement petit (Prop. 8.3).",
         "intuition": "Plutôt que de calculer séparément les intégrales supérieure et inférieure, il suffit de trouver pour tout $\\varepsilon > 0$ une unique subdivision $T$ dont les bandes d'erreur rectangulaires ont une aire totale inférieure à $\\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Critère principal : « Pour tout $\\varepsilon > 0$, trouver une subdivision $T$ telle que $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$. »",
+        "hypothesisChecklist": [
+          "$f$ doit être **bornée** sur $[a; b]$.",
+          "Une seule $T$ par $\\varepsilon$ suffit !"
+        ],
+        "typicalTrap": "Majorez soigneusement l’oscillation $M_k - m_k$ !"
       }
     },
     "ana_thm_8_4": {
@@ -35,6 +61,14 @@
         "title": "Convergence des sommes de Riemann quelconques",
         "shortDesc": "Pour $f$ intégrable, toutes les sommes de Riemann convergent vers l'intégrale dès que le pas $\\|T_n\\| \\to 0$ (Prop. 8.4).",
         "intuition": "Quel que soit le point d'évaluation $\\xi_j$ choisi dans chaque sous-intervalle, toute somme de Riemann est encadrée entre $\\underline{S}(T_n)$ et $\\overline{S}(T_n)$ — dès que le maillage est assez fin, l'étau se referme sur l'intégrale."
+      },
+      "operational": {
+        "whenToApply": "Pour évaluer des sommes de Riemann $\\frac{1}{n}\\sum f(k/n) \\to \\int_0^1 f(x)\\,dx$ !",
+        "hypothesisChecklist": [
+          "$f$ intégrable sur $[a; b]$.",
+          "Pas $\\|T_n\\| \\to 0$ !"
+        ],
+        "typicalTrap": "Attention à la largeur $(b-a)/n$ !"
       }
     },
     "ana_thm_riem_cont": {
@@ -42,6 +76,13 @@
         "title": "Intégrabilité des fonctions continues",
         "shortDesc": "Toute fonction continue sur $[a; b]$ est Riemann-intégrable (Prop. 8.5).",
         "intuition": "La continuité uniforme borne l’oscillation $\\sigma(f, I_j)$ par $\\varepsilon/(b-a)$ sur chaque sous-intervalle d’une subdivision assez fine, ce qui écrase $\\overline{S}(T)-\\underline{S}(T) \\le \\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Pour conclure immédiatement que toute fonction continue sur $[a; b]$ est intégrable.",
+        "hypothesisChecklist": [
+          "$f$ continue sur le compact $[a; b]$."
+        ],
+        "typicalTrap": "Sur $(0; 1]$ ouvert, $1/x$ est continue mais non bornée !"
       }
     },
     "ana_thm_8_6": {
@@ -49,6 +90,13 @@
         "title": "Relation de Chasles (additivité sur le domaine)",
         "shortDesc": "L'intégrabilité sur $[a; c]$ équivaut à l'intégrabilité sur $[a; b]$ et $[b; c]$ avec additivité de l'intégrale (Prop. 8.6).",
         "intuition": "En incluant le point de coupure $b$ dans chaque subdivision, toute somme de rectangles se décompose exactement en une partie gauche et une partie droite — les aires se découpent et se recollent sans perte."
+      },
+      "operational": {
+        "whenToApply": "Pour découper une intégrale en $[a; b]$ et $[b; c]$ (relation de Chasles).",
+        "hypothesisChecklist": [
+          "Intégrabilité sur $[a; c]$ ssi sur $[a; b]$ et $[b; c]$."
+        ],
+        "typicalTrap": "Avec $\\int_b^a = -\\int_a^b$, cela vaut quel que soit l’ordre de $a, b, c$ !"
       }
     },
     "ana_thm_8_7": {
@@ -56,6 +104,14 @@
         "title": "Intégrabilité avec un nombre fini de discontinuités",
         "shortDesc": "Toute fonction bornée ayant un nombre fini de points de discontinuité sur $[a; b]$ est intégrable au sens de Riemann (Prop. 8.7).",
         "intuition": "On enferme chaque point de discontinuité dans un minuscule intervalle : comme $f$ reste bornée, ces bandes étroites contribuent ensemble de façon arbitrairement petite à l'erreur, tandis que $f$ est continue entre elles."
+      },
+      "operational": {
+        "whenToApply": "Pour justifier l’intégrabilité des fonctions continues par morceaux.",
+        "hypothesisChecklist": [
+          "$f$ **bornée** sur $[a; b]$.",
+          "Un nombre **fini** de discontinuités !"
+        ],
+        "typicalTrap": "N’oubliez jamais **bornée** ! $1/x$ ($f(0)=0$) n’est **pas** intégrable sur $[0; 1]$ !"
       }
     },
     "ana_thm_8_8": {
@@ -63,6 +119,13 @@
         "title": "Linéarité, monotonie & inégalité triangulaire",
         "shortDesc": "L'intégrale de Riemann est linéaire, croissante et vérifie l'inégalité triangulaire intégrale (Prop. 8.8).",
         "intuition": "Comme les intégrales sont des limites de sommes pondérées finies, la linéarité, la monotonie et l'inégalité triangulaire se transmettent directement des sommes ordinaires à l'intégrale."
+      },
+      "operational": {
+        "whenToApply": "Pour toute majoration : linéarité, monotonie et $|\\int f| \\le \\int |f|$.",
+        "hypothesisChecklist": [
+          "Pour la monotonie : vérifier **$a \\le b$** !"
+        ],
+        "typicalTrap": "Si $b < a$, l’inégalité s’inverse !"
       }
     },
     "ana_thm_8_9": {
@@ -70,6 +133,14 @@
         "title": "Bornes d'intégrales & théorème de la moyenne",
         "shortDesc": "Intégrale des constantes, encadrement par $m, M$ et formule de la moyenne $\\int_a^b f = f(\\xi)(b-a)$ (Théorème 8.9).",
         "intuition": "L'aire sous $f$ est comprise entre le plus petit et le plus grand rectangle englobant ; si $f$ est continue, il existe au moins une hauteur moyenne $f(\\xi)$ donnant un rectangle d'aire exactement égale."
+      },
+      "operational": {
+        "whenToApply": "Pour encadrer $\\int_a^b f$ ou obtenir $\\xi$ avec $f(\\xi)(b-a) = \\int_a^b f$.",
+        "hypothesisChecklist": [
+          "Pour l’encadrement : intégrabilité + $a \\le b$.",
+          "Le point $\\xi$ exige **$f$ continue sur $[a; b]$** !"
+        ],
+        "typicalTrap": "Sans continuité, $\\xi$ peut ne pas exister !"
       }
     },
     "ana_thm_ftc": {
@@ -77,6 +148,14 @@
         "title": "Théorème fondamental du calcul intégral",
         "shortDesc": "La dérivée de l’aire redonne $f$ ; calcul via une primitive $G$ (Thm. 8.10).",
         "intuition": "Le sommet de l’Analyse 1 : par la moyenne intégrale (Thm. 8.9c), un fin ruban d’aire divisé par $h$ vaut $f(\\xi)\\to f(x_0)$, faisant de la dérivation et de l’intégration des opérations inverses."
+      },
+      "operational": {
+        "whenToApply": "Pour calculer via primitive $G(b)-G(a)$ ou dériver $\\int_a^{g(x)} f(t)\\,dt$.",
+        "hypothesisChecklist": [
+          "$f$ **continue** sur $[a; b]$.",
+          "$g'$ **intégrable** !"
+        ],
+        "typicalTrap": "Pour une borne variable $g(x)$, n’oubliez pas $g'(x)$ !"
       }
     },
     "ana_thm_8_11": {
@@ -84,6 +163,14 @@
         "title": "Formule de changement de variable",
         "shortDesc": "Changement de variable $t = g(x)$ dans une intégrale définie pour $g \\in C^1([a; b])$ et $f$ continue (Théorème 8.11).",
         "intuition": "La formule de changement de variable est le pendant intégral de la dérivation composée : le facteur $g'(x)$ mesure précisément l'étirement local de l'axe des $x$ par $g$ et convertit $dx$ en $dt$."
+      },
+      "operational": {
+        "whenToApply": "Pour $f(g(x))g'(x)$ — changez la variable ET les bornes !",
+        "hypothesisChecklist": [
+          "$g \\in C^1([a; b])$.",
+          "$f$ continue sur $g([a; b])$."
+        ],
+        "typicalTrap": "Oublier de transformer les bornes en $g(a)$ et $g(b)$ !"
       }
     },
     "ana_thm_8_12": {
@@ -91,6 +178,13 @@
         "title": "Intégration par parties",
         "shortDesc": "Transfert de la dérivée de $v'$ vers $u'$ avec le terme de bord $[uv]_a^b$ pour $u, v \\in C^1([a; b])$ (Prop. 8.12).",
         "intuition": "L'intégration par parties inverse la règle du produit : en transférant la dérivée d'un facteur à l'autre, on transforme souvent une intégrale difficile en une intégrale plus simple."
+      },
+      "operational": {
+        "whenToApply": "Pour $xe^x$, $x\\sin x$, ou $\\log x = 1 \\cdot \\log x$.",
+        "hypothesisChecklist": [
+          "$u, v \\in C^1([a; b])$."
+        ],
+        "typicalTrap": "Oublier le signe moins ou le terme de bord $[uv]_a^b$ !"
       }
     },
     "ana_thm_lim_int": {
@@ -98,6 +192,14 @@
         "title": "Interversion limite-intégrale",
         "shortDesc": "La convergence uniforme sur $[a; b]$ autorise l’interversion de $\\lim$ et $\\int$ (Thm. 8.13).",
         "intuition": "L’écart intégral est majoré par $(b-a)\\sup_{x\\in[a;b]}|f_n(x)-f(x)|$ : la convergence uniforme empêche tout pic étroit de dissimuler une aire non nulle."
+      },
+      "operational": {
+        "whenToApply": "Pour intervertir limite et intégrale sur $[a; b]$.",
+        "hypothesisChecklist": [
+          "$[a; b]$ est **compact** !",
+          "$f_n \\to f$ **uniformément** sur $[a; b]$ !"
+        ],
+        "typicalTrap": "Sur $[0; \\infty)$, même la convergence uniforme ne suffit pas !"
       }
     },
     "ana_thm_8_15": {
@@ -105,6 +207,15 @@
         "title": "Critère de comparaison pour les intégrales impropres",
         "shortDesc": "Si $|f|$ est dominée par une majorante intégrable $g$, alors l'intégrale impropre de $f$ existe (Prop. 8.15).",
         "intuition": "Comme pour le critère de majoration des séries, une borne supérieure $g$ connue et plus facile à intégrer suffit à rendre les queues $\\int_{y_1}^{y_2} |f|$ arbitrairement petites."
+      },
+      "operational": {
+        "whenToApply": "Pour prouver la convergence d’une intégrale impropre par comparaison.",
+        "hypothesisChecklist": [
+          "$|f| \\le g$.",
+          "$\\int g < \\infty$.",
+          "$f$ intégrable sur chaque $[a; R]$."
+        ],
+        "typicalTrap": "Majorez bien $|f(x)| \\le g(x)$ !"
       }
     },
     "ana_thm_8_16": {
@@ -112,51 +223,311 @@
         "title": "Critère intégral pour les séries",
         "shortDesc": "Pour $f \\ge 0$ décroissante, $\\sum_{n=1}^{\\infty} f(n)$ converge si et seulement si $\\int_1^{\\infty} f(x)\\,dx$ existe (Prop. 8.16).",
         "intuition": "Les termes $f(n)$ de la série forment des rectangles de largeur unité qui encadrent le graphe de $f$ par-dessus et, décalés de $1$, par-dessous — la somme discrète et l'aire continue partagent le même destin de convergence."
+      },
+      "operational": {
+        "whenToApply": "Idéal pour $\\sum n^{-p}$ ou $\\sum (n(\\log n)^\\alpha)^{-1}$.",
+        "hypothesisChecklist": [
+          "$f \\ge 0$ sur $[N; \\infty)$.",
+          "$f$ **décroissante**."
+        ],
+        "typicalTrap": "L’intégrale décide de la convergence, mais ne vaut pas la somme !"
       }
     }
   },
   "recipes": {
     "ana_rec_riem_cont": {
-      "reactionExplanation": "La continuité uniforme sur $[a;b]$ fournit $\\delta > 0$ assurant $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ dès que $\\|T\\| < \\delta$, d’où $\\overline{S}(T)-\\underline{S}(T) \\le \\varepsilon$."
+      "reactionExplanation": "La continuité uniforme sur $[a;b]$ fournit $\\delta > 0$ assurant $\\sigma(f, I_j) \\le \\frac{\\varepsilon}{b-a}$ dès que $\\|T\\| < \\delta$, d’où $\\overline{S}(T)-\\underline{S}(T) \\le \\varepsilon$.",
+      "socraticHint": "Utilisez l’uniforme continuité sur $[a; b]$ pour avoir $M_k - m_k < \\varepsilon/(b-a)$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi faut-il l’*uniforme* continuité et non la simple continuité ?",
+        "options": {
+          "o1": {
+            "text": "Un seul $\\delta > 0$ majore $M_k - m_k$ sur tous les $I_k$ à la fois !",
+            "feedback": "Exact — $\\sum \\Delta x_k = b - a$ simplifie $1/(b-a)$ !"
+          },
+          "o2": {
+            "text": "Car une fonction continue sur $[a; b]$ peut être non bornée.",
+            "feedback": "Sur $[a; b]$ compact, continue implique bornée !"
+          },
+          "o3": {
+            "text": "Seulement si $f$ n’est pas monotone.",
+            "feedback": "Heine-Cantor vaut pour toute continue !"
+          }
+        }
+      }
     },
     "ana_rec_ftc": {
-      "reactionExplanation": "Pour $f$ continue, $F(x) = \\int_a^x f(t)\\,dt$ est bien définie. Son taux d’accroissement vaut $f(\\xi)$ (moyenne intégrale) et tend vers $f(x_0)$ quand $h\\to 0$."
+      "reactionExplanation": "Pour $f$ continue, $F(x) = \\int_a^x f(t)\\,dt$ est bien définie. Son taux d’accroissement vaut $f(\\xi)$ (moyenne intégrale) et tend vers $f(x_0)$ quand $h\\to 0$.",
+      "socraticHint": "Écrivez $\\frac{1}{h}\\int_x^{x+h}(f(t)-f(x))\\,dt$ et utilisez la continuité en $x$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $F'(x) = f(x)$ exige-t-il la continuité de $f$ en $x$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour $0 < |h| < \\delta$, $|f(t)-f(x)| < \\varepsilon$ donne le taux d’accroissement à $\\varepsilon$ près.",
+            "feedback": "Exact — le taux d’accroissement converge vers $f(x)$ !"
+          },
+          "o2": {
+            "text": "Car sinon $f$ ne serait pas intégrable.",
+            "feedback": "Une fonction en escalier est intégrable mais $F$ a un point anguleux !"
+          },
+          "o3": {
+            "text": "Car toute fonction continue est dérivable.",
+            "feedback": "$|x|$ n’est pas dérivable en $0$ !"
+          }
+        }
+      }
     },
     "ana_rec_lim_int": {
-      "reactionExplanation": "La proximité uniforme $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ contrôle simultanément $\\overline{S}$ et $\\underline{S}$, et majore $\\left|\\int_a^b f - \\int_a^b f_n\\right| \\le (b-a)\\sup|f-f_n| \\to 0$."
+      "reactionExplanation": "La proximité uniforme $|f_n(x)-f(x)| < \\frac{\\varepsilon}{4(b-a)}$ contrôle simultanément $\\overline{S}$ et $\\underline{S}$, et majore $\\left|\\int_a^b f - \\int_a^b f_n\\right| \\le (b-a)\\sup|f-f_n| \\to 0$.",
+      "socraticHint": "Majorez par $(b-a)\\|f_n - f\\|_\\infty$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi la finitude de $[a; b]$ est-elle cruciale ?",
+        "options": {
+          "o1": {
+            "text": "Sinon on a $\\infty \\cdot 0$ : $\\frac{1}{n}\\mathbf{1}_{[0; n]}$ a une intégrale égale à $1$ !",
+            "feedback": "Parfait — il faudra la convergence dominée sur $[0; \\infty)$ !"
+          },
+          "o2": {
+            "text": "Car les constantes n’existent pas sur $[0; \\infty)$.",
+            "feedback": "Elles ont simplement une intégrale infinie !"
+          },
+          "o3": {
+            "text": "Car $\\|f_n-f\\|_\\infty \\to 0$ aussi en convergence simple.",
+            "feedback": "C’est justement la définition de la convergence uniforme !"
+          }
+        }
+      }
     },
     "ana_rec_8_1": {
-      "reactionExplanation": "Sur les sous-intervalles d'un raffinement $T \\subset T'$, l'infimum croît et le supremum décroît de manière monotone ; via le raffinement commun $T_1 \\cup T_2$, il s'ensuit que $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ et donc $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$."
+      "reactionExplanation": "Sur les sous-intervalles d'un raffinement $T \\subset T'$, l'infimum croît et le supremum décroît de manière monotone ; via le raffinement commun $T_1 \\cup T_2$, il s'ensuit que $\\underline{S}(T_1) \\le \\overline{S}(T_2)$ et donc $\\sup_T \\underline{S}(T) \\le \\inf_T \\overline{S}(T)$.",
+      "socraticHint": "Ajoutez un point $p$ : $\\inf$ augmente et $\\sup$ diminue sur les sous-intervalles !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $I' \\subseteq I$ implique-t-il $\\sup_{I'} f \\le \\sup_I f$ ?",
+        "options": {
+          "o1": {
+            "text": "Tout majorant sur $I$ majore aussi $I'$, donc $\\sup_{I'} f \\le \\sup_I f$ !",
+            "feedback": "Exact — de même $\\inf$ augmente !"
+          },
+          "o2": {
+            "text": "Car $f$ est croissante.",
+            "feedback": "Vrai pour toute fonction bornée !"
+          },
+          "o3": {
+            "text": "Seulement si $f$ est continue.",
+            "feedback": "Aucune continuité requise !"
+          }
+        }
+      }
     },
     "ana_rec_8_3": {
-      "reactionExplanation": "Si $f$ est intégrable, des approximations à $\\varepsilon/2$ près fournissent des subdivisions $T_1, T_2$ dont le raffinement commun $T = T_1 \\cup T_2$ satisfait $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ d'après le lemme 8.1 ; réciproquement, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ impose l'égalité des intégrales supérieure et inférieure."
+      "reactionExplanation": "Si $f$ est intégrable, des approximations à $\\varepsilon/2$ près fournissent des subdivisions $T_1, T_2$ dont le raffinement commun $T = T_1 \\cup T_2$ satisfait $\\overline{S}(T) - \\underline{S}(T) < \\varepsilon$ d'après le lemme 8.1 ; réciproquement, $\\inf_T(\\overline{S}(T)-\\underline{S}(T)) = 0$ impose l'égalité des intégrales supérieure et inférieure.",
+      "socraticHint": "Combinez $\\sup\\underline{S} = \\inf\\overline{S}$ avec la caractérisation $\\varepsilon$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $T = T_1 \\cup T_2$ conclut-elle à partir de $T_1, T_2$ ?",
+        "options": {
+          "o1": {
+            "text": "Le Lemme 8.1 donne $\\overline{S}(T) - \\underline{S}(T) \\le \\overline{S}(T_2) - \\underline{S}(T_1) < \\varepsilon$ !",
+            "feedback": "Exact — le raffinement commun combine les deux bornes !"
+          },
+          "o2": {
+            "text": "Car $\\underline{S}(T_1) = \\overline{S}(T_2)$.",
+            "feedback": "La différence est seulement $< \\varepsilon$ !"
+          },
+          "o3": {
+            "text": "Car $T_1$ et $T_2$ coïncident.",
+            "feedback": "Leur réunion relie deux subdivisions distinctes !"
+          }
+        }
+      }
     },
     "ana_rec_8_4": {
-      "reactionExplanation": "Pour toute suite de subdivisions $(T_n)$ vérifiant $\\|T_n\\| \\to 0$, l'encadrement $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ contient toutes les sommes de Riemann ; pour les fonctions Riemann-intégrables, le théorème de Darboux assure que $\\overline{S}(T_n)$ et $\\underline{S}(T_n)$ convergent vers $\\int_a^b f(x)\\,dx$ le long de toute telle suite."
+      "reactionExplanation": "Pour toute suite de subdivisions $(T_n)$ vérifiant $\\|T_n\\| \\to 0$, l'encadrement $\\underline{S}(T_n) \\le S(f, T_n, \\xi) \\le \\overline{S}(T_n)$ contient toutes les sommes de Riemann ; pour les fonctions Riemann-intégrables, le théorème de Darboux assure que $\\overline{S}(T_n)$ et $\\underline{S}(T_n)$ convergent vers $\\int_a^b f(x)\\,dx$ le long de toute telle suite.",
+      "socraticHint": "Encadrez chaque somme de Riemann entre $\\underline{S}(T_n)$ et $\\overline{S}(T_n)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi le choix de $\\xi_k \\in I_k$ n’influence-t-il pas la limite ?",
+        "options": {
+          "o1": {
+            "text": "Par le théorème des gendarmes entre $\\underline{S}$ et $\\overline{S}$ !",
+            "feedback": "Exact — les gendarmes traitent tous les $\\xi_k$ d’un coup !"
+          },
+          "o2": {
+            "text": "Car $f$ est constante sur chaque $I_k$.",
+            "feedback": "Seulement pour les fonctions en escalier !"
+          },
+          "o3": {
+            "text": "Seulement pour les subdivisions régulières.",
+            "feedback": "Toute suite de pas $\\to 0$ fonctionne !"
+          }
+        }
+      }
     },
     "ana_rec_8_6": {
-      "reactionExplanation": "En ajoutant $b$, on raffine toute subdivision $T$ de $[a; c]$ en $T_{[a;b]} \\cup T_{[b;c]}$. Les sommes supérieures et inférieures ainsi que leur différence se décomposent de manière additive, de sorte que le critère de Riemann est vérifié sur $[a; c]$ si et seulement s'il l'est sur $[a; b]$ et $[b; c]$."
+      "reactionExplanation": "En ajoutant $b$, on raffine toute subdivision $T$ de $[a; c]$ en $T_{[a;b]} \\cup T_{[b;c]}$. Les sommes supérieures et inférieures ainsi que leur différence se décomposent de manière additive, de sorte que le critère de Riemann est vérifié sur $[a; c]$ si et seulement s'il l'est sur $[a; b]$ et $[b; c]$.",
+      "socraticHint": "Insérez $b$ dans toute subdivision pour séparer $[a; b]$ et $[b; c]$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi ajouter le point $b$ à la subdivision $T$ ?",
+        "options": {
+          "o1": {
+            "text": "Le raffinement réduit l’écart et sépare exactement $[a; b]$ et $[b; c]$ !",
+            "feedback": "Exact — aucun sous-intervalle ne chevauche $b$ !"
+          },
+          "o2": {
+            "text": "Car $f(b)$ ne serait pas défini.",
+            "feedback": "$f$ est définie sur tout $[a; c]$ !"
+          },
+          "o3": {
+            "text": "Seulement si $b$ est une discontinuité.",
+            "feedback": "Vaut pour tout $b \\in (a; c)$ !"
+          }
+        }
+      }
     },
     "ana_rec_8_7": {
-      "reactionExplanation": "On enferme les points de discontinuité, en nombre fini, dans de petits intervalles de longueur totale $< \\frac{\\varepsilon}{4M}$, qui contribuent au plus à $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ dans $\\overline{S} - \\underline{S}$. Sur les segments compacts restants où $f$ est continue, la Prop. 8.5 donne $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, ce qui conclut par le critère de Riemann."
+      "reactionExplanation": "On enferme les points de discontinuité, en nombre fini, dans de petits intervalles de longueur totale $< \\frac{\\varepsilon}{4M}$, qui contribuent au plus à $2M \\cdot \\frac{\\varepsilon}{4M} = \\frac{\\varepsilon}{2}$ dans $\\overline{S} - \\underline{S}$. Sur les segments compacts restants où $f$ est continue, la Prop. 8.5 donne $\\overline{S} - \\underline{S} < \\frac{\\varepsilon}{2}$, ce qui conclut par le critère de Riemann.",
+      "socraticHint": "Isolez les $m$ sauts dans des intervalles de largeur $\\delta$ (erreur $\\le 2Mm\\delta$) ; ailleurs $f$ est continue !",
+      "justificationCheck": {
+        "prompt": "Pourquoi la fonction doit-elle rester *bornée* malgré un nombre fini de sauts ?",
+        "options": {
+          "o1": {
+            "text": "Pour que la contribution de chaque petit intervalle soit $\\le 2M\\delta \\to 0$ !",
+            "feedback": "Exact — la somme finie tend vers $0$ !"
+          },
+          "o2": {
+            "text": "Car la subdivision serait infinie.",
+            "feedback": "Les subdivisions sont finies ; $M$ borne l’oscillation !"
+          },
+          "o3": {
+            "text": "Ce n’est pas nécessaire.",
+            "feedback": "$1/x$ sur $[0; 1]$ n’est pas intégrable !"
+          }
+        }
+      }
     },
     "ana_rec_8_8": {
-      "reactionExplanation": "Le critère de Riemann assure l'intégrabilité de $\\alpha f + \\beta g$ et $|f|$. En passant à la limite des sommes de Riemann, la linéarité, la monotonie et l'inégalité triangulaire se transfèrent directement des sommes finies à l'intégrale."
+      "reactionExplanation": "Le critère de Riemann assure l'intégrabilité de $\\alpha f + \\beta g$ et $|f|$. En passant à la limite des sommes de Riemann, la linéarité, la monotonie et l'inégalité triangulaire se transfèrent directement des sommes finies à l'intégrale.",
+      "socraticHint": "Passez à la limite dans les sommes de Riemann !",
+      "justificationCheck": {
+        "prompt": "Comment déduire $|\\int_a^b f| \\le \\int_a^b |f|$ de la linéarité et de la monotonie ?",
+        "options": {
+          "o1": {
+            "text": "Intégrez $-|f| \\le f \\le |f|$ sur $[a; b]$ ($a \\le b$).",
+            "feedback": "Preuve en 2 lignes !"
+          },
+          "o2": {
+            "text": "En rentrant la valeur absolue avec égalité.",
+            "feedback": "$\\int_{-1}^1 x\\,dx = 0 \\ne 1$ !"
+          },
+          "o3": {
+            "text": "Seulement pour $f \\ge 0$.",
+            "feedback": "C’est trivial pour $f \\ge 0$ !"
+          }
+        }
+      }
     },
     "ana_rec_8_9": {
-      "reactionExplanation": "La monotonie de l'intégrale donne $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Pour $f$ continue, la valeur moyenne $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ est comprise entre le minimum et le maximum et est atteinte en un point $\\xi \\in [a; b]$ d'après le théorème des valeurs intermédiaires."
+      "reactionExplanation": "La monotonie de l'intégrale donne $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$. Pour $f$ continue, la valeur moyenne $\\frac{1}{b-a}\\int_a^b f(x)\\,dx$ est comprise entre le minimum et le maximum et est atteinte en un point $\\xi \\in [a; b]$ d'après le théorème des valeurs intermédiaires.",
+      "socraticHint": "Encadrez la moyenne entre $m$ et $M$ puis appliquez le TVI !",
+      "justificationCheck": {
+        "prompt": "Quels deux théorèmes sur $[a; b]$ se combinent dans le Thm. 8.9 ?",
+        "options": {
+          "o1": {
+            "text": "Théorème des bornes atteintes + théorème des valeurs intermédiaires !",
+            "feedback": "Duo classique du chapitre 5 !"
+          },
+          "o2": {
+            "text": "Seulement le théorème des accroissements finis.",
+            "feedback": "$f$ n’a pas besoin d’être dérivable !"
+          },
+          "o3": {
+            "text": "Seulement la monotonie sans continuité.",
+            "feedback": "Sans continuité, $\\xi$ peut manquer !"
+          }
+        }
+      }
     },
     "ana_rec_8_11": {
-      "reactionExplanation": "Soit $F$ une primitive de $f$ donnée par le théorème fondamental du calcul intégral. D'après la règle de dérivation des fonctions composées, $(F \\circ g)'(x) = f(g(x))g'(x)$, si bien qu'une nouvelle application du théorème fondamental donne $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$."
+      "reactionExplanation": "Soit $F$ une primitive de $f$ donnée par le théorème fondamental du calcul intégral. D'après la règle de dérivation des fonctions composées, $(F \\circ g)'(x) = f(g(x))g'(x)$, si bien qu'une nouvelle application du théorème fondamental donne $\\int_a^b f(g(x))g'(x)\\,dx = F(g(b)) - F(g(a)) = \\int_{g(a)}^{g(b)} f(t)\\,dt$.",
+      "socraticHint": "Posez $F(u) = \\int_{g(a)}^u f$ et dérivez $F(g(x))$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi supposer $g \\in C^1([a; b])$ ?",
+        "options": {
+          "o1": {
+            "text": "Ainsi $g'$ est continue et $f(g(x))g'(x)$ est intégrable pour le théorème fondamental !",
+            "feedback": "Exact — la continuité assure l’intégrabilité !"
+          },
+          "o2": {
+            "text": "Pour que $g$ soit bijective.",
+            "feedback": "Dans ce sens, $g$ n’a pas à être injective !"
+          },
+          "o3": {
+            "text": "Car les bornes ne changent pas.",
+            "feedback": "Il *faut* transformer les bornes !"
+          }
+        }
+      }
     },
     "ana_rec_8_12": {
-      "reactionExplanation": "En intégrant la règle du produit $(uv)' = u'v + uv'$ par linéarité de l'intégrale et en évaluant $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ grâce au théorème fondamental du calcul intégral, on obtient directement la formule d'intégration par parties."
+      "reactionExplanation": "En intégrant la règle du produit $(uv)' = u'v + uv'$ par linéarité de l'intégrale et en évaluant $\\int_a^b (uv)'(x)\\,dx = [u(x)v(x)]_a^b$ grâce au théorème fondamental du calcul intégral, on obtient directement la formule d'intégration par parties.",
+      "socraticHint": "Intégrez $(uv)' = u'v + uv'$ sur $[a; b]$ !",
+      "justificationCheck": {
+        "prompt": "De quelle règle de dérivation vient l’intégration par parties ?",
+        "options": {
+          "o1": {
+            "text": "De la règle du produit $(uv)' = u'v + uv'$ et du théorème fondamental.",
+            "feedback": "Exact — composée $\\leftrightarrow$ substitution, produit $\\leftrightarrow$ IPP !"
+          },
+          "o2": {
+            "text": "De la règle de la chaîne.",
+            "feedback": "Elle donne le changement de variable !"
+          },
+          "o3": {
+            "text": "De la règle du quotient.",
+            "feedback": "Non, c’est un produit !"
+          }
+        }
+      }
     },
     "ana_rec_8_15": {
-      "reactionExplanation": "De $|f| \\le g$, il découle pour toutes bornes $y_1 < y_2$ proches de $b$ l'estimation $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Comme l'intégrale impropre de $g$ converge, le critère de Cauchy s'applique lorsque $y \\uparrow b$."
+      "reactionExplanation": "De $|f| \\le g$, il découle pour toutes bornes $y_1 < y_2$ proches de $b$ l'estimation $\\left|\\int_{y_1}^{y_2} f(x)\\,dx\\right| \\le \\int_{y_1}^{y_2} g(x)\\,dx$. Comme l'intégrale impropre de $g$ converge, le critère de Cauchy s'applique lorsque $y \\uparrow b$.",
+      "socraticHint": "Critère de Cauchy : $|F(R_2)-F(R_1)| \\le \\int_{R_1}^{R_2} g < \\varepsilon$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\int_{R_1}^{R_2} g < \\varepsilon$ suffit-il même si $f$ change de signe ?",
+        "options": {
+          "o1": {
+            "text": "Par inégalité triangulaire, $F(R)$ est de Cauchy dans $\\mathbb{R}$ !",
+            "feedback": "Exact — la complétude de $\\mathbb{R}$ conclut !"
+          },
+          "o2": {
+            "text": "Car $f$ devient monotone.",
+            "feedback": "$f$ peut osciller (ex. $\\sin(x)/x^2$) !"
+          },
+          "o3": {
+            "text": "Il suffit de $f \\le g$ sans valeur absolue.",
+            "feedback": "Contre-exemple : $-1 \\le 0$ diverge vers $-\\infty$ !"
+          }
+        }
+      }
     },
     "ana_rec_8_16": {
-      "reactionExplanation": "Par monotonie de $f$, on a $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ pour tout $k \\ge 1$. En sommant jusqu'à $N$, on encadre mutuellement les sommes partielles de la série et l'intégrale $\\int_1^N f(x)\\,dx$, de sorte que les deux convergent ou divergent simultanément."
+      "reactionExplanation": "Par monotonie de $f$, on a $f(k+1) \\le \\int_k^{k+1} f(x)\\,dx \\le f(k)$ pour tout $k \\ge 1$. En sommant jusqu'à $N$, on encadre mutuellement les sommes partielles de la série et l'intégrale $\\int_1^N f(x)\\,dx$, de sorte que les deux convergent ou divergent simultanément.",
+      "socraticHint": "Encadrez sur $[k; k+1]$ : $f(k+1) \\le \\int_k^{k+1} f \\le f(k)$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\sum_{k=2}^n f(k) \\le \\int_1^n f \\le \\sum_{k=1}^{n-1} f(k)$ est-il vrai ?",
+        "options": {
+          "o1": {
+            "text": "Car $f$ est **décroissante** : $f(k+1) \\le f(x) \\le f(k)$ sur $[k; k+1]$ !",
+            "feedback": "Exact — les deux sont monotones, donc équivalentes !"
+          },
+          "o2": {
+            "text": "Car $f(x) \\to 0$ suffit.",
+            "feedback": "$1/x \\to 0$ mais $\\sum 1/n$ diverge !"
+          },
+          "o3": {
+            "text": "Car l’intégrale égale la somme.",
+            "feedback": "Elles diffèrent (ex. $\\sum 1/n^2 = \\pi^2/6 \\ne 1$) !"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

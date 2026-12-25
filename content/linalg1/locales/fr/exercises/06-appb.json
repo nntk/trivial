@@ -4,7 +4,9 @@
       "title": "Surjectivité sur $\\mathbb{Z}$ par les $1$-mineurs",
       "prompt": "L’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 6x + 10y$, est surjective.",
       "hints": [
-        "Les $1$-mineurs de $(6 \\; 10)$ sont $6$ et $10$. Engendrent-ils $\\mathbb{Z}$ (Prop. B.1) ?"
+        "Vérifiez la parité de $6x + 10y$ pour tous $x, y \\in \\mathbb{Z}$ (ou utilisez les $1$-mineurs).",
+        "Les $1$-mineurs de $A = (6\\;10)$ sont $6$ et $10$, avec $\\operatorname{pgcd}(6, 10) = 2$.",
+        "Aucun $x, y \\in \\mathbb{Z}$ ne vérifie $6x + 10y = 1$ car le membre de gauche est toujours pair ; donc $(6, 10) = 2\\mathbb{Z} \\ne \\mathbb{Z}$."
       ],
       "solution": "**Faux.** Les $1$-mineurs $6$ et $10$ engendrent $2\\mathbb{Z} \\ne \\mathbb{Z}$, donc $1 \\notin \\operatorname{im}(f)$ (**Prop. B.1**)."
     },
@@ -12,15 +14,29 @@
       "title": "Tester l’injectivité sur $\\mathbb{Z}/6\\mathbb{Z}$ via la Prop. B.1",
       "prompt": "À l’aide de la Prop. B.1, déterminer si $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{3} \\end{pmatrix}$ sur $\\mathbb{Z}/6\\mathbb{Z}$ est injective et/ou surjective.",
       "hints": [
-        "Les $1$-mineurs sont $\\bar{2}$ et $\\bar{3}$. Existe-t-il un $r \\ne \\bar{0}$ annulant simultanément $\\bar{2}$ et $\\bar{3}$ ?"
+        "Listez les $1$-mineurs de $A$ : quand a-t-on $r \\cdot A = 0$ dans $(\\mathbb{Z}/6\\mathbb{Z})^2$ ?",
+        "Si $r \\cdot \\bar{2} = \\bar{0}$ et $r \\cdot \\bar{3} = \\bar{0}$, calculez $r(\\bar{3} - \\bar{2})$.",
+        "On obtient $r = \\bar{0}$, donc injectif. Pour la surjectivité, testez $(\\bar{1}, \\bar{0})$ : $\\bar{2}x = \\bar{1}$ est impossible mod $2$."
       ],
-      "solution": "1. **Injective :** Si $r\\bar{2} = r\\bar{3} = \\bar{0}$, alors $r = r(\\bar{3}-\\bar{2}) = \\bar{0}$ ; l’annulateur est $\\{\\bar{0}\\}$ (**Prop. B.1**).\n2. **Non surjective :** $6 < 36$ (aucun $2$-mineur). $\\square$"
+      "solution": "1. **Injective :** Si $r\\bar{2} = r\\bar{3} = \\bar{0}$, alors $r = r(\\bar{3}-\\bar{2}) = \\bar{0}$ ; l’annulateur est $\\{\\bar{0}\\}$ (**Prop. B.1**).\n2. **Non surjective :** $6 < 36$ (aucun $2$-mineur). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Montré que l’annulateur des $1$-mineurs $\\{\\bar{2}, \\bar{3}\\}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ est $\\{\\bar{0}\\}$."
+          },
+          "c2": {
+            "label": "Justifié la non-surjectivité via $m > n$ ou un élément hors de l’image."
+          }
+        }
+      }
     },
     "la_ex_b_3": {
       "title": "Surjectivité de $(x, y) \\mapsto 2x + 3y$ sur $\\mathbb{Z}$",
       "prompt": "L’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $(x, y) \\mapsto 2x + 3y$, est surjective.",
       "hints": [
-        "Calculez $\\operatorname{pgcd}(2, 3)$ pour les $1$-mineurs $2$ et $3$ et appliquez la Prop. B.1."
+        "Suffit-il de montrer que $1 \\in \\operatorname{im}(f)$ ?",
+        "Calculez $\\operatorname{pgcd}(2, 3)$ et écrivez $1$ comme combinaison $\\mathbb{Z}$-linéaire de $2$ et $3$.",
+        "De $2(-1) + 3(1) = 1$, on déduit $f(-m, m) = m$ pour tout $m \\in \\mathbb{Z}$ — donc surjective."
       ],
       "solution": "**Vrai.** Les $1$-mineurs de $(2 \\; 3)$ sont $2$ et $3$. Comme $\\operatorname{pgcd}(2, 3) = 1$ ($2(-1) + 3(1) = 1$), ils engendrent $\\mathbb{Z}$. Par la **Prop. B.1** (et directement via $f(-z, z) = z$), $f$ est surjective."
     },
@@ -28,27 +44,61 @@
       "title": "Non-injectivité sur $\\mathbb{Z}/6\\mathbb{Z}$ par l’annulateur des $1$-mineurs",
       "prompt": "À l’aide de la Prop. B.1, montrer que la matrice $A = \\begin{pmatrix} \\bar{2} \\\\ \\bar{4} \\end{pmatrix} \\in \\operatorname{Mat}(2\\times 1, \\mathbb{Z}/6\\mathbb{Z})$ ne définit **pas** une application $\\mathbb{Z}/6\\mathbb{Z}$-linéaire injective $(\\mathbb{Z}/6\\mathbb{Z})^1 \\to (\\mathbb{Z}/6\\mathbb{Z})^2$, et donner un vecteur non nul dans son noyau.",
       "hints": [
-        "Les $1$-mineurs de $A$ sont $\\bar{2}$ et $\\bar{4}$. Trouvez un $r \\ne \\bar{0}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ qui les annule tous les deux."
+        "Cherchez un $r \\ne \\bar{0}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ qui annule $\\bar{2}$ et $\\bar{4}$.",
+        "Comme $2$ et $4$ sont pairs, testez le facteur de $6$ tel que $\\bar{r} \\cdot \\bar{2} = \\bar{0}$.",
+        "Prenez $r = \\bar{3}$ : $\\bar{3}\\bar{2} = \\bar{6} = \\bar{0}$ et $\\bar{3}\\bar{4} = \\bar{12} = \\bar{0}$, donc $\\bar{3} \\in \\ker(f_A)$."
       ],
-      "solution": "Les $1$-mineurs de $A$ sont $\\bar{2}$ et $\\bar{4}$. Comme $\\bar{3} \\ne \\bar{0}$ vérifie $\\bar{3}\\cdot\\bar{2} = \\bar{0}$ et $\\bar{3}\\cdot\\bar{4} = \\bar{0}$, l’annulateur des $1$-mineurs est non nul, donc $f_A$ n’est **pas injective** par la **Prop. B.1**. Directement, $(\\bar{3}) \\in \\ker(f_A) \\setminus \\{(\\bar{0})\\}$. $\\square$"
+      "solution": "Les $1$-mineurs de $A$ sont $\\bar{2}$ et $\\bar{4}$. Comme $\\bar{3} \\ne \\bar{0}$ vérifie $\\bar{3}\\cdot\\bar{2} = \\bar{0}$ et $\\bar{3}\\cdot\\bar{4} = \\bar{0}$, l’annulateur des $1$-mineurs est non nul, donc $f_A$ n’est **pas injective** par la **Prop. B.1**. Directement, $(\\bar{3}) \\in \\ker(f_A) \\setminus \\{(\\bar{0})\\}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Trouvé un $r \\ne \\bar{0}$ dans $\\mathbb{Z}/6\\mathbb{Z}$ annulant les $1$-mineurs $\\bar{2}, \\bar{4}$."
+          },
+          "c2": {
+            "label": "Vérifié explicitement $r = \\bar{3} \\in \\ker(f_A) \\setminus \\{\\bar{0}\\}$."
+          }
+        }
+      }
     },
     "la_ex_b_5": {
       "title": "Surjectivité des matrices $2\\times 2$ sur $\\mathbb{Z}$ via le déterminant",
       "prompt": "Soit $A \\in \\mathrm{M}_2(\\mathbb{Z})$ et $f_A : \\mathbb{Z}^2 \\to \\mathbb{Z}^2$, $v \\mapsto Av$, l’application $\\mathbb{Z}$-linéaire associée. Montrer directement (sans invoquer la Prop. B.1 comme boîte noire) que\n$$f_A \\text{ est surjective} \\iff \\det(A) \\in \\{1, -1\\}.$$",
       "hints": [
-        "Pour « $\\Rightarrow$ » : choisissez des antécédents $u_1, u_2 \\in \\mathbb{Z}^2$ de $e_1, e_2$, formez $B = (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifiant $AB = E_2$ et passez au déterminant.",
-        "Pour « $\\Leftarrow$ » : utilisez la comatrice $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifiant $A A^\\# = \\det(A) E_2$ pour exhiber un antécédent de tout $w \\in \\mathbb{Z}^2$."
+        "« $\\Rightarrow$ » traduit la surjectivité par $AB = E_2$ sur $\\mathbb{Z}$ ; « $\\Leftarrow$ » utilise la comatrice $A^\\#$.",
+        "Choisissez des antécédents $u_1, u_2 \\in \\mathbb{Z}^2$ de $e_1, e_2$, posez $B = (u_1\\;u_2)$ et prenez $\\det(AB) = 1$.",
+        "Comme $\\mathbb{Z}^\\times = \\{\\pm 1\\}$, $\\det(A) \\in \\{\\pm 1\\}$. Réciproquement, $x = \\det(A)^{-1} A^\\# b \\in \\mathbb{Z}^2$ vérifie $Ax = b$."
       ],
-      "solution": "1. **« $\\Rightarrow$ » :** Si $f_A$ est surjective, il existe $u_1, u_2 \\in \\mathbb{Z}^2$ tels que $A u_1 = e_1$ et $A u_2 = e_2$. La matrice $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$, d’où $$\\det(A)\\det(B) = \\det(E_2) = 1.$$ Comme $\\det(A), \\det(B) \\in \\mathbb{Z}$, on obtient $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **« $\\Leftarrow$ » :** Réciproquement, si $\\det(A) = \\varepsilon \\in \\{1, -1\\}$, la comatrice $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $A A^\\# = \\varepsilon E_2$, donc $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$. Pour tout $w \\in \\mathbb{Z}^2$, $v := Bw \\in \\mathbb{Z}^2$ satisfait $f_A(v) = w$, donc $f_A$ est surjective (en accord avec la **Prop. B.1**). $\\square$"
+      "solution": "1. **« $\\Rightarrow$ » :** Si $f_A$ est surjective, il existe $u_1, u_2 \\in \\mathbb{Z}^2$ tels que $A u_1 = e_1$ et $A u_2 = e_2$. La matrice $B := (u_1 \\; u_2) \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$, d’où $$\\det(A)\\det(B) = \\det(E_2) = 1.$$ Comme $\\det(A), \\det(B) \\in \\mathbb{Z}$, on obtient $\\det(A) \\in \\mathbb{Z}^\\times = \\{1, -1\\}$.\n2. **« $\\Leftarrow$ » :** Réciproquement, si $\\det(A) = \\varepsilon \\in \\{1, -1\\}$, la comatrice $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $A A^\\# = \\varepsilon E_2$, donc $B := \\varepsilon A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ vérifie $AB = E_2$. Pour tout $w \\in \\mathbb{Z}^2$, $v := Bw \\in \\mathbb{Z}^2$ satisfait $f_A(v) = w$, donc $f_A$ est surjective (en accord avec la **Prop. B.1**). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "« $\\Rightarrow$ » : Construit l’inverse à droite $B \\in \\mathrm{M}_2(\\mathbb{Z})$ et exploité $\\det(A)\\det(B) = 1$ dans $\\mathbb{Z}$."
+          },
+          "c2": {
+            "label": "« $\\Leftarrow$ » : Utilisé $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ et $\\det(A) \\in \\{\\pm 1\\}$ pour donner l’antécédent $x = \\det(A) A^\\# b \\in \\mathbb{Z}^2$."
+          }
+        }
+      }
     },
     "la_ex_b_6": {
       "title": "Injectivité et inverse à gauche $\\mathbb{Z}$-linéaire via Bézout",
       "prompt": "Considérons l’application $\\mathbb{Z}$-linéaire $f : \\mathbb{Z} \\to \\mathbb{Z}^2$, $x \\mapsto (2x, 3x)$.\n1. À l’aide de l’identité de Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$, construire une application $\\mathbb{Z}$-linéaire explicite $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ telle que $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. En déduire que $f$ est injective, et comparer avec le critère de la Prop. B.1.",
       "hints": [
-        "Posez $g(y, z) := -y + z$ et vérifiez d’abord que $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est $\\mathbb{Z}$-linéaire.",
-        "Calculez $g(f(x)) = g(2x, 3x)$ pour tout $x \\in \\mathbb{Z}$. Toute application admettant un inverse à gauche est automatiquement injective."
+        "Lisez les coefficients de l’inverse à gauche $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$ directement depuis $(-1)\\cdot 2 + 1\\cdot 3 = 1$.",
+        "Posez $g(y, z) := -y + z$ (matrice $(-1\\;1)$) et vérifiez la $\\mathbb{Z}$-linéarité.",
+        "Calculez $g(f(x)) = -2x + 3x = x$ ; $f(x_1) = f(x_2)$ entraîne $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$."
       ],
-      "solution": "1. **Construction de l’inverse à gauche $\\mathbb{Z}$-linéaire :** Posons $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $g(y, z) := -y + z$, qui est clairement $\\mathbb{Z}$-linéaire (matrice $(-1 \\; 1)$). Pour tout $x \\in \\mathbb{Z}$, l’identité de Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ donne $$g(f(x)) = g(2x, 3x) = -2x + 3x = x,$$ donc $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injectivité et comparaison avec la Prop. B.1 :** Si $f(x_1) = f(x_2)$, alors $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, d’où l’injectivité de $f$. D’après la **Prop. B.1**, l’injectivité demande seulement que l’annulateur des $1$-mineurs $2, 3$ soit nul ; ici les $1$-mineurs engendrent même $\\mathbb{Z}$, ce qui assure en plus l’existence d’un inverse à gauche $\\mathbb{Z}$-linéaire $g$. $\\square$"
+      "solution": "1. **Construction de l’inverse à gauche $\\mathbb{Z}$-linéaire :** Posons $g : \\mathbb{Z}^2 \\to \\mathbb{Z}$, $g(y, z) := -y + z$, qui est clairement $\\mathbb{Z}$-linéaire (matrice $(-1 \\; 1)$). Pour tout $x \\in \\mathbb{Z}$, l’identité de Bézout $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ donne $$g(f(x)) = g(2x, 3x) = -2x + 3x = x,$$ donc $g \\circ f = \\operatorname{id}_{\\mathbb{Z}}$.\n2. **Injectivité et comparaison avec la Prop. B.1 :** Si $f(x_1) = f(x_2)$, alors $x_1 = g(f(x_1)) = g(f(x_2)) = x_2$, d’où l’injectivité de $f$. D’après la **Prop. B.1**, l’injectivité demande seulement que l’annulateur des $1$-mineurs $2, 3$ soit nul ; ici les $1$-mineurs engendrent même $\\mathbb{Z}$, ce qui assure en plus l’existence d’un inverse à gauche $\\mathbb{Z}$-linéaire $g$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Défini l’application $\\mathbb{Z}$-linéaire $g(y, z) = -y + z$ et vérifié $g(f(x)) = x$."
+          },
+          "c2": {
+            "label": "Déduit l’injectivité de l’inverse à gauche et comparé avec la Prop. B.1."
+          }
+        }
+      }
     },
     "la_gp_b_1": {
       "title": "Preuve guidée : $(2\\;3) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est surjective",
@@ -56,12 +106,20 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez le critère des mineurs sur les anneaux (Prop. B.1).",
-          "canonicalProofLine": "D'après la Prop. B.1, $(2\\;3)$ est surjective ssi ses $1$-mineurs engendrent $\\mathbb{Z}$."
+          "canonicalProofLine": "D'après la Prop. B.1, $(2\\;3)$ est surjective ssi ses $1$-mineurs engendrent $\\mathbb{Z}$.",
+          "given": [
+            "$f(x, y) = 2x + 3y$, matrice $A = (2\\;3) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$."
+          ],
+          "goal": "Sélectionner le critère sur anneaux pour la surjectivité."
         },
         "s2": {
           "prompt": "Donnez une combinaison de Bézout $2x_0 + 3y_0 = 1$ dans $\\mathbb{Z}$.",
           "template": "Choisissons $x_0 =$ {{b1}} et $y_0 =$ {{b2}} tels que $2x_0 + 3y_0 = 1$.",
-          "canonicalProofLine": "Avec $(-1, 1)$, $2(-1) + 3(1) = 1$, donc $(2, 3) = \\mathbb{Z}$."
+          "canonicalProofLine": "Avec $(-1, 1)$, $2(-1) + 3(1) = 1$, donc $(2, 3) = \\mathbb{Z}$.",
+          "given": [
+            "Prop. B.1 : $(2, 3) = \\mathbb{Z} \\iff \\exists x_0, y_0 \\in \\mathbb{Z}: 2x_0 + 3y_0 = 1$."
+          ],
+          "goal": "Donner une identité de Bézout explicite pour $1$."
         },
         "s3": {
           "prompt": "Quel antécédent atteint un $m \\in \\mathbb{Z}$ quelconque ?",
@@ -74,11 +132,17 @@
               "feedback": "$m/2$ n'est pas dans $\\mathbb{Z}$ si $m$ est impair !"
             }
           },
-          "canonicalProofLine": "Pour tout $m \\in \\mathbb{Z}$, $f(-m, m) = m$, donc $(2\\;3)$ est surjective."
+          "canonicalProofLine": "Pour tout $m \\in \\mathbb{Z}$, $f(-m, m) = m$, donc $(2\\;3)$ est surjective.",
+          "given": [
+            "$2(-1) + 3(1) = 1$ et $m \\in \\mathbb{Z}$ quelconque."
+          ],
+          "goal": "Lire l’antécédent dans $\\mathbb{Z}^2$ pour $m$."
         }
       },
       "hints": [
-        "Utilisez $2(-1) + 3(1) = 1$ et multipliez par $m$."
+        "Quels sont les $1$-mineurs de $A = (2\\;3)$ sur $\\mathbb{Z}$ ?",
+        "Écrivez $1$ comme combinaison $\\mathbb{Z}$-linéaire de $2$ et $3$.",
+        "Utilisez $2(-1) + 3(1) = 1$ et multipliez par $m \\in \\mathbb{Z}$ : $f(-m, m) = m$."
       ],
       "solution": "Comme $2(-1) + 3(1) = 1$, $(-m, m)$ a pour image $m$."
     },
@@ -88,7 +152,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Sélectionnez le critère des mineurs (Prop. B.1) et Bézout.",
-          "canonicalProofLine": "Comme $\\operatorname{pgcd}(2, 3) = 1$, $1$ est combinaison $\\mathbb{Z}$-linéaire de $2$ et $3$."
+          "canonicalProofLine": "Comme $\\operatorname{pgcd}(2, 3) = 1$, $1$ est combinaison $\\mathbb{Z}$-linéaire de $2$ et $3$.",
+          "given": [
+            "$A = \\binom{2}{3} \\in \\mathrm{M}_{2\\times 1}(\\mathbb{Z})$."
+          ],
+          "goal": "Choisir les briques pour le critère des mineurs et Bézout."
         },
         "s2": {
           "prompt": "Choisissez la matrice ligne $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ telle que $L \\binom{2}{3} = (1)$.",
@@ -104,7 +172,11 @@
               "label": "$(1/2\\;\\;0)$"
             }
           },
-          "canonicalProofLine": "Choisissons $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$."
+          "canonicalProofLine": "Choisissons $L = (-1\\;\\;1) \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$.",
+          "given": [
+            "$(-1)\\cdot 2 + 1 \\cdot 3 = 1$."
+          ],
+          "goal": "Construire la matrice ligne inverse à gauche $L \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$."
         },
         "s3": {
           "prompt": "Vérifiez $L A = (1)$ et expliquez pourquoi l'injectivité de $A$ en découle immédiatement.",
@@ -112,11 +184,17 @@
             "Vous vérifiez $L \\binom{2}{3} = 1$, donc $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$.",
             "De $Ax = Ay$ on tire $x = L(Ax) = L(Ay) = y$, donc $A$ est injective."
           ],
-          "canonicalProofLine": "$LA = (1)$ donc $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$, d'où l'injectivité de $A$."
+          "canonicalProofLine": "$LA = (1)$ donc $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$, d'où l'injectivité de $A$.",
+          "given": [
+            "$L = (-1\\;1)$ et $A = \\binom{2}{3}$."
+          ],
+          "goal": "Vérifier $LA = (1)$ et déduire l’injectivité."
         }
       },
       "hints": [
-        "Prenez $L = (-1\\;\\;1)$ et calculez $L\\binom{2}{3}$."
+        "Cherchez une matrice ligne $L = (s\\;t) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ avec $2s + 3t = 1$.",
+        "Choisissez $s = -1, t = 1$, soit $L = (-1\\;1)$.",
+        "Vérifiez $LA = (-1\\;1)\\binom{2}{3} = (1)$ ; toute application admettant un inverse à gauche est injective."
       ],
       "solution": "Pour $L = (-1\\;\\;1)$, $L\\binom{2}{3} = (1)$, donc $L$ est un inverse à gauche et $A$ est injective."
     },
@@ -126,7 +204,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Choisir le théorème sur la comatrice transposée $B^\\#$ qui fournit l'inverse $B^{-1}$ sur un anneau.",
-          "canonicalProofLine": "Nous utilisons $B B^\\# = \\det(B) E_m$ et l'inversibilité de $\\det(B)$ dans $R^\\times$."
+          "canonicalProofLine": "Nous utilisons $B B^\\# = \\det(B) E_m$ et l'inversibilité de $\\det(B)$ dans $R^\\times$.",
+          "given": [
+            "$A \\in \\mathrm{M}_{m\\times n}(R)$ avec sous-matrice $B$, $\\det(B) \\in R^\\times$."
+          ],
+          "goal": "Choisir le théorème donnant $B^{-1}$ sur $R$ via $B^\\#$."
         },
         "s2": {
           "prompt": "Pour tout $y \\in R^m$, construire une image réciproque $x \\in R^n$ telle que $Ax = y$.",
@@ -145,7 +227,11 @@
               "label": "$1$"
             }
           },
-          "canonicalProofLine": "Avec $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$, nous choisissons le vecteur $B^{-1} y$ sur les colonnes de $B$ et $0$ ailleurs."
+          "canonicalProofLine": "Avec $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$, nous choisissons le vecteur $B^{-1} y$ sur les colonnes de $B$ et $0$ ailleurs.",
+          "given": [
+            "$B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ et $y \\in R^m$."
+          ],
+          "goal": "Construire l’antécédent $x \\in R^n$ en complétant par des zéros."
         },
         "s3": {
           "prompt": "Quelle valeur donne $Ax$ pour ce $x \\in R^n$ ?",
@@ -160,11 +246,17 @@
               "text": "$Ax = 0$."
             }
           },
-          "canonicalProofLine": "Alors $Ax = B(B^{-1} y) = y$ pour tout $y \\in R^m$, donc $f_A$ est surjective."
+          "canonicalProofLine": "Alors $Ax = B(B^{-1} y) = y$ pour tout $y \\in R^m$, donc $f_A$ est surjective.",
+          "given": [
+            "$x$ vaut $B^{-1} y$ sur les indices de $B$ et $0$ ailleurs."
+          ],
+          "goal": "Confirmer $Ax = BB^{-1}y = y$."
         }
       },
       "hints": [
-        "Tu peux simplement neutraliser les $n - m$ autres colonnes de $A$ en fixant à zéro les coordonnées correspondantes de $x$."
+        "Quelles $m$ colonnes de $A$ suffisent pour atteindre tout $R^m$ ?",
+        "Comme $\\det(B) \\in R^\\times$, $B$ est inversible sur $R$ via $B^{-1} = \\det(B)^{-1} B^\\#$.",
+        "Posez $x = B^{-1} y$ sur les indices de $B$ et $0$ sur les $n - m$ autres coordonnées."
       ],
       "solution": "Comme $\\det(B) \\in R^\\times$, la matrice inverse $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ existe. Pour tout $y \\in R^m$, on pose $x$ égal à $B^{-1} y$ sur les indices correspondant à $B$ et égal à $0$ ailleurs ; on a alors $Ax = B B^{-1} y = y$."
     },
@@ -186,7 +278,9 @@
         }
       },
       "hints": [
-        "Les $1$-mineurs de $(a \\quad b)$ sont $a$ et $b$ ; quand l'idéal qu'ils engendrent contient-il $1$ ?"
+        "Pour $(a\\;b): \\mathbb{Z}^2 \\to \\mathbb{Z}$, la surjectivité équivaut à $\\operatorname{pgcd}(a, b) = 1$.",
+        "Calculez le $\\operatorname{pgcd}$ des deux entrées de chaque option.",
+        "Seule $(2\\;3)$ a $\\operatorname{pgcd}(2, 3) = 1$ avec $2(-1) + 3(1) = 1$."
       ],
       "solution": "D'après le critère des mineurs (Bézout), $(a \\quad b) : \\mathbb{Z}^2 \\to \\mathbb{Z}$ est surjective si et seulement si $\\operatorname{ggT}(a, b) = 1$, c.-à-d. $(a, b) = \\mathbb{Z}$. Pour $(2 \\quad 3)$, on a $2(-1) + 3(1) = 1$."
     },
@@ -208,7 +302,9 @@
         }
       },
       "hints": [
-        "Pensez à $A = (2 \\quad 3)$ sur $\\mathbb{Z}$ : aucun mineur pris individuellement n'est dans $\\mathbb{Z}^\\times$, mais ensemble ils engendrent $1$ !"
+        "Rappelez-vous $(2\\;3): \\mathbb{Z}^2 \\to \\mathbb{Z}$ : surjective, mais aucune entrée n’est dans $\\mathbb{Z}^\\times$.",
+        "Il ne faut pas une unité isolée, mais une combinaison $R$-linéaire des $m$-mineurs égale à $1$.",
+        "$f_A : R^n \\to R^m$ est surjective ssi les $m\\times m$-mineurs engendrent l’idéal unité $R$."
       ],
       "solution": "L'Annexe B montre que $f_A : R^n \\to R^m$ est surjective si et seulement si les mineurs $m \\times m$ de $A$ engendrent l'idéal unité $R$ ($\\sum c_I \\det(A_I) = 1$)."
     }

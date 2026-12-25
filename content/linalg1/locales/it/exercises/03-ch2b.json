@@ -18,7 +18,9 @@
         }
       },
       "hints": [
-        "Usa la formula delle dimensioni (Cor. 2.13) e $\\dim(U + W) \\le \\dim(\\mathbb{R}^5) = 5$."
+        "Formula di Grassmann.",
+        "$\\dim(U+W) \\le 5$.",
+        "Quindi $\\dim(U \\cap W) \\ge 1$!"
       ],
       "solution": "Per il **Cor. 2.13** si ha $\\dim(U \\cap W) = \\dim(U) + \\dim(W) - \\dim(U + W) \\ge 3 + 3 - 5 = 1$. Il valore $1$ è raggiunto, ad esempio, per $U = \\operatorname{span}(e_1, e_2, e_3)$ e $W = \\operatorname{span}(e_3, e_4, e_5)$."
     },
@@ -26,7 +28,9 @@
       "title": "Inversa unilatera per matrici quadrate",
       "prompt": "Se $A, B \\in \\mathrm{M}_n(K)$ su un campo $K$ soddisfano l'equazione $BA = E_n$, allora vale automaticamente anche $AB = E_n$.",
       "hints": [
-        "Deduci da $BA = E_n$ che $A$ è iniettiva e applica la Prop. 2.10 (risp. Prop. 2.17)."
+        "$BA = E_n \\implies$ iniettiva.",
+        "Teorema del rango $\\implies$ biiettiva.",
+        "Quindi $AB = E_n$ (Vero!)."
       ],
       "solution": "**Vero.** Da $BA = E_n$ segue $\\ker(A) = \\{0\\}$, quindi $f_A : K^n \\to K^n$ è iniettiva. Poiché $\\dim(K^n) = n < \\infty$, per la **Prop. 2.10** (e la **Prop. 2.17**) $f_A$ è biettiva e possiede un'inversa bilatera $A^{-1}$. Ne segue $B = B(A A^{-1}) = (BA) A^{-1} = A^{-1}$, e dunque $AB = E_n$."
     },
@@ -34,7 +38,9 @@
       "title": "Disuguaglianza del rango per prodotti di matrici $\\operatorname{rk}(AB)$",
       "prompt": "Siano $A \\in \\operatorname{Mat}(m\\times n, K)$ e $B \\in \\operatorname{Mat}(n\\times p, K)$. Dimostra che: $$\\operatorname{rk}(AB) \\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B)).$$",
       "hints": [
-        "Confronta da un lato $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ e dall'altro applica il teorema del rango a $f_A|_{\\operatorname{im}(B)}$ (oppure trasponi tramite la Prop. 2.15)."
+        "1) $\\operatorname{im}(AB) \\subseteq \\operatorname{im}(A)$.",
+        "2) Trasponi $(AB)^t = B^t A^t$.",
+        "Conclusione: $\\le \\min(\\operatorname{rk}(A), \\operatorname{rk}(B))$!"
       ],
       "solution": "1. **$\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$:** Vale $\\operatorname{im}(AB) = A(\\operatorname{im}(B)) \\subset \\operatorname{im}(A)$, quindi per la Prop. 2.11 segue immediatamente $\\operatorname{rk}(AB) = \\dim(\\operatorname{im}(AB)) \\le \\dim(\\operatorname{im}(A)) = \\operatorname{rk}(A)$.\n2. **$\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$:** Per la **Prop. 2.15** si ha $\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$, dunque $\\operatorname{rk}(AB) = \\operatorname{rk}((AB)^t) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. (In alternativa, tramite il teorema del rango applicato a $f_A|_{\\operatorname{im}(B)}$.) $\\square$",
       "rubric": {
@@ -52,7 +58,9 @@
       "title": "Criterio per $\\operatorname{im}(f) \\subset \\ker(f)$ tramite il teorema del rango",
       "prompt": "Sia $V$ un $K$-spazio vettoriale di dimensione $n$ e sia $f \\in \\operatorname{End}_K(V)$ tale che $f \\circ f = 0$. Dimostra che vale $\\operatorname{rk}(f) \\le \\frac{n}{2}$.",
       "hints": [
-        "Traduci $f \\circ f = 0$ in un'inclusione tra $\\operatorname{im}(f)$ e $\\ker(f)$, quindi applica il teorema del rango (Prop. 2.12)."
+        "Traduci in $\\operatorname{im}(f) \\subseteq \\ker(f)$.",
+        "Dimensioni + teorema del rango.",
+        "$2\\operatorname{rk}(f) \\le n$!"
       ],
       "solution": "Per ogni $w = f(v) \\in \\operatorname{im}(f)$ si ha $f(w) = f(f(v)) = 0$, quindi $\\operatorname{im}(f) \\subset \\ker(f)$ e pertanto $\\operatorname{rk}(f) = \\dim(\\operatorname{im}(f)) \\le \\dim(\\ker(f))$. Il **teorema del rango (Prop. 2.12)** fornisce $$n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f) \\implies \\operatorname{rk}(f) \\le \\frac{n}{2}.\\;\\square$$",
       "rubric": {
@@ -70,7 +78,9 @@
       "title": "Trasposta di un prodotto di matrici $(AB)^t$",
       "prompt": "Per tutte le matrici $A \\in \\operatorname{Mat}(m\\times n, K)$ e $B \\in \\operatorname{Mat}(n\\times p, K)$ su un campo $K$ vale $(AB)^t = B^t A^t$.",
       "hints": [
-        "Confronta l'elemento di posto $(i,j)$ di entrambi i membri usando $(M^t)_{ij} = M_{ji}$."
+        "Confronta la voce $(i, j)$.",
+        "$\\sum_k A_{jk} B_{ki} = \\sum_k (B^t)_{ik}(A^t)_{kj}$.",
+        "Vero!"
       ],
       "solution": "**Vero.** Per ogni $i, j$ si ha $$((AB)^t)_{ij} = (AB)_{ji} = \\sum_{k=1}^{n} a_{jk} b_{ki} = \\sum_{k=1}^{n} (B^t)_{ik} (A^t)_{kj} = (B^t A^t)_{ij},$$ poiché la moltiplicazione nel campo $K$ è commutativa."
     },
@@ -92,7 +102,9 @@
         }
       },
       "hints": [
-        "Applica la formula delle dimensioni per sottospazi (Cor. 2.13) a $U + W = V$ e $U \\cap W = \\{0\\}$."
+        "Somma diretta: $U \\cap W = \\{0\\}$.",
+        "Grassmann dà $\\dim(V) = \\dim(U) + \\dim(W)$.",
+        "Immediato!"
       ],
       "solution": "Per il **Cor. 2.13** vale $\\dim(U + W) + \\dim(U \\cap W) = \\dim(U) + \\dim(W)$. Poiché $U + W = V$ e $\\dim(U \\cap W) = \\dim(\\{0\\}) = 0$, segue immediatamente $$\\dim(V) = \\dim(U) + \\dim(W).$$"
     },
@@ -100,7 +112,9 @@
       "title": "Cardinalità massima di famiglie linearmente indipendenti in $K^n$",
       "prompt": "Dimostra che ogni famiglia linearmente indipendente $(v_1, \\dots, v_m)$ di vettori in $K^n$ contiene al più $n$ elementi, ossia $m \\le n$.",
       "hints": [
-        "Applica iterativamente il lemma di scambio (Lemma 2.6) alla base canonica $(e_1, \\dots, e_n)$ di $K^n$ oppure usa il teorema di completamento a una base (Prop. 2.11)."
+        "Usa la base standard $(e_1,\\dots,e_n)$.",
+        "Applica il lemma di scambio.",
+        "Segue $m \\le n$!"
       ],
       "solution": "Sia $(e_1, \\dots, e_n)$ la base canonica di $K^n$. Sostituiamo passo dopo passo $v_1, v_2, \\dots$ ai vettori della base canonica mediante il **lemma di scambio (Lemma 2.6)**: dopo $k$ passi, $v_1, \\dots, v_k$ insieme ai rimanenti $n - k$ vettori della base canonica formano una base di $K^n$. Se fosse $m > n$, allora già $(v_1, \\dots, v_n)$ sarebbe una base di $K^n$, quindi $v_{n+1} \\in \\operatorname{span}(v_1, \\dots, v_n)$ — contraddizione con l'indipendenza lineare. Pertanto vale $m \\le n$. (In alternativa: per la **Prop. 2.11**, $(v_1, \\dots, v_m)$ si può completare a una base di $K^n$, la quale per la **Prop. 2.7** ha esattamente $\\dim(K^n) = n$ elementi.) $\\square$",
       "rubric": {
@@ -118,8 +132,9 @@
       "title": "Conservazione della dimensione e immagine di un isomorfismo $f : V \\xrightarrow{\\sim} W$",
       "prompt": "Siano $V, W$ spazi vettoriali su $K$ di dimensione finita e $f : V \\xrightarrow{\\sim} W$ un isomorfismo $K$-lineare (cioè un'applicazione lineare biiettiva). Dimostra:\n1. $\\operatorname{im}(f) = W$, e\n2. $\\dim(V) = \\dim(W)$.",
       "hints": [
-        "Passo 1: Usa la suriettività di $f$ per $\\operatorname{im}(f) = W$ e l'iniettività di $f$ per $\\ker(f) = \\{0\\}$.",
-        "Passo 2: Applica il teorema del rango (Prop. 2.12) per valutare $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (in alternativa manda una base di $V$ in una base di $W$ e applica la Prop. 2.7)."
+        "Biiettiva: $\\ker=\\{0\\}$ e $\\operatorname{im}=W$.",
+        "Rango: $\\dim(V)=\\dim(W)$.",
+        "$f(\\mathcal{B})$ è indipendente e generatrice!"
       ],
       "solution": "1. **Immagine uguale al codominio:** Poiché $f : V \\to W$, essendo un isomorfismo, è in particolare suriettiva, per ogni $w \\in W$ esiste un $v \\in V$ tale che $f(v) = w$. Pertanto vale $\\operatorname{im}(f) = W$.\n2. **Nucleo banale:** Poiché $f$ è iniettiva e lineare, da $f(v) = 0 = f(0)$ segue subito $v = 0$, quindi $\\ker(f) = \\{0\\}$ e $\\dim(\\ker(f)) = 0$.\n3. **Uguaglianza delle dimensioni:** Per il **teorema del rango (Prop. 2.12)** vale $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (In alternativa $f$ manda ogni base $(v_1, \\dots, v_n)$ di $V$ in una base $(f(v_1), \\dots, f(v_n))$ di $W$, il che per la **Prop. 2.7** fornisce analogamente $\\dim(V) = \\dim(W)$.) $\\square$",
       "rubric": {
@@ -137,8 +152,9 @@
       "title": "Decomposizione in somma diretta di una proiezione ($p \\circ p = p$)",
       "prompt": "Sia $V$ uno spazio vettoriale su $K$ e $p \\in \\operatorname{End}_K(V)$ una proiezione (cioè $p \\circ p = p$). Dimostra che vale $V = \\ker(p) \\oplus \\operatorname{im}(p)$, ossia:\n1. $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, e\n2. $\\ker(p) + \\operatorname{im}(p) = V$.",
       "hints": [
-        "Per $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$: scrivi un elemento $v \\in \\ker(p) \\cap \\operatorname{im}(p)$ come $v = p(u)$ e applica $p$ usando $p(p(u)) = p(u)$.",
-        "Per $\\ker(p) + \\operatorname{im}(p) = V$: decomponi un vettore arbitrario $v \\in V$ come $v = (v - p(v)) + p(v)$ e verifica che il primo addendo appartenga a $\\ker(p)$."
+        "Somma: $v = (v-p(v)) + p(v)$.",
+        "Intersezione: $w = p(u) \\in \\ker(p)$.",
+        "$w = p^2(u) = p(w) = 0$!"
       ],
       "solution": "1. **Intersezione banale $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$:** Sia $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Poiché $v \\in \\operatorname{im}(p)$, esiste $u \\in V$ tale che $v = p(u)$. Poiché $v \\in \\ker(p)$ e $p \\circ p = p$, segue $$0 = p(v) = p(p(u)) = p(u) = v.$$ Dunque vale $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Somma uguale a $V$:** Sia $v \\in V$ arbitrario. Scriviamo $$v = (v - p(v)) + p(v).$$ Ovviamente $p(v) \\in \\operatorname{im}(p)$. Inoltre, la linearità di $p$ insieme a $p \\circ p = p$ fornisce: $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ quindi $v - p(v) \\in \\ker(p)$. Pertanto $v \\in \\ker(p) + \\operatorname{im}(p)$ per ogni $v \\in V$, da cui $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusione:** Per definizione di somma diretta si ha $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$",
       "rubric": {
@@ -158,7 +174,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli il teorema fondamentale delle dimensioni per le applicazioni lineari.",
-          "canonicalProofLine": "Usa il teorema del rango $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$."
+          "canonicalProofLine": "Usa il teorema del rango $\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$.",
+          "given": [
+            "$\\dim(V) = n$, $f^2 = 0$."
+          ],
+          "goal": "Scegliere il teorema del rango."
         },
         "s2": {
           "prompt": "Traduci $f \\circ f = 0$ in un'inclusione tra sottospazi riguardante immagine e nucleo.",
@@ -174,7 +194,11 @@
               "label": "$V$"
             }
           },
-          "canonicalProofLine": "Da $f \\circ f = 0$ segue $\\operatorname{im}(f) \\subset \\ker(f)$, quindi $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f) \\le \\dim(\\ker f)$."
+          "canonicalProofLine": "Da $f \\circ f = 0$ segue $\\operatorname{im}(f) \\subset \\ker(f)$, quindi $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f) \\le \\dim(\\ker f)$.",
+          "given": [
+            "$f(f(v)) = 0$."
+          ],
+          "goal": "Ricavare $\\operatorname{im}(f) \\subseteq \\ker(f)$."
         },
         "s3": {
           "prompt": "Combina con il teorema del rango per concludere:",
@@ -187,11 +211,17 @@
               "feedback": "La disuguaglianza va nel verso opposto: $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$!"
             }
           },
-          "canonicalProofLine": "Il teorema del rango fornisce $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, quindi $\\operatorname{rk}(f) \\le n/2$."
+          "canonicalProofLine": "Il teorema del rango fornisce $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, quindi $\\operatorname{rk}(f) \\le n/2$.",
+          "given": [
+            "$\\operatorname{rk}(f) \\le n - \\operatorname{rk}(f)$."
+          ],
+          "goal": "Concludere $\\operatorname{rk}(f) \\le n/2$."
         }
       },
       "hints": [
-        "Mostra prima $\\operatorname{im}(f) \\subset \\ker(f)$ e poi applica il teorema del rango."
+        "Teorema del rango.",
+        "$\\operatorname{im}(f) \\subseteq \\ker(f)$.",
+        "$\\operatorname{rk}(f) \\le n/2$!"
       ],
       "solution": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies \\operatorname{rk}(f) \\le \\dim(\\ker f)$, e $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$."
     },
@@ -201,7 +231,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli la definizione della somma diretta $U \\oplus W$.",
-          "canonicalProofLine": "Mostra che $V = \\ker(p) + \\operatorname{im}(p)$ e $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$."
+          "canonicalProofLine": "Mostra che $V = \\ker(p) + \\operatorname{im}(p)$ e $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+          "given": [
+            "$p^2 = p$ lineare."
+          ],
+          "goal": "Scegliere somma diretta."
         },
         "s2": {
           "prompt": "Decomponi un vettore arbitrario $v \\in V$ in una componente in $\\ker(p)$ e una in $\\operatorname{im}(p)$.",
@@ -217,7 +251,11 @@
               "label": "$(v + p(v))$"
             }
           },
-          "canonicalProofLine": "Per ogni $v \\in V$, scrivi $v = (v - p(v)) + p(v)$; qui $p(v) \\in \\operatorname{im}(p)$."
+          "canonicalProofLine": "Per ogni $v \\in V$, scrivi $v = (v - p(v)) + p(v)$; qui $p(v) \\in \\operatorname{im}(p)$.",
+          "given": [
+            "$v \\in V$ arbitrario."
+          ],
+          "goal": "Scrivere $v = (v-p(v)) + p(v)$."
         },
         "s3": {
           "prompt": "Verifica ora autonomamente usando $p^2 = p$: (a) $v - p(v) \\in \\ker(p)$, e (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
@@ -225,11 +263,17 @@
             "(a) $p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0$.",
             "(b) Da $w = p(x)$ e $p(w) = 0$ segue $w = p(x) = p(p(x)) = p(w) = 0$."
           ],
-          "canonicalProofLine": "Vale $p(v - p(v)) = p(v) - p^2(v) = 0 \\implies v - p(v) \\in \\ker(p)$. Se $w = p(x) \\in \\ker(p)$, allora segue $w = p(x) = p^2(x) = p(w) = 0$, quindi $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+          "canonicalProofLine": "Vale $p(v - p(v)) = p(v) - p^2(v) = 0 \\implies v - p(v) \\in \\ker(p)$. Se $w = p(x) \\in \\ker(p)$, allora segue $w = p(x) = p^2(x) = p(w) = 0$, quindi $V = \\ker(p) \\oplus \\operatorname{im}(p)$.",
+          "given": [
+            "$p^2 = p$."
+          ],
+          "goal": "Verificare nucleo e intersezione nulla."
         }
       },
       "hints": [
-        "Usa la decomposizione $v = (v - p(v)) + p(v)$."
+        "Somma diretta.",
+        "Scomponi $v = (v - p(v)) + p(v)$.",
+        "Verifica $p(v-p(v))=0$ e $w=0$!"
       ],
       "solution": "$v = (v - p(v)) + p(v)$ mostra che $V = \\ker(p) + \\operatorname{im}(p)$ poiché $p(v - p(v)) = 0$. Per $w = p(x) \\in \\ker(p)$ vale $w = p^2(x) = p(w) = 0$."
     },
@@ -239,7 +283,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli l'elemento di base che definisce linearità e nucleo.",
-          "canonicalProofLine": "Usiamo $f(0) = 0$ e la linearità $f(x) - f(y) = f(x - y)$."
+          "canonicalProofLine": "Usiamo $f(0) = 0$ e la linearità $f(x) - f(y) = f(x - y)$.",
+          "given": [
+            "$f : V \\to W$ lineare."
+          ],
+          "goal": "Scegliere lineare e nucleo."
         },
         "s2": {
           "prompt": "Mostra l'implicazione inversa ($\\ker(f) = \\{0\\} \\implies f$ iniettiva): siano $x, y \\in V$ tali che $f(x) = f(y)$.",
@@ -258,7 +306,11 @@
               "label": "$x + y$"
             }
           },
-          "canonicalProofLine": "Da $f(x) = f(y)$ segue $f(x - y) = 0$, quindi $x - y \\in \\ker(f) = \\{0\\}$ e dunque $x = y$."
+          "canonicalProofLine": "Da $f(x) = f(y)$ segue $f(x - y) = 0$, quindi $x - y \\in \\ker(f) = \\{0\\}$ e dunque $x = y$.",
+          "given": [
+            "$\\ker(f) = \\{0\\}$."
+          ],
+          "goal": "Mostrare $x = y$."
         },
         "s3": {
           "prompt": "Come si dimostra l'implicazione diretta ($f$ iniettiva $\\implies \\ker(f) = \\{0\\}$)?",
@@ -273,11 +325,17 @@
               "text": "Solo tramite il teorema del rango per dimensioni finite."
             }
           },
-          "canonicalProofLine": "Viceversa, $f(v) = 0 = f(0)$ implica per iniettività $v = 0$, quindi $\\ker(f) = \\{0\\}$ (vale in dimensione arbitraria!)."
+          "canonicalProofLine": "Viceversa, $f(v) = 0 = f(0)$ implica per iniettività $v = 0$, quindi $\\ker(f) = \\{0\\}$ (vale in dimensione arbitraria!).",
+          "given": [
+            "$f$ iniettiva."
+          ],
+          "goal": "Concludere $v = 0$."
         }
       },
       "hints": [
-        "Riscrivi $f(x) = f(y)$ come $f(x - y) = 0$."
+        "Lineare/nucleo.",
+        "«$\\Leftarrow$»: $f(x-y)=0$.",
+        "«$\\Rightarrow$»: $f(v)=f(0) \\implies v=0$."
       ],
       "solution": "($\\Rightarrow$) Per $v \\in \\ker(f)$ vale $f(v) = 0 = f(0)$, quindi $v = 0$ per iniettività. ($\\Leftarrow$) Da $f(x) = f(y)$ segue $f(x - y) = 0$, quindi $x - y \\in \\ker(f) = \\{0\\}$, pertanto $x = y$."
     },
@@ -299,7 +357,9 @@
         }
       },
       "hints": [
-        "Applica $\\dim(\\ker(A)) = n - \\operatorname{rk}(A)$ — cos'è $n$ (numero di colonne = dominio $\\mathbb{R}^5$)?"
+        "$3 \\times 5$ manda $\\mathbb{R}^5 \\to \\mathbb{R}^3$!",
+        "$n = 5$ colonne.",
+        "$\\dim(\\ker(A)) = 5 - 3 = 2$!"
       ],
       "solution": "L'applicazione $x \\mapsto Ax$ va da $\\mathbb{R}^5 \\to \\mathbb{R}^3$. Per il teorema del rango vale $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$."
     }

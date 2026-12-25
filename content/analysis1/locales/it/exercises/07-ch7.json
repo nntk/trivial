@@ -4,7 +4,9 @@
       "title": "Derivata nulla vs. estremo locale",
       "prompt": "Se $f : \\mathbb{R} \\to \\mathbb{R}$ è derivabile e soddisfa $f'(x_0) = 0$, allora $f$ possiede sempre un minimo locale o un massimo locale in $x_0$.",
       "hints": [
-        "Considera $f(x) = x^3$ in $x_0 = 0$."
+        "Necessaria o sufficiente?",
+        "Prova $f(x) = x^3$ in $0$.",
+        "Falso — punto di flesso!"
       ],
       "solution": "**Falso.** Per $f(x) = x^3$ vale $f'(0) = 0$, ma $f(x) < 0 = f(0) < f(y)$ per $x < 0 < y$ — si ha un punto di flesso a tangente orizzontale, non un estremo. Il Teorema di Fermat (Prop. 7.7) è solo una condizione **necessaria**, non sufficiente."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Applica due volte il Teorema 7.14 (Bernoulli-de L’Hôpital) oppure sviluppa $e^x = 1 + x + \\frac{x^2}{2} + o(x^2)$."
+        "Forma $0/0$ in $0$.",
+        "Sviluppo $e^x = 1 + x + x^2/2 + o(x^2)$.",
+        "Limite: $1/2$!"
       ],
       "solution": "Applicando due volte il **Teorema 7.14** (in entrambi i casi forma indeterminata $\\frac{0}{0}$) si ottiene $$\\lim_{x\\to 0} \\frac{e^x - 1 - x}{x^2} = \\lim_{x\\to 0} \\frac{e^x - 1}{2x} = \\lim_{x\\to 0} \\frac{e^x}{2} = \\frac{1}{2}.$$ In alternativa, direttamente dal polinomio di Taylor (Teorema 7.25 / Cor. 7.27)."
     },
@@ -34,23 +38,49 @@
       "title": "Unicità di uno zero tramite Teorema del valor medio e Rolle",
       "prompt": "Dimostra che l'equazione $x^5 + 3x + 1 = 0$ possiede esattamente una soluzione reale $x_0 \\in (-1; 0)$.",
       "hints": [
-        "L'esistenza in $(-1; 0)$ segue dal Teorema dei valori intermedi (Teorema 5.16); per l'unicità verifica il segno di $f'(x)$ (Teorema di Rolle / monotonia)."
+        "Separa esistenza (TVI) e unicità (derivata).",
+        "$f(-1)=-3 < 0 < 1 = f(0)$.",
+        "$f'(x) = 5x^4 + 3 > 0$ ovunque!"
       ],
-      "solution": "1. **Esistenza:** $f(x) := x^5 + 3x + 1$ è continua con $f(-1) = -3 < 0 < 1 = f(0)$. Per il **Teorema dei valori intermedi (Teorema 5.16)** esiste almeno un $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$.\n2. **Unicità:** Se esistessero due zeri distinti $x_1 < x_2$, il **Teorema di Rolle (Teorema 7.8)** fornirebbe un $\\xi \\in (x_1; x_2)$ tale che $f'(\\xi) = 0$. Tuttavia $f'(x) = 5x^4 + 3 \\ge 3 > 0$ per ogni $x \\in \\mathbb{R}$ — contraddizione! Dunque $x_0$ è unico. $\\square$"
+      "solution": "1. **Esistenza:** $f(x) := x^5 + 3x + 1$ è continua con $f(-1) = -3 < 0 < 1 = f(0)$. Per il **Teorema dei valori intermedi (Teorema 5.16)** esiste almeno un $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$.\n2. **Unicità:** Se esistessero due zeri distinti $x_1 < x_2$, il **Teorema di Rolle (Teorema 7.8)** fornirebbe un $\\xi \\in (x_1; x_2)$ tale che $f'(\\xi) = 0$. Tuttavia $f'(x) = 5x^4 + 3 \\ge 3 > 0$ per ogni $x \\in \\mathbb{R}$ — contraddizione! Dunque $x_0$ è unico. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Esistenza tramite TVI e cambio di segno."
+          },
+          "c2": {
+            "label": "Unicità tramite $f'(x) = 5x^4 + 3 > 0$."
+          }
+        }
+      }
     },
     "ana_ex_7_4": {
       "title": "Stima del resto di Taylor per $\\log(1 + x)$",
       "prompt": "Dimostra mediante il Teorema di Taylor (Teorema 7.25) che per ogni $x > 0$ vale: $$x - \\frac{x^2}{2} < \\log(1 + x) < x - \\frac{x^2}{2} + \\frac{x^3}{3}.$$",
       "hints": [
-        "Calcola le prime 4 derivate di $f(x) = \\log(1 + x)$ e considera il segno del resto di Lagrange per $m = 3$ e $m = 4$."
+        "Taylor-Lagrange in $0$ agli ordini $1$ e $2$.",
+        "$R_1 < 0$ e $R_2 > 0$ per $x > 0$.",
+        "Stima stretta ottenuta!"
       ],
-      "solution": "Per $f(x) = \\log(1+x)$ si ha $f(0)=0$, $f'(x) = (1+x)^{-1}$, $f''(x) = -(1+x)^{-2}$, $f'''(x) = 2(1+x)^{-3} > 0$ e $f^{(4)}(x) = -6(1+x)^{-4} < 0$ su $(0; \\infty)$.\n1. **Teorema 7.25 con $m = 3$:** Esiste $\\xi_1 \\in (0; x)$ tale che $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{f'''(\\xi_1)}{3!} x^3 = x - \\frac{x^2}{2} + \\frac{x^3}{3(1+\\xi_1)^3} > x - \\frac{x^2}{2}.$$\n2. **Teorema 7.25 con $m = 4$:** Esiste $\\xi_2 \\in (0; x)$ tale che $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\frac{x^4}{4(1+\\xi_2)^4} < x - \\frac{x^2}{2} + \\frac{x^3}{3}.\\;\\square$$"
+      "solution": "Per $f(x) = \\log(1+x)$ si ha $f(0)=0$, $f'(x) = (1+x)^{-1}$, $f''(x) = -(1+x)^{-2}$, $f'''(x) = 2(1+x)^{-3} > 0$ e $f^{(4)}(x) = -6(1+x)^{-4} < 0$ su $(0; \\infty)$.\n1. **Teorema 7.25 con $m = 3$:** Esiste $\\xi_1 \\in (0; x)$ tale che $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{f'''(\\xi_1)}{3!} x^3 = x - \\frac{x^2}{2} + \\frac{x^3}{3(1+\\xi_1)^3} > x - \\frac{x^2}{2}.$$\n2. **Teorema 7.25 con $m = 4$:** Esiste $\\xi_2 \\in (0; x)$ tale che $$\\log(1+x) = x - \\frac{x^2}{2} + \\frac{x^3}{3} - \\frac{x^4}{4(1+\\xi_2)^4} < x - \\frac{x^2}{2} + \\frac{x^3}{3}.\\;\\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Calcolate le derivate fino all’ordine $3$."
+          },
+          "c2": {
+            "label": "Giustificati i segni stretti di $R_1$ e $R_2$."
+          }
+        }
+      }
     },
     "ana_ex_7_5": {
       "title": "Criterio di costanza su tutto $\\mathbb{R}$",
       "prompt": "Se $f : \\mathbb{R} \\to \\mathbb{R}$ è derivabile ovunque con $f'(x) = 0$ per ogni $x \\in \\mathbb{R}$, allora $f$ è costante su $\\mathbb{R}$.",
       "hints": [
-        "Applica il Teorema del valor medio (Teorema 7.9) oppure il criterio di costanza (Cor. 7.11) all'intervallo compreso tra due punti arbitrari $x, y \\in \\mathbb{R}$."
+        "$\\mathbb{R}$ è un intervallo!",
+        "Lagrange dà $f(y) = f(x)$ per tutti $x, y$.",
+        "Vero!"
       ],
       "solution": "**Vero.** Per arbitrari $x < y$ in $\\mathbb{R}$, il **Teorema del valor medio (Teorema 7.9)** fornisce un $\\xi \\in (x; y)$ tale che $f(y) - f(x) = f'(\\xi)(y - x) = 0$, dunque $f(x) = f(y)$. Questo è esattamente il **criterio di costanza (Cor. 7.11)** (è decisivo il fatto che $\\mathbb{R}$ sia un intervallo connesso)."
     },
@@ -72,7 +102,9 @@
         }
       },
       "hints": [
-        "Per $x \\ne y$, per il Teorema 7.9 esiste un $\\xi$ tra $x$ e $y$ tale che $\\sin x - \\sin y = \\cos(\\xi)(x - y)$. Qual è il valore massimo di $|\\cos \\xi|$?"
+        "Applica Lagrange a $\\sin t$.",
+        "$\\sin y - \\sin x = \\cos(\\xi)(y-x)$.",
+        "$|\\cos\\xi| \\le 1$ dà $|\\sin x - \\sin y| \\le |x-y|$!"
       ],
       "solution": "Per $x = y$ la disuguaglianza è banale. Per $x \\ne y$ il **Teorema del valor medio (Teorema 7.9)** fornisce un $\\xi$ tra $x$ e $y$ tale che $$|\\sin x - \\sin y| = |\\cos \\xi| \\cdot |x - y| \\le 1 \\cdot |x - y| = |x - y|.$$ Poiché $\\cos(0) = 1$, la costante di Lipschitz $L = 1$ è ottimale (le opzioni (b)–(d) falliscono vicino a $0$)."
     },
@@ -80,27 +112,61 @@
       "title": "Convessità di $x^2$ e disuguaglianza della tangente $e^x \\ge 1 + x$",
       "prompt": "Dimostra:\n1. La funzione $f(x) = x^2$ è convessa su $\\mathbb{R}$.\n2. Per ogni $x \\in \\mathbb{R}$ vale la disuguaglianza della tangente $e^x \\ge 1 + x$.",
       "hints": [
-        "Per (1) verifica direttamente la Def. 7.18 oppure $f''(x) = 2 \\ge 0$ (Prop. 7.21). Per (2) sfrutta il fatto che $g(x) = e^x$ è convessa poiché $g''(x) = e^x > 0$, e applica la retta di supporto (Prop. 7.23) nel punto $x_0 = 0$."
+        "(1) $f''(x) = 2 > 0$.",
+        "(2) $e^x$ è convessa, tangente $1+x$ in $0$!",
+        "Oppure minimo globale di $e^x - 1 - x$ in $0$."
       ],
-      "solution": "1. **Convessità di $f(x) = x^2$:** Per tutti gli $x, y \\in \\mathbb{R}$ e $\\lambda \\in [0; 1]$ vale $$(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x - y)^2 \\ge 0,$$ quindi $f((1-\\lambda)x + \\lambda y) \\le (1-\\lambda)f(x) + \\lambda f(y)$ (**Def. 7.18**). In alternativa, ciò segue immediatamente da $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Disuguaglianza della tangente $e^x \\ge 1 + x$:** Per $g(x) = e^x$ vale $g''(x) = e^x > 0$ su $\\mathbb{R}$, pertanto $g$ è convessa per la **Prop. 7.21**. Per la **Prop. 7.23** la tangente in $x_0 = 0$ è una funzione di supporto (**Def. 7.22**), dunque $$e^x = g(x) \\ge g(0) + g'(0)(x - 0) = 1 + x \\quad \\forall x \\in \\mathbb{R}.\\;\\square$$"
+      "solution": "1. **Convessità di $f(x) = x^2$:** Per tutti gli $x, y \\in \\mathbb{R}$ e $\\lambda \\in [0; 1]$ vale $$(1-\\lambda)x^2 + \\lambda y^2 - ((1-\\lambda)x + \\lambda y)^2 = \\lambda(1-\\lambda)(x - y)^2 \\ge 0,$$ quindi $f((1-\\lambda)x + \\lambda y) \\le (1-\\lambda)f(x) + \\lambda f(y)$ (**Def. 7.18**). In alternativa, ciò segue immediatamente da $f''(x) = 2 \\ge 0$ (**Prop. 7.21**).\n2. **Disuguaglianza della tangente $e^x \\ge 1 + x$:** Per $g(x) = e^x$ vale $g''(x) = e^x > 0$ su $\\mathbb{R}$, pertanto $g$ è convessa per la **Prop. 7.21**. Per la **Prop. 7.23** la tangente in $x_0 = 0$ è una funzione di supporto (**Def. 7.22**), dunque $$e^x = g(x) \\ge g(0) + g'(0)(x - 0) = 1 + x \\quad \\forall x \\in \\mathbb{R}.\\;\\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Dimostrata la convessità di $x^2$."
+          },
+          "c2": {
+            "label": "Dimostrato $e^x \\ge 1 + x$ per ogni $x \\in \\mathbb{R}$."
+          }
+        }
+      }
     },
     "ana_ex_7_8": {
       "title": "Stretta monotonia e iniettività di $f(x) = x + e^x$",
       "prompt": "Considera la funzione $f : \\mathbb{R} \\to \\mathbb{R}$, $f(x) := x + e^x$. Dimostra:\n1. Per ogni $x \\in \\mathbb{R}$ vale $f'(x) = 1 + e^x > 0$.\n2. $f$ è strettamente crescente su tutto $\\mathbb{R}$.\n3. Deduci che $f$ è iniettiva.",
       "hints": [
-        "Calcola $f'(x)$ con la regola della somma (Teorema 7.3) e usa $e^x > 0$ per ogni $x \\in \\mathbb{R}$ per determinare il segno di $f'(x)$.",
-        "Per arbitrari $x_1 < x_2$, applica il Teorema del valor medio (Teorema 7.9) oppure la Prop. 7.13 su $[x_1; x_2]$. Per l'iniettività distingui i casi $x_1 < x_2$ e $x_2 < x_1$."
+        "Deriva: $f'(x) = 1 + e^x > 0$.",
+        "Strettamente crescente su $\\mathbb{R}$.",
+        "Quindi iniettiva!"
       ],
-      "solution": "1. **Derivata e segno:** In quanto somma di due funzioni derivabili su $\\mathbb{R}$, $f$ è ovunque derivabile per il **Teorema 7.3** con $$f'(x) = 1 + e^x.$$ Poiché $e^x > 0$ per ogni $x \\in \\mathbb{R}$, segue $f'(x) = 1 + e^x > 1 > 0$ per ogni $x \\in \\mathbb{R}$.\n2. **Stretta monotonia:** Siano $x_1, x_2 \\in \\mathbb{R}$ con $x_1 < x_2$. Per il **Teorema del valor medio (Teorema 7.9)** esiste un $\\xi \\in (x_1; x_2)$ tale che $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ quindi $f(x_1) < f(x_2)$. Pertanto $f$ è strettamente crescente su $\\mathbb{R}$ (cfr. **Prop. 7.13**).\n3. **Iniettività:** Siano $x_1, x_2 \\in \\mathbb{R}$ con $x_1 \\ne x_2$. Se $x_1 < x_2$, allora $f(x_1) < f(x_2)$; se $x_2 < x_1$, allora $f(x_2) < f(x_1)$. In entrambi i casi $f(x_1) \\ne f(x_2)$, dunque $f$ è iniettiva. $\\square$"
+      "solution": "1. **Derivata e segno:** In quanto somma di due funzioni derivabili su $\\mathbb{R}$, $f$ è ovunque derivabile per il **Teorema 7.3** con $$f'(x) = 1 + e^x.$$ Poiché $e^x > 0$ per ogni $x \\in \\mathbb{R}$, segue $f'(x) = 1 + e^x > 1 > 0$ per ogni $x \\in \\mathbb{R}$.\n2. **Stretta monotonia:** Siano $x_1, x_2 \\in \\mathbb{R}$ con $x_1 < x_2$. Per il **Teorema del valor medio (Teorema 7.9)** esiste un $\\xi \\in (x_1; x_2)$ tale che $$f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) = (1 + e^\\xi)(x_2 - x_1) > 0,$$ quindi $f(x_1) < f(x_2)$. Pertanto $f$ è strettamente crescente su $\\mathbb{R}$ (cfr. **Prop. 7.13**).\n3. **Iniettività:** Siano $x_1, x_2 \\in \\mathbb{R}$ con $x_1 \\ne x_2$. Se $x_1 < x_2$, allora $f(x_1) < f(x_2)$; se $x_2 < x_1$, allora $f(x_2) < f(x_1)$. In entrambi i casi $f(x_1) \\ne f(x_2)$, dunque $f$ è iniettiva. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Calcolato $f'(x) = 1 + e^x > 0$ su $\\mathbb{R}$."
+          },
+          "c2": {
+            "label": "Dedotte stretta monotonia e iniettività."
+          }
+        }
+      }
     },
     "ana_ex_7_9": {
       "title": "Stima del secondo ordine tramite Taylor / Teorema del valor medio per $e^x$",
       "prompt": "Dimostra mediante il Teorema del valor medio (risp. il criterio di monotonia) oppure il Teorema di Taylor che per ogni $x \\ge 0$ vale: $$e^x \\ge 1 + x + \\frac{x^2}{2}.$$",
       "hints": [
-        "Definisci la funzione ausiliaria $g(x) := e^x - 1 - x - \\frac{x^2}{2}$ su $[0; \\infty)$ e calcola $g(0)$, $g'(x)$ e $g''(x)$ (oppure sviluppa $e^x$ attorno ad $a = 0$ con il Teorema 7.25 per $m = 3$).",
-        "Mostra dapprima $g'(x) = e^x - 1 - x \\ge 0$ per $x \\ge 0$ (tramite $g''(x) = e^x - 1 \\ge 0$ e $g'(0) = 0$) e concludi successivamente con il criterio di monotonia (Prop. 7.12) che $g(x) \\ge g(0) = 0$."
+        "Taylor in $0$ ordine $2$: $R_2 = \\frac{e^\\xi}{6} x^3$.",
+        "Per $x \\ge 0$, $R_2 \\ge 0$.",
+        "Quindi $e^x \\ge 1 + x + x^2/2$!"
       ],
-      "solution": "1. **Funzione ausiliaria e derivate:** Definisci $g : [0; \\infty) \\to \\mathbb{R}$ tramite $g(x) := e^x - 1 - x - \\frac{x^2}{2}$. Allora $g$ è derivabile infinite volte con $g(0) = 0$, $g'(x) = e^x - 1 - x$ (quindi $g'(0) = 0$) e $g''(x) = e^x - 1$.\n2. **Primo passo di monotonia:** Per ogni $t \\ge 0$ vale $e^t \\ge e^0 = 1$, quindi $g''(t) = e^t - 1 \\ge 0$. Per il **criterio di monotonia (Prop. 7.12 / Teorema 7.9)** $g'$ è crescente su $[0; \\infty)$, cosicché $g'(t) \\ge g'(0) = 0$ per ogni $t \\ge 0$.\n3. **Secondo passo di monotonia:** Poiché $g'(t) \\ge 0$ su $[0; \\infty)$, per la **Prop. 7.12** anche $g$ stessa è crescente su $[0; \\infty)$, dunque $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Alternativa tramite Taylor, Teorema 7.25 con $m = 3$ attorno ad $a = 0$: Per $x > 0$ esiste $\\xi \\in (0; x)$ tale che $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$, e per $x = 0$ vale l'uguaglianza.)* $\\square$"
+      "solution": "1. **Funzione ausiliaria e derivate:** Definisci $g : [0; \\infty) \\to \\mathbb{R}$ tramite $g(x) := e^x - 1 - x - \\frac{x^2}{2}$. Allora $g$ è derivabile infinite volte con $g(0) = 0$, $g'(x) = e^x - 1 - x$ (quindi $g'(0) = 0$) e $g''(x) = e^x - 1$.\n2. **Primo passo di monotonia:** Per ogni $t \\ge 0$ vale $e^t \\ge e^0 = 1$, quindi $g''(t) = e^t - 1 \\ge 0$. Per il **criterio di monotonia (Prop. 7.12 / Teorema 7.9)** $g'$ è crescente su $[0; \\infty)$, cosicché $g'(t) \\ge g'(0) = 0$ per ogni $t \\ge 0$.\n3. **Secondo passo di monotonia:** Poiché $g'(t) \\ge 0$ su $[0; \\infty)$, per la **Prop. 7.12** anche $g$ stessa è crescente su $[0; \\infty)$, dunque $$g(x) \\ge g(0) = 0 \\iff e^x \\ge 1 + x + \\frac{x^2}{2} \\quad \\forall x \\ge 0.$$ *(Alternativa tramite Taylor, Teorema 7.25 con $m = 3$ attorno ad $a = 0$: Per $x > 0$ esiste $\\xi \\in (0; x)$ tale che $e^x = 1 + x + \\frac{x^2}{2} + \\frac{e^\\xi}{6}x^3 > 1 + x + \\frac{x^2}{2}$, e per $x = 0$ vale l'uguaglianza.)* $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Impostato Taylor ordine $2$ (o monotonia di $h$)."
+          },
+          "c2": {
+            "label": "Usato $x \\ge 0$ per $R_2 \\ge 0$."
+          }
+        }
+      }
     },
     "ana_gp_7_1": {
       "title": "Dimostrazione guidata: $|\\sin x - \\sin y| \\le |x - y|$ tramite il Teorema del valor medio",
@@ -108,7 +174,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli il teorema fondamentale del calcolo differenziale che collega i rapporti incrementali alle derivate.",
-          "canonicalProofLine": "Usa il Teorema del valor medio per $f(t) = \\sin(t)$."
+          "canonicalProofLine": "Usa il Teorema del valor medio per $f(t) = \\sin(t)$.",
+          "given": [
+            "$f(t) = \\sin t$ derivabile su $\\mathbb{R}$."
+          ],
+          "goal": "Scegliere Lagrange."
         },
         "s2": {
           "prompt": "Applica il Teorema del valor medio per $x < y$ su $[x; y]$.",
@@ -124,7 +194,11 @@
               "label": "$-\\sin(\\xi)$"
             }
           },
-          "canonicalProofLine": "Per $x < y$ il Teorema del valor medio fornisce un $\\xi \\in (x; y)$ tale che $\\sin y - \\sin x = \\cos(\\xi)(y - x)$."
+          "canonicalProofLine": "Per $x < y$ il Teorema del valor medio fornisce un $\\xi \\in (x; y)$ tale che $\\sin y - \\sin x = \\cos(\\xi)(y - x)$.",
+          "given": [
+            "$x < y$."
+          ],
+          "goal": "Applicare Lagrange su $[x; y]$."
         },
         "s3": {
           "prompt": "Come concludiamo la stima?",
@@ -137,11 +211,17 @@
               "feedback": "$\\cos(\\xi)$ può essere negativo! Abbiamo bisogno del valore assoluto $|\\cos(\\xi)| \\le 1$."
             }
           },
-          "canonicalProofLine": "Poiché $|\\cos(\\xi)| \\le 1$, segue $|\\sin x - \\sin y| = |\\cos(\\xi)|\\cdot|x - y| \\le |x - y|$."
+          "canonicalProofLine": "Poiché $|\\cos(\\xi)| \\le 1$, segue $|\\sin x - \\sin y| = |\\cos(\\xi)|\\cdot|x - y| \\le |x - y|$.",
+          "given": [
+            "$|\\cos\\xi| \\le 1$."
+          ],
+          "goal": "Concludere la stima. "
         }
       },
       "hints": [
-        "Usa $(\\sin)' = \\cos$ e $|\\cos(\\xi)| \\le 1$."
+        "Scegli Lagrange.",
+        "$\\sin y - \\sin x = \\cos(\\xi)(y-x)$.",
+        "Usa $|\\cos\\xi| \\le 1$."
       ],
       "solution": "Per il Teorema del valor medio esiste $\\xi$ tra $x$ e $y$ tale che $|\\sin x - \\sin y| = |\\cos(\\xi)||x - y| \\le |x - y|$."
     },
@@ -151,12 +231,20 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli gli elementi per l'esistenza (cambio di segno) e l'unicità (stretta monotonia).",
-          "canonicalProofLine": "L'esistenza segue dal Teorema dei valori intermedi, l'unicità dalla stretta monotonia ($f' > 0$)."
+          "canonicalProofLine": "L'esistenza segue dal Teorema dei valori intermedi, l'unicità dalla stretta monotonia ($f' > 0$).",
+          "given": [
+            "$f(x) = x^5 + 3x + 1$."
+          ],
+          "goal": "Scegliere TVI e stretta monotonia."
         },
         "s2": {
           "prompt": "Verifica i valori agli estremi di $f(x) = x^5 + 3x + 1$ in $-1$ e $0$.",
           "template": "$f$ è continua con $f(-1) =$ {{b1}} $< 0$ e $f(0) =$ {{b2}} $> 0$, quindi per il Teorema dei valori intermedi esiste un $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$.",
-          "canonicalProofLine": "Esistenza: $f$ è continua con $f(-1) = -3 < 0 < 1 = f(0)$; il Teorema dei valori intermedi fornisce $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$."
+          "canonicalProofLine": "Esistenza: $f$ è continua con $f(-1) = -3 < 0 < 1 = f(0)$; il Teorema dei valori intermedi fornisce $x_0 \\in (-1; 0)$ tale che $f(x_0) = 0$.",
+          "given": [
+            "$f$ continua su $[-1; 0]$."
+          ],
+          "goal": "Verificare il cambio di segno."
         },
         "s3": {
           "prompt": "Calcola $f'(x)$ e giustifica perché $f$ è strettamente crescente su tutto $\\mathbb{R}$.",
@@ -164,11 +252,17 @@
             "Ottieni $f'(x) = 5x^4 + 3$.",
             "Poiché $x^4 \\ge 0$, vale $f'(x) \\ge 3 > 0$ per ogni $x \\in \\mathbb{R}$, quindi $f$ è strettamente crescente (iniettiva)."
           ],
-          "canonicalProofLine": "Unicità: per ogni $x \\in \\mathbb{R}$ vale $f'(x) = 5x^4 + 3 \\ge 3 > 0$. Pertanto $f$ è strettamente crescente e iniettiva, sicché $x_0$ è l'unico zero reale."
+          "canonicalProofLine": "Unicità: per ogni $x \\in \\mathbb{R}$ vale $f'(x) = 5x^4 + 3 \\ge 3 > 0$. Pertanto $f$ è strettamente crescente e iniettiva, sicché $x_0$ è l'unico zero reale.",
+          "given": [
+            "$f'(x) = 5x^4 + 3$."
+          ],
+          "goal": "Dedurre l’unicità tramite $f' > 0$."
         }
       },
       "hints": [
-        "Combina il cambio di segno su $[-1; 0]$ con $f'(x) = 5x^4 + 3 > 0$."
+        "TVI + stretta monotonia.",
+        "$f(-1) = -3 < 0 < 1 = f(0)$.",
+        "$f'(x) = 5x^4 + 3 > 0$."
       ],
       "solution": "$f(-1) = -3 < 0 < 1 = f(0)$ fornisce, per il Teorema dei valori intermedi, uno zero in $(-1; 0)$, e $f'(x) = 5x^4 + 3 > 0$ ne garantisce l'unicità su tutto $\\mathbb{R}$."
     },
@@ -178,7 +272,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Quale teorema fondamentale collega il rapporto incrementale $\\frac{f(y)-f(x)}{y-x}$ alla derivata $f'(\\xi)$?",
-          "canonicalProofLine": "Applichiamo il Teorema del valor medio del calcolo differenziale a due punti arbitrari $x < y$ in $(a; b)$."
+          "canonicalProofLine": "Applichiamo il Teorema del valor medio del calcolo differenziale a due punti arbitrari $x < y$ in $(a; b)$.",
+          "given": [
+            "$f$ derivabile su $(a; b)$, $f' > 0$."
+          ],
+          "goal": "Scegliere Lagrange."
         },
         "s2": {
           "prompt": "Siano $a < x < y < b$. Applica il Teorema del valor medio su $[x; y]$.",
@@ -197,7 +295,11 @@
               "label": "$f'(x)$"
             }
           },
-          "canonicalProofLine": "Esiste $\\xi \\in (x; y)$ tale che $f(y) - f(x) = f'(\\xi)(y - x) > 0$."
+          "canonicalProofLine": "Esiste $\\xi \\in (x; y)$ tale che $f(y) - f(x) = f'(\\xi)(y - x) > 0$.",
+          "given": [
+            "$a < x < y < b$."
+          ],
+          "goal": "Mostrare $f(y) > f(x)$."
         },
         "s3": {
           "prompt": "Vale il viceversa: ogni funzione derivabile strettamente crescente ha $f'(x) > 0$ ovunque?",
@@ -212,11 +314,17 @@
               "text": "Solo su intervalli chiusi."
             }
           },
-          "canonicalProofLine": "Pertanto vale $f(x) < f(y)$ per ogni $x < y$, quindi $f$ è strettamente crescente (il viceversa non vale a causa di $x^3$ in $0$)."
+          "canonicalProofLine": "Pertanto vale $f(x) < f(y)$ per ogni $x < y$, quindi $f$ è strettamente crescente (il viceversa non vale a causa di $x^3$ in $0$).",
+          "given": [
+            "Test dell’inverso su $x^3$."
+          ],
+          "goal": "Riconoscere il controesempio $x^3$."
         }
       },
       "hints": [
-        "Fissa due punti $x < y$ nell'intervallo e applica il Teorema del valor medio su $[x; y]$."
+        "Scegli Lagrange.",
+        "$f(y)-f(x) = f'(\\xi)(y-x) > 0$.",
+        "Inverso falso: $x^3$!"
       ],
       "solution": "Per arbitrari $x < y$ in $(a; b)$, il Teorema del valor medio fornisce un $\\xi \\in (x; y)$ tale che $f(y) - f(x) = f'(\\xi)(y - x) > 0$, quindi $f(x) < f(y)$."
     },
@@ -224,7 +332,9 @@
       "title": "Trappola d'esame: $f'(x_0) = 0$ e $f''(x_0) = 0$",
       "prompt": "Vero o falso? Se per una funzione derivabile due volte vale $f'(x_0) = 0$ e $f''(x_0) = 0$, allora $f$ **non** ha un estremo locale in $x_0$.",
       "hints": [
-        "Verifica $f(x) = x^4$ in $x_0 = 0$!"
+        "Confronta $x^4$, $-x^4$ e $x^3$ in $0$.",
+        "Tutti hanno $f'(0) = f''(0) = 0$.",
+        "Indecidibile — Falso!"
       ],
       "solution": "**Falso.** Per $f(x) = x^4$ vale $f'(0) = f''(0) = 0$, eppure $f$ ha in $x_0 = 0$ un minimo globale stretto! ($x^3$ ha invece un punto di flesso a tangente orizzontale.)"
     }

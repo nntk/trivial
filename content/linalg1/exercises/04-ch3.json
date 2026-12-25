@@ -43,7 +43,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Nutze $\\det(cM) = c^n \\det(M)$ und $\\det(A^t) = \\det(A)$ (Prop. 3.5)."
+          "de": "Zerlege $\\det(-2 A^t)$ in die zwei Regeln für Skalarmultiplikation und Transposition."
+        },
+        {
+          "de": "Für $A \\in \\mathrm{M}_4(\\mathbb{R})$ gilt $\\det(c M) = c^4 \\det(M)$ (nicht $c \\cdot \\det(M)$!)."
+        },
+        {
+          "de": "Rechne $(-2)^4 \\cdot \\det(A^t) = 16 \\cdot 3 = 48$."
         }
       ],
       "solution": {
@@ -59,7 +65,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.NormNum\n\ntheorem la_ex_3_1 (A : Matrix (Fin 4) (Fin 4) ℝ) (h : A.det = 3) :\n    ((-2 : ℝ) • A.transpose).det = 48 := by\n  rw [Matrix.det_smul, Matrix.det_transpose, Fintype.card_fin, h]\n  norm_num",
         "verifiedAt": "2026-11-25T00:04:57Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_3_2",
@@ -79,7 +86,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Was ist die Einheitengruppe $\\mathbb{Z}^\\times$ in Kor. 3.9?"
+          "de": "Erinnere dich an Kor. 3.9: Wann liegt $A \\in \\mathrm{M}_n(R)$ in $GL_n(R)$?"
+        },
+        {
+          "de": "Das Kriterium lautet $\\det(A) \\in R^\\times$ — bestimme die Einheitengruppe $\\mathbb{Z}^\\times$."
+        },
+        {
+          "de": "Die einzigen invertierbaren Elemente in $\\mathbb{Z}$ sind $-1$ und $1$, also $GL_n(\\mathbb{Z}) = \\{A : \\det(A) \\in \\{-1, 1\\}\\}$."
         }
       ],
       "solution": {
@@ -95,7 +108,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_2 {n : Type*} [Fintype n] [DecidableEq n] (A : Matrix n n ℤ) :\n    IsUnit A ↔ A.det ∈ ({-1, 1} : Set ℤ) := by\n  rw [Matrix.isUnit_iff_isUnit_det, Int.isUnit_iff, Set.mem_insert_iff, Set.mem_singleton_iff,\n    or_comm]",
         "verifiedAt": "2026-11-25T00:03:33Z"
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_3_3",
@@ -113,7 +127,13 @@
       },
       "hints": [
         {
-          "de": "Wende Prop. 3.10 (Vandermonde) auf $x_1 = 1, x_2 = 2, x_3 = 3$ an."
+          "de": "Erkenne die Vandermonde-Matrix $V(1, 2, 3)$ (Prop. 3.10)."
+        },
+        {
+          "de": "Berechne $\\prod_{1\\le i < j \\le 3} (x_j - x_i) = (2-1)(3-1)(3-2)$."
+        },
+        {
+          "de": "Schreibe $p(x_i) = y_i$ als LGS $Vc = y$ und nutze $\\det(V) \\ne 0 \\iff x_i$ paarweise verschieden über dem Körper $K$."
         }
       ],
       "solution": {
@@ -129,6 +149,28 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.LinearAlgebra.Lagrange\nimport Mathlib.Tactic.NormNum\n\ntheorem la_ex_3_3 :\n    (!![(1 : ℤ), 1, 1; 1, 2, 4; 1, 3, 9]).det = 2 ∧\n    (∀ {K : Type*} [Field K] {n : ℕ} (x y : Fin n → K),\n      Function.Injective x →\n      ∃! p : Polynomial K, p.degree < n ∧ ∀ i, p.eval (x i) = y i) := by\n  constructor\n  · rw [Matrix.det_fin_three]\n    norm_num\n  · intro K _ n x y hxj\n    refine ⟨Lagrange.interpolate Finset.univ x y, ⟨?_, ?_⟩, ?_⟩\n    · simpa [Finset.card_univ, Fintype.card_fin] using\n        Lagrange.degree_interpolate_lt y (s := Finset.univ) (fun a _ b _ h => hxj h)\n    · intro i\n      exact Lagrange.eval_interpolate_at_node y (fun a _ b _ h => hxj h) (Finset.mem_univ i)\n    · rintro p ⟨hdeg, heval⟩\n      have hp := Lagrange.eq_interpolate (s := Finset.univ) (f := p)\n        (fun a _ b _ h => hxj h)\n        (by simpa [Finset.card_univ, Fintype.card_fin] using hdeg)\n      rw [hp]\n      congr 1\n      ext i\n      exact heval i",
         "verifiedAt": "2026-11-25T00:06:39Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Vandermonde-Formel korrekt angewendet und $D = 2$ berechnet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Eindeutige Lösbarkeit des Interpolations-LGS über $\\det(V) \\ne 0$ für paarweise verschiedene $x_i$ begründet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -148,7 +190,13 @@
       },
       "hints": [
         {
-          "de": "Wende $\\det$ auf $A A^\\# = \\det(A) E_n$ (Kor. 3.8) an. Falls $\\det(A) = 0$, schliesse aus $A A^\\# = 0$, dass $A^\\#$ nicht invertierbar sein kann (sonst wäre $A = 0$ und $A^\\# = 0$)."
+          "de": "Starte mit der Grundidentität $A A^\\# = \\det(A) E_n$ (Kor. 3.8) und wende $\\det$ an."
+        },
+        {
+          "de": "Im Fall $\\det(A) \\ne 0$ teile $\\det(A)\\det(A^\\#) = \\det(A)^n$ durch $\\det(A)$."
+        },
+        {
+          "de": "Im Fall $\\det(A) = 0$: wäre $\\det(A^\\#) \\ne 0$, wäre $A^\\#$ invertierbar und aus $AA^\\# = 0$ folgte $A = 0$, also $A^\\# = 0$ (für $n \\ge 2$) — Widerspruch!"
         }
       ],
       "solution": {
@@ -164,6 +212,28 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Adjugate\nimport Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_4 {K : Type*} [Field K] {n : ℕ} (hn : 2 ≤ n) (A : Matrix (Fin n) (Fin n) K) :\n    A.adjugate.det = A.det ^ (n - 1) := by\n  have hmul : A * A.adjugate = A.det • (1 : Matrix (Fin n) (Fin n) K) := Matrix.mul_adjugate A\n  by_cases hdet : A.det = 0\n  · have hpow : (0 : K) ^ (n - 1) = 0 := zero_pow (by omega)\n    rw [hdet, hpow]\n    by_contra hne\n    have hunit : IsUnit A.adjugate :=\n      (Matrix.isUnit_iff_isUnit_det A.adjugate).mpr (isUnit_iff_ne_zero.mpr hne)\n    have h0 : A * A.adjugate = 0 := by rw [hmul, hdet, zero_smul]\n    have hA0 : A = 0 := hunit.mul_left_eq_zero.mp h0\n    have hadj0 : A.adjugate = 0 := by\n      rw [hA0]\n      ext i j\n      rw [Matrix.adjugate_apply, Matrix.zero_apply]\n      have hne_idx : ∃ k : Fin n, k ≠ j := by\n        by_cases hj : j = ⟨0, by omega⟩\n        · exact ⟨⟨1, by omega⟩, by rw [hj]; intro h; simp [Fin.ext_iff] at h⟩\n        · exact ⟨⟨0, by omega⟩, Ne.symm hj⟩\n      rcases hne_idx with ⟨k, hk⟩\n      exact Matrix.det_eq_zero_of_row_eq_zero k (fun l => by simp [Matrix.updateRow_ne hk])\n    exact hne (by rw [hadj0, Matrix.det_zero ⟨⟨0, by omega⟩⟩])\n  · have hdetmul : A.det * A.adjugate.det = A.det ^ n := by\n      have h := congrArg Matrix.det hmul\n      rw [Matrix.det_mul, Matrix.det_smul, Matrix.det_one, mul_one, Fintype.card_fin] at h\n      exact h\n    have hpow : A.det ^ n = A.det * A.det ^ (n - 1) := by\n      rw [← pow_succ', Nat.sub_add_cancel (by omega)]\n    rw [hpow] at hdetmul\n    exact mul_left_cancel₀ hdet hdetmul",
         "verifiedAt": "2026-11-25T00:06:58Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Fall $\\det(A) \\ne 0$: aus $AA^\\# = \\det(A)E_n$ sauber $\\det(A^\\#) = \\det(A)^{n-1}$ gefolgert."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Fall $\\det(A) = 0$ sauber abgedeckt ($A^\\# = 0$ oder $\\ker(A^\\#) \\ne \\{0\\}$ via $AA^\\# = 0$, $n \\ge 2$)."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -184,7 +254,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Teste die Behauptung mit $A = B = E_2$."
+          "de": "Denke an den Unterschied zwischen *multilinear* (einzelne Zeile) und *linear* (alle Zeilen zugleich)."
+        },
+        {
+          "de": "Teste die einfachste Wahl $A = B = E_2$."
+        },
+        {
+          "de": "$\\det(E_2 + E_2) = \\det(2E_2) = 4 \\ne 1 + 1 = 2$."
         }
       ],
       "solution": {
@@ -200,7 +276,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.NormNum\n\ntheorem la_ex_3_5 :\n    ¬ (∀ A B : Matrix (Fin 2) (Fin 2) ℝ, (A + B).det = A.det + B.det) := by\n  intro h\n  have h1 := h 1 1\n  have h2 : ((1 : Matrix (Fin 2) (Fin 2) ℝ) + 1).det = 4 := by\n    rw [← two_smul ℝ (1 : Matrix (Fin 2) (Fin 2) ℝ), Matrix.det_smul, Matrix.det_one,\n      Fintype.card_fin]\n    norm_num\n  rw [h2, Matrix.det_one] at h1\n  norm_num at h1",
         "verifiedAt": "2026-11-25T00:35:59Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_3_6",
@@ -246,7 +323,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Betrachte die Leibniz-Formel (Theorem 3.4): Welche Permutationen $\\sigma \\in S_n$ liefern einen möglicherweise von Null verschiedenen Summanden?"
+          "de": "Betrachte die Leibniz-Formel $\\det(A) = \\sum_{\\sigma \\in S_n} \\operatorname{sgn}(\\sigma) \\prod_{i=1}^n a_{i, \\sigma(i)}$."
+        },
+        {
+          "de": "Welche Permutationen $\\sigma \\in S_n$ erfüllen $\\sigma(i) \\ge i$ für alle $i = 1, \\dots, n$?"
+        },
+        {
+          "de": "Nur $\\sigma = \\mathrm{id}$ erfüllt dies, also bleibt genau das Produkt der Diagonaleinträge $\\prod_{i=1}^n a_{ii}$."
         }
       ],
       "solution": {
@@ -262,7 +345,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Block\n\ntheorem la_ex_3_6 {K : Type*} [Field K] {n : ℕ}\n    (A : Matrix (Fin n) (Fin n) K) (h : A.BlockTriangular id) :\n    A.det = ∏ i : Fin n, A i i :=\n  Matrix.det_of_upperTriangular h",
         "verifiedAt": "2026-11-25T00:36:19Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "la_ex_3_7",
@@ -282,7 +366,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Wende die Multiplikativität der Determinante (Prop. 3.5) auf das Produkt $B A B^{-1}$ an."
+          "de": "Wende die Multiplikativität von $\\det$ (Prop. 3.5) auf $BAB^{-1}$ an."
+        },
+        {
+          "de": "Nutze, dass die Determinanten im kommutativen Körper $K$ vertauscht werden dürfen."
+        },
+        {
+          "de": "$\\det(B)\\det(A)\\det(B^{-1}) = \\det(B B^{-1})\\det(A) = \\det(E_n)\\det(A) = \\det(A)$."
         }
       ],
       "solution": {
@@ -298,7 +388,8 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_7 {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]\n    (A B : Matrix n n K) (hB : IsUnit B) :\n    (B * A * B⁻¹).det = A.det := by\n  have hdet : B.det ≠ 0 := isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det B).mp hB)\n  rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_nonsing_inv, Ring.inverse_eq_inv',\n    mul_assoc, mul_comm A.det, ← mul_assoc, mul_inv_cancel₀ hdet, one_mul]",
         "verifiedAt": "2026-11-25T00:36:37Z"
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "la_ex_3_8",
@@ -317,7 +408,13 @@
       },
       "hints": [
         {
-          "de": "Wende $\\det$ auf die Identität $A A^{-1} = E_n$ an und nutze Prop. 3.5 sowie $\\det(E_n) = 1$."
+          "de": "Starte mit der Definition einer inversen Matrix: $A A^{-1} = E_n$."
+        },
+        {
+          "de": "Wende $\\det$ auf beide Seiten an und nutze Prop. 3.5 plus $\\det(E_n) = 1$."
+        },
+        {
+          "de": "Aus $\\det(A)\\det(A^{-1}) = 1$ in $K$ folgt sofort $\\det(A) \\ne 0$ und $\\det(A^{-1}) = \\det(A)^{-1}$."
         }
       ],
       "solution": {
@@ -333,6 +430,28 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\ntheorem la_ex_3_8 {K : Type*} [Field K] {n : Type*} [Fintype n] [DecidableEq n]\n    (A : Matrix n n K) (hA : IsUnit A) :\n    A⁻¹.det = A.det⁻¹ := by\n  have hmul : A * A⁻¹ = 1 := Matrix.mul_nonsing_inv A ((Matrix.isUnit_iff_isUnit_det A).mp hA)\n  have h : A.det * A⁻¹.det = 1 := by\n    rw [← Matrix.det_mul, hmul, Matrix.det_one]\n  exact eq_inv_of_mul_eq_one_right h",
         "verifiedAt": "2026-11-25T00:36:54Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$\\det$ auf $AA^{-1} = E_n$ angewendet und $\\det(A)\\det(A^{-1}) = 1$ erhalten."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Daraus $\\det(A) \\ne 0$ (kein Nullteiler im Körper $K$) und $\\det(A^{-1}) = \\det(A)^{-1}$ gefolgert."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -352,10 +471,13 @@
       },
       "hints": [
         {
-          "de": "Wende die Rechenregeln aus Prop. 3.5 an: $\\det(AB) = \\det(A)\\det(B)$, $\\det(A^t) = \\det(A)$ und $\\det(cA) = c^n \\det(A)$."
+          "de": "Wende $\\det$ jeweils auf die definierende Matrixgleichung an ($A^t A = E_n$ bzw. $A^t = -A$)."
         },
         {
-          "de": "Für Teil 1 führt dies auf $\\det(A)^2 = 1$; für Teil 2 ergibt $(-1)^n = -1$ bei ungeradem $n$ die Gleichung $2\\det(A) = 0$, woraus wegen $\\operatorname{char}(K) \\ne 2$ sofort $\\det(A) = 0$ folgt."
+          "de": "Nutze $\\det(A^t) = \\det(A)$, $\\det(AB) = \\det(A)\\det(B)$ und $\\det(-A) = (-1)^n \\det(A)$."
+        },
+        {
+          "de": "Teil 1: $(\\det(A)-1)(\\det(A)+1)=0$ im Körper $K$. Teil 2: $2\\det(A) = 0$ und $2 \\ne 0$ wegen $\\operatorname{char}(K) \\ne 2$."
         }
       ],
       "solution": {
@@ -371,6 +493,28 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\n\ntheorem la_ex_3_9 {K : Type*} [Field K] (h2 : (2 : K) ≠ 0) {n : ℕ}\n    (A : Matrix (Fin n) (Fin n) K) :\n    (A.transpose * A = 1 → A.det = 1 ∨ A.det = -1) ∧\n    (Odd n → A.transpose = -A → A.det = 0) := by\n  constructor\n  · intro horth\n    have hsq : A.det * A.det = 1 := by\n      have h := congrArg Matrix.det horth\n      rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_one] at h\n      exact h\n    exact mul_self_eq_one_iff.mp hsq\n  · intro hodd hskew\n    have hdet : A.det = (-1 : K) ^ n * A.det := by\n      have h := congrArg Matrix.det hskew\n      rw [Matrix.det_transpose, Matrix.det_neg, Fintype.card_fin] at h\n      exact h\n    rw [hodd.neg_one_pow, neg_one_mul] at hdet\n    have htwo : (2 : K) * A.det = 0 := by\n      rw [two_mul]\n      exact eq_neg_iff_add_eq_zero.mp hdet\n    exact (mul_eq_zero.mp htwo).resolve_left h2",
         "verifiedAt": "2026-11-25T00:54:32Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Orthogonaler Fall: $\\det(A)^2 = 1$ im Körper $K$, also $\\det(A) \\in \\{-1, 1\\}$."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Schiefsymmetrischer Fall: $\\det(A) = (-1)^n \\det(A) = -\\det(A)$ und explizit $\\operatorname{char}(K) \\ne 2$ genutzt."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -390,10 +534,13 @@
       },
       "hints": [
         {
-          "de": "Zerlege die Blockmatrix als Produkt $\\begin{pmatrix} A & B \\\\ 0 & D \\end{pmatrix} = \\begin{pmatrix} E_m & 0 \\\\ 0 & D \\end{pmatrix} \\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ und wende die Multiplikativität der Determinante (Prop. 3.5) an."
+          "de": "Zerlege die Blockmatrix so in zwei Faktoren, dass $B$ in einem Faktor mit $E_n$ isoliert steht."
         },
         {
-          "de": "Eliminiere den Block $B$ in $\\begin{pmatrix} A & B \\\\ 0 & E_n \\end{pmatrix}$ durch elementare Zeilenumformungen (Addition von Vielfachen der letzten $n$ Zeilen zu den ersten $m$ Zeilen) und nutze die Eindeutigkeit der Determinante (Theorem 3.4) für die beiden Blockdiagonalmatrizen."
+          "de": "Prüfe $\\begin{pmatrix}E_m & 0 \\\\ 0 & D\\end{pmatrix}\\begin{pmatrix}A & B \\\\ 0 & E_n\\end{pmatrix}$ — das braucht keinerlei Invertierbarkeit!"
+        },
+        {
+          "de": "Eliminiere $B$ per Spalten-/Zeilenumformungen (oder Leibniz-Formel), dann sind beide Faktoren Blockdiagonalmatrizen mit $\\det(A)$ bzw. $\\det(D)$."
         }
       ],
       "solution": {
@@ -409,6 +556,28 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Block\n\ntheorem la_ex_3_10 {K : Type*} [Field K] {m n : Type*}\n    [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]\n    (A : Matrix m m K) (B : Matrix m n K) (D : Matrix n n K) :\n    (Matrix.fromBlocks A B 0 D).det = A.det * D.det :=\n  Matrix.det_fromBlocks_zero₂₁ A B D",
         "verifiedAt": "2026-11-25T00:54:47Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Gültige Blockfaktorisierung (ohne Invertierbarkeit von $A$ oder $D$ vorauszusetzen!) angegeben."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Determinanten beider Faktoren mittels Multiplikativität / Dreiecksform sauber zu $\\det(A)\\det(D)$ berechnet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -445,6 +614,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze den Determinantenmultiplikationssatz $\\det(XY) = \\det(X)\\det(Y)$."
+          },
+          "given": [
+            {
+              "de": "$A \\in \\mathrm{M}_n(K)$, $B \\in GL_n(K)$."
+            }
+          ],
+          "goal": {
+            "de": "Satz über Multiplikativität von $\\det$ auswählen."
           }
         },
         {
@@ -489,17 +666,32 @@
           ],
           "canonicalProofLine": {
             "de": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$."
+          },
+          "given": [
+            {
+              "de": "$\\det(XY) = \\det(X)\\det(Y)$ und $B B^{-1} = E_n$."
+            }
+          ],
+          "goal": {
+            "de": "$\\det(BAB^{-1}) = \\det(A)$ mittels Kommutativität in $K$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Verwende $\\det(XY) = \\det(X)\\det(Y)$ und $\\det(B)\\det(B^{-1}) = \\det(E_n) = 1$."
+          "de": "Welcher Satz erlaubt es, $\\det$ über Matrixprodukte zu verteilen?"
+        },
+        {
+          "de": "Wende $\\det(XY) = \\det(X)\\det(Y)$ zweimal auf $B A B^{-1}$ an."
+        },
+        {
+          "de": "Nutze Kommutativität in $K$, um $\\det(B)$ und $\\det(B^{-1})$ zu $\\det(E_n) = 1$ zusammenzufassen."
         }
       ],
       "solution": {
         "de": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$."
-      }
+      },
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "la_gp_3_2",
@@ -535,6 +727,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze $\\det(A^t) = \\det(A)$ und $\\det(\\lambda A) = \\lambda^n \\det(A)$."
+          },
+          "given": [
+            {
+              "de": "$A \\in \\mathrm{M}_n(\\mathbb{R})$, $A^t = -A$, $n$ ungerade."
+            }
+          ],
+          "goal": {
+            "de": "Baustein zu Transposition und Skalierung von $\\det$ wählen."
           }
         },
         {
@@ -582,6 +782,14 @@
           ],
           "canonicalProofLine": {
             "de": "Es gilt $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A)$."
+          },
+          "given": [
+            {
+              "de": "$\\det(A^t) = \\det(A)$ und $\\det(cA) = c^n \\det(A)$."
+            }
+          ],
+          "goal": {
+            "de": "$\\det(A) = (-1)^n \\det(A)$ herleiten."
           }
         },
         {
@@ -601,17 +809,32 @@
           ],
           "canonicalProofLine": {
             "de": "Da $n$ ungerade ist, gilt $(-1)^n = -1$, also $\\det(A) = -\\det(A) \\implies 2\\det(A) = 0 \\implies \\det(A) = 0$."
+          },
+          "given": [
+            {
+              "de": "$\\det(A) = (-1)^n \\det(A)$, $n$ ungerade, $2 \\ne 0$ in $\\mathbb{R}$."
+            }
+          ],
+          "goal": {
+            "de": "Durch $2$ teilen und $\\det(A) = 0$ abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Nutze $\\det(A^t) = \\det(A)$ und $\\det(-A) = (-1)^n \\det(A)$."
+          "de": "Kombiniere $\\det(A^t) = \\det(A)$ mit $\\det(-A) = (-1)^n \\det(A)$."
+        },
+        {
+          "de": "Da $A^t = -A$, gilt $\\det(A) = (-1)^n \\det(A)$."
+        },
+        {
+          "de": "Für ungerades $n$ ist $(-1)^n = -1$, also $2\\det(A) = 0$ und in $\\mathbb{R}$ folgt $\\det(A) = 0$."
         }
       ],
       "solution": {
         "de": "$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A) = -\\det(A)$ für ungerades $n$, also $2\\det(A) = 0 \\implies \\det(A) = 0$."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     },
     {
       "id": "la_ex_3_triage",
@@ -657,12 +880,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Nutze $\\det(A^t) = \\det(A)$ und $\\det(-A) = (-1)^n \\det(A)$ für ungerades $n = 5$."
+          "de": "Prüfe die Parität der Dimension $n = 5$."
+        },
+        {
+          "de": "Berechne $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A)$."
+        },
+        {
+          "de": "Aus $\\det(A) = -\\det(A)$ in $\\mathbb{R}$ folgt $2\\det(A) = 0$, also $\\det(A) = 0$."
         }
       ],
       "solution": {
         "de": "Es gilt $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$, also $2\\det(A) = 0$ und damit $\\det(A) = 0$ (über jedem Körper mit $\\operatorname{char}(K) \\ne 2$)."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     }
   ]
 }

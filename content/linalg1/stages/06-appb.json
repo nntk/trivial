@@ -23,6 +23,25 @@
           "shortDesc": "Vollständiges Injektivitäts- und Surjektivitätskriterium über kommutativen Ringen $R$ (Prop. B.1).",
           "intuition": "Über einem beliebigen kommutativen Ring $R$ mit Eins ersetzen Minoren-Ideale den Körperrang: Surjektivität verlangt, dass die $m$-Minoren die $1$ erzeugen, während Injektivität bedeutet, dass kein $r \\ne 0$ alle $n$-Minoren annulliert."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Injektivität oder Surjektivität von $f_A : R^n \\to R^m$ über einem kommutativen Ring $R$ mit Eins (z.B. $\\mathbb{Z}$ oder $\\mathbb{Z}/6\\mathbb{Z}$) zu prüfen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$R$ ist ein kommutativer Ring mit Eins."
+          },
+          {
+            "de": "Für Surjektivität: $m \\le n$ und die $m$-Minoren erzeugen das Einheitsideal $R$."
+          },
+          {
+            "de": "Für Injektivität: $n \\le m$ und der Annulator aller $n$-Minoren ist $\\{0\\}$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Zu verlangen, dass ein einzelner Minor eine Einheit in $R^\\times$ ist: Für $(2\\;3): \\mathbb{Z}^2 \\to \\mathbb{Z}$ ist kein Eintrag in $\\mathbb{Z}^\\times$, dennoch ist $f$ surjektiv wegen $2(-1)+3(1)=1$."
+        }
       }
     }
   ],
@@ -36,6 +55,48 @@
       "outputCardId": "la_thm_b_1",
       "reactionExplanation": {
         "de": "Die komplementäre Matrix $A^\\#$ liefert die Annulator-Kontrolle für Injektivität, während Prop. 3.12 die Surjektivität genau durch das Einheitsideal der $m$-Minoren charakterisiert."
+      },
+      "socraticHint": {
+        "de": "Kombiniere das Surjektivitäts-Ideal der $m$-Minoren (Prop. 3.12) mit der komplementären Matrix $A^\\#$, um Nullteiler im Annulator für die Injektivität zu erkennen."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum garantiert $\\operatorname{Ann}_R(\\text{$n$-Minoren}) = \\{0\\}$ die Injektivität von $f_A : R^n \\to R^m$ ($n \\le m$) über jedem kommutativen Ring $R$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für jedes $x \\in \\ker(f_A)$ gilt $A_I^\\# A_I x = \\det(A_I) x = 0$ für jede $n\\times n$-Teilmatrix $A_I$; ist nur $0$ Annulator aller $\\det(A_I)$, folgt $x = 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — $A^\\# A = \\det(A) E_n$ funktioniert über jedem kommutativen Ring ohne Division."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur weil man über einem Ring durch jeden von $0$ verschiedenen Minor teilen darf."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "In Ringen wie $\\mathbb{Z}/6\\mathbb{Z}$ gibt es Nullteiler; Division durch Nicht-Einheiten ist verboten."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Sie gilt nur für $m = n$ über einem Körper $K$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Prop. B.1 gilt gerade für rechteckige Matrizen über beliebigen kommutativen Ringen mit Eins."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     }
   ],

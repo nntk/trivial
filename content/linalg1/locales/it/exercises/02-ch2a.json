@@ -4,7 +4,9 @@
       "title": "Unione di due sottospazi vettoriali",
       "prompt": "Se $U, W \\subset V$ sono sottospazi vettoriali di un $K$-spazio vettoriale $V$, allora la loro unione $U \\cup W$ è sempre a sua volta un sottospazio vettoriale di $V$.",
       "hints": [
-        "Prendi l'asse $x$ e l'asse $y$ in $\\mathbb{R}^2$ e somma $(1, 0) + (0, 1)$."
+        "Prova gli assi di $\\mathbb{R}^2$.",
+        "$(1,0)+(0,1)=(1,1) \\notin U \\cup W$.",
+        "Falso!"
       ],
       "solution": "**Falso.** Per $U = \\mathbb{R} e_1$ e $W = \\mathbb{R} e_2$ in $\\mathbb{R}^2$ si ha $e_1, e_2 \\in U \\cup W$, ma $e_1 + e_2 = (1, 1) \\notin U \\cup W$. In effetti, $U \\cup W$ è un sottospazio se e solo se vale $U \\subset W$ oppure $W \\subset U$."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Sottrai il doppio della prima riga dalla seconda riga e la prima riga dalla terza riga."
+        "Riduci $A$ a forma a scala.",
+        "Fai $R_2 - 2R_1$ e $R_3 - R_1$.",
+        "Conta i pivot!"
       ],
       "solution": "Tramite operazioni elementari sulle righe (Prop. 2.2–2.3) otteniamo $$\\begin{pmatrix} 1 & 2 & 3 \\\\ 0 & 0 & 0 \\\\ 0 & 1 & 2 \\end{pmatrix} \\rightsquigarrow \\begin{pmatrix} 1 & 0 & -1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}.$$ La forma a scalini ridotta per righe ha esattamente $2$ pivot, quindi $\\operatorname{rk}(A) = 2$."
     },
@@ -34,7 +38,9 @@
       "title": "Centro dell'anello delle matrici $\\mathrm{M}_n(K)$",
       "prompt": "Determina tutte le matrici $A \\in \\mathrm{M}_n(K)$ che commutano con **ogni** matrice $B \\in \\mathrm{M}_n(K)$ ($AB = BA$).",
       "hints": [
-        "Prova con $B = E_{pq}$ (matrice con esattamente un $1$ in posizione $(p, q)$ e $0$ altrove) e confronta gli elementi di $AE_{pq}$ e $E_{pq}A$."
+        "Prova $B = E_{pq}$.",
+        "Confronta $A E_{pq}$ e $E_{pq} A$.",
+        "Esattamente le matrici scalari $\\lambda E_n$!"
       ],
       "solution": "Per la matrice elementare $E_{pq}$, il prodotto $A E_{pq}$ ha la $p$-esima colonna di $A$ nella colonna $q$ (e $0$ altrove), mentre $E_{pq} A$ ha la $q$-esima riga di $A$ nella riga $p$ (e $0$ altrove). Da $A E_{pq} = E_{pq} A$ segue:\n1. Per $i \\ne p$ si ha $(AE_{pq})_{iq} = a_{ip} = 0$, quindi $A$ è diagonale.\n2. In posizione $(p, q)$ si ha $a_{pp} = a_{qq}$ per tutti i $p, q$.\nPertanto vale $A = \\lambda E_n$ per un $\\lambda \\in K$. Viceversa, ogni $\\lambda E_n$ commuta con tutte le $B$. $\\square$",
       "rubric": {
@@ -52,7 +58,9 @@
       "title": "Commutatività della moltiplicazione di matrici in $\\mathrm{M}_2(\\mathbb{R})$",
       "prompt": "La moltiplicazione di matrici nell'anello delle matrici $\\mathrm{M}_2(\\mathbb{R})$ è commutativa, cioè $AB = BA$ per tutte le $A, B \\in \\mathrm{M}_2(\\mathbb{R})$.",
       "hints": [
-        "Prova con due semplici matrici triangolari come $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ e $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$."
+        "Prova $E_{12}$ e $E_{21}$.",
+        "$E_{12}E_{21} = E_{11} \\ne E_{22} = E_{21}E_{12}$.",
+        "Falso!"
       ],
       "solution": "**Falso.** Per $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ e $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$ vale $$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA.$$ Poiché l'elemento in alto a sinistra è $2 \\ne 1$, $A$ e $B$ non commutano."
     },
@@ -74,7 +82,9 @@
         }
       },
       "hints": [
-        "Moltiplica $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ per $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$."
+        "Moltiplica per $\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$.",
+        "Prodotto $= (ad-bc)E_2$.",
+        "Invertibile sse $ad - bc \\ne 0$!"
       ],
       "solution": "Con $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$ vale $$A A^\\# = A^\\# A = (ad - bc) E_2.$$ Se $ad - bc \\ne 0$, allora $A^{-1} = (ad - bc)^{-1} A^\\#$. Viceversa, da $AB = E_2$ per $ad - bc = 0$, moltiplicando a sinistra per $A^\\#$, segue che $0 = (ad - bc) E_2 B = A^\\# A B = A^\\#$, dunque $A = 0$, in contraddizione con $AB = E_2$."
     },
@@ -82,7 +92,9 @@
       "title": "Nucleo e immagine di un'applicazione lineare come sottospazi vettoriali",
       "prompt": "Sia $f : V \\to W$ un'applicazione lineare tra $K$-spazi vettoriali. Mostra direttamente tramite gli assiomi di sottospazio (vettore nullo, addizione, moltiplicazione per scalari) che sia $\\ker(f) \\subset V$ sia $\\operatorname{im}(f) \\subset W$ sono sottospazi vettoriali.",
       "hints": [
-        "Usa $f(0) = 0$, $f(u + v) = f(u) + f(v)$ e $f(cv) = cf(v)$. Per $\\operatorname{im}(f)$ scrivi $w_1 = f(v_1)$ e $w_2 = f(v_2)$."
+        "Verifica i 3 assiomi per $\\ker$ e $\\operatorname{im}$.",
+        "Applica $f$ per $\\ker(f)$.",
+        "Esibisci le controimmagini per $\\operatorname{im}(f)$!"
       ],
       "solution": "**1. $\\ker(f) \\subset V$:**\n- $f(0_V) = 0_W \\implies 0_V \\in \\ker(f)$.\n- Per $u, v \\in \\ker(f)$ si ha $f(u + v) = f(u) + f(v) = 0 + 0 = 0 \\implies u + v \\in \\ker(f)$.\n- Per $c \\in K, v \\in \\ker(f)$ si ha $f(cv) = cf(v) = c \\cdot 0 = 0 \\implies cv \\in \\ker(f)$.\n\n**2. $\\operatorname{im}(f) \\subset W$:**\n- $0_W = f(0_V) \\in \\operatorname{im}(f)$.\n- Per $w_1 = f(v_1), w_2 = f(v_2) \\in \\operatorname{im}(f)$ si ha $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$.\n- Per $c \\in K, w = f(v) \\in \\operatorname{im}(f)$ si ha $cw = f(cv) \\in \\operatorname{im}(f)$.\nPertanto entrambi gli insiemi sono sottospazi vettoriali. $\\square$",
       "rubric": {
@@ -100,8 +112,9 @@
       "title": "Iniettività delle applicazioni lineari e conservazione dell'indipendenza lineare",
       "prompt": "Sia $f : V \\to W$ un'applicazione lineare tra $K$-spazi vettoriali. Mostra:\n1. $f$ è iniettiva se e solo se $\\ker(f) = \\{0_V\\}$.\n2. Se $f$ è iniettiva e $(v_i)_{i \\in I}$ è una famiglia linearmente indipendente in $V$, allora anche $(f(v_i))_{i \\in I}$ è linearmente indipendente in $W$.",
       "hints": [
-        "Per (1) usa la linearità di $f$: $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$.",
-        "Per (2), considera una combinazione lineare finita $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$, porta fuori $f$ e applica la parte (1)."
+        "(1) $f(u)=f(v) \\iff f(u-v)=0$.",
+        "(2) Porta fuori $f$ dalla somma.",
+        "Usa $\\ker(f)=\\{0\\}$!"
       ],
       "solution": "1. **Criterio di iniettività:**\n- ($\\Rightarrow$) Siano $f$ iniettiva e $v \\in \\ker(f)$. Poiché $f$ è lineare, vale $f(0_V) = 0_W = f(v)$. L'iniettività fornisce $v = 0_V$. Insieme a $0_V \\in \\ker(f)$ segue $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Sia $\\ker(f) = \\{0_V\\}$ e valga $f(u) = f(v)$ per $u, v \\in V$. Per linearità si ha $$f(u - v) = f(u) - f(v) = 0_W,$$ dunque $u - v \\in \\ker(f) = \\{0_V\\}$. Ne segue $u - v = 0_V$, cioè $u = v$. Pertanto $f$ è iniettiva.\n2. **Conservazione dell'indipendenza lineare:** Sia $f$ iniettiva (quindi $\\ker(f) = \\{0_V\\}$ per (1)) e sia $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ una combinazione lineare finita con scalari $c_k \\in K$ e indici $i_k \\in I$ a due a due distinti. Per la linearità di $f$ segue $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = \\sum_{k=1}^m c_k f(v_{i_k}) = 0_W,$$ quindi $\\sum_{k=1}^m c_k v_{i_k}$ appartiene a $\\ker(f) = \\{0_V\\}$. Pertanto vale $\\sum_{k=1}^m c_k v_{i_k} = 0_V$. Poiché $(v_i)_{i \\in I}$ è linearmente indipendente in $V$, ciò implica $c_1 = \\dots = c_m = 0$. Dunque $(f(v_i))_{i \\in I}$ è linearmente indipendente in $W$. $\\square$",
       "rubric": {
@@ -119,8 +132,9 @@
       "title": "Regole di inversione e trasposizione in $GL_n(K)$",
       "prompt": "Siano $A, B \\in GL_n(K)$ matrici invertibili su un campo $K$. Dimostra che:\n1. Il prodotto $AB$ appartiene a $GL_n(K)$ e vale $(AB)^{-1} = B^{-1} A^{-1}$.\n2. La trasposta $A^t$ appartiene a $GL_n(K)$ e vale $(A^t)^{-1} = (A^{-1})^t$.",
       "hints": [
-        "Per dimostrare che una matrice $X$ è l'inversa di $M \\in \\mathrm{M}_n(K)$, è sufficiente verificare che $MX = E_n$ e $XM = E_n$ (unicità dell'inversa).",
-        "Per la parte (2), applica la regola $(CD)^t = D^t C^t$ e l'identità $E_n^t = E_n$ alle uguaglianze $A A^{-1} = E_n$ e $A^{-1} A = E_n$."
+        "Verifica moltiplicando fino a $E_n$.",
+        "Prova $B^{-1}A^{-1}$.",
+        "Trasponi $AA^{-1}=E_n$ usando $(XY)^t = Y^t X^t$!"
       ],
       "solution": "1. **Regola del prodotto per le inverse:** Sfruttando l'associatività del prodotto tra matrici, verifichiamo entrambi i lati con $X = B^{-1} A^{-1}$:\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nQuindi $AB \\in GL_n(K)$ e, per l'unicità dell'inversa, vale $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Compatibilità tra inversione e trasposizione:** Da $A A^{-1} = E_n$ e $A^{-1} A = E_n$ segue, trasponendo mediante $(CD)^t = D^t C^t$ ed $E_n^t = E_n$:\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nPertanto $A^t \\in GL_n(K)$ e l'unica inversa di $A^t$ è $(A^t)^{-1} = (A^{-1})^t$. $\\square$",
       "rubric": {
@@ -140,7 +154,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Seleziona le due definizioni: sottospazio vettoriale e applicazione lineare/nucleo.",
-          "canonicalProofLine": "Verifica i criteri di sottospazio per $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ mediante la linearità di $f$."
+          "canonicalProofLine": "Verifica i criteri di sottospazio per $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ mediante la linearità di $f$.",
+          "given": [
+            "$f : V \\to W$ lineare."
+          ],
+          "goal": "Scegliere sottospazio e lineare."
         },
         "s2": {
           "prompt": "Verifica prima che $0 \\in \\ker(f)$ e poi la chiusura rispetto alle combinazioni lineari.",
@@ -156,7 +174,11 @@
               "label": "$f(\\lambda) f(v) + f(w)$"
             }
           },
-          "canonicalProofLine": "Vale $f(0) = 0 \\implies 0 \\in \\ker(f)$, e per $v, w \\in \\ker(f), \\lambda \\in K$ si ha $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$."
+          "canonicalProofLine": "Vale $f(0) = 0 \\implies 0 \\in \\ker(f)$, e per $v, w \\in \\ker(f), \\lambda \\in K$ si ha $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$.",
+          "given": [
+            "$v, w \\in \\ker(f)$, $\\lambda \\in K$."
+          ],
+          "goal": "Verificare $0$ e $\\lambda v + w$ in $\\ker(f)$."
         },
         "s3": {
           "prompt": "Quale conclusione completa la dimostrazione?",
@@ -169,11 +191,17 @@
               "feedback": "Attenzione: $\\ker(f)$ è contenuto nel *dominio* $V$, mentre $\\operatorname{im}(f)$ è contenuto in $W$!"
             }
           },
-          "canonicalProofLine": "Quindi vale $\\lambda v + w \\in \\ker(f)$, da cui $\\ker(f)$ è un sottospazio vettoriale di $V$."
+          "canonicalProofLine": "Quindi vale $\\lambda v + w \\in \\ker(f)$, da cui $\\ker(f)$ è un sottospazio vettoriale di $V$.",
+          "given": [
+            "Entrambi i criteri verificati."
+          ],
+          "goal": "Concludere che $\\ker(f)$ è sottospazio."
         }
       },
       "hints": [
-        "Dimostra che $0 \\in \\ker(f)$ e $v, w \\in \\ker(f) \\implies \\lambda v + w \\in \\ker(f)$."
+        "Sottospazio + applicazione lineare/nucleo.",
+        "Verifica $f(0)=0$ e $f(\\lambda v + w)=0$.",
+        "Concludi!"
       ],
       "solution": "$f(0) = 0 \\implies 0 \\in \\ker(f)$ e $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0 \\implies \\lambda v + w \\in \\ker(f)$. Dunque $\\ker(f) \\le V$."
     },
@@ -183,7 +211,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Seleziona il blocco relativo all'applicazione lineare e al suo nucleo.",
-          "canonicalProofLine": "Utilizza la linearità di $f$ e il criterio di iniettività $\\ker(f) = \\{0\\}$."
+          "canonicalProofLine": "Utilizza la linearità di $f$ e il criterio di iniettività $\\ker(f) = \\{0\\}$.",
+          "given": [
+            "$f$ lineare iniettiva, $v_i$ indipendenti."
+          ],
+          "goal": "Scegliere lineare/nucleo."
         },
         "s2": {
           "prompt": "Parti da una combinazione lineare nulla delle immagini e porta fuori $f$.",
@@ -199,7 +231,11 @@
               "label": "$\\operatorname{im}(f)$"
             }
           },
-          "canonicalProofLine": "Da $\\sum_{i=1}^k c_i f(v_i) = 0$ segue per linearità $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, dunque $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$."
+          "canonicalProofLine": "Da $\\sum_{i=1}^k c_i f(v_i) = 0$ segue per linearità $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, dunque $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$.",
+          "given": [
+            "$\\sum c_i f(v_i) = 0$."
+          ],
+          "goal": "Riscrivere $f(\\sum c_i v_i) = 0$."
         },
         "s3": {
           "prompt": "Concludi ora autonomamente che $c_1 = \\dots = c_k = 0$ usando $\\ker(f) = \\{0\\}$ e l'indipendenza lineare di $v_1, \\dots, v_k$.",
@@ -207,11 +243,17 @@
             "Poiché $\\ker(f) = \\{0\\}$, segue $\\sum_{i=1}^k c_i v_i = 0$.",
             "Dall'indipendenza lineare dei $v_i$ segue $c_1 = \\dots = c_k = 0$."
           ],
-          "canonicalProofLine": "Poiché $\\ker(f) = \\{0\\}$, segue $\\sum_{i=1}^k c_i v_i = 0$, e dall'indipendenza lineare dei $v_i$ si ottiene $c_1 = \\dots = c_k = 0$."
+          "canonicalProofLine": "Poiché $\\ker(f) = \\{0\\}$, segue $\\sum_{i=1}^k c_i v_i = 0$, e dall'indipendenza lineare dei $v_i$ si ottiene $c_1 = \\dots = c_k = 0$.",
+          "given": [
+            "$\\sum c_i v_i \\in \\ker(f) = \\{0\\}$."
+          ],
+          "goal": "Dedurre tutti $c_i = 0$."
         }
       },
       "hints": [
-        "Porta $f$ fuori dalla somma per linearità e usa $\\ker(f) = \\{0\\}$."
+        "Carta applicazione lineare/nucleo.",
+        "Porta fuori $f$ dalla somma.",
+        "Usa $\\ker(f)=\\{0\\}$."
       ],
       "solution": "$\\sum c_i f(v_i) = 0 \\implies f(\\sum c_i v_i) = 0 \\implies \\sum c_i v_i \\in \\ker(f) = \\{0\\} \\implies c_i = 0$."
     },
@@ -221,7 +263,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Scegli la definizione con il criterio per i sottospazi vettoriali.",
-          "canonicalProofLine": "Verifichiamo le tre condizioni di sottospazio vettoriale per $U \\cap W$."
+          "canonicalProofLine": "Verifichiamo le tre condizioni di sottospazio vettoriale per $U \\cap W$.",
+          "given": [
+            "$U, W$ sottospazi."
+          ],
+          "goal": "Scegliere il criterio di sottospazio."
         },
         "s2": {
           "prompt": "Verifica il vettore nullo e la chiusura rispetto alle combinazioni lineari.",
@@ -237,7 +283,11 @@
               "label": "$U \\cup W$"
             }
           },
-          "canonicalProofLine": "$0 \\in U \\cap W$, e per $x, y \\in U \\cap W$, $\\lambda \\in K$, $x+y$ e $\\lambda x$ appartengono a $U$ e a $W$, quindi a $U \\cap W$."
+          "canonicalProofLine": "$0 \\in U \\cap W$, e per $x, y \\in U \\cap W$, $\\lambda \\in K$, $x+y$ e $\\lambda x$ appartengono a $U$ e a $W$, quindi a $U \\cap W$.",
+          "given": [
+            "$u, v \\in U \\cap W$, $\\lambda \\in K$."
+          ],
+          "goal": "Mostrare $0, \\lambda u + v \\in U \\cap W$."
         },
         "s3": {
           "prompt": "Vale lo stesso anche per l'unione $U \\cup W$?",
@@ -252,11 +302,17 @@
               "text": "Solo se $\\dim V$ è finita."
             }
           },
-          "canonicalProofLine": "Pertanto $U \\cap W$ è un sottospazio vettoriale di $V$ (a differenza dell'unione $U \\cup W$)."
+          "canonicalProofLine": "Pertanto $U \\cap W$ è un sottospazio vettoriale di $V$ (a differenza dell'unione $U \\cup W$).",
+          "given": [
+            "Intersezione vs unione."
+          ],
+          "goal": "Riconoscere che $U \\cup W$ in genere non è sottospazio."
         }
       },
       "hints": [
-        "Un vettore appartiene a $U \\cap W$ se e solo se appartiene contemporaneamente a $U$ E a $W$."
+        "Criterio di sottospazio.",
+        "Verifica in $U$ e in $W$.",
+        "Fallisce per $U \\cup W$!"
       ],
       "solution": "Si ha $0 \\in U$ e $0 \\in W$, quindi $0 \\in U \\cap W$. Per $x, y \\in U \\cap W$ e $\\lambda \\in K$, $x+y$ e $\\lambda x$ appartengono sia a $U$ sia a $W$, e pertanto a $U \\cap W$."
     },
@@ -264,7 +320,9 @@
       "title": "Trappola d'esame: unicità della forma a scala per righe vs. RREF",
       "prompt": "Vero o falso? Ogni matrice $A \\in \\operatorname{Mat}(m \\times n, K)$ ammette esattamente **una** forma a scala per righe unica (senza le condizioni della forma a scala per righe *ridotta*).",
       "hints": [
-        "In una normale forma a scala per righe, puoi moltiplicare una riga per $2$?"
+        "Distingui scala ordinaria e RREF!",
+        "Moltiplicare una riga per $2$ dà un’altra forma a scala.",
+        "Falso!"
       ],
       "solution": "**Falso.** La normale forma a scala per righe NON è unica (ad esempio, si possono riscalare le righe pivot o sommare multipli di righe inferiori a righe superiori). Solo la forma a scala per righe **ridotta** (RREF) secondo Gauss-Jordan è unica."
     }

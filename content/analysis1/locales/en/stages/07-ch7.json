@@ -20,6 +20,13 @@
         "title": "Differentiability Implies Continuity",
         "shortDesc": "Every function differentiable at $x_0$ is continuous at $x_0$ (Prop. 7.2).",
         "intuition": "For the difference quotient $\\frac{f(x)-f(x_0)}{x-x_0}$ to remain finite, the numerator must shrink to $0$ at least as fast as $x - x_0$ — a jump is ruled out."
+      },
+      "operational": {
+        "whenToApply": "To deduce continuity instantly from differentiability.",
+        "hypothesisChecklist": [
+          "$f$ differentiable at $x_0$."
+        ],
+        "typicalTrap": "Converse false: $|x|$ is continuous yet not differentiable at $0$!"
       }
     },
     "ana_thm_7_3": {
@@ -27,6 +34,13 @@
         "title": "Differentiation Rules",
         "shortDesc": "Sum, product, and quotient rules for differentiable functions (Theorem 7.3).",
         "intuition": "Differentiation respects the algebraic structure: sums are differentiated term by term, and for products the changes of both factors add up like the edges of a growing rectangle."
+      },
+      "operational": {
+        "whenToApply": "For sums, products, and quotients of differentiable functions.",
+        "hypothesisChecklist": [
+          "$g(x_0) \\ne 0$ for quotients!"
+        ],
+        "typicalTrap": "Sign error in quotient rule: $f'g - fg'$!"
       }
     },
     "ana_thm_7_4": {
@@ -34,6 +48,13 @@
         "title": "Carathéodory Characterization",
         "shortDesc": "Local factorization $f(x) = f(x_0) + k(x)(x - x_0)$ with continuous $k$ (Prop. 7.4).",
         "intuition": "Instead of dividing by $x - x_0$, one encapsulates the slope in a continuous function $k(x)$ with $k(x_0) = f'(x_0)$ — this eliminates awkward division-by-zero cases in compositions."
+      },
+      "operational": {
+        "whenToApply": "Cleanest proof tool for chain rule and inverse derivative (dodges dividing by $g(x)-g(x_0)=0$!).",
+        "hypothesisChecklist": [
+          "$\\varphi$ continuous at $x_0$ with $\\varphi(x_0) = f'(x_0)$."
+        ],
+        "typicalTrap": "$\\varphi$ need only be continuous *at $x_0$*."
       }
     },
     "ana_thm_7_5": {
@@ -41,6 +62,13 @@
         "title": "Chain Rule",
         "shortDesc": "Derivative of a composition as the product of the outer and inner derivatives (Prop. 7.5).",
         "intuition": "If $f$ locally scales small changes by a factor of $f'(x_0)$ and $g$ then scales them by $g'(f(x_0))$, the local scaling factors multiply under composition."
+      },
+      "operational": {
+        "whenToApply": "To differentiate compositions $(f \\circ g)'(x_0) = f'(g(x_0))g'(x_0)$.",
+        "hypothesisChecklist": [
+          "$g$ diff. at $x_0$, $f$ diff. at $g(x_0)$."
+        ],
+        "typicalTrap": "Evaluate $f'$ at $g(x_0)$, not $x_0$!"
       }
     },
     "ana_thm_7_6": {
@@ -48,6 +76,14 @@
         "title": "Derivative of the Inverse Function",
         "shortDesc": "Differentiability of $f^{-1}$ with the reciprocal of the derivative at $x_0$ (Prop. 7.6).",
         "intuition": "Reflecting the graph across the diagonal $y = x$ swaps $\\Delta x$ and $\\Delta y$ — the tangent slope becomes precisely its reciprocal, as long as the tangent is not horizontal."
+      },
+      "operational": {
+        "whenToApply": "For inverse derivatives like $\\log'(y) = 1/y$ or $\\arcsin'(y) = 1/\\sqrt{1-y^2}$.",
+        "hypothesisChecklist": [
+          "$f^{-1}$ continuous at $y_0 = f(x_0)$.",
+          "$f$ diff. at $x_0$ with **$f'(x_0) \\ne 0$**!"
+        ],
+        "typicalTrap": "When $f'(x_0)=0$ (e.g. $x^3$ at $0$), $f^{-1}$ fails differentiability!"
       }
     },
     "ana_thm_7_7": {
@@ -55,6 +91,14 @@
         "title": "Fermat's Theorem",
         "shortDesc": "If $f'(x_0) \\ne 0$, then $x_0$ is not an interior local extremum (Prop. 7.7).",
         "intuition": "With a positive slope, the function rises to the right and falls to the left; at an interior peak or valley, the tangent must therefore be horizontal."
+      },
+      "operational": {
+        "whenToApply": "To locate interior local extrema via $f'(x_0) = 0$.",
+        "hypothesisChecklist": [
+          "$x_0$ is an **interior** point!",
+          "$f$ differentiable at $x_0$."
+        ],
+        "typicalTrap": "Endpoint extrema allow $f'\\ne 0$; conversely $x^3$ has $f'(0)=0$ with no extremum!"
       }
     },
     "ana_thm_rolle": {
@@ -62,6 +106,15 @@
         "title": "Rolle’s Theorem",
         "shortDesc": "Equal endpoint heights force a horizontal tangent inside $(a; b)$ (Thm. 7.8).",
         "intuition": "If a smooth hike starts and ends at the same elevation, it must hit an interior peak or valley (Extreme Value Theorem), where Fermat’s lemma forces $f'(\\xi) = 0$."
+      },
+      "operational": {
+        "whenToApply": "To guarantee a zero of $f'$ between two zeros of $f$ (and prove uniqueness of roots!).",
+        "hypothesisChecklist": [
+          "$f$ continuous on $[a; b]$.",
+          "$f$ diff. on $(a; b)$.",
+          "$f(a) = f(b)$."
+        ],
+        "typicalTrap": "Without interior differentiability ($|x|$ on $[-1; 1]$), Rolle fails!"
       }
     },
     "ana_thm_mvt": {
@@ -69,6 +122,15 @@
         "title": "Mean Value Theorem",
         "shortDesc": "Average secant slope equals instantaneous slope at some $\\xi \\in (a; b)$ (Thm. 7.9).",
         "intuition": "Tilted Rolle’s theorem: subtracting the secant line produces a helper $h(x)$ vanishing at both endpoints. This single link turns local derivative signs into global monotonicity and bounds."
+      },
+      "operational": {
+        "whenToApply": "Your #1 tool for inequalities and monotonicity proofs!",
+        "hypothesisChecklist": [
+          "$a < b$.",
+          "$f$ continuous on $[a; b]$.",
+          "$f$ diff. on $(a; b)$."
+        ],
+        "typicalTrap": "On disconnected domains like $\\mathbb{R}\\setminus\\{0\\}$, $f'=0$ does not imply constant!"
       }
     },
     "ana_thm_7_10": {
@@ -76,6 +138,14 @@
         "title": "Mean Value Inequality in $\\mathbb{R}^m$",
         "shortDesc": "Norm estimate for vector-valued functions $f : [a; b] \\to \\mathbb{R}^m$ (Prop. 7.10).",
         "intuition": "For curves in $\\mathbb{R}^m$, there is in general no exact intermediate point $\\xi$, yet the maximum speed always bounds the total distance between start and finish."
+      },
+      "operational": {
+        "whenToApply": "Vector-valued MVT inequality $\\|f(b)-f(a)\\| \\le \\sup\\|f'\\|\\,(b-a)$!",
+        "hypothesisChecklist": [
+          "Codomain $\\mathbb{R}^m$ / $\\mathbb{C}$.",
+          "Only inequality holds, NOT equality!"
+        ],
+        "typicalTrap": "Counterexample to equality: $e^{it}$ on $[0; 2\\pi]$!"
       }
     },
     "ana_thm_7_11": {
@@ -83,6 +153,14 @@
         "title": "Constancy Criterion",
         "shortDesc": "If $f'$ vanishes everywhere on $(a; b)$, then $f$ is constant on $[a; b]$ (Cor. 7.11).",
         "intuition": "Having speed $0$ at every moment gets you nowhere — crucially, the domain must form a connected interval."
+      },
+      "operational": {
+        "whenToApply": "To prove an identity $g(x) = c$ by showing $g'(x) = 0$ on an interval!",
+        "hypothesisChecklist": [
+          "Domain $I$ must be an **interval**!",
+          "$f$ differentiable on $I$ with $f' = 0$."
+        ],
+        "typicalTrap": "$\\operatorname{sgn}(x)$ on $\\mathbb{R}\\setminus\\{0\\}$ has $f'=0$ yet takes values $\\pm 1$!"
       }
     },
     "ana_thm_7_12": {
@@ -90,6 +168,13 @@
         "title": "Monotonicity Criterion",
         "shortDesc": "Characterization of monotonicity via the sign of $f'$ (Prop. 7.12).",
         "intuition": "Thanks to the mean value theorem, the local condition $f' \\ge 0$ translates seamlessly into the global behavior $f(x_1) \\le f(x_2)$ for all $x_1 < x_2$."
+      },
+      "operational": {
+        "whenToApply": "To prove $f \\ge g$: check $h(a) \\ge 0$ and $h' \\ge 0$ on an interval!",
+        "hypothesisChecklist": [
+          "Domain is an **interval**!"
+        ],
+        "typicalTrap": "$-1/x$ has $f' > 0$ on $\\mathbb{R}\\setminus\\{0\\}$ yet is NOT increasing globally!"
       }
     },
     "ana_thm_7_13": {
@@ -97,6 +182,14 @@
         "title": "Strict Monotonicity",
         "shortDesc": "Strict monotonicity if $f' \\ge 0$ is not identically $0$ on any subinterval (Prop. 7.13).",
         "intuition": "Isolated saddle points such as $x^3$ at $0$ do not spoil strict growth — only an entire flat plateau would destroy strict monotonicity."
+      },
+      "operational": {
+        "whenToApply": "To prove injectivity or unique roots from $f' > 0$ (or $< 0$).",
+        "hypothesisChecklist": [
+          "$I$ interval.",
+          "$f' > 0$ (or isolated zeros like $x^3$)!"
+        ],
+        "typicalTrap": "Converse false: $x^3$ is strictly increasing yet $f'(0) = 0$!"
       }
     },
     "ana_thm_7_14": {
@@ -104,6 +197,15 @@
         "title": "Bernoulli–L'Hôpital's Theorem",
         "shortDesc": "Evaluation of indeterminate forms $0/0$ and $\\infty/\\infty$ via derivatives (Theorem 7.14).",
         "intuition": "When numerator and denominator both tend to $0$ or $\\infty$, the ratio of their local rates of change $f'/g'$ determines the limit of the quotient."
+      },
+      "operational": {
+        "whenToApply": "For indeterminate forms $0/0$ or $\\infty/\\infty$ — though Taylor is often faster!",
+        "hypothesisChecklist": [
+          "Verify $0/0$ or $\\infty/\\infty$ every time!",
+          "$g' \\ne 0$ nearby.",
+          "$\\lim f'/g'$ must exist!"
+        ],
+        "typicalTrap": "Failure of $\\lim f'/g'$ does NOT mean $\\lim f/g$ fails ($\\frac{x+\\sin x}{x}$ as $x\\to\\infty$)!"
       }
     },
     "ana_thm_7_15": {
@@ -111,6 +213,13 @@
         "title": "Algebraic Closure of $C^m$",
         "shortDesc": "The space $C^m((a; b))$ is closed under sums and products (Prop. 7.15).",
         "intuition": "The sum rule and Leibniz's product rule express higher derivatives in terms of products of lower-order derivatives, preserving $m$-fold continuous differentiability."
+      },
+      "operational": {
+        "whenToApply": "To certify polynomials/rational functions are $C^m$ on their domains.",
+        "hypothesisChecklist": [
+          "Denominator $g \\ne 0$ on $I$."
+        ],
+        "typicalTrap": "Differentiable alone is weaker than $C^1$!"
       }
     },
     "ana_thm_7_16": {
@@ -118,6 +227,13 @@
         "title": "Composition of $C^m$ Functions",
         "shortDesc": "The composition of two $C^m$ functions again belongs to $C^m$ (Prop. 7.16).",
         "intuition": "Each further differentiation applies the chain and product rules to functions whose smoothness is already ensured by induction."
+      },
+      "operational": {
+        "whenToApply": "To certify compositions like $e^{\\sin x}$ are $C^\\infty$.",
+        "hypothesisChecklist": [
+          "$g(I) \\subseteq J$ and both $C^m$."
+        ],
+        "typicalTrap": "Induct on $m$ using chain and product rules."
       }
     },
     "ana_thm_7_17": {
@@ -125,6 +241,13 @@
         "title": "Smoothness of the Inverse Function",
         "shortDesc": "The inverse of a $C^m$ function with $f' \\ne 0$ is in $C^m$ (Prop. 7.17).",
         "intuition": "Since $(f^{-1})' = 1/(f' \\circ f^{-1})$, each additional order of differentiability of $f$ is automatically inherited by $f^{-1}$ as long as $f'$ vanishes nowhere."
+      },
+      "operational": {
+        "whenToApply": "To deduce $\\log, \\arcsin \\in C^\\infty$ cleanly.",
+        "hypothesisChecklist": [
+          "$f'(x) \\ne 0$ on $I$!"
+        ],
+        "typicalTrap": "At endpoints where $f' = 0$, $C^1$ of $f^{-1}$ breaks!"
       }
     },
     "ana_def_7_18": {
@@ -132,6 +255,11 @@
         "title": "Convex and Concave Functions",
         "shortDesc": "Definition of (strictly) convex and concave functions via chords (Def. 7.18).",
         "intuition": "Between any two points $x$ and $y$, the graph of a convex function always lies on or below the straight connecting chord — like a bowl opening upwards."
+      },
+      "operational": {
+        "proofOpener": "Check $f(\\lambda x + (1-\\lambda)y) \\le \\lambda f(x) + (1-\\lambda)f(y)$ for all $x, y \\in I$ and $\\lambda \\in [0; 1]$.",
+        "boundaryExample": "$x^2$ and $|x|$ are convex on $\\mathbb{R}$ ($|x|$ without differentiability!).",
+        "boundaryNonExample": "$x^3$ is convex on $[0; \\infty)$ and concave on $(-\\infty; 0]$, neither on $\\mathbb{R}$!"
       }
     },
     "ana_thm_7_19": {
@@ -139,6 +267,13 @@
         "title": "Monotonicity of Secant Slopes",
         "shortDesc": "For convex functions, the secant slope $m(x, y)$ is monotonically increasing (Lemma 7.19).",
         "intuition": "Moving from left to right along a convex curve, the connecting chords tilt steadily steeper — the geometric heart of convexity."
+      },
+      "operational": {
+        "whenToApply": "For slope inequalities across $x < y < z$ on convex functions!",
+        "hypothesisChecklist": [
+          "$x < y < z$ and $f$ convex."
+        ],
+        "typicalTrap": "All three slopes satisfy the double inequality."
       }
     },
     "ana_thm_7_20": {
@@ -146,6 +281,13 @@
         "title": "One-Sided Derivatives & Continuity",
         "shortDesc": "Convex functions on $(a; b)$ have one-sided derivatives and are continuous (Prop. 7.20).",
         "intuition": "A convex function can have corners like $|x|$, but it can never jump or oscillate wildly: the monotone secant slopes stabilize from both the left and the right."
+      },
+      "operational": {
+        "whenToApply": "Shows every convex function on an *open* interval is automatically continuous!",
+        "hypothesisChecklist": [
+          "Interval $I$ must be **open**!"
+        ],
+        "typicalTrap": "On $[0; 1]$, lifting an endpoint stays convex yet breaks continuity!"
       }
     },
     "ana_thm_7_21": {
@@ -153,6 +295,13 @@
         "title": "Convexity Criterion",
         "shortDesc": "Characterization of convexity via an increasing first derivative or a nonnegative second derivative (Prop. 7.21).",
         "intuition": "In the limit, the secant slopes become the tangent slope $f'$; when this increases monotonically ($f'' \\ge 0$), the graph bends upward everywhere."
+      },
+      "operational": {
+        "whenToApply": "Fast convexity test: for $C^2$ functions, just check $f''(x) \\ge 0$ on $I$!",
+        "hypothesisChecklist": [
+          "$I$ must be an **interval**!"
+        ],
+        "typicalTrap": "$1/x^2$ has $f'' > 0$ on $\\mathbb{R}\\setminus\\{0\\}$ yet is not convex globally!"
       }
     },
     "ana_def_7_22": {
@@ -160,6 +309,11 @@
         "title": "Supporting Function",
         "shortDesc": "Affine line through $(x_0, f(x_0))$ that lies globally below $f$ (Def. 7.22).",
         "intuition": "A supporting function generalizes the tangent line to points with corners: it touches the graph from below at $x_0$ and never crosses it."
+      },
+      "operational": {
+        "proofOpener": "Find a slope $a \\in \\mathbb{R}$ such that $f(x) \\ge f(x_0) + a(x - x_0)$ for **all** $x \\in I$.",
+        "boundaryExample": "For $e^x$ at $0$, the tangent $1 + x$ supports it: $e^x \\ge 1 + x$ on $\\mathbb{R}$!",
+        "boundaryNonExample": "At the corner of $|x|$ at $0$, every slope $a \\in [-1; 1]$ gives a supporting line!"
       }
     },
     "ana_thm_7_23": {
@@ -167,6 +321,13 @@
         "title": "Existence of Supporting Functions",
         "shortDesc": "Every convex function admits a supporting function at every interior point (Prop. 7.23).",
         "intuition": "Any slope between the left and right derivatives defines a supporting line beneath the graph — at smooth points, this is precisely the unique tangent line."
+      },
+      "operational": {
+        "whenToApply": "Every point of an open interval admits a supporting line beneath a convex function.",
+        "hypothesisChecklist": [
+          "$x_0$ interior to $I$."
+        ],
+        "typicalTrap": "Every $a \\in [f'_-(x_0); f'_+(x_0)]$ works!"
       }
     },
     "ana_thm_7_24": {
@@ -174,6 +335,14 @@
         "title": "Jensen's Inequality",
         "shortDesc": "The function value at the barycenter lies below the weighted average (Prop. 7.24).",
         "intuition": "The chord inequality generalizes from two to arbitrarily many points: applying a supporting function at the barycenter immediately yields the AM-GM inequality as well."
+      },
+      "operational": {
+        "whenToApply": "For inequalities like AM-GM via convexity of $-\\log$!",
+        "hypothesisChecklist": [
+          "$f$ convex on $I$.",
+          "$\\sum \\lambda_k = 1$ and $\\lambda_k \\ge 0$!"
+        ],
+        "typicalTrap": "For concave $f$ (like $\\log$), the inequality reverses!"
       }
     },
     "ana_thm_taylor": {
@@ -181,6 +350,14 @@
         "title": "Taylor’s Theorem (Lagrange Remainder)",
         "shortDesc": "Degree $m-1$ polynomial approximation with exact remainder term (Thm. 7.25).",
         "intuition": "The higher-order Mean Value Theorem: matching the value and first $m-1$ derivatives at $a$ leaves an error governed precisely by the $m$-th derivative at an intermediate point $\\xi$."
+      },
+      "operational": {
+        "whenToApply": "For sharp bounds like $x - x^2/2 < \\log(1+x) < x$!",
+        "hypothesisChecklist": [
+          "$f \\in C^{n+1}$ between $x_0$ and $x$.",
+          "$\\xi$ strictly between $x_0$ and $x$!"
+        ],
+        "typicalTrap": "Never forget $(n+1)!$ in the remainder or the sign when $x < x_0$!"
       }
     },
     "ana_thm_7_26": {
@@ -188,6 +365,13 @@
         "title": "Taylor Remainder Estimate",
         "shortDesc": "Quantitative error bound for the Taylor polynomial via $M$ (Cor. 7.26).",
         "intuition": "The exact intermediate point $\\xi$ is rarely known, yet a uniform bound $M$ on $|f^{(m)}|$ immediately provides a computable guarantee for the approximation accuracy."
+      },
+      "operational": {
+        "whenToApply": "To bound $|f(x) - T_n f(x)|$ uniformly on $[x_0 - r; x_0 + r]$!",
+        "hypothesisChecklist": [
+          "Bound $|f^{(n+1)}(t)| \\le M$ on the interval."
+        ],
+        "typicalTrap": "Bound $f^{(n+1)}(\\xi)$ over the whole interval, not just at $x_0$!"
       }
     },
     "ana_thm_7_27": {
@@ -195,6 +379,13 @@
         "title": "Peano Remainder",
         "shortDesc": "The approximation error of $p_m$ vanishes faster than $(x - a)^m$ (Cor. 7.27).",
         "intuition": "In Landau notation, $f(x) = p_m(x) + o((x - a)^m)$: near $a$, the $m$-th degree Taylor polynomial hugs $f$ more closely than any other polynomial of the same degree."
+      },
+      "operational": {
+        "whenToApply": "Fastest tool for local limits like $\\lim_{x\\to 0}(e^x - 1 - x)/x^2 = 1/2$!",
+        "hypothesisChecklist": [
+          "Local as $x \\to x_0$ only!"
+        ],
+        "typicalTrap": "Peano gives no explicit numeric error bound for fixed $x$ — use Lagrange!"
       }
     },
     "ana_thm_7_28": {
@@ -202,6 +393,14 @@
         "title": "Classification of Local Extrema",
         "shortDesc": "Determining extrema and inflection points via the first non-vanishing derivative (Prop. 7.28).",
         "intuition": "Near $x_0$, $f(x) - f(x_0)$ behaves like $\\frac{f^{(m)}(x_0)}{m!}(x - x_0)^m$: for even $m$, the sign stays on one side (minimum or maximum), while for odd $m$ it changes sign."
+      },
+      "operational": {
+        "whenToApply": "Classify critical points using the first nonzero higher derivative $f^{(n)}(x_0)$!",
+        "hypothesisChecklist": [
+          "$f'(x_0)=\\dots=f^{(n-1)}(x_0)=0$ and $f^{(n)}(x_0)\\ne 0$.",
+          "$n$ even $\\implies$ extremum; $n$ odd $\\implies$ saddle!"
+        ],
+        "typicalTrap": "If $f'=f''=0$, *anything* can happen ($x^4, -x^4, x^3$)!"
       }
     },
     "ana_thm_7_29": {
@@ -209,6 +408,15 @@
         "title": "Interchanging Limit and Derivative",
         "shortDesc": "Uniform convergence of $f_n'$ allows $(\\lim f_n)' = \\lim f_n'$ (Prop. 7.29).",
         "intuition": "Uniform convergence of $f_n$ alone is not enough, because tiny jagged oscillations can hide inside — only uniform convergence of the slopes $f_n'$ tames the derivative of the limit."
+      },
+      "operational": {
+        "whenToApply": "To justify $(\\lim f_n)' = \\lim f_n'$ — requires uniform convergence of **$f_n'$**!",
+        "hypothesisChecklist": [
+          "$[a; b]$ compact.",
+          "$f_n(x_0)$ converges at one point.",
+          "**$f_n'$ converges uniformly**!"
+        ],
+        "typicalTrap": "Uniform convergence of $f_n$ alone fails ($\\sin(nx)/n$)!"
       }
     },
     "ana_thm_7_30": {
@@ -216,6 +424,13 @@
         "title": "Term-by-Term Differentiation of Power Series",
         "shortDesc": "Power series may be differentiated term by term within $(-\\rho; \\rho)$ (Theorem 7.30).",
         "intuition": "Inside the interval of convergence, power series behave like giant polynomials: the factor $n$ does not change the radius of convergence, so uniform convergence on $[-r; r]$ applies."
+      },
+      "operational": {
+        "whenToApply": "Differentiate power series term-by-term with the *exact same* radius $\\rho$!",
+        "hypothesisChecklist": [
+          "Strictly inside $|x - x_0| < \\rho$!"
+        ],
+        "typicalTrap": "Boundary convergence can vanish upon differentiating!"
       }
     },
     "ana_thm_7_31": {
@@ -223,6 +438,13 @@
         "title": "Power Series Are $C^\\infty$",
         "shortDesc": "Power series are infinitely differentiable with Taylor coefficients $a_j = f^{(j)}(0)/j!$ (Cor. 7.31).",
         "intuition": "Since the derivative of a power series is again a power series with the same radius, one can keep differentiating indefinitely — and every power series is its own Taylor series."
+      },
+      "operational": {
+        "whenToApply": "Every power series is $C^\\infty$ inside its disk, with $a_k = f^{(k)}(x_0)/k!$!",
+        "hypothesisChecklist": [
+          "$|x - x_0| < \\rho$ with $\\rho > 0$."
+        ],
+        "typicalTrap": "Converse fails for non-analytic $C^\\infty$ functions ($e^{-1/x^2}$)!"
       }
     },
     "ana_def_7_32": {
@@ -230,6 +452,11 @@
         "title": "Analytic Function",
         "shortDesc": "A function represented locally around $x_0$ (or every point in $I$) by a power series (Def. 7.32).",
         "intuition": "Stronger than $C^\\infty$: an analytic function is completely determined locally by its power series — its derivatives at a single point know the entire neighborhood."
+      },
+      "operational": {
+        "proofOpener": "Prove analyticity at $x_0$ by representing $f$ as a convergent power series on a neighborhood of $x_0$.",
+        "boundaryExample": "$\\exp, \\sin, \\cos$, and polynomials are analytic everywhere.",
+        "boundaryNonExample": "$e^{-1/x^2}$ ($f(0)=0$) is $C^\\infty$ yet **not analytic** at $0$!"
       }
     },
     "ana_thm_7_33": {
@@ -237,6 +464,13 @@
         "title": "Isolated Zeros",
         "shortDesc": "Zeros of nontrivial analytic functions are isolated (Prop. 7.33).",
         "intuition": "Factoring out the lowest power $(x - x_0)^k$ leaves a nonvanishing factor — hence zeros can accumulate only for the zero function."
+      },
+      "operational": {
+        "whenToApply": "Zeros of a nonzero analytic function on an interval are isolated.",
+        "hypothesisChecklist": [
+          "$f$ analytic and not identically $0$."
+        ],
+        "typicalTrap": "Fails for general $C^\\infty$ functions!"
       }
     },
     "ana_thm_7_34": {
@@ -244,6 +478,14 @@
         "title": "Identity Principle",
         "shortDesc": "If two analytic functions agree on a convergent sequence, they are identical (Thm. 7.34).",
         "intuition": "Analytic functions are extremely rigid: if two of them are forced to agree on a set with an accumulation point in the interval, they coincide everywhere."
+      },
+      "operational": {
+        "whenToApply": "If two analytic functions agree on a set with an accumulation point in $I$, they coincide everywhere!",
+        "hypothesisChecklist": [
+          "Connected interval $I$.",
+          "Accumulation point **inside $I$**!"
+        ],
+        "typicalTrap": "$\\sin(\\pi x) = 0$ on $\\mathbb{Z}$ does not force $\\sin(\\pi x) \\equiv 0$ (no limit point)!"
       }
     },
     "ana_thm_7_35": {
@@ -251,102 +493,667 @@
         "title": "Re-expansion of a Power Series",
         "shortDesc": "A power series can be re-expanded about any point $x_1$ with $|x_1 - x_0| < \\rho$ (Prop. 7.35).",
         "intuition": "Shifting the center within the interval of convergence preserves analyticity: every power series is analytic not only at the origin, but on all of $(x_0 - \\rho; x_0 + \\rho)$."
+      },
+      "operational": {
+        "whenToApply": "Re-center a power series at any $x_1$ inside $|x_1 - x_0| < \\rho$.",
+        "hypothesisChecklist": [
+          "New radius $\\ge \\rho - |x_1 - x_0|$."
+        ],
+        "typicalTrap": "The new radius can strictly grow ($1/(1-x)$ at $-1$ has $\\rho = 2$)!"
       }
     }
   },
   "recipes": {
     "ana_rec_7_2": {
-      "reactionExplanation": "For every sequence $x_n \\to x_0$, one writes $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$; by sequential continuity, $f$ is continuous at $x_0$."
+      "reactionExplanation": "For every sequence $x_n \\to x_0$, one writes $f(x_n) - f(x_0) = \\frac{f(x_n) - f(x_0)}{x_n - x_0}(x_n - x_0) \\to f'(x_0) \\cdot 0 = 0$; by sequential continuity, $f$ is continuous at $x_0$.",
+      "socraticHint": "Write $f(x)-f(x_0) = \\frac{f(x)-f(x_0)}{x-x_0}(x-x_0)$ and let $x \\to x_0$!",
+      "justificationCheck": {
+        "prompt": "Why does $f(x) - f(x_0) \\to 0$ as $x \\to x_0$?",
+        "options": {
+          "o1": {
+            "text": "Finite limit $f'(x_0)$ times $(x - x_0) \\to 0$ equals $0$.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f'(x_0) = 0$.",
+            "feedback": "Any finite $f'(x_0)$ works!"
+          },
+          "o3": {
+            "text": "And continuous implies differentiable.",
+            "feedback": "$|x|$ refutes that!"
+          }
+        }
+      }
     },
     "ana_rec_7_3": {
-      "reactionExplanation": "In the difference quotient of $fg$ or $f/g$, one adds and subtracts a cross term and uses the continuity of differentiable functions (Prop. 7.2), so that $g(x_0 + h) \\to g(x_0)$."
+      "reactionExplanation": "In the difference quotient of $fg$ or $f/g$, one adds and subtracts a cross term and uses the continuity of differentiable functions (Prop. 7.2), so that $g(x_0 + h) \\to g(x_0)$.",
+      "socraticHint": "Insert $\\pm f(x_0)g(x)$ in the numerator and use continuity of $g$ at $x_0$!",
+      "justificationCheck": {
+        "prompt": "Where does the product-rule proof use differentiability $\\implies$ continuity?",
+        "options": {
+          "o1": {
+            "text": "To pass $g(x) \\to g(x_0)$ as $x \\to x_0$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "To divide by $g(x)$.",
+            "feedback": "Only in the quotient rule!"
+          },
+          "o3": {
+            "text": "Nowhere.",
+            "feedback": "Needed to evaluate the limit!"
+          }
+        }
+      }
     },
     "ana_rec_7_4": {
-      "reactionExplanation": "The auxiliary function $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ for $x \\ne x_0$ and $k(x_0) := f'(x_0)$ is continuous at $x_0$ if and only if $f$ is differentiable at $x_0$."
+      "reactionExplanation": "The auxiliary function $k(x) := \\frac{f(x) - f(x_0)}{x - x_0}$ for $x \\ne x_0$ and $k(x_0) := f'(x_0)$ is continuous at $x_0$ if and only if $f$ is differentiable at $x_0$.",
+      "socraticHint": "Define $\\varphi(x)$ as the difference quotient for $x \\ne x_0$ and $f'(x_0)$ at $x_0$!",
+      "justificationCheck": {
+        "prompt": "Why is continuity of $\\varphi$ at $x_0$ equivalent to differentiability of $f$?",
+        "options": {
+          "o1": {
+            "text": "$\\lim_{x\\to x_0}\\varphi(x) = \\varphi(x_0)$ literally *is* the derivative limit!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $\\varphi$ must be differentiable.",
+            "feedback": "Only continuous at $x_0$!"
+          },
+          "o3": {
+            "text": "Because $f(x)=f(x_0)$.",
+            "feedback": "Only for constants."
+          }
+        }
+      }
     },
     "ana_rec_7_5": {
-      "reactionExplanation": "By the Carathéodory representation, $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$; since $f$ is continuous at $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ is continuous at $x_0$ with value $g'(f(x_0))f'(x_0)$."
+      "reactionExplanation": "By the Carathéodory representation, $g(f(x)) - g(f(x_0)) = k_g(f(x)) k_f(x)(x - x_0)$; since $f$ is continuous at $x_0$ (Prop. 7.2), $k_g \\circ f \\cdot k_f$ is continuous at $x_0$ with value $g'(f(x_0))f'(x_0)$.",
+      "socraticHint": "Compose Carathéodory factors: $f(g(x))-f(g(x_0)) = \\varphi(g(x))\\psi(x)(x-x_0)$!",
+      "justificationCheck": {
+        "prompt": "Why does Carathéodory dodge the $g(x) - g(x_0) = 0$ pitfall?",
+        "options": {
+          "o1": {
+            "text": "It holds even when $g(x) = g(x_0)$ infinitely often near $x_0$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $g$ is always strictly monotone.",
+            "feedback": "$x^2\\sin(1/x)$ hits $0$ infinitely often!"
+          },
+          "o3": {
+            "text": "Because $\\varphi$ is constant.",
+            "feedback": "Only for affine $f$!"
+          }
+        }
+      }
     },
     "ana_rec_7_6": {
-      "reactionExplanation": "From $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$, continuity of $f^{-1}$ and $k(x_0) = f'(x_0) \\ne 0$ directly yield $(f^{-1})'(y_0) = 1 / f'(x_0)$."
+      "reactionExplanation": "From $y - y_0 = f(f^{-1}(y)) - f(x_0) = k(f^{-1}(y))(f^{-1}(y) - x_0)$, continuity of $f^{-1}$ and $k(x_0) = f'(x_0) \\ne 0$ directly yield $(f^{-1})'(y_0) = 1 / f'(x_0)$.",
+      "socraticHint": "Plug $x=f^{-1}(y)$ into Carathéodory and divide by $\\varphi(f^{-1}(y)) \\to f'(x_0) \\ne 0$!",
+      "justificationCheck": {
+        "prompt": "Why require $f'(x_0) \\ne 0$?",
+        "options": {
+          "o1": {
+            "text": "Because $(f^{-1})'(y_0) = 1/f'(x_0)$ — a zero slope flips to vertical!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Otherwise $f$ is not injective.",
+            "feedback": "$x^3$ is injective yet $f'(0)=0$!"
+          },
+          "o3": {
+            "text": "Only for even functions.",
+            "feedback": "Holds generally!"
+          }
+        }
+      }
     },
     "ana_rec_7_7": {
-      "reactionExplanation": "If $f'(x_0) > 0$, then the difference quotient would be positive for small $|h|$, so $f(x_0 + h) > f(x_0)$ for $h > 0$ and $f(x_0 + h) < f(x_0)$ for $h < 0$ — contradicting the local extremum."
+      "reactionExplanation": "If $f'(x_0) > 0$, then the difference quotient would be positive for small $|h|$, so $f(x_0 + h) > f(x_0)$ for $h > 0$ and $f(x_0 + h) < f(x_0)$ for $h < 0$ — contradicting the local extremum.",
+      "socraticHint": "Compare one-sided difference quotients: $\\ge 0$ from left, $\\le 0$ from right — forces $f'(x_0)=0$!",
+      "justificationCheck": {
+        "prompt": "Why must $x_0$ be an *interior* point in Fermat’s theorem?",
+        "options": {
+          "o1": {
+            "text": "So we can approach from both $h < 0$ and $h > 0$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Endpoints are never extrema.",
+            "feedback": "$x$ on $[0; 1]$ hits extrema at $0, 1$!"
+          },
+          "o3": {
+            "text": "Otherwise $f$ is discontinuous.",
+            "feedback": "$f$ can be smooth to the boundary!"
+          }
+        }
+      }
     },
     "ana_rec_rolle": {
-      "reactionExplanation": "The Extreme Value Theorem guarantees an extremum on $[a;b]$. If $f$ is non-constant, $f(a)=f(b)$ places an extremum strictly inside $(a;b)$, where differentiability forces $f'(\\xi)=0$."
+      "reactionExplanation": "The Extreme Value Theorem guarantees an extremum on $[a;b]$. If $f$ is non-constant, $f(a)=f(b)$ places an extremum strictly inside $(a;b)$, where differentiability forces $f'(\\xi)=0$.",
+      "socraticHint": "EVT gives min & max on $[a; b]$: if constant, done; else one sits in $(a; b)$ — invoke Fermat!",
+      "justificationCheck": {
+        "prompt": "Why continuity on closed $[a; b]$ yet differentiability only on open $(a; b)$?",
+        "options": {
+          "o1": {
+            "text": "EVT needs compact $[a; b]$; Fermat is applied only at an interior $\\xi \\in (a; b)$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Boundary derivatives are forbidden.",
+            "feedback": "One-sided derivatives just are not needed!"
+          },
+          "o3": {
+            "text": "Only when $f(a)=f(b)=0$.",
+            "feedback": "Any equal values work!"
+          }
+        }
+      }
     },
     "ana_rec_mvt": {
-      "reactionExplanation": "The auxiliary map $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ satisfies $h(a)=h(b)=0$; Rolle’s theorem yields $h'(\\xi)=0$, giving $f'(\\xi)=\\frac{f(b)-f(a)}{b-a}$."
+      "reactionExplanation": "The auxiliary map $h(x) = (b-a)(f(x)-f(a)) - (f(b)-f(a))(x-a)$ satisfies $h(a)=h(b)=0$; Rolle’s theorem yields $h'(\\xi)=0$, giving $f'(\\xi)=\\frac{f(b)-f(a)}{b-a}$.",
+      "socraticHint": "Subtract the secant line: $h(x) = f(x) - f(a) - \\frac{f(b)-f(a)}{b-a}(x-a)$, then apply Rolle!",
+      "justificationCheck": {
+        "prompt": "Why does $h(x)$ satisfy Rolle’s theorem?",
+        "options": {
+          "o1": {
+            "text": "$h(a) = h(b) = 0$, and $h'(\\xi) = 0$ gives $f'(\\xi) = \\frac{f(b)-f(a)}{b-a}$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f$ must be linear.",
+            "feedback": "For any $f$!"
+          },
+          "o3": {
+            "text": "Because $h' \\equiv 0$.",
+            "feedback": "At least *one* $\\xi$!"
+          }
+        }
+      }
     },
     "ana_rec_7_10": {
-      "reactionExplanation": "Applying the mean value theorem to the real-valued auxiliary function $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ yields $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$."
+      "reactionExplanation": "Applying the mean value theorem to the real-valued auxiliary function $g(t) = \\langle f(b) - f(a), f(t) \\rangle$ yields $\\|f(b) - f(a)\\|^2 = \\langle f(b) - f(a), f'(\\xi) \\rangle (b - a) \\le \\|f(b) - f(a)\\| M |b - a|$.",
+      "socraticHint": "Project onto $v = f(b) - f(a)$ via $\\varphi(t) = \\langle f(t), v \\rangle$ and apply 1D MVT!",
+      "justificationCheck": {
+        "prompt": "Why apply 1D MVT to $\\varphi(t) = \\langle f(t), v \\rangle$?",
+        "options": {
+          "o1": {
+            "text": "Cauchy-Schwarz turns $\\|v\\|^2 = \\langle f'(\\xi), v \\rangle(b-a)$ into $\\|v\\| \\le \\|f'(\\xi)\\|(b-a)$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because every coordinate shares the same $\\xi_j$.",
+            "feedback": "No — they differ, hence the projection!"
+          },
+          "o3": {
+            "text": "Fails when $f(b)=f(a)$.",
+            "feedback": "Then $0 \\le \\dots$ is trivial!"
+          }
+        }
+      }
     },
     "ana_rec_7_11": {
-      "reactionExplanation": "If there existed $x_1 < x_2$ in $[a; b]$ with $f(x_1) \\ne f(x_2)$, the mean value theorem would yield $\\xi \\in (x_1; x_2)$ with $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contradicting $f' \\equiv 0$."
+      "reactionExplanation": "If there existed $x_1 < x_2$ in $[a; b]$ with $f(x_1) \\ne f(x_2)$, the mean value theorem would yield $\\xi \\in (x_1; x_2)$ with $f'(\\xi) = \\frac{f(x_2) - f(x_1)}{x_2 - x_1} \\ne 0$ — contradicting $f' \\equiv 0$.",
+      "socraticHint": "For any $x < y$ in $I$, MVT gives $f(y) - f(x) = 0$!",
+      "justificationCheck": {
+        "prompt": "Why does the constancy criterion require an **interval** $I$?",
+        "options": {
+          "o1": {
+            "text": "So $[x; y] \\subseteq I$ for every $x < y$ in $I$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Otherwise $f'$ does not exist.",
+            "feedback": "On $\\mathbb{R}^*$, $f' = 0$ exists everywhere!"
+          },
+          "o3": {
+            "text": "Only closed intervals $[a; b]$.",
+            "feedback": "Works on $(a; b)$ and $\\mathbb{R}$ too!"
+          }
+        }
+      }
     },
     "ana_rec_7_12": {
-      "reactionExplanation": "Analogously to the constancy criterion, the mean value theorem gives $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ when $f' \\ge 0$; conversely, monotonicity forces nonnegative difference quotients and hence $f' \\ge 0$."
+      "reactionExplanation": "Analogously to the constancy criterion, the mean value theorem gives $f(x_2) - f(x_1) = f'(\\xi)(x_2 - x_1) \\ge 0$ when $f' \\ge 0$; conversely, monotonicity forces nonnegative difference quotients and hence $f' \\ge 0$.",
+      "socraticHint": "Read the sign of $f(y)-f(x) = f'(\\xi)(y-x)$ directly from $f'(\\xi)$!",
+      "justificationCheck": {
+        "prompt": "Why does $f' \\ge 0$ on an interval prove monotonicity?",
+        "options": {
+          "o1": {
+            "text": "For $x < y$, $f(y)-f(x) = f'(\\xi)(y-x) \\ge 0$.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f'$ may never vanish.",
+            "feedback": "Constants have $f' \\equiv 0$!"
+          },
+          "o3": {
+            "text": "Even on $\\mathbb{R}\\setminus\\{0\\}$.",
+            "feedback": "Counterexample: $-1/x$!"
+          }
+        }
+      }
     },
     "ana_rec_7_13": {
-      "reactionExplanation": "By Prop. 7.12, $f$ is monotonically increasing; if $f(x_1) = f(x_2)$ for $x_1 < x_2$, then $f$ would have to be constant on all of $[x_1; x_2]$, so $f' \\equiv 0$ on $(x_1; x_2)$ — a contradiction."
+      "reactionExplanation": "By Prop. 7.12, $f$ is monotonically increasing; if $f(x_1) = f(x_2)$ for $x_1 < x_2$, then $f$ would have to be constant on all of $[x_1; x_2]$, so $f' \\equiv 0$ on $(x_1; x_2)$ — a contradiction.",
+      "socraticHint": "With $f'(\\xi) > 0$ and $y - x > 0$, MVT gives strict $f(y) > f(x)$!",
+      "justificationCheck": {
+        "prompt": "Does strictly increasing & differentiable imply $f'(x) > 0$ everywhere?",
+        "options": {
+          "o1": {
+            "text": "No! $f(x) = x^3$ is strictly increasing yet $f'(0) = 0$.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Yes, always.",
+            "feedback": "Test $x^3$ at $0$!"
+          },
+          "o3": {
+            "text": "Only when $f' < 0$.",
+            "feedback": "Then $f$ is strictly decreasing!"
+          }
+        }
+      }
     },
     "ana_rec_7_14": {
-      "reactionExplanation": "Cauchy's mean value theorem (proved via Rolle's theorem for $(f(b)-f(a))g - (g(b)-g(a))f$) replaces the quotient $\\frac{f(x) - f(a)}{g(x) - g(a)}$ by $\\frac{f'(\\xi)}{g'(\\xi)}$ and transfers the limit."
+      "reactionExplanation": "Cauchy's mean value theorem (proved via Rolle's theorem for $(f(b)-f(a))g - (g(b)-g(a))f$) replaces the quotient $\\frac{f(x) - f(a)}{g(x) - g(a)}$ by $\\frac{f'(\\xi)}{g'(\\xi)}$ and transfers the limit.",
+      "socraticHint": "Apply Cauchy’s MVT to $(f, g)$ on $[a; x]$: $f(x)/g(x) = f'(\\xi)/g'(\\xi)$!",
+      "justificationCheck": {
+        "prompt": "Why does L’Hôpital require $g'(x) \\ne 0$ near $a$?",
+        "options": {
+          "o1": {
+            "text": "So neither $g(x)-g(a)$ (by Rolle!) nor $g'(\\xi)$ vanish!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "So $f/g \\to 1$.",
+            "feedback": "Any limit is possible!"
+          },
+          "o3": {
+            "text": "Works only for $0/0$.",
+            "feedback": "Works for $\\infty/\\infty$ too!"
+          }
+        }
+      }
     },
     "ana_rec_7_15": {
-      "reactionExplanation": "By induction on $m$, the sum and product rules express $(f + g)^{(m)}$ and $(fg)^{(m)}$ as sums and products of continuous derivatives up to order $m$."
+      "reactionExplanation": "By induction on $m$, the sum and product rules express $(f + g)^{(m)}$ and $(fg)^{(m)}$ as sums and products of continuous derivatives up to order $m$.",
+      "socraticHint": "Induct on $m$ using sum, product, and quotient rules.",
+      "justificationCheck": {
+        "prompt": "Why is the product of two $C^m$ functions still $C^m$?",
+        "options": {
+          "o1": {
+            "text": "Leibniz’s rule writes $(fg)^{(m)}$ as a sum of continuous products $f^{(k)} g^{(m-k)}$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $(fg)' = f'g'$.",
+            "feedback": "Classic mistake! $(fg)' = f'g + fg'$!"
+          },
+          "o3": {
+            "text": "Only if $f = g$.",
+            "feedback": "Any $f, g \\in C^m$!"
+          }
+        }
+      }
     },
     "ana_rec_7_16": {
-      "reactionExplanation": "The chain rule gives $(g \\circ f)' = (g' \\circ f) \\cdot f'$; by induction on $m$ and closure of $C^{m-1}$ under products (Prop. 7.15), it follows that $g \\circ f \\in C^m$."
+      "reactionExplanation": "The chain rule gives $(g \\circ f)' = (g' \\circ f) \\cdot f'$; by induction on $m$ and closure of $C^{m-1}$ under products (Prop. 7.15), it follows that $g \\circ f \\in C^m$.",
+      "socraticHint": "Induct on $m$: $(f\\circ g)' = (f'\\circ g)\\cdot g'$ lies in $C^{m-1}$!",
+      "justificationCheck": {
+        "prompt": "Why does $f, g \\in C^m$ imply $(f \\circ g)' \\in C^{m-1}$?",
+        "options": {
+          "o1": {
+            "text": "$f', g' \\in C^{m-1}$ and $g \\in C^m \\subset C^{m-1}$, so IV finishes immediately!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $(f\\circ g)' = f'\\circ g'$.",
+            "feedback": "Chain rule is $(f'\\circ g)\\cdot g'$!"
+          },
+          "o3": {
+            "text": "Only for $m = 1$.",
+            "feedback": "Holds for all $m$ and $\\infty$!"
+          }
+        }
+      }
     },
     "ana_rec_7_17": {
-      "reactionExplanation": "By Prop. 7.6, $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$; since the composition of $C^{m-1}$ functions lies in $C^{m-1}$ (Prop. 7.16), induction yields $f^{-1} \\in C^m$."
+      "reactionExplanation": "By Prop. 7.6, $(f^{-1})' = \\frac{1}{f' \\circ f^{-1}}$; since the composition of $C^{m-1}$ functions lies in $C^{m-1}$ (Prop. 7.16), induction yields $f^{-1} \\in C^m$.",
+      "socraticHint": "Induct on $m$ using $(f^{-1})' = 1/(f' \\circ f^{-1})$!",
+      "justificationCheck": {
+        "prompt": "Why does the induction step bootstrap $f^{-1}$ from $C^{m-1}$ to $C^m$?",
+        "options": {
+          "o1": {
+            "text": "$f^{-1}, f' \\in C^{m-1}$ and $f'\\ne 0$ put $(f^{-1})' \\in C^{m-1}$, hence $f^{-1} \\in C^m$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f^{-1}$ is a polynomial.",
+            "feedback": "$\\log$ is not a polynomial!"
+          },
+          "o3": {
+            "text": "Even when $f'(x_0)=0$.",
+            "feedback": "Division by $0$ breaks it!"
+          }
+        }
+      }
     },
     "ana_rec_7_19": {
-      "reactionExplanation": "Substituting the auxiliary parameter $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ into the convexity inequality $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$ and rearranging yields $m(x, y) \\le m(x, z) \\le m(y, z)$."
+      "reactionExplanation": "Substituting the auxiliary parameter $\\lambda = \\frac{y - x}{z - x} \\in (0; 1)$ into the convexity inequality $f((1-\\lambda)x + \\lambda z) \\le (1-\\lambda)f(x) + \\lambda f(z)$ and rearranging yields $m(x, y) \\le m(x, z) \\le m(y, z)$.",
+      "socraticHint": "Write $y = \\lambda x + (1-\\lambda)z$ with $\\lambda = (z-y)/(z-x)$ and apply convexity!",
+      "justificationCheck": {
+        "prompt": "What does monotonicity of secant slopes say geometrically?",
+        "options": {
+          "o1": {
+            "text": "The graph point $(y, f(y))$ lies on or *below* the chord joining $x$ and $z$.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Graph lies *above* the chord.",
+            "feedback": "That is *concave*!"
+          },
+          "o3": {
+            "text": "That $f$ itself is increasing.",
+            "feedback": "$x^2$ decreases on $(-\\infty; 0]$!"
+          }
+        }
+      }
     },
     "ana_rec_7_20": {
-      "reactionExplanation": "By Lemma 7.19, $y \\mapsto m(x, y)$ is monotonically increasing and locally bounded; the monotone convergence theorem yields the limits $f'_-(x) \\le f'_+(x)$ and hence continuity on $(a; b)$."
+      "reactionExplanation": "By Lemma 7.19, $y \\mapsto m(x, y)$ is monotonically increasing and locally bounded; the monotone convergence theorem yields the limits $f'_-(x) \\le f'_+(x)$ and hence continuity on $(a; b)$.",
+      "socraticHint": "Monotone difference quotients force finite $f'_-(x_0) \\le f'_+(x_0)$, hence continuity!",
+      "justificationCheck": {
+        "prompt": "Why are $f'_-(x_0)$ and $f'_+(x_0)$ guaranteed finite for interior $x_0$?",
+        "options": {
+          "o1": {
+            "text": "Bracketed by secant slopes to a point $a < x_0$ on the left and $b > x_0$ on the right!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because convex implies $C^1$.",
+            "feedback": "$|x|$ has a corner at $0$!"
+          },
+          "o3": {
+            "text": "Because $f'_- = f'_+$.",
+            "feedback": "Only where differentiable!"
+          }
+        }
+      }
     },
     "ana_rec_7_21": {
-      "reactionExplanation": "Passing to the limit in the monotonicity of secant slopes (Lemma 7.19) shows that $f'$ is increasing; conversely, an increasing $f'$ (or $f'' \\ge 0$ via Prop. 7.12) implies monotonicity of secant slopes by the mean value theorem and hence convexity."
+      "reactionExplanation": "Passing to the limit in the monotonicity of secant slopes (Lemma 7.19) shows that $f'$ is increasing; conversely, an increasing $f'$ (or $f'' \\ge 0$ via Prop. 7.12) implies monotonicity of secant slopes by the mean value theorem and hence convexity.",
+      "socraticHint": "Link convex $\\iff f'$ increasing with Thm. 7.12 ($f'' \\ge 0$)!",
+      "justificationCheck": {
+        "prompt": "Why is $f'' \\ge 0$ on an interval equivalent to convexity for $C^2$?",
+        "options": {
+          "o1": {
+            "text": "$f'' \\ge 0 \\iff f'$ increasing $\\iff$ secant slopes increase (via MVT)!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Strict $f'' > 0$ is required.",
+            "feedback": "$x^4$ is strictly convex with $f''(0)=0$!"
+          },
+          "o3": {
+            "text": "Same for $f' \\ge 0$.",
+            "feedback": "$f' \\ge 0$ is monotonicity, not convexity!"
+          }
+        }
+      }
     },
     "ana_rec_7_23": {
-      "reactionExplanation": "By Prop. 7.20, $f'_-(x_0) \\le f'_+(x_0)$ exist with $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ for $x < x_0 < y$, so $g(x) = f(x_0) + m(x - x_0)$ is a supporting function (Def. 7.22)."
+      "reactionExplanation": "By Prop. 7.20, $f'_-(x_0) \\le f'_+(x_0)$ exist with $m(x, x_0) \\le f'_-(x_0) \\le m \\le f'_+(x_0) \\le m(x_0, y)$ for $x < x_0 < y$, so $g(x) = f(x_0) + m(x - x_0)$ is a supporting function (Def. 7.22).",
+      "socraticHint": "Pick any $a \\in [f'_-(x_0); f'_+(x_0)]$: secant monotonicity gives $f(x) \\ge f(x_0) + a(x - x_0)$!",
+      "justificationCheck": {
+        "prompt": "Which slopes $a$ support $|x|$ at $x_0 = 0$?",
+        "options": {
+          "o1": {
+            "text": "Exactly $a \\in [-1; 1] = [f'_-(0); f'_+(0)]$.",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Only $a = 0$.",
+            "feedback": "$\\pm x$ also lie under $|x|$!"
+          },
+          "o3": {
+            "text": "None, since $|x|$ is not differentiable at $0$.",
+            "feedback": "Supporting lines exist at corners too!"
+          }
+        }
+      }
     },
     "ana_rec_7_24": {
-      "reactionExplanation": "Applying a supporting function $g$ at the barycenter $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) to each $x_j$ and taking the weighted sum gives $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$."
+      "reactionExplanation": "Applying a supporting function $g$ at the barycenter $\\bar{x} = \\sum_{j=1}^n \\lambda_j x_j$ (Prop. 7.23) to each $x_j$ and taking the weighted sum gives $\\sum_{j=1}^n \\lambda_j f(x_j) \\ge \\sum_{j=1}^n \\lambda_j g(x_j) = g(\\bar{x}) = f(\\bar{x})$.",
+      "socraticHint": "Plug each $x_k$ into the supporting line at $x_0 = \\sum \\lambda_k x_k$ and take the weighted sum!",
+      "justificationCheck": {
+        "prompt": "Why does the linear term $a\\sum \\lambda_k(x_k - x_0)$ vanish?",
+        "options": {
+          "o1": {
+            "text": "Because $\\sum \\lambda_k x_k = x_0$ and $\\sum \\lambda_k = 1$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $a = 0$.",
+            "feedback": "$a$ can be nonzero!"
+          },
+          "o3": {
+            "text": "Because all $x_k$ are equal.",
+            "feedback": "Any $x_k \\in I$!"
+          }
+        }
+      }
     },
     "ana_rec_taylor": {
-      "reactionExplanation": "Applying the Mean Value / Rolle argument to the higher-derivative remainder function $h(t)$ telescopes all intermediate derivatives, leaving $f^{(m)}(\\xi) = c$."
+      "reactionExplanation": "Applying the Mean Value / Rolle argument to the higher-derivative remainder function $h(t)$ telescopes all intermediate derivatives, leaving $f^{(m)}(\\xi) = c$.",
+      "socraticHint": "Apply Rolle to $h(t) = f(x) - T_n f(x; t) - C(x - t)^{n+1}$ with $h(x_0) = 0$!",
+      "justificationCheck": {
+        "prompt": "Why choose $C$ so that $h(x_0) = 0$?",
+        "options": {
+          "o1": {
+            "text": "$h(x)=h(x_0)=0$ triggers Rolle, yielding $C = f^{(n+1)}(\\xi)/(n+1)!$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $C$ is independent of $x$.",
+            "feedback": "Both $C$ and $\\xi$ depend on $x$!"
+          },
+          "o3": {
+            "text": "To force $\\xi = x_0$.",
+            "feedback": "$\\xi$ lies strictly *between* $x_0$ and $x$!"
+          }
+        }
+      }
     },
     "ana_rec_7_26": {
-      "reactionExplanation": "Bounding $|f^{(m)}(\\xi)|$ in the Lagrange remainder from Theorem 7.25 by the maximum or supremum $M$ on $(a; x)$ directly yields $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$."
+      "reactionExplanation": "Bounding $|f^{(m)}(\\xi)|$ in the Lagrange remainder from Theorem 7.25 by the maximum or supremum $M$ on $(a; x)$ directly yields $|f(x) - p_{m-1}(x)| \\le M \\frac{(x - a)^m}{m!}$.",
+      "socraticHint": "Bound $|f^{(n+1)}(\\xi)|$ in the Lagrange remainder by $M = \\sup_I |f^{(n+1)}|$!",
+      "justificationCheck": {
+        "prompt": "Why is $|f^{(n+1)}(x_0)|$ generally not enough to bound the remainder?",
+        "options": {
+          "o1": {
+            "text": "Because $\\xi$ is an unknown point *between $x_0$ and $x$*!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f^{(n+1)}(x_0) = 0$.",
+            "feedback": "Usually nonzero!"
+          },
+          "o3": {
+            "text": "Remainder ignores $f^{(n+1)}$.",
+            "feedback": "It sits right in the numerator!"
+          }
+        }
+      }
     },
     "ana_rec_7_27": {
-      "reactionExplanation": "By Theorem 7.25, $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ with $\\xi \\in (a; x)$; by continuity of $f^{(m)}$ at $a$, this expression converges to $0$ as $x \\downarrow a$."
+      "reactionExplanation": "By Theorem 7.25, $\\frac{|f(x) - p_m(x)|}{(x - a)^m} = \\frac{|f^{(m)}(\\xi) - f^{(m)}(a)|}{m!}$ with $\\xi \\in (a; x)$; by continuity of $f^{(m)}$ at $a$, this expression converges to $0$ as $x \\downarrow a$.",
+      "socraticHint": "Use Taylor of order $n-1$ plus continuity of $f^{(n)}$ at $x_0$!",
+      "justificationCheck": {
+        "prompt": "What does $R_n(x) = o((x - x_0)^n)$ mean precisely?",
+        "options": {
+          "o1": {
+            "text": "$\\lim_{x\\to x_0} R_n(x)/(x - x_0)^n = 0$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "$R_n(x) = 0$ nearby.",
+            "feedback": "Only for polynomials of degree $\\le n$!"
+          },
+          "o3": {
+            "text": "$|R_n(x)| \\le (x-x_0)^n$ globally.",
+            "feedback": "Peano is purely local as $x \\to x_0$!"
+          }
+        }
+      }
     },
     "ana_rec_7_28": {
-      "reactionExplanation": "The Peano remainder gives $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$; the sign of the leading term determines a minimum or maximum when $m$ is even and rules out an extremum when $m$ is odd."
+      "reactionExplanation": "The Peano remainder gives $f(x) - f(x_0) = (x - x_0)^m \\left(\\frac{f^{(m)}(x_0)}{m!} + o(1)\\right)$; the sign of the leading term determines a minimum or maximum when $m$ is even and rules out an extremum when $m$ is odd.",
+      "socraticHint": "Near $x_0$, $f(x)-f(x_0) = (f^{(n)}(x_0)/n! + o(1))(x-x_0)^n$!",
+      "justificationCheck": {
+        "prompt": "Why does the *parity* of $n$ decide extremum vs. saddle?",
+        "options": {
+          "o1": {
+            "text": "Even $n$ keeps $(x-x_0)^n > 0$ on both sides; odd $n$ flips sign!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $n!$ is negative for odd $n$.",
+            "feedback": "$n! > 0$ always!"
+          },
+          "o3": {
+            "text": "If $f''(x_0)=0$, never an extremum.",
+            "feedback": "$x^4$ has a global minimum at $0$!"
+          }
+        }
+      }
     },
     "ana_rec_7_29": {
-      "reactionExplanation": "By the mean value theorem, $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, so the uniform convergence $f_n' \\rightrightarrows g$ justifies passing to the limit in the difference quotient."
+      "reactionExplanation": "By the mean value theorem, $\\left|\\frac{f_n(x)-f_n(x_0)}{x-x_0} - \\frac{f_k(x)-f_k(x_0)}{x-x_0}\\right| \\le \\sup |f_n' - f_k'|$, so the uniform convergence $f_n' \\rightrightarrows g$ justifies passing to the limit in the difference quotient.",
+      "socraticHint": "Apply MVT to $f_n - f_m$ using $\\|f_n' - f_m'\\|_\\infty < \\varepsilon$!",
+      "justificationCheck": {
+        "prompt": "Which sequence must converge *uniformly* to swap $\\lim$ and derivative?",
+        "options": {
+          "o1": {
+            "text": "The **derivatives** $(f_n')$ (plus $(f_n(x_0))$ converging at one point)!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Only $(f_n)$ itself.",
+            "feedback": "$\\sin(nx)/n \\to 0$ uniformly yet $\\cos(nx)$ diverges!"
+          },
+          "o3": {
+            "text": "Pointwise convergence of both suffices.",
+            "feedback": "False — test $x^n$!"
+          }
+        }
+      }
     },
     "ana_rec_7_30": {
-      "reactionExplanation": "The termwise differentiated power series has the same radius of convergence $\\rho$ and converges uniformly on every compact subinterval $[-r; r] \\subset (-\\rho; \\rho)$; Prop. 7.29 yields $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$."
+      "reactionExplanation": "The termwise differentiated power series has the same radius of convergence $\\rho$ and converges uniformly on every compact subinterval $[-r; r] \\subset (-\\rho; \\rho)$; Prop. 7.29 yields $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$.",
+      "socraticHint": "Use $\\sqrt[k]{k} \\to 1$ for same radius $\\rho$, then apply Thm. 7.29 on $|z| \\le r < \\rho$!",
+      "justificationCheck": {
+        "prompt": "Why does termwise differentiation preserve $\\rho$?",
+        "options": {
+          "o1": {
+            "text": "Because $\\lim \\sqrt[k]{k} = 1$ leaves the $\\limsup$ unchanged!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because boundary behavior is unchanged too.",
+            "feedback": "Boundary convergence can fail!"
+          },
+          "o3": {
+            "text": "Because $\\rho = \\infty$ always.",
+            "feedback": "$\\sum x^n$ has $\\rho = 1$!"
+          }
+        }
+      }
     },
     "ana_rec_7_31": {
-      "reactionExplanation": "Repeated application of term-by-term differentiation (Theorem 7.30) yields $f \\in C^{\\infty}((-\\rho; \\rho))$; substituting $x = 0$ into $f^{(j)}(x)$ isolates the constant term $j!\\, a_j$."
+      "reactionExplanation": "Repeated application of term-by-term differentiation (Theorem 7.30) yields $f \\in C^{\\infty}((-\\rho; \\rho))$; substituting $x = 0$ into $f^{(j)}(x)$ isolates the constant term $j!\\, a_j$.",
+      "socraticHint": "Iterate Thm. 7.30 by induction: every derivative is again a power series with radius $\\rho$!",
+      "justificationCheck": {
+        "prompt": "What is $f^{(k)}(x_0)$ for $f(x) = \\sum a_j(x-x_0)^j$?",
+        "options": {
+          "o1": {
+            "text": "$f^{(k)}(x_0) = k! \\, a_k$ — coefficients are uniquely determined!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "$a_k$ without factorial.",
+            "feedback": "Remember $k!$!"
+          },
+          "o3": {
+            "text": "Only for $k = 0, 1$.",
+            "feedback": "All $k \\in \\mathbb{N}$!"
+          }
+        }
+      }
     },
     "ana_rec_7_33": {
-      "reactionExplanation": "If the power series of $f$ around $x_0$ (Def. 7.32) is not identically $0$, the smallest index $k$ with $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) yields the representation $f(x) = (x - x_0)^k g(x)$ with $g(x_0) \\ne 0$, and hence no further zero near $x_0$."
+      "reactionExplanation": "If the power series of $f$ around $x_0$ (Def. 7.32) is not identically $0$, the smallest index $k$ with $a_k = f^{(k)}(x_0)/k! \\ne 0$ (Cor. 7.31) yields the representation $f(x) = (x - x_0)^k g(x)$ with $g(x_0) \\ne 0$, and hence no further zero near $x_0$.",
+      "socraticHint": "Factor $f(x) = (x - x_0)^m g(x)$ with $g(x_0) = a_m \\ne 0$; continuity keeps $g \\ne 0$ nearby!",
+      "justificationCheck": {
+        "prompt": "Why is a punctured neighborhood of $x_0$ zero-free when $a_m \\ne 0$?",
+        "options": {
+          "o1": {
+            "text": "Continuity keeps $g(x) \\ne 0$ on a small interval around $x_0$, and $(x-x_0)^m \\ne 0$ for $x \\ne x_0$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Because $f$ is a polynomial.",
+            "feedback": "Works for $\\sin x$ too!"
+          },
+          "o3": {
+            "text": "Even for $f \\equiv 0$.",
+            "feedback": "When $f \\equiv 0$, no $a_m \\ne 0$ exists!"
+          }
+        }
+      }
     },
     "ana_rec_7_34": {
-      "reactionExplanation": "For $h = f - g$, Prop. 7.33 forces $h$ to be locally identically $0$ at the accumulation point $x_0$; if $h \\not\\equiv 0$ on all of $I$, a contradiction to Prop. 7.33 would arise at the boundary of the maximal zero neighborhood."
+      "reactionExplanation": "For $h = f - g$, Prop. 7.33 forces $h$ to be locally identically $0$ at the accumulation point $x_0$; if $h \\not\\equiv 0$ on all of $I$, a contradiction to Prop. 7.33 would arise at the boundary of the maximal zero neighborhood.",
+      "socraticHint": "Apply connectedness of $I$ to $M = \\{x \\in I : \\forall k, h^{(k)}(x) = 0\\}$ (clopen & nonempty)!",
+      "justificationCheck": {
+        "prompt": "Why does a clopen nonempty subset $M$ of an interval $I$ equal all of $I$?",
+        "options": {
+          "o1": {
+            "text": "Intervals are connected: the only nonempty clopen subset is $I$ itself!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "Every subset of $\\mathbb{R}$ is clopen.",
+            "feedback": "Only $\\emptyset$ and $\\mathbb{R}$!"
+          },
+          "o3": {
+            "text": "Even on $(-1; 0) \\cup (0; 1)$.",
+            "feedback": "Disconnected domains allow distinct constants!"
+          }
+        }
+      }
     },
     "ana_rec_7_35": {
-      "reactionExplanation": "Substituting $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ via the binomial theorem, absolute convergence for $|x - x_1| < \\rho - |x_1 - x_0|$ allows rearranging into a power series around $x_1$ — thus $f$ is analytic at $x_1$ by Def. 7.32."
+      "reactionExplanation": "Substituting $(x - x_0)^n = ((x - x_1) + (x_1 - x_0))^n$ via the binomial theorem, absolute convergence for $|x - x_1| < \\rho - |x_1 - x_0|$ allows rearranging into a power series around $x_1$ — thus $f$ is analytic at $x_1$ by Def. 7.32.",
+      "socraticHint": "Expand $(x-x_0)^k = ((x-x_1)+(x_1-x_0))^k$ by binomial theorem and swap sums via absolute summability!",
+      "justificationCheck": {
+        "prompt": "On which radius around $x_1$ is absolute summability guaranteed?",
+        "options": {
+          "o1": {
+            "text": "For $|x-x_1| + |x_1-x_0| < \\rho$, i.e. $|x-x_1| < \\rho - |x_1-x_0|$!",
+            "feedback": "Exact!"
+          },
+          "o2": {
+            "text": "On all of $\\mathbb{R}$.",
+            "feedback": "Only when $\\rho = \\infty$!"
+          },
+          "o3": {
+            "text": "Only at $x = x_1$.",
+            "feedback": "Strictly positive radius whenever $|x_1-x_0|<\\rho$!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

@@ -4,7 +4,9 @@
       "title": "Union of Two Subspaces",
       "prompt": "If $U, W \\subset V$ are subspaces of a $K$-vector space $V$, then their union $U \\cup W$ is always a subspace of $V$.",
       "hints": [
-        "Take the $x$-axis and $y$-axis in $\\mathbb{R}^2$ and add $(1, 0) + (0, 1)$."
+        "Test addition closure on two distinct lines through $0$.",
+        "Take the $x$- and $y$-axes in $\\mathbb{R}^2$.",
+        "$(1,0)+(0,1)=(1,1) \\notin U \\cup W$ — False!"
       ],
       "solution": "**False.** For $U = \\mathbb{R}e_1$ and $W = \\mathbb{R}e_2$ in $\\mathbb{R}^2$, $e_1 + e_2 = (1, 1) \\notin U \\cup W$. In fact, $U \\cup W$ is a subspace iff $U \\subset W$ or $W \\subset U$."
     },
@@ -26,7 +28,9 @@
         }
       },
       "hints": [
-        "Subtract $2 \\times$ row 1 from row 2 and row 1 from row 3."
+        "Reduce $A$ to row echelon form.",
+        "Perform $R_2 \\leftarrow R_2 - 2R_1$ and $R_3 \\leftarrow R_3 - R_1$.",
+        "Count the remaining nonzero rows (pivots) to get $\\operatorname{rk}(A)$!"
       ],
       "solution": "Row reduction (**Prop. 2.2–2.3**) yields RREF $\\begin{pmatrix} 1 & 0 & -1 \\\\ 0 & 1 & 2 \\\\ 0 & 0 & 0 \\end{pmatrix}$ with $2$ pivots, so $\\operatorname{rk}(A) = 2$."
     },
@@ -34,7 +38,9 @@
       "title": "Center of the Matrix Ring $\\mathrm{M}_n(K)$",
       "prompt": "Determine all matrices $A \\in \\mathrm{M}_n(K)$ that commute with **every** matrix $B \\in \\mathrm{M}_n(K)$ ($AB = BA$).",
       "hints": [
-        "Test $B = E_{pq}$ (single $1$ at $(p, q)$ and $0$ elsewhere) and compare entries of $AE_{pq}$ and $E_{pq}A$."
+        "Test $AB = BA$ with matrix units $B = E_{pq}$.",
+        "Compare entries of $A E_{pq}$ and $E_{pq} A$.",
+        "Off-diagonal entries vanish and diagonal entries match: $A = \\lambda E_n$!"
       ],
       "solution": "Comparing $AE_{pq} = E_{pq}A$: off-diagonal entries vanish ($a_{ip} = 0$ for $i \\ne p$) and diagonal entries match ($a_{pp} = a_{qq}$). Thus $A = \\lambda E_n$ for some $\\lambda \\in K$. Conversely, every $\\lambda E_n$ is central. $\\square$",
       "rubric": {
@@ -52,7 +58,9 @@
       "title": "Commutativity of Matrix Multiplication in $\\mathrm{M}_2(\\mathbb{R})$",
       "prompt": "Matrix multiplication in $\\mathrm{M}_2(\\mathbb{R})$ is commutative, meaning $AB = BA$ for all $A, B \\in \\mathrm{M}_2(\\mathbb{R})$.",
       "hints": [
-        "Test two simple triangular matrices such as $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$."
+        "Try two simple $2\\times 2$ matrices like $E_{12}$ and $E_{21}$.",
+        "Compute $E_{12} E_{21} = E_{11}$ vs $E_{21} E_{12} = E_{22}$.",
+        "They differ — False!"
       ],
       "solution": "**False.** For $A = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\end{pmatrix}$ and $B = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\end{pmatrix}$, we have $$AB = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix} \\ne \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix} = BA.$$ Since the top-left entries differ ($2 \\ne 1$), $AB \\ne BA$."
     },
@@ -74,7 +82,9 @@
         }
       },
       "hints": [
-        "Multiply $A = \\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$ by $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$."
+        "Multiply $A$ by $\\begin{pmatrix}d&-b\\\\-c&a\\end{pmatrix}$.",
+        "The product equals $(ad - bc) E_2$.",
+        "Over a field $K$, $A$ is invertible iff $ad - bc \\ne 0$!"
       ],
       "solution": "With $A^\\# = \\begin{pmatrix} d & -b \\\\ -c & a \\end{pmatrix}$, we have $A A^\\# = A^\\# A = (ad - bc) E_2$. If $ad - bc \\ne 0$, then $A^{-1} = (ad - bc)^{-1} A^\\#$. Conversely, if $AB = E_2$ and $ad - bc = 0$, left-multiplying by $A^\\#$ yields $A^\\# = 0$, hence $A = 0$, contradicting $AB = E_2$."
     },
@@ -82,7 +92,9 @@
       "title": "Kernel and Image of a Linear Map as Subspaces",
       "prompt": "Let $f : V \\to W$ be a linear map between $K$-vector spaces. Prove directly from the subspace axioms (zero vector, addition, scalar multiplication) that both $\\ker(f) \\subset V$ and $\\operatorname{im}(f) \\subset W$ are subspaces.",
       "hints": [
-        "Use $f(0) = 0$, $f(u + v) = f(u) + f(v)$, and $f(cv) = cf(v)$. For $\\operatorname{im}(f)$, write $w_1 = f(v_1)$ and $w_2 = f(v_2)$."
+        "Check all 3 subspace axioms for both sets.",
+        "For $\\ker(f)$: apply $f$ to $0, u+v, cv$.",
+        "For $\\operatorname{im}(f)$: exhibit preimages $0, u+v, cu$!"
       ],
       "solution": "**1. $\\ker(f) \\subset V$:**\n- $f(0_V) = 0_W \\implies 0_V \\in \\ker(f)$.\n- If $u, v \\in \\ker(f)$, then $f(u + v) = f(u) + f(v) = 0$, so $u + v \\in \\ker(f)$.\n- If $c \\in K, v \\in \\ker(f)$, then $f(cv) = cf(v) = 0$, so $cv \\in \\ker(f)$.\n\n**2. $\\operatorname{im}(f) \\subset W$:**\n- $0_W = f(0_V) \\in \\operatorname{im}(f)$.\n- If $w_1 = f(v_1), w_2 = f(v_2)$, then $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$.\n- If $c \\in K, w = f(v)$, then $cw = f(cv) \\in \\operatorname{im}(f)$.\nThus both are subspaces. $\\square$",
       "rubric": {
@@ -100,8 +112,9 @@
       "title": "Injective Linear Maps & Preservation of Linear Independence",
       "prompt": "Let $f : V \\to W$ be a linear map between $K$-vector spaces. Prove:\n1. $f$ is injective if and only if $\\ker(f) = \\{0_V\\}$.\n2. If $f$ is injective and $(v_i)_{i \\in I}$ is a linearly independent family in $V$, then $(f(v_i))_{i \\in I}$ is linearly independent in $W$.",
       "hints": [
-        "For (1), use linearity of $f$: $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$.",
-        "For (2), start from a finite linear relation $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$, pull $f$ outside the sum by linearity, and apply part (1)."
+        "(1) Rewrite $f(u) = f(v)$ as $f(u - v) = 0$.",
+        "(2) Pull $f$ outside $\\sum c_i f(v_i) = 0$.",
+        "Use $\\ker(f) = \\{0\\}$ and linear independence of $(v_i)$!"
       ],
       "solution": "1. **Injectivity criterion:**\n- ($\\Rightarrow$) Suppose $f$ is injective and $v \\in \\ker(f)$. By linearity, $f(0_V) = 0_W = f(v)$, so injectivity forces $v = 0_V$; hence $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Suppose $\\ker(f) = \\{0_V\\}$ and $f(u) = f(v)$. By linearity, $$f(u - v) = f(u) - f(v) = 0_W,$$ so $u - v \\in \\ker(f) = \\{0_V\\}$, giving $u = v$. Thus $f$ is injective.\n2. **Preservation of linear independence:** Suppose $f$ is injective (so $\\ker(f) = \\{0_V\\}$ by (1)) and let $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ for scalars $c_k \\in K$ and distinct indices $i_k \\in I$. By linearity, $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = 0_W,$$ so $\\sum_{k=1}^m c_k v_{i_k} \\in \\ker(f) = \\{0_V\\}$, i.e., $\\sum_{k=1}^m c_k v_{i_k} = 0_V$. Linear independence of $(v_i)_{i \\in I}$ in $V$ now implies $c_1 = \\dots = c_m = 0$. Hence $(f(v_i))_{i \\in I}$ is linearly independent in $W$. $\\square$",
       "rubric": {
@@ -119,8 +132,9 @@
       "title": "Inverse and Transpose Rules in $GL_n(K)$",
       "prompt": "Let $A, B \\in GL_n(K)$ be invertible matrices over a field $K$. Prove:\n1. The product $AB$ lies in $GL_n(K)$ and satisfies $(AB)^{-1} = B^{-1} A^{-1}$.\n2. The transpose $A^t$ lies in $GL_n(K)$ and satisfies $(A^t)^{-1} = (A^{-1})^t$.",
       "hints": [
-        "To prove that a matrix $X$ is the inverse of $M \\in \\mathrm{M}_n(K)$, it suffices to verify $MX = E_n$ and $XM = E_n$ (by uniqueness of inverses).",
-        "For part (2), apply the transpose product rule $(CD)^t = D^t C^t$ and $E_n^t = E_n$ to the identities $A A^{-1} = E_n$ and $A^{-1} A = E_n$."
+        "Verify inverses by multiplying to $E_n$!",
+        "Check $(AB)(B^{-1}A^{-1}) = E_n$ and $(B^{-1}A^{-1})(AB) = E_n$.",
+        "Transpose $AA^{-1} = E_n$ using $(XY)^t = Y^t X^t$!"
       ],
       "solution": "1. **Product rule for inverses:** Using associativity of matrix multiplication, test $X = B^{-1} A^{-1}$ on both sides:\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nHence $AB \\in GL_n(K)$, and by uniqueness of inverses, $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Compatibility of inversion and transposition:** Transposing $A A^{-1} = E_n$ and $A^{-1} A = E_n$ via $(CD)^t = D^t C^t$ and $E_n^t = E_n$ yields:\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nTherefore $A^t \\in GL_n(K)$ and its unique inverse is $(A^t)^{-1} = (A^{-1})^t$. $\\square$",
       "rubric": {
@@ -140,7 +154,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the two definitions: subspace and linear map/kernel.",
-          "canonicalProofLine": "Check the subspace criteria for $\\ker(f)$ using linearity of $f$."
+          "canonicalProofLine": "Check the subspace criteria for $\\ker(f)$ using linearity of $f$.",
+          "given": [
+            "$f : V \\to W$ linear."
+          ],
+          "goal": "Select subspace and linear-map cards."
         },
         "s2": {
           "prompt": "First check $0 \\in \\ker(f)$, then closure under linear combinations.",
@@ -156,7 +174,11 @@
               "label": "$f(\\lambda) f(v) + f(w)$"
             }
           },
-          "canonicalProofLine": "We have $f(0) = 0 \\implies 0 \\in \\ker(f)$, and $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$ for $v, w \\in \\ker(f)$."
+          "canonicalProofLine": "We have $f(0) = 0 \\implies 0 \\in \\ker(f)$, and $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$ for $v, w \\in \\ker(f)$.",
+          "given": [
+            "$v, w \\in \\ker(f)$, $\\lambda \\in K$."
+          ],
+          "goal": "Verify $0$ and $\\lambda v + w$ lie in $\\ker(f)$."
         },
         "s3": {
           "prompt": "Which conclusion completes the proof?",
@@ -169,11 +191,17 @@
               "feedback": "Careful: $\\ker(f)$ lives in the *domain* $V$, while $\\operatorname{im}(f)$ lives in $W$!"
             }
           },
-          "canonicalProofLine": "Therefore $\\lambda v + w \\in \\ker(f)$, so $\\ker(f)$ is a subspace of $V$."
+          "canonicalProofLine": "Therefore $\\lambda v + w \\in \\ker(f)$, so $\\ker(f)$ is a subspace of $V$.",
+          "given": [
+            "Both subspace axioms verified."
+          ],
+          "goal": "Conclude $\\ker(f)$ is a subspace."
         }
       },
       "hints": [
-        "Show $0 \\in \\ker(f)$ and $v, w \\in \\ker(f) \\implies \\lambda v + w \\in \\ker(f)$."
+        "Select subspace and linear-map/kernel cards.",
+        "Check $f(0)=0$ and $f(\\lambda v + w) = 0$.",
+        "Conclude by the subspace test."
       ],
       "solution": "$f(0)=0$ and $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0$, so $\\ker(f)$ is a subspace of $V$."
     },
@@ -183,7 +211,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Select the building block for linear maps and their kernel.",
-          "canonicalProofLine": "Use linearity of $f$ and the injectivity criterion $\\ker(f) = \\{0\\}$."
+          "canonicalProofLine": "Use linearity of $f$ and the injectivity criterion $\\ker(f) = \\{0\\}$.",
+          "given": [
+            "$f$ linear & injective, $v_1,\\dots,v_k$ independent."
+          ],
+          "goal": "Select linear-map/kernel card."
         },
         "s2": {
           "prompt": "Start with a vanishing linear combination of the images and factor $f$ out.",
@@ -199,7 +231,11 @@
               "label": "$\\operatorname{im}(f)$"
             }
           },
-          "canonicalProofLine": "By linearity, $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, so $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$."
+          "canonicalProofLine": "By linearity, $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, so $\\sum_{i=1}^k c_i v_i \\in \\ker(f)$.",
+          "given": [
+            "$\\sum c_i f(v_i) = 0$."
+          ],
+          "goal": "Rewrite as $f(\\sum c_i v_i) = 0$."
         },
         "s3": {
           "prompt": "Finish the argument yourself using $\\ker(f) = \\{0\\}$ and linear independence of $v_1, \\dots, v_k$ to conclude $c_1 = \\dots = c_k = 0$.",
@@ -207,11 +243,17 @@
             "Since $\\ker(f) = \\{0\\}$, we get $\\sum_{i=1}^k c_i v_i = 0$.",
             "Linear independence of $v_1, \\dots, v_k$ forces $c_1 = \\dots = c_k = 0$."
           ],
-          "canonicalProofLine": "Since $\\ker(f) = \\{0\\}$, $\\sum c_i v_i = 0$, and linear independence of the $v_i$ gives $c_1 = \\dots = c_k = 0$."
+          "canonicalProofLine": "Since $\\ker(f) = \\{0\\}$, $\\sum c_i v_i = 0$, and linear independence of the $v_i$ gives $c_1 = \\dots = c_k = 0$.",
+          "given": [
+            "$\\sum c_i v_i \\in \\ker(f) = \\{0\\}$."
+          ],
+          "goal": "Deduce all $c_i = 0$."
         }
       },
       "hints": [
-        "Pull $f$ out of the sum by linearity and use $\\ker(f) = \\{0\\}$."
+        "Select linear-map/kernel card.",
+        "Pull $f$ outside $\\sum c_i f(v_i) = 0$.",
+        "Use $\\ker(f) = \\{0\\}$ and independence of $(v_i)$."
       ],
       "solution": "$\\sum c_i f(v_i) = 0 \\implies f(\\sum c_i v_i) = 0 \\implies \\sum c_i v_i = 0 \\implies c_i = 0$."
     },
@@ -221,7 +263,11 @@
       "guidedSteps": {
         "s1": {
           "prompt": "Choose the definition using the subspace criterion.",
-          "canonicalProofLine": "We verify the three subspace conditions for $U \\cap W$."
+          "canonicalProofLine": "We verify the three subspace conditions for $U \\cap W$.",
+          "given": [
+            "$U, W \\subseteq V$ subspaces."
+          ],
+          "goal": "Select the subspace criterion."
         },
         "s2": {
           "prompt": "Check the zero vector and closure under linear combinations.",
@@ -237,7 +283,11 @@
               "label": "$U \\cup W$"
             }
           },
-          "canonicalProofLine": "$0 \\in U \\cap W$, and for $x, y \\in U \\cap W$, $\\lambda \\in K$, both $x+y$ and $\\lambda x$ lie in $U$ and in $W$, hence in $U \\cap W$."
+          "canonicalProofLine": "$0 \\in U \\cap W$, and for $x, y \\in U \\cap W$, $\\lambda \\in K$, both $x+y$ and $\\lambda x$ lie in $U$ and in $W$, hence in $U \\cap W$.",
+          "given": [
+            "$u, v \\in U \\cap W$, $\\lambda \\in K$."
+          ],
+          "goal": "Show $0, \\lambda u + v \\in U \\cap W$."
         },
         "s3": {
           "prompt": "Does the same also hold for the union $U \\cup W$?",
@@ -252,11 +302,17 @@
               "text": "Only if $\\dim V$ is finite."
             }
           },
-          "canonicalProofLine": "Thus $U \\cap W$ is a subspace of $V$ (in contrast to the union $U \\cup W$)."
+          "canonicalProofLine": "Thus $U \\cap W$ is a subspace of $V$ (in contrast to the union $U \\cup W$).",
+          "given": [
+            "Intersection vs. union comparison."
+          ],
+          "goal": "Recognize $U \\cup W$ is generally not a subspace."
         }
       },
       "hints": [
-        "A vector lies in $U \\cap W$ if and only if it lies in $U$ AND in $W$ simultaneously."
+        "Select the subspace criterion.",
+        "Check $0$ and $\\lambda u + v$ in both $U$ and $W$.",
+        "For $U \\cup W$, closure fails (e.g. $x$- and $y$-axes)!"
       ],
       "solution": "We have $0 \\in U$ and $0 \\in W$, so $0 \\in U \\cap W$. For $x, y \\in U \\cap W$ and $\\lambda \\in K$, both $x+y$ and $\\lambda x$ lie in $U$ as well as in $W$, hence in $U \\cap W$."
     },
@@ -264,7 +320,9 @@
       "title": "Exam Trap: Uniqueness of Row Echelon Form vs. RREF",
       "prompt": "True or false? Every matrix $A \\in \\operatorname{Mat}(m \\times n, K)$ has a **unique** row echelon form (without the conditions of the *reduced* row echelon form).",
       "hints": [
-        "Are you allowed to multiply a row by $2$ in an ordinary row echelon form?"
+        "Distinguish row echelon form (REF) from *reduced* row echelon form (RREF)!",
+        "Can you scale a row by $2$ and remain in REF?",
+        "Yes — REF is NOT unique; only RREF is unique (False!)."
       ],
       "solution": "**False.** The ordinary row echelon form is NOT unique (e.g. one may scale pivot rows or add multiples of lower rows to upper ones). Uniqueness holds only for the **reduced** row echelon form (RREF) obtained via Gauss-Jordan elimination."
     }

@@ -112,6 +112,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. By **Prop. 3.5 (i) & (viii)**, $$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A).$$\n2. Since $n$ is odd, $\\det(A) = -\\det(A)$, i.e., $2\\det(A) = 0$. Because $\\operatorname{char}(K) \\ne 2$, $2 \\in K^\\times$, forcing $\\det(A) = 0$.\n3. By the **Invertibility Criterion (Cor. 3.9)**, $A \\in GL_n(K) \\iff \\det(A) \\ne 0$. Hence $A \\notin GL_n(K)$ and $\\ker(A) \\ne 0$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$K = \\mathbb{R}$ (not a general field with $\\operatorname{char}(K) \\ne 2$).",
+          "rejectReason": "The proof via $\\det(A) = \\det(A^t) = -\\det(A) \\implies 2\\det(A) = 0$ works over every field with $\\operatorname{char}(K) \\ne 2$!"
+        },
+        "d2": {
+          "text": "$A$ is diagonalizable.",
+          "rejectReason": "Diagonalizability is unneeded — a pure determinant computation suffices!"
+        }
+      },
+      "phase2Hints": [
+        "Apply the determinant to the equation $A^t = -A$.",
+        "Use $\\det(A^t) = \\det(A)$ and $\\det(-A) = (-1)^n \\det(A) = -\\det(A)$ for odd $n$.",
+        "Combine `la_b2_h1_card` with `la_thm_det_mult`."
+      ],
+      "phase3Hints": [
+        "You now have $2\\det(A) = 0$ and $\\operatorname{char}(K) \\ne 2$, so $\\det(A) = 0$.",
+        "Which criterion links $\\det(A) = 0$ to non-invertibility $A \\notin GL_n(K)$?",
+        "Combine `la_b2_aux` with `la_thm_invertible`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "What factor comes out when pulling $-1$ out of $\\det(-A)$?",
+          "options": {
+            "ok": {
+              "text": "$(-1)^n \\det(A)$, because $A$ is an $n \\times n$ matrix with $n$ rows.",
+              "feedback": "Exact! For odd $n$, $(-1)^n = -1$."
+            },
+            "no": {
+              "text": "Always $-\\det(A)$, regardless of $n$.",
+              "feedback": "For even $n$, $\\det(-A) = +\\det(A)$!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Why does the deduction fail when $\\operatorname{char}(K) = 2$?",
+          "options": {
+            "ok": {
+              "text": "In $\\operatorname{char}(K) = 2$, $2 = 0$, so $2\\det(A) = 0$ is vacuous (counterexample: $E_3^t = -E_3$ over $\\mathbb{F}_2$!).",
+              "feedback": "Perfect counterexample over $\\mathbb{F}_2$!"
+            },
+            "no": {
+              "text": "Because the determinant is undefined over $\\mathbb{F}_2$.",
+              "feedback": "The determinant is defined over every commutative ring!"
+            }
+          }
+        }
       }
     },
     "la_boss_3": {
@@ -130,6 +178,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Write $P_A(T) = T\\cdot\\tilde{q}(T) + c_0 \\in K[T]$ where $\\deg(\\tilde{q}) = n - 1$ and $c_0 = P_A(0) = (-1)^n\\det(A)$.\n2. Since $A \\in GL_n(K)$, $\\det(A) \\in K^\\times$, so $c_0 \\ne 0$.\n3. By the **Cayley-Hamilton Theorem (Theorem 4.6)**, $0 = P_A(A) = A\\cdot\\tilde{q}(A) + c_0 E_n$. Defining $q(T) := -c_0^{-1}\\tilde{q}(T)$ ($\\deg(q) = n-1 < n$) gives $$A \\cdot q(A) = E_n \\implies A^{-1} = q(A).\\;\\square$$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$A$ is diagonalizable over $K$.",
+          "rejectReason": "Cayley-Hamilton holds for every square matrix — diagonalizability is not needed!"
+        },
+        "d2": {
+          "text": "$K$ is algebraically closed.",
+          "rejectReason": "No roots of $P_A$ in $K$ are needed — only $c_0 = (-1)^n \\det(A) \\ne 0$!"
+        }
+      },
+      "phase2Hints": [
+        "Write $P_A(T) = T \\cdot r(T) + c_0$, where $c_0 = P_A(0) = (-1)^n \\det(A)$.",
+        "Since $A \\in GL_n(K)$, $c_0 \\in K^\\times$, so you can divide by $-c_0$.",
+        "Combine `la_b3_h1_card` with `la_cat_poly`."
+      ],
+      "phase3Hints": [
+        "Substitute $A$ into $P_A(T) = 0$ and solve for $E_n = A \\cdot q(A)$!",
+        "Which theorem guarantees $P_A(A) = 0$ for every square matrix?",
+        "Combine `la_b3_aux` with Cayley-Hamilton `la_thm_cayley_ham`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "What is the degree of $q(T) = -\\frac{1}{c_0}(T^{n-1} + c_{n-1} T^{n-2} + \\dots + c_1)$?",
+          "options": {
+            "ok": {
+              "text": "$\\deg(q) = n - 1 < n$, since factoring out $T$ lowers the degree by $1$.",
+              "feedback": "Exact! And $A q(A) = q(A) A = E_n$ gives $A^{-1} = q(A)$."
+            },
+            "no": {
+              "text": "$\\deg(q) = n$.",
+              "feedback": "The leading term $T^n$ loses one factor of $T$ and becomes $T^{n-1}$!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Where precisely is the assumption $A \\in GL_n(K)$ used?",
+          "options": {
+            "ok": {
+              "text": "It guarantees $c_0 = P_A(0) = (-1)^n \\det(A) \\ne 0$, allowing division by $c_0$ in $K$.",
+              "feedback": "Perfect! Precisely $c_0 \\in K^\\times$ makes $A^{-1} = q(A)$ well-defined."
+            },
+            "no": {
+              "text": "It is only needed for Cayley-Hamilton to hold.",
+              "feedback": "Cayley-Hamilton holds for singular matrices too!"
+            }
+          }
+        }
       }
     },
     "la_boss_4": {

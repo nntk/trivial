@@ -7,6 +7,11 @@
         "title": "Series & Partial Sums",
         "shortDesc": "Infinite sum defined as the limit of partial sums $s_n$ (Def. 4.1).",
         "intuition": "A series is not mystical infinite arithmetic—it is simply the limit of its finite partial sums $s_n$. Every sequence theorem applies directly to $s_n$."
+      },
+      "operational": {
+        "proofOpener": "Translate every series statement into the **partial sums** $s_n := \\sum_{k=0}^n a_k$: convergence of the series *is* convergence of $(s_n)$!",
+        "boundaryExample": "The geometric series has $s_n = (1-q^{n+1})/(1-q)$ and converges to $1/(1-q)$ for $|q| < 1$.",
+        "boundaryNonExample": "$\\sum (-1)^k$ has partial sums $(1, 0, 1, 0, \\dots)$ — divergent!"
       }
     },
     "ana_def_4_6": {
@@ -27,6 +32,11 @@
         "title": "Euler's Number $e$",
         "shortDesc": "Definition of the number $e$ as a convergent series of reciprocal factorials (Def. 4.9).",
         "intuition": "Since $1/j! \\le 2 \\cdot 2^{-j}$ for $j \\ge 1$, the geometric series safely dominates $\\sum 1/j!$ — its limit is called $e$ (which is also the limit of $(1+1/n)^n$)."
+      },
+      "operational": {
+        "proofOpener": "Use $e = \\sum_{k=0}^\\infty 1/k!$ (or $\\lim(1+1/n)^n$) and compare $k! \\ge 2^{k-1}$ for $k \\ge 2$.",
+        "boundaryExample": "$2.5 \\le e \\le 1 + 1 + \\sum_{k=2}^\\infty 2^{-(k-1)} = 3$.",
+        "boundaryNonExample": "Watch out: $\\lim(1+1/n)^{n^2} = \\infty$, not $e$!"
       }
     },
     "ana_def_4_20": {
@@ -34,6 +44,11 @@
         "title": "Summability over Countable Index Sets",
         "shortDesc": "Order-independent sum over a countable index set $I$ via a bijection $\\psi:\\mathbb{N}\\to I$ (Def. 4.20).",
         "intuition": "If one enumeration $\\psi : \\mathbb{N} \\to I$ is absolutely convergent, then by the rearrangement theorem every other bijection $\\varphi : \\mathbb{N} \\to I$ yields the exact same value — ideal for double sums over $\\mathbb{N}\\times\\mathbb{N}$."
+      },
+      "operational": {
+        "proofOpener": "Check summability via $\\sup\\{\\sum_{i \\in F} |a_i| : F \\subset I \\text{ finite}\\} < \\infty$ — order-independent!",
+        "boundaryExample": "$(2^{-m-n})_{m,n\\in\\mathbb{N}}$ is summable on $\\mathbb{N}\\times\\mathbb{N}$ with sum $4$.",
+        "boundaryNonExample": "$((-1)^n/n)$ is *not* summable because $\\sum 1/n = \\infty$!"
       }
     },
     "ana_thm_4_2": {
@@ -41,6 +56,13 @@
         "title": "Necessary Condition for Convergence",
         "shortDesc": "If the series $\\sum_{j=0}^\\infty a_j$ converges, its terms form a null sequence (Prop. 4.2).",
         "intuition": "The terms of the series are the increments $a_{n+1} = s_{n+1} - s_n$ of the partial sums; if $s_n$ approaches a limit $s$, the individual steps must tend to $0$ (careful: the converse does not hold, as $\\sum 1/j$ shows!)."
+      },
+      "operational": {
+        "whenToApply": "Always your **first quick divergence test**: if $a_k \\not\\to 0$, the series diverges immediately!",
+        "hypothesisChecklist": [
+          "One-way only: convergent $\\implies a_k \\to 0$!"
+        ],
+        "typicalTrap": "Deadliest trap: assuming $a_k \\to 0$ implies convergence — $\\sum 1/k$ diverges!"
       }
     },
     "ana_thm_4_3": {
@@ -48,6 +70,13 @@
         "title": "Linearity of Convergent Series",
         "shortDesc": "Sums and scalar multiples of convergent series converge to the corresponding linear combination (Prop. 4.3).",
         "intuition": "At the level of finite partial sums, addition and scalar multiplication are linear; this structure is preserved when passing to the limit."
+      },
+      "operational": {
+        "whenToApply": "To split $\\sum (\\alpha a_k + \\beta b_k)$ once both individual series are known to converge.",
+        "hypothesisChecklist": [
+          "**Both** $\\sum a_k$ and $\\sum b_k$ must converge individually!"
+        ],
+        "typicalTrap": "Never split $\\sum(a_k - b_k)$ into two divergent series!"
       }
     },
     "ana_thm_4_4": {
@@ -55,6 +84,13 @@
         "title": "Convergence Criterion for Non-Negative Series",
         "shortDesc": "A series with $a_n \\ge 0$ converges if and only if its partial sums are bounded (Thm. 4.4).",
         "intuition": "Non-negative terms can only increase the partial sums $s_n$; if this growth hits an upper bound, convergence is guaranteed."
+      },
+      "operational": {
+        "whenToApply": "When $a_k \\ge 0$: convergence is equivalent to mere *boundedness* of partial sums!",
+        "hypothesisChecklist": [
+          "$a_k \\ge 0$ for all $k \\ge N$."
+        ],
+        "typicalTrap": "With sign changes, bounded partial sums fail ($\\sum (-1)^k$ has $s_n \\in \\{0, 1\\}$)!"
       }
     },
     "ana_thm_4_5": {
@@ -62,6 +98,13 @@
         "title": "Cauchy Criterion for Series",
         "shortDesc": "A series converges if and only if its finite tail blocks $|\\sum_{j=n+1}^m a_j|$ become arbitrarily small (Thm. 4.5).",
         "intuition": "The difference $s_m - s_n$ of two partial sums is simply the block $\\sum_{j=n+1}^m a_j$ — if all late blocks vanish, the limit is fixed."
+      },
+      "operational": {
+        "whenToApply": "For theoretical proofs using tail bounds $\\left|\\sum_{k=m}^n a_k\\right| < \\varepsilon$.",
+        "hypothesisChecklist": [
+          "Must hold for **all** $n \\ge m \\ge N$ simultaneously!"
+        ],
+        "typicalTrap": "Checking only $n = m$ ($a_n \\to 0$) fails — arbitrary block lengths $m \\dots n$ must stay $< \\varepsilon$!"
       }
     },
     "ana_thm_4_7": {
@@ -69,6 +112,13 @@
         "title": "Absolute Convergence & Generalized Triangle Inequality",
         "shortDesc": "Every absolutely convergent series converges and satisfies $|\\sum_{j=0}^\\infty a_j| \\le \\sum_{j=0}^\\infty |a_j|$ (Prop. 4.7).",
         "intuition": "The ordinary triangle inequality bounds the tail blocks $|\\sum_{j=n+1}^m a_j|$ by $\\sum_{j=n+1}^m |a_j|$ and carries over in the limit to the entire infinite sum."
+      },
+      "operational": {
+        "whenToApply": "To deduce convergence of $\\sum a_k$ (even in $\\mathbb{C}$) and $|\\sum a_k| \\le \\sum |a_k|$ from $\\sum |a_k| < \\infty$.",
+        "hypothesisChecklist": [
+          "$\\sum |a_k| < \\infty$."
+        ],
+        "typicalTrap": "Converse is false: $\\sum (-1)^k/k$ converges conditionally, not absolutely!"
       }
     },
     "ana_thm_majorant": {
@@ -76,6 +126,14 @@
         "title": "Comparison Test (Majorant Criterion)",
         "shortDesc": "Domination by a convergent positive series forces absolute convergence (Prop. 4.8).",
         "intuition": "If $|a_n| < c_n$ eventually for a convergent positive series $\\sum c_n$, the partial sums of $\\sum |a_j|$ stay bounded above by $\\sum c_j$, forcing $\\sum a_n$ to converge absolutely."
+      },
+      "operational": {
+        "whenToApply": "Go-to test for rational/bounded-numerator series: compare $|a_k| \\le b_k$ with a $p$-series or geometric series!",
+        "hypothesisChecklist": [
+          "$|a_k| \\le b_k$ for $k \\ge N$.",
+          "$\\sum b_k < \\infty$."
+        ],
+        "typicalTrap": "Direction matters: being $\\le$ a divergent series or $\\ge$ a convergent one proves nothing!"
       }
     },
     "ana_thm_4_10": {
@@ -83,6 +141,14 @@
         "title": "Limit Comparison Test",
         "shortDesc": "For eventually positive series ($a_n, b_n > 0$), the ratio $b_n/a_n$ transfers convergence or divergence via $\\limsup$ and $\\liminf$ (Prop. 4.10).",
         "intuition": "For eventually positive terms $a_n, b_n > 0$, a finite $\\limsup b_n/a_n$ means that $b_n$ permanently stays below a multiple $r \\cdot a_n$ so $\\sum b_n$ inherits convergence; a positive $\\liminf b_n/a_n$ keeps $b_n \\ge c \\cdot a_n$ and transfers divergence."
+      },
+      "operational": {
+        "whenToApply": "When $|a_k|/b_k \\to c \\in (0; \\infty)$ is instant (compare leading powers!).",
+        "hypothesisChecklist": [
+          "$b_k > 0$ eventually.",
+          "For “iff”: limit **$c \\in (0; \\infty)$**."
+        ],
+        "typicalTrap": "If $c = 0$, only $\\sum b_k < \\infty \\implies \\sum |a_k| < \\infty$ holds, not the converse!"
       }
     },
     "ana_thm_4_11": {
@@ -90,6 +156,14 @@
         "title": "Root Test",
         "shortDesc": "The asymptotic behavior of $|a_n|^{1/n}$ relative to $1$ determines absolute convergence (Prop. 4.11).",
         "intuition": "If $\\limsup |a_n|^{1/n}$ is strictly below $1$, the terms eventually decay faster than a geometric series $q^n$ ($0 < q < 1$); if $\\liminf |a_n|^{1/n} > 1$, they even grow beyond $1$."
+      },
+      "operational": {
+        "whenToApply": "Ideal for $k$-th powers like $\\left(\\frac{2k+1}{3k+5}\\right)^k$ — strictly stronger than ratio test via $\\limsup$!",
+        "hypothesisChecklist": [
+          "Compute $\\alpha = \\limsup \\sqrt[k]{|a_k|}$.",
+          "$\\alpha = 1$ is inconclusive!"
+        ],
+        "typicalTrap": "Both $\\sum 1/k$ and $\\sum 1/k^2$ give $\\alpha = 1$ — useless on pure rational functions!"
       }
     },
     "ana_thm_4_12": {
@@ -97,6 +171,14 @@
         "title": "Ratio Test",
         "shortDesc": "If $|a_{n+1}/a_n|$ eventually stays below $q < 1$, then $\\sum a_n$ converges absolutely (Thm. 4.12).",
         "intuition": "Whenever consecutive terms shrink by at least a fixed factor $q < 1$, a geometric series dominates — ideal for factorials and powers."
+      },
+      "operational": {
+        "whenToApply": "Top choice for factorials $k!$ or $k^2 / 3^k$ where almost everything cancels!",
+        "hypothesisChecklist": [
+          "$a_k \\ne 0$ eventually.",
+          "If $\\limsup < 1$: abs. conv.; if $\\liminf > 1$: div."
+        ],
+        "typicalTrap": "Proving $|a_{k+1}/a_k| < 1$ for every $k$ fails (e.g. $1/k$!) — you need a uniform gap $\\le q < 1$!"
       }
     },
     "ana_thm_4_13": {
@@ -104,6 +186,13 @@
         "title": "Telescoping Sum",
         "shortDesc": "When $a_n = b_n - b_{n-1}$, all intermediate terms of the partial sum collapse to $b_n - b_0$ (Prop. 4.13).",
         "intuition": "Like a collapsible telescope, $+b_1 - b_1, +b_2 - b_2, \\dots$ cancel out in pairs, leaving only the final and initial terms $b_n - b_0$."
+      },
+      "operational": {
+        "whenToApply": "When a term splits as $b_k - b_{k+1}$ (e.g. $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$).",
+        "hypothesisChecklist": [
+          "Compute partial sum $s_N = b_1 - b_{N+1}$ first, then let $N \\to \\infty$."
+        ],
+        "typicalTrap": "Index slips shift the answer by $b_0$ or $b_1$ — sanity-check $N = 1, 2$!"
       }
     },
     "ana_thm_4_14": {
@@ -111,6 +200,13 @@
         "title": "Cauchy Condensation Test",
         "shortDesc": "Convergence of a monotonically decreasing positive series depends only on the $2^k$-blocks (Prop. 4.14).",
         "intuition": "One groups the summands into dyadic blocks of lengths $1, 2, 4, 8, \\dots$: since $a_n$ is decreasing, $2^\\ell a_{2^\\ell}$ and $2^{\\ell-1} a_{2^{\\ell-1}}$ sandwich each block — this immediately settles $\\sum 1/n^\\alpha$."
+      },
+      "operational": {
+        "whenToApply": "Secret weapon for log series like $\\sum \\frac{1}{k(\\log k)^\\alpha}$ — turns them into $\\sum 2^k a_{2^k}$!",
+        "hypothesisChecklist": [
+          "$a_k \\ge 0$ and **decreasing**!"
+        ],
+        "typicalTrap": "Without monotonicity, it fails (put $1$ only on powers of $2$)!"
       }
     },
     "ana_thm_4_15": {
@@ -118,6 +214,15 @@
         "title": "Leibniz Criterion (Alternating Series Test)",
         "shortDesc": "Alternating series with magnitudes decreasing monotonically to $0$ converge (Prop. 4.15).",
         "intuition": "Each forward and backward step is smaller than the previous one; therefore every tail block satisfies $\\bigl|\\sum_{j=n+1}^m (-1)^{j-1} a_j\\bigr| \\le a_{n+1} \\to 0$."
+      },
+      "operational": {
+        "whenToApply": "For alternating series $\\sum (-1)^k b_k$ that fail absolute convergence.",
+        "hypothesisChecklist": [
+          "Exact alternating $(-1)^k$.",
+          "$b_k \\ge 0$ and $b_k \\to 0$.",
+          "$b_k$ **monotonically decreasing**!"
+        ],
+        "typicalTrap": "Check all three conditions! Dropping monotonicity allows divergent alternating null-sequence series!"
       }
     },
     "ana_thm_4_16": {
@@ -125,6 +230,13 @@
         "title": "Cauchy–Schwarz Inequality for Series",
         "shortDesc": "If $\\sum a_n^2$ and $\\sum b_n^2$ converge, then $\\sum a_n b_n$ converges absolutely with the $\\ell^2$ bound (Theorem 4.16).",
         "intuition": "From $2|a_n||b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ for every $\\alpha > 0$, choosing $\\alpha$ optimally yields the geometric mean of the two sums of squares."
+      },
+      "operational": {
+        "whenToApply": "To prove absolute convergence of $\\sum a_k b_k$ from $\\sum |a_k|^2 < \\infty$ and $\\sum |b_k|^2 < \\infty$.",
+        "hypothesisChecklist": [
+          "Both $\\sum |a_k|^2$ and $\\sum |b_k|^2$ converge."
+        ],
+        "typicalTrap": "$\\sum a_k^2 < \\infty$ does not imply $\\sum |a_k| < \\infty$ ($a_k = 1/k$)!"
       }
     },
     "ana_thm_4_17": {
@@ -132,6 +244,13 @@
         "title": "Rearrangement Theorem for Absolutely Convergent Series",
         "shortDesc": "Any rearrangement of an absolutely convergent series converges absolutely to the same sum (Theorem 4.17).",
         "intuition": "Once $\\phi(0), \\dots, \\phi(n)$ have collected all indices $\\{0, \\dots, m_0\\}$, the entire remaining error lies in the tail series $\\sum_{j > m_0} |a_j| < \\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "To reorder terms in an absolutely convergent series without altering its sum.",
+        "hypothesisChecklist": [
+          "**Absolute** convergence $\\sum |a_k| < \\infty$!"
+        ],
+        "typicalTrap": "Never reorder a *conditionally* convergent series arbitrarily (Riemann rearrangement)!"
       }
     },
     "ana_thm_4_18": {
@@ -139,6 +258,13 @@
         "title": "Subseries of Absolutely Convergent Series",
         "shortDesc": "Every subseries of an absolutely convergent series $\\sum a_n$ over $X \\subset \\mathbb{N}$ is absolutely convergent and additive on disjoint sets (Lemma 4.18).",
         "intuition": "For an absolutely convergent series $\\sum a_n$, $|a_n|$ immediately dominates the terms obtained by setting entries outside $X$ to zero, $|a_n^X| \\le |a_n|$; on disjoint sets $X_1, X_2$, the indicator series add term by term."
+      },
+      "operational": {
+        "whenToApply": "To extract even/odd subseries (as for $\\exp, \\sin, \\cos$) safely.",
+        "hypothesisChecklist": [
+          "$\\sum |a_k| < \\infty$."
+        ],
+        "typicalTrap": "The positive subseries of $\\sum (-1)^k/k$ diverges!"
       }
     },
     "ana_thm_4_19": {
@@ -146,6 +272,13 @@
         "title": "Riemann Rearrangement Theorem",
         "shortDesc": "A conditionally convergent series can be rearranged via a bijection $\\phi:\\mathbb{N}\\to\\mathbb{N}$ to converge to any limit $\\sigma \\in \\mathbb{R}$ or diverge to $\\pm\\infty$ (Prop. 4.19).",
         "intuition": "The positive subseries diverges to $+\\infty$ and the negative subseries diverges to $-\\infty$; by stacking positive terms until $\\sigma$ is exceeded and then adding negative terms, one steers the partial sum toward any target $\\sigma$."
+      },
+      "operational": {
+        "whenToApply": "Dramatic warning: any conditionally convergent real series can be rearranged to hit *any* $c \\in \\mathbb{R}$ (or $\\pm\\infty$)!",
+        "hypothesisChecklist": [
+          "Real, convergent, **not** absolutely convergent!"
+        ],
+        "typicalTrap": "In $\\mathbb{R}$ you hit all of $\\mathbb{R}\\cup\\{\\pm\\infty\\}$ because both $P$ and $N$ subseries diverge."
       }
     },
     "ana_thm_4_21": {
@@ -153,6 +286,13 @@
         "title": "Splitting of Summable Series",
         "shortDesc": "If $(a_i)_{i\\in I}$ is summable (or equivalently $\\sum_n \\sum_{i\\in I_n}|a_i| < \\infty$), any disjoint partition $I = \\bigsqcup_{n=0}^\\infty I_n$ allows iterated summation (Prop. 4.21).",
         "intuition": "If $(a_i)_{i\\in I}$ is summable, one may partition the countable index set $I$ arbitrarily into disjoint blocks $I_n$, sum within each block first, and then sum over all blocks with absolute convergence."
+      },
+      "operational": {
+        "whenToApply": "To swap the order of double summation $\\sum_m \\sum_n a_{m,n} = \\sum_n \\sum_m a_{m,n}$.",
+        "hypothesisChecklist": [
+          "**Absolute** summability $\\sum_{m,n} |a_{m,n}| < \\infty$!"
+        ],
+        "typicalTrap": "Without absolute convergence, row and column sums can disagree!"
       }
     },
     "ana_thm_4_22": {
@@ -160,63 +300,394 @@
         "title": "Cauchy Product of Two Series",
         "shortDesc": "For absolutely convergent series, $a_n b_m$ is summable over $\\mathbb{N}\\times\\mathbb{N}$ and equals the diagonal sum (Theorem 4.22).",
         "intuition": "One orders the product grid $\\mathbb{N}\\times\\mathbb{N}$ first row by row (product of the series) and then along the diagonals $n+m=k$ (Cauchy product) — both agree under absolute convergence."
+      },
+      "operational": {
+        "whenToApply": "To multiply two series (like $e^x \\cdot e^y = e^{x+y}$) as $\\sum_{n=0}^\\infty \\sum_{k=0}^n a_k b_{n-k}$.",
+        "hypothesisChecklist": [
+          "**Both** $\\sum a_k$ and $\\sum b_k$ converge **absolutely**!"
+        ],
+        "typicalTrap": "For $a_k = b_k = (-1)^k/\\sqrt{k+1}$, the Cauchy product **diverges**!"
       }
     }
   },
   "recipes": {
     "ana_rec_4_2": {
-      "reactionExplanation": "By Def. 4.1, $s_n \\to s$ and $s_{n+1} \\to s$ converge; the difference rule for limits (Prop. 3.6) yields $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$."
+      "reactionExplanation": "By Def. 4.1, $s_n \\to s$ and $s_{n+1} \\to s$ converge; the difference rule for limits (Prop. 3.6) yields $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$.",
+      "socraticHint": "Write $a_n = s_n - s_{n-1}$ and take limits.",
+      "justificationCheck": {
+        "prompt": "Why does $\\sum a_k = s$ force $\\lim a_n = 0$?",
+        "options": {
+          "o1": {
+            "text": "$a_n = s_n - s_{n-1} \\to s - s = 0$.",
+            "feedback": "Exactly — a one-line proof!"
+          },
+          "o2": {
+            "text": "Because $a_n = s_n$.",
+            "feedback": "$a_n$ is the difference of partial sums!"
+          },
+          "o3": {
+            "text": "And conversely $a_n \\to 0$ implies convergence.",
+            "feedback": "False — $\\sum 1/n$ refutes it!"
+          }
+        }
+      }
     },
     "ana_rec_4_3": {
-      "reactionExplanation": "The partial sums (Def. 4.1) satisfy vector space linearity (Def. 2.32), which carries over to the limit of the series via the arithmetic rules for limits."
+      "reactionExplanation": "The partial sums (Def. 4.1) satisfy vector space linearity (Def. 2.32), which carries over to the limit of the series via the arithmetic rules for limits.",
+      "socraticHint": "Apply limit linearity to partial sums.",
+      "justificationCheck": {
+        "prompt": "When is $\\sum(a_k + b_k) = \\sum a_k + \\sum b_k$ valid?",
+        "options": {
+          "o1": {
+            "text": "Whenever both $\\sum a_k$ and $\\sum b_k$ converge.",
+            "feedback": "Linearity inherits directly from $(s_n)$!"
+          },
+          "o2": {
+            "text": "Even when $\\sum a_k$ diverges.",
+            "feedback": "Then $\\sum(a_k+b_k)$ diverges too!"
+          },
+          "o3": {
+            "text": "Only under absolute convergence.",
+            "feedback": "Ordinary convergence suffices!"
+          }
+        }
+      }
     },
     "ana_rec_4_4": {
-      "reactionExplanation": "For $a_n \\ge 0$, the sequence of partial sums $s_n$ (Def. 4.1) is monotonically increasing; monotone convergence (Prop. 3.11) gives precisely the equivalence with boundedness."
+      "reactionExplanation": "For $a_n \\ge 0$, the sequence of partial sums $s_n$ (Def. 4.1) is monotonically increasing; monotone convergence (Prop. 3.11) gives precisely the equivalence with boundedness.",
+      "socraticHint": "Since $a_k \\ge 0$, $(s_n)$ is increasing — apply monotone convergence!",
+      "justificationCheck": {
+        "prompt": "What role does $a_k \\ge 0$ play in Thm. 4.4?",
+        "options": {
+          "o1": {
+            "text": "It makes $(s_n)$ increasing, so an upper bound implies convergence.",
+            "feedback": "Exact — otherwise $s_n \\to +\\infty$!"
+          },
+          "o2": {
+            "text": "It forces $a_k \\to 0$ alone.",
+            "feedback": "$a_k = 1 \\ge 0$ does not tend to $0$!"
+          },
+          "o3": {
+            "text": "It makes every positive series converge.",
+            "feedback": "$\\sum 1/k > 0$ diverges!"
+          }
+        }
+      }
     },
     "ana_rec_4_5": {
-      "reactionExplanation": "Applies the Cauchy criterion for sequences (Theorem 3.23) directly to the sequence of partial sums $s_n$ (Def. 4.1), since $s_m - s_n = \\sum_{j=n+1}^m a_j$."
+      "reactionExplanation": "Applies the Cauchy criterion for sequences (Theorem 3.23) directly to the sequence of partial sums $s_n$ (Def. 4.1), since $s_m - s_n = \\sum_{j=n+1}^m a_j$.",
+      "socraticHint": "Apply sequence Cauchy criterion to $(s_n)$ using $s_n - s_{m-1} = \\sum_{k=m}^n a_k$.",
+      "justificationCheck": {
+        "prompt": "What does the Cauchy criterion state for $\\sum a_k$?",
+        "options": {
+          "o1": {
+            "text": "For every $\\varepsilon > 0$, $\\exists N$ such that $|\\sum_{k=m}^n a_k| < \\varepsilon$ for all $n \\ge m \\ge N$.",
+            "feedback": "Exact — no candidate limit $s$ needed!"
+          },
+          "o2": {
+            "text": "Only $|a_n| < \\varepsilon$ for $n \\ge N$.",
+            "feedback": "That is just $a_n \\to 0$!"
+          },
+          "o3": {
+            "text": "That $|s_n| < \\varepsilon$ eventually.",
+            "feedback": "That would force the sum to be $0$!"
+          }
+        }
+      }
     },
     "ana_rec_4_7": {
-      "reactionExplanation": "By Theorem 4.5, absolute convergence (Def. 4.6) yields small blocks $\\sum_{j=n+1}^m |a_j| < \\varepsilon$; by the triangle inequality, $\\sum a_n$ also satisfies the Cauchy criterion."
+      "reactionExplanation": "By Theorem 4.5, absolute convergence (Def. 4.6) yields small blocks $\\sum_{j=n+1}^m |a_j| < \\varepsilon$; by the triangle inequality, $\\sum a_n$ also satisfies the Cauchy criterion.",
+      "socraticHint": "Bound $|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k| < \\varepsilon$ via triangle inequality.",
+      "justificationCheck": {
+        "prompt": "Which two tools complete “abs. conv. $\\implies$ conv.” in 2 lines?",
+        "options": {
+          "o1": {
+            "text": "Triangle inequality and the Cauchy criterion (completeness of $\\mathbb{R}$ / $\\mathbb{C}$).",
+            "feedback": "Clean! Over $\\mathbb{Q}$ this fails!"
+          },
+          "o2": {
+            "text": "Only the null-sequence test.",
+            "feedback": "Far too weak!"
+          },
+          "o3": {
+            "text": "Only monotonicity of $(a_k)$.",
+            "feedback": "Terms can change sign arbitrarily!"
+          }
+        }
+      }
     },
     "ana_rec_majorant": {
-      "reactionExplanation": "If $|a_j| \\le c_j$ for all $j \\ge n_0$, then $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ remains bounded above; by Theorem 4.4, $\\sum_{j=n_0}^\\infty |a_j|$ converges, and since finitely many initial terms do not affect convergence, $\\sum a_n$ is absolutely convergent (Def. 4.6)."
+      "reactionExplanation": "If $|a_j| \\le c_j$ for all $j \\ge n_0$, then $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ remains bounded above; by Theorem 4.4, $\\sum_{j=n_0}^\\infty |a_j|$ converges, and since finitely many initial terms do not affect convergence, $\\sum a_n$ is absolutely convergent (Def. 4.6).",
+      "socraticHint": "Bound $\\sum_{k=0}^n |a_k| \\le \\sum_{k=0}^\\infty b_k < \\infty$ and apply Thm. 4.4.",
+      "justificationCheck": {
+        "prompt": "Why does the comparison test actually prove *absolute* convergence?",
+        "options": {
+          "o1": {
+            "text": "Because $|a_k| \\le b_k$ bounds the nonnegative partial sums of $\\sum |a_k|$ directly.",
+            "feedback": "Exact — and finitely many initial terms do not matter!"
+          },
+          "o2": {
+            "text": "Because all $a_k$ must be positive.",
+            "feedback": "Sign changes are completely allowed!"
+          },
+          "o3": {
+            "text": "Only when $b_k$ is geometric.",
+            "feedback": "Any convergent majorant works!"
+          }
+        }
+      }
     },
     "ana_rec_4_10": {
-      "reactionExplanation": "The characterization of $\\limsup$ (Theorem 3.15) yields $b_n < r a_n$ for all sufficiently large $n$, whereupon the comparison test (Prop. 4.8) applies to $c_n = r a_n$ (part ii analogously via a minorant)."
+      "reactionExplanation": "The characterization of $\\limsup$ (Theorem 3.15) yields $b_n < r a_n$ for all sufficiently large $n$, whereupon the comparison test (Prop. 4.8) applies to $c_n = r a_n$ (part ii analogously via a minorant).",
+      "socraticHint": "From $|a_k|/b_k \\to c > 0$, get $\\frac{c}{2} b_k \\le |a_k| \\le 2c b_k$ eventually!",
+      "justificationCheck": {
+        "prompt": "Why is $c > 0$ (not just $c \\ge 0$) required for “iff”?",
+        "options": {
+          "o1": {
+            "text": "If $c = 0$, the lower bound collapses ($a_k = 1/k^2, b_k = 1/k$)!",
+            "feedback": "Exact — $c=0$ gives only one direction!"
+          },
+          "o2": {
+            "text": "Because otherwise $b_k = 0$.",
+            "feedback": "$b_k > 0$ is already assumed."
+          },
+          "o3": {
+            "text": "Because $c$ must equal $1$.",
+            "feedback": "Any $c \\in (0; \\infty)$ works!"
+          }
+        }
+      }
     },
     "ana_rec_4_11": {
-      "reactionExplanation": "From $\\limsup |a_n|^{1/n} < 1$, it follows that $|a_n| \\le q^n$ ($0 < q < 1$) for all sufficiently large $n$; the comparison test (Prop. 4.8) against $\\sum q^n$ ensures absolute convergence."
+      "reactionExplanation": "From $\\limsup |a_n|^{1/n} < 1$, it follows that $|a_n| \\le q^n$ ($0 < q < 1$) for all sufficiently large $n$; the comparison test (Prop. 4.8) against $\\sum q^n$ ensures absolute convergence.",
+      "socraticHint": "Pick $q$ with $\\alpha < q < 1$: then $|a_k| \\le q^k$ eventually — geometric majorant!",
+      "justificationCheck": {
+        "prompt": "Why insert $q$ strictly between $\\alpha$ and $1$ instead of using $1^k$?",
+        "options": {
+          "o1": {
+            "text": "Only for $q < 1$ does $\\sum q^k$ converge; $\\sum 1^k$ diverges!",
+            "feedback": "Exact — the gap $q < 1$ drives the root test!"
+          },
+          "o2": {
+            "text": "Because $\\alpha$ could be negative.",
+            "feedback": "$\\sqrt[k]{|a_k|} \\ge 0$ always!"
+          },
+          "o3": {
+            "text": "So $\\alpha = 1$ is also covered.",
+            "feedback": "When $\\alpha = 1$, no such $q$ exists!"
+          }
+        }
+      }
     },
     "ana_rec_4_12": {
-      "reactionExplanation": "From $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$), it follows by induction (Prop. 2.3) that $|a_n| \\le q^{n-n_0}|a_{n_0}|$, so that the comparison test (Prop. 4.8) applies with $\\sum q^n$."
+      "reactionExplanation": "From $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$), it follows by induction (Prop. 2.3) that $|a_n| \\le q^{n-n_0}|a_{n_0}|$, so that the comparison test (Prop. 4.8) applies with $\\sum q^n$.",
+      "socraticHint": "From $|a_{k+1}/a_k| \\le q < 1$ for $k \\ge N$, induction gives $|a_k| \\le |a_N| q^{k-N}$!",
+      "justificationCheck": {
+        "prompt": "Why is $|a_{k+1}/a_k| < 1$ for all $k$ **insufficient** for convergence?",
+        "options": {
+          "o1": {
+            "text": "Without a uniform $q < 1$, the ratio can tend to $1$ — as in $\\sum 1/k$, which diverges!",
+            "feedback": "Exact — $\\limsup < 1$ is indispensable!"
+          },
+          "o2": {
+            "text": "Because the ratio must be constant.",
+            "feedback": "An upper bound $q < 1$ suffices!"
+          },
+          "o3": {
+            "text": "Because the test needs $a_k > 0$.",
+            "feedback": "It uses absolute values and works in $\\mathbb{C}$!"
+          }
+        }
+      }
     },
     "ana_rec_4_13": {
-      "reactionExplanation": "The partial sum (Def. 4.1) of $b_j - b_{j-1}$ telescopes to $s_n = b_n - b_0$, whose convergence and linearity (Prop. 4.3) depend directly on $(b_n)$."
+      "reactionExplanation": "The partial sum (Def. 4.1) of $b_j - b_{j-1}$ telescopes to $s_n = b_n - b_0$, whose convergence and linearity (Prop. 4.3) depend directly on $(b_n)$.",
+      "socraticHint": "Cancel adjacent terms: $\\sum_{k=0}^N (b_k - b_{k+1}) = b_0 - b_{N+1}$!",
+      "justificationCheck": {
+        "prompt": "When does $\\sum_{k=0}^\\infty (b_k - b_{k+1})$ converge?",
+        "options": {
+          "o1": {
+            "text": "Iff the sequence $(b_n)$ itself converges — with sum $b_0 - \\lim b_n$!",
+            "feedback": "Exact — telescoping matches sequence convergence 1-to-1!"
+          },
+          "o2": {
+            "text": "Only when $b_n \\to 0$.",
+            "feedback": "If $b_n \\to c \\ne 0$, it converges to $b_0 - c$!"
+          },
+          "o3": {
+            "text": "Always, for every sequence $(b_n)$.",
+            "feedback": "For $b_n = n$, $s_N \\to -\\infty$!"
+          }
+        }
+      }
     },
     "ana_rec_4_14": {
-      "reactionExplanation": "Because $a_n > 0$ (so Theorem 4.4 applies), boundedness of the subsequence $s_{2^k-1}$ suffices (subsequence idea), whose dyadic blocks are enclosed by $2^\\ell a_{2^\\ell}$."
+      "reactionExplanation": "Because $a_n > 0$ (so Theorem 4.4 applies), boundedness of the subsequence $s_{2^k-1}$ suffices (subsequence idea), whose dyadic blocks are enclosed by $2^\\ell a_{2^\\ell}$.",
+      "socraticHint": "Group terms into dyadic blocks $[2^m; 2^{m+1}-1]$ of length $2^m$!",
+      "justificationCheck": {
+        "prompt": "Why do the factors $2^k$ appear in Cauchy condensation?",
+        "options": {
+          "o1": {
+            "text": "Each block $[2^k; 2^{k+1}-1]$ holds exactly $2^k$ terms, all bounded by $a_{2^k}$ and $a_{2^{k+1}}$!",
+            "feedback": "Exact — condensing $\\sum 1/(k(\\log k)^\\alpha)$ directly to $\\sum 1/k^\\alpha$!"
+          },
+          "o2": {
+            "text": "Because $a_k = 2^{-k}$ is assumed.",
+            "feedback": "Holds for every decreasing nonnegative sequence!"
+          },
+          "o3": {
+            "text": "Only for even $k$.",
+            "feedback": "All $k \\in \\mathbb{N}$!"
+          }
+        }
+      }
     },
     "ana_rec_4_15": {
-      "reactionExplanation": "Monotone decrease (Def. 3.10) bounds every finite tail $|\\sum_{j=n+1}^m (-1)^j a_j|$ by $a_{n+1} \\to 0$, which satisfies the Cauchy condition for series (Theorem 4.5)."
+      "reactionExplanation": "Monotone decrease (Def. 3.10) bounds every finite tail $|\\sum_{j=n+1}^m (-1)^j a_j|$ by $a_{n+1} \\to 0$, which satisfies the Cauchy condition for series (Theorem 4.5).",
+      "socraticHint": "Show $(s_{2n})$ decreases, $(s_{2n+1})$ increases, and their gap $b_{2n+1} \\to 0$!",
+      "justificationCheck": {
+        "prompt": "Where is **monotonicity** $b_{k+1} \\le b_k$ strictly used in the Leibniz proof?",
+        "options": {
+          "o1": {
+            "text": "To get $s_{2n+2} - s_{2n} = b_{2n+2} - b_{2n+1} \\le 0$ and $s_{2n+3} - s_{2n+1} \\ge 0$!",
+            "feedback": "Exact — and it gives the tail bound $|s - s_n| \\le b_{n+1}$!"
+          },
+          "o2": {
+            "text": "Only to get $b_n \\to 0$.",
+            "feedback": "$b_n \\to 0$ is a separate assumption!"
+          },
+          "o3": {
+            "text": "Nowhere — $b_n \\to 0$ suffices alone.",
+            "feedback": "Counterexample: $b_{2k}=1/k, b_{2k+1}=1/k^2$ diverges!"
+          }
+        }
+      }
     },
     "ana_rec_4_16": {
-      "reactionExplanation": "The majorant $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ ensures absolute convergence via linearity (Prop. 4.3) and the comparison test (Prop. 4.8), and yields the inequality for the optimal $\\alpha$."
+      "reactionExplanation": "The majorant $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ ensures absolute convergence via linearity (Prop. 4.3) and the comparison test (Prop. 4.8), and yields the inequality for the optimal $\\alpha$.",
+      "socraticHint": "Apply finite Cauchy-Schwarz to partial sums and let $N \\to \\infty$!",
+      "justificationCheck": {
+        "prompt": "Why does that partial-sum bound immediately yield convergence of $\\sum |a_k b_k|$?",
+        "options": {
+          "o1": {
+            "text": "Nonnegative partial sums are uniformly bounded above by the product of square roots (Thm. 4.4)!",
+            "feedback": "Perfect — the core of the $\\ell^2$ inequality!"
+          },
+          "o2": {
+            "text": "Because $|a_k b_k| \\le |a_k|$ always.",
+            "feedback": "False when $|b_k| > 1$!"
+          },
+          "o3": {
+            "text": "Because $\\sqrt{\\sum a_k^2} = \\sum |a_k|$.",
+            "feedback": "Square root never distributes over sums!"
+          }
+        }
+      }
     },
     "ana_rec_4_17": {
-      "reactionExplanation": "Splitting $\\sum a_j$ via Lemma 4.18 onto $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ and $X_n^c$, the generalized triangle inequality (Prop. 4.7) bounds the remainder on $X_n^c$ below $\\varepsilon$."
+      "reactionExplanation": "Splitting $\\sum a_j$ via Lemma 4.18 onto $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ and $X_n^c$, the generalized triangle inequality (Prop. 4.7) bounds the remainder on $X_n^c$ below $\\varepsilon$.",
+      "socraticHint": "Pick $N$ so $\\sum_{k>N}|a_k|<\\varepsilon$, then $M$ so the permutation covers $\\{0,\\dots,N\\}$!",
+      "justificationCheck": {
+        "prompt": "Why do the first $N+1$ terms cancel in $|\\sum_{j=0}^M a_{\\pi(j)} - \\sum_{k=0}^N a_k|$?",
+        "options": {
+          "o1": {
+            "text": "Because $\\pi$ is a bijection: once $M$ covers $\\{0,\\dots,N\\}$, every remaining term has index $> N$, bounded by $\\sum_{k>N}|a_k| < \\varepsilon$!",
+            "feedback": "Exact — every rearrangement converges to the exact same sum!"
+          },
+          "o2": {
+            "text": "Because $\\pi$ moves only finitely many indices.",
+            "feedback": "Works for *every* bijection $\\pi : \\mathbb{N} \\to \\mathbb{N}$!"
+          },
+          "o3": {
+            "text": "Even without absolute convergence.",
+            "feedback": "False — see Riemann rearrangement!"
+          }
+        }
+      }
     },
     "ana_rec_4_18": {
-      "reactionExplanation": "If $\\sum a_n$ is absolutely convergent (Def. 4.6), then since $|a_n^X| \\le |a_n|$, the absolute convergence of every subseries follows from the comparison test (Prop. 4.8); on disjoint sets, $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$ holds."
+      "reactionExplanation": "If $\\sum a_n$ is absolutely convergent (Def. 4.6), then since $|a_n^X| \\le |a_n|$, the absolute convergence of every subseries follows from the comparison test (Prop. 4.8); on disjoint sets, $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$ holds.",
+      "socraticHint": "Bound subseries partial sums $\\sum |a_{n_k}|$ directly by $\\sum |a_j| < \\infty$!",
+      "justificationCheck": {
+        "prompt": "Why does every subseries of an absolutely convergent series converge?",
+        "options": {
+          "o1": {
+            "text": "Nonnegative terms form a subset, so partial sums stay bounded by $\\sum |a_j| < \\infty$!",
+            "feedback": "Exact — Thm. 4.4 finishes instantly!"
+          },
+          "o2": {
+            "text": "Because every subseries shares the same sum.",
+            "feedback": "Subseries generally have smaller sum!"
+          },
+          "o3": {
+            "text": "This also holds for conditionally convergent series.",
+            "feedback": "The even subseries of $\\sum (-1)^k/k$ diverges!"
+          }
+        }
+      }
     },
     "ana_rec_4_19": {
-      "reactionExplanation": "If absolute convergence fails (Def. 4.6), both the positive and negative parts diverge, while $a_n \\to 0$ (Prop. 4.2) drives the overshoot errors around the target $\\sigma$ to $0$."
+      "reactionExplanation": "If absolute convergence fails (Def. 4.6), both the positive and negative parts diverge, while $a_n \\to 0$ (Prop. 4.2) drives the overshoot errors around the target $\\sigma$ to $0$.",
+      "socraticHint": "Split into positive/negative terms: conditional convergence forces both subseries to diverge to $\\pm\\infty$ while terms $\\to 0$!",
+      "justificationCheck": {
+        "prompt": "Why do both the positive and negative parts of a conditionally convergent series diverge?",
+        "options": {
+          "o1": {
+            "text": "If both converged, $\\sum |a_k|$ would converge; if only one converged, $\\sum a_k = \\pm\\infty$ — both impossible!",
+            "feedback": "Exact — giving unlimited budget to cross any target $c \\in \\mathbb{R}$!"
+          },
+          "o2": {
+            "text": "Because $a_k \\not\\to 0$.",
+            "feedback": "It converges, so $a_k \\to 0$!"
+          },
+          "o3": {
+            "text": "Because only finitely many terms are negative.",
+            "feedback": "Then it would converge absolutely!"
+          }
+        }
+      }
     },
     "ana_rec_4_21": {
-      "reactionExplanation": "Partial sums of the absolute values over finite unions $I_0 \\cup \\dots \\cup I_m$ remain bounded by Theorem 4.4, which yields summability (Def. 4.20) in both directions and the equality of the sums."
+      "reactionExplanation": "Partial sums of the absolute values over finite unions $I_0 \\cup \\dots \\cup I_m$ remain bounded by Theorem 4.4, which yields summability (Def. 4.20) in both directions and the equality of the sums.",
+      "socraticHint": "Compare finite subsets $F \\subset I$ against the partition $I = \\bigsqcup_m I_m$.",
+      "justificationCheck": {
+        "prompt": "Why does summability on $\\mathbb{N}\\times\\mathbb{N}$ permit swapping $\\sum_m$ and $\\sum_n$?",
+        "options": {
+          "o1": {
+            "text": "Every row/column split hits the same value because the tail outside a finite rectangle has $|\\cdot|$-sum $< \\varepsilon$!",
+            "feedback": "Exact — the discrete analogue of Fubini’s theorem!"
+          },
+          "o2": {
+            "text": "Because every double sum swaps freely.",
+            "feedback": "Counterexample: $a_{n,n}=1, a_{n,n+1}=-1$ gives $0$ vs $1$!"
+          },
+          "o3": {
+            "text": "Only for nonnegative terms.",
+            "feedback": "Works for complex families too!"
+          }
+        }
+      }
     },
     "ana_rec_4_22": {
-      "reactionExplanation": "Since $\\mathbb{N}\\times\\mathbb{N}$ is countable (Theorem 2.23), the decomposition (Prop. 4.21) over rows $I_n$ yields the product of series, and over diagonals $I_k = \\{n+m=k\\}$ yields the Cauchy product."
+      "reactionExplanation": "Since $\\mathbb{N}\\times\\mathbb{N}$ is countable (Theorem 2.23), the decomposition (Prop. 4.21) over rows $I_n$ yields the product of series, and over diagonals $I_k = \\{n+m=k\\}$ yields the Cauchy product.",
+      "socraticHint": "Sum $a_k b_\\ell$ on $\\mathbb{N}^2$ first by rectangles, then by diagonals $k+\\ell=n$!",
+      "justificationCheck": {
+        "prompt": "Why is $(a_k b_\\ell)_{k,\\ell}$ summable on $\\mathbb{N}\\times\\mathbb{N}$?",
+        "options": {
+          "o1": {
+            "text": "Every finite sum over $F$ is bounded by $(\\sum |a_k|)(\\sum |b_\\ell|) < \\infty$!",
+            "feedback": "Exact — summing by diagonals gives the Cauchy product immediately!"
+          },
+          "o2": {
+            "text": "Because $(a_k)$ and $(b_\\ell)$ are null sequences.",
+            "feedback": "Far too weak — both must converge absolutely!"
+          },
+          "o3": {
+            "text": "Even without convergence of $\\sum |a_k|$.",
+            "feedback": "For $(-1)^k/\\sqrt{k+1}$ the Cauchy product diverges!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {

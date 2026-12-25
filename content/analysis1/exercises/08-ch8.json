@@ -19,12 +19,19 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Isoliere die $5$ Unstetigkeitsstellen in winzigen Teilintervallen der Gesamtlänge $< \\frac{\\varepsilon}{2(M-m)}$ (Prop. 8.7)."
+          "de": "Prüfe beide Voraussetzungen von Prop. 8.7."
+        },
+        {
+          "de": "Ist $f$ auf $[a; b]$ beschränkt? Ja! Wie viele Unstetigkeitsstellen? Genau $5$ (endlich!)."
+        },
+        {
+          "de": "Also ist $f$ nach Prop. 8.7 stets Riemann-integrierbar (Wahr)."
         }
       ],
       "solution": {
         "de": "**Wahr.** Nach **Prop. 8.7** ist jede beschränkte Funktion auf $[a; b]$ mit endlich vielen Unstetigkeitsstellen Riemann-integrierbar: Man schliesst die Sprungstellen in beliebig schmale Teilintervalle ein und nutzt auf den dazwischenliegenden kompakten Stetigkeitsintervallen Prop. 8.5."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_8_2",
@@ -70,7 +77,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Schreibe $F(x) = H(g(x))$ mit $H(u) = \\int_0^u \\cos(t^2)\\,dt$ und $g(x) = x^2$, dann wende Kettenregel (Prop. 7.5) und Hauptsatz (Satz 8.10) an."
+          "de": "Schreibe $F(x) = G(x^2)$ mit $G(u) = \\int_0^u \\cos(t^2)\\,dt$."
+        },
+        {
+          "de": "Nach Hauptsatz (Teil 1) gilt $G'(u) = \\cos(u^2)$."
+        },
+        {
+          "de": "Kettenregel: $F'(x) = G'(x^2) \\cdot 2x = 2x \\cos(x^4)$!"
         }
       ],
       "solution": {
@@ -86,7 +99,8 @@
         ],
         "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Analysis.Calculus.Deriv.Pow\n\n/-- Analysis 1 Exercise `ana_ex_8_2`:\n    For `F(x) = ∫_0^{x^2} cos(t^2) dt`, `F'(x) = 2x cos(x^4)` for all `x ∈ ℝ`. -/\ntheorem ana_ex_8_2 :\n    ∀ x : ℝ,\n      HasDerivAt (fun u : ℝ => ∫ t in (0 : ℝ)..(u ^ 2), Real.cos (t ^ 2))\n        (2 * x * Real.cos (x ^ 4)) x := by\n  intro x\n  let g : ℝ → ℝ := fun t => Real.cos (t ^ 2)\n  have hg : Continuous g := Real.continuous_cos.comp (continuous_pow 2)\n  have hH : HasDerivAt (fun u : ℝ => ∫ t in (0 : ℝ)..u, g t) (g (x ^ 2)) (x ^ 2) :=\n    intervalIntegral.integral_hasDerivAt_right\n      (hg.intervalIntegrable 0 (x ^ 2))\n      (hg.stronglyMeasurableAtFilter MeasureTheory.volume (nhds (x ^ 2)))\n      hg.continuousAt\n  have hsq : HasDerivAt (fun u : ℝ => u ^ 2) (2 * x) x := by\n    simpa using hasDerivAt_pow 2 x\n  have hcomp : HasDerivAt (fun u : ℝ => ∫ t in (0 : ℝ)..(u ^ 2), g t) (g (x ^ 2) * (2 * x)) x :=\n    HasDerivAt.comp (h₂ := fun u : ℝ => ∫ t in (0 : ℝ)..u, g t) (h := fun u : ℝ => u ^ 2) x hH hsq\n  convert hcomp using 1\n  simp only [g]\n  have hpow : (x ^ 2) ^ 2 = x ^ 4 := by ring\n  rw [hpow]\n  ring",
         "verifiedAt": "2026-11-24T23:59:37Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_8_3",
@@ -105,7 +119,13 @@
       },
       "hints": [
         {
-          "de": "Schreibe $\\log x = 1 \\cdot \\log x$ mit $v'(x) = 1$ (also $v(x) = x$) und $u(x) = \\log x$ ($u'(x) = 1/x$)."
+          "de": "Schreibe $\\log x = 1 \\cdot \\log x$ für partielle Integration."
+        },
+        {
+          "de": "Wähle $u(x) = \\log x$ ($u'(x) = 1/x$) und $v'(x) = 1$ ($v(x) = x$)."
+        },
+        {
+          "de": "Erhalte $[x\\log x]_1^e - \\int_1^e 1\\,dx = (e - 0) - (e - 1) = 1$."
         }
       ],
       "solution": {
@@ -121,6 +141,28 @@
         ],
         "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.SpecialFunctions.Log.Deriv\n\n/-- Analysis 1 Exercise `ana_ex_8_3`:\n    `∫_1^e log(x) dx = 1`. -/\ntheorem ana_ex_8_3 :\n    (∫ x in (1 : ℝ)..Real.exp 1, Real.log x) = 1 := by\n  have he : (1 : ℝ) ≤ Real.exp 1 := by\n    linarith [Real.add_one_le_exp (1 : ℝ)]\n  have hpos : ∀ x ∈ Set.uIcc (1 : ℝ) (Real.exp 1), (0 : ℝ) < x := by\n    intro x hx\n    rw [Set.uIcc_of_le he] at hx\n    linarith [hx.1]\n  let F : ℝ → ℝ := fun x => x * Real.log x - x\n  have hderiv : ∀ x ∈ Set.uIcc (1 : ℝ) (Real.exp 1), HasDerivAt F (Real.log x) x := by\n    intro x hx\n    have hx0 : x ≠ 0 := ne_of_gt (hpos x hx)\n    have h1 : HasDerivAt (fun t : ℝ => t * Real.log t) (1 * Real.log x + x * x⁻¹) x :=\n      (hasDerivAt_id x).mul (Real.hasDerivAt_log hx0)\n    have h2 : HasDerivAt (fun t : ℝ => t) 1 x := hasDerivAt_id x\n    convert h1.sub h2 using 1\n    field_simp [hx0]\n  have hint : IntervalIntegrable Real.log MeasureTheory.volume 1 (Real.exp 1) := by\n    apply ContinuousOn.intervalIntegrable\n    intro x hx\n    exact (Real.continuousAt_log (ne_of_gt (hpos x hx))).continuousWithinAt\n  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]\n  simp [F, Real.log_exp, Real.log_one]",
         "verifiedAt": "2026-11-24T23:58:18Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Faktoren $u = \\log x$ und $v' = 1$ (also $u' = 1/x, v = x$) sauber gewählt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Randterm $[x\\log x]_1^e = e$ und Integral $-\\int_1^e 1\\,dx = -(e-1)$ zum Endwert $1$ vereinfacht."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -141,7 +183,13 @@
       },
       "hints": [
         {
-          "de": "Die Funktion $f(x) = \\frac{1}{x (\\log x)^\\alpha}$ ist positiv und monoton fallend auf $[2; \\infty)$. Wende Prop. 8.16 und die Substitution $t = \\log x$ (Satz 8.11) an."
+          "de": "Prüfe, dass $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ auf $[2; \\infty)$ positiv und monoton fallend ist."
+        },
+        {
+          "de": "Substituiere $u = \\log x$, $du = dx/x$ im Integral $\\int_2^R \\frac{dx}{x(\\log x)^\\alpha}$."
+        },
+        {
+          "de": "Das Integral wird zu $\\int_{\\log 2}^{\\log R} u^{-\\alpha}\\,du$: konvergiert genau für $\\alpha > 1$ (für $\\alpha = 1$ liefert $\\log u \\to \\infty$ Divergenz!)."
         }
       ],
       "solution": {
@@ -157,6 +205,28 @@
         ],
         "leanSource": "import Mathlib.Analysis.PSeries\nimport Mathlib.Analysis.SpecialFunctions.Log.Basic\n\n/-- Analysis 1 Exercise `ana_ex_8_4`:\n    For `α > 0`, the series `∑_{n=2}^∞ 1 / (n (log n)^α)` converges iff `α > 1`. -/\ntheorem ana_ex_8_4 :\n    ∀ α : ℝ, 0 < α →\n      (Summable (fun n : ℕ => 1 / (((n + 2 : ℕ) : ℝ) * (Real.log (n + 2 : ℕ)) ^ α)) ↔ 1 < α) := by\n  intro α hα\n  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)\n  let g : ℕ → ℝ := fun n =>\n    if n < 2 then 1 / (2 * (Real.log 2) ^ α)\n    else 1 / ((n : ℝ) * (Real.log n) ^ α)\n  have hshift :\n      Summable (fun n : ℕ => 1 / (((n + 2 : ℕ) : ℝ) * (Real.log (n + 2 : ℕ)) ^ α)) ↔\n        Summable g := by\n    rw [← summable_nat_add_iff (f := g) 2]\n    refine summable_congr (fun n => ?_)\n    have hge : ¬ (n + 2 < 2) := by omega\n    simp only [g, if_neg hge]\n  have hg_nonneg : ∀ n : ℕ, 0 ≤ g n := by\n    intro n\n    simp only [g]\n    split_ifs with h\n    · positivity\n    · have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 2 ≤ n by omega)\n      have hlogn : 0 < Real.log (n : ℝ) := Real.log_pos (by linarith)\n      positivity\n  have hg_anti : Antitone g := by\n    intro m n hmn\n    simp only [g]\n    split_ifs with hn hm hm\n    · exact le_rfl\n    · omega\n    · have hn2 : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (show 2 ≤ n by omega)\n      have hlog_le : Real.log 2 ≤ Real.log (n : ℝ) :=\n        Real.log_le_log (by norm_num) hn2\n      have hrpow : (Real.log 2) ^ α ≤ (Real.log (n : ℝ)) ^ α :=\n        Real.rpow_le_rpow (le_of_lt hlog2_pos) hlog_le (le_of_lt hα)\n      have hden_pos : 0 < 2 * (Real.log 2) ^ α := by positivity\n      have hden_le : 2 * (Real.log 2) ^ α ≤ (n : ℝ) * (Real.log (n : ℝ)) ^ α :=\n        mul_le_mul hn2 hrpow (by positivity) (by linarith)\n      exact one_div_le_one_div_of_le hden_pos hden_le\n    · have hm2 : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (show 2 ≤ m by omega)\n      have hmnR : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hmn\n      have hlogm_pos : 0 < Real.log (m : ℝ) := Real.log_pos (by linarith)\n      have hlog_le : Real.log (m : ℝ) ≤ Real.log (n : ℝ) :=\n        Real.log_le_log (by linarith) hmnR\n      have hrpow : (Real.log (m : ℝ)) ^ α ≤ (Real.log (n : ℝ)) ^ α :=\n        Real.rpow_le_rpow (le_of_lt hlogm_pos) hlog_le (le_of_lt hα)\n      have hden_pos : 0 < (m : ℝ) * (Real.log (m : ℝ)) ^ α := by positivity\n      have hden_le : (m : ℝ) * (Real.log (m : ℝ)) ^ α ≤ (n : ℝ) * (Real.log (n : ℝ)) ^ α :=\n        mul_le_mul hmnR hrpow (by positivity) (by linarith)\n      exact one_div_le_one_div_of_le hden_pos hden_le\n  rw [hshift, ← summable_condensed_iff_of_nonneg hg_nonneg (fun _ _ _ h => hg_anti h)]\n  rw [← summable_nat_add_iff 1]\n  have hcond_eq :\n      (fun k : ℕ => (2 : ℝ) ^ (k + 1) * g (2 ^ (k + 1))) =\n        (fun k : ℕ => ((Real.log 2) ^ α)⁻¹ * (1 / (((k + 1 : ℕ) : ℝ) ^ α))) := by\n    funext k\n    have h2k : ¬ (2 ^ (k + 1) < 2) := by\n      have : 2 ≤ 2 ^ (k + 1) := Nat.le_self_pow (Nat.succ_ne_zero k) 2\n      omega\n    simp only [g, if_neg h2k]\n    have hcast : ((2 ^ (k + 1) : ℕ) : ℝ) = (2 : ℝ) ^ (k + 1) := by push_cast; rfl\n    rw [hcast, Real.log_pow]\n    have hmul_rpow : (((k + 1 : ℕ) : ℝ) * Real.log 2) ^ α =\n        ((k + 1 : ℕ) : ℝ) ^ α * (Real.log 2) ^ α :=\n      Real.mul_rpow (by positivity) (le_of_lt hlog2_pos)\n    have h2ne : (2 : ℝ) ^ (k + 1) ≠ 0 := by positivity\n    rw [show ((k + 1 : ℕ) : ℝ) * Real.log 2 = (↑(k + 1) : ℝ) * Real.log 2 by rfl]\n    rw [hmul_rpow]\n    field_simp [h2ne]\n    ring\n  rw [hcond_eq]\n  have hc_ne : ((Real.log 2) ^ α)⁻¹ ≠ 0 := by positivity\n  rw [summable_mul_left_iff hc_ne]\n  rw [summable_nat_add_iff (f := fun n : ℕ => 1 / (n : ℝ) ^ α) 1]\n  exact Real.summable_one_div_nat_rpow",
         "verifiedAt": "2026-11-25T00:00:00Z"
+      },
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Voraussetzungen des Integralkriteriums (positiv, monoton fallend auf $[2; \\infty)$) geprüft."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Substitution $u = \\log x$ korrekt durchgeführt und Fall $\\alpha = 1$ ($\\log\\log R$) sowie Ergebnis $\\alpha > 1$ sauber gezeigt."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -178,7 +248,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Vergleiche die Riemann-Summen bzw. Ober- und Untersummen von $f$ und $g$ (Prop. 8.8) oder wende Positivität auf $g - f \\ge 0$ an."
+          "de": "Betrachte $h(x) := g(x) - f(x) \\ge 0$ auf $[a; b]$ mit $a \\le b$."
+        },
+        {
+          "de": "Nach Linearität und Positivität gilt $\\int_a^b h(x)\\,dx \\ge 0$."
+        },
+        {
+          "de": "Also $\\int_a^b f(x)\\,dx \\le \\int_a^b g(x)\\,dx$ (Wahr — Prop. 8.8!)."
         }
       ],
       "solution": {
@@ -194,7 +270,8 @@
         ],
         "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Analysis 1 Exercise `ana_ex_8_5`:\n    Monotonicity of the interval integral: if `a ≤ b`, `f` and `g` are integrable on `[a, b]`,\n    and `f x ≤ g x` for all `x ∈ [a, b]`, then `∫_a^b f(x) dx ≤ ∫_a^b g(x) dx`. -/\ntheorem ana_ex_8_5 :\n    ∀ (a b : ℝ) (f g : ℝ → ℝ), a ≤ b →\n      IntervalIntegrable f MeasureTheory.volume a b →\n      IntervalIntegrable g MeasureTheory.volume a b →\n      (∀ x ∈ Set.Icc a b, f x ≤ g x) →\n      (∫ x in a..b, f x) ≤ ∫ x in a..b, g x := by\n  intro a b f g hab hf hg hle\n  exact intervalIntegral.integral_mono_on hab hf hg hle",
         "verifiedAt": "2026-11-25T00:36:30Z"
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_8_6",
@@ -240,7 +317,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Bestimme eine Stammfunktion $G(x)$ von $x^n$ und wende den Hauptsatz der Integralrechnung (Satz 8.10) an. Beachte, dass $0 \\in \\mathbb{N}$."
+          "de": "Suche eine Stammfunktion $G$ von $x^n$."
+        },
+        {
+          "de": "Teste $G(x) = \\frac{x^{n+1}}{n+1}$ (klappt für alle $n \\in \\mathbb{N}$, auch $n = 0$!)."
+        },
+        {
+          "de": "Werte $G(1) - G(0) = \\frac{1}{n+1}$ aus."
         }
       ],
       "solution": {
@@ -256,7 +339,8 @@
         ],
         "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.Calculus.Deriv.Pow\n\n/-- Analysis 1 Exercise `ana_ex_8_6`:\n    For every `n ∈ ℕ`, `∫_0^1 x^n dx = 1 / (n + 1)`. -/\ntheorem ana_ex_8_6 :\n    ∀ n : ℕ, (∫ x in (0 : ℝ)..(1 : ℝ), x ^ n) = 1 / ((n : ℝ) + 1) := by\n  intro n\n  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) 1,\n      HasDerivAt (fun t : ℝ => t ^ (n + 1) / ((n : ℝ) + 1)) (x ^ n) x := by\n    intro x _\n    have h1 := (hasDerivAt_pow (n + 1) x).div_const ((n : ℝ) + 1)\n    convert h1 using 1\n    have hne : ((n : ℝ) + 1) ≠ 0 := by positivity\n    push_cast\n    field_simp [hne]\n  have hint : IntervalIntegrable (fun x : ℝ => x ^ n) MeasureTheory.volume 0 1 :=\n    (continuous_pow n).intervalIntegrable 0 1\n  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]\n  simp",
         "verifiedAt": "2026-11-25T00:37:00Z"
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_8_7",
@@ -276,7 +360,13 @@
       },
       "hints": [
         {
-          "de": "Nutze $-|f(x)| \\le f(x) \\le |f(x)|$ für alle $x \\in [a; b]$ zusammen mit der Stetigkeit von $|f|$ (Prop. 8.5) sowie Linearität und Monotonie des Integrals (Prop. 8.8)."
+          "de": "Starte mit der elementaren Betragsungleichung $-|f(x)| \\le f(x) \\le |f(x)|$."
+        },
+        {
+          "de": "Integriere alle drei Seiten über $[a; b]$ (nutze $a \\le b$ und Stetigkeit von $|f|$)."
+        },
+        {
+          "de": "Erhalte $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, was genau $|\\int_a^b f| \\le \\int_a^b |f|$ bedeutet."
         }
       ],
       "solution": {
@@ -292,6 +382,28 @@
         ],
         "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Analysis 1 Exercise `ana_ex_8_7`:\n    Triangle inequality for integrals: for any continuous `f` on `[a, b]` with `a ≤ b`,\n    `|∫_a^b f(x) dx| ≤ ∫_a^b |f(x)| dx`. -/\ntheorem ana_ex_8_7 :\n    ∀ (a b : ℝ) (f : ℝ → ℝ), a ≤ b → ContinuousOn f (Set.Icc a b) →\n      |∫ x in a..b, f x| ≤ ∫ x in a..b, |f x| := by\n  intro a b f hab hf\n  have hf_int : IntervalIntegrable f MeasureTheory.volume a b :=\n    hf.intervalIntegrable_of_Icc hab\n  have habs_int : IntervalIntegrable (fun x => |f x|) MeasureTheory.volume a b :=\n    (continuous_abs.comp_continuousOn hf).intervalIntegrable_of_Icc hab\n  have h1 : (∫ x in a..b, f x) ≤ ∫ x in a..b, |f x| :=\n    intervalIntegral.integral_mono_on hab hf_int habs_int (fun x _ => le_abs_self (f x))\n  have h2 : -(∫ x in a..b, |f x|) ≤ ∫ x in a..b, f x := by\n    rw [← intervalIntegral.integral_neg]\n    exact intervalIntegral.integral_mono_on hab habs_int.neg hf_int (fun x _ => neg_abs_le (f x))\n  exact abs_le.mpr ⟨h2, h1⟩",
         "verifiedAt": "2026-11-25T00:37:24Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Punktweise Doppelungleichung $-|f(x)| \\le f(x) \\le |f(x)|$ angesetzt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Integriert über $[a; b]$ ($a \\le b$) via Monotonie/Linearität und zu $|\\int f| \\le \\int |f|$ zusammengefasst."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -312,10 +424,13 @@
       },
       "hints": [
         {
-          "de": "Begründe zuerst mithilfe von Prop. 8.5, dass $f$ sowie die konstanten Funktionen $x \\mapsto m$ und $x \\mapsto M$ auf $[a; b]$ Riemann-integrierbar sind, und berechne $\\int_a^b c\\,dx$ für eine Konstante $c \\in \\mathbb{R}$."
+          "de": "Betrachte $m$ und $M$ als konstante Funktionen auf $[a; b]$."
         },
         {
-          "de": "Wende die Monotonie des Riemann-Integrals (Prop. 8.8) wegen $a \\le b$ auf die punktweisen Ungleichungen $m \\le f(x) \\le M$ auf $[a; b]$ an."
+          "de": "Wende die Monotonie des Integrals (Prop. 8.8) auf $m \\le f(x) \\le M$ an."
+        },
+        {
+          "de": "Werte $\\int_a^b m\\,dx = m(b-a)$ und $\\int_a^b M\\,dx = M(b-a)$ aus."
         }
       ],
       "solution": {
@@ -331,6 +446,28 @@
         ],
         "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Analysis 1 Exercise `ana_ex_8_8`:\n    Integral mean-value bounds: if `f` is continuous on `[a, b]` (`a ≤ b`) and\n    `m ≤ f(x) ≤ M` for all `x ∈ [a, b]`, then `m * (b - a) ≤ ∫_a^b f(x) dx ≤ M * (b - a)`. -/\ntheorem ana_ex_8_8 :\n    ∀ (a b m M : ℝ) (f : ℝ → ℝ), a ≤ b →\n      ContinuousOn f (Set.Icc a b) →\n      (∀ x ∈ Set.Icc a b, m ≤ f x ∧ f x ≤ M) →\n      m * (b - a) ≤ (∫ x in a..b, f x) ∧ (∫ x in a..b, f x) ≤ M * (b - a) := by\n  intro a b m M f hab hf hbound\n  have hf_int : IntervalIntegrable f MeasureTheory.volume a b :=\n    hf.intervalIntegrable_of_Icc hab\n  have hm_int : IntervalIntegrable (fun _ : ℝ => m) MeasureTheory.volume a b :=\n    intervalIntegrable_const\n  have hM_int : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume a b :=\n    intervalIntegrable_const\n  constructor\n  · have h1 := intervalIntegral.integral_mono_on hab hm_int hf_int (fun x hx => (hbound x hx).1)\n    rw [intervalIntegral.integral_const, smul_eq_mul] at h1\n    linarith\n  · have h2 := intervalIntegral.integral_mono_on hab hf_int hM_int (fun x hx => (hbound x hx).2)\n    rw [intervalIntegral.integral_const, smul_eq_mul] at h2\n    linarith",
         "verifiedAt": "2026-11-25T00:53:34Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Monotonie auf konstante Funktionen $m \\le f(x) \\le M$ über $[a; b]$ ($a \\le b$) angewendet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Konstante Integrale $\\int_a^b m = m(b-a)$ und $\\int_a^b M = M(b-a)$ korrekt ausgewertet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -350,10 +487,13 @@
       },
       "hints": [
         {
-          "de": "Bestimme für beide stetigen Integranden (Prop. 8.5) jeweils eine Stammfunktion $G_1$ bzw. $G_2$ mit $G_1'(t) = e^t$ und $G_2'(t) = \\sin t$."
+          "de": "Bestimme jeweils eine Stammfunktion $G$ ($G' = f$) und prüfe Stetigkeit von $f$."
         },
         {
-          "de": "Wende Satz 8.10 in der Form $\\int_a^b f(t)\\,dt = G(b) - G(a)$ an; beachte bei (1) für $x < 0$ die Orientierung $\\int_0^x = -\\int_x^0$, und bei (2) die Werte $\\cos(\\pi) = -1$ und $\\cos(0) = 1$."
+          "de": "Für $\\exp$: $G(t) = e^t$; für $\\sin$: $G(t) = -\\cos t$."
+        },
+        {
+          "de": "Werte $G(x) - G(0)$ aus: $e^x - 1$ bzw. $1 - \\cos x$."
         }
       ],
       "solution": {
@@ -369,6 +509,28 @@
         ],
         "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.SpecialFunctions.ExpDeriv\nimport Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv\n\n/-- Analysis 1 Exercise `ana_ex_8_9`:\n    FTC evaluation pair:\n    (1) `∫_0^x exp(t) dt = exp(x) - 1` for all `x ∈ ℝ`, and\n    (2) `∫_0^π sin(t) dt = 2`. -/\ntheorem ana_ex_8_9 :\n    (∀ x : ℝ, (∫ t in (0 : ℝ)..x, Real.exp t) = Real.exp x - 1) ∧\n    (∫ t in (0 : ℝ)..Real.pi, Real.sin t) = 2 := by\n  constructor\n  · intro x\n    have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) x, HasDerivAt Real.exp (Real.exp t) t :=\n      fun t _ => Real.hasDerivAt_exp t\n    have hint : IntervalIntegrable Real.exp MeasureTheory.volume 0 x :=\n      Real.continuous_exp.intervalIntegrable 0 x\n    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint, Real.exp_zero]\n  · have hderiv : ∀ t ∈ Set.uIcc (0 : ℝ) Real.pi,\n        HasDerivAt (fun u : ℝ => -Real.cos u) (Real.sin t) t := by\n      intro t _\n      simpa using (Real.hasDerivAt_cos t).neg\n    have hint : IntervalIntegrable Real.sin MeasureTheory.volume 0 Real.pi :=\n      Real.continuous_sin.intervalIntegrable 0 Real.pi\n    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]\n    rw [Real.cos_pi, Real.cos_zero]\n    norm_num",
         "verifiedAt": "2026-11-25T00:54:04Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Stammfunktionen $e^t$ bzw. $-\\cos t$ korrekt identifiziert und differenziert."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Hauptsatz (Satz 8.10) mit Stetigkeit der Integranden sauber auf beide Grenzen ausgewertet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -405,6 +567,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze die Monotonie des Riemann-Integrals."
+          },
+          "given": [
+            {
+              "de": "$f$ integrierbar auf $[a; b]$, $a < b$, $m \\le f(x) \\le M$."
+            }
+          ],
+          "goal": {
+            "de": "Monotonie-Baustein (Prop. 8.8) wählen."
           }
         },
         {
@@ -449,6 +619,14 @@
           ],
           "canonicalProofLine": {
             "de": "Monotonie liefert $\\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx$, und für Konstanten gilt $\\int_a^b c\\,dx = c(b - a)$."
+          },
+          "given": [
+            {
+              "de": "Konstanten $m, M$ sind integrierbar mit $m \\le f \\le M$."
+            }
+          ],
+          "goal": {
+            "de": "$\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$ aufstellen."
           }
         },
         {
@@ -478,17 +656,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Folglich gilt $m(b - a) \\le \\int_a^b f(x)\\,dx \\le M(b - a)$."
+          },
+          "given": [
+            {
+              "de": "$\\int_a^b m = m(b-a)$, $\\int_a^b M = M(b-a)$."
+            }
+          ],
+          "goal": {
+            "de": "Schranken $m(b-a) \\le \\int_a^b f \\le M(b-a)$ schliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Integriere die Konstanten $m$ und $M$ über $[a; b]$."
+          "de": "Wähle Prop. 8.8 (Monotonie des Integrals)."
+        },
+        {
+          "de": "Integriere $m \\le f(x) \\le M$ über $[a; b]$."
+        },
+        {
+          "de": "Nutze $\\int_a^b c\\,dx = c(b-a)$."
         }
       ],
       "solution": {
         "de": "Monotonie angewandt auf $m \\le f \\le M$ liefert $m(b-a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b-a)$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_gp_8_2",
@@ -524,6 +717,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze Linearität und Monotonie des Riemann-Integrals."
+          },
+          "given": [
+            {
+              "de": "$f, |f|$ integrierbar auf $[a; b]$, $a < b$."
+            }
+          ],
+          "goal": {
+            "de": "Linearität und Monotonie (Prop. 8.8) wählen."
           }
         },
         {
@@ -575,6 +776,14 @@
           ],
           "canonicalProofLine": {
             "de": "Für alle $x \\in [a; b]$ gilt $-|f(x)| \\le f(x) \\le |f(x)|$."
+          },
+          "given": [
+            {
+              "de": "Reelle Zahl $f(x)$ und ihr Betrag $|f(x)|$."
+            }
+          ],
+          "goal": {
+            "de": "$-|f(x)| \\le f(x) \\le |f(x)|$ aufstellen."
           }
         },
         {
@@ -591,6 +800,14 @@
           ],
           "canonicalProofLine": {
             "de": "Monotonie und Linearität liefern $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          },
+          "given": [
+            {
+              "de": "$-|f| \\le f \\le |f|$ auf $[a; b]$."
+            }
+          ],
+          "goal": {
+            "de": "$-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$ herleiten."
           }
         },
         {
@@ -620,17 +837,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Dies ist äquivalent zu $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+          },
+          "given": [
+            {
+              "de": "$-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$."
+            }
+          ],
+          "goal": {
+            "de": "$|\\int_a^b f| \\le \\int_a^b |f|$ abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Starte mit $-|f(x)| \\le f(x) \\le |f(x)|$ und integriere."
+          "de": "Starte mit $-|f(x)| \\le f(x) \\le |f(x)|$."
+        },
+        {
+          "de": "Integriere mit Monotonie und ziehe das Minus per Linearität heraus."
+        },
+        {
+          "de": "Fasse $-\\int |f| \\le \\int f \\le \\int |f|$ als Betrag zusammen."
         }
       ],
       "solution": {
         "de": "Integrieren von $-|f(x)| \\le f(x) \\le |f(x)|$ ergibt $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, also $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$."
-      }
+      },
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_gp_8_3",
@@ -668,6 +900,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nach dem Satz vom Maximum nimmt $f$ auf $[a; b]$ sein Minimum $m$ und Maximum $M$ an; später wenden wir den Zwischenwertsatz an."
+          },
+          "given": [
+            {
+              "de": "$f : [a; b] \\to \\mathbb{R}$ stetig, $a < b$."
+            }
+          ],
+          "goal": {
+            "de": "Min-Max-Satz und Zwischenwertsatz wählen."
           }
         },
         {
@@ -723,6 +963,14 @@
           ],
           "canonicalProofLine": {
             "de": "Monotonie des Integrals liefert $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$, also $m \\le \\mu \\le M$ für $\\mu := \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
+          },
+          "given": [
+            {
+              "de": "$m = f(x_1) \\le f(x) \\le f(x_2) = M$ auf $[a; b]$."
+            }
+          ],
+          "goal": {
+            "de": "$m \\le \\frac{1}{b-a}\\int_a^b f \\le M$ ableiten."
           }
         },
         {
@@ -755,17 +1003,32 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Nach dem Zwischenwertsatz existiert $\\xi \\in [a; b]$ mit $f(\\xi) = \\mu$, d. h. $\\int_a^b f(x)\\,dx = f(\\xi)(b - a)$."
+          },
+          "given": [
+            {
+              "de": "Mittelwert liegt zwischen $f(x_1)$ und $f(x_2)$."
+            }
+          ],
+          "goal": {
+            "de": "$\\xi \\in [a; b]$ per ZWS abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Schliesse den Mittelwert $\\mu = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$ zwischen $\\min f$ und $\\max f$ ein."
+          "de": "Kombiniere Min-Max-Satz (liefert $m, M$) und Zwischenwertsatz."
+        },
+        {
+          "de": "Schliesse $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$ ein."
+        },
+        {
+          "de": "Der ZWS liefert $\\xi \\in [a; b]$ mit $f(\\xi) = \\frac{1}{b-a}\\int_a^b f$."
         }
       ],
       "solution": {
         "de": "Nach dem Satz vom Maximum existieren $x_{\\min}, x_{\\max} \\in [a; b]$ mit $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. Integration liefert $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, und der Zwischenwertsatz gibt $\\xi \\in [a; b]$ mit $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
-      }
+      },
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_8_triage",
@@ -811,12 +1074,19 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Integriere $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$ (für $p \\ne 1$) und lasse $\\varepsilon \\searrow 0$."
+          "de": "Achtung: Die Singularität liegt bei $x = 0$, nicht bei $\\infty$!"
+        },
+        {
+          "de": "Berechne $\\int_\\varepsilon^1 x^{-p}\\,dx$ für $p \\ne 1$: $\\frac{1 - \\varepsilon^{1-p}}{1-p}$."
+        },
+        {
+          "de": "Für $\\varepsilon \\to 0^+$ konvergiert das genau dann, wenn $1 - p > 0$, also $p < 1$ (für $p = 1$ divergiert $-\\log\\varepsilon$)."
         }
       ],
       "solution": {
         "de": "Für $p \\ne 1$ gilt $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$; dies bleibt für $\\varepsilon \\searrow 0$ genau dann endlich, wenn $1 - p > 0$, also $p < 1$ (und bei $p = 1$ divergiert $-\\log\\varepsilon \\to \\infty$)."
-      }
+      },
+      "misconceptionTag": "domain_or_char_edge_case"
     }
   ]
 }

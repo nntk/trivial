@@ -23,6 +23,17 @@
           "shortDesc": "Eine Funktion $f$ heisst $\\omega$-periodisch, wenn $f(z + \\omega) = f(z)$; eine kleinste positive Periode definiert Fundamentalperiode und Fundamentalbereich (Def. 6.7).",
           "intuition": "Kennt man eine periodische Funktion auf einem einzigen Fundamentalbereich — etwa $[0; 2\\pi)$ für $\\cos, \\sin$ oder $[0; 2\\pi i)$ für $\\exp$ —, so kennt man sie überall durch periodisches Wiederholen."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe $\\omega > 0$ und $f(z + \\omega) = f(z)$ für *alle* $z$ im Definitionsbereich (bei Fundamentalperiode zusätzlich Minimalität!)."
+        },
+        "boundaryExample": {
+          "de": "$\\exp(z)$ ist $2\\pi i$-periodisch auf $\\mathbb{C}$; $\\sin, \\cos$ haben Fundamentalperiode $2\\pi$ auf $\\mathbb{R}$."
+        },
+        "boundaryNonExample": {
+          "de": "Die konstante Funktion $f(x) = 1$ ist $\\omega$-periodisch für jedes $\\omega > 0$, besitzt also **keine** Fundamentalperiode!"
+        }
       }
     },
     {
@@ -36,6 +47,22 @@
           "title": "Majorantenkriterium für Funktionenreihen",
           "shortDesc": "Wird $|f_k(x)| \\le c_k$ auf $D$ durch eine konvergente Reihe majorisiert, konvergiert $\\sum_{k=0}^{\\infty} f_k$ absolut und gleichmässig (Satz 6.1).",
           "intuition": "Der Weierstrass’sche M-Test hebt das Majorantenkriterium von Zahlen auf Funktionen: Weil die Restschranke $\\sum_{k=n+1}^{\\infty} c_k$ nicht von $x$ abhängt, fallen alle Partialsummen gleichzeitig in den $\\varepsilon$-Schlauch — und bei stetigen $f_k$ bleibt die Summe stetig."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Dein Standardwerkzeug, um gleichmässige Konvergenz und Stetigkeit einer Funktionenreihe $\\sum f_k(x)$ auf einer Menge $D$ zu zeigen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$x$-unabhängige Konstanten $c_k \\ge 0$ finden mit $|f_k(x)| \\le c_k$ für *alle* $x \\in D$ (d.h. $\\sup_{x \\in D}|f_k(x)| \\le c_k$)."
+          },
+          {
+            "de": "$\\sum_{k=0}^\\infty c_k < \\infty$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Schranke $c_k$ darf **nicht** von $x$ abhängen! Sonst zeigst du nur punktweise Konvergenz."
         }
       }
     },
@@ -51,6 +78,22 @@
           "shortDesc": "Absolut & kompakt-gleichmässig konvergent für $|z| < \\rho$, definiert stetige Funktionen wie $\\exp, \\sin, \\cos$ (Satz 6.2).",
           "intuition": "Innerhalb jedes kleineren Kreises $|z| \\le r < \\rho$ dominiert eine geometrische Reihe; das Majorantenkriterium liefert gleichmässige Konvergenz der Polynom-Partialsummen und damit Stetigkeit (gliedweise Differenzierbarkeit liefert später sogar $C^\\infty$-Glattheit)."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Bei allen Potenzreihen $\\sum a_k (z - z_0)^k$: Konvergenz für $|z - z_0| < \\rho$, Divergenz für $|z - z_0| > \\rho$, Stetigkeit im Inneren."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Randpunkte $|z - z_0| = \\rho$ **separat** prüfen!"
+          },
+          {
+            "de": "Gleichmässige Konvergenz gilt auf jeder abgeschlossenen Scheibe $|z - z_0| \\le r$ mit $r < \\rho$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Potenzreihen konvergieren im Allgemeinen **nicht** gleichmässig auf der ganzen offenen Scheibe $|z| < \\rho$ (Beispiel: geometrische Reihe $\\sum z^k$)!"
+        }
       }
     },
     {
@@ -64,6 +107,22 @@
           "title": "Quotientenformel für den Konvergenzradius",
           "shortDesc": "Existiert $\\lim_{k\\to\\infty} |a_k|/|a_{k+1}|$ in $[0; \\infty]$, so ist dieser Grenzwert der Konvergenzradius $\\rho$ (Prop. 6.3).",
           "intuition": "In der Praxis ist der Quotient $|a_k|/|a_{k+1}|$ oft viel handlicher als die $k$-te Wurzel $|a_k|^{1/k}$ — etwa bei $\\exp(z) = \\sum_{k=0}^{\\infty} z^k/k!$, wo sofort $\\rho = \\infty$ folgt."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Schnellster Weg zum Konvergenzradius $\\rho$, wenn Koeffizienten Fakultäten oder Potenzen enthalten ($a_k \\ne 0$)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a_k \\ne 0$ für alle hinreichend grossen $k$."
+          },
+          {
+            "de": "Grenzwert $\\lim |a_k|/|a_{k+1}|$ muss existieren (in $[0; \\infty]$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Kehrwert-Falle! $\\rho = \\lim \\left|\\frac{a_k}{a_{k+1}}\\right|$, **nicht** $\\lim \\left|\\frac{a_{k+1}}{a_k}\\right|$! Und bei Lückenreihen ($\\sum 4^k z^{2k}$) das $z^2$ beachten!"
         }
       }
     },
@@ -79,6 +138,22 @@
           "shortDesc": "Die Euler’sche Zahl $e = \\exp(1)$ ist irrational (Prop. 6.4).",
           "intuition": "Wäre $e = p/q$, so wäre $q!\\,e$ ganzzahlig; doch nach Abspalten von $q!\\sum_{k=0}^{q} 1/k!$ liegt der verbleibende Rest $q!\\sum_{k=q+1}^{\\infty} 1/k!$ strikt zwischen $0$ und $1$ — ein Widerspruch."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Modellbeweis für Irrationalität über Reihendarstellung $e = \\sum_{k=0}^\\infty \\frac{1}{k!}$ und Restabschätzung."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Widerspruchsannahme $e = p/q$ mit $p, q \\in \\mathbb{N}$, $q \\ge 1$."
+          },
+          {
+            "de": "Multiplikation mit $q!$ trennt ganze Zahl und echten Rest in $(0; 1)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die geometrische Restschranke liefert $0 < q! R_q < 1$, also keine ganze Zahl — ein sauberer Widerspruch!"
+        }
       }
     },
     {
@@ -92,6 +167,19 @@
           "title": "Existenz von $\\pi$ & $2\\pi$-Periodizität",
           "shortDesc": "Es existiert eine eindeutige Zahl $\\pi \\in [2; 4]$ mit $\\cos(\\pi/2) = 0$, und $\\cos, \\sin$ sind $2\\pi$-periodisch (Satz 6.5).",
           "intuition": "Die Potenzreihe liefert $\\cos(0) = 1 > 0$ und $\\cos(2) < 0$; der Zwischenwertsatz erzwingt die erste Nullstelle $\\pi/2 \\in (0; 2)$, und das Additionstheorem $e^{i(x+y)} = e^{ix}e^{iy}$ ergibt $e^{2\\pi i} = 1$ sowie die $2\\pi$-Periodizität."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für Nullstellen und Periodizitätsfragen von $\\sin, \\cos$ ausgehend von ihren Potenzreihen (ohne Schulgeometrie!)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\pi/2$ ist die *kleinste* positive Nullstelle von $\\cos$ (liegt in $[1; 2]$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "$\\cos$ ist auf $[0; 2]$ streng monoton fallend, erst das garantiert die *Eindeutigkeit* von $\\pi/2$!"
         }
       }
     },
@@ -107,6 +195,19 @@
           "shortDesc": "Die Abbildung $t \\mapsto e^{it} = \\cos t + i\\sin t$ bildet $[0; 2\\pi)$ bijektiv auf den Einheitskreis $S^1$ ab (Prop. 6.6).",
           "intuition": "Jede komplexe Zahl $z \\ne 0$ besitzt damit eine eindeutige Polardarstellung $z = |z| e^{i\\arg(z)}$ mit Winkel $\\arg(z) \\in [0; 2\\pi)$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um komplexe Zahlen vom Betrag $1$ eindeutig als $e^{it}$ ($t \\in [0; 2\\pi)$) zu schreiben und $e^z = w$ zu lösen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Halboffenes Intervall $[0; 2\\pi)$ verwenden — $2\\pi$ ausschliessen!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf dem *abgeschlossenen* Intervall $[0; 2\\pi]$ ist $t \\mapsto e^{it}$ nicht injektiv, da $e^0 = e^{2\\pi i} = 1$."
+        }
       }
     }
   ],
@@ -120,6 +221,48 @@
       "outputCardId": "ana_thm_6_1",
       "reactionExplanation": {
         "de": "Dominiert $\\sum c_k < \\infty$ alle $|f_k(x)|$ gleichmässig auf $D$, liefert das Majorantenkriterium punktweise absolute Konvergenz und die $x$-unabhängige Restschranke $\\sup_{x \\in D} |\\sum_{k=n+1}^{\\infty} f_k(x)| \\le \\sum_{k=n+1}^{\\infty} c_k \\to 0$ gleichmässige Konvergenz (und bei stetigen $f_k$ Stetigkeit der Summe)."
+      },
+      "socraticHint": {
+        "de": "Verwende das Cauchy-Kriterium für gleichmässige Konvergenz auf den Partialsummen $S_n(x)$ und schätze $|\\sum_{k=m+1}^n f_k(x)|$ durch $\\sum_{k=m+1}^n c_k$ ab."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum liefert $|f_k(x)| \\le c_k$ mit $\\sum c_k < \\infty$ gleichmässige (nicht nur punktweise) Konvergenz?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Restsumme $\\sum_{k=m+1}^n c_k < \\varepsilon$ hängt überhaupt nicht mehr von $x \\in D$ ab — also gilt dasselbe $N(\\varepsilon)$ für alle $x$ zugleich!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — genau diese Unabhängigkeit von $x$ ist der Kern gleichmässiger Konvergenz!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jedes $f_k$ stetig ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Der M-Test braucht keine Stetigkeit von $f_k$!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur auf kompakten Intervallen $D = [a; b]$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Der M-Test funktioniert auf jeder beliebigen Menge $D$ (auch ganz $\\mathbb{R}$)!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -131,6 +274,48 @@
       "outputCardId": "ana_thm_pow_series",
       "reactionExplanation": {
         "de": "Für $0 < r < \\rho$ zeigt das Wurzelkriterium, dass $\\sum |a_k| r^k$ konvergiert; damit konvergieren die stetigen Polynom-Partialsummen auf $|z| \\le r$ gleichmässig gegen eine stetige Funktion."
+      },
+      "socraticHint": {
+        "de": "Für jedes $r < \\rho$ wähle $r < s < \\rho$; da $a_k s^k \\to 0$, ist $|a_k z^k| \\le C (r/s)^k$ eine geometrische Majorante auf $|z| \\le r$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wählt man zum Beweis der Stetigkeit in $|z| < \\rho$ zuerst eine *kleinere* abgeschlossene Scheibe $|z| \\le r$ mit $r < \\rho$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Auf $|z| \\le r$ mit $r < s < \\rho$ konvergiert die geometrische Majorante $\\sum (r/s)^k$ (da $r/s < 1$); Stetigkeit ist eine lokale Eigenschaft!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — so überträgt der M-Test Stetigkeit auf jede innere Scheibe und damit auf ganz $|z| < \\rho$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $|z| < \\rho$ keine Polynome enthält."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jede Partialsumme ist überall stetig!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil Potenzreihen immer gleichmässig auf ganz $|z| < \\rho$ konvergieren."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\sum z^k$ konvergiert nicht gleichmässig auf $|z| < 1$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -142,6 +327,48 @@
       "outputCardId": "ana_thm_6_3",
       "reactionExplanation": {
         "de": "Für $|z| < \\rho$ gilt $|a_{k+1} z^{k+1}| / |a_k z^k| \\to |z| / \\rho < 1$, sodass das Quotientenkriterium absolute Konvergenz der Potenzreihe liefert; für $|z| > \\rho$ wachsen die Glieder betragsmässig und die Reihe divergiert."
+      },
+      "socraticHint": {
+        "de": "Wende das Quotientenkriterium direkt auf die Reihenglieder $b_k = |a_k z^k|$ an und löse $\\lim |b_{k+1}/b_k| < 1$ nach $|z|$ auf."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum lautet die Formel $\\rho = \\lim |a_k/a_{k+1}|$ (und nicht $|a_{k+1}/a_k|$)?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Das Quotientenkriterium fordert $\\lim |a_{k+1}/a_k| \\cdot |z| < 1$, also $|z| < \\lim |a_k/a_{k+1}|$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Schneller Check: Für $\\sum k! z^k$ ist $|a_k/a_{k+1}| = 1/(k+1) \\to 0 = \\rho$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil das Wurzelkriterium dasselbe ohne Kehrwert liefert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auch bei Cauchy-Hadamard steht der Kehrwert: $\\rho = 1/\\limsup \\sqrt[k]{|a_k|}$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Sie gilt auch, wenn $|a_k/a_{k+1}|$ keinen Grenzwert hat."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann braucht man Cauchy-Hadamard ($\\limsup$), nicht den Quotienten!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -153,6 +380,48 @@
       "outputCardId": "ana_thm_6_4",
       "reactionExplanation": {
         "de": "Aus der Potenzreihen-Darstellung $e = \\exp(1) = \\sum_{k=0}^{\\infty} 1/k!$ folgt bei Annahme $e = p/q$ per Widerspruch, dass die ganze Zahl $q!\\,e - q!\\sum_{k=0}^{q} 1/k! = \\sum_{j=1}^{\\infty} \\frac{q!}{(q+j)!}$ strikt zwischen $0$ und $\\sum_{j=1}^{\\infty} (q+1)^{-j} = 1/q \\le 1$ liegt — unmöglich."
+      },
+      "socraticHint": {
+        "de": "Nimm $e = p/q$ an, multipliziere $e = \\sum_{k=0}^\\infty \\frac{1}{k!}$ mit $q!$ und schätze den Rest ab $k = q+1$ geometrisch ab."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist der Rest $q! \\sum_{k=q+1}^\\infty \\frac{1}{k!}$ strikt kleiner als $1$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $k = q + j$ ($j \\ge 1$) gilt $\\frac{q!}{k!} \\le \\frac{1}{(q+1)^j}$; die geometrische Reihe ergibt $\\frac{1}{q} \\le 1$ — streng kleiner, da für $j \\ge 2$ strikte Ungleichung gilt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — damit ist $q! R_q \\in (0; 1)$ keine ganze Zahl!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil alle Summanden ab $k = q+1$ gleich $0$ sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Alle Terme sind strikt positiv, deshalb ist $q! R_q > 0$!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur falls $q$ eine Primzahl ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das Argument gilt für jedes $q \\ge 1$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -164,6 +433,48 @@
       "outputCardId": "ana_thm_6_5",
       "reactionExplanation": {
         "de": "Die Potenzreihe macht $\\cos$ stetig mit $\\cos(0) = 1 > 0$ und $\\cos(2) < 0$; der Zwischenwertsatz garantiert die erste Nullstelle $\\pi/2 \\in (1; 2)$, und das Additionstheorem von $\\exp(it)$ liefert $e^{i\\pi/2} = i$, also $e^{2\\pi i} = 1$ und die $2\\pi$-Periodizität."
+      },
+      "socraticHint": {
+        "de": "Prüfe $\\cos(0) = 1 > 0$ und $\\cos(2) < 0$ (alternierende Reihe!), wende ZWS an und zeige $\\cos' = -\\sin < 0$ auf $(0; 2]$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum beweist man $\\cos(2) < 0$ über das Leibniz-Kriterium für $\\cos(2) = \\sum (-1)^k \\frac{2^{2k}}{(2k)!}$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Nach Leibniz liegt $\\cos(2)$ zwischen je zwei aufeinanderfolgenden Partialsummen; schon $S_2 = 1 - 2 + \\frac{2}{3} = -\\frac{1}{3} < 0$ (mit fallenden Termen ab $k=1$) liefert $\\cos(2) < 0$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt — kein Taschenrechner, kein Kreis, rein analytisch!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\cos(2)$ rational ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\cos(2)$ ist irrational — die Schranke reicht völlig!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil man $\\pi \\approx 3.14$ vorher schon definieren muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das wäre zirkulär! Gerade so wird $\\pi$ erst definiert!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -175,6 +486,48 @@
       "outputCardId": "ana_thm_6_6",
       "reactionExplanation": {
         "de": "Mit der Fundamentalperiode $2\\pi$ und dem Fundamentalbereich $[0; 2\\pi)$ aus der Periodizität von $\\cos$ und $\\sin$ zeigt die strenge Monotonie von $\\cos$ auf $[0; \\pi]$ zusammen mit dem Vorzeichen von $\\sin$, dass jeder Punkt $z \\in S^1$ genau einmal als $e^{it} = \\cos t + i\\sin t$ mit $t \\in [0; 2\\pi)$ getroffen wird."
+      },
+      "socraticHint": {
+        "de": "Für Surjektivität auf $S^1$ nutze $\\cos^2 + \\sin^2 = 1$ und Monotonie auf $[0; \\pi/2]$; für Injektivität auf $[0; 2\\pi)$ nutze $e^{i(t_1-t_2)} = 1 \\implies t_1 - t_2 \\in 2\\pi\\mathbb{Z}$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist $t \\mapsto e^{it}$ auf $[0; 2\\pi)$ injektiv, auf $[0; 2\\pi]$ aber nicht?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Aus $e^{it_1} = e^{it_2}$ folgt $e^{i(t_1-t_2)} = 1$, also $t_1 - t_2 = 2\\pi k$ ($k \\in \\mathbb{Z}$); für $t_1, t_2 \\in [0; 2\\pi)$ ist $|t_1 - t_2| < 2\\pi$, also $k = 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — das definiert den Winkel (Argument) eindeutig modulo $2\\pi$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\cos(2\\pi) = 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\cos(2\\pi) = 1$, nicht $0$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\exp$ auf ganz $\\mathbb{C}$ injektiv ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Nur auf $\\mathbb{R}$ ist $\\exp$ injektiv; auf $\\mathbb{C}$ ist sie $2\\pi i$-periodisch!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     }
   ],

@@ -279,7 +279,111 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\nopen Matrix\n\n/-- Proof Boss `la_boss_2` (Schiefsymmetrische Singularität):\n    Over a field `K` with `char(K) ≠ 2`, every skew-symmetric `n × n` matrix (`Aᵀ = -A`)\n    of odd size `n` satisfies `det(A) = 0` and is therefore not invertible. -/\ntheorem la_boss_2\n    {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)\n    {n : ℕ} (hn : Odd n)\n    (A : Matrix (Fin n) (Fin n) K)\n    (hskew : A.transpose = -A) :\n    ¬ IsUnit A := by\n  have hdet : A.det = -A.det := by\n    calc\n      A.det = A.transpose.det := (det_transpose A).symm\n      _ = (-A).det := by rw [hskew]\n      _ = (-1 : K) ^ n * A.det := by rw [det_neg, Fintype.card_fin]\n      _ = (-1 : K) * A.det := by rw [hn.neg_one_pow]\n      _ = -A.det := by ring\n  have h2det : (2 : K) * A.det = 0 := by\n    have : A.det + A.det = 0 := by\n      calc\n        A.det + A.det = -A.det + A.det := by nth_rw 1 [hdet]\n        _ = 0 := neg_add_cancel A.det\n    rwa [← two_mul] at this\n  have hdet0 : A.det = 0 := (mul_eq_zero.mp h2det).resolve_left h2\n  intro hunit\n  have hdetUnit : IsUnit A.det := (isUnit_iff_isUnit_det A).mp hunit\n  rw [hdet0] at hdetUnit\n  exact not_isUnit_zero hdetUnit",
         "verifiedAt": "2026-12-25T10:53:04Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "$K = \\mathbb{R}$ (nicht ein allgemeiner Körper mit $\\operatorname{char}(K) \\ne 2$)."
+          },
+          "rejectReason": {
+            "de": "Der Beweis über $\\det(A) = \\det(A^t) = -\\det(A) \\implies 2\\det(A) = 0$ funktioniert über jedem Körper mit $\\operatorname{char}(K) \\ne 2$!"
+          },
+          "misconceptionTag": "domain_or_char_edge_case"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "$A$ ist diagonalisierbar."
+          },
+          "rejectReason": {
+            "de": "Man benötigt keine Diagonalisierbarkeit — eine reine Determinantenrechnung genügt!"
+          },
+          "misconceptionTag": "missing_hypothesis"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Wende die Determinante auf die Gleichung $A^t = -A$ an."
+        },
+        {
+          "de": "Nutze $\\det(A^t) = \\det(A)$ und $\\det(-A) = (-1)^n \\det(A) = -\\det(A)$ für ungerades $n$."
+        },
+        {
+          "de": "Kombiniere `la_b2_h1_card` mit dem Multiplikativitätssatz `la_thm_det_mult`."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "Du hast nun $2\\det(A) = 0$ und $\\operatorname{char}(K) \\ne 2$, also $\\det(A) = 0$."
+        },
+        {
+          "de": "Welches Kriterium verknüpft $\\det(A) = 0$ mit Nicht-Invertierbarkeit $A \\notin GL_n(K)$?"
+        },
+        {
+          "de": "Kombiniere `la_b2_aux` mit `la_thm_invertible`."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Welcher Faktor tritt beim Herausziehen des Minuszeichens aus $\\det(-A)$ auf?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "$(-1)^n \\det(A)$, weil $A$ eine $n \\times n$-Matrix mit $n$ Zeilen ist."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Genau! Für ungerades $n$ ist $(-1)^n = -1$."
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "Immer $-\\det(A)$, unabhängig von $n$."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Für gerades $n$ gilt $\\det(-A) = +\\det(A)$ (z.B. $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ hat $\\det = 1$)!"
+              },
+              "misconceptionTag": "algebraic_bound"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Warum scheitert der Schluss für $\\operatorname{char}(K) = 2$?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "In $\\operatorname{char}(K) = 2$ ist $2 = 0$, sodass $2\\det(A) = 0$ keine Information liefert (Gegenbeispiel: $E_3$ erfüllt $E_3^t = -E_3$ über $\\mathbb{F}_2$!)."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Perfektes Gegenbeispiel über $\\mathbb{F}_2$!"
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "Weil die Determinante über $\\mathbb{F}_2$ nicht definiert ist."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Die Determinante ist über jedem kommutativen Ring definiert!"
+              },
+              "misconceptionTag": "domain_or_char_edge_case"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "la_boss_3",
@@ -339,7 +443,111 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic\nimport Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff\nimport Mathlib.LinearAlgebra.Matrix.NonsingularInverse\nimport Mathlib.Algebra.Polynomial.Div\n\nopen Matrix Polynomial\n\n/-- Proof Boss `la_boss_3` (Matrix-Inverse als Polynom `q(A)`):\n    For every invertible `n × n` matrix `A` over a field `K` (`n ≥ 1`),\n    there exists a polynomial `q ∈ K[T]` with `deg(q) < n` such that `A⁻¹ = q(A)`. -/\ntheorem la_boss_3\n    {K : Type*} [Field K]\n    {n : ℕ} (hn : 1 ≤ n)\n    (A : Matrix (Fin n) (Fin n) K)\n    (hunit : IsUnit A) :\n    ∃ q : K[X], q.natDegree < n ∧ aeval A q = A⁻¹ := by\n  let p : K[X] := A.charpoly\n  have hpdeg : p.natDegree = n := by\n    simp [p]\n  have hc0_eq : p.coeff 0 = (-1 : K) ^ n * A.det := by\n    rw [coeff_zero_eq_eval_zero]\n    change evalRingHom (0 : K) (charmatrix A).det = (-1 : K) ^ n * A.det\n    rw [RingHom.map_det]\n    have hmap : (evalRingHom (0 : K)).mapMatrix (charmatrix A) = -A := by\n      ext i j\n      by_cases hij : i = j <;> simp [charmatrix, hij]\n    rw [hmap, det_neg, Fintype.card_fin]\n  have hdet_ne : A.det ≠ 0 := ((isUnit_iff_isUnit_det A).mp hunit).ne_zero\n  have hc0_ne : p.coeff 0 ≠ 0 := by\n    rw [hc0_eq]\n    exact mul_ne_zero (pow_ne_zero n (by norm_num)) hdet_ne\n  let qtilde : K[X] := p.divX\n  let q : K[X] := C (-(p.coeff 0)⁻¹) * qtilde\n  have hqtilde_deg : qtilde.natDegree < n := by\n    have hdeg := natDegree_divX_eq_natDegree_tsub_one (p := p)\n    rw [hdeg, hpdeg]\n    omega\n  have hq_deg : q.natDegree < n := by\n    calc\n      q.natDegree ≤ (C (-(p.coeff 0)⁻¹)).natDegree + qtilde.natDegree := natDegree_mul_le\n      _ = 0 + qtilde.natDegree := by simp [natDegree_C]\n      _ = qtilde.natDegree := zero_add _\n      _ < n := hqtilde_deg\n  have hsplit : X * qtilde + C (p.coeff 0) = p := X_mul_divX_add p\n  have hch : aeval A p = 0 := aeval_self_charpoly A\n  have hAqtilde : A * aeval A qtilde = -(p.coeff 0) • (1 : Matrix (Fin n) (Fin n) K) := by\n    have heval : aeval A (X * qtilde + C (p.coeff 0)) = 0 := by rwa [hsplit]\n    rw [_root_.map_add, _root_.map_mul, aeval_X, aeval_C, Algebra.algebraMap_eq_smul_one] at heval\n    have hneg := eq_neg_of_add_eq_zero_left heval\n    simpa [neg_smul] using hneg\n  have hAq : A * aeval A q = 1 := by\n    have hevalq : aeval A q = (-(p.coeff 0)⁻¹) • aeval A qtilde := by\n      dsimp [q]\n      rw [_root_.map_mul, aeval_C, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, Matrix.one_mul]\n    rw [hevalq, mul_smul_comm, hAqtilde, smul_smul]\n    have hcancel : -(p.coeff 0)⁻¹ * -(p.coeff 0) = 1 := by\n      rw [neg_mul_neg, inv_mul_cancel₀ hc0_ne]\n    rw [hcancel, one_smul]\n  have hinv : aeval A q = A⁻¹ := by\n    have hdu : IsUnit A.det := (isUnit_iff_isUnit_det A).mp hunit\n    calc\n      aeval A q = 1 * aeval A q := (Matrix.one_mul _).symm\n      _ = (A⁻¹ * A) * aeval A q := by rw [nonsing_inv_mul A hdu]\n      _ = A⁻¹ * (A * aeval A q) := Matrix.mul_assoc _ _ _\n      _ = A⁻¹ * 1 := by rw [hAq]\n      _ = A⁻¹ := Matrix.mul_one _\n  exact ⟨q, hq_deg, hinv⟩",
         "verifiedAt": "2026-12-25T10:57:09Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "$A$ ist diagonalisierbar über $K$."
+          },
+          "rejectReason": {
+            "de": "Cayley-Hamilton gilt für jede quadratische Matrix — Diagonalisierbarkeit ist nicht nötig!"
+          },
+          "misconceptionTag": "missing_hypothesis"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "$K$ ist algebraisch abgeschlossen."
+          },
+          "rejectReason": {
+            "de": "Man braucht keine Nullstellen von $P_A$ in $K$ — nur $c_0 = (-1)^n \\det(A) \\ne 0$!"
+          },
+          "misconceptionTag": "domain_or_char_edge_case"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Schreibe $P_A(T) = T \\cdot r(T) + c_0$, wobei $c_0 = P_A(0) = (-1)^n \\det(A)$."
+        },
+        {
+          "de": "Weil $A \\in GL_n(K)$ ist, gilt $c_0 \\in K^\\times$, also kannst du durch $-c_0$ teilen."
+        },
+        {
+          "de": "Kombiniere `la_b3_h1_card` mit `la_cat_poly`."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "Setze $A$ in $P_A(T) = 0$ ein und stelle nach $E_n = A \\cdot q(A)$ um!"
+        },
+        {
+          "de": "Welcher Satz garantiert $P_A(A) = 0$ für jede quadratische Matrix?"
+        },
+        {
+          "de": "Kombiniere `la_b3_aux` mit dem Satz von Cayley-Hamilton `la_thm_cayley_ham`."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Welchen Grad hat das Polynom $q(T) = -\\frac{1}{c_0}(T^{n-1} + c_{n-1} T^{n-2} + \\dots + c_1)$?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "$\\deg(q) = n - 1 < n$, da durch Ausklammern von $T$ der Grad um $1$ sinkt."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Genau! Und $A q(A) = q(A) A = E_n$ liefert $A^{-1} = q(A)$."
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "$\\deg(q) = n$."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Der Leitkoeffizient $T^n$ verliert einen Faktor $T$ und wird zu $T^{n-1}$!"
+              },
+              "misconceptionTag": "algebraic_bound"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Wo genau geht die Voraussetzung $A \\in GL_n(K)$ ein?"
+          },
+          "options": [
+            {
+              "id": "ok",
+              "text": {
+                "de": "Sie garantiert $c_0 = P_A(0) = (-1)^n \\det(A) \\ne 0$, sodass wir durch $c_0$ in $K$ teilen können."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Perfekt! Genau für $c_0 \\in K^\\times$ ist $A^{-1} = q(A)$ wohldefiniert."
+              }
+            },
+            {
+              "id": "no",
+              "text": {
+                "de": "Sie wird nur benötigt, damit der Satz von Cayley-Hamilton gilt."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Cayley-Hamilton gilt auch für singuläre Matrizen!"
+              },
+              "misconceptionTag": "missing_hypothesis"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "la_boss_4",

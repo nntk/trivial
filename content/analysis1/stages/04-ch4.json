@@ -23,6 +23,17 @@
           "shortDesc": "Unendliche Summe als Limes der Partialsummenfolge $s_n$ (Def. 4.1).",
           "intuition": "Eine Reihe ist keine mystische unendliche Addition, sondern schlicht der Grenzwert ihrer endlichen Teilsummen $s_n$. Alle Folgenwerkzeuge greifen direkt auf $s_n$ zu."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Übersetze jede Reihenfrage sofort in die Folge der **Partialsummen** $s_n := \\sum_{k=0}^n a_k$: Konvergenz der Reihe *ist* Konvergenz von $(s_n)$!"
+        },
+        "boundaryExample": {
+          "de": "Die geometrische Reihe $\\sum_{k=0}^\\infty q^k$ hat $s_n = \\frac{1 - q^{n+1}}{1 - q}$ und konvergiert für $|q| < 1$ gegen $\\frac{1}{1-q}$."
+        },
+        "boundaryNonExample": {
+          "de": "Die Reihe $\\sum (-1)^k$ hat Nullfolgen-ähnliche Abwechslung, aber $(s_n) = (1, 0, 1, 0, \\dots)$ konvergiert nicht — divergent!"
+        }
       }
     },
     {
@@ -66,6 +77,17 @@
           "shortDesc": "Definition der Zahl $e$ als konvergente Fakultätenreihe (Def. 4.9).",
           "intuition": "Weil $1/j! \\le 2 \\cdot 2^{-j}$ für $j \\ge 1$, majorisiert die geometrische Reihe $\\sum 1/j!$ sicher — ihr Grenzwert heisst $e$ (zugleich Limes von $(1+1/n)^n$)."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Nutze $e = \\sum_{k=0}^\\infty \\frac{1}{k!}$ (bzw. $\\lim (1 + 1/n)^n$) und vergleiche $k!$ für $k \\ge 2$ mit $2^{k-1}$."
+        },
+        "boundaryExample": {
+          "de": "$1 + 1 + \\frac{1}{2} \\le e \\le 1 + 1 + \\sum_{k=2}^\\infty \\frac{1}{2^{k-1}} = 3$, also $e \\in [2.5; 3]$."
+        },
+        "boundaryNonExample": {
+          "de": "Achtung: $\\lim_{n\\to\\infty} (1 + 1/n)^{n^2}$ ist nicht $e$, sondern $\\infty$!"
+        }
       }
     },
     {
@@ -79,6 +101,17 @@
           "title": "Summierbarkeit über abzählbare Indexmengen",
           "shortDesc": "Ordnungsunabhängige Summe über eine abzählbare Indexmenge $I$ via Bijektion $\\psi:\\mathbb{N}\\to I$ (Def. 4.20).",
           "intuition": "Ist eine Abzählung $\\psi : \\mathbb{N} \\to I$ absolut konvergent, liefert nach dem Umordnungssatz jede andere Bijektion $\\varphi : \\mathbb{N} \\to I$ exakt denselben Wert — ideal für Doppelsummen über $\\mathbb{N}\\times\\mathbb{N}$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe Summierbarkeit über $\\sup\\{\\sum_{i \\in F} |a_i| : F \\subset I \\text{ endlich}\\} < \\infty$ — unabhängig von jeder Reihenfolge!"
+        },
+        "boundaryExample": {
+          "de": "Die Familie $(2^{-m-n})_{m,n\\in\\mathbb{N}}$ ist auf $\\mathbb{N}\\times\\mathbb{N}$ summierbar mit Summe $4$."
+        },
+        "boundaryNonExample": {
+          "de": "Die alternierende harmonische Folge $((-1)^n/n)$ ist *nicht* summierbar, weil $\\sum 1/n = \\infty$!"
         }
       }
     },
@@ -94,6 +127,19 @@
           "shortDesc": "Konvergiert die Reihe $\\sum_{j=0}^\\infty a_j$, so bilden die Glieder eine Nullfolge (Prop. 4.2).",
           "intuition": "Die Reihenglieder sind die Zuwächse $a_{n+1} = s_{n+1} - s_n$ der Partialsummen; nähert sich $s_n$ einem Grenzwert $s$, müssen die Einzelschritte gegen $0$ gehen (Vorsicht: die Umkehrung gilt nicht, wie $\\sum 1/j$ zeigt!)."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Immer als **erster Schnelltest** auf Divergenz: geht $a_k \\not\\to 0$, bist du in 1 Zeile fertig!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Gilt nur in einer Richtung: konvergent $\\implies a_k \\to 0$ (Kontraposition: $a_k \\not\\to 0 \\implies$ divergent)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Tödlichste Anfängerfalle: aus $a_k \\to 0$ Konvergenz zu schliessen — die harmonische Reihe $\\sum 1/k$ divergiert!"
+        }
       }
     },
     {
@@ -107,6 +153,19 @@
           "title": "Linearität konvergenter Reihen",
           "shortDesc": "Summe und skalare Vielfache konvergenter Reihen konvergieren gegen die entsprechende Linearkombination (Prop. 4.3).",
           "intuition": "Auf der Ebene endlicher Partialsummen sind Addition und Skalarmultiplikation linear; beim Grenzübergang bleibt diese Struktur erhalten."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um $\\sum (\\alpha a_k + \\beta b_k)$ aufzuspalten, sobald beide Einzelreihen bekannt konvergieren."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "**Beide** Reihen $\\sum a_k$ und $\\sum b_k$ müssen *einzeln* konvergieren!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Man darf $\\sum (1 - 1)$ nicht in $\\sum 1 - \\sum 1$ aufspalten (beide divergent)!"
         }
       }
     },
@@ -122,6 +181,19 @@
           "shortDesc": "Eine Reihe mit $a_n \\ge 0$ konvergiert genau dann, wenn ihre Partialsummen beschränkt sind (Satz 4.4).",
           "intuition": "Nichtnegative Summanden lassen die Partialsummen $s_n$ nur steigen; stösst dieses Wachstum an eine obere Schranke, ist Konvergenz garantiert."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn $a_k \\ge 0$ für alle $k$: Konvergenz ist äquivalent zur blossen *Beschränktheit* der Partialsummen!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a_k \\ge 0$ für alle $k \\ge N$ (damit $(s_n)$ monoton wachsend ist!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei Reihen mit Vorzeichenwechsel reicht Beschränktheit der Partialsummen **nicht** ($\\sum (-1)^k$ hat $s_n \\in \\{0, 1\\}$)!"
+        }
       }
     },
     {
@@ -135,6 +207,19 @@
           "title": "Cauchy-Kriterium für Reihen",
           "shortDesc": "Eine Reihe konvergiert genau dann, wenn ihre endlichen Endstücke $|\\sum_{j=n+1}^m a_j|$ beliebig klein werden (Satz 4.5).",
           "intuition": "Die Differenz $s_m - s_n$ zweier Partialsummen ist einfach der Block $\\sum_{j=n+1}^m a_j$ — verschwinden alle späten Blöcke, steht der Grenzwert fest."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für theoretische Konvergenzbeweise (z.B. «absolut konvergent $\\implies$ konvergent» oder Leibniz-Kriterium) über Restsummen $\\left|\\sum_{k=m}^n a_k\\right| < \\varepsilon$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Die Schranke $\\varepsilon$ gilt für **alle** Paare $n \\ge m \\ge N$ zugleich!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Es genügt **nicht**, nur aufeinanderfolgende Paare ($n = m$, also $a_n \\to 0$) zu prüfen — es braucht beliebig lange Blöcke $m \\dots n$!"
         }
       }
     },
@@ -150,6 +235,19 @@
           "shortDesc": "Jede absolut konvergente Reihe konvergiert und erfüllt $|\\sum_{j=0}^\\infty a_j| \\le \\sum_{j=0}^\\infty |a_j|$ (Prop. 4.7).",
           "intuition": "Die gewöhnliche Dreiecksungleichung schätzt die Endstücke $|\\sum_{j=n+1}^m a_j|$ durch $\\sum_{j=n+1}^m |a_j|$ ab und überträgt sich im Limes auf die gesamte unendliche Summe."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um aus $\\sum |a_k| < \\infty$ sofort Konvergenz von $\\sum a_k$ (auch in $\\mathbb{C}$!) und $\\left|\\sum a_k\\right| \\le \\sum |a_k|$ zu folgern."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$sum |a_k| < \\infty$ (Vollständigkeit von $\\mathbb{R}$ bzw. $\\mathbb{C}$ wird genutzt)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Umkehrung ist falsch: $\\sum (-1)^k/k$ konvergiert, aber nicht absolut!"
+        }
       }
     },
     {
@@ -163,6 +261,22 @@
           "title": "Majorantenkriterium",
           "shortDesc": "Dominanz durch eine konvergente Reihe positiver Glieder erzwingt absolute Konvergenz (Prop. 4.8).",
           "intuition": "Bleibt $|a_n| < c_n$ für fast alle $n$ unter einer konvergenten Majorante $\\sum c_n$, sind die Partialsummen $\\sum_{j=0}^n |a_j|$ beschränkt — damit konvergiert $\\sum |a_n|$ sofort."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Standardkriterium für rationale Reihen wie $\\sum \\frac{\\sin k}{k^2 + k + 1}$: vergleiche $|a_k| \\le b_k$ mit einer bekannten $p$-Reihe oder geometrischen Reihe!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$|a_k| \\le b_k$ für alle $k \\ge N$ (Betrag bei Vorzeichenwechsel!)."
+          },
+          {
+            "de": "$\\sum b_k < \\infty$ (bzw. für Minoranten: $0 \\le b_k \\le a_k$ und $\\sum b_k = \\infty$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Ungleichung muss in die richtige Richtung zeigen: eine *grössere* divergente Reihe oder *kleinere* konvergente Reihe beweist gar nichts!"
         }
       }
     },
@@ -178,6 +292,22 @@
           "shortDesc": "Für schliesslich positive Reihen ($a_n, b_n > 0$) überträgt der Quotient $b_n/a_n$ via $\\limsup$ und $\\liminf$ Konvergenz oder Divergenz (Prop. 4.10).",
           "intuition": "Bei schliesslich positiven Gliedern $a_n, b_n > 0$ bedeutet ein endlicher $\\limsup b_n/a_n$, dass $b_n$ dauerhaft unter einem Vielfachen $r \\cdot a_n$ bleibt und $\\sum b_n$ Konvergenz erbt; ein positiver $\\liminf b_n/a_n$ hält $b_n \\ge c \\cdot a_n$ und überträgt Divergenz."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn $\\frac{|a_k|}{b_k} \\to c \\in (0; \\infty)$ leicht auszurechnen ist (z.B. $\\sum \\frac{k^2 + 3k}{k^4 - 5}$ verglichen mit $\\sum \\frac{1}{k^2}$)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$b_k > 0$ für $k \\ge N$."
+          },
+          {
+            "de": "Für Äquivalenz ($\\iff$): Grenzwert **$c \\in (0; \\infty)$** (nicht $0$ und nicht $\\infty$!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $c = 0$ gilt nur «$\\sum b_k < \\infty \\implies \\sum |a_k| < \\infty$», nicht die Umkehrung!"
+        }
       }
     },
     {
@@ -191,6 +321,22 @@
           "title": "Wurzelkriterium",
           "shortDesc": "Asymptotisches Verhalten von $|a_n|^{1/n}$ relativ zu $1$ entscheidet über absolute Konvergenz (Prop. 4.11).",
           "intuition": "Liegt $\\limsup |a_n|^{1/n}$ echt unter $1$, fallen die Glieder irgendwann schneller als eine geometrische Reihe $q^n$ ($0 < q < 1$); liegt $\\liminf |a_n|^{1/n} > 1$, wachsen sie sogar über $1$ hinaus."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Perfekt für Ausdrücke mit $k$-ten Potenzen wie $\\left(\\frac{2k+1}{3k+5}\\right)^k$ — und stärker als das Quotientenkriterium (funktioniert über $\\limsup$)!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Rechne $\\alpha = \\limsup_{k\\to\\infty} \\sqrt[k]{|a_k|}$."
+          },
+          {
+            "de": "$\\alpha < 1 \\implies$ abs. konv.; $\\alpha > 1 \\implies$ divergent; $\\alpha = 1 \\implies$ **keine Aussage**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $\\sum 1/k$ und $\\sum 1/k^2$ ist beide Male $\\alpha = 1$ — Wurzel-/Quotientenkriterium versagen bei rein rationalen Reihen!"
         }
       }
     },
@@ -206,6 +352,22 @@
           "shortDesc": "Schrumpft $|a_{n+1}/a_n|$ schliesslich unter $q < 1$, konvergiert $\\sum a_n$ absolut (Satz 4.12).",
           "intuition": "Immer wenn aufeinanderfolgende Glieder um mindestens einen festen Faktor $q < 1$ schrumpfen, dominiert eine geometrische Reihe — ideal bei Fakultäten und Potenzen."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Beste Wahl bei Fakultäten $k!$ oder gemischten Produkten $k^2 / 3^k$, weil fast alles wegkürzt!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a_k \\ne 0$ für alle $k \\ge N$."
+          },
+          {
+            "de": "Bei $\\limsup |a_{k+1}/a_k| < 1$: abs. konv.; bei $\\liminf |a_{k+1}/a_k| > 1$: div."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Achtung: Zeige nicht bloss $|a_{k+1}/a_k| < 1$ für alle $k$ (gilt auch für $1/k$, das divergiert!) — du brauchst $\\le q < 1$!"
+        }
       }
     },
     {
@@ -219,6 +381,19 @@
           "title": "Teleskopsumme",
           "shortDesc": "Bei $a_n = b_n - b_{n-1}$ kollabieren alle Zwischenterme der Partialsumme zu $b_n - b_0$ (Prop. 4.13).",
           "intuition": "Wie ein zusammenschiebbares Fernrohr heben sich $+b_1 - b_1, +b_2 - b_2, \\dots$ paarweise auf; übrig bleiben nur End- und Startterm $b_n - b_0$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn ein Bruch sich per Partialbruchzerlegung als $b_k - b_{k+1}$ schreiben lässt (z.B. $\\frac{1}{k(k+1)} = \\frac{1}{k} - \\frac{1}{k+1}$)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Rechne die endliche Partialsumme $s_N = b_1 - b_{N+1}$ explizit aus und bilde dann $N \\to \\infty$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Vorzeichenfehler oder falsche Startindizes verschieben den Grenzwert um $b_0$ bzw. $b_1$ — prüfe immer $N = 1, 2$!"
         }
       }
     },
@@ -234,6 +409,19 @@
           "shortDesc": "Konvergenz einer monoton fallenden positiven Reihe hängt nur an den $2^k$-Blöcken (Prop. 4.14).",
           "intuition": "Man bündelt die Summanden in dyadische Blöcke der Längen $1, 2, 4, 8, \\dots$: Weil $a_n$ fällt, rahmen $2^\\ell a_{2^\\ell}$ und $2^{\\ell-1} a_{2^{\\ell-1}}$ jeden Block ein — das entscheidet sofort über $\\sum 1/n^\\alpha$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Spezialwaffe für logarithmische Reihen wie $\\sum \\frac{1}{k (\\log k)^\\alpha}$ — verwandelt sie in die viel leichtere Reihe $\\sum 2^k a_{2^k}$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a_k \\ge 0$ und $(a_k)$ **monoton fallend**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Ohne Monotonie versagt der Satz (Setze $a_k = 1/k$ für $k = 2^m$, sonst $0$!)."
+        }
       }
     },
     {
@@ -247,6 +435,25 @@
           "title": "Leibniz-Kriterium",
           "shortDesc": "Alternierende Reihen mit monoton gegen $0$ fallenden Beträgen konvergieren (Prop. 4.15).",
           "intuition": "Jeder Vor- und Rückschritt wird kleiner als der vorherige; darum bleibt der Betrag jedes Reihenendstücks $\\bigl|\\sum_{j=n+1}^m (-1)^{j-1} a_j\\bigr| \\le a_{n+1} \\to 0$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Für alternierende Reihen $\\sum (-1)^k b_k$ (z.B. $\\sum (-1)^k / \\sqrt{k}$), die nicht absolut konvergieren."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Exakt alternierendes Vorzeichen $(-1)^k$."
+          },
+          {
+            "de": "$b_k \\ge 0$ und $b_k \\to 0$."
+          },
+          {
+            "de": "$b_k$ **monoton fallend** ($b_{k+1} \\le b_k$ ab einem $N$)!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Alle drei Bedingungen prüfen! Lässt man Monotonie weg, gibt es divergente alternierende Nullfolgen-Reihen!"
         }
       }
     },
@@ -262,6 +469,19 @@
           "shortDesc": "Sind $\\sum a_n^2$ und $\\sum b_n^2$ konvergent, so ist $\\sum a_n b_n$ absolut konvergent mit der $\\ell^2$-Schranke (Satz 4.16).",
           "intuition": "Aus $2|a_n||b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ für jedes $\\alpha > 0$ liefert optimale Wahl von $\\alpha$ das geometrische Mittel der beiden Quadratsummen."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um aus $\\sum |a_k|^2 < \\infty$ und $\\sum |b_k|^2 < \\infty$ sofort absolute Konvergenz des Produkts $\\sum a_k b_k$ zu folgern."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Beide Quadratsummen $\\sum |a_k|^2$ und $\\sum |b_k|^2$ sind endlich."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Aus $\\sum a_k^2 < \\infty$ folgt nicht $\\sum |a_k| < \\infty$ (Gegenbeispiel: $a_k = 1/k$)!"
+        }
       }
     },
     {
@@ -275,6 +495,19 @@
           "title": "Umordnungssatz für absolut konvergente Reihen",
           "shortDesc": "Beliebige Umordnungen einer absolut konvergenten Reihe sind absolut konvergent mit demselben Wert (Satz 4.17).",
           "intuition": "Sobald $\\phi(0), \\dots, \\phi(n)$ alle Indizes $\\{0, \\dots, m_0\\}$ eingesammelt haben, liegt der gesamte Restfehler in der Restreihe $\\sum_{j > m_0} |a_j| < \\varepsilon$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Summanden in einer absolut konvergenten Reihe beliebig umzusortieren, ohne den Grenzwert zu verändern."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "**Absolute** Konvergenz $\\sum |a_k| < \\infty$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei nur *bedingter* Konvergenz darf man niemals beliebig umordnen (Riemann’scher Umordnungssatz)!"
         }
       }
     },
@@ -290,6 +523,19 @@
           "shortDesc": "Jede Teilreihe einer absolut konvergenten Reihe $\\sum a_n$ über $X \\subset \\mathbb{N}$ ist absolut konvergent und auf disjunkten Mengen additiv (Lemma 4.18).",
           "intuition": "Bei einer absolut konvergenten Reihe $\\sum a_n$ majorisiert $|a_n|$ sofort die durch Nullsetzen ausserhalb von $X$ entstehenden Glieder $|a_n^X| \\le |a_n|$; auf disjunkten Mengen $X_1, X_2$ addieren sich die Indikatorreihen gliedweise."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um gerade und ungerade Indizes (wie bei $\\exp, \\sin, \\cos$) aus einer absolut konvergenten Reihe herauszutrennen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\sum |a_k| < \\infty$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Für die bedingt konvergente Reihe $\\sum (-1)^k/k$ divergiert die Teilreihe der positiven Glieder $\\sum 1/(2k)$!"
+        }
       }
     },
     {
@@ -303,6 +549,19 @@
           "title": "Riemann’scher Umordnungssatz",
           "shortDesc": "Eine nur bedingt konvergente Reihe lässt sich durch eine Bijektion $\\phi:\\mathbb{N}\\to\\mathbb{N}$ auf jeden Grenzwert $\\sigma \\in \\mathbb{R}$ oder nach $\\pm\\infty$ umordnen (Prop. 4.19).",
           "intuition": "Die positive Teilreihe divergiert nach $+\\infty$ und die negative nach $-\\infty$; indem man jeweils so lange positive Glieder stapelt bis $\\sigma$ überschritten ist und dann negative nachschiebt, steuert man die Partialsumme auf jedes Ziel $\\sigma$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Als Warnbeispiel: jede nur bedingt konvergente reelle Reihe lässt sich zu *jeder* beliebigen Zahl $c \\in \\mathbb{R}$ (oder $\\pm\\infty$) umordnen!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Reelle Reihe, konvergent, aber **nicht** absolut konvergent!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Funktioniert so nur in $\\mathbb{R}$ (in $\\mathbb{C}$ erhält man affine Geraden/ganz $\\mathbb{C}$)."
         }
       }
     },
@@ -318,6 +577,19 @@
           "shortDesc": "Ist $(a_i)_{i\\in I}$ summierbar (bzw. $\\sum_n \\sum_{i\\in I_n}|a_i| < \\infty$), erlaubt jede disjunkte Zerlegung $I = \\bigsqcup_{n=0}^\\infty I_n$ schrittweises Summieren (Prop. 4.21).",
           "intuition": "Ist $(a_i)_{i\\in I}$ summierbar, darf man die abzählbare Indexmenge $I$ beliebig in disjunkte Blöcke $I_n$ zerlegen, erst innerhalb jedes Blocks summieren und danach absolut konvergent über alle Blöcke aufsummieren."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Doppelsummen $\\sum_{m,n} a_{m,n}$ wie ein Fubini-Integral nach Zeilen oder Spalten vertauscht zu summieren."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "**Absolute** Summierbarkeit $\\sum_{m,n} |a_{m,n}| < \\infty$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Ohne absolute Konvergenz können Zeilen- und Spaltensummen verschieden sein!"
+        }
       }
     },
     {
@@ -332,6 +604,19 @@
           "shortDesc": "Für absolut konvergente Reihen ist $a_n b_m$ über $\\mathbb{N}\\times\\mathbb{N}$ summierbar und gleich der Diagonalsumme (Satz 4.22).",
           "intuition": "Man ordnet das Produktgitter $\\mathbb{N}\\times\\mathbb{N}$ erst zeilenweise (Produkt der Reihen) und dann entlang der Diagonalen $n+m=k$ (Cauchy-Produkt) — beides stimmt bei absoluter Konvergenz überein."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um das Produkt zweier Reihen (wie $e^x \\cdot e^y = e^{x+y}$!) als $\\sum_{n=0}^\\infty \\left(\\sum_{k=0}^n a_k b_{n-k}\\right)$ zu berechnen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "**Beide** Reihen $\\sum a_k$ und $\\sum b_k$ konvergieren **absolut**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Für bloss bedingt konvergentes $a_k = b_k = (-1)^k/\\sqrt{k+1}$ **divergiert** das Cauchy-Produkt!"
+        }
       }
     }
   ],
@@ -345,6 +630,48 @@
       "outputCardId": "ana_thm_4_2",
       "reactionExplanation": {
         "de": "Aus Def. 4.1 konvergieren $s_n \\to s$ und $s_{n+1} \\to s$; die Grenzwert-Differenzregel (Prop. 3.6) ergibt $a_{n+1} = s_{n+1} - s_n \\to s - s = 0$."
+      },
+      "socraticHint": {
+        "de": "Schreibe $a_n = s_n - s_{n-1}$ und wende die Grenzwertregeln auf $(s_n)$ und $(s_{n-1})$ an."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erzwingt $\\sum a_k = s$ sofort $\\lim a_n = 0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Es gilt $a_n = s_n - s_{n-1} \\to s - s = 0$, da beide Partialsummenfolgen denselben Grenzwert $s$ haben."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — eine einzige Zeile!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $a_n = s_n$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$a_n$ ist die Differenz zweier Partialsummen!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Und umgekehrt folgt aus $a_n \\to 0$ stets Konvergenz."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Falsch — $\\sum 1/n$ widerlegt das!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -356,6 +683,48 @@
       "outputCardId": "ana_thm_4_3",
       "reactionExplanation": {
         "de": "Die Partialsummen (Def. 4.1) erfüllen die Vektorraum-Linearität (Def. 2.32), die sich über die Rechenregeln auf den Grenzwert der Reihe überträgt."
+      },
+      "socraticHint": {
+        "de": "Wende die Grenzwertlinearität direkt auf die Partialsummen $s_n(\\alpha a + \\beta b) = \\alpha s_n(a) + \\beta s_n(b)$ an."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wann darf man $\\sum (a_k + b_k) = \\sum a_k + \\sum b_k$ schreiben?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Sobald beide Einzelreihen $\\sum a_k$ und $\\sum b_k$ konvergieren."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Dann vererbt sich die Linearität direkt von $(s_n)$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Auch wenn $\\sum a_k$ divergiert, solange $\\sum b_k$ konvergiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann ist $\\sum (a_k+b_k)$ ebenfalls divergent!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei absoluter Konvergenz."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gewöhnliche Konvergenz beider Reihen reicht völlig!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -367,6 +736,48 @@
       "outputCardId": "ana_thm_4_4",
       "reactionExplanation": {
         "de": "Für $a_n \\ge 0$ ist die Partialsummenfolge $s_n$ (Def. 4.1) monoton wachsend; monotone Konvergenz (Prop. 3.11) liefert genau die Äquivalenz zur Beschränktheit."
+      },
+      "socraticHint": {
+        "de": "Aus $a_k \\ge 0$ folgt $s_{n+1} = s_n + a_{n+1} \\ge s_n$ — wende den monotonen Konvergenzsatz an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche Rolle spielt $a_k \\ge 0$ in Satz 4.4?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Sie macht die Partialsummenfolge $(s_n)$ monoton wachsend, sodass Beschränktheit nach oben Konvergenz garantiert."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — und bei fehlender Schranke gilt sofort $s_n \\to +\\infty$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Sie erzwingt $a_k \\to 0$ ohne Schranke."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$a_k = 1 \\ge 0$ geht nicht gegen $0$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Sie macht jede positive Reihe konvergent."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\sum 1/k$ hat positive Glieder und divergiert!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -378,6 +789,48 @@
       "outputCardId": "ana_thm_4_5",
       "reactionExplanation": {
         "de": "Wendet das Cauchy-Kriterium für Folgen (Satz 3.23) direkt auf die Partialsummenfolge $s_n$ (Def. 4.1) an, da $s_m - s_n = \\sum_{j=n+1}^m a_j$."
+      },
+      "socraticHint": {
+        "de": "Wende das Cauchy-Kriterium für Folgen auf $(s_n)$ an und schreibe $s_n - s_{m-1} = \\sum_{k=m}^n a_k$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Was drückt das Cauchy-Kriterium für die Reihe $\\sum a_k$ aus?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für jedes $\\varepsilon > 0$ existiert $N$, sodass $\\left|\\sum_{k=m}^n a_k\\right| < \\varepsilon$ für alle $n \\ge m \\ge N$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — das braucht keinen Grenzwertkandidaten $s$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur $|a_n| < \\varepsilon$ für $n \\ge N$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das ist nur $a_n \\to 0$ (nicht hinreichend)!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Dass $|s_n| < \\varepsilon$ für alle $n \\ge N$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das würde bedeuten, dass die Reihe gegen $0$ konvergiert!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -389,6 +842,48 @@
       "outputCardId": "ana_thm_4_7",
       "reactionExplanation": {
         "de": "Absolute Konvergenz (Def. 4.6) liefert nach Satz 4.5 kleine Blöcke $\\sum_{j=n+1}^m |a_j| < \\varepsilon$; per Dreiecksungleichung erfüllt auch $\\sum a_n$ das Cauchy-Kriterium."
+      },
+      "socraticHint": {
+        "de": "Schätze die Cauchy-Blocksumme $|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k| < \\varepsilon$ mittels Dreiecksungleichung ab."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche zwei Zutaten machen «abs. konv. $\\implies$ konv.» in 2 Zeilen komplett?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Dreiecksungleichung $|\\sum a_k| \\le \\sum |a_k|$ und Cauchy-Kriterium (Vollständigkeit von $\\mathbb{R}$ bzw. $\\mathbb{C}$)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Sauber! Über $\\mathbb{Q}$ wäre der Satz tatsächlich falsch!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur das Nullfolgenkriterium."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Zu schwach!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur Monotonie von $(a_k)$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$a_k$ darf beliebige Vorzeichen haben!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -400,6 +895,48 @@
       "outputCardId": "ana_thm_majorant",
       "reactionExplanation": {
         "de": "Gilt $|a_j| \\le c_j$ ab einem Index $n_0$, so bleibt $\\sum_{j=n_0}^n |a_j| \\le \\sum_{j=n_0}^n c_j \\le \\sum_{j=n_0}^\\infty c_j$ nach oben beschränkt; nach Satz 4.4 konvergiert $\\sum_{j=n_0}^\\infty |a_j|$ und (da endlich viele Anfangsglieder nichts ändern) ist $\\sum a_n$ absolut konvergent (Def. 4.6)."
+      },
+      "socraticHint": {
+        "de": "Nutze $|a_k| \\le b_k$ auf den Partialsummen $\\sum_{k=0}^n |a_k| \\le \\sum_{k=0}^n b_k \\le \\sum_{k=0}^\\infty b_k < \\infty$ und Satz 4.4."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum liefert das Majorantenkriterium sogar *absolute* Konvergenz?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $|a_k| \\le b_k$ direkt die nichtnegative Reihe $\\sum |a_k|$ durch die konvergente Schranke $\\sum b_k$ nach oben beschränkt."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — und ein endlicher Anfang ändert nichts!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil alle $a_k$ positiv sein müssen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Es darf beliebig Vorzeichen wechseln, solange $|a_k| \\le b_k$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur wenn $b_k$ geometrisch fällt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jede konvergente Majorante genügt!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -411,6 +948,48 @@
       "outputCardId": "ana_thm_4_10",
       "reactionExplanation": {
         "de": "Die Charakterisierung von $\\limsup$ (Satz 3.15) liefert $b_n < r a_n$ für fast alle $n$, worauf das Majorantenkriterium (Prop. 4.8) auf $c_n = r a_n$ greift (Teil ii analog per Minorante)."
+      },
+      "socraticHint": {
+        "de": "Aus $|a_k|/b_k \\to c \\in (0; \\infty)$ folgt für grosse $k$ die zweiseitige Schranke $\\frac{c}{2} b_k \\le |a_k| \\le 2c b_k$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wird $c > 0$ (nicht bloss $c \\ge 0$) für die Äquivalenz $\\sum |a_k| < \\infty \\iff \\sum b_k < \\infty$ gebraucht?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $c = 0$ existiert keine positive untere Schranke $\\frac{c}{2} b_k \\le |a_k|$ (z.B. $a_k = 1/k^2$, $b_k = 1/k$: $a_k/b_k \\to 0$!)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — bei $c = 0$ gilt nur $\\sum b_k < \\infty \\implies \\sum |a_k| < \\infty$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil sonst $b_k = 0$ sein müsste."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$b_k > 0$ ist unabhängig davon vorausgesetzt."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $c$ gleich $1$ sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jedes positive endliche $c$ genügt!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -422,6 +1001,48 @@
       "outputCardId": "ana_thm_4_11",
       "reactionExplanation": {
         "de": "Aus $\\limsup |a_n|^{1/n} < 1$ folgt $|a_n| \\le q^n$ ($0 < q < 1$) für fast alle $n$; das Majorantenkriterium (Prop. 4.8) gegen $\\sum q^n$ sichert absolute Konvergenz."
+      },
+      "socraticHint": {
+        "de": "Wähle $q$ mit $\\limsup \\sqrt[k]{|a_k|} < q < 1$: dann gilt $|a_k| \\le q^k$ ab einem $N$ — geometrische Majorante!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wählt man eine Zwischenzahl $q$ mit $\\alpha < q < 1$ statt einfach $|a_k| < 1^k$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Nur für $q < 1$ konvergiert die geometrische Majorante $\\sum q^k = \\frac{1}{1-q}$; $\\sum 1^k$ divergiert!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — dieser Sicherheitsabstand $q < 1$ ist das Herz des Wurzelkriteriums!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\alpha$ negativ sein kann."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\sqrt[k]{|a_k|} \\ge 0$ stets!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Damit $\\alpha = 1$ auch abgedeckt ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $\\alpha = 1$ gibt es kein $q$ mit $\\alpha < q < 1$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -433,6 +1054,48 @@
       "outputCardId": "ana_thm_4_12",
       "reactionExplanation": {
         "de": "Aus $|a_{n+1}|/|a_n| \\le q < 1$ ($n > n_0$) folgt induktiv (Prop. 2.3) $|a_n| \\le q^{n-n_0}|a_{n_0}|$, sodass das Majorantenkriterium (Prop. 4.8) mit $\\sum q^n$ greift."
+      },
+      "socraticHint": {
+        "de": "Aus $|a_{k+1}/a_k| \\le q < 1$ für $k \\ge N$ folgt per Induktion $|a_k| \\le |a_N| q^{k-N}$ — geometrische Majorante!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum reicht $|a_{k+1}/a_k| < 1$ für alle $k$ **nicht** zur Konvergenz?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Ohne Abstand $q < 1$ kann der Quotient gegen $1$ laufen — wie bei $\\sum 1/k$, wo $\\frac{k}{k+1} < 1$ gilt, die Reihe aber divergiert!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — man braucht $\\limsup |a_{k+1}/a_k| < 1$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $|a_{k+1}/a_k|$ immer konstant sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Eine obere Schranke $q < 1$ genügt völlig!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil das Kriterium nur für $a_k > 0$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Es nutzt Beträge $|a_{k+1}/a_k|$ und gilt sogar in $\\mathbb{C}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -444,6 +1107,48 @@
       "outputCardId": "ana_thm_4_13",
       "reactionExplanation": {
         "de": "Die Partialsumme (Def. 4.1) von $b_j - b_{j-1}$ kürzt sich zu $s_n = b_n - b_0$ zusammen, dessen Konvergenz und Linearität (Prop. 4.3) direkt von $(b_n)$ abhängen."
+      },
+      "socraticHint": {
+        "de": "Beobachte, wie sich alle inneren Glieder der Partialsumme $\\sum_{k=0}^N (b_k - b_{k+1}) = b_0 - b_{N+1}$ gegenseitig aufheben!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wann konvergiert die Teleskopreihe $\\sum_{k=0}^\\infty (b_k - b_{k+1})$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Genau dann, wenn die Folge $(b_n)$ selbst konvergiert — dann ist die Summe gleich $b_0 - \\lim b_n$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — Teleskopreihen übersetzen sich 1-zu-1 in Folgenkonvergenz!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur wenn $b_n \\to 0$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auch bei $b_n \\to c \\ne 0$ konvergiert sie gegen $b_0 - c$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Immer, für jede Folge $(b_n)$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $b_n = n$ divergiert $s_N = -N - 1 \\to -\\infty$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -455,6 +1160,48 @@
       "outputCardId": "ana_thm_4_14",
       "reactionExplanation": {
         "de": "Wegen $a_n > 0$ (so gilt Satz 4.4) genügt die Beschränktheit der Teilfolge $s_{2^k-1}$ (Teilfolgen-Idee), deren dyadische Blöcke durch $2^\\ell a_{2^\\ell}$ eingeschlossen werden."
+      },
+      "socraticHint": {
+        "de": "Gruppiere die Glieder in dyadische Blöcke $[2^m; 2^{m+1}-1]$ der Länge $2^m$ und schätze jeden Term mit Monotonie durch $a_{2^m}$ bzw. $a_{2^{m+1}}$ ab!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erscheinen in Cauchy’s Verdichtungssatz genau die Faktoren $2^k$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Der Block $\\sum_{j=2^k}^{2^{k+1}-1} a_j$ enthält genau $2^k$ Summanden, die wegen Monotonie alle $\\le a_{2^k}$ (und $\\ge a_{2^{k+1}}$) sind."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — damit reduziert sich $\\sum 1/(k(\\log k)^\\alpha)$ auf $\\sum 1/(k^\\alpha)$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil man immer $a_k = 2^{-k}$ voraussetzt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jede monoton fallende nichtnegative Folge!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für gerade $k$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für alle $k \\in \\mathbb{N}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -466,6 +1213,48 @@
       "outputCardId": "ana_thm_4_15",
       "reactionExplanation": {
         "de": "Monotones Fallen (Def. 3.10) schränkt jedes Endstück $|\\sum_{j=n+1}^m (-1)^j a_j|$ durch $a_{n+1} \\to 0$ ein, was die Cauchy-Bedingung für Reihen (Satz 4.5) erfüllt."
+      },
+      "socraticHint": {
+        "de": "Beweise, dass $(s_{2n})$ fällt und $(s_{2n+1})$ steigt, mit $s_{2n+1} \\le s_{2n}$ und $s_{2n} - s_{2n+1} = b_{2n+1} \\to 0$ (Intervallschachtelung!)."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wofür wird die **Monotonie** $b_{k+1} \\le b_k$ im Leibniz-Beweis zwingend benötigt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $s_{2n+2} - s_{2n} = -b_{2n+1} + b_{2n+2} \\le 0$ und $s_{2n+3} - s_{2n+1} = b_{2n+2} - b_{2n+3} \\ge 0$ (Intervallschachtelung!)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — und gleichzeitig liefert das den schnellen Restfehler $|s - s_n| \\le b_{n+1}$!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Nur damit $b_n \\to 0$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$b_n \\to 0$ ist separat vorausgesetzt!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Gar nicht — $b_n \\to 0$ allein genügt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gegenbeispiel: $b_{2k} = 1/k$, $b_{2k+1} = 1/k^2$ divergiert!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -477,6 +1266,48 @@
       "outputCardId": "ana_thm_4_16",
       "reactionExplanation": {
         "de": "Die Majorante $2|a_n b_n| \\le \\alpha a_n^2 + \\alpha^{-1} b_n^2$ sichert dank Linearität (Prop. 4.3) und Majorantenkriterium (Prop. 4.8) absolute Konvergenz und bei optimalem $\\alpha$ die Ungleichung."
+      },
+      "socraticHint": {
+        "de": "Wende die endliche Cauchy-Schwarz-Ungleichung auf die Partialsummen an und lass $N \\to \\infty$ laufen!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum liefert $\\sum_{k=0}^N |a_k b_k| \\le \\sqrt{\\sum |a_k|^2}\\sqrt{\\sum |b_k|^2}$ sofort die Konvergenz von $\\sum |a_k b_k|$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Die Partialsummen von $\\sum |a_k b_k|$ sind monoton wachsend und gleichmässig nach oben durch das endliche Produkt der Wurzeln beschränkt (Satz 4.4)!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt — genau die Grundidee der $\\ell^2$-Ungleichung!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $|a_k b_k| \\le |a_k|$ immer gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Falsch für $|b_k| > 1$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil man $\\sqrt{\\sum a_k^2} = \\sum |a_k|$ hat."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Wurzel einer Summe ist nicht Summe der Wurzeln!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -488,6 +1319,48 @@
       "outputCardId": "ana_thm_4_17",
       "reactionExplanation": {
         "de": "Spaltet man $\\sum a_j$ per Lemma 4.18 auf $X_n = \\{\\phi(0), \\dots, \\phi(n)\\}$ und $X_n^c$ auf, schätzt die verallgemeinerte Dreiecksungleichung (Prop. 4.7) den Rest auf $X_n^c$ unter $\\varepsilon$ ab."
+      },
+      "socraticHint": {
+        "de": "Wähle $N$, sodass der Rest $\\sum_{k>N} |a_k| < \\varepsilon$, und $M$ so gross, dass $\\pi(\\{0,\\dots,M\\}) \\supseteq \\{0,\\dots,N\\}$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum heben sich die ersten $N+1$ Terme in $|\\sum_{j=0}^M a_{\\pi(j)} - \\sum_{k=0}^N a_k|$ weg?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $\\pi$ eine *Bijektion* ist: für $M$ gross genug enthält $\\pi(\\{0,\\dots,M\\})$ ganz $\\{0,\\dots,N\\}$ exakt einmal — übrig bleiben nur Restterme mit Index $> N$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — jede Umordnung teilt denselben Grenzwert!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\pi$ nur endlich viele Indizes vertauscht."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für *jede* Bijektion $\\pi : \\mathbb{N} \\to \\mathbb{N}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Auch ohne absolute Konvergenz."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Falsch — siehe Riemann’scher Umordnungssatz!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -499,6 +1372,48 @@
       "outputCardId": "ana_thm_4_18",
       "reactionExplanation": {
         "de": "Ist $\\sum a_n$ absolut konvergent (Def. 4.6), folgt wegen $|a_n^X| \\le |a_n|$ die absolute Konvergenz jeder Teilreihe aus dem Majorantenkriterium (Prop. 4.8); auf disjunkten Mengen gilt $a_n^{X_1\\cup X_2} = a_n^{X_1} + a_n^{X_2}$."
+      },
+      "socraticHint": {
+        "de": "Vergleiche die Partialsummen der Teilreihe $\\sum |a_{n_k}|$ direkt mit $\\sum |a_j| < \\infty$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum konvergiert jede Teilreihe einer absolut konvergenten Reihe?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Alle $|a_{n_k}|$ sind nichtnegativ und bilden eine Teilmenge von $\\{|a_j|\\}$, sodass $\\sum_{k=0}^K |a_{n_k}| \\le \\sum_{j=0}^\\infty |a_j| < \\infty$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — Satz 4.4 erledigt den Rest!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede Teilreihe dieselbe Summe hat."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Teilreihensumme ist im Allgemeinen kleiner!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Das gilt auch für bedingt konvergente Reihen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $\\sum (-1)^k/k$ divergiert die gerade Teilreihe $\\sum 1/(2k)$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -510,6 +1425,48 @@
       "outputCardId": "ana_thm_4_19",
       "reactionExplanation": {
         "de": "Fehlt die absolute Konvergenz (Def. 4.6), divergieren sowohl Positiv- als auch Negativanteil, während $a_n \\to 0$ (Prop. 4.2) die Überschreitungsfehler um das Ziel $\\sigma$ gegen $0$ drückt."
+      },
+      "socraticHint": {
+        "de": "Zerlege in positive und negative Glieder: bedingte Konvergenz erzwingt $\\sum p_k = +\\infty$ und $\\sum n_k = -\\infty$, während beide Nullfolgen sind!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum divergieren sowohl die positiven als auch die negativen Glieder einer bedingt konvergenten Reihe?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Konvergierten beide, konvergierte $\\sum |a_k| = \\sum p_k + \\sum q_k$; konvergierte nur eine, wäre die Summe $\\pm\\infty$ — beides Widerspruch!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — so kann man abwechselnd positive und negative Glieder sammeln, um jedes $c \\in \\mathbb{R}$ zu treffen!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $a_k \\not\\to 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Reihe konvergiert, also gilt $a_k \\to 0$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil es nur endlich viele negative Glieder gibt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann wäre sie absolut konvergent!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -521,6 +1478,48 @@
       "outputCardId": "ana_thm_4_21",
       "reactionExplanation": {
         "de": "Partialsummen der Beträge über endliche Vereinigungen $I_0 \\cup \\dots \\cup I_m$ bleiben nach Satz 4.4 beschränkt, was Summierbarkeit (Def. 4.20) in beide Richtungen und die Gleichheit der Summen liefert."
+      },
+      "socraticHint": {
+        "de": "Vergleiche endliche Teilmengen $F \\subset I$ mit der Zerlegung $I = \\bigsqcup_m I_m$ und nutze das Supremum über alle endlichen Summen."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erlaubt Summierbarkeit über $\\mathbb{N}\\times\\mathbb{N}$ das beliebige Vertauschen von $\\sum_m$ und $\\sum_n$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Jede Aufspaltung in Zeilen oder Spalten ergibt denselben Wert, weil der Fehler ausserhalb eines grossen endlichen Rechtecks durch $\\sum_{(m,n)\\notin F} |a_{m,n}| < \\varepsilon$ beschränkt ist."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — das diskrete Analogon zum Satz von Fubini!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede Doppelfolge vertauscht werden darf."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gegenbeispiel: $a_{n,n}=1, a_{n,n+1}=-1$ (Zeilen $= 0$, Spalten $= 1$)!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur für nichtnegative Terme."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Absolute Summierbarkeit überdeckt auch komplexe Folgen!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -532,6 +1531,48 @@
       "outputCardId": "ana_thm_4_22",
       "reactionExplanation": {
         "de": "Da $\\mathbb{N}\\times\\mathbb{N}$ abzählbar ist (Satz 2.23), liefert die Aufspaltung (Prop. 4.21) einmal über Zeilen $I_n$ das Reihenprodukt und über Diagonalen $I_k = \\{n+m=k\\}$ das Cauchy-Produkt."
+      },
+      "socraticHint": {
+        "de": "Summiere $a_k b_\\ell$ auf $\\mathbb{N}\\times\\mathbb{N}$: zuerst nach Rechtecken (= $(\\sum a_k)(\\sum b_\\ell)$), dann nach Diagonalen $k + \\ell = n$ (= Cauchy-Produkt)!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist die Doppelfamilie $(a_k b_\\ell)_{k,\\ell}$ auf $\\mathbb{N}\\times\\mathbb{N}$ absolut summierbar?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für jede endliche Menge $F \\subseteq \\{0,\\dots,N\\}^2$ gilt $\\sum_F |a_k b_\\ell| \\le \\left(\\sum_{k=0}^N |a_k|\\right)\\left(\\sum_{\\ell=0}^N |b_\\ell|\\right) \\le (\\sum |a_k|)(\\sum |b_\\ell|) < \\infty$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau — und die Diagonalsummen liefern direkt das Cauchy-Produkt!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $(a_k)$ und $(b_\\ell)$ bloss Nullfolgen sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Viel zu schwach — beide Reihen müssen absolut konvergieren!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Auch ohne Konvergenz von $\\sum |a_k|$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $(-1)^k/\\sqrt{k+1}$ divergiert das Cauchy-Produkt!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     }
   ],

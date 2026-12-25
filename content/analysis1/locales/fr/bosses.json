@@ -178,6 +178,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Posons $g(t) := \\log(1+t) - \\frac{t}{1+t}$ sur $[0; x]$. Alors $g(0)=0$, $g$ est continue sur $[0; x]$ et dérivable sur $(0; x)$ avec $$g'(t) = \\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0 \\quad (\\forall t\\in(0;x)).$$\n2. Par le **théorème des accroissements finis (Thm. 7.9)**, il existe $\\xi\\in(0;x)$ tel que $$g(x) - g(0) = g'(\\xi)x = \\frac{\\xi x}{(1+\\xi)^2} > 0.$$\n3. D’où $\\log(1+x) > \\frac{x}{1+x}$ pour tout $x > 0$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$x \\in \\mathbb{R}$ est quelconque (même négatif).",
+          "rejectReason": "Pour $x \\le -1$, $\\log(1+x)$ n’est pas défini, et en $x = 0$ on a égalité."
+        },
+        "d2": {
+          "text": "$\\log(1+t)$ est deux fois dérivable sur $[0; x]$.",
+          "rejectReason": "La dérivée première suffit — le théorème des accroissements finis ne demande pas de dérivée seconde."
+        }
+      },
+      "phase2Hints": [
+        "Regroupez les deux membres pour définir une fonction auxiliaire $g(t)$ avec $g(0) = 0$.",
+        "Posez $g(t) = \\log(1+t) - \\frac{t}{1+t}$ et vérifiez $g'(t) = \\frac{t}{(1+t)^2} > 0$ sur $(0; x)$.",
+        "Combinez `ana_b3_h2_card` avec le catalyseur de fonction auxiliaire."
+      ],
+      "phase3Hints": [
+        "Vous savez $g(0) = 0$ et $g'(t) > 0$ sur $(0; x)$. Quel théorème donne $g(x) > g(0)$ ?",
+        "Le TAF donne $\\xi \\in (0; x)$ tel que $g(x) - g(0) = g'(\\xi) \\cdot x > 0$.",
+        "Combinez `ana_b3_aux` avec le TAF `ana_thm_mvt`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Quelle est la dérivée correcte de $g(t) = \\log(1+t) - \\frac{t}{1+t}$ pour $t > 0$ ?",
+          "options": {
+            "ok": {
+              "text": "$\\frac{1}{1+t} - \\frac{1}{(1+t)^2} = \\frac{t}{(1+t)^2} > 0$",
+              "feedback": "Exact ! Comme $t > 0$, $g'(t)$ est strictement positive."
+            },
+            "no": {
+              "text": "$\\frac{1}{1+t} - \\frac{1}{1+t} = 0$",
+              "feedback": "La dérivée de $\\frac{t}{1+t}$ vaut $\\frac{1}{(1+t)^2}$, pas $\\frac{1}{1+t}$ !"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Pourquoi le TAF garantit-il même l’inégalité stricte $g(x) > 0$ ?",
+          "options": {
+            "ok": {
+              "text": "Parce que $\\xi \\in (0; x)$ est strictement positif, donc $g'(\\xi) > 0$ et $x > 0$.",
+              "feedback": "Conclusion propre : $g(x) = x \\cdot g'(\\xi) > 0$."
+            },
+            "no": {
+              "text": "Parce que $g'(0) > 0$.",
+              "feedback": "$g'(0) = 0$ ! L’essentiel est que $\\xi$ appartienne à l’ouvert $(0; x)$."
+            }
+          }
+        }
       }
     },
     "ana_boss_4": {
@@ -196,6 +244,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Comme $|f_n(x)| \\le 2^{-n}$ sur $[0; 1]$ et $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$, les sommes partielles $S_N(x) := \\sum_{n=0}^N f_n(x)$ convergent uniformément vers $S(x)$ par le **critère de comparaison (Thm. 6.1)**.\n2. Chaque $S_N$ étant continue, $S$ est continue (donc intégrable) sur $[0; 1]$ par **Prop. 5.22**.\n3. Par **Thm. 8.13 (interversion limite-intégrale)** et linéarité de l’intégrale (Prop. 8.8), $$\\int_0^1 S(x)\\,dx = \\lim_{N\\to\\infty} \\int_0^1 S_N(x)\\,dx = \\sum_{n=0}^{\\infty} \\int_0^1 f_n(x)\\,dx.\\;\\square$$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "Chaque $f_n$ est dérivable sur $[0; 1]$.",
+          "rejectReason": "La dérivabilité est inutile pour intégrer — la continuité sur $[0; 1]$ suffit."
+        },
+        "d2": {
+          "text": "La série converge simplement sur $[0; 1]$.",
+          "rejectReason": "La convergence simple ne justifie jamais l’interversion limite-intégrale !"
+        }
+      },
+      "phase2Hints": [
+        "Comment déduire de $|f_n(x)| \\le 2^{-n}$ la convergence uniforme des sommes partielles $S_N$ ?",
+        "La majorante géométrique $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$ active le critère M de Weierstrass !",
+        "Combinez `ana_b4_h2_card` avec `ana_thm_6_1`."
+      ],
+      "phase3Hints": [
+        "Vous avez maintenant $S_N \\rightrightarrows S$ uniformément sur $[0; 1]$ avec $S_N$ continues.",
+        "La convergence uniforme autorise l’interversion limite et intégrale sur $[0; 1]$.",
+        "Combinez `ana_b4_aux` avec `ana_thm_lim_int`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Pourquoi $M_n = 2^{-n}$ est-il une majorante de Weierstrass valide ?",
+          "options": {
+            "ok": {
+              "text": "$M_n$ ne dépend pas de $x \\in [0; 1]$, $|f_n(x)| \\le M_n$, et $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$.",
+              "feedback": "Les trois conditions du test M sont remplies !"
+            },
+            "no": {
+              "text": "$2^{-n} \\to 0$ suffit déjà.",
+              "feedback": "Non — la série $\\sum M_n$ doit converger ($M_n = 1/n$ échoue) !"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Quelle propriété des sommes partielles $S_N$ passe à $S$ par convergence uniforme ?",
+          "options": {
+            "ok": {
+              "text": "À la fois la continuité sur $[0; 1]$ et l’interversion $\\lim \\int_0^1 S_N = \\int_0^1 S$.",
+              "feedback": "Exact ! Et la linéarité donne $\\int_0^1 S_N = \\sum_{n=0}^N \\int_0^1 f_n$."
+            },
+            "no": {
+              "text": "Automatiquement la dérivabilité de $S$ aussi.",
+              "feedback": "La convergence uniforme seule ne préserve PAS la dérivabilité !"
+            }
+          }
+        }
       }
     }
   }

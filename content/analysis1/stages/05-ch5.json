@@ -53,6 +53,17 @@
           "shortDesc": "Jede punktierte $\\varepsilon$-Umgebung von $a$ trifft $D$ (Def. 5.6).",
           "intuition": "Ein Häufungspunkt $a$ muss selbst nicht in $D$ liegen, aber man kommt ihm aus $D \\setminus \\{a\\}$ beliebig nahe. Nur an Häufungspunkten von $D$ ist es sinnvoll, einen Funktionsgrenzwert für $x \\to a$ zu betrachten."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Prüfe Häufungspunkt $x_0$ von $D$: «Für jedes $\\delta > 0$ existiert ein $x \\in D$ mit **$x \\ne x_0$** und $|x - x_0| < \\delta$.»"
+        },
+        "boundaryExample": {
+          "de": "$x_0 = 0$ ist Häufungspunkt von $(0; 1]$ (obwohl $0 \\notin (0; 1]$!), und jeder Punkt von $[a; b]$ ist Häufungspunkt von $[a; b]$."
+        },
+        "boundaryNonExample": {
+          "de": "Ein isolierter Punkt (wie $0$ in $\\{0\\} \\cup [1; 2]$) gehört zur Menge, ist aber **kein** Häufungspunkt!"
+        }
       }
     },
     {
@@ -66,6 +77,17 @@
           "title": "Grenzwert einer Funktion",
           "shortDesc": "$\\varepsilon$-$\\delta$-Definition des Funktionsgrenzwerts an einem Häufungspunkt $a$ (Def. 5.8).",
           "intuition": "Der Wert $f(a)$ spielt keine Rolle und muss nicht einmal existieren — entscheidend ist nur das Verhalten von $f(x)$ für $x \\in D \\setminus \\{a\\}$ nahe bei $a$."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Funktionsgrenzwert $\\lim_{x\\to x_0} f(x) = L$: $x_0$ muss Häufungspunkt von $D$ sein, und $x \\ne x_0$ bleibt ausgeschlossen!"
+        },
+        "boundaryExample": {
+          "de": "$\\lim_{x\\to 0} \\frac{\\sin x}{x} = 1$, obwohl die Funktion in $x = 0$ gar nicht definiert ist."
+        },
+        "boundaryNonExample": {
+          "de": "Der Funktionswert $f(x_0)$ selbst spielt für den Grenzwert **keine** Rolle (hebbare Lücke: $f(0) = 99$, Grenzwert $= 0$)!"
         }
       }
     },
@@ -81,6 +103,17 @@
           "shortDesc": "Linksseitiger ($x < a$) und rechtsseitiger ($x > a$) Funktionsgrenzwert (Def. 5.12).",
           "intuition": "Nähert man sich $a$ nur von links ($a - \\delta < x < a$) oder nur von rechts ($a < x < a + \\delta$), lassen sich auch Sprungstellen präzise beschreiben."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Schränke den Definitionsbereich links auf $D \\cap (-\\infty; x_0)$ bzw. rechts auf $D \\cap (x_0; \\infty)$ ein und teste denselben $\\varepsilon$-$\\delta$-Grenzwert."
+        },
+        "boundaryExample": {
+          "de": "Die Signumfunktion hat $\\lim_{x\\to 0^-} \\operatorname{sgn}(x) = -1$ und $\\lim_{x\\to 0^+} \\operatorname{sgn}(x) = +1$."
+        },
+        "boundaryNonExample": {
+          "de": "Selbst wenn *beide* einseitigen Grenzwerte existieren, existiert der volle Grenzwert nur bei **Gleichheit** ($L_- = L_+$)!"
+        }
       }
     },
     {
@@ -94,6 +127,17 @@
           "title": "Monotone Funktionen",
           "shortDesc": "Monoton wachsende, fallende und streng monotone Funktionen auf $[a; b]$ (Def. 5.14).",
           "intuition": "Eine monotone Funktion kehrt ihre Richtung nie um; bei strenger Monotonie ($f(x) < f(y)$) sind verschiedene Eingaben garantiert verschiedenen Werten zugeordnet, was Injektivität sichert."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Monoton wachsend: «Seien $x, y \\in D$ mit $x < y$; zeige $f(x) \\le f(y)$ (bzw. $<$ für streng monoton).»"
+        },
+        "boundaryExample": {
+          "de": "$f(x) = x^3$ ist auf ganz $\\mathbb{R}$ streng monoton wachsend (trotz $f'(0) = 0$!)."
+        },
+        "boundaryNonExample": {
+          "de": "$f(x) = -1/x$ ist auf $(-\\infty; 0)$ und $(0; \\infty)$ je streng wachsend, auf $\\mathbb{R}\\setminus\\{0\\}$ zusammen jedoch **nicht** ($-1 < 1$, aber $f(-1) = 1 > -1 = f(1)$)!"
         }
       }
     },
@@ -168,6 +212,17 @@
           "shortDesc": "Ein Problem durch Subtraktion oder Skalierung auf eine Nullstelle reduzieren.",
           "intuition": "Statt eine Gleichung oder Sekante direkt anzugreifen, baut man eine massgeschneiderte Hilfsfunktion $h(x)$, die an den Randpunkten verschwindet und Standardsätze auslöst."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "Erkenne das Ziel ($f(c) = g(c)$ oder $f(c+1/2)=f(c)$), ziehe eine Seite auf Null ab und definiere $h(x) := \\text{LHS} - \\text{RHS}$!"
+        },
+        "boundaryExample": {
+          "de": "Beim Fixpunktsatz $f(c) = c$ setzt man $h(x) := f(x) - x$; beim Mittelwertsatz zieht man die Sekantengerade ab."
+        },
+        "boundaryNonExample": {
+          "de": "Vergiss nie zu prüfen, dass die Hilfsfunktion $h$ selbst **dieselben** Voraussetzungen (Stetigkeit, Diff’barkeit, Definitionsintervall) erfüllt!"
+        }
       }
     },
     {
@@ -210,6 +265,22 @@
           "shortDesc": "Summe, Produkt und Quotient (bei $g(a) \\neq 0$) stetiger Funktionen sind stetig (Prop. 5.3).",
           "intuition": "Über das Folgenkriterium übertragen sich die Grenzwert-Rechenregeln direkt auf stetige Funktionen: Aus $f(x_n) \\to f(a)$ und $g(x_n) \\to g(a)$ folgt sofort die Konvergenz für Summe, Produkt und Quotient."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Summen, Produkte und Quotienten stetiger Funktionen ohne neues $\\varepsilon$-$\\delta$ als stetig einzustufen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f, g$ stetig in $x_0$."
+          },
+          {
+            "de": "Für $f/g$: **$g(x_0) \\ne 0$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Quotient durch $0$ ausschliessen — und Achtung: $f + g$ kann stetig sein, obwohl $f$ und $g$ *beide* unstetig sind ($\\mathbf{1}_\\mathbb{Q} + (1 - \\mathbf{1}_\\mathbb{Q})$)!"
+        }
       }
     },
     {
@@ -223,6 +294,19 @@
           "title": "Stetigkeit von Polynomen & rationalen Funktionen",
           "shortDesc": "Jedes Polynom ist auf $\\mathbb{R}$ stetig, jede rationale Funktion ausserhalb der Nennernullstellen (Kor. 5.4).",
           "intuition": "Konstante Funktionen und die Identität $x \\mapsto x$ sind offensichtlich stetig. Induktive Anwendung von Produkt- und Summenregel baut daraus jedes Polynom, und die Quotientenregel liefert alle rationalen Funktionen."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um jedes Polynom und jede rationale Funktion sofort als stetig auf ihrem natürlichen Definitionsbereich zu zitieren."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Bei rationalen Funktionen $p/q$: Nullstellen des Nenners $q(x) = 0$ ausschliessen!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Definitionslücken wie $x = 0$ in $1/x$ sind nicht etwa Unstetigkeiten im Definitionsbereich, sondern gar nicht Teil von $D$!"
         }
       }
     },
@@ -238,6 +322,22 @@
           "shortDesc": "Die Komposition $g \\circ f$ zweier stetiger Funktionen ist wieder stetig (Prop. 5.5).",
           "intuition": "Wenn kleine Änderungen von $x$ nur kleine Änderungen von $y = f(x)$ bewirken, und kleine Änderungen von $y$ nur kleine Änderungen von $g(y)$ bewirken, bleibt die gesamte Kette $x \\mapsto g(f(x))$ stabil."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Verkettungen wie $\\sin(e^{x^2})$ als stetig nachzuweisen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ stetig in $x_0$."
+          },
+          {
+            "de": "$g$ stetig in **$f(x_0)$**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Stetigkeit von $g$ wird an $f(x_0)$ gebraucht, nicht an $x_0$!"
+        }
       }
     },
     {
@@ -251,6 +351,19 @@
           "title": "Folgenkriterium für Häufungspunkte",
           "shortDesc": "Ein Punkt $a$ ist genau dann Häufungspunkt von $D$, wenn eine Folge in $D \\setminus \\{a\\}$ gegen $a$ konvergiert (Prop. 5.7).",
           "intuition": "Wähle zu jedem Radius $\\varepsilon = \\frac{1}{n+1}$ einen Punkt $x_n \\in D \\setminus \\{a\\}$ im punktierten Intervall um $a$ — so erhält man explizit eine Annäherungsfolge gegen $a$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu zeigen, dass $x_0$ Häufungspunkt von $D$ ist, genügt eine Folge $x_n \\in D \\setminus \\{x_0\\}$ mit $x_n \\to x_0$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "**$x_n \\ne x_0$** für alle $n$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die konstante Folge $x_n = x_0$ beweist keinen Häufungspunkt!"
         }
       }
     },
@@ -266,6 +379,19 @@
           "shortDesc": "Äquivalenz von $\\varepsilon$-$\\delta$-Funktionsgrenzwert und Konvergenz längs aller Folgen in $D \\setminus \\{a\\}$ (Prop. 5.9).",
           "intuition": "Wie bei der Folgenstetigkeit übersetzt dieses Kriterium Funktionsgrenzwerte in Folgengrenzwerte — diesmal ausdrücklich für Folgen in $D \\setminus \\{a\\}$, sodass der Punkt $a$ selbst ausgespart bleibt."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Dein bestes Werkzeug, um zu **widerlegen**, dass $\\lim_{x\\to x_0} f(x)$ existiert: finde *zwei* Folgen $x_n, y_n \\to x_0$ mit verschiedenen Grenzwerten $f(x_n)$ vs. $f(y_n)$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Für *jede* Folge $x_n \\in D \\setminus \\{x_0\\}$ mit $x_n \\to x_0$ muss $f(x_n) \\to L$ gelten (denselben Wert $L$!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $\\sin(1/x)$ für $x \\to 0$: $x_n = \\frac{1}{2n\\pi} \\to 0$ gibt $0$, $y_n = \\frac{1}{2n\\pi + \\pi/2} \\to 0$ gibt $1$ — kein Grenzwert!"
+        }
       }
     },
     {
@@ -279,6 +405,19 @@
           "title": "Stetigkeit als Funktionsgrenzwert",
           "shortDesc": "An einem Häufungspunkt $a \\in D$ ist $f$ genau dann stetig, wenn $\\lim_{x \\to a} f(x) = f(a)$ gilt (Prop. 5.10).",
           "intuition": "Stetigkeit an einem Häufungspunkt bedeutet, dass der aus der Umgebung erwartete Grenzwert $\\lim_{x \\to a} f(x)$ existiert und exakt mit dem tatsächlichen Funktionswert $f(a)$ übereinstimmt."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Stetigkeit in $x_0$ über $\\lim_{x\\to x_0} f(x) = f(x_0)$ zu prüfen (besonders bei abschnittsweise definierten Funktionen!)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$x_0$ ist Häufungspunkt von $D$ (an isolierten Punkten ist $f$ automatisch stetig!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Grenzwert existiert $\\ne$ stetig: der Wert muss **gleich $f(x_0)$** sein!"
         }
       }
     },
@@ -294,6 +433,22 @@
           "shortDesc": "Existiert $\\lim_{x \\to a} f(x) = b$, lässt sich $f$ durch $\\tilde{f}(a) := b$ stetig auf $D \\cup \\{a\\}$ fortsetzen (Prop. 5.11).",
           "intuition": "Eine hebbare Definitionslücke bei $a$ (wie bei $\\frac{\\sin x}{x}$ bei $x = 0$) lässt sich eindeutig schliessen, indem man genau den Grenzwert $b$ als neuen Funktionswert einsetzt."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um hebbare Lücken wie $\\frac{\\sin x}{x}$ bei $x = 0$ durch $f(0) := \\lim_{x\\to 0} f(x) = 1$ stetig zu schliessen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$x_0$ ist Häufungspunkt von $D \\setminus \\{x_0\\}$."
+          },
+          {
+            "de": "Endlicher Grenzwert $L = \\lim_{x\\to x_0} f(x)$ existiert!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $\\frac{1}{x}$ oder $\\sin(\\frac{1}{x})$ gibt es keinen endlichen Grenzwert — keine stetige Fortsetzung möglich!"
+        }
       }
     },
     {
@@ -308,6 +463,19 @@
           "shortDesc": "Der zweiseitige Grenzwert existiert genau dann, wenn links- und rechtsseitiger Grenzwert existieren und übereinstimmen (Prop. 5.13).",
           "intuition": "Der beidseitige Grenzwert verlangt Einigkeit beider Seiten: Existieren $\\lim_{x \\uparrow a} f(x)$ und $\\lim_{x \\downarrow a} f(x)$ mit demselben Wert $b$, genügt $\\delta = \\min(\\delta_-, \\delta_+)$ für das ganze punktierte Intervall."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Standardcheck an Klebestellen abschnittsweise definierter Funktionen: prüfe $L_- = f(x_0) = L_+$!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Beide einseitigen Grenzwerte existieren und sind **gleich**!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Gleichheit $L_- = L_+$ beweist die Existenz des Grenzwerts — für Stetigkeit muss dieser zusätzlich $= f(x_0)$ sein!"
+        }
       }
     },
     {
@@ -321,6 +489,19 @@
           "title": "Einseitige Grenzwerte monotoner Funktionen",
           "shortDesc": "Monotone Funktionen auf $[a; b]$ besitzen in jedem Punkt beide einseitigen Grenzwerte als Supremum bzw. Infimum (Prop. 5.15).",
           "intuition": "Eine monoton wachsende Funktion kann nicht wild oszillieren — ihre einzige mögliche Unstetigkeit ist ein Sprung von $\\sup_{x < c} f(x)$ auf $\\inf_{x > c} f(x)$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Zeigt, dass monotone Funktionen *höchstens Sprungunstetigkeiten* (nie Oszillation wie $\\sin(1/x)$!) haben können."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist monoton auf einem Intervall $(a; b)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Grenzwert von links ist $\\sup_{t < x_0} f(t)$, von rechts $\\inf_{t > x_0} f(t)$ (für wachsendes $f$)."
         }
       }
     },
@@ -369,6 +550,22 @@
           "title": "Stetigkeit der Umkehrfunktion",
           "shortDesc": "Eine stetige, streng monotone Funktion auf $[a; b]$ ist bijektiv auf ihr Bildintervall mit stetiger Umkehrfunktion $f^{-1}$ (Prop. 5.17).",
           "intuition": "Strenge Monotonie liefert Injektivität, der Zwischenwertsatz füllt das Bildintervall lückenlos aus, und die Umkehrfunktion $f^{-1}$ ist wieder streng monoton ohne Sprünge, weil ihr Bild $\\operatorname{Ran} f^{-1} = [a; b]$ zusammenhängend ist."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um sofort Stetigkeit von $\\sqrt[n]{x}$, $\\log x$ oder $\\arcsin x$ als Umkehrfunktionen zu sichern."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Definitionsbereich $I$ ist ein **Intervall**."
+          },
+          {
+            "de": "$f$ ist stetig und **streng monoton** auf $I$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf nicht zusammenhängenden Bereichen kann $f^{-1}$ unstetig sein (z.B. $f: [0; 1) \\cup [2; 3] \\to [0; 2]$)!"
         }
       }
     },
@@ -475,6 +672,19 @@
           "shortDesc": "Eine Funktionenfolge konvergiert genau dann gleichmässig auf $D$, wenn sie gleichmässig Cauchy ist (Prop. 5.23).",
           "intuition": "Man muss die Grenzfunktion $f$ gar nicht vorab kennen: Punktweise liefert das Cauchy-Kriterium in $\\mathbb{R}$ den Grenzwert $f(x)$, und der Grenzübergang $m \\to \\infty$ vererbt die gleichmässige Schranke $\\varepsilon$ auf $|f_n(x) - f(x)|$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um gleichmässige Konvergenz einer Funktionenfolge $(f_n)$ ohne explizite Kenntnis der Grenzfunktion $f$ zu beweisen (z.B. für den M-Test!)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\sup_{x \\in D} |f_n(x) - f_m(x)| < \\varepsilon$ für alle $n, m \\ge N$ (unabhängig von $x$!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Vergiss nicht das Supremum über $x$: nur für jedes feste $x$ ein $N(x)$ zu finden liefert bloss punktweise Konvergenz!"
+        }
       }
     }
   ],
@@ -541,6 +751,48 @@
       "outputCardId": "ana_thm_5_3",
       "reactionExplanation": {
         "de": "Wendet man die Rechenregeln für Folgengrenzwerte auf $f(x_n) \\to f(a)$ und $g(x_n) \\to g(a)$ an, liefert die Folgenstetigkeit unmittelbar die Stetigkeit von $f+g$, $fg$ und $f/g$ (sofern $g(a) \\neq 0$)."
+      },
+      "socraticHint": {
+        "de": "Wende das Folgenkriterium für Stetigkeit und die Folgen-Grenzwertregeln (Satz 3.6) auf $f(x_n), g(x_n)$ an!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum überträgt das Folgenkriterium alle Grenzwertregeln in 1 Zeile auf stetige Funktionen?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Aus $x_n \\to x_0$ folgt $f(x_n) \\to f(x_0)$ und $g(x_n) \\to g(x_0)$, also direkt $f(x_n) + g(x_n) \\to f(x_0) + g(x_0)$ (usw.)!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ und $g$ linear sein müssen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für *alle* stetigen Funktionen!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Quotient geht auch bei $g(x_0) = 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Division durch $0$ ist verboten!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -552,6 +804,48 @@
       "outputCardId": "ana_thm_5_4",
       "reactionExplanation": {
         "de": "Da Konstanten und $x \\mapsto x$ stetig sind, zeigt vollständige Induktion mit der Algebra stetiger Funktionen zunächst die Stetigkeit aller Monome $x^k$ und Polynome $p(x)$, und der Quotient $p/q$ bleibt ausserhalb der Nullstellen von $q$ stetig."
+      },
+      "socraticHint": {
+        "de": "Starte mit Konstanten und $x \\mapsto x$ (beide trivial stetig) und induziere über den Grad mithilfe von Satz 5.3!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum braucht man für rationale Funktionen $p/q$ eine Zusatzbedingung?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Man muss $q(x) \\ne 0$ fordern, um den Quotienten aus Satz 5.3 anwenden zu dürfen."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man muss $\\deg p < \\deg q$ fordern."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Völlig egal für Stetigkeit!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Alle Polynome sind nur auf $[0; 1]$ stetig."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auf ganz $\\mathbb{R}$ und $\\mathbb{C}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -563,6 +857,48 @@
       "outputCardId": "ana_thm_5_5",
       "reactionExplanation": {
         "de": "Für jede Folge $x_n \\to a$ liefert die Folgenstetigkeit von $f$ zuerst $f(x_n) \\to f(a)$ und anschliessend die von $g$ direkt $g(f(x_n)) \\to g(f(a))$, also ist $g \\circ f$ stetig in $a$."
+      },
+      "socraticHint": {
+        "de": "Zu $x_n \\to x_0$ liefert Stetigkeit von $f$ zunächst $y_n := f(x_n) \\to f(x_0)$, und Stetigkeit von $g$ in $f(x_0)$ dann $g(y_n) \\to g(f(x_0))$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "An welchem Punkt muss die äussere Funktion $g$ stetig sein?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Im Bildpunkt $y_0 = f(x_0)$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Im Ausgangspunkt $x_0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Falsches Argument — $g$ wird bei $f(x_0)$ ausgewertet!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei $x_0 = 0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "An dem jeweiligen $f(x_0)$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -574,6 +910,48 @@
       "outputCardId": "ana_thm_5_7",
       "reactionExplanation": {
         "de": "Ist $a$ Häufungspunkt von $D$, findet man für jedes $n \\in \\mathbb{N}$ ein $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, sodass $x_n \\to a$; umgekehrt trifft jede konvergente Folge aus $D \\setminus \\{a\\}$ jede punktierte $\\varepsilon$-Umgebung."
+      },
+      "socraticHint": {
+        "de": "Wähle für jedes $n \\in \\mathbb{N}$ mit $\\delta = 1/(n+1)$ ein $x_n \\in D \\setminus \\{x_0\\}$ mit $|x_n - x_0| < 1/(n+1)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum wird ausdrücklich $x_n \\ne x_0$ gefordert?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Sonst wäre jeder isolierte Punkt von $D$ trivial durch die konstante Folge $x_n = x_0$ ein Häufungspunkt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $x_0$ nie in $D$ liegen darf."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$x_0$ darf durchaus in $D$ liegen!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Damit $|x_n| \\to \\infty$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$x_n$ soll gegen $x_0$ konvergieren!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -585,6 +963,48 @@
       "outputCardId": "ana_thm_5_9",
       "reactionExplanation": {
         "de": "Kombiniert man die $\\varepsilon$-$\\delta$-Definition des Funktionsgrenzwerts mit dem Folgenkriterium für Häufungspunkte, folgt $f(x_n) \\to b$ für jede Folge $x_n \\in D \\setminus \\{a\\}$ mit $x_n \\to a$, und umgekehrt liefert eine Verletzung bei $\\delta = \\frac{1}{n+1}$ eine Gegenbeispiel-Folge."
+      },
+      "socraticHint": {
+        "de": "Analog zum Folgenkriterium für Stetigkeit: zeige «$\\Leftarrow$» per Kontraposition (wähle $x_n$ mit $|x_n - x_0| < 1/(n+1)$ und $|f(x_n) - L| \\ge \\varepsilon$)!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie beweist man mit Satz 5.9, dass $\\lim_{x\\to 0} \\sin(1/x)$ *nicht* existiert?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Konstruiere zwei Nullfolgen $x_n, y_n \\ne 0$ mit $\\sin(1/x_n) = 0 \\to 0$ und $\\sin(1/y_n) = 1 \\to 1 \\ne 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\sin(1/0)$ undefiniert ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\sin(x)/x$ ist bei $0$ auch undefiniert, hat aber Grenzwert $1$!"
+            },
+            "misconceptionTag": "logical_negation"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil eine einzelne Folge divergiert reicht nicht — es braucht unendlich viele."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Schon *eine* divergente Folge oder *zwei* verschiedene Grenzwerte reichen!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -596,6 +1016,48 @@
       "outputCardId": "ana_thm_5_10",
       "reactionExplanation": {
         "de": "Für $x = a$ ist $|f(x) - f(a)| = 0 < \\varepsilon$ trivialerweise erfüllt; daher stimmt die $\\varepsilon$-$\\delta$-Stetigkeit in einem Häufungspunkt $a \\in D$ exakt mit der Definition von $\\lim_{x \\to a} f(x) = f(a)$ überein."
+      },
+      "socraticHint": {
+        "de": "Vergleiche die $\\varepsilon$-$\\delta$-Definition von Stetigkeit direkt mit der von $\\lim_{x\\to x_0} f(x) = f(x_0)$: für $x = x_0$ ist $|f(x_0) - f(x_0)| = 0 < \\varepsilon$ trivial!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist der Fall $x = x_0$ beim Übergang von $\\lim f(x) = f(x_0)$ zur Stetigkeit trivial?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $|f(x_0) - f(x_0)| = 0 < \\varepsilon$ für jedes $\\varepsilon > 0$ automatisch erfüllt ist!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f(x_0)$ immer $0$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f(x_0)$ kann beliebig sein!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $x_0$ isoliert ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Satz 5.10 gilt gerade für Häufungspunkte!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -607,6 +1069,48 @@
       "outputCardId": "ana_thm_5_11",
       "reactionExplanation": {
         "de": "Definiert man die Hilfsfunktion $\\tilde{f}$ auf $D \\cup \\{a\\}$ durch $\\tilde{f}(a) := b$, so gilt $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, was nach der Grenzwert-Charakterisierung genau Stetigkeit in $a$ bedeutet."
+      },
+      "socraticHint": {
+        "de": "Setze $\\tilde{f}(x) := f(x)$ für $x \\in D$ und $\\tilde{f}(x_0) := L$; Satz 5.10 garantiert sofort Stetigkeit in $x_0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist die stetige Fortsetzung $\\tilde{f}(x_0)$ eindeutig?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wegen Eindeutigkeit von Grenzwerten: muss $\\lim_{x\\to x_0} \\tilde{f}(x) = \\tilde{f}(x_0)$ gelten, so ist $\\tilde{f}(x_0) = L$ zwingend festgelegt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man kann jeden beliebigen Wert einsetzen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Jeder andere Wert erzeugt eine hebbare Unstetigkeit!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur bei linearen Funktionen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt für jede Funktion mit endlichem Grenzwert!"
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -618,6 +1122,48 @@
       "outputCardId": "ana_thm_5_13",
       "reactionExplanation": {
         "de": "Gilt $\\lim_{x \\to a} f(x) = b$, funktioniert dasselbe $\\delta$ für $x < a$ und $x > a$; umgekehrt deckt $\\delta := \\min(\\delta_-, \\delta_+)$ aus links- und rechtsseitiger Definition sofort die gesamte punktierte $\\delta$-Umgebung ab."
+      },
+      "socraticHint": {
+        "de": "Zu $\\varepsilon > 0$ wähle $\\delta_-$ für links und $\\delta_+$ für rechts, dann setze $\\delta := \\min(\\delta_-, \\delta_+)$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum nimmt man $\\min(\\delta_-, \\delta_+)$ und nicht $\\max$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Damit $|x - x_0| < \\delta$ *beide* Seitenbedingungen ($< \\delta_-$ links und $< \\delta_+$ rechts) zugleich erfüllt!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\max$ grösser ist und dadurch besser."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Ein zu grosses $\\delta$ verletzt die engere Seite!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Auch wenn $L_- \\ne L_+$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann existiert der beidseitige Grenzwert gar nicht!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -629,6 +1175,48 @@
       "outputCardId": "ana_thm_5_15",
       "reactionExplanation": {
         "de": "Für eine monoton wachsende Funktion ist $\\{f(x) : a \\le x < c\\}$ nach oben durch $f(c)$ beschränkt; nach dem Supremumprinzip existiert $L = \\sup_{x<c} f(x)$, und Monotonie drängt $f(x)$ für $x \\uparrow c$ in jedes $(L-\\varepsilon; L]$. Analog liefert das Infimum $\\lim_{x \\downarrow c} f(x)$."
+      },
+      "socraticHint": {
+        "de": "Definiere $L_- := \\sup\\{f(t) : t < x_0\\}$ (existiert nach Supremumprinzip, da durch $f(x_0)$ beschränkt!) und prüfe $\\varepsilon$-Charakterisierung."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist $\\{f(t) : t < x_0\\}$ sicher nach oben beschränkt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wegen Monotonie gilt $f(t) \\le f(x_0)$ für alle $t < x_0$ — $f(x_0)$ selbst ist eine obere Schranke!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede monotone Funktion beschränkt ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f(x) = x$ ist unbeschränkt auf $\\mathbb{R}$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $f$ stetig sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt auch für monotone Sprungfunktionen!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -693,6 +1281,48 @@
       "outputCardId": "ana_thm_5_17",
       "reactionExplanation": {
         "de": "Strenge Monotonie macht $f$ injektiv und der Zwischenwertsatz garantiert, dass $f([a; b])$ ein abgeschlossenes Intervall ist; die Umkehrfunktion $f^{-1}$ ist selbst streng monoton und kann keine Sprünge haben, da $\\operatorname{Ran} f^{-1} = [a; b]$ keine Lücken enthält."
+      },
+      "socraticHint": {
+        "de": "Aus Stetigkeit + strenger Monotonie auf dem Intervall $I$ folgt via ZWS, dass $J = f(I)$ wieder ein Intervall ist, und $f^{-1}$ ist streng monoton mit nur *sprungfreien* Bildern!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum kann $f^{-1}$ auf dem Intervall $J = f(I)$ keine Sprungstelle haben?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Ein Sprung würde eine Lücke im Wertebereich $\\operatorname{Ran}(f^{-1}) = I$ erzeugen — unmöglich, weil $I$ ein Intervall ist!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f^{-1}$ differenzierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$x^3$ hat stetige, nicht überall diff’bare Inverse!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Das gilt auch ohne Intervall $I$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auf $[0; 1) \\cup [2; 3]$ kann $f^{-1}$ springen!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -863,6 +1493,48 @@
       "outputCardId": "ana_thm_5_23",
       "reactionExplanation": {
         "de": "Ist $(f_n)$ gleichmässig Cauchy, so ist $(f_n(x))$ für jedes $x \\in D$ eine Cauchy-Folge in $\\mathbb{R}$ und konvergiert nach dem Cauchy-Kriterium gegen ein $f(x)$; der Grenzübergang $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ liefert $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+      },
+      "socraticHint": {
+        "de": "Nutze Vollständigkeit von $\\mathbb{R}$ punktweise um $f(x) := \\lim f_n(x)$ zu definieren, und lass $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum bleibt die Schranke $\\le \\varepsilon$ beim Grenzübergang $m \\to \\infty$ *gleichmässig* in $x$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil $N(\\varepsilon)$ überhaupt nicht von $x$ abhängt: für *jedes* $x \\in D$ und $n \\ge N$ gilt $|f_n(x) - f(x)| = \\lim_{m\\to\\infty} |f_n(x) - f_m(x)| \\le \\varepsilon$!"
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jedes $f_n$ stetig ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Cauchy-Kriterium gilt für völlig beliebige Funktionen!"
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $D$ endlich sein muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gilt auf jeder Menge $D$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     }
   ],

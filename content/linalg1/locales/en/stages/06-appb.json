@@ -7,12 +7,39 @@
         "title": "Minor Criterion for $R^n \\to R^m$",
         "shortDesc": "Complete injectivity and surjectivity criterion over commutative rings $R$ (Prop. B.1).",
         "intuition": "Over a general commutative ring $R$ with $1$, ideals of minors replace field rank: surjectivity means the $m$-minors generate $R$, while injectivity means no nonzero ring element annihilates all $n$-minors."
+      },
+      "operational": {
+        "whenToApply": "To test injectivity or surjectivity of $f_A : R^n \\to R^m$ over a commutative ring $R$ with $1$ (e.g., $\\mathbb{Z}$ or $\\mathbb{Z}/6\\mathbb{Z}$).",
+        "hypothesisChecklist": [
+          "$R$ is a commutative ring with $1$.",
+          "For surjectivity: $m \\le n$ and the $m$-minors generate the unit ideal $R$.",
+          "For injectivity: $n \\le m$ and the annihilator of all $n$-minors is $\\{0\\}$."
+        ],
+        "typicalTrap": "Demanding a single minor to be a unit in $R^\\times$: for $(2\\;3): \\mathbb{Z}^2 \\to \\mathbb{Z}$ no entry is in $\\mathbb{Z}^\\times$, yet $f$ is surjective since $2(-1)+3(1)=1$."
       }
     }
   },
   "recipes": {
     "la_rec_b_1": {
-      "reactionExplanation": "The complementary matrix $A^\\#$ controls annihilators for injectivity, while Prop. 3.12 characterizes surjectivity by the $m$-minors generating the unit ideal $R$."
+      "reactionExplanation": "The complementary matrix $A^\\#$ controls annihilators for injectivity, while Prop. 3.12 characterizes surjectivity by the $m$-minors generating the unit ideal $R$.",
+      "socraticHint": "Combine the unit-ideal criterion on $m$-minors (Prop. 3.12) with the adjugate $A^\\#$ to detect zero-divisors annihilating all $n$-minors.",
+      "justificationCheck": {
+        "prompt": "Why does $\\operatorname{Ann}_R(\\text{$n$-minors}) = \\{0\\}$ guarantee injectivity of $f_A : R^n \\to R^m$ ($n \\le m$) over every commutative ring $R$?",
+        "options": {
+          "o1": {
+            "text": "For every $x \\in \\ker(f_A)$, $A_I^\\# A_I x = \\det(A_I) x = 0$ for each $n\\times n$ submatrix $A_I$; trivial annihilator forces $x = 0$.",
+            "feedback": "Exactly — $A^\\# A = \\det(A) E_n$ works over every commutative ring without dividing."
+          },
+          "o2": {
+            "text": "Only because one may divide by any nonzero minor in a ring.",
+            "feedback": "Rings like $\\mathbb{Z}/6\\mathbb{Z}$ have zero-divisors; dividing by non-units is invalid."
+          },
+          "o3": {
+            "text": "It holds only when $m = n$ over a field $K$.",
+            "feedback": "Prop. B.1 applies specifically to rectangular matrices over arbitrary commutative rings with $1$."
+          }
+        }
+      }
     }
   }
 }

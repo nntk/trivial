@@ -20,6 +20,11 @@
         "title": "Punto di accumulazione di un insieme",
         "shortDesc": "Ogni $\\varepsilon$-intorno bucato di $a$ interseca $D$ (Def. 5.6).",
         "intuition": "Un punto di accumulazione $a$ non deve necessariamente appartenere a $D$, ma ci si può avvicinare ad esso arbitrariamente da $D \\setminus \\{a\\}$. Solo nei punti di accumulazione di $D$ ha senso considerare il limite di una funzione per $x \\to a$."
+      },
+      "operational": {
+        "proofOpener": "Punto di accumulazione $x_0$ di $D$: «$\\forall \\delta > 0, \\exists x \\in D \\setminus \\{x_0\\} : |x - x_0| < \\delta$.»",
+        "boundaryExample": "$0$ è punto di accumulazione di $(0; 1]$ anche se $0 \\notin (0; 1]$!",
+        "boundaryNonExample": "Un punto isolato ($0$ in $\\{0\\} \\cup [1; 2]$) **non** è un punto di accumulazione!"
       }
     },
     "ana_def_5_8": {
@@ -27,6 +32,11 @@
         "title": "Limite di una funzione",
         "shortDesc": "Definizione $\\varepsilon$-$\\delta$ del limite di una funzione in un punto di accumulazione $a$ (Def. 5.8).",
         "intuition": "Il valore $f(a)$ non ha alcun ruolo e non deve nemmeno esistere — conta solo il comportamento di $f(x)$ per $x \\in D \\setminus \\{a\\}$ vicino ad $a$."
+      },
+      "operational": {
+        "proofOpener": "Limite $\\lim_{x\\to x_0} f(x) = L$: $x_0$ punto di accumulazione, e $x \\ne x_0$!",
+        "boundaryExample": "$\\lim_{x\\to 0} \\sin(x)/x = 1$, pur non essendo definita in $0$.",
+        "boundaryNonExample": "Il valore $f(x_0)$ non influenza mai il limite!"
       }
     },
     "ana_def_5_12": {
@@ -34,6 +44,11 @@
         "title": "Limiti unilaterali",
         "shortDesc": "Limite sinistro ($x < a$) e limite destro ($x > a$) di una funzione (Def. 5.12).",
         "intuition": "Avvicinandosi ad $a$ solo da sinistra ($a - \\delta < x < a$) o solo da destra ($a < x < a + \\delta$), è possibile descrivere con precisione anche i punti di discontinuità a salto."
+      },
+      "operational": {
+        "proofOpener": "Restringi a $x < x_0$ (sinistra) o $x > x_0$ (destra).",
+        "boundaryExample": "$\\operatorname{sgn}$ ha limite $-1$ da sinistra e $+1$ da destra.",
+        "boundaryNonExample": "Il limite esiste solo se $L_- = L_+$!"
       }
     },
     "ana_def_5_14": {
@@ -41,6 +56,11 @@
         "title": "Funzioni monotone",
         "shortDesc": "Funzioni monotone crescenti, decrescenti e strettamente monotone su $[a; b]$ (Def. 5.14).",
         "intuition": "Una funzione monotona non inverte mai la propria direzione; in caso di monotonia stretta ($f(x) < f(y)$), ingressi distinti corrispondono certamente a valori distinti, il che garantisce l'iniettività."
+      },
+      "operational": {
+        "proofOpener": "Crescente: «Siano $x < y$; mostra $f(x) \\le f(y)$.»",
+        "boundaryExample": "$x^3$ è strettamente crescente su $\\mathbb{R}$.",
+        "boundaryNonExample": "$-1/x$ non è crescente su $\\mathbb{R}^*$!"
       }
     },
     "ana_def_5_19": {
@@ -74,6 +94,11 @@
         "title": "Costruzione di una funzione ausiliaria",
         "shortDesc": "Ridurre un problema alla ricerca di uno zero tramite sottrazione o riscalamento.",
         "intuition": "Invece di affrontare direttamente un'equazione o una secante, si costruisce una funzione ausiliaria su misura $h(x)$ che si annulla agli estremi e permette di applicare i teoremi standard."
+      },
+      "operational": {
+        "proofOpener": "Trasforma $f(c) = g(c)$ in ricerca di zero: $h(x) := \\text{LHS} - \\text{RHS}$!",
+        "boundaryExample": "Punto fisso: $h(x) = f(x) - x$; Lagrange: sottrai la secante.",
+        "boundaryNonExample": "Verifica sempre che $h$ mantenga le stesse ipotesi!"
       }
     },
     "ana_thm_seq_cont": {
@@ -95,6 +120,14 @@
         "title": "Algebra delle funzioni continue",
         "shortDesc": "Somma, prodotto e quoziente (con $g(a) \\neq 0$) di funzioni continue sono continui (Prop. 5.3).",
         "intuition": "Tramite il criterio delle successioni le regole di calcolo dei limiti si trasferiscono direttamente alle funzioni continue: da $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$ segue subito la convergenza per somma, prodotto e quoziente."
+      },
+      "operational": {
+        "whenToApply": "Per combinare funzioni continue tramite $+, -, \\cdot, /$.",
+        "hypothesisChecklist": [
+          "$f, g$ continue in $x_0$.",
+          "Per $f/g$: **$g(x_0) \\ne 0$**!"
+        ],
+        "typicalTrap": "$f + g$ può essere continua anche se $f, g$ non lo sono!"
       }
     },
     "ana_thm_5_4": {
@@ -102,6 +135,13 @@
         "title": "Continuità di polinomi e funzioni razionali",
         "shortDesc": "Ogni polinomio è continuo su $\\mathbb{R}$, ogni funzione razionale lo è al di fuori degli zeri del denominatore (Cor. 5.4).",
         "intuition": "Le funzioni costanti e l'identità $x \\mapsto x$ sono chiaramente continue. Applicando induttivamente le regole del prodotto e della somma si costruisce ogni polinomio, e la regola del quoziente fornisce tutte le funzioni razionali."
+      },
+      "operational": {
+        "whenToApply": "Continuità immediata di polinomi e funzioni razionali.",
+        "hypothesisChecklist": [
+          "Escludere gli zeri del denominatore!"
+        ],
+        "typicalTrap": "I poli sono fuori dal dominio."
       }
     },
     "ana_thm_5_5": {
@@ -109,6 +149,14 @@
         "title": "Continuità della composizione",
         "shortDesc": "La composizione $g \\circ f$ di due funzioni continue è ancora continua (Prop. 5.5).",
         "intuition": "Se piccole variazioni di $x$ provocano solo piccole variazioni di $y = f(x)$, e piccole variazioni di $y$ provocano solo piccole variazioni di $g(y)$, l'intera catena $x \\mapsto g(f(x))$ rimane stabile."
+      },
+      "operational": {
+        "whenToApply": "Per la continuità delle composte.",
+        "hypothesisChecklist": [
+          "$f$ continua in $x_0$.",
+          "$g$ continua in **$f(x_0)$**!"
+        ],
+        "typicalTrap": "In $f(x_0)$, non in $x_0$!"
       }
     },
     "ana_thm_5_7": {
@@ -116,6 +164,13 @@
         "title": "Criterio delle successioni per punti di accumulazione",
         "shortDesc": "Un punto $a$ è punto di accumulazione di $D$ se e solo se esiste una successione in $D \\setminus \\{a\\}$ convergente ad $a$ (Prop. 5.7).",
         "intuition": "Per ogni raggio $\\varepsilon = \\frac{1}{n+1}$ si sceglie un punto $x_n \\in D \\setminus \\{a\\}$ nell'intorno bucato di $a$ — si ottiene così esplicitamente una successione che tende ad $a$."
+      },
+      "operational": {
+        "whenToApply": "Esibire una successione $x_n \\in D \\setminus \\{x_0\\}$ con $x_n \\to x_0$.",
+        "hypothesisChecklist": [
+          "**$x_n \\ne x_0$** per ogni $n$!"
+        ],
+        "typicalTrap": "La successione costante $x_n = x_0$ non prova nulla!"
       }
     },
     "ana_thm_5_9": {
@@ -123,6 +178,13 @@
         "title": "Criterio delle successioni per i limiti di funzioni",
         "shortDesc": "Equivalenza tra il limite $\\varepsilon$-$\\delta$ di una funzione e la convergenza lungo tutte le successioni in $D \\setminus \\{a\\}$ (Prop. 5.9).",
         "intuition": "Come nella continuità sequenziale, questo criterio traduce i limiti di funzioni in limiti di successioni — questa volta espressamente per successioni in $D \\setminus \\{a\\}$, così che il punto $a$ stesso rimanga escluso."
+      },
+      "operational": {
+        "whenToApply": "Ideale per **confutare** un limite: due successioni con limiti diversi!",
+        "hypothesisChecklist": [
+          "*Ogni* successione $x_n \\ne x_0$ deve dare lo stesso $L$!"
+        ],
+        "typicalTrap": "$\\sin(1/x)$ non ha limite in $0$!"
       }
     },
     "ana_thm_5_10": {
@@ -130,6 +192,13 @@
         "title": "Continuità come limite di funzione",
         "shortDesc": "In un punto di accumulazione $a \\in D$, $f$ è continua se e solo se vale $\\lim_{x \\to a} f(x) = f(a)$ (Prop. 5.10).",
         "intuition": "La continuità in un punto di accumulazione significa che il limite $\\lim_{x \\to a} f(x)$ atteso dall'intorno esiste e coincide esattamente con il valore effettivo $f(a)$ della funzione."
+      },
+      "operational": {
+        "whenToApply": "Per testare la continuità tramite $\\lim_{x\\to x_0} f(x) = f(x_0)$.",
+        "hypothesisChecklist": [
+          "$x_0$ punto di accumulazione di $D$."
+        ],
+        "typicalTrap": "Il limite deve uguagliare $f(x_0)$!"
       }
     },
     "ana_thm_5_11": {
@@ -137,6 +206,14 @@
         "title": "Prolungamento per continuità",
         "shortDesc": "Se esiste $\\lim_{x \\to a} f(x) = b$, allora $f$ si può prolungare con continuità a $D \\cup \\{a\\}$ ponendo $\\tilde{f}(a) := b$ (Prop. 5.11).",
         "intuition": "Una discontinuità eliminabile in $a$ (come per $\\frac{\\sin x}{x}$ in $x = 0$) può essere colmata in modo univoco assegnando proprio il limite $b$ come nuovo valore della funzione."
+      },
+      "operational": {
+        "whenToApply": "Per estendere per continuità funzioni come $\\sin(x)/x$ in $0$.",
+        "hypothesisChecklist": [
+          "$x_0$ punto di accumulazione di $D \\setminus \\{x_0\\}$.",
+          "Il limite finito $L$ deve esistere!"
+        ],
+        "typicalTrap": "Impossibile se il limite è infinito o non esiste!"
       }
     },
     "ana_thm_5_13": {
@@ -144,6 +221,13 @@
         "title": "Esistenza del limite tramite limiti unilaterali",
         "shortDesc": "Il limite bilaterale esiste se e solo se esistono il limite sinistro e il limite destro e coincidono (Prop. 5.13).",
         "intuition": "Il limite bilaterale richiede l'accordo di entrambi i lati: se $\\lim_{x \\uparrow a} f(x)$ e $\\lim_{x \\downarrow a} f(x)$ esistono con lo stesso valore $b$, allora $\\delta = \\min(\\delta_-, \\delta_+)$ è sufficiente per l'intero intervallo bucato."
+      },
+      "operational": {
+        "whenToApply": "Verifica $L_- = f(x_0) = L_+$ nei punti di raccordo!",
+        "hypothesisChecklist": [
+          "Entrambi esistono e **coincidono**!"
+        ],
+        "typicalTrap": "Per la continuità verifica anche $= f(x_0)$!"
       }
     },
     "ana_thm_5_15": {
@@ -151,6 +235,13 @@
         "title": "Limiti unilaterali di funzioni monotone",
         "shortDesc": "Le funzioni monotone su $[a; b]$ ammettono in ogni punto entrambi i limiti unilaterali come estremo superiore o inferiore (Prop. 5.15).",
         "intuition": "Una funzione monotona crescente non può oscillare selvaggiamente — la sua unica possibile discontinuità è un salto da $\\sup_{x < c} f(x)$ a $\\inf_{x > c} f(x)$."
+      },
+      "operational": {
+        "whenToApply": "Le funzioni monotone hanno solo salti!",
+        "hypothesisChecklist": [
+          "$f$ monotona su $(a; b)$."
+        ],
+        "typicalTrap": "Limite sinistro = $\\sup$, destro = $\\inf$."
       }
     },
     "ana_thm_ivt": {
@@ -174,6 +265,14 @@
         "title": "Continuità della funzione inversa",
         "shortDesc": "Una funzione continua e strettamente monotona su $[a; b]$ è biiettiva sul proprio intervallo immagine, con funzione inversa $f^{-1}$ continua (Prop. 5.17).",
         "intuition": "La monotonia stretta fornisce l'iniettività, il teorema dei valori intermedi riempie senza lacune l'intervallo immagine, e la funzione inversa $f^{-1}$ è a sua volta strettamente monotona senza salti perché la sua immagine $\\operatorname{Ran} f^{-1} = [a; b]$ è connessa."
+      },
+      "operational": {
+        "whenToApply": "Continuità di radici, $\\log$, $\\arcsin$ come inverse.",
+        "hypothesisChecklist": [
+          "$I$ **intervallo**!",
+          "$f$ continua e **strettamente monotona**!"
+        ],
+        "typicalTrap": "Su un dominio non connesso, $f^{-1}$ può essere discontinua!"
       }
     },
     "ana_thm_max": {
@@ -226,6 +325,13 @@
         "title": "Criterio di Cauchy per la convergenza uniforme",
         "shortDesc": "Una successione di funzioni converge uniformemente su $D$ se e solo se è uniformemente di Cauchy (Prop. 5.23).",
         "intuition": "Non occorre conoscere in anticipo la funzione limite $f$: puntualmente il criterio di Cauchy in $\\mathbb{R}$ fornisce il limite $f(x)$, e il passaggio al limite per $m \\to \\infty$ trasferisce la stima uniforme $\\varepsilon$ su $|f_n(x) - f(x)|$."
+      },
+      "operational": {
+        "whenToApply": "Per provare convergenza uniforme senza conoscere $f$!",
+        "hypothesisChecklist": [
+          "Stima uniforme per ogni $x \\in D$!"
+        ],
+        "typicalTrap": "$N$ deve essere indipendente da $x$!"
       }
     }
   },
@@ -252,31 +358,193 @@
       }
     },
     "ana_rec_5_3": {
-      "reactionExplanation": "Applicando le regole di calcolo per i limiti di successioni a $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$, la continuità sequenziale fornisce immediatamente la continuità di $f+g$, $fg$ e $f/g$ (purché $g(a) \\neq 0$)."
+      "reactionExplanation": "Applicando le regole di calcolo per i limiti di successioni a $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$, la continuità sequenziale fornisce immediatamente la continuità di $f+g$, $fg$ e $f/g$ (purché $g(a) \\neq 0$).",
+      "socraticHint": "Applica la caratterizzazione sequenziale e le regole dei limiti!",
+      "justificationCheck": {
+        "prompt": "Perché la caratterizzazione sequenziale trasferisce tutto in 1 riga?",
+        "options": {
+          "o1": {
+            "text": "Si applicano direttamente le operazioni sui limiti di successioni!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f, g$ sono lineari.",
+            "feedback": "Tutte le continue!"
+          },
+          "o3": {
+            "text": "Anche se $g(x_0) = 0$.",
+            "feedback": "Divisione per $0$ vietata!"
+          }
+        }
+      }
     },
     "ana_rec_5_4": {
-      "reactionExplanation": "Poiché le costanti e $x \\mapsto x$ sono continue, il principio di induzione insieme all'algebra delle funzioni continue mostra innanzitutto la continuità di tutti i monomi $x^k$ e dei polinomi $p(x)$, e il quoziente $p/q$ rimane continuo al di fuori degli zeri di $q$."
+      "reactionExplanation": "Poiché le costanti e $x \\mapsto x$ sono continue, il principio di induzione insieme all'algebra delle funzioni continue mostra innanzitutto la continuità di tutti i monomi $x^k$ e dei polinomi $p(x)$, e il quoziente $p/q$ rimane continuo al di fuori degli zeri di $q$.",
+      "socraticHint": "Costanti e $x \\mapsto x$, poi induzione sul grado!",
+      "justificationCheck": {
+        "prompt": "Perché le funzioni razionali richiedono una condizione?",
+        "options": {
+          "o1": {
+            "text": "Serve $q(x) \\ne 0$ per la regola del quoziente.",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Serve $\\deg p < \\deg q$.",
+            "feedback": "Irrilevante!"
+          },
+          "o3": {
+            "text": "Solo su $[0; 1]$.",
+            "feedback": "Ovunque su $\\mathbb{R}$ e $\\mathbb{C}$!"
+          }
+        }
+      }
     },
     "ana_rec_5_5": {
-      "reactionExplanation": "Per ogni successione $x_n \\to a$, la continuità sequenziale di $f$ fornisce prima $f(x_n) \\to f(a)$ e poi quella di $g$ direttamente $g(f(x_n)) \\to g(f(a))$, quindi $g \\circ f$ è continua in $a$."
+      "reactionExplanation": "Per ogni successione $x_n \\to a$, la continuità sequenziale di $f$ fornisce prima $f(x_n) \\to f(a)$ e poi quella di $g$ direttamente $g(f(x_n)) \\to g(f(a))$, quindi $g \\circ f$ è continua in $a$.",
+      "socraticHint": "$x_n \\to x_0 \\implies f(x_n) \\to f(x_0) \\implies g(f(x_n)) \\to g(f(x_0))$!",
+      "justificationCheck": {
+        "prompt": "In quale punto deve essere continua $g$?",
+        "options": {
+          "o1": {
+            "text": "In $y_0 = f(x_0)$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "In $x_0$.",
+            "feedback": "Punto sbagliato!"
+          },
+          "o3": {
+            "text": "Solo in $0$.",
+            "feedback": "In $f(x_0)$!"
+          }
+        }
+      }
     },
     "ana_rec_5_7": {
-      "reactionExplanation": "Se $a$ è un punto di accumulazione di $D$, per ogni $n \\in \\mathbb{N}$ si trova un $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, cosicché $x_n \\to a$; viceversa, ogni successione convergente in $D \\setminus \\{a\\}$ incontra ogni intorno bucato di raggio $\\varepsilon$."
+      "reactionExplanation": "Se $a$ è un punto di accumulazione di $D$, per ogni $n \\in \\mathbb{N}$ si trova un $x_n \\in ((a - \\frac{1}{n+1}; a + \\frac{1}{n+1}) \\setminus \\{a\\}) \\cap D$, cosicché $x_n \\to a$; viceversa, ogni successione convergente in $D \\setminus \\{a\\}$ incontra ogni intorno bucato di raggio $\\varepsilon$.",
+      "socraticHint": "Scegli $x_n \\in D \\setminus \\{x_0\\}$ con $|x_n - x_0| < 1/(n+1)$!",
+      "justificationCheck": {
+        "prompt": "Perché richiedere $x_n \\ne x_0$?",
+        "options": {
+          "o1": {
+            "text": "Altrimenti ogni punto isolato sarebbe di accumulazione!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $x_0 \\notin D$.",
+            "feedback": "$x_0$ può appartenere a $D$!"
+          },
+          "o3": {
+            "text": "Per $|x_n| \\to \\infty$.",
+            "feedback": "$x_n \\to x_0$!"
+          }
+        }
+      }
     },
     "ana_rec_5_9": {
-      "reactionExplanation": "Combinando la definizione $\\varepsilon$-$\\delta$ di limite di funzione con la caratterizzazione sequenziale dei punti di accumulazione, segue $f(x_n) \\to b$ per ogni successione $x_n \\in D \\setminus \\{a\\}$ con $x_n \\to a$, e viceversa una violazione per $\\delta = \\frac{1}{n+1}$ fornisce una successione controesempio."
+      "reactionExplanation": "Combinando la definizione $\\varepsilon$-$\\delta$ di limite di funzione con la caratterizzazione sequenziale dei punti di accumulazione, segue $f(x_n) \\to b$ per ogni successione $x_n \\in D \\setminus \\{a\\}$ con $x_n \\to a$, e viceversa una violazione per $\\delta = \\frac{1}{n+1}$ fornisce una successione controesempio.",
+      "socraticHint": "Inverso per contronominale con $\\delta = 1/(n+1)$!",
+      "justificationCheck": {
+        "prompt": "Come provare che $\\lim_{x\\to 0} \\sin(1/x)$ non esiste?",
+        "options": {
+          "o1": {
+            "text": "Due successioni nulle che danno $0$ e $1$.",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $\\sin(1/0)$ non è definito.",
+            "feedback": "$\\sin(x)/x$ ha limite $1$!"
+          },
+          "o3": {
+            "text": "Servono infinite successioni.",
+            "feedback": "Due limiti diversi bastano!"
+          }
+        }
+      }
     },
     "ana_rec_5_10": {
-      "reactionExplanation": "Per $x = a$ la disuguaglianza $|f(x) - f(a)| = 0 < \\varepsilon$ è banalmente soddisfatta; pertanto la continuità $\\varepsilon$-$\\delta$ in un punto di accumulazione $a \\in D$ coincide esattamente con la definizione di $\\lim_{x \\to a} f(x) = f(a)$."
+      "reactionExplanation": "Per $x = a$ la disuguaglianza $|f(x) - f(a)| = 0 < \\varepsilon$ è banalmente soddisfatta; pertanto la continuità $\\varepsilon$-$\\delta$ in un punto di accumulazione $a \\in D$ coincide esattamente con la definizione di $\\lim_{x \\to a} f(x) = f(a)$.",
+      "socraticHint": "Per $x = x_0$, $|f(x_0)-f(x_0)| = 0 < \\varepsilon$ è banale!",
+      "justificationCheck": {
+        "prompt": "Perché il caso $x = x_0$ è banale?",
+        "options": {
+          "o1": {
+            "text": "Perché $|f(x_0)-f(x_0)| = 0 < \\varepsilon$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f(x_0) = 0$.",
+            "feedback": "Arbitrario!"
+          },
+          "o3": {
+            "text": "Perché $x_0$ è isolato.",
+            "feedback": "Per punti di accumulazione!"
+          }
+        }
+      }
     },
     "ana_rec_5_11": {
-      "reactionExplanation": "Definendo la funzione ausiliaria $\\tilde{f}$ su $D \\cup \\{a\\}$ tramite $\\tilde{f}(a) := b$, vale $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, il che, per la caratterizzazione tramite limite, equivale esattamente alla continuità in $a$."
+      "reactionExplanation": "Definendo la funzione ausiliaria $\\tilde{f}$ su $D \\cup \\{a\\}$ tramite $\\tilde{f}(a) := b$, vale $\\lim_{x \\to a} \\tilde{f}(x) = \\lim_{x \\to a} f(x) = b = \\tilde{f}(a)$, il che, per la caratterizzazione tramite limite, equivale esattamente alla continuità in $a$.",
+      "socraticHint": "Poni $\\tilde{f}(x_0) = L$ e applica il Thm. 5.10!",
+      "justificationCheck": {
+        "prompt": "Perché il valore $\\tilde{f}(x_0)$ è unico?",
+        "options": {
+          "o1": {
+            "text": "Per unicità del limite!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Qualsiasi valore va bene.",
+            "feedback": "Altrimenti discontinuità!"
+          },
+          "o3": {
+            "text": "Solo lineari.",
+            "feedback": "Vale quando esiste il limite!"
+          }
+        }
+      }
     },
     "ana_rec_5_13": {
-      "reactionExplanation": "Se vale $\\lim_{x \\to a} f(x) = b$, lo stesso $\\delta$ funziona per $x < a$ e $x > a$; viceversa, $\\delta := \\min(\\delta_-, \\delta_+)$ ricavato dalle definizioni di limite sinistro e destro copre immediatamente l'intero intorno bucato di raggio $\\delta$."
+      "reactionExplanation": "Se vale $\\lim_{x \\to a} f(x) = b$, lo stesso $\\delta$ funziona per $x < a$ e $x > a$; viceversa, $\\delta := \\min(\\delta_-, \\delta_+)$ ricavato dalle definizioni di limite sinistro e destro copre immediatamente l'intero intorno bucato di raggio $\\delta$.",
+      "socraticHint": "Poni $\\delta := \\min(\\delta_-, \\delta_+)$!",
+      "justificationCheck": {
+        "prompt": "Perché $\\min(\\delta_-, \\delta_+)$ e non $\\max$?",
+        "options": {
+          "o1": {
+            "text": "Per soddisfare entrambi i lati insieme!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "$\\max$ è migliore.",
+            "feedback": "Troppo grande viola il lato più stretto!"
+          },
+          "o3": {
+            "text": "Anche se $L_- \\ne L_+$.",
+            "feedback": "Il limite non esiste!"
+          }
+        }
+      }
     },
     "ana_rec_5_15": {
-      "reactionExplanation": "Per una funzione monotona crescente, $\\{f(x) : a \\le x < c\\}$ è limitato superiormente da $f(c)$; per l'assioma dell'estremo superiore esiste $L = \\sup_{x<c} f(x)$, e la monotonia costringe $f(x)$ per $x \\uparrow c$ in ogni $(L-\\varepsilon; L]$. Analogamente, l'estremo inferiore fornisce $\\lim_{x \\downarrow c} f(x)$."
+      "reactionExplanation": "Per una funzione monotona crescente, $\\{f(x) : a \\le x < c\\}$ è limitato superiormente da $f(c)$; per l'assioma dell'estremo superiore esiste $L = \\sup_{x<c} f(x)$, e la monotonia costringe $f(x)$ per $x \\uparrow c$ in ogni $(L-\\varepsilon; L]$. Analogamente, l'estremo inferiore fornisce $\\lim_{x \\downarrow c} f(x)$.",
+      "socraticHint": "Poni $L_- = \\sup_{t < x_0} f(t)$ (limitato da $f(x_0)$)!",
+      "justificationCheck": {
+        "prompt": "Perché $\\{f(t) : t < x_0\\}$ è limitato superiormente?",
+        "options": {
+          "o1": {
+            "text": "$f(x_0)$ maggiora tutti gli $f(t)$ per $t < x_0$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Ogni monotona è limitata.",
+            "feedback": "$x$ è illimitata!"
+          },
+          "o3": {
+            "text": "Perché $f$ deve essere continua.",
+            "feedback": "Vale anche con salti!"
+          }
+        }
+      }
     },
     "ana_rec_ivt": {
       "reactionExplanation": "Si ponga $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. Se fosse $f(c) > 0$ oppure $f(c) < 0$, la continuità $\\varepsilon$-$\\delta$ manterrebbe il segno su un intervallo $[c-\\eta; c+\\eta]$ — contraddizione con $c = \\sup A$.",
@@ -300,7 +568,25 @@
       }
     },
     "ana_rec_5_17": {
-      "reactionExplanation": "La stretta monotonia rende $f$ iniettiva e il Teorema dei valori intermedi garantisce che $f([a; b])$ sia un intervallo chiuso; la funzione inversa $f^{-1}$ è a sua volta strettamente monotona e non può avere salti, poiché $\\operatorname{Ran} f^{-1} = [a; b]$ non contiene lacune."
+      "reactionExplanation": "La stretta monotonia rende $f$ iniettiva e il Teorema dei valori intermedi garantisce che $f([a; b])$ sia un intervallo chiuso; la funzione inversa $f^{-1}$ è a sua volta strettamente monotona e non può avere salti, poiché $\\operatorname{Ran} f^{-1} = [a; b]$ non contiene lacune.",
+      "socraticHint": "Per TVI, $f(I)$ è un intervallo, quindi $f^{-1}$ monotona senza salti è continua!",
+      "justificationCheck": {
+        "prompt": "Perché $f^{-1}$ non può avere salti su $f(I)$?",
+        "options": {
+          "o1": {
+            "text": "Un salto creerebbe un buco nell’intervallo $I$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché $f^{-1}$ è derivabile.",
+            "feedback": "$\\sqrt[3]{y}$ non è derivabile in $0$!"
+          },
+          "o3": {
+            "text": "Anche se $I$ non è un intervallo.",
+            "feedback": "Può saltare!"
+          }
+        }
+      }
     },
     "ana_rec_max": {
       "reactionExplanation": "Una successione massimizzante $x_n \\in [a;b]$ è limitata, ammette per Bolzano-Weierstrass una sottosuccessione $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fornisce $f(x_{\\max}) = \\sup_{[a;b]} f$.",
@@ -366,7 +652,25 @@
       }
     },
     "ana_rec_5_23": {
-      "reactionExplanation": "Se $(f_n)$ è uniformemente di Cauchy, allora $(f_n(x))$ è per ogni $x \\in D$ una successione di Cauchy in $\\mathbb{R}$ e converge per il criterio di Cauchy a un $f(x)$; il passaggio al limite $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ fornisce $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."
+      "reactionExplanation": "Se $(f_n)$ è uniformemente di Cauchy, allora $(f_n(x))$ è per ogni $x \\in D$ una successione di Cauchy in $\\mathbb{R}$ e converge per il criterio di Cauchy a un $f(x)$; il passaggio al limite $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ fornisce $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$.",
+      "socraticHint": "Definisci $f(x) = \\lim f_n(x)$ e manda $m \\to \\infty$ in $|f_n(x)-f_m(x)| < \\varepsilon$!",
+      "justificationCheck": {
+        "prompt": "Perché mandare $m \\to \\infty$ preserva l’uniformità in $x$?",
+        "options": {
+          "o1": {
+            "text": "Perché $N$ non dipende da $x$!",
+            "feedback": "Esatto!"
+          },
+          "o2": {
+            "text": "Perché ogni $f_n$ è continua.",
+            "feedback": "Nessuna continuità richiesta!"
+          },
+          "o3": {
+            "text": "Perché $D$ è finito.",
+            "feedback": "Ogni insieme $D$!"
+          }
+        }
+      }
     }
   },
   "nearMisses": {
