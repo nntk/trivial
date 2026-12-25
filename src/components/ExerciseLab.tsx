@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -51,12 +51,32 @@ import {
   isExerciseDue,
   isExerciseMistake
 } from '../utils/mastery';
-import { LeanReceiptModal } from './exercises/LeanReceiptModal';
-import { ProofWorkspace } from './exercises/ProofWorkspace';
-import { GuidedProofBuilder } from './exercises/GuidedProofBuilder';
-import { FlashcardSprint } from './exercises/FlashcardSprint';
-import { CounterexampleLab } from './exercises/CounterexampleLab';
+const LeanReceiptModal = lazy(() =>
+  import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
+);
+const ProofWorkspace = lazy(() =>
+  import('./exercises/ProofWorkspace').then((m) => ({ default: m.ProofWorkspace }))
+);
+const GuidedProofBuilder = lazy(() =>
+  import('./exercises/GuidedProofBuilder').then((m) => ({ default: m.GuidedProofBuilder }))
+);
+const FlashcardSprint = lazy(() =>
+  import('./exercises/FlashcardSprint').then((m) => ({ default: m.FlashcardSprint }))
+);
+const CounterexampleLab = lazy(() =>
+  import('./exercises/CounterexampleLab').then((m) => ({ default: m.CounterexampleLab }))
+);
 import { useWakeLock } from '../utils/pwa';
+
+const PRACTICE_PAGE_SIZE = 15;
+
+function ExerciseSubFallback() {
+  return (
+    <div className="flex items-center justify-center py-6 text-xs text-ink-muted">
+      <div className="w-4 h-4 rounded-full border-2 border-line border-t-brand animate-spin" />
+    </div>
+  );
+}
 
 export interface ExerciseAttemptPayload {
   exercise: PracticeExercise;
@@ -203,7 +223,7 @@ interface PracticeCardProps {
   ) => void;
 }
 
-function PracticeCard({
+const PracticeCard = memo(function PracticeCard({
   exercise,
   stageLabel,
   cardMap,
@@ -444,6 +464,8 @@ function PracticeCard({
       {/* Instant feedback for auto-graded items */}
       {isAnswered && (
         <div
+          role={isCorrect ? 'status' : 'alert'}
+          aria-live="polite"
           className={`text-sm font-medium px-3.5 py-2.5 rounded-xl mb-3 border inline-flex items-center gap-2 w-full ${
             isCorrect
               ? 'bg-emerald-950/45 border-emerald-400/45 text-emerald-200'
@@ -475,41 +497,45 @@ function PracticeCard({
 
       {/* Guided Multi-Step Proof Builder */}
       {exercise.kind === 'guided_proof' && (
-        <GuidedProofBuilder
-          key={childResetKey}
-          exercise={exercise}
-          cardMap={cardMap}
-          locale={locale}
-          t={t}
-          aiConfig={aiConfig}
-          aiContext={aiContext}
-          onAskAiExercise={onAskAiExercise}
-          onComplete={({ correct, effectiveHintsUsed }) => {
-            setShowSolution(true);
-            onRecordAttempt({
-              exercise,
-              correct,
-              hintsUsed: revealedHints + effectiveHintsUsed,
-              mode: 'practice'
-            });
-          }}
-        />
+        <Suspense fallback={<ExerciseSubFallback />}>
+          <GuidedProofBuilder
+            key={childResetKey}
+            exercise={exercise}
+            cardMap={cardMap}
+            locale={locale}
+            t={t}
+            aiConfig={aiConfig}
+            aiContext={aiContext}
+            onAskAiExercise={onAskAiExercise}
+            onComplete={({ correct, effectiveHintsUsed }) => {
+              setShowSolution(true);
+              onRecordAttempt({
+                exercise,
+                correct,
+                hintsUsed: revealedHints + effectiveHintsUsed,
+                mode: 'practice'
+              });
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Visible Proof Workspace (Stylus Canvas + Photo + LaTeX Scratchpad) */}
       {exercise.kind === 'self_check' && (
-        <ProofWorkspace
-          key={childResetKey}
-          exercise={exercise}
-          aiConfig={aiConfig}
-          aiContext={aiContext}
-          t={t}
-          onAskAiExercise={onAskAiExercise}
-          onAiEvaluationComplete={(res) => {
-            setAiSuggestedRating(res.suggestedRating);
-            setShowSolution(true);
-          }}
-        />
+        <Suspense fallback={<ExerciseSubFallback />}>
+          <ProofWorkspace
+            key={childResetKey}
+            exercise={exercise}
+            aiConfig={aiConfig}
+            aiContext={aiContext}
+            t={t}
+            onAskAiExercise={onAskAiExercise}
+            onAiEvaluationComplete={(res) => {
+              setAiSuggestedRating(res.suggestedRating);
+              setShowSolution(true);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Action Bar: Hint + Solution Toggle + Ask AI */}
@@ -630,7 +656,7 @@ function PracticeCard({
       )}
     </div>
   );
-}
+});
 
 export function ExerciseLab({
   course,
@@ -668,6 +694,7 @@ export function ExerciseLab({
   const [practiceSearch, setPracticeSearch] = useState<string>('');
   const [practiceLayout, setPracticeLayout] = useState<'list' | 'focus'>('list');
   const [focusIndex, setFocusIndex] = useState<number>(0);
+  const [visibleListCount, setVisibleListCount] = useState<number>(PRACTICE_PAGE_SIZE);
   const [showFilterPopover, setShowFilterPopover] = useState<boolean>(false);
   const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
   // Retain just-answered exercises in filtered practice lists (onlyDue / onlyUnsolved / onlyMistakes)
@@ -902,6 +929,7 @@ export function ExerciseLab({
 
   useEffect(() => {
     setFocusIndex(0);
+    setVisibleListCount(PRACTICE_PAGE_SIZE);
   }, [selectedStageId, difficultyFilter, kindFilter, onlyUnsolved, onlyDue, onlyMistakes, practiceSearch]);
 
   // ArrowLeft / ArrowRight navigation in Focus (1-at-a-time) mode
@@ -939,18 +967,44 @@ export function ExerciseLab({
 
     let picked: PracticeExercise[];
     if (examMix === 'balanced') {
-      const byDiff: Record<ExerciseDifficulty, PracticeExercise[]> = {
-        warmup: shuffleArray(source.filter((e) => e.difficulty === 'warmup')),
-        standard: shuffleArray(source.filter((e) => e.difficulty === 'standard')),
-        exam: shuffleArray(source.filter((e) => e.difficulty === 'exam'))
+      // Prioritize unlocked chapters evenly (round-robin by chapter, weak/due exercises first)
+      const pickStratified = (bucket: PracticeExercise[]): PracticeExercise[] => {
+        const byStage = new Map<string, PracticeExercise[]>();
+        for (const ex of shuffleArray(bucket)) {
+          const list = byStage.get(ex.stageId) || [];
+          list.push(ex);
+          byStage.set(ex.stageId, list);
+        }
+        const queues = shuffleArray(Array.from(byStage.values())).map((list) =>
+          list.sort((a, b) => {
+            const da = isExerciseDue(masteryMap[a.id]) ? 0 : 1;
+            const db = isExerciseDue(masteryMap[b.id]) ? 0 : 1;
+            return da - db;
+          })
+        );
+        const out: PracticeExercise[] = [];
+        let cursor = 0;
+        while (queues.some((q) => q.length > 0)) {
+          const q = queues[cursor % queues.length];
+          if (q.length > 0) out.push(q.shift()!);
+          cursor += 1;
+        }
+        return out;
       };
+      const byDiff: Record<ExerciseDifficulty, PracticeExercise[]> = {
+        warmup: pickStratified(source.filter((e) => e.difficulty === 'warmup')),
+        standard: pickStratified(source.filter((e) => e.difficulty === 'standard')),
+        exam: pickStratified(source.filter((e) => e.difficulty === 'exam'))
+      };
+      const targetLen = Math.min(examLength, source.length);
+      // Avoid warmup-heavy short exams: order exam -> standard -> warmup so a 4-question exam gets 2 exam, 1 standard, 1 warmup
+      const order: ExerciseDifficulty[] = ['exam', 'standard', 'warmup'];
       const out: PracticeExercise[] = [];
-      const order: ExerciseDifficulty[] = ['warmup', 'standard', 'exam'];
       let cursor = 0;
-      while (out.length < Math.min(examLength, source.length)) {
+      while (out.length < targetLen) {
         const bucket = byDiff[order[cursor % order.length]];
         if (bucket.length > 0) {
-          out.push(bucket.pop()!);
+          out.push(bucket.shift()!);
         }
         cursor += 1;
         if (cursor > source.length * 4) break;
@@ -1281,46 +1335,62 @@ export function ExerciseLab({
             )}
 
             {q.kind === 'guided_proof' && (
-              <GuidedProofBuilder
-                exercise={q}
-                cardMap={cardMap}
-                locale={locale}
-                t={t}
-                aiConfig={aiConfig}
-                aiContext={aiContext}
-                locked={examSubmitted}
-                onAskAiExercise={onAskAiExercise}
-                onComplete={({ correct, effectiveHintsUsed }) => {
-                  if (examSubmitted) return;
-                  setExamSelfGrades((prev) => ({ ...prev, [q.id]: correct }));
-                  const xp = onRecordAttempt({
-                    exercise: q,
-                    correct,
-                    hintsUsed: effectiveHintsUsed,
-                    mode: examModeKind === 'mastery' ? 'mastery' : 'exam'
-                  });
-                  if (typeof xp === 'number' && xp > 0) {
-                    examPreRecordedXpRef.current += xp;
-                  }
-                }}
-              />
+              <Suspense fallback={<ExerciseSubFallback />}>
+                <GuidedProofBuilder
+                  exercise={q}
+                  cardMap={cardMap}
+                  locale={locale}
+                  t={t}
+                  aiConfig={aiConfig}
+                  aiContext={aiContext}
+                  locked={examSubmitted}
+                  onAskAiExercise={onAskAiExercise}
+                  onComplete={({ correct, effectiveHintsUsed }) => {
+                    if (examSubmitted) return;
+                    setExamSelfGrades((prev) => ({ ...prev, [q.id]: correct }));
+                    const xp = onRecordAttempt({
+                      exercise: q,
+                      correct,
+                      hintsUsed: effectiveHintsUsed,
+                      mode: examModeKind === 'mastery' ? 'mastery' : 'exam'
+                    });
+                    if (typeof xp === 'number' && xp > 0) {
+                      examPreRecordedXpRef.current += xp;
+                    }
+                  }}
+                />
+              </Suspense>
             )}
 
             {q.kind === 'self_check' && (
-              <ProofWorkspace
-                exercise={q}
-                aiConfig={aiConfig}
-                aiContext={aiContext}
-                t={t}
-                onAskAiExercise={onAskAiExercise}
-                compact
-              />
+              <Suspense fallback={<ExerciseSubFallback />}>
+                <ProofWorkspace
+                  exercise={q}
+                  aiConfig={aiConfig}
+                  aiContext={aiContext}
+                  t={t}
+                  onAskAiExercise={onAskAiExercise}
+                  compact
+                />
+              </Suspense>
             )}
 
             {examSubmitted && (
               <div className="p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/30 space-y-2">
-                <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
-                  {t.solutionTitle}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
+                    {t.solutionTitle}
+                  </div>
+                  {q.verification && (
+                    <button
+                      type="button"
+                      onClick={() => setActiveLeanReceipt(q.verification!)}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-[10px] font-medium transition"
+                    >
+                      <CheckCircle2 className="w-3 h-3" />
+                      <span>{t.leanVerifiedBadge}</span>
+                    </button>
+                  )}
                 </div>
                 <div className="text-xs sm:text-sm text-slate-200 leading-relaxed">
                   <MathText content={getLocalizedText(q.solution, locale)} />
@@ -1355,7 +1425,34 @@ export function ExerciseLab({
                           : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-emerald-400/60'
                       }`}
                     >
-                      ✓ {t.trueLabel}
+                      ✓ {t.confidenceEasy}
+                    </button>
+                    <button
+                      disabled={examSelfGrades[q.id] !== undefined}
+                      onClick={() => {
+                        if (examSelfGrades[q.id] !== undefined) return;
+                        const nextGrades = { ...examSelfGrades, [q.id]: true };
+                        setExamSelfGrades(nextGrades);
+                        const xpEarned = onRecordAttempt({
+                          exercise: q,
+                          correct: true,
+                          hintsUsed: 1,
+                          mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
+                          confidence: 'good'
+                        });
+                        onUpdateLatestExamHistory(
+                          examQuestions,
+                          buildExamCorrectById(nextGrades),
+                          typeof xpEarned === 'number' ? xpEarned : 0
+                        );
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                        examSelfGrades[q.id] !== undefined
+                          ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
+                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/60'
+                      }`}
+                    >
+                      ~ {t.confidenceGood}
                     </button>
                     <button
                       disabled={examSelfGrades[q.id] !== undefined}
@@ -1384,7 +1481,7 @@ export function ExerciseLab({
                           : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-rose-400/60'
                       }`}
                     >
-                      ✕ {t.falseLabel}
+                      ✕ {t.confidenceAgain}
                     </button>
                   </div>
                 )}
@@ -1457,28 +1554,32 @@ export function ExerciseLab({
 
       {/* MODE 1B: GRIMOIRE FLASHCARDS */}
       {subMode === 'flashcards' && (
-        <FlashcardSprint
-          course={course}
-          unlockedSet={unlockedSet}
-          cardRecall={cardRecall}
-          locale={locale}
-          t={t}
-          onRecordCardRecall={onRecordCardRecall}
-          onAskAiCard={onAskAiCard}
-        />
+        <Suspense fallback={<ExerciseSubFallback />}>
+          <FlashcardSprint
+            course={course}
+            unlockedSet={unlockedSet}
+            cardRecall={cardRecall}
+            locale={locale}
+            t={t}
+            onRecordCardRecall={onRecordCardRecall}
+            onAskAiCard={onAskAiCard}
+          />
+        </Suspense>
       )}
 
       {/* MODE 1C: DROP-A-HYPOTHESIS COUNTEREXAMPLE LAB */}
       {subMode === 'counterexamples' && (
-        <CounterexampleLab
-          course={course}
-          cardMap={cardMap}
-          solvedCounterexampleKeys={solvedCounterexampleKeys}
-          locale={locale}
-          t={t}
-          onInspectCard={onInspectCard}
-          onSolveCounterexample={onSolveCounterexample}
-        />
+        <Suspense fallback={<ExerciseSubFallback />}>
+          <CounterexampleLab
+            course={course}
+            cardMap={cardMap}
+            solvedCounterexampleKeys={solvedCounterexampleKeys}
+            locale={locale}
+            t={t}
+            onInspectCard={onInspectCard}
+            onSolveCounterexample={onSolveCounterexample}
+          />
+        </Suspense>
       )}
 
       {/* MODE 1: CHAPTER PRACTICE */}
@@ -1611,7 +1712,7 @@ export function ExerciseLab({
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>{t.filtersBtn || 'Filters'}</span>
                 {activeFilterCount > 0 && (
-                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded-full bg-brand/20 text-brand-text">
+                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-brand/20 text-brand-text">
                     {activeFilterCount}
                   </span>
                 )}
@@ -1913,7 +2014,7 @@ export function ExerciseLab({
             })()
           ) : (
             <div className="space-y-4">
-              {filteredExercises.map((ex) => {
+              {filteredExercises.slice(0, visibleListCount).map((ex) => {
                 const st = stageById[ex.stageId];
                 const label = st ? getLocalizedText(st.shortTitle, locale) : ex.stageId;
                 return (
@@ -1936,6 +2037,17 @@ export function ExerciseLab({
                   />
                 );
               })}
+              {filteredExercises.length > visibleListCount && (
+                <div className="flex justify-center pt-1 pb-2">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleListCount((c) => c + PRACTICE_PAGE_SIZE)}
+                    className="px-4 py-2 rounded-xl bg-surface hover:bg-elevated border border-line text-xs font-medium text-ink-secondary hover:text-ink transition"
+                  >
+                    + {Math.min(PRACTICE_PAGE_SIZE, filteredExercises.length - visibleListCount)} / {filteredExercises.length - visibleListCount}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -2094,11 +2206,15 @@ export function ExerciseLab({
       )}
 
       {/* Lean 4 Proof Receipt Modal */}
-      <LeanReceiptModal
-        receipt={activeLeanReceipt}
-        t={t}
-        onClose={() => setActiveLeanReceipt(null)}
-      />
+      {activeLeanReceipt && (
+        <Suspense fallback={null}>
+          <LeanReceiptModal
+            receipt={activeLeanReceipt}
+            t={t}
+            onClose={() => setActiveLeanReceipt(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

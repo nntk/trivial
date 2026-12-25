@@ -179,19 +179,53 @@ export function TheoremGraph({
   const [zoom, setZoom] = useState<number>(0.72);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 40, y: 30 });
   const [positions, setPositions] = useState<Record<string, { x: number; y: number }>>({});
+  const [svgSize, setSvgSize] = useState<{ w: number; h: number }>({ w: 920, h: 540 });
 
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const viewportRef = useRef<SVGGElement | null>(null);
   const simRef = useRef<Simulation<SimNode, SimLink> | null>(null);
   const simNodesMapRef = useRef<Map<string, SimNode>>(new Map());
   const draggingNodeRef = useRef<string | null>(null);
   const didDragRef = useRef<boolean>(false);
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef<{
+    active: boolean;
+    startDist: number;
+    startZoom: number;
+    startPanX: number;
+    startPanY: number;
+    midX: number;
+    midY: number;
+  }>({ active: false, startDist: 0, startZoom: 1, startPanX: 0, startPanY: 0, midX: 0, midY: 0 });
   const panDragRef = useRef<{
     active: boolean;
+    pointerId: number | null;
     startX: number;
     startY: number;
     origX: number;
     origY: number;
-  }>({ active: false, startX: 0, startY: 0, origX: 0, origY: 0 });
+    curX: number;
+    curY: number;
+  }>({ active: false, pointerId: null, startX: 0, startY: 0, origX: 0, origY: 0, curX: 40, curY: 30 });
+
+  // Track SVG container size via ResizeObserver so minimap viewport & click-to-pan stay accurate
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const measure = () => {
+      const w = svg.clientWidth || 920;
+      const h = svg.clientHeight || 540;
+      setSvgSize((prev) => (prev.w === w && prev.h === h ? prev : { w, h }));
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, []);
 
   // Track active theme runtime palette for crisp SVG contrast in both Dark & Light modes
   const [svgPalette, setSvgPalette] = useState<ThemeRuntimePalette>(() => getThemeRuntimePalette());
@@ -583,22 +617,49 @@ export function TheoremGraph({
 
   const handleCanvasPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (draggingNodeRef.current) return;
-    didDragRef.current = false;
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
       // Ignore synthetic events without active pointerId
     }
+
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const rect = e.currentTarget.getBoundingClientRect();
+      pinchRef.current = {
+        active: true,
+        startDist: dist,
+        startZoom: zoomPanRef.current.zoom,
+        startPanX: zoomPanRef.current.pan.x,
+        startPanY: zoomPanRef.current.pan.y,
+        midX: (pts[0].x + pts[1].x) / 2 - rect.left,
+        midY: (pts[0].y + pts[1].y) / 2 - rect.top
+      };
+      panDragRef.current.active = false;
+      didDragRef.current = true;
+      return;
+    }
+
+    if (activePointersRef.current.size > 1) return;
+    didDragRef.current = false;
     panDragRef.current = {
       active: true,
+      pointerId: e.pointerId,
       startX: e.clientX,
       startY: e.clientY,
-      origX: pan.x,
-      origY: pan.y
+      origX: zoomPanRef.current.pan.x,
+      origY: zoomPanRef.current.pan.y,
+      curX: zoomPanRef.current.pan.x,
+      curY: zoomPanRef.current.pan.y
     };
   };
 
   const handleCanvasPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
     const dragId = draggingNodeRef.current;
     if (dragId && layoutMode === 'constellation') {
       didDragRef.current = true;
@@ -610,17 +671,57 @@ export function TheoremGraph({
       }
       return;
     }
-    if (!panDragRef.current.active) return;
+
+    if (pinchRef.current.active && activePointersRef.current.size >= 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const nextZoom = Math.min(
+        2.0,
+        Math.max(0.35, +(pinchRef.current.startZoom * (dist / pinchRef.current.startDist)).toFixed(3))
+      );
+      const scaleRatio = nextZoom / pinchRef.current.startZoom;
+      const nextPan = {
+        x: pinchRef.current.midX - (pinchRef.current.midX - pinchRef.current.startPanX) * scaleRatio,
+        y: pinchRef.current.midY - (pinchRef.current.midY - pinchRef.current.startPanY) * scaleRatio
+      };
+      zoomPanRef.current = { zoom: nextZoom, pan: nextPan };
+      if (viewportRef.current) {
+        viewportRef.current.setAttribute(
+          'transform',
+          `translate(${nextPan.x}, ${nextPan.y}) scale(${nextZoom})`
+        );
+      }
+      return;
+    }
+
+    if (!panDragRef.current.active || panDragRef.current.pointerId !== e.pointerId) return;
     const dx = e.clientX - panDragRef.current.startX;
     const dy = e.clientY - panDragRef.current.startY;
     if (Math.abs(dx) > 3 || Math.abs(dy) > 3) didDragRef.current = true;
-    setPan({
-      x: panDragRef.current.origX + dx,
-      y: panDragRef.current.origY + dy
-    });
+    const nextX = panDragRef.current.origX + dx;
+    const nextY = panDragRef.current.origY + dy;
+    panDragRef.current.curX = nextX;
+    panDragRef.current.curY = nextY;
+    // Update SVG transform directly during drag to avoid 60fps 100-node React reconciliation
+    if (viewportRef.current) {
+      viewportRef.current.setAttribute(
+        'transform',
+        `translate(${nextX}, ${nextY}) scale(${zoomPanRef.current.zoom})`
+      );
+    }
   };
 
-  const handleCanvasPointerUp = useCallback(() => {
+  const handleCanvasPointerUp = useCallback((e?: PointerEvent | React.PointerEvent<SVGSVGElement>) => {
+    if (e && 'pointerId' in e) {
+      activePointersRef.current.delete(e.pointerId);
+    } else {
+      activePointersRef.current.clear();
+    }
+    if (pinchRef.current.active && activePointersRef.current.size < 2) {
+      pinchRef.current.active = false;
+      setZoom(zoomPanRef.current.zoom);
+      setPan(zoomPanRef.current.pan);
+    }
     const dragId = draggingNodeRef.current;
     if (dragId) {
       const sn = simNodesMapRef.current.get(dragId);
@@ -633,18 +734,24 @@ export function TheoremGraph({
       }
       draggingNodeRef.current = null;
     }
-    panDragRef.current.active = false;
+    if (panDragRef.current.active) {
+      const committed = { x: panDragRef.current.curX, y: panDragRef.current.curY };
+      panDragRef.current.active = false;
+      panDragRef.current.pointerId = null;
+      setPan(committed);
+    }
   }, []);
 
   // Ensure releasing a drag outside the SVG never leaves d3-force spinning forever
   useEffect(() => {
+    const onBlur = () => handleCanvasPointerUp();
     window.addEventListener('pointerup', handleCanvasPointerUp);
     window.addEventListener('pointercancel', handleCanvasPointerUp);
-    window.addEventListener('blur', handleCanvasPointerUp);
+    window.addEventListener('blur', onBlur);
     return () => {
       window.removeEventListener('pointerup', handleCanvasPointerUp);
       window.removeEventListener('pointercancel', handleCanvasPointerUp);
-      window.removeEventListener('blur', handleCanvasPointerUp);
+      window.removeEventListener('blur', onBlur);
     };
   }, [handleCanvasPointerUp]);
 
@@ -682,8 +789,8 @@ export function TheoremGraph({
   const miniW = 148;
   const miniH = 92;
   const miniScale = Math.min((miniW - 10) / worldW, (miniH - 10) / worldH);
-  const svgW = svgRef.current?.clientWidth || 920;
-  const svgH = svgRef.current?.clientHeight || 540;
+  const svgW = svgSize.w;
+  const svgH = svgSize.h;
   const viewRectX = (-pan.x / zoom) * miniScale + 5;
   const viewRectY = (-pan.y / zoom) * miniScale + 5;
   const viewRectW = (svgW / zoom) * miniScale;
@@ -1028,30 +1135,29 @@ export function TheoremGraph({
 
         <svg
           ref={svgRef}
-          className="relative w-full h-full cursor-grab active:cursor-grabbing touch-none"
+          tabIndex={0}
+          aria-label={t.constellationTab}
+          className="relative w-full h-full cursor-grab active:cursor-grabbing touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/60"
           onPointerDown={handleCanvasPointerDown}
           onPointerMove={handleCanvasPointerMove}
           onPointerUp={handleCanvasPointerUp}
           onPointerCancel={handleCanvasPointerUp}
+          onKeyDown={(e) => {
+            if (e.target !== e.currentTarget) return;
+            const step = 48;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); setPan((p) => ({ ...p, x: p.x + step })); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); setPan((p) => ({ ...p, x: p.x - step })); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setPan((p) => ({ ...p, y: p.y + step })); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); setPan((p) => ({ ...p, y: p.y - step })); }
+            else if (e.key === '+' || e.key === '=') { e.preventDefault(); setZoom((z) => Math.min(2.0, +(z * 1.15).toFixed(2))); }
+            else if (e.key === '-') { e.preventDefault(); setZoom((z) => Math.max(0.35, +(z * 0.87).toFixed(2))); }
+            else if (e.key === '0') { e.preventDefault(); resetCamera(layoutMode); }
+          }}
           onClick={() => {
             if (!didDragRef.current) setPinnedId(null);
           }}
         >
           <defs>
-            <filter id="glow-gold" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-            <filter id="glow-emerald" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3.2" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
             {clusters.map((cl) => (
               <radialGradient key={`neb-${cl.stageId}`} id={`neb-${cl.stageId}`}>
                 <stop offset="0%" stopColor={cl.color} stopOpacity="0.14" />
@@ -1061,7 +1167,7 @@ export function TheoremGraph({
             ))}
           </defs>
 
-          <g transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
+          <g ref={viewportRef} transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
             {/* Chapter Nebula Halos (Constellation Mode) */}
             {layoutMode === 'constellation' &&
               clusters.map((cl) => (
@@ -1098,7 +1204,7 @@ export function TheoremGraph({
                   key={`${col.stageId}-${col.x}`}
                   x={col.x}
                   y={32}
-                  fill="#94a3b8"
+                  fill={svgPalette.graphLabelMuted}
                   fontSize={12}
                   fontWeight={700}
                   className="uppercase tracking-wider pointer-events-none"
@@ -1148,9 +1254,9 @@ export function TheoremGraph({
                 ? 'rgba(245, 158, 11, 0.32)'
                 : 'rgba(100, 116, 139, 0.17)';
 
-              const showFlow =
-                isHighlighted ||
-                (!dimmed && (dstMeta.status === 'mastered' || dstMeta.status === 'discovered'));
+              // Only animate edge-flow strokes on actively focused/highlighted lineage edges
+              // to eliminate 50-150 simultaneous idle CPU stroke-dashoffset repaints.
+              const showFlow = isHighlighted;
 
               return (
                 <g key={`${key}-${idx}`} opacity={dimmed ? 0.12 : 1}>
@@ -1271,28 +1377,27 @@ export function TheoremGraph({
 
                   {/* Celestial Star Glyph (Constellation Mode) */}
                   {layoutMode === 'constellation' && (
-                    <g
-                      transform="translate(0, -14)"
-                      filter={
-                        isGlowing
-                          ? node.status === 'discovered' && node.card.category === 'theorem'
-                            ? 'url(#glow-emerald)'
-                            : 'url(#glow-gold)'
-                          : undefined
-                      }
-                    >
+                    <g transform="translate(0, -14)">
+                      {isGlowing && (
+                        <circle
+                          r={11.5}
+                          fill={node.status === 'discovered' && node.card.category === 'theorem' ? '#34d399' : '#fbbf24'}
+                          fillOpacity={isLightMode ? 0.14 : 0.2}
+                          className="pointer-events-none"
+                        />
+                      )}
                       {node.card.category === 'axiom' ? (
                         <polygon
                           points="0,-8 7,0 0,8 -7,0"
                           fill={starColor}
-                          stroke={isFocus ? '#ffffff' : '#0f172a'}
+                          stroke={isFocus ? (isLightMode ? '#0f172a' : '#ffffff') : '#0f172a'}
                           strokeWidth={1.2}
                         />
                       ) : node.card.category === 'catalyst' ? (
                         <polygon
                           points="0,-9 2.6,-2.6 9,0 2.6,2.6 0,9 -2.6,2.6 -9,0 -2.6,-2.6"
                           fill={starColor}
-                          stroke={isFocus ? '#ffffff' : '#0f172a'}
+                          stroke={isFocus ? (isLightMode ? '#0f172a' : '#ffffff') : '#0f172a'}
                           strokeWidth={1}
                         />
                       ) : (
@@ -1309,7 +1414,7 @@ export function TheoremGraph({
                           <circle
                             r={isFocus ? 7.5 : 6.2}
                             fill={starColor}
-                            stroke={isFocus ? '#ffffff' : '#0f172a'}
+                            stroke={isFocus ? (isLightMode ? '#0f172a' : '#ffffff') : '#0f172a'}
                             strokeWidth={1.4}
                           />
                         </>
@@ -1327,7 +1432,7 @@ export function TheoremGraph({
                     fill={pillFill}
                     stroke={
                       isFocus
-                        ? '#ffffff'
+                        ? isLightMode ? '#0f172a' : '#ffffff'
                         : isAncestor
                         ? '#fbbf24'
                         : isDescendant
@@ -1344,7 +1449,7 @@ export function TheoremGraph({
                         x={0}
                         y={11}
                         textAnchor="middle"
-                        fill="#94a3b8"
+                        fill={svgPalette.graphLabelMuted}
                         fontSize={8.5}
                         fontWeight={700}
                       >
@@ -1371,7 +1476,7 @@ export function TheoremGraph({
                       <text
                         x={-NODE_W / 2 + 9}
                         y={-NODE_H / 2 + 15}
-                        fill="#94a3b8"
+                        fill={svgPalette.graphLabelMuted}
                         fontSize={9}
                         fontWeight={600}
                       >

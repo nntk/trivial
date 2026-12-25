@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { motion } from 'framer-motion';
 import {
   BarChart3,
@@ -112,7 +113,9 @@ export function TopNavBar({
 }: TopNavBarProps) {
   const importFileRef = useRef<HTMLInputElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  const settingsDialogRef = useRef<HTMLDivElement | null>(null);
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  useFocusTrap(settingsDialogRef, showSettingsMenu);
 
   useEffect(() => {
     const el = headerRef.current;
@@ -236,6 +239,19 @@ export function TopNavBar({
               <div
                 role="listbox"
                 aria-label={t.appTitle}
+                onKeyDown={(e) => {
+                  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+                  const opts = Array.from(
+                    e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]')
+                  );
+                  if (opts.length === 0) return;
+                  e.preventDefault();
+                  const idx = opts.indexOf(document.activeElement as HTMLButtonElement);
+                  if (e.key === 'Home') opts[0].focus();
+                  else if (e.key === 'End') opts[opts.length - 1].focus();
+                  else if (e.key === 'ArrowDown') opts[(idx + 1 + opts.length) % opts.length].focus();
+                  else opts[(idx - 1 + opts.length) % opts.length].focus();
+                }}
                 className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:left-0 sm:top-11 z-50 sm:w-72 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-surface border border-line shadow-xl p-1.5 space-y-1 animate-pop"
               >
                 <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
@@ -278,7 +294,7 @@ export function TopNavBar({
 
         {/* Center (Desktop) / Row 2 (Mobile 5-col fit-all grid): Unified Primary Navigation */}
         <nav
-          aria-label="Primary"
+          aria-label={t.primaryNavLabel}
           className="order-3 lg:order-2 w-full lg:w-auto grid grid-cols-5 sm:flex lg:inline-flex items-center gap-0.5 rounded-xl bg-subtle p-1 border border-line-subtle"
         >
           {navTabs.map((tab) => {
@@ -320,7 +336,7 @@ export function TopNavBar({
                 </span>
                 {tab.badgeCount > 0 && (
                   <span
-                    className={`sm:hidden absolute top-0.5 right-1 z-10 text-[9px] px-1 py-0.2 leading-tight rounded-full font-mono font-semibold ${tab.badgeCls}`}
+                    className={`sm:hidden absolute top-0.5 right-1 z-10 text-[9px] px-1 py-0.5 leading-tight rounded-full font-mono font-semibold ${tab.badgeCls}`}
                   >
                     {tab.badgeCount}
                   </span>
@@ -399,8 +415,10 @@ export function TopNavBar({
                 aria-hidden="true"
               />
               <div
+                ref={settingsDialogRef}
                 role="dialog"
                 aria-label={t.settingsMenuTitle}
+                tabIndex={-1}
                 className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(env(safe-area-inset-top)+56px)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-10 z-50 sm:w-72 max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-76px)] overflow-y-auto rounded-2xl bg-surface border border-line shadow-xl p-3.5 space-y-3.5 animate-pop"
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-ink border-b border-line-subtle pb-2.5">

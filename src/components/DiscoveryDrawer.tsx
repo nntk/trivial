@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownRight, Check, Lock, Sparkles, Trophy, X } from 'lucide-react';
 import type { ChapterStage, Locale, MathCard, SynthesisRecipe } from '../types';
@@ -32,18 +32,49 @@ export function DiscoveryDrawer({
   onClose,
   onAskAi
 }: DiscoveryDrawerProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+
   useEffect(() => {
     if (!card) return;
     const prevFocused = document.activeElement as HTMLElement | null;
+    const focusSel =
+      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const focusTimer = window.requestAnimationFrame(() => {
+      const container = dialogRef.current;
+      if (container && !container.contains(document.activeElement)) {
+        const first = container.querySelector<HTMLElement>(focusSel);
+        (first || container).focus();
+      }
+    });
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
         onClose();
+        return;
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(focusSel)
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || active === dialogRef.current || !dialogRef.current.contains(active)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else if (active === last || !dialogRef.current.contains(active)) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => {
+      window.cancelAnimationFrame(focusTimer);
       window.removeEventListener('keydown', onKeyDown, true);
       if (prevFocused && typeof prevFocused.focus === 'function') {
         prevFocused.focus();
@@ -52,6 +83,9 @@ export function DiscoveryDrawer({
   }, [card, onClose]);
 
   const cardText = card ? getCardText(card, locale) : null;
+  const plainCardTitle = cardText
+    ? cardText.title.replace(/\$/g, '').replace(/\\[a-zA-Z]+/g, ' ').replace(/\s+/g, ' ').trim()
+    : '';
   const catLabel = card
     ? card.category === 'axiom'
       ? t.catAxiom
@@ -85,10 +119,12 @@ export function DiscoveryDrawer({
           onClick={onClose}
         >
           <motion.div
+            ref={dialogRef}
             key={card.id}
             role="dialog"
             aria-modal="true"
-            aria-label={cardText.title}
+            aria-label={plainCardTitle}
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}

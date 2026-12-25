@@ -1,4 +1,4 @@
-import { Check, Lock, Swords } from 'lucide-react';
+import { Check, Lock, ShieldCheck, Swords } from 'lucide-react';
 import type { CourseData, Locale, MathCard } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
@@ -65,9 +65,17 @@ export function BossRoster({
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-medium text-ink-muted">
-                    {tierLabel}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-medium text-ink-muted">
+                      {tierLabel}
+                    </span>
+                    {boss.verification && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-300 border border-emerald-500/30">
+                        <ShieldCheck className="w-3 h-3" />
+                        <span>Lean 4</span>
+                      </span>
+                    )}
+                  </div>
                   <span
                     className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
                       isDefeated

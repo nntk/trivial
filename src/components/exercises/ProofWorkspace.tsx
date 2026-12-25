@@ -45,30 +45,31 @@ const PEN_COLORS = [
 ];
 
 const LATEX_CHIPS = [
-  { label: '∀', insert: '$\\forall $' },
-  { label: '∃', insert: '$\\exists $' },
-  { label: 'ε', insert: '$\\varepsilon$' },
-  { label: '⇒', insert: '$\\Rightarrow$' },
-  { label: '⇔', insert: '$\\iff$' },
-  { label: '∈', insert: '$\\in$' },
-  { label: '≤', insert: '$\\le$' },
-  { label: '∑', insert: '$\\sum_{k=1}^{n} $' },
-  { label: 'lim', insert: '$\\lim_{n \\to \\infty} $' },
-  { label: 'ℝ', insert: '$\\mathbb{R}$' }
+  { label: '∀', insert: '\\forall ' },
+  { label: '∃', insert: '\\exists ' },
+  { label: 'ε', insert: '\\varepsilon' },
+  { label: '⇒', insert: '\\Rightarrow' },
+  { label: '⇔', insert: '\\iff' },
+  { label: '∈', insert: '\\in ' },
+  { label: '≤', insert: '\\le ' },
+  { label: '∑', insert: '\\sum_{k=1}^{n} ' },
+  { label: 'lim', insert: '\\lim_{n \\to \\infty} ' },
+  { label: 'ℝ', insert: '\\mathbb{R}' }
 ];
 
 function drawSegmentOnContext(
   ctx: CanvasRenderingContext2D,
   stroke: CanvasStroke,
   idx: number,
-  bg: string,
   inkDefault: string
 ) {
   const resolvedColor = stroke.isEraser
-    ? bg
+    ? '#000000'
     : stroke.color === '#f8fafc'
     ? inkDefault
     : stroke.color;
+  ctx.save();
+  ctx.globalCompositeOperation = stroke.isEraser ? 'destination-out' : 'source-over';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = resolvedColor;
@@ -80,6 +81,7 @@ function drawSegmentOnContext(
     ctx.beginPath();
     ctx.arc(cur.x, cur.y, Math.max(1, stroke.size * 0.6), 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
     return;
   }
 
@@ -94,6 +96,7 @@ function drawSegmentOnContext(
   ctx.moveTo(idx === 1 ? prev.x : startX, idx === 1 ? prev.y : startY);
   ctx.quadraticCurveTo(prev.x, prev.y, endX, endY);
   ctx.stroke();
+  ctx.restore();
 }
 
 function drawStrokesOnContext(
@@ -101,37 +104,23 @@ function drawStrokesOnContext(
   strokes: CanvasStroke[],
   width: number,
   height: number,
-  drawGrid: boolean
+  transparentBg: boolean,
+  palette = getThemeRuntimePalette()
 ) {
-  const palette = getThemeRuntimePalette();
-  const bg = palette.canvasBg;
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
-
-  if (drawGrid) {
-    ctx.strokeStyle = palette.canvasGrid;
-    ctx.lineWidth = 1;
-    const step = 28;
-    ctx.beginPath();
-    for (let x = step; x < width; x += step) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-    }
-    for (let y = step; y < height; y += step) {
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-    }
-    ctx.stroke();
+  ctx.clearRect(0, 0, width, height);
+  if (!transparentBg) {
+    ctx.fillStyle = palette.canvasBg;
+    ctx.fillRect(0, 0, width, height);
   }
 
   for (const stroke of strokes) {
     if (stroke.points.length === 0) continue;
     if (stroke.points.length === 1) {
-      drawSegmentOnContext(ctx, stroke, 0, bg, palette.canvasInkDefault);
+      drawSegmentOnContext(ctx, stroke, 0, palette.canvasInkDefault);
       continue;
     }
     for (let i = 1; i < stroke.points.length; i++) {
-      drawSegmentOnContext(ctx, stroke, i, bg, palette.canvasInkDefault);
+      drawSegmentOnContext(ctx, stroke, i, palette.canvasInkDefault);
     }
   }
 }
@@ -223,6 +212,8 @@ export function ProofWorkspace({
     return () => io.disconnect();
   }, [compact, isOpen, activeTab]);
 
+  const paletteRef = useRef(getThemeRuntimePalette());
+
   const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -241,17 +232,22 @@ export function ProofWorkspace({
     const allStrokes = activeStrokeRef.current
       ? [...strokesRef.current, activeStrokeRef.current]
       : strokesRef.current;
-    drawStrokesOnContext(ctx, allStrokes, rect.width, rect.height, true);
+    // Draw strokes transparently over the CSS background grid so eraser never wipes grid lines
+    drawStrokesOnContext(ctx, allStrokes, rect.width, rect.height, true, paletteRef.current);
   }, []);
 
   useEffect(() => {
     if (activeTab !== 'draw' || !canvasVisible) return;
+    paletteRef.current = getThemeRuntimePalette();
     redrawCanvas();
     const onResize = () => redrawCanvas();
     window.addEventListener('resize', onResize);
     const mo =
       typeof MutationObserver !== 'undefined'
-        ? new MutationObserver(() => redrawCanvas())
+        ? new MutationObserver(() => {
+            paletteRef.current = getThemeRuntimePalette();
+            redrawCanvas();
+          })
         : null;
     mo?.observe(document.documentElement, {
       attributes: true,
@@ -294,8 +290,7 @@ export function ProofWorkspace({
     if (canvas && ctx) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const palette = getThemeRuntimePalette();
-      drawSegmentOnContext(ctx, stroke, 0, palette.canvasBg, palette.canvasInkDefault);
+      drawSegmentOnContext(ctx, stroke, 0, paletteRef.current.canvasInkDefault);
     } else {
       redrawCanvas();
     }
@@ -310,19 +305,17 @@ export function ProofWorkspace({
     const last = active.points[active.points.length - 1];
     if (last && Math.hypot(pt.x - last.x, pt.y - last.y) < 1.2) return;
     active.points.push(pt);
-    // Incremental O(1) segment draw instead of replaying every prior stroke
+    // Incremental O(1) segment draw using cached theme palette (zero per-move getComputedStyle)
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (canvas && ctx) {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const palette = getThemeRuntimePalette();
       drawSegmentOnContext(
         ctx,
         active,
         active.points.length - 1,
-        palette.canvasBg,
-        palette.canvasInkDefault
+        paletteRef.current.canvasInkDefault
       );
     }
   };
@@ -340,16 +333,35 @@ export function ProofWorkspace({
     if (strokes.length === 0) return undefined;
     const canvas = canvasRef.current;
     const rect = canvas?.getBoundingClientRect();
-    const width = Math.max(240, Math.round(rect?.width || 720));
-    const height = Math.max(160, Math.round(rect?.height || (compact ? 200 : 260)));
+    // Compute actual bounding box across strokes so offscreen/resized exports never clip handwriting
+    let maxX = 0;
+    let maxY = 0;
+    for (const s of strokes) {
+      for (const p of s.points) {
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+    }
+    const width = Math.max(240, Math.round(rect?.width || 0), Math.ceil(maxX + 24));
+    const height = Math.max(160, Math.round(rect?.height || (compact ? 200 : 260)), Math.ceil(maxY + 24));
     const off = document.createElement('canvas');
     const scale = 2;
     off.width = width * scale;
     off.height = height * scale;
     const ctx = off.getContext('2d');
     if (!ctx) return undefined;
+    // Composite strokes onto an intermediate canvas so destination-out eraser doesn't punch out canvasBg
+    const inkCanvas = document.createElement('canvas');
+    inkCanvas.width = off.width;
+    inkCanvas.height = off.height;
+    const inkCtx = inkCanvas.getContext('2d');
+    if (!inkCtx) return undefined;
+    inkCtx.setTransform(scale, 0, 0, scale, 0, 0);
+    drawStrokesOnContext(inkCtx, strokes, width, height, true, paletteRef.current);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    drawStrokesOnContext(ctx, strokes, width, height, false);
+    ctx.fillStyle = paletteRef.current.canvasBg;
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(inkCanvas, 0, 0, width, height);
     return off.toDataURL('image/png');
   };
 
@@ -385,19 +397,26 @@ export function ProofWorkspace({
 
   const insertLatexChip = (snippet: string) => {
     const el = textareaRef.current;
-    if (!el) {
-      setProofDraft((prev) => `${prev}${snippet}`);
-      return;
+    const baseText = proofDraft;
+    const start = el?.selectionStart ?? baseText.length;
+    const end = el?.selectionEnd ?? baseText.length;
+    // Count unescaped '$' before cursor: odd means we're already inside inline math
+    const before = baseText.slice(0, start);
+    let dollarCount = 0;
+    for (let i = 0; i < before.length; i++) {
+      if (before[i] === '$' && (i === 0 || before[i - 1] !== '\\')) dollarCount += 1;
     }
-    const start = el.selectionStart ?? proofDraft.length;
-    const end = el.selectionEnd ?? proofDraft.length;
-    const next = proofDraft.slice(0, start) + snippet + proofDraft.slice(end);
+    const insideMath = dollarCount % 2 === 1;
+    const payload = insideMath ? snippet : `$${snippet.trim()}$`;
+    const next = baseText.slice(0, start) + payload + baseText.slice(end);
     setProofDraft(next);
-    window.requestAnimationFrame(() => {
-      el.focus();
-      const pos = start + snippet.length;
-      el.setSelectionRange(pos, pos);
-    });
+    if (el) {
+      window.requestAnimationFrame(() => {
+        el.focus();
+        const pos = start + payload.length;
+        el.setSelectionRange(pos, pos);
+      });
+    }
   };
 
   const hasContent = strokes.length > 0 || Boolean(uploadedImage) || Boolean(proofDraft.trim());
@@ -556,7 +575,7 @@ export function ProofWorkspace({
                   title={c.label}
                   aria-label={c.label}
                   aria-pressed={!eraserOn && penColor === c.hex}
-                  className={`w-5 h-5 rounded-full border-2 transition ${
+                  className={`w-7 h-7 sm:w-6 sm:h-6 rounded-full border-2 transition ${
                     !eraserOn && penColor === c.hex
                       ? 'border-brand scale-110 shadow-sm'
                       : 'border-line-strong opacity-80 hover:opacity-100'
@@ -636,7 +655,13 @@ export function ProofWorkspace({
               className={`w-full rounded-xl border border-slate-800 cursor-crosshair block ${
                 compact ? 'h-[200px]' : 'h-[260px]'
               }`}
-              style={{ touchAction: stylusOnly ? 'pan-y' : 'none' }}
+              style={{
+                touchAction: stylusOnly ? 'pan-y' : 'none',
+                backgroundColor: 'var(--canvas-bg)',
+                backgroundImage:
+                  'linear-gradient(to right, var(--canvas-grid) 1px, transparent 1px), linear-gradient(to bottom, var(--canvas-grid) 1px, transparent 1px)',
+                backgroundSize: '28px 28px'
+              }}
             />
           ) : (
             <div

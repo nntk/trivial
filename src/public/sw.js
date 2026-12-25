@@ -1,15 +1,38 @@
 /* Trivial PWA Service Worker (version hash stamped at build time by vite.config.ts). */
 const CACHE_NAME = 'trivial-pwa-__TRIVIAL_BUILD_HASH__';
+const ASSET_CACHE_NAME = 'trivial-assets-v1';
 
-/* Precache all built dist/ assets (stamped at build time by vite.config.ts). */
+/* Precache core app shell, default DE bundles, fonts & icons (stamped at build time by vite.config.ts). */
 const PRECACHE_URLS = __TRIVIAL_PRECACHE_URLS__;
+
+const IMMUTABLE_ASSET_RE = /^\.\/assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/;
+
+function isImmutableAsset(url) {
+  return IMMUTABLE_ASSET_RE.test(url);
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      // Fail install if precaching fails so an incomplete cache never evicts a working offline cache.
-      Promise.all(PRECACHE_URLS.map((url) => cache.add(url)))
-    )
+    (async () => {
+      const shellCache = await caches.open(CACHE_NAME);
+      const assetCache = await caches.open(ASSET_CACHE_NAME);
+      await Promise.all(
+        PRECACHE_URLS.map(async (url) => {
+          if (isImmutableAsset(url)) {
+            const existing = await assetCache.match(url);
+            if (existing) return;
+            await assetCache.add(url);
+          } else {
+            // Bypass browser HTTP cache for unhashed shell files so a stale index.html never poisons a new SW.
+            const res = await fetch(new Request(url, { cache: 'reload' }));
+            if (!res || !res.ok || res.redirected) {
+              throw new Error(`Failed to precache ${url} (${res ? res.status : 'no response'})`);
+            }
+            await shellCache.put(url, res);
+          }
+        })
+      );
+    })()
   );
 });
 
@@ -26,6 +49,8 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
+            // Delete obsolete versioned shell caches while preserving `trivial-assets-v1` so
+            // unreloaded sibling tabs never hit missing hashed lazy chunks mid-session.
             .filter((key) => key.startsWith('trivial-pwa-') && key !== CACHE_NAME)
             .map((key) => caches.delete(key))
         )
@@ -33,6 +58,19 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.claim())
   );
 });
+
+async function fetchWithTimeout(request, options, timeoutMs) {
+  if (typeof AbortController === 'undefined') {
+    return fetch(request, options);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 self.addEventListener('fetch', (event) => {
   const { request } = event;
@@ -46,9 +84,14 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         try {
-          const response = await fetch(request, { cache: 'no-cache' });
+          const response = await fetchWithTimeout(request, { cache: 'no-cache' }, 4000);
           if (response && response.ok && !response.redirected) {
             cache.put('./index.html', response.clone()).catch(() => {});
+            return response;
+          }
+          if (response && response.status >= 500) {
+            const fallback = (await cache.match('./index.html')) || (await cache.match(request));
+            if (fallback) return fallback;
           }
           return response;
         } catch (_err) {
@@ -68,20 +111,23 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(request);
+    (async () => {
+      const relPath = `.${url.pathname.slice(new URL(self.registration.scope).pathname.length - 1)}`;
+      const useImmutable = isImmutableAsset(relPath);
+      const primaryCache = await caches.open(useImmutable ? ASSET_CACHE_NAME : CACHE_NAME);
+      const cached = (await primaryCache.match(request)) || (await caches.match(request));
       if (cached) return cached;
 
       try {
         const response = await fetch(request);
         if (response && response.ok && !response.redirected && response.type === 'basic') {
-          cache.put(request, response.clone()).catch(() => {});
+          primaryCache.put(request, response.clone()).catch(() => {});
         }
         return response;
       } catch (_err) {
         return new Response('', { status: 503, statusText: 'Offline' });
       }
-    })
+    })()
   );
 });
 
@@ -199,7 +245,7 @@ self.addEventListener('periodicsync', (event) => {
         await self.registration.showNotification(title, {
           body,
           icon: './icons/icon-192.png',
-          badge: './icons/icon-192.png',
+          badge: './icons/badge-monochrome.svg',
           tag: 'trivial-srs-due',
           data: { url: './?view=exercises&onlyDue=1' }
         });

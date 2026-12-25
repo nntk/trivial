@@ -30,6 +30,43 @@ export const MASTERY_ORDER: Record<MasteryLevel, number> = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+const SM2_DEFAULT_EASE = 2.5;
+const SM2_MIN_EASE = 1.3;
+const SM2_MAX_EASE = 3.0;
+const SM2_MAX_INTERVAL_DAYS = 90;
+
+function updateSm2Ease(prevEase: number | undefined, quality: 2 | 4 | 5): number {
+  const ef =
+    typeof prevEase === 'number' && Number.isFinite(prevEase)
+      ? Math.min(SM2_MAX_EASE, Math.max(SM2_MIN_EASE, prevEase))
+      : SM2_DEFAULT_EASE;
+  const delta = 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02);
+  return Math.round(Math.min(SM2_MAX_EASE, Math.max(SM2_MIN_EASE, ef + delta)) * 100) / 100;
+}
+
+function computeNextSm2Days(
+  prevIntervalDays: number,
+  nextStreak: number,
+  easeFactor: number,
+  rating: SelfCheckConfidence
+): number {
+  if (rating === 'again') return 0;
+  let days: number;
+  if (nextStreak <= 1) {
+    days = rating === 'easy' ? 3 : 1;
+  } else if (nextStreak === 2) {
+    days = rating === 'easy' ? 8 : 6;
+  } else {
+    const base = Math.max(prevIntervalDays, 6);
+    days = Math.round(base * easeFactor * (rating === 'easy' ? 1.3 : 1));
+  }
+  // Guarantee monotonicity on 'good'/'easy' so rating 'good' after a streak of 'easy' never shrinks the interval
+  if (prevIntervalDays > 0 && days < prevIntervalDays) {
+    days = prevIntervalDays;
+  }
+  return Math.min(SM2_MAX_INTERVAL_DAYS, Math.max(1, days));
+}
+
 export function getTodayKey(now: number = Date.now()): string {
   const d = new Date(now);
   const y = d.getFullYear();
@@ -181,16 +218,33 @@ export function evaluateExerciseAttempt(params: {
   const nextCombo = effectiveCorrect ? currentCombo + 1 : 0;
   const multiplier = getComboMultiplier(nextCombo);
 
+  const quality: 2 | 4 | 5 = !effectiveCorrect
+    ? 2
+    : confidence === 'good' || hintsUsed > 0
+    ? 4
+    : 5;
+  const nextEase = updateSm2Ease(prevRecord?.easeFactor, quality);
+  const prevIntervalDays =
+    prevRecord && prevRecord.nextReviewAt > prevRecord.lastPracticedAt
+      ? Math.round((prevRecord.nextReviewAt - prevRecord.lastPracticedAt) / DAY_MS)
+      : 0;
+
   let reviewIntervalMs = 0;
   if (!effectiveCorrect || nextLevel === 'attempted') {
     // Any missed exercise (including demotions from mastered/proficient) is immediately due for review
     reviewIntervalMs = 0;
+  } else if (nextLevel === 'mastered') {
+    const sm2Days = computeNextSm2Days(
+      Math.max(prevIntervalDays, 7),
+      nextStreak,
+      nextEase,
+      confidence === 'good' ? 'good' : 'easy'
+    );
+    reviewIntervalMs = Math.max(7, sm2Days) * DAY_MS;
+  } else if (nextLevel === 'proficient') {
+    reviewIntervalMs = Math.max(3, Math.min(21, prevIntervalDays > 0 ? Math.round(prevIntervalDays * nextEase) : 3)) * DAY_MS;
   } else if (nextLevel === 'familiar') {
     reviewIntervalMs = DAY_MS;
-  } else if (nextLevel === 'proficient') {
-    reviewIntervalMs = 3 * DAY_MS;
-  } else if (nextLevel === 'mastered') {
-    reviewIntervalMs = 7 * DAY_MS * Math.min(Math.max(nextStreak, 1), 4);
   }
 
   const promoted = MASTERY_ORDER[nextLevel] > MASTERY_ORDER[prevLevel];
@@ -215,6 +269,7 @@ export function evaluateExerciseAttempt(params: {
     hintsUsed: (prevRecord?.hintsUsed ?? 0) + hintsUsed,
     lastPracticedAt: now,
     nextReviewAt: now + reviewIntervalMs,
+    easeFactor: nextEase,
     confidence
   };
 
@@ -369,7 +424,7 @@ export function computeCourseMasterySummary(
   const cardRecall = progress.cardRecall || {};
   let flashcardsDueCount = 0;
   for (const card of course.cards) {
-    if (card.category === 'auxiliary' || !unlockedSet.has(card.id)) continue;
+    if (card.category === 'auxiliary' || card.category === 'catalyst' || !unlockedSet.has(card.id)) continue;
     const rec = cardRecall[card.id];
     if (rec && now >= rec.nextReviewAt) {
       flashcardsDueCount += 1;
@@ -520,7 +575,7 @@ export function computeWeightedExamScore(
   };
 }
 
-/** Schedules spaced repetition for Grimoire definition/theorem flashcards. */
+/** Schedules spaced repetition for Grimoire definition/theorem flashcards using SM-2. */
 export function evaluateCardRecall(
   prev: CardRecallRecord | undefined,
   rating: SelfCheckConfidence,
@@ -533,6 +588,7 @@ export function evaluateCardRecall(
         intervalDays: 0,
         lastReviewedAt: now,
         nextReviewAt: now,
+        easeFactor: updateSm2Ease(prev?.easeFactor, 2),
         lastRating: 'again'
       },
       xpEarned: 0
@@ -540,14 +596,15 @@ export function evaluateCardRecall(
   }
   const wasDue = isCardRecallDue(prev, now);
   const nextStreak = (prev?.streak ?? 0) + 1;
-  const baseDays = rating === 'easy' ? 3 : 1;
-  const intervalDays = Math.min(30, baseDays * Math.max(1, nextStreak));
+  const nextEase = updateSm2Ease(prev?.easeFactor, rating === 'easy' ? 5 : 4);
+  const intervalDays = computeNextSm2Days(prev?.intervalDays ?? 0, nextStreak, nextEase, rating);
   return {
     nextRecord: {
       streak: nextStreak,
       intervalDays,
       lastReviewedAt: now,
       nextReviewAt: now + intervalDays * DAY_MS,
+      easeFactor: nextEase,
       lastRating: rating
     },
     xpEarned: wasDue ? (rating === 'easy' ? 15 : 10) : 0
@@ -641,7 +698,7 @@ export function computeReviewForecast(
 
   const cardRecall = progress.cardRecall || {};
   for (const card of course.cards) {
-    if (card.category === 'auxiliary' || !unlockedSet.has(card.id)) continue;
+    if (card.category === 'auxiliary' || card.category === 'catalyst' || !unlockedSet.has(card.id)) continue;
     const rec = cardRecall[card.id];
     if (!rec) continue;
     const idx = bucketIndexFor(rec.nextReviewAt);

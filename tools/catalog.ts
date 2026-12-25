@@ -105,18 +105,26 @@ function printOverview(targets: string[]): number {
     const ceDrills = files.counterexamples.counterexamples ?? [];
 
     const totalCards = files.stages.reduce((acc, [, st]) => acc + (st.cards?.length ?? 0), 0) + aux.length;
-    const totalRecipes = files.stages.reduce((acc, [, st]) => acc + (st.recipes?.length ?? 0), 0);
-    const totalExs = [...exByFile.values()].reduce((acc, arr) => acc + arr.length, 0);
-    const leanExs = [...exByFile.values()].reduce(
-      (acc, arr) => acc + arr.filter((e) => Boolean(e.verification)).length,
+    const totalOp = files.stages.reduce(
+      (acc, [, st]) => acc + (st.cards ?? []).filter((c) => Boolean((c as { operational?: unknown }).operational)).length,
       0
     );
+    const totalRecipes = files.stages.reduce((acc, [, st]) => acc + (st.recipes?.length ?? 0), 0);
+    const allExs = [...exByFile.values()].flat();
+    const totalExs = allExs.length;
+    const leanExs = allExs.filter((e) => Boolean(e.verification)).length;
+    const leanBosses = bosses.filter((b) => Boolean((b as { verification?: unknown }).verification)).length;
+    const byKind = new Map<string, number>();
+    for (const e of allExs) {
+      byKind.set(e.kind, (byKind.get(e.kind) ?? 0) + 1);
+    }
+    const kindSummary = [...byKind.entries()].map(([k, n]) => `${k}=${n}`).join(', ');
 
     console.log(`# ${deText(files.meta.title) || name} (\`${files.meta.courseId}\` — \`content/${name}/\`)`);
     console.log(
-      `Totals: ${files.stages.length} stages | ${totalCards} cards | ` +
-        `${totalRecipes} recipes | ${totalExs} exercises (${leanExs} Lean-verified) | ` +
-        `${bosses.length} bosses | ${ceDrills.length} counterexample drills\n`
+      `Totals: ${files.stages.length} stages | ${totalCards} cards (${totalOp} w/ operational) | ` +
+        `${totalRecipes} recipes | ${totalExs} exercises (${leanExs} Lean-verified: ${kindSummary}) | ` +
+        `${bosses.length} bosses (${leanBosses} Lean-verified) | ${ceDrills.length} counterexample drills\n`
     );
     console.log('| Stage File | Key | Label (DE) | Starters | Theorems | Recipes | Near-Miss | Exercises (Lean) |');
     console.log('|---|---|---|---:|---:|---:|---:|---:|');

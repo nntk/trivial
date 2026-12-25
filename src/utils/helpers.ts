@@ -28,32 +28,32 @@ export function getCategoryStyles(category: CardCategory) {
       return {
         border: 'border-sky-500/40 hover:border-sky-400/80',
         bg: 'card-surface-axiom',
-        badge: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
-        accentText: 'text-sky-300',
+        badge: 'bg-sky-500/15 text-axiom border-sky-400/30',
+        accentText: 'text-axiom',
         icon: '◆'
       };
     case 'catalyst':
       return {
         border: 'border-amber-500/45 hover:border-amber-400/85',
         bg: 'card-surface-catalyst',
-        badge: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
-        accentText: 'text-amber-300',
+        badge: 'bg-amber-500/15 text-brand-text border-amber-400/30',
+        accentText: 'text-brand-text',
         icon: '✦'
       };
     case 'theorem':
       return {
         border: 'border-emerald-500/45 hover:border-emerald-400/85',
         bg: 'card-surface-theorem',
-        badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
-        accentText: 'text-emerald-300',
+        badge: 'bg-emerald-500/15 text-success border-emerald-400/30',
+        accentText: 'text-success',
         icon: '★'
       };
     case 'auxiliary':
       return {
         border: 'border-fuchsia-500/50 hover:border-fuchsia-400/90',
         bg: 'card-surface-auxiliary',
-        badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/30',
-        accentText: 'text-fuchsia-300',
+        badge: 'bg-fuchsia-500/15 text-auxiliary border-fuchsia-400/30',
+        accentText: 'text-auxiliary',
         icon: '❖'
       };
   }

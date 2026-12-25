@@ -9,6 +9,7 @@ import './styles/components.css';
 import './styles/animations.css';
 import './styles/print.css';
 import { App } from './App';
+import { setPendingSwUpdate } from './utils/pwa';
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
@@ -35,6 +36,7 @@ if (
     let lastUpdateCheckAt = Date.now();
 
     const notifyUpdateReady = (registration: ServiceWorkerRegistration) => {
+      setPendingSwUpdate(registration);
       window.dispatchEvent(
         new CustomEvent('trivial:sw-update', { detail: { registration } })
       );

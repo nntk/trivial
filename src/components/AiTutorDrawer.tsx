@@ -53,6 +53,7 @@ import {
   validateCustomBaseUrl
 } from '../utils/aiTutor';
 import { downscaleImageFile } from '../utils/imageUtils';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export interface AiTutorDrawerProps {
   isOpen: boolean;
@@ -156,6 +157,7 @@ export function AiTutorDrawer({
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const dialogOverlayRef = useRef<HTMLDivElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const testAbortRef = useRef<AbortController | null>(null);
@@ -286,25 +288,45 @@ export function AiTutorDrawer({
       imageDataUrl: keptImageIndices.has(idx) ? m.imageDataUrl : undefined
     }));
 
+    let streamRafId: number | null = null;
+    let pendingAccumulated = '';
+    const flushStreamDelta = () => {
+      streamRafId = null;
+      if (controller.signal.aborted) return;
+      const snapshot = pendingAccumulated;
+      setThreadState((prev) =>
+        prev.key === requestThreadKey
+          ? {
+              ...prev,
+              messages: prev.messages.map((m) =>
+                m.id === assistantPlaceholder.id ? { ...m, content: snapshot } : m
+              ),
+              dirty: true
+            }
+          : prev
+      );
+    };
+
     try {
       const sysPrompt = buildTutorSystemPrompt(context, config.socraticMode);
       const reply = await streamAiChat(config, sysPrompt, apiMessages, {
         signal: controller.signal,
         onDelta: (_chunk, accumulated) => {
           if (controller.signal.aborted) return;
-          setThreadState((prev) =>
-            prev.key === requestThreadKey
-              ? {
-                  ...prev,
-                  messages: prev.messages.map((m) =>
-                    m.id === assistantPlaceholder.id ? { ...m, content: accumulated } : m
-                  ),
-                  dirty: true
-                }
-              : prev
-          );
+          pendingAccumulated = accumulated;
+          if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+            if (streamRafId === null) {
+              streamRafId = window.requestAnimationFrame(flushStreamDelta);
+            }
+          } else {
+            flushStreamDelta();
+          }
         }
       });
+      if (streamRafId !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(streamRafId);
+        streamRafId = null;
+      }
       if (controller.signal.aborted) return;
       setThreadState((prev) =>
         prev.key === requestThreadKey
@@ -318,6 +340,10 @@ export function AiTutorDrawer({
           : prev
       );
     } catch (err) {
+      if (streamRafId !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(streamRafId);
+        streamRafId = null;
+      }
       if (controller.signal.aborted) {
         // Keep partial content if any was streamed; remove empty placeholder otherwise
         setThreadState((prev) =>
@@ -468,6 +494,7 @@ export function AiTutorDrawer({
   };
 
   const effectiveDocked = Boolean(config.docked) && isDesktopViewport;
+  useFocusTrap(dialogOverlayRef, isOpen && !effectiveDocked);
 
   // Close overlay drawer with Escape key (including mobile overlay when docked=true)
   useEffect(() => {
@@ -1233,9 +1260,11 @@ export function AiTutorDrawer({
 
   return (
     <div
+      ref={dialogOverlayRef}
       role="dialog"
       aria-modal="true"
       aria-label={t.aiTutorTitle}
+      tabIndex={-1}
       className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
       onClick={onClose}
     >

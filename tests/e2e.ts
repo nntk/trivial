@@ -392,11 +392,56 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       `Locale=en (lazy overlay merged), XP=${persisted.xp}, masteryRecords=${persisted.masteryKeys} persisted`
     ]);
 
-    // 8. Zero runtime/console errors
+    // 8. Switch to Linear Algebra I and verify Light Mode theme toggle
+    await cdp.evalJs(`
+      const switcher = document.querySelector('[data-tour="course-switcher"]');
+      if (!switcher) throw new Error('Course switcher not found');
+      switcher.click();
+    `);
+    await waitFor(cdp, "document.querySelectorAll('[role=\"option\"]').length >= 2");
+    await cdp.evalJs(`
+      const opts = Array.from(document.querySelectorAll('[role="option"]'));
+      const la = opts.find(o => o.textContent && o.textContent.includes('Linear Algebra'));
+      if (!la) throw new Error('Linear Algebra I option not found');
+      la.click();
+    `);
+    await waitFor(cdp, "document.querySelectorAll('.math-card').length > 0 && localStorage.getItem('trivial_active_course') === 'trivial_linalg1_v1'");
+    await cdp.evalJs(`
+      const settings = document.querySelector('[data-tour="header-settings"]');
+      if (settings) settings.click();
+    `);
+    await sleep(150);
+    await cdp.evalJs(`
+      const lightBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'Light');
+      if (lightBtn) lightBtn.click();
+    `);
+    await waitFor(cdp, "document.documentElement.dataset.theme === 'light'");
+    results.push(['8_linalg1_and_light_theme', true, 'Switched to Linear Algebra I & activated Light Mode']);
+
+    // 9. Verify offline reload serves app shell from Service Worker cache
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: true,
+      latency: 0,
+      downloadThroughput: 0,
+      uploadThroughput: 0
+    });
+    await cdp.send('Page.reload');
+    await sleep(500);
+    await waitFor(cdp, "document.querySelectorAll('.math-card').length > 0");
+    await cdp.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1
+    });
+    results.push(['9_offline_reload_via_sw', true, 'Reloaded cleanly while offline via SW cache']);
+
+    // 10. Zero runtime/console errors
     if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
       throw new Error(`Runtime errors: page=${JSON.stringify(cdp.pageErrors)}, console=${JSON.stringify(cdp.consoleErrors)}`);
     }
-    results.push(['8_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
+    results.push(['10_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
   } finally {
     cdp.close();
   }
@@ -414,19 +459,19 @@ async function main(): Promise<number> {
   const { server, baseUrl } = await startStaticServer(DIST_DIR);
   const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'trivial_e2e_'));
 
-  const browser = spawn(
-    browserExe,
-    [
-      '--headless=new',
-      '--disable-gpu',
-      '--no-first-run',
-      '--no-default-browser-check',
-      '--remote-debugging-port=0',
-      `--user-data-dir=${profileDir}`,
-      'about:blank'
-    ],
-    { stdio: ['ignore', 'ignore', 'pipe'] }
-  );
+  const browserArgs = [
+    '--headless=new',
+    '--disable-gpu',
+    '--no-first-run',
+    '--no-default-browser-check',
+    '--remote-debugging-port=0',
+    `--user-data-dir=${profileDir}`,
+    'about:blank'
+  ];
+  if (process.env.CI === 'true') {
+    browserArgs.unshift('--no-sandbox');
+  }
+  const browser = spawn(browserExe, browserArgs, { stdio: ['ignore', 'ignore', 'pipe'] });
 
   let wsUrl: string | null = null;
   try {

@@ -60,7 +60,17 @@ export function StudySheetModal({
     });
   }, [course, summary.chapterStats, progress.exerciseMastery, unlockedSet, scope]);
 
-  const displayCards = sheetCards.length > 0 ? sheetCards : course.cards.filter((c) => c.category !== 'auxiliary' && unlockedSet.has(c.id)).slice(0, 16);
+  const isWeakFallback = scope === 'weak' && sheetCards.length === 0;
+  const displayCards = sheetCards.length > 0
+    ? sheetCards
+    : course.cards.filter((c) => c.category !== 'auxiliary' && unlockedSet.has(c.id)).slice(0, 16);
+
+  const visibleNearMisses = useMemo(() => {
+    if (progress.sandboxMode) return course.nearMisses;
+    return course.nearMisses.filter(
+      (nm) => unlockedSet.has(nm.inputs[0]) && unlockedSet.has(nm.inputs[1])
+    );
+  }, [course.nearMisses, progress.sandboxMode, unlockedSet]);
 
   if (!isOpen) return null;
 
@@ -132,6 +142,11 @@ export function StudySheetModal({
                 {displayCards.length} {t.studySheetCards} · {t.readinessGradeLabel}:{' '}
                 {summary.swissGrade.toFixed(2)} / 6.00
               </p>
+              {isWeakFallback && (
+                <p className="mt-1 text-[11px] text-amber-300/90">
+                  {t.studySheetFallbackNote}
+                </p>
+              )}
             </div>
           </div>
 
@@ -171,13 +186,13 @@ export function StudySheetModal({
             })}
           </div>
 
-          {course.nearMisses.length > 0 && (
+          {visibleNearMisses.length > 0 && (
             <div className="space-y-2 pt-2 border-t border-slate-800">
               <h2 className="text-xs uppercase tracking-wider font-bold text-rose-300">
                 ⚡ {t.ceNearMissGalleryTitle}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-2.5">
-                {course.nearMisses.map((nm, idx) => (
+                {visibleNearMisses.map((nm, idx) => (
                   <div
                     key={idx}
                     className="print-card rounded-xl bg-slate-900/80 border border-slate-800 p-2.5 text-[11px] text-slate-300 space-y-1 break-inside-avoid"

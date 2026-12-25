@@ -19,7 +19,7 @@ describe('math rendering & XSS hardening', () => {
   });
 
   it('protects asterisks inside inline code spans from emphasis regexes', () => {
-    const html = formatRichPlainSegment('Use `a * b * c` and *italic* text');
+    const html = renderRichMathHtml('Use `a * b * c` and *italic* text', false);
     expect(html).toContain('>a * b * c</code>');
     expect(html).toContain('<em class="italic text-ink">italic</em>');
   });

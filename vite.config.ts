@@ -72,7 +72,11 @@ function stampServiceWorker(): Plugin {
         throw new Error('dist/sw.js is missing the __TRIVIAL_PRECACHE_URLS__ placeholder.');
       }
 
-      const precacheUrls = relFiles.map((rel) => `./${rel}`);
+      const isOptionalLocaleChunk = (rel: string) =>
+        /^assets\/(?:content-locale-|ui-locale-)(?:en|fr|it)-/.test(rel);
+      const precacheUrls = relFiles
+        .filter((rel) => !isOptionalLocaleChunk(rel))
+        .map((rel) => `./${rel}`);
       const swContent = rawSw
         .replace(/__TRIVIAL_BUILD_HASH__/g, buildHash)
         .replace('__TRIVIAL_PRECACHE_URLS__', JSON.stringify(precacheUrls, null, 2));
@@ -142,6 +146,7 @@ export default defineConfig({
     outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,
     target: 'es2020',
+    chunkSizeWarningLimit: 600,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -158,6 +163,15 @@ export default defineConfig({
           if (norm.includes('/node_modules/d3-force/')) {
             return 'vendor-d3';
           }
+          if (norm.includes('/src/i18n/en.json')) {
+            return 'ui-locale-en';
+          }
+          if (norm.includes('/src/i18n/fr.json')) {
+            return 'ui-locale-fr';
+          }
+          if (norm.includes('/src/i18n/it.json')) {
+            return 'ui-locale-it';
+          }
           if (norm.includes('/content/') && norm.includes('/locales/en/')) {
             return 'content-locale-en';
           }
@@ -166,6 +180,20 @@ export default defineConfig({
           }
           if (norm.includes('/content/') && norm.includes('/locales/it/')) {
             return 'content-locale-it';
+          }
+          if (
+            norm.includes('/content/') &&
+            !norm.includes('/locales/') &&
+            (norm.includes('/exercises/') || norm.endsWith('/counterexamples.json'))
+          ) {
+            return 'content-details-de';
+          }
+          if (
+            norm.includes('/content/') &&
+            !norm.includes('/locales/') &&
+            (norm.includes('/stages/') || norm.endsWith('/bosses.json') || norm.endsWith('/course.json'))
+          ) {
+            return 'content-core-de';
           }
           return undefined;
         }

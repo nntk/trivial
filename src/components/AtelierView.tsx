@@ -203,6 +203,8 @@ export function AtelierView({
       return (
         <div
           key={banner.key}
+          role="status"
+          aria-live="polite"
           className={`animate-pop ${margin} rounded-xl bg-emerald-950/75 border border-emerald-400/65 ${pad} flex items-center justify-between gap-3`}
         >
           <div className="min-w-0 space-y-0.5">
@@ -728,64 +730,61 @@ export function AtelierView({
                     return (
                       <div
                         key={card.id}
-                        role="button"
-                        tabIndex={0}
                         draggable={canDrag}
                         onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', card.id) : undefined}
-                        onClick={() => onPlaceInSlot(card.id)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            onPlaceInSlot(card.id);
-                          }
-                        }}
-                        className={`math-card relative cursor-pointer rounded-xl border p-3.5 select-none flex flex-col justify-between gap-2 ${styles.bg} ${styles.border} ${
+                        className={`math-card relative rounded-xl border p-3.5 select-none flex flex-col justify-between gap-2 ${styles.bg} ${styles.border} ${
                           isHinted ? 'hint-glow' : isRecentlyUnlocked ? 'new-card-shimmer' : ''
                         } ${inSlot ? 'ring-2 ring-amber-400' : ''}`}
                       >
-                        <div>
-                          <div className="flex items-center justify-between gap-1.5 mb-2">
-                            <div className="flex items-center gap-1.5">
-                              <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border ${styles.badge}`}>
-                                <span>{styles.icon}</span>
-                                <span>{card.chapterRef}</span>
+                        <div className="flex items-center justify-between gap-1.5">
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border ${styles.badge}`}>
+                              <span>{styles.icon}</span>
+                              <span>{card.chapterRef}</span>
+                            </span>
+                            {isRecentlyUnlocked && (
+                              <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/50">
+                                {t.newBadge}
                               </span>
-                              {isRecentlyUnlocked && (
-                                <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-200 border border-emerald-400/50">
-                                  {t.newBadge}
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                              {inSlot && (
-                                <span className="text-xs font-black px-2 py-0.5 rounded bg-amber-400 text-slate-950">
-                                  {inSlot}
-                                </span>
-                              )}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  onInspectCard({
-                                    cardId: card.id,
-                                    recipe: recipeByOutput[card.id] || null,
-                                    isNew: false
-                                  });
-                                }}
-                                className="w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center transition border border-slate-700/80"
-                                title={t.inspectBtn}
-                                aria-label={t.inspectBtn}
-                              >
-                                i
-                              </button>
-                            </div>
+                            )}
                           </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {inSlot && (
+                              <span className="text-xs font-black px-2 py-0.5 rounded bg-amber-400 text-slate-950">
+                                {inSlot}
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onInspectCard({
+                                  cardId: card.id,
+                                  recipe: recipeByOutput[card.id] || null,
+                                  isNew: false
+                                });
+                              }}
+                              className="relative z-10 w-8 h-8 md:w-7 md:h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center transition border border-slate-700/80"
+                              title={t.inspectBtn}
+                              aria-label={t.inspectBtn}
+                            >
+                              i
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onPlaceInSlot(card.id)}
+                          aria-pressed={Boolean(inSlot)}
+                          className="text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 rounded-lg after:absolute after:inset-0 after:rounded-xl after:content-['']"
+                        >
                           <div className="text-[15px] sm:text-base font-bold text-white leading-snug">
                             <MathText content={getCardText(card, locale).title} />
                           </div>
                           <p className="mt-1.5 text-sm text-slate-200/95 leading-relaxed">
                             <MathText content={getCardText(card, locale).shortDesc} />
                           </p>
-                        </div>
+                        </button>
                       </div>
                     );
                   })}

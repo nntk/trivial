@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -7,16 +7,21 @@ import {
   Lightbulb,
   RotateCcw,
   Search,
+  ShieldCheck,
   Sparkles,
   Trophy,
   X
 } from 'lucide-react';
-import type { BossHypothesis, CourseData, Locale, LocalizedCardText, MathCard, ProofBoss } from '../types';
+import type { BossHypothesis, CourseData, LeanVerification, Locale, LocalizedCardText, MathCard, ProofBoss } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getCategoryStyles, getLocalizedText, samePair } from '../utils/helpers';
 import { playBossVictory, playFizzle, playPhaseAdvance, playSlotClick } from '../utils/sfx';
 import { burstBossVictory } from '../utils/celebrate';
 import { useWakeLock } from '../utils/pwa';
+
+const LeanReceiptModal = lazy(() =>
+  import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
+);
 
 export interface BossArenaProps {
   boss: ProofBoss;
@@ -51,6 +56,7 @@ export function BossArena({
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success' | 'hint'; message: string; key: number } | null>(null);
   const [hintCardId, setHintCardId] = useState<string | null>(null);
   const [deckSearch, setDeckSearch] = useState<string>('');
+  const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
   const canDrag = useMemo(
     () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches,
     []
@@ -556,6 +562,8 @@ export function BossArena({
             {feedback && (
               <div
                 key={feedback.key}
+                role={feedback.type === 'error' ? 'alert' : 'status'}
+                aria-live="polite"
                 className={`rounded-xl px-4 py-3 border text-xs sm:text-sm ${
                   feedback.type === 'error'
                     ? 'animate-shake bg-danger/10 border-danger/35 text-danger'
@@ -696,6 +704,70 @@ export function BossArena({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Sticky mobile synthesis dock during Phase 2/3 so Slot A/B stay visible while scrolling deck */}
+      {(phase === 2 || phase === 3) && (
+        <div className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-2xl">
+          <div className="flex items-center gap-2 max-w-lg mx-auto">
+            <button
+              type="button"
+              onClick={() => slotA && setSlotA(null)}
+              aria-label={`${t.slotA}${cardA ? `: ${getCardText(cardA, locale).title}` : ''}`}
+              className={`flex-1 min-w-0 px-2.5 py-2 rounded-xl border text-left text-[11px] truncate transition ${
+                cardA ? 'bg-card border-brand/60 text-ink font-semibold' : 'bg-subtle border-dashed border-line-strong text-ink-muted'
+              }`}
+            >
+              <span className="font-mono text-[9px] uppercase text-brand-text mr-1">A</span>
+              {cardA ? <MathText content={getCardText(cardA, locale).title} /> : '—'}
+            </button>
+            <span className="text-ink-muted font-bold text-xs">+</span>
+            <button
+              type="button"
+              onClick={() => slotB && setSlotB(null)}
+              aria-label={`${t.slotB}${cardB ? `: ${getCardText(cardB, locale).title}` : ''}`}
+              className={`flex-1 min-w-0 px-2.5 py-2 rounded-xl border text-left text-[11px] truncate transition ${
+                cardB ? 'bg-card border-success/60 text-ink font-semibold' : 'bg-subtle border-dashed border-line-strong text-ink-muted'
+              }`}
+            >
+              <span className="font-mono text-[9px] uppercase text-theorem mr-1">B</span>
+              {cardB ? <MathText content={getCardText(cardB, locale).title} /> : '—'}
+            </button>
+            {(slotA || slotB) && (
+              <button
+                type="button"
+                onClick={() => { setSlotA(null); setSlotB(null); }}
+                aria-label={t.tapToClear}
+                className="w-8 h-8 rounded-lg bg-subtle border border-line text-ink-muted hover:text-ink flex items-center justify-center shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {boss.verification && phase === 4 && (
+        <div className="flex justify-center pt-1">
+          <button
+            type="button"
+            onClick={() => setActiveLeanReceipt(boss.verification!)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/12 hover:bg-emerald-500/20 border border-emerald-500/35 text-emerald-300 text-xs font-medium transition"
+          >
+            <ShieldCheck className="w-3.5 h-3.5" />
+            <span>{t.leanVerifiedBadge}</span>
+          </button>
+        </div>
+      )}
+
+      {activeLeanReceipt && (
+        <Suspense fallback={null}>
+          <LeanReceiptModal
+            receipt={activeLeanReceipt}
+            t={t}
+            onClose={() => setActiveLeanReceipt(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

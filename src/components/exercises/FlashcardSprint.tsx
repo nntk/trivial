@@ -149,7 +149,13 @@ export function FlashcardSprint({
       if (!unlockedSet.has(c.id)) return false;
       if (catFilter !== 'ALL' && c.category !== catFilter) return false;
       if (onlyDue && !isCardRecallDue(cardRecall[c.id])) return false;
-      if ((studyMode === 'reverse' || studyMode === 'bug') && !c.formulaLatex) return false;
+      if (studyMode === 'reverse' && !c.formulaLatex) return false;
+      if (
+        studyMode === 'bug' &&
+        (!c.formulaLatex || buildMutationDrill(c.id, c.formulaLatex, 0) === null)
+      ) {
+        return false;
+      }
       if (
         studyMode === 'operational' &&
         !c.operational &&
@@ -191,9 +197,9 @@ export function FlashcardSprint({
   }, [currentCard?.id]);
 
   const clozeDrill = useMemo(() => {
-    if (!currentCard) return null;
+    if (!currentCard || studyMode !== 'cloze') return null;
     return buildClozeDrill(currentCard.id, currentCard.formulaLatex, currentRec?.streak ?? 0);
-  }, [currentCard, currentRec?.streak]);
+  }, [currentCard, studyMode, currentRec?.streak]);
 
   const mutationDrill = useMemo(() => {
     if (!currentCard || studyMode !== 'bug') return null;

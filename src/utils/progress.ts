@@ -129,6 +129,7 @@ export function sanitizeCourseProgress(
   }
 
   const parsed = rawObj as Record<string, unknown>;
+  const detailsReady = course.detailsLoaded !== false;
   const validBossIds = new Set(course.bosses.map((b) => b.id));
   const validExerciseIds = new Set(course.exercises.map((e) => e.id));
   const validCounterexampleKeys = new Set<string>();
@@ -154,7 +155,11 @@ export function sanitizeCourseProgress(
     ? Array.from(
         new Set(
           parsed.solvedExerciseIds.filter(
-            (id): id is string => typeof id === 'string' && validExerciseIds.has(id)
+            (id): id is string =>
+              typeof id === 'string' &&
+              id.length > 0 &&
+              id.length <= 160 &&
+              (!detailsReady || validExerciseIds.has(id))
           )
         )
       )
@@ -167,7 +172,7 @@ export function sanitizeCourseProgress(
               typeof k === 'string' &&
               k.length > 0 &&
               k.length <= 160 &&
-              (validCounterexampleKeys.size === 0 || validCounterexampleKeys.has(k))
+              (!detailsReady || validCounterexampleKeys.size === 0 || validCounterexampleKeys.has(k))
           )
         )
       ).slice(0, MAX_COUNTEREXAMPLE_KEYS)
@@ -181,7 +186,15 @@ export function sanitizeCourseProgress(
     !Array.isArray(parsed.exerciseMastery)
   ) {
     for (const [exId, rec] of Object.entries(parsed.exerciseMastery as Record<string, unknown>)) {
-      if (!validExerciseIds.has(exId) || !rec || typeof rec !== 'object' || Array.isArray(rec)) {
+      if (
+        (detailsReady && !validExerciseIds.has(exId)) ||
+        exId === '__proto__' ||
+        exId === 'constructor' ||
+        exId === 'prototype' ||
+        !rec ||
+        typeof rec !== 'object' ||
+        Array.isArray(rec)
+      ) {
         continue;
       }
       const r = rec as Partial<ExerciseMasteryRecord>;
@@ -201,6 +214,10 @@ export function sanitizeCourseProgress(
       const streak = Number.isFinite(r.streak)
         ? Math.min(correctCount, Math.max(0, Math.floor(Number(r.streak))))
         : 0;
+      const easeFactor =
+        Number.isFinite(r.easeFactor)
+          ? Math.min(3.0, Math.max(1.3, Number(r.easeFactor)))
+          : undefined;
       exerciseMastery[exId] = {
         level,
         attempts,
@@ -209,6 +226,7 @@ export function sanitizeCourseProgress(
         hintsUsed: Number.isFinite(r.hintsUsed) ? Math.max(0, Math.floor(Number(r.hintsUsed))) : 0,
         lastPracticedAt: clampTimestamp(r.lastPracticedAt, now),
         nextReviewAt: clampTimestamp(r.nextReviewAt, now),
+        ...(easeFactor !== undefined ? { easeFactor } : {}),
         ...(confidence ? { confidence } : {})
       };
     }
@@ -329,6 +347,10 @@ export function sanitizeCourseProgress(
         r.lastRating === 'again' || r.lastRating === 'good' || r.lastRating === 'easy'
           ? r.lastRating
           : 'good';
+      const easeFactor =
+        Number.isFinite(r.easeFactor)
+          ? Math.min(3.0, Math.max(1.3, Number(r.easeFactor)))
+          : undefined;
       cardRecall[cid] = {
         streak: Number.isFinite(r.streak) ? Math.max(0, Math.floor(Number(r.streak))) : 0,
         intervalDays: Number.isFinite(r.intervalDays)
@@ -336,6 +358,7 @@ export function sanitizeCourseProgress(
           : 1,
         lastReviewedAt: clampTimestamp(r.lastReviewedAt, now),
         nextReviewAt: clampTimestamp(r.nextReviewAt, now),
+        ...(easeFactor !== undefined ? { easeFactor } : {}),
         lastRating: rating
       };
     }

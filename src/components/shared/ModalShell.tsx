@@ -17,6 +17,10 @@ export interface ModalShellProps {
  * Accessible dialog wrapper with `role="dialog"`, `aria-modal="true"`,
  * Escape-key dismissal, Tab focus trapping, and focus restoration on close.
  */
+// Track mounted open modals so Escape closes only the topmost stacked dialog and body scroll locks cleanly.
+const openModalStack: symbol[] = [];
+let savedBodyOverflow: string | null = null;
+
 export function ModalShell({
   open,
   onClose,
@@ -32,6 +36,13 @@ export function ModalShell({
 
   useEffect(() => {
     if (!open) return;
+    const token = Symbol('modal');
+    if (openModalStack.length === 0 && typeof document !== 'undefined') {
+      savedBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
+    openModalStack.push(token);
+
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
     // Move initial focus inside dialog if focus is outside
@@ -42,6 +53,7 @@ export function ModalShell({
     }
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (openModalStack[openModalStack.length - 1] !== token) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -71,6 +83,12 @@ export function ModalShell({
     window.addEventListener('keydown', onKeyDown, true);
     return () => {
       window.removeEventListener('keydown', onKeyDown, true);
+      const idx = openModalStack.lastIndexOf(token);
+      if (idx !== -1) openModalStack.splice(idx, 1);
+      if (openModalStack.length === 0 && typeof document !== 'undefined' && savedBodyOverflow !== null) {
+        document.body.style.overflow = savedBodyOverflow;
+        savedBodyOverflow = null;
+      }
       if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
         previouslyFocused.focus();
       }

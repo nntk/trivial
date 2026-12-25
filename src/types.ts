@@ -218,6 +218,8 @@ export interface CourseData {
   bosses: ProofBoss[];
   exercises: PracticeExercise[];
   counterexampleDrills?: CounterexampleDrill[];
+  /** False on initial browser boot before lazy exercise/counterexample chunks finish loading. */
+  detailsLoaded?: boolean;
 }
 
 // Trivial v3: Mastery, Spaced Repetition, XP & BYOK AI Tutor
@@ -233,6 +235,7 @@ export interface ExerciseMasteryRecord {
   hintsUsed: number;
   lastPracticedAt: number;
   nextReviewAt: number;
+  easeFactor?: number;
   confidence?: SelfCheckConfidence;
 }
 
@@ -257,6 +260,7 @@ export interface CardRecallRecord {
   intervalDays: number;
   lastReviewedAt: number;
   nextReviewAt: number;
+  easeFactor?: number;
   lastRating: SelfCheckConfidence;
 }
 

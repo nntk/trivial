@@ -188,9 +188,36 @@ export async function shareOrDownloadJson(
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
   a.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.setTimeout(() => {
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, 1500);
   return 'downloaded';
+}
+
+// Module-level buffers so early browser install/SW-update events are never lost before React mounts.
+let earlyInstallPrompt: BeforeInstallPromptEvent | null = null;
+let earlySwUpdateReg: ServiceWorkerRegistration | null = null;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    earlyInstallPrompt = e as BeforeInstallPromptEvent;
+  });
+  window.addEventListener('appinstalled', () => {
+    earlyInstallPrompt = null;
+  });
+}
+
+export function setPendingSwUpdate(registration: ServiceWorkerRegistration | null): void {
+  earlySwUpdateReg = registration;
+}
+
+export function getPendingSwUpdate(): ServiceWorkerRegistration | null {
+  return earlySwUpdateReg;
 }
 
 /** Captures the browser's `beforeinstallprompt` event so Settings can offer an Install button. */
@@ -198,20 +225,36 @@ export function useInstallPrompt(): {
   canInstall: boolean;
   promptInstall: () => Promise<boolean>;
 } {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
+    () => earlyInstallPrompt
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const isIosStandalone = Boolean(
+      (window.navigator as Navigator & { standalone?: boolean }).standalone
+    );
     const isStandalone =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(display-mode: standalone)').matches;
-    if (isStandalone) return;
+      isIosStandalone ||
+      (typeof window.matchMedia === 'function' &&
+        window.matchMedia('(display-mode: standalone)').matches);
+    if (isStandalone) {
+      earlyInstallPrompt = null;
+      setDeferredPrompt(null);
+      return;
+    }
+
+    if (earlyInstallPrompt) {
+      setDeferredPrompt(earlyInstallPrompt);
+    }
 
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
+      earlyInstallPrompt = e as BeforeInstallPromptEvent;
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
     const onInstalled = () => {
+      earlyInstallPrompt = null;
       setDeferredPrompt(null);
     };
 
@@ -228,9 +271,11 @@ export function useInstallPrompt(): {
     try {
       await deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
+      earlyInstallPrompt = null;
       setDeferredPrompt(null);
       return choice.outcome === 'accepted';
     } catch {
+      earlyInstallPrompt = null;
       setDeferredPrompt(null);
       return false;
     }

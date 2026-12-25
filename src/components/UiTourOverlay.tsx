@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, MapPin, X } from 'lucide-react';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { AppView } from './TopNavBar';
 
 export interface UiTourStep {
@@ -169,11 +170,19 @@ export function UiTourOverlay({
     if (!isActive) return;
     measureTarget(true);
     const timer = window.setTimeout(() => measureTarget(true), 120);
-    const onResizeOrScroll = () => measureTarget(false);
+    let rafId: number | null = null;
+    const onResizeOrScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        measureTarget(false);
+      });
+    };
     window.addEventListener('resize', onResizeOrScroll);
     window.addEventListener('scroll', onResizeOrScroll, true);
     return () => {
       window.clearTimeout(timer);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResizeOrScroll);
       window.removeEventListener('scroll', onResizeOrScroll, true);
     };
@@ -224,11 +233,12 @@ export function UiTourOverlay({
 
   if (!isActive) return null;
 
-  const isMobile = viewport.w < 640;
+  const isMobile = viewport.w < 768;
   const isLast = stepIdx === UI_TOUR_STEPS.length - 1;
+  useFocusTrap(cardRef, isActive);
 
-  // Mobile (<640px): dock full-width sheet at bottom or top opposite the spotlight.
-  // Desktop (>=640px): anchored popover above/below spotlight using actual card height.
+  // Mobile (<768px, matching AtelierView's fixed bottom dock): dock sheet opposite the spotlight.
+  // Desktop (>=768px): anchored popover above/below spotlight using actual card height.
   let cardStyle: React.CSSProperties;
   let cardPosClass = '';
 
@@ -302,14 +312,16 @@ export function UiTourOverlay({
             }}
             onClick={onFinish}
           />
+          {/* Block accidental clicks on the highlighted underlying control while keeping it sharp */}
           <div
-            className="fixed pointer-events-none rounded-xl border-2 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.45)] transition-all duration-150"
+            className="fixed rounded-xl border-2 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.45)] transition-all duration-150"
             style={{
               top: `${rect.top}px`,
               left: `${rect.left}px`,
               width: `${rect.width}px`,
               height: `${rect.height}px`
             }}
+            aria-hidden="true"
           />
         </>
       ) : (

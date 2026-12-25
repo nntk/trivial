@@ -1,8 +1,14 @@
-import { describe, expect, it } from 'vitest';
-import { COURSES } from '../../data/courses';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadAllCurriculumLocales } from '../../data/courses';
+import type { CourseData } from '../../types';
 import { deterministicShuffle } from '../shuffle';
 
 describe('deterministicShuffle & answer-position fairness', () => {
+  let loadedCourses: CourseData[] = [];
+  beforeAll(async () => {
+    loadedCourses = await loadAllCurriculumLocales();
+  });
+
   it('is deterministic for the same seed and does not mutate input', () => {
     const original = ['a', 'b', 'c', 'd'];
     const first = deterministicShuffle(original, 'seed-1');
@@ -20,7 +26,7 @@ describe('deterministicShuffle & answer-position fairness', () => {
     let ceTotal = 0;
     let ceFirst = 0;
 
-    for (const course of COURSES) {
+    for (const course of loadedCourses) {
       for (const ex of course.exercises) {
         if (ex.kind === 'multiple_choice' && ex.options && ex.correctOptionId) {
           mcTotal += 1;

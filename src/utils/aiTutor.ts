@@ -202,7 +202,7 @@ export function loadAiTutorConfig(): AiTutorConfig {
         parsed.provider === 'custom'
           ? parsed.provider
           : 'gemini';
-      const sessionOnly = Boolean(parsed.sessionOnly);
+      const sessionOnly = typeof parsed.sessionOnly === 'boolean' ? parsed.sessionOnly : false;
       const rawKey = sessionOnly ? '' : typeof parsed.apiKey === 'string' ? parsed.apiKey : '';
       const apiKeys = sessionOnly
         ? loadSessionApiKeys()
@@ -233,7 +233,7 @@ export function loadAiTutorConfig(): AiTutorConfig {
     customBaseUrl: PROVIDER_DEFAULTS.custom.defaultBaseUrl,
     socraticMode: true,
     docked: false,
-    sessionOnly: false
+    sessionOnly: true
   };
 }
 

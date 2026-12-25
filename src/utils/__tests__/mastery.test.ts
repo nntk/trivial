@@ -414,4 +414,22 @@ describe('mastery evaluation & spaced repetition', () => {
     );
     expect(summary.recommendedNext.kind).toBe('practice_stage');
   });
+
+  it('uses monotonic SM-2 flashcard intervals so good after easy never shrinks intervalDays', () => {
+    const now = 1_700_000_000_000;
+    let rec = undefined;
+    for (let i = 0; i < 5; i++) {
+      rec = evaluateCardRecall(rec, 'easy', now + i * 1000).nextRecord;
+    }
+    const afterEasy = rec!;
+    expect(afterEasy.intervalDays).toBeGreaterThanOrEqual(15);
+    expect(afterEasy.easeFactor).toBeGreaterThan(2.5);
+
+    const afterGood = evaluateCardRecall(afterEasy, 'good', now + 10_000).nextRecord;
+    expect(afterGood.intervalDays).toBeGreaterThanOrEqual(afterEasy.intervalDays);
+
+    const afterAgain = evaluateCardRecall(afterGood, 'again', now + 20_000).nextRecord;
+    expect(afterAgain.intervalDays).toBe(0);
+    expect(afterAgain.streak).toBe(0);
+  });
 });

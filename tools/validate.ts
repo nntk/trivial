@@ -29,7 +29,48 @@ import type { MathCard } from '../src/types.ts';
 const SRC_I18N_DIR = path.join(ROOT, 'src', 'i18n');
 const ALLOWED_LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound']);
 const BANNED_LEAN_RE =
-  /\b(?:sorry|sorryAx|admit|native_decide|unsafe)\b|(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b|\bset_option\s+(?:warningAsError|linter\.)|(?:^|;)\s*#eval\b|@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b/m;
+  /\b(?:sorry|sorryAx|admit|native_decide|unsafe)\b|(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b|\bset_option\s+(?:warningAsError|linter\.)|(?:^|;)\s*#eval\b|@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b|(?:^|;)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|initialize|builtin_initialize|run_cmd)\b/m;
+
+function stripLeanNestedComments(source: string): string {
+  const out: string[] = [];
+  let i = 0;
+  let depth = 0;
+  while (i < source.length) {
+    const ch = source[i];
+    const nxt = i + 1 < source.length ? source[i + 1] : '';
+    if (depth > 0) {
+      if (ch === '/' && nxt === '-') { depth += 1; i += 2; }
+      else if (ch === '-' && nxt === '/') { depth -= 1; i += 2; }
+      else { if (ch === '\n') out.push('\n'); i += 1; }
+    } else if (ch === '-' && nxt === '-') {
+      while (i < source.length && source[i] !== '\n') i += 1;
+    } else if (ch === '/' && nxt === '-') {
+      depth = 1; i += 2;
+    } else {
+      out.push(ch); i += 1;
+    }
+  }
+  return out.join('');
+}
+
+function validateLeanReceipt(
+  ver: { engine?: unknown; theoremName?: unknown; axioms?: unknown; leanSource?: unknown; verifiedAt?: unknown },
+  ctx: string,
+  errors: string[]
+): void {
+  for (const reqK of ['engine', 'theoremName', 'leanSource', 'verifiedAt'] as const) {
+    if (!isNonEmptyString(ver[reqK])) {
+      errors.push(`${ctx}.verification.${reqK} missing/empty`);
+    }
+  }
+  if (!Array.isArray(ver.axioms) || !ver.axioms.every((ax) => ALLOWED_LEAN_AXIOMS.has(ax))) {
+    errors.push(`${ctx}.verification.axioms invalid: ${JSON.stringify(ver.axioms)}`);
+  }
+  const cleanedLean = stripLeanNestedComments(String(ver.leanSource ?? ''));
+  if (BANNED_LEAN_RE.test(cleanedLean)) {
+    errors.push(`${ctx}.verification.leanSource contains banned construct`);
+  }
+}
 
 function checkMathDelimiters(text: unknown): string[] {
   const issues: string[] = [];
@@ -371,6 +412,9 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
       if (recipePairs.has(pk)) {
         errors.push(`${name}/${fn}: recipe '${rid}' duplicates input pair (${a}, ${b}) (also in '${recipePairs.get(pk)}')`);
       }
+      if (outputsWithRecipe.has(outId)) {
+        errors.push(`${name}/${fn}: recipe '${rid}' duplicates outputCardId '${outId}' (recipeByOutput must be 1:1)`);
+      }
       recipePairs.set(pk, rid);
       outputsWithRecipe.add(outId);
 
@@ -529,12 +573,17 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
         }
       }
     });
+    if (b.verification) {
+      validateLeanReceipt(b.verification, `${name}/bosses.json: boss '${bid}'`, errors);
+    }
   }
 
   // 4b. Practice Exercises
+  const stageIdByFile = new Map(files.stages.map(([sfn, st]) => [sfn, st.id]));
   const exIds = new Set<string>();
   const blankRefRe = /\{\{([a-zA-Z0-9_-]+)\}\}/g;
   for (const [fn, exFile] of files.exercises) {
+    const expectedStageId = stageIdByFile.get(fn);
     for (const ex of exFile.exercises ?? []) {
       const eid = ex.id || '';
       if (!eid) {
@@ -545,6 +594,8 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
       exIds.add(eid);
       if (!stageIds.has(ex.stageId)) {
         errors.push(`${name}/exercises/${fn}: '${eid}' unknown stageId '${ex.stageId}'`);
+      } else if (expectedStageId && ex.stageId !== expectedStageId) {
+        errors.push(`${name}/exercises/${fn}: '${eid}' stageId '${ex.stageId}' does not match stage file '${expectedStageId}'`);
       }
       if (ex.difficulty !== 'warmup' && ex.difficulty !== 'standard' && ex.difficulty !== 'exam') {
         errors.push(`${name}/exercises/${fn}: '${eid}' invalid difficulty '${String(ex.difficulty)}'`);
@@ -677,20 +728,7 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
       }
       const ver = ex.verification;
       if (ver) {
-        for (const reqK of ['engine', 'theoremName', 'leanSource', 'verifiedAt'] as const) {
-          if (!isNonEmptyString(ver[reqK])) {
-            errors.push(`${name}/exercises/${fn}: '${eid}'.verification.${reqK} missing/empty`);
-          }
-        }
-        if (!Array.isArray(ver.axioms) || !ver.axioms.every((ax) => ALLOWED_LEAN_AXIOMS.has(ax))) {
-          errors.push(`${name}/exercises/${fn}: '${eid}'.verification.axioms invalid: ${JSON.stringify(ver.axioms)}`);
-        }
-        const cleanedLean = String(ver.leanSource ?? '')
-          .replace(/\/-[\s\S]*?-\//g, '')
-          .replace(/--[^\n]*/g, '');
-        if (BANNED_LEAN_RE.test(cleanedLean)) {
-          errors.push(`${name}/exercises/${fn}: '${eid}'.verification.leanSource contains banned construct`);
-        }
+        validateLeanReceipt(ver, `${name}/exercises/${fn}: '${eid}'`, errors);
       }
     }
   }
@@ -732,8 +770,9 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
     for (const hyp of hyps) {
       const hid = hyp.id || '<missing>';
       const opts = hyp.options ?? [];
-      if (opts.length < 2 || !opts.some((o) => o.isCorrect)) {
-        errors.push(`${name}/counterexamples.json: '${did}'.${hid} must have >=2 options with >=1 correct`);
+      const correctCount = opts.filter((o) => o.isCorrect).length;
+      if (opts.length < 2 || correctCount !== 1) {
+        errors.push(`${name}/counterexamples.json: '${did}'.${hid} must have >=2 options with exactly 1 correct (found ${correctCount})`);
       }
       checkDrillMap(hyp.hypothesisLabel, `${name}/counterexamples.json: '${did}'.${hid}.hypothesisLabel`);
       checkDrillMap(hyp.prompt, `${name}/counterexamples.json: '${did}'.${hid}.prompt`);
@@ -745,8 +784,13 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
     }
   }
 
-  // 5. Swiss German (no Eszett) & course-specific professor notation
+  // 5. Raw LaTeX hygiene, Swiss German (no Eszett) & course-specific professor notation
   walkStrings(course, '', (p, val) => {
+    if (/(?:^|\.)(?:formulaLatex|formalNegationLatex|counterexampleLatex)$/.test(p)) {
+      if (/(?<!\\)\$/.test(val)) {
+        errors.push(`${name}: stray unescaped '$' inside raw LaTeX field at ${p}`);
+      }
+    }
     if (val.includes('ß') || val.includes('ẞ')) {
       errors.push(`${name}: Eszett 'ß'/'ẞ' found at ${p}`);
     }
@@ -756,6 +800,18 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
       }
       if (/\\(?:operatorname|mathrm)\{Bild\}/.test(val)) {
         errors.push(`${name}: Schlein notation uses \\operatorname{Ran}, not Bild (at ${p})`);
+      }
+      if (/\[[^[\]$;,\s]+,\s*[^[\]$;,\s]+\]/.test(val) && !/\\mathbb|\\mathrm|\\text/.test(val)) {
+        // Check specifically for Schlein closed comma intervals inside math expressions
+        for (const m of val.matchAll(/\$(?:\\.|[^$\\])+\$/g)) {
+          const math = m[0];
+          if (/\[(?:[a-zA-Z0-9_+-]+),\s*(?:[a-zA-Z0-9_+-]+)\]/.test(math) && !/\\begin|\\(?:gcd|lcm|binom|frac)/.test(math) && !/,[a-zA-Z]/.test(math) && !/a,\s*b|0,\s*1|0,\s*r/.test(math)) {
+            continue;
+          }
+          if (/\[(?:0|a|c|x_0),\s*(?:1|b|r|x|d)\]/.test(math)) {
+            errors.push(`${name}: Schlein notation uses semicolon intervals [a; b], not comma intervals (at ${p})`);
+          }
+        }
       }
     } else if (meta.courseId === 'trivial_linalg1_v1') {
       const checks: Array<[string, RegExp]> = [

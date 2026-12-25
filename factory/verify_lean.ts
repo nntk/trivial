@@ -37,7 +37,7 @@ const BANNED_PATTERNS: ReadonlyArray<[string, RegExp]> = [
   ['implemented_by / extern attribute', /@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b/],
   [
     'metaprogramming / compile-time exec',
-    /^\s*(?:elab|macro|macro_rules|syntax|initialize|builtin_initialize|run_cmd)\b/m
+    /(?:^|;)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|initialize|builtin_initialize|run_cmd)\b/m
   ]
 ];
 
@@ -400,6 +400,17 @@ function checkReceipts(): number {
       const thmName = String(ver.theoremName ?? '');
       if (!VALID_THM_RE.test(thmName)) {
         errors.push(`${relLabel}: invalid verification.theoremName '${thmName}'`);
+      } else {
+        const declared = detectTheoremNames(stripLeanComments(diskSrc));
+        if (declared.length > 0 && !declared.includes(thmName)) {
+          errors.push(`${relLabel}: verification.theoremName '${thmName}' not declared in ${path.basename(leanFile)} (found: ${declared.join(', ')})`);
+        }
+      }
+      if (typeof ver.engine !== 'string' || !ver.engine.trim()) {
+        errors.push(`${relLabel}: missing/empty verification.engine`);
+      }
+      if (typeof ver.verifiedAt !== 'string' || !ver.verifiedAt.trim()) {
+        errors.push(`${relLabel}: missing/empty verification.verifiedAt`);
       }
 
       const axioms = ver.axioms;

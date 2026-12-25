@@ -14,8 +14,13 @@ import type {
   SelfCheckConfidence,
   SynthesisRecipe
 } from './types';
-import { UI_TEXT } from './i18n';
-import { ensureCurriculumLocaleLoaded, getLoadedCourses } from './data/courses';
+import { ensureUiLocaleLoaded, getUiText } from './i18n';
+import {
+  areCourseDetailsLoaded,
+  ensureCourseDetailsLoaded,
+  ensureCurriculumLocaleLoaded,
+  getLoadedCourses
+} from './data/courses';
 import { getCardText, getLocalizedText } from './utils/helpers';
 import { getCourseIndex } from './utils/courseIndex';
 import {
@@ -38,6 +43,7 @@ import { useCourseProgress } from './hooks/useCourseProgress';
 import {
   disableStudyReminders,
   enableStudyReminders,
+  getPendingSwUpdate,
   loadStudyReminderConfig,
   parseStartupShortcut,
   requestPersistentStorage,
@@ -110,6 +116,8 @@ function ViewLoadingFallback() {
 
 export function App() {
   const [courses, setCourses] = useState(() => getLoadedCourses());
+  const [detailsReady, setDetailsReady] = useState(() => areCourseDetailsLoaded());
+  const [, setUiLocaleVersion] = useState(0);
   const [activeCourseId, setActiveCourseId] = useState<string>(() => {
     try {
       const saved = localStorage.getItem('trivial_active_course');
@@ -149,15 +157,51 @@ export function App() {
     importProgress
   } = useCourseProgress(courses, activeCourseId, course, onStorageError);
 
+  // Load lazy exercise & counterexample chunks right after first paint (or immediately for Exercises/Progress)
+  useEffect(() => {
+    if (detailsReady) return;
+    let cancelled = false;
+    const kickOff = () => {
+      void ensureCourseDetailsLoaded()
+        .then((nextCourses) => {
+          if (!cancelled) {
+            setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
+            setDetailsReady(true);
+          }
+        })
+        .catch(() => {});
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(kickOff, { timeout: 1200 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const tid = window.setTimeout(kickOff, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(tid);
+    };
+  }, [detailsReady]);
+
   useEffect(() => {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = locale;
     }
     let cancelled = false;
-    void ensureCurriculumLocaleLoaded(locale)
-      .then((nextCourses) => {
+    void Promise.all([
+      ensureUiLocaleLoaded(locale),
+      ensureCurriculumLocaleLoaded(locale)
+    ])
+      .then(([_uiDict, nextCourses]) => {
         if (!cancelled) {
           setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
+          setUiLocaleVersion((v) => v + 1);
         }
       })
       .catch(() => {
@@ -169,7 +213,9 @@ export function App() {
   }, [locale]);
 
   // Non-blocking PWA Service Worker update notification (avoids wiping active exams/proofs)
-  const [swUpdateReg, setSwUpdateReg] = useState<ServiceWorkerRegistration | null>(null);
+  const [swUpdateReg, setSwUpdateReg] = useState<ServiceWorkerRegistration | null>(() =>
+    getPendingSwUpdate()
+  );
   useEffect(() => {
     const onSwUpdate = (e: Event) => {
       const reg = (e as CustomEvent<{ registration?: ServiceWorkerRegistration }>).detail?.registration;
@@ -219,11 +265,18 @@ export function App() {
     }
   }, [startupShortcut]);
 
-  // Handle in-app navigation messages from SW notificationclick without full page reload
+  const activeBossIdRef = useRef<string | null>(null);
+  activeBossIdRef.current = activeBossId;
+  const swConfirmMsgRef = useRef<string>('Leave active battle?');
+
+  // Handle in-app navigation messages from SW notificationclick without silently wiping an active Boss battle
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
     const onSwMessage = (e: MessageEvent) => {
       if (e.data?.type === 'TRIVIAL_NAVIGATE' && typeof e.data.search === 'string') {
+        if (activeBossIdRef.current && !window.confirm(swConfirmMsgRef.current)) {
+          return;
+        }
         const parsed = parseStartupShortcut(e.data.search);
         if (parsed.view) {
           setView(parsed.view);
@@ -304,7 +357,7 @@ export function App() {
     } catch (_e) {}
   }, []);
 
-  // '?' opens or closes the Study Guide modal when not typing
+  // '?' opens or closes the Study Guide modal when not typing or inside another dialog
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -312,13 +365,14 @@ export function App() {
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
       if (e.key === '?' && !isTyping) {
+        if (document.querySelector('[role="dialog"]') && !showGuideModal) return;
         e.preventDefault();
         setShowGuideModal((open) => !open);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [showGuideModal]);
   const [xpToasts, setXpToasts] = useState<Array<{ text: string; sub?: string; key: number }>>([]);
   const [synthFx, setSynthFx] = useState<'idle' | 'success' | 'fizzle'>('idle');
   const [recentlyUnlockedIds, setRecentlyUnlockedIds] = useState<string[]>([]);
@@ -418,7 +472,8 @@ export function App() {
     [course, activeProgress]
   );
 
-  const t = UI_TEXT[locale] || UI_TEXT.de;
+  const t = getUiText(locale);
+  swConfirmMsgRef.current = t.resetConfirmTitle || 'Leave active battle?';
 
   storageWarnCallbackRef.current = () => {
     pushXpToast('⚠', t.storageQuotaWarn);
@@ -698,6 +753,7 @@ export function App() {
         target &&
         (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
       if ((e.key === 'h' || e.key === 'H') && !isTyping && !e.ctrlKey && !e.metaKey && view === 'atelier') {
+        if (document.querySelector('[role="dialog"]')) return;
         e.preventDefault();
         handleHint();
       } else if ((e.key === 't' || e.key === 'T') && e.altKey && !isTyping) {
@@ -1153,6 +1209,9 @@ export function App() {
       {view === 'exercises' && (
         <ErrorBoundary label={t.exercisesTab} resetKey={`${course.courseId}:exercises`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1">
+            {!detailsReady ? (
+              <ViewLoadingFallback />
+            ) : (
             <Suspense fallback={<ViewLoadingFallback />}>
               <ExerciseLab
                 course={course}
@@ -1199,6 +1258,7 @@ export function App() {
                 }}
               />
             </Suspense>
+            )}
           </main>
         </ErrorBoundary>
       )}
@@ -1206,6 +1266,9 @@ export function App() {
       {view === 'progress' && (
         <ErrorBoundary label={t.progressTab} resetKey={`${course.courseId}:progress`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1 overflow-y-auto">
+            {!detailsReady ? (
+              <ViewLoadingFallback />
+            ) : (
             <Suspense fallback={<ViewLoadingFallback />}>
               <MasteryDashboard
                 course={course}
@@ -1255,6 +1318,7 @@ export function App() {
                 }}
               />
             </Suspense>
+            )}
           </main>
         </ErrorBoundary>
       )}
@@ -1303,8 +1367,16 @@ export function App() {
         </ErrorBoundary>
       )}
 
-      {/* Stacked Floating XP & Mastery Toasts */}
-      <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1.25rem+env(safe-area-inset-right))] z-50 flex flex-col items-end gap-2 pointer-events-none">
+      {/* Stacked Floating XP & Mastery Toasts (raised above Atelier mobile dock on <768px) */}
+      <div
+        role="status"
+        aria-live="polite"
+        className={`fixed right-[calc(1.25rem+env(safe-area-inset-right))] z-50 flex flex-col items-end gap-2 pointer-events-none ${
+          view === 'atelier'
+            ? 'bottom-[calc(6.75rem+env(safe-area-inset-bottom))] md:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
+            : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
+        }`}
+      >
         <AnimatePresence>
           {xpToasts.map((toast) => (
             <motion.div
@@ -1370,12 +1442,16 @@ export function App() {
         </ErrorBoundary>
       )}
 
-      {/* Non-blocking PWA Update Banner */}
+      {/* Non-blocking PWA Update Banner (raised above Atelier mobile dock on <768px) */}
       {swUpdateReg && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[calc(1rem+env(safe-area-inset-left))] z-50 flex items-center gap-3 rounded-xl bg-surface border border-brand/50 px-4 py-2.5 shadow-2xl text-xs sm:text-sm text-ink"
+          className={`fixed left-[calc(1rem+env(safe-area-inset-left))] z-50 flex items-center gap-3 rounded-xl bg-surface border border-brand/50 px-4 py-2.5 shadow-2xl text-xs sm:text-sm text-ink ${
+            view === 'atelier'
+              ? 'bottom-[calc(6.75rem+env(safe-area-inset-bottom))] md:bottom-[calc(1rem+env(safe-area-inset-bottom))]'
+              : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
+          }`}
         >
           <span>{t.swUpdateAvailable || 'Update available'}</span>
           <button

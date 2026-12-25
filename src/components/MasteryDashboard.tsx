@@ -10,6 +10,7 @@ import {
   FileText,
   Flame,
   GraduationCap,
+  Lock,
   RotateCcw,
   Sparkles,
   Trophy
@@ -398,9 +399,10 @@ export function MasteryDashboard({
                     <button
                       type="button"
                       onClick={() => onPracticeStage(ch.stage.id)}
-                      className="px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated text-ink-secondary hover:text-ink text-[11px] font-medium border border-line-subtle transition"
+                      className="px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated text-ink-secondary hover:text-ink text-[11px] font-medium border border-line-subtle transition inline-flex items-center gap-1"
                     >
-                      {t.practiceChapterBtn}
+                      {!ch.isUnlocked && <Lock className="w-3 h-3 opacity-70" />}
+                      <span>{t.practiceChapterBtn}</span>
                     </button>
                   </div>
                 </div>

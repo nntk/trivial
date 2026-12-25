@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import katex from 'katex';
 
 const MAX_CACHE_ENTRIES = 2000;
@@ -172,19 +172,9 @@ export function formatPlainSegment(segment: string): string {
 export function formatRichPlainSegment(segment: string): string {
   const escaped = escapeHtml(segment);
   const inlineFormat = (line: string): string => {
-    // Protect inline code spans before applying bold/italic emphasis so `*` inside code is untouched.
-    const codeSpans: string[] = [];
-    const withPlaceholders = line.replace(/`([^`]+)`/g, (_m, inner: string) => {
-      const idx = codeSpans.length;
-      codeSpans.push(
-        `<code class="px-1 py-0.5 rounded bg-elevated text-brand-text font-mono text-[0.9em]">${inner}</code>`
-      );
-      return `\u0001CODE${idx}\u0001`;
-    });
-    const emphasized = withPlaceholders
+    return line
       .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-brand-text">$1</strong>')
       .replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, '$1<em class="italic text-ink">$2</em>');
-    return emphasized.replace(/\u0001CODE(\d+)\u0001/g, (_m, idx: string) => codeSpans[Number(idx)] ?? '');
   };
 
   const lines = escaped.split('\n');
@@ -388,7 +378,7 @@ export interface MathTextProps {
   cache?: boolean;
 }
 
-export function MathText({ content, className, rich = false, cache = true }: MathTextProps) {
+export const MathText = memo(function MathText({ content, className, rich = false, cache = true }: MathTextProps) {
   const html = useMemo(
     () => (rich ? renderRichMathHtml(content, cache) : renderMathHtml(content, cache)),
     [content, rich, cache]
@@ -397,4 +387,4 @@ export function MathText({ content, className, rich = false, cache = true }: Mat
     return <div className={className || ''} dangerouslySetInnerHTML={{ __html: html }} />;
   }
   return <span className={className || ''} dangerouslySetInnerHTML={{ __html: html }} />;
-}
+});

@@ -281,6 +281,14 @@ export function OnboardingGuideModal({
                     {t.guideShortcutGuide}
                   </span>
                   <span className="px-2 py-1 rounded-md bg-slate-900 border border-slate-700">
+                    <kbd className="font-mono font-bold text-amber-300">Alt+T</kbd>{' '}
+                    {t.guideShortcutAi}
+                  </span>
+                  <span className="px-2 py-1 rounded-md bg-slate-900 border border-slate-700">
+                    <kbd className="font-mono font-bold text-amber-300">←/→</kbd>{' '}
+                    {t.guideShortcutFocusNav}
+                  </span>
+                  <span className="px-2 py-1 rounded-md bg-slate-900 border border-slate-700">
                     <kbd className="font-mono font-bold text-amber-300">Esc</kbd>{' '}
                     {t.guideShortcutEsc}
                   </span>
