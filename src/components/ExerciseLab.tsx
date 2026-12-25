@@ -25,11 +25,15 @@ import type {
   ExerciseDifficulty,
   ExerciseKind,
   ExerciseMasteryRecord,
+  FlashcardMasteryStage,
+  GuidedProofTier,
   LeanVerification,
   Locale,
   MathCard,
+  MisconceptionTag,
   PracticeExercise,
-  SelfCheckConfidence
+  SelfCheckConfidence,
+  VisualLabId
 } from '../types';
 import { getLocalizedText } from '../utils/helpers';
 import {
@@ -59,6 +63,11 @@ const FlashcardSprint = lazy(() =>
 const CounterexampleLab = lazy(() =>
   import('./exercises/CounterexampleLab').then((m) => ({ default: m.CounterexampleLab }))
 );
+const VisualLabHost = lazy(() =>
+  import('./visuals/VisualLabHost').then((m) => ({ default: m.VisualLabHost }))
+);
+import { TodaySessionStrip } from './coach/TodaySessionStrip';
+import type { TodaySessionPlan } from '../utils/studyCoach';
 import { useWakeLock } from '../utils/pwa';
 
 const PRACTICE_PAGE_SIZE = 15;
@@ -71,8 +80,13 @@ export interface ExerciseLabProps {
   unlockedSet: Set<string>;
   solvedExerciseIds: Set<string>;
   solvedCounterexampleKeys: Set<string>;
+  missedCounterexampleKeys?: Set<string>;
   masteryMap: Record<string, ExerciseMasteryRecord>;
   cardRecall: Record<string, CardRecallRecord>;
+  flashcardStageByCard?: Record<string, FlashcardMasteryStage>;
+  guidedTierByExercise?: Record<string, GuidedProofTier>;
+  completedVisualChallenges?: Set<string>;
+  todayPlan?: TodaySessionPlan | null;
   sandboxMode: boolean;
   locale: Locale;
   t: Record<string, string>;
@@ -97,6 +111,12 @@ export interface ExerciseLabProps {
     extraXp?: number
   ) => void;
   onRecordCardRecall: (cardId: string, rating: SelfCheckConfidence) => void;
+  onUpdateCardStage?: (cardId: string, nextStage: FlashcardMasteryStage) => void;
+  onGuidedTierChange?: (exerciseId: string, tier: GuidedProofTier) => void;
+  onRecordMisconception?: (tag: MisconceptionTag, sourceId: string) => void;
+  onMissCounterexample?: (key: string, tag: MisconceptionTag, sourceId: string) => void;
+  onCompleteVisualChallenge?: (challengeKey: string, xpReward?: number) => void;
+  onStartTodaySession?: () => void;
   onSolveCounterexample: (key: string, xp: number, label: string) => void;
   onInspectCard: (cardId: string) => void;
   onAskAiExercise: (
@@ -115,8 +135,13 @@ export function ExerciseLab({
   unlockedSet,
   solvedExerciseIds,
   solvedCounterexampleKeys,
+  missedCounterexampleKeys,
   masteryMap,
   cardRecall,
+  flashcardStageByCard,
+  guidedTierByExercise,
+  completedVisualChallenges,
+  todayPlan = null,
   sandboxMode,
   locale,
   t,
@@ -128,6 +153,12 @@ export function ExerciseLab({
   onRecordExamBatch,
   onUpdateLatestExamHistory,
   onRecordCardRecall,
+  onUpdateCardStage,
+  onGuidedTierChange,
+  onRecordMisconception,
+  onMissCounterexample,
+  onCompleteVisualChallenge,
+  onStartTodaySession,
   onSolveCounterexample,
   onInspectCard,
   onAskAiExercise,
@@ -148,6 +179,7 @@ export function ExerciseLab({
   const [visibleListCount, setVisibleListCount] = useState<number>(PRACTICE_PAGE_SIZE);
   const [showFilterPopover, setShowFilterPopover] = useState<boolean>(false);
   const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
+  const [activeVisualLabId, setActiveVisualLabId] = useState<VisualLabId | null>(null);
   // Retain just-answered exercises in filtered practice lists (onlyDue / onlyUnsolved / onlyMistakes)
   // so feedback and solutions remain visible instead of unmounting immediately.
   const [sessionAnsweredIds, setSessionAnsweredIds] = useState<Set<string>>(() => new Set());
@@ -663,6 +695,11 @@ export function ExerciseLab({
         </div>
       </div>
 
+      {/* Compact 1-click Study Coach Launch Strip */}
+      {todayPlan && onStartTodaySession && todayPlan.items.length > 0 && (
+        <TodaySessionStrip plan={todayPlan} t={t} onStartSession={onStartTodaySession} />
+      )}
+
       {/* MODE 1B: GRIMOIRE FLASHCARDS */}
       {subMode === 'flashcards' && (
         <Suspense fallback={<ExerciseSubFallback />}>
@@ -670,9 +707,12 @@ export function ExerciseLab({
             course={course}
             unlockedSet={unlockedSet}
             cardRecall={cardRecall}
+            flashcardStageByCard={flashcardStageByCard}
             locale={locale}
             t={t}
             onRecordCardRecall={onRecordCardRecall}
+            onUpdateCardStage={onUpdateCardStage}
+            onRecordMisconception={onRecordMisconception}
             onAskAiCard={onAskAiCard}
           />
         </Suspense>
@@ -685,10 +725,12 @@ export function ExerciseLab({
             course={course}
             cardMap={cardMap}
             solvedCounterexampleKeys={solvedCounterexampleKeys}
+            missedCounterexampleKeys={missedCounterexampleKeys}
             locale={locale}
             t={t}
             onInspectCard={onInspectCard}
             onSolveCounterexample={onSolveCounterexample}
+            onMissCounterexample={onMissCounterexample}
           />
         </Suspense>
       )}
@@ -935,12 +977,16 @@ export function ExerciseLab({
                     cardMap={cardMap}
                     isSolved={solvedExerciseIds.has(ex.id)}
                     masteryRecord={masteryMap[ex.id]}
+                    guidedTier={guidedTierByExercise?.[ex.id] ?? 'scaffolded'}
                     resetEpoch={resetEpoch}
                     locale={locale}
                     t={t}
                     aiConfig={aiConfig}
                     aiContext={aiContext}
                     onRecordAttempt={handlePracticeRecordAttempt}
+                    onGuidedTierChange={onGuidedTierChange}
+                    onRecordMisconception={onRecordMisconception}
+                    onOpenVisualLab={onCompleteVisualChallenge ? setActiveVisualLabId : undefined}
                     onInspectCard={onInspectCard}
                     onInspectLean={setActiveLeanReceipt}
                     onAskAiExercise={onAskAiExercise}
@@ -961,12 +1007,16 @@ export function ExerciseLab({
                     cardMap={cardMap}
                     isSolved={solvedExerciseIds.has(ex.id)}
                     masteryRecord={masteryMap[ex.id]}
+                    guidedTier={guidedTierByExercise?.[ex.id] ?? 'scaffolded'}
                     resetEpoch={resetEpoch}
                     locale={locale}
                     t={t}
                     aiConfig={aiConfig}
                     aiContext={aiContext}
                     onRecordAttempt={handlePracticeRecordAttempt}
+                    onGuidedTierChange={onGuidedTierChange}
+                    onRecordMisconception={onRecordMisconception}
+                    onOpenVisualLab={onCompleteVisualChallenge ? setActiveVisualLabId : undefined}
                     onInspectCard={onInspectCard}
                     onInspectLean={setActiveLeanReceipt}
                     onAskAiExercise={onAskAiExercise}
@@ -1150,6 +1200,28 @@ export function ExerciseLab({
             onClose={() => setActiveLeanReceipt(null)}
           />
         </Suspense>
+      )}
+
+      {/* Lazy-Loaded Interactive Visual Lab Modal */}
+      {activeVisualLabId && onCompleteVisualChallenge && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
+          onClick={() => setActiveVisualLabId(null)}
+        >
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+            <Suspense fallback={<ExerciseSubFallback />}>
+              <VisualLabHost
+                labId={activeVisualLabId}
+                completedChallenges={completedVisualChallenges ?? new Set()}
+                t={t}
+                onCompleteChallenge={onCompleteVisualChallenge}
+                onClose={() => setActiveVisualLabId(null)}
+              />
+            </Suspense>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -81,6 +81,13 @@
         "title": "Continuità sequenziale",
         "shortDesc": "Equivalenza tra la continuità $\\varepsilon$-$\\delta$ e il criterio delle successioni (Prop. 5.2).",
         "intuition": "Ponte tra i capitoli 3 e 5: le funzioni continue commutano con i limiti. Per dimostrare la discontinuità basta una singola successione controesempio $x_n \\to a$ con $f(x_n) \\not\\to f(a)$."
+      },
+      "operational": {
+        "whenToApply": "Per ricondurre la continuità a limiti di successioni noti — oppure per confutare la continuità tramite una singola successione $x_n \\to a, f(x_n) \\not\\to f(a)$.",
+        "hypothesisChecklist": [
+          "Per confutare: $x_n \\in D$ con $x_n \\to a$ e $f(x_n) \\not\\to f(a)$."
+        ],
+        "typicalTrap": "Una singola successione con $f(x_n) \\to f(a)$ non basta mai per dimostrare la continuità — deve valere per TUTTE le successioni!"
       }
     },
     "ana_thm_5_3": {
@@ -151,6 +158,15 @@
         "title": "Teorema dei valori intermedi",
         "shortDesc": "Un cambio di segno di una funzione continua su $[a; b]$ impone l'esistenza di uno zero (Teor. 5.16).",
         "intuition": "Una curva ininterrotta che passa da sotto a sopra l'asse $x$ deve intersecarlo. La dimostrazione considera l'ultimo $c = \\sup\\{x \\in [a;b] : f(x) < 0\\}$ ed esclude $f(c) \\ne 0$ per continuità."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrare l'esistenza di uno zero o di un punto fisso ($h(x)=f(x)-x$) su un intervallo chiuso $[a; b]$.",
+        "hypothesisChecklist": [
+          "$f$ è continua su $[a; b]$ (inclusi gli estremi!).",
+          "Intervallo chiuso $[a; b]$ (nessuna lacuna).",
+          "Cambio di segno $f(a) < 0 < f(b)$ (oppure $f(b) < 0 < f(a)$)."
+        ],
+        "typicalTrap": "Il Teorema dei valori intermedi garantisce solo l'esistenza, NON l'unicità! Inoltre fallisce su insiemi bucati come $[-1; 1] \\setminus \\{0\\}$."
       }
     },
     "ana_thm_5_17": {
@@ -165,6 +181,14 @@
         "title": "Teorema del massimo",
         "shortDesc": "Le funzioni continue su $[a; b]$ sono limitate e assumono minimo e massimo (Teorema 5.18).",
         "intuition": "Scegli una successione $x_n \\in [a;b]$ i cui valori tendano a $\\sup f$. Il teorema di Bolzano-Weierstrass fornisce una sottosuccessione convergente $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fissa $f(x_{\\max}) = \\sup f$."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrare che una funzione continua su un intervallo compatto $[a; b]$ assume effettivamente il proprio massimo e minimo globali.",
+        "hypothesisChecklist": [
+          "$f$ è continua su $[a; b]$.",
+          "Il dominio $[a; b]$ è chiuso E limitato (compatto)."
+        ],
+        "typicalTrap": "Su $(0; 1]$ la funzione $f(x) = 1/x$ non assume massimo; su $(0; 1)$ la funzione $f(x) = x$ non assume né minimo né massimo."
       }
     },
     "ana_thm_unif_cont": {
@@ -172,6 +196,14 @@
         "title": "Continuità uniforme su $[a; b]$",
         "shortDesc": "Sugli intervalli compatti $\\delta$ dipende solo da $\\varepsilon$ e non dal punto $x$ (Teorema 5.20).",
         "intuition": "Su $[a; b]$ la pendenza non può sfuggire all'infinito da nessuna parte: se esistessero coppie di controesempi arbitrariamente vicine $(x_n, y_n)$ con $|f(x_n)-f(y_n)| > \\varepsilon$, per Bolzano-Weierstrass avrebbero un limite comune $c$, in contraddizione con la continuità in $c$."
+      },
+      "operational": {
+        "whenToApply": "Quando dalla sola continuità su $[a; b]$ si vuole dedurre un $\\delta(\\varepsilon)$ globale indipendente da $x$ (ad es. per l'integrabilità secondo Riemann).",
+        "hypothesisChecklist": [
+          "$f$ è continua su $[a; b]$.",
+          "Compattezza: intervallo chiuso e limitato $[a; b]$."
+        ],
+        "typicalTrap": "Falso sugli intervalli aperti $(0; 1)$: $f(x) = 1/x$ è continua, ma non uniformemente continua!"
       }
     },
     "ana_thm_unif_lim": {
@@ -179,6 +211,14 @@
         "title": "Continuità nella convergenza uniforme",
         "shortDesc": "Il limite uniforme di funzioni continue rimane continuo (Prop. 5.22).",
         "intuition": "Il classico argomento $\\varepsilon/3$: salta da $f(x)$ a una funzione approssimante vicina $f_{n_0}(x)$, spostati con continuità verso $f_{n_0}(x_0)$ e salta indietro a $f(x_0)$."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrare che la funzione limite $f$ di una successione di funzioni continue $f_n$ è ancora continua.",
+        "hypothesisChecklist": [
+          "Tutte le $f_n$ sono continue.",
+          "$f_n \\rightrightarrows f$ uniformemente (la convergenza puntuale non basta!)."
+        ],
+        "typicalTrap": "Trappola: $f_n(x) = x^n$ su $[0; 1]$ è continua e converge puntualmente a una funzione discontinua!"
       }
     },
     "ana_thm_5_23": {
@@ -191,7 +231,25 @@
   },
   "recipes": {
     "ana_rec_seq_cont": {
-      "reactionExplanation": "Sostituendo $x_n \\to a$ nella definizione $\\varepsilon$-$\\delta$, segue $f(x_n) \\to f(a)$; viceversa, in caso di discontinuità, con $\\delta = 1/n$ si costruisce una successione controesempio."
+      "reactionExplanation": "Sostituendo $x_n \\to a$ nella definizione $\\varepsilon$-$\\delta$, segue $f(x_n) \\to f(a)$; viceversa, in caso di discontinuità, con $\\delta = 1/n$ si costruisce una successione controesempio.",
+      "socraticHint": "Per ($Rightarrow$): usa $x_n \\to a$ per $\\delta$. Per ($Leftarrow$): procedi per assurdo con $\\delta_n = 1/n$!",
+      "justificationCheck": {
+        "prompt": "Come si dimostra l'implicazione inversa (continuità sequenziale $\\implies$ continuità $\\varepsilon$-$\\delta$)?",
+        "options": {
+          "o1": {
+            "text": "Per assurdo: se $f$ non fosse continua secondo $\\varepsilon$-$\\delta$, esisterebbe $\\varepsilon > 0$ e per ogni $\\delta_n = 1/n$ un $x_n \\in D$ con $|x_n - a| < 1/n$ e $|f(x_n) - f(a)| \\ge \\varepsilon$.",
+            "feedback": "Esatto! Allora vale $x_n \\to a$, ma $f(x_n) \\not\\to f(a)$."
+          },
+          "o2": {
+            "text": "Si pone semplicemente $\\delta = \\varepsilon$ per tutte le successioni.",
+            "feedback": "$\\delta = \\varepsilon$ vale solo per funzioni 1-lipschitziane."
+          },
+          "o3": {
+            "text": "Si verifica una sola successione $x_n = a + 1/n$.",
+            "feedback": "La continuità sequenziale deve valere per ogni successione in $D$!"
+          }
+        }
+      }
     },
     "ana_rec_5_3": {
       "reactionExplanation": "Applicando le regole di calcolo per i limiti di successioni a $f(x_n) \\to f(a)$ e $g(x_n) \\to g(a)$, la continuità sequenziale fornisce immediatamente la continuità di $f+g$, $fg$ e $f/g$ (purché $g(a) \\neq 0$)."
@@ -221,19 +279,91 @@
       "reactionExplanation": "Per una funzione monotona crescente, $\\{f(x) : a \\le x < c\\}$ è limitato superiormente da $f(c)$; per l'assioma dell'estremo superiore esiste $L = \\sup_{x<c} f(x)$, e la monotonia costringe $f(x)$ per $x \\uparrow c$ in ogni $(L-\\varepsilon; L]$. Analogamente, l'estremo inferiore fornisce $\\lim_{x \\downarrow c} f(x)$."
     },
     "ana_rec_ivt": {
-      "reactionExplanation": "Si ponga $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. Se fosse $f(c) > 0$ oppure $f(c) < 0$, la continuità $\\varepsilon$-$\\delta$ manterrebbe il segno su un intervallo $[c-\\eta; c+\\eta]$ — contraddizione con $c = \\sup A$."
+      "reactionExplanation": "Si ponga $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. Se fosse $f(c) > 0$ oppure $f(c) < 0$, la continuità $\\varepsilon$-$\\delta$ manterrebbe il segno su un intervallo $[c-\\eta; c+\\eta]$ — contraddizione con $c = \\sup A$.",
+      "socraticHint": "Considera l'insieme $A = \\{x \\in [a; b] : f(x) < 0\\}$ e il suo estremo superiore $c = \\sup A$!",
+      "justificationCheck": {
+        "prompt": "Perché $c = \\sup\\{x \\in [a; b] : f(x) < 0\\}$ impone l'equazione $f(c) = 0$?",
+        "options": {
+          "o1": {
+            "text": "Se fosse $f(c) < 0$, $f$ resterebbe negativa a destra di $c$ (contraddizione con il maggiorante); se fosse $f(c) > 0$, $f$ resterebbe positiva a sinistra di $c$ (contraddizione con l'estremo superiore).",
+            "feedback": "Perfetto! Proprio la completezza di $\\mathbb{R}$ insieme alla continuità locale $\\varepsilon$-$\\delta$."
+          },
+          "o2": {
+            "text": "Perché $f$ deve essere derivabile su $[a; b]$ e la pendenza si annulla.",
+            "feedback": "La derivabilità non è né data per ipotesi né necessaria."
+          },
+          "o3": {
+            "text": "Perché $c$ è semplicemente il punto medio $(a+b)/2$.",
+            "feedback": "In generale lo zero non si trova al centro."
+          }
+        }
+      }
     },
     "ana_rec_5_17": {
       "reactionExplanation": "La stretta monotonia rende $f$ iniettiva e il Teorema dei valori intermedi garantisce che $f([a; b])$ sia un intervallo chiuso; la funzione inversa $f^{-1}$ è a sua volta strettamente monotona e non può avere salti, poiché $\\operatorname{Ran} f^{-1} = [a; b]$ non contiene lacune."
     },
     "ana_rec_max": {
-      "reactionExplanation": "Una successione massimizzante $x_n \\in [a;b]$ è limitata, ammette per Bolzano-Weierstrass una sottosuccessione $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fornisce $f(x_{\\max}) = \\sup_{[a;b]} f$."
+      "reactionExplanation": "Una successione massimizzante $x_n \\in [a;b]$ è limitata, ammette per Bolzano-Weierstrass una sottosuccessione $x_{n_j} \\to x_{\\max} \\in [a;b]$, e la continuità sequenziale fornisce $f(x_{\\max}) = \\sup_{[a;b]} f$.",
+      "socraticHint": "Costruisci una successione massimizzante $x_n \\in [a; b]$ con $f(x_n) \\to S = \\sup_{[a;b]} f$ ed estrai una sottosuccessione convergente!",
+      "justificationCheck": {
+        "prompt": "Quali due passi nella dimostrazione del teorema di Weierstrass (dei valori estremi) usano la compattezza di $[a; b]$ e la continuità di $f$?",
+        "options": {
+          "o1": {
+            "text": "Bolzano-Weierstrass fornisce dalla successione massimizzante limitata $(x_n)$ una sottosuccessione $x_{n_j} \\to c$; la chiusura assicura $c \\in [a; b]$, la continuità sequenziale dà $f(c) = \\lim f(x_{n_j}) = S$.",
+            "feedback": "Dimostrazione modello da manuale!"
+          },
+          "o2": {
+            "text": "Ogni funzione su $[a; b]$ assume solo un numero finito di valori.",
+            "feedback": "Una funzione continua assume un'infinità più che numerabile di valori (a meno che non sia costante)."
+          },
+          "o3": {
+            "text": "Si pone $f'(x) = 0$ per il massimo globale.",
+            "feedback": "$f$ non deve necessariamente essere derivabile, e i massimi possono trovarsi sul bordo!"
+          }
+        }
+      }
     },
     "ana_rec_unif_cont": {
-      "reactionExplanation": "Se $f$ non fosse uniformemente continua su $[a;b]$, esisterebbero $|x_n - y_n| < 1/n$ con $|f(x_n)-f(y_n)| > \\varepsilon$. Bolzano-Weierstrass costringe una sottosuccessione di entrambe le successioni a convergere allo stesso punto $c \\in [a;b]$ — contraddizione con la continuità in $c$."
+      "reactionExplanation": "Se $f$ non fosse uniformemente continua su $[a;b]$, esisterebbero $|x_n - y_n| < 1/n$ con $|f(x_n)-f(y_n)| > \\varepsilon$. Bolzano-Weierstrass costringe una sottosuccessione di entrambe le successioni a convergere allo stesso punto $c \\in [a;b]$ — contraddizione con la continuità in $c$.",
+      "socraticHint": "Porta a contraddizione la negazione della continuità uniforme usando due successioni $x_n, y_n \\in [a; b]$, $|x_n - y_n| < 1/n$ e $|f(x_n) - f(y_n)| \\ge \\varepsilon$!",
+      "justificationCheck": {
+        "prompt": "In che modo Bolzano-Weierstrass genera la contraddizione nella dimostrazione della continuità uniforme su $[a; b]$?",
+        "options": {
+          "o1": {
+            "text": "Bolzano-Weierstrass dà $x_{n_j} \\to c \\in [a; b]$; poiché $|x_{n_j} - y_{n_j}| \\to 0$, anche $y_{n_j} \\to c$. La continuità in $c$ produce $|f(x_{n_j}) - f(y_{n_j})| \\to |f(c) - f(c)| = 0$, in contraddizione con $\\ge \\varepsilon$.",
+            "feedback": "Perfetto! Così si collegano entrambe le successioni allo stesso punto $c$."
+          },
+          "o2": {
+            "text": "Perché si sommano i $\\delta(x)$ per ogni $x$.",
+            "feedback": "Al contrario, con i ricoprimenti aperti si prende un minimo (non una somma)."
+          },
+          "o3": {
+            "text": "Perché $\\inf_{x \\in [a;b]} \\delta(x)$ è sempre uguale a $0$.",
+            "feedback": "Se l'estremo inferiore fosse $0$, non ci sarebbe affatto continuità uniforme!"
+          }
+        }
+      }
     },
     "ana_rec_unif_lim": {
-      "reactionExplanation": "Con $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ e la continuità di $f_{n_0}$, la disuguaglianza triangolare fornisce $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+      "reactionExplanation": "Con $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ e la continuità di $f_{n_0}$, la disuguaglianza triangolare fornisce $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$.",
+      "socraticHint": "Usa il trucco $\\varepsilon/3$: $|f(x) - f(a)| \\le |f(x) - f_N(x)| + |f_N(x) - f_N(a)| + |f_N(a) - f(a)|$!",
+      "justificationCheck": {
+        "prompt": "Perché nella dimostrazione con $\\varepsilon/3$ basta un unico $N$ fissato per tutti gli $x$ contemporaneamente?",
+        "options": {
+          "o1": {
+            "text": "La convergenza uniforme garantisce $\\sup_{x \\in D} |f_N(x) - f(x)| < \\varepsilon/3$ per un $N$ indipendente da $x$; poi la continuità di $f_N$ in $a$ fornisce un $\\delta$ per il termine centrale.",
+            "feedback": "Esatto! Il trucco $\\varepsilon/3$ è il cuore del Cap. 5.4 di Analisi 1."
+          },
+          "o2": {
+            "text": "Perché la convergenza puntuale fornisce la stessa stima $\\varepsilon/3$ indipendentemente da $x$.",
+            "feedback": "Nella convergenza puntuale $N$ dipende da $x$ e non può essere fissato per tutti gli $x$ prima di $\\delta$."
+          },
+          "o3": {
+            "text": "Perché $\\varepsilon/2$ basta anche senza controllare $|f_N(a) - f(a)|$.",
+            "feedback": "Servono tutti e tre i termini nella disuguaglianza triangolare."
+          }
+        }
+      }
     },
     "ana_rec_5_23": {
       "reactionExplanation": "Se $(f_n)$ è uniformemente di Cauchy, allora $(f_n(x))$ è per ogni $x \\in D$ una successione di Cauchy in $\\mathbb{R}$ e converge per il criterio di Cauchy a un $f(x)$; il passaggio al limite $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ fornisce $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."

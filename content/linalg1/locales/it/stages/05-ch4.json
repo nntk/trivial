@@ -69,6 +69,14 @@
         "title": "Diagonalizzabilità tramite autospazi",
         "shortDesc": "Autovettori relativi ad autovalori distinti sono linearmente indipendenti; base di autovettori sse $V = \\bigoplus_\\lambda \\operatorname{Eig}(f,\\lambda)$ (Prop. 4.1).",
         "intuition": "Applicando $f^j$ a $\\sum v_i = 0$ si ottiene un sistema di Vandermonde nei $\\lambda_i$ a due a due distinti: per questo motivo autospazi distinti sono automaticamente in somma diretta."
+      },
+      "operational": {
+        "whenToApply": "Criterio standard per la diagonalizzabilità tramite le dimensioni degli autospazi $\\sum_{\\lambda} \\dim \\operatorname{Eig}(f, \\lambda) = \\dim(V)$.",
+        "hypothesisChecklist": [
+          "$P_f(T)$ si fattorizza in fattori lineari su $K$.",
+          "Per ogni autovalore la molteplicità geometrica coincide con la molteplicità algebrica."
+        ],
+        "typicalTrap": "Autovettore $v \\ne 0$! Il vettore nullo soddisfa sempre $Av = \\lambda v$ e non è mai un autovettore."
       }
     },
     "la_thm_charpoly": {
@@ -76,6 +84,13 @@
         "title": "Autovalori come radici di $P_f$",
         "shortDesc": "Gli autovalori di $f$ risp. $A$ sono esattamente le radici del polinomio caratteristico $P_f$ risp. $P_A$ (Prop. 4.2).",
         "intuition": "Uno scalare $\\lambda$ è autovalore se e solo se $\\lambda\\operatorname{id}_V - f$ ha nucleo non banale, cioè non è invertibile — e ciò è espresso esattamente da $\\det(\\lambda E_n - A) = 0$."
+      },
+      "operational": {
+        "whenToApply": "Per determinare tutti gli autovalori di una matrice $A$ tramite $P_A(T) = \\det(TE_n - A) = 0$.",
+        "hypothesisChecklist": [
+          "$A$ quadrata ($n \\times n$)."
+        ],
+        "typicalTrap": "Gli autovalori dipendono dal campo di base $K$! $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ non ha autovalori su $\\mathbb{R}$, ma su $\\mathbb{C}$ ha $\\pm i$."
       }
     },
     "la_thm_4_3": {
@@ -83,6 +98,13 @@
         "title": "Molteplicità geometrica vs. algebrica",
         "shortDesc": "Per ogni autovalore $\\lambda$, la molteplicità geometrica è minore o uguale alla molteplicità algebrica (Prop. 4.3).",
         "intuition": "Completando una base di $\\operatorname{Eig}(f,\\lambda)$ di cardinalità $k$ a una base di $V$, si ottiene una matrice triangolare a blocchi con $\\lambda E_k$ in alto a sinistra; pertanto $(T-\\lambda)^k$ divide il polinomio caratteristico $P_f$."
+      },
+      "operational": {
+        "whenToApply": "Per verificare subito se una matrice può essere diagonalizzabile (in particolare per autovalori semplici: $1 \\le \\operatorname{gm} \\le \\operatorname{am} = 1$).",
+        "hypothesisChecklist": [
+          "$\\lambda \\in K$ è radice di $P_f(T)$."
+        ],
+        "typicalTrap": "Con $\\operatorname{am} = 2$ e $\\operatorname{gm} = 1$ (blocco di Jordan) la matrice non è diagonalizzabile!"
       }
     },
     "la_thm_trigonal": {
@@ -104,6 +126,13 @@
         "title": "Teorema di Cayley-Hamilton",
         "shortDesc": "Ogni matrice quadrata $A$ è radice del proprio polinomio caratteristico (Teorema 4.6).",
         "intuition": "Ingegnoso trucco negli anelli (senza l'errata sostituzione di $T=A$ in $\\det(TE_n-A)$!): nell'anello commutativo $R[A]$ si applica la matrice complementare $\\widetilde{B}^\\#$ a $\\widetilde{B} = A\\cdot E_n - (a_{ij}E_n)$ ottenendo $P_A(A)e_j = 0$."
+      },
+      "operational": {
+        "whenToApply": "Per ridurre potenze elevate di matrici $A^k$ a combinazioni lineari di $E_n, A, \\dots, A^{n-1}$ oppure per sfruttare $\\mu_A \\mid P_A$.",
+        "hypothesisChecklist": [
+          "$P_A(T) = \\det(TE_n - A)$ su $K$ (vale persino su anelli commutativi)."
+        ],
+        "typicalTrap": "La falsa dimostrazione «sostituisci $T = A$ in $\\det(TE_n - A)$» è matematicamente NON VALIDA, perché $TE_n - A$ è una matrice in $M_n(K[T])$!"
       }
     },
     "la_thm_minpoly_diag": {
@@ -111,6 +140,13 @@
         "title": "Polinomio minimo $\\mu_A$ e diagonalizzabilità",
         "shortDesc": "$A$ è diagonalizzabile sse $\\mu_A$ si fattorizza in fattori lineari semplici sse $A$ è triangolarizzabile con $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ (Prop. 4.7).",
         "intuition": "Cayley-Hamilton garantisce l'esistenza di $\\mu_A$ ($\\mu_A \\mid P_A$), e l'algoritmo euclideo in $K[T]$ la sua unicità. Fattori lineari semplici impongono $\\dim(\\operatorname{Eig}(A,\\lambda_i)) = m_{\\mathrm{alg}}(\\lambda_i)$."
+      },
+      "operational": {
+        "whenToApply": "La via più rapida per matrici con relazioni polinomiali come $A^2 = A$ (proiezione) o $A^2 = E_n$ (involuzione)!",
+        "hypothesisChecklist": [
+          "$\\mu_A$ divide un polinomio che si fattorizza su $K$ in fattori lineari **distinti**."
+        ],
+        "typicalTrap": "La relazione di divisibilità $\\mu_A \\mid p$ è sufficiente per la diagonalizzabilità solo quando $p$ stesso si fattorizza senza fattori multipli su $K$!"
       }
     },
     "la_thm_4_8": {
@@ -140,7 +176,25 @@
       "reactionExplanation": "Da $\\sum v_i = 0$ segue $\\sum \\lambda_i^j v_i = 0$; la matrice di Vandermonde mostra che autovettori relativi ad autovalori distinti sono linearmente indipendenti e che $V = \\bigoplus \\operatorname{Eig}(f,\\lambda)$ caratterizza la diagonalizzabilità."
     },
     "la_rec_charpoly": {
-      "reactionExplanation": "$\\lambda$ è un autovalore se e solo se $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, cioè $\\lambda E_n - A$ non è invertibile — tramite il determinante ciò equivale esattamente a $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$."
+      "reactionExplanation": "$\\lambda$ è un autovalore se e solo se $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, cioè $\\lambda E_n - A$ non è invertibile — tramite il determinante ciò equivale esattamente a $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$.",
+      "socraticHint": "Scrivi $Av = \\lambda v$ come sistema lineare omogeneo $(\\lambda E_n - A)v = 0$ con $v \\ne 0$!",
+      "justificationCheck": {
+        "prompt": "Perché vale $\\lambda$ è autovalore di $A \\iff \\det(\\lambda E_n - A) = 0$?",
+        "options": {
+          "o1": {
+            "text": "$\\exists v \\ne 0: Av = \\lambda v \\iff \\ker(\\lambda E_n - A) \\ne \\{0\\} \\iff \\lambda E_n - A$ non invertibile $\\iff \\det(\\lambda E_n - A) = 0$.",
+            "feedback": "Catena di equivalenze precisa!"
+          },
+          "o2": {
+            "text": "Perché il vettore nullo $v = 0$ appartiene sempre a $\\ker(\\lambda E_n - A)$.",
+            "feedback": "$v = 0$ appartiene sempre al nucleo — serve un vettore non banale $v \\ne 0$!"
+          },
+          "o3": {
+            "text": "Perché $\\det(A) = 0$ vale se e solo se tutti gli autovalori sono uguali a $1$.",
+            "feedback": "$\\det(A) = 0$ significa che $0$ è un autovalore."
+          }
+        }
+      }
     },
     "la_rec_4_3": {
       "reactionExplanation": "Completando una base di cardinalità $k = \\dim(\\operatorname{Eig}(f,\\lambda))$ a una base di $V$, la matrice triangolare a blocchi risultante mostra che $(T-\\lambda)^k \\mid P_f(T)$, quindi $m_{\\mathrm{geom}}(\\lambda) \\le m_{\\mathrm{alg}}(\\lambda)$."
@@ -155,7 +209,25 @@
       "reactionExplanation": "Sull'anello commutativo $R[A]$ la matrice $\\widetilde{B}$ ha determinante $P_A(A)$; la moltiplicazione a sinistra per la sua matrice aggiunta classica $\\widetilde{B}^\\#$ fornisce $P_A(A)e_j = 0$ per ogni $j$, quindi $P_A(A) = 0$."
     },
     "la_rec_minpoly_diag": {
-      "reactionExplanation": "Il teorema di Cayley-Hamilton garantisce l'esistenza del polinomio minimo $\\mu_A \\mid P_A$. Se $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ si scompone senza fattori multipli, l'applicazione iterata del teorema della dimensione impone $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, quindi la diagonalizzabilità."
+      "reactionExplanation": "Il teorema di Cayley-Hamilton garantisce l'esistenza del polinomio minimo $\\mu_A \\mid P_A$. Se $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ si scompone senza fattori multipli, l'applicazione iterata del teorema della dimensione impone $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, quindi la diagonalizzabilità.",
+      "socraticHint": "Se $\\mu_A(T) = \\prod_{i=1}^r (T - \\lambda_i)$ ha fattori lineari a due a due distinti, come si scompone $V$ negli autospazi?",
+      "justificationCheck": {
+        "prompt": "Quando il polinomio minimo $\\mu_A$ garantisce la diagonalizzabilità su $K$?",
+        "options": {
+          "o1": {
+            "text": "Se e solo se $\\mu_A$ si fattorizza su $K$ in fattori lineari (semplici) a due a due distinti.",
+            "feedback": "Esatto! Così proiezioni e involuzioni ($\\operatorname{char}(K) \\ne 2$) si risolvono immediatamente."
+          },
+          "o2": {
+            "text": "Già quando il polinomio caratteristico $P_A$ si fattorizza in fattori lineari.",
+            "feedback": "Per il blocco di Jordan $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$, $P_A = (T-1)^2$ si fattorizza, ma $\\mu_A = (T-1)^2$ non è privo di fattori multipli!"
+          },
+          "o3": {
+            "text": "Solo se $A$ è invertibile.",
+            "feedback": "Anche le matrici singolari (ad es. proiezioni con autovalore $0$) sono diagonalizzabili!"
+          }
+        }
+      }
     },
     "la_rec_4_8": {
       "reactionExplanation": "Su uno spazio vettoriale su $\\mathbb{R}$ di dimensione dispari $2k+1$, $P_f$ ha una radice reale $\\lambda$. Se $f = \\lambda \\operatorname{id}_V$, ogni autovettore di $g$ è già comune; altrimenti il teorema della dimensione $2k+1 = \\dim(\\ker(f-\\lambda\\operatorname{id}_V)) + \\dim(\\operatorname{im}(f-\\lambda\\operatorname{id}_V))$ fornisce un sottospazio proprio $g$-invariante di dimensione dispari, cosicché per induzione si trova un autovettore comune."

@@ -19,7 +19,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Wende den Satz von Bolzano-Weierstrass auf eine hypothetische Teilfolge ausserhalb von $(a - \\varepsilon; a + \\varepsilon)$ an (oder nutze $\\liminf a_n = \\limsup a_n$)."
+          "de": "Prüfe zuerst, ob die Voraussetzung «beschränkt» ausreicht, um mindestens einen Häufungspunkt zu sichern."
+        },
+        {
+          "de": "Wie hängen $\\liminf a_n$ und $\\limsup a_n$ bei einer beschränkten Folge mit Häufungspunkten zusammen?"
+        },
+        {
+          "de": "Sind beide Häufungspunkte gleich $a$, greift Satz 3.13 ($\\liminf a_n = \\limsup a_n = a \\implies a_n \\to a$)."
         }
       ],
       "solution": {
@@ -35,7 +41,9 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.MetricSpace.Sequences\n\nopen Filter Topology\n\ntheorem ana_ex_3_1 (u : ℕ → ℝ) (a : ℝ)\n    (hb : ∃ M : ℝ, ∀ n, |u n| ≤ M)\n    (huniq : ∀ b : ℝ, (∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (u ∘ φ) atTop (nhds b)) ↔ b = a) :\n    Tendsto u atTop (nhds a) := by\n  by_contra hnot\n  rw [Metric.tendsto_atTop] at hnot\n  push_neg at hnot\n  rcases hnot with ⟨ε, hε, hfreq⟩\n  have hfreq' : ∃ᶠ n in atTop, ε ≤ dist (u n) a := by\n    rw [Filter.frequently_atTop]\n    exact hfreq\n  rcases Filter.extraction_of_frequently_atTop hfreq' with ⟨ψ, hψ_mono, hψ_dist⟩\n  rcases hb with ⟨M, hM⟩\n  have hmem : ∀ k, (u ∘ ψ) k ∈ Set.Icc (-M) M := fun k => abs_le.mp (hM (ψ k))\n  rcases isCompact_Icc.tendsto_subseq hmem with ⟨b, _, τ, hτ_mono, hτ_tend⟩\n  have hb_eq : b = a := (huniq b).mp ⟨ψ ∘ τ, hψ_mono.comp hτ_mono, hτ_tend⟩\n  subst hb_eq\n  rw [Metric.tendsto_atTop] at hτ_tend\n  rcases hτ_tend ε hε with ⟨K, hK⟩\n  have hlt : dist (u (ψ (τ K))) b < ε := hK K le_rfl\n  have hge : ε ≤ dist (u (ψ (τ K))) b := hψ_dist (τ K)\n  linarith",
         "verifiedAt": "2026-11-24T23:50:39Z"
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_3_2",
@@ -81,7 +89,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Betrachte getrennt die Teilfolgen mit geradem $n = 2k$ und ungeradem $n = 2k + 1$."
+          "de": "Die Folge oszilliert wegen $(-1)^n$: welche zwei Muster siehst du?"
+        },
+        {
+          "de": "Teile in gerade Indizes $n = 2k$ und ungerade Indizes $n = 2k+1$ auf."
+        },
+        {
+          "de": "Berechne $\\lim a_{2k} = 2$ und $\\lim a_{2k+1} = -2$. Das sind die einzigen Häufungspunkte."
         }
       ],
       "solution": {
@@ -97,7 +111,9 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Order.LiminfLimsup\n\nopen Filter\n\nprivate noncomputable def seq_3_2 (n : ℕ) : ℝ := (-1 : ℝ) ^ n * (2 - 3 / ((n : ℝ) + 1))\n\nprivate lemma seq_3_2_bounds (n : ℕ) : -2 ≤ seq_3_2 n ∧ seq_3_2 n ≤ 2 := by\n  unfold seq_3_2\n  have hn : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n  have h3 : 3 / ((n : ℝ) + 1) ≤ 3 := by\n    rw [div_le_iff₀ hn]\n    have : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n\n    linarith\n  have h3_pos : (0 : ℝ) < 3 / ((n : ℝ) + 1) := by positivity\n  rcases Nat.even_or_odd n with ⟨k, hk⟩ | ⟨k, hk⟩\n  · subst hk\n    rw [show (-1 : ℝ) ^ (k + k) = 1 by rw [← two_mul, pow_mul]; norm_num]\n    constructor <;> linarith\n  · subst hk\n    rw [show (-1 : ℝ) ^ (2 * k + 1) = -1 by rw [pow_succ, pow_mul]; norm_num]\n    constructor <;> linarith\n\ntheorem ana_ex_3_2 :\n    Filter.liminf (fun n : ℕ => (-1 : ℝ) ^ n * (2 - 3 / ((n : ℝ) + 1))) atTop = -2 ∧\n    Filter.limsup (fun n : ℕ => (-1 : ℝ) ^ n * (2 - 3 / ((n : ℝ) + 1))) atTop = 2 := by\n  change Filter.liminf seq_3_2 atTop = -2 ∧ Filter.limsup seq_3_2 atTop = 2\n  have hbdd_above : IsBoundedUnder (· ≤ ·) atTop seq_3_2 :=\n    ⟨2, eventually_map.mpr (Eventually.of_forall fun n => (seq_3_2_bounds n).2)⟩\n  have hbdd_below : IsBoundedUnder (· ≥ ·) atTop seq_3_2 :=\n    ⟨-2, eventually_map.mpr (Eventually.of_forall fun n => (seq_3_2_bounds n).1)⟩\n  constructor\n  · apply le_antisymm\n    · refine le_of_forall_pos_le_add fun ε hε => ?_\n      refine Filter.liminf_le_of_frequently_le ?_ hbdd_below\n      rw [Filter.frequently_atTop]\n      intro N\n      obtain ⟨k, hk⟩ := exists_nat_gt (max (N : ℝ) (3 / ε))\n      refine ⟨2 * k + 1, ?_, ?_⟩\n      · have hNk : (N : ℝ) < k := lt_of_le_of_lt (le_max_left _ _) hk\n        have : N < k := by exact_mod_cast hNk\n        omega\n      · unfold seq_3_2\n        rw [show (-1 : ℝ) ^ (2 * k + 1) = -1 by rw [pow_succ, pow_mul]; norm_num]\n        have hεk : 3 / ε < k := lt_of_le_of_lt (le_max_right _ _) hk\n        have hpos : (0 : ℝ) < (2 * k + 1 : ℕ) + 1 := by positivity\n        have hlt : 3 / (((2 * k + 1 : ℕ) : ℝ) + 1) < ε := by\n          rw [div_lt_iff₀ hpos]\n          have h3 : 3 < k * ε := (div_lt_iff₀ hε).mp hεk\n          push_cast\n          nlinarith\n        linarith\n    · exact Filter.le_liminf_of_le hbdd_above.isCoboundedUnder_ge\n        (Eventually.of_forall fun n => (seq_3_2_bounds n).1)\n  · apply le_antisymm\n    · exact Filter.limsup_le_of_le hbdd_below.isCoboundedUnder_le\n        (Eventually.of_forall fun n => (seq_3_2_bounds n).2)\n    · refine le_of_forall_pos_le_add fun ε hε => ?_\n      have hle : 2 - ε ≤ Filter.limsup seq_3_2 atTop := by\n        refine Filter.le_limsup_of_frequently_le ?_ hbdd_above\n        rw [Filter.frequently_atTop]\n        intro N\n        obtain ⟨k, hk⟩ := exists_nat_gt (max (N : ℝ) (3 / ε))\n        refine ⟨2 * k, ?_, ?_⟩\n        · have hNk : (N : ℝ) < k := lt_of_le_of_lt (le_max_left _ _) hk\n          have : N < k := by exact_mod_cast hNk\n          omega\n        · unfold seq_3_2\n          rw [show (-1 : ℝ) ^ (2 * k) = 1 by rw [pow_mul]; norm_num]\n          have hεk : 3 / ε < k := lt_of_le_of_lt (le_max_right _ _) hk\n          have hpos : (0 : ℝ) < ((2 * k : ℕ) : ℝ) + 1 := by positivity\n          have hlt : 3 / (((2 * k : ℕ) : ℝ) + 1) < ε := by\n            rw [div_lt_iff₀ hpos]\n            have h3 : 3 < k * ε := (div_lt_iff₀ hε).mp hεk\n            push_cast\n            nlinarith\n          linarith\n      linarith",
         "verifiedAt": "2026-11-24T23:53:57Z"
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "quantifier_order"
     },
     {
       "id": "ana_ex_3_3",
@@ -117,7 +133,13 @@
       "correctBool": false,
       "hints": [
         {
-          "de": "Teste $a_n = \\sqrt{n}$ oder die harmonischen Partialsummen $a_n = \\sum_{k=1}^n \\frac{1}{k}$."
+          "de": "Reicht die Bedingung für benachbarte Indizes $m = n+1$, um $|a_m - a_n|$ für beliebig weit entfernte $m, n$ zu kontrollieren?"
+        },
+        {
+          "de": "Suche eine langsam wachsende Folge, deren Schritte gegen $0$ gehen, die aber unbeschränkt ist."
+        },
+        {
+          "de": "Teste $a_n = \\sqrt{n}$: $|\\sqrt{n+1}-\\sqrt{n}| = 1/(\\sqrt{n+1}+\\sqrt{n}) \\to 0$, doch $a_n \\to +\\infty$."
         }
       ],
       "solution": {
@@ -133,7 +155,9 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.MetricSpace.Cauchy\n\nopen Filter Topology\n\ntheorem ana_ex_3_3 :\n    ¬ (∀ a : ℕ → ℝ, Tendsto (fun n => |a (n + 1) - a n|) atTop (nhds 0) → CauchySeq a) := by\n  intro h\n  have hdiff : Tendsto (fun n : ℕ => |Real.sqrt ((n + 1 : ℕ) : ℝ) - Real.sqrt (n : ℝ)|) atTop (nhds 0) := by\n    rw [Metric.tendsto_atTop]\n    intro ε hε\n    obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε ^ 2)\n    refine ⟨max N 1, fun n hn => ?_⟩\n    have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn\n    have hnN : N ≤ n := le_trans (le_max_left _ _) hn\n    have hsqrt_pos : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (by positivity)\n    have hsqrt_le : Real.sqrt (n : ℝ) ≤ Real.sqrt ((n + 1 : ℕ) : ℝ) :=\n      Real.sqrt_le_sqrt (by push_cast; linarith)\n    have hnonneg : 0 ≤ Real.sqrt ((n + 1 : ℕ) : ℝ) - Real.sqrt (n : ℝ) := sub_nonneg.mpr hsqrt_le\n    rw [Real.dist_eq, sub_zero, abs_abs, abs_of_nonneg hnonneg]\n    have hsum_pos : 0 < Real.sqrt ((n + 1 : ℕ) : ℝ) + Real.sqrt (n : ℝ) := by linarith\n    have hmul : (Real.sqrt ((n + 1 : ℕ) : ℝ) - Real.sqrt (n : ℝ)) *\n        (Real.sqrt ((n + 1 : ℕ) : ℝ) + Real.sqrt (n : ℝ)) = 1 := by\n      have h1 : Real.sqrt ((n + 1 : ℕ) : ℝ) ^ 2 = (n : ℝ) + 1 := by\n        rw [Real.sq_sqrt (by positivity)]; push_cast; ring\n      have h2 : Real.sqrt (n : ℝ) ^ 2 = (n : ℝ) := Real.sq_sqrt (by positivity)\n      nlinarith\n    have hlt_inv : 1 / ε < Real.sqrt (n : ℝ) := by\n      have h1 : 1 / ε ^ 2 < (n : ℝ) := lt_of_lt_of_le hN (by exact_mod_cast hnN)\n      have h2 : (1 / ε) ^ 2 < Real.sqrt (n : ℝ) ^ 2 := by\n        rw [Real.sq_sqrt (by positivity), div_pow, one_pow]\n        exact h1\n      nlinarith [div_pos one_pos hε]\n    have hε_gt : 1 < ε * (Real.sqrt ((n + 1 : ℕ) : ℝ) + Real.sqrt (n : ℝ)) := by\n      have : 1 < ε * Real.sqrt (n : ℝ) := by\n        have := (div_lt_iff₀ hε).mp hlt_inv\n        linarith\n      nlinarith\n    nlinarith\n  have hcauchy : CauchySeq (fun n : ℕ => Real.sqrt (n : ℝ)) := h (fun n => Real.sqrt (n : ℝ)) hdiff\n  rw [Metric.cauchySeq_iff] at hcauchy\n  rcases hcauchy 1 zero_lt_one with ⟨N, hN⟩\n  let m : ℕ := (N + 2) ^ 2\n  have hm : N ≤ m := by dsimp [m]; nlinarith\n  have hdist : dist (Real.sqrt (m : ℝ)) (Real.sqrt (N : ℝ)) < 1 := hN m hm N le_rfl\n  rw [Real.dist_eq] at hdist\n  have hsqrt_m : Real.sqrt (m : ℝ) = (N : ℝ) + 2 := by\n    have : (m : ℝ) = ((N : ℝ) + 2) ^ 2 := by dsimp [m]; push_cast; ring\n    rw [this, Real.sqrt_sq (by positivity)]\n  have hsqrt_N : Real.sqrt (N : ℝ) ≤ (N : ℝ) := by\n    have hN0 : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg N\n    rcases eq_or_lt_of_le hN0 with h0 | hpos\n    · rw [← h0, Real.sqrt_zero]\n    · have hN1 : (1 : ℝ) ≤ (N : ℝ) := by\n        have : 0 < N := by exact_mod_cast hpos\n        exact_mod_cast this\n      rw [Real.sqrt_le_iff]\n      exact ⟨hN0, by nlinarith⟩\n  have hge : 2 ≤ Real.sqrt (m : ℝ) - Real.sqrt (N : ℝ) := by linarith\n  have habs : 2 ≤ |Real.sqrt (m : ℝ) - Real.sqrt (N : ℝ)| := le_trans hge (le_abs_self _)\n  linarith",
         "verifiedAt": "2026-11-24T23:52:06Z"
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "quantifier_order"
     },
     {
       "id": "ana_ex_3_4",
@@ -152,10 +176,13 @@
       },
       "hints": [
         {
-          "de": "Zeige per Induktion zuerst $0 < a_n < 2$, danach $a_{n+1} > a_n$."
+          "de": "Bei rekursiven Folgen erst Existenz von $\\lim a_n$ beweisen, dann den Grenzwert berechnen!"
         },
         {
-          "de": "Ist $a = \\lim a_n$ existent, so liefert Grenzübergang $a = \\sqrt{2 + a}$, also $a^2 - a - 2 = 0$."
+          "de": "Zeige per Induktion $0 < a_n < 2$ und prüfe das Vorzeichen von $a_{n+1}^2 - a_n^2 = (2 - a_n)(1 + a_n)$."
+        },
+        {
+          "de": "Wende monotone Konvergenz an und löse die Fixpunktgleichung $a^2 = 2 + a$ unter Berücksichtigung von $a \\ge 1$."
         }
       ],
       "solution": {
@@ -171,6 +198,62 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Sqrt\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Topology.Order.MonotoneConvergence\n\nopen Filter Topology\n\ntheorem ana_ex_3_4 (a : ℕ → ℝ) (h0 : a 0 = 1) (hrec : ∀ n, a (n + 1) = Real.sqrt (2 + a n)) :\n    Tendsto a atTop (nhds 2) := by\n  have hbnd : ∀ n, 1 ≤ a n ∧ a n < 2 := by\n    intro n\n    induction n with\n    | zero => rw [h0]; norm_num\n    | succ n ih =>\n      rw [hrec n]\n      constructor\n      · rw [Real.le_sqrt (by norm_num) (by linarith)]\n        linarith\n      · rw [Real.sqrt_lt' (by norm_num)]\n        linarith\n  have hmono : Monotone a := by\n    refine monotone_nat_of_le_succ fun n => ?_\n    rw [hrec n, Real.le_sqrt (by linarith [(hbnd n).1]) (by linarith [(hbnd n).1])]\n    nlinarith [(hbnd n).1, (hbnd n).2]\n  have hbdd : BddAbove (Set.range a) := by\n    refine ⟨2, ?_⟩\n    rintro _ ⟨n, rfl⟩\n    exact le_of_lt (hbnd n).2\n  have htend : Tendsto a atTop (nhds (⨆ n, a n)) := tendsto_atTop_ciSup hmono hbdd\n  set L : ℝ := ⨆ n, a n\n  have hL_ge : 1 ≤ L := ge_of_tendsto' htend fun n => (hbnd n).1\n  have htend_succ : Tendsto (fun n => a (n + 1)) atTop (nhds L) :=\n    (tendsto_add_atTop_iff_nat 1).mpr htend\n  have htend_rhs : Tendsto (fun n => Real.sqrt (2 + a n)) atTop (nhds (Real.sqrt (2 + L))) :=\n    (Real.continuous_sqrt.tendsto (2 + L)).comp (tendsto_const_nhds.add htend)\n  have hfun_eq : (fun n => a (n + 1)) = (fun n => Real.sqrt (2 + a n)) := funext hrec\n  rw [hfun_eq] at htend_succ\n  have hL_eq : L = Real.sqrt (2 + L) := tendsto_nhds_unique htend_succ htend_rhs\n  have hsq : L ^ 2 = 2 + L := by\n    calc L ^ 2 = (Real.sqrt (2 + L)) ^ 2 := by rw [← hL_eq]\n      _ = 2 + L := Real.sq_sqrt (by linarith)\n  have hL2 : L = 2 := by nlinarith\n  rwa [hL2] at htend",
         "verifiedAt": "2026-11-24T23:54:24Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 6,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Beschränktheit $1 \\le a_n < 2$ vollständig per Induktion gezeigt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Monotonie $a_{n+1} > a_n$ korrekt hergeleitet (z.B. via $a_{n+1}^2 - a_n^2 = (2-a_n)(1+a_n) > 0$)."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c3",
+            "points": 1,
+            "label": {
+              "de": "Existenz von $a = \\lim a_n$ explizit durch monotone Konvergenz begründet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c4",
+            "points": 1,
+            "label": {
+              "de": "Fixpunktgleichung $a^2 = 2 + a$ gelöst und $a = -1$ wegen $a \\ge 1$ ausgeschlossen."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Grenzwert $a = \\sqrt{2+a}$ berechnet, bevor die Existenz des Grenzwerts gezeigt wurde."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Negative Lösung $a = -1$ nicht explizit ausgeschlossen."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -192,7 +275,13 @@
       "correctBool": true,
       "hints": [
         {
-          "de": "Wähle in der Konvergenzdefinition $\\varepsilon = 1$: Ab einem $n_0 \\in \\mathbb{N}$ liegen alle Glieder in $(a - 1; a + 1)$, und davor gibt es nur endlich viele Glieder."
+          "de": "Welche Rolle spielt ein einzelnes festes $\\varepsilon > 0$ in der Konvergenzdefinition?"
+        },
+        {
+          "de": "Wähle $\\varepsilon = 1$: ab $n_0$ liegen alle Glieder in $(a-1; a+1)$."
+        },
+        {
+          "de": "Vergleiche mit dem Maximum der endlich vielen Anfangsglieder $|a_0|, \\dots, |a_{n_0}|$."
         }
       ],
       "solution": {
@@ -208,7 +297,9 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Topology\n\ntheorem ana_ex_3_5 (a : ℕ → ℝ) (L : ℝ) (h : Tendsto a atTop (nhds L)) :\n    ∃ B : ℝ, 0 < B ∧ ∀ n : ℕ, |a n| ≤ B := by\n  rw [Metric.tendsto_atTop] at h\n  rcases h 1 zero_lt_one with ⟨N, hN⟩\n  have hfin : ∀ k : ℕ, ∃ M : ℝ, ∀ n < k, |a n| ≤ M := by\n    intro k\n    induction k with\n    | zero => exact ⟨0, fun n hn => absurd hn (Nat.not_lt_zero n)⟩\n    | succ k ih =>\n      rcases ih with ⟨M, hM⟩\n      refine ⟨max M |a k|, fun n hn => ?_⟩\n      rcases Nat.lt_succ_iff_lt_or_eq.mp hn with hlt | rfl\n      · exact le_trans (hM n hlt) (le_max_left _ _)\n      · exact le_max_right _ _\n  rcases hfin N with ⟨M, hM⟩\n  refine ⟨max M (|L| + 1), lt_of_lt_of_le (by positivity) (le_max_right _ _), fun n => ?_⟩\n  by_cases hn : n < N\n  · exact le_trans (hM n hn) (le_max_left _ _)\n  · have hge : N ≤ n := Nat.le_of_not_lt hn\n    have hdist : |a n - L| < 1 := by\n      simpa [Real.dist_eq] using hN n hge\n    have h1 := abs_lt.mp hdist\n    have habs : |a n| ≤ |L| + 1 := abs_le.mpr ⟨by linarith [neg_abs_le L], by linarith [le_abs_self L]⟩\n    exact le_trans habs (le_max_right _ _)",
         "verifiedAt": "2026-11-25T00:36:42Z"
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "converse_confusion"
     },
     {
       "id": "ana_ex_3_6",
@@ -255,7 +346,13 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Nutze $-1 \\le \\sin n \\le 1$ und schliesse $c_n$ zwischen $-\\frac{1}{n+1}$ und $\\frac{1}{n+1}$ ein."
+          "de": "Kannst du $|\\sin n|$ gleichmässig nach oben abschätzen?"
+        },
+        {
+          "de": "Nutze $-\\frac{1}{n+1} \\le \\frac{\\sin n}{n+1} \\le \\frac{1}{n+1}$."
+        },
+        {
+          "de": "Beide Schranken streben gegen $0$, also liefert der Sandwich-Satz $0$."
         }
       ],
       "solution": {
@@ -271,7 +368,9 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Topology\n\ntheorem ana_ex_3_6 :\n    Tendsto (fun n : ℕ => Real.sin (n : ℝ) / ((n : ℝ) + 1)) atTop (nhds 0) := by\n  have hupper : Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1)) atTop (nhds 0) :=\n    tendsto_one_div_add_atTop_nhds_zero_nat\n  have hlower : Tendsto (fun n : ℕ => -1 / ((n : ℝ) + 1)) atTop (nhds 0) := by\n    simpa [neg_div] using hupper.neg\n  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hlower hupper ?_ ?_\n  · intro n\n    exact div_le_div_of_nonneg_right (Real.neg_one_le_sin (n : ℝ)) (by positivity)\n  · intro n\n    exact div_le_div_of_nonneg_right (Real.sin_le_one (n : ℝ)) (by positivity)",
         "verifiedAt": "2026-11-25T00:35:28Z"
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_3_7",
@@ -291,7 +390,13 @@
       },
       "hints": [
         {
-          "de": "Für $q = 0$ ist die Aussage trivial. Für $0 < |q| < 1$ schreibe $\\frac{1}{|q|} = 1 + r$ mit $r > 0$ und wende die Bernoulli-Ungleichung $(1 + r)^n \\ge 1 + nr$ an."
+          "de": "Beachte den Zusammenhang zwischen $|q| < 1$ und einer positiven Zahl $r > 0$ mit $1/|q| = 1 + r$."
+        },
+        {
+          "de": "Nutze die binomische Entwicklung $(1+r)^n \\ge \\frac{n(n-1)}{2} r^2$ (oder Lemma 3.9)."
+        },
+        {
+          "de": "Schliesse mit dem Sandwich-Satz auf $n q^n \\to 0$."
         }
       ],
       "solution": {
@@ -307,6 +412,46 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\ntheorem ana_ex_3_7 (q : ℝ) (hq : |q| < 1) :\n    Tendsto (fun n : ℕ => q ^ n) atTop (nhds 0) := by\n  have habs : Tendsto (fun n : ℕ => |q| ^ n) atTop (nhds 0) :=\n    tendsto_pow_atTop_nhds_zero_of_lt_one (abs_nonneg q) hq\n  have hneg : Tendsto (fun n : ℕ => -(|q| ^ n)) atTop (nhds 0) := by\n    simpa using habs.neg\n  refine tendsto_of_tendsto_of_tendsto_of_le_of_le hneg habs ?_ ?_\n  · intro n\n    dsimp only\n    rw [← abs_pow]\n    exact neg_abs_le (q ^ n)\n  · intro n\n    dsimp only\n    rw [← abs_pow]\n    exact le_abs_self (q ^ n)",
         "verifiedAt": "2026-11-25T00:37:46Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 1,
+            "label": {
+              "de": "Sonderfall $q = 0$ bzw. Ansatz $1/|q| = 1 + r$ mit $r > 0$ sauber formuliert."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Gültige untere Schranke für $(1+r)^n$ (z.B. $\\binom{n}{2} r^2$) korrekt angewendet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c3",
+            "points": 1,
+            "label": {
+              "de": "Sandwich-Satz sauber zu $0$ abgeschlossen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Division durch $|q|$ ohne Beachtung von $q = 0$."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -328,10 +473,13 @@
       },
       "hints": [
         {
-          "de": "Für die Produktregel füge eine Null ein: $a_n b_n - ab = a_n(b_n - b) + (a_n - a)b$, und nutze die Beschränktheit der konvergenten Folge $(a_n)$ (Prop. 3.4)."
+          "de": "Wende den Trick der «nahrhaften Null» an: füge $-a_n b + a_n b$ in $|a_n b_n - ab|$ ein."
         },
         {
-          "de": "Für die Eindeutigkeit schätze $|a - a'| \\le |a - a_n| + |a_n - a'|$ für beliebige $\\varepsilon > 0$ ab (oder führe einen Widerspruch mit $\\varepsilon = |a - a'|/2$)."
+          "de": "Nutze Konvergenz $\\implies$ Beschränktheit, um $|a_n| \\le B$ gleichmässig zu kontrollieren."
+        },
+        {
+          "de": "Wähle $n_1$ für $|b_n - b| < \\varepsilon/(2B)$ und $n_2$ für $|a_n - a| < \\varepsilon/(2(|b|+1))$."
         }
       ],
       "solution": {
@@ -347,6 +495,54 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Topology\n\ntheorem ana_ex_3_8 (a b : ℕ → ℝ) (L₁ L₂ L₁' : ℝ)\n    (ha : Tendsto a atTop (nhds L₁))\n    (hb : Tendsto b atTop (nhds L₂))\n    (ha' : Tendsto a atTop (nhds L₁')) :\n    Tendsto (fun n => a n * b n) atTop (nhds (L₁ * L₂)) ∧ L₁ = L₁' := by\n  exact ⟨ha.mul hb, tendsto_nhds_unique ha ha'⟩",
         "verifiedAt": "2026-11-25T00:53:20Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 6,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Dreiecksungleichung $|a_n b_n - ab| \\le |a_n||b_n-b| + |b||a_n-a|$ korrekt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Gleichmässige Schranke $|a_n| \\le B$ aus Konvergenz begründet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c3",
+            "points": 1,
+            "label": {
+              "de": "Gültige $\\varepsilon$-Teilung und Fall $|b|=0$ (z.B. $|b|+1$ im Nenner) beachtet."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c4",
+            "points": 1,
+            "label": {
+              "de": "$n_0 = \\max(n_1, n_2)$ korrekt gewählt und abgeschlossen."
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Durch $|b|$ dividiert ohne $|b|=0$ abzufangen."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -367,10 +563,13 @@
       },
       "hints": [
         {
-          "de": "Schreibe für $m > n$ die Differenz als Teleskopsumme $a_m - a_n = \\sum_{j=n}^{m-1} (a_{j+1} - a_j)$ und wende die Dreiecksungleichung an."
+          "de": "Stelle $|a_m - a_n|$ für $m > n$ als Teleskopsumme von Differenzen $|a_{k+1} - a_k|$ dar."
         },
         {
-          "de": "Summiere die endliche geometrische Summe $\\sum_{j=n}^{m-1} q^j = q^n \\frac{1 - q^{m-n}}{1 - q} \\le \\frac{q^n}{1 - q}$ und nutze $q^n \\to 0$ (Lemma 3.9) sowie das Cauchy-Kriterium (Satz 3.23)."
+          "de": "Wende die endliche geometrische Summenformel an: $\\sum_{k=n}^{m-1} q^k \\le \\frac{q^n}{1 - q}$."
+        },
+        {
+          "de": "Zeige die Cauchy-Eigenschaft und schliesse mit dem Cauchy-Kriterium auf Konvergenz in $\\mathbb{R}$."
         }
       ],
       "solution": {
@@ -386,6 +585,55 @@
         ],
         "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Topology\n\ntheorem ana_ex_3_9 (a : ℕ → ℝ) (q C : ℝ)\n    (hq0 : 0 ≤ q) (hq1 : q < 1) (hC : 0 ≤ C)\n    (hstep : ∀ n : ℕ, |a (n + 1) - a n| ≤ q ^ n * C) :\n    CauchySeq a ∧ ∃ L : ℝ, Tendsto a atTop (nhds L) := by\n  have h1q : 0 < 1 - q := by linarith\n  have htele : ∀ n k : ℕ, |a (n + k) - a n| ≤ (C / (1 - q)) * (q ^ n - q ^ (n + k)) := by\n    intro n k\n    induction k with\n    | zero => simp\n    | succ k ih =>\n      have htri : |a (n + (k + 1)) - a n| ≤ |a (n + k + 1) - a (n + k)| + |a (n + k) - a n| := by\n        simpa [Nat.add_assoc, sub_add_sub_cancel] using\n          abs_add_le (a (n + k + 1) - a (n + k)) (a (n + k) - a n)\n      have h1 : |a (n + k + 1) - a (n + k)| ≤ q ^ (n + k) * C := hstep (n + k)\n      have hident : q ^ (n + k) * C + (C / (1 - q)) * (q ^ n - q ^ (n + k)) =\n          (C / (1 - q)) * (q ^ n - q ^ (n + (k + 1))) := by\n        rw [show n + (k + 1) = (n + k) + 1 by omega, pow_succ]\n        have hne : 1 - q ≠ 0 := ne_of_gt h1q\n        field_simp [hne]\n        ring\n      linarith\n  have hbound : ∀ n m : ℕ, n ≤ m → |a m - a n| ≤ (C / (1 - q)) * q ^ n := by\n    intro n m hnm\n    have hm : n + (m - n) = m := Nat.add_sub_of_le hnm\n    have h1 := htele n (m - n)\n    rw [hm] at h1\n    have hq_nonneg : 0 ≤ q ^ m := pow_nonneg hq0 m\n    have hC_nonneg : 0 ≤ C / (1 - q) := div_nonneg hC (le_of_lt h1q)\n    have h2 : (C / (1 - q)) * (q ^ n - q ^ m) ≤ (C / (1 - q)) * q ^ n := by\n      nlinarith\n    exact le_trans h1 h2\n  have hcauchy : CauchySeq a := by\n    rw [Metric.cauchySeq_iff]\n    intro ε hε\n    have htend : Tendsto (fun n : ℕ => (C / (1 - q)) * q ^ n) atTop (nhds 0) := by\n      simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul (C / (1 - q))\n    rw [Metric.tendsto_atTop] at htend\n    rcases htend ε hε with ⟨N, hN⟩\n    refine ⟨N, fun m hm n hn => ?_⟩\n    have hq_lt : ∀ k ≥ N, (C / (1 - q)) * q ^ k < ε := by\n      intro k hk\n      have hd := hN k hk\n      rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at hd\n      exact hd\n    rcases le_total n m with hnm | hmn\n    · rw [Real.dist_eq]\n      exact lt_of_le_of_lt (hbound n m hnm) (hq_lt n hn)\n    · rw [dist_comm, Real.dist_eq]\n      exact lt_of_le_of_lt (hbound m n hmn) (hq_lt m hm)\n  exact ⟨hcauchy, cauchySeq_tendsto_of_complete hcauchy⟩",
         "verifiedAt": "2026-11-25T00:53:47Z"
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 6,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Teleskopsumme + Dreiecksungleichung für $m > n$ sauber angesetzt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Geometrische Schranke $C \\frac{q^n}{1-q}$ korrekt abgeleitet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c3",
+            "points": 1,
+            "label": {
+              "de": "$q^n \\to 0$ liefert ein $n_0(\\varepsilon)$ für alle $m, n > n_0$."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "c4",
+            "points": 1,
+            "label": {
+              "de": "Konvergenz über Vollständigkeit von $\\mathbb{R}$ / Cauchy-Kriterium gefolgert."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur $|a_{n+1} - a_n| \\to 0$ gezeigt statt $|a_m - a_n| < \\varepsilon$ für alle $m, n > n_0$."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -424,6 +672,14 @@
           ],
           "canonicalProofLine": {
             "de": "Nutze die $\\varepsilon$-$N$-Konvergenzdefinition und die Dreiecksungleichung."
+          },
+          "given": [
+            {
+              "de": "$a_n \\to a$ und $b_n \\to b$ in $\\mathbb{R}$."
+            }
+          ],
+          "goal": {
+            "de": "Passende Bausteine für den $\\varepsilon$-Beweis auswählen."
           }
         },
         {
@@ -487,6 +743,14 @@
           ],
           "canonicalProofLine": {
             "de": "Zu $\\varepsilon > 0$ wähle $N_1, N_2 \\in \\mathbb{N}$ mit $|a_n - a| < \\frac{\\varepsilon}{2}$ ($n \\ge N_1$) und $|b_n - b| < \\frac{\\varepsilon}{2}$ ($n \\ge N_2$), und setze $N = \\max(N_1, N_2)$."
+          },
+          "given": [
+            {
+              "de": "Zu $\\varepsilon > 0$ wollen wir $|(a_n + b_n) - (a+b)| < \\varepsilon$."
+            }
+          ],
+          "goal": {
+            "de": "$\u000barepsilon'$ und Schwellenindex $n_0$ anpassen."
           }
         },
         {
@@ -506,17 +770,28 @@
           ],
           "canonicalProofLine": {
             "de": "Für $n \\ge N$ gilt $|(a_n+b_n)-(a+b)| = |(a_n-a)+(b_n-b)| \\le |a_n-a| + |b_n-b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
+          },
+          "goal": {
+            "de": "Mit der Dreiecksungleichung abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Wähle $\\varepsilon/2$ für beide Folgen und $N = \\max(N_1, N_2)$."
+          "de": "Welche zwei Ungleichungen stehen dir aus $a_n \\to a$ und $b_n \\to b$ zur Verfügung?"
+        },
+        {
+          "de": "Teile das Budget $\\varepsilon$ symmetrisch in $\\varepsilon/2$ und $\\varepsilon/2$ auf."
+        },
+        {
+          "de": "Verwende $n_0 = \\max(n_1, n_2)$ und die Dreiecksungleichung."
         }
       ],
       "solution": {
         "de": "Mit $\\varepsilon/2$ und $N = \\max(N_1, N_2)$ ergibt die Dreiecksungleichung $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon$."
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_gp_3_2",
@@ -554,6 +829,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir zeigen, dass $(a_n)$ eine Cauchy-Folge ist, und nutzen das Cauchy-Kriterium in $\\mathbb{R}$."
+          },
+          "given": [
+            {
+              "de": "$|a_{n+1} - a_n| \\le C q^n$ mit $0 \\le q < 1$."
+            }
+          ],
+          "goal": {
+            "de": "Konvergenzkriterium ohne bekannten Grenzwert wählen."
           }
         },
         {
@@ -601,6 +884,14 @@
           ],
           "canonicalProofLine": {
             "de": "Für $m > n$ liefert Teleskopieren $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$."
+          },
+          "given": [
+            {
+              "de": "O. B. d. A. $m > n > n_0$."
+            }
+          ],
+          "goal": {
+            "de": "Abstand $|a_m - a_n|$ durch Teleskopsumme zerlegen."
           }
         },
         {
@@ -620,6 +911,9 @@
           ],
           "canonicalProofLine": {
             "de": "Da $q^n \\to 0$, existiert zu $\\varepsilon > 0$ ein $N \\in \\mathbb{N}$ mit $\\frac{C q^N}{1-q} < \\varepsilon$. Für $m > n \\ge N$ folgt $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
+          },
+          "goal": {
+            "de": "Geometrische Summe gleichmässig nach oben abschätzen."
           }
         },
         {
@@ -649,17 +943,28 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Somit ist $(a_n)$ eine Cauchy-Folge und konvergiert nach dem Cauchy-Kriterium in $\\mathbb{R}$."
+          },
+          "goal": {
+            "de": "Cauchy-Kriterium in $\\mathbb{R}$ anwenden."
           }
         }
       ],
       "hints": [
         {
-          "de": "Teleskopiere $a_m - a_n = \\sum_{k=n}^{m-1} (a_{k+1} - a_k)$."
+          "de": "Erinnere dich: Der Grenzwert ist unbekannt — also welches Konvergenzkriterium passt?"
+        },
+        {
+          "de": "Teleskopsumme für $m > n$ und geometrische Reihe liefern $\\frac{C}{1-q} q^n$."
+        },
+        {
+          "de": "Nutze $q^n \\to 0$ für $n_0(\\varepsilon)$, um die Cauchy-Bedingung abzuschliessen."
         }
       ],
       "solution": {
         "de": "Teleskopsumme + geometrische Reihe ergeben $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, also ist $(a_n)$ Cauchy und somit konvergent in $\\mathbb{R}$."
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "quantifier_order"
     },
     {
       "id": "ana_gp_3_3",
@@ -697,6 +1002,14 @@
           ],
           "canonicalProofLine": {
             "de": "Wir entfalten Beschränktheit von $(b_n)$ und die $\\varepsilon$-$N$-Konvergenz $a_n \\to 0$."
+          },
+          "given": [
+            {
+              "de": "$a_n \\to 0$ und $(b_n)$ beschränkt."
+            }
+          ],
+          "goal": {
+            "de": "Definitionen bereitstellen."
           }
         },
         {
@@ -752,6 +1065,14 @@
           ],
           "canonicalProofLine": {
             "de": "Mit $|b_n| \\le M$ ($M > 0$) existiert $N$ mit $|a_n| < \\varepsilon / M$ für $n \\ge N$, also $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
+          },
+          "given": [
+            {
+              "de": "Es existiert $B > 0$ mit $|b_n| \\le B$ für alle $n$."
+            }
+          ],
+          "goal": {
+            "de": "Passende Schranke $\\varepsilon'$ für $a_n$ wählen."
           }
         },
         {
@@ -784,17 +1105,28 @@
           "correctOptionId": "o1",
           "canonicalProofLine": {
             "de": "Da $M > 0$ garantiert ist, ist $\\varepsilon / M > 0$ wohldefiniert; somit konvergiert $a_n b_n \\to 0$."
+          },
+          "goal": {
+            "de": "Produktabschätzung abschliessen."
           }
         }
       ],
       "hints": [
         {
-          "de": "Wenn $|b_n| \\le M$, wie klein muss $|a_n|$ sein, damit $|a_n| \\cdot M < \\varepsilon$ gilt?"
+          "de": "Nutze die Definition der Beschränktheit für $(b_n)$: $|b_n| \\le B$ mit $B > 0$."
+        },
+        {
+          "de": "Wähle $\\varepsilon' = \\varepsilon / B$ für die Nullfolge $a_n$."
+        },
+        {
+          "de": "Kombiniere $|a_n b_n| = |a_n|\\,|b_n| < (\\varepsilon / B) \\cdot B = \\varepsilon$."
         }
       ],
       "solution": {
         "de": "Wähle $M > 0$ mit $|b_n| \\le M$ für alle $n$. Zu $\\varepsilon > 0$ gibt es $N$ mit $|a_n| < \\varepsilon/M$ für alle $n \\ge N$. Dann gilt $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ für alle $n \\ge N$."
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "algebraic_bound"
     },
     {
       "id": "ana_ex_3_triage",
@@ -841,12 +1173,20 @@
       "correctOptionId": "a",
       "hints": [
         {
-          "de": "Ist $\\sin(n^2)$ monoton? Nein — aber es ist beschränkt durch $\\pm 1$!"
+          "de": "Ist $\\frac{\\sin(n^2)}{n}$ monoton? Nein!"
+        },
+        {
+          "de": "Kennst du eine einfache beidseitige Schranke für $\\sin(n^2)$?"
+        },
+        {
+          "de": "Wegen $-1/n \\le \\sin(n^2)/n \\le 1/n$ ist der Sandwich-Satz das schnellste Werkzeug."
         }
       ],
       "solution": {
         "de": "Wegen $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$ folgt der Grenzwert $0$ in einer Zeile aus dem Sandwich-Satz (oder Nullfolge $\\times$ beschränkte Folge)."
-      }
+      },
+      "visualLabId": "eps_n",
+      "misconceptionTag": "converse_confusion"
     }
   ]
 }

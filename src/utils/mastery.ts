@@ -5,6 +5,7 @@ import type {
   CourseProgressState,
   ExerciseDifficulty,
   ExerciseMasteryRecord,
+  GuidedProofTier,
   MasteryLevel,
   MasterySeal,
   PracticeExercise,
@@ -157,6 +158,8 @@ export function evaluateExerciseAttempt(params: {
   hintsUsed: number;
   mode: 'practice' | 'exam' | 'mastery';
   confidence?: SelfCheckConfidence;
+  guidedTier?: GuidedProofTier;
+  effortBypassed?: boolean;
   currentCombo: number;
   now?: number;
 }): AttemptOutcome {
@@ -167,6 +170,8 @@ export function evaluateExerciseAttempt(params: {
     hintsUsed,
     mode,
     confidence,
+    guidedTier,
+    effortBypassed = false,
     currentCombo,
     now = Date.now()
   } = params;
@@ -174,7 +179,10 @@ export function evaluateExerciseAttempt(params: {
   const prevLevel: MasteryLevel = prevRecord?.level ?? 'not_started';
   let nextLevel: MasteryLevel;
 
-  const effectiveCorrect = confidence ? confidence !== 'again' : correct;
+  // Effort-gate bypass strictly prevents 'easy' rating or direct mastered/proficient jump
+  const cappedConfidence: SelfCheckConfidence | undefined =
+    effortBypassed && confidence === 'easy' ? 'good' : confidence;
+  const effectiveCorrect = cappedConfidence ? cappedConfidence !== 'again' : correct;
 
   if (!effectiveCorrect) {
     if (prevLevel === 'mastered') nextLevel = 'proficient';
@@ -184,29 +192,46 @@ export function evaluateExerciseAttempt(params: {
     if (prevLevel === 'mastered') {
       nextLevel = 'mastered';
     } else if (prevLevel === 'proficient') {
-      nextLevel = hintsUsed === 0 ? 'mastered' : 'proficient';
+      nextLevel = hintsUsed === 0 && !effortBypassed ? 'mastered' : 'proficient';
     } else {
-      nextLevel = hintsUsed === 0 ? 'proficient' : 'familiar';
+      nextLevel = hintsUsed === 0 && !effortBypassed ? 'proficient' : 'familiar';
     }
   } else {
     // Practice mode
-    if (confidence === 'easy') {
-      if (hintsUsed === 0) {
+    if (exercise.kind === 'guided_proof' && guidedTier) {
+      if (guidedTier === 'blank_page') {
+        if (hintsUsed === 0 && !effortBypassed) {
+          nextLevel = 'mastered';
+        } else {
+          nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.proficient ? prevLevel : 'proficient';
+        }
+      } else if (guidedTier === 'faded') {
+        if (hintsUsed === 0) {
+          nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.proficient ? prevLevel : 'proficient';
+        } else {
+          nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.familiar ? prevLevel : 'familiar';
+        }
+      } else {
+        // Scaffolded tier caps at 'familiar' until student advances to Faded/Blank Page
+        nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.familiar ? prevLevel : 'familiar';
+      }
+    } else if (cappedConfidence === 'easy') {
+      if (hintsUsed === 0 && !effortBypassed) {
         nextLevel = prevLevel === 'mastered' ? 'mastered' : 'proficient';
       } else {
         nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.familiar ? prevLevel : 'familiar';
       }
-    } else if (confidence === 'good') {
+    } else if (cappedConfidence === 'good') {
       if (prevLevel === 'not_started' || prevLevel === 'attempted') {
         nextLevel = 'familiar';
-      } else if (prevLevel === 'familiar' && hintsUsed === 0) {
+      } else if (prevLevel === 'familiar' && hintsUsed === 0 && !effortBypassed) {
         nextLevel = 'proficient';
       } else {
         nextLevel = prevLevel;
       }
     } else {
       // Auto-graded true_false / multiple_choice in practice
-      if (hintsUsed === 0) {
+      if (hintsUsed === 0 && !effortBypassed) {
         nextLevel = prevLevel === 'mastered' ? 'mastered' : 'proficient';
       } else {
         nextLevel = MASTERY_ORDER[prevLevel] >= MASTERY_ORDER.familiar ? prevLevel : 'familiar';
@@ -220,7 +245,7 @@ export function evaluateExerciseAttempt(params: {
 
   const quality: 2 | 4 | 5 = !effectiveCorrect
     ? 2
-    : confidence === 'good' || hintsUsed > 0
+    : cappedConfidence === 'good' || hintsUsed > 0 || effortBypassed
     ? 4
     : 5;
   const nextEase = updateSm2Ease(prevRecord?.easeFactor, quality);
@@ -270,7 +295,7 @@ export function evaluateExerciseAttempt(params: {
     lastPracticedAt: now,
     nextReviewAt: now + reviewIntervalMs,
     easeFactor: nextEase,
-    confidence
+    confidence: cappedConfidence
   };
 
   return {

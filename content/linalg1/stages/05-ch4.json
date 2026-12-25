@@ -39,7 +39,8 @@
         "boundaryNonExample": {
           "de": "Die $90^\\circ$-Drehung $\\begin{pmatrix} 0 & -1 \\\\ 1 & 0 \\end{pmatrix}$ hat über $\\mathbb{R}$ KEINE Eigenwerte (über $\\mathbb{C}$ jedoch $\\pm i$)."
         }
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_def_4_1",
@@ -151,6 +152,23 @@
           "shortDesc": "Eigenvektoren zu verschiedenen Eigenwerten sind linear unabhängig; Eigenvektorbasis g.d.w. $V = \\bigoplus_\\lambda \\operatorname{Eig}(f,\\lambda)$ (Prop. 4.1).",
           "intuition": "Wendet man $f^j$ auf $\\sum v_i = 0$ an, entsteht ein Vandermonde-System in den paarweise verschiedenen $\\lambda_i$: Daher sind verschiedene Eigenräume automatisch direkt summiert."
         }
+      },
+      "visualLabId": "linmap_2d",
+      "operational": {
+        "whenToApply": {
+          "de": "Standardkriterium für Diagonalisierbarkeit über die Dimensionen der Eigenräume $\\sum_{\\lambda} \\dim \\operatorname{Eig}(f, \\lambda) = \\dim(V)$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$P_f(T)$ zerfällt über $K$ in Linearfaktoren."
+          },
+          {
+            "de": "Für jeden Eigenwert stimmt geometrische mit algebraischer Vielfachheit überein."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Eigenvektor $v \\ne 0$! Der Nullvektor erfüllt immer $Av = \\lambda v$ und ist niemals ein Eigenvektor."
+        }
       }
     },
     {
@@ -165,6 +183,20 @@
           "shortDesc": "Die Eigenwerte von $f$ bzw. $A$ sind genau die Nullstellen des charakteristischen Polynoms $P_f$ bzw. $P_A$ (Prop. 4.2).",
           "intuition": "Ein Skalar $\\lambda$ ist genau dann Eigenwert, wenn $\\lambda\\operatorname{id}_V - f$ einen nichttrivialen Kern hat, also nicht invertierbar ist — und das misst exakt $\\det(\\lambda E_n - A) = 0$."
         }
+      },
+      "visualLabId": "linmap_2d",
+      "operational": {
+        "whenToApply": {
+          "de": "Um alle Eigenwerte einer Matrix $A$ über $P_A(T) = \\det(TE_n - A) = 0$ zu bestimmen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$A$ quadratisch ($n \\times n$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Eigenwerte hängen vom Grundkörper $K$ ab! $\\begin{pmatrix}0&-1\\\\1&0\\end{pmatrix}$ hat über $\\mathbb{R}$ keine Eigenwerte, über $\\mathbb{C}$ aber $\\pm i$."
+        }
       }
     },
     {
@@ -178,6 +210,20 @@
           "title": "Geometrische vs. algebraische Vielfachheit",
           "shortDesc": "Für jeden Eigenwert $\\lambda$ ist die geometrische Vielfachheit höchstens gleich der algebraischen Vielfachheit (Prop. 4.3).",
           "intuition": "Ergänzt man eine Basis von $\\operatorname{Eig}(f,\\lambda)$ der Grösse $k$ zu einer Basis von $V$, erhält man eine Blockdreiecksmatrix mit $\\lambda E_k$ oben links; damit teilt $(T-\\lambda)^k$ das charakteristische Polynom $P_f$."
+        }
+      },
+      "visualLabId": "linmap_2d",
+      "operational": {
+        "whenToApply": {
+          "de": "Um sofort zu prüfen, ob eine Matrix diagonalisierbar sein kann (insb. bei einfachen Eigenwerten: $1 \\le \\operatorname{gm} \\le \\operatorname{am} = 1$)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\lambda \\in K$ ist Nullstelle von $P_f(T)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $\\operatorname{am} = 2$ und $\\operatorname{gm} = 1$ (Jordan-Block) ist die Matrix nicht diagonalisierbar!"
         }
       }
     },
@@ -221,6 +267,19 @@
           "shortDesc": "Jede quadratische Matrix $A$ ist Nullstelle ihres eigenen charakteristischen Polynoms (Theorem 4.6).",
           "intuition": "Genialer Ring-Trick (ohne falsches Einsetzen von $T=A$ in $\\det(TE_n-A)$!): Im kommutativen Ring $R[A]$ wendet man die komplementäre Matrix $\\widetilde{B}^\\#$ auf $\\widetilde{B} = A\\cdot E_n - (a_{ij}E_n)$ an und erhält $P_A(A)e_j = 0$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um hohe Matrixpotenzen $A^k$ auf Linearkombinationen von $E_n, A, \\dots, A^{n-1}$ zu reduzieren oder $\\mu_A \\mid P_A$ zu nutzen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$P_A(T) = \\det(TE_n - A)$ über $K$ (gilt sogar über kommutativen Ringen)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Der Scheinbeweis «setze $T = A$ in $\\det(TE_n - A)$ ein» ist mathematisch UNGÜLTIG, weil $TE_n - A$ eine Matrix aus $M_n(K[T])$ ist!"
+        }
       }
     },
     {
@@ -234,6 +293,20 @@
           "title": "Minimalpolynom $\\mu_A$ & Diagonalisierbarkeit",
           "shortDesc": "$A$ ist diagonalisierbar g.d.w. $\\mu_A$ in einfache Linearfaktoren zerfällt g.d.w. $A$ trigonalisierbar mit $m_{\\mathrm{geom}} = m_{\\mathrm{alg}}$ ist (Prop. 4.7).",
           "intuition": "Cayley-Hamilton sichert die Existenz von $\\mu_A$ ($\\mu_A \\mid P_A$), und der euklidische Algorithmus in $K[T]$ dessen Eindeutigkeit. Einfache Linearfaktoren erzwingen $\\dim(\\operatorname{Eig}(A,\\lambda_i)) = m_{\\mathrm{alg}}(\\lambda_i)$."
+        }
+      },
+      "visualLabId": "linmap_2d",
+      "operational": {
+        "whenToApply": {
+          "de": "Der schnellste Weg für Matrizen mit Polynomrelationen wie $A^2 = A$ (Projektion) oder $A^2 = E_n$ (Involution)!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$\\mu_A$ teilt ein Polynom, das über $K$ in **verschiedene** Linearfaktoren zerfällt."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Teilerbeziehung $\\mu_A \\mid p$ reicht nur dann für Diagonalisierbarkeit, wenn $p$ selbst quadratfrei über $K$ zerfällt!"
         }
       }
     },
@@ -301,6 +374,48 @@
       "outputCardId": "la_thm_charpoly",
       "reactionExplanation": {
         "de": "$\\lambda$ ist Eigenwert genau dann, wenn $\\ker(\\lambda\\operatorname{id}_V - f) \\ne 0$, also $\\lambda E_n - A$ nicht invertierbar ist — mit der Determinante bedeutet das exakt $P_A(\\lambda) = \\det(\\lambda E_n - A) = 0$."
+      },
+      "socraticHint": {
+        "de": "Schreibe $Av = \\lambda v$ als homogenes Gleichungssystem $(\\lambda E_n - A)v = 0$ mit $v \\ne 0$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum gilt $\\lambda$ ist Eigenwert von $A \\iff \\det(\\lambda E_n - A) = 0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "$\\exists v \\ne 0: Av = \\lambda v \\iff \\ker(\\lambda E_n - A) \\ne \\{0\\} \\iff \\lambda E_n - A$ nicht invertierbar $\\iff \\det(\\lambda E_n - A) = 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Präzise Äquivalenzkette!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil der Nullvektor $v = 0$ immer in $\\ker(\\lambda E_n - A)$ liegt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$v = 0$ liegt immer im Kern — man braucht einen nicht-trivialen Vektor $v \\ne 0$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\det(A) = 0$ genau dann gilt, wenn alle Eigenwerte gleich $1$ sind."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\det(A) = 0$ bedeutet, dass $0$ ein Eigenwert ist."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -356,6 +471,48 @@
       "outputCardId": "la_thm_minpoly_diag",
       "reactionExplanation": {
         "de": "Cayley-Hamilton garantiert die Existenz des Minimalpolynoms $\\mu_A \\mid P_A$. Zerfällt $\\mu_A = (T-\\lambda_1)\\cdots(T-\\lambda_k)$ ohne Mehrfachfaktoren, zwingt iterierter Rangsatz $\\sum \\dim(\\operatorname{Eig}(A,\\lambda_i)) = n$, also Diagonalisierbarkeit."
+      },
+      "socraticHint": {
+        "de": "Wenn $\\mu_A(T) = \\prod_{i=1}^r (T - \\lambda_i)$ paarweise verschiedene Linearfaktoren hat, wie zerlegt man $V$ in die Eigenräume?"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wann garantiert das Minimalpolynom $\\mu_A$ Diagonalisierbarkeit über $K$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Genau dann, wenn $\\mu_A$ über $K$ in paarweise verschiedene (einfache) Linearfaktoren zerfällt."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! So werden Projektionen und Involutionen ($\\operatorname{char}(K) \\ne 2$) sofort erledigt."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Schon dann, wenn das charakteristische Polynom $P_A$ in Linearfaktoren zerfällt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für den Jordan-Block $\\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ zerfällt $P_A = (T-1)^2$, aber $\\mu_A = (T-1)^2$ ist nicht quadratfrei!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur wenn $A$ invertierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Auch singuläre Matrizen (z.B. Projektionen mit Eigenwert $0$) sind diagonalisierbar!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -433,5 +590,10 @@
         "de": "Obwohl $P_A(A) = 0$ stets gilt, kann das Minimalpolynom $\\mu_A$ viel kleineren Grad als $n$ haben! Es teilt $P_A$ und hat dieselben irreduziblen Faktoren, aber oft kleinere Exponenten."
       }
     }
+  ],
+  "semesterWeeks": [
+    11,
+    12,
+    13
   ]
 }

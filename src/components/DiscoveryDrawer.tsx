@@ -1,9 +1,13 @@
-import { useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownRight, Check, Lock, Sparkles, Trophy, X } from 'lucide-react';
 import type { ChapterStage, Locale, MathCard, SynthesisRecipe } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
+
+const VisualLabHost = lazy(() =>
+  import('./visuals/VisualLabHost').then((m) => ({ default: m.VisualLabHost }))
+);
 
 export interface DiscoveryDrawerProps {
   card: MathCard | null;
@@ -13,9 +17,11 @@ export interface DiscoveryDrawerProps {
   allStagesCleared?: boolean;
   downstreamCards?: Array<{ card: MathCard; unlocked: boolean }>;
   cardMap: Record<string, MathCard>;
+  completedVisualChallenges?: Set<string>;
   locale: Locale;
   t: Record<string, string>;
   onClose: () => void;
+  onCompleteVisualChallenge?: (challengeKey: string, xpReward?: number) => void;
   onAskAi?: (card: MathCard) => void;
 }
 
@@ -27,11 +33,17 @@ export function DiscoveryDrawer({
   allStagesCleared,
   downstreamCards = [],
   cardMap,
+  completedVisualChallenges,
   locale,
   t,
   onClose,
+  onCompleteVisualChallenge,
   onAskAi
 }: DiscoveryDrawerProps) {
+  const [showVisualLab, setShowVisualLab] = useState(false);
+  useEffect(() => {
+    setShowVisualLab(false);
+  }, [card?.id]);
   const dialogRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -262,6 +274,63 @@ export function DiscoveryDrawer({
                   <MathText content={cardText.intuition} />
                 </p>
               </div>
+
+              {/* Theorem Operational Quick Guide */}
+              {card.operational &&
+                (card.operational.whenToApply || card.operational.typicalTrap) && (
+                  <div className="py-4 space-y-2">
+                    {card.operational.whenToApply && (
+                      <div className="rounded-xl bg-amber-950/20 border border-amber-500/30 p-3 text-xs sm:text-sm text-ink leading-relaxed">
+                        <div className="text-[10px] uppercase tracking-wider font-bold text-amber-300 mb-0.5">
+                          {t.flashcardOpWhenToApply || 'When to Apply'}
+                        </div>
+                        <MathText content={getLocalizedText(card.operational.whenToApply, locale)} />
+                      </div>
+                    )}
+                    {card.operational.typicalTrap && (
+                      <div className="rounded-xl bg-rose-950/20 border border-rose-500/30 p-3 text-xs sm:text-sm text-ink leading-relaxed">
+                        <div className="text-[10px] uppercase tracking-wider font-bold text-rose-300 mb-0.5">
+                          ⚠ {t.flashcardOpTypicalTrap || 'Typical Trap'}
+                        </div>
+                        <MathText content={getLocalizedText(card.operational.typicalTrap, locale)} />
+                      </div>
+                    )}
+                  </div>
+                )}
+
+              {/* Lazy-Loaded Interactive Visual Lab */}
+              {card.visualLabId && onCompleteVisualChallenge && (
+                <div className="py-4 space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setShowVisualLab((v) => !v)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-axiom/12 hover:bg-axiom/20 border border-axiom/35 text-axiom text-xs font-semibold transition"
+                  >
+                    <span>◈</span>
+                    <span>
+                      {showVisualLab
+                        ? t.hideVisualLabBtn || 'Hide Visual Lab'
+                        : t.openVisualLabBtn || 'Open Interactive Visual Lab'}
+                    </span>
+                  </button>
+                  {showVisualLab && (
+                    <Suspense
+                      fallback={
+                        <div className="py-6 text-center text-xs text-ink-muted">
+                          Loading visual lab...
+                        </div>
+                      }
+                    >
+                      <VisualLabHost
+                        labId={card.visualLabId}
+                        completedChallenges={completedVisualChallenges ?? new Set()}
+                        t={t}
+                        onCompleteChallenge={onCompleteVisualChallenge}
+                      />
+                    </Suspense>
+                  )}
+                </div>
+              )}
 
               {/* Downstream Unlocks Preview */}
               {downstreamCards.length > 0 && (

@@ -133,6 +133,37 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic\nimport Mathlib.LinearAlgebra.Matrix.NonsingularInverse\nimport Mathlib.Data.Matrix.Notation\nimport Mathlib.Data.Real.Basic\n\nopen Matrix Polynomial\n\ntheorem la_ex_4_3 :\n    let A : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 1, 2]\n    let S : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 1, -1]\n    A.charpoly = (X - C 3) * (X - C 1) ∧\n    (∀ v : Fin 2 → ℝ, A.mulVec v = (3 : ℝ) • v ↔ ∃ c : ℝ, v = c • ![1, 1]) ∧\n    (∀ v : Fin 2 → ℝ, A.mulVec v = (1 : ℝ) • v ↔ ∃ c : ℝ, v = c • ![1, -1]) ∧\n    IsUnit S.det ∧\n    S⁻¹ * A * S = diagonal ![3, 1] := by\n  intro A S\n  have hSdet : S.det = -2 := by\n    rw [det_fin_two]\n    simp [S]\n    norm_num\n  have hSunit : IsUnit S.det := by\n    rw [hSdet]\n    exact Ne.isUnit (by norm_num)\n  refine ⟨?_, ?_, ?_, hSunit, ?_⟩\n  · rw [charpoly, det_fin_two]\n    simp [A, charmatrix, show (C (2 : ℝ) : ℝ[X]) = 2 from map_ofNat C 2,\n      show (C (3 : ℝ) : ℝ[X]) = 3 from map_ofNat C 3]\n    ring\n  · intro v\n    constructor\n    · intro hv\n      refine ⟨v 0, ?_⟩\n      have h0 : 2 * v 0 + v 1 = 3 * v 0 := by\n        have := congr_fun hv 0\n        simpa [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this\n      ext i\n      fin_cases i\n      · simp\n      · simp; linarith\n    · rintro ⟨c, rfl⟩\n      ext i\n      fin_cases i <;> simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring\n  · intro v\n    constructor\n    · intro hv\n      refine ⟨v 0, ?_⟩\n      have h0 : 2 * v 0 + v 1 = v 0 := by\n        have := congr_fun hv 0\n        simpa [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two] using this\n      ext i\n      fin_cases i\n      · simp\n      · simp; linarith\n    · rintro ⟨c, rfl⟩\n      ext i\n      fin_cases i <;> simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring\n  · have hAS : A * S = S * diagonal ![3, 1] := by\n      ext i j\n      fin_cases i <;> fin_cases j <;>\n        simp [A, S, Matrix.mul_apply, Fin.sum_univ_two, diagonal_apply] <;> norm_num\n    calc\n      S⁻¹ * A * S = S⁻¹ * (A * S) := by rw [Matrix.mul_assoc]\n      _ = S⁻¹ * (S * diagonal ![3, 1]) := by rw [hAS]\n      _ = (S⁻¹ * S) * diagonal ![3, 1] := by rw [Matrix.mul_assoc]\n      _ = diagonal ![3, 1] := by rw [Matrix.nonsing_inv_mul _ hSunit, Matrix.one_mul]",
         "verifiedAt": "2026-11-25T00:10:05Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 6,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Charakteristisches Polynom $P_A(T)$ und Eigenwerte korrekt berechnet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Eigenräume und geometrische Vielfachheiten korrekt bestimmt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c3",
+            "points": 2,
+            "label": {
+              "de": "Diagonalisierbarkeit / Minimalpolynom sauber gefolgert."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -168,6 +199,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff\nimport Mathlib.Analysis.Complex.Polynomial.Basic\n\nopen Matrix Polynomial\n\ntheorem la_ex_4_4 {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) :\n    ∃ lam : Fin n → ℂ,\n      A.charpoly = ∏ i : Fin n, (X - C (lam i)) ∧\n      A.trace = ∑ i : Fin n, lam i ∧\n      A.det = ∏ i : Fin n, lam i := by\n  have hmonic : A.charpoly.Monic := A.charpoly_monic\n  have hsplits : A.charpoly.Splits (RingHom.id ℂ) :=\n    IsAlgClosed.splits_codomain A.charpoly\n  have hnatDeg : A.charpoly.natDegree = n := by\n    simp\n  have hcard : A.charpoly.roots.card = n := by\n    have h1 := natDegree_eq_card_roots' hsplits\n    rw [Polynomial.map_id] at h1\n    exact h1.symm.trans hnatDeg\n  obtain ⟨l, hl⟩ := Quotient.exists_rep A.charpoly.roots\n  have hlen : l.length = n := by\n    simpa [← hl] using hcard\n  let lam : Fin n → ℂ := fun i => l.get (i.cast hlen.symm)\n  have hlist : List.ofFn (fun i : Fin n => (X : ℂ[X]) - C (lam i)) =\n      l.map (fun a : ℂ => (X : ℂ[X]) - C a) := by\n    apply List.ext_get\n    · simp [hlen]\n    · intro i h1 h2\n      simp [lam]\n  have hprod : A.charpoly = ∏ i : Fin n, (X - C (lam i)) := by\n    have h1 := eq_prod_roots_of_monic_of_splits_id hmonic hsplits\n    rw [h1, ← hl]\n    change (l.map (fun a : ℂ => X - C a)).prod = ∏ i : Fin n, (X - C (lam i))\n    rw [← hlist, List.prod_ofFn]\n  have htrace : A.trace = ∑ i : Fin n, lam i := by\n    cases n with\n    | zero => simp [Matrix.trace]\n    | succ k =>\n      haveI : Nonempty (Fin (k + 1)) := inferInstance\n      rw [Matrix.trace_eq_neg_charpoly_coeff, hprod]\n      have hcard_pos : 0 < (Finset.univ : Finset (Fin (k + 1))).card := by simp\n      have hcoeff := Polynomial.prod_X_sub_C_coeff_card_pred\n        (Finset.univ : Finset (Fin (k + 1))) lam hcard_pos\n      simpa using congr_arg Neg.neg hcoeff\n  have hdet : A.det = ∏ i : Fin n, lam i := by\n    rw [Matrix.det_eq_sign_charpoly_coeff, Fintype.card_fin, coeff_zero_eq_eval_zero, hprod,\n      eval_prod]\n    simp only [eval_sub, eval_X, eval_C, zero_sub]\n    have hprod_neg : (∏ i : Fin n, -lam i) = (-1 : ℂ) ^ n * ∏ i : Fin n, lam i := by\n      have h1 : ∀ i : Fin n, -lam i = (-1 : ℂ) * lam i := fun i => by ring\n      simp_rw [h1]\n      rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]\n    rw [hprod_neg, ← mul_assoc, ← mul_pow]\n    simp\n  exact ⟨lam, hprod, htrace, hdet⟩",
         "verifiedAt": "2026-11-25T00:12:02Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 5,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Trigonalisierbarkeit über $\\mathbb{C}$ korrekt begründet."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "c2",
+            "points": 3,
+            "label": {
+              "de": "Spur und Determinante über Diagonaleinträge hergeleitet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -338,6 +392,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.LinearIndependent\nimport Mathlib.Data.Fin.VecNotation\nimport Mathlib.Tactic.FinCases\nimport Mathlib.Tactic.Ring\n\ntheorem la_ex_4_8 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    (f : V →ₗ[K] V) {lam mu : K} (hneq : lam ≠ mu)\n    {v w : V} (hv0 : v ≠ 0) (hw0 : w ≠ 0)\n    (hv : f v = lam • v) (hw : f w = mu • w) :\n    LinearIndependent K ![v, w] := by\n  rw [Fintype.linearIndependent_iff]\n  intro c hc\n  have hsum : c 0 • v + c 1 • w = 0 := by\n    simpa [Fin.sum_univ_two] using hc\n  have hfsum : (c 0 * lam) • v + (c 1 * mu) • w = 0 := by\n    have h1 := congr_arg f hsum\n    rw [map_add, map_smul, map_smul, map_zero, hv, hw, smul_smul, smul_smul] at h1\n    exact h1\n  have hsub : (c 0 * (lam - mu)) • v = 0 := by\n    have h2 : ((c 0 * lam) • v + (c 1 * mu) • w) - mu • (c 0 • v + c 1 • w) = 0 := by\n      rw [hfsum, hsum, smul_zero, sub_zero]\n    rw [smul_add, smul_smul, smul_smul] at h2\n    have h3 : (c 0 * lam - mu * c 0) • v = 0 := by\n      simpa [add_sub_add_comm, sub_smul, mul_comm] using h2\n    have h4 : c 0 * (lam - mu) = c 0 * lam - mu * c 0 := by ring\n    rwa [h4]\n  have hc0 : c 0 = 0 := by\n    rcases smul_eq_zero.mp hsub with hcoef | hv'\n    · rcases mul_eq_zero.mp hcoef with h0 | hdiff\n      · exact h0\n      · exact absurd (sub_eq_zero.mp hdiff) hneq\n    · exact absurd hv' hv0\n  have hc1 : c 1 = 0 := by\n    rw [hc0, zero_smul, zero_add] at hsum\n    rcases smul_eq_zero.mp hsum with h1 | hw'\n    · exact h1\n    · exact absurd hw' hw0\n  intro i\n  fin_cases i\n  · exact hc0\n  · exact hc1",
         "verifiedAt": "2026-11-25T00:38:27Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 5,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Induktionsverankerung und -annahme sauber formuliert."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 3,
+            "label": {
+              "de": "Elimination über $(f - \\lambda_k \\operatorname{id})$ fehlerfrei durchgeführt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -376,6 +453,28 @@
         ],
         "leanSource": "import Mathlib.Algebra.Polynomial.AlgebraMap\nimport Mathlib.Algebra.Module.LinearMap.End\n\nopen Polynomial\n\ntheorem la_ex_4_9 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    (f : Module.End K V) {lam : K} {v : V} (hv : f v = lam • v) :\n    (∀ k : ℕ, (f ^ k) v = lam ^ k • v) ∧\n    (∀ p : K[X], aeval f p v = p.eval lam • v) := by\n  have hpow : ∀ k : ℕ, (f ^ k) v = lam ^ k • v := by\n    intro k\n    induction k with\n    | zero => simp\n    | succ k ih =>\n      rw [pow_succ', LinearMap.mul_apply, ih, map_smul, hv, smul_smul, pow_succ]\n  refine ⟨hpow, ?_⟩\n  intro p\n  induction p using Polynomial.induction_on' with\n  | h_add p q hp hq =>\n    rw [map_add, LinearMap.add_apply, hp, hq, eval_add, add_smul]\n  | h_monomial n a =>\n    rw [aeval_monomial, eval_monomial, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,\n      LinearMap.smul_apply, hpow n, smul_smul]",
         "verifiedAt": "2026-11-25T00:55:41Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Induktion für $f^k(v) = \\lambda^k v$ sauber gezeigt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Auf beliebiges Polynom $p(f)(v) = p(\\lambda)v$ erweitert."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -413,6 +512,29 @@
         ],
         "leanSource": "import Mathlib.Algebra.Module.LinearMap.End\nimport Mathlib.Algebra.Field.Defs\n\ntheorem la_ex_4_10 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    (f g : V →ₗ[K] V) (hcomm : f.comp g = g.comp f) {lam : K} {v : V}\n    (hv : f v = lam • v) :\n    f (g v) = lam • g v := by\n  calc\n    f (g v) = (f.comp g) v := rfl\n    _ = (g.comp f) v := by rw [hcomm]\n    _ = g (f v) := rfl\n    _ = g (lam • v) := by rw [hv]\n    _ = lam • g v := map_smul g lam v",
         "verifiedAt": "2026-11-25T00:54:40Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "$f(g(v)) = g(f(v)) = \\lambda g(v)$ klar hergeleitet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Invarianz von $\\operatorname{Eig}(f, \\lambda)$ sauber geschlossen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -538,7 +660,8 @@
       ],
       "solution": {
         "de": "Für $v \\ne 0$ mit $Av = \\lambda v$ gilt $\\lambda^2 v = A^2 v = Av = \\lambda v$, also $(\\lambda^2 - \\lambda)v = 0 \\implies \\lambda \\in \\{0, 1\\}$."
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_gp_4_2",
@@ -788,7 +911,8 @@
       ],
       "solution": {
         "de": "Aus $c_1 v_1 + c_2 v_2 = 0$ folgt durch Anwenden von $f$ die Gleichung $c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2 = 0$. Subtrahiert man $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$, erhält man $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$, also $c_2 = 0$ (da $\\lambda_1 \\ne \\lambda_2$ und $v_2 \\ne 0$) und dann $c_1 v_1 = 0 \\implies c_1 = 0$."
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_ex_4_triage",

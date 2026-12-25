@@ -36,7 +36,25 @@
       "hints": [
         "Define $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ on $\\left[0; \\frac{1}{2}\\right]$ and compare $g(0)$ with $g\\left(\\frac{1}{2}\\right)$."
       ],
-      "solution": "Define $g(x) := f(x + 1/2) - f(x)$ on $[0; 1/2]$. Then $g$ is continuous and $g(0) = f(1/2) - f(0) = -(f(1) - f(1/2)) = -g(1/2)$. If $g(0)=0$, pick $c=0$; otherwise $g(0)$ and $g(1/2)$ have opposite signs, so the **Intermediate Value Theorem (Thm. 5.16)** gives $c \\in (0; 1/2)$ with $g(c)=0$. $\\square$"
+      "solution": "Define $g(x) := f(x + 1/2) - f(x)$ on $[0; 1/2]$. Then $g$ is continuous and $g(0) = f(1/2) - f(0) = -(f(1) - f(1/2)) = -g(1/2)$. If $g(0)=0$, pick $c=0$; otherwise $g(0)$ and $g(1/2)$ have opposite signs, so the **Intermediate Value Theorem (Thm. 5.16)** gives $c \\in (0; 1/2)$ with $g(c)=0$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Auxiliary function and continuity on a closed interval clearly stated."
+          },
+          "c2": {
+            "label": "Sign change / boundary conditions cleanly verified."
+          },
+          "c3": {
+            "label": "Intermediate Value Theorem correctly applied with all hypotheses and proof concluded."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Continuity or closedness of the interval not mentioned."
+          }
+        }
+      }
     },
     "ana_ex_5_4": {
       "title": "Continuous Function with Finite Limit at $\\infty$ Is Uniformly Continuous",
@@ -44,7 +62,20 @@
       "hints": [
         "Split $[0; \\infty)$ at $R > 0$ where $|f(x) - L| < \\varepsilon/2$ for $x \\ge R$, and apply Thm. 5.20 on $[0; R + 1]$ (note the overlap of width $1$!)."
       ],
-      "solution": "Given $\\varepsilon > 0$, choose $R > 0$ so $|f(x) - L| < \\varepsilon/2$ for all $x \\ge R$. By **Thm. 5.20**, $f$ is uniformly continuous on $[0; R + 1]$, giving $\\delta_1 > 0$. Set $\\delta := \\min(\\delta_1, 1)$. Any $x, y \\ge 0$ with $|x - y| < \\delta$ lie either both in $[0; R + 1]$ or both in $[R; \\infty)$; in both cases $|f(x) - f(y)| < \\varepsilon$. $\\square$"
+      "solution": "Given $\\varepsilon > 0$, choose $R > 0$ so $|f(x) - L| < \\varepsilon/2$ for all $x \\ge R$. By **Thm. 5.20**, $f$ is uniformly continuous on $[0; R + 1]$, giving $\\delta_1 > 0$. Set $\\delta := \\min(\\delta_1, 1)$. Any $x, y \\ge 0$ with $|x - y| < \\delta$ lie either both in $[0; R + 1]$ or both in $[R; \\infty)$; in both cases $|f(x) - f(y)| < \\varepsilon$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Explicit choice of $\\delta(\\varepsilon)$ (independent of $x$ for uniform continuity)."
+          },
+          "c2": {
+            "label": "Estimate $|f(x) - f(y)| < \\varepsilon$ derived without gaps."
+          },
+          "c3": {
+            "label": "Quantifier order properly maintained."
+          }
+        }
+      }
     },
     "ana_ex_5_5": {
       "title": "Lipschitz Continuity Implies Uniform Continuity",
@@ -82,7 +113,17 @@
       "hints": [
         "Set $M := |a| + |b| + |c| + 1 \\ge 1$ and show $p(-M) \\le 0 \\le p(M)$ by bounding $|ax^2 + bx + c|$ against $M^3$ for $|x| = M$."
       ],
-      "solution": "By **Cor. 5.4**, the polynomial $p$ is continuous on $\\mathbb{R}$. Set $M := |a| + |b| + |c| + 1 \\ge 1$. Since $1 \\le M \\le M^2$, for $|x| = M$ we have $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Thus $p(M) \\ge M^2 > 0$ and $p(-M) \\le -M^2 < 0$. By the **Intermediate Value Theorem (Thm. 5.16)** on $[-M; M]$, there exists $x_0 \\in [-M; M]$ with $p(x_0) = 0$. $\\square$"
+      "solution": "By **Cor. 5.4**, the polynomial $p$ is continuous on $\\mathbb{R}$. Set $M := |a| + |b| + |c| + 1 \\ge 1$. Since $1 \\le M \\le M^2$, for $|x| = M$ we have $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Thus $p(M) \\ge M^2 > 0$ and $p(-M) \\le -M^2 < 0$. By the **Intermediate Value Theorem (Thm. 5.16)** on $[-M; M]$, there exists $x_0 \\in [-M; M]$ with $p(x_0) = 0$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Key hypothesis cleanly checked and applied."
+          },
+          "c2": {
+            "label": "Conclusion rigorously justified."
+          }
+        }
+      }
     },
     "ana_ex_5_8": {
       "title": "Contraction Mapping on $\\mathbb{R}$: Continuity and Fixed-Point Uniqueness",
@@ -91,7 +132,17 @@
         "Step 1 (Continuity): For any $x \\in \\mathbb{R}$ and $\\varepsilon > 0$, choose $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (which also works when $q = 0$) and apply Def. 5.1 / Def. 5.19.",
         "Step 2 (Uniqueness): Substitute two fixed points $x = f(x)$ and $y = f(y)$ into the contraction inequality and rearrange to $(1 - q)|x - y| \\le 0$."
       ],
-      "solution": "**1. Continuity on $\\mathbb{R}$:** Let $x \\in \\mathbb{R}$ and $\\varepsilon > 0$. Set $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (since $q \\ge 0$, $q + 1 \\ge 1 > 0$). For every $y \\in \\mathbb{R}$ with $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Thus $f$ is continuous at every $x \\in \\mathbb{R}$ by **Def. 5.1** (in fact Lipschitz and uniformly continuous by **Def. 5.19**). **2. At most one fixed point:** Suppose $x, y \\in \\mathbb{R}$ satisfy $f(x) = x$ and $f(y) = y$. The contraction bound yields $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ hence $(1 - q)|x - y| \\le 0$. Since $q < 1$, we have $1 - q > 0$, so $|x - y| \\le 0$. Combined with $|x - y| \\ge 0$, this forces $|x - y| = 0$, i.e. $x = y$. $\\square$"
+      "solution": "**1. Continuity on $\\mathbb{R}$:** Let $x \\in \\mathbb{R}$ and $\\varepsilon > 0$. Set $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (since $q \\ge 0$, $q + 1 \\ge 1 > 0$). For every $y \\in \\mathbb{R}$ with $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Thus $f$ is continuous at every $x \\in \\mathbb{R}$ by **Def. 5.1** (in fact Lipschitz and uniformly continuous by **Def. 5.19**). **2. At most one fixed point:** Suppose $x, y \\in \\mathbb{R}$ satisfy $f(x) = x$ and $f(y) = y$. The contraction bound yields $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ hence $(1 - q)|x - y| \\le 0$. Since $q < 1$, we have $1 - q > 0$, so $|x - y| \\le 0$. Combined with $|x - y| \\ge 0$, this forces $|x - y| = 0$, i.e. $x = y$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Correct approach and estimate on the target interval."
+          },
+          "c2": {
+            "label": "Proof completely concluded."
+          }
+        }
+      }
     },
     "ana_ex_5_9": {
       "title": "Uniform Positive Lower Bound on Compact $[a; b]$",
@@ -100,7 +151,17 @@
         "Why is $\\inf_{x \\in [a; b]} f(x) \\ge 0$ alone not enough? Recall which theorem from Chapter 5 guarantees that the infimum is actually attained at some point $x_0 \\in [a; b]$.",
         "Apply the Extreme Value Theorem (Thm. 5.18) to the non-empty compact interval $[a; b]$ and set $m := f(x_0)$ for the minimizer $x_0 \\in [a; b]$."
       ],
-      "solution": "**1. Existence of a minimizer:** Since $a \\le b$, the interval $[a; b]$ is non-empty, closed, and bounded. Because $f$ is continuous on $[a; b]$, the **Extreme Value Theorem (Thm. 5.18)** guarantees a point $x_0 \\in [a; b]$ such that $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Strict positivity of the bound:** Define $m := f(x_0)$. Since $x_0 \\in [a; b]$, the hypothesis immediately yields $m = f(x_0) > 0$. **3. Conclusion:** We have $m > 0$ and $f(x) \\ge m$ for all $x \\in [a; b]$. (On an open interval such as $(0; 1)$ the claim fails, e.g. for $f(x) = x$.) $\\square$"
+      "solution": "**1. Existence of a minimizer:** Since $a \\le b$, the interval $[a; b]$ is non-empty, closed, and bounded. Because $f$ is continuous on $[a; b]$, the **Extreme Value Theorem (Thm. 5.18)** guarantees a point $x_0 \\in [a; b]$ such that $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Strict positivity of the bound:** Define $m := f(x_0)$. Since $x_0 \\in [a; b]$, the hypothesis immediately yields $m = f(x_0) > 0$. **3. Conclusion:** We have $m > 0$ and $f(x) \\ge m$ for all $x \\in [a; b]$. (On an open interval such as $(0; 1)$ the claim fails, e.g. for $f(x) = x$.) $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Uniform bound independent of $x$ cleanly determined."
+          },
+          "c2": {
+            "label": "Limit passage / continuity argument correctly concluded."
+          }
+        }
+      }
     },
     "ana_gp_5_1": {
       "title": "Guided Proof: Lipschitz Continuity Implies Uniform Continuity",

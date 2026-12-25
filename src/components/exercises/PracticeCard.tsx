@@ -14,9 +14,11 @@ import type {
   AiTutorContext,
   AiTutorHandoffPayload,
   ExerciseMasteryRecord,
+  GuidedProofTier,
   LeanVerification,
   Locale,
   MathCard,
+  MisconceptionTag,
   PracticeExercise,
   SelfCheckConfidence
 } from '../../types';
@@ -25,6 +27,9 @@ import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { getMasteryLevel, isExerciseDue } from '../../utils/mastery';
 import { ExerciseSubFallback } from './ExerciseSubFallback';
+import { SoftEffortGate } from './SoftEffortGate';
+import { ProofRubricPanel } from './ProofRubricPanel';
+import { PrerequisiteRepairBanner } from './PrerequisiteRepairBanner';
 import {
   type ExerciseAttemptPayload,
   getDifficultyDot,
@@ -46,12 +51,16 @@ export interface PracticeCardProps {
   cardMap: Record<string, MathCard>;
   isSolved: boolean;
   masteryRecord?: ExerciseMasteryRecord;
+  guidedTier?: GuidedProofTier;
   resetEpoch?: number;
   locale: Locale;
   t: Record<string, string>;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
+  onGuidedTierChange?: (exerciseId: string, tier: GuidedProofTier) => void;
+  onRecordMisconception?: (tag: MisconceptionTag, sourceId: string) => void;
+  onOpenVisualLab?: (visualLabId: NonNullable<PracticeExercise['visualLabId']>) => void;
   onInspectCard: (cardId: string) => void;
   onInspectLean: (receipt: LeanVerification) => void;
   onAskAiExercise: (
@@ -67,12 +76,16 @@ export const PracticeCard = memo(function PracticeCard({
   cardMap,
   isSolved,
   masteryRecord,
+  guidedTier = 'scaffolded',
   resetEpoch = 0,
   locale,
   t,
   aiConfig,
   aiContext,
   onRecordAttempt,
+  onGuidedTierChange,
+  onRecordMisconception,
+  onOpenVisualLab,
   onInspectCard,
   onInspectLean,
   onAskAiExercise
@@ -82,6 +95,9 @@ export const PracticeCard = memo(function PracticeCard({
   const [selfRated, setSelfRated] = useState<SelfCheckConfidence | null>(null);
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [showSolution, setShowSolution] = useState<boolean>(false);
+  const [showEffortGate, setShowEffortGate] = useState<boolean>(false);
+  const [effortSatisfied, setEffortSatisfied] = useState<boolean>(false);
+  const [effortBypassed, setEffortBypassed] = useState<boolean>(false);
   const [aiSuggestedRating, setAiSuggestedRating] = useState<SelfCheckConfidence | null>(null);
   const [localResetEpoch, setLocalResetEpoch] = useState<number>(0);
   const hadProgressRef = useRef<boolean>(Boolean(masteryRecord || isSolved));
@@ -97,6 +113,9 @@ export const PracticeCard = memo(function PracticeCard({
       setSelfRated(null);
       setRevealedHints(0);
       setShowSolution(false);
+      setShowEffortGate(false);
+      setEffortSatisfied(false);
+      setEffortBypassed(false);
       setAiSuggestedRating(null);
       setLocalResetEpoch((n) => n + 1);
     }
@@ -109,6 +128,9 @@ export const PracticeCard = memo(function PracticeCard({
       setSelfRated(null);
       setRevealedHints(0);
       setShowSolution(false);
+      setShowEffortGate(false);
+      setEffortSatisfied(false);
+      setEffortBypassed(false);
       setAiSuggestedRating(null);
     }
   }, [resetEpoch]);
@@ -134,29 +156,36 @@ export const PracticeCard = memo(function PracticeCard({
 
   const handleBoolChoice = (val: boolean) => {
     if (isAnswered) return;
+    const correct = val === exercise.correctBool;
     setSelectedBool(val);
     setShowSolution(true);
     onRecordAttempt({
       exercise,
-      correct: val === exercise.correctBool,
+      correct,
       hintsUsed: revealedHints,
-      mode: 'practice'
+      mode: 'practice',
+      misconceptionTags: !correct && exercise.misconceptionTag ? [exercise.misconceptionTag] : undefined
     });
   };
 
   const handleOptionChoice = (optId: string) => {
     if (isAnswered) return;
+    const correct = optId === exercise.correctOptionId;
     setSelectedOption(optId);
     setShowSolution(true);
     onRecordAttempt({
       exercise,
-      correct: optId === exercise.correctOptionId,
+      correct,
       hintsUsed: revealedHints,
-      mode: 'practice'
+      mode: 'practice',
+      misconceptionTags: !correct && exercise.misconceptionTag ? [exercise.misconceptionTag] : undefined
     });
   };
 
-  const handleSelfRate = (confidence: SelfCheckConfidence) => {
+  const handleSelfRate = (
+    confidence: SelfCheckConfidence,
+    missedTags?: MisconceptionTag[]
+  ) => {
     if (selfRated !== null) return;
     setSelfRated(confidence);
     onRecordAttempt({
@@ -164,9 +193,26 @@ export const PracticeCard = memo(function PracticeCard({
       correct: confidence !== 'again',
       hintsUsed: revealedHints,
       mode: 'practice',
-      confidence
+      confidence,
+      effortBypassed,
+      misconceptionTags: missedTags
     });
   };
+
+  const handleToggleSolution = () => {
+    if (showSolution) {
+      setShowSolution(false);
+      return;
+    }
+    if (exercise.kind === 'self_check' && !isSolved && !effortSatisfied && !effortBypassed) {
+      setShowEffortGate(true);
+      return;
+    }
+    setShowSolution(true);
+  };
+
+  const showPrereqRepair =
+    (isAnswered && !isCorrect) || selfRated === 'again';
 
   return (
     <div
@@ -315,7 +361,7 @@ export const PracticeCard = memo(function PracticeCard({
         </div>
       )}
 
-      {/* Progressive Hints */}
+      {/* Progressive 3-Tier Socratic Hints */}
       {revealedHints > 0 && (
         <div className="space-y-2 mb-3.5">
           {exercise.hints.slice(0, revealedHints).map((h, idx) => (
@@ -325,7 +371,16 @@ export const PracticeCard = memo(function PracticeCard({
             >
               <Lightbulb className="w-4 h-4 text-brand shrink-0 mt-0.5" />
               <div className="min-w-0">
-                <span className="font-semibold text-brand-text mr-1.5">#{idx + 1}</span>
+                <span className="font-semibold text-brand-text mr-1.5">
+                  {exercise.hints.length >= 2
+                    ? idx === 0
+                      ? t.hintTier1 || 'Tier 1: Strategy'
+                      : idx === 1
+                      ? t.hintTier2 || 'Tier 2: Key Setup'
+                      : t.hintTier3 || 'Tier 3: Blueprint'
+                    : `#${idx + 1}`}
+                  :
+                </span>
                 <MathText content={getLocalizedText(h, locale)} />
               </div>
             </div>
@@ -333,7 +388,7 @@ export const PracticeCard = memo(function PracticeCard({
         </div>
       )}
 
-      {/* Guided Multi-Step Proof Builder */}
+      {/* Guided Multi-Step Proof Builder (Faded Proof Ladder) */}
       {exercise.kind === 'guided_proof' && (
         <Suspense fallback={<ExerciseSubFallback />}>
           <GuidedProofBuilder
@@ -344,14 +399,28 @@ export const PracticeCard = memo(function PracticeCard({
             t={t}
             aiConfig={aiConfig}
             aiContext={aiContext}
+            initialTier={guidedTier}
+            onTierChange={(nextTier) => onGuidedTierChange?.(exercise.id, nextTier)}
+            onRecordMisconception={onRecordMisconception}
             onAskAiExercise={onAskAiExercise}
-            onComplete={({ correct, effectiveHintsUsed }) => {
+            onComplete={({
+              correct,
+              effectiveHintsUsed,
+              guidedTier: usedTier,
+              effortBypassed: bypassed,
+              confidence,
+              misconceptionTags
+            }) => {
               setShowSolution(true);
               onRecordAttempt({
                 exercise,
                 correct,
                 hintsUsed: revealedHints + effectiveHintsUsed,
-                mode: 'practice'
+                mode: 'practice',
+                guidedTier: usedTier,
+                effortBypassed: bypassed,
+                confidence,
+                misconceptionTags
               });
             }}
           />
@@ -370,13 +439,15 @@ export const PracticeCard = memo(function PracticeCard({
             onAskAiExercise={onAskAiExercise}
             onAiEvaluationComplete={(res) => {
               setAiSuggestedRating(res.suggestedRating);
+              setEffortSatisfied(true);
+              setShowEffortGate(false);
               setShowSolution(true);
             }}
           />
         </Suspense>
       )}
 
-      {/* Action Bar: Hint + Solution Toggle + Ask AI */}
+      {/* Action Bar: Hint + Visual Lab + Solution Toggle + Ask AI */}
       <div className="flex flex-wrap items-center gap-2">
         {revealedHints < exercise.hints.length && (
           <button
@@ -393,12 +464,21 @@ export const PracticeCard = memo(function PracticeCard({
         )}
         <button
           type="button"
-          onClick={() => setShowSolution((s) => !s)}
+          onClick={handleToggleSolution}
           className="px-3 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink text-xs font-medium transition inline-flex items-center gap-1.5"
         >
           {showSolution ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           <span>{showSolution ? t.hideSolution : t.showSolution}</span>
         </button>
+        {exercise.visualLabId && onOpenVisualLab && (
+          <button
+            type="button"
+            onClick={() => onOpenVisualLab(exercise.visualLabId!)}
+            className="px-3 py-1.5 rounded-lg bg-axiom/10 hover:bg-axiom/20 border border-axiom/35 text-axiom text-xs font-medium transition inline-flex items-center gap-1.5"
+          >
+            <span>◈ {t.openVisualLabBtn || 'Visual Lab'}</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => onAskAiExercise(exercise)}
@@ -409,7 +489,31 @@ export const PracticeCard = memo(function PracticeCard({
         </button>
       </div>
 
-      {/* Solution Panel + Anki/Khan 3-Button Self-Check Rating */}
+      {/* Soft Effort Gate with Honest Bypass */}
+      {showEffortGate && !showSolution && (
+        <SoftEffortGate
+          hasNextHint={revealedHints < exercise.hints.length}
+          t={t}
+          onSubmitAttempt={() => {
+            setEffortSatisfied(true);
+            setEffortBypassed(false);
+            setShowEffortGate(false);
+            setShowSolution(true);
+          }}
+          onRequestHint={() => {
+            setRevealedHints((n) => Math.min(n + 1, exercise.hints.length));
+            setShowEffortGate(false);
+          }}
+          onBypassReveal={() => {
+            setEffortBypassed(true);
+            setShowEffortGate(false);
+            setShowSolution(true);
+          }}
+          onCancel={() => setShowEffortGate(false)}
+        />
+      )}
+
+      {/* Solution Panel + Structured Point Rubric (or Legacy 3-Button Fallback) */}
       {showSolution && (
         <div className="mt-3.5 p-4 rounded-xl bg-emerald-950/35 border border-emerald-400/40 space-y-3 animate-pop">
           <div className="text-xs uppercase tracking-wider font-bold text-emerald-300">
@@ -418,9 +522,24 @@ export const PracticeCard = memo(function PracticeCard({
           <div className="text-sm sm:text-[15px] text-slate-100 leading-relaxed">
             <MathText content={getLocalizedText(exercise.solution, locale)} />
           </div>
-          {exercise.kind === 'self_check' && (
+          {exercise.kind === 'self_check' && exercise.rubric && (
+            <ProofRubricPanel
+              rubric={exercise.rubric}
+              effortBypassed={effortBypassed}
+              hintsUsed={revealedHints}
+              submittedRating={selfRated}
+              locale={locale}
+              t={t}
+              onConfirm={({ confidence, missedTags }) => handleSelfRate(confidence, missedTags)}
+            />
+          )}
+          {exercise.kind === 'self_check' && !exercise.rubric && (
             <div className="pt-2.5 border-t border-emerald-500/25 space-y-2">
-              <div className="text-xs text-slate-300">{t.selfRatePrompt}</div>
+              <div className="text-xs text-slate-300">
+                {effortBypassed
+                  ? t.rubricCapEffortBypass || 'Solution revealed before attempt — Easy is capped at Good.'
+                  : t.selfRatePrompt}
+              </div>
               <div className="flex flex-wrap gap-2">
                 <button
                   disabled={selfRated !== null}
@@ -453,12 +572,12 @@ export const PracticeCard = memo(function PracticeCard({
                   ✓ {t.rateGood}
                 </button>
                 <button
-                  disabled={selfRated !== null}
+                  disabled={selfRated !== null || effortBypassed}
                   onClick={() => handleSelfRate('easy')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
                     selfRated === 'easy'
                       ? 'ring-2 ring-emerald-400 bg-emerald-600/40 text-emerald-100 border-emerald-400'
-                      : selfRated !== null
+                      : selfRated !== null || effortBypassed
                       ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
                       : aiSuggestedRating === 'easy'
                       ? 'ring-2 ring-emerald-400 bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
@@ -471,6 +590,15 @@ export const PracticeCard = memo(function PracticeCard({
             </div>
           )}
         </div>
+      )}
+
+      {/* Inline Offline Prerequisite Back-Chaining on Failed Attempts */}
+      {showPrereqRepair && aiContext.prerequisites && aiContext.prerequisites.length > 0 && (
+        <PrerequisiteRepairBanner
+          diagnostics={aiContext.prerequisites}
+          t={t}
+          onInspectCard={onInspectCard}
+        />
       )}
 
       {/* Related Cards */}

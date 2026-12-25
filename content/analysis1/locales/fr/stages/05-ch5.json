@@ -81,6 +81,13 @@
         "title": "Caractérisation séquentielle de la continuité",
         "shortDesc": "Équivalence entre continuité $\\varepsilon$-$\\delta$ et préservation des limites (Prop. 5.2).",
         "intuition": "Pont entre suites et fonctions : une fonction continue commute avec $\\lim$. Pour montrer une discontinuité, il suffit d’une suite $x_n \\to a$ telle que $f(x_n) \\not\\to f(a)$."
+      },
+      "operational": {
+        "whenToApply": "Pour ramener la continuité à des limites de suites connues — ou pour réfuter la continuité à l'aide d'une seule suite $x_n \\to a$ telle que $f(x_n) \\not\\to f(a)$.",
+        "hypothesisChecklist": [
+          "Pour une réfutation : $x_n \\in D$ avec $x_n \\to a$ et $f(x_n) \\not\\to f(a)$."
+        ],
+        "typicalTrap": "Une seule suite vérifiant $f(x_n) \\to f(a)$ ne suffit jamais pour prouver la continuité — cela doit valoir pour TOUTES les suites !"
       }
     },
     "ana_thm_5_3": {
@@ -151,6 +158,15 @@
         "title": "Théorème des valeurs intermédiaires",
         "shortDesc": "Un changement de signe d’une fonction continue sur $[a; b]$ impose un zéro (Thm. 5.16).",
         "intuition": "Une courbe continue ne peut passer du négatif au positif sans couper l’axe. En posant $c = \\sup\\{x\\in[a;b] : f(x)<0\\}$, la continuité exclut $f(c)>0$ et $f(c)<0$."
+      },
+      "operational": {
+        "whenToApply": "Pour montrer l'existence d'un zéro ou d'un point fixe ($h(x)=f(x)-x$) sur un intervalle fermé $[a; b]$.",
+        "hypothesisChecklist": [
+          "$f$ est continue sur $[a; b]$ (bords inclus !).",
+          "Intervalle fermé $[a; b]$ (sans lacune).",
+          "Changement de signe $f(a) < 0 < f(b)$ (ou $f(b) < 0 < f(a)$)."
+        ],
+        "typicalTrap": "Le TVI donne uniquement l'existence, PAS l'unicité ! De plus, il échoue sur des domaines troués comme $[-1; 1] \\setminus \\{0\\}$."
       }
     },
     "ana_thm_5_17": {
@@ -165,6 +181,14 @@
         "title": "Théorème des bornes atteintes",
         "shortDesc": "Une fonction continue sur $[a; b]$ est bornée et atteint son minimum et son maximum (Thm. 5.18).",
         "intuition": "On choisit $x_n\\in[a;b]$ telle que $f(x_n)\\to\\sup f$. Bolzano-Weierstrass extrait $x_{n_j}\\to x_{\\max}\\in[a;b]$, et la continuité séquentielle donne $f(x_{\\max})=\\sup f$."
+      },
+      "operational": {
+        "whenToApply": "Pour montrer qu'une fonction continue sur un intervalle compact $[a; b]$ atteint effectivement son maximum et son minimum globaux.",
+        "hypothesisChecklist": [
+          "$f$ est continue sur $[a; b]$.",
+          "Le domaine de définition $[a; b]$ est fermé ET borné (compact)."
+        ],
+        "typicalTrap": "Sur $(0; 1]$, $f(x) = 1/x$ n'atteint pas de maximum ; sur $(0; 1)$, $f(x) = x$ n'atteint ni minimum ni maximum."
       }
     },
     "ana_thm_unif_cont": {
@@ -172,6 +196,14 @@
         "title": "Théorème de Heine (continuité uniforme sur $[a; b]$)",
         "shortDesc": "Sur un segment $[a; b]$, le même $\\delta(\\varepsilon)$ fonctionne partout (Thm. 5.20).",
         "intuition": "Sur $[a;b]$, la pente ne peut exploser nulle part : deux suites $(x_n,y_n)$ avec $|x_n-y_n|<1/n$ et $|f(x_n)-f(y_n)|>\\varepsilon$ auraient par Bolzano-Weierstrass une même limite $c$, contredisant la continuité en $c$."
+      },
+      "operational": {
+        "whenToApply": "Lorsqu'il faut déduire de la simple continuité sur $[a; b]$ un $\\delta(\\varepsilon)$ global indépendant de $x$ (par exemple pour l'intégrabilité au sens de Riemann).",
+        "hypothesisChecklist": [
+          "$f$ est continue sur $[a; b]$.",
+          "Compacité : intervalle fermé et borné $[a; b]$."
+        ],
+        "typicalTrap": "Faux sur des intervalles ouverts $(0; 1)$ : $f(x) = 1/x$ est continue, mais pas uniformément continue !"
       }
     },
     "ana_thm_unif_lim": {
@@ -179,6 +211,14 @@
         "title": "Continuité de la limite uniforme",
         "shortDesc": "La limite uniforme de fonctions continues est continue (Prop. 5.22).",
         "intuition": "Le pont en $\\varepsilon/3$ : passer de $f(x)$ à une approximante uniforme $f_{n_0}(x)$, utiliser la continuité de $f_{n_0}$ jusqu’à $f_{n_0}(x_0)$, puis revenir à $f(x_0)$."
+      },
+      "operational": {
+        "whenToApply": "Pour montrer que la fonction limite $f$ d'une suite de fonctions continues $f_n$ est encore continue.",
+        "hypothesisChecklist": [
+          "Toutes les $f_n$ sont continues.",
+          "$f_n \\rightrightarrows f$ uniformément (la convergence simple ne suffit pas !)."
+        ],
+        "typicalTrap": "Piège : $f_n(x) = x^n$ sur $[0; 1]$ est continue et converge simplement vers une fonction discontinue !"
       }
     },
     "ana_thm_5_23": {
@@ -191,7 +231,25 @@
   },
   "recipes": {
     "ana_rec_seq_cont": {
-      "reactionExplanation": "En injectant $x_n\\to a$ dans la définition $\\varepsilon$-$\\delta$, on obtient $f(x_n)\\to f(a)$ ; réciproquement, une discontinuité produit une suite témoin avec $\\delta = 1/n$."
+      "reactionExplanation": "En injectant $x_n\\to a$ dans la définition $\\varepsilon$-$\\delta$, on obtient $f(x_n)\\to f(a)$ ; réciproquement, une discontinuité produit une suite témoin avec $\\delta = 1/n$.",
+      "socraticHint": "Pour ($\\Rightarrow$) : utilisez $x_n \\to a$ pour $\\delta$. Pour ($\\Leftarrow$) : raisonnez par l'absurde avec $\\delta_n = 1/n$ !",
+      "justificationCheck": {
+        "prompt": "Comment démontre-t-on la réciproque (continuité séquentielle $\\implies$ continuité en $\\varepsilon$-$\\delta$) ?",
+        "options": {
+          "o1": {
+            "text": "Par l'absurde : si $f$ n'était pas continue en $\\varepsilon$-$\\delta$, il existerait $\\varepsilon > 0$ et, pour chaque $\\delta_n = 1/n$, un $x_n \\in D$ tel que $|x_n - a| < 1/n$ et $|f(x_n) - f(a)| \\ge \\varepsilon$.",
+            "feedback": "Exact ! On a alors $x_n \\to a$, mais $f(x_n) \\not\\to f(a)$."
+          },
+          "o2": {
+            "text": "On pose simplement $\\delta = \\varepsilon$ pour toutes les suites.",
+            "feedback": "$\\delta = \\varepsilon$ ne vaut que pour les fonctions $1$-lipschitziennes."
+          },
+          "o3": {
+            "text": "On ne vérifie qu'une seule suite $x_n = a + 1/n$.",
+            "feedback": "La continuité séquentielle doit valoir pour toute suite dans $D$ !"
+          }
+        }
+      }
     },
     "ana_rec_5_3": {
       "reactionExplanation": "En appliquant les règles de calcul sur les limites de suites à $f(x_n) \\to f(a)$ et $g(x_n) \\to g(a)$, la continuité séquentielle donne immédiatement la continuité de $f+g$, $fg$ et $f/g$ (pourvu que $g(a) \\neq 0$)."
@@ -221,19 +279,91 @@
       "reactionExplanation": "Pour une fonction croissante, l'ensemble $\\{f(x) : a \\le x < c\\}$ est majoré par $f(c)$ ; d'après la propriété de la borne supérieure, $L = \\sup_{x<c} f(x)$ existe, et la monotonie contraint $f(x)$ à appartenir à tout intervalle $(L-\\varepsilon; L]$ lorsque $x \\uparrow c$. De manière analogue, la borne inférieure donne $\\lim_{x \\downarrow c} f(x)$."
     },
     "ana_rec_ivt": {
-      "reactionExplanation": "Posons $c := \\sup\\{x\\in[a;b] : f(x)<0\\}$. Si $f(c)\\ne 0$, la continuité conserve ce signe sur $[c-\\eta; c+\\eta]$, ce qui contredit $c = \\sup A$. Donc $f(c)=0$."
+      "reactionExplanation": "Posons $c := \\sup\\{x\\in[a;b] : f(x)<0\\}$. Si $f(c)\\ne 0$, la continuité conserve ce signe sur $[c-\\eta; c+\\eta]$, ce qui contredit $c = \\sup A$. Donc $f(c)=0$.",
+      "socraticHint": "Considérez l'ensemble $A = \\{x \\in [a; b] : f(x) < 0\\}$ et sa borne supérieure $c = \\sup A$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $c = \\sup\\{x \\in [a; b] : f(x) < 0\\}$ impose-t-il l'égalité $f(c) = 0$ ?",
+        "options": {
+          "o1": {
+            "text": "Si $f(c) < 0$, $f$ resterait négative à droite de $c$ (contradiction avec le fait que $c$ est un majorant) ; si $f(c) > 0$, $f$ resterait positive à gauche de $c$ (contradiction avec la borne supérieure).",
+            "feedback": "Impeccable ! C'est exactement la complétude de $\\mathbb{R}$ combinée à la continuité locale en $\\varepsilon$-$\\delta$."
+          },
+          "o2": {
+            "text": "Parce que $f$ doit être dérivable sur $[a; b]$ et que sa pente s'annule.",
+            "feedback": "La dérivabilité n'est ni supposée ni nécessaire."
+          },
+          "o3": {
+            "text": "Parce que $c$ est simplement le milieu $(a+b)/2$.",
+            "feedback": "Le zéro ne se situe pas au milieu en général."
+          }
+        }
+      }
     },
     "ana_rec_5_17": {
       "reactionExplanation": "La stricte monotonie rend $f$ injective et le théorème des valeurs intermédiaires garantit que $f([a; b])$ est un intervalle fermé ; la fonction réciproque $f^{-1}$ est elle-même strictement monotone et ne peut pas présenter de sauts, car $\\operatorname{Ran} f^{-1} = [a; b]$ ne contient aucune lacune."
     },
     "ana_rec_max": {
-      "reactionExplanation": "Une suite maximisante $x_n\\in[a;b]$ est bornée, possède une sous-suite $x_{n_j}\\to x_{\\max}\\in[a;b]$ par Bolzano-Weierstrass, et la continuité séquentielle donne $f(x_{\\max}) = \\sup_{[a;b]} f$."
+      "reactionExplanation": "Une suite maximisante $x_n\\in[a;b]$ est bornée, possède une sous-suite $x_{n_j}\\to x_{\\max}\\in[a;b]$ par Bolzano-Weierstrass, et la continuité séquentielle donne $f(x_{\\max}) = \\sup_{[a;b]} f$.",
+      "socraticHint": "Construisez une suite maximisante $x_n \\in [a; b]$ telle que $f(x_n) \\to S = \\sup_{[a;b]} f$ et extrayez-en une sous-suite convergente !",
+      "justificationCheck": {
+        "prompt": "Quelles deux étapes de la preuve du théorème des bornes atteintes utilisent la compacité de $[a; b]$ et la continuité de $f$ ?",
+        "options": {
+          "o1": {
+            "text": "Bolzano-Weierstrass extrait de la suite maximisante bornée $(x_n)$ une sous-suite $x_{n_j} \\to c$ ; la fermeture garantit $c \\in [a; b]$, et la continuité séquentielle donne $f(c) = \\lim f(x_{n_j}) = S$.",
+            "feedback": "Preuve modèle de manuel !"
+          },
+          "o2": {
+            "text": "Toute fonction sur $[a; b]$ ne prend qu'un nombre fini de valeurs.",
+            "feedback": "Une fonction continue prend une infinité non dénombrable de valeurs (sauf si elle est constante)."
+          },
+          "o3": {
+            "text": "On résout $f'(x) = 0$ pour trouver le maximum global.",
+            "feedback": "$f$ n'a pas besoin d'être dérivable, et les maxima peuvent se situer au bord !"
+          }
+        }
+      }
     },
     "ana_rec_unif_cont": {
-      "reactionExplanation": "Si $f$ n’était pas uniformément continue sur $[a;b]$, des paires $|x_n-y_n|<1/n$ avec $|f(x_n)-f(y_n)|>\\varepsilon$ convergeraient par Bolzano-Weierstrass vers un même $c\\in[a;b]$, contredisant la continuité en $c$."
+      "reactionExplanation": "Si $f$ n’était pas uniformément continue sur $[a;b]$, des paires $|x_n-y_n|<1/n$ avec $|f(x_n)-f(y_n)|>\\varepsilon$ convergeraient par Bolzano-Weierstrass vers un même $c\\in[a;b]$, contredisant la continuité en $c$.",
+      "socraticHint": "Menez la négation de la continuité uniforme à une contradiction avec deux suites $x_n, y_n \\in [a; b]$ vérifiant $|x_n - y_n| < 1/n$ et $|f(x_n) - f(y_n)| \\ge \\varepsilon$ !",
+      "justificationCheck": {
+        "prompt": "Comment le théorème de Bolzano-Weierstrass engendre-t-il la contradiction dans la preuve de la continuité uniforme sur $[a; b]$ ?",
+        "options": {
+          "o1": {
+            "text": "Bolzano-Weierstrass donne $x_{n_j} \\to c \\in [a; b]$ ; comme $|x_{n_j} - y_{n_j}| \\to 0$, on a aussi $y_{n_j} \\to c$. La continuité en $c$ entraîne $|f(x_{n_j}) - f(y_{n_j})| \\to |f(c) - f(c)| = 0$, ce qui contredit $\\ge \\varepsilon$.",
+            "feedback": "Parfait ! On couple ainsi les deux suites vers le même point $c$."
+          },
+          "o2": {
+            "text": "Parce qu'on somme les $\\delta(x)$ pour chaque $x$.",
+            "feedback": "Avec des recouvrements ouverts, on prend plutôt un minimum (et non une somme)."
+          },
+          "o3": {
+            "text": "Parce que $\\inf_{x \\in [a;b]} \\delta(x)$ vaut toujours $0$.",
+            "feedback": "Si la borne inférieure était $0$, il n'y aurait justement pas continuité uniforme !"
+          }
+        }
+      }
     },
     "ana_rec_unif_lim": {
-      "reactionExplanation": "Avec $\\sup_D |f_{n_0}-f| < \\varepsilon/3$ et la continuité de $f_{n_0}$, l’inégalité triangulaire donne $|f(x)-f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+      "reactionExplanation": "Avec $\\sup_D |f_{n_0}-f| < \\varepsilon/3$ et la continuité de $f_{n_0}$, l’inégalité triangulaire donne $|f(x)-f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$.",
+      "socraticHint": "Utilisez l'astuce en $\\varepsilon/3$ : $|f(x) - f(a)| \\le |f(x) - f_N(x)| + |f_N(x) - f_N(a)| + |f_N(a) - f(a)|$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi un seul entier $N$ fixe suffit-il simultanément pour tous les $x$ dans la preuve en $\\varepsilon/3$ ?",
+        "options": {
+          "o1": {
+            "text": "La convergence uniforme garantit $\\sup_{x \\in D} |f_N(x) - f(x)| < \\varepsilon/3$ pour un $N$ indépendant de $x$ ; la continuité de $f_N$ en $a$ fournit ensuite un $\\delta$ pour le terme central.",
+            "feedback": "Exact ! L'astuce en $\\varepsilon/3$ est le cœur du chap. 5.4 d'Analyse 1."
+          },
+          "o2": {
+            "text": "Parce que la convergence simple fournit la même borne $\\varepsilon/3$ indépendamment de $x$.",
+            "feedback": "Pour la convergence simple, $N$ dépend de $x$ et ne peut pas être fixé avant $\\delta$ pour tous les $x$."
+          },
+          "o3": {
+            "text": "Parce que $\\varepsilon/2$ suffit même sans contrôler $|f_N(a) - f(a)|$.",
+            "feedback": "On a besoin des trois termes dans l'inégalité triangulaire."
+          }
+        }
+      }
     },
     "ana_rec_5_23": {
       "reactionExplanation": "Si $(f_n)$ est uniformément de Cauchy, alors pour tout $x \\in D$, $(f_n(x))$ est une suite de Cauchy dans $\\mathbb{R}$ et converge d'après le critère de Cauchy vers un réel $f(x)$ ; le passage à la limite $m \\to \\infty$ dans $|f_n(x) - f_m(x)| < \\varepsilon$ donne $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."

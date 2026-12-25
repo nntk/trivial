@@ -12,12 +12,28 @@ export interface CardTextContent {
 export type LocalizedCardText = Partial<Record<Locale, CardTextContent>> & { de: CardTextContent };
 export type LocalizedTextMap = Partial<Record<Locale, string>> & { de: string };
 
+export type MisconceptionTag =
+  | 'quantifier_order'
+  | 'missing_hypothesis'
+  | 'domain_or_char_edge_case'
+  | 'algebraic_bound'
+  | 'converse_confusion'
+  | 'logical_negation';
+
+export type VisualLabId = 'eps_n' | 'eps_delta_ivt' | 'linmap_2d';
+export type GuidedProofTier = 'scaffolded' | 'faded' | 'blank_page';
+export type FlashcardMasteryStage = 1 | 2 | 3 | 4 | 5;
+
 export interface CardOperationalGuide {
-  proofOpener: LocalizedTextMap;
+  proofOpener?: LocalizedTextMap;
   formalNegationLatex?: string;
   negationNote?: LocalizedTextMap;
   boundaryExample?: LocalizedTextMap;
   boundaryNonExample?: LocalizedTextMap;
+  /** Theorem-oriented operational cues (when to invoke, preconditions, common traps). */
+  whenToApply?: LocalizedTextMap;
+  hypothesisChecklist?: LocalizedTextMap[];
+  typicalTrap?: LocalizedTextMap;
 }
 
 export interface MathCard {
@@ -27,7 +43,21 @@ export interface MathCard {
   isStarter: boolean;
   formulaLatex?: string;
   operational?: CardOperationalGuide;
+  visualLabId?: VisualLabId;
   text: LocalizedCardText;
+}
+
+export interface RecipeJustificationOption {
+  id: string;
+  text: LocalizedTextMap;
+  isCorrect: boolean;
+  feedback: LocalizedTextMap;
+  misconceptionTag?: MisconceptionTag;
+}
+
+export interface RecipeJustificationCheck {
+  prompt: LocalizedTextMap;
+  options: RecipeJustificationOption[];
 }
 
 export interface SynthesisRecipe {
@@ -35,6 +65,10 @@ export interface SynthesisRecipe {
   inputs: [string, string];
   outputCardId: string;
   reactionExplanation: LocalizedTextMap;
+  /** Tier 1 conceptual Atelier hint before highlighting specific input cards. */
+  socraticHint?: LocalizedTextMap;
+  /** Campaign-mode strict justification gate unlocked before revealing the theorem. */
+  justificationCheck?: RecipeJustificationCheck;
 }
 
 export interface NearMissCounterexample {
@@ -57,6 +91,27 @@ export interface LeanVerification {
   verifiedAt: string;
 }
 
+export interface BossDistractorHypothesis {
+  id: string;
+  text: LocalizedTextMap;
+  rejectReason: LocalizedTextMap;
+  misconceptionTag?: MisconceptionTag;
+}
+
+export interface BossPhase4AuditOption {
+  id: string;
+  text: LocalizedTextMap;
+  isCorrect: boolean;
+  feedback: LocalizedTextMap;
+  misconceptionTag?: MisconceptionTag;
+}
+
+export interface BossPhase4AuditItem {
+  id: string;
+  prompt: LocalizedTextMap;
+  options: BossPhase4AuditOption[];
+}
+
 export interface ProofBoss {
   id: string;
   tier: 1 | 2 | 3 | 4;
@@ -64,15 +119,19 @@ export interface ProofBoss {
   title: LocalizedTextMap;
   problemStatement: LocalizedTextMap;
   phase1Hypotheses: BossHypothesis[];
+  phase1Distractors?: BossDistractorHypothesis[];
   phase2Target: {
     inputs: [string, string];
     auxiliaryCardId: string;
     explanation: LocalizedTextMap;
   };
+  phase2Hints?: LocalizedTextMap[];
   phase3Strike: {
     inputs: [string, string];
     victoryProofSkeleton: LocalizedTextMap;
   };
+  phase3Hints?: LocalizedTextMap[];
+  phase4Audit?: BossPhase4AuditItem[];
   verification?: LeanVerification;
 }
 
@@ -84,6 +143,8 @@ export interface ChapterStage {
   label: LocalizedTextMap;
   starterCardIds: string[];
   theoremIds: string[];
+  /** Optional UZH Herbstsemester week numbers (1..14) covering this stage. */
+  semesterWeeks?: number[];
 }
 
 export type ExerciseDifficulty = 'warmup' | 'standard' | 'exam';
@@ -91,11 +152,38 @@ export type ExerciseKind = 'true_false' | 'multiple_choice' | 'self_check' | 'gu
 
 export type GuidedStepRole = 'select_block' | 'unfold_def' | 'adapt_step' | 'conclude';
 
+export interface ProofRubricCriterion {
+  id: string;
+  points: number;
+  label: LocalizedTextMap;
+  misconceptionTag?: MisconceptionTag;
+}
+
+export interface ProofRubricMistakeFlag {
+  id: string;
+  label: LocalizedTextMap;
+  fatal: boolean;
+  misconceptionTag: MisconceptionTag;
+}
+
+export interface ProofRubric {
+  maxPoints: number;
+  criteria: ProofRubricCriterion[];
+  commonMistakes?: ProofRubricMistakeFlag[];
+}
+
 export interface GuidedStepBase {
   id: string;
   role: GuidedStepRole;
   prompt: LocalizedTextMap;
   hint?: LocalizedTextMap;
+  /** Optional 1-3 progressive Socratic hints (Tier 1 Strategy -> Tier 2 Setup -> Tier 3 Blueprint). */
+  stepHints?: LocalizedTextMap[];
+  /** Optional known facts introduced/maintained for the live Given/Goal panel. */
+  given?: LocalizedTextMap[];
+  /** Optional active sub-goal displayed in the live Given/Goal panel. */
+  goal?: LocalizedTextMap;
+  misconceptionTag?: MisconceptionTag;
   canonicalProofLine: LocalizedTextMap;
 }
 
@@ -121,6 +209,7 @@ export interface GuidedTemplateBlank {
   acceptedExpressions?: string[];
   numericRange?: GuidedNumericRange;
   wrongFeedback?: LocalizedTextMap;
+  misconceptionTag?: MisconceptionTag;
 }
 
 export interface GuidedLinearRelation {
@@ -149,6 +238,7 @@ export interface GuidedChoiceStep extends GuidedStepBase {
     id: string;
     text: LocalizedTextMap;
     feedback?: LocalizedTextMap;
+    misconceptionTag?: MisconceptionTag;
   }>;
   correctOptionId: string;
 }
@@ -176,6 +266,9 @@ export interface PracticeExercise {
   options?: ExerciseOption[];
   correctOptionId?: string;
   guidedSteps?: GuidedProofStep[];
+  rubric?: ProofRubric;
+  misconceptionTag?: MisconceptionTag;
+  visualLabId?: VisualLabId;
   hints: LocalizedTextMap[];
   solution: LocalizedTextMap;
   verification?: LeanVerification;
@@ -185,6 +278,7 @@ export interface HypothesisDropCase {
   id: string;
   hypothesisLabel: LocalizedTextMap;
   prompt: LocalizedTextMap;
+  misconceptionTag?: MisconceptionTag;
   options: Array<{
     id: string;
     text: LocalizedTextMap;
@@ -264,14 +358,26 @@ export interface CardRecallRecord {
   lastRating: SelfCheckConfidence;
 }
 
+export interface MisconceptionRecord {
+  count: number;
+  lastSeenAt: number;
+  recentSourceIds: string[];
+}
+
 export interface CourseProgressState {
   unlockedIds: string[];
   defeatedBossIds: string[];
   solvedExerciseIds: string[];
   solvedCounterexampleKeys?: string[];
+  missedCounterexampleKeys?: string[];
   sandboxMode: boolean;
   exerciseMastery: Record<string, ExerciseMasteryRecord>;
   cardRecall?: Record<string, CardRecallRecord>;
+  misconceptionLog?: Partial<Record<MisconceptionTag, MisconceptionRecord>>;
+  flashcardStageByCard?: Record<string, FlashcardMasteryStage>;
+  guidedTierByExercise?: Record<string, GuidedProofTier>;
+  completedVisualChallenges?: string[];
+  semesterWeek?: number | null;
   xp: number;
   comboStreak: number;
   bestCombo: number;

@@ -36,7 +36,25 @@
       "hints": [
         "Posez $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ sur $\\left[0; \\frac{1}{2}\\right]$ et comparez $g(0)$ et $g\\left(\\frac{1}{2}\\right)$."
       ],
-      "solution": "Posons $g(x) := f(x+1/2) - f(x)$ sur $[0; 1/2]$. Alors $g$ est continue et $g(0) = -g(1/2)$. Si $g(0)=0$, $c=0$ convient ; sinon le **théorème des valeurs intermédiaires (Thm. 5.16)** donne $c \\in (0; 1/2)$ tel que $g(c)=0$. $\\square$"
+      "solution": "Posons $g(x) := f(x+1/2) - f(x)$ sur $[0; 1/2]$. Alors $g$ est continue et $g(0) = -g(1/2)$. Si $g(0)=0$, $c=0$ convient ; sinon le **théorème des valeurs intermédiaires (Thm. 5.16)** donne $c \\in (0; 1/2)$ tel que $g(c)=0$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Fonction auxiliaire et continuité sur un intervalle fermé clairement énoncées."
+          },
+          "c2": {
+            "label": "Changement de signe et conditions aux bornes rigoureusement établis."
+          },
+          "c3": {
+            "label": "Théorème des valeurs intermédiaires correctement appliqué avec toutes ses hypothèses et conclusion."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Continuité ou caractère fermé de l’intervalle non mentionné."
+          }
+        }
+      }
     },
     "ana_ex_5_4": {
       "title": "Fonction continue admettant une limite en $+\\infty$",
@@ -44,7 +62,20 @@
       "hints": [
         "Découpez $[0; \\infty)$ en un $R > 0$ tel que $|f(x) - L| < \\varepsilon/2$ pour $x \\ge R$, et appliquez le Thm. 5.20 sur $[0; R+1]$."
       ],
-      "solution": "Pour $\\varepsilon > 0$, choisissons $R > 0$ tel que $|f(x)-L| < \\varepsilon/2$ pour $x \\ge R$. Par le **Thm. 5.20**, $f$ est uniformément continue sur $[0; R+1]$ (module $\\delta_1$). Avec $\\delta := \\min(\\delta_1, 1)$, deux points $x, y$ à distance $< \\delta$ sont soit tous deux dans $[0; R+1]$, soit tous deux dans $[R; \\infty)$ ; dans les deux cas $|f(x)-f(y)| < \\varepsilon$. $\\square$"
+      "solution": "Pour $\\varepsilon > 0$, choisissons $R > 0$ tel que $|f(x)-L| < \\varepsilon/2$ pour $x \\ge R$. Par le **Thm. 5.20**, $f$ est uniformément continue sur $[0; R+1]$ (module $\\delta_1$). Avec $\\delta := \\min(\\delta_1, 1)$, deux points $x, y$ à distance $< \\delta$ sont soit tous deux dans $[0; R+1]$, soit tous deux dans $[R; \\infty)$ ; dans les deux cas $|f(x)-f(y)| < \\varepsilon$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Choix explicite de $\\delta(\\varepsilon)$ (indépendant de $x$ pour la continuité uniforme)."
+          },
+          "c2": {
+            "label": "Majoration $|f(x) - f(y)| < \\varepsilon$ établie sans lacune."
+          },
+          "c3": {
+            "label": "Ordre des quantificateurs correctement respecté."
+          }
+        }
+      }
     },
     "ana_ex_5_5": {
       "title": "La continuité lipschitzienne implique la continuité uniforme",
@@ -82,7 +113,17 @@
       "hints": [
         "Posez $M := |a| + |b| + |c| + 1 \\ge 1$ et montrez $p(-M) \\le 0 \\le p(M)$ en majorant $|ax^2 + bx + c|$ par rapport à $M^3$ pour $|x| = M$."
       ],
-      "solution": "Par le **Cor. 5.4**, le polynôme $p$ est continu sur $\\mathbb{R}$. Posons $M := |a| + |b| + |c| + 1 \\ge 1$. Comme $1 \\le M \\le M^2$, on a pour $|x| = M$ : $|ax^2 + bx + c| \\le (M - 1)M^2 < M^3$, d’où $p(M) \\ge M^2 > 0$ et $p(-M) \\le -M^2 < 0$. Le **théorème des valeurs intermédiaires (Thm. 5.16)** sur $[-M; M]$ donne alors $x_0 \\in [-M; M]$ tel que $p(x_0) = 0$. $\\square$"
+      "solution": "Par le **Cor. 5.4**, le polynôme $p$ est continu sur $\\mathbb{R}$. Posons $M := |a| + |b| + |c| + 1 \\ge 1$. Comme $1 \\le M \\le M^2$, on a pour $|x| = M$ : $|ax^2 + bx + c| \\le (M - 1)M^2 < M^3$, d’où $p(M) \\ge M^2 > 0$ et $p(-M) \\le -M^2 < 0$. Le **théorème des valeurs intermédiaires (Thm. 5.16)** sur $[-M; M]$ donne alors $x_0 \\in [-M; M]$ tel que $p(x_0) = 0$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Hypothèse essentielle vérifiée et appliquée avec soin."
+          },
+          "c2": {
+            "label": "Conclusion justifiée de manière rigoureuse."
+          }
+        }
+      }
     },
     "ana_ex_5_8": {
       "title": "Application contractante sur $\\mathbb{R}$ : continuité et unicité du point fixe",
@@ -91,7 +132,17 @@
         "Étape 1 (Continuité) : Pour tout $x \\in \\mathbb{R}$ et $\\varepsilon > 0$, choisissez $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (valable même pour $q = 0$) et appliquez la Déf. 5.1 / Déf. 5.19.",
         "Étape 2 (Unicité) : Injectez deux points fixes $x = f(x)$ et $y = f(y)$ dans l’inégalité de contraction et réécrivez-la sous la forme $(1 - q)|x - y| \\le 0$."
       ],
-      "solution": "**1. Continuité sur $\\mathbb{R}$ :** Soient $x \\in \\mathbb{R}$ et $\\varepsilon > 0$. Posons $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (car $q + 1 \\ge 1 > 0$). Pour tout $y \\in \\mathbb{R}$ tel que $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Ainsi $f$ est continue en tout $x \\in \\mathbb{R}$ (Déf. 5.1, et même lipschitzienne par la Déf. 5.19). **2. Unicité du point fixe :** Si $f(x) = x$ et $f(y) = y$, alors $$|x - y| = |f(x) - f(y)| \\le q|x - y| \\implies (1 - q)|x - y| \\le 0.$$ Comme $1 - q > 0$, on obtient $|x - y| \\le 0$, d’où $|x - y| = 0$ et donc $x = y$. $\\square$"
+      "solution": "**1. Continuité sur $\\mathbb{R}$ :** Soient $x \\in \\mathbb{R}$ et $\\varepsilon > 0$. Posons $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (car $q + 1 \\ge 1 > 0$). Pour tout $y \\in \\mathbb{R}$ tel que $|y - x| < \\delta$, $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Ainsi $f$ est continue en tout $x \\in \\mathbb{R}$ (Déf. 5.1, et même lipschitzienne par la Déf. 5.19). **2. Unicité du point fixe :** Si $f(x) = x$ et $f(y) = y$, alors $$|x - y| = |f(x) - f(y)| \\le q|x - y| \\implies (1 - q)|x - y| \\le 0.$$ Comme $1 - q > 0$, on obtient $|x - y| \\le 0$, d’où $|x - y| = 0$ et donc $x = y$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Démarche correcte et majoration sur l’intervalle cible."
+          },
+          "c2": {
+            "label": "Démonstration entièrement achevée."
+          }
+        }
+      }
     },
     "ana_ex_5_9": {
       "title": "Minoration uniforme strictement positive sur $[a; b]$",
@@ -100,7 +151,17 @@
         "Pourquoi $\\inf_{x \\in [a; b]} f(x) \\ge 0$ ne suffit-il pas ? Quel théorème du chapitre 5 garantit que l’infimum est effectivement atteint en un point $x_0 \\in [a; b]$ ?",
         "Appliquez le théorème des bornes atteintes (Thm. 5.18) au segment non vide $[a; b]$ et posez $m := f(x_0)$ où $x_0 \\in [a; b]$ est un point de minimum."
       ],
-      "solution": "**1. Existence d’un minimum atteint :** Comme $a \\le b$, $[a; b]$ est un segment non vide. Puisque $f$ est continue sur $[a; b]$, le **théorème des bornes atteintes (Thm. 5.18)** assure l’existence d’un point $x_0 \\in [a; b]$ tel que $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Positivité stricte :** Posons $m := f(x_0)$. Comme $x_0 \\in [a; b]$, l’hypothèse donne directement $m = f(x_0) > 0$. **3. Conclusion :** On obtient bien $m > 0$ et $f(x) \\ge m$ pour tout $x \\in [a; b]$. (Sur un intervalle ouvert comme $(0; 1)$, l’énoncé est faux, p. ex. pour $f(x) = x$.) $\\square$"
+      "solution": "**1. Existence d’un minimum atteint :** Comme $a \\le b$, $[a; b]$ est un segment non vide. Puisque $f$ est continue sur $[a; b]$, le **théorème des bornes atteintes (Thm. 5.18)** assure l’existence d’un point $x_0 \\in [a; b]$ tel que $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Positivité stricte :** Posons $m := f(x_0)$. Comme $x_0 \\in [a; b]$, l’hypothèse donne directement $m = f(x_0) > 0$. **3. Conclusion :** On obtient bien $m > 0$ et $f(x) \\ge m$ pour tout $x \\in [a; b]$. (Sur un intervalle ouvert comme $(0; 1)$, l’énoncé est faux, p. ex. pour $f(x) = x$.) $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Borne uniforme indépendante de $x$ déterminée avec précision."
+          },
+          "c2": {
+            "label": "Passage à la limite / propriété de continuité correctement conclu."
+          }
+        }
+      }
     },
     "ana_gp_5_1": {
       "title": "Preuve guidée : Lipschitz implique uniformément continue",

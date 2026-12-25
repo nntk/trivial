@@ -18,10 +18,17 @@ import {
 import type {
   CardRecallRecord,
   CourseData,
+  FlashcardMasteryStage,
   Locale,
   MathCard,
+  MisconceptionTag,
   SelfCheckConfidence
 } from '../../types';
+import {
+  computeNextFlashcardStage,
+  inferFlashcardMisconceptionTag,
+  resolveSmartSprintDrill
+} from '../../utils/flashcards/smartSprint';
 import { MathText } from '../../utils/math';
 import { getCardText } from '../../utils/helpers';
 import { isCardRecallDue } from '../../utils/mastery';
@@ -46,9 +53,12 @@ export interface FlashcardSprintProps {
   course: CourseData;
   unlockedSet: Set<string>;
   cardRecall: Record<string, CardRecallRecord>;
+  flashcardStageByCard?: Record<string, FlashcardMasteryStage>;
   locale: Locale;
   t: Record<string, string>;
   onRecordCardRecall: (cardId: string, rating: SelfCheckConfidence) => void;
+  onUpdateCardStage?: (cardId: string, nextStage: FlashcardMasteryStage) => void;
+  onRecordMisconception?: (tag: MisconceptionTag, sourceId: string) => void;
   onAskAiCard?: (card: MathCard, prompt: string) => void;
 }
 
@@ -56,12 +66,15 @@ export function FlashcardSprint({
   course,
   unlockedSet,
   cardRecall,
+  flashcardStageByCard = {},
   locale,
   t,
   onRecordCardRecall,
+  onUpdateCardStage,
+  onRecordMisconception,
   onAskAiCard
 }: FlashcardSprintProps) {
-  const [studyMode, setStudyMode] = useState<FlashcardStudyMode>('cloze');
+  const [selectedMode, setSelectedMode] = useState<FlashcardStudyMode>('smart');
   const [onlyDue, setOnlyDue] = useState<boolean>(true);
   const [catFilter, setCatFilter] = useState<'ALL' | 'axiom' | 'theorem'>('ALL');
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
@@ -107,15 +120,15 @@ export function FlashcardSprint({
       if (!unlockedSet.has(c.id)) return false;
       if (catFilter !== 'ALL' && c.category !== catFilter) return false;
       if (onlyDue && !isCardRecallDue(cardRecall[c.id])) return false;
-      if (studyMode === 'reverse' && !c.formulaLatex) return false;
+      if (selectedMode === 'reverse' && !c.formulaLatex) return false;
       if (
-        studyMode === 'bug' &&
+        selectedMode === 'bug' &&
         (!c.formulaLatex || buildMutationDrill(c.id, c.formulaLatex, 0) === null)
       ) {
         return false;
       }
       if (
-        studyMode === 'operational' &&
+        selectedMode === 'operational' &&
         !c.operational &&
         !deriveAutoFormalNegation(c.formulaLatex)
       ) {
@@ -124,8 +137,7 @@ export function FlashcardSprint({
       return true;
     });
     return eligible.sort((a, b) => {
-      // In Operational mode, surface curated operational cards ahead of auto-fallback cards
-      if (studyMode === 'operational') {
+      if (selectedMode === 'operational') {
         const oa = a.operational ? 0 : 1;
         const ob = b.operational ? 0 : 1;
         if (oa !== ob) return oa - ob;
@@ -134,7 +146,7 @@ export function FlashcardSprint({
       const rb = cardRecall[b.id]?.nextReviewAt ?? 0;
       return ra - rb;
     });
-  }, [course.cards, unlockedSet, catFilter, onlyDue, cardRecall, studyMode]);
+  }, [course.cards, unlockedSet, catFilter, onlyDue, cardRecall, selectedMode]);
 
   const currentDeckPos = useMemo(() => {
     if (deck.length === 0) return -1;
@@ -148,6 +160,19 @@ export function FlashcardSprint({
   const currentCard: MathCard | null =
     currentDeckPos >= 0 ? deck[currentDeckPos] : null;
   const currentRec = currentCard ? cardRecall[currentCard.id] : undefined;
+
+  const smartResolution = useMemo(() => {
+    if (!currentCard) return null;
+    const savedStage = flashcardStageByCard[currentCard.id] ?? 1;
+    return resolveSmartSprintDrill(currentCard, savedStage);
+  }, [currentCard, flashcardStageByCard]);
+
+  // Concrete drill mode rendered right now (resolves 'smart' via L1..L5 ladder)
+  const studyMode: Exclude<FlashcardStudyMode, 'smart'> =
+    selectedMode === 'smart'
+      ? smartResolution?.concreteMode ?? 'recall'
+      : selectedMode;
+  const setStudyMode = setSelectedMode;
 
   // Reset transient card UI whenever the active card changes (including external resets)
   useEffect(() => {
@@ -203,6 +228,20 @@ export function FlashcardSprint({
     // Choose the next card by ID BEFORE recording recall, so deck re-sorting never skips cards.
     const nextCardId =
       deck.length > 1 ? deck[(currentDeckPos + 1) % deck.length].id : null;
+    if (selectedMode === 'smart') {
+      const curStage = smartResolution?.stage ?? flashcardStageByCard[currentCard.id] ?? 1;
+      const nextStage = computeNextFlashcardStage({
+        currentStage: curStage,
+        rating,
+        prevStreak: currentRec?.streak ?? 0
+      });
+      if (nextStage !== curStage) {
+        onUpdateCardStage?.(currentCard.id, nextStage);
+      }
+    }
+    if (rating === 'again') {
+      onRecordMisconception?.(inferFlashcardMisconceptionTag(studyMode), currentCard.id);
+    }
     onRecordCardRecall(currentCard.id, rating);
     resetCardState();
     setSelectedCardId(nextCardId);
@@ -369,6 +408,11 @@ export function FlashcardSprint({
     label: string;
     icon: React.ReactNode;
   }> = [
+    {
+      id: 'smart',
+      label: t.flashcardModeSmart || 'Smart Sprint',
+      icon: <Sparkles className="w-3.5 h-3.5" />
+    },
     {
       id: 'cloze',
       label: t.flashcardModeCloze || 'Cloze Build',

@@ -20,6 +20,12 @@
         "title": "Suite bornée",
         "shortDesc": "Suites minorées, majorées et bornées (Déf. 3.3).",
         "intuition": "Une suite est minorée (resp. majorée) lorsqu'un réel fixé $b \\in \\mathbb{R}$ se situe au-dessous (resp. au-dessus) de tous ses termes ; elle est dite bornée lorsque tous les $|a_n|$ restent inférieurs à une borne commune $b > 0$."
+      },
+      "operational": {
+        "proofOpener": "« On cherche une constante $b > 0$ indépendante de $n$ telle que $|a_n| < b$ pour tout $n \\in \\mathbb{N}$. »",
+        "negationNote": "Il n'existe aucun plafond commun : pour tout $b > 0$, il existe au moins un terme qui dépasse la borne avec $|a_n| \\ge b$.",
+        "boundaryExample": "$a_n = (-1)^n$ est bornée ($b = 2$), bien qu'elle ne converge pas.",
+        "boundaryNonExample": "$a_n = n$ est minorée, mais n'est pas majorée et n'est donc pas bornée."
       }
     },
     "ana_def_3_10": {
@@ -27,6 +33,11 @@
         "title": "Suite monotone",
         "shortDesc": "Suites (strictement) croissantes et décroissantes dans $\\mathbb{R}$ (Déf. 3.10).",
         "intuition": "Une suite monotone ne connaît qu'une seule direction : elle croît (resp. décroît) pas à pas sans changer de sens — en cas d'inégalité stricte, elle est dite strictement monotone."
+      },
+      "operational": {
+        "proofOpener": "« On montre que $a_{n+1} - a_n \\ge 0$ (resp. $a_{n+1}/a_n \\ge 1$ si $a_n > 0$) pour tout $n \\in \\mathbb{N}$. »",
+        "boundaryExample": "$a_n = 1 - \\frac{1}{n+1}$ est strictement croissante.",
+        "boundaryNonExample": "$a_n = (-1)^n / (n+1)$ converge, mais n'est ni croissante ni décroissante."
       }
     },
     "ana_def_3_12": {
@@ -34,6 +45,11 @@
         "title": "Limite supérieure & limite inférieure",
         "shortDesc": "Limites des bornes supérieures $\\overline{a}_n$ et inférieures $\\underline{a}_n$ des queues d'une suite bornée (Déf. 3.12).",
         "intuition": "Pour toute suite bornée, les bornes supérieures résiduelles $\\overline{a}_n = \\sup_{j \\ge n} a_j$ décroissent de façon monotone et les bornes inférieures résiduelles $\\underline{a}_n = \\inf_{j \\ge n} a_j$ croissent de façon monotone — c'est pourquoi $\\limsup$ et $\\liminf$ existent toujours."
+      },
+      "operational": {
+        "proofOpener": "« Posons $\\overline{a}_n := \\sup_{j \\ge n} a_j$ et $\\underline{a}_n := \\inf_{j \\ge n} a_j$. Comme $(\\overline{a}_n)$ décroît de façon monotone et $(\\underline{a}_n)$ croît, ... »",
+        "boundaryExample": "Pour $a_n = (-1)^n$, on a $\\underline{a}_n = -1$ et $\\overline{a}_n = 1$ pour tout $n$.",
+        "boundaryNonExample": "La borne supérieure globale $\\sup_n a_n$ tient aussi compte des premiers termes et est en général plus grande que $\\limsup_n a_n$."
       }
     },
     "ana_def_3_14": {
@@ -41,6 +57,11 @@
         "title": "Pour presque tout $n \\in \\mathbb{N}$",
         "shortDesc": "Un prédicat $A(n)$ est vérifié à un nombre au plus fini d'exceptions près (Déf. 3.14).",
         "intuition": "La convergence ne se soucie pas d'un nombre fini de premiers termes : si $|a_n - a| < \\varepsilon$ vaut pour presque tout $n$, il ne subsiste au plus qu'un nombre fini d'exceptions."
+      },
+      "operational": {
+        "proofOpener": "« Il suffit d'indiquer un rang $n_0 \\in \\mathbb{N}$ tel que $A(n)$ vale pour tout $n > n_0$ — les indices $0, \\dots, n_0$ forment un ensemble fini d'exceptions. »",
+        "boundaryExample": "$\\frac{1}{n+1} < 0.01$ vaut pour presque tout $n$ (à savoir $n > 99$).",
+        "boundaryNonExample": "$a_n = 0$ pour $n$ pair vaut pour une infinité de $n$, mais PAS pour presque tout $n$."
       }
     },
     "ana_def_3_16": {
@@ -48,6 +69,11 @@
         "title": "Valeur d'adhérence d'une suite",
         "shortDesc": "Point $b \\in \\mathbb{R}$ dont tout $\\varepsilon$-voisinage contient une infinité de termes de la suite (Déf. 3.16).",
         "intuition": "Alors qu'une limite attire presque tous les termes de la suite, il suffit pour une valeur d'adhérence que la suite repasse sans cesse (une infinité de fois) arbitrairement près de $b$ — comme $(-1)^n$ en $\\pm 1$."
+      },
+      "operational": {
+        "proofOpener": "« Soient $\\varepsilon > 0$ et $n_0 \\in \\mathbb{N}$. On trouve un $n > n_0$ tel que $|a_n - b| < \\varepsilon$ (le plus souvent via une sous-suite explicite $n_j$). »",
+        "boundaryExample": "$a_n = (-1)^n$ admet les deux valeurs d'adhérence $-1$ et $+1$.",
+        "boundaryNonExample": "Une valeur prise seulement un nombre fini de fois (p. ex. $a_0$) n'est pas une valeur d'adhérence."
       }
     },
     "ana_def_3_18": {
@@ -55,6 +81,11 @@
         "title": "Suite extraite",
         "shortDesc": "Extraction $a_{n_j} = a(\\phi(j))$ le long d'indices strictement croissants (Déf. 3.18).",
         "intuition": "Au moyen d'une extractrice strictement croissante $\\phi : \\mathbb{N} \\to \\mathbb{N}$, on prélève une sélection infinie de termes de la suite sans en modifier l'ordre."
+      },
+      "operational": {
+        "proofOpener": "« Choisissons des indices strictement croissants $n_0 < n_1 < n_2 < \\dots$ (noter : toujours $n_j \\ge j$). »",
+        "boundaryExample": "Les indices pairs et impairs $a_{2k}$ et $a_{2k+1}$ sont des sous-suites classiques.",
+        "boundaryNonExample": "Une suite $a_{\\psi(j)}$ répétant un indice $\\psi(j) = 0$ n'est pas une sous-suite."
       }
     },
     "ana_def_3_22": {
@@ -75,6 +106,11 @@
         "title": "Droite réelle achevée $\\overline{\\mathbb{R}}$",
         "shortDesc": "Extension de $\\mathbb{R}$ par $-\\infty$ et $+\\infty$ munie de sa relation d'ordre (Déf. 3.24).",
         "intuition": "En adjoignant les deux extrémités $\\pm\\infty$, toute partie de $\\mathbb{R}$ admet une borne supérieure et une borne inférieure dans $\\overline{\\mathbb{R}}$ — en revanche, $\\overline{\\mathbb{R}}$ n'est plus un corps."
+      },
+      "operational": {
+        "proofOpener": "« Attention aux calculs dans $\\overline{\\mathbb{R}}$ : les formes $\\infty - \\infty$ ou $0 \\cdot \\infty$ ne sont pas définies ! »",
+        "boundaryExample": "Dans $\\overline{\\mathbb{R}}$, l'ensemble $\\{n : n \\in \\mathbb{N}\\}$ a pour borne supérieure $+\\infty$.",
+        "boundaryNonExample": "$\\overline{\\mathbb{R}}$ n'est pas un corps : $+\\infty$ n'a pas d'opposé."
       }
     },
     "ana_def_3_25": {
@@ -82,6 +118,11 @@
         "title": "Limites infinies",
         "shortDesc": "Divergence vers $+\\infty$ ou $-\\infty$ dans $\\overline{\\mathbb{R}}$ (Déf. 3.25).",
         "intuition": "Si une suite dépasse durablement toute borne $M \\in \\mathbb{R}$, aussi grande soit-elle, elle converge au sens élargi dans $\\overline{\\mathbb{R}}$ vers $+\\infty$ (et de manière analogue vers $-\\infty$)."
+      },
+      "operational": {
+        "proofOpener": "« Soit $M > 0$ quelconque. Choisissons $n_0 \\in \\mathbb{N}$ tel que $a_n > M$ pour tout $n > n_0$. »",
+        "boundaryExample": "$a_n = n^2 \\to +\\infty$ (prendre $n_0 > \\sqrt{M}$).",
+        "boundaryNonExample": "$a_n = (-1)^n n$ n'est pas bornée, mais ne tend ni vers $+\\infty$ ni vers $-\\infty$."
       }
     },
     "ana_cat_subseq": {
@@ -89,6 +130,14 @@
         "title": "Extraction de sous-suites & $\\limsup / \\liminf$",
         "shortDesc": "Extraire une sous-suite pour isoler un comportement convergent.",
         "intuition": "Même une suite oscillante recèle des sous-structures ordonnées : $\\limsup$ suit son enveloppe supérieure et chaque valeur d’adhérence est limite d’une sous-suite $a_{n_j}$."
+      },
+      "operational": {
+        "whenToApply": "Lorsqu'une suite oscille, présente des termes peu maniables ou qu'on soupçonne deux valeurs d'adhérence distinctes.",
+        "hypothesisChecklist": [
+          "Vérifier le caractère borné pour Bolzano-Weierstrass.",
+          "S'assurer que la suite d'indices $n_j$ est strictement croissante."
+        ],
+        "typicalTrap": "Deux sous-suites ayant la même limite n'entraînent la convergence que si elles recouvrent (à un fini près) tous les indices."
       }
     },
     "ana_thm_3_2": {
@@ -96,6 +145,13 @@
         "title": "Unicité de la limite",
         "shortDesc": "Toute suite dans $\\mathbb{R}$ admet au plus une limite (Prop. 3.2).",
         "intuition": "S'il existait deux limites distinctes $a \\ne a'$, alors pour $\\varepsilon = |a-a'|/2$ la suite devrait finir par appartenir simultanément à deux $\\varepsilon$-boules disjointes centrées en $a$ et $a'$ — ce qui est impossible par l'inégalité triangulaire."
+      },
+      "operational": {
+        "whenToApply": "Pour montrer que deux limites d'une même suite trouvées par des voies différentes doivent coïncider.",
+        "hypothesisChecklist": [
+          "$a_n \\to a$ et $a_n \\to a'$ pour la même suite $(a_n)$."
+        ],
+        "typicalTrap": "Ne pas oublier $\\varepsilon = |a - a'|/2$ (facteur $1/2$ pour l'inégalité triangulaire !)."
       }
     },
     "ana_thm_3_4": {
@@ -103,6 +159,13 @@
         "title": "La convergence implique le caractère borné",
         "shortDesc": "Toute suite convergente dans $\\mathbb{R}$ est bornée (Prop. 3.4).",
         "intuition": "Pour $\\varepsilon = 1$, tous les termes à partir de $n_0$ restent dans $(a-1; a+1)$, et les premiers termes en nombre fini jusqu'à $n_0$ admettent un maximum."
+      },
+      "operational": {
+        "whenToApply": "Comme étape intermédiaire pour les produits et quotients, ou pour prouver la divergence par non-bornitude.",
+        "hypothesisChecklist": [
+          "$(a_n)$ converge (dans $\\mathbb{R}$, pas seulement vers $\\pm\\infty$)."
+        ],
+        "typicalTrap": "La réciproque est fausse : $(-1)^n$ est bornée mais diverge !"
       }
     },
     "ana_thm_3_5": {
@@ -110,6 +173,14 @@
         "title": "Passage à la limite dans les inégalités",
         "shortDesc": "Les inégalités larges $a_n \\le b_n$ se conservent par passage à la limite (Lemme 3.5).",
         "intuition": "Les inégalités strictes $a_n < b_n$ peuvent dégénérer en égalité à la limite (comme $0 < 1/n \\to 0$), mais $a_n \\le b_n$ exclut à coup sûr $a > b$."
+      },
+      "operational": {
+        "whenToApply": "Pour déduire une inégalité entre limites à partir d'une inégalité terme à terme $a_n \\le b_n$.",
+        "hypothesisChecklist": [
+          "Les deux suites convergent dans $\\mathbb{R}$.",
+          "$a_n \\le b_n$ vaut pour presque tout $n$."
+        ],
+        "typicalTrap": "Une inégalité stricte $a_n < b_n$ ne passe PAS à la limite (contre-exemple : $0 < 1/n \\to 0$)."
       }
     },
     "ana_thm_3_6": {
@@ -117,6 +188,15 @@
         "title": "Opérations sur les limites",
         "shortDesc": "Compatibilité des suites convergentes avec $+, -, \\cdot, /$ ($b_n, b \\ne 0$) et les puissances rationnelles ($a_n \\ge 0$) (Prop. 3.6).",
         "intuition": "La limite commute avec les opérations du corps (avec $b_n, b \\ne 0$ pour le quotient) et les puissances $a_n^{p/q}$ ($a_n \\ge 0$) : comme les suites convergentes sont bornées, les écarts des produits et quotients se contrôlent proprement par des majorations en $\\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Pour calculer des limites de combinaisons algébriques (sommes, produits, quotients, puissances) à partir de limites connues.",
+        "hypothesisChecklist": [
+          "Les deux suites convergent.",
+          "Pour un quotient : $b_n \\ne 0$ et $b \\ne 0$.",
+          "Pour des puissances rationnelles : $a_n \\ge 0$ (et $> 0$ si $p < 0$)."
+        ],
+        "typicalTrap": "Ne jamais écrire $\\lim(a_n b_n) = (\\lim a_n)(\\lim b_n)$ si un facteur diverge !"
       }
     },
     "ana_thm_3_7": {
@@ -124,6 +204,14 @@
         "title": "Suite convergeant vers 0 fois suite bornée",
         "shortDesc": "Le produit d'une suite convergeant vers $0$ par une suite bornée tend vers $0$ (Lemme 3.7).",
         "intuition": "Même si $(b_n)$ oscille violemment comme $(-1)^n$ : tant que $|b_n| < B$, la convergence $a_n \\to 0$ écrase toute oscillation jusqu'à $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Quand un facteur tend vers $0$ et multiplie un facteur borné oscillant (p. ex. $\\sin n$, $(-1)^n$).",
+        "hypothesisChecklist": [
+          "$a_n \\to 0$ (et pas seulement bornée !).",
+          "$(b_n)$ est bornée ($|b_n| \\le B$)."
+        ],
+        "typicalTrap": "Si $a_n \\to 1$, le lemme est faux : $(-1)^n \\cdot 1$ diverge."
       }
     },
     "ana_thm_3_8": {
@@ -131,6 +219,14 @@
         "title": "Théorème des gendarmes (théorème d'encadrement)",
         "shortDesc": "Une suite encadrée par deux suites ayant la même limite $a$ converge vers $a$ (Prop. 3.8).",
         "intuition": "Lorsque les suites minorante et majorante entrent toutes deux dans la fenêtre de rayon $\\varepsilon$, $(a-\\varepsilon; a+\\varepsilon)$, la suite encadrée $c_n$ n'a plus aucune échappatoire."
+      },
+      "operational": {
+        "whenToApply": "Lorsque le terme exact est trop complexe pour une estimation en $\\varepsilon$, mais se laisse encadrer par deux suites de même limite.",
+        "hypothesisChecklist": [
+          "$a_n \\le c_n \\le b_n$ pour presque tout $n$.",
+          "$a_n \\to a$ et $b_n \\to a$ (même limite !)."
+        ],
+        "typicalTrap": "Si les bornes inférieure et supérieure ont des limites distinctes, on ne peut rien conclure."
       }
     },
     "ana_thm_3_9": {
@@ -138,6 +234,14 @@
         "title": "La décroissance exponentielle l'emporte sur les puissances",
         "shortDesc": "Pour $|q| < 1$ et $p \\in \\mathbb{N}$, on a $n^p q^n \\to 0$ (Lemme 3.9).",
         "intuition": "En écrivant $1/|q| = 1+r$ ($r > 0$), le dénominateur $(1+r)^n$ croît au moins quadratiquement par la formule du binôme et majore $n |q|^n$ par $2/(r^2(n-1)) \\to 0$ ; via $r = |q|^{1/p}$, cela reste vrai pour toute puissance $n^p$."
+      },
+      "operational": {
+        "whenToApply": "Lors d'une compétition entre croissance polynomiale $n^p$ et décroissance géométrique $q^n$ ($|q| < 1$).",
+        "hypothesisChecklist": [
+          "Strictement $|q| < 1$ (pas $|q| \\le 1$ !).",
+          "$p \\in \\mathbb{N}$ fixé (indépendant de $n$)."
+        ],
+        "typicalTrap": "Pour $q = 1$, $n^p \\cdot 1^n \\to +\\infty$."
       }
     },
     "ana_thm_monotone": {
@@ -145,6 +249,14 @@
         "title": "Théorème de convergence monotone",
         "shortDesc": "Toute suite monotone bornée converge vers sa borne sup/inf (Prop. 3.11).",
         "intuition": "Une suite qui croît sans jamais dépasser un plafond ne peut ni fuir ni osciller : elle converge nécessairement vers sa borne supérieure."
+      },
+      "operational": {
+        "whenToApply": "Outil standard pour les suites récurrentes $a_{n+1} = g(a_n)$, où la limite est calculée via le point fixe seulement après preuve d'existence.",
+        "hypothesisChecklist": [
+          "Montrer la monotonie (p. ex. $a_{n+1} - a_n \\ge 0$).",
+          "Montrer la bornitude du bon côté (majorée si croissante, minorée si décroissante)."
+        ],
+        "typicalTrap": "Ne jamais résoudre l'équation $a = g(a)$ avant d'avoir prouvé l'existence de $\\lim a_n$ !"
       }
     },
     "ana_thm_3_13": {
@@ -152,6 +264,13 @@
         "title": "Convergence via $\\liminf = \\limsup$",
         "shortDesc": "Pour toute suite bornée, $\\liminf a_n \\le \\limsup a_n$ ; l'égalité caractérise la convergence (Théorème 3.13).",
         "intuition": "Les enveloppes inférieure et supérieure tendent vers la même valeur si et seulement si les oscillations de la suite s'éteignent complètement à l'infini."
+      },
+      "operational": {
+        "whenToApply": "Pour établir la convergence en resserrant les bornes sur les valeurs d'adhérence.",
+        "hypothesisChecklist": [
+          "$(a_n)$ est bornée (pour une limite finie dans $\\mathbb{R}$)."
+        ],
+        "typicalTrap": "Pour les suites non bornées, $\\liminf = \\limsup = +\\infty$ signifie divergence déterminée."
       }
     },
     "ana_thm_3_15": {
@@ -159,6 +278,14 @@
         "title": "Caractérisation en $\\varepsilon$ de $\\limsup$",
         "shortDesc": "Pour une suite bornée $(a_n)$, on a $\\overline{a} = \\limsup a_n$ si et seulement si, pour tout $\\varepsilon > 0$, $a_n \\le \\overline{a}+\\varepsilon$ pour presque tout $n$ et $a_n > \\overline{a}-\\varepsilon$ une infinité de fois (Théorème 3.15).",
         "intuition": "La limite supérieure est la plus petite asymptote supérieure : seul un nombre fini de termes dépassent $\\overline{a}+\\varepsilon$, mais la suite repasse sans cesse au-dessus de $\\overline{a}-\\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Pour obtenir dans une preuve $a_n \\le \\overline{a} + \\varepsilon$ pour presque tout $n$ ou une infinité de termes $a_n > \\overline{a} - \\varepsilon$.",
+        "hypothesisChecklist": [
+          "$(a_n)$ est bornée.",
+          "$\\varepsilon > 0$ est arbitraire."
+        ],
+        "typicalTrap": "Ne pas confondre : au-dessus de $\\overline{a} + \\varepsilon$ un nombre fini, au-dessus de $\\overline{a} - \\varepsilon$ une infinité."
       }
     },
     "ana_thm_3_17": {
@@ -166,6 +293,13 @@
         "title": "Existence de valeurs d'adhérence",
         "shortDesc": "Toute suite bornée dans $\\mathbb{R}$ admet au moins une valeur d'adhérence et converge si et seulement si elle en admet une unique (Cor. 3.17).",
         "intuition": "Pour une suite bornée, $\\limsup a_n$ et $\\liminf a_n$ sont toujours des valeurs d'adhérence ; s'il n'en existe qu'une seule, elles coïncident et la suite converge."
+      },
+      "operational": {
+        "whenToApply": "Pour garantir une valeur d'adhérence d'une suite bornée ou conclure à la convergence par unicité.",
+        "hypothesisChecklist": [
+          "$(a_n)$ est bornée."
+        ],
+        "typicalTrap": "Faux sans bornitude : $a_n = 0$ (pair), $a_n = n$ (impair) n'a qu'une valeur d'adhérence ($0$) mais diverge."
       }
     },
     "ana_thm_3_19": {
@@ -173,6 +307,13 @@
         "title": "Convergence des suites extraites",
         "shortDesc": "Toute suite extraite d'une suite convergente converge vers la même limite (Prop. 3.19).",
         "intuition": "Comme des indices strictement croissants vérifient toujours $n_i \\ge i$, la suite extraite franchit le seuil $n_0(\\varepsilon)$ au moins aussi vite que la suite initiale."
+      },
+      "operational": {
+        "whenToApply": "Pour prouver la divergence : exhibit deux sous-suites de limites distinctes !",
+        "hypothesisChecklist": [
+          "$(a_{n_j})$ est une vraie sous-suite ($n_1 < n_2 < \\dots$)."
+        ],
+        "typicalTrap": "La réciproque est fausse : une sous-suite convergente ne prouve jamais la convergence de la suite."
       }
     },
     "ana_thm_3_20": {
@@ -180,6 +321,13 @@
         "title": "Caractérisation séquentielle des valeurs d'adhérence",
         "shortDesc": "$b$ est une valeur d'adhérence de $a_n$ si et seulement s'il existe une suite extraite qui converge vers $b$ (Prop. 3.20).",
         "intuition": "On choisit récursivement un indice $n_j > n_{j-1}$ tel que $|a_{n_j} - b| < 1/j$ : comme tout $\\varepsilon$-voisinage contient une infinité d'indices, la sélection ne tombe jamais à court."
+      },
+      "operational": {
+        "whenToApply": "Pour passer d'une valeur d'adhérence $b$ à une vraie sous-suite $a_{n_j} \\to b$.",
+        "hypothesisChecklist": [
+          "$b$ est une valeur d'adhérence de $(a_n)$."
+        ],
+        "typicalTrap": "Toujours imposer $n_j > n_{j-1}$ par récurrence pour obtenir une vraie sous-suite."
       }
     },
     "ana_thm_bw": {
@@ -187,6 +335,13 @@
         "title": "Théorème de Bolzano-Weierstrass",
         "shortDesc": "Toute suite réelle bornée possède une sous-suite convergente (Cor. 3.21).",
         "intuition": "Une infinité de points enfermés dans un intervalle borné finissent par s’accumuler. La suite décroissante $\\bar{a}_n = \\sup_{j\\ge n} a_j$ converge vers $\\limsup a_n$, limite d’une sous-suite."
+      },
+      "operational": {
+        "whenToApply": "Outil clé des preuves de compacité (extrêmes, continuité uniforme, critère de Cauchy) sur $\\mathbb{R}$.",
+        "hypothesisChecklist": [
+          "$(a_n)$ est dans $\\mathbb{R}$ et bornée."
+        ],
+        "typicalTrap": "La limite de la sous-suite n'appartient pas forcément à un intervalle ouvert $(a; b)$ — vérifier la fermeture !"
       }
     },
     "ana_thm_cauchy": {
@@ -194,54 +349,332 @@
         "title": "Critère de Cauchy pour les suites",
         "shortDesc": "Établir la convergence dans $\\mathbb{R}$ sans connaître la limite (Thm. 3.23).",
         "intuition": "Une suite de Cauchy est bornée, donc possède une valeur d’adhérence $b$ par Bolzano-Weierstrass ; l’inégalité triangulaire force alors toute la suite à converger vers $b$."
+      },
+      "operational": {
+        "whenToApply": "Pour prouver la convergence d'une suite (ou série) dont la limite est inconnue (p. ex. suite contractante).",
+        "hypothesisChecklist": [
+          "Complétude de $\\mathbb{R}$ (faux dans $\\mathbb{Q}$ !).",
+          "$|a_m - a_n| < \\varepsilon$ pour **tous** $m, n > n_0$."
+        ],
+        "typicalTrap": "Les différences voisines $|a_{n+1} - a_n| \\to 0$ ne suffisent PAS ($H_n$ ou $\\sqrt{n}$) !"
       }
     }
   },
   "recipes": {
     "ana_rec_3_2": {
-      "reactionExplanation": "Avec $\\varepsilon = |a - a'|/2$, la définition de la convergence (Déf. 3.1) fournit un $n > \\max\\{n_0, n_1\\}$ et l'inégalité triangulaire donne la contradiction $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$."
+      "reactionExplanation": "Avec $\\varepsilon = |a - a'|/2$, la définition de la convergence (Déf. 3.1) fournit un $n > \\max\\{n_0, n_1\\}$ et l'inégalité triangulaire donne la contradiction $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$.",
+      "socraticHint": "Supposez deux limites distinctes $a \\ne a'$ et choisissez $\\varepsilon$ assez petit pour séparer les deux voisinages.",
+      "justificationCheck": {
+        "prompt": "Pourquoi deux limites distinctes $a \\ne a'$ ne peuvent-elles pas exister pour une même suite ?",
+        "options": {
+          "o1": {
+            "text": "Pour $\\varepsilon = |a - a'|/2$, l'inégalité triangulaire donne $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$, contradiction.",
+            "feedback": "Exact ! Pour $n > \\max(n_1, n_2)$, les deux majorations valent simultanément."
+          },
+          "o2": {
+            "text": "Parce que toute suite convergente est monotone et possède donc au plus un supremum.",
+            "feedback": "Une suite convergente n'est pas forcément monotone (p. ex. $(-1)^n/n$)."
+          },
+          "o3": {
+            "text": "Parce que $\\varepsilon = |a - a'|$ suffit déjà sans diviser par $2$.",
+            "feedback": "Avec $\\varepsilon = |a - a'|$, on obtient seulement $|a - a'| < 2|a - a'|$, aucune contradiction !"
+          }
+        }
+      }
     },
     "ana_rec_3_4": {
-      "reactionExplanation": "En choisissant $\\varepsilon = 1$ dans la Déf. 3.1, on obtient $|a_n| \\le |a| + 1$ pour $n > n_0$ ; le maximum avec $|a_0|, \\dots, |a_{n_0}|$ fournit la borne de la Déf. 3.3."
+      "reactionExplanation": "En choisissant $\\varepsilon = 1$ dans la Déf. 3.1, on obtient $|a_n| \\le |a| + 1$ pour $n > n_0$ ; le maximum avec $|a_0|, \\dots, |a_{n_0}|$ fournit la borne de la Déf. 3.3.",
+      "socraticHint": "Posez $\\varepsilon = 1$ dans la définition de convergence — que se passe-t-il pour la queue infinie et les premiers termes en nombre fini ?",
+      "justificationCheck": {
+        "prompt": "Comment obtient-on une borne globale $b$ pour tout $n \\in \\mathbb{N}$ à partir de $a_n \\to a$ ?",
+        "options": {
+          "o1": {
+            "text": "Avec $\\varepsilon = 1$, tous les $n > n_0$ sont dans $(a-1; a+1)$ ; on prend le maximum de $|a|+1$ et des premiers termes $|a_0|, \\dots, |a_{n_0}|$.",
+            "feedback": "Exact ! Ensemble fini + queue bornée donnent une borne globale."
+          },
+          "o2": {
+            "text": "Parce que $a_n$ appartient déjà à $(a-1; a+1)$ pour tout $n \\in \\mathbb{N}$.",
+            "feedback": "La définition ne le garantit qu'à partir d'un certain rang $n_0$."
+          },
+          "o3": {
+            "text": "Parce que toute suite bornée converge et vérifie donc $|a_n| \\le |a|$.",
+            "feedback": "C'est à la fois la réciproque et faux ($(-1)^n$ est bornée)."
+          }
+        }
+      }
     },
     "ana_rec_3_5": {
-      "reactionExplanation": "Si l'on avait $a > b$, il existerait pour $\\varepsilon = (a-b)/2$ un grand $n$ tel que $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — une contradiction avec $a_n \\le b_n$."
+      "reactionExplanation": "Si l'on avait $a > b$, il existerait pour $\\varepsilon = (a-b)/2$ un grand $n$ tel que $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — une contradiction avec $a_n \\le b_n$.",
+      "socraticHint": "Conduisez $a > b$ à une contradiction à l'aide de $\\varepsilon = (a - b)/2$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $a_n \\le b_n$ (pour presque tout $n$) avec $a_n \\to a, b_n \\to b$ entraîne-t-il $a \\le b$ ?",
+        "options": {
+          "o1": {
+            "text": "Si $a > b$, alors pour $\\varepsilon = (a-b)/2$ on aurait finalement $a_n > (a+b)/2 > b_n$, contradiction avec $a_n \\le b_n$.",
+            "feedback": "Parfait ! Deux intervalles disjoints excluent $a > b$."
+          },
+          "o2": {
+            "text": "Parce que même $a < b$ suit dès que $a_n < b_n$ pour tout $n$.",
+            "feedback": "Les inégalités strictes s'effondrent à la limite ($0 < 1/n \\to 0$)."
+          },
+          "o3": {
+            "text": "Parce que $a_n \\le b_n$ impose des limites même sans supposer la convergence.",
+            "feedback": "La convergence des deux suites est une hypothèse essentielle !"
+          }
+        }
+      }
     },
     "ana_rec_3_6": {
-      "reactionExplanation": "Le caractère borné des suites convergentes (Prop. 3.4) fournit $|a_n| \\le c$, tandis que $b_n \\to b \\ne 0$ assure $|b_n| \\ge |b|/2$ pour $n$ assez grand ; combiné à l'estimation en $\\varepsilon$, cela entraîne les règles pour la somme, la différence, le produit, le quotient et les puissances fractionnaires."
+      "reactionExplanation": "Le caractère borné des suites convergentes (Prop. 3.4) fournit $|a_n| \\le c$, tandis que $b_n \\to b \\ne 0$ assure $|b_n| \\ge |b|/2$ pour $n$ assez grand ; combiné à l'estimation en $\\varepsilon$, cela entraîne les règles pour la somme, la différence, le produit, le quotient et les puissances fractionnaires.",
+      "socraticHint": "Dans $|a_n b_n - ab|$, ajoutez et retranchez $a_n b$ — pourquoi a-t-on besoin que $(a_n)$ soit bornée ?",
+      "justificationCheck": {
+        "prompt": "Pourquoi la règle du produit $a_n b_n \\to ab$ utilise-t-elle « convergence $\\implies$ bornitude » ?",
+        "options": {
+          "o1": {
+            "text": "Dans $|a_n b_n - ab| \\le |a_n|\\,|b_n - b| + |b|\\,|a_n - a|$, il faut $|a_n| \\le B$ uniformément pour choisir $|b_n - b| < \\varepsilon/(2B)$.",
+            "feedback": "Exact ! La borne $B$ ne dépend pas de $n$."
+          },
+          "o2": {
+            "text": "Parce qu'on ne peut multiplier que des suites monotones.",
+            "feedback": "La monotonie n'est nullement requise."
+          },
+          "o3": {
+            "text": "Parce que $a_n b_n$ n'existe que si $b_n \\ne 0$.",
+            "feedback": "$b_n \\ne 0$ ne sert que pour le quotient."
+          }
+        }
+      }
     },
     "ana_rec_3_7": {
-      "reactionExplanation": "Avec $|b_n| < B$ (Déf. 3.3), le choix en $\\varepsilon$ donné par $|a_n| < \\varepsilon/B$ suffit à imposer immédiatement $|a_n b_n| < \\varepsilon$."
+      "reactionExplanation": "Avec $|b_n| < B$ (Déf. 3.3), le choix en $\\varepsilon$ donné par $|a_n| < \\varepsilon/B$ suffit à imposer immédiatement $|a_n b_n| < \\varepsilon$.",
+      "socraticHint": "Fixez une borne $B > 0$ avec $|b_n| \\le B$ et choisissez $\\varepsilon' = \\varepsilon / B$ pour $a_n$.",
+      "justificationCheck": {
+        "prompt": "Quel choix de $\\varepsilon'$ pour la suite nulle $a_n \\to 0$ garantit $|a_n b_n| < \\varepsilon$ ?",
+        "options": {
+          "o1": {
+            "text": "Choisir $B > 0$ tel que $|b_n| \\le B$ pour tout $n$ et exiger $|a_n| < \\varepsilon / B$.",
+            "feedback": "Exact ! Alors $|a_n b_n| \\le |a_n| B < \\varepsilon$."
+          },
+          "o2": {
+            "text": "Exiger $|a_n| < \\varepsilon$ en espérant $|b_n| \\le 1$.",
+            "feedback": "Sans $B$ au dénominateur, cela échoue dès que $|b_n| > 1$."
+          },
+          "o3": {
+            "text": "Exiger $|a_n| < \\varepsilon / |b_n|$ pour chaque $n$ séparément.",
+            "feedback": "$n_0$ dépendrait de $n$ — ordre de quantificateurs illicite et risque de division par $0$."
+          }
+        }
+      }
     },
     "ana_rec_3_8": {
-      "reactionExplanation": "De $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Déf. 3.1 et axiomes d'ordre Déf. 2.7), il découle $|c_n - a| < \\varepsilon$ pour tout $n$ assez grand."
+      "reactionExplanation": "De $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Déf. 3.1 et axiomes d'ordre Déf. 2.7), il découle $|c_n - a| < \\varepsilon$ pour tout $n$ assez grand.",
+      "socraticHint": "Encadrez $c_n - a$ entre $a_n - a$ et $b_n - a$ à partir de $n > \\max(n_1, n_2)$.",
+      "justificationCheck": {
+        "prompt": "Comment le théorème des gendarmes utilise-t-il simultanément $a_n \\to a$ et $b_n \\to a$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour $n > \\max(n_1, n_2)$, on a $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$, donc $|c_n - a| < \\varepsilon$.",
+            "feedback": "Propre ! $\\max(n_1, n_2)$ assure les deux bornes en même temps."
+          },
+          "o2": {
+            "text": "Il suffit d'avoir $a_n \\le c_n$ et $a_n \\to a$.",
+            "feedback": "Sans majorant, $c_n$ pourrait diverger vers $+\\infty$."
+          },
+          "o3": {
+            "text": "Il suffit de prendre $n > \\min(n_1, n_2)$.",
+            "feedback": "Il faut les deux inégalités simultanément, donc $\\max(n_1, n_2)$."
+          }
+        }
+      }
     },
     "ana_rec_3_9": {
-      "reactionExplanation": "Le théorème des gendarmes (Prop. 3.8) avec le terme binomial $\\frac{n(n-1)}{2}r^2$ montre que $n s^n \\to 0$ pour $0 \\le s < 1$ ; appliqué à $s = |q|^{1/p}$ puis élevé à la puissance $p$, on obtient $(n s^n)^p = n^p |q|^n \\to 0$, et le Lemme 3.7 règle le signe $(-1)^n$."
+      "reactionExplanation": "Le théorème des gendarmes (Prop. 3.8) avec le terme binomial $\\frac{n(n-1)}{2}r^2$ montre que $n s^n \\to 0$ pour $0 \\le s < 1$ ; appliqué à $s = |q|^{1/p}$ puis élevé à la puissance $p$, on obtient $(n s^n)^p = n^p |q|^n \\to 0$, et le Lemme 3.7 règle le signe $(-1)^n$.",
+      "socraticHint": "Écrivez $1/|q| = 1 + r$ ($r > 0$) et utilisez le terme quadratique du binôme pour $(1+r)^n$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi le développement binomial de $(1+r)^n$ ($r > 0$) force-t-il $n q^n \\to 0$ ?",
+        "options": {
+          "o1": {
+            "text": "Pour $n \\ge 2$, $(1+r)^n \\ge \\binom{n}{2} r^2 = \\frac{n(n-1)}{2} r^2$, donc $0 \\le n|q|^n \\le \\frac{2}{r^2(n-1)} \\to 0$.",
+            "feedback": "Exact ! Le terme quadratique compense le facteur $n$."
+          },
+          "o2": {
+            "text": "Parce que l'inégalité linéaire $(1+r)^n \\ge 1 + nr$ suffit déjà à faire tendre vers $0$.",
+            "feedback": "$n/(1+nr) \\to 1/r > 0$, cela ne suffit pas !"
+          },
+          "o3": {
+            "text": "Parce que $q^n \\to 0$ vaut aussi pour $|q| = 1$.",
+            "feedback": "Pour $q = 1$, $n^p \\cdot 1^n \\to +\\infty$."
+          }
+        }
+      }
     },
     "ana_rec_monotone": {
-      "reactionExplanation": "D'après le critère en $\\varepsilon$ pour le supremum (Prop. 2.12), il existe pour $a = \\sup\\{a_n\\}$ un $n_0$ tel que $a - \\varepsilon < a_{n_0} \\le a$ ; la monotonie (Déf. 3.10) maintient alors tous les $a_n$ ($n \\ge n_0$) dans $(a - \\varepsilon; a]$."
+      "reactionExplanation": "D'après le critère en $\\varepsilon$ pour le supremum (Prop. 2.12), il existe pour $a = \\sup\\{a_n\\}$ un $n_0$ tel que $a - \\varepsilon < a_{n_0} \\le a$ ; la monotonie (Déf. 3.10) maintient alors tous les $a_n$ ($n \\ge n_0$) dans $(a - \\varepsilon; a]$.",
+      "socraticHint": "Utilisez la propriété de la borne supérieure $S = \\sup_n a_n$ pour $S - \\varepsilon$ avec la monotonie.",
+      "justificationCheck": {
+        "prompt": "Pourquoi la propriété de $S = \\sup_n a_n$ donne-t-elle aussitôt la convergence d'une suite croissante ?",
+        "options": {
+          "o1": {
+            "text": "Pour $\\varepsilon > 0$, il existe $n_0$ avec $S - \\varepsilon < a_{n_0} \\le S$ ; par monotonie, $S - \\varepsilon < a_{n_0} \\le a_n \\le S$ pour tout $n \\ge n_0$.",
+            "feedback": "Exact ! La monotonie maintient toute la queue au-dessus de $a_{n_0}$."
+          },
+          "o2": {
+            "text": "Parce que toute suite bornée atteint automatiquement son maximum.",
+            "feedback": "La borne supérieure n'est pas forcément atteinte (p. ex. $1 - 1/n$)."
+          },
+          "o3": {
+            "text": "Parce que $a_{n_0} = S - \\varepsilon$ implique $a_n = S$ pour tout $n > n_0$.",
+            "feedback": "La suite n'a jamais besoin d'atteindre $S$."
+          }
+        }
+      }
     },
     "ana_rec_3_13": {
-      "reactionExplanation": "De $\\underline{a}_n \\le \\overline{a}_n$ (Déf. 3.12), la conservation de l'ordre (Lemme 3.5) entraîne immédiatement $\\liminf a_n \\le \\limsup a_n$ ; en cas d'égalité, l'encadrement permet de conclure à l'existence de $\\lim a_n$."
+      "reactionExplanation": "De $\\underline{a}_n \\le \\overline{a}_n$ (Déf. 3.12), la conservation de l'ordre (Lemme 3.5) entraîne immédiatement $\\liminf a_n \\le \\limsup a_n$ ; en cas d'égalité, l'encadrement permet de conclure à l'existence de $\\lim a_n$.",
+      "socraticHint": "Utilisez $\\underline{a}_n \\le a_n \\le \\overline{a}_n$ et appliquez le théorème des gendarmes.",
+      "justificationCheck": {
+        "prompt": "Comment déduire de $\\liminf a_n = \\limsup a_n = a$ la convergence de $(a_n)$ ?",
+        "options": {
+          "o1": {
+            "text": "Comme $\\inf_{j\\ge n} a_j \\le a_n \\le \\sup_{j\\ge n} a_j$ et que les deux bornes tendent vers $a$, le théorème des gendarmes s'applique.",
+            "feedback": "Élégant et immédiat !"
+          },
+          "o2": {
+            "text": "Parce que $\\inf_{j\\ge n} a_j = \\sup_{j\\ge n} a_j$ doit valoir pour chaque $n$.",
+            "feedback": "Cela imposerait une suite constante ; l'égalité n'a lieu qu'à la limite."
+          },
+          "o3": {
+            "text": "Parce que toute suite bornée vérifie $\\liminf = \\limsup$.",
+            "feedback": "Pour $(-1)^n$, on a $-1 < 1$."
+          }
+        }
+      }
     },
     "ana_rec_3_15": {
-      "reactionExplanation": "Traduit la convergence $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Déf. 3.12), dans le langage « pour presque tout $n$ » (Déf. 3.14), en inégalités directes pour $a_n$."
+      "reactionExplanation": "Traduit la convergence $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Déf. 3.12), dans le langage « pour presque tout $n$ » (Déf. 3.14), en inégalités directes pour $a_n$.",
+      "socraticHint": "Traduisez la convergence de la suite décroissante $\\overline{a}_n = \\sup_{j\\ge n} a_j \\to \\overline{a}$ en termes de $a_j$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi une infinité de $a_j$ dépassent-ils $\\limsup a_n - \\varepsilon$ pour tout $\\varepsilon > 0$ ?",
+        "options": {
+          "o1": {
+            "text": "Car pour tout $n$, $\\sup_{j\\ge n} a_j \\ge \\overline{a} > \\overline{a} - \\varepsilon$, donc il existe $j \\ge n$ avec $a_j > \\overline{a} - \\varepsilon$.",
+            "feedback": "Exact ! Cela fournit par récurrence une infinité d'indices."
+          },
+          "o2": {
+            "text": "Car même tous les $a_j$ à partir d'un certain rang dépassent $\\overline{a} - \\varepsilon$.",
+            "feedback": "Cela imposerait $\\liminf = \\limsup$ — faux pour $(-1)^n$."
+          },
+          "o3": {
+            "text": "Car $\\overline{a}$ est le maximum global de la suite.",
+            "feedback": "Le maximum peut dépasser $\\limsup$ (p. ex. $a_0 = 100, a_n = 0$)."
+          }
+        }
+      }
     },
     "ana_rec_3_17": {
-      "reactionExplanation": "Pour les suites bornées, d'après la caractérisation en $\\varepsilon$ de $\\limsup a_n$ (Théorème 3.15), une infinité de termes se trouvent dans $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — ce qui fait de $\\limsup a_n$ (et de manière analogue de $\\liminf a_n$) une valeur d'adhérence (Déf. 3.16) ; s'il n'y a qu'une seule valeur d'adhérence, il s'ensuit $\\liminf = \\limsup$."
+      "reactionExplanation": "Pour les suites bornées, d'après la caractérisation en $\\varepsilon$ de $\\limsup a_n$ (Théorème 3.15), une infinité de termes se trouvent dans $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — ce qui fait de $\\limsup a_n$ (et de manière analogue de $\\liminf a_n$) une valeur d'adhérence (Déf. 3.16) ; s'il n'y a qu'une seule valeur d'adhérence, il s'ensuit $\\liminf = \\limsup$.",
+      "socraticHint": "Utilisez la caractérisation en $\\varepsilon$ de $\\limsup$ : une infinité de termes se trouvent dans $(\\overline{a} - \\varepsilon; \\overline{a} + \\varepsilon)$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\overline{a} = \\limsup a_n$ est-il toujours une valeur d'adhérence d'une suite bornée ?",
+        "options": {
+          "o1": {
+            "text": "Pour tout $\\varepsilon > 0$, $a_n \\le \\overline{a} + \\varepsilon$ vaut pour presque tout $n$ et $a_n > \\overline{a} - \\varepsilon$ une infinité de fois — l'intersection reste infinie.",
+            "feedback": "Exact ! Infini privé d'un fini reste infini."
+          },
+          "o2": {
+            "text": "Car toute suite non bornée possède aussi une valeur d'adhérence réelle.",
+            "feedback": "$a_n = n$ n'a aucune valeur d'adhérence dans $\\mathbb{R}$."
+          },
+          "o3": {
+            "text": "Car $\\limsup a_n$ n'admet qu'un nombre fini de termes sous $\\overline{a} - \\varepsilon$.",
+            "feedback": "Il peut y avoir une infinité de termes sous $\\overline{a} - \\varepsilon$."
+          }
+        }
+      }
     },
     "ana_rec_3_19": {
-      "reactionExplanation": "De la Déf. 3.18 découle $n_i \\ge i$ pour tout $i$, de sorte que pour $i > n_0(\\varepsilon)$ on a automatiquement $n_i > n_0$ et donc $|a_{n_i} - a| < \\varepsilon$ d'après la Déf. 3.1."
+      "reactionExplanation": "De la Déf. 3.18 découle $n_i \\ge i$ pour tout $i$, de sorte que pour $i > n_0(\\varepsilon)$ on a automatiquement $n_i > n_0$ et donc $|a_{n_i} - a| < \\varepsilon$ d'après la Déf. 3.1.",
+      "socraticHint": "Remarquez que pour des indices strictement croissants $n_1 < n_2 < \\dots$, on a toujours $n_j \\ge j$ !",
+      "justificationCheck": {
+        "prompt": "Quel fait simple sur $n_j$ garantit que $a_n \\to a \\implies a_{n_j} \\to a$ ?",
+        "options": {
+          "o1": {
+            "text": "Par récurrence $n_j \\ge j$, donc $j > n_0 \\implies n_j \\ge j > n_0 \\implies |a_{n_j} - a| < \\varepsilon$.",
+            "feedback": "Exact ! On réutilise le même rang $n_0(\\varepsilon)$."
+          },
+          "o2": {
+            "text": "Car la suite d'indices $n_j$ est bornée.",
+            "feedback": "Une suite strictement croissante d'entiers est justement non bornée."
+          },
+          "o3": {
+            "text": "Car on ne retire qu'un nombre fini de termes.",
+            "feedback": "Les indices pairs retirent une infinité d'indices impairs."
+          }
+        }
+      }
     },
     "ana_rec_3_20": {
-      "reactionExplanation": "La propriété de valeur d'adhérence (Déf. 3.16) permet de choisir récursivement, par extraction de sous-suite, $n_j > n_{j-1}$ tel que $|a_{n_j} - b| < 1/j$ ; réciproquement, si $a_{n_j} \\to b$, une infinité de termes sont proches de $b$."
+      "reactionExplanation": "La propriété de valeur d'adhérence (Déf. 3.16) permet de choisir récursivement, par extraction de sous-suite, $n_j > n_{j-1}$ tel que $|a_{n_j} - b| < 1/j$ ; réciproquement, si $a_{n_j} \\to b$, une infinité de termes sont proches de $b$.",
+      "socraticHint": "Construisez les indices $n_j$ récursivement avec $\\varepsilon_j = 1/j$ et la condition $n_j > n_{j-1}$.",
+      "justificationCheck": {
+        "prompt": "Pourquoi peut-on toujours choisir à l'étape $j$ un $n_j > n_{j-1}$ tel que $|a_{n_j} - b| < 1/j$ ?",
+        "options": {
+          "o1": {
+            "text": "Parce qu'il existe une infinité de $n$ avec $|a_n - b| < 1/j$, alors que $\\{0, \\dots, n_{j-1}\\}$ est fini.",
+            "feedback": "Propre ! La suite $(n_j)$ est ainsi strictement croissante."
+          },
+          "o2": {
+            "text": "Parce que $a_{n_j} = b$ pour tout $j$.",
+            "feedback": "Une valeur d'adhérence n'a pas à être atteinte (p. ex. $1/n$ en $0$)."
+          },
+          "o3": {
+            "text": "Parce qu'on peut garder $\\varepsilon_j = 1$ constant.",
+            "feedback": "Pour converger vers $b$, le rayon $\\varepsilon_j$ doit tendre vers $0$."
+          }
+        }
+      }
     },
     "ana_rec_bw": {
-      "reactionExplanation": "Toute suite bornée possède au moins une valeur d'adhérence $b$ (Cor. 3.17), et d'après la Prop. 3.20 toute valeur d'adhérence peut être réalisée comme limite d'une sous-suite convergente $a_{n_j} \\to b$."
+      "reactionExplanation": "Toute suite bornée possède au moins une valeur d'adhérence $b$ (Cor. 3.17), et d'après la Prop. 3.20 toute valeur d'adhérence peut être réalisée comme limite d'une sous-suite convergente $a_{n_j} \\to b$.",
+      "socraticHint": "Combinez l'existence d'une valeur d'adhérence avec sa caractérisation séquentielle.",
+      "justificationCheck": {
+        "prompt": "Comment les résultats 3.17 et 3.20 forment-ils le théorème de Bolzano-Weierstrass ?",
+        "options": {
+          "o1": {
+            "text": "La bornitude garantit une valeur d'adhérence $b \\in \\mathbb{R}$ (3.17), et 3.20 fournit une sous-suite $a_{n_j} \\to b$.",
+            "feedback": "Exactement la structure en deux étapes du théorème !"
+          },
+          "o2": {
+            "text": "Il faut la monotonie pour extraire une sous-suite convergente.",
+            "feedback": "BW ne demande pas de monotonie — la bornitude suffit."
+          },
+          "o3": {
+            "text": "On obtient la convergence de toute la suite $(a_n)$.",
+            "feedback": "Pour $(-1)^n$, seule une sous-suite converge."
+          }
+        }
+      }
     },
     "ana_rec_cauchy": {
-      "reactionExplanation": "Toute suite de Cauchy (Déf. 3.22) est bornée, possède d'après Bolzano-Weierstrass (Cor. 3.21) une sous-suite convergente $a_{n_j} \\to b$, et l'inégalité triangulaire $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ entraîne toute la suite vers $b$."
+      "reactionExplanation": "Toute suite de Cauchy (Déf. 3.22) est bornée, possède d'après Bolzano-Weierstrass (Cor. 3.21) une sous-suite convergente $a_{n_j} \\to b$, et l'inégalité triangulaire $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ entraîne toute la suite vers $b$.",
+      "socraticHint": "Montrez d'abord que toute suite de Cauchy est bornée, appliquez BW pour obtenir $a_{n_j} \\to a$, puis concluez par inégalité triangulaire.",
+      "justificationCheck": {
+        "prompt": "Pourquoi une seule sous-suite convergente $a_{n_j} \\to a$ suffit-elle à entraîner $a_n \\to a$ pour une suite de Cauchy ?",
+        "options": {
+          "o1": {
+            "text": "Choisir $n_j > n_0$ avec $|a_{n_j} - a| < \\varepsilon/2$ ; alors $|a_n - a| \\le |a_n - a_{n_j}| + |a_{n_j} - a| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$ pour tout $n > n_0$.",
+            "feedback": "Parfait ! La condition de Cauchy relie tous les termes avancés à la sous-suite."
+          },
+          "o2": {
+            "text": "Parce que toute suite ayant une sous-suite convergente converge.",
+            "feedback": "Faux sans Cauchy : $(-1)^n$ admet la sous-suite constante $a_{2k} = 1$."
+          },
+          "o3": {
+            "text": "Parce que toute suite de Cauchy converge aussi dans $\\mathbb{Q}$.",
+            "feedback": "Le critère de Cauchy repose sur la complétude de $\\mathbb{R}$."
+          }
+        }
+      }
     }
   },
   "nearMisses": {

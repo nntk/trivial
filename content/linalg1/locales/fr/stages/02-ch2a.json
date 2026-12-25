@@ -96,6 +96,15 @@
         "title": "Isomorphisme matriciel pour $\\operatorname{Hom}_K(K^n, K^m)$",
         "shortDesc": "L'évaluation sur la base canonique fournit un isomorphisme $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
         "intuition": "Comme tout vecteur de $K^n$ est une combinaison linéaire unique de $e_1, \\dots, e_n$, la matrice formée des colonnes images $f(e_j)$ détermine de manière bijective l'application linéaire $f$."
+      },
+      "operational": {
+        "whenToApply": "Pour décider si une partie $U \\subseteq V$ est un sous-espace vectoriel, ou pour exploiter les noyaux et les images d'applications linéaires.",
+        "hypothesisChecklist": [
+          "$0 \\in U$ (non vide !).",
+          "Stabilité par addition $u + v \\in U$.",
+          "Stabilité par multiplication scalaire $\\lambda u \\in U$."
+        ],
+        "typicalTrap": "Oublier la condition $0 \\in U$ (par exemple, les droites affines $x + y = 1$ ne sont pas des sous-espaces vectoriels !)."
       }
     },
     "la_thm_2_2": {
@@ -110,18 +119,61 @@
         "title": "Gauss-Jordan et forme échelonnée réduite unique",
         "shortDesc": "Toute matrice sur $K$ a une unique forme échelonnée réduite (Prop. 2.3).",
         "intuition": "Quel que soit le chemin d’opérations, $\\ker(A)$ reste inchangé, et deux formes échelonnées réduites distinctes ont des noyaux distincts — garantissant l’unicité."
+      },
+      "operational": {
+        "whenToApply": "Pour résoudre explicitement des systèmes d'équations linéaires $Ax = b$ et pour déterminer le rang ainsi qu'une base de $\\ker(A)$.",
+        "hypothesisChecklist": [
+          "N'appliquer que des opérations élémentaires sur les lignes (multiplication à gauche inversible)."
+        ],
+        "typicalTrap": "Les opérations sur les lignes préservent l'espace des lignes et le noyau, mais modifient en général l'espace des colonnes et les valeurs propres !"
       }
     }
   },
   "recipes": {
     "la_rec_2_1": {
-      "reactionExplanation": "Si l'on évalue une application linéaire $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sur les vecteurs de la base canonique $e_1, \\dots, e_n$, les colonnes $f(e_j)$ forment l'unique matrice représentative $A \\in \\operatorname{Mat}(m\\times n, K)$."
+      "reactionExplanation": "Si l'on évalue une application linéaire $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sur les vecteurs de la base canonique $e_1, \\dots, e_n$, les colonnes $f(e_j)$ forment l'unique matrice représentative $A \\in \\operatorname{Mat}(m\\times n, K)$.",
+      "socraticHint": "Vérifiez $f(0) = f(0 + 0) = f(0) + f(0)$ et retranchez $f(0)$ des deux côtés.",
+      "justificationCheck": {
+        "prompt": "Pourquoi toute application linéaire satisfait-elle automatiquement $f(0) = 0$ ?",
+        "options": {
+          "o1": {
+            "text": "Par additivité, on a $f(0) = f(0+0) = f(0) + f(0)$, d'où $f(0) = 0$ (ou encore $f(0 \\cdot v) = 0 \\cdot f(v) = 0$).",
+            "feedback": "Exactement ! C'est pourquoi une translation affine $x \\mapsto x + b$ ($b \\ne 0$) n'est jamais linéaire."
+          },
+          "o2": {
+            "text": "Parce que toute application linéaire est inversible.",
+            "feedback": "L'application nulle est linéaire et n'est pas inversible."
+          },
+          "o3": {
+            "text": "Seulement si $\\operatorname{char}(K) \\ne 2$.",
+            "feedback": "$f(0) = 0$ est valable sur tout corps $K$ !"
+          }
+        }
+      }
     },
     "la_rec_2_2": {
       "reactionExplanation": "L'application par récurrence d'opérations élémentaires sur les lignes élimine progressivement toutes les entrées sous chaque pivot et donne $SA$ sous forme échelonnée en lignes."
     },
     "la_rec_rref": {
-      "reactionExplanation": "Les opérations élémentaires sur les lignes ($S\\in GL_m(K)$) préservent $\\ker(A)$ et mènent à une unique forme échelonnée réduite."
+      "reactionExplanation": "Les opérations élémentaires sur les lignes ($S\\in GL_m(K)$) préservent $\\ker(A)$ et mènent à une unique forme échelonnée réduite.",
+      "socraticHint": "Pourquoi une opération élémentaire sur les lignes inversible $E$ ne modifie-t-elle pas l'ensemble des solutions de $Ax = 0$ ?",
+      "justificationCheck": {
+        "prompt": "Pourquoi $\\ker(A)$ reste-t-il inchangé sous l'effet des opérations élémentaires sur les lignes ?",
+        "options": {
+          "o1": {
+            "text": "Chaque opération élémentaire sur les lignes correspond à une multiplication à gauche par une matrice inversible $E$, et $EAx = 0 \\iff Ax = 0$.",
+            "feedback": "Exactement ! C'est pourquoi on lit directement une base de $\\ker(A)$ sur la forme échelonnée réduite."
+          },
+          "o2": {
+            "text": "Parce que les opérations élémentaires sur les lignes laissent également l'espace des colonnes $\\operatorname{im}(A)$ inchangé.",
+            "feedback": "Les opérations sur les lignes modifient l'espace des colonnes en général — seules les dépendances linéaires entre les colonnes sont préservées !"
+          },
+          "o3": {
+            "text": "Parce que $\\det(E) = 0$.",
+            "feedback": "Les matrices élémentaires sont toujours inversibles ($\\det(E) \\ne 0$)."
+          }
+        }
+      }
     }
   },
   "nearMisses": {

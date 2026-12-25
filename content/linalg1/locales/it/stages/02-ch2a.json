@@ -96,6 +96,15 @@
         "title": "Isomorfismo matriciale per $\\operatorname{Hom}_K(K^n, K^m)$",
         "shortDesc": "La valutazione sulla base canonica fornisce un isomorfismo $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
         "intuition": "Poiché ogni vettore in $K^n$ è una combinazione lineare unica di $e_1, \\dots, e_n$, la matrice formata dalle colonne immagine $f(e_j)$ determina biunivocamente l'applicazione lineare $f$."
+      },
+      "operational": {
+        "whenToApply": "Per decidere se un sottoinsieme $U \\subseteq V$ è un sottospazio vettoriale, oppure per utilizzare nuclei e immagini di applicazioni lineari.",
+        "hypothesisChecklist": [
+          "$0 \\in U$ (non vuoto!).",
+          "Chiusura rispetto all'addizione $u + v \\in U$.",
+          "Chiusura rispetto alla moltiplicazione per scalare $\\lambda u \\in U$."
+        ],
+        "typicalTrap": "Dimenticare la condizione $0 \\in U$ (ad es. le rette affini $x + y = 1$ non sono sottospazi vettoriali!)."
       }
     },
     "la_thm_2_2": {
@@ -110,18 +119,61 @@
         "title": "Gauss-Jordan & Unicità della forma a scalini ridotta",
         "shortDesc": "Ogni matrice su $K$ ammette un'unica forma a scalini ridotta per righe (Prop. 2.3).",
         "intuition": "Qualunque sia la sequenza di operazioni sulle righe scelta, poiché $\\ker(A)$ rimane invariato e due diverse forme a scalini ridotte avrebbero nuclei diversi, il risultato finale è unico."
+      },
+      "operational": {
+        "whenToApply": "Per risolvere esplicitamente sistemi di equazioni lineari $Ax = b$ e per determinare il rango e una base di $\\ker(A)$.",
+        "hypothesisChecklist": [
+          "Applicare solo operazioni elementari sulle righe (moltiplicazione a sinistra invertibile)."
+        ],
+        "typicalTrap": "Le operazioni sulle righe preservano lo spazio delle righe e il nucleo, ma in generale alterano lo spazio delle colonne e gli autovalori!"
       }
     }
   },
   "recipes": {
     "la_rec_2_1": {
-      "reactionExplanation": "Valutando un'applicazione lineare $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sui vettori della base canonica $e_1, \\dots, e_n$, le colonne $f(e_j)$ formano l'unica matrice rappresentativa $A \\in \\operatorname{Mat}(m\\times n, K)$."
+      "reactionExplanation": "Valutando un'applicazione lineare $f \\in \\operatorname{Hom}_K(K^n, K^m)$ sui vettori della base canonica $e_1, \\dots, e_n$, le colonne $f(e_j)$ formano l'unica matrice rappresentativa $A \\in \\operatorname{Mat}(m\\times n, K)$.",
+      "socraticHint": "Verifica $f(0) = f(0 + 0) = f(0) + f(0)$ e sottrai $f(0)$ da entrambi i membri.",
+      "justificationCheck": {
+        "prompt": "Perché ogni applicazione lineare soddisfa automaticamente $f(0) = 0$?",
+        "options": {
+          "o1": {
+            "text": "Per additività vale $f(0) = f(0+0) = f(0) + f(0)$, quindi $f(0) = 0$ (ovvero $f(0 \\cdot v) = 0 \\cdot f(v) = 0$).",
+            "feedback": "Esatto! Una traslazione affine $x \\mapsto x + b$ ($b \\ne 0$) non è quindi mai lineare."
+          },
+          "o2": {
+            "text": "Perché ogni applicazione lineare è invertibile.",
+            "feedback": "L'applicazione nulla è lineare ma non è invertibile."
+          },
+          "o3": {
+            "text": "Solo se $\\operatorname{char}(K) \\ne 2$.",
+            "feedback": "$f(0) = 0$ vale su qualsiasi campo $K$!"
+          }
+        }
+      }
     },
     "la_rec_2_2": {
       "reactionExplanation": "L'applicazione induttiva di operazioni elementari sulle righe elimina passo dopo passo tutte le entrate sotto ciascun pivot e fornisce $SA$ in forma a scala per righe."
     },
     "la_rec_rref": {
-      "reactionExplanation": "Le operazioni elementari sulle righe (moltiplicazione a sinistra per $S\\in GL_m(K)$) preservano $\\ker(A)$ e riducono ogni matrice alla sua unica forma ridotta a scala per righe."
+      "reactionExplanation": "Le operazioni elementari sulle righe (moltiplicazione a sinistra per $S\\in GL_m(K)$) preservano $\\ker(A)$ e riducono ogni matrice alla sua unica forma ridotta a scala per righe.",
+      "socraticHint": "Perché un'operazione elementare invertibile sulle righe $E$ non modifica l'insieme delle soluzioni di $Ax = 0$?",
+      "justificationCheck": {
+        "prompt": "Perché $\\ker(A)$ rimane invariato sotto operazioni elementari sulle righe?",
+        "options": {
+          "o1": {
+            "text": "Ogni operazione elementare sulle righe corrisponde alla moltiplicazione a sinistra per una matrice invertibile $E$, e $EAx = 0 \\iff Ax = 0$.",
+            "feedback": "Esatto! Per questo motivo si legge una base di $\\ker(A)$ direttamente dalla forma a scalini ridotta."
+          },
+          "o2": {
+            "text": "Perché le operazioni elementari sulle righe lasciano invariato anche lo spazio delle colonne $\\operatorname{im}(A)$.",
+            "feedback": "Le operazioni sulle righe alterano in generale lo spazio delle colonne: si conservano soltanto le dipendenze lineari tra le colonne!"
+          },
+          "o3": {
+            "text": "Perché $\\det(E) = 0$.",
+            "feedback": "Le matrici elementari sono sempre invertibili ($\\det(E) \\ne 0$)."
+          }
+        }
+      }
     }
   },
   "nearMisses": {

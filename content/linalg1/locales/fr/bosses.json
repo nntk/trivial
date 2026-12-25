@@ -46,6 +46,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Si $w \\in \\ker(p) \\cap \\operatorname{im}(p)$, alors $w = p(u)$ entraîne $0 = p(w) = p^2(u) = p(u) = w$, donc $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. Tout $v \\in V$ s’écrit $v = (v-p(v)) + p(v) \\in \\ker(p) + \\operatorname{im}(p)$.\n3. Par le **théorème du rang et Grassmann (Prop. 2.12, Cor. 2.13)**, $$\\dim(\\ker(p)+\\operatorname{im}(p)) = \\dim(\\ker(p)) + \\dim(\\operatorname{im}(p)) = \\dim(V),$$ d’où $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$p$ est inversible.",
+          "rejectReason": "Un projecteur non trivial a $\\ker(p) \\ne \\{0\\}$ et n’est précisément pas inversible !"
+        },
+        "d2": {
+          "text": "$\\operatorname{char}(K) \\ne 2$.",
+          "rejectReason": "Pour $p^2 = p$, aucune division par $2$ n’est nécessaire — la décomposition $v = (v - p(v)) + p(v)$ est valable sur tout corps $K$ !"
+        }
+      },
+      "phase2Hints": [
+        "Comment décomposer un vecteur quelconque $v \\in V$ en une composante dans $\\ker(p)$ et une autre dans $\\operatorname{im}(p)$ ?",
+        "Écrire $v = (v - p(v)) + p(v)$ et vérifier $p(v - p(v)) = p(v) - p^2(v) = 0$ ainsi que $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+        "Combiner l’idempotence `la_b1_h2_card` avec les axiomes d’espace vectoriel `la_def_vs`."
+      ],
+      "phase3Hints": [
+        "On dispose déjà de $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ et de $V = \\ker(p) + \\operatorname{im}(p)$ (ou du comptage des dimensions).",
+        "Utiliser le théorème du rang $\\dim(V) = \\dim(\\ker p) + \\dim(\\operatorname{im} p)$ pour vérifier que la somme vaut tout l’espace.",
+        "Combiner la carte auxiliaire `la_b1_aux` avec le théorème du rang `la_thm_rank_nullity`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Comment montre-t-on que $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ pour un projecteur $p^2 = p$ ?",
+          "options": {
+            "a1_ok": {
+              "text": "Soit $w \\in \\ker(p) \\cap \\operatorname{im}(p)$, donc $p(w) = 0$ et $w = p(v)$. Alors $w = p(v) = p^2(v) = p(w) = 0$.",
+              "feedback": "Élégance en une ligne ! Directement issu de l’idempotence $p^2 = p$."
+            },
+            "a1_no1": {
+              "text": "Parce que pour toute application linéaire, on a $\\ker(f) \\cap \\operatorname{im}(f) = \\{0\\}$.",
+              "feedback": "Faux ! Pour la matrice nilpotente $N = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$, on a $\\ker(N) = \\operatorname{im}(N) \\ne \\{0\\}$."
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Pourquoi la combinaison de $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ et du théorème du rang donne-t-elle $V = \\ker(p) \\oplus \\operatorname{im}(p)$ ?",
+          "options": {
+            "a2_ok": {
+              "text": "Comme $V$ est de dimension finie, $\\ker(p) \\oplus \\operatorname{im}(p)$ a la même dimension $\\dim(\\ker p) + \\dim(\\operatorname{im} p) = \\dim(V)$ et est donc égal à $V$.",
+              "feedback": "Exact ! Par ailleurs, $v = (v - p(v)) + p(v)$ établit même la somme sans hypothèse de dimension finie."
+            },
+            "a2_no1": {
+              "text": "Parce que deux sous-espaces d’intersection $\\{0\\}$ engendrent automatiquement tout $V$.",
+              "feedback": "Des sous-espaces en somme directe peuvent avoir ensemble une dimension inférieure à celle de $V$ (par ex. deux droites dans $\\mathbb{R}^3$)."
+            }
+          }
+        }
       }
     },
     "la_boss_2": {
@@ -100,6 +148,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Posons $g(T) := T^2 - 1 = (T-1)(T+1) \\in K[T]$ ; on a $g(A) = A^2 - E_n = 0$.\n2. Par division euclidienne dans $K[T]$, le polynôme minimal vérifie $\\mu_A \\mid (T-1)(T+1)$.\n3. Comme $\\operatorname{char}(K)\\ne 2$, on a $1 \\ne -1$, donc $\\mu_A$ vaut $T-1$, $T+1$ ou $(T-1)(T+1)$, toujours scindé à racines simples.\n4. Par **Prop. 4.7 (critère du polynôme minimal)**, $A$ est diagonalisable sur $K$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$K$ est algébriquement clos.",
+          "rejectReason": "Inutile ! Le polynôme $T^2 - 1 = (T - 1)(T + 1)$ est déjà scindé en facteurs linéaires sur tout corps $K$."
+        },
+        "d2": {
+          "text": "$\\det(A) = 1$.",
+          "rejectReason": "Des involutions peuvent aussi avoir $\\det(A) = -1$ (par ex. des réflexions) et restent néanmoins diagonalisables !"
+        }
+      },
+      "phase2Hints": [
+        "Quel polynôme annule la matrice $A$ en raison de $A^2 = E_n$ ?",
+        "Considérer $f(T) = T^2 - 1 = (T - 1)(T + 1)$. Pourquoi $f$ possède-t-il deux racines distinctes dans $K$ ?",
+        "Combiner `la_b4_h1_card` avec le catalyseur polynomial `la_cat_poly`."
+      ],
+      "phase3Hints": [
+        "Le polynôme minimal $\\mu_A$ divise $(T - 1)(T + 1)$, avec $1 \\ne -1$ puisque $\\operatorname{char}(K) \\ne 2$.",
+        "Quel théorème relie un polynôme minimal scindé à racines simples à la diagonalisabilité ?",
+        "Combiner `la_b4_aux` avec le critère du polynôme minimal `la_thm_minpoly_diag`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Pourquoi le théorème échoue-t-il pour $\\operatorname{char}(K) = 2$ ?",
+          "options": {
+            "a1_ok": {
+              "text": "En caractéristique $\\operatorname{char}(K) = 2$, on a $1 = -1$, donc $T^2 - 1 = (T - 1)^2$ n’est plus à racines simples ; $A = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ vérifie $A^2 = E_2$, mais n’est pas diagonalisable.",
+              "feedback": "Parfait contre-exemple sur $\\mathbb{F}_2$ !"
+            },
+            "a1_no1": {
+              "text": "Parce qu’en caractéristique $\\operatorname{char}(K) = 2$, le polynôme $T^2 - 1$ n’a aucune racine.",
+              "feedback": "$1$ est bien une racine de $T^2 - 1$ — mais une racine double !"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Que déduit-on du fait que $\\mu_A$ divise le polynôme $(T - 1)(T + 1)$ ?",
+          "options": {
+            "a2_ok": {
+              "text": "$\\mu_A$ vaut soit $T-1$, soit $T+1$, soit $(T-1)(T+1)$ — dans tous les cas, il est scindé à racines simples, donc $A$ est diagonalisable.",
+              "feedback": "Exact ! $\\mu_A$ n’est pas nécessairement égal à $(T-1)(T+1)$ (par ex. pour $A = E_n$, on a $\\mu_A = T-1$)."
+            },
+            "a2_no1": {
+              "text": "$\\mu_A$ doit être exactement égal à $(T - 1)(T + 1)$.",
+              "feedback": "Pour $A = E_n$, on a $A^2 = E_n$, mais $\\mu_{E_n}(T) = T - 1$."
+            }
+          }
+        }
       }
     }
   }

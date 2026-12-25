@@ -9,6 +9,7 @@ import type {
   CourseProgressState,
   Locale,
   MathCard,
+  MisconceptionTag,
   PracticeExercise,
   SelfCheckConfidence,
   SynthesisRecipe
@@ -23,10 +24,13 @@ import {
 import { getCardText, getLocalizedText } from './utils/helpers';
 import { getCourseIndex } from './utils/courseIndex';
 import {
+  computeDirectionalNearHint,
   evaluateSynthesisPair,
   getCraftableUndiscoveredRecipes,
-  pickHintDecision
+  pickHintDecision,
+  pickSocraticAtelierHint
 } from './utils/synthesis';
+import { buildTodaySessionQueue } from './utils/studyCoach';
 import {
   exportAllProgressJson,
   getHighestUnlockedStageIndex,
@@ -89,6 +93,14 @@ const ExerciseLab = lazy(() =>
 const MasteryDashboard = lazy(() =>
   import('./components/MasteryDashboard').then((m) => ({ default: m.MasteryDashboard }))
 );
+const JustificationGateModal = lazy(() =>
+  import('./components/atelier/JustificationGateModal').then((m) => ({
+    default: m.JustificationGateModal
+  }))
+);
+const TodaySessionRunner = lazy(() =>
+  import('./components/coach/TodaySessionRunner').then((m) => ({ default: m.TodaySessionRunner }))
+);
 const TheoremGraph = lazy(() =>
   import('./components/TheoremGraph').then((m) => ({ default: m.TheoremGraph }))
 );
@@ -150,6 +162,12 @@ export function App() {
     updateLatestExamHistory,
     recordCardRecall,
     recordCounterexampleSolved,
+    recordMisconception,
+    advanceGuidedTier,
+    setFlashcardStage,
+    completeVisualChallenge,
+    markCounterexampleMissed,
+    setSemesterWeek,
     importProgress
   } = useCourseProgress(courses, activeCourseId, course, onStorageError);
 
@@ -312,6 +330,15 @@ export function App() {
   const [slotB, setSlotB] = useState<string | null>(null);
   const [banner, setBanner] = useState<SynthesisBanner>({ kind: 'idle' });
   const [hintCardId, setHintCardId] = useState<string | null>(null);
+  const [targetRecipeIdx, setTargetRecipeIdx] = useState<number>(0);
+  const [atelierHintTier, setAtelierHintTier] = useState<0 | 1 | 2 | 3>(0);
+  const [showTodaySession, setShowTodaySession] = useState<boolean>(false);
+  const [pendingJustification, setPendingJustification] = useState<{
+    cardId: string;
+    recipe: SynthesisRecipe;
+    unlockedStage: ChapterStage | null;
+    allStagesCleared: boolean;
+  } | null>(null);
   const [resetFiltersNonce, setResetFiltersNonce] = useState<number>(0);
   const [courseResetEpoch, setCourseResetEpoch] = useState<number>(0);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
@@ -387,6 +414,10 @@ export function App() {
     setSlotB(null);
     setBanner({ kind: 'idle' });
     setHintCardId(null);
+    setTargetRecipeIdx(0);
+    setAtelierHintTier(0);
+    setPendingJustification(null);
+    setShowTodaySession(false);
     setActiveBossId(null);
     setDrawerState(null);
     setAiActiveExercise(null);
@@ -438,6 +469,24 @@ export function App() {
     () => new Set(activeProgress.solvedCounterexampleKeys || []),
     [activeProgress.solvedCounterexampleKeys]
   );
+  const missedCounterexampleSet = useMemo(
+    () => new Set(activeProgress.missedCounterexampleKeys || []),
+    [activeProgress.missedCounterexampleKeys]
+  );
+  const completedVisualSet = useMemo(
+    () => new Set(activeProgress.completedVisualChallenges || []),
+    [activeProgress.completedVisualChallenges]
+  );
+  const todayPlan = useMemo(
+    () =>
+      buildTodaySessionQueue({
+        course,
+        progress: activeProgress,
+        locale,
+        semesterWeek: activeProgress.semesterWeek ?? null
+      }),
+    [course, activeProgress, locale]
+  );
 
   const highestUnlockedStageIndex = useMemo(
     () => getHighestUnlockedStageIndex(course, unlockedIds, sandboxMode),
@@ -465,17 +514,114 @@ export function App() {
     [unlockedIds, cardMap]
   );
 
-  const craftableNowCount = useMemo(
+  const craftableRecipes = useMemo(
     () =>
-      new Set(
-        getCraftableUndiscoveredRecipes({
-          course,
-          unlockedSet,
-          sandboxMode,
-          highestUnlockedStageIndex
-        }).map((r) => r.outputCardId)
-      ).size,
+      getCraftableUndiscoveredRecipes({
+        course,
+        unlockedSet,
+        sandboxMode,
+        highestUnlockedStageIndex
+      }),
     [course, unlockedSet, sandboxMode, highestUnlockedStageIndex]
+  );
+
+  const craftableNowCount = useMemo(
+    () => new Set(craftableRecipes.map((r) => r.outputCardId)).size,
+    [craftableRecipes]
+  );
+
+  const activeStageTargets = useMemo(() => {
+    if (sandboxMode) return craftableRecipes;
+    const inStage = craftableRecipes.filter(
+      (r) => (courseIndex.stageIndexByCardId[r.outputCardId] ?? 0) === activeStageIndex
+    );
+    return inStage.length > 0 ? inStage : craftableRecipes;
+  }, [craftableRecipes, courseIndex.stageIndexByCardId, activeStageIndex, sandboxMode]);
+
+  const clampedTargetIdx =
+    activeStageTargets.length > 0 ? targetRecipeIdx % activeStageTargets.length : 0;
+  const activeTargetRecipe = activeStageTargets[clampedTargetIdx] ?? null;
+  const activeTargetCard = activeTargetRecipe ? cardMap[activeTargetRecipe.outputCardId] ?? null : null;
+
+  const atelierHintText = useMemo(() => {
+    if (!activeTargetRecipe || !activeTargetCard || atelierHintTier === 0) return null;
+    if (atelierHintTier === 1) {
+      if (activeTargetRecipe.socraticHint) {
+        return getLocalizedText(activeTargetRecipe.socraticHint, locale);
+      }
+      return getCardText(activeTargetCard, locale).intuition;
+    }
+    const decision = pickSocraticAtelierHint({
+      targetRecipe: activeTargetRecipe,
+      tier: atelierHintTier,
+      slotA,
+      slotB
+    });
+    const hl = decision.highlightCardId ? cardMap[decision.highlightCardId] : null;
+    if (!hl) return null;
+    return `${t.hintActive || 'Look for:'} ${getCardText(hl, locale).title}`;
+  }, [activeTargetRecipe, activeTargetCard, atelierHintTier, slotA, slotB, cardMap, locale, t.hintActive]);
+
+  const handleAdvanceAtelierHint = useCallback(() => {
+    if (!activeTargetRecipe) return;
+    const nextTier = (atelierHintTier >= 3 ? 3 : atelierHintTier + 1) as 1 | 2 | 3;
+    setAtelierHintTier(nextTier);
+    const decision = pickSocraticAtelierHint({
+      targetRecipe: activeTargetRecipe,
+      tier: nextTier,
+      slotA,
+      slotB
+    });
+    if (decision.clearIncompatibleSlot) {
+      setSlotA(null);
+      setSlotB(null);
+    }
+    if (decision.highlightCardId) {
+      setHintCardId(decision.highlightCardId);
+      setResetFiltersNonce((n) => n + 1);
+    }
+    playPhaseAdvance();
+  }, [activeTargetRecipe, atelierHintTier, slotA, slotB]);
+
+  const finalizeNewDiscovery = useCallback(
+    (payload: {
+      cardId: string;
+      recipe: SynthesisRecipe;
+      unlockedStage: ChapterStage | null;
+      allStagesCleared: boolean;
+    }) => {
+      recordDiscovery(payload.cardId, sandboxMode);
+      triggerSynthFx('success');
+      if (payload.unlockedStage || payload.allStagesCleared) {
+        playChapterClear();
+        burstChapterClear();
+      } else {
+        playDiscovery();
+        burstDiscovery();
+      }
+      setRecentlyUnlockedIds((prev) =>
+        [payload.cardId, ...prev.filter((id) => id !== payload.cardId)].slice(0, 8)
+      );
+      setAtelierHintTier(0);
+      setTargetRecipeIdx(0);
+      pushXpToast('+25 XP', t.newDiscovery);
+      setBanner({
+        kind: 'new_discovery',
+        cardId: payload.cardId,
+        recipe: payload.recipe,
+        unlockedStage: payload.unlockedStage,
+        allStagesCleared: payload.allStagesCleared,
+        key: Date.now()
+      });
+      setDrawerState({
+        cardId: payload.cardId,
+        recipe: payload.recipe,
+        isNew: true,
+        unlockedStage: payload.unlockedStage,
+        allStagesCleared: payload.allStagesCleared
+      });
+    },
+    [recordDiscovery, sandboxMode, triggerSynthFx, pushXpToast, t.newDiscovery]
   );
 
   const downstreamCardsForDrawer = useMemo(() => {
@@ -512,31 +658,21 @@ export function App() {
       });
 
       if (result.kind === 'new_discovery') {
-        recordDiscovery(result.cardId, sandboxMode);
-        triggerSynthFx('success');
-        if (result.unlockedStage || result.allStagesCleared) {
-          playChapterClear();
-          burstChapterClear();
-        } else {
-          playDiscovery();
-          burstDiscovery();
+        // Strict Justification Gate in Campaign mode when authored on this recipe
+        if (!sandboxMode && result.recipe.justificationCheck) {
+          setPendingJustification({
+            cardId: result.cardId,
+            recipe: result.recipe,
+            unlockedStage: result.unlockedStage,
+            allStagesCleared: result.allStagesCleared
+          });
+          setSlotA(null);
+          setSlotB(null);
+          return;
         }
-        setRecentlyUnlockedIds((prev) =>
-          [result.cardId, ...prev.filter((id) => id !== result.cardId)].slice(0, 8)
-        );
-        pushXpToast('+25 XP', t.newDiscovery);
-        setBanner({
-          kind: 'new_discovery',
+        finalizeNewDiscovery({
           cardId: result.cardId,
           recipe: result.recipe,
-          unlockedStage: result.unlockedStage,
-          allStagesCleared: result.allStagesCleared,
-          key: Date.now()
-        });
-        setDrawerState({
-          cardId: result.cardId,
-          recipe: result.recipe,
-          isNew: true,
           unlockedStage: result.unlockedStage,
           allStagesCleared: result.allStagesCleared
         });
@@ -564,7 +700,22 @@ export function App() {
       } else {
         playFizzle();
         triggerSynthFx('fizzle');
-        setBanner({ kind: 'no_reaction', key: Date.now() });
+        const dir = computeDirectionalNearHint({
+          targetRecipe: activeTargetRecipe,
+          idA,
+          idB
+        });
+        if (dir === 'one_matches_target') {
+          setBanner({
+            kind: 'hint',
+            message:
+              t.atelierDirectionalMatch ||
+              'One of your selected cards belongs in the Active Target theorem, but the other does not match.',
+            key: Date.now()
+          });
+        } else {
+          setBanner({ kind: 'no_reaction', key: Date.now() });
+        }
       }
       setSlotA(null);
       setSlotB(null);
@@ -574,9 +725,9 @@ export function App() {
       unlockedIds,
       sandboxMode,
       allChaptersCleared,
-      recordDiscovery,
-      pushXpToast,
-      t.newDiscovery,
+      activeTargetRecipe,
+      finalizeNewDiscovery,
+      t.atelierDirectionalMatch,
       triggerSynthFx
     ]
   );
@@ -744,6 +895,14 @@ export function App() {
 
   const handleRecordExerciseAttempt = useCallback(
     (payload: ExerciseAttemptPayload) => {
+      if (payload.misconceptionTags && payload.misconceptionTags.length > 0) {
+        for (const tag of payload.misconceptionTags) {
+          recordMisconception(tag, payload.exercise.id);
+        }
+      }
+      if (payload.guidedTier) {
+        advanceGuidedTier(payload.exercise.id, payload.guidedTier);
+      }
       const { outcome, isEffectivelyCorrect } = recordExerciseAttempt(payload);
       const hitMastered = outcome.promoted && outcome.nextLevel === 'mastered';
       const toastMsg: { text: string; sub?: string } | null =
@@ -768,7 +927,24 @@ export function App() {
       }
       return outcome.xpEarned;
     },
-    [recordExerciseAttempt, pushXpToast, t.masteryFamiliar, t.masteryMastered, t.masteryProficient]
+    [
+      recordExerciseAttempt,
+      recordMisconception,
+      advanceGuidedTier,
+      pushXpToast,
+      t.masteryFamiliar,
+      t.masteryMastered,
+      t.masteryProficient
+    ]
+  );
+
+  const handleCompleteVisualChallenge = useCallback(
+    (challengeKey: string, xpReward: number = 20) => {
+      if (completeVisualChallenge(challengeKey, xpReward)) {
+        pushXpToast(`+${xpReward} XP`, t.visualChallengeSolvedToast || 'Visual Challenge Verified!');
+      }
+    },
+    [completeVisualChallenge, pushXpToast, t.visualChallengeSolvedToast]
   );
 
   const handleRecordExamBatch = useCallback(
@@ -1041,6 +1217,29 @@ export function App() {
             onOpenGuide={() => setShowGuideModal(true)}
             onStartTour={() => setTourActive(true)}
             onDismissWelcome={markGuideSeen}
+            targetRecipe={activeTargetRecipe}
+            targetCard={activeTargetCard}
+            targetIndex={clampedTargetIdx}
+            totalTargets={activeStageTargets.length}
+            atelierHintTier={atelierHintTier}
+            atelierHintText={atelierHintText}
+            onPrevTarget={() => {
+              if (activeStageTargets.length === 0) return;
+              setTargetRecipeIdx(
+                (i) => (i - 1 + activeStageTargets.length) % activeStageTargets.length
+              );
+              setAtelierHintTier(0);
+              setHintCardId(null);
+            }}
+            onNextTarget={() => {
+              if (activeStageTargets.length === 0) return;
+              setTargetRecipeIdx((i) => (i + 1) % activeStageTargets.length);
+              setAtelierHintTier(0);
+              setHintCardId(null);
+            }}
+            onAdvanceAtelierHint={handleAdvanceAtelierHint}
+            todayPlan={detailsReady ? todayPlan : null}
+            onStartTodaySession={() => setShowTodaySession(true)}
             onInspectCard={setDrawerState}
           />
         </ErrorBoundary>
@@ -1111,6 +1310,7 @@ export function App() {
                 t={t}
                 onVictory={handleBossVictory}
                 onBack={() => setActiveBossId(null)}
+                onRecordMisconception={recordMisconception}
                 onAskAiBoss={(prompt) => {
                   setAiActiveExercise(null);
                   if (prompt) setAiPendingPrompt(prompt);
@@ -1155,8 +1355,13 @@ export function App() {
                 unlockedSet={unlockedSet}
                 solvedExerciseIds={solvedExerciseSet}
                 solvedCounterexampleKeys={solvedCounterexampleSet}
+                missedCounterexampleKeys={missedCounterexampleSet}
                 masteryMap={activeProgress.exerciseMastery}
                 cardRecall={activeProgress.cardRecall || {}}
+                flashcardStageByCard={activeProgress.flashcardStageByCard}
+                guidedTierByExercise={activeProgress.guidedTierByExercise}
+                completedVisualChallenges={completedVisualSet}
+                todayPlan={todayPlan}
                 sandboxMode={sandboxMode}
                 locale={locale}
                 t={t}
@@ -1168,6 +1373,14 @@ export function App() {
                 onRecordExamBatch={handleRecordExamBatch}
                 onUpdateLatestExamHistory={handleUpdateLatestExamHistory}
                 onRecordCardRecall={handleRecordCardRecall}
+                onUpdateCardStage={setFlashcardStage}
+                onGuidedTierChange={advanceGuidedTier}
+                onRecordMisconception={recordMisconception}
+                onMissCounterexample={(key, tag, sourceId) =>
+                  markCounterexampleMissed(key, tag, sourceId)
+                }
+                onCompleteVisualChallenge={handleCompleteVisualChallenge}
+                onStartTodaySession={() => setShowTodaySession(true)}
                 onSolveCounterexample={handleSolveCounterexample}
                 onInspectCard={(cardId) =>
                   setDrawerState({
@@ -1225,6 +1438,15 @@ export function App() {
                   setView('exercises');
                   setExerciseNavSignal({ subMode: 'mastery', nonce: Date.now() });
                 }}
+                onOpenFlashcards={() => {
+                  setView('exercises');
+                  setExerciseNavSignal({ subMode: 'flashcards', nonce: Date.now() });
+                }}
+                onOpenCounterexamples={() => {
+                  setView('exercises');
+                  setExerciseNavSignal({ subMode: 'counterexamples', nonce: Date.now() });
+                }}
+                onSetSemesterWeek={setSemesterWeek}
                 onPracticeStage={(stageId) => {
                   setView('exercises');
                   setExerciseNavSignal({
@@ -1267,15 +1489,81 @@ export function App() {
         allStagesCleared={drawerState ? Boolean(drawerState.allStagesCleared) : false}
         downstreamCards={downstreamCardsForDrawer}
         cardMap={cardMap}
+        completedVisualChallenges={completedVisualSet}
         locale={locale}
         t={t}
         onClose={() => setDrawerState(null)}
+        onCompleteVisualChallenge={handleCompleteVisualChallenge}
         onAskAi={(card) => {
           setAiActiveExercise(null);
           setAiActiveCard(card);
           setAiDrawerOpen(true);
         }}
       />
+
+      {/* Strict Campaign Justification Gate Modal */}
+      {pendingJustification &&
+        cardMap[pendingJustification.cardId] &&
+        cardMap[pendingJustification.recipe.inputs[0]] &&
+        cardMap[pendingJustification.recipe.inputs[1]] && (
+          <Suspense fallback={null}>
+            <JustificationGateModal
+              recipe={pendingJustification.recipe}
+              outputCard={cardMap[pendingJustification.cardId]}
+              inputCardA={cardMap[pendingJustification.recipe.inputs[0]]}
+              inputCardB={cardMap[pendingJustification.recipe.inputs[1]]}
+              locale={locale}
+              t={t}
+              onPass={() => {
+                const payload = pendingJustification;
+                setPendingJustification(null);
+                finalizeNewDiscovery(payload);
+              }}
+              onWrongAttempt={(tag: MisconceptionTag | undefined) => {
+                if (tag) recordMisconception(tag, pendingJustification.recipe.id);
+              }}
+              onCancel={() => setPendingJustification(null)}
+            />
+          </Suspense>
+        )}
+
+      {/* Adaptive "Today's Session" Coach Runner Modal */}
+      {showTodaySession && (
+        <Suspense fallback={null}>
+          <TodaySessionRunner
+            plan={todayPlan}
+            course={course}
+            cardMap={cardMap}
+            locale={locale}
+            t={t}
+            onOpenFlashcards={() => {
+              setView('exercises');
+              setExerciseNavSignal({ subMode: 'flashcards', nonce: Date.now() });
+            }}
+            onOpenCounterexamples={() => {
+              setView('exercises');
+              setExerciseNavSignal({ subMode: 'counterexamples', nonce: Date.now() });
+            }}
+            onOpenExercise={(stageId) => {
+              setView('exercises');
+              setExerciseNavSignal({
+                subMode: 'practice',
+                stageId,
+                onlyDue: false,
+                nonce: Date.now()
+              });
+            }}
+            onInspectCard={(cardId) =>
+              setDrawerState({
+                cardId,
+                recipe: recipeByOutput[cardId] || null,
+                isNew: false
+              })
+            }
+            onClose={() => setShowTodaySession(false)}
+          />
+        </Suspense>
+      )}
 
       {aiDrawerOpen && (
         <ErrorBoundary label={t.aiTutorTitle} resetKey={`${course.courseId}:ai`} retryLabel={t.aiRetryBtn}>

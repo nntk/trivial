@@ -116,7 +116,111 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecificLimits.Basic\nimport Mathlib.Topology.MetricSpace.Cauchy\nimport Mathlib.Data.Real.Basic\n\n/-- Proof Boss `ana_boss_2` (Geometrische Kontraktion):\n    If a real sequence `(a_n)` satisfies `|a_{n+1} - a_n| ≤ (1/3)^n` for all `n ∈ ℕ`,\n    then `(a_n)` is Cauchy and therefore converges in `ℝ`. -/\ntheorem ana_boss_2\n    (a : ℕ → ℝ)\n    (hstep : ∀ n : ℕ, |a (n + 1) - a n| ≤ (1 / 3 : ℝ) ^ n) :\n    ∃ L : ℝ, Filter.Tendsto a Filter.atTop (nhds L) := by\n  have hcauchy : CauchySeq a := by\n    apply cauchySeq_of_le_geometric (1 / 3 : ℝ) 1 (by norm_num)\n    intro n\n    rw [Real.dist_eq, one_mul]\n    have := hstep n\n    rwa [abs_sub_comm] at this\n  exact cauchySeq_tendsto_of_complete hcauchy",
         "verifiedAt": "2026-12-25T10:48:23Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "Die Folge $(a_n)$ ist monoton wachsend."
+          },
+          "rejectReason": {
+            "de": "Weder vorausgesetzt noch nötig: $|a_{n+1} - a_n| \\le 3^{-n}$ erlaubt Vorzeichenwechsel (z.B. $a_n = \\sum (-3)^{-k}$)."
+          },
+          "misconceptionTag": "missing_hypothesis"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "Der Grenzwert von $(a_n)$ ist bereits als $0$ bekannt."
+          },
+          "rejectReason": {
+            "de": "Der Grenzwert ist unbekannt — genau deshalb brauchen wir das Cauchy-Kriterium!"
+          },
+          "misconceptionTag": "converse_confusion"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Um die Cauchy-Eigenschaft zu zeigen, musst du $|a_m - a_n|$ für beliebige $m > n$ abschätzen."
+        },
+        {
+          "de": "Nutze die Dreiecksungleichung als Teleskopsumme über die gegebenen Schrittschranken $|a_{k+1} - a_k| \\le 3^{-k}$."
+        },
+        {
+          "de": "Kombiniere die Schrittschranke `ana_b2_h2_card` mit dem $\\varepsilon$-Dreieckskatalysator `ana_cat_eps`."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "Du hast jetzt $|a_m - a_n| < \\varepsilon$ für alle grossen $m, n$. Welcher Satz schliesst daraus auf Konvergenz in $\\mathbb{R}$?"
+        },
+        {
+          "de": "Da $\\mathbb{R}$ vollständig ist, konvergiert jede Cauchy-Folge."
+        },
+        {
+          "de": "Kombiniere die geometrische Teleskop-Schranke `ana_b2_aux` mit dem Cauchy-Kriterium."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Warum genügt es NICHT, einfach $|a_{n+1} - a_n| \\le 3^{-n} \\to 0$ festzustellen?"
+          },
+          "options": [
+            {
+              "id": "a1_ok",
+              "text": {
+                "de": "Weil $|a_{n+1} - a_n| \\to 0$ im Allgemeinen keine Cauchy-Folge impliziert (z.B. $a_n = \\sqrt{n}$); erst die konvergente geometrische Teleskopsumme kontrolliert alle Paare $m > n$."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Exakt! Die Summierbarkeit von $3^{-k}$ ist entscheidend."
+              }
+            },
+            {
+              "id": "a1_no1",
+              "text": {
+                "de": "Weil $3^{-n}$ nicht gegen $0$ konvergiert."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "$3^{-n} \\to 0$ stimmt durchaus — es genügt nur allein nicht ohne Summenabschätzung."
+              },
+              "misconceptionTag": "algebraic_bound"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Welcher Wert gilt für $\\sum_{k=n}^{\\infty} 3^{-k}$?"
+          },
+          "options": [
+            {
+              "id": "a2_ok",
+              "text": {
+                "de": "$\\frac{3^{-n}}{1 - 1/3} = \\frac{3}{2} \\cdot 3^{-n}$"
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Richtig! Damit folgt $|a_m - a_n| \\le \\frac{3}{2} \\cdot 3^{-n} < \\varepsilon$ ab einem $n_0(\\varepsilon)$."
+              }
+            },
+            {
+              "id": "a2_no1",
+              "text": {
+                "de": "$\\frac{3^{-n}}{1 - 3} = -\\frac{1}{2} \\cdot 3^{-n}$"
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Der Quotient der geometrischen Reihe ist $q = 1/3$, nicht $3$!"
+              },
+              "misconceptionTag": "algebraic_bound"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "ana_boss_1",
@@ -175,7 +279,111 @@
         ],
         "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.NormNum\n\n/-- Proof Boss `ana_boss_1` (Fixpunkt auf dem Einheitsintervall):\n    Every continuous function `f : [0; 1] → ℝ` with `f(0) > 0` and `f(1) < 1`\n    has a fixed point `c ∈ (0; 1)` satisfying `f(c) = c`. -/\ntheorem ana_boss_1\n    (f : ℝ → ℝ)\n    (hf : ContinuousOn f (Set.Icc (0 : ℝ) 1))\n    (h0 : 0 < f 0)\n    (h1 : f 1 < 1) :\n    ∃ c ∈ Set.Ioo (0 : ℝ) 1, f c = c := by\n  let h : ℝ → ℝ := fun x => f x - x\n  have hh : ContinuousOn h (Set.Icc (0 : ℝ) 1) := hf.sub continuousOn_id\n  have hh0 : 0 < h 0 := by simp [h, h0]\n  have hh1 : h 1 < 0 := by simp [h]; linarith\n  have hmem : (0 : ℝ) ∈ Set.Icc (h 1) (h 0) := ⟨le_of_lt hh1, le_of_lt hh0⟩\n  obtain ⟨c, hcIcc, hhc⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1) hh hmem\n  have hne0 : c ≠ 0 := by\n    intro heq\n    rw [heq] at hhc\n    linarith\n  have hne1 : c ≠ 1 := by\n    intro heq\n    rw [heq] at hhc\n    linarith\n  refine ⟨c, ⟨lt_of_le_of_ne hcIcc.1 (Ne.symm hne0), lt_of_le_of_ne hcIcc.2 hne1⟩, ?_⟩\n  simp only [h, sub_eq_zero] at hhc\n  exact hhc",
         "verifiedAt": "2026-12-25T10:51:57Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "$f$ ist auf $(0; 1)$ differenzierbar."
+          },
+          "rejectReason": {
+            "de": "Differenzierbarkeit ist für den Zwischenwertsatz nicht nötig — Stetigkeit auf $[0; 1]$ genügt vollkommen!"
+          },
+          "misconceptionTag": "missing_hypothesis"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "$f$ ist streng monoton wachsend."
+          },
+          "rejectReason": {
+            "de": "Monotonie würde Eindeutigkeit liefern, wird für die Existenz eines Fixpunkts aber nicht benötigt."
+          },
+          "misconceptionTag": "converse_confusion"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Wie formuliert man die Fixpunktgleichung $f(c) = c$ als Nullstellenproblem um?"
+        },
+        {
+          "de": "Definiere eine Hilfsfunktion $h(x) := f(x) - x$ und prüfe die Vorzeichen an den Rändern $x = 0$ und $x = 1$."
+        },
+        {
+          "de": "Kombiniere die Randbedingungen (`ana_b1_h2_card`) mit dem Katalysator Hilfsfunktion-Konstruktion."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "$h$ ist stetig auf $[0; 1]$ und erfüllt $h(0) > 0 > h(1)$. Welcher Satz erzwingt $h(c) = 0$?"
+        },
+        {
+          "de": "Der Vorzeichenwechsel auf einem abgeschlossenen Intervall ist die exakte Voraussetzung des Zwischenwertsatzes."
+        },
+        {
+          "de": "Kombiniere die Differenzfunktion `ana_b1_aux` mit dem Zwischenwertsatz."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Warum liegt der Fixpunkt $c$ sogar im offenen Intervall $(0; 1)$?"
+          },
+          "options": [
+            {
+              "id": "a1_ok",
+              "text": {
+                "de": "Weil $h(0) = f(0) > 0$ und $h(1) = f(1) - 1 < 0$ strikte Ungleichungen sind, sodass weder $0$ noch $1$ eine Nullstelle von $h$ ist."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Genau! Wären nur $f(0) \\ge 0$ und $f(1) \\le 1$ gegeben, könnte $c$ auf dem Rand liegen."
+              }
+            },
+            {
+              "id": "a1_no1",
+              "text": {
+                "de": "Weil der Zwischenwertsatz niemals Randpunkte als Lösung zulässt, selbst wenn $h(0) = 0$."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Bei $f(0) = 0$ ist $c = 0$ durchaus ein Fixpunkt am Rand!"
+              },
+              "misconceptionTag": "domain_or_char_edge_case"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Warum ist $h(x) = f(x) - x$ stetig auf $[0; 1]$?"
+          },
+          "options": [
+            {
+              "id": "a2_ok",
+              "text": {
+                "de": "Als Differenz der stetigen Funktion $f$ und der stetigen Identität $x \\mapsto x$ (Algebra stetiger Funktionen, Prop. 5.3)."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Vollständig und präzise!"
+              }
+            },
+            {
+              "id": "a2_no1",
+              "text": {
+                "de": "Weil jede Funktion auf einem kompakten Intervall $[0; 1]$ automatisch stetig ist."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Sprungfunktionen auf $[0; 1]$ sind nicht stetig!"
+              },
+              "misconceptionTag": "converse_confusion"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "ana_boss_3",

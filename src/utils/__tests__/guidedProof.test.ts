@@ -6,6 +6,7 @@ import type {
 } from '../../types';
 import {
   computeGuidedProofOutcome,
+  computeRecommendedGuidedTier,
   evaluateChoiceStep,
   evaluateFillTemplate,
   evaluateSelectBlocks,
@@ -179,5 +180,20 @@ describe('guided proof pure evaluator engine', () => {
       correct: false,
       effectiveHintsUsed: 1
     });
+  });
+
+  it('escalates the Faded Proof Ladder only on clean solves', () => {
+    expect(
+      computeRecommendedGuidedTier({ currentTier: 'scaffolded', correct: true, effectiveHintsUsed: 0 })
+    ).toBe('faded');
+    expect(
+      computeRecommendedGuidedTier({ currentTier: 'scaffolded', correct: true, effectiveHintsUsed: 1 })
+    ).toBe('scaffolded');
+    expect(
+      computeRecommendedGuidedTier({ currentTier: 'faded', correct: true, effectiveHintsUsed: 0 })
+    ).toBe('blank_page');
+    expect(
+      computeRecommendedGuidedTier({ currentTier: 'blank_page', correct: true, effectiveHintsUsed: 0 })
+    ).toBe('blank_page');
   });
 });

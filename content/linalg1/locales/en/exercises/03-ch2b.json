@@ -36,7 +36,17 @@
       "hints": [
         "Use $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ for the first bound, and either $f_A|_{\\operatorname{im}(B)}$ or transpose $\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$ (Prop. 2.15) for the second."
       ],
-      "solution": "1. $\\operatorname{im}(AB) \\subset \\operatorname{im}(A) \\implies \\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$.\n2. By **Prop. 2.15** ($\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$), $\\operatorname{rk}(AB) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. $\\square$"
+      "solution": "1. $\\operatorname{im}(AB) \\subset \\operatorname{im}(A) \\implies \\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$.\n2. By **Prop. 2.15** ($\\operatorname{rk}(M^t) = \\operatorname{rk}(M)$), $\\operatorname{rk}(AB) = \\operatorname{rk}(B^t A^t) \\le \\operatorname{rk}(B^t) = \\operatorname{rk}(B)$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Applied the rank-nullity theorem / dimension formula with justification of finite-dimensionality."
+          },
+          "c2": {
+            "label": "Derived the exact conclusion via $\\ker$ and $\\operatorname{im}$."
+          }
+        }
+      }
     },
     "la_ex_2b_4": {
       "title": "Rank Bound for $f \\circ f = 0$",
@@ -44,7 +54,17 @@
       "hints": [
         "Translate $f \\circ f = 0$ into an inclusion between $\\operatorname{im}(f)$ and $\\ker(f)$, then apply Rank-Nullity (Prop. 2.12)."
       ],
-      "solution": "Since $f(f(v)) = 0$, $\\operatorname{im}(f) \\subset \\ker(f)$, so $\\operatorname{rk}(f) \\le \\dim(\\ker(f))$. By **Prop. 2.12 (Rank-Nullity)**, $n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, hence $\\operatorname{rk}(f) \\le n/2$. $\\square$"
+      "solution": "Since $f(f(v)) = 0$, $\\operatorname{im}(f) \\subset \\ker(f)$, so $\\operatorname{rk}(f) \\le \\dim(\\ker(f))$. By **Prop. 2.12 (Rank-Nullity)**, $n = \\dim(\\ker(f)) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, hence $\\operatorname{rk}(f) \\le n/2$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Set up basis extension or kernel/image decomposition cleanly."
+          },
+          "c2": {
+            "label": "Completed the proof without gaps."
+          }
+        }
+      }
     },
     "la_ex_2b_5": {
       "title": "Transpose of a Matrix Product $(AB)^t$",
@@ -82,7 +102,17 @@
       "hints": [
         "Apply the Steinitz Exchange Lemma (Lemma 2.6) iteratively to the standard basis $(e_1, \\dots, e_n)$ of $K^n$, or use basis extension (Prop. 2.11)."
       ],
-      "solution": "Let $(e_1, \\dots, e_n)$ be the standard basis of $K^n$. Iterating the **Steinitz Exchange Lemma (Lemma 2.6)** replaces $k$ standard basis vectors by $v_1, \\dots, v_k$ while preserving a basis of $K^n$. If $m > n$, then $(v_1, \\dots, v_n)$ already spans $K^n$, contradicting linear independence of $(v_1, \\dots, v_m)$. Hence $m \\le n$. (Equivalently, extend to a basis by **Prop. 2.11** and apply **Prop. 2.7**.) $\\square$"
+      "solution": "Let $(e_1, \\dots, e_n)$ be the standard basis of $K^n$. Iterating the **Steinitz Exchange Lemma (Lemma 2.6)** replaces $k$ standard basis vectors by $v_1, \\dots, v_k$ while preserving a basis of $K^n$. If $m > n$, then $(v_1, \\dots, v_n)$ already spans $K^n$, contradicting linear independence of $(v_1, \\dots, v_m)$. Hence $m \\le n$. (Equivalently, extend to a basis by **Prop. 2.11** and apply **Prop. 2.7**.) $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Justified the injectivity/surjectivity criterion correctly."
+          },
+          "c2": {
+            "label": "Drew the conclusion clearly."
+          }
+        }
+      }
     },
     "la_ex_2b_8": {
       "title": "Dimension Preservation and Image of an Isomorphism $f : V \\xrightarrow{\\sim} W$",
@@ -91,7 +121,17 @@
         "Step 1: Use surjectivity of $f$ to get $\\operatorname{im}(f) = W$, and injectivity of $f$ to get $\\ker(f) = \\{0\\}$.",
         "Step 2: Apply the Rank-Nullity Theorem (Prop. 2.12) to evaluate $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (or map a basis of $V$ to a basis of $W$ and invoke Prop. 2.7)."
       ],
-      "solution": "1. **Full image:** Since $f : V \\to W$ is an isomorphism, it is surjective: for every $w \\in W$ there exists $v \\in V$ with $f(v) = w$, hence $\\operatorname{im}(f) = W$.\n2. **Trivial kernel:** Because $f$ is injective and linear, $f(v) = 0 = f(0)$ implies $v = 0$, so $\\ker(f) = \\{0\\}$ and $\\dim(\\ker(f)) = 0$.\n3. **Equal dimension:** By the **Rank-Nullity Theorem (Prop. 2.12)**, $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (Alternatively, $f$ carries any basis of $V$ to a basis of $W$, yielding $\\dim(V) = \\dim(W)$ by **Prop. 2.7**.) $\\square$"
+      "solution": "1. **Full image:** Since $f : V \\to W$ is an isomorphism, it is surjective: for every $w \\in W$ there exists $v \\in V$ with $f(v) = w$, hence $\\operatorname{im}(f) = W$.\n2. **Trivial kernel:** Because $f$ is injective and linear, $f(v) = 0 = f(0)$ implies $v = 0$, so $\\ker(f) = \\{0\\}$ and $\\dim(\\ker(f)) = 0$.\n3. **Equal dimension:** By the **Rank-Nullity Theorem (Prop. 2.12)**, $$\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f)) = 0 + \\dim(W) = \\dim(W).$$ (Alternatively, $f$ carries any basis of $V$ to a basis of $W$, yielding $\\dim(V) = \\dim(W)$ by **Prop. 2.7**.) $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Matrix representation / rank bound is correct."
+          },
+          "c2": {
+            "label": "Justified the result cleanly."
+          }
+        }
+      }
     },
     "la_ex_2b_9": {
       "title": "Direct Sum Decomposition of a Projection ($p \\circ p = p$)",
@@ -100,7 +140,17 @@
         "For $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$: write $v \\in \\ker(p) \\cap \\operatorname{im}(p)$ as $v = p(u)$ and apply $p$ using $p(p(u)) = p(u)$.",
         "For $\\ker(p) + \\operatorname{im}(p) = V$: decompose an arbitrary vector $v \\in V$ as $v = (v - p(v)) + p(v)$ and verify that the first summand belongs to $\\ker(p)$."
       ],
-      "solution": "1. **Trivial intersection $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$:** Let $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Since $v \\in \\operatorname{im}(p)$, there exists $u \\in V$ with $v = p(u)$. Since $v \\in \\ker(p)$ and $p \\circ p = p$, $$0 = p(v) = p(p(u)) = p(u) = v.$$ Hence $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Spanning sum $\\ker(p) + \\operatorname{im}(p) = V$:** For any $v \\in V$, write $$v = (v - p(v)) + p(v).$$ Clearly $p(v) \\in \\operatorname{im}(p)$. By linearity of $p$ and $p \\circ p = p$, $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ so $v - p(v) \\in \\ker(p)$. Thus $v \\in \\ker(p) + \\operatorname{im}(p)$ for all $v \\in V$, giving $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusion:** By definition of direct sum, $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      "solution": "1. **Trivial intersection $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$:** Let $v \\in \\ker(p) \\cap \\operatorname{im}(p)$. Since $v \\in \\operatorname{im}(p)$, there exists $u \\in V$ with $v = p(u)$. Since $v \\in \\ker(p)$ and $p \\circ p = p$, $$0 = p(v) = p(p(u)) = p(u) = v.$$ Hence $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. **Spanning sum $\\ker(p) + \\operatorname{im}(p) = V$:** For any $v \\in V$, write $$v = (v - p(v)) + p(v).$$ Clearly $p(v) \\in \\operatorname{im}(p)$. By linearity of $p$ and $p \\circ p = p$, $$p(v - p(v)) = p(v) - p(p(v)) = p(v) - p(v) = 0,$$ so $v - p(v) \\in \\ker(p)$. Thus $v \\in \\ker(p) + \\operatorname{im}(p)$ for all $v \\in V$, giving $\\ker(p) + \\operatorname{im}(p) = V$.\n3. **Conclusion:** By definition of direct sum, $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Demonstrated the basis / direct sum."
+          },
+          "c2": {
+            "label": "Proof is complete."
+          }
+        }
+      }
     },
     "la_gp_2b_1": {
       "title": "Guided Proof: $f \\circ f = 0 \\implies \\operatorname{rk}(f) \\le n/2$",

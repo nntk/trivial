@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Flame, ShieldAlert } from 'lucide-react';
-import type { CourseData, Locale, MathCard } from '../../types';
+import type { CourseData, Locale, MathCard, MisconceptionTag } from '../../types';
 import { MathText } from '../../utils/math';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { deterministicShuffle } from '../../utils/shuffle';
@@ -10,31 +10,37 @@ export interface CounterexampleLabProps {
   course: CourseData;
   cardMap: Record<string, MathCard>;
   solvedCounterexampleKeys: Set<string>;
+  missedCounterexampleKeys?: Set<string>;
   locale: Locale;
   t: Record<string, string>;
   onInspectCard: (cardId: string) => void;
   onSolveCounterexample: (key: string, xp: number, label: string) => void;
+  onMissCounterexample?: (key: string, tag: MisconceptionTag, sourceId: string) => void;
 }
 
 export function CounterexampleLab({
   course,
   cardMap,
   solvedCounterexampleKeys,
+  missedCounterexampleKeys,
   locale,
   t,
   onInspectCard,
-  onSolveCounterexample
+  onSolveCounterexample,
+  onMissCounterexample
 }: CounterexampleLabProps) {
   const drills = useMemo(() => course.counterexampleDrills ?? [], [course.counterexampleDrills]);
 
   const [selectedChapter, setSelectedChapter] = useState<string>('ALL');
   const [droppedByDrill, setDroppedByDrill] = useState<Record<string, string>>({});
   const [selectedOptByKey, setSelectedOptByKey] = useState<Record<string, string>>({});
+  const [missedLocalKeys, setMissedLocalKeys] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setSelectedChapter('ALL');
     setDroppedByDrill({});
     setSelectedOptByKey({});
+    setMissedLocalKeys({});
   }, [course.courseId]);
 
   const { chapterRefs, chapterCounts } = useMemo(() => {
@@ -78,17 +84,29 @@ export function CounterexampleLab({
     drillId: string,
     hypId: string,
     optId: string,
-    isCorrect: boolean
+    isCorrect: boolean,
+    misconceptionTag: MisconceptionTag = 'missing_hypothesis'
   ) => {
     const key = `${drillId}:${hypId}`;
+    const alreadySolved = solvedCounterexampleKeys.has(key);
+    const alreadyMissed = Boolean(missedLocalKeys[key] || missedCounterexampleKeys?.has(key));
     setSelectedOptByKey((prev) => ({ ...prev, [key]: optId }));
     if (isCorrect) {
       playDiscovery();
-      if (!solvedCounterexampleKeys.has(key)) {
-        onSolveCounterexample(key, 15, t.ceSolvedToast);
+      if (!alreadySolved) {
+        // Lock first-attempt XP: wrong first click forfeits the +15 XP reward
+        const xpAward = alreadyMissed ? 0 : 15;
+        const toast = alreadyMissed
+          ? t.ceSolvedRetryToast || 'Counterexample verified (0 XP — retry after miss).'
+          : t.ceSolvedToast;
+        onSolveCounterexample(key, xpAward, toast);
       }
     } else {
       playFizzle();
+      if (!alreadySolved) {
+        setMissedLocalKeys((prev) => ({ ...prev, [key]: true }));
+        onMissCounterexample?.(key, misconceptionTag, drillId);
+      }
     }
   };
 
@@ -243,7 +261,13 @@ export function CounterexampleLab({
                         <button
                           key={opt.id}
                           onClick={() =>
-                            handleSelectOption(drill.id, activeHyp.id, opt.id, opt.isCorrect)
+                            handleSelectOption(
+                              drill.id,
+                              activeHyp.id,
+                              opt.id,
+                              opt.isCorrect,
+                              activeHyp.misconceptionTag ?? 'missing_hypothesis'
+                            )
                           }
                           className={cls}
                         >
@@ -252,6 +276,12 @@ export function CounterexampleLab({
                       );
                     })}
                   </div>
+                  {(missedLocalKeys[answerKey] || missedCounterexampleKeys?.has(answerKey)) && (
+                    <div className="text-[11px] font-medium text-amber-300/90">
+                      {t.ceXpLockedNotice ||
+                        'First-attempt XP locked after a miss — study the explanation and log the right counterexample.'}
+                    </div>
+                  )}
                   {pickedOpt && (
                     <div
                       className={`rounded-lg px-3.5 py-2.5 text-sm leading-relaxed animate-pop border ${

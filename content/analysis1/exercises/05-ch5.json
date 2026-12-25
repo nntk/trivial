@@ -35,7 +35,9 @@
         ],
         "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.Topology.MetricSpace.Basic\n\nopen Set Metric Real\n\ntheorem ana_ex_5_1 :\n    ¬ (∀ f : ℝ → ℝ,\n        ContinuousOn f (Ioo 0 1) →\n        (∃ M : ℝ, ∀ x ∈ Ioo (0 : ℝ) 1, |f x| ≤ M) →\n        UniformContinuousOn f (Ioo 0 1)) := by\n  intro h\n  let f : ℝ → ℝ := fun x => Real.sin (1 / x)\n  have hf_cont : ContinuousOn f (Ioo 0 1) := by\n    refine Real.continuous_sin.comp_continuousOn ?_\n    exact continuousOn_const.div continuousOn_id (fun x hx => ne_of_gt hx.1)\n  have hf_bdd : ∃ M : ℝ, ∀ x ∈ Ioo (0 : ℝ) 1, |f x| ≤ M :=\n    ⟨1, fun x _ => Real.abs_sin_le_one (1 / x)⟩\n  have hf_unif : UniformContinuousOn f (Ioo 0 1) := h f hf_cont hf_bdd\n  rw [Metric.uniformContinuousOn_iff] at hf_unif\n  obtain ⟨δ, hδ_pos, hδ⟩ := hf_unif (1 / 2) (by norm_num)\n  have hpi : (0 : ℝ) < Real.pi := Real.pi_pos\n  have h2pi_pos : (0 : ℝ) < 2 * Real.pi := by positivity\n  obtain ⟨n, hn⟩ := exists_nat_gt (1 / (2 * Real.pi * δ) + 1 / (2 * Real.pi))\n  let a : ℝ := 2 * Real.pi * n\n  let b : ℝ := 2 * Real.pi * n + Real.pi / 2\n  have ha_gt1 : 1 < a := by\n    have h1 : 1 / (2 * Real.pi) < (n : ℝ) := by\n      have : (0 : ℝ) < 1 / (2 * Real.pi * δ) := by positivity\n      linarith\n    have h2 : 1 < (n : ℝ) * (2 * Real.pi) := (div_lt_iff₀ h2pi_pos).mp h1\n    dsimp only [a]\n    linarith\n  have ha_gt_inv_delta : 1 / δ < a := by\n    have h1 : 1 / (2 * Real.pi * δ) < (n : ℝ) := by\n      have : (0 : ℝ) < 1 / (2 * Real.pi) := by positivity\n      linarith\n    have h2 : 1 < (n : ℝ) * (2 * Real.pi * δ) := (div_lt_iff₀ (by positivity)).mp h1\n    rw [div_lt_iff₀ hδ_pos]\n    dsimp only [a]\n    linarith\n  have hb_gt1 : 1 < b := by\n    dsimp only [b]\n    have : 0 < Real.pi / 2 := half_pos hpi\n    dsimp only [a] at ha_gt1\n    linarith\n  have ha_pos : 0 < a := by linarith\n  have hb_pos : 0 < b := by linarith\n  let x : ℝ := 1 / a\n  let y : ℝ := 1 / b\n  have hx_mem : x ∈ Ioo (0 : ℝ) 1 := ⟨one_div_pos.mpr ha_pos, (div_lt_one ha_pos).mpr ha_gt1⟩\n  have hy_mem : y ∈ Ioo (0 : ℝ) 1 := ⟨one_div_pos.mpr hb_pos, (div_lt_one hb_pos).mpr hb_gt1⟩\n  have hdist : dist x y < δ := by\n    have hab : a < b := by\n      dsimp only [a, b]\n      have : 0 < Real.pi / 2 := half_pos hpi\n      linarith\n    have hxy_pos : 0 < x - y := sub_pos.mpr (one_div_lt_one_div_of_lt ha_pos hab)\n    rw [Real.dist_eq, abs_of_pos hxy_pos]\n    have h1b : 0 < 1 / b := one_div_pos.mpr hb_pos\n    have h1a : 1 / a < δ := by\n      rw [div_lt_iff₀ ha_pos]\n      have := (div_lt_iff₀ hδ_pos).mp ha_gt_inv_delta\n      linarith\n    dsimp only [x, y]\n    linarith\n  have hfx : f x = 0 := by\n    simp only [f, x, one_div_one_div, a]\n    have : 2 * Real.pi * (n : ℝ) = 0 + (n : ℝ) * (2 * Real.pi) := by ring\n    rw [this, Real.sin_add_nat_mul_two_pi, Real.sin_zero]\n  have hfy : f y = 1 := by\n    simp only [f, y, one_div_one_div, b]\n    have : 2 * Real.pi * (n : ℝ) + Real.pi / 2 = Real.pi / 2 + (n : ℝ) * (2 * Real.pi) := by ring\n    rw [this, Real.sin_add_nat_mul_two_pi, Real.sin_pi_div_two]\n  have hcontra := hδ x hx_mem y hy_mem hdist\n  rw [hfx, hfy, Real.dist_eq, zero_sub, abs_neg, abs_one] at hcontra\n  norm_num at hcontra",
         "verifiedAt": "2026-11-24T23:57:19Z"
-      }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_ex_5_2",
@@ -97,7 +99,9 @@
         ],
         "leanSource": "import Mathlib.Topology.UniformSpace.UniformConvergence\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\n\nopen Filter Set Metric\n\ntheorem ana_ex_5_2 :\n    (∀ x ∈ Icc (0 : ℝ) 1,\n      Tendsto (fun n : ℕ => (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2)) atTop (nhds 0)) ∧\n    ¬ TendstoUniformlyOn\n        (fun (n : ℕ) (x : ℝ) => (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2))\n        (fun _ => 0) atTop (Icc 0 1) := by\n  constructor\n  · intro x hx\n    rcases eq_or_lt_of_le hx.1 with rfl | hx_pos\n    · simp\n    · have hinv : Tendsto (fun n : ℕ => (n : ℝ)⁻¹) atTop (nhds 0) :=\n        tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop\n      have h_upper : Tendsto (fun n : ℕ => (1 / x) * (n : ℝ)⁻¹) atTop (nhds 0) := by\n        have h := hinv.const_mul (1 / x)\n        rwa [mul_zero] at h\n      refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h_upper ?_ ?_\n      · filter_upwards with n\n        positivity\n      · filter_upwards [eventually_ge_atTop 1] with n hn\n        have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.succ_le_iff.mp hn)\n        have hnx_pos : 0 < (n : ℝ) * x := mul_pos hn_pos hx_pos\n        have hnx2_pos : 0 < ((n : ℝ) * x) ^ 2 := sq_pos_of_pos hnx_pos\n        calc\n          (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2)\n              ≤ (n : ℝ) * x / ((n : ℝ) * x) ^ 2 :=\n                div_le_div_of_nonneg_left hnx_pos.le hnx2_pos (by linarith)\n          _ = (1 / x) * (n : ℝ)⁻¹ := by\n                have hne_n : (n : ℝ) ≠ 0 := ne_of_gt hn_pos\n                have hne_x : x ≠ 0 := ne_of_gt hx_pos\n                field_simp [hne_n, hne_x]\n                ring\n  · intro hunif\n    rw [Metric.tendstoUniformlyOn_iff] at hunif\n    obtain ⟨N, hN⟩ := (hunif (1 / 4) (by norm_num)).exists_forall_of_atTop\n    let n : ℕ := max N 1\n    have hn_ge : N ≤ n := le_max_left N 1\n    have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (le_max_right N 1))\n    have hn_ge1 : (1 : ℝ) ≤ n := Nat.one_le_cast.mpr (le_max_right N 1)\n    let x : ℝ := 1 / (n : ℝ)\n    have hx_mem : x ∈ Icc (0 : ℝ) 1 := ⟨by positivity, (div_le_one hn_pos).mpr hn_ge1⟩\n    have hcontra := hN n hn_ge x hx_mem\n    have hval : (n : ℝ) * x / (1 + ((n : ℝ) * x) ^ 2) = 1 / 2 := by\n      simp only [x]\n      have hne : (n : ℝ) ≠ 0 := ne_of_gt hn_pos\n      field_simp [hne]\n      norm_num\n    rw [hval, Real.dist_eq, zero_sub, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at hcontra\n    norm_num at hcontra",
         "verifiedAt": "2026-11-24T23:57:38Z"
-      }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "misconceptionTag": "quantifier_order"
     },
     {
       "id": "ana_ex_5_3",
@@ -132,6 +136,47 @@
         ],
         "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Set\n\ntheorem ana_ex_5_3 (f : ℝ → ℝ) (hf : ContinuousOn f (Icc 0 1)) (h01 : f 0 = f 1) :\n    ∃ c ∈ Icc (0 : ℝ) (1 / 2), f (c + 1 / 2) = f c := by\n  let g : ℝ → ℝ := fun x => f (x + 1 / 2) - f x\n  have hg_cont : ContinuousOn g (Icc 0 (1 / 2)) := by\n    have h1 : ContinuousOn (fun x => f (x + 1 / 2)) (Icc 0 (1 / 2)) := by\n      refine hf.comp (continuousOn_id.add continuousOn_const) ?_\n      intro x hx\n      exact ⟨by linarith [hx.1], by linarith [hx.2]⟩\n    have h2 : ContinuousOn f (Icc 0 (1 / 2)) :=\n      hf.mono (fun x hx => ⟨hx.1, by linarith [hx.2]⟩)\n    exact h1.sub h2\n  have hg_opp : g (1 / 2) = -g 0 := by\n    simp only [g]\n    have h12 : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num\n    rw [h12, zero_add, h01]\n    ring\n  rcases le_total (g 0) 0 with hle | hge\n  · have hmem : (0 : ℝ) ∈ Icc (g 0) (g (1 / 2)) := ⟨hle, by rw [hg_opp]; linarith⟩\n    obtain ⟨c, hc, hgc⟩ := intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1 / 2) hg_cont hmem\n    exact ⟨c, hc, sub_eq_zero.mp hgc⟩\n  · have hmem : (0 : ℝ) ∈ Icc (g (1 / 2)) (g 0) := ⟨by rw [hg_opp]; linarith, hge⟩\n    obtain ⟨c, hc, hgc⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1 / 2) hg_cont hmem\n    exact ⟨c, hc, sub_eq_zero.mp hgc⟩",
         "verifiedAt": "2026-11-24T23:55:00Z"
+      },
+      "visualLabId": "eps_delta_ivt",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 5,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 1,
+            "label": {
+              "de": "Hilfsfunktion bzw. Stetigkeit auf abgeschlossenem Intervall klar benannt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Vorzeichenwechsel / Randbedingungen sauber nachgewiesen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c3",
+            "points": 2,
+            "label": {
+              "de": "Zwischenwertsatz mit allen Voraussetzungen korrekt angewendet und abgeschlossen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Stetigkeit oder Intervall-Abgeschlossenheit nicht erwähnt."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -168,6 +213,37 @@
         ],
         "leanSource": "import Mathlib.Topology.MetricSpace.Basic\nimport Mathlib.Topology.Compactness.Compact\nimport Mathlib.Topology.UniformSpace.HeineCantor\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Filter Set Metric\n\ntheorem ana_ex_5_4 (f : ℝ → ℝ) (L : ℝ)\n    (hf : ContinuousOn f (Ici 0))\n    (hlim : Tendsto f atTop (nhds L)) :\n    UniformContinuousOn f (Ici 0) := by\n  rw [Metric.uniformContinuousOn_iff]\n  intro ε hε\n  rw [Metric.tendsto_atTop] at hlim\n  obtain ⟨R₀, hR₀⟩ := hlim (ε / 2) (half_pos hε)\n  let R : ℝ := max R₀ 0\n  have hR_ge : ∀ x, R ≤ x → dist (f x) L < ε / 2 := fun x hx =>\n    hR₀ x (le_trans (le_max_left R₀ 0) hx)\n  have hf_icc : ContinuousOn f (Icc 0 (R + 1)) :=\n    hf.mono (fun x hx => hx.1)\n  have hf_unif : UniformContinuousOn f (Icc 0 (R + 1)) :=\n    isCompact_Icc.uniformContinuousOn_of_continuous hf_icc\n  rw [Metric.uniformContinuousOn_iff] at hf_unif\n  obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := hf_unif ε hε\n  refine ⟨min δ₁ 1, lt_min hδ₁_pos zero_lt_one, ?_⟩\n  intro x hx y hy hxy\n  have hxy_δ₁ : dist x y < δ₁ := lt_of_lt_of_le hxy (min_le_left _ _)\n  have hxy_1 : |x - y| < 1 := by\n    rw [← Real.dist_eq]\n    exact lt_of_lt_of_le hxy (min_le_right _ _)\n  by_cases hxr : x ≤ R\n  · have hyr : y ≤ R + 1 := by\n      have := (abs_lt.mp hxy_1).1\n      linarith\n    exact hδ₁ x ⟨hx, by linarith⟩ y ⟨hy, hyr⟩ hxy_δ₁\n  · push_neg at hxr\n    by_cases hyr : y ≤ R\n    · have hxr1 : x ≤ R + 1 := by\n        have := (abs_lt.mp hxy_1).2\n        linarith\n      exact hδ₁ x ⟨hx, hxr1⟩ y ⟨hy, by linarith⟩ hxy_δ₁\n    · push_neg at hyr\n      calc\n        dist (f x) (f y) ≤ dist (f x) L + dist L (f y) := dist_triangle _ _ _\n        _ = dist (f x) L + dist (f y) L := by rw [dist_comm L (f y)]\n        _ < ε / 2 + ε / 2 := add_lt_add (hR_ge x hxr.le) (hR_ge y hyr.le)\n        _ = ε := add_halves ε",
         "verifiedAt": "2026-11-24T23:57:55Z"
+      },
+      "visualLabId": "eps_delta_ivt",
+      "misconceptionTag": "quantifier_order",
+      "rubric": {
+        "maxPoints": 5,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Explizite Wahl von $\\delta(\\varepsilon)$ (unabhängig von $x$ bei gleichmässiger Stetigkeit)."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Abschätzung $|f(x) - f(y)| < \\varepsilon$ lückenlos hergeleitet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c3",
+            "points": 1,
+            "label": {
+              "de": "Quantorenreihenfolge korrekt eingehalten."
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -302,6 +378,28 @@
         ],
         "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Set\n\ntheorem ana_ex_5_7 (a b c : ℝ) :\n    ∃ x : ℝ, x ^ 3 + a * x ^ 2 + b * x + c = 0 := by\n  let p : ℝ → ℝ := fun x => x ^ 3 + a * x ^ 2 + b * x + c\n  have hp_cont : Continuous p := by\n    refine (((continuous_id.pow 3).add (continuous_const.mul (continuous_id.pow 2))).add\n      (continuous_const.mul continuous_id)).add continuous_const\n  let M : ℝ := |a| + |b| + |c| + 1\n  have hM_ge1 : 1 ≤ M := by\n    dsimp only [M]\n    linarith [abs_nonneg a, abs_nonneg b, abs_nonneg c]\n  have hM_nonneg : 0 ≤ M := by linarith\n  have hM_le_sq : M ≤ M ^ 2 := by\n    nlinarith\n  have h1_le_sq : 1 ≤ M ^ 2 := by linarith\n  have hbound : ∀ s : ℝ, |s| = M → |a * s ^ 2 + b * s + c| ≤ (|a| + |b| + |c|) * M ^ 2 := by\n    intro s hs\n    have hs2 : |s ^ 2| = M ^ 2 := by rw [abs_pow, hs]\n    have h_tri : |a * s ^ 2 + b * s + c| ≤ |a| * M ^ 2 + |b| * M + |c| := by\n      calc\n        |a * s ^ 2 + b * s + c|\n            ≤ |a * s ^ 2 + b * s| + |c| := abs_add_le _ _\n        _ ≤ (|a * s ^ 2| + |b * s|) + |c| := by linarith [abs_add_le (a * s ^ 2) (b * s)]\n        _ = |a| * M ^ 2 + |b| * M + |c| := by rw [abs_mul, abs_mul, hs2, hs]\n    have hb_le : |b| * M ≤ |b| * M ^ 2 := mul_le_mul_of_nonneg_left hM_le_sq (abs_nonneg b)\n    have hc_le : |c| ≤ |c| * M ^ 2 := by\n      calc |c| = |c| * 1 := (mul_one _).symm\n        _ ≤ |c| * M ^ 2 := mul_le_mul_of_nonneg_left h1_le_sq (abs_nonneg c)\n    linarith\n  have hpos : 0 ≤ p M := by\n    have hb := hbound M (abs_of_nonneg hM_nonneg)\n    have hle := (abs_le.mp hb).1\n    have hM3 : M ^ 3 = (|a| + |b| + |c|) * M ^ 2 + M ^ 2 := by dsimp only [M]; ring\n    dsimp only [p]\n    linarith\n  have hneg : p (-M) ≤ 0 := by\n    have hb := hbound (-M) (by rw [abs_neg, abs_of_nonneg hM_nonneg])\n    have hle := (abs_le.mp hb).2\n    have hM3 : (-M) ^ 3 = -((|a| + |b| + |c|) * M ^ 2 + M ^ 2) := by dsimp only [M]; ring\n    dsimp only [p]\n    linarith\n  have hmem : (0 : ℝ) ∈ Icc (p (-M)) (p M) := ⟨hneg, hpos⟩\n  obtain ⟨x, _, hx⟩ := intermediate_value_Icc (by linarith : -M ≤ M) hp_cont.continuousOn hmem\n  exact ⟨x, hx⟩",
         "verifiedAt": "2026-11-25T00:35:59Z"
+      },
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Wesentliche Voraussetzung sauber geprüft und angewendet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Schlussfolgerung rigoros begründet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -340,6 +438,28 @@
         ],
         "leanSource": "import Mathlib.Topology.MetricSpace.Basic\n\nopen Metric\n\ntheorem ana_ex_5_8 (f : ℝ → ℝ) (q : ℝ) (hq0 : 0 ≤ q) (hq1 : q < 1)\n    (hcontr : ∀ x y : ℝ, |f x - f y| ≤ q * |x - y|) :\n    Continuous f ∧ ∀ x y : ℝ, f x = x → f y = y → x = y := by\n  constructor\n  · rw [Metric.continuous_iff]\n    intro x ε hε\n    have hq1_pos : 0 < q + 1 := by linarith\n    refine ⟨ε / (q + 1), div_pos hε hq1_pos, ?_⟩\n    intro y hy\n    rw [Real.dist_eq] at hy ⊢\n    have h1 : (q + 1) * |y - x| < ε := by\n      have := (lt_div_iff₀ hq1_pos).mp hy\n      linarith\n    have h2 : q * |y - x| ≤ (q + 1) * |y - x| :=\n      mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)\n    linarith [hcontr y x]\n  · intro x y hx hy\n    have hle : |x - y| ≤ q * |x - y| := by\n      have h := hcontr x y\n      rwa [hx, hy] at h\n    have hmul : (1 - q) * |x - y| ≤ 0 := by linarith\n    have h1q : 0 < 1 - q := sub_pos.mpr hq1\n    have habs_le : |x - y| ≤ 0 := nonpos_of_mul_nonpos_right hmul h1q\n    have habs_eq : |x - y| = 0 := le_antisymm habs_le (abs_nonneg _)\n    exact sub_eq_zero.mp (abs_eq_zero.mp habs_eq)",
         "verifiedAt": "2026-11-25T00:52:43Z"
+      },
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Korrekter Ansatz und Abschätzung auf dem Zielintervall."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Beweis vollständig abgeschlossen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -378,6 +498,28 @@
         ],
         "leanSource": "import Mathlib.Topology.Order.Compact\nimport Mathlib.Topology.Instances.Real.Lemmas\n\nopen Set\n\ntheorem ana_ex_5_9 (a b : ℝ) (hab : a ≤ b) (f : ℝ → ℝ)\n    (hf : ContinuousOn f (Icc a b)) (hpos : ∀ x ∈ Icc a b, 0 < f x) :\n    ∃ m : ℝ, 0 < m ∧ ∀ x ∈ Icc a b, m ≤ f x := by\n  have hne : (Icc a b).Nonempty := nonempty_Icc.mpr hab\n  obtain ⟨x₀, hx₀_mem, hx₀_min⟩ := isCompact_Icc.exists_isMinOn hne hf\n  refine ⟨f x₀, hpos x₀ hx₀_mem, ?_⟩\n  intro x hx\n  exact hx₀_min hx",
         "verifiedAt": "2026-11-25T00:53:01Z"
+      },
+      "misconceptionTag": "quantifier_order",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Gleichmässige Schranke unabhängig von $x$ sauber bestimmt."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Grenzübergang / Stetigkeitsaussage korrekt abgeschlossen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -489,7 +631,9 @@
       ],
       "solution": {
         "de": "Zu $\\varepsilon > 0$ wähle $\\delta = \\varepsilon / L > 0$. Dann folgt aus $|x - y| < \\delta$ sofort $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$."
-      }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "misconceptionTag": "quantifier_order"
     },
     {
       "id": "ana_gp_5_2",
@@ -628,7 +772,9 @@
       ],
       "solution": {
         "de": "Setze $g(x) = f(x+1/2) - f(x)$ auf $[0; 1/2]$. Dann ist $g(1/2) = -g(0)$, also hat $g$ nach dem Zwischenwertsatz eine Nullstelle $c \\in [0; 1/2]$."
-      }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "misconceptionTag": "missing_hypothesis"
     },
     {
       "id": "ana_gp_5_3",
@@ -768,7 +914,9 @@
       ],
       "solution": {
         "de": "Die Hilfsfunktion $g(x) = f(x) - x$ ist stetig auf $[0; 1]$ mit $g(0) = f(0) \\ge 0$ und $g(1) = f(1) - 1 \\le 0$. Nach dem Zwischenwertsatz existiert $c \\in [0; 1]$ mit $g(c) = 0$, d. h. $f(c) = c$."
-      }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "misconceptionTag": "quantifier_order"
     }
   ]
 }

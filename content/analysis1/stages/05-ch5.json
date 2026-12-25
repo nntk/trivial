@@ -38,7 +38,8 @@
         "boundaryNonExample": {
           "de": "Die Sprungfunktion $f(x) = 0$ ($x < 0$), $f(x) = 1$ ($x \\ge 0$) ist bei $x_0 = 0$ unstetig ($\\varepsilon = 1/2$, $x_n = -1/n$)."
         }
-      }
+      },
+      "visualLabId": "eps_delta_ivt"
     },
     {
       "id": "ana_def_5_6",
@@ -123,7 +124,8 @@
         "boundaryNonExample": {
           "de": "$f(x) = x^2$ auf $\\mathbb{R}$ ist stetig, aber nicht gleichmässig stetig: mit $x_n = n$, $y_n = n + \\frac{1}{n}$ gilt $|x_n - y_n| \\to 0$, doch $|f(y_n) - f(x_n)| > 2$."
         }
-      }
+      },
+      "visualLabId": "eps_delta_ivt"
     },
     {
       "id": "ana_def_5_21",
@@ -179,6 +181,20 @@
           "title": "Folgenstetigkeit",
           "shortDesc": "Äquivalenz von $\\varepsilon$-$\\delta$-Stetigkeit und Folgenkriterium (Prop. 5.2).",
           "intuition": "Brücke zwischen Kapitel 3 und 5: Stetige Funktionen vertauschen mit Grenzwerten. Um Unstetigkeit zu zeigen, genügt eine einzige Gegenbeispiel-Folge $x_n \\to a$ mit $f(x_n) \\not\\to f(a)$."
+        }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "operational": {
+        "whenToApply": {
+          "de": "Um Stetigkeit auf bekannte Folgengrenzwerte zurückzuführen — oder Unstetigkeit mit einer einzigen Folge $x_n \\to a, f(x_n) \\not\\to f(a)$ zu widerlegen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Für Widerlegung: $x_n \\in D$ mit $x_n \\to a$ und $f(x_n) \\not\\to f(a)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Eine einzige Folge mit $f(x_n) \\to f(a)$ reicht niemals zum Beweis der Stetigkeit — es muss für ALLE Folgen gelten!"
         }
       }
     },
@@ -320,6 +336,26 @@
           "shortDesc": "Vorzeichenwechsel einer stetigen Funktion auf $[a; b]$ erzwingt eine Nullstelle (Satz 5.16).",
           "intuition": "Eine ununterbrochene Kurve von unterhalb nach oberhalb der $x$-Achse muss sie schneiden. Der Beweis nimmt das letzte $c = \\sup\\{x \\in [a;b] : f(x) < 0\\}$ und schliesst $f(c) \\ne 0$ per Stetigkeit aus."
         }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "operational": {
+        "whenToApply": {
+          "de": "Um die Existenz einer Nullstelle oder eines Fixpunkts ($h(x)=f(x)-x$) auf einem abgeschlossenen Intervall $[a; b]$ zu zeigen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist stetig auf $[a; b]$ (inkl. Ränder!)."
+          },
+          {
+            "de": "Abgeschlossenes Intervall $[a; b]$ (keine Lücke)."
+          },
+          {
+            "de": "Vorzeichenwechsel $f(a) < 0 < f(b)$ (bzw. $f(b) < 0 < f(a)$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "ZWS liefert nur Existenz, NICHT Eindeutigkeit! Zudem scheitert er auf gelochten Bereichen wie $[-1; 1] \\setminus \\{0\\}$."
+        }
       }
     },
     {
@@ -348,6 +384,22 @@
           "shortDesc": "Stetige Funktionen auf $[a; b]$ sind beschränkt und nehmen Minimum & Maximum an (Satz 5.18).",
           "intuition": "Wähle eine Folge $x_n \\in [a;b]$, deren Werte gegen $\\sup f$ streben. Bolzano-Weierstrass liefert eine konvergente Teilfolge $x_{n_j} \\to x_{\\max} \\in [a;b]$, und Folgenstetigkeit fixiert $f(x_{\\max}) = \\sup f$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um nachzuweisen, dass eine stetige Funktion auf einem kompakten Intervall $[a; b]$ ihr globales Maximum und Minimum wirklich annimmt."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist stetig auf $[a; b]$."
+          },
+          {
+            "de": "Definitionsbereich $[a; b]$ ist abgeschlossen UND beschränkt (kompakt)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf $(0; 1]$ nimmt $f(x) = 1/x$ kein Maximum an; auf $(0; 1)$ nimmt $f(x) = x$ weder Min noch Max an."
+        }
       }
     },
     {
@@ -362,6 +414,23 @@
           "shortDesc": "Auf kompakten Intervallen hängt $\\delta$ nur von $\\varepsilon$, nicht vom Ort $x$ ab (Satz 5.20).",
           "intuition": "Auf $[a; b]$ kann die Steilheit nirgends gegen Unendlich entkommen: Gäbe es beliebig nahe Gegenbeispielpaare $(x_n, y_n)$ mit $|f(x_n)-f(y_n)| > \\varepsilon$, hätten sie nach Bolzano-Weierstrass einen gemeinsamen Grenzwert $c$, was der Stetigkeit in $c$ widerspricht."
         }
+      },
+      "visualLabId": "eps_delta_ivt",
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn aus blosser Stetigkeit auf $[a; b]$ ein globales, von $x$ unabhängiges $\\delta(\\varepsilon)$ gefolgert werden soll (z.B. für Riemann-Integrierbarkeit)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$f$ ist stetig auf $[a; b]$."
+          },
+          {
+            "de": "Kompaktheit: abgeschlossenes und beschränktes Intervall $[a; b]$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auf offenen Intervallen $(0; 1)$ falsch: $f(x) = 1/x$ ist stetig, aber nicht gleichmässig stetig!"
+        }
       }
     },
     {
@@ -375,6 +444,22 @@
           "title": "Stetigkeit bei gleichmässiger Konvergenz",
           "shortDesc": "Der gleichmässige Grenzwert stetiger Funktionen bleibt stetig (Prop. 5.22).",
           "intuition": "Der klassische $\\varepsilon/3$-Dreiklang: Springe von $f(x)$ auf eine nahe Approximante $f_{n_0}(x)$, bewege dich stetig nach $f_{n_0}(x_0)$ und springe zurück zu $f(x_0)$."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu zeigen, dass die Grenzfunktion $f$ einer Folge stetiger Funktionen $f_n$ wieder stetig ist."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Alle $f_n$ sind stetig."
+          },
+          {
+            "de": "$f_n \\rightrightarrows f$ gleichmässig (punktweise genügt nicht!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Falle: $f_n(x) = x^n$ auf $[0; 1]$ ist stetig und konvergiert punktweise gegen eine unstetige Funktion!"
         }
       }
     },
@@ -403,6 +488,48 @@
       "outputCardId": "ana_thm_seq_cont",
       "reactionExplanation": {
         "de": "Setzt man $x_n \\to a$ in die $\\varepsilon$-$\\delta$-Definition ein, folgt $f(x_n) \\to f(a)$; umgekehrt konstruiert man bei Unstetigkeit mit $\\delta = 1/n$ eine Gegenbeispiel-Folge."
+      },
+      "socraticHint": {
+        "de": "Für ($Rightarrow$): nutze $x_n \\to a$ für $\\delta$. Für ($Leftarrow$): führe einen Widerspruch mit $\\delta_n = 1/n$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie beweist man die Rückrichtung (Folgenstetigkeit $\\implies$ $\\varepsilon$-$\\delta$-Stetigkeit)?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Per Widerspruch: wäre $f$ nicht $\\varepsilon$-$\\delta$-stetig, gäbe es $\\varepsilon > 0$ und zu jedem $\\delta_n = 1/n$ ein $x_n \\in D$ mit $|x_n - a| < 1/n$ und $|f(x_n) - f(a)| \\ge \\varepsilon$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! Dann gilt $x_n \\to a$, aber $f(x_n) \\not\\to f(a)$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man setzt einfach $\\delta = \\varepsilon$ für alle Folgen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$\\delta = \\varepsilon$ gilt nur bei 1-Lipschitz-Funktionen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Man prüft nur eine einzige Folge $x_n = a + 1/n$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Folgenstetigkeit muss für jede Folge in $D$ gelten!"
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -513,6 +640,48 @@
       "outputCardId": "ana_thm_ivt",
       "reactionExplanation": {
         "de": "Setze $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. Wäre $f(c) > 0$ oder $f(c) < 0$, würde die $\\varepsilon$-$\\delta$-Stetigkeit das Vorzeichen auf einem Intervall $[c-\\eta; c+\\eta]$ halten — Widerspruch zu $c = \\sup A$."
+      },
+      "socraticHint": {
+        "de": "Betrachte die Menge $A = \\{x \\in [a; b] : f(x) < 0\\}$ und ihr Supremum $c = \\sup A$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erzwingt $c = \\sup\\{x \\in [a; b] : f(x) < 0\\}$ die Gleichung $f(c) = 0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wäre $f(c) < 0$, bliebe $f$ rechts von $c$ negativ (Widerspruch zur oberen Schranke); wäre $f(c) > 0$, bliebe $f$ links von $c$ positiv (Widerspruch zum Supremum)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Sauber! Genau die Vollständigkeit von $\\mathbb{R}$ + lokale $\\varepsilon$-$\\delta$-Stetigkeit."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ auf $[a; b]$ differenzierbar sein muss und die Steigung Null wird."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Differenzierbarkeit ist weder gegeben noch nötig."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $c$ einfach der Mittelpunkt $(a+b)/2$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Nullstelle liegt im Allgemeinen nicht in der Mitte."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -535,6 +704,48 @@
       "outputCardId": "ana_thm_max",
       "reactionExplanation": {
         "de": "Eine maximierende Folge $x_n \\in [a;b]$ ist beschränkt, hat nach Bolzano-Weierstrass eine Teilfolge $x_{n_j} \\to x_{\\max} \\in [a;b]$, und Folgenstetigkeit liefert $f(x_{\\max}) = \\sup_{[a;b]} f$."
+      },
+      "socraticHint": {
+        "de": "Konstruiere eine Maximalfolge $x_n \\in [a; b]$ mit $f(x_n) \\to S = \\sup_{[a;b]} f$ und ziehe eine konvergente Teilfolge!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche zwei Schritte im Beweis des Extremwertsatzes nutzen Kompaktheit von $[a; b]$ und Stetigkeit von $f$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "BW liefert aus der beschränkten Maximalfolge $(x_n)$ eine Teilfolge $x_{n_j} \\to c$; Abgeschlossenheit sichert $c \\in [a; b]$, Folgenstetigkeit gibt $f(c) = \\lim f(x_{n_j}) = S$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Lehrbuch-Musterbeweis!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Jede Funktion auf $[a; b]$ hat nur endlich viele Funktionswerte."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Eine stetige Funktion hat überabzählbar viele Werte (sofern nicht konstant)."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Man bildet $f'(x) = 0$ für das globale Maximum."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f$ muss nicht differenzierbar sein, und Maxima können am Rand liegen!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -546,6 +757,48 @@
       "outputCardId": "ana_thm_unif_cont",
       "reactionExplanation": {
         "de": "Wäre $f$ auf $[a;b]$ nicht gleichmässig stetig, gäbe es $|x_n - y_n| < 1/n$ mit $|f(x_n)-f(y_n)| > \\varepsilon$. Bolzano-Weierstrass zwingt eine Teilfolge beider Folgen zum selben Punkt $c \\in [a;b]$ — Widerspruch zur Stetigkeit in $c$."
+      },
+      "socraticHint": {
+        "de": "Führe die Negation der gleichmässigen Stetigkeit mit zwei Folgen $x_n, y_n \\in [a; b]$, $|x_n - y_n| < 1/n$ und $|f(x_n) - f(y_n)| \\ge \\varepsilon$ zum Widerspruch!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie erzeugt Bolzano-Weierstrass den Widerspruch beim Beweis der gleichmässigen Stetigkeit auf $[a; b]$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "BW gibt $x_{n_j} \\to c \\in [a; b]$; wegen $|x_{n_j} - y_{n_j}| \\to 0$ geht auch $y_{n_j} \\to c$. Stetigkeit in $c$ ergibt $|f(x_{n_j}) - f(y_{n_j})| \\to |f(c) - f(c)| = 0$, im Widerspruch zu $\\ge \\varepsilon$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt! So koppelt man beide Folgen an denselben Punkt $c$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil man $\\delta(x)$ für jedes $x$ aufsummiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Stattdessen nimmt man bei offenen Überdeckungen ein Minimum (nicht eine Summe)."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\inf_{x \\in [a;b]} \\delta(x)$ stets gleich $0$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Wenn das Infimum $0$ wäre, gäbe es gerade keine gleichmässige Stetigkeit!"
+            },
+            "misconceptionTag": "logical_negation"
+          }
+        ]
       }
     },
     {
@@ -557,6 +810,48 @@
       "outputCardId": "ana_thm_unif_lim",
       "reactionExplanation": {
         "de": "Mit $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ und Stetigkeit von $f_{n_0}$ liefert die Dreiecksungleichung $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+      },
+      "socraticHint": {
+        "de": "Nutze den $\\varepsilon/3$-Trick: $|f(x) - f(a)| \\le |f(x) - f_N(x)| + |f_N(x) - f_N(a)| + |f_N(a) - f(a)|$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum reicht beim $\\varepsilon/3$-Beweis ein einziges festes $N$ für alle $x$ zugleich?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Gleichmässige Konvergenz garantiert $\\sup_{x \\in D} |f_N(x) - f(x)| < \\varepsilon/3$ für ein von $x$ unabhängiges $N$; dann liefert Stetigkeit von $f_N$ in $a$ ein $\\delta$ für den mittleren Term."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! Der $\\varepsilon/3$-Trick ist das Herzstück von Analysis 1 Kap. 5.4."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil punktweise Konvergenz dieselbe $\\varepsilon/3$-Schranke unabhängig von $x$ liefert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Bei punktweiser Konvergenz hängt $N$ von $x$ ab und kann nicht für alle $x$ vor $\\delta$ fixiert werden."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\varepsilon/2$ auch ohne Kontrolle von $|f_N(a) - f(a)|$ reicht."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Man braucht alle drei Terme in der Dreiecksungleichung."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -592,5 +887,9 @@
         "de": "Ohne abgeschlossenes beschränktes Intervall $[a; b]$ scheitern Satz vom Maximum und gleichmässige Stetigkeit: $1/x$ ist auf $(0; 1)$ stetig, schiesst aber bei $x \\downarrow 0$ gegen $+\\infty$."
       }
     }
+  ],
+  "semesterWeeks": [
+    7,
+    8
   ]
 }

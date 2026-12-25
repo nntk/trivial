@@ -22,6 +22,42 @@ export function OperationalToolkitPanel({
 
   return (
     <div className="space-y-2.5">
+      {op?.whenToApply && (
+        <div className="rounded-xl bg-amber-950/30 border border-amber-500/35 p-3.5 text-sm text-amber-50 leading-relaxed">
+          <div className="text-[11px] uppercase tracking-wider font-bold text-amber-300 mb-1">
+            {t.flashcardOpWhenToApply || 'When to Apply (Exam Cue)'}
+          </div>
+          <MathText content={getLocalizedText(op.whenToApply, locale)} />
+        </div>
+      )}
+
+      {op?.hypothesisChecklist && op.hypothesisChecklist.length > 0 && (
+        <div className="rounded-xl bg-cyan-950/35 border border-cyan-500/35 p-3.5 text-xs sm:text-sm text-cyan-50 space-y-1.5">
+          <div className="text-[11px] uppercase tracking-wider font-bold text-cyan-300">
+            {t.flashcardOpHypChecklist || 'Hypothesis Checklist'}
+          </div>
+          <ul className="space-y-1">
+            {op.hypothesisChecklist.map((item, idx) => (
+              <li key={idx} className="flex items-start gap-2 leading-snug">
+                <span className="text-cyan-300 font-bold shrink-0">☐</span>
+                <div className="min-w-0">
+                  <MathText content={getLocalizedText(item, locale)} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {op?.typicalTrap && (
+        <div className="rounded-xl bg-rose-950/35 border border-rose-500/35 p-3.5 text-xs sm:text-sm text-rose-100 leading-relaxed">
+          <div className="text-[11px] uppercase tracking-wider font-bold text-rose-300 mb-1">
+            ⚠ {t.flashcardOpTypicalTrap || 'Typical Exam Trap'}
+          </div>
+          <MathText content={getLocalizedText(op.typicalTrap, locale)} />
+        </div>
+      )}
+
       {op?.proofOpener && (
         <div className="rounded-xl bg-sky-950/35 border border-sky-500/35 p-3.5 text-sm text-slate-100 leading-relaxed">
           <div className="text-[11px] uppercase tracking-wider font-bold text-sky-300 mb-1">

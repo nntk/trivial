@@ -102,6 +102,13 @@
         "title": "Lemma di scambio (Steinitz)",
         "shortDesc": "Un vettore di base $v_{i_0}$ con $a_{i_0} \\ne 0$ può essere scambiato con $w$ senza perdere la proprietà di base (Lemma 2.6).",
         "intuition": "Poiché $a_{i_0} \\ne 0$ è invertibile nel campo $K$, si può ricavare $v_{i_0}$ dalla rappresentazione di $w$ — lo span rimane invariato."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrare che due basi qualsiasi di uno spazio vettoriale di dimensione finita hanno la stessa cardinalità, oppure per completare una famiglia linearmente indipendente a una base.",
+        "hypothesisChecklist": [
+          "Sistema finito di generatori e famiglia linearmente indipendente."
+        ],
+        "typicalTrap": "Non applicarlo su anelli generici — serve la divisione per gli elementi del campo $\\lambda \\ne 0$!"
       }
     },
     "la_thm_2_7": {
@@ -130,6 +137,14 @@
         "title": "Equivalenza per la biiettività ($\\dim V = \\dim W$)",
         "shortDesc": "Tra spazi della stessa dimensione, l'iniettività o la suriettività è sufficiente per la biiettività (Prop. 2.10).",
         "intuition": "Il principio dei cassetti lineare: un'applicazione iniettiva manda una base di $n$ elementi in $n$ vettori indipendenti in uno spazio di dimensione $n$, che per il lemma di scambio generano subito l'intero codominio."
+      },
+      "operational": {
+        "whenToApply": "Nel caso di endomorfismi $f : V \\to V$ (o $\\dim V = \\dim W < \\infty$), quando vuoi dimostrare iniettività, suriettività o biiettività verificando una sola delle due proprietà.",
+        "hypothesisChecklist": [
+          "Dimensione finita!",
+          "$dim(V) = \\dim(W)$!"
+        ],
+        "typicalTrap": "Per matrici $3 \\times 5$ o spazi di dimensione infinita, «iniettiva $\\iff$ suriettiva» è FALSO!"
       }
     },
     "la_thm_2_11": {
@@ -144,6 +159,14 @@
         "title": "Teorema del rango e formula della dimensione per il quoziente",
         "shortDesc": "Conservazione della dimensione $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ per applicazioni lineari (Prop. 2.12).",
         "intuition": "Ogni dimensione di $V$ viene o annullata da $f$ nel nucleo $\\ker(f)$ oppure sopravvive nel quoziente $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+      },
+      "operational": {
+        "whenToApply": "Lo strumento di conteggio più importante in Algebra lineare I: ogni volta che $\\dim(V)$, $\\dim(\\ker f)$ o $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f)$ sono messi in relazione.",
+        "hypothesisChecklist": [
+          "$V$ ha dimensione finita!",
+          "$f : V \\to W$ è lineare."
+        ],
+        "typicalTrap": "Negli spazi di dimensione infinita (ad es. l'operatore di traslazione sulle successioni) il teorema del rango non vale come uguaglianza tra numeri finiti."
       }
     },
     "la_thm_2_13": {
@@ -202,13 +225,49 @@
       "reactionExplanation": "Se $V$ non ammette un sistema finito di generatori, il Lemma 2.5 fornisce induttivamente una successione infinita linearmente indipendente $v_0, v_1, \\dots$; definendo lo shift a destra $v_k \\mapsto v_{k+1}$ su $\\operatorname{span}(v_0, v_1, \\dots)$ ed estendendolo (tramite un sottospazio complementare / completamento a base) come identità su tutto $V$ si ottiene un endomorfismo iniettivo ma non suriettivo."
     },
     "la_rec_bij_crit": {
-      "reactionExplanation": "Quando $\\dim(V) = \\dim(W) = n$, un'applicazione iniettiva $f$ manda una base in $n$ vettori linearmente indipendenti, che per il lemma di scambio formano una base di $W$ — dunque $f$ è suriettiva (e viceversa)."
+      "reactionExplanation": "Quando $\\dim(V) = \\dim(W) = n$, un'applicazione iniettiva $f$ manda una base in $n$ vettori linearmente indipendenti, che per il lemma di scambio formano una base di $W$ — dunque $f$ è suriettiva (e viceversa).",
+      "socraticHint": "Usa $\\dim(V) = \\dim(\\ker f) + \\dim(\\operatorname{im} f)$ con $\\dim(V) = \\dim(W) < \\infty$!",
+      "justificationCheck": {
+        "prompt": "Perché per $f : V \\to W$ con $\\dim(V) = \\dim(W) < \\infty$ dall'iniettività segue subito la suriettività?",
+        "options": {
+          "o1": {
+            "text": "Iniettiva $\\implies \\ker(f) = \\{0\\} \\implies \\dim(\\operatorname{im} f) = \\dim(V) = \\dim(W)$, e un sottospazio della stessa dimensione finita coincide con tutto $W$.",
+            "feedback": "Chiaro e immediato!"
+          },
+          "o2": {
+            "text": "Perché ogni applicazione iniettiva tra insiemi qualsiasi è suriettiva.",
+            "feedback": "Persino su $\\mathbb{N}$ l'applicazione $n \\mapsto n + 1$ è iniettiva, ma non suriettiva."
+          },
+          "o3": {
+            "text": "Perché ogni matrice deve essere quadrata non appena ammette un'inversa sinistra.",
+            "feedback": "Le matrici rettangolari possono benissimo possedere inverse unilaterali."
+          }
+        }
+      }
     },
     "la_rec_2_11": {
       "reactionExplanation": "Poiché ogni famiglia linearmente indipendente in $V$ contiene al più $\\dim(V)$ elementi, l'estensione passo dopo passo in ogni sottospazio $U \\subset V$ termina con una base tale che $\\dim(U) \\le \\dim(V)$."
     },
     "la_rec_rank_nullity": {
-      "reactionExplanation": "Completando una base di $U = \\ker(f)$ a una base di $V$, le classi laterali formano una base di $V/\\ker(f) \\cong \\operatorname{im}(f)$, quindi $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$."
+      "reactionExplanation": "Completando una base di $U = \\ker(f)$ a una base di $V$, le classi laterali formano una base di $V/\\ker(f) \\cong \\operatorname{im}(f)$, quindi $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
+      "socraticHint": "Completa una base di $\\ker(f)$ a una base di $V$ ed esamina le immagini dei nuovi vettori di base!",
+      "justificationCheck": {
+        "prompt": "Perché $f(w_1), \\dots, f(w_r)$ formano una base di $\\operatorname{im}(f)$ se $u_1, \\dots, u_k$ è una base di $\\ker(f)$ e $u_1, \\dots, u_k, w_1, \\dots, w_r$ è una base di $V$?",
+        "options": {
+          "o1": {
+            "text": "Sistema di generatori perché $f(u_i) = 0$; indipendenza lineare perché $\\sum \\beta_j f(w_j) = 0 \\implies \\sum \\beta_j w_j \\in \\ker(f) = \\operatorname{span}(u_1,\\dots,u_k)$, quindi tutti i $\\beta_j = 0$.",
+            "feedback": "Un classico! Perfetto per qualsiasi esame di Algebra lineare I."
+          },
+          "o2": {
+            "text": "Perché $f$ è iniettiva e quindi manda ogni base in una base.",
+            "feedback": "Qui $f$ è un'applicazione lineare qualsiasi — $\\ker(f)$ può essere non banale!"
+          },
+          "o3": {
+            "text": "Perché si suppone $\\dim(V) = \\dim(W)$.",
+            "feedback": "Il teorema del rango non richiede che $\\dim(V)$ e $\\dim(W)$ siano uguali!"
+          }
+        }
+      }
     },
     "la_rec_2_13": {
       "reactionExplanation": "Il teorema del rango applicato all'applicazione suriettiva $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$, con nucleo $\\cong U \\cap W$, fornisce immediatamente $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."

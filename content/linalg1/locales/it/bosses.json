@@ -46,6 +46,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Sia $w \\in \\ker(p) \\cap \\operatorname{im}(p)$. Allora esiste $u \\in V$ tale che $w = p(u)$, quindi $0 = p(w) = p(p(u)) = p(u) = w$. Pertanto $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. Per ogni $v \\in V$ si ha $v = (v - p(v)) + p(v)$ con $v - p(v) \\in \\ker(p)$ e $p(v) \\in \\operatorname{im}(p)$, dunque $\\ker(p) + \\operatorname{im}(p) = V$.\n3. Coerenza con il **Teorema del rango e formula delle dimensioni (Prop. 2.12, Cor. 2.13)**: $$\\dim(\\ker(p) + \\operatorname{im}(p)) = \\dim(\\ker(p)) + \\dim(\\operatorname{im}(p)) - 0 = \\dim(V),$$ quindi $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$p$ è invertibile.",
+          "rejectReason": "Una proiezione non banale ha $\\ker(p) \\ne \\{0\\}$ e quindi non è affatto invertibile!"
+        },
+        "d2": {
+          "text": "$\\operatorname{char}(K) \\ne 2$.",
+          "rejectReason": "Per $p^2 = p$ non occorre alcuna divisione per $2$ — la decomposizione $v = (v - p(v)) + p(v)$ vale su ogni campo $K$!"
+        }
+      },
+      "phase2Hints": [
+        "Come decomponi un vettore arbitrario $v \\in V$ in una componente in $\\ker(p)$ e una in $\\operatorname{im}(p)$?",
+        "Scrivi $v = (v - p(v)) + p(v)$ e verifica $p(v - p(v)) = p(v) - p^2(v) = 0$ nonché $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+        "Combina l'idempotenza `la_b1_h2_card` con gli assiomi di spazio vettoriale `la_def_vs`."
+      ],
+      "phase3Hints": [
+        "Hai già $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ e $V = \\ker(p) + \\operatorname{im}(p)$ (oppure il conteggio delle dimensioni).",
+        "Usa il teorema del rango $\\dim(V) = \\dim(\\ker p) + \\dim(\\operatorname{im} p)$ per verificare la completezza.",
+        "Combina la carta ausiliaria `la_b1_aux` con il teorema del rango `la_thm_rank_nullity`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Come si dimostra $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ per una proiezione $p^2 = p$?",
+          "options": {
+            "a1_ok": {
+              "text": "Sia $w \\in \\ker(p) \\cap \\operatorname{im}(p)$, dunque $p(w) = 0$ e $w = p(v)$. Allora vale $w = p(v) = p^2(v) = p(w) = 0$.",
+              "feedback": "Eleganza in una sola riga! Direttamente dall'idempotenza $p^2 = p$."
+            },
+            "a1_no1": {
+              "text": "Perché per ogni applicazione lineare vale $\\ker(f) \\cap \\operatorname{im}(f) = \\{0\\}$.",
+              "feedback": "Errato! Per la matrice nilpotente $N = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ vale $\\ker(N) = \\operatorname{im}(N) \\ne \\{0\\}$."
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Perché la combinazione di $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ e del teorema del rango implica $V = \\ker(p) \\oplus \\operatorname{im}(p)$?",
+          "options": {
+            "a2_ok": {
+              "text": "Poiché $V$ è di dimensione finita, $\\ker(p) \\oplus \\operatorname{im}(p)$ ha la stessa dimensione $\\dim(\\ker p) + \\dim(\\operatorname{im} p) = \\dim(V)$ ed è quindi uguale a $V$.",
+              "feedback": "Esatto! In alternativa, $v = (v - p(v)) + p(v)$ dimostra la somma anche senza dimensione finita."
+            },
+            "a2_no1": {
+              "text": "Perché ogni intersezione uguale a $\\{0\\}$ genera automaticamente tutto $V$.",
+              "feedback": "Sottospazi disgiunti possono avere insieme una dimensione minore di $V$ (ad es. due rette in $\\mathbb{R}^3$)."
+            }
+          }
+        }
       }
     },
     "la_boss_2": {
@@ -100,6 +148,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Definisci $g(T) := T^2 - 1 = (T - 1)(T + 1) \\in K[T]$. Vale $g(A) = A^2 - E_n = 0$.\n2. Per la proprietà di divisibilità del polinomio minimo (algoritmo euclideo in $K[T]$) si ha $\\mu_A \\mid (T - 1)(T + 1)$.\n3. Poiché $\\operatorname{char}(K) \\ne 2$, le radici $1$ e $-1$ sono distinte. Pertanto $\\mu_A$ è uguale a $T - 1$, $T + 1$ oppure $(T-1)(T+1)$ — in ogni caso $\\mu_A$ si fattorizza in fattori lineari distinti.\n4. Per la **Prop. 4.7 (criterio del polinomio minimo)** $A$ è diagonalizzabile su $K$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$K$ è algebricamente chiuso.",
+          "rejectReason": "Non è necessario! Il polinomio $T^2 - 1 = (T - 1)(T + 1)$ si fattorizza già in fattori lineari su ogni campo $K$."
+        },
+        "d2": {
+          "text": "$\\det(A) = 1$.",
+          "rejectReason": "Le involuzioni possono avere anche $\\det(A) = -1$ (ad es. le riflessioni) e sono comunque diagonalizzabili!"
+        }
+      },
+      "phase2Hints": [
+        "Quale polinomio annulla la matrice $A$ in virtù di $A^2 = E_n$?",
+        "Considera $f(T) = T^2 - 1 = (T - 1)(T + 1)$. Perché $f$ ha due radici distinte in $K$?",
+        "Combina `la_b4_h1_card` con il catalizzatore polinomiale `la_cat_poly`."
+      ],
+      "phase3Hints": [
+        "Il polinomio minimo $\\mu_A$ divide $(T - 1)(T + 1)$, dove $1 \\ne -1$ poiché $\\operatorname{char}(K) \\ne 2$.",
+        "Quale teorema collega un polinomio minimo che si fattorizza senza fattori quadrati alla diagonalizzabilità?",
+        "Combina `la_b4_aux` con il criterio del polinomio minimo `la_thm_minpoly_diag`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Perché il teorema fallisce per $\\operatorname{char}(K) = 2$?",
+          "options": {
+            "a1_ok": {
+              "text": "In $\\operatorname{char}(K) = 2$ vale $1 = -1$, quindi $T^2 - 1 = (T - 1)^2$ non è più privo di fattori quadrati; $A = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ soddisfa $A^2 = E_2$, ma non è diagonalizzabile.",
+              "feedback": "Controesempio perfetto su $\\mathbb{F}_2$!"
+            },
+            "a1_no1": {
+              "text": "Perché in $\\operatorname{char}(K) = 2$ il polinomio $T^2 - 1$ non ha radici.",
+              "feedback": "$1$ è invece una radice di $T^2 - 1$ — ma una radice doppia!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Cosa segue dal fatto che $\\mu_A$ divide il polinomio $(T - 1)(T + 1)$?",
+          "options": {
+            "a2_ok": {
+              "text": "$\\mu_A$ è uno tra $T-1$, $T+1$ oppure $(T-1)(T+1)$ — in ogni caso si fattorizza in fattori lineari semplici, quindi $A$ è diagonalizzabile.",
+              "feedback": "Esatto! $\\mu_A$ non deve essere uguale a $(T-1)(T+1)$ (ad es. per $A = E_n$ si ha $\\mu_A = T-1$)."
+            },
+            "a2_no1": {
+              "text": "$\\mu_A$ deve essere esattamente uguale a $(T - 1)(T + 1)$.",
+              "feedback": "Per $A = E_n$ vale $A^2 = E_n$, ma $\\mu_{E_n}(T) = T - 1$."
+            }
+          }
+        }
       }
     }
   }

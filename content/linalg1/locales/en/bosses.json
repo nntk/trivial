@@ -46,6 +46,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Take $w \\in \\ker(p) \\cap \\operatorname{im}(p)$. Writing $w = p(u)$ gives $0 = p(w) = p(p(u)) = p(u) = w$, so $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.\n2. Every $v \\in V$ decomposes as $v = (v - p(v)) + p(v)$ with $v - p(v) \\in \\ker(p)$ and $p(v) \\in \\operatorname{im}(p)$.\n3. By **Rank-Nullity & Grassmann’s Formula (Prop. 2.12, Cor. 2.13)**, $$\\dim(\\ker(p) + \\operatorname{im}(p)) = \\dim(\\ker(p)) + \\dim(\\operatorname{im}(p)) - 0 = \\dim(V),$$ yielding $V = \\ker(p) \\oplus \\operatorname{im}(p)$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$p$ is invertible.",
+          "rejectReason": "A non-trivial projection has $\\ker(p) \\ne \\{0\\}$ and is precisely not invertible!"
+        },
+        "d2": {
+          "text": "$\\operatorname{char}(K) \\ne 2$.",
+          "rejectReason": "For $p^2 = p$, no division by $2$ is needed — the decomposition $v = (v - p(v)) + p(v)$ holds over every field $K$!"
+        }
+      },
+      "phase2Hints": [
+        "How do you decompose an arbitrary vector $v \\in V$ into a part in $\\ker(p)$ and a part in $\\operatorname{im}(p)$?",
+        "Write $v = (v - p(v)) + p(v)$ and verify $p(v - p(v)) = p(v) - p^2(v) = 0$ as well as $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$.",
+        "Combine idempotence `la_b1_h2_card` with the vector space axioms `la_def_vs`."
+      ],
+      "phase3Hints": [
+        "You already have $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ and $V = \\ker(p) + \\operatorname{im}(p)$ (or dimension counting).",
+        "Use the rank-nullity theorem $\\dim(V) = \\dim(\\ker p) + \\dim(\\operatorname{im} p)$ to verify completeness.",
+        "Combine the auxiliary card `la_b1_aux` with the rank-nullity theorem `la_thm_rank_nullity`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "How do you show $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ for a projection $p^2 = p$?",
+          "options": {
+            "a1_ok": {
+              "text": "Let $w \\in \\ker(p) \\cap \\operatorname{im}(p)$, so $p(w) = 0$ and $w = p(v)$. Then $w = p(v) = p^2(v) = p(w) = 0$.",
+              "feedback": "One-line elegance! Directly from idempotence $p^2 = p$."
+            },
+            "a1_no1": {
+              "text": "Because $\\ker(f) \\cap \\operatorname{im}(f) = \\{0\\}$ holds for every linear map.",
+              "feedback": "False! For the nilpotent matrix $N = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$, we have $\\ker(N) = \\operatorname{im}(N) \\ne \\{0\\}$."
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Why does combining $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ with the rank-nullity theorem give $V = \\ker(p) \\oplus \\operatorname{im}(p)$?",
+          "options": {
+            "a2_ok": {
+              "text": "Since $V$ is finite-dimensional, $\\ker(p) \\oplus \\operatorname{im}(p)$ has the same dimension $\\dim(\\ker p) + \\dim(\\operatorname{im} p) = \\dim(V)$ and therefore equals $V$.",
+              "feedback": "Correct! Alternatively, $v = (v - p(v)) + p(v)$ proves the sum even without finite dimensionality."
+            },
+            "a2_no1": {
+              "text": "Because any two subspaces with intersection $\\{0\\}$ automatically span all of $V$.",
+              "feedback": "Subspaces with trivial intersection can together have a smaller dimension than $V$ (e.g., two lines in $\\mathbb{R}^3$)."
+            }
+          }
+        }
       }
     },
     "la_boss_2": {
@@ -100,6 +148,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Define $g(T) := T^2 - 1 = (T - 1)(T + 1) \\in K[T]$; then $g(A) = A^2 - E_n = 0$.\n2. By the Euclidean division property of the minimal polynomial in $K[T]$, $\\mu_A \\mid (T - 1)(T + 1)$.\n3. Since $\\operatorname{char}(K) \\ne 2$, $1 \\ne -1$, so $\\mu_A$ must be $T - 1$, $T + 1$, or $(T - 1)(T + 1)$—splitting into distinct linear factors without multiplicity.\n4. By **Prop. 4.7 (Minimal Polynomial Criterion)**, $A$ is diagonalizable over $K$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$K$ is algebraically closed.",
+          "rejectReason": "Not needed! The polynomial $T^2 - 1 = (T - 1)(T + 1)$ already splits into linear factors over every field $K$."
+        },
+        "d2": {
+          "text": "$\\det(A) = 1$.",
+          "rejectReason": "Involutions can also have $\\det(A) = -1$ (e.g., reflections) and are still diagonalizable!"
+        }
+      },
+      "phase2Hints": [
+        "Which polynomial annihilates the matrix $A$ due to $A^2 = E_n$?",
+        "Consider $f(T) = T^2 - 1 = (T - 1)(T + 1)$. Why does $f$ have two distinct roots in $K$?",
+        "Combine `la_b4_h1_card` with the polynomial catalyst `la_cat_poly`."
+      ],
+      "phase3Hints": [
+        "The minimal polynomial $\\mu_A$ divides $(T - 1)(T + 1)$, where $1 \\ne -1$ because $\\operatorname{char}(K) \\ne 2$.",
+        "Which theorem links a square-free splitting minimal polynomial to diagonalizability?",
+        "Combine `la_b4_aux` with the minimal polynomial criterion `la_thm_minpoly_diag`."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Why does the theorem fail for $\\operatorname{char}(K) = 2$?",
+          "options": {
+            "a1_ok": {
+              "text": "In $\\operatorname{char}(K) = 2$, $1 = -1$, so $T^2 - 1 = (T - 1)^2$ is no longer square-free; $A = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ satisfies $A^2 = E_2$, yet is not diagonalizable.",
+              "feedback": "Perfect counterexample over $\\mathbb{F}_2$!"
+            },
+            "a1_no1": {
+              "text": "Because in $\\operatorname{char}(K) = 2$ the polynomial $T^2 - 1$ has no roots.",
+              "feedback": "$1$ is indeed a root of $T^2 - 1$ — namely a double root!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "What follows from $\\mu_A$ dividing the polynomial $(T - 1)(T + 1)$?",
+          "options": {
+            "a2_ok": {
+              "text": "$\\mu_A$ is one of $T-1$, $T+1$, or $(T-1)(T+1)$ — in every case it splits into distinct linear factors, so $A$ is diagonalizable.",
+              "feedback": "Exactly! $\\mu_A$ need not equal $(T-1)(T+1)$ (e.g., for $A = E_n$, $\\mu_A = T-1$)."
+            },
+            "a2_no1": {
+              "text": "$\\mu_A$ must be identically equal to $(T - 1)(T + 1)$.",
+              "feedback": "For $A = E_n$, we have $A^2 = E_n$, yet $\\mu_{E_n}(T) = T - 1$."
+            }
+          }
+        }
       }
     }
   }

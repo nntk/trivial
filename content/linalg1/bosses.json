@@ -115,7 +115,111 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\n/-- Proof Boss `la_boss_1` (Projektions-Zerlegung):\n    For any idempotent endomorphism `p : End_K(V)` (`p ∘ p = p`) on a `K`-vector space `V`,\n    `V = ker(p) ⊕ im(p)` (expressed via `IsCompl (LinearMap.ker p) (LinearMap.range p)`). -/\ntheorem la_boss_1\n    {K V : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (p : Module.End K V)\n    (hp : p.comp p = p) :\n    IsCompl (LinearMap.ker p) (LinearMap.range p) := by\n  constructor\n  · rw [Submodule.disjoint_def]\n    intro w hwKer hwRange\n    rw [LinearMap.mem_ker] at hwKer\n    obtain ⟨u, rfl⟩ := hwRange\n    have hpp : p (p u) = p u := congr_fun (congr_arg DFunLike.coe hp) u\n    rw [← hpp, hwKer]\n  · rw [codisjoint_iff_le_sup]\n    intro v _\n    rw [Submodule.mem_sup]\n    refine ⟨v - p v, ?_, p v, ⟨v, rfl⟩, sub_add_cancel v (p v)⟩\n    rw [LinearMap.mem_ker, map_sub]\n    have hpp : p (p v) = p v := congr_fun (congr_arg DFunLike.coe hp) v\n    rw [hpp, sub_self]",
         "verifiedAt": "2026-12-25T10:55:33Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "$p$ ist invertierbar."
+          },
+          "rejectReason": {
+            "de": "Eine nicht-triviale Projektion hat $\\ker(p) \\ne \\{0\\}$ und ist gerade nicht invertierbar!"
+          },
+          "misconceptionTag": "converse_confusion"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "$\\operatorname{char}(K) \\ne 2$."
+          },
+          "rejectReason": {
+            "de": "Für $p^2 = p$ braucht man keine Division durch $2$ — die Zerlegung $v = (v - p(v)) + p(v)$ gilt über jedem Körper $K$!"
+          },
+          "misconceptionTag": "domain_or_char_edge_case"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Wie zerlegst du einen beliebigen Vektor $v \\in V$ in einen Anteil in $\\ker(p)$ und einen in $\\operatorname{im}(p)$?"
+        },
+        {
+          "de": "Schreibe $v = (v - p(v)) + p(v)$ und prüfe $p(v - p(v)) = p(v) - p^2(v) = 0$ sowie $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$."
+        },
+        {
+          "de": "Kombiniere die Idempotenz `la_b1_h2_card` mit den Vektorraum-Axiomen `la_def_vs`."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "Du hast bereits $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ und $V = \\ker(p) + \\operatorname{im}(p)$ (bzw. Dimensionszählung)."
+        },
+        {
+          "de": "Nutze den Rangsatz $\\dim(V) = \\dim(\\ker p) + \\dim(\\operatorname{im} p)$ zur Vollständigkeitsprüfung."
+        },
+        {
+          "de": "Kombiniere die Hilfskarte `la_b1_aux` mit dem Rangsatz `la_thm_rank_nullity`."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Wie zeigt man $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ für eine Projektion $p^2 = p$?"
+          },
+          "options": [
+            {
+              "id": "a1_ok",
+              "text": {
+                "de": "Sei $w \\in \\ker(p) \\cap \\operatorname{im}(p)$, also $p(w) = 0$ und $w = p(v)$. Dann gilt $w = p(v) = p^2(v) = p(w) = 0$."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Einzeiler-Eleganz! Direkt aus der Idempotenz $p^2 = p$."
+              }
+            },
+            {
+              "id": "a1_no1",
+              "text": {
+                "de": "Weil für jede lineare Abbildung $\\ker(f) \\cap \\operatorname{im}(f) = \\{0\\}$ gilt."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Falsch! Für die nilpotente Matrix $N = \\begin{pmatrix}0&1\\\\0&0\\end{pmatrix}$ gilt $\\ker(N) = \\operatorname{im}(N) \\ne \\{0\\}$."
+              },
+              "misconceptionTag": "converse_confusion"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Warum ergibt die Kombination aus $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ und dem Rangsatz $V = \\ker(p) \\oplus \\operatorname{im}(p)$?"
+          },
+          "options": [
+            {
+              "id": "a2_ok",
+              "text": {
+                "de": "Da $V$ endlichdimensional ist, hat $\\ker(p) \\oplus \\operatorname{im}(p)$ dieselbe Dimension $\\dim(\\ker p) + \\dim(\\operatorname{im} p) = \\dim(V)$ und ist damit gleich $V$."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Richtig! Alternativ zeigt $v = (v - p(v)) + p(v)$ die Summe sogar ohne endliche Dimension."
+              }
+            },
+            {
+              "id": "a2_no1",
+              "text": {
+                "de": "Weil jeder Schnitt gleich $\\{0\\}$ automatisch ganz $V$ aufspannt."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Disjunkte Unterräume können zusammen eine kleinere Dimension als $V$ haben (z.B. zwei Geraden im $\\mathbb{R}^3$)."
+              },
+              "misconceptionTag": "missing_hypothesis"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "la_boss_2",
@@ -295,7 +399,111 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\nimport Mathlib.LinearAlgebra.Matrix.ToLin\nimport Mathlib.LinearAlgebra.FiniteDimensional\nimport Mathlib.LinearAlgebra.Basis.Basic\nimport Mathlib.LinearAlgebra.Matrix.Diagonal\n\nopen Matrix\n\n/-- Proof Boss `la_boss_4` (Diagonalisierbarkeit von Involutionen):\n    Over a field `K` with `char(K) ≠ 2`, every involutory matrix `A ∈ M_n(K)` (`A² = E_n`)\n    is diagonalizable over `K` with diagonal entries in `{1, -1}`. -/\ntheorem la_boss_4\n    {K : Type*} [Field K] (h2 : (2 : K) ≠ 0)\n    {n : ℕ}\n    (A : Matrix (Fin n) (Fin n) K)\n    (hinv : A * A = 1) :\n    ∃ (S : (Matrix (Fin n) (Fin n) K)ˣ) (d : Fin n → K),\n      (∀ i, d i = 1 ∨ d i = -1) ∧ S.inv * A * S.val = diagonal d := by\n  let V := Fin n → K\n  let f : Module.End K V := A.mulVecLin\n  have hf2 : f.comp f = LinearMap.id := by\n    apply LinearMap.ext\n    intro v\n    change A.mulVec (A.mulVec v) = v\n    rw [mulVec_mulVec, hinv, one_mulVec]\n  -- Eigenspaces E₊ = ker(f - id) and E₋ = ker(f + id)\n  let Eplus : Submodule K V := LinearMap.ker (f - LinearMap.id)\n  let Eminus : Submodule K V := LinearMap.ker (f + LinearMap.id)\n  have hcompl : IsCompl Eplus Eminus := by\n    constructor\n    · rw [Submodule.disjoint_def]\n      intro v hvp hvm\n      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at hvp\n      rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, add_eq_zero_iff_eq_neg] at hvm\n      have h2v : (2 : K) • v = 0 := by\n        calc\n          (2 : K) • v = v + v := two_smul K v\n          _ = v + (-v) := by\n            have hvv : v = -v := by\n              calc\n                v = f v := hvp.symm\n                _ = -v := hvm\n            nth_rw 2 [hvv]\n          _ = 0 := add_neg_cancel v\n      exact (smul_eq_zero.mp h2v).resolve_left h2\n    · rw [codisjoint_iff_le_sup]\n      intro v _\n      rw [Submodule.mem_sup]\n      let vplus : V := (2 : K)⁻¹ • (v + f v)\n      let vminus : V := (2 : K)⁻¹ • (v - f v)\n      have hff : f (f v) = v := congr_fun (congr_arg DFunLike.coe hf2) v\n      refine ⟨vplus, ?_, vminus, ?_, ?_⟩\n      · rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]\n        simp only [vplus, _root_.map_smul, _root_.map_add, hff, add_comm]\n      · rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply]\n        simp only [vminus, _root_.map_smul, _root_.map_sub, hff, ← smul_add]\n        have hz : (f v - v) + (v - f v) = 0 := by abel\n        rw [hz, smul_zero]\n      · simp only [vplus, vminus, ← smul_add]\n        have hsum : (v + f v) + (v - f v) = (2 : K) • v := by\n          rw [two_smul]; abel\n        rw [hsum, smul_smul, inv_mul_cancel₀ h2, one_smul]\n  -- Combine bases of E₊ and E₋ into a basis of V indexed by Fin n\n  let bPlus := Module.finBasis K Eplus\n  let bMinus := Module.finBasis K Eminus\n  let bSum : Basis (Fin (Module.finrank K Eplus) ⊕ Fin (Module.finrank K Eminus)) K V :=\n    (bPlus.prod bMinus).map (Submodule.prodEquivOfIsCompl Eplus Eminus hcompl)\n  have hcard :\n      Module.finrank K Eplus + Module.finrank K Eminus = n := by\n    have hdim := Module.finrank_eq_card_basis bSum\n    rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin, Module.finrank_fin_fun] at hdim\n    exact hdim.symm\n  let e : Fin (Module.finrank K Eplus) ⊕ Fin (Module.finrank K Eminus) ≃ Fin n :=\n    Fintype.equivOfCardEq (by simp [hcard])\n  let b : Basis (Fin n) K V := bSum.reindex e\n  let d : Fin n → K := fun i =>\n    match e.symm i with\n    | Sum.inl _ => 1\n    | Sum.inr _ => -1\n  have hd : ∀ i, d i = 1 ∨ d i = -1 := by\n    intro i\n    dsimp [d]\n    cases e.symm i <;> simp\n  have hb_eig : ∀ i : Fin n, f (b i) = d i • b i := by\n    intro i\n    dsimp [b, d, bSum]\n    cases h : e.symm i with\n    | inl j =>\n      simp only [Basis.reindex_apply, h, Basis.map_apply, Basis.prod_apply, LinearMap.coe_inl,\n        Function.comp_apply, one_smul]\n      have hmem : (bPlus j : V) ∈ Eplus := (bPlus j).2\n      rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero] at hmem\n      simpa [Submodule.prodEquivOfIsCompl] using hmem\n    | inr j =>\n      simp only [Basis.reindex_apply, h, Basis.map_apply, Basis.prod_apply, LinearMap.coe_inr,\n        Function.comp_apply, neg_smul, one_smul]\n      have hmem : (bMinus j : V) ∈ Eminus := (bMinus j).2\n      rw [LinearMap.mem_ker, LinearMap.add_apply, LinearMap.id_apply, add_eq_zero_iff_eq_neg] at hmem\n      simpa [Submodule.prodEquivOfIsCompl] using hmem\n  let std : Basis (Fin n) K V := Pi.basisFun K (Fin n)\n  let Sval : Matrix (Fin n) (Fin n) K := LinearMap.toMatrix b std LinearMap.id\n  let Sinv : Matrix (Fin n) (Fin n) K := LinearMap.toMatrix std b LinearMap.id\n  let S : (Matrix (Fin n) (Fin n) K)ˣ :=\n    { val := Sval\n      inv := Sinv\n      val_inv := by\n        dsimp [Sval, Sinv]\n        rw [← LinearMap.toMatrix_comp std b std LinearMap.id LinearMap.id, LinearMap.id_comp,\n          LinearMap.toMatrix_id]\n      inv_val := by\n        dsimp [Sval, Sinv]\n        rw [← LinearMap.toMatrix_comp b std b LinearMap.id LinearMap.id, LinearMap.id_comp,\n          LinearMap.toMatrix_id] }\n  refine ⟨S, d, hd, ?_⟩\n  have hdiag : LinearMap.toMatrix b b f = diagonal d := by\n    ext i j\n    rw [LinearMap.toMatrix_apply, hb_eig j, _root_.map_smul, Basis.repr_self,\n      Finsupp.smul_single, smul_eq_mul, mul_one, Finsupp.single_apply, diagonal_apply]\n    by_cases hij : j = i\n    · subst hij; simp\n    · simp [hij, Ne.symm hij]\n  have hfA : LinearMap.toMatrix std std f = A := by\n    ext i j\n    rw [LinearMap.toMatrix_apply, Pi.basisFun_repr, Pi.basisFun_apply]\n    change (A.mulVec (Pi.single j (1 : K))) i = A i j\n    simp [mulVec, dotProduct, Pi.single_apply]\n  have hchange : LinearMap.toMatrix b b f = S.inv * A * S.val := by\n    calc\n      LinearMap.toMatrix b b f\n          = LinearMap.toMatrix b b (LinearMap.id.comp (f.comp LinearMap.id)) := by\n            simp only [LinearMap.id_comp, LinearMap.comp_id]\n      _ = LinearMap.toMatrix std b LinearMap.id * LinearMap.toMatrix b std (f.comp LinearMap.id) := by\n            rw [← LinearMap.toMatrix_comp b std b LinearMap.id (f.comp LinearMap.id)]\n      _ = LinearMap.toMatrix std b LinearMap.id *\n            (LinearMap.toMatrix std std f * LinearMap.toMatrix b std LinearMap.id) := by\n            rw [← LinearMap.toMatrix_comp b std std f LinearMap.id]\n      _ = S.inv * A * S.val := by\n            rw [hfA, Matrix.mul_assoc]\n  rw [← hchange, hdiag]",
         "verifiedAt": "2026-12-25T10:58:35Z"
-      }
+      },
+      "phase1Distractors": [
+        {
+          "id": "d1",
+          "text": {
+            "de": "$K$ ist algebraisch abgeschlossen."
+          },
+          "rejectReason": {
+            "de": "Nicht nötig! Das Polynom $T^2 - 1 = (T - 1)(T + 1)$ zerfällt bereits über jedem Körper $K$ in Linearfaktoren."
+          },
+          "misconceptionTag": "missing_hypothesis"
+        },
+        {
+          "id": "d2",
+          "text": {
+            "de": "$\\det(A) = 1$."
+          },
+          "rejectReason": {
+            "de": "Involutionen können auch $\\det(A) = -1$ haben (z.B. Spiegelungen) und sind trotzdem diagonalisierbar!"
+          },
+          "misconceptionTag": "domain_or_char_edge_case"
+        }
+      ],
+      "phase2Hints": [
+        {
+          "de": "Welches Polynom annulliert die Matrix $A$ wegen $A^2 = E_n$?"
+        },
+        {
+          "de": "Betrachte $f(T) = T^2 - 1 = (T - 1)(T + 1)$. Warum hat $f$ in $K$ zwei verschiedene Nullstellen?"
+        },
+        {
+          "de": "Kombiniere `la_b4_h1_card` mit dem Polynom-Katalysator `la_cat_poly`."
+        }
+      ],
+      "phase3Hints": [
+        {
+          "de": "Das Minimalpolynom $\\mu_A$ teilt $(T - 1)(T + 1)$, wobei $1 \\ne -1$ wegen $\\operatorname{char}(K) \\ne 2$."
+        },
+        {
+          "de": "Welcher Satz verknüpft ein quadratfrei zerfallendes Minimalpolynom mit Diagonalisierbarkeit?"
+        },
+        {
+          "de": "Kombiniere `la_b4_aux` mit dem Minimalpolynom-Kriterium `la_thm_minpoly_diag`."
+        }
+      ],
+      "phase4Audit": [
+        {
+          "id": "a1",
+          "prompt": {
+            "de": "Warum scheitert der Satz für $\\operatorname{char}(K) = 2$?"
+          },
+          "options": [
+            {
+              "id": "a1_ok",
+              "text": {
+                "de": "In $\\operatorname{char}(K) = 2$ gilt $1 = -1$, also ist $T^2 - 1 = (T - 1)^2$ nicht mehr quadratfrei; $A = \\begin{pmatrix}1&1\\\\0&1\\end{pmatrix}$ erfüllt $A^2 = E_2$, ist aber nicht diagonalisierbar."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Perfektes Gegenbeispiel über $\\mathbb{F}_2$!"
+              }
+            },
+            {
+              "id": "a1_no1",
+              "text": {
+                "de": "Weil in $\\operatorname{char}(K) = 2$ das Polynom $T^2 - 1$ keine Nullstellen hat."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "$1$ ist sehr wohl eine Nullstelle von $T^2 - 1$ — aber eine doppelte!"
+              },
+              "misconceptionTag": "domain_or_char_edge_case"
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "prompt": {
+            "de": "Was folgt daraus, dass $\\mu_A$ das Polynom $(T - 1)(T + 1)$ teilt?"
+          },
+          "options": [
+            {
+              "id": "a2_ok",
+              "text": {
+                "de": "$\\mu_A$ ist eines von $T-1$, $T+1$ oder $(T-1)(T+1)$ — in jedem Fall zerfällt es in einfache Linearfaktoren, also ist $A$ diagonalisierbar."
+              },
+              "isCorrect": true,
+              "feedback": {
+                "de": "Exakt! $\\mu_A$ muss nicht gleich $(T-1)(T+1)$ sein (z.B. für $A = E_n$ ist $\\mu_A = T-1$)."
+              }
+            },
+            {
+              "id": "a2_no1",
+              "text": {
+                "de": "$\\mu_A$ muss exakt gleich $(T - 1)(T + 1)$ sein."
+              },
+              "isCorrect": false,
+              "feedback": {
+                "de": "Für $A = E_n$ ist $A^2 = E_n$, aber $\\mu_{E_n}(T) = T - 1$."
+              },
+              "misconceptionTag": "converse_confusion"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

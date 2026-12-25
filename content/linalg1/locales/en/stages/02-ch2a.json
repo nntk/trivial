@@ -96,6 +96,15 @@
         "title": "Matrix Isomorphism for $\\operatorname{Hom}_K(K^n, K^m)$",
         "shortDesc": "Evaluation on the standard basis yields an isomorphism $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
         "intuition": "Since every vector in $K^n$ is a unique linear combination of $e_1, \\dots, e_n$, the matrix formed by the image columns $f(e_j)$ uniquely and bijectively determines the linear map $f$."
+      },
+      "operational": {
+        "whenToApply": "To decide whether a subset $U \\subseteq V$ is a subspace, or to make use of kernels and images of linear maps.",
+        "hypothesisChecklist": [
+          "$0 \\in U$ (nonempty!).",
+          "Closure under addition $u + v \\in U$.",
+          "Closure under scalar multiplication $\\lambda u \\in U$."
+        ],
+        "typicalTrap": "Forgetting the condition $0 \\in U$ (e.g., affine lines $x + y = 1$ are not subspaces!)."
       }
     },
     "la_thm_2_2": {
@@ -110,18 +119,61 @@
         "title": "Gauss-Jordan & Unique RREF",
         "shortDesc": "Every matrix over $K$ has a unique reduced row echelon form (Prop. 2.3).",
         "intuition": "Regardless of row-operation choices, $\\ker(A)$ never changes, and distinct reduced echelon matrices must have different kernels—forcing uniqueness."
+      },
+      "operational": {
+        "whenToApply": "For explicitly solving linear systems of equations $Ax = b$ and determining the rank and a basis of $\\ker(A)$.",
+        "hypothesisChecklist": [
+          "Apply only elementary row operations (invertible left multiplication)."
+        ],
+        "typicalTrap": "Row operations preserve the row space and kernel, but in general change the column space and the eigenvalues!"
       }
     }
   },
   "recipes": {
     "la_rec_2_1": {
-      "reactionExplanation": "When a linear map $f \\in \\operatorname{Hom}_K(K^n, K^m)$ is evaluated on the standard basis vectors $e_1, \\dots, e_n$, the columns $f(e_j)$ form the unique representing matrix $A \\in \\operatorname{Mat}(m\\times n, K)$."
+      "reactionExplanation": "When a linear map $f \\in \\operatorname{Hom}_K(K^n, K^m)$ is evaluated on the standard basis vectors $e_1, \\dots, e_n$, the columns $f(e_j)$ form the unique representing matrix $A \\in \\operatorname{Mat}(m\\times n, K)$.",
+      "socraticHint": "Check $f(0) = f(0 + 0) = f(0) + f(0)$ and subtract $f(0)$ from both sides.",
+      "justificationCheck": {
+        "prompt": "Why does every linear map automatically satisfy $f(0) = 0$?",
+        "options": {
+          "o1": {
+            "text": "By additivity, $f(0) = f(0+0) = f(0) + f(0)$, hence $f(0) = 0$ (or equivalently $f(0 \\cdot v) = 0 \\cdot f(v) = 0$).",
+            "feedback": "Exactly! An affine translation $x \\mapsto x + b$ ($b \\ne 0$) is therefore never linear."
+          },
+          "o2": {
+            "text": "Because every linear map is invertible.",
+            "feedback": "The zero map is linear and not invertible."
+          },
+          "o3": {
+            "text": "Only if $\\operatorname{char}(K) \\ne 2$.",
+            "feedback": "$f(0) = 0$ holds over every field $K$!"
+          }
+        }
+      }
     },
     "la_rec_2_2": {
       "reactionExplanation": "Inductive application of elementary row operations successively eliminates all entries below each pivot and yields $SA$ in row echelon form."
     },
     "la_rec_rref": {
-      "reactionExplanation": "Elementary row operations (left multiplication by $S\\in GL_m(K)$) preserve $\\ker(A)$ and bring every matrix to its unique reduced row echelon form."
+      "reactionExplanation": "Elementary row operations (left multiplication by $S\\in GL_m(K)$) preserve $\\ker(A)$ and bring every matrix to its unique reduced row echelon form.",
+      "socraticHint": "Why does an invertible row operation $E$ not change the solution set of $Ax = 0$?",
+      "justificationCheck": {
+        "prompt": "Why does $\\ker(A)$ remain unchanged under elementary row operations?",
+        "options": {
+          "o1": {
+            "text": "Every elementary row operation corresponds to left multiplication by an invertible matrix $E$, and $EAx = 0 \\iff Ax = 0$.",
+            "feedback": "Exactly! That is why a basis of $\\ker(A)$ can be read off directly from the RREF."
+          },
+          "o2": {
+            "text": "Because elementary row operations also leave the column space $\\operatorname{im}(A)$ unchanged.",
+            "feedback": "Row operations change the column space in general — only the linear dependencies among the columns are preserved!"
+          },
+          "o3": {
+            "text": "Because $\\det(E) = 0$.",
+            "feedback": "Elementary matrices are always invertible ($\\det(E) \\ne 0$)."
+          }
+        }
+      }
     }
   },
   "nearMisses": {

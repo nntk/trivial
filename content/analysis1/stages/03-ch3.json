@@ -38,7 +38,8 @@
         "boundaryNonExample": {
           "de": "$a_n = (-1)^n$ ist beschränkt, aber nicht konvergent: für jedes $a \\in \\mathbb{R}$ gilt mit $\\varepsilon = 1/2$ unendlich oft $|a_n - a| \\ge 1/2$."
         }
-      }
+      },
+      "visualLabId": "eps_n"
     },
     {
       "id": "ana_def_3_3",
@@ -51,6 +52,21 @@
           "title": "Beschränkte Folge",
           "shortDesc": "Nach unten, nach oben und beidseitig beschränkte Folgen (Def. 3.3).",
           "intuition": "Eine Folge ist nach unten bzw. oben beschränkt, wenn ein festes $b \\in \\mathbb{R}$ unter bzw. über allen Gliedern liegt; insgesamt beschränkt heisst sie, wenn alle $|a_n|$ unter einer gemeinsamen Schranke $b > 0$ bleiben."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Wir suchen eine von $n$ unabhängige Konstante $b > 0$, sodass $|a_n| < b$ für alle $n \\in \\mathbb{N}$.»"
+        },
+        "formalNegationLatex": "\\forall b > 0\\;\\exists n \\in \\mathbb{N}:\\; |a_n| \\ge b",
+        "negationNote": {
+          "de": "Es gibt keine gemeinsame Decke: zu jedem $b > 0$ existiert mindestens ein Ausreisser mit $|a_n| \\ge b$."
+        },
+        "boundaryExample": {
+          "de": "$a_n = (-1)^n$ ist beschränkt ($b = 2$), obwohl sie nicht konvergiert."
+        },
+        "boundaryNonExample": {
+          "de": "$a_n = n$ ist nach unten beschränkt, aber nicht nach oben und daher nicht beschränkt."
         }
       }
     },
@@ -66,6 +82,17 @@
           "shortDesc": "(Streng) monoton wachsende und fallende Folgen auf $\\mathbb{R}$ (Def. 3.10).",
           "intuition": "Eine monotone Folge kennt nur eine Richtung: Sie steigt (bzw. fällt) Schritt für Schritt ohne Richtungswechsel — bei strikter Ungleichung heisst sie streng monoton."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Wir zeigen $a_{n+1} - a_n \\ge 0$ (bzw. $a_{n+1}/a_n \\ge 1$ für $a_n > 0$) für alle $n \\in \\mathbb{N}$.»"
+        },
+        "boundaryExample": {
+          "de": "$a_n = 1 - \\frac{1}{n+1}$ ist streng monoton wachsend."
+        },
+        "boundaryNonExample": {
+          "de": "$a_n = (-1)^n / (n+1)$ konvergiert, ist aber weder monoton wachsend noch fallend."
+        }
       }
     },
     {
@@ -79,6 +106,18 @@
           "title": "Limessuperior & Limesinferior",
           "shortDesc": "Grenzwerte der Endstück-Suprema $\\overline{a}_n$ und -Infima $\\underline{a}_n$ beschränkter Folgen (Def. 3.12).",
           "intuition": "Für jede beschränkte Folge fallen die Restsuprema $\\overline{a}_n = \\sup_{j \\ge n} a_j$ monoton und die Restinfima $\\underline{a}_n = \\inf_{j \\ge n} a_j$ wachsen monoton — darum existieren $\\limsup$ und $\\liminf$ immer."
+        }
+      },
+      "visualLabId": "eps_n",
+      "operational": {
+        "proofOpener": {
+          "de": "«Setze $\\overline{a}_n := \\sup_{j \\ge n} a_j$ und $\\underline{a}_n := \\inf_{j \\ge n} a_j$. Da $(\\overline{a}_n)$ monoton fällt und $(\\underline{a}_n)$ wächst, ...»"
+        },
+        "boundaryExample": {
+          "de": "Für $a_n = (-1)^n$ gilt $\\underline{a}_n = -1$ und $\\overline{a}_n = 1$ für alle $n$."
+        },
+        "boundaryNonExample": {
+          "de": "Die Supremumsnorm $\\sup_n a_n$ berücksichtigt auch Anfangsglieder und ist im Allgemeinen grösser als $\\limsup_n a_n$."
         }
       }
     },
@@ -94,6 +133,17 @@
           "shortDesc": "Eine Aussageform $A(n)$ gilt bis auf höchstens endlich viele Ausnahmen (Def. 3.14).",
           "intuition": "Konvergenz schert sich nicht um endlich viele Anfangsglieder: Gilt $|a_n - a| < \\varepsilon$ für fast alle $n$, bleiben höchstens endlich viele Ausreisser übrig."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Es genügt ein $n_0 \\in \\mathbb{N}$ anzugeben, sodass $A(n)$ für alle $n > n_0$ gilt — die Indizes $0, \\dots, n_0$ bilden eine endliche Ausnahmemenge.»"
+        },
+        "boundaryExample": {
+          "de": "$\\frac{1}{n+1} < 0.01$ gilt für fast alle $n$ (nämlich $n > 99$)."
+        },
+        "boundaryNonExample": {
+          "de": "$a_n = 0$ für gerade $n$ gilt für unendlich viele $n$, aber NICHT für fast alle $n$."
+        }
       }
     },
     {
@@ -108,6 +158,17 @@
           "shortDesc": "Punkt $b \\in \\mathbb{R}$, in dessen $\\varepsilon$-Umgebung unendlich viele Glieder liegen (Def. 3.16).",
           "intuition": "Während ein Grenzwert fast alle Folgenglieder anzieht, genügt für einen Häufungspunkt, dass die Folge immer wieder (unendlich oft) beliebig nahe an $b$ vorbeikommt — wie $(-1)^n$ bei $\\pm 1$."
         }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Sei $\\varepsilon > 0$ und $n_0 \\in \\mathbb{N}$. Wir finden ein $n > n_0$ mit $|a_n - b| < \\varepsilon$ (meist durch eine explizite Teilfolge $n_j$).»"
+        },
+        "boundaryExample": {
+          "de": "$a_n = (-1)^n$ hat die beiden Häufungspunkte $-1$ und $+1$."
+        },
+        "boundaryNonExample": {
+          "de": "Ein Punkt, der nur endlich oft angenommen wird (z.B. $a_0$), ist kein Häufungspunkt."
+        }
       }
     },
     {
@@ -121,6 +182,17 @@
           "title": "Teilfolge",
           "shortDesc": "Ausdünnung $a_{n_j} = a(\\phi(j))$ entlang streng wachsender Indizes (Def. 3.18).",
           "intuition": "Mit einer strikt monotonen Indexwahl $\\phi : \\mathbb{N} \\to \\mathbb{N}$ greift man eine unendliche Auswahl aus der Folge heraus, ohne ihre Reihenfolge zu vertauschen."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Wähle streng wachsende Indizes $n_0 < n_1 < n_2 < \\dots$ (beachte: stets $n_j \\ge j$).»"
+        },
+        "boundaryExample": {
+          "de": "Gerade und ungerade Indizes $a_{2k}$ und $a_{2k+1}$ sind klassische Teilfolgen."
+        },
+        "boundaryNonExample": {
+          "de": "Eine Folge $a_{\\psi(j)}$ mit wiederholtem Index $\\psi(j) = 0$ ist keine Teilfolge."
         }
       }
     },
@@ -151,7 +223,8 @@
         "boundaryNonExample": {
           "de": "$s_n = \\sum_{k=1}^n \\frac{1}{k}$ erfüllt $|s_{n+1} - s_n| = \\frac{1}{n+1} \\to 0$, ist aber nicht Cauchy, da $|s_{2n} - s_n| \\ge \\frac{1}{2}$ für alle $n$."
         }
-      }
+      },
+      "visualLabId": "eps_n"
     },
     {
       "id": "ana_def_3_24",
@@ -164,6 +237,17 @@
           "title": "Abgeschlossene reelle Achse $\\overline{\\mathbb{R}}$",
           "shortDesc": "Erweiterung von $\\mathbb{R}$ um $-\\infty$ und $+\\infty$ samt Ordnung (Def. 3.24).",
           "intuition": "Durch Hinzunahme der beiden Endpunkte $\\pm\\infty$ erhält jede Teilmenge von $\\mathbb{R}$ ein Supremum und Infimum in $\\overline{\\mathbb{R}}$ — allerdings ist $\\overline{\\mathbb{R}}$ kein Körper mehr."
+        }
+      },
+      "operational": {
+        "proofOpener": {
+          "de": "«Beachte beim Rechnen in $\\overline{\\mathbb{R}}$: Ausdrücke wie $\\infty - \\infty$ oder $0 \\cdot \\infty$ sind nicht definiert!»"
+        },
+        "boundaryExample": {
+          "de": "In $\\overline{\\mathbb{R}}$ besitzt $\\{n : n \\in \\mathbb{N}\\}$ das Supremum $+\\infty$."
+        },
+        "boundaryNonExample": {
+          "de": "$\\overline{\\mathbb{R}}$ ist kein Körper: es existiert kein additives Inverses zu $+\\infty$."
         }
       }
     },
@@ -179,6 +263,18 @@
           "shortDesc": "Bestimmte Divergenz gegen $+\\infty$ oder $-\\infty$ in $\\overline{\\mathbb{R}}$ (Def. 3.25).",
           "intuition": "Übertrifft eine Folge dauerhaft jede noch so grosse Schranke $M \\in \\mathbb{R}$, konvergiert sie im erweiterten Sinn in $\\overline{\\mathbb{R}}$ gegen $+\\infty$ (analog gegen $-\\infty$)."
         }
+      },
+      "visualLabId": "eps_n",
+      "operational": {
+        "proofOpener": {
+          "de": "«Sei $M > 0$ beliebig. Wähle $n_0 \\in \\mathbb{N}$ so, dass $a_n > M$ für alle $n > n_0$.»"
+        },
+        "boundaryExample": {
+          "de": "$a_n = n^2 \\to +\\infty$ (wähle $n_0 > \\sqrt{M}$)."
+        },
+        "boundaryNonExample": {
+          "de": "$a_n = (-1)^n n$ ist unbeschränkt, konvergiert aber weder gegen $+\\infty$ noch gegen $-\\infty$."
+        }
       }
     },
     {
@@ -192,6 +288,22 @@
           "title": "Teilfolgen & $\\limsup / \\liminf$",
           "shortDesc": "Ausdünnen einer Folge auf konvergente Muster und Grenzverhalten.",
           "intuition": "Selbst wild oszillierende Folgen besitzen geordnete Schatten: $\\limsup$ misst die obere Einhüllende und jede Häufungsstelle lässt sich durch eine Teilfolge $a_{n_j}$ einfangen."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn eine Folge oszilliert, unhandliche Ausdrücke besitzt oder zwei verschiedene Häufungspunkte vermutet werden."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Prüfe Beschränktheit für Bolzano-Weierstrass."
+          },
+          {
+            "de": "Stelle sicher, dass die Indexfolge $n_j$ streng wächst."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Zwei Teilfolgen mit demselben Limes genügen nur dann für Konvergenz, wenn sie zusammen alle (fast alle) Indizes abdecken."
         }
       }
     },
@@ -207,6 +319,20 @@
           "shortDesc": "Jede Folge auf $\\mathbb{R}$ hat höchstens einen Grenzwert (Prop. 3.2).",
           "intuition": "Gäbe es zwei verschiedene Grenzwerte $a \\ne a'$, müsste die Folge für $\\varepsilon = |a-a'|/2$ schliesslich gleichzeitig in zwei disjunkten $\\varepsilon$-Bällen um $a$ und $a'$ liegen — unmöglich per Dreiecksungleichung."
         }
+      },
+      "visualLabId": "eps_n",
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn gezeigt werden soll, dass zwei auf verschiedenen Wegen gefundene Grenzwerte derselben Folge übereinstimmen müssen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a_n \\to a$ und $a_n \\to a'$ für dieselbe Folge $(a_n)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Versäume nicht $\\varepsilon = |a - a'|/2$ (Faktor $1/2$ für die Dreiecksungleichung!)."
+        }
       }
     },
     {
@@ -220,6 +346,19 @@
           "title": "Konvergenz impliziert Beschränktheit",
           "shortDesc": "Jede konvergente Folge auf $\\mathbb{R}$ ist beschränkt (Prop. 3.4).",
           "intuition": "Für $\\varepsilon = 1$ bleiben ab $n_0$ alle Glieder in $(a-1; a+1)$, und die endlich vielen Anfangsglieder bis $n_0$ haben ein Maximum."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Als Zwischenschritt bei Produkt- und Quotientenbeweisen oder um Divergenz per Unbeschränktheit zu zeigen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$(a_n)$ ist konvergent (in $\\mathbb{R}$, nicht bloss $\\pm\\infty$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Umkehrung ist falsch: $(-1)^n$ ist beschränkt, aber divergent!"
         }
       }
     },
@@ -235,6 +374,22 @@
           "shortDesc": "Schwache Ungleichungen $a_n \\le b_n$ übertragen sich auf Grenzwerte (Lemma 3.5).",
           "intuition": "Strikte Ungleichungen $a_n < b_n$ können im Limes zu Gleichheit kollabieren (wie $0 < 1/n \\to 0$), aber $a_n \\le b_n$ verhindert sicher $a > b$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn aus einer punktweisen Ungleichung $a_n \\le b_n$ eine Ungleichung zwischen Grenzwerten folgen soll."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Beide Folgen konvergieren in $\\mathbb{R}$."
+          },
+          {
+            "de": "$a_n \\le b_n$ gilt für fast alle $n$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Strikte Ungleichung $a_n < b_n$ bleibt im Limes NICHT erhalten (Gegenbeispiel: $0 < 1/n \\to 0$)."
+        }
       }
     },
     {
@@ -248,6 +403,25 @@
           "title": "Rechenregeln für Grenzwerte",
           "shortDesc": "Verträglichkeit konvergenter Folgen mit $+, -, \\cdot, /$ ($b_n, b \\ne 0$) und rationalen Potenzen ($a_n \\ge 0$) (Prop. 3.6).",
           "intuition": "Der Limes vertauscht mit den Körperoperationen (für $b_n, b \\ne 0$ beim Quotienten) und Potenzen $a_n^{p/q}$ ($a_n \\ge 0$): Weil konvergente Folgen beschränkt sind, lassen sich Produkt- und Quotientenabstände sauber durch $\\varepsilon$-Schranken kontrollieren."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Grenzwerte algebraischer Kombinationen (Summen, Produkte, Quotienten, Potenzen) direkt aus bekannten Limiten zu berechnen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Beide Teilfolgen konvergieren."
+          },
+          {
+            "de": "Bei Quotienten: $b_n \\ne 0$ und $b \\ne 0$."
+          },
+          {
+            "de": "Bei rationalen Potenzen: $a_n \\ge 0$ (und $> 0$ für $p < 0$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Nie $\\lim(a_n b_n) = (\\lim a_n)(\\lim b_n)$ anwenden, wenn ein Faktor divergiert!"
         }
       }
     },
@@ -263,6 +437,22 @@
           "shortDesc": "Das Produkt einer Nullfolge mit einer beschränkten Folge strebt gegen $0$ (Lemma 3.7).",
           "intuition": "Selbst wenn $(b_n)$ wild oszilliert wie $(-1)^n$: Solange $|b_n| < B$ bleibt, erstickt $a_n \\to 0$ jedes Aufbäumen zu $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn ein Term gegen $0$ geht und mit einem oszillierenden, beschränkten Faktor (z.B. $\\sin n$, $(-1)^n$) multipliziert wird."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a_n \\to 0$ (nicht bloss beschränkt!)."
+          },
+          {
+            "de": "$(b_n)$ ist beschränkt ($|b_n| \\le B$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei $a_n \\to 1$ gilt der Satz nicht mehr: $(-1)^n \\cdot 1$ divergiert."
+        }
       }
     },
     {
@@ -276,6 +466,23 @@
           "title": "Sandwich-Satz (Einschnürungssatz)",
           "shortDesc": "Eine zwischen zwei Folgen mit demselben Limes $a$ eingeklemmte Folge strebt gegen $a$ (Prop. 3.8).",
           "intuition": "Wandern untere und obere Schrankenfolge gemeinsam in das $\\varepsilon$-Fenster $(a-\\varepsilon; a+\\varepsilon)$, bleibt der eingezwängten Folge $c_n$ kein Ausweg."
+        }
+      },
+      "visualLabId": "eps_n",
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn der exakte Term zu kompliziert für eine direkte $\\varepsilon$-Abschätzung ist, aber von zwei einfacheren Folgen mit demselben Limes eingeschlossen wird."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$a_n \\le c_n \\le b_n$ für fast alle $n$."
+          },
+          {
+            "de": "$a_n \\to a$ und $b_n \\to a$ (gleicher Grenzwert!)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Bei verschiedenen Limiten von unterer und oberer Schranke lässt sich keine Konvergenz folgern."
         }
       }
     },
@@ -291,6 +498,22 @@
           "shortDesc": "Für $|q| < 1$ und $p \\in \\mathbb{N}$ gilt $n^p q^n \\to 0$ (Lemma 3.9).",
           "intuition": "Schreibt man $1/|q| = 1+r$ ($r > 0$), wächst der Nenner $(1+r)^n$ mindestens quadratisch im Binom und drückt $n |q|^n$ unter $2/(r^2(n-1)) \\to 0$; über $r = |q|^{1/p}$ gilt dies für jede Potenz $n^p$."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Bei Konkurrenz zwischen Polynomwachstum $n^p$ und geometrischem Zerfall $q^n$ ($|q| < 1$)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Strikt $|q| < 1$ (nicht $|q| \\le 1$!)."
+          },
+          {
+            "de": "Festes $p \\in \\mathbb{N}$ (unabhängig von $n$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Für $q = 1$ gilt $n^p \\cdot 1^n \\to +\\infty$."
+        }
       }
     },
     {
@@ -304,6 +527,23 @@
           "title": "Monotone Konvergenz",
           "shortDesc": "Jede monotone beschränkte Folge konvergiert gegen ihr Supremum/Infimum (Prop. 3.11).",
           "intuition": "Eine Folge, die nur in eine Richtung klettert und an eine Decke stösst, kann weder fliehen noch oszillieren — sie muss gegen ihre kleinste obere Schranke konvergieren."
+        }
+      },
+      "visualLabId": "eps_n",
+      "operational": {
+        "whenToApply": {
+          "de": "Der Standard-Angriff für rekursive Folgen $a_{n+1} = g(a_n)$, bei denen der Grenzwert erst nach Existenzbeweis über die Fixpunktgleichung bestimmt wird."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Monotonie zeigen (z.B. $a_{n+1} - a_n \\ge 0$)."
+          },
+          {
+            "de": "Passende einseitige Beschränktheit zeigen (oben bei wachsend, unten bei fallend)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Nie die Fixpunktgleichung $a = g(a)$ lösen, bevor die Existenz von $\\lim a_n$ bewiesen ist!"
         }
       }
     },
@@ -319,6 +559,19 @@
           "shortDesc": "Für beschränkte Folgen gilt $\\liminf a_n \\le \\limsup a_n$; Gleichheit charakterisiert Konvergenz (Satz 3.13).",
           "intuition": "Untere und obere Einhüllende nähern sich genau dann demselben Wert, wenn die Oszillation der Folge am Ende komplett abklingt."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Konvergenz nachzuweisen, indem man obere und untere Schranken für Häufungspunkte einschränkt."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$(a_n)$ ist beschränkt (für endlichen Grenzwert in $\\mathbb{R}$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Auch bei unbeschränkten Folgen gilt $\\liminf \\le \\limsup$ in $\\overline{\\mathbb{R}}$, aber Gleichheit $= +\\infty$ bedeutet bestimmte Divergenz."
+        }
       }
     },
     {
@@ -332,6 +585,22 @@
           "title": "$\\varepsilon$-Charakterisierung von $\\limsup$",
           "shortDesc": "Für beschränkte $(a_n)$ gilt $\\overline{a} = \\limsup a_n$ genau dann, wenn für jedes $\\varepsilon > 0$ f.a. $n$ $a_n \\le \\overline{a}+\\varepsilon$ und unendlich oft $a_n > \\overline{a}-\\varepsilon$ gilt (Satz 3.15).",
           "intuition": "Der Limessuperior ist die genau kleinste obere Asymptote: Über $\\overline{a}+\\varepsilon$ liegen nur endlich viele Ausreisser, aber oberhalb von $\\overline{a}-\\varepsilon$ taucht die Folge immer wieder auf."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn man in einem Beweis explizit eine Schranke $a_n \\le \\overline{a} + \\varepsilon$ für fast alle $n$ oder unendlich viele Glieder $a_n > \\overline{a} - \\varepsilon$ braucht."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$(a_n)$ ist beschränkt."
+          },
+          {
+            "de": "$\u000barepsilon > 0$ ist beliebig vorgegeben."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Nicht verwechseln: oberhalb $\\overline{a} + \\varepsilon$ endlich viele, oberhalb $\\overline{a} - \\varepsilon$ unendlich viele."
         }
       }
     },
@@ -347,6 +616,19 @@
           "shortDesc": "Jede beschränkte Folge auf $\\mathbb{R}$ hat mindestens einen Häufungspunkt und konvergiert genau dann, wenn sie genau einen besitzt (Kor. 3.17).",
           "intuition": "Bei einer beschränkten Folge sind $\\limsup a_n$ und $\\liminf a_n$ stets Häufungspunkte; besitzt sie nur einen einzigen Häufungspunkt, fallen beide zusammen und die Folge konvergiert."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um bei beschränkten Folgen entweder Existenz eines Häufungspunkts zu sichern oder über Eindeutigkeit auf Konvergenz zu schliessen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$(a_n)$ ist beschränkt."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Ohne Beschränktheit falsch: $a_n = 0$ (gerade), $a_n = n$ (ungerade) hat genau einen Häufungspunkt ($0$), divergiert aber."
+        }
       }
     },
     {
@@ -360,6 +642,19 @@
           "title": "Konvergenz von Teilfolgen",
           "shortDesc": "Jede Teilfolge einer konvergenten Folge konvergiert gegen denselben Grenzwert (Prop. 3.19).",
           "intuition": "Weil für streng wachsende Indizes stets $n_i \\ge i$ gilt, überschreitet die Teilfolge den Schwellenwert $n_0(\\varepsilon)$ mindestens so schnell wie die Ausgangsfolge."
+        }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um Divergenz zu beweisen: finde zwei Teilfolgen mit verschiedenen Grenzwerten!"
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$(a_{n_j})$ ist eine echte Teilfolge ($n_1 < n_2 < \\dots$)."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Umkehrung gilt nicht: eine konvergente Teilfolge beweist niemals Konvergenz der Gesamtfolge."
         }
       }
     },
@@ -375,6 +670,19 @@
           "shortDesc": "$b$ ist genau dann Häufungspunkt von $a_n$, wenn eine Teilfolge gegen $b$ konvergiert (Prop. 3.20).",
           "intuition": "Man pickt rekursiv einen Index $n_j > n_{j-1}$ mit $|a_{n_j} - b| < 1/j$: Weil jede $\\varepsilon$-Umgebung unendlich viele Indizes bietet, läuft die Suche nie leer."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um von einem Häufungspunkt $b$ zu einer echten Teilfolge $a_{n_j} \\to b$ überzugehen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$b$ ist Häufungspunkt von $(a_n)$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Beim induktiven Auswählen immer $n_j > n_{j-1}$ erzwingen, damit es eine echte Teilfolge bleibt."
+        }
       }
     },
     {
@@ -388,6 +696,20 @@
           "title": "Satz von Bolzano-Weierstrass",
           "shortDesc": "Jede beschränkte reelle Folge besitzt eine konvergente Teilfolge (Kor. 3.21).",
           "intuition": "Unendlich viele Punkte in einem endlichen Käfig müssen sich irgendwo drängen. Die monotone Folge $\\bar{a}_n = \\sup_{j\\ge n} a_j$ konvergiert gegen $\\limsup a_n$, das als Grenzwert einer Teilfolge auftritt."
+        }
+      },
+      "visualLabId": "eps_n",
+      "operational": {
+        "whenToApply": {
+          "de": "Schlüsselwerkzeug für Kompaktheitsbeweise (Extremwertsatz, gleichmässige Stetigkeit, Cauchy-Kriterium) auf $\\mathbb{R}$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$(a_n)$ liegt in $\\mathbb{R}$ und ist beschränkt."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Der Grenzwert der Teilfolge muss nicht in einem offenen Intervall $(a; b)$ liegen — Abgeschlossenheit prüfen!"
         }
       }
     },
@@ -403,6 +725,23 @@
           "shortDesc": "Konvergenz in $\\mathbb{R}$ ohne Kenntnis des Grenzwerts nachweisen (Satz 3.23).",
           "intuition": "Wenn die Folgenglieder irgendwann alle eng beieinander bleiben, ist die Folge beschränkt, hat per Bolzano-Weierstrass einen Häufungspunkt $b$ und die Dreiecksungleichung zieht die ganze Folge nach $b$."
         }
+      },
+      "visualLabId": "eps_n",
+      "operational": {
+        "whenToApply": {
+          "de": "Wenn eine Folge (oder Reihe) konvergieren soll, der Grenzwert aber unbekannt ist (z.B. kontraktive Folgen)."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Vollständigkeit von $\\mathbb{R}$ (in $\\mathbb{Q}$ falsch!)."
+          },
+          {
+            "de": "$|a_m - a_n| < \\varepsilon$ für **alle** $m, n > n_0$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Benachbarte Differenzen $|a_{n+1} - a_n| \\to 0$ genügen NICHT (Gegenbeispiel $H_n$ oder $\\sqrt{n}$)!"
+        }
       }
     }
   ],
@@ -416,6 +755,48 @@
       "outputCardId": "ana_thm_3_2",
       "reactionExplanation": {
         "de": "Mit $\\varepsilon = |a - a'|/2$ liefert die Konvergenzdefinition (Def. 3.1) ein $n > \\max\\{n_0, n_1\\}$ und die Dreiecksungleichung den Widerspruch $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$."
+      },
+      "socraticHint": {
+        "de": "Nimm zwei verschiedene Grenzwerte $a \\ne a'$ an und wähle $\\varepsilon$ so klein, dass die beiden Umgebungen disjunkt sind."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum können zwei verschiedene Grenzwerte $a \\ne a'$ derselben Folge nicht existieren?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $\\varepsilon = |a - a'|/2$ liefert die Dreiecksungleichung $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$, ein Widerspruch."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! Ab $n > \\max(n_1, n_2)$ gilt beides zugleich — sauberer Widerspruch."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede konvergente Folge monoton sein muss und daher höchstens ein Supremum besitzt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Konvergente Folgen müssen nicht monoton sein (z.B. $(-1)^n/n$)."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\varepsilon = |a - a'|$ schon genügt, ohne durch $2$ zu teilen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Mit $\\varepsilon = |a - a'|$ erhält man nur $|a - a'| < 2|a - a'|$, keinen Widerspruch!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -427,6 +808,48 @@
       "outputCardId": "ana_thm_3_4",
       "reactionExplanation": {
         "de": "Wählt man $\\varepsilon = 1$ in Def. 3.1, gilt $|a_n| \\le |a| + 1$ für $n > n_0$; das Maximum mit $|a_0|, \\dots, |a_{n_0}|$ liefert die Schranke aus Def. 3.3."
+      },
+      "socraticHint": {
+        "de": "Setze $\\varepsilon = 1$ in der Konvergenzdefinition — was passiert mit den unendlich vielen Endgliedern und den endlich vielen Anfangsgliedern?"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie gewinnt man eine globale Schranke $b$ für alle $n \\in \\mathbb{N}$ aus $a_n \\to a$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Mit $\\varepsilon = 1$ liegen alle $n > n_0$ in $(a-1; a+1)$; man nimmt das Maximum aus $|a|+1$ und den endlich vielen Anfangsgliedern $|a_0|, \\dots, |a_{n_0}|$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Richtig! Endliche Menge + beschränktes Endstück ergibt eine globale Schranke."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $a_n$ für alle $n \\in \\mathbb{N}$ bereits in $(a-1; a+1)$ liegt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Konvergenzdefinition garantiert dies erst ab einem Index $n_0$, nicht für alle $n$."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil beschränkte Folgen immer konvergieren und daher $|a_n| \\le |a|$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das ist sowohl die falsche Richtung als auch inhaltlich falsch ($(-1)^n$ ist beschränkt)."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -438,6 +861,48 @@
       "outputCardId": "ana_thm_3_5",
       "reactionExplanation": {
         "de": "Wäre $a > b$, gäbe es für $\\varepsilon = (a-b)/2$ ein grosses $n$ mit $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — ein Widerspruch zu $a_n \\le b_n$."
+      },
+      "socraticHint": {
+        "de": "Führe $a > b$ mit $\\varepsilon = (a - b)/2$ zum Widerspruch!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum folgt aus $a_n \\le b_n$ (für fast alle $n$) sowie $a_n \\to a, b_n \\to b$ die Ungleichung $a \\le b$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wäre $a > b$, dann läge für $\\varepsilon = (a-b)/2$ schliesslich $a_n > (a+b)/2 > b_n$, im Widerspruch zu $a_n \\le b_n$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt! So schliesst man $a > b$ durch disjunkte $\\varepsilon$-Intervalle aus."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil sogar $a < b$ folgt, sobald $a_n < b_n$ für alle $n$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Strikte Ungleichungen kollabieren im Limes ($0 < 1/n \\to 0$)."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $a_n \\le b_n$ ohne Konvergenz von $(a_n)$ und $(b_n)$ schon Grenzwerte erzwingt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Konvergenz beider Folgen ist eine wesentliche Voraussetzung!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -449,6 +914,48 @@
       "outputCardId": "ana_thm_3_6",
       "reactionExplanation": {
         "de": "Die Beschränktheit konvergenter Folgen (Prop. 3.4) liefert $|a_n| \\le c$, während $b_n \\to b \\ne 0$ für hinreichend grosse $n$ die untere Schranke $|b_n| \\ge |b|/2$ ergibt; zusammen mit der $\\varepsilon$-Abschätzung folgen Summe, Differenz, Produkt, Quotient und Wurzelpotenzen."
+      },
+      "socraticHint": {
+        "de": "Für $|a_n b_n - ab|$ addiert und subtrahiert man $a_n b$ — warum braucht man dabei die Beschränktheit von $(a_n)$?"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum benötigt der Beweis der Produktregel $a_n b_n \\to ab$ das Lemma «Konvergenz $\\implies$ Beschränktheit»?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "In $|a_n b_n - ab| \\le |a_n|\\,|b_n - b| + |b|\\,|a_n - a|$ muss $|a_n| \\le B$ gleichmässig beschränkt sein, um $|b_n - b| < \\varepsilon/(2B)$ zu wählen."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! So bleibt die Schranke $B$ unabhängig von $n$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil man nur für monotone Folgen Produkte bilden darf."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Monotonie wird für die Rechenregeln gar nicht benötigt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $a_n b_n$ nur existiert, wenn $b_n \\ne 0$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$b_n \\ne 0$ braucht man nur für den Quotienten, nicht fürs Produkt."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -460,6 +967,48 @@
       "outputCardId": "ana_thm_3_7",
       "reactionExplanation": {
         "de": "Mit $|b_n| < B$ (Def. 3.3) genügt die $\\varepsilon$-Wahl $|a_n| < \\varepsilon/B$, um sofort $|a_n b_n| < \\varepsilon$ zu erzwingen."
+      },
+      "socraticHint": {
+        "de": "Setze eine Schranke $B > 0$ mit $|b_n| \\le B$ fest und wähle $\\varepsilon' = \\varepsilon / B$ für die Nullfolge $a_n$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welche Wahl von $\\varepsilon'$ für die Nullfolge $a_n \\to 0$ erzwingt $|a_n b_n| < \\varepsilon$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wähle $B > 0$ mit $|b_n| \\le B$ für alle $n$ und verlange $|a_n| < \\varepsilon / B$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Exakt! Dann gilt $|a_n b_n| \\le |a_n|\\cdot B < \\varepsilon$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Verlange $|a_n| < \\varepsilon$ und hoffe, dass $|b_n| \\le 1$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Ohne die Schranke $B$ im Nenner funktioniert es nur für $|b_n| \\le 1$."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Verlange $|a_n| < \\varepsilon / |b_n|$ für jedes $n$ einzeln."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Dann hinge $n_0$ von $n$ ab — unzulässige Quantorenreihenfolge! Zudem droht Division durch $0$."
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -471,6 +1020,48 @@
       "outputCardId": "ana_thm_3_8",
       "reactionExplanation": {
         "de": "Aus $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Def. 3.1 und Ordnungsaxiome Def. 2.7) folgt $|c_n - a| < \\varepsilon$ für alle hinreichend grossen $n$."
+      },
+      "socraticHint": {
+        "de": "Nutze $|c_n - a| = \\max(c_n - a, a - c_n)$ und schliesse $c_n - a$ zwischen $a_n - a$ und $b_n - a$ ein."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie nutzt der Sandwich-Satz $a_n \\to a$ und $b_n \\to a$ zugleich?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Ab $n > \\max(n_1, n_2)$ gilt $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$, also $|c_n - a| < \\varepsilon$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Sauber! Das $\\max(n_1, n_2)$ sichert beide Schranken gleichzeitig."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man benötigt nur $a_n \\le c_n$ und $a_n \\to a$, die obere Schranke ist überflüssig."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Ohne obere Schranke könnte $c_n \\to +\\infty$ gehen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Es genügt $n > \\min(n_1, n_2)$, da eine der beiden Schranken reicht."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Man braucht beide Ungleichungen zugleich, also $\\max(n_1, n_2)$."
+            },
+            "misconceptionTag": "quantifier_order"
+          }
+        ]
       }
     },
     {
@@ -482,6 +1073,48 @@
       "outputCardId": "ana_thm_3_9",
       "reactionExplanation": {
         "de": "Der Sandwich-Satz (Prop. 3.8) mit dem Binomialterm $\\frac{n(n-1)}{2}r^2$ zeigt $n s^n \\to 0$ für $0 \\le s < 1$; angewandt auf $s = |q|^{1/p}$ und in die $p$-te Potenz erhoben folgt $(n s^n)^p = n^p |q|^n \\to 0$, und Lemma 3.7 erledigt das Vorzeichen $(-1)^n$."
+      },
+      "socraticHint": {
+        "de": "Schreibe $1/|q| = 1 + r$ mit $r > 0$ und nutze die Bernoulli-/Binomialschranke für $(1+r)^n$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum reicht die binomische Entwicklung von $(1+r)^n$ für $r > 0$, um $n q^n \\to 0$ zu erzwingen?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für $n \\ge 2$ gilt $(1+r)^n \\ge \\binom{n}{2} r^2 = \\frac{n(n-1)}{2} r^2$, also $0 \\le n|q|^n \\le \\frac{2}{r^2(n-1)} \\to 0$ nach Sandwich-Satz."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Richtig! Das quadratische Glied kürzt den Faktor $n$ weg."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil die lineare Bernoullische Ungleichung $(1+r)^n \\ge 1 + nr$ schon gegen $0$ drückt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$n/(1+nr) \\to 1/r > 0$, das reicht leider nicht!"
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $q^n \\to 0$ auch für $|q| = 1$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $q = 1$ gilt $n^p \\cdot 1^n \\to +\\infty$."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -493,6 +1126,48 @@
       "outputCardId": "ana_thm_monotone",
       "reactionExplanation": {
         "de": "Nach dem $\\varepsilon$-Kriterium für das Supremum (Prop. 2.12) existiert zu $a = \\sup\\{a_n\\}$ ein $n_0$ mit $a - \\varepsilon < a_{n_0} \\le a$; Monotonie (Def. 3.10) hält dann alle $a_n$ ($n \\ge n_0$) in $(a - \\varepsilon; a]$."
+      },
+      "socraticHint": {
+        "de": "Nutze die Supremumseigenschaft für $S = \\sup_{n\\in\\mathbb{N}} a_n$ und $S - \\varepsilon$ zusammen mit der Monotonie."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum liefert die Supremumseigenschaft von $S = \\sup_n a_n$ sofort Konvergenz bei einer monoton wachsenden Folge?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Zu $\\varepsilon > 0$ existiert $n_0$ mit $S - \\varepsilon < a_{n_0} \\le S$; wegen Monotonie gilt für alle $n \\ge n_0$ dann $S - \\varepsilon < a_{n_0} \\le a_n \\le S$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! Die Monotonie hält alle späteren Glieder oberhalb von $a_{n_0}$."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede beschränkte Folge automatisch ein Maximum annimmt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Supremum muss nicht angenommen werden (z.B. $1 - 1/n$)."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $a_{n_0} = S - \\varepsilon$ direkt impliziert, dass $a_n = S$ für alle $n > n_0$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Folge muss $S$ nie erreichen, sie nähert sich nur beliebig an."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -504,6 +1179,48 @@
       "outputCardId": "ana_thm_3_13",
       "reactionExplanation": {
         "de": "Aus $\\underline{a}_n \\le \\overline{a}_n$ (Def. 3.12) folgt mit der Ordnungserhaltung (Lemma 3.5) sofort $\\liminf a_n \\le \\limsup a_n$; bei Gleichheit schliesst der Sandwich-Vergleich auf $\\lim a_n$."
+      },
+      "socraticHint": {
+        "de": "Nutze $\\underline{a}_n \\le a_n \\le \\overline{a}_n$ und wende Ordnungserhaltung sowie Sandwich-Satz an."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie folgt aus $\\liminf a_n = \\limsup a_n = a$ die Konvergenz von $(a_n)$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wegen $\\inf_{j\\ge n} a_j \\le a_n \\le \\sup_{j\\ge n} a_j$ und beiden äusseren Limiten gleich $a$ greift der Sandwich-Satz."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Elegant und sofort!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $\\inf_{j\\ge n} a_j = \\sup_{j\\ge n} a_j$ für jedes einzelne $n$ gelten muss."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das würde eine konstante Folge erzwingen; Gleichheit gilt erst im Limes."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil für jede beschränkte Folge automatisch $\\liminf a_n = \\limsup a_n$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $(-1)^n$ gilt $-1 < 1$."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -515,6 +1232,48 @@
       "outputCardId": "ana_thm_3_15",
       "reactionExplanation": {
         "de": "Übersetzt die Konvergenz von $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Def. 3.12) mit der Sprache „für fast alle $n$“ (Def. 3.14) in direkte Ungleichungen für $a_n$."
+      },
+      "socraticHint": {
+        "de": "Übersetze die Konvergenz der monoton fallenden Folge $\\overline{a}_n = \\sup_{j\\ge n} a_j \\to \\overline{a}$ in eine Aussage über $a_j$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum liegen für jedes $\\varepsilon > 0$ unendlich viele $a_j$ oberhalb von $\\limsup a_n - \\varepsilon$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil für jedes $n$ gilt $\\sup_{j\\ge n} a_j \\ge \\overline{a} > \\overline{a} - \\varepsilon$, also existiert zu jedem $n$ ein $j \\ge n$ mit $a_j > \\overline{a} - \\varepsilon$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Exakt! Das liefert induktiv unendlich viele Indizes."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil sogar alle $a_j$ für fast alle $j$ oberhalb von $\\overline{a} - \\varepsilon$ liegen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das würde $\\liminf = \\limsup$ erzwingen — falsch für $(-1)^n$."
+            },
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\overline{a}$ das globale Maximum der Folge ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das Maximum kann grösser als $\\limsup$ sein (z.B. $a_0 = 100, a_n = 0$)."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -526,6 +1285,48 @@
       "outputCardId": "ana_thm_3_17",
       "reactionExplanation": {
         "de": "Für beschränkte Folgen liegen nach der $\\varepsilon$-Charakterisierung von $\\limsup a_n$ (Satz 3.15) unendlich viele Glieder in $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — das macht $\\limsup a_n$ (und analog $\\liminf a_n$) zum Häufungspunkt (Def. 3.16); bei nur einem Häufungspunkt folgt $\\liminf = \\limsup$."
+      },
+      "socraticHint": {
+        "de": "Verwende die $\\varepsilon$-Charakterisierung von $\\limsup$: unendlich viele Glieder liegen in $(\\overline{a} - \\varepsilon; \\overline{a} + \\varepsilon)$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum ist $\\overline{a} = \\limsup a_n$ für eine beschränkte Folge stets ein Häufungspunkt?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Für jedes $\\varepsilon > 0$ gilt $a_n \\le \\overline{a} + \\varepsilon$ für fast alle $n$ und $a_n > \\overline{a} - \\varepsilon$ für unendlich viele $n$ — der Schnitt bleibt unendlich."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! Unendliche Menge minus endliche Ausnahmemenge bleibt unendlich."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede unbeschränkte Folge auch einen reellen Häufungspunkt hat."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$a_n = n$ hat keinen Häufungspunkt in $\\mathbb{R}$."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\limsup a_n$ nur endlich viele Ausreisser unterhalb von $\\overline{a} - \\varepsilon$ zulässt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Unterhalb von $\\overline{a} - \\varepsilon$ dürfen unendlich viele Glieder liegen."
+            },
+            "misconceptionTag": "logical_negation"
+          }
+        ]
       }
     },
     {
@@ -537,6 +1338,48 @@
       "outputCardId": "ana_thm_3_19",
       "reactionExplanation": {
         "de": "Aus Def. 3.18 folgt $n_i \\ge i$ für alle $i$, sodass für $i > n_0(\\varepsilon)$ automatisch $n_i > n_0$ und damit $|a_{n_i} - a| < \\varepsilon$ nach Def. 3.1 gilt."
+      },
+      "socraticHint": {
+        "de": "Beachte, dass für streng wachsende Indizes $n_1 < n_2 < \\dots$ immer $n_j \\ge j$ gilt!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Welches simple Faktenstück über $n_j$ garantiert, dass $a_n \\to a \\implies a_{n_j} \\to a$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Per Induktion gilt $n_j \\ge j$, also folgt aus $j > n_0$ sofort $n_j \\ge j > n_0$ und damit $|a_{n_j} - a| < \\varepsilon$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! Man kann dasselbe $n_0(\\varepsilon)$ weiterverwenden."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $n_j$ eine beschränkte Indexfolge ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Eine streng wachsende Folge in $\\mathbb{N}$ ist gerade unbeschränkt."
+            },
+            "misconceptionTag": "logical_negation"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil man nur endlich viele Glieder der Folge weglässt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Gerade Indizes lassen unendlich viele ungerade Indizes weg."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -548,6 +1391,48 @@
       "outputCardId": "ana_thm_3_20",
       "reactionExplanation": {
         "de": "Die Häufungspunkt-Eigenschaft (Def. 3.16) erlaubt es, per Teilfolgen-Extraktion rekursiv $n_j > n_{j-1}$ mit $|a_{n_j} - b| < 1/j$ zu wählen; umgekehrt liegen bei $a_{n_j} \\to b$ unendlich viele Glieder nahe $b$."
+      },
+      "socraticHint": {
+        "de": "Konstruiere die Indizes $n_j$ rekursiv mit $\\varepsilon_j = 1/j$ und der Bedingung $n_j > n_{j-1}$."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum darf man in Schritt $j$ stets ein $n_j > n_{j-1}$ mit $|a_{n_j} - b| < 1/j$ wählen?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Weil es unendlich viele $n$ mit $|a_n - b| < 1/j$ gibt, die Menge $\\{0, \\dots, n_{j-1}\\}$ aber endlich ist."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Sauber! So wird $(n_j)$ automatisch streng wachsend."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $a_{n_j} = b$ für alle $j$ gilt."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Ein Häufungspunkt muss von keinem einzigen Folgenglied exakt erreicht werden (z.B. $1/n$ bei $0$)."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil man $\\varepsilon_j = 1$ fest lassen kann."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für Konvergenz gegen $b$ muss der Radius $\\varepsilon_j$ gegen $0$ gehen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -559,6 +1444,48 @@
       "outputCardId": "ana_thm_bw",
       "reactionExplanation": {
         "de": "Jede beschränkte Folge besitzt mindestens einen Häufungspunkt $b$ (Kor. 3.17), und nach Prop. 3.20 lässt sich jeder Häufungspunkt als Grenzwert einer konvergenten Teilfolge $a_{n_j} \\to b$ realisieren."
+      },
+      "socraticHint": {
+        "de": "Kombiniere die Existenz eines Häufungspunktes mit dem Teilfolgen-Kriterium für Häufungspunkte."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Wie setzen sich Satz 3.17 und Satz 3.20 zum Satz von Bolzano-Weierstrass zusammen?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Beschränktheit garantiert einen Häufungspunkt $b \\in \\mathbb{R}$ (3.17), und 3.20 liefert eine Teilfolge $a_{n_j} \\to b$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Exakt die Zweischritt-Architektur des Satzes!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Man benötigt Monotonie, um eine konvergente Teilfolge zu finden."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Monotonie ist für BW nicht vorausgesetzt — BW funktioniert für jede beschränkte Folge."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Man erhält Konvergenz der gesamten Folge $(a_n)$ statt nur einer Teilfolge."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Für $(-1)^n$ konvergiert nur eine Teilfolge, nicht die Gesamtfolge."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -570,6 +1497,48 @@
       "outputCardId": "ana_thm_cauchy",
       "reactionExplanation": {
         "de": "Jede Cauchy-Folge (Def. 3.22) ist beschränkt, besitzt nach Bolzano-Weierstrass (Kor. 3.21) eine konvergente Teilfolge $a_{n_j} \\to b$, und die Dreiecksungleichung $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ zieht die gesamte Folge nach $b$."
+      },
+      "socraticHint": {
+        "de": "Zeige zuerst, dass jede Cauchy-Folge beschränkt ist, wende BW auf eine Teilfolge $a_{n_j} \\to a$ an und schliesse mit der Dreiecksungleichung."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum genügt bei einer Cauchy-Folge eine einzige konvergente Teilfolge $a_{n_j} \\to a$, um $a_n \\to a$ zu folgern?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wähle $n_j > n_0$ mit $|a_{n_j} - a| < \\varepsilon/2$; dann gibt $|a_n - a| \\le |a_n - a_{n_j}| + |a_{n_j} - a| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$ für alle $n > n_0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Perfekt! Die Cauchy-Bedingung koppelt alle späten Glieder an die eine konvergente Teilfolge."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede Folge mit einer konvergenten Teilfolge automatisch konvergiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Ohne Cauchy-Bedingung falsch: $(-1)^n$ hat die konstante Teilfolge $a_{2k} = 1$."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil jede Cauchy-Folge auch in $\\mathbb{Q}$ konvergiert."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Das Cauchy-Kriterium gilt nur dank der Vollständigkeit von $\\mathbb{R}$."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     }
   ],
@@ -604,5 +1573,9 @@
       },
       "counterexampleLatex": "H_n = \\sum_{k=1}^n \\frac{1}{k}:\\; H_{n+1} - H_n = \\frac{1}{n+1} \\to 0,\\; \\text{aber } H_n \\to \\infty"
     }
+  ],
+  "semesterWeeks": [
+    4,
+    5
   ]
 }

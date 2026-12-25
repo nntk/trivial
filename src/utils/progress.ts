@@ -5,8 +5,12 @@ import type {
   DailyActivityEntry,
   ExamHistoryEntry,
   ExerciseMasteryRecord,
+  FlashcardMasteryStage,
+  GuidedProofTier,
   Locale,
   MasteryLevel,
+  MisconceptionRecord,
+  MisconceptionTag,
   SelfCheckConfidence
 } from '../types';
 import { getCourseIndex } from './courseIndex';
@@ -22,6 +26,19 @@ const VALID_LEVELS = new Set<MasteryLevel>([
   'proficient',
   'mastered'
 ]);
+
+const VALID_MISCONCEPTION_TAGS = new Set<MisconceptionTag>([
+  'quantifier_order',
+  'missing_hypothesis',
+  'domain_or_char_edge_case',
+  'algebraic_bound',
+  'converse_confusion',
+  'logical_negation'
+]);
+
+const VALID_GUIDED_TIERS = new Set<GuidedProofTier>(['scaffolded', 'faded', 'blank_page']);
+const MAX_VISUAL_CHALLENGES = 200;
+const MAX_RECENT_MISCONCEPTION_SOURCES = 8;
 
 export function getHighestUnlockedStageIndex(
   course: CourseData,
@@ -79,9 +96,15 @@ export function createEmptyCourseProgress(
     defeatedBossIds: [],
     solvedExerciseIds: [],
     solvedCounterexampleKeys: [],
+    missedCounterexampleKeys: [],
     sandboxMode,
     exerciseMastery: {},
     cardRecall: {},
+    misconceptionLog: {},
+    flashcardStageByCard: {},
+    guidedTierByExercise: {},
+    completedVisualChallenges: [],
+    semesterWeek: null,
     xp: 0,
     comboStreak: 0,
     bestCombo: 0,
@@ -92,7 +115,7 @@ export function createEmptyCourseProgress(
 
 const MAX_VALID_TIMESTAMP_MS = Date.UTC(2100, 0, 1);
 const MAX_COUNTEREXAMPLE_KEYS = 500;
-const SUPPORTED_EXPORT_MAX_VERSION = 3;
+const SUPPORTED_EXPORT_MAX_VERSION = 4;
 
 function clampTimestamp(raw: unknown, fallback: number): number {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
@@ -172,6 +195,19 @@ export function sanitizeCourseProgress(
     ? Array.from(
         new Set(
           parsed.solvedCounterexampleKeys.filter(
+            (k): k is string =>
+              typeof k === 'string' &&
+              k.length > 0 &&
+              k.length <= 160 &&
+              (!detailsReady || validCounterexampleKeys.size === 0 || validCounterexampleKeys.has(k))
+          )
+        )
+      ).slice(0, MAX_COUNTEREXAMPLE_KEYS)
+    : [];
+  const missedCounterexampleKeys = Array.isArray(parsed.missedCounterexampleKeys)
+    ? Array.from(
+        new Set(
+          parsed.missedCounterexampleKeys.filter(
             (k): k is string =>
               typeof k === 'string' &&
               k.length > 0 &&
@@ -368,6 +404,100 @@ export function sanitizeCourseProgress(
     }
   }
 
+  const misconceptionLog: Partial<Record<MisconceptionTag, MisconceptionRecord>> = {};
+  if (
+    parsed.misconceptionLog &&
+    typeof parsed.misconceptionLog === 'object' &&
+    !Array.isArray(parsed.misconceptionLog)
+  ) {
+    for (const [tag, rec] of Object.entries(parsed.misconceptionLog as Record<string, unknown>)) {
+      if (!VALID_MISCONCEPTION_TAGS.has(tag as MisconceptionTag)) continue;
+      if (!rec || typeof rec !== 'object' || Array.isArray(rec)) continue;
+      const r = rec as Partial<MisconceptionRecord>;
+      const count = Number.isFinite(r.count) ? Math.max(0, Math.floor(Number(r.count))) : 0;
+      if (count === 0) continue;
+      const recentSourceIds = Array.isArray(r.recentSourceIds)
+        ? Array.from(
+            new Set(
+              r.recentSourceIds.filter(
+                (id): id is string => typeof id === 'string' && id.length > 0 && id.length <= 160
+              )
+            )
+          ).slice(0, MAX_RECENT_MISCONCEPTION_SOURCES)
+        : [];
+      misconceptionLog[tag as MisconceptionTag] = {
+        count,
+        lastSeenAt: clampTimestamp(r.lastSeenAt, now),
+        recentSourceIds
+      };
+    }
+  }
+
+  const flashcardStageByCard: Record<string, FlashcardMasteryStage> = {};
+  if (
+    parsed.flashcardStageByCard &&
+    typeof parsed.flashcardStageByCard === 'object' &&
+    !Array.isArray(parsed.flashcardStageByCard)
+  ) {
+    for (const [cid, rawStage] of Object.entries(
+      parsed.flashcardStageByCard as Record<string, unknown>
+    )) {
+      if (!validCardIds.has(cid)) continue;
+      if (
+        rawStage === 1 ||
+        rawStage === 2 ||
+        rawStage === 3 ||
+        rawStage === 4 ||
+        rawStage === 5
+      ) {
+        flashcardStageByCard[cid] = rawStage;
+      }
+    }
+  }
+
+  const guidedTierByExercise: Record<string, GuidedProofTier> = {};
+  if (
+    parsed.guidedTierByExercise &&
+    typeof parsed.guidedTierByExercise === 'object' &&
+    !Array.isArray(parsed.guidedTierByExercise)
+  ) {
+    for (const [exId, rawTier] of Object.entries(
+      parsed.guidedTierByExercise as Record<string, unknown>
+    )) {
+      if (
+        exId === '__proto__' ||
+        exId === 'constructor' ||
+        exId === 'prototype' ||
+        exId.length === 0 ||
+        exId.length > 160 ||
+        (detailsReady && !validExerciseIds.has(exId))
+      ) {
+        continue;
+      }
+      if (typeof rawTier === 'string' && VALID_GUIDED_TIERS.has(rawTier as GuidedProofTier)) {
+        guidedTierByExercise[exId] = rawTier as GuidedProofTier;
+      }
+    }
+  }
+
+  const completedVisualChallenges = Array.isArray(parsed.completedVisualChallenges)
+    ? Array.from(
+        new Set(
+          parsed.completedVisualChallenges.filter(
+            (k): k is string => typeof k === 'string' && k.length > 0 && k.length <= 80
+          )
+        )
+      ).slice(0, MAX_VISUAL_CHALLENGES)
+    : [];
+
+  const semesterWeek =
+    typeof parsed.semesterWeek === 'number' &&
+    Number.isInteger(parsed.semesterWeek) &&
+    parsed.semesterWeek >= 1 &&
+    parsed.semesterWeek <= 14
+      ? parsed.semesterWeek
+      : null;
+
   const loc: Locale =
     parsed.locale === 'en' ||
     parsed.locale === 'de' ||
@@ -381,9 +511,15 @@ export function sanitizeCourseProgress(
     defeatedBossIds: defeated,
     solvedExerciseIds: Array.from(syncedSolvedSet),
     solvedCounterexampleKeys,
+    missedCounterexampleKeys,
     sandboxMode,
     exerciseMastery,
     cardRecall,
+    misconceptionLog,
+    flashcardStageByCard,
+    guidedTierByExercise,
+    completedVisualChallenges,
+    semesterWeek,
     xp,
     comboStreak,
     bestCombo,
@@ -422,7 +558,7 @@ export function exportAllProgressJson(
   locale: Locale
 ): string {
   const payload = {
-    version: 3,
+    version: 4,
     exportedAt: new Date().toISOString(),
     locale,
     courses: Object.fromEntries(

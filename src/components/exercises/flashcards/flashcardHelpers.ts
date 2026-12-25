@@ -1,6 +1,7 @@
 import type { MutationKind } from '../../../utils/flashcardDrills';
 
 export type FlashcardStudyMode =
+  | 'smart'
   | 'cloze'
   | 'bug'
   | 'operational'

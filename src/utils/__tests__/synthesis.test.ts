@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { CourseData } from '../../types';
 import { computeNodeLineage, getCourseIndex } from '../courseIndex';
-import { evaluateSynthesisPair, pickHintDecision, pickHintIngredient } from '../synthesis';
+import {
+  computeDirectionalNearHint,
+  evaluateSynthesisPair,
+  pickHintDecision,
+  pickHintIngredient,
+  pickSocraticAtelierHint
+} from '../synthesis';
 
 const miniCourse: CourseData = {
   courseId: 'test_course',
@@ -124,5 +130,27 @@ describe('synthesis engine & DAG lineage', () => {
       slotA: 'ax2'
     });
     expect(incompat).toEqual({ cardId: 'ax1', clearIncompatibleSlot: true });
+  });
+
+  it('provides directional near-hints and 3-tier Socratic Atelier hint escalation', () => {
+    const target = miniCourse.recipes[0]; // ax1 + cat1 -> thm1
+    expect(computeDirectionalNearHint({ targetRecipe: target, idA: 'ax1', idB: 'ax2' })).toBe(
+      'one_matches_target'
+    );
+    expect(computeDirectionalNearHint({ targetRecipe: target, idA: 'ax2', idB: 'thm2' })).toBe(
+      'both_wrong'
+    );
+
+    expect(
+      pickSocraticAtelierHint({ targetRecipe: target, tier: 1, slotA: null, slotB: null })
+    ).toEqual({ tier: 1, highlightCardId: null, clearIncompatibleSlot: false });
+
+    expect(
+      pickSocraticAtelierHint({ targetRecipe: target, tier: 2, slotA: 'ax1', slotB: null })
+    ).toEqual({ tier: 2, highlightCardId: 'cat1', clearIncompatibleSlot: false });
+
+    expect(
+      pickSocraticAtelierHint({ targetRecipe: target, tier: 3, slotA: 'ax2', slotB: null })
+    ).toEqual({ tier: 3, highlightCardId: 'cat1', clearIncompatibleSlot: true });
   });
 });

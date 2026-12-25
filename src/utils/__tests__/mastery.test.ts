@@ -432,4 +432,51 @@ describe('mastery evaluation & spaced repetition', () => {
     expect(afterAgain.intervalDays).toBe(0);
     expect(afterAgain.streak).toBe(0);
   });
+
+  it('enforces Faded Proof Ladder mastery caps and effort-gate bypass caps', () => {
+    const guidedEx: PracticeExercise = { ...sampleExercise, id: 'gp_1', kind: 'guided_proof' };
+    const scaffolded = evaluateExerciseAttempt({
+      exercise: guidedEx,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      guidedTier: 'scaffolded',
+      currentCombo: 0
+    });
+    expect(scaffolded.nextLevel).toBe('familiar');
+
+    const faded = evaluateExerciseAttempt({
+      exercise: guidedEx,
+      prevRecord: scaffolded.nextRecord,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      guidedTier: 'faded',
+      currentCombo: 1
+    });
+    expect(faded.nextLevel).toBe('proficient');
+
+    const blank = evaluateExerciseAttempt({
+      exercise: guidedEx,
+      prevRecord: faded.nextRecord,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      guidedTier: 'blank_page',
+      currentCombo: 2
+    });
+    expect(blank.nextLevel).toBe('mastered');
+
+    const bypassed = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      confidence: 'easy',
+      effortBypassed: true,
+      currentCombo: 0
+    });
+    expect(bypassed.nextRecord.confidence).toBe('good');
+    expect(bypassed.nextLevel).toBe('familiar');
+  });
 });

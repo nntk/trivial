@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest';
+import type { CourseData, CourseProgressState } from '../../types';
+import {
+  buildTodaySessionQueue,
+  getStagesForSemesterWeek,
+  summarizeMisconceptions
+} from '../studyCoach';
+
+const fixtureCourse: CourseData = {
+  courseId: 'test_coach',
+  defaultLocale: 'de',
+  shortLabel: { de: 'Test' },
+  title: { de: 'Test' },
+  subtitle: { de: 'Test' },
+  chapters: [{ key: 'Ch. 1', label: { de: 'Ch. 1' } }, { key: 'Ch. 2', label: { de: 'Ch. 2' } }],
+  chapterStages: [
+    {
+      id: 's1',
+      key: 'Ch. 1',
+      chapterPrefixes: ['1.'],
+      shortTitle: { de: 'Ch. 1' },
+      label: { de: 'Ch. 1' },
+      starterCardIds: ['a1'],
+      theoremIds: ['t1'],
+      semesterWeeks: [1, 2]
+    },
+    {
+      id: 's2',
+      key: 'Ch. 2',
+      chapterPrefixes: ['2.'],
+      shortTitle: { de: 'Ch. 2' },
+      label: { de: 'Ch. 2' },
+      starterCardIds: ['a2'],
+      theoremIds: ['t2'],
+      semesterWeeks: [5, 6]
+    }
+  ],
+  cards: [
+    { id: 'a1', chapterRef: '1.1', category: 'axiom', isStarter: true, text: { de: { title: 'A1', shortDesc: '', intuition: '' } } },
+    { id: 't1', chapterRef: '1.2', category: 'theorem', isStarter: false, text: { de: { title: 'T1', shortDesc: '', intuition: '' } } },
+    { id: 'a2', chapterRef: '2.1', category: 'axiom', isStarter: true, text: { de: { title: 'A2', shortDesc: '', intuition: '' } } },
+    { id: 't2', chapterRef: '2.2', category: 'theorem', isStarter: false, text: { de: { title: 'T2', shortDesc: '', intuition: '' } } }
+  ],
+  recipes: [
+    { id: 'r1', inputs: ['a1', 'a2'], outputCardId: 't2', reactionExplanation: { de: 'ok' } }
+  ],
+  nearMisses: [],
+  bosses: [],
+  exercises: [
+    {
+      id: 'ex1',
+      stageId: 's1',
+      difficulty: 'standard',
+      kind: 'guided_proof',
+      relatedCardIds: ['t1'],
+      misconceptionTag: 'quantifier_order',
+      title: { de: 'Proof 1' },
+      prompt: { de: 'P1' },
+      hints: [],
+      solution: { de: 'S1' }
+    },
+    {
+      id: 'ex2',
+      stageId: 's2',
+      difficulty: 'exam',
+      kind: 'self_check',
+      relatedCardIds: ['t2'],
+      title: { de: 'Proof 2' },
+      prompt: { de: 'P2' },
+      hints: [],
+      solution: { de: 'S2' }
+    }
+  ],
+  counterexampleDrills: [
+    {
+      id: 'ce1',
+      courseId: 'test_coach',
+      cardId: 't1',
+      chapterRef: 'Ch. 1',
+      theoremTitle: { de: 'Thm' },
+      theoremStatement: { de: 'Stmt' },
+      hypotheses: [
+        {
+          id: 'h1',
+          hypothesisLabel: { de: 'H1' },
+          prompt: { de: 'Pick' },
+          misconceptionTag: 'quantifier_order',
+          options: [
+            { id: 'o1', text: { de: 'Right' }, isCorrect: true, explanation: { de: 'Ok' } },
+            { id: 'o2', text: { de: 'Wrong' }, isCorrect: false, explanation: { de: 'No' } }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+describe('studyCoach offline adaptive session planner', () => {
+  it('filters stages by UZH semester week', () => {
+    expect(getStagesForSemesterWeek(fixtureCourse, 2).map((s) => s.id)).toEqual(['s1']);
+    expect(getStagesForSemesterWeek(fixtureCourse, 6).map((s) => s.id)).toEqual(['s1', 's2']);
+    expect(getStagesForSemesterWeek(fixtureCourse, null).map((s) => s.id)).toEqual(['s1', 's2']);
+  });
+
+  it('ranks misconceptions and builds balanced Today Session queue', () => {
+    const progress: CourseProgressState = {
+      unlockedIds: ['a1', 't1'],
+      defeatedBossIds: [],
+      solvedExerciseIds: [],
+      solvedCounterexampleKeys: [],
+      sandboxMode: false,
+      exerciseMastery: {
+        ex2: {
+          level: 'attempted',
+          attempts: 1,
+          correctCount: 0,
+          streak: 0,
+          hintsUsed: 0,
+          lastPracticedAt: 1000,
+          nextReviewAt: 1000
+        }
+      },
+      cardRecall: {},
+      misconceptionLog: {
+        quantifier_order: { count: 4, lastSeenAt: 2000, recentSourceIds: ['ex1'] },
+        algebraic_bound: { count: 1, lastSeenAt: 3000, recentSourceIds: ['ex2'] }
+      },
+      semesterWeek: 2,
+      xp: 0,
+      comboStreak: 0,
+      bestCombo: 0,
+      dailyActivity: {},
+      examHistory: []
+    };
+
+    const ranked = summarizeMisconceptions(fixtureCourse, progress.misconceptionLog);
+    expect(ranked[0].tag).toBe('quantifier_order');
+    expect(ranked[0].repairTarget).toEqual({ kind: 'exercise', id: 'ex1' });
+
+    const plan = buildTodaySessionQueue({
+      course: fixtureCourse,
+      progress,
+      locale: 'de',
+      semesterWeek: 2,
+      now: 5000
+    });
+    expect(plan.counts.flashcards).toBe(2);
+    expect(plan.counts.prereqRepairs).toBe(1);
+    expect(plan.counts.misconceptionChecks).toBe(1);
+    expect(plan.counts.proofPractice).toBe(1);
+    expect(plan.estimatedMinutes).toBeGreaterThan(0);
+  });
+});

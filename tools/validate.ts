@@ -28,6 +28,15 @@ import type { MathCard } from '../src/types.ts';
 
 const SRC_I18N_DIR = path.join(ROOT, 'src', 'i18n');
 const ALLOWED_LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound']);
+const VALID_MISCONCEPTION_TAGS = new Set([
+  'quantifier_order',
+  'missing_hypothesis',
+  'domain_or_char_edge_case',
+  'algebraic_bound',
+  'converse_confusion',
+  'logical_negation'
+]);
+const VALID_VISUAL_LAB_IDS = new Set(['eps_n', 'eps_delta_ivt', 'linmap_2d']);
 const BANNED_LEAN_RE =
   /\b(?:sorry|sorryAx|admit|native_decide|unsafe)\b|(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b|\bset_option\s+(?:warningAsError|linter\.)|(?:^|;)\s*#eval\b|@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b|(?:^|;)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|initialize|builtin_initialize|run_cmd)\b/m;
 
@@ -269,6 +278,15 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
     const sid = st.id || '';
     if (stageIds.has(sid)) errors.push(`${name}/${fn}: duplicate stage id '${sid}'`);
     stageIds.add(sid);
+    if (st.semesterWeeks !== undefined) {
+      if (
+        !Array.isArray(st.semesterWeeks) ||
+        st.semesterWeeks.length === 0 ||
+        !st.semesterWeeks.every((w) => Number.isInteger(w) && w >= 1 && w <= 14)
+      ) {
+        errors.push(`${name}/${fn}: semesterWeeks must be a non-empty array of integers in 1..14`);
+      }
+    }
     for (const c of st.cards ?? []) {
       const cid = c.id || '';
       if (!cid) {
@@ -326,20 +344,39 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
         errors.push(`${name}: card '${cid}'.formulaLatex: ${iss}`);
       }
     }
+    if (c.visualLabId !== undefined && !VALID_VISUAL_LAB_IDS.has(c.visualLabId)) {
+      errors.push(`${name}: card '${cid}'.visualLabId invalid: '${String(c.visualLabId)}'`);
+    }
     const op = c.operational as unknown;
     if (op !== undefined && op !== null) {
       if (!isLocaleRecord(op)) {
         errors.push(`${name}: card '${cid}'.operational must be an object`);
       } else {
-        const po = op.proofOpener;
-        if (!isLocaleRecord(po) || !isNonEmptyString(po.de)) {
-          errors.push(`${name}: card '${cid}'.operational.proofOpener missing required 'de' text`);
+        const opKeys = [
+          'proofOpener',
+          'formalNegationLatex',
+          'negationNote',
+          'boundaryExample',
+          'boundaryNonExample',
+          'whenToApply',
+          'hypothesisChecklist',
+          'typicalTrap'
+        ];
+        if (!opKeys.some((k) => op[k] !== undefined && op[k] !== null)) {
+          errors.push(`${name}: card '${cid}'.operational must define at least one field`);
         }
-        for (const opFld of ['proofOpener', 'negationNote', 'boundaryExample', 'boundaryNonExample']) {
+        for (const opFld of [
+          'proofOpener',
+          'negationNote',
+          'boundaryExample',
+          'boundaryNonExample',
+          'whenToApply',
+          'typicalTrap'
+        ]) {
           const lmap = op[opFld];
           if (lmap === undefined || lmap === null) continue;
-          if (!isLocaleRecord(lmap)) {
-            errors.push(`${name}: card '${cid}'.operational.${opFld} must be a locale map`);
+          if (!isLocaleRecord(lmap) || !isNonEmptyString(lmap.de)) {
+            errors.push(`${name}: card '${cid}'.operational.${opFld} missing required 'de' text`);
             continue;
           }
           for (const [loc, val] of Object.entries(lmap)) {
@@ -354,6 +391,29 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
                 errors.push(`${name}: card '${cid}'.operational.${opFld}.${loc}: ${iss}`);
               }
             }
+          }
+        }
+        if (op.hypothesisChecklist !== undefined && op.hypothesisChecklist !== null) {
+          if (!Array.isArray(op.hypothesisChecklist) || op.hypothesisChecklist.length === 0) {
+            errors.push(`${name}: card '${cid}'.operational.hypothesisChecklist must be a non-empty array`);
+          } else {
+            op.hypothesisChecklist.forEach((item, hIdx) => {
+              if (!isLocaleRecord(item) || !isNonEmptyString(item.de)) {
+                errors.push(`${name}: card '${cid}'.operational.hypothesisChecklist[${hIdx}] missing 'de'`);
+              } else {
+                for (const [loc, val] of Object.entries(item)) {
+                  if (!allLocaleSet.has(loc)) {
+                    errors.push(`${name}: card '${cid}'.operational.hypothesisChecklist[${hIdx}] unexpected locale '${loc}'`);
+                  } else if (!isNonEmptyString(val)) {
+                    errors.push(`${name}: card '${cid}'.operational.hypothesisChecklist[${hIdx}].${loc} is empty`);
+                  } else {
+                    for (const iss of [...checkMathDelimiters(val), ...checkInlineMathBraces(val)]) {
+                      errors.push(`${name}: card '${cid}'.operational.hypothesisChecklist[${hIdx}].${loc}: ${iss}`);
+                    }
+                  }
+                }
+              }
+            });
           }
         }
         const fnl = op.formalNegationLatex;
@@ -431,6 +491,41 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
             for (const iss of [...checkMathDelimiters(val), ...checkInlineMathBraces(val)]) {
               errors.push(`${name}/${fn}: recipe '${rid}'.reactionExplanation.${loc}: ${iss}`);
             }
+          }
+        }
+      }
+      if (r.socraticHint !== undefined) {
+        const sh = r.socraticHint as unknown;
+        if (!isLocaleRecord(sh) || !isNonEmptyString(sh.de)) {
+          errors.push(`${name}/${fn}: recipe '${rid}'.socraticHint missing 'de'`);
+        }
+      }
+      if (r.justificationCheck !== undefined) {
+        const jc = r.justificationCheck;
+        if (!isLocaleRecord(jc.prompt) || !isNonEmptyString(jc.prompt.de)) {
+          errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.prompt missing 'de'`);
+        }
+        const jopts = jc.options ?? [];
+        const jCorrect = jopts.filter((o) => o.isCorrect).length;
+        const jIds = new Set<string>();
+        if (jopts.length < 3 || jopts.length > 4 || jCorrect !== 1) {
+          errors.push(
+            `${name}/${fn}: recipe '${rid}'.justificationCheck.options must have 3-4 options with exactly 1 correct (found ${jopts.length}/${jCorrect})`
+          );
+        }
+        for (const o of jopts) {
+          if (!o.id || jIds.has(o.id)) {
+            errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck duplicate/missing option id '${o.id}'`);
+          }
+          jIds.add(o.id);
+          if (!isLocaleRecord(o.text) || !isNonEmptyString(o.text.de)) {
+            errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}].text missing 'de'`);
+          }
+          if (!isLocaleRecord(o.feedback) || !isNonEmptyString(o.feedback.de)) {
+            errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}].feedback missing 'de'`);
+          }
+          if (o.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(o.misconceptionTag)) {
+            errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}] invalid misconceptionTag '${String(o.misconceptionTag)}'`);
           }
         }
       }
@@ -573,6 +668,73 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
         }
       }
     });
+    if (b.phase1Distractors !== undefined) {
+      const dIds = new Set<string>();
+      for (const dist of b.phase1Distractors) {
+        if (!dist.id || dIds.has(dist.id)) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.phase1Distractors missing/duplicate id '${dist.id}'`);
+        }
+        dIds.add(dist.id);
+        if (!isLocaleRecord(dist.text) || !isNonEmptyString(dist.text.de)) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.phase1Distractors[${dist.id}].text missing 'de'`);
+        }
+        if (!isLocaleRecord(dist.rejectReason) || !isNonEmptyString(dist.rejectReason.de)) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.phase1Distractors[${dist.id}].rejectReason missing 'de'`);
+        }
+        if (dist.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(dist.misconceptionTag)) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.phase1Distractors[${dist.id}] invalid misconceptionTag '${String(dist.misconceptionTag)}'`);
+        }
+      }
+    }
+    for (const [hfld, hlist] of [
+      ['phase2Hints', b.phase2Hints],
+      ['phase3Hints', b.phase3Hints]
+    ] as const) {
+      if (hlist !== undefined) {
+        if (!Array.isArray(hlist) || hlist.length === 0) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.${hfld} must be a non-empty array`);
+        } else {
+          hlist.forEach((h, hIdx) => {
+            if (!isLocaleRecord(h) || !isNonEmptyString(h.de)) {
+              errors.push(`${name}/bosses.json: boss '${bid}'.${hfld}[${hIdx}] missing 'de'`);
+            }
+          });
+        }
+      }
+    }
+    if (b.phase4Audit !== undefined) {
+      const aIds = new Set<string>();
+      for (const item of b.phase4Audit) {
+        if (!item.id || aIds.has(item.id)) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.phase4Audit missing/duplicate id '${item.id}'`);
+        }
+        aIds.add(item.id);
+        if (!isLocaleRecord(item.prompt) || !isNonEmptyString(item.prompt.de)) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].prompt missing 'de'`);
+        }
+        const aopts = item.options ?? [];
+        const aCorrect = aopts.filter((o) => o.isCorrect).length;
+        if (aopts.length < 2 || aCorrect !== 1) {
+          errors.push(`${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}] must have >=2 options with exactly 1 correct`);
+        }
+        const aoIds = new Set<string>();
+        for (const o of aopts) {
+          if (!o.id || aoIds.has(o.id)) {
+            errors.push(`${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}] duplicate/missing option id '${o.id}'`);
+          }
+          aoIds.add(o.id);
+          if (!isLocaleRecord(o.text) || !isNonEmptyString(o.text.de)) {
+            errors.push(`${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].options[${o.id}].text missing 'de'`);
+          }
+          if (!isLocaleRecord(o.feedback) || !isNonEmptyString(o.feedback.de)) {
+            errors.push(`${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].options[${o.id}].feedback missing 'de'`);
+          }
+          if (o.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(o.misconceptionTag)) {
+            errors.push(`${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].options[${o.id}] invalid misconceptionTag`);
+          }
+        }
+      }
+    }
     if (b.verification) {
       validateLeanReceipt(b.verification, `${name}/bosses.json: boss '${bid}'`, errors);
     }
@@ -712,6 +874,55 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
           errors.push(`${name}/exercises/${fn}: '${eid}' unknown relatedCardId '${cid}'`);
         }
       }
+      if (ex.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(ex.misconceptionTag)) {
+        errors.push(`${name}/exercises/${fn}: '${eid}' invalid misconceptionTag '${String(ex.misconceptionTag)}'`);
+      }
+      if (ex.visualLabId !== undefined && !VALID_VISUAL_LAB_IDS.has(ex.visualLabId)) {
+        errors.push(`${name}/exercises/${fn}: '${eid}' invalid visualLabId '${String(ex.visualLabId)}'`);
+      }
+      if (ex.rubric !== undefined) {
+        const rb = ex.rubric;
+        const crit = rb.criteria ?? [];
+        if (!Number.isFinite(rb.maxPoints) || rb.maxPoints <= 0 || crit.length === 0) {
+          errors.push(`${name}/exercises/${fn}: '${eid}'.rubric must have maxPoints > 0 and non-empty criteria`);
+        } else {
+          let sumPts = 0;
+          const cIds = new Set<string>();
+          for (const cr of crit) {
+            if (!cr.id || cIds.has(cr.id)) {
+              errors.push(`${name}/exercises/${fn}: '${eid}'.rubric duplicate/missing criterion id '${cr.id}'`);
+            }
+            cIds.add(cr.id);
+            if (!Number.isFinite(cr.points) || cr.points <= 0) {
+              errors.push(`${name}/exercises/${fn}: '${eid}'.rubric criterion '${cr.id}' points must be > 0`);
+            } else {
+              sumPts += cr.points;
+            }
+            if (!isLocaleRecord(cr.label) || !isNonEmptyString(cr.label.de)) {
+              errors.push(`${name}/exercises/${fn}: '${eid}'.rubric criterion '${cr.id}' missing 'de' label`);
+            }
+            if (cr.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(cr.misconceptionTag)) {
+              errors.push(`${name}/exercises/${fn}: '${eid}'.rubric criterion '${cr.id}' invalid misconceptionTag`);
+            }
+          }
+          if (Math.abs(sumPts - rb.maxPoints) > 1e-6) {
+            errors.push(`${name}/exercises/${fn}: '${eid}'.rubric criteria sum (${sumPts}) != maxPoints (${rb.maxPoints})`);
+          }
+          const mIds = new Set<string>();
+          for (const mk of rb.commonMistakes ?? []) {
+            if (!mk.id || mIds.has(mk.id)) {
+              errors.push(`${name}/exercises/${fn}: '${eid}'.rubric duplicate/missing mistake id '${mk.id}'`);
+            }
+            mIds.add(mk.id);
+            if (!isLocaleRecord(mk.label) || !isNonEmptyString(mk.label.de)) {
+              errors.push(`${name}/exercises/${fn}: '${eid}'.rubric mistake '${mk.id}' missing 'de' label`);
+            }
+            if (!VALID_MISCONCEPTION_TAGS.has(mk.misconceptionTag)) {
+              errors.push(`${name}/exercises/${fn}: '${eid}'.rubric mistake '${mk.id}' invalid misconceptionTag`);
+            }
+          }
+        }
+      }
       for (const fld of ['title', 'prompt', 'solution'] as const) {
         const m = ex[fld] as unknown;
         if (!isLocaleRecord(m) || !isNonEmptyString(m.de)) {
@@ -769,6 +980,9 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
     if (hyps.length === 0) errors.push(`${name}/counterexamples.json: '${did}' has no hypotheses`);
     for (const hyp of hyps) {
       const hid = hyp.id || '<missing>';
+      if (hyp.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(hyp.misconceptionTag)) {
+        errors.push(`${name}/counterexamples.json: '${did}'.${hid} invalid misconceptionTag '${String(hyp.misconceptionTag)}'`);
+      }
       const opts = hyp.options ?? [];
       const correctCount = opts.filter((o) => o.isCorrect).length;
       if (opts.length < 2 || correctCount !== 1) {

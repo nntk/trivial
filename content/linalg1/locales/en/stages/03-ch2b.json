@@ -102,6 +102,13 @@
         "title": "Steinitz Exchange Lemma",
         "shortDesc": "A basis vector $v_{i_0}$ with nonzero coefficient $a_{i_0}$ in $w$ can be swapped for $w$ while preserving the basis (Lemma 2.6).",
         "intuition": "Because $a_{i_0} \\ne 0$ is invertible in $K$, $v_{i_0}$ can be solved back in terms of $w$ and the remaining basis vectors."
+      },
+      "operational": {
+        "whenToApply": "To show that any two bases of a finite-dimensional vector space have the same cardinality, or to extend a linearly independent family to a basis.",
+        "hypothesisChecklist": [
+          "Finite spanning set and linearly independent family."
+        ],
+        "typicalTrap": "Do not apply over general rings — you need division by field elements $\\lambda \\ne 0$!"
       }
     },
     "la_thm_2_7": {
@@ -130,6 +137,14 @@
         "title": "Bijectivity Equivalence ($\\dim V = \\dim W$)",
         "shortDesc": "Between finite spaces of equal dimension, injectivity, surjectivity, and bijectivity coincide (Prop. 2.10).",
         "intuition": "The linear pigeonhole principle: an injective map sends an $n$-vector basis to $n$ independent vectors in an $n$-dimensional target, which automatically form a basis."
+      },
+      "operational": {
+        "whenToApply": "For endomorphisms $f : V \\to V$ (or $\\dim V = \\dim W < \\infty$), when you want to establish injectivity, surjectivity, or bijectivity by verifying just one of the two properties.",
+        "hypothesisChecklist": [
+          "Finite dimension!",
+          "$\\dim(V) = \\dim(W)$!"
+        ],
+        "typicalTrap": "For $3 \\times 5$ matrices or infinite-dimensional spaces, \"injective $\\iff$ surjective\" is FALSE!"
       }
     },
     "la_thm_2_11": {
@@ -144,6 +159,14 @@
         "title": "Rank-Nullity Theorem",
         "shortDesc": "Dimension conservation $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ for linear maps (Prop. 2.12).",
         "intuition": "Every dimension of $V$ is either crushed into $\\ker(f)$ or survives faithfully inside $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+      },
+      "operational": {
+        "whenToApply": "The most important counting tool in Linear Algebra I: whenever $\\dim(V)$, $\\dim(\\ker f)$, or $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f)$ are related.",
+        "hypothesisChecklist": [
+          "$V$ is finite-dimensional!",
+          "$f : V \\to W$ is linear."
+        ],
+        "typicalTrap": "In an infinite-dimensional space (e.g. the shift operator on sequences), the rank-nullity theorem does not hold as an equation of finite numbers."
       }
     },
     "la_thm_2_13": {
@@ -202,13 +225,49 @@
       "reactionExplanation": "If $V$ has no finite spanning set, Lemma 2.5 inductively yields an infinite linearly independent sequence $v_0, v_1, \\dots$; defining the right shift $v_k \\mapsto v_{k+1}$ on $\\operatorname{span}(v_0, v_1, \\dots)$ and extending it (via a complementary subspace / basis extension) as the identity to all of $V$ gives an injective but non-surjective endomorphism."
     },
     "la_rec_bij_crit": {
-      "reactionExplanation": "When $\\dim(V) = \\dim(W) = n$, an injective $f$ maps a basis to $n$ independent vectors, which by the Exchange Lemma form a basis of $W$—making $f$ surjective (and vice versa)."
+      "reactionExplanation": "When $\\dim(V) = \\dim(W) = n$, an injective $f$ maps a basis to $n$ independent vectors, which by the Exchange Lemma form a basis of $W$—making $f$ surjective (and vice versa).",
+      "socraticHint": "Use $\\dim(V) = \\dim(\\ker f) + \\dim(\\operatorname{im} f)$ when $\\dim(V) = \\dim(W) < \\infty$!",
+      "justificationCheck": {
+        "prompt": "Why does injectivity immediately imply surjectivity for $f : V \\to W$ with $\\dim(V) = \\dim(W) < \\infty$?",
+        "options": {
+          "o1": {
+            "text": "Injective $\\implies \\ker(f) = \\{0\\} \\implies \\dim(\\operatorname{im} f) = \\dim(V) = \\dim(W)$, and a subspace of full finite dimension equals all of $W$.",
+            "feedback": "Clean and immediate!"
+          },
+          "o2": {
+            "text": "Because every injective map between arbitrary sets is surjective.",
+            "feedback": "Even on $\\mathbb{N}$, $n \\mapsto n + 1$ is injective but not surjective."
+          },
+          "o3": {
+            "text": "Because any matrix must be square as soon as it has a left inverse.",
+            "feedback": "Rectangular matrices can certainly have one-sided inverses."
+          }
+        }
+      }
     },
     "la_rec_2_11": {
       "reactionExplanation": "Since every linearly independent family in $V$ contains at most $\\dim(V)$ elements, stepwise extension in any subspace $U \\subset V$ terminates at a basis with $\\dim(U) \\le \\dim(V)$."
     },
     "la_rec_rank_nullity": {
-      "reactionExplanation": "Extending a basis of $U = \\ker(f)$ to $V$ gives cosets forming a basis of $V/\\ker(f) \\cong \\operatorname{im}(f)$, proving $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$."
+      "reactionExplanation": "Extending a basis of $U = \\ker(f)$ to $V$ gives cosets forming a basis of $V/\\ker(f) \\cong \\operatorname{im}(f)$, proving $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
+      "socraticHint": "Extend a basis of $\\ker(f)$ to a basis of $V$ and examine the images of the newly added basis vectors!",
+      "justificationCheck": {
+        "prompt": "Why do $f(w_1), \\dots, f(w_r)$ form a basis of $\\operatorname{im}(f)$ when $u_1, \\dots, u_k$ is a basis of $\\ker(f)$ and $u_1, \\dots, u_k, w_1, \\dots, w_r$ is a basis of $V$?",
+        "options": {
+          "o1": {
+            "text": "Spanning set since $f(u_i) = 0$; linear independence since $\\sum \\beta_j f(w_j) = 0 \\implies \\sum \\beta_j w_j \\in \\ker(f) = \\operatorname{span}(u_1,\\dots,u_k)$, so all $\\beta_j = 0$.",
+            "feedback": "Classic argument! Perfect for any Linear Algebra I exam."
+          },
+          "o2": {
+            "text": "Because $f$ is injective and therefore maps every basis to a basis.",
+            "feedback": "Here $f$ is an arbitrary linear map — $\\ker(f)$ can be non-trivial!"
+          },
+          "o3": {
+            "text": "Because $\\dim(V) = \\dim(W)$ is assumed.",
+            "feedback": "The rank-nullity theorem does not require $\\dim(V)$ and $\\dim(W)$ to be equal!"
+          }
+        }
+      }
     },
     "la_rec_2_13": {
       "reactionExplanation": "Applying the rank-nullity theorem to the surjective map $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ with kernel $\\cong U \\cap W$ immediately yields $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."

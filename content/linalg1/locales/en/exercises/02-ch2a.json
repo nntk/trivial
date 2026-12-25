@@ -36,7 +36,17 @@
       "hints": [
         "Test $B = E_{pq}$ (single $1$ at $(p, q)$ and $0$ elsewhere) and compare entries of $AE_{pq}$ and $E_{pq}A$."
       ],
-      "solution": "Comparing $AE_{pq} = E_{pq}A$: off-diagonal entries vanish ($a_{ip} = 0$ for $i \\ne p$) and diagonal entries match ($a_{pp} = a_{qq}$). Thus $A = \\lambda E_n$ for some $\\lambda \\in K$. Conversely, every $\\lambda E_n$ is central. $\\square$"
+      "solution": "Comparing $AE_{pq} = E_{pq}A$: off-diagonal entries vanish ($a_{ip} = 0$ for $i \\ne p$) and diagonal entries match ($a_{pp} = a_{qq}$). Thus $A = \\lambda E_n$ for some $\\lambda \\in K$. Conversely, every $\\lambda E_n$ is central. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Linearity / subspace axioms set up cleanly."
+          },
+          "c2": {
+            "label": "Completed thoroughly and without errors."
+          }
+        }
+      }
     },
     "la_ex_2a_4": {
       "title": "Commutativity of Matrix Multiplication in $\\mathrm{M}_2(\\mathbb{R})$",
@@ -74,7 +84,17 @@
       "hints": [
         "Use $f(0) = 0$, $f(u + v) = f(u) + f(v)$, and $f(cv) = cf(v)$. For $\\operatorname{im}(f)$, write $w_1 = f(v_1)$ and $w_2 = f(v_2)$."
       ],
-      "solution": "**1. $\\ker(f) \\subset V$:**\n- $f(0_V) = 0_W \\implies 0_V \\in \\ker(f)$.\n- If $u, v \\in \\ker(f)$, then $f(u + v) = f(u) + f(v) = 0$, so $u + v \\in \\ker(f)$.\n- If $c \\in K, v \\in \\ker(f)$, then $f(cv) = cf(v) = 0$, so $cv \\in \\ker(f)$.\n\n**2. $\\operatorname{im}(f) \\subset W$:**\n- $0_W = f(0_V) \\in \\operatorname{im}(f)$.\n- If $w_1 = f(v_1), w_2 = f(v_2)$, then $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$.\n- If $c \\in K, w = f(v)$, then $cw = f(cv) \\in \\operatorname{im}(f)$.\nThus both are subspaces. $\\square$"
+      "solution": "**1. $\\ker(f) \\subset V$:**\n- $f(0_V) = 0_W \\implies 0_V \\in \\ker(f)$.\n- If $u, v \\in \\ker(f)$, then $f(u + v) = f(u) + f(v) = 0$, so $u + v \\in \\ker(f)$.\n- If $c \\in K, v \\in \\ker(f)$, then $f(cv) = cf(v) = 0$, so $cv \\in \\ker(f)$.\n\n**2. $\\operatorname{im}(f) \\subset W$:**\n- $0_W = f(0_V) \\in \\operatorname{im}(f)$.\n- If $w_1 = f(v_1), w_2 = f(v_2)$, then $w_1 + w_2 = f(v_1 + v_2) \\in \\operatorname{im}(f)$.\n- If $c \\in K, w = f(v)$, then $cw = f(cv) \\in \\operatorname{im}(f)$.\nThus both are subspaces. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Correct verification of kernel/image or RREF."
+          },
+          "c2": {
+            "label": "Conclusion formulated rigorously."
+          }
+        }
+      }
     },
     "la_ex_2a_7": {
       "title": "Injective Linear Maps & Preservation of Linear Independence",
@@ -83,7 +103,17 @@
         "For (1), use linearity of $f$: $f(u) = f(v) \\iff f(u - v) = 0_W \\iff u - v \\in \\ker(f)$.",
         "For (2), start from a finite linear relation $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$, pull $f$ outside the sum by linearity, and apply part (1)."
       ],
-      "solution": "1. **Injectivity criterion:**\n- ($\\Rightarrow$) Suppose $f$ is injective and $v \\in \\ker(f)$. By linearity, $f(0_V) = 0_W = f(v)$, so injectivity forces $v = 0_V$; hence $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Suppose $\\ker(f) = \\{0_V\\}$ and $f(u) = f(v)$. By linearity, $$f(u - v) = f(u) - f(v) = 0_W,$$ so $u - v \\in \\ker(f) = \\{0_V\\}$, giving $u = v$. Thus $f$ is injective.\n2. **Preservation of linear independence:** Suppose $f$ is injective (so $\\ker(f) = \\{0_V\\}$ by (1)) and let $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ for scalars $c_k \\in K$ and distinct indices $i_k \\in I$. By linearity, $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = 0_W,$$ so $\\sum_{k=1}^m c_k v_{i_k} \\in \\ker(f) = \\{0_V\\}$, i.e., $\\sum_{k=1}^m c_k v_{i_k} = 0_V$. Linear independence of $(v_i)_{i \\in I}$ in $V$ now implies $c_1 = \\dots = c_m = 0$. Hence $(f(v_i))_{i \\in I}$ is linearly independent in $W$. $\\square$"
+      "solution": "1. **Injectivity criterion:**\n- ($\\Rightarrow$) Suppose $f$ is injective and $v \\in \\ker(f)$. By linearity, $f(0_V) = 0_W = f(v)$, so injectivity forces $v = 0_V$; hence $\\ker(f) = \\{0_V\\}$.\n- ($\\Leftarrow$) Suppose $\\ker(f) = \\{0_V\\}$ and $f(u) = f(v)$. By linearity, $$f(u - v) = f(u) - f(v) = 0_W,$$ so $u - v \\in \\ker(f) = \\{0_V\\}$, giving $u = v$. Thus $f$ is injective.\n2. **Preservation of linear independence:** Suppose $f$ is injective (so $\\ker(f) = \\{0_V\\}$ by (1)) and let $\\sum_{k=1}^m c_k f(v_{i_k}) = 0_W$ for scalars $c_k \\in K$ and distinct indices $i_k \\in I$. By linearity, $$f\\!\\left(\\sum_{k=1}^m c_k v_{i_k}\\right) = 0_W,$$ so $\\sum_{k=1}^m c_k v_{i_k} \\in \\ker(f) = \\{0_V\\}$, i.e., $\\sum_{k=1}^m c_k v_{i_k} = 0_V$. Linear independence of $(v_i)_{i \\in I}$ in $V$ now implies $c_1 = \\dots = c_m = 0$. Hence $(f(v_i))_{i \\in I}$ is linearly independent in $W$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Basis / linear independence checked correctly."
+          },
+          "c2": {
+            "label": "Completed cleanly."
+          }
+        }
+      }
     },
     "la_ex_2a_8": {
       "title": "Inverse and Transpose Rules in $GL_n(K)$",
@@ -92,7 +122,17 @@
         "To prove that a matrix $X$ is the inverse of $M \\in \\mathrm{M}_n(K)$, it suffices to verify $MX = E_n$ and $XM = E_n$ (by uniqueness of inverses).",
         "For part (2), apply the transpose product rule $(CD)^t = D^t C^t$ and $E_n^t = E_n$ to the identities $A A^{-1} = E_n$ and $A^{-1} A = E_n$."
       ],
-      "solution": "1. **Product rule for inverses:** Using associativity of matrix multiplication, test $X = B^{-1} A^{-1}$ on both sides:\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nHence $AB \\in GL_n(K)$, and by uniqueness of inverses, $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Compatibility of inversion and transposition:** Transposing $A A^{-1} = E_n$ and $A^{-1} A = E_n$ via $(CD)^t = D^t C^t$ and $E_n^t = E_n$ yields:\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nTherefore $A^t \\in GL_n(K)$ and its unique inverse is $(A^t)^{-1} = (A^{-1})^t$. $\\square$"
+      "solution": "1. **Product rule for inverses:** Using associativity of matrix multiplication, test $X = B^{-1} A^{-1}$ on both sides:\n$$(AB)(B^{-1} A^{-1}) = A(B B^{-1})A^{-1} = A E_n A^{-1} = A A^{-1} = E_n,$$\n$$(B^{-1} A^{-1})(AB) = B^{-1}(A^{-1} A)B = B^{-1} E_n B = B^{-1} B = E_n.$$\nHence $AB \\in GL_n(K)$, and by uniqueness of inverses, $(AB)^{-1} = B^{-1} A^{-1}$.\n2. **Compatibility of inversion and transposition:** Transposing $A A^{-1} = E_n$ and $A^{-1} A = E_n$ via $(CD)^t = D^t C^t$ and $E_n^t = E_n$ yields:\n$$(A^{-1})^t A^t = (A A^{-1})^t = E_n^t = E_n,$$\n$$A^t (A^{-1})^t = (A^{-1} A)^t = E_n^t = E_n.$$\nTherefore $A^t \\in GL_n(K)$ and its unique inverse is $(A^t)^{-1} = (A^{-1})^t$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "System of equations / row operations correct."
+          },
+          "c2": {
+            "label": "Solution set stated exactly."
+          }
+        }
+      }
     },
     "la_gp_2a_1": {
       "title": "Guided Proof: $\\ker(f)$ Is a Linear Subspace of $V$",

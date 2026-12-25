@@ -22,6 +22,9 @@ import {
   type SynthesisBanner,
   SynthesisFeedbackBanner
 } from './atelier/SynthesisBanner';
+import { ActiveTargetBanner } from './atelier/ActiveTargetBanner';
+import { TodaySessionStrip } from './coach/TodaySessionStrip';
+import type { TodaySessionPlan } from '../utils/studyCoach';
 
 export type { SynthesisBanner };
 
@@ -54,6 +57,17 @@ export interface AtelierViewProps {
   onOpenGuide?: () => void;
   onStartTour?: () => void;
   onDismissWelcome?: () => void;
+  targetRecipe?: SynthesisRecipe | null;
+  targetCard?: MathCard | null;
+  targetIndex?: number;
+  totalTargets?: number;
+  atelierHintTier?: 0 | 1 | 2 | 3;
+  atelierHintText?: string | null;
+  onPrevTarget?: () => void;
+  onNextTarget?: () => void;
+  onAdvanceAtelierHint?: () => void;
+  todayPlan?: TodaySessionPlan | null;
+  onStartTodaySession?: () => void;
   onInspectCard: (params: {
     cardId: string;
     recipe: SynthesisRecipe | null;
@@ -92,6 +106,17 @@ export function AtelierView({
   onOpenGuide,
   onStartTour,
   onDismissWelcome,
+  targetRecipe = null,
+  targetCard = null,
+  targetIndex = 0,
+  totalTargets = 0,
+  atelierHintTier = 0,
+  atelierHintText = null,
+  onPrevTarget,
+  onNextTarget,
+  onAdvanceAtelierHint,
+  todayPlan = null,
+  onStartTodaySession,
   onInspectCard
 }: AtelierViewProps) {
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -237,6 +262,32 @@ export function AtelierView({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Compact 1-click Study Coach Launch Strip */}
+      {todayPlan && onStartTodaySession && todayPlan.items.length > 0 && (
+        <div className="shrink-0 px-3 sm:px-5 pt-2">
+          <TodaySessionStrip plan={todayPlan} t={t} onStartSession={onStartTodaySession} />
+        </div>
+      )}
+
+      {/* Goal-Directed Active Target Mission Banner */}
+      {targetRecipe && targetCard && onPrevTarget && onNextTarget && onAdvanceAtelierHint && (
+        <div className="shrink-0 px-3 sm:px-5 pt-2">
+          <ActiveTargetBanner
+            targetRecipe={targetRecipe}
+            targetCard={targetCard}
+            targetIndex={targetIndex}
+            totalTargets={totalTargets}
+            hintTier={atelierHintTier}
+            hintText={atelierHintText}
+            locale={locale}
+            t={t}
+            onPrevTarget={onPrevTarget}
+            onNextTarget={onNextTarget}
+            onAdvanceHint={onAdvanceAtelierHint}
+          />
         </div>
       )}
 

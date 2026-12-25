@@ -46,6 +46,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Posons $h(x) := f(x) - x$ sur $[0; 1]$, continue comme différence de fonctions continues.\n2. Les hypothèses donnent $h(0) = f(0) > 0$ et $h(1) = f(1) - 1 < 0$.\n3. Par le **théorème des valeurs intermédiaires (Thm. 5.16)**, il existe $c \\in (0; 1)$ tel que $h(c) = 0$, donc $f(c) = c$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$f$ est dérivable sur $(0; 1)$.",
+          "rejectReason": "La dérivabilité n’est pas nécessaire pour le théorème des valeurs intermédiaires — la continuité sur $[0; 1]$ suffit amplement !"
+        },
+        "d2": {
+          "text": "$f$ est strictement croissante.",
+          "rejectReason": "La monotonie donnerait l’unicité, mais elle n’est pas requise pour l’existence d’un point fixe."
+        }
+      },
+      "phase2Hints": [
+        "Comment reformuler l’équation de point fixe $f(c) = c$ en un problème de recherche de zéro ?",
+        "Définissez une fonction auxiliaire $h(x) := f(x) - x$ et vérifiez les signes aux bornes $x = 0$ et $x = 1$.",
+        "Combinez les conditions aux bornes (`ana_b1_h2_card`) avec le catalyseur de construction d’une fonction auxiliaire."
+      ],
+      "phase3Hints": [
+        "$h$ est continue sur $[0; 1]$ et vérifie $h(0) > 0 > h(1)$. Quel théorème impose l’existence de $c$ tel que $h(c) = 0$ ?",
+        "Le changement de signe sur un intervalle fermé est l’hypothèse exacte du théorème des valeurs intermédiaires.",
+        "Combinez la fonction différence `ana_b1_aux` avec le théorème des valeurs intermédiaires."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Pourquoi le point fixe $c$ appartient-il même à l’intervalle ouvert $(0; 1)$ ?",
+          "options": {
+            "a1_ok": {
+              "text": "Parce que $h(0) = f(0) > 0$ et $h(1) = f(1) - 1 < 0$ sont des inégalités strictes, si bien que ni $0$ ni $1$ n’est un zéro de $h$.",
+              "feedback": "Exact ! Si l’on avait seulement $f(0) \\ge 0$ et $f(1) \\le 1$, alors $c$ pourrait se trouver au bord."
+            },
+            "a1_no1": {
+              "text": "Parce que le théorème des valeurs intermédiaires n’admet jamais les bornes comme solutions, même si $h(0) = 0$.",
+              "feedback": "Si $f(0) = 0$, alors $c = 0$ est bel et bien un point fixe au bord !"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Pourquoi $h(x) = f(x) - x$ est-elle continue sur $[0; 1]$ ?",
+          "options": {
+            "a2_ok": {
+              "text": "Comme différence de la fonction continue $f$ et de l’application identité continue $x \\mapsto x$ (algèbre des fonctions continues, Prop. 5.3).",
+              "feedback": "Complet et précis !"
+            },
+            "a2_no1": {
+              "text": "Parce que toute fonction sur un intervalle compact $[0; 1]$ est automatiquement continue.",
+              "feedback": "Les fonctions présentant des sauts sur $[0; 1]$ ne sont pas continues !"
+            }
+          }
+        }
       }
     },
     "ana_boss_2": {
@@ -64,6 +112,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Pour $\\varepsilon > 0$ et $m > n > n_0$, l’inégalité triangulaire et la série géométrique donnent $$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1}-a_k| \\le \\sum_{k=n}^{\\infty} 3^{-k} = \\frac{3}{2}\\cdot 3^{-n}.$$\n2. Comme $3^{-n}\\to 0$, on choisit $n_0$ tel que $\\frac{3}{2}\\cdot 3^{-n} < \\varepsilon$ pour $n > n_0$ : $(a_n)$ est donc de Cauchy.\n3. Par le **critère de Cauchy (Thm. 3.23)**, $(a_n)$ converge dans $\\mathbb{R}$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "La suite $(a_n)$ est monotone croissante.",
+          "rejectReason": "Ni supposé ni nécessaire : $|a_{n+1} - a_n| \\le 3^{-n}$ autorise des changements de signe (par ex. $a_n = \\sum (-3)^{-k}$)."
+        },
+        "d2": {
+          "text": "La limite de $(a_n)$ est déjà connue et vaut $0$.",
+          "rejectReason": "La limite est inconnue — c’est précisément pour cela que nous avons besoin du critère de Cauchy !"
+        }
+      },
+      "phase2Hints": [
+        "Pour montrer la propriété de Cauchy, il faut majorer $|a_m - a_n|$ pour tous $m > n$.",
+        "Utilisez l’inégalité triangulaire comme somme télescopique à l’aide des majorations de pas données $|a_{k+1} - a_k| \\le 3^{-k}$.",
+        "Combinez la majoration de pas `ana_b2_h2_card` avec le catalyseur du triangle $\\varepsilon$ `ana_cat_eps`."
+      ],
+      "phase3Hints": [
+        "Vous avez maintenant $|a_m - a_n| < \\varepsilon$ pour tous $m, n$ assez grands. Quel théorème permet d’en déduire la convergence dans $\\mathbb{R}$ ?",
+        "Comme $\\mathbb{R}$ est complet, toute suite de Cauchy converge.",
+        "Combinez la majoration télescopique géométrique `ana_b2_aux` avec le critère de Cauchy."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Pourquoi NE suffit-il PAS de constater simplement que $|a_{n+1} - a_n| \\le 3^{-n} \\to 0$ ?",
+          "options": {
+            "a1_ok": {
+              "text": "Parce que $|a_{n+1} - a_n| \\to 0$ n’implique pas en général que $(a_n)$ est de Cauchy (par ex. $a_n = \\sqrt{n}$) ; seule la somme télescopique géométrique convergente contrôle toutes les paires $m > n$.",
+              "feedback": "Exact ! La sommabilité de $3^{-k}$ est déterminante."
+            },
+            "a1_no1": {
+              "text": "Parce que $3^{-n}$ ne converge pas vers $0$.",
+              "feedback": "$3^{-n} \\to 0$ est tout à fait vrai — cela ne suffit simplement pas seul sans majoration de la somme."
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Quelle est la valeur de $\\sum_{k=n}^{\\infty} 3^{-k}$ ?",
+          "options": {
+            "a2_ok": {
+              "text": "$\\frac{3^{-n}}{1 - 1/3} = \\frac{3}{2} \\cdot 3^{-n}$",
+              "feedback": "Exact ! On en déduit $|a_m - a_n| \\le \\frac{3}{2} \\cdot 3^{-n} < \\varepsilon$ à partir d’un certain rang $n_0(\\varepsilon)$."
+            },
+            "a2_no1": {
+              "text": "$\\frac{3^{-n}}{1 - 3} = -\\frac{1}{2} \\cdot 3^{-n}$",
+              "feedback": "La raison de la série géométrique est $q = 1/3$, pas $3$ !"
+            }
+          }
+        }
       }
     },
     "ana_boss_3": {

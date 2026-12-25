@@ -36,7 +36,20 @@
       "hints": [
         "Compute $P_A(T) = (T - 2)^2 - 1 = (T - 3)(T - 1)$ and find $\\ker(\\lambda E_2 - A)$ for $\\lambda = 3, 1$."
       ],
-      "solution": "1. $P_A(T) = (T-2)^2 - 1 = (T-3)(T-1)$.\n2. Eigenvectors: $(1, 1)^t$ for $\\lambda = 3$ and $(1, -1)^t$ for $\\lambda = 1$.\n3. With $S = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$, $S^{-1}AS = \\operatorname{diag}(3, 1)$. $\\square$"
+      "solution": "1. $P_A(T) = (T-2)^2 - 1 = (T-3)(T-1)$.\n2. Eigenvectors: $(1, 1)^t$ for $\\lambda = 3$ and $(1, -1)^t$ for $\\lambda = 1$.\n3. With $S = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$, $S^{-1}AS = \\operatorname{diag}(3, 1)$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Characteristic polynomial $P_A(T)$ and eigenvalues computed correctly."
+          },
+          "c2": {
+            "label": "Eigenspaces and geometric multiplicities determined correctly."
+          },
+          "c3": {
+            "label": "Diagonalizability / minimal polynomial cleanly deduced."
+          }
+        }
+      }
     },
     "la_ex_4_4": {
       "title": "Trace and Determinant over $\\mathbb{C}$ via Trigonalization",
@@ -44,7 +57,17 @@
       "hints": [
         "Cor. 4.10 gives $S \\in GL_n(\\mathbb{C})$ with $B = SAS^{-1}$ upper triangular; use similarity invariance of $\\operatorname{tr}$ and $\\det$."
       ],
-      "solution": "By **Cor. 4.10**, $B = SAS^{-1}$ is upper triangular with diagonal entries $\\lambda_1, \\dots, \\lambda_n$ (since $P_A = P_B = \\prod (T - b_{ii})$). Similarity invariance of trace ($\\operatorname{tr}(XY) = \\operatorname{tr}(YX)$) and determinant (**Cor. 3.6**) gives $\\operatorname{tr}(A) = \\operatorname{tr}(B) = \\sum \\lambda_i$ and $\\det(A) = \\det(B) = \\prod \\lambda_i$. $\\square$"
+      "solution": "By **Cor. 4.10**, $B = SAS^{-1}$ is upper triangular with diagonal entries $\\lambda_1, \\dots, \\lambda_n$ (since $P_A = P_B = \\prod (T - b_{ii})$). Similarity invariance of trace ($\\operatorname{tr}(XY) = \\operatorname{tr}(YX)$) and determinant (**Cor. 3.6**) gives $\\operatorname{tr}(A) = \\operatorname{tr}(B) = \\sum \\lambda_i$ and $\\det(A) = \\det(B) = \\prod \\lambda_i$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Trigonalizability over $\\mathbb{C}$ justified correctly."
+          },
+          "c2": {
+            "label": "Trace and determinant derived via diagonal entries."
+          }
+        }
+      }
     },
     "la_ex_4_5": {
       "title": "Eigenvalue $0$ and Determinant",
@@ -90,7 +113,17 @@
       "hints": [
         "Start from $a v + b w = 0$, apply $f$, and subtract $\\mu$ times the original equation."
       ],
-      "solution": "Let $a, b \\in K$ satisfy $a v + b w = 0$. Applying $f$ gives $$0 = f(a v + b w) = a \\lambda v + b \\mu w.$$ Subtracting $\\mu(a v + b w) = 0$ yields $a(\\lambda - \\mu) v = 0$. Since $v \\ne 0$ and $\\lambda \\ne \\mu$, we get $a = 0$; substituting back gives $b w = 0$, hence $b = 0$ as $w \\ne 0$. Thus $v$ and $w$ are linearly independent (a special case of **Prop. 4.1**). $\\square$"
+      "solution": "Let $a, b \\in K$ satisfy $a v + b w = 0$. Applying $f$ gives $$0 = f(a v + b w) = a \\lambda v + b \\mu w.$$ Subtracting $\\mu(a v + b w) = 0$ yields $a(\\lambda - \\mu) v = 0$. Since $v \\ne 0$ and $\\lambda \\ne \\mu$, we get $a = 0$; substituting back gives $b w = 0$, hence $b = 0$ as $w \\ne 0$. Thus $v$ and $w$ are linearly independent (a special case of **Prop. 4.1**). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Base case and induction hypothesis formulated cleanly."
+          },
+          "c2": {
+            "label": "Elimination via $(f - \\lambda_k \\operatorname{id})$ carried out without errors."
+          }
+        }
+      }
     },
     "la_ex_4_9": {
       "title": "Eigenvalues of Powers and Polynomials of an Endomorphism",
@@ -99,7 +132,17 @@
         "First prove $f^k(v) = \\lambda^k v$ by induction on $k \\in \\mathbb{N}$ (with $f^0 = \\operatorname{id}_V$ and $f^{k+1} = f \\circ f^k$).",
         "For step 2, use the evaluation homomorphism $P(f) = \\sum_{k=0}^d a_k f^k$ and linearity when applying it to $v$."
       ],
-      "solution": "1. **Induction on $k \\in \\mathbb{N}$:** For $k = 0$, $f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$. Assuming $f^k(v) = \\lambda^k v$, $K$-linearity of $f$ yields $$f^{k+1}(v) = f(f^k(v)) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^k(\\lambda v) = \\lambda^{k+1} v.$$\n2. **Polynomials in $f$:** Write $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$. By definition of the evaluation homomorphism, $P(f) = \\sum_{k=0}^d a_k f^k$, so step 1 gives $$P(f)(v) = \\sum_{k=0}^d a_k f^k(v) = \\sum_{k=0}^d a_k (\\lambda^k v) = \\left(\\sum_{k=0}^d a_k \\lambda^k\\right) v = P(\\lambda) v.$$ In particular, if $v \\ne 0$ is an eigenvector of $f$ for $\\lambda$, then $v$ is an eigenvector of $P(f)$ for $P(\\lambda)$. $\\square$"
+      "solution": "1. **Induction on $k \\in \\mathbb{N}$:** For $k = 0$, $f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$. Assuming $f^k(v) = \\lambda^k v$, $K$-linearity of $f$ yields $$f^{k+1}(v) = f(f^k(v)) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^k(\\lambda v) = \\lambda^{k+1} v.$$\n2. **Polynomials in $f$:** Write $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$. By definition of the evaluation homomorphism, $P(f) = \\sum_{k=0}^d a_k f^k$, so step 1 gives $$P(f)(v) = \\sum_{k=0}^d a_k f^k(v) = \\sum_{k=0}^d a_k (\\lambda^k v) = \\left(\\sum_{k=0}^d a_k \\lambda^k\\right) v = P(\\lambda) v.$$ In particular, if $v \\ne 0$ is an eigenvector of $f$ for $\\lambda$, then $v$ is an eigenvector of $P(f)$ for $P(\\lambda)$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Induction for $f^k(v) = \\lambda^k v$ shown cleanly."
+          },
+          "c2": {
+            "label": "Extended to arbitrary polynomial $p(f)(v) = p(\\lambda)v$."
+          }
+        }
+      }
     },
     "la_ex_4_10": {
       "title": "Commuting Endomorphisms Preserve Eigenspaces",
@@ -108,7 +151,17 @@
         "Start with $f(g(v)) = (f \\circ g)(v)$ and replace $f \\circ g$ by $g \\circ f$.",
         "Then substitute $f(v) = \\lambda v$ and use $K$-linearity of $g$; for part 2 consider the restriction $g|_{\\operatorname{Eig}(f, \\lambda)}$."
       ],
-      "solution": "1. **Invariance of the eigenspace:** Let $v \\in \\operatorname{Eig}(f, \\lambda)$, so $f(v) = \\lambda v$. Using $f \\circ g = g \\circ f$ and $K$-linearity of $g$, we compute $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Hence $g(v) \\in \\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, so $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Consequence for common eigenvectors:** Because $\\operatorname{Eig}(f, \\lambda)$ is $g$-invariant, $g$ restricts to an endomorphism $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Any eigenvector $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$ of this restriction is simultaneously an eigenvector of both $f$ and $g$ (the key mechanism behind **Lemma 4.8**). $\\square$"
+      "solution": "1. **Invariance of the eigenspace:** Let $v \\in \\operatorname{Eig}(f, \\lambda)$, so $f(v) = \\lambda v$. Using $f \\circ g = g \\circ f$ and $K$-linearity of $g$, we compute $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Hence $g(v) \\in \\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, so $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Consequence for common eigenvectors:** Because $\\operatorname{Eig}(f, \\lambda)$ is $g$-invariant, $g$ restricts to an endomorphism $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Any eigenvector $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$ of this restriction is simultaneously an eigenvector of both $f$ and $g$ (the key mechanism behind **Lemma 4.8**). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "$f(g(v)) = g(f(v)) = \\lambda g(v)$ derived clearly."
+          },
+          "c2": {
+            "label": "Invariance of $\\operatorname{Eig}(f, \\lambda)$ cleanly concluded."
+          }
+        }
+      }
     },
     "la_gp_4_1": {
       "title": "Guided Proof: Eigenvalues of a Projection $A^2 = A$ Lie in $\\{0, 1\\}$",

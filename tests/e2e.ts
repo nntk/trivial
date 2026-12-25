@@ -460,7 +460,7 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       `Rendered ${bossInfo.cards} bosses with ${bossInfo.leanBadges} Lean 4 verified badges`
     ]);
 
-    // 11. Flashcards (Cloze / Bug modes) & Counterexamples tabs
+    // 11. Flashcards (Smart Sprint + Cloze / Bug modes) & Counterexamples tabs
     await cdp.evalJs(`
       const btn = document.querySelector('[data-tour="nav-exercises"]');
       if (!btn) throw new Error('Exercises tab not found');
@@ -472,7 +472,7 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       if (!fcBtn) throw new Error('Flashcards tab not found');
       fcBtn.click();
     `);
-    await waitFor(cdp, "document.body.innerText.includes('Cloze') && document.body.innerText.includes('Bug')");
+    await waitFor(cdp, "document.body.innerText.includes('Smart Sprint') && document.body.innerText.includes('Cloze') && document.body.innerText.includes('Bug')");
     await cdp.evalJs(`
       const ceBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('Counterexamples'));
       if (!ceBtn) throw new Error('Counterexamples tab not found');
@@ -482,14 +482,27 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     results.push([
       '11_flashcards_and_counterexamples',
       true,
-      'Flashcards (Cloze + Spot-the-Bug) and Counterexamples loaded cleanly'
+      'Flashcards (Smart Sprint + Cloze + Spot-the-Bug) and Counterexamples loaded cleanly'
     ]);
 
-    // 12. Zero runtime/console errors
+    // 12. Pedagogical Redesign: Active Target banner & Study Coach (Semester Week + Misconception Ledger)
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-progress"]');
+      if (!btn) throw new Error('Progress tab not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Misconception Ledger') && document.querySelector('select[aria-label*=\"Semester\"]')");
+    results.push([
+      '12_study_coach_and_misconception_ledger',
+      true,
+      'Progress upgraded with Semester Week selector & Misconception Ledger'
+    ]);
+
+    // 13. Zero runtime/console errors
     if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
       throw new Error(`Runtime errors: page=${JSON.stringify(cdp.pageErrors)}, console=${JSON.stringify(cdp.consoleErrors)}`);
     }
-    results.push(['12_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
+    results.push(['13_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
   } finally {
     cdp.close();
   }

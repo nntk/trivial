@@ -46,6 +46,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Definiamo $h : [0; 1] \\to \\mathbb{R}$ ponendo $h(x) := f(x) - x$. Come differenza di funzioni continue, $h$ è continua su $[0; 1]$.\n2. Dalle ipotesi segue che $h(0) = f(0) > 0$ e $h(1) = f(1) - 1 < 0$.\n3. Per il **Teorema dei valori intermedi (Teorema 5.16)** esiste $c \\in (0; 1)$ tale che $h(c) = 0$, ovvero $f(c) = c$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$f$ è derivabile su $(0; 1)$.",
+          "rejectReason": "La derivabilità non è necessaria per il teorema dei valori intermedi — la continuità su $[0; 1]$ è del tutto sufficiente!"
+        },
+        "d2": {
+          "text": "$f$ è strettamente monotona crescente.",
+          "rejectReason": "La monotonia garantirebbe l'unicità, ma non è necessaria per l'esistenza di un punto fisso."
+        }
+      },
+      "phase2Hints": [
+        "Come si riformula l'equazione del punto fisso $f(c) = c$ come problema di ricerca di uno zero?",
+        "Definisci una funzione ausiliaria $h(x) := f(x) - x$ e verifica i segni agli estremi $x = 0$ e $x = 1$.",
+        "Combina le condizioni al bordo (`ana_b1_h2_card`) con il catalizzatore di costruzione della funzione ausiliaria."
+      ],
+      "phase3Hints": [
+        "$h$ è continua su $[0; 1]$ e soddisfa $h(0) > 0 > h(1)$. Quale teorema impone $h(c) = 0$?",
+        "Il cambio di segno su un intervallo chiuso è esattamente l'ipotesi del teorema dei valori intermedi.",
+        "Combina la funzione differenza `ana_b1_aux` con il teorema dei valori intermedi."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Perché il punto fisso $c$ si trova addirittura nell'intervallo aperto $(0; 1)$?",
+          "options": {
+            "a1_ok": {
+              "text": "Perché $h(0) = f(0) > 0$ e $h(1) = f(1) - 1 < 0$ sono disuguaglianze strette, cosicché né $0$ né $1$ è uno zero di $h$.",
+              "feedback": "Esatto! Se fossero dati solo $f(0) \\ge 0$ e $f(1) \\le 1$, $c$ potrebbe trovarsi sul bordo."
+            },
+            "a1_no1": {
+              "text": "Perché il teorema dei valori intermedi non ammette mai punti di bordo come soluzione, nemmeno quando $h(0) = 0$.",
+              "feedback": "Per $f(0) = 0$, $c = 0$ è certamente un punto fisso sul bordo!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Perché $h(x) = f(x) - x$ è continua su $[0; 1]$?",
+          "options": {
+            "a2_ok": {
+              "text": "Come differenza tra la funzione continua $f$ e l'identità continua $x \\mapsto x$ (algebra delle funzioni continue, Prop. 5.3).",
+              "feedback": "Completo e preciso!"
+            },
+            "a2_no1": {
+              "text": "Perché ogni funzione su un intervallo compatto $[0; 1]$ è automaticamente continua.",
+              "feedback": "Le funzioni con discontinuità a salto su $[0; 1]$ non sono continue!"
+            }
+          }
+        }
       }
     },
     "ana_boss_2": {
@@ -64,6 +112,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Siano $\\varepsilon > 0$ e $m > n > n_0$. Per la disuguaglianza triangolare e la serie geometrica si ha $$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le \\sum_{k=n}^{\\infty} 3^{-k} = \\frac{3^{-n}}{1 - 1/3} = \\frac{3}{2} \\cdot 3^{-n}.$$\n2. Poiché $3^{-n} \\to 0$, esiste $n_0 \\in \\mathbb{N}$ tale che $\\frac{3}{2}\\cdot 3^{-n} < \\varepsilon$ per ogni $n > n_0$. Pertanto $(a_n)$ è una successione di Cauchy.\n3. Per il **criterio di Cauchy (Teorema 3.23)** la successione $(a_n)$ converge in $\\mathbb{R}$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "La successione $(a_n)$ è monotona crescente.",
+          "rejectReason": "Né assunto né necessario: $|a_{n+1} - a_n| \\le 3^{-n}$ consente cambi di segno (ad es. $a_n = \\sum (-3)^{-k}$)."
+        },
+        "d2": {
+          "text": "Il limite di $(a_n)$ è già noto essere $0$.",
+          "rejectReason": "Il limite è sconosciuto — è proprio per questo che ci serve il criterio di Cauchy!"
+        }
+      },
+      "phase2Hints": [
+        "Per dimostrare la proprietà di Cauchy, devi stimare $|a_m - a_n|$ per $m > n$ arbitrari.",
+        "Usa la disuguaglianza triangolare come somma telescopica sulle limitazioni al passo date $|a_{k+1} - a_k| \\le 3^{-k}$.",
+        "Combina la limitazione sul passo `ana_b2_h2_card` con il catalizzatore $\\varepsilon$-triangolo `ana_cat_eps`."
+      ],
+      "phase3Hints": [
+        "Ora hai $|a_m - a_n| < \\varepsilon$ per tutti i $m, n$ abbastanza grandi. Quale teorema ne deduce la convergenza in $\\mathbb{R}$?",
+        "Poiché $\\mathbb{R}$ è completo, ogni successione di Cauchy converge.",
+        "Combina la stima telescopica geometrica `ana_b2_aux` con il criterio di Cauchy."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Perché NON è sufficiente constatare semplicemente che $|a_{n+1} - a_n| \\le 3^{-n} \\to 0$?",
+          "options": {
+            "a1_ok": {
+              "text": "Perché $|a_{n+1} - a_n| \\to 0$ in generale non implica una successione di Cauchy (ad es. $a_n = \\sqrt{n}$); solo la somma telescopica geometrica convergente controlla tutte le coppie $m > n$.",
+              "feedback": "Esatto! La sommabilità di $3^{-k}$ è decisiva."
+            },
+            "a1_no1": {
+              "text": "Perché $3^{-n}$ non converge a $0$.",
+              "feedback": "$3^{-n} \\to 0$ è certamente vero — da solo però non basta senza una stima della somma."
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Quale valore ha $\\sum_{k=n}^{\\infty} 3^{-k}$?",
+          "options": {
+            "a2_ok": {
+              "text": "$\\frac{3^{-n}}{1 - 1/3} = \\frac{3}{2} \\cdot 3^{-n}$",
+              "feedback": "Esatto! Ne segue $|a_m - a_n| \\le \\frac{3}{2} \\cdot 3^{-n} < \\varepsilon$ a partire da un $n_0(\\varepsilon)$."
+            },
+            "a2_no1": {
+              "text": "$\\frac{3^{-n}}{1 - 3} = -\\frac{1}{2} \\cdot 3^{-n}$",
+              "feedback": "La ragione della serie geometrica è $q = 1/3$, non $3$!"
+            }
+          }
+        }
       }
     },
     "ana_boss_3": {

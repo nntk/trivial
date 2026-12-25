@@ -225,6 +225,19 @@
           "shortDesc": "Ein Basisvektor $v_{i_0}$ mit $a_{i_0} \\ne 0$ kann gegen $w$ ausgetauscht werden, ohne die Basiseigenschaft zu verlieren (Lemma 2.6).",
           "intuition": "Weil $a_{i_0} \\ne 0$ im Körper $K$ invertierbar ist, lässt sich $v_{i_0}$ aus der Darstellung von $w$ zurückgewinnen — der Spann bleibt unverändert."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu zeigen, dass je zwei Basen eines endlichdimensionalen Vektorraums dieselbe Kardinalität haben, oder um eine linear unabhängige Familie zu einer Basis zu ergänzen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Endliches Erzeugendensystem und linear unabhängige Familie."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Nicht über allgemeinen Ringen anwenden — man braucht Division durch Körperelemente $\\lambda \\ne 0$!"
+        }
       }
     },
     {
@@ -281,6 +294,23 @@
           "shortDesc": "Zwischen gleichdimensionalen Räumen genügt Injektivität oder Surjektivität für Bijektivität (Prop. 2.10).",
           "intuition": "Das lineare Schubfachprinzip: Eine injektive Abbildung sendet eine $n$-Basis auf $n$ unabhängige Vektoren im $n$-Raum, die per Austauschlemma sofort den gesamten Zielraum aufspannen."
         }
+      },
+      "visualLabId": "linmap_2d",
+      "operational": {
+        "whenToApply": {
+          "de": "Bei Endomorphismen $f : V \\to V$ (oder $\\dim V = \\dim W < \\infty$), wenn du Injektivität, Surjektivität oder Bijektivität nur über eine der beiden Eigenschaften nachweisen willst."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Endliche Dimension!"
+          },
+          {
+            "de": "$dim(V) = \\dim(W)$!"
+          }
+        ],
+        "typicalTrap": {
+          "de": "Für $3 \\times 5$-Matrizen oder unendlichdimensionale Räume ist «injektiv $\\iff$ surjektiv» FALSCH!"
+        }
       }
     },
     {
@@ -308,6 +338,23 @@
           "title": "Rangsatz & Quotienten-Dimensionsformel",
           "shortDesc": "Dimensionserhaltung $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ für lineare Abbildungen (Prop. 2.12).",
           "intuition": "Jede Dimension von $V$ wird entweder von $f$ im Kern $\\ker(f)$ vernichtet oder überlebt im Quotienten $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+        }
+      },
+      "visualLabId": "linmap_2d",
+      "operational": {
+        "whenToApply": {
+          "de": "Das wichtigste Zählwerkzeug in LinAlg I: immer wenn $\\dim(V)$, $\\dim(\\ker f)$ oder $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f)$ in Beziehung stehen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$V$ ist endlichdimensional!"
+          },
+          {
+            "de": "$f : V \\to W$ ist linear."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Im unendlichdimensionalen Raum (z.B. Shift-Operator auf Folgen) gilt der Rangsatz nicht als Gleichung endlicher Zahlen."
         }
       }
     },
@@ -458,6 +505,48 @@
       "outputCardId": "la_thm_bij_crit",
       "reactionExplanation": {
         "de": "Bei $\\dim(V) = \\dim(W) = n$ bildet ein injektives $f$ eine Basis auf $n$ linear unabhängige Vektoren ab, die per Austauschlemma eine Basis von $W$ bilden — also ist $f$ surjektiv (und umgekehrt)."
+      },
+      "socraticHint": {
+        "de": "Nutze $\\dim(V) = \\dim(\\ker f) + \\dim(\\operatorname{im} f)$ bei $\\dim(V) = \\dim(W) < \\infty$!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum folgt für $f : V \\to W$ mit $\\dim(V) = \\dim(W) < \\infty$ aus Injektivität sofort Surjektivität?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Injektiv $\\implies \\ker(f) = \\{0\\} \\implies \\dim(\\operatorname{im} f) = \\dim(V) = \\dim(W)$, und ein Unterraum voller endlicher Dimension ist ganz $W$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Sauber und sofort!"
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede injektive Abbildung zwischen beliebigen Mengen surjektiv ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Selbst auf $\\mathbb{N}$ ist $n \\mapsto n + 1$ injektiv, aber nicht surjektiv."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil jede Matrix quadratisch sein muss, sobald sie ein Linksinverses hat."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Rechteckige Matrizen können durchaus einseitige Inverse besitzen."
+            },
+            "misconceptionTag": "converse_confusion"
+          }
+        ]
       }
     },
     {
@@ -480,6 +569,48 @@
       "outputCardId": "la_thm_rank_nullity",
       "reactionExplanation": {
         "de": "Ergänzt man eine Basis von $U = \\ker(f)$ zu einer Basis von $V$, bilden die Restklassen eine Basis von $V/\\ker(f) \\cong \\operatorname{im}(f)$, also $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$."
+      },
+      "socraticHint": {
+        "de": "Ergänze eine Basis von $\\ker(f)$ zu einer Basis von $V$ und untersuche die Bilder der neuen Basisvektoren!"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum bilden $f(w_1), \\dots, f(w_r)$ eine Basis von $\\operatorname{im}(f)$, wenn $u_1, \\dots, u_k$ eine Basis von $\\ker(f)$ ist und $u_1, \\dots, u_k, w_1, \\dots, w_r$ eine Basis von $V$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Erzeugendensystem wegen $f(u_i) = 0$; lineare Unabhängigkeit, weil $\\sum \\beta_j f(w_j) = 0 \\implies \\sum \\beta_j w_j \\in \\ker(f) = \\operatorname{span}(u_1,\\dots,u_k)$, also alle $\\beta_j = 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Klassiker! Perfekt für jede LinAlg-I-Klausur."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil $f$ injektiv ist und daher jede Basis auf eine Basis abbildet."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f$ ist hier beliebig linear — $\\ker(f)$ kann nicht-trivial sein!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\dim(V) = \\dim(W)$ vorausgesetzt wird."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Der Rangsatz braucht keine Gleichheit von $\\dim(V)$ und $\\dim(W)$!"
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -559,5 +690,9 @@
         "de": "Anders als jeder Vektorraum über einem Körper besitzt ein endlich erzeugter $R$-Modul im Allgemeinen KEINE Basis! In $\\mathbb{Z}/2\\mathbb{Z}$ verhindert die Torsion $2 \\cdot \\bar{1} = \\bar{0}$ jede lineare Unabhängigkeit."
       }
     }
+  ],
+  "semesterWeeks": [
+    5,
+    6
   ]
 }

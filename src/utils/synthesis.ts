@@ -183,3 +183,70 @@ export function pickHintIngredient(params: {
 }): string | null {
   return pickHintDecision(params)?.cardId ?? null;
 }
+
+/**
+ * Returns a directional hint when a pair fails to react and an Active Target recipe is set.
+ * Avoids spoiling the missing card while telling the student whether one selected card belongs.
+ */
+export function computeDirectionalNearHint(params: {
+  targetRecipe: SynthesisRecipe | null;
+  idA: string;
+  idB: string;
+}): 'both_wrong' | 'one_matches_target' | null {
+  const { targetRecipe, idA, idB } = params;
+  if (!targetRecipe) return null;
+  const set = new Set(targetRecipe.inputs);
+  const aIn = set.has(idA);
+  const bIn = set.has(idB);
+  if (aIn && bIn) return null;
+  if (aIn || bIn) return 'one_matches_target';
+  return 'both_wrong';
+}
+
+export interface SocraticAtelierHintResult {
+  tier: 1 | 2 | 3;
+  highlightCardId: string | null;
+  clearIncompatibleSlot: boolean;
+}
+
+/**
+ * 3-tier target-aware hint escalation for the Atelier:
+ * - Tier 1: conceptual strategy clue (no card highlighted)
+ * - Tier 2: highlights one missing ingredient card for the active target
+ * - Tier 3: highlights the partner card (or second missing input)
+ */
+export function pickSocraticAtelierHint(params: {
+  targetRecipe: SynthesisRecipe;
+  tier: 1 | 2 | 3;
+  slotA: string | null;
+  slotB: string | null;
+}): SocraticAtelierHintResult {
+  const { targetRecipe, tier, slotA, slotB } = params;
+  const [in1, in2] = targetRecipe.inputs;
+  const slotted = new Set([slotA, slotB].filter((x): x is string => Boolean(x)));
+  const hasIncompatibleSlot =
+    slotted.size > 0 && Array.from(slotted).some((id) => id !== in1 && id !== in2);
+
+  if (tier === 1) {
+    return {
+      tier: 1,
+      highlightCardId: null,
+      clearIncompatibleSlot: false
+    };
+  }
+
+  const missing = targetRecipe.inputs.filter((id) => !slotted.has(id));
+  if (tier === 2) {
+    return {
+      tier: 2,
+      highlightCardId: missing[0] ?? in1,
+      clearIncompatibleSlot: hasIncompatibleSlot
+    };
+  }
+
+  return {
+    tier: 3,
+    highlightCardId: missing[1] ?? missing[0] ?? in2,
+    clearIncompatibleSlot: hasIncompatibleSlot
+  };
+}

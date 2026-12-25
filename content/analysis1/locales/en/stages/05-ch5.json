@@ -81,6 +81,13 @@
         "title": "Sequential Continuity",
         "shortDesc": "Equivalence of $\\varepsilon$-$\\delta$ continuity and sequence preservation (Prop. 5.2).",
         "intuition": "The bridge between sequences and functions: continuous maps commute with limits. To disprove continuity, just exhibit one sequence $x_n \\to a$ whose images fail to approach $f(a)$."
+      },
+      "operational": {
+        "whenToApply": "To reduce continuity to known sequence limits — or to disprove continuity using a single sequence $x_n \\to a, f(x_n) \\not\\to f(a)$.",
+        "hypothesisChecklist": [
+          "For disproof: $x_n \\in D$ with $x_n \\to a$ and $f(x_n) \\not\\to f(a)$."
+        ],
+        "typicalTrap": "A single sequence with $f(x_n) \\to f(a)$ is never enough to prove continuity — it must hold for ALL sequences!"
       }
     },
     "ana_thm_5_3": {
@@ -151,6 +158,15 @@
         "title": "Intermediate Value Theorem",
         "shortDesc": "A sign change of a continuous function on $[a; b]$ forces a root (Thm. 5.16).",
         "intuition": "An unbroken path crossing from below to above the $x$-axis cannot teleport past zero. Taking $c = \\sup\\{x\\in[a;b] : f(x)<0\\}$, continuity rules out both $f(c)>0$ and $f(c)<0$."
+      },
+      "operational": {
+        "whenToApply": "To prove the existence of a root or a fixed point ($h(x)=f(x)-x$) on a closed interval $[a; b]$.",
+        "hypothesisChecklist": [
+          "$f$ is continuous on $[a; b]$ (including the endpoints!).",
+          "Closed interval $[a; b]$ (no gap).",
+          "Sign change $f(a) < 0 < f(b)$ (or $f(b) < 0 < f(a)$)."
+        ],
+        "typicalTrap": "IVT only gives existence, NOT uniqueness! Moreover, it fails on punctured domains such as $[-1; 1] \\setminus \\{0\\}$."
       }
     },
     "ana_thm_5_17": {
@@ -165,6 +181,14 @@
         "title": "Extreme Value Theorem",
         "shortDesc": "Continuous functions on $[a; b]$ are bounded and attain their min and max (Thm. 5.18).",
         "intuition": "Pick $x_n \\in [a;b]$ approaching $\\sup f$. Bolzano-Weierstrass extracts a convergent subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$, and sequential continuity locks in $f(x_{\\max}) = \\sup f$."
+      },
+      "operational": {
+        "whenToApply": "To show that a continuous function on a compact interval $[a; b]$ actually attains its global maximum and minimum.",
+        "hypothesisChecklist": [
+          "$f$ is continuous on $[a; b]$.",
+          "Domain $[a; b]$ is closed AND bounded (compact)."
+        ],
+        "typicalTrap": "On $(0; 1]$, $f(x) = 1/x$ attains no maximum; on $(0; 1)$, $f(x) = x$ attains neither a minimum nor a maximum."
       }
     },
     "ana_thm_unif_cont": {
@@ -172,6 +196,14 @@
         "title": "Uniform Continuity on $[a; b]$",
         "shortDesc": "On closed bounded intervals, one $\\delta(\\varepsilon)$ works globally (Thm. 5.20).",
         "intuition": "On $[a; b]$ there is nowhere to blow up: if arbitrarily close pairs $(x_n, y_n)$ kept $|f(x_n)-f(y_n)| > \\varepsilon$, Bolzano-Weierstrass forces both subsequences to a shared limit $c$, contradicting continuity at $c$."
+      },
+      "operational": {
+        "whenToApply": "When mere continuity on $[a; b]$ is used to deduce a global $\\delta(\\varepsilon)$ independent of $x$ (e.g., for Riemann integrability).",
+        "hypothesisChecklist": [
+          "$f$ is continuous on $[a; b]$.",
+          "Compactness: closed and bounded interval $[a; b]$."
+        ],
+        "typicalTrap": "False on open intervals $(0; 1)$: $f(x) = 1/x$ is continuous, yet not uniformly continuous!"
       }
     },
     "ana_thm_unif_lim": {
@@ -179,6 +211,14 @@
         "title": "Continuity of Uniform Limits",
         "shortDesc": "A uniform limit of continuous functions remains continuous (Prop. 5.22).",
         "intuition": "The classic $\\varepsilon/3$ three-step bridge: hop from $f(x)$ to a uniformly close approximant $f_{n_0}(x)$, slide continuously to $f_{n_0}(x_0)$, and hop back to $f(x_0)$."
+      },
+      "operational": {
+        "whenToApply": "To show that the limit function $f$ of a sequence of continuous functions $f_n$ is again continuous.",
+        "hypothesisChecklist": [
+          "All $f_n$ are continuous.",
+          "$f_n \\rightrightarrows f$ uniformly (pointwise is not enough!)."
+        ],
+        "typicalTrap": "Trap: $f_n(x) = x^n$ on $[0; 1]$ is continuous and converges pointwise to a discontinuous function!"
       }
     },
     "ana_thm_5_23": {
@@ -191,7 +231,25 @@
   },
   "recipes": {
     "ana_rec_seq_cont": {
-      "reactionExplanation": "Feeding $x_n \\to a$ into $\\varepsilon$-$\\delta$ continuity yields $f(x_n) \\to f(a)$; conversely, failure of continuity at $\\delta = 1/n$ builds a counterexample sequence."
+      "reactionExplanation": "Feeding $x_n \\to a$ into $\\varepsilon$-$\\delta$ continuity yields $f(x_n) \\to f(a)$; conversely, failure of continuity at $\\delta = 1/n$ builds a counterexample sequence.",
+      "socraticHint": "For ($\\Rightarrow$): use $x_n \\to a$ with $\\delta$. For ($\\Leftarrow$): argue by contradiction with $\\delta_n = 1/n$!",
+      "justificationCheck": {
+        "prompt": "How does one prove the converse direction (sequential continuity $\\implies$ $\\varepsilon$-$\\delta$ continuity)?",
+        "options": {
+          "o1": {
+            "text": "By contradiction: if $f$ were not $\\varepsilon$-$\\delta$ continuous, there would exist $\\varepsilon > 0$ and, for each $\\delta_n = 1/n$, some $x_n \\in D$ with $|x_n - a| < 1/n$ and $|f(x_n) - f(a)| \\ge \\varepsilon$.",
+            "feedback": "Exactly! Then $x_n \\to a$, while $f(x_n) \\not\\to f(a)$."
+          },
+          "o2": {
+            "text": "One simply sets $\\delta = \\varepsilon$ for all sequences.",
+            "feedback": "$\\delta = \\varepsilon$ only holds for $1$-Lipschitz functions."
+          },
+          "o3": {
+            "text": "One checks only a single sequence $x_n = a + 1/n$.",
+            "feedback": "Sequential continuity must hold for every sequence in $D$!"
+          }
+        }
+      }
     },
     "ana_rec_5_3": {
       "reactionExplanation": "Applying the limit laws for sequences to $f(x_n) \\to f(a)$ and $g(x_n) \\to g(a)$, sequential continuity immediately yields the continuity of $f+g$, $fg$, and $f/g$ (provided $g(a) \\neq 0$)."
@@ -221,19 +279,91 @@
       "reactionExplanation": "For a monotonically increasing function, $\\{f(x) : a \\le x < c\\}$ is bounded above by $f(c)$; by the supremum property, $L = \\sup_{x<c} f(x)$ exists, and monotonicity forces $f(x)$ into every interval $(L-\\varepsilon; L]$ as $x \\uparrow c$. Analogously, the infimum yields $\\lim_{x \\downarrow c} f(x)$."
     },
     "ana_rec_ivt": {
-      "reactionExplanation": "Set $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. If $f(c) \\ne 0$, continuity preserves its sign on $[c-\\eta; c+\\eta]$, contradicting $c = \\sup A$. Hence $f(c) = 0$."
+      "reactionExplanation": "Set $c := \\sup\\{x \\in [a;b] : f(x) < 0\\}$. If $f(c) \\ne 0$, continuity preserves its sign on $[c-\\eta; c+\\eta]$, contradicting $c = \\sup A$. Hence $f(c) = 0$.",
+      "socraticHint": "Consider the set $A = \\{x \\in [a; b] : f(x) < 0\\}$ and its supremum $c = \\sup A$!",
+      "justificationCheck": {
+        "prompt": "Why does $c = \\sup\\{x \\in [a; b] : f(x) < 0\\}$ force $f(c) = 0$?",
+        "options": {
+          "o1": {
+            "text": "If $f(c) < 0$, $f$ would stay negative to the right of $c$ (contradicting that $c$ is an upper bound); if $f(c) > 0$, $f$ would stay positive to the left of $c$ (contradicting that $c$ is the supremum).",
+            "feedback": "Clean! Exactly the completeness of $\\mathbb{R}$ plus local $\\varepsilon$-$\\delta$ continuity."
+          },
+          "o2": {
+            "text": "Because $f$ must be differentiable on $[a; b]$ and the slope becomes zero.",
+            "feedback": "Differentiability is neither assumed nor needed."
+          },
+          "o3": {
+            "text": "Because $c$ is simply the midpoint $(a+b)/2$.",
+            "feedback": "In general, the root does not lie at the midpoint."
+          }
+        }
+      }
     },
     "ana_rec_5_17": {
       "reactionExplanation": "Strict monotonicity makes $f$ injective, and the Intermediate Value Theorem guarantees that $f([a; b])$ is a closed interval; the inverse function $f^{-1}$ is itself strictly monotonic and cannot have jumps, since $\\operatorname{Ran} f^{-1} = [a; b]$ contains no gaps."
     },
     "ana_rec_max": {
-      "reactionExplanation": "A maximizing sequence $x_n \\in [a;b]$ is bounded, yields a subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$ via Bolzano-Weierstrass, and sequential continuity gives $f(x_{\\max}) = \\sup_{[a;b]} f$."
+      "reactionExplanation": "A maximizing sequence $x_n \\in [a;b]$ is bounded, yields a subsequence $x_{n_j} \\to x_{\\max} \\in [a;b]$ via Bolzano-Weierstrass, and sequential continuity gives $f(x_{\\max}) = \\sup_{[a;b]} f$.",
+      "socraticHint": "Construct a maximizing sequence $x_n \\in [a; b]$ with $f(x_n) \\to S = \\sup_{[a;b]} f$ and extract a convergent subsequence!",
+      "justificationCheck": {
+        "prompt": "Which two steps in the proof of the Extreme Value Theorem use the compactness of $[a; b]$ and the continuity of $f$?",
+        "options": {
+          "o1": {
+            "text": "BW extracts from the bounded maximizing sequence $(x_n)$ a subsequence $x_{n_j} \\to c$; closedness ensures $c \\in [a; b]$, and sequential continuity gives $f(c) = \\lim f(x_{n_j}) = S$.",
+            "feedback": "Textbook model proof!"
+          },
+          "o2": {
+            "text": "Every function on $[a; b]$ takes only finitely many values.",
+            "feedback": "A continuous function takes uncountably many values (unless constant)."
+          },
+          "o3": {
+            "text": "One solves $f'(x) = 0$ for the global maximum.",
+            "feedback": "$f$ need not be differentiable, and maxima can occur at the endpoints!"
+          }
+        }
+      }
     },
     "ana_rec_unif_cont": {
-      "reactionExplanation": "If $f$ were not uniformly continuous on $[a;b]$, pairs $|x_n-y_n|<1/n$ with $|f(x_n)-f(y_n)|>\\varepsilon$ would by Bolzano-Weierstrass share a subsequential limit $c \\in [a;b]$, contradicting continuity at $c$."
+      "reactionExplanation": "If $f$ were not uniformly continuous on $[a;b]$, pairs $|x_n-y_n|<1/n$ with $|f(x_n)-f(y_n)|>\\varepsilon$ would by Bolzano-Weierstrass share a subsequential limit $c \\in [a;b]$, contradicting continuity at $c$.",
+      "socraticHint": "Drive the negation of uniform continuity with two sequences $x_n, y_n \\in [a; b]$, $|x_n - y_n| < 1/n$ and $|f(x_n) - f(y_n)| \\ge \\varepsilon$, to a contradiction!",
+      "justificationCheck": {
+        "prompt": "How does Bolzano-Weierstrass produce the contradiction in the proof of uniform continuity on $[a; b]$?",
+        "options": {
+          "o1": {
+            "text": "BW yields $x_{n_j} \\to c \\in [a; b]$; since $|x_{n_j} - y_{n_j}| \\to 0$, we also have $y_{n_j} \\to c$. Continuity at $c$ gives $|f(x_{n_j}) - f(y_{n_j})| \\to |f(c) - f(c)| = 0$, contradicting $\\ge \\varepsilon$.",
+            "feedback": "Perfect! That couples both sequences to the same point $c$."
+          },
+          "o2": {
+            "text": "Because one sums $\\delta(x)$ over every $x$.",
+            "feedback": "Instead, with open covers one takes a minimum (not a sum)."
+          },
+          "o3": {
+            "text": "Because $\\inf_{x \\in [a;b]} \\delta(x)$ is always equal to $0$.",
+            "feedback": "If the infimum were $0$, uniform continuity would fail!"
+          }
+        }
+      }
     },
     "ana_rec_unif_lim": {
-      "reactionExplanation": "Choosing $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ and using continuity of $f_{n_0}$, the triangle inequality gives $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$."
+      "reactionExplanation": "Choosing $\\sup_D |f_{n_0} - f| < \\varepsilon/3$ and using continuity of $f_{n_0}$, the triangle inequality gives $|f(x) - f(x_0)| < \\varepsilon/3 + \\varepsilon/3 + \\varepsilon/3 = \\varepsilon$.",
+      "socraticHint": "Use the $\\varepsilon/3$-trick: $|f(x) - f(a)| \\le |f(x) - f_N(x)| + |f_N(x) - f_N(a)| + |f_N(a) - f(a)|$!",
+      "justificationCheck": {
+        "prompt": "Why does a single fixed $N$ suffice for all $x$ simultaneously in the $\\varepsilon/3$ proof?",
+        "options": {
+          "o1": {
+            "text": "Uniform convergence guarantees $\\sup_{x \\in D} |f_N(x) - f(x)| < \\varepsilon/3$ for an $N$ independent of $x$; continuity of $f_N$ at $a$ then gives a $\\delta$ for the middle term.",
+            "feedback": "Exactly! The $\\varepsilon/3$ trick is the centerpiece of Analysis 1 Ch. 5.4."
+          },
+          "o2": {
+            "text": "Because pointwise convergence yields the same $\\varepsilon/3$ bound independently of $x$.",
+            "feedback": "With pointwise convergence, $N$ depends on $x$ and cannot be fixed for all $x$ before choosing $\\delta$."
+          },
+          "o3": {
+            "text": "Because $\\varepsilon/2$ suffices even without controlling $|f_N(a) - f(a)|$.",
+            "feedback": "All three terms in the triangle inequality are needed."
+          }
+        }
+      }
     },
     "ana_rec_5_23": {
       "reactionExplanation": "If $(f_n)$ is uniformly Cauchy, then for each $x \\in D$ the sequence $(f_n(x))$ is a Cauchy sequence in $\\mathbb{R}$ and converges by the Cauchy criterion to some $f(x)$; passing to the limit $m \\to \\infty$ in $|f_n(x) - f_m(x)| < \\varepsilon$ yields $\\sup_{x \\in D} |f_n(x) - f(x)| \\le \\varepsilon$."

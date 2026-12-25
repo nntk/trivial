@@ -1,6 +1,7 @@
 import type {
   GuidedChoiceStep,
   GuidedFillTemplateStep,
+  GuidedProofTier,
   GuidedSelectBlocksStep
 } from '../types';
 
@@ -244,4 +245,20 @@ export function computeGuidedProofOutcome(params: {
   const correct = selfRatedAgainCount === 0 && mistakes <= maxToleratedMistakes;
   const effectiveHintsUsed = hintsUsed + mistakes + selfRatedAgainCount;
   return { correct, effectiveHintsUsed };
+}
+
+/**
+ * Escalates the Faded Proof Ladder (`scaffolded -> faded -> blank_page`) after a clean solve.
+ * Clean = 0 mistakes, 0 hints used, and no self-rated "again" steps.
+ */
+export function computeRecommendedGuidedTier(params: {
+  currentTier: GuidedProofTier;
+  correct: boolean;
+  effectiveHintsUsed: number;
+}): GuidedProofTier {
+  const { currentTier, correct, effectiveHintsUsed } = params;
+  if (!correct || effectiveHintsUsed > 0) return currentTier;
+  if (currentTier === 'scaffolded') return 'faded';
+  if (currentTier === 'faded') return 'blank_page';
+  return 'blank_page';
 }

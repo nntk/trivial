@@ -36,7 +36,25 @@
       "hints": [
         "Definisci la funzione ausiliaria $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$ su $\\left[0; \\frac{1}{2}\\right]$ e confronta $g(0)$ con $g\\left(\\frac{1}{2}\\right)$."
       ],
-      "solution": "Definiamo $g : \\left[0; \\frac{1}{2}\\right] \\to \\mathbb{R}$ tramite $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$. Allora $g$ è continua e, poiché $f(0) = f(1)$, vale $$g(0) = f\\left(\\tfrac{1}{2}\\right) - f(0) = -\\left(f(1) - f\\left(\\tfrac{1}{2}\\right)\\right) = -g\\left(\\tfrac{1}{2}\\right).$$ Se $g(0) = 0$, scegliamo $c = 0$. Altrimenti $g(0)$ e $g\\left(\\frac{1}{2}\\right)$ hanno segno opposto, cosicché il **Teorema dei valori intermedi (Teorema 5.16)** fornisce un $c \\in \\left(0; \\frac{1}{2}\\right)$ con $g(c) = 0$. $\\square$"
+      "solution": "Definiamo $g : \\left[0; \\frac{1}{2}\\right] \\to \\mathbb{R}$ tramite $g(x) := f\\left(x + \\frac{1}{2}\\right) - f(x)$. Allora $g$ è continua e, poiché $f(0) = f(1)$, vale $$g(0) = f\\left(\\tfrac{1}{2}\\right) - f(0) = -\\left(f(1) - f\\left(\\tfrac{1}{2}\\right)\\right) = -g\\left(\\tfrac{1}{2}\\right).$$ Se $g(0) = 0$, scegliamo $c = 0$. Altrimenti $g(0)$ e $g\\left(\\frac{1}{2}\\right)$ hanno segno opposto, cosicché il **Teorema dei valori intermedi (Teorema 5.16)** fornisce un $c \\in \\left(0; \\frac{1}{2}\\right)$ con $g(c) = 0$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Funzione ausiliaria e continuità sull'intervallo chiuso chiaramente indicate."
+          },
+          "c2": {
+            "label": "Cambio di segno / condizioni ai bordi dimostrati con rigore."
+          },
+          "c3": {
+            "label": "Teorema dei valori intermedi applicato correttamente con tutte le ipotesi e dimostrazione conclusa."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Continuità o chiusura dell'intervallo non menzionate."
+          }
+        }
+      }
     },
     "ana_ex_5_4": {
       "title": "Una funzione continua con limite all'infinito è uniformemente continua",
@@ -44,7 +62,20 @@
       "hints": [
         "Suddividi $[0; \\infty)$ in corrispondenza di un $R > 0$ a partire dal quale vale $|f(x) - L| < \\varepsilon/2$, e applica il Teorema 5.20 a $[0; R + 1]$ (con una sovrapposizione di lunghezza $1$!)."
       ],
-      "solution": "Sia $\\varepsilon > 0$. Poiché $\\lim_{x\\to\\infty} f(x) = L$, esiste $R > 0$ tale che $|f(x) - L| < \\frac{\\varepsilon}{2}$ per ogni $x \\ge R$. Sull'intervallo compatto $[0; R + 1]$ la funzione $f$ è uniformemente continua per il **Teorema 5.20**, quindi esiste $\\delta_1 > 0$ tale che $|f(x)-f(y)| < \\varepsilon$ per ogni $x,y \\in [0; R+1]$ con $|x-y| < \\delta_1$. Poniamo $\\delta := \\min(\\delta_1, 1)$. Per ogni $x, y \\in [0; \\infty)$ con $|x-y| < \\delta$ vale o $x, y \\in [0; R+1]$ (allora $|f(x)-f(y)| < \\varepsilon$) oppure $x, y \\ge R$ (allora $|f(x)-f(y)| \\le |f(x)-L| + |L-f(y)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$). $\\square$"
+      "solution": "Sia $\\varepsilon > 0$. Poiché $\\lim_{x\\to\\infty} f(x) = L$, esiste $R > 0$ tale che $|f(x) - L| < \\frac{\\varepsilon}{2}$ per ogni $x \\ge R$. Sull'intervallo compatto $[0; R + 1]$ la funzione $f$ è uniformemente continua per il **Teorema 5.20**, quindi esiste $\\delta_1 > 0$ tale che $|f(x)-f(y)| < \\varepsilon$ per ogni $x,y \\in [0; R+1]$ con $|x-y| < \\delta_1$. Poniamo $\\delta := \\min(\\delta_1, 1)$. Per ogni $x, y \\in [0; \\infty)$ con $|x-y| < \\delta$ vale o $x, y \\in [0; R+1]$ (allora $|f(x)-f(y)| < \\varepsilon$) oppure $x, y \\ge R$ (allora $|f(x)-f(y)| \\le |f(x)-L| + |L-f(y)| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Scelta esplicita di $\\delta(\\varepsilon)$ (indipendente da $x$ per la continuità uniforme)."
+          },
+          "c2": {
+            "label": "Stima $|f(x) - f(y)| < \\varepsilon$ dedotta senza lacune."
+          },
+          "c3": {
+            "label": "Ordine dei quantificatori rispettato correttamente."
+          }
+        }
+      }
     },
     "ana_ex_5_5": {
       "title": "La lipschitzianità implica la continuità uniforme",
@@ -82,7 +113,17 @@
       "hints": [
         "Scegli $M := |a| + |b| + |c| + 1 \\ge 1$ e mostra che $p(-M) \\le 0 \\le p(M)$, stimando $|ax^2 + bx + c|$ per $|x| = M$ rispetto a $M^3$."
       ],
-      "solution": "Per il **Cor. 5.4**, il polinomio $p$ è continuo su tutto $\\mathbb{R}$. Poniamo $M := |a| + |b| + |c| + 1 \\ge 1$. Poiché $1 \\le M \\le M^2$, per $|x| = M$ vale: $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Di conseguenza, $p(M) \\ge M^3 - (M - 1)M^2 = M^2 > 0$ e $p(-M) \\le -M^3 + (M - 1)M^2 = -M^2 < 0$. Sull'intervallo compatto $[-M; M]$, il **Teorema dei valori intermedi (Teorema 5.16)** fornisce uno zero $x_0 \\in [-M; M]$ tale che $p(x_0) = 0$. $\\square$"
+      "solution": "Per il **Cor. 5.4**, il polinomio $p$ è continuo su tutto $\\mathbb{R}$. Poniamo $M := |a| + |b| + |c| + 1 \\ge 1$. Poiché $1 \\le M \\le M^2$, per $|x| = M$ vale: $$|ax^2 + bx + c| \\le |a|M^2 + |b|M + |c| \\le (|a| + |b| + |c|)M^2 = (M - 1)M^2 < M^3.$$ Di conseguenza, $p(M) \\ge M^3 - (M - 1)M^2 = M^2 > 0$ e $p(-M) \\le -M^3 + (M - 1)M^2 = -M^2 < 0$. Sull'intervallo compatto $[-M; M]$, il **Teorema dei valori intermedi (Teorema 5.16)** fornisce uno zero $x_0 \\in [-M; M]$ tale che $p(x_0) = 0$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Ipotesi essenziale verificata e applicata con rigore."
+          },
+          "c2": {
+            "label": "Conclusione giustificata con rigore."
+          }
+        }
+      }
     },
     "ana_ex_5_8": {
       "title": "Contrazione su $\\mathbb{R}$: continuità e unicità del punto fisso",
@@ -91,7 +132,17 @@
         "Passo 1 (Continuità): Per qualsiasi $x \\in \\mathbb{R}$ e $\\varepsilon > 0$, scegli il raggio $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (funziona anche per $q = 0$) e utilizza la Def. 5.1 oppure la Def. 5.19.",
         "Passo 2 (Unicità): Sostituisci due punti fissi $x = f(x)$ e $y = f(y)$ nella disuguaglianza di contrazione e riscrivila come $(1 - q)|x - y| \\le 0$."
       ],
-      "solution": "**1. Continuità su $\\mathbb{R}$:** Siano $x \\in \\mathbb{R}$ e $\\varepsilon > 0$. Scegliamo $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (poiché $q \\ge 0$, si ha $q + 1 \\ge 1 > 0$). Per ogni $y \\in \\mathbb{R}$ con $|y - x| < \\delta$ vale $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Pertanto, per la **Def. 5.1**, $f$ è continua in ogni $x \\in \\mathbb{R}$ (anzi, lipschitziana e uniformemente continua per la **Def. 5.19**). **2. Al più un punto fisso:** Siano $x, y \\in \\mathbb{R}$ tali che $f(x) = x$ e $f(y) = y$. La condizione di contrazione fornisce $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ ovvero $(1 - q)|x - y| \\le 0$. Poiché $q < 1$, vale $1 - q > 0$, da cui $|x - y| \\le 0$. Insieme a $|x - y| \\ge 0$ si ottiene $|x - y| = 0$, ossia $x = y$. $\\square$"
+      "solution": "**1. Continuità su $\\mathbb{R}$:** Siano $x \\in \\mathbb{R}$ e $\\varepsilon > 0$. Scegliamo $\\delta := \\frac{\\varepsilon}{q + 1} > 0$ (poiché $q \\ge 0$, si ha $q + 1 \\ge 1 > 0$). Per ogni $y \\in \\mathbb{R}$ con $|y - x| < \\delta$ vale $$|f(y) - f(x)| \\le q|y - x| \\le (q + 1)|y - x| < (q + 1)\\delta = \\varepsilon.$$ Pertanto, per la **Def. 5.1**, $f$ è continua in ogni $x \\in \\mathbb{R}$ (anzi, lipschitziana e uniformemente continua per la **Def. 5.19**). **2. Al più un punto fisso:** Siano $x, y \\in \\mathbb{R}$ tali che $f(x) = x$ e $f(y) = y$. La condizione di contrazione fornisce $$|x - y| = |f(x) - f(y)| \\le q|x - y|,$$ ovvero $(1 - q)|x - y| \\le 0$. Poiché $q < 1$, vale $1 - q > 0$, da cui $|x - y| \\le 0$. Insieme a $|x - y| \\ge 0$ si ottiene $|x - y| = 0$, ossia $x = y$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Impostazione corretta e stima sull'intervallo considerato."
+          },
+          "c2": {
+            "label": "Dimostrazione completata integralmente."
+          }
+        }
+      }
     },
     "ana_ex_5_9": {
       "title": "Minorante positivo uniforme su $[a; b]$",
@@ -100,7 +151,17 @@
         "Perché $\\inf_{x \\in [a; b]} f(x) \\ge 0$ da solo non è ancora sufficiente? Rifletti su quale teorema del capitolo 5 garantisca che l'estremo inferiore venga effettivamente assunto in un punto $x_0 \\in [a; b]$.",
         "Applica il Teorema di Weierstrass sul massimo e minimo (Teorema 5.18) all'intervallo compatto non vuoto $[a; b]$ e poni $m := f(x_0)$ per il punto di minimo $x_0 \\in [a; b]$."
       ],
-      "solution": "**1. Esistenza di un punto di minimo:** Poiché $a \\le b$, $[a; b]$ è un intervallo chiuso e limitato non vuoto. Poiché $f$ è continua su $[a; b]$, il **Teorema di Weierstrass (Teorema 5.18)** garantisce l'esistenza di un punto $x_0 \\in [a; b]$ tale che $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Stretta positività del minorante:** Poniamo $m := f(x_0)$. Poiché $x_0 \\in [a; b]$, dall'ipotesi segue immediatamente che $m = f(x_0) > 0$. **3. Conclusione:** Pertanto vale $m > 0$ e $f(x) \\ge m$ per ogni $x \\in [a; b]$. (Su un intervallo aperto come $(0; 1)$ l'enunciato fallisce, ad esempio per $f(x) = x$.) $\\square$"
+      "solution": "**1. Esistenza di un punto di minimo:** Poiché $a \\le b$, $[a; b]$ è un intervallo chiuso e limitato non vuoto. Poiché $f$ è continua su $[a; b]$, il **Teorema di Weierstrass (Teorema 5.18)** garantisce l'esistenza di un punto $x_0 \\in [a; b]$ tale che $$f(x_0) \\le f(x) \\qquad \\forall x \\in [a; b].$$ **2. Stretta positività del minorante:** Poniamo $m := f(x_0)$. Poiché $x_0 \\in [a; b]$, dall'ipotesi segue immediatamente che $m = f(x_0) > 0$. **3. Conclusione:** Pertanto vale $m > 0$ e $f(x) \\ge m$ per ogni $x \\in [a; b]$. (Su un intervallo aperto come $(0; 1)$ l'enunciato fallisce, ad esempio per $f(x) = x$.) $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Limitazione uniforme indipendente da $x$ determinata con rigore."
+          },
+          "c2": {
+            "label": "Passaggio al limite / enunciato di continuità concluso correttamente."
+          }
+        }
+      }
     },
     "ana_gp_5_1": {
       "title": "Dimostrazione guidata: la lipschitzianità implica la continuità uniforme",

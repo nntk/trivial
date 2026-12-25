@@ -155,9 +155,43 @@ describe('progress persistence & pure backup round-trip', () => {
     const sanitized = sanitizeCourseProgress(partialCourse, {
       unlockedIds: ['ax1', 'thm1'],
       defeatedBossIds: ['la_boss_1', 'ana_boss_2'],
-      solvedExerciseIds: ['ex1']
+      solvedExerciseIds: ['ex1'],
+      guidedTierByExercise: { ex1: 'faded' },
+      missedCounterexampleKeys: ['ce_1:h1']
     });
     expect(sanitized.defeatedBossIds).toEqual(['la_boss_1', 'ana_boss_2']);
     expect(sanitized.solvedExerciseIds).toEqual(['ex1']);
+    expect(sanitized.guidedTierByExercise).toEqual({ ex1: 'faded' });
+    expect(sanitized.missedCounterexampleKeys).toEqual(['ce_1:h1']);
+  });
+
+  it('migrates v3 backups to v4 and sanitizes pedagogical redesign progress fields', () => {
+    const raw = {
+      unlockedIds: ['ax1', 'thm1'],
+      misconceptionLog: {
+        quantifier_order: { count: 3, lastSeenAt: 1000, recentSourceIds: ['ex1', 'ex1', ''] },
+        bad_tag: { count: 99, lastSeenAt: 1000, recentSourceIds: [] }
+      },
+      flashcardStageByCard: { ax1: 4, thm1: 99, unknown: 2 },
+      guidedTierByExercise: { ex1: 'blank_page', bad_ex: 'faded', __proto__: 'faded' },
+      completedVisualChallenges: ['eps_n:ch1', 'eps_n:ch1', ''],
+      semesterWeek: 5
+    };
+    const sanitized = sanitizeCourseProgress(courseFixture, raw, 2000);
+    expect(sanitized.misconceptionLog).toEqual({
+      quantifier_order: { count: 3, lastSeenAt: 1000, recentSourceIds: ['ex1'] }
+    });
+    expect(sanitized.flashcardStageByCard).toEqual({ ax1: 4 });
+    expect(sanitized.guidedTierByExercise).toEqual({ ex1: 'blank_page' });
+    expect(sanitized.completedVisualChallenges).toEqual(['eps_n:ch1']);
+    expect(sanitized.semesterWeek).toBe(5);
+
+    const v3Backup = JSON.stringify({ version: 3, courses: { trivial_test_v1: raw } });
+    const importedV3 = parseImportedProgressJson(v3Backup, [courseFixture]);
+    expect(importedV3).not.toBeNull();
+    expect(importedV3?.progressByCourse.trivial_test_v1.semesterWeek).toBe(5);
+
+    const badWeek = sanitizeCourseProgress(courseFixture, { semesterWeek: 99 }, 2000);
+    expect(badWeek.semesterWeek).toBeNull();
   });
 });

@@ -131,6 +131,29 @@
         ],
         "leanSource": "import Mathlib.Data.Matrix.Basis\n\nopen Matrix\n\n/-- The center of `M_n(K)` consists precisely of the scalar matrices `c • 1`. -/\ntheorem la_ex_2a_3 {K : Type*} [Field K] {n : ℕ} (A : Matrix (Fin n) (Fin n) K) :\n    (∀ B : Matrix (Fin n) (Fin n) K, A * B = B * A) ↔\n      ∃ c : K, A = c • (1 : Matrix (Fin n) (Fin n) K) := by\n  constructor\n  · intro hcomm\n    by_cases hn : n = 0\n    · subst hn\n      refine ⟨0, ?_⟩\n      ext i\n      exact i.elim0\n    · let i0 : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩\n      refine ⟨A i0 i0, ?_⟩\n      ext i j\n      by_cases hij : i = j\n      · subst hij\n        have h := congr_fun (congr_fun (hcomm (Matrix.stdBasisMatrix i i0 1)) i) i0\n        simp [Matrix.mul_apply, Matrix.stdBasisMatrix, Matrix.one_apply] at h ⊢\n        exact h\n      · have h := congr_fun (congr_fun (hcomm (Matrix.stdBasisMatrix j j 1)) i) j\n        simp [Matrix.mul_apply, Matrix.stdBasisMatrix, Matrix.one_apply, hij, Ne.symm hij] at h ⊢\n        exact h\n  · rintro ⟨c, rfl⟩ B\n    simp [Matrix.smul_mul, Matrix.mul_smul]",
         "verifiedAt": "2026-11-25T00:06:04Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Linearität / Unterraum-Axiome sauber angesetzt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Vollständig und fehlerfrei abgeschlossen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -262,6 +285,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Span.Basic\n\n/-- For any `K`-linear map `f : V →ₗ[K] W`, both `ker(f) ⊂ V` and `im(f) ⊂ W`\n    are subspaces (contain `0`, and are closed under addition and scalar multiplication). -/\ntheorem la_ex_2a_6 {K V W : Type*} [Field K]\n    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]\n    (f : V →ₗ[K] W) :\n    ((0 : V) ∈ LinearMap.ker f ∧\n     (∀ u v : V, u ∈ LinearMap.ker f → v ∈ LinearMap.ker f → u + v ∈ LinearMap.ker f) ∧\n     (∀ (c : K) (v : V), v ∈ LinearMap.ker f → c • v ∈ LinearMap.ker f)) ∧\n    ((0 : W) ∈ LinearMap.range f ∧\n     (∀ u v : W, u ∈ LinearMap.range f → v ∈ LinearMap.range f → u + v ∈ LinearMap.range f) ∧\n     (∀ (c : K) (w : W), w ∈ LinearMap.range f → c • w ∈ LinearMap.range f)) := by\n  exact ⟨⟨(LinearMap.ker f).zero_mem, fun _ _ hu hv => (LinearMap.ker f).add_mem hu hv,\n          fun c _ hv => (LinearMap.ker f).smul_mem c hv⟩,\n         ⟨(LinearMap.range f).zero_mem, fun _ _ hu hv => (LinearMap.range f).add_mem hu hv,\n          fun c _ hw => (LinearMap.range f).smul_mem c hw⟩⟩",
         "verifiedAt": "2026-11-25T00:38:00Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Korrekter Nachweis von Kern/Bild bzw. RREF."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Schlussfolgerung rigoros formuliert."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -300,6 +346,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.LinearIndependent\n\n/-- A `K`-linear map `f : V →ₗ[K] W` is injective if and only if `ker(f) = ⊥`;\n    moreover, any injective linear map preserves linear independence. -/\ntheorem la_ex_2a_7 {K V W ι : Type*} [Field K]\n    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]\n    (f : V →ₗ[K] W) :\n    (Function.Injective f ↔ LinearMap.ker f = ⊥) ∧\n    (Function.Injective f → ∀ v : ι → V, LinearIndependent K v → LinearIndependent K (f ∘ v)) := by\n  refine ⟨LinearMap.ker_eq_bot.symm, ?_⟩\n  intro hinj v hv\n  exact hv.map' f (LinearMap.ker_eq_bot.mpr hinj)",
         "verifiedAt": "2026-11-25T00:54:53Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "domain_or_char_edge_case",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Basis / lineare Unabhängigkeit korrekt geprüft."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Sauber abgeschlossen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -338,6 +407,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\nopen Matrix\n\n/-- In `GL_n(K)` (invertible `n × n` matrices over a field `K`),\n    `(A * B)⁻¹ = B⁻¹ * A⁻¹` and `(Aᵀ)⁻¹ = (A⁻¹)ᵀ` (and both `A * B` and `Aᵀ` are invertible). -/\ntheorem la_ex_2a_8 {K : Type*} [Field K] {n : ℕ}\n    (A B : Matrix (Fin n) (Fin n) K) (hA : IsUnit A) (hB : IsUnit B) :\n    IsUnit (A * B) ∧\n    (A * B)⁻¹ = B⁻¹ * A⁻¹ ∧\n    IsUnit Aᵀ ∧\n    (Aᵀ)⁻¹ = (A⁻¹)ᵀ := by\n  have hAdet : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA\n  refine ⟨hA.mul hB, ?_, ?_, ?_⟩\n  · exact Matrix.mul_inv_rev A B\n  · rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_transpose]\n    exact hAdet\n  · exact (Matrix.transpose_nonsing_inv A).symm",
         "verifiedAt": "2026-11-25T00:53:49Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Gleichungssystem / Zeilenumformungen korrekt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Lösungsmenge exakt angegeben."
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -465,7 +557,8 @@
       ],
       "solution": {
         "de": "$f(0) = 0 \\implies 0 \\in \\ker(f)$ und $f(\\lambda v + w) = \\lambda f(v) + f(w) = 0 \\implies \\lambda v + w \\in \\ker(f)$. Also ist $\\ker(f) \\le V$."
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_gp_2a_2",
@@ -581,7 +674,8 @@
       ],
       "solution": {
         "de": "$\\sum c_i f(v_i) = 0 \\implies f(\\sum c_i v_i) = 0 \\implies \\sum c_i v_i \\in \\ker(f) = \\{0\\} \\implies c_i = 0$."
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_gp_2a_3",

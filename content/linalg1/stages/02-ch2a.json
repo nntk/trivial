@@ -40,7 +40,8 @@
         "boundaryNonExample": {
           "de": "$U = \\{(x, y) \\in \\mathbb{R}^2 : xy = 0\\}$ enthält $(0,0)$ und alle skalaren Vielfachen, ist aber nicht abgeschlossen unter Addition: $(1,0) + (0,1) = (1,1) \\notin U$."
         }
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_def_linmap",
@@ -69,7 +70,8 @@
         "boundaryNonExample": {
           "de": "$f: \\mathbb{C} \\to \\mathbb{C},\\; z \\mapsto \\bar{z}$ ist $\\mathbb{R}$-linear, aber NICHT $\\mathbb{C}$-linear, da $f(i \\cdot 1) = -i \\neq i = i f(1)$."
         }
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_def_2_1",
@@ -209,6 +211,26 @@
           "shortDesc": "Auswertung an der Standardbasis liefert einen Isomorphismus $\\operatorname{Hom}_K(K^n, K^m) \\cong \\operatorname{Mat}(m\\times n, K)$ (Prop. 2.1).",
           "intuition": "Da jeder Vektor in $K^n$ eine eindeutige Linearkombination von $e_1, \\dots, e_n$ ist, legt die Matrix aus den Bildspalten $f(e_j)$ die lineare Abbildung $f$ umkehrbar eindeutig fest."
         }
+      },
+      "visualLabId": "linmap_2d",
+      "operational": {
+        "whenToApply": {
+          "de": "Um zu entscheiden, ob eine Teilmenge $U \\subseteq V$ ein Untervektorraum ist, oder um Kerne und Bilder linearer Abbildungen zu nutzen."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "$0 \\in U$ (nicht leer!)."
+          },
+          {
+            "de": "Abgeschlossenheit unter Addition $u + v \\in U$."
+          },
+          {
+            "de": "Abgeschlossenheit unter Skalarmultiplikation $\\lambda u \\in U$."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Die Bedingung $0 \\in U$ vergessen (z.B. affine Geraden $x + y = 1$ sind keine Untervektorräume!)."
+        }
       }
     },
     {
@@ -237,6 +259,19 @@
           "shortDesc": "Jede Matrix über $K$ besitzt eine eindeutige reduzierte Zeilenstufenform (Prop. 2.3).",
           "intuition": "Egal welchen Weg der Zeilenumformungen man wählt: Da $\\ker(A)$ invariant bleibt und zwei verschiedene reduzierte Stufenformen verschiedene Kerne hätten, ist das Endergebnis eindeutig."
         }
+      },
+      "operational": {
+        "whenToApply": {
+          "de": "Zum expliziten Lösen linearer Gleichungssysteme $Ax = b$ und zum Bestimmen von Rang und Basis von $\\ker(A)$."
+        },
+        "hypothesisChecklist": [
+          {
+            "de": "Nur elementare Zeilenumformungen (invertierbare Linksmultiplikation) anwenden."
+          }
+        ],
+        "typicalTrap": {
+          "de": "Zeilenumformungen erhalten den Zeilenraum und Kern, ändern aber im Allgemeinen den Spaltenraum und die Eigenwerte!"
+        }
       }
     }
   ],
@@ -250,6 +285,48 @@
       "outputCardId": "la_thm_2_1",
       "reactionExplanation": {
         "de": "Wertet man eine lineare Abbildung $f \\in \\operatorname{Hom}_K(K^n, K^m)$ auf den Standardbasisvektoren $e_1, \\dots, e_n$ aus, bilden die Spalten $f(e_j)$ die eindeutige Darstellungsmatrix $A \\in \\operatorname{Mat}(m\\times n, K)$."
+      },
+      "socraticHint": {
+        "de": "Prüfe $f(0) = f(0 + 0) = f(0) + f(0)$ und ziehe $f(0)$ auf beiden Seiten ab."
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum erfüllt jede lineare Abbildung automatisch $f(0) = 0$?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Wegen Additivität gilt $f(0) = f(0+0) = f(0) + f(0)$, also $f(0) = 0$ (bzw. $f(0 \\cdot v) = 0 \\cdot f(v) = 0$)."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Genau! Eine affine Verschiebung $x \\mapsto x + b$ ($b \\ne 0$) ist deshalb nie linear."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil jede lineare Abbildung invertierbar ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Die Nullabbildung ist linear und nicht invertierbar."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Nur falls $\\operatorname{char}(K) \\ne 2$."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "$f(0) = 0$ gilt über jedem Körper $K$!"
+            },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ]
       }
     },
     {
@@ -272,6 +349,48 @@
       "outputCardId": "la_thm_rref",
       "reactionExplanation": {
         "de": "Elementare Zeilenumformungen (Linksmultiplikation mit $S\\in GL_m(K)$) erhalten $\\ker(A)$ und überführen jede Matrix in ihre eindeutige reduzierte Zeilenstufenform."
+      },
+      "socraticHint": {
+        "de": "Warum ändert eine invertierbare Zeilenoperation $E$ die Lösungsmenge von $Ax = 0$ nicht?"
+      },
+      "justificationCheck": {
+        "prompt": {
+          "de": "Warum bleibt $\\ker(A)$ unter elementaren Zeilenumformungen unverändert?"
+        },
+        "options": [
+          {
+            "id": "o1",
+            "text": {
+              "de": "Jede elementare Zeilenumformung entspricht der Multiplikation von links mit einer invertierbaren Matrix $E$, und $EAx = 0 \\iff Ax = 0$."
+            },
+            "isCorrect": true,
+            "feedback": {
+              "de": "Exakt! Deshalb liest man eine Basis von $\\ker(A)$ direkt aus der RREF ab."
+            }
+          },
+          {
+            "id": "o2",
+            "text": {
+              "de": "Weil elementare Zeilenumformungen auch den Spaltenraum $\\operatorname{im}(A)$ unverändert lassen."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Zeilenumformungen ändern den Spaltenraum im Allgemeinen — nur die linearen Abhängigkeiten zwischen Spalten bleiben erhalten!"
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "o3",
+            "text": {
+              "de": "Weil $\\det(E) = 0$ ist."
+            },
+            "isCorrect": false,
+            "feedback": {
+              "de": "Elementarmatrizen sind immer invertierbar ($\\det(E) \\ne 0$)."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     }
   ],
@@ -296,5 +415,9 @@
         "de": "Das Gauss-Verfahren und $\\det(A) \\ne 0 \\implies$ invertierbar versagen über allgemeinen Ringen! Über $\\mathbb{Z}$ ist $a \\mapsto 2a$ injektiv, aber nicht surjektiv, weil $2$ keine Einheit in $\\mathbb{Z}$ ist."
       }
     }
+  ],
+  "semesterWeeks": [
+    3,
+    4
   ]
 }

@@ -36,7 +36,20 @@
       "hints": [
         "Calcola $P_A(T) = (T - 2)^2 - 1 = (T - 3)(T - 1)$ e determina $\\ker(\\lambda E_2 - A)$ per $\\lambda = 3$ e $\\lambda = 1$."
       ],
-      "solution": "1. $P_A(T) = \\det\\begin{pmatrix} T - 2 & -1 \\\\ -1 & T - 2 \\end{pmatrix} = (T - 2)^2 - 1 = (T - 3)(T - 1)$.\n2. Autovalori: $\\lambda_1 = 3$ con $\\operatorname{Eig}(A, 3) = \\operatorname{span}\\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$ e $\\lambda_2 = 1$ con $\\operatorname{Eig}(A, 1) = \\operatorname{span}\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$.\n3. Con $S = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix} \\in GL_2(\\mathbb{R})$ si ha $S^{-1} A S = \\begin{pmatrix} 3 & 0 \\\\ 0 & 1 \\end{pmatrix}$. $\\square$"
+      "solution": "1. $P_A(T) = \\det\\begin{pmatrix} T - 2 & -1 \\\\ -1 & T - 2 \\end{pmatrix} = (T - 2)^2 - 1 = (T - 3)(T - 1)$.\n2. Autovalori: $\\lambda_1 = 3$ con $\\operatorname{Eig}(A, 3) = \\operatorname{span}\\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$ e $\\lambda_2 = 1$ con $\\operatorname{Eig}(A, 1) = \\operatorname{span}\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$.\n3. Con $S = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix} \\in GL_2(\\mathbb{R})$ si ha $S^{-1} A S = \\begin{pmatrix} 3 & 0 \\\\ 0 & 1 \\end{pmatrix}$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Polinomio caratteristico $P_A(T)$ e autovalori calcolati correttamente."
+          },
+          "c2": {
+            "label": "Autospazi e molteplicità geometriche determinati correttamente."
+          },
+          "c3": {
+            "label": "Diagonalizzabilità / polinomio minimo dedotti in modo rigoroso."
+          }
+        }
+      }
     },
     "la_ex_4_4": {
       "title": "Traccia e determinante su $\\mathbb{C}$ tramite triangolarizzazione",
@@ -44,7 +57,17 @@
       "hints": [
         "Il Cor. 4.10 fornisce $S \\in GL_n(\\mathbb{C})$ tale che $B = S A S^{-1}$ sia una matrice triangolare superiore. Confronta la traccia e il determinante di $A$ e di $B$."
       ],
-      "solution": "Per il **Cor. 4.10** esiste $S \\in GL_n(\\mathbb{C})$ tale che $B := S A S^{-1}$ sia una matrice triangolare superiore. I suoi elementi diagonali sono, poiché $P_A(T) = P_B(T) = \\prod_{i=1}^n (T - b_{ii})$, esattamente gli autovalori $\\lambda_1, \\dots, \\lambda_n$ con le loro molteplicità algebriche. Poiché la traccia ($\\operatorname{tr}(XY) = \\operatorname{tr}(YX)$) e il determinante (Cor. 3.6) sono invarianti per similitudine, segue $$\\operatorname{tr}(A) = \\operatorname{tr}(B) = \\sum_{i=1}^n \\lambda_i \\quad\\text{e}\\quad \\det(A) = \\det(B) = \\prod_{i=1}^n \\lambda_i.\\;\\square$$"
+      "solution": "Per il **Cor. 4.10** esiste $S \\in GL_n(\\mathbb{C})$ tale che $B := S A S^{-1}$ sia una matrice triangolare superiore. I suoi elementi diagonali sono, poiché $P_A(T) = P_B(T) = \\prod_{i=1}^n (T - b_{ii})$, esattamente gli autovalori $\\lambda_1, \\dots, \\lambda_n$ con le loro molteplicità algebriche. Poiché la traccia ($\\operatorname{tr}(XY) = \\operatorname{tr}(YX)$) e il determinante (Cor. 3.6) sono invarianti per similitudine, segue $$\\operatorname{tr}(A) = \\operatorname{tr}(B) = \\sum_{i=1}^n \\lambda_i \\quad\\text{e}\\quad \\det(A) = \\det(B) = \\prod_{i=1}^n \\lambda_i.\\;\\square$$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Triangolarizzabilità su $\\mathbb{C}$ giustificata correttamente."
+          },
+          "c2": {
+            "label": "Traccia e determinante ricavati tramite gli elementi diagonali."
+          }
+        }
+      }
     },
     "la_ex_4_5": {
       "title": "Autovalore $0$ e determinante",
@@ -90,7 +113,17 @@
       "hints": [
         "Parti da $a v + b w = 0$, applica $f$ e sottrai $\\mu$ volte l'equazione originale."
       ],
-      "solution": "Siano $a, b \\in K$ tali che $a v + b w = 0$. Applicando $f$ si ottiene $$0 = f(a v + b w) = a f(v) + b f(w) = a \\lambda v + b \\mu w.$$ Sottraendo $\\mu(a v + b w) = 0$, otteniamo $a(\\lambda - \\mu) v = 0$. Poiché $v \\ne 0$ e $\\lambda \\ne \\mu$, segue $a = 0$. Sostituendo in $a v + b w = 0$ si ottiene $b w = 0$, e quindi, poiché $w \\ne 0$, anche $b = 0$. Pertanto $v$ e $w$ sono linearmente indipendenti (caso particolare della **Prop. 4.1**). $\\square$"
+      "solution": "Siano $a, b \\in K$ tali che $a v + b w = 0$. Applicando $f$ si ottiene $$0 = f(a v + b w) = a f(v) + b f(w) = a \\lambda v + b \\mu w.$$ Sottraendo $\\mu(a v + b w) = 0$, otteniamo $a(\\lambda - \\mu) v = 0$. Poiché $v \\ne 0$ e $\\lambda \\ne \\mu$, segue $a = 0$. Sostituendo in $a v + b w = 0$ si ottiene $b w = 0$, e quindi, poiché $w \\ne 0$, anche $b = 0$. Pertanto $v$ e $w$ sono linearmente indipendenti (caso particolare della **Prop. 4.1**). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Caso base e ipotesi induttiva formulati in modo rigoroso."
+          },
+          "c2": {
+            "label": "Eliminazione tramite $(f - \\lambda_k \\operatorname{id})$ eseguita senza errori."
+          }
+        }
+      }
     },
     "la_ex_4_9": {
       "title": "Autovalori di potenze e polinomi di un endomorfismo",
@@ -99,7 +132,17 @@
         "Dimostra prima $f^k(v) = \\lambda^k v$ per induzione su $k \\in \\mathbb{N}$ (con $f^0 = \\operatorname{id}_V$ e $f^{k+1} = f \\circ f^k$).",
         "Per il passo 2 utilizza la definizione dell'omomorfismo di valutazione $P(f) = \\sum_{k=0}^d a_k f^k$ e la linearità della valutazione in $v$."
       ],
-      "solution": "1. **Induzione su $k \\in \\mathbb{N}$:** Per $k = 0$ si ha $f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$. Se vale $f^k(v) = \\lambda^k v$ per un $k \\ge 0$, allora per la $K$-linearità di $f$ segue: $$f^{k+1}(v) = f(f^k(v)) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^k (\\lambda v) = \\lambda^{k+1} v.$$\n2. **Polinomi in $f$:** Scriviamo $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$. Allora $P(f) = \\sum_{k=0}^d a_k f^k \\in \\operatorname{End}_K(V)$ e, grazie al passo 1, segue $$P(f)(v) = \\sum_{k=0}^d a_k f^k(v) = \\sum_{k=0}^d a_k (\\lambda^k v) = \\left(\\sum_{k=0}^d a_k \\lambda^k\\right) v = P(\\lambda) v.$$ In particolare, per ogni autovettore $v \\ne 0$ di $f$ relativo all'autovalore $\\lambda$, lo stesso vettore $v$ è un autovettore di $P(f)$ relativo all'autovalore $P(\\lambda)$. $\\square$"
+      "solution": "1. **Induzione su $k \\in \\mathbb{N}$:** Per $k = 0$ si ha $f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$. Se vale $f^k(v) = \\lambda^k v$ per un $k \\ge 0$, allora per la $K$-linearità di $f$ segue: $$f^{k+1}(v) = f(f^k(v)) = f(\\lambda^k v) = \\lambda^k f(v) = \\lambda^k (\\lambda v) = \\lambda^{k+1} v.$$\n2. **Polinomi in $f$:** Scriviamo $P(T) = \\sum_{k=0}^d a_k T^k \\in K[T]$. Allora $P(f) = \\sum_{k=0}^d a_k f^k \\in \\operatorname{End}_K(V)$ e, grazie al passo 1, segue $$P(f)(v) = \\sum_{k=0}^d a_k f^k(v) = \\sum_{k=0}^d a_k (\\lambda^k v) = \\left(\\sum_{k=0}^d a_k \\lambda^k\\right) v = P(\\lambda) v.$$ In particolare, per ogni autovettore $v \\ne 0$ di $f$ relativo all'autovalore $\\lambda$, lo stesso vettore $v$ è un autovettore di $P(f)$ relativo all'autovalore $P(\\lambda)$. $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "Induzione per $f^k(v) = \\lambda^k v$ dimostrata in modo rigoroso."
+          },
+          "c2": {
+            "label": "Esteso a un polinomio arbitrario $p(f)(v) = p(\\lambda)v$."
+          }
+        }
+      }
     },
     "la_ex_4_10": {
       "title": "Gli endomorfismi che commutano preservano gli autospazi",
@@ -108,7 +151,17 @@
         "Parti da $f(g(v)) = (f \\circ g)(v)$ e sostituisci $f \\circ g$ con $g \\circ f$.",
         "Applica poi l'equazione agli autovettori $f(v) = \\lambda v$ e la $K$-linearità di $g$; per la parte 2 considera la restrizione $g|_{\\operatorname{Eig}(f, \\lambda)}$."
       ],
-      "solution": "1. **Invarianza dell'autospazio:** Sia $v \\in \\operatorname{Eig}(f, \\lambda)$, cioè $f(v) = \\lambda v$. Usando $f \\circ g = g \\circ f$ e la $K$-linearità di $g$ otteniamo $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Pertanto $g(v)$ appartiene ancora a $\\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, ossia $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Conseguenza per gli autovettori comuni:** Poiché $\\operatorname{Eig}(f, \\lambda)$ è un sottospazio $g$-invariante, $g$ induce un endomorfismo $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Se questa restrizione possiede un autovettore $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$, allora $w$ è automaticamente un autovettore comune di $f$ e $g$ (come utilizzato nella dimostrazione per induzione del **Lemma 4.8**). $\\square$"
+      "solution": "1. **Invarianza dell'autospazio:** Sia $v \\in \\operatorname{Eig}(f, \\lambda)$, cioè $f(v) = \\lambda v$. Usando $f \\circ g = g \\circ f$ e la $K$-linearità di $g$ otteniamo $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Pertanto $g(v)$ appartiene ancora a $\\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, ossia $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Conseguenza per gli autovettori comuni:** Poiché $\\operatorname{Eig}(f, \\lambda)$ è un sottospazio $g$-invariante, $g$ induce un endomorfismo $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Se questa restrizione possiede un autovettore $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$, allora $w$ è automaticamente un autovettore comune di $f$ e $g$ (come utilizzato nella dimostrazione per induzione del **Lemma 4.8**). $\\square$",
+      "rubric": {
+        "criteria": {
+          "c1": {
+            "label": "$f(g(v)) = g(f(v)) = \\lambda g(v)$ dedotto chiaramente."
+          },
+          "c2": {
+            "label": "Invarianza di $\\operatorname{Eig}(f, \\lambda)$ dedotta in modo rigoroso."
+          }
+        }
+      }
     },
     "la_gp_4_1": {
       "title": "Dimostrazione guidata: gli autovalori di una proiezione $A^2 = A$ appartengono a $\\{0, 1\\}$",

@@ -39,6 +39,7 @@ export interface RawStageFile {
   chapterPrefixes: string[];
   shortTitle: LocalizedTextMap;
   label: LocalizedTextMap;
+  semesterWeeks?: number[];
   cards: MathCard[];
   recipes?: SynthesisRecipe[];
   nearMisses?: NearMissCounterexample[];
@@ -253,7 +254,10 @@ export function assembleCourseFromRaw(raw: RawCourseBundle): CourseData {
       shortTitle: st.shortTitle,
       label: st.label,
       starterCardIds: st.cards.filter((c) => c.isStarter).map((c) => c.id),
-      theoremIds: st.cards.filter((c) => !c.isStarter && c.category === 'theorem').map((c) => c.id)
+      theoremIds: st.cards.filter((c) => !c.isStarter && c.category === 'theorem').map((c) => c.id),
+      ...(Array.isArray(st.semesterWeeks) && st.semesterWeeks.length > 0
+        ? { semesterWeeks: st.semesterWeeks }
+        : {})
     });
     cards.push(...st.cards);
     if (st.recipes) recipes.push(...st.recipes);

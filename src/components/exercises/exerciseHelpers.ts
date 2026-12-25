@@ -1,7 +1,9 @@
 import type {
   ExerciseDifficulty,
   ExerciseKind,
+  GuidedProofTier,
   MasteryLevel,
+  MisconceptionTag,
   PracticeExercise,
   SelfCheckConfidence
 } from '../../types';
@@ -12,6 +14,9 @@ export interface ExerciseAttemptPayload {
   hintsUsed: number;
   mode: 'practice' | 'exam' | 'mastery';
   confidence?: SelfCheckConfidence;
+  guidedTier?: GuidedProofTier;
+  effortBypassed?: boolean;
+  misconceptionTags?: MisconceptionTag[];
 }
 
 export function getDifficultyDot(diff: ExerciseDifficulty) {

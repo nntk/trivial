@@ -102,6 +102,13 @@
         "title": "Lemme d’échange de Steinitz",
         "shortDesc": "Un vecteur de base $v_{i_0}$ de coefficient $a_{i_0} \\ne 0$ dans $w$ peut être remplacé par $w$ (Lemme 2.6).",
         "intuition": "Comme $a_{i_0} \\ne 0$ est inversible dans $K$, on réexprime $v_{i_0}$ à l’aide de $w$ et des autres vecteurs de base."
+      },
+      "operational": {
+        "whenToApply": "Pour montrer que deux bases quelconques d’un espace vectoriel de dimension finie ont le même cardinal, ou pour compléter une famille libre en une base.",
+        "hypothesisChecklist": [
+          "Famille génératrice finie et famille libre."
+        ],
+        "typicalTrap": "Ne pas l’appliquer sur des anneaux quelconques — on a besoin de la division par les scalaires $\\lambda \\ne 0$ du corps !"
       }
     },
     "la_thm_2_7": {
@@ -130,6 +137,14 @@
         "title": "Équivalence de bijectivité ($\\dim V = \\dim W$)",
         "shortDesc": "En dimension finie égale, injectif $\\iff$ surjectif $\\iff$ bijectif (Prop. 2.10).",
         "intuition": "Principe des tiroirs linéaire : une application injective envoie une base de taille $n$ sur $n$ vecteurs libres d’un espace de dimension $n$, qui forment donc automatiquement une base."
+      },
+      "operational": {
+        "whenToApply": "Pour des endomorphismes $f : V \\to V$ (ou lorsque $\\dim V = \\dim W < \\infty$), quand on veut établir l’injectivité, la surjectivité ou la bijectivité en ne vérifiant qu’une seule de ces deux propriétés.",
+        "hypothesisChecklist": [
+          "Dimension finie !",
+          "$\\dim(V) = \\dim(W)$ !"
+        ],
+        "typicalTrap": "Pour des matrices $3 \\times 5$ ou des espaces de dimension infinie, « injectif $\\iff$ surjectif » est FAUX !"
       }
     },
     "la_thm_2_11": {
@@ -144,6 +159,14 @@
         "title": "Théorème du rang",
         "shortDesc": "Conservation de la dimension $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$ (Prop. 2.12).",
         "intuition": "Chaque dimension de $V$ est soit écrasée dans $\\ker(f)$, soit conservée dans $V/\\ker(f) \\cong \\operatorname{im}(f)$."
+      },
+      "operational": {
+        "whenToApply": "L’outil de comptage le plus important en algèbre linéaire I : dès que $\\dim(V)$, $\\dim(\\ker f)$ ou $\\operatorname{rk}(f) = \\dim(\\operatorname{im} f)$ sont reliés.",
+        "hypothesisChecklist": [
+          "$V$ est de dimension finie !",
+          "$f : V \\to W$ est linéaire."
+        ],
+        "typicalTrap": "En dimension infinie (par ex. l’opérateur de décalage sur les suites), le théorème du rang ne vaut pas en tant qu’égalité de nombres finis."
       }
     },
     "la_thm_2_13": {
@@ -202,13 +225,49 @@
       "reactionExplanation": "Si $V$ ne possède pas de famille génératrice finie, le lemme 2.5 fournit par récurrence une suite infinie libre $v_0, v_1, \\dots$ ; on définit le décalage à droite $v_k \\mapsto v_{k+1}$ sur $\\operatorname{span}(v_0, v_1, \\dots)$ puis on le prolonge (via un supplémentaire / théorème de la base incomplète) par l'identité sur tout $V$ en un endomorphisme injectif mais non surjectif."
     },
     "la_rec_bij_crit": {
-      "reactionExplanation": "Si $\\dim(V) = \\dim(W) = n$, une $f$ injective envoie une base sur $n$ vecteurs libres qui forment par échange une base de $W$, donc $f$ est surjective (et réciproquement)."
+      "reactionExplanation": "Si $\\dim(V) = \\dim(W) = n$, une $f$ injective envoie une base sur $n$ vecteurs libres qui forment par échange une base de $W$, donc $f$ est surjective (et réciproquement).",
+      "socraticHint": "Utilisez $\\dim(V) = \\dim(\\ker f) + \\dim(\\operatorname{im} f)$ avec $\\dim(V) = \\dim(W) < \\infty$ !",
+      "justificationCheck": {
+        "prompt": "Pourquoi, pour $f : V \\to W$ avec $\\dim(V) = \\dim(W) < \\infty$, l’injectivité entraîne-t-elle aussitôt la surjectivité ?",
+        "options": {
+          "o1": {
+            "text": "Injectif $\\implies \\ker(f) = \\{0\\} \\implies \\dim(\\operatorname{im} f) = \\dim(V) = \\dim(W)$, et un sous-espace de dimension finie égale à celle de $W$ est $W$ tout entier.",
+            "feedback": "Net et immédiat !"
+          },
+          "o2": {
+            "text": "Parce que toute application injective entre ensembles quelconques est surjective.",
+            "feedback": "Même sur $\\mathbb{N}$, $n \\mapsto n + 1$ est injective mais non surjective."
+          },
+          "o3": {
+            "text": "Parce que toute matrice doit être carrée dès qu’elle admet un inverse à gauche.",
+            "feedback": "Des matrices rectangulaires peuvent tout à fait posséder des inverses unilatéraux."
+          }
+        }
+      }
     },
     "la_rec_2_11": {
       "reactionExplanation": "Comme toute famille libre de $V$ contient au plus $\\dim(V)$ éléments, l'extension étape par étape dans tout sous-espace vectoriel $U \\subset V$ se termine sur une base avec $\\dim(U) \\le \\dim(V)$."
     },
     "la_rec_rank_nullity": {
-      "reactionExplanation": "En complétant une base de $U = \\ker(f)$ en une base de $V$, les classes forment une base de $V/\\ker(f) \\cong \\operatorname{im}(f)$, d’où $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$."
+      "reactionExplanation": "En complétant une base de $U = \\ker(f)$ en une base de $V$, les classes forment une base de $V/\\ker(f) \\cong \\operatorname{im}(f)$, d’où $\\dim(V) = \\dim(\\ker(f)) + \\dim(\\operatorname{im}(f))$.",
+      "socraticHint": "Complétez une base de $\\ker(f)$ en une base de $V$ et étudiez les images des nouveaux vecteurs de base !",
+      "justificationCheck": {
+        "prompt": "Pourquoi $f(w_1), \\dots, f(w_r)$ forment-ils une base de $\\operatorname{im}(f)$ lorsque $u_1, \\dots, u_k$ est une base de $\\ker(f)$ et $u_1, \\dots, u_k, w_1, \\dots, w_r$ une base de $V$ ?",
+        "options": {
+          "o1": {
+            "text": "Famille génératrice car $f(u_i) = 0$ ; liberté car $\\sum \\beta_j f(w_j) = 0 \\implies \\sum \\beta_j w_j \\in \\ker(f) = \\operatorname{span}(u_1,\\dots,u_k)$, d’où tous les $\\beta_j = 0$.",
+            "feedback": "Un grand classique ! Parfait pour tout examen d’algèbre linéaire I."
+          },
+          "o2": {
+            "text": "Parce que $f$ est injective et envoie donc toute base sur une base.",
+            "feedback": "Ici, $f$ est une application linéaire quelconque — $\\ker(f)$ peut être non trivial !"
+          },
+          "o3": {
+            "text": "Parce que l’on suppose $\\dim(V) = \\dim(W)$.",
+            "feedback": "Le théorème du rang n’exige pas que $\\dim(V)$ et $\\dim(W)$ soient égales !"
+          }
+        }
+      }
     },
     "la_rec_2_13": {
       "reactionExplanation": "Le théorème du rang appliqué à l'application surjective $U \\oplus W \\to U + W$, $(u, w) \\mapsto u - w$ de noyau $\\cong U \\cap W$ donne immédiatement $\\dim(U) + \\dim(W) = \\dim(U+W) + \\dim(U\\cap W)$."

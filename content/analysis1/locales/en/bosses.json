@@ -46,6 +46,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Define $h : [0; 1] \\to \\mathbb{R}$ by $h(x) := f(x) - x$. As a difference of continuous functions, $h$ is continuous on $[0; 1]$.\n2. From the boundary hypotheses, $h(0) = f(0) > 0$ and $h(1) = f(1) - 1 < 0$.\n3. By the **Intermediate Value Theorem (Thm. 5.16)**, there exists $c \\in (0; 1)$ with $h(c) = 0$, i.e., $f(c) = c$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "$f$ is differentiable on $(0; 1)$.",
+          "rejectReason": "Differentiability is not needed for the Intermediate Value Theorem — continuity on $[0; 1]$ is completely sufficient!"
+        },
+        "d2": {
+          "text": "$f$ is strictly monotonically increasing.",
+          "rejectReason": "Monotonicity would yield uniqueness, but is not required for the existence of a fixed point."
+        }
+      },
+      "phase2Hints": [
+        "How do you reformulate the fixed-point equation $f(c) = c$ as a root-finding problem?",
+        "Define an auxiliary function $h(x) := f(x) - x$ and check its signs at the endpoints $x = 0$ and $x = 1$.",
+        "Combine the boundary conditions (`ana_b1_h2_card`) with the auxiliary-function construction catalyst."
+      ],
+      "phase3Hints": [
+        "$h$ is continuous on $[0; 1]$ and satisfies $h(0) > 0 > h(1)$. Which theorem forces $h(c) = 0$?",
+        "A sign change on a closed interval is the exact hypothesis of the Intermediate Value Theorem.",
+        "Combine the difference function `ana_b1_aux` with the Intermediate Value Theorem."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Why does the fixed point $c$ even lie in the open interval $(0; 1)$?",
+          "options": {
+            "a1_ok": {
+              "text": "Because $h(0) = f(0) > 0$ and $h(1) = f(1) - 1 < 0$ are strict inequalities, so neither $0$ nor $1$ is a zero of $h$.",
+              "feedback": "Precisely! If only $f(0) \\ge 0$ and $f(1) \\le 1$ were given, $c$ could lie on the boundary."
+            },
+            "a1_no1": {
+              "text": "Because the Intermediate Value Theorem never admits endpoints as solutions, even when $h(0) = 0$.",
+              "feedback": "When $f(0) = 0$, $c = 0$ is indeed a fixed point on the boundary!"
+            }
+          }
+        },
+        "a2": {
+          "prompt": "Why is $h(x) = f(x) - x$ continuous on $[0; 1]$?",
+          "options": {
+            "a2_ok": {
+              "text": "As the difference of the continuous function $f$ and the continuous identity map $x \\mapsto x$ (algebra of continuous functions, Prop. 5.3).",
+              "feedback": "Complete and precise!"
+            },
+            "a2_no1": {
+              "text": "Because every function on a compact interval $[0; 1]$ is automatically continuous.",
+              "feedback": "Step functions on $[0; 1]$ are not continuous!"
+            }
+          }
+        }
       }
     },
     "ana_boss_2": {
@@ -64,6 +112,54 @@
       },
       "phase3Strike": {
         "victoryProofSkeleton": "1. Fix $\\varepsilon > 0$ and take $m > n > n_0$. By the triangle inequality and the geometric series, $$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le \\sum_{k=n}^{\\infty} 3^{-k} = \\frac{3}{2} \\cdot 3^{-n}.$$\n2. Since $3^{-n} \\to 0$, choose $n_0$ so $\\frac{3}{2}\\cdot 3^{-n} < \\varepsilon$ for all $n > n_0$; hence $(a_n)$ is a Cauchy sequence.\n3. By the **Cauchy Criterion (Thm. 3.23)**, $(a_n)$ converges in $\\mathbb{R}$. $\\square$"
+      },
+      "phase1Distractors": {
+        "d1": {
+          "text": "The sequence $(a_n)$ is monotonically increasing.",
+          "rejectReason": "Neither assumed nor needed: $|a_{n+1} - a_n| \\le 3^{-n}$ allows sign changes (e.g., $a_n = \\sum (-3)^{-k}$)."
+        },
+        "d2": {
+          "text": "The limit of $(a_n)$ is already known to be $0$.",
+          "rejectReason": "The limit is unknown — that is precisely why we need the Cauchy criterion!"
+        }
+      },
+      "phase2Hints": [
+        "To prove the Cauchy property, you need to bound $|a_m - a_n|$ for arbitrary $m > n$.",
+        "Use the triangle inequality as a telescoping sum over the given step bounds $|a_{k+1} - a_k| \\le 3^{-k}$.",
+        "Combine the step bound `ana_b2_h2_card` with the $\\varepsilon$-triangle catalyst `ana_cat_eps`."
+      ],
+      "phase3Hints": [
+        "You now have $|a_m - a_n| < \\varepsilon$ for all large $m, n$. Which theorem deduces convergence in $\\mathbb{R}$ from this?",
+        "Since $\\mathbb{R}$ is complete, every Cauchy sequence converges.",
+        "Combine the geometric telescoping bound `ana_b2_aux` with the Cauchy criterion."
+      ],
+      "phase4Audit": {
+        "a1": {
+          "prompt": "Why is it NOT enough to simply observe that $|a_{n+1} - a_n| \\le 3^{-n} \\to 0$?",
+          "options": {
+            "a1_ok": {
+              "text": "Because $|a_{n+1} - a_n| \\to 0$ does not imply a Cauchy sequence in general (e.g., $a_n = \\sqrt{n}$); only the convergent geometric telescoping sum controls all pairs $m > n$.",
+              "feedback": "Exactly! The summability of $3^{-k}$ is crucial."
+            },
+            "a1_no1": {
+              "text": "Because $3^{-n}$ does not converge to $0$.",
+              "feedback": "$3^{-n} \\to 0$ is certainly true — it is just not sufficient on its own without a sum bound."
+            }
+          }
+        },
+        "a2": {
+          "prompt": "What is the value of $\\sum_{k=n}^{\\infty} 3^{-k}$?",
+          "options": {
+            "a2_ok": {
+              "text": "$\\frac{3^{-n}}{1 - 1/3} = \\frac{3}{2} \\cdot 3^{-n}$",
+              "feedback": "Correct! From this it follows that $|a_m - a_n| \\le \\frac{3}{2} \\cdot 3^{-n} < \\varepsilon$ for all $n$ beyond some $n_0(\\varepsilon)$."
+            },
+            "a2_no1": {
+              "text": "$\\frac{3^{-n}}{1 - 3} = -\\frac{1}{2} \\cdot 3^{-n}$",
+              "feedback": "The common ratio of the geometric series is $q = 1/3$, not $3$!"
+            }
+          }
+        }
       }
     },
     "ana_boss_3": {

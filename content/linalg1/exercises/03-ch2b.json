@@ -132,6 +132,29 @@
         ],
         "leanSource": "import Mathlib.Data.Matrix.Rank\n\ntheorem la_ex_2b_3 {K : Type*} [Field K] {m n p : Type*}\n    [Fintype m] [Fintype n] [Fintype p]\n    (A : Matrix m n K) (B : Matrix n p K) :\n    (A * B).rank ≤ min A.rank B.rank :=\n  le_min (Matrix.rank_mul_le_left A B) (Matrix.rank_mul_le_right A B)",
         "verifiedAt": "2026-11-25T00:04:35Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 5,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Rangsatz / Dimensionsformel mit Begründung der Endlichdimensionalität eingesetzt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 3,
+            "label": {
+              "de": "Exakte Schlussfolgerung über $\\ker$ und $\\operatorname{im}$ hergeleitet."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -167,6 +190,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_4 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    [Module.Finite K V] {n : ℕ} (hn : Module.finrank K V = n)\n    (f : V →ₗ[K] V) (hf : f.comp f = 0) :\n    Module.finrank K (LinearMap.range f) ≤ n / 2 := by\n  have hsub : LinearMap.range f ≤ LinearMap.ker f := by\n    rintro _ ⟨v, rfl⟩\n    rw [LinearMap.mem_ker]\n    have h0 := LinearMap.congr_fun hf v\n    simpa [LinearMap.comp_apply] using h0\n  have hle : Module.finrank K (LinearMap.range f) ≤ Module.finrank K (LinearMap.ker f) :=\n    Submodule.finrank_mono hsub\n  have hrn := LinearMap.finrank_range_add_finrank_ker f\n  omega",
         "verifiedAt": "2026-11-25T00:07:34Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 5,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Basisergänzung bzw. Kern/Bild-Zerlegung sauber aufgestellt."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 3,
+            "label": {
+              "de": "Beweis lückenlos abgeschlossen."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -300,6 +346,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_7 {K : Type*} [Field K] {n : ℕ} {ι : Type*} [Fintype ι]\n    (v : ι → (Fin n → K)) (hv : LinearIndependent K v) :\n    Fintype.card ι ≤ n := by\n  simpa [Module.finrank_fin_fun] using hv.fintype_card_le_finrank",
         "verifiedAt": "2026-11-25T00:36:15Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "converse_confusion",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Injektivitäts-/Surjektivitätskriterium korrekt begründet."
+            },
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Schlussfolgerung klar gezogen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -339,6 +408,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\ntheorem la_ex_2b_8 {K : Type*} [Field K] {V W : Type*}\n    [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]\n    (f : V ≃ₗ[K] W) :\n    Module.finrank K V = Module.finrank K W ∧ LinearMap.range f.toLinearMap = ⊤ := by\n  constructor\n  · exact f.finrank_eq\n  · exact LinearMap.range_eq_top.mpr f.surjective",
         "verifiedAt": "2026-11-25T00:54:09Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "algebraic_bound",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Matrixdarstellung / Rangabschätzung korrekt."
+            },
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Ergebnis sauber begründet."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ]
       }
     },
     {
@@ -378,6 +470,29 @@
         ],
         "leanSource": "import Mathlib.LinearAlgebra.Span.Basic\n\ntheorem la_ex_2b_9 {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]\n    (p : V →ₗ[K] V) (hp : p.comp p = p) :\n    LinearMap.ker p ⊓ LinearMap.range p = ⊥ ∧\n    LinearMap.ker p ⊔ LinearMap.range p = ⊤ := by\n  have hp_apply : ∀ v : V, p (p v) = p v := fun v => LinearMap.congr_fun hp v\n  constructor\n  · rw [eq_bot_iff]\n    intro v hv\n    rcases Submodule.mem_inf.mp hv with ⟨hker, ⟨u, rfl⟩⟩\n    have h0 : p (p u) = 0 := LinearMap.mem_ker.mp hker\n    rw [hp_apply] at h0\n    exact (Submodule.mem_bot K).mpr h0\n  · rw [eq_top_iff]\n    intro v _\n    rw [← sub_add_cancel v (p v)]\n    refine Submodule.add_mem_sup ?_ ⟨v, rfl⟩\n    rw [LinearMap.mem_ker, map_sub, hp_apply, sub_self]",
         "verifiedAt": "2026-11-25T00:56:44Z"
+      },
+      "visualLabId": "linmap_2d",
+      "misconceptionTag": "missing_hypothesis",
+      "rubric": {
+        "maxPoints": 4,
+        "criteria": [
+          {
+            "id": "c1",
+            "points": 2,
+            "label": {
+              "de": "Basis / Direkte Summe nachgewiesen."
+            },
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "c2",
+            "points": 2,
+            "label": {
+              "de": "Beweis vollständig."
+            },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ]
       }
     },
     {
@@ -504,7 +619,8 @@
       ],
       "solution": {
         "de": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies \\operatorname{rk}(f) \\le \\dim(\\ker f)$, und $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$."
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_gp_2b_2",
@@ -752,7 +868,8 @@
       ],
       "solution": {
         "de": "($\\Rightarrow$) Für $v \\in \\ker(f)$ gilt $f(v) = 0 = f(0)$, also $v = 0$ wegen Injektivität. ($\\Leftarrow$) Aus $f(x) = f(y)$ folgt $f(x - y) = 0$, also $x - y \\in \\ker(f) = \\{0\\}$, somit $x = y$."
-      }
+      },
+      "visualLabId": "linmap_2d"
     },
     {
       "id": "la_ex_2b_triage",

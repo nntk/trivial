@@ -20,6 +20,12 @@
         "title": "Successione limitata",
         "shortDesc": "Successioni limitate inferiormente, superiormente e da entrambi i lati (Def. 3.3).",
         "intuition": "Una successione è limitata inferiormente o superiormente se esiste un $b \\in \\mathbb{R}$ fisso che sta al di sotto o al di sopra di tutti i termini; si dice complessivamente limitata se tutti i moduli $|a_n|$ restano al di sotto di un medesimo maggiorante $b > 0$."
+      },
+      "operational": {
+        "proofOpener": "«Cerchiamo una costante $b > 0$ indipendente da $n$ tale che $|a_n| < b$ per ogni $n \\in \\mathbb{N}$.»",
+        "negationNote": "Non esiste un tetto comune: per ogni $b > 0$ esiste almeno un termine che eccede con $|a_n| \\ge b$.",
+        "boundaryExample": "$a_n = (-1)^n$ è limitata ($b = 2$), anche se non converge.",
+        "boundaryNonExample": "$a_n = n$ è limitata inferiormente, ma non superiormente, quindi non è limitata."
       }
     },
     "ana_def_3_10": {
@@ -27,6 +33,11 @@
         "title": "Successione monotona",
         "shortDesc": "Successioni (strettamente) crescenti e decrescenti su $\\mathbb{R}$ (Def. 3.10).",
         "intuition": "Una successione monotona procede in un'unica direzione: cresce (o decresce) passo dopo passo senza mai invertire rotta; se la disuguaglianza è stretta, si dice strettamente monotona."
+      },
+      "operational": {
+        "proofOpener": "«Mostriamo che $a_{n+1} - a_n \\ge 0$ (oppure $a_{n+1}/a_n \\ge 1$ per $a_n > 0$) per ogni $n \\in \\mathbb{N}$.»",
+        "boundaryExample": "$a_n = 1 - \\frac{1}{n+1}$ è strettamente crescente.",
+        "boundaryNonExample": "$a_n = (-1)^n / (n+1)$ converge, ma non è né crescente né decrescente."
       }
     },
     "ana_def_3_12": {
@@ -34,6 +45,11 @@
         "title": "Limite superiore e limite inferiore",
         "shortDesc": "Limiti degli estremi superiori $\\overline{a}_n$ e inferiori $\\underline{a}_n$ delle code di successioni limitate (Def. 3.12).",
         "intuition": "Per ogni successione limitata, gli estremi superiori delle code $\\overline{a}_n = \\sup_{j \\ge n} a_j$ decrescono monotonamente e gli estremi inferiori delle code $\\underline{a}_n = \\inf_{j \\ge n} a_j$ crescono monotonamente: per questo $\\limsup$ e $\\liminf$ esistono sempre."
+      },
+      "operational": {
+        "proofOpener": "«Poniamo $\\overline{a}_n := \\sup_{j \\ge n} a_j$ e $\\underline{a}_n := \\inf_{j \\ge n} a_j$. Poiché $(\\overline{a}_n)$ è decrescente e $(\\underline{a}_n)$ è crescente, ...»",
+        "boundaryExample": "Per $a_n = (-1)^n$ si ha $\\underline{a}_n = -1$ e $\\overline{a}_n = 1$ per ogni $n$.",
+        "boundaryNonExample": "L'estremo superiore $\\sup_n a_n$ tiene conto anche dei termini iniziali ed è in generale maggiore di $\\limsup_n a_n$."
       }
     },
     "ana_def_3_14": {
@@ -41,6 +57,11 @@
         "title": "Per quasi tutti gli $n \\in \\mathbb{N}$",
         "shortDesc": "Un predicato $A(n)$ vale salvo al più un numero finito di eccezioni (Def. 3.14).",
         "intuition": "La convergenza non dipende da un numero finito di termini iniziali: se $|a_n - a| < \\varepsilon$ vale per quasi tutti gli $n$, restano fuori al più un numero finito di termini."
+      },
+      "operational": {
+        "proofOpener": "«È sufficiente indicare un $n_0 \\in \\mathbb{N}$ tale che $A(n)$ valga per ogni $n > n_0$: gli indici $0, \\dots, n_0$ formano un insieme finito di eccezioni.»",
+        "boundaryExample": "$\\frac{1}{n+1} < 0.01$ vale per quasi tutti gli $n$ (ossia per $n > 99$).",
+        "boundaryNonExample": "$a_n = 0$ per $n$ pari vale per infiniti $n$, ma NON per quasi tutti gli $n$."
       }
     },
     "ana_def_3_16": {
@@ -48,6 +69,11 @@
         "title": "Punto di accumulazione di una successione",
         "shortDesc": "Punto $b \\in \\mathbb{R}$ nel cui intorno di raggio $\\varepsilon$ cadono infiniti termini (Def. 3.16).",
         "intuition": "Mentre un limite attira quasi tutti i termini della successione, per un punto di accumulazione basta che la successione ritorni sempre (infinite volte) arbitrariamente vicino a $b$, come $(-1)^n$ per $\\pm 1$."
+      },
+      "operational": {
+        "proofOpener": "«Siano $\\varepsilon > 0$ e $n_0 \\in \\mathbb{N}$. Troviamo un $n > n_0$ tale che $|a_n - b| < \\varepsilon$ (di solito tramite una sottosuccessione esplicita $n_j$).»",
+        "boundaryExample": "$a_n = (-1)^n$ ha i due punti di accumulazione $-1$ e $+1$.",
+        "boundaryNonExample": "Un valore assunto solo un numero finito di volte (ad es. $a_0$) non è un punto di accumulazione."
       }
     },
     "ana_def_3_18": {
@@ -55,6 +81,11 @@
         "title": "Sottosuccessione",
         "shortDesc": "Estrazione $a_{n_j} = a(\\phi(j))$ lungo indici strettamente crescenti (Def. 3.18).",
         "intuition": "Mediante una scelta strettamente monotona degli indici $\\phi : \\mathbb{N} \\to \\mathbb{N}$ si estrae una selezione infinita dalla successione senza alterarne l'ordine."
+      },
+      "operational": {
+        "proofOpener": "«Scegliamo indici strettamente crescenti $n_0 < n_1 < n_2 < \\dots$ (si noti: vale sempre $n_j \\ge j$).»",
+        "boundaryExample": "Gli indici pari e dispari $a_{2k}$ e $a_{2k+1}$ formano classiche sottosuccessioni.",
+        "boundaryNonExample": "Una successione $a_{\\psi(j)}$ con un indice ripetuto $\\psi(j) = 0$ non è una sottosuccessione."
       }
     },
     "ana_def_3_22": {
@@ -75,6 +106,11 @@
         "title": "Retta reale estesa $\\overline{\\mathbb{R}}$",
         "shortDesc": "Estensione di $\\mathbb{R}$ con $-\\infty$ e $+\\infty$ insieme alla relazione d'ordine (Def. 3.24).",
         "intuition": "Aggiungendo i due estremi $\\pm\\infty$, ogni sottoinsieme di $\\mathbb{R}$ possiede un estremo superiore e un estremo inferiore in $\\overline{\\mathbb{R}}$, tuttavia $\\overline{\\mathbb{R}}$ non è più un campo."
+      },
+      "operational": {
+        "proofOpener": "«Attenzione nel calcolo in $\\overline{\\mathbb{R}}$: espressioni come $\\infty - \\infty$ o $0 \\cdot \\infty$ non sono definite!»",
+        "boundaryExample": "In $\\overline{\\mathbb{R}}$, l'insieme $\\{n : n \\in \\mathbb{N}\\}$ ha estremo superiore $+\\infty$.",
+        "boundaryNonExample": "$\\overline{\\mathbb{R}}$ non è un campo: non esiste alcun inverso additivo per $+\\infty$."
       }
     },
     "ana_def_3_25": {
@@ -82,6 +118,11 @@
         "title": "Limiti impropri",
         "shortDesc": "Divergenza determinata verso $+\\infty$ o $-\\infty$ in $\\overline{\\mathbb{R}}$ (Def. 3.25).",
         "intuition": "Se una successione supera definitivamente qualsiasi soglia $M \\in \\mathbb{R}$, per quanto grande, converge in senso esteso in $\\overline{\\mathbb{R}}$ verso $+\\infty$ (analogamente verso $-\\infty$)."
+      },
+      "operational": {
+        "proofOpener": "«Sia $M > 0$ arbitrario. Scegliamo $n_0 \\in \\mathbb{N}$ tale che $a_n > M$ per ogni $n > n_0$.»",
+        "boundaryExample": "$a_n = n^2 \\to +\\infty$ (scegliendo $n_0 > \\sqrt{M}$).",
+        "boundaryNonExample": "$a_n = (-1)^n n$ non è limitata, ma non converge né a $+\\infty$ né a $-\\infty$."
       }
     },
     "ana_cat_subseq": {
@@ -89,170 +130,562 @@
         "title": "Sottosuccessioni e $\\limsup / \\liminf$",
         "shortDesc": "Estrazione di andamenti convergenti da una successione e comportamento asintotico.",
         "intuition": "Perfino le successioni fortemente oscillanti possiedono strutture ordinate: il $\\limsup$ misura l'inviluppo superiore e ogni punto di accumulazione può essere catturato da una sottosuccessione $a_{n_j}$."
+      },
+      "operational": {
+        "whenToApply": "Quando una successione oscilla, ha espressioni poco maneggevoli o si sospettano due punti di accumulazione distinti.",
+        "hypothesisChecklist": [
+          "Verifica la limitatezza per Bolzano-Weierstrass.",
+          "Assicurati che la successione degli indici $n_j$ sia strettamente crescente."
+        ],
+        "typicalTrap": "Due sottosuccessioni con lo stesso limite garantiscono convergenza solo se coprono (salvo un insieme finito) tutti gli indici."
       }
     },
     "ana_thm_3_2": {
       "text": {
         "title": "Unicità del limite",
-        "shortDesc": "Ogni successione in $\\mathbb{R}$ ha al più un limite (Prop. 3.2).",
-        "intuition": "Se esistessero due limiti distinti $a \\ne a'$, per $\\varepsilon = |a-a'|/2$ la successione dovrebbe giacere definitivamente contemporaneamente in due intorni sferici disgiunti di raggio $\\varepsilon$ attorno ad $a$ e $a'$, cosa impossibile per la disuguaglianza triangolare."
+        "shortDesc": "Ogni successione in $\\mathbb{R}$ possiede al più un limite (Prop. 3.2).",
+        "intuition": "Se esistessero due limiti distinti $a \\ne a'$, per $\\varepsilon = |a-a'|/2$ la successione dovrebbe stare contemporaneamente in due intorni disgiunti — impossibile per la disuguaglianza triangolare."
+      },
+      "operational": {
+        "whenToApply": "Quando occorre mostrare che due limiti della stessa successione trovati per vie diverse coincidono.",
+        "hypothesisChecklist": [
+          "$a_n \\to a$ e $a_n \\to a'$ per la stessa successione $(a_n)$."
+        ],
+        "typicalTrap": "Non dimenticare $\\varepsilon = |a - a'|/2$ (fattore $1/2$ per la disuguaglianza triangolare!)."
       }
     },
     "ana_thm_3_4": {
       "text": {
         "title": "La convergenza implica la limitatezza",
         "shortDesc": "Ogni successione convergente in $\\mathbb{R}$ è limitata (Prop. 3.4).",
-        "intuition": "Per $\\varepsilon = 1$, a partire da $n_0$ tutti i termini rimangono in $(a-1; a+1)$, e i termini iniziali in numero finito fino a $n_0$ ammettono un massimo."
+        "intuition": "Per $\\varepsilon = 1$ tutti i termini da $n_0$ in poi restano in $(a-1; a+1)$, e i primi $n_0$ termini hanno un massimo finito."
+      },
+      "operational": {
+        "whenToApply": "Come passo intermedio per prodotti e quozienti, oppure per provare la divergenza tramite illimitatezza.",
+        "hypothesisChecklist": [
+          "$(a_n)$ converge (in $\\mathbb{R}$, non soltanto a $\\pm\\infty$)."
+        ],
+        "typicalTrap": "Il viceversa è falso: $(-1)^n$ è limitata ma diverge!"
       }
     },
     "ana_thm_3_5": {
       "text": {
-        "title": "Permanenza dell'ordine al limite",
+        "title": "Conservazione dell'ordine al limite",
         "shortDesc": "Le disuguaglianze deboli $a_n \\le b_n$ si conservano passando al limite (Lemma 3.5).",
-        "intuition": "Le disuguaglianze strette $a_n < b_n$ possono collassare in un'uguaglianza al limite (come $0 < 1/n \\to 0$), ma $a_n \\le b_n$ esclude certamente $a > b$."
+        "intuition": "Le disuguaglianze strette $a_n < b_n$ possono diventare uguaglianze al limite ($0 < 1/n \\to 0$), ma $a_n \\le b_n$ impedisce $a > b$."
+      },
+      "operational": {
+        "whenToApply": "Per dedurre una disuguaglianza tra limiti a partire da $a_n \\le b_n$ punto per punto.",
+        "hypothesisChecklist": [
+          "Entrambe le successioni convergono in $\\mathbb{R}$.",
+          "$a_n \\le b_n$ vale per quasi tutti gli $n$."
+        ],
+        "typicalTrap": "Le disuguaglianze strette $a_n < b_n$ NON si conservano al limite (esempio: $0 < 1/n \\to 0$)."
       }
     },
     "ana_thm_3_6": {
       "text": {
         "title": "Regole algebriche per i limiti",
         "shortDesc": "Compatibilità delle successioni convergenti con $+, -, \\cdot, /$ ($b_n, b \\ne 0$) e potenze razionali ($a_n \\ge 0$) (Prop. 3.6).",
-        "intuition": "Il limite commuta con le operazioni di campo (con $b_n, b \\ne 0$ per il quoziente) e con le potenze $a_n^{p/q}$ ($a_n \\ge 0$): poiché le successioni convergenti sono limitate, le distanze di prodotti e quozienti si controllano agevolmente tramite stime in $\\varepsilon$."
+        "intuition": "Il limite commuta con le operazioni di campo (con $b_n, b \\ne 0$ per il quoziente) e le potenze $a_n^{p/q}$ ($a_n \\ge 0$): la limitatezza delle successioni convergenti controlla pulitamente prodotti e quozienti."
+      },
+      "operational": {
+        "whenToApply": "Per calcolare limiti di combinazioni algebriche (somme, prodotti, quozienti, potenze) da limiti noti.",
+        "hypothesisChecklist": [
+          "Entrambe le successioni convergono.",
+          "Per quozienti: $b_n \\ne 0$ e $b \\ne 0$.",
+          "Per potenze razionali: $a_n \\ge 0$ (e $> 0$ se $p < 0$)."
+        ],
+        "typicalTrap": "Non applicare mai $\\lim(a_n b_n) = (\\lim a_n)(\\lim b_n)$ se un fattore diverge!"
       }
     },
     "ana_thm_3_7": {
       "text": {
         "title": "Successione infinitesima per successione limitata",
-        "shortDesc": "Il prodotto di una successione infinitesima per una successione limitata tende a $0$ (Lemma 3.7).",
-        "intuition": "Anche se $(b_n)$ oscilla violentemente come $(-1)^n$, finché $|b_n| < B$ rimane valido, $a_n \\to 0$ smorza ogni oscillazione rendendo $|a_n b_n| < B\\cdot(\\varepsilon/B) = \\varepsilon$."
+        "shortDesc": "Il prodotto di una successione infinitesima per una limitata tende a $0$ (Lemma 3.7).",
+        "intuition": "Anche se $(b_n)$ oscilla come $(-1)^n$, finché $|b_n| < B$ il fattore $a_n \\to 0$ schiaccia $|a_n b_n|$ sotto $B\\cdot(\\varepsilon/B) = \\varepsilon$."
+      },
+      "operational": {
+        "whenToApply": "Quando un termine tende a $0$ e moltiplica un fattore limitato oscillante (es. $\\sin n$, $(-1)^n$).",
+        "hypothesisChecklist": [
+          "$a_n \\to 0$ (non solo limitata!).",
+          "$(b_n)$ è limitata ($|b_n| \\le B$)."
+        ],
+        "typicalTrap": "Se $a_n \\to 1$ il lemma non vale più: $(-1)^n \\cdot 1$ diverge."
       }
     },
     "ana_thm_3_8": {
       "text": {
         "title": "Teorema dei carabinieri (del confronto)",
-        "shortDesc": "Una successione compresa tra due successioni con lo stesso limite $a$ tende ad $a$ (Prop. 3.8).",
-        "intuition": "Quando le successioni che fungono da minorante e maggiorante entrano insieme nella fascia $(a-\\varepsilon; a+\\varepsilon)$, la successione $c_n$ stretta in mezzo non ha via di scampo."
+        "shortDesc": "Una successione racchiusa tra due successioni con lo stesso limite $a$ converge ad $a$ (Prop. 3.8).",
+        "intuition": "Quando le successioni minorante e maggiorante entrano insieme nella finestra $(a-\\varepsilon; a+\\varepsilon)$, alla successione $c_n$ non resta altra scelta."
+      },
+      "operational": {
+        "whenToApply": "Quando il termine esatto è troppo complesso per una stima $\\varepsilon$, ma è racchiuso tra due successioni con lo stesso limite.",
+        "hypothesisChecklist": [
+          "$a_n \\le c_n \\le b_n$ per quasi tutti gli $n$.",
+          "$a_n \\to a$ e $b_n \\to a$ (stesso limite!)."
+        ],
+        "typicalTrap": "Se i limiti inferiore e superiore sono diversi, non si può concludere nulla."
       }
     },
     "ana_thm_3_9": {
       "text": {
-        "title": "Il decadimento esponenziale domina le potenze",
+        "title": "Il decadimento esponenziale batte le potenze",
         "shortDesc": "Per $|q| < 1$ e $p \\in \\mathbb{N}$ vale $n^p q^n \\to 0$ (Lemma 3.9).",
-        "intuition": "Scrivendo $1/|q| = 1+r$ ($r > 0$), il denominatore $(1+r)^n$ cresce almeno quadraticamente nello sviluppo binomiale e schiaccia $n |q|^n$ sotto $2/(r^2(n-1)) \\to 0$; ponendo $r = |q|^{1/p}$ il risultato vale per ogni potenza $n^p$."
+        "intuition": "Scrivendo $1/|q| = 1+r$ ($r > 0$), il denominatore $(1+r)^n$ cresce almeno quadraticamente nello sviluppo binomiale e schiaccia $n|q|^n$ sotto $2/(r^2(n-1)) \\to 0$."
+      },
+      "operational": {
+        "whenToApply": "Nel confronto tra crescita polinomiale $n^p$ e decadimento geometrico $q^n$ ($|q| < 1$).",
+        "hypothesisChecklist": [
+          "Strettamente $|q| < 1$ (non $|q| \\le 1$!).",
+          "$p \\in \\mathbb{N}$ fissato (indipendente da $n$)."
+        ],
+        "typicalTrap": "Per $q = 1$ vale $n^p \\cdot 1^n \\to +\\infty$."
       }
     },
     "ana_thm_monotone": {
       "text": {
         "title": "Convergenza monotona",
-        "shortDesc": "Ogni successione monotona limitata converge al proprio estremo superiore o inferiore (Prop. 3.11).",
-        "intuition": "Una successione che sale in un'unica direzione e incontra un soffitto non può né sfuggire né oscillare: deve necessariamente convergere al proprio estremo superiore."
+        "shortDesc": "Ogni successione monotona limitata converge al proprio estremo superiore/inferiore (Prop. 3.11).",
+        "intuition": "Una successione che sale sempre senza superare un soffitto non può né fuggire né oscillare: deve convergere al minimo dei maggioranti."
+      },
+      "operational": {
+        "whenToApply": "Strumento standard per successioni ricorsive $a_{n+1} = g(a_n)$, determinando il limite tramite punto fisso solo dopo averne provato l'esistenza.",
+        "hypothesisChecklist": [
+          "Dimostra la monotonia (es. $a_{n+1} - a_n \\ge 0$).",
+          "Dimostra la limitatezza dal lato giusto (superiore se crescente, inferiore se decrescente)."
+        ],
+        "typicalTrap": "Non risolvere mai $a = g(a)$ prima di aver provato che $\\lim a_n$ esiste!"
       }
     },
     "ana_thm_3_13": {
       "text": {
         "title": "Convergenza tramite $\\liminf = \\limsup$",
-        "shortDesc": "Per le successioni limitate vale $\\liminf a_n \\le \\limsup a_n$; l'uguaglianza caratterizza la convergenza (Teorema 3.13).",
-        "intuition": "L'inviluppo inferiore e quello superiore si avvicinano allo stesso valore se e solo se l'oscillazione della successione si smorza completamente all'infinito."
+        "shortDesc": "Per successioni limitate vale $\\liminf a_n \\le \\limsup a_n$; l'uguaglianza caratterizza la convergenza (Teorema 3.13).",
+        "intuition": "L'inviluppo inferiore e quello superiore si avvicinano allo stesso valore esattamente quando l'oscillazione si esaurisce."
+      },
+      "operational": {
+        "whenToApply": "Per provare la convergenza stringendo le stime sui punti di accumulazione.",
+        "hypothesisChecklist": [
+          "$(a_n)$ è limitata (per un limite finito in $\\mathbb{R}$)."
+        ],
+        "typicalTrap": "Per successioni illimitate, $\\liminf = \\limsup = +\\infty$ significa divergenza determinata."
       }
     },
     "ana_thm_3_15": {
       "text": {
-        "title": "Caratterizzazione con $\\varepsilon$ di $\\limsup$",
-        "shortDesc": "Per una successione limitata $(a_n)$ si ha $\\overline{a} = \\limsup a_n$ se e solo se per ogni $\\varepsilon > 0$ vale $a_n \\le \\overline{a}+\\varepsilon$ definitivamente e $a_n > \\overline{a}-\\varepsilon$ per infiniti $n$ (Teorema 3.15).",
-        "intuition": "Il limite superiore è esattamente il più piccolo asintoto superiore: al di sopra di $\\overline{a}+\\varepsilon$ vi sono solo un numero finito di eccezioni, mentre al di sopra di $\\overline{a}-\\varepsilon$ la successione ricompare continuamente."
+        "title": "Caratterizzazione $\\varepsilon$ del $\\limsup$",
+        "shortDesc": "Per $(a_n)$ limitata, $\\overline{a} = \\limsup a_n$ sse per ogni $\\varepsilon > 0$ vale $a_n \\le \\overline{a}+\\varepsilon$ definitivamente e $a_n > \\overline{a}-\\varepsilon$ infinite volte (Teorema 3.15).",
+        "intuition": "Il limite superiore è l'asintoto superiore minimo: sopra $\\overline{a}+\\varepsilon$ ci sono solo finiti termini, mentre sopra $\\overline{a}-\\varepsilon$ la successione ricompare infinite volte."
+      },
+      "operational": {
+        "whenToApply": "Quando in una prova occorre $a_n \\le \\overline{a} + \\varepsilon$ per quasi tutti gli $n$ oppure infiniti termini $a_n > \\overline{a} - \\varepsilon$.",
+        "hypothesisChecklist": [
+          "$(a_n)$ è limitata.",
+          "$\\varepsilon > 0$ arbitrario."
+        ],
+        "typicalTrap": "Non confondere: sopra $\\overline{a} + \\varepsilon$ finiti termini, sopra $\\overline{a} - \\varepsilon$ infiniti termini."
       }
     },
     "ana_thm_3_17": {
       "text": {
-        "title": "Esistenza di punti di accumulazione",
-        "shortDesc": "Ogni successione limitata in $\\mathbb{R}$ ha almeno un punto di accumulazione e converge se e solo se ne possiede esattamente uno (Cor. 3.17).",
-        "intuition": "Per una successione limitata, $\\limsup a_n$ e $\\liminf a_n$ sono sempre punti di accumulazione; se essa possiede un unico punto di accumulazione, i due coincidono e la successione converge."
+        "title": "Esistenza dei punti di accumulazione",
+        "shortDesc": "Ogni successione limitata su $\\mathbb{R}$ ha almeno un punto di accumulazione e converge sse ne ha esattamente uno (Cor. 3.17).",
+        "intuition": "Per una successione limitata, $\\limsup a_n$ e $\\liminf a_n$ sono sempre punti di accumulazione; se ve n'è uno solo, coincidono e la successione converge."
+      },
+      "operational": {
+        "whenToApply": "Per assicurare un punto di accumulazione di una successione limitata o dedurre convergenza dall'unicità.",
+        "hypothesisChecklist": [
+          "$(a_n)$ è limitata."
+        ],
+        "typicalTrap": "Falso senza limitatezza: $a_n = 0$ (pari), $a_n = n$ (dispari) ha un solo punto di accumulazione ($0$) ma diverge."
       }
     },
     "ana_thm_3_19": {
       "text": {
         "title": "Convergenza delle sottosuccessioni",
         "shortDesc": "Ogni sottosuccessione di una successione convergente converge allo stesso limite (Prop. 3.19).",
-        "intuition": "Poiché per indici strettamente crescenti vale sempre $n_i \\ge i$, la sottosuccessione supera la soglia $n_0(\\varepsilon)$ almeno altrettanto rapidamente della successione originale."
+        "intuition": "Poiché indici strettamente crescenti verificano sempre $n_j \\ge j$, la sottosuccessione entra nell'intorno $\\varepsilon$ almeno con la stessa rapidità."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrare la divergenza: trova due sottosuccessioni con limiti diversi!",
+        "hypothesisChecklist": [
+          "$(a_{n_j})$ è una vera sottosuccessione ($n_1 < n_2 < \\dots$)."
+        ],
+        "typicalTrap": "Il viceversa è falso: una sottosuccessione convergente non dimostra mai la convergenza dell'intera successione."
       }
     },
     "ana_thm_3_20": {
       "text": {
-        "title": "Criterio delle sottosuccessioni per i punti di accumulazione",
-        "shortDesc": "$b$ è un punto di accumulazione di $a_n$ se e solo se esiste una sottosuccessione che converge a $b$ (Prop. 3.20).",
-        "intuition": "Si sceglie ricorsivamente un indice $n_j > n_{j-1}$ tale che $|a_{n_j} - b| < 1/j$: poiché ogni $\\varepsilon$-intorno contiene infiniti indici, la ricerca non va mai a vuoto."
+        "title": "Caratterizzazione dei punti di accumulazione tramite sottosuccessioni",
+        "shortDesc": "$b$ è punto di accumulazione di $(a_n)$ sse esiste una sottosuccessione $a_{n_j} \\to b$ (Prop. 3.20).",
+        "intuition": "Scegliendo ricorsivamente $n_j > n_{j-1}$ con $|a_{n_j} - b| < 1/j$, si cattura il punto di accumulazione con una sottosuccessione convergente."
+      },
+      "operational": {
+        "whenToApply": "Per passare da un punto di accumulazione $b$ a una vera sottosuccessione $a_{n_j} \\to b$.",
+        "hypothesisChecklist": [
+          "$b$ è punto di accumulazione di $(a_n)$."
+        ],
+        "typicalTrap": "Imponi sempre $n_j > n_{j-1}$ per induzione affinché resti una vera sottosuccessione."
       }
     },
     "ana_thm_bw": {
       "text": {
         "title": "Teorema di Bolzano-Weierstrass",
-        "shortDesc": "Ogni successione reale limitata possiede una sottosuccessione convergente (Cor. 3.21).",
-        "intuition": "Infiniti punti in una gabbia finita devono addensarsi da qualche parte. La successione monotona $\\bar{a}_n = \\sup_{j\\ge n} a_j$ converge a $\\limsup a_n$, che compare come limite di una sottosuccessione."
+        "shortDesc": "Ogni successione reale limitata possiede almeno una sottosuccessione convergente (Cor. 3.21).",
+        "intuition": "Infiniti punti confinati in un intervallo limitato devono accumularsi da qualche parte: almeno un punto di accumulazione è limite di una sottosuccessione."
+      },
+      "operational": {
+        "whenToApply": "Strumento chiave nelle dimostrazioni di compattezza (estremi, continuità uniforme, criterio di Cauchy) su $\\mathbb{R}$.",
+        "hypothesisChecklist": [
+          "$(a_n)$ sta in $\\mathbb{R}$ ed è limitata."
+        ],
+        "typicalTrap": "Il limite della sottosuccessione può uscire da un intervallo aperto $(a; b)$ — verifica la chiusura!"
       }
     },
     "ana_thm_cauchy": {
       "text": {
         "title": "Criterio di Cauchy per le successioni",
-        "shortDesc": "Dimostrare la convergenza in $\\mathbb{R}$ senza conoscere il limite (Teorema 3.23).",
-        "intuition": "Se a partire da un certo indice tutti i termini della successione restano molto vicini tra loro, la successione è limitata, ha un punto di accumulazione $b$ per Bolzano-Weierstrass e la disuguaglianza triangolare attira l'intera successione verso $b$."
+        "shortDesc": "Una successione reale converge sse è una successione di Cauchy (Teorema 3.23).",
+        "intuition": "Grazie alla completezza di $\\mathbb{R}$, non occorre conoscere in anticipo il limite: basta che i termini avanzati siano arbitrariamente vicini tra loro."
+      },
+      "operational": {
+        "whenToApply": "Per dimostrare la convergenza di una successione (o serie) quando il limite è ignoto (es. successioni contrattive).",
+        "hypothesisChecklist": [
+          "Completezza di $\\mathbb{R}$ (falso in $\\mathbb{Q}$!).",
+          "$|a_m - a_n| < \\varepsilon$ per **tutti** gli $m, n > n_0$."
+        ],
+        "typicalTrap": "Le differenze vicine $|a_{n+1} - a_n| \\to 0$ NON bastano ($H_n$ o $\\sqrt{n}$)!"
       }
     }
   },
   "recipes": {
     "ana_rec_3_2": {
-      "reactionExplanation": "Con $\\varepsilon = |a - a'|/2$, la definizione di convergenza (Def. 3.1) fornisce un $n > \\max\\{n_0, n_1\\}$ e la disuguaglianza triangolare porta alla contraddizione $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$."
+      "reactionExplanation": "Con $\\varepsilon = |a - a'|/2$ la definizione di convergenza fornisce $n > \\max\\{n_0, n_1\\}$ e la disuguaglianza triangolare produce $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$, assurdo.",
+      "socraticHint": "Supponi due limiti distinti $a \\ne a'$ e scegli $\\varepsilon$ abbastanza piccolo da separare i due intorni.",
+      "justificationCheck": {
+        "prompt": "Perché non possono esistere due limiti distinti $a \\ne a'$ per la stessa successione?",
+        "options": {
+          "o1": {
+            "text": "Per $\\varepsilon = |a - a'|/2$ la disuguaglianza triangolare dà $|a - a'| \\le |a - a_n| + |a_n - a'| < 2\\varepsilon = |a - a'|$, assurdo.",
+            "feedback": "Esatto! Per $n > \\max(n_1, n_2)$ valgono entrambe le stime simultaneamente."
+          },
+          "o2": {
+            "text": "Perché ogni successione convergente è monotona e quindi ha al più un estremo superiore.",
+            "feedback": "Una successione convergente non è necessariamente monotona (es. $(-1)^n/n$)."
+          },
+          "o3": {
+            "text": "Perché $\\varepsilon = |a - a'|$ basta già senza dividere per $2$.",
+            "feedback": "Con $\\varepsilon = |a - a'|$ si ottiene solo $|a - a'| < 2|a - a'|$, nessuna contraddizione!"
+          }
+        }
+      }
     },
     "ana_rec_3_4": {
-      "reactionExplanation": "Scegliendo $\\varepsilon = 1$ nella Def. 3.1, vale $|a_n| \\le |a| + 1$ per $n > n_0$; il massimo con $|a_0|, \\dots, |a_{n_0}|$ fornisce la limitazione della Def. 3.3."
+      "reactionExplanation": "Con $\\varepsilon = 1$ nella Def. 3.1 si ha $|a_n| \\le |a| + 1$ per $n > n_0$; il massimo con $|a_0|, \\dots, |a_{n_0}|$ dà la limitatezza (Def. 3.3).",
+      "socraticHint": "Poni $\\varepsilon = 1$ nella definizione di convergenza — cosa succede alla coda infinita e ai primi termini finiti?",
+      "justificationCheck": {
+        "prompt": "Come si ricava una stima globale $b$ per tutti gli $n \\in \\mathbb{N}$ da $a_n \\to a$?",
+        "options": {
+          "o1": {
+            "text": "Con $\\varepsilon = 1$ tutti gli $n > n_0$ stanno in $(a-1; a+1)$; si prende il massimo tra $|a|+1$ e i primi termini $|a_0|, \\dots, |a_{n_0}|$.",
+            "feedback": "Esatto! Insieme finito + coda limitata danno una stima globale."
+          },
+          "o2": {
+            "text": "Perché $a_n$ sta già in $(a-1; a+1)$ per ogni $n \\in \\mathbb{N}$.",
+            "feedback": "La definizione lo garantisce solo da un certo indice $n_0$ in poi."
+          },
+          "o3": {
+            "text": "Perché le successioni limitate convergono sempre e quindi $|a_n| \\le |a|$.",
+            "feedback": "È sia il viceversa che falso ($(-1)^n$ è limitata)."
+          }
+        }
+      }
     },
     "ana_rec_3_5": {
-      "reactionExplanation": "Se fosse $a > b$, per $\\varepsilon = (a-b)/2$ esisterebbe un $n$ grande tale che $b_n < b + \\varepsilon = a - \\varepsilon < a_n$ — una contraddizione con $a_n \\le b_n$."
+      "reactionExplanation": "Se fosse $a > b$, con $\\varepsilon = (a-b)/2$ esisterebbe $n$ tale che $b_n < b + \\varepsilon = a - \\varepsilon < a_n$, contro $a_n \\le b_n$.",
+      "socraticHint": "Porta $a > b$ a contraddizione usando $\\varepsilon = (a - b)/2$!",
+      "justificationCheck": {
+        "prompt": "Perché da $a_n \\le b_n$ (per quasi tutti gli $n$) e $a_n \\to a, b_n \\to b$ segue $a \\le b$?",
+        "options": {
+          "o1": {
+            "text": "Se fosse $a > b$, per $\\varepsilon = (a-b)/2$ avremmo definitivamente $a_n > (a+b)/2 > b_n$, contro $a_n \\le b_n$.",
+            "feedback": "Perfetto! Intervalli disgiunti escludono $a > b$."
+          },
+          "o2": {
+            "text": "Perché segue persino $a < b$ appena vale $a_n < b_n$ per ogni $n$.",
+            "feedback": "Le disuguaglianze strette crollano al limite ($0 < 1/n \\to 0$)."
+          },
+          "o3": {
+            "text": "Perché $a_n \\le b_n$ forza i limiti anche senza ipotizzare convergenza.",
+            "feedback": "La convergenza di entrambe le successioni è essenziale!"
+          }
+        }
+      }
     },
     "ana_rec_3_6": {
-      "reactionExplanation": "La limitatezza delle successioni convergenti (Prop. 3.4) fornisce $|a_n| \\le c$, mentre $b_n \\to b \\ne 0$ implica $|b_n| \\ge |b|/2$ per $n$ sufficientemente grande; insieme alla stima con $\\varepsilon$ seguono somma, differenza, prodotto, quoziente e potenze razionali."
+      "reactionExplanation": "La limitatezza delle successioni convergenti (Prop. 3.4) controlla $|a_n| \\le c$, mentre $b_n \\to b \\ne 0$ assicura $|b_n| \\ge |b|/2$; combinato con le stime $\\varepsilon$ si ottengono tutte le regole algebriche.",
+      "socraticHint": "In $|a_n b_n - ab|$ aggiungi e sottrai $a_n b$ — perché serve la limitatezza di $(a_n)$?",
+      "justificationCheck": {
+        "prompt": "Perché la dimostrazione di $a_n b_n \\to ab$ usa «convergenza $\\implies$ limitatezza»?",
+        "options": {
+          "o1": {
+            "text": "In $|a_n b_n - ab| \\le |a_n|\\,|b_n - b| + |b|\\,|a_n - a|$ serve $|a_n| \\le B$ uniforme per scegliere $|b_n - b| < \\varepsilon/(2B)$.",
+            "feedback": "Esatto! La stima $B$ non dipende da $n$."
+          },
+          "o2": {
+            "text": "Perché si possono moltiplicare solo successioni monotone.",
+            "feedback": "La monotonia non serve affatto."
+          },
+          "o3": {
+            "text": "Perché $a_n b_n$ esiste solo se $b_n \\ne 0$.",
+            "feedback": "$b_n \\ne 0$ serve solo per il quoziente."
+          }
+        }
+      }
     },
     "ana_rec_3_7": {
-      "reactionExplanation": "Con $|b_n| < B$ (Def. 3.3), è sufficiente la scelta $|a_n| < \\varepsilon/B$ per ottenere immediatamente $|a_n b_n| < \\varepsilon$."
+      "reactionExplanation": "Con $|b_n| < B$ (Def. 3.3) basta imporre $|a_n| < \\varepsilon/B$ per ottenere subito $|a_n b_n| < \\varepsilon$.",
+      "socraticHint": "Fissa una costante $B > 0$ con $|b_n| \\le B$ e scegli $\\varepsilon' = \\varepsilon / B$ per $a_n$.",
+      "justificationCheck": {
+        "prompt": "Quale scelta di $\\varepsilon'$ per la successione infinitesima $a_n \\to 0$ forza $|a_n b_n| < \\varepsilon$?",
+        "options": {
+          "o1": {
+            "text": "Scegli $B > 0$ con $|b_n| \\le B$ per ogni $n$ e richiedi $|a_n| < \\varepsilon / B$.",
+            "feedback": "Esatto! Così $|a_n b_n| \\le |a_n| B < \\varepsilon$."
+          },
+          "o2": {
+            "text": "Richiedi $|a_n| < \\varepsilon$ sperando che $|b_n| \\le 1$.",
+            "feedback": "Senza $B$ a denominatore fallisce per $|b_n| > 1$."
+          },
+          "o3": {
+            "text": "Richiedi $|a_n| < \\varepsilon / |b_n|$ per ciascun $n$.",
+            "feedback": "$n_0$ dipenderebbe da $n$ — ordine dei quantificatori errato e rischio di divisione per $0$."
+          }
+        }
+      }
     },
     "ana_rec_3_8": {
-      "reactionExplanation": "Da $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ (Def. 3.1 e assiomi d'ordine Def. 2.7) segue $|c_n - a| < \\varepsilon$ per tutti gli $n$ sufficientemente grandi."
+      "reactionExplanation": "Da $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$ segue $|c_n - a| < \\varepsilon$ per ogni $n$ sufficientemente grande.",
+      "socraticHint": "Racchiudi $c_n - a$ tra $a_n - a$ e $b_n - a$ per $n > \\max(n_1, n_2)$.",
+      "justificationCheck": {
+        "prompt": "Come sfrutta il Teorema dei carabinieri $a_n \\to a$ e $b_n \\to a$ insieme?",
+        "options": {
+          "o1": {
+            "text": "Per $n > \\max(n_1, n_2)$ vale $a - \\varepsilon < a_n \\le c_n \\le b_n < a + \\varepsilon$, quindi $|c_n - a| < \\varepsilon$.",
+            "feedback": "Pulito! $\\max(n_1, n_2)$ garantisce entrambe le stime."
+          },
+          "o2": {
+            "text": "Bastano $a_n \\le c_n$ e $a_n \\to a$.",
+            "feedback": "Senza stima superiore $c_n$ potrebbe divergere a $+\\infty$."
+          },
+          "o3": {
+            "text": "Basta prendere $n > \\min(n_1, n_2)$.",
+            "feedback": "Servono entrambe le disuguaglianze insieme, quindi $\\max(n_1, n_2)$."
+          }
+        }
+      }
     },
     "ana_rec_3_9": {
-      "reactionExplanation": "Il teorema del confronto (Prop. 3.8) con il termine binomiale $\\frac{n(n-1)}{2}r^2$ mostra $n s^n \\to 0$ per $0 \\le s < 1$; applicandolo a $s = |q|^{1/p}$ ed elevando alla potenza $p$ si ottiene $(n s^n)^p = n^p |q|^n \\to 0$, e il Lemma 3.7 gestisce il segno $(-1)^n$."
+      "reactionExplanation": "Il Teorema dei carabinieri con il termine binomiale $\\frac{n(n-1)}{2}r^2$ mostra $n s^n \\to 0$ per $0 \\le s < 1$; applicandolo a $s = |q|^{1/p}$ si ottiene $n^p |q|^n \\to 0$.",
+      "socraticHint": "Scrivi $1/|q| = 1 + r$ ($r > 0$) e usa il termine quadratico del binomio di $(1+r)^n$.",
+      "justificationCheck": {
+        "prompt": "Perché lo sviluppo binomiale di $(1+r)^n$ ($r > 0$) forza $n q^n \\to 0$?",
+        "options": {
+          "o1": {
+            "text": "Per $n \\ge 2$ vale $(1+r)^n \\ge \\binom{n}{2} r^2 = \\frac{n(n-1)}{2} r^2$, quindi $0 \\le n|q|^n \\le \\frac{2}{r^2(n-1)} \\to 0$.",
+            "feedback": "Esatto! Il termine quadratico compensa il fattore $n$."
+          },
+          "o2": {
+            "text": "Perché la stima lineare $(1+r)^n \\ge 1 + nr$ basta già.",
+            "feedback": "$n/(1+nr) \\to 1/r > 0$, non basta!"
+          },
+          "o3": {
+            "text": "Perché $q^n \\to 0$ vale anche per $|q| = 1$.",
+            "feedback": "Per $q = 1$ vale $n^p \\cdot 1^n \\to +\\infty$."
+          }
+        }
+      }
     },
     "ana_rec_monotone": {
-      "reactionExplanation": "Per il criterio con $\\varepsilon$ per l'estremo superiore (Prop. 2.12), per $a = \\sup\\{a_n\\}$ esiste un $n_0$ con $a - \\varepsilon < a_{n_0} \\le a$; la monotonia (Def. 3.10) mantiene quindi tutti gli $a_n$ ($n \\ge n_0$) in $(a - \\varepsilon; a]$."
+      "reactionExplanation": "Per la proprietà dell'estremo superiore $a = \\sup\\{a_n\\}$ esiste $n_0$ con $a - \\varepsilon < a_{n_0} \\le a$; la monotonia mantiene tutti gli $a_n$ ($n \\ge n_0$) in $(a - \\varepsilon; a]$.",
+      "socraticHint": "Usa la proprietà dell'estremo superiore $S = \\sup_n a_n$ per $S - \\varepsilon$ insieme alla monotonia.",
+      "justificationCheck": {
+        "prompt": "Perché la proprietà di $S = \\sup_n a_n$ dà subito la convergenza di una successione crescente?",
+        "options": {
+          "o1": {
+            "text": "Per $\\varepsilon > 0$ esiste $n_0$ con $S - \\varepsilon < a_{n_0} \\le S$; per monotonia $S - \\varepsilon < a_{n_0} \\le a_n \\le S$ per ogni $n \\ge n_0$.",
+            "feedback": "Esatto! La monotonia trattiene tutta la coda sopra $a_{n_0}$."
+          },
+          "o2": {
+            "text": "Perché ogni successione limitata assume automaticamente il massimo.",
+            "feedback": "L'estremo superiore non è sempre assunto (es. $1 - 1/n$)."
+          },
+          "o3": {
+            "text": "Perché $a_{n_0} = S - \\varepsilon$ implica $a_n = S$ per ogni $n > n_0$.",
+            "feedback": "La successione non deve mai raggiungere $S$."
+          }
+        }
+      }
     },
     "ana_rec_3_13": {
-      "reactionExplanation": "Da $\\underline{a}_n \\le \\overline{a}_n$ (Def. 3.12) segue immediatamente, per la conservazione dell'ordine (Lemma 3.5), $\\liminf a_n \\le \\limsup a_n$; in caso di uguaglianza il teorema del confronto permette di concludere l'esistenza di $\\lim a_n$."
+      "reactionExplanation": "Da $\\underline{a}_n \\le \\overline{a}_n$ segue per il Lemma 3.5 $\\liminf a_n \\le \\limsup a_n$; in caso di uguaglianza il confronto conclude l'esistenza di $\\lim a_n$.",
+      "socraticHint": "Usa $\\underline{a}_n \\le a_n \\le \\overline{a}_n$ e applica il Teorema dei carabinieri.",
+      "justificationCheck": {
+        "prompt": "Come segue da $\\liminf a_n = \\limsup a_n = a$ la convergenza di $(a_n)$?",
+        "options": {
+          "o1": {
+            "text": "Poiché $\\inf_{j\\ge n} a_j \\le a_n \\le \\sup_{j\\ge n} a_j$ ed entrambi gli estremi tendono ad $a$, si applica il Teorema dei carabinieri.",
+            "feedback": "Elegante e immediato!"
+          },
+          "o2": {
+            "text": "Perché $\\inf_{j\\ge n} a_j = \\sup_{j\\ge n} a_j$ deve valere per ogni singolo $n$.",
+            "feedback": "Ciò imporrebbe una successione costante; l'uguaglianza vale solo al limite."
+          },
+          "o3": {
+            "text": "Perché ogni successione limitata ha $\\liminf = \\limsup$.",
+            "feedback": "Per $(-1)^n$ vale $-1 < 1$."
+          }
+        }
+      }
     },
     "ana_rec_3_15": {
-      "reactionExplanation": "Traduce la convergenza di $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ (Def. 3.12), usando il linguaggio «per quasi tutti gli $n$» (Def. 3.14), in disuguaglianze dirette per $a_n$."
+      "reactionExplanation": "Traduce la convergenza $\\overline{a}_n = \\sup_{j \\ge n} a_j \\to \\overline{a}$ nel linguaggio «per quasi tutti gli $n$» in disuguaglianze dirette per $a_n$.",
+      "socraticHint": "Traduci la convergenza della successione decrescente $\\overline{a}_n = \\sup_{j\\ge n} a_j \\to \\overline{a}$ in termini di $a_j$.",
+      "justificationCheck": {
+        "prompt": "Perché infiniti $a_j$ stanno sopra $\\limsup a_n - \\varepsilon$ per ogni $\\varepsilon > 0$?",
+        "options": {
+          "o1": {
+            "text": "Perché per ogni $n$ vale $\\sup_{j\\ge n} a_j \\ge \\overline{a} > \\overline{a} - \\varepsilon$, dunque esiste $j \\ge n$ con $a_j > \\overline{a} - \\varepsilon$.",
+            "feedback": "Esatto! Ciò produce per induzione infiniti indici."
+          },
+          "o2": {
+            "text": "Perché persino tutti gli $a_j$ definitivamente stanno sopra $\\overline{a} - \\varepsilon$.",
+            "feedback": "Ciò forzerebbe $\\liminf = \\limsup$ — falso per $(-1)^n$."
+          },
+          "o3": {
+            "text": "Perché $\\overline{a}$ è il massimo globale della successione.",
+            "feedback": "Il massimo può superare $\\limsup$ (es. $a_0 = 100, a_n = 0$)."
+          }
+        }
+      }
     },
     "ana_rec_3_17": {
-      "reactionExplanation": "Per successioni limitate, per la caratterizzazione con $\\varepsilon$ di $\\limsup a_n$ (Teorema 3.15), infiniti termini cadono in $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$ — ciò rende $\\limsup a_n$ (e analogamente $\\liminf a_n$) un punto di accumulazione (Def. 3.16); con un unico punto di accumulazione segue $\\liminf = \\limsup$."
+      "reactionExplanation": "Dalla caratterizzazione $\\varepsilon$ del $\\limsup$ segue che infiniti termini cadono in $(\\overline{a}-\\varepsilon; \\overline{a}+\\varepsilon)$, rendendo $\\limsup a_n$ un punto di accumulazione; se ve n'è uno solo segue $\\liminf = \\limsup$.",
+      "socraticHint": "Usa la caratterizzazione $\\varepsilon$ del $\\limsup$: infiniti termini cadono in $(\\overline{a} - \\varepsilon; \\overline{a} + \\varepsilon)$.",
+      "justificationCheck": {
+        "prompt": "Perché $\\overline{a} = \\limsup a_n$ è sempre un punto di accumulazione di una successione limitata?",
+        "options": {
+          "o1": {
+            "text": "Per ogni $\\varepsilon > 0$, $a_n \\le \\overline{a} + \\varepsilon$ vale definitivamente e $a_n > \\overline{a} - \\varepsilon$ infinite volte — l'intersezione resta infinita.",
+            "feedback": "Esatto! Infinito meno finito resta infinito."
+          },
+          "o2": {
+            "text": "Perché ogni successione illimitata possiede anche un punto di accumulazione reale.",
+            "feedback": "$a_n = n$ non ha punti di accumulazione in $\\mathbb{R}$."
+          },
+          "o3": {
+            "text": "Perché $\\limsup a_n$ ammette solo finiti termini sotto $\\overline{a} - \\varepsilon$.",
+            "feedback": "Sotto $\\overline{a} - \\varepsilon$ possono esservi infiniti termini."
+          }
+        }
+      }
     },
     "ana_rec_3_19": {
-      "reactionExplanation": "Dalla Def. 3.18 segue $n_i \\ge i$ per ogni $i$, cosicché per $i > n_0(\\varepsilon)$ vale automaticamente $n_i > n_0$ e quindi $|a_{n_i} - a| < \\varepsilon$ per la Def. 3.1."
+      "reactionExplanation": "Dalla Def. 3.18 segue $n_i \\ge i$, sicché per $i > n_0(\\varepsilon)$ si ha $n_i > n_0$ e quindi $|a_{n_i} - a| < \\varepsilon$.",
+      "socraticHint": "Nota che per indici strettamente crescenti $n_1 < n_2 < \\dots$ vale sempre $n_j \\ge j$!",
+      "justificationCheck": {
+        "prompt": "Quale semplice fatto su $n_j$ garantisce che $a_n \\to a \\implies a_{n_j} \\to a$?",
+        "options": {
+          "o1": {
+            "text": "Per induzione $n_j \\ge j$, quindi $j > n_0 \\implies n_j \\ge j > n_0 \\implies |a_{n_j} - a| < \\varepsilon$.",
+            "feedback": "Esatto! Si riutilizza lo stesso indice $n_0(\\varepsilon)$."
+          },
+          "o2": {
+            "text": "Perché la successione degli indici $n_j$ è limitata.",
+            "feedback": "Una successione strettamente crescente in $\\mathbb{N}$ è proprio illimitata."
+          },
+          "o3": {
+            "text": "Perché si scarta solo un numero finito di termini.",
+            "feedback": "Gli indici pari scartano infiniti indici dispari."
+          }
+        }
+      }
     },
     "ana_rec_3_20": {
-      "reactionExplanation": "La proprietà di punto di accumulazione (Def. 3.16) permette di scegliere ricorsivamente, estraendo una sottosuccessione, $n_j > n_{j-1}$ con $|a_{n_j} - b| < 1/j$; viceversa, se $a_{n_j} \\to b$, infiniti termini si trovano vicino a $b$."
+      "reactionExplanation": "Essendo $b$ un punto di accumulazione, si sceglie ricorsivamente $n_j > n_{j-1}$ con $|a_{n_j} - b| < 1/j$; il viceversa è immediato.",
+      "socraticHint": "Costruisci gli indici $n_j$ ricorsivamente con $\\varepsilon_j = 1/j$ e la condizione $n_j > n_{j-1}$.",
+      "justificationCheck": {
+        "prompt": "Perché al passo $j$ si può sempre scegliere $n_j > n_{j-1}$ con $|a_{n_j} - b| < 1/j$?",
+        "options": {
+          "o1": {
+            "text": "Perché ci sono infiniti $n$ con $|a_n - b| < 1/j$, mentre $\\{0, \\dots, n_{j-1}\\}$ è finito.",
+            "feedback": "Pulito! Così $(n_j)$ è strettamente crescente."
+          },
+          "o2": {
+            "text": "Perché $a_{n_j} = b$ per ogni $j$.",
+            "feedback": "Un punto di accumulazione non deve mai essere raggiunto (es. $1/n$ in $0$)."
+          },
+          "o3": {
+            "text": "Perché si può tenere $\\varepsilon_j = 1$ fisso.",
+            "feedback": "Per convergere a $b$, il raggio $\\varepsilon_j$ deve tendere a $0$."
+          }
+        }
+      }
     },
     "ana_rec_bw": {
-      "reactionExplanation": "Ogni successione limitata possiede almeno un punto di accumulazione $b$ (Cor. 3.17), e per la Prop. 3.20 ogni punto di accumulazione può essere realizzato come limite di una sottosuccessione convergente $a_{n_j} \\to b$."
+      "reactionExplanation": "Ogni successione limitata possiede almeno un punto di accumulazione $b$ (Cor. 3.17), e per la Prop. 3.20 esso è limite di una sottosuccessione convergente $a_{n_j} \\to b$.",
+      "socraticHint": "Combina l'esistenza di un punto di accumulazione con la caratterizzazione mediante sottosuccessioni.",
+      "justificationCheck": {
+        "prompt": "Come compongono i risultati 3.17 e 3.20 il Teorema di Bolzano-Weierstrass?",
+        "options": {
+          "o1": {
+            "text": "La limitatezza garantisce un punto di accumulazione $b \\in \\mathbb{R}$ (3.17), e 3.20 estrae una sottosuccessione $a_{n_j} \\to b$.",
+            "feedback": "Esattamente la struttura in due passi del teorema!"
+          },
+          "o2": {
+            "text": "Serve la monotonia per estrarre una sottosuccessione convergente.",
+            "feedback": "BW non richiede monotonia — basta la limitatezza."
+          },
+          "o3": {
+            "text": "Si ottiene la convergenza dell'intera successione $(a_n)$.",
+            "feedback": "Per $(-1)^n$ converge solo una sottosuccessione."
+          }
+        }
+      }
     },
     "ana_rec_cauchy": {
-      "reactionExplanation": "Ogni successione di Cauchy (Def. 3.22) è limitata, possiede per Bolzano-Weierstrass (Cor. 3.21) una sottosuccessione convergente $a_{n_j} \\to b$, e la disuguaglianza triangolare $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ porta l'intera successione a convergere a $b$."
+      "reactionExplanation": "Ogni successione di Cauchy è limitata, ha una sottosuccessione convergente $a_{n_j} \\to b$ per BW, e la disuguaglianza triangolare $|a_n - b| \\le |a_n - a_{n_j}| + |a_{n_j} - b| < \\varepsilon$ porta l'intera successione a $b$.",
+      "socraticHint": "Dimostra prima che ogni successione di Cauchy è limitata, usa BW per $a_{n_j} \\to a$, poi concludi con la disuguaglianza triangolare.",
+      "justificationCheck": {
+        "prompt": "Perché una sola sottosuccessione convergente $a_{n_j} \\to a$ basta a implicare $a_n \\to a$ per una successione di Cauchy?",
+        "options": {
+          "o1": {
+            "text": "Scegli $n_j > n_0$ con $|a_{n_j} - a| < \\varepsilon/2$; allora $|a_n - a| \\le |a_n - a_{n_j}| + |a_{n_j} - a| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$ per ogni $n > n_0$.",
+            "feedback": "Perfetto! La condizione di Cauchy lega tutti i termini avanzati alla sottosuccessione."
+          },
+          "o2": {
+            "text": "Perché ogni successione con una sottosuccessione convergente converge.",
+            "feedback": "Falso senza Cauchy: $(-1)^n$ ha la sottosuccessione costante $a_{2k} = 1$."
+          },
+          "o3": {
+            "text": "Perché ogni successione di Cauchy converge anche in $\\mathbb{Q}$.",
+            "feedback": "Il criterio di Cauchy si basa sulla completezza di $\\mathbb{R}$."
+          }
+        }
+      }
     }
   },
   "nearMisses": {
     "ana_def_3_18+ana_def_3_3": {
-      "explanation": "La limitatezza garantisce sì una sottosuccessione convergente (Bolzano-Weierstrass), ma l'intera successione NON deve necessariamente convergere — le successioni oscillanti hanno più punti di accumulazione."
+      "explanation": "La limitatezza garantisce una sottosuccessione convergente (Bolzano-Weierstrass), ma NON che l'intera successione converga — le successioni oscillanti hanno più punti di accumulazione."
     },
     "ana_def_3_10+ana_def_seq": {
-      "explanation": "La monotonia senza limitatezza non implica la convergenza! Una successione strettamente crescente può divergere a $+\\infty$."
+      "explanation": "La monotonia senza limitatezza non implica convergenza! Una successione strettamente crescente può divergere a $+\\infty$."
     },
     "ana_def_3_22+ana_def_3_3": {
-      "explanation": "Il fatto che termini consecutivi si avvicinino sempre di più ($|a_{n+1} - a_n| \\to 0$) NON è sufficiente per la proprietà di Cauchy — le somme parziali armoniche divergono!"
+      "explanation": "Termini consecutivi arbitrariamente vicini ($|a_{n+1} - a_n| \\to 0$) NON bastano per la proprietà di Cauchy — le somme parziali armoniche divergono!"
     }
   }
 }

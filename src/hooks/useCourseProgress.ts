@@ -3,7 +3,11 @@ import type {
   CourseData,
   CourseProgressState,
   ExerciseMasteryRecord,
+  FlashcardMasteryStage,
+  GuidedProofTier,
   Locale,
+  MisconceptionRecord,
+  MisconceptionTag,
   PracticeExercise,
   SelfCheckConfidence
 } from '../types';
@@ -540,6 +544,165 @@ export function useCourseProgress(
     [course]
   );
 
+  const recordMisconception = useCallback(
+    (tag: MisconceptionTag, sourceId: string) => {
+      const now = Date.now();
+      setProgressByCourse((prev) => {
+        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
+        const log = cur.misconceptionLog || {};
+        const existing: MisconceptionRecord = log[tag] || {
+          count: 0,
+          lastSeenAt: now,
+          recentSourceIds: []
+        };
+        const nextSources = [
+          sourceId,
+          ...existing.recentSourceIds.filter((id) => id !== sourceId)
+        ].slice(0, 8);
+        const nextState: CourseProgressState = {
+          ...cur,
+          misconceptionLog: {
+            ...log,
+            [tag]: {
+              count: existing.count + 1,
+              lastSeenAt: now,
+              recentSourceIds: nextSources
+            }
+          }
+        };
+        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
+        return { ...prev, [course.courseId]: nextState };
+      });
+    },
+    [course]
+  );
+
+  const advanceGuidedTier = useCallback(
+    (exerciseId: string, tier: GuidedProofTier) => {
+      setProgressByCourse((prev) => {
+        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
+        const existing = cur.guidedTierByExercise || {};
+        if (existing[exerciseId] === tier) return prev;
+        const nextState: CourseProgressState = {
+          ...cur,
+          guidedTierByExercise: {
+            ...existing,
+            [exerciseId]: tier
+          }
+        };
+        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
+        return { ...prev, [course.courseId]: nextState };
+      });
+    },
+    [course]
+  );
+
+  const setFlashcardStage = useCallback(
+    (cardId: string, stage: FlashcardMasteryStage) => {
+      setProgressByCourse((prev) => {
+        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
+        const existing = cur.flashcardStageByCard || {};
+        if (existing[cardId] === stage) return prev;
+        const nextState: CourseProgressState = {
+          ...cur,
+          flashcardStageByCard: {
+            ...existing,
+            [cardId]: stage
+          }
+        };
+        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
+        return { ...prev, [course.courseId]: nextState };
+      });
+    },
+    [course]
+  );
+
+  const completeVisualChallenge = useCallback(
+    (challengeKey: string, xpReward: number = 20): boolean => {
+      const curSnapshot =
+        progressRef.current[course.courseId] || createEmptyCourseProgress(course, false);
+      if ((curSnapshot.completedVisualChallenges || []).includes(challengeKey)) return false;
+      const todayKey = getTodayKey();
+      setProgressByCourse((prev) => {
+        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
+        const existing = cur.completedVisualChallenges || [];
+        if (existing.includes(challengeKey)) return prev;
+        const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
+        const gain = Math.max(0, Math.floor(xpReward));
+        const nextState: CourseProgressState = {
+          ...cur,
+          completedVisualChallenges: [...existing, challengeKey],
+          xp: cur.xp + gain,
+          dailyActivity: {
+            ...cur.dailyActivity,
+            [todayKey]: {
+              xp: prevDay.xp + gain,
+              solved: prevDay.solved + 1
+            }
+          }
+        };
+        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
+        return { ...prev, [course.courseId]: nextState };
+      });
+      return true;
+    },
+    [course]
+  );
+
+  const markCounterexampleMissed = useCallback(
+    (key: string, tag: MisconceptionTag = 'missing_hypothesis', sourceId?: string) => {
+      const now = Date.now();
+      setProgressByCourse((prev) => {
+        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
+        const existingMissed = cur.missedCounterexampleKeys || [];
+        const nextMissed = existingMissed.includes(key)
+          ? existingMissed
+          : [...existingMissed, key];
+        const log = cur.misconceptionLog || {};
+        const prevRec: MisconceptionRecord = log[tag] || {
+          count: 0,
+          lastSeenAt: now,
+          recentSourceIds: []
+        };
+        const src = sourceId || key;
+        const nextSources = [src, ...prevRec.recentSourceIds.filter((id) => id !== src)].slice(
+          0,
+          8
+        );
+        const nextState: CourseProgressState = {
+          ...cur,
+          missedCounterexampleKeys: nextMissed,
+          misconceptionLog: {
+            ...log,
+            [tag]: {
+              count: prevRec.count + 1,
+              lastSeenAt: now,
+              recentSourceIds: nextSources
+            }
+          }
+        };
+        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
+        return { ...prev, [course.courseId]: nextState };
+      });
+    },
+    [course]
+  );
+
+  const setSemesterWeek = useCallback(
+    (week: number | null) => {
+      const normalized =
+        typeof week === 'number' && Number.isInteger(week) && week >= 1 && week <= 14 ? week : null;
+      setProgressByCourse((prev) => {
+        const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
+        if ((cur.semesterWeek ?? null) === normalized) return prev;
+        const nextState: CourseProgressState = { ...cur, semesterWeek: normalized };
+        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
+        return { ...prev, [course.courseId]: nextState };
+      });
+    },
+    [course]
+  );
+
   const importProgress = useCallback(
     (imported: Record<string, CourseProgressState>, nextLocale?: Locale) => {
       setProgressByCourse((prev) => ({ ...prev, ...imported }));
@@ -562,6 +725,12 @@ export function useCourseProgress(
     updateLatestExamHistory,
     recordCardRecall,
     recordCounterexampleSolved,
+    recordMisconception,
+    advanceGuidedTier,
+    setFlashcardStage,
+    completeVisualChallenge,
+    markCounterexampleMissed,
+    setSemesterWeek,
     importProgress
   };
 }
