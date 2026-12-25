@@ -47,19 +47,24 @@ Trivial/
 │   │   ├── courseAssembly.ts           # Pure TS overlay merger & CourseData assembler (shared w/ Node CLI)
 │   │   ├── courses.ts                  # Eager DE + lazy EN/FR/IT overlay chunks via import.meta.glob
 │   │   └── counterexampleDrills.ts     # Re-exports flattened counterexampleDrills from COURSES
-│   ├── utils/                          # Pure engines (courseIndex, synthesis, guidedProof, mastery, progress, pwa, math, aiTutor, sfx, celebrate, helpers) + __tests__/
+│   ├── utils/                          # Pure engines (courseIndex, synthesis, guidedProof, rubric, studyCoach, flashcards/smartSprint, mastery, progress v1-v4, pwa, math, aiTutor, sfx, celebrate, helpers) + __tests__/
 │   ├── public/
 │   │   ├── manifest.webmanifest        # PWA manifest with standalone display, icons & 4 shortcuts
 │   │   └── sw.js                       # Full-asset precache (__TRIVIAL_PRECACHE_URLS__), network-first nav, IDB SRS sync
 │   └── components/                     # Eager TopNavBar/AtelierView/DiscoveryDrawer + lazy views/modals
+│       ├── atelier/                    # ActiveTargetBanner (3-tier Socratic hints) & JustificationGateModal
+│       ├── boss/                       # BossRoster, BossArena (Proof Integrity 5/5) & BossPhase4Audit
+│       ├── coach/                      # TodaySessionStrip, TodaySessionRunner & MisconceptionLedgerCard
+│       ├── exercises/                  # ExerciseLab, PracticeCard, SoftEffortGate, ProofRubricPanel, PrerequisiteRepairBanner, GuidedProofBuilder (Scaffolded→Faded→Blank Page), FlashcardSprint (Smart Sprint L1–L5), CounterexampleLab
+│       └── visuals/                    # Lazy VisualLabHost + EpsilonNSequenceLab, EpsilonDeltaIvtLab, LinearMap2DLab
 ├── content/                            # Per-chapter curriculum data (canonical DE + per-locale overlays)
 │   ├── courses.json                    # Ordered course folder list
 │   ├── analysis1/ & linalg1/
 │   │   ├── course.json                 # Metadata (DE), notationHint, chapters, ordered stageFiles
-│   │   ├── bosses.json                 # Auxiliary cards + 4 Proof Bosses (canonical DE)
-│   │   ├── counterexamples.json        # 20 "Drop a Hypothesis" counterexample drills (canonical DE)
-│   │   ├── stages/*.json               # Canonical DE cards, recipes & near-misses
-│   │   ├── exercises/*.json            # Canonical DE exercises + Lean 4 receipts
+│   │   ├── bosses.json                 # Auxiliary cards + 4 Proof Bosses w/ distractors, hints, Phase 4 audit & Lean receipts
+│   │   ├── counterexamples.json        # "Drop a Hypothesis" counterexample drills (3–4 options per case, canonical DE)
+│   │   ├── stages/*.json               # Canonical DE cards (operational guides, visualLabId), recipes (justificationCheck, socraticHint), near-misses & semesterWeeks
+│   │   ├── exercises/*.json            # Canonical DE exercises (rubric, misconceptionTag, 3-tier hints, given/goal) + Lean 4 receipts
 │   │   └── locales/{en,fr,it}/         # ID-keyed EN/FR/IT translation overlays (lazy-loaded chunks)
 ├── factory/                            # Offline Lean 4 + Mathlib4 proof verification factory
 │   ├── verify_lean.ts                  # Node 22 verifier enforcing unusedVariables, warningAsError & #print axioms
@@ -73,6 +78,16 @@ Trivial/
 └── tests/
     └── e2e.ts                          # Pure Node 22 headless Edge/Chromium CDP E2E suite (dist/)
 ```
+
+## Pedagogical Competence Loop & Lazy Visual Labs
+
+All pedagogical engines run **100% deterministically offline** with backward-compatible `CourseProgressState` (`v1–v3 → v4`, sanitized in [progress.ts](file:///D:/wengm/Documents/workspace/Trivial/src/utils/progress.ts) with lazy-hydration guards on `guidedTierByExercise` and `missedCounterexampleKeys`):
+
+1. **Goal-Directed Atelier & Strict Justification Gate:** [ActiveTargetBanner.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/atelier/ActiveTargetBanner.tsx) surfaces the next craftable theorem and 3-tier Socratic hints (`conceptual → Input 1 → Input 2`). In Campaign mode, valid syntheses with `recipe.justificationCheck` pass through [JustificationGateModal.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/atelier/JustificationGateModal.tsx) — wrong answers keep the theorem locked and log `misconceptionTag`.
+2. **Faded Proof Ladder, Effort Gate & Rubrics:** [GuidedProofBuilder.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/exercises/GuidedProofBuilder.tsx) escalates `Scaffolded → Faded → Blank Page` with a live `Given / Goal` panel and 3-tier step hints. `self_check` exercises gate solution reveal via [SoftEffortGate.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/exercises/SoftEffortGate.tsx) (honest bypass caps rating at `Good`) and grade with weighted criteria + fatal-flaw caps + downward-only SM-2 overrides via [ProofRubricPanel.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/exercises/ProofRubricPanel.tsx) ([rubric.ts](file:///D:/wengm/Documents/workspace/Trivial/src/utils/rubric.ts)). Missed attempts render inline prerequisite back-chaining via [PrerequisiteRepairBanner.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/exercises/PrerequisiteRepairBanner.tsx).
+3. **Proof Bosses & Anti-Guessing Counterexamples:** [BossArena.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/BossArena.tsx) adds Phase 1 distractors, a 5/5 Proof Integrity meter, 3-tier Phase 2/3 hints, and interactive [BossPhase4Audit.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/boss/BossPhase4Audit.tsx) checkpoints. [CounterexampleLab.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/exercises/CounterexampleLab.tsx) locks first-attempt XP on missed cases and logs the misconception tag.
+4. **Smart Sprint L1–L5 & Offline Study Coach:** [smartSprint.ts](file:///D:/wengm/Documents/workspace/Trivial/src/utils/flashcards/smartSprint.ts) routes flashcards across `reverse → cloze → bug → operational → recall` (supporting theorem-oriented `whenToApply`, `hypothesisChecklist`, and `typicalTrap` guides in [OperationalToolkitPanel.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/exercises/flashcards/OperationalToolkitPanel.tsx)). [studyCoach.ts](file:///D:/wengm/Documents/workspace/Trivial/src/utils/studyCoach.ts) assembles a daily mixed session filtered by UZH `semesterWeeks` (`1–14`) and drives [TodaySessionStrip.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/coach/TodaySessionStrip.tsx), lazy [TodaySessionRunner.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/coach/TodaySessionRunner.tsx), and [MisconceptionLedgerCard.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/coach/MisconceptionLedgerCard.tsx).
+5. **Lazy Pure-SVG Visual Labs:** [VisualLabHost.tsx](file:///D:/wengm/Documents/workspace/Trivial/src/components/visuals/VisualLabHost.tsx) dynamically imports `EpsilonNSequenceLab` (`eps_n`), `EpsilonDeltaIvtLab` (`eps_delta_ivt`), or `LinearMap2DLab` (`linmap_2d`) inside `DiscoveryDrawer` and `ExerciseLab` on demand, each with 3 graded offline micro-challenges persisted in `completedVisualChallenges`.
 
 ## Fast Content & Engineering Workflow
 

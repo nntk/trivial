@@ -498,11 +498,382 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       'Progress upgraded with Semester Week selector & Misconception Ledger'
     ]);
 
-    // 13. Zero runtime/console errors
+    // 13. Atelier Active Target & Strict Justification Gate
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-atelier"]');
+      if (!btn) throw new Error('Atelier tab not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.querySelectorAll('.math-card').length > 0");
+    await cdp.evalJs(`
+      const chapBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Chapter Mode')
+      );
+      if (chapBtn) chapBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelector('[data-tour=\"atelier-target\"]') !== null");
+    const targetBefore = await cdp.evalJs<string>(`
+      const el = document.querySelector('[data-tour="atelier-target"]');
+      return el ? el.textContent || '' : '';
+    `);
+    await cdp.evalJs(`
+      const nextBtn = document.querySelector('button[aria-label="Next target"]');
+      if (nextBtn) nextBtn.click();
+    `);
+    await sleep(150);
+    const targetCycled = await cdp.evalJs<boolean>(`
+      return document.querySelector('[data-tour="atelier-target"]') !== null;
+    `);
+    if (!targetBefore.includes('Active Target') || !targetCycled) {
+      throw new Error(`Active Target banner invalid: before=${targetBefore.slice(0, 80)}`);
+    }
+    // Combine ZFC Axioms + Mathematical Induction in Chapter Mode -> triggers la_rec_1_1 Justification Gate
+    await cdp.evalJs(`
+      const cards = Array.from(document.querySelectorAll('.math-card'));
+      const zfc = cards.find(c => c.textContent && c.textContent.includes('ZFC Axioms'));
+      const zfcBtn = zfc ? zfc.querySelector('button[aria-pressed]') : null;
+      if (!zfcBtn) throw new Error('ZFC Axioms starter card button not found');
+      zfcBtn.click();
+    `);
+    await sleep(200);
+    await cdp.evalJs(`
+      const cards = Array.from(document.querySelectorAll('.math-card'));
+      const ind = cards.find(c => c.textContent && c.textContent.includes('Mathematical Induction'));
+      const indBtn = ind ? ind.querySelector('button[aria-pressed]') : null;
+      if (!indBtn) throw new Error('Mathematical Induction starter card button not found');
+      indBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Why Does This Hold?\"]') !== null");
+    // Wrong answer keeps theorem locked
+    await cdp.evalJs(`
+      const dlg = document.querySelector('[role="dialog"][aria-label="Why Does This Hold?"]');
+      const wrong = Array.from(dlg.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('every subset of')
+      );
+      if (!wrong) throw new Error('Wrong justification option not found');
+      wrong.click();
+    `);
+    await waitFor(
+      cdp,
+      "document.querySelector('[role=\"dialog\"][aria-label=\"Why Does This Hold?\"] [role=\"alert\"]')?.textContent?.includes('Theorem remains locked')"
+    );
+    // Correct answer unlocks theorem & closes gate
+    await cdp.evalJs(`
+      const dlg = document.querySelector('[role="dialog"][aria-label="Why Does This Hold?"]');
+      const right = Array.from(dlg.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('intersection of all inductive sets')
+      );
+      if (!right) throw new Error('Correct justification option not found');
+      right.click();
+    `);
+    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Why Does This Hold?\"]') === null");
+    await sleep(250);
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await sleep(150);
+    results.push([
+      '13_atelier_target_and_justification_gate',
+      true,
+      'Active Target cycled; wrong justification kept theorem locked; right answer unlocked it'
+    ]);
+
+    // 14. Guided Proof Faded Ladder (Scaffolded -> Faded -> Blank Page) + live Given/Goal panel
+    await cdp.evalJs(`
+      const freeBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Free Mode')
+      );
+      if (freeBtn) freeBtn.click();
+    `);
+    await sleep(150);
+    await cdp.evalJs(`
+      const navEx = document.querySelector('[data-tour="nav-exercises"]');
+      if (!navEx) throw new Error('Exercises nav tab not found');
+      navEx.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Chapter Practice')");
+    await cdp.evalJs(`
+      const cpBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Chapter Practice')
+      );
+      if (cpBtn) cpBtn.click();
+    `);
+    await sleep(200);
+    await cdp.evalJs(`
+      const filterBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim().startsWith('Filters')
+      );
+      if (!filterBtn) throw new Error('Filters button not found');
+      filterBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Filters\"]') !== null");
+    await cdp.evalJs(`
+      const dlg = document.querySelector('[role="dialog"][aria-label="Filters"]');
+      const gpBtn = Array.from(dlg.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim() === 'Guided Proof'
+      );
+      if (!gpBtn) throw new Error('Guided Proof filter option not found');
+      gpBtn.click();
+    `);
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await waitFor(
+      cdp,
+      "document.body.innerText.toLowerCase().includes('given / known') && document.body.innerText.toLowerCase().includes('current goal')"
+    );
+    await cdp.evalJs(`
+      const fadedBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim() === 'Faded'
+      );
+      if (!fadedBtn) throw new Error('Faded tier button not found');
+      fadedBtn.click();
+    `);
+    await waitFor(
+      cdp,
+      "Array.from(document.querySelectorAll('button')).some(b => b.textContent?.trim() === 'Faded' && b.getAttribute('aria-pressed') === 'true')"
+    );
+    await cdp.evalJs(`
+      const blankBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim() === 'Blank Page'
+      );
+      if (!blankBtn) throw new Error('Blank Page tier button not found');
+      blankBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.toLowerCase().includes('quick attempt before revealing')");
+    results.push([
+      '14_guided_proof_faded_ladder',
+      true,
+      'Guided Proof Given/Goal panel visible; Scaffolded -> Faded -> Blank Page ladder switched cleanly'
+    ]);
+
+    // 15. Soft Effort Gate bypass + Structured Proof Rubric downward-only override
+    await cdp.evalJs(`
+      const clearBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Clear filters')
+      );
+      if (clearBtn) clearBtn.click();
+    `);
+    await sleep(150);
+    await cdp.evalJs(`
+      const filterBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim().startsWith('Filters')
+      );
+      if (!filterBtn) throw new Error('Filters button not found');
+      filterBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Filters\"]') !== null");
+    await cdp.evalJs(`
+      const dlg = document.querySelector('[role="dialog"][aria-label="Filters"]');
+      const scBtn = Array.from(dlg.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim() === 'Proof & Calculation'
+      );
+      if (!scBtn) throw new Error('Proof & Calculation filter option not found');
+      scBtn.click();
+    `);
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await sleep(200);
+    await cdp.evalJs(`
+      const showBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Show Solution')
+      );
+      if (!showBtn) throw new Error('Show Solution button not found');
+      showBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.toLowerCase().includes('quick attempt before revealing')");
+    await cdp.evalJs(`
+      const bypassBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Reveal anyway (caps at Good)')
+      );
+      if (!bypassBtn) throw new Error('Effort gate bypass button not found');
+      bypassBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Structured Proof Rubric')");
+    // Check all rubric criteria (100% points) so the Effort Gate cap ('Capped at Good') is exercised
+    await cdp.evalJs(`
+      const rubricHeading = Array.from(document.querySelectorAll('span')).find(
+        s => s.textContent && s.textContent.includes('Structured Proof Rubric')
+      );
+      const panel = rubricHeading ? rubricHeading.closest('div.border-t') : null;
+      if (!panel) throw new Error('Structured Proof Rubric panel not found');
+      const criteriaBtns = Array.from(panel.querySelectorAll('button[aria-pressed="false"]')).filter(
+        b => b.textContent && /\\+\\d+/.test(b.textContent)
+      );
+      if (criteriaBtns.length === 0) throw new Error('No rubric criteria buttons found');
+      for (const b of criteriaBtns) b.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Capped at Good')");
+    const easyDisabled = await cdp.evalJs<boolean>(`
+      const easyBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Easy (Proficient)')
+      );
+      return Boolean(easyBtn && easyBtn.disabled);
+    `);
+    if (!easyDisabled) {
+      throw new Error('Expected Easy rating button to be disabled after effort-gate bypass');
+    }
+    results.push([
+      '15_effort_gate_and_rubric_override',
+      true,
+      'Soft Effort Gate bypassed -> Structured Proof Rubric rendered with Easy disabled (capped at Good)'
+    ]);
+
+    // 16. Smart Sprint default flashcard mode & theorem operational toolkit
+    await cdp.evalJs(`
+      const fcBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Flashcards')
+      );
+      if (!fcBtn) throw new Error('Flashcards tab not found');
+      fcBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Smart Sprint') && document.body.innerText.includes('Work With It')");
+    const defaultSmartOk = await cdp.evalJs<boolean>(`
+      const modeBtns = Array.from(document.querySelectorAll('button')).filter(
+        b => ['Smart Sprint', 'Cloze Build', 'Spot the Bug', 'Work With It'].some(lbl => b.textContent?.includes(lbl))
+      );
+      return modeBtns.length > 0 && Boolean(modeBtns[0].textContent?.includes('Smart Sprint'));
+    `);
+    if (!defaultSmartOk) {
+      throw new Error('Smart Sprint is not the leading/default flashcard mode button');
+    }
+    await cdp.evalJs(`
+      const opBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Work With It')
+      );
+      if (!opBtn) throw new Error('Work With It mode button not found');
+      opBtn.click();
+    `);
+    await sleep(150);
+    await cdp.evalJs(`
+      const thmFilter = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Theorems & Propositions')
+      );
+      if (thmFilter) thmFilter.click();
+    `);
+    await sleep(150);
+    await cdp.evalJs(`
+      const revealBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Reveal Statement')
+      );
+      if (revealBtn) revealBtn.click();
+    `);
+    await waitFor(
+      cdp,
+      "['when to apply', 'hypothesis checklist', 'typical exam trap', 'proof opener', 'formal negation'].some(s => document.body.innerText.toLowerCase().includes(s))"
+    );
+    const opLabels = await cdp.evalJs<string[]>(`
+      const low = document.body.innerText.toLowerCase();
+      return ['When to Apply', 'Hypothesis Checklist', 'Typical Exam Trap', 'Proof Opener', 'Formal Negation'].filter(
+        s => low.includes(s.toLowerCase())
+      );
+    `);
+    results.push([
+      '16_smart_sprint_and_theorem_ops',
+      true,
+      `Smart Sprint default active; theorem operational cues visible (${opLabels.join(', ')})`
+    ]);
+
+    // 17. CounterexampleLab >=3 options + XP lock on wrong first click + lazy Visual Lab render
+    await cdp.evalJs(`
+      const ceBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Counterexamples')
+      );
+      if (!ceBtn) throw new Error('Counterexamples tab not found');
+      ceBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Diagonalizability Criterion')");
+    const ceOptCount = await cdp.evalJs<number>(`
+      const heading = Array.from(document.querySelectorAll('h3')).find(
+        h => h.textContent && h.textContent.includes('Diagonalizability Criterion')
+      );
+      const card = heading ? heading.closest('div.rounded-2xl') : null;
+      if (!card) return 0;
+      const optBox = Array.from(card.querySelectorAll('div.space-y-2')).find(
+        d => d.querySelectorAll('button').length >= 3
+      );
+      return optBox ? optBox.querySelectorAll('button').length : 0;
+    `);
+    if (ceOptCount < 3) {
+      throw new Error(`Expected >= 3 options in ce_la_diag drill, got ${ceOptCount}`);
+    }
+    await cdp.evalJs(`
+      const heading = Array.from(document.querySelectorAll('h3')).find(
+        h => h.textContent && h.textContent.includes('Diagonalizability Criterion')
+      );
+      const card = heading.closest('div.rounded-2xl');
+      const optBox = Array.from(card.querySelectorAll('div.space-y-2')).find(
+        d => d.querySelectorAll('button').length >= 3
+      );
+      const wrongOpt = Array.from(optBox.querySelectorAll('button')).find(
+        b => b.textContent && !b.textContent.includes('Jordan')
+      );
+      if (!wrongOpt) throw new Error('Wrong counterexample option not found');
+      wrongOpt.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('First-attempt XP locked')");
+    const missedKeysLen = await cdp.evalJs<number>(`
+      const raw = localStorage.getItem('trivial_linalg1_v1');
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && Array.isArray(parsed.missedCounterexampleKeys) ? parsed.missedCounterexampleKeys.length : 0;
+    `);
+    if (missedKeysLen < 1) {
+      throw new Error(`Expected missedCounterexampleKeys >= 1 after wrong click, got ${missedKeysLen}`);
+    }
+    await cdp.evalJs(`
+      const heading = Array.from(document.querySelectorAll('h3')).find(
+        h => h.textContent && h.textContent.includes('Diagonalizability Criterion')
+      );
+      const card = heading.closest('div.rounded-2xl');
+      const optBox = Array.from(card.querySelectorAll('div.space-y-2')).find(
+        d => d.querySelectorAll('button').length >= 3
+      );
+      const rightOpt = Array.from(optBox.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Jordan')
+      );
+      if (!rightOpt) throw new Error('Correct counterexample option not found');
+      rightOpt.click();
+    `);
+    await waitFor(
+      cdp,
+      "document.body.innerText.includes('0 XP') || document.body.innerText.includes('Correct!')"
+    );
+    // Open lazy Visual Lab from Chapter Practice
+    await cdp.evalJs(`
+      const cpBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Chapter Practice')
+      );
+      if (!cpBtn) throw new Error('Chapter Practice tab not found');
+      cpBtn.click();
+    `);
+    await sleep(200);
+    await cdp.evalJs(`
+      const clearBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Clear filters')
+      );
+      if (clearBtn) clearBtn.click();
+    `);
+    await waitFor(
+      cdp,
+      "Array.from(document.querySelectorAll('button')).some(b => b.textContent?.includes('Visual Lab'))"
+    );
+    await cdp.evalJs(`
+      const vlBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Visual Lab')
+      );
+      if (!vlBtn) throw new Error('Visual Lab button not found');
+      vlBtn.click();
+    `);
+    await waitFor(
+      cdp,
+      "document.body.innerText.includes('Verify Challenge') && document.querySelectorAll('svg').length > 0"
+    );
+    results.push([
+      '17_counterexample_lock_and_visual_lab',
+      true,
+      `Counterexample drill (${ceOptCount} opts) locked XP on miss (${missedKeysLen} recorded); lazy Visual Lab rendered`
+    ]);
+
+    // 18. Zero runtime/console errors
     if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
       throw new Error(`Runtime errors: page=${JSON.stringify(cdp.pageErrors)}, console=${JSON.stringify(cdp.consoleErrors)}`);
     }
-    results.push(['13_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
+    results.push(['18_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
   } finally {
     cdp.close();
   }
