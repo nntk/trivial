@@ -172,7 +172,7 @@ export function evaluateExerciseAttempt(params: {
   } = params;
 
   const prevLevel: MasteryLevel = prevRecord?.level ?? 'not_started';
-  let nextLevel: MasteryLevel = prevLevel;
+  let nextLevel: MasteryLevel;
 
   const effectiveCorrect = confidence ? confidence !== 'again' : correct;
 

@@ -277,7 +277,7 @@ function verifyLeanFile(leanPath: string, theoremName?: string): LeanReceipt {
 
   let primaryAxioms: string[] = [];
   for (const thm of theorems) {
-    let axioms: string[] = [];
+    let axioms: string[];
     if (axiomSection.includes(`'${thm}' does not depend on any axioms`)) {
       axioms = [];
     } else {

@@ -148,7 +148,7 @@ export function evaluateFillTemplate(
   for (const blank of step.blanks) {
     if (blankResults[blank.id] === true) continue;
     const raw = (answersByBlankId[blank.id] ?? '').trim();
-    let ok = false;
+    let ok: boolean;
     if (step.inputMode === 'tokens') {
       ok = Boolean(raw && blank.acceptedTokenIds?.includes(raw));
     } else {

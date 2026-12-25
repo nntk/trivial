@@ -231,11 +231,12 @@ export function UiTourOverlay({
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [isActive, onFinish, handleNext, handlePrev]);
 
+  useFocusTrap(cardRef, isActive);
+
   if (!isActive) return null;
 
   const isMobile = viewport.w < 768;
   const isLast = stepIdx === UI_TOUR_STEPS.length - 1;
-  useFocusTrap(cardRef, isActive);
 
   // Mobile (<768px, matching AtelierView's fixed bottom dock): dock sheet opposite the spotlight.
   // Desktop (>=768px): anchored popover above/below spotlight using actual card height.

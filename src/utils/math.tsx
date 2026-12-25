@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 import { memo, useMemo } from 'react';
 import katex from 'katex';
 
