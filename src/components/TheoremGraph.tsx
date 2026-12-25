@@ -6,13 +6,10 @@ import {
   forceSimulation,
   forceX,
   forceY,
-  type Simulation,
-  type SimulationLinkDatum,
-  type SimulationNodeDatum
+  type Simulation
 } from 'd3-force';
 import {
   Compass,
-  FlaskConical,
   GitBranch,
   Lock,
   Maximize2,
@@ -28,9 +25,27 @@ import type { CourseData, ExerciseMasteryRecord, Locale, MathCard } from '../typ
 import { getCardText, getLocalizedText } from '../utils/helpers';
 import { computeNodeLineage, getCourseIndex } from '../utils/courseIndex';
 import { getTheoremNodeStatus, type TheoremNodeStatus } from '../utils/mastery';
-import { MathText } from '../utils/math';
 import { playSlotClick } from '../utils/sfx';
 import { getThemeRuntimePalette, type ThemeRuntimePalette } from '../utils/theme';
+import {
+  BG_STARS,
+  CLUSTER_COLORS,
+  type ClusterInfo,
+  FLOW_COL_GAP,
+  FLOW_ROW_GAP,
+  type GraphEdge,
+  type GraphNodeMeta,
+  NODE_H,
+  NODE_W,
+  PAD_X,
+  PAD_Y,
+  type SimLink,
+  type SimNode,
+  hashAngle,
+  truncateTitle
+} from './constellation/constellationTypes';
+import { ConstellationMinimap } from './constellation/ConstellationMinimap';
+import { StarInspector } from './constellation/StarInspector';
 
 export interface TheoremGraphProps {
   course: CourseData;
@@ -47,94 +62,6 @@ export interface TheoremGraphProps {
   onLoadIntoAtelier?: (inputA: string, inputB?: string) => void;
   recentlyUnlockedId?: string | null;
   heightClass?: string;
-}
-
-interface GraphNodeMeta {
-  id: string;
-  card: MathCard;
-  stageIndex: number;
-  stageId: string;
-  depth: number;
-  status: TheoremNodeStatus;
-  linkedExerciseCount: number;
-  flowX: number;
-  flowY: number;
-  clusterX: number;
-  clusterY: number;
-}
-
-interface SimNode extends SimulationNodeDatum {
-  id: string;
-  targetX: number;
-  targetY: number;
-  x: number;
-  y: number;
-}
-
-interface SimLink extends SimulationLinkDatum<SimNode> {
-  source: string | SimNode;
-  target: string | SimNode;
-}
-
-interface GraphEdge {
-  from: string;
-  to: string;
-}
-
-interface ClusterInfo {
-  stageId: string;
-  label: string;
-  x: number;
-  y: number;
-  radius: number;
-  color: string;
-}
-
-const NODE_W = 148;
-const NODE_H = 44;
-const FLOW_COL_GAP = 210;
-const FLOW_ROW_GAP = 66;
-const PAD_X = 64;
-const PAD_Y = 64;
-
-const CLUSTER_COLORS = [
-  '#38bdf8',
-  '#34d399',
-  '#fbbf24',
-  '#a78bfa',
-  '#f472b6',
-  '#2dd4bf',
-  '#fb923c',
-  '#818cf8'
-];
-
-// Deterministic ambient starfield for deep-space celestial feel
-const BG_STARS = Array.from({ length: 44 }, (_, i) => {
-  const s1 = Math.sin(i * 12.9898) * 43758.5453;
-  const s2 = Math.sin(i * 78.233 + 1.5) * 43758.5453;
-  const rx = s1 - Math.floor(s1);
-  const ry = s2 - Math.floor(s2);
-  return {
-    id: i,
-    xPct: (rx * 100).toFixed(2),
-    yPct: (ry * 100).toFixed(2),
-    r: i % 5 === 0 ? 1.6 : i % 3 === 0 ? 1.15 : 0.8,
-    delay: `${((i * 0.37) % 4.5).toFixed(2)}s`
-  };
-});
-
-function truncateTitle(raw: string, maxLen = 20): string {
-  const clean = raw.replace(/\$/g, '').replace(/\\[a-zA-Z]+/g, '').trim();
-  return clean.length > maxLen ? `${clean.slice(0, maxLen - 1)}…` : clean;
-}
-
-function hashAngle(str: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return ((h >>> 0) % 360) * (Math.PI / 180);
 }
 
 export function TheoremGraph({
@@ -784,27 +711,6 @@ export function TheoremGraph({
     layoutMode === 'constellation' ? worldBounds.constellationW : worldBounds.flowW;
   const worldH =
     layoutMode === 'constellation' ? worldBounds.constellationH : worldBounds.flowH;
-
-  // Minimap metrics
-  const miniW = 148;
-  const miniH = 92;
-  const miniScale = Math.min((miniW - 10) / worldW, (miniH - 10) / worldH);
-  const svgW = svgSize.w;
-  const svgH = svgSize.h;
-  const viewRectX = (-pan.x / zoom) * miniScale + 5;
-  const viewRectY = (-pan.y / zoom) * miniScale + 5;
-  const viewRectW = (svgW / zoom) * miniScale;
-  const viewRectH = (svgH / zoom) * miniScale;
-
-  const handleMinimapClick = (e: React.MouseEvent<SVGSVGElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const mx = (e.clientX - rect.left - 5) / miniScale;
-    const my = (e.clientY - rect.top - 5) / miniScale;
-    setPan({
-      x: Math.round(svgW / 2 - mx * zoom),
-      y: Math.round(svgH / 2 - my * zoom)
-    });
-  };
 
   return (
     <div className="space-y-2.5">
@@ -1505,160 +1411,33 @@ export function TheoremGraph({
         </svg>
 
         {/* Interactive Minimap (Bottom-Left) */}
-        <div className="hidden sm:block absolute bottom-3 left-3 rounded-xl bg-slate-950/85 border border-slate-800/90 p-1 shadow-xl backdrop-blur-md">
-          <svg
-            width={miniW}
-            height={miniH}
-            className="cursor-crosshair block"
-            onClick={handleMinimapClick}
-          >
-            {nodeMetas.map((m) => {
-              const p = positions[m.id];
-              if (!p) return null;
-              const fill =
-                m.status === 'mastered'
-                  ? '#fbbf24'
-                  : m.status === 'discovered'
-                  ? '#34d399'
-                  : m.status === 'craftable'
-                  ? '#f59e0b'
-                  : '#475569';
-              return (
-                <circle
-                  key={`mini-${m.id}`}
-                  cx={p.x * miniScale + 5}
-                  cy={p.y * miniScale + 5}
-                  r={m.status === 'craftable' ? 2.4 : 1.7}
-                  fill={fill}
-                />
-              );
-            })}
-            <rect
-              x={Math.max(1, viewRectX)}
-              y={Math.max(1, viewRectY)}
-              width={Math.min(miniW - 2, Math.max(14, viewRectW))}
-              height={Math.min(miniH - 2, Math.max(10, viewRectH))}
-              rx={3}
-              fill="rgba(56, 189, 248, 0.12)"
-              stroke="#38bdf8"
-              strokeWidth={1}
-            />
-          </svg>
-        </div>
+        <ConstellationMinimap
+          nodeMetas={nodeMetas}
+          positions={positions}
+          worldW={worldW}
+          worldH={worldH}
+          svgW={svgSize.w}
+          svgH={svgSize.h}
+          pan={pan}
+          zoom={zoom}
+          onPanTo={setPan}
+        />
 
         {/* Floating Star Inspector Panel (Bottom-Right) */}
         {pinnedNode && (
-          <div className="animate-pop absolute bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:w-80 max-w-sm rounded-2xl bg-surface/95 border border-line p-3.5 shadow-xl backdrop-blur-md text-xs space-y-2.5">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className={`font-semibold px-2 py-0.5 rounded-full text-[11px] border ${
-                  pinnedNode.status === 'mastered'
-                    ? 'bg-brand/15 text-brand-text border-brand/35'
-                    : pinnedNode.status === 'discovered'
-                    ? 'bg-success/15 text-success border-success/35'
-                    : pinnedNode.status === 'craftable'
-                    ? 'bg-brand/15 text-brand-text border-brand/35'
-                    : 'bg-subtle text-ink-muted border-line-subtle'
-                }`}
-              >
-                {pinnedNode.status === 'mastered'
-                  ? t.masteryMastered
-                  : pinnedNode.status === 'discovered'
-                  ? t.graphDiscovered
-                  : pinnedNode.status === 'craftable'
-                  ? t.graphCraftable
-                  : t.bossLocked}
-              </span>
-              <button
-                type="button"
-                onClick={() => setPinnedId(null)}
-                className="text-ink-muted hover:text-ink p-0.5 rounded"
-                aria-label={t.close}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div>
-              <div className="text-[10px] font-mono text-ink-muted">
-                {pinnedNode.card.chapterRef}
-              </div>
-              <div className="text-sm font-semibold text-ink leading-snug">
-                <MathText content={getCardText(pinnedNode.card, locale).title} />
-              </div>
-            </div>
-
-            {/* Lineage Summary Counters */}
-            <div className="flex items-center gap-2 text-[11px]">
-              <span className="px-2 py-0.5 rounded-md bg-subtle border border-line-subtle text-ink-secondary">
-                ↑ {t.constellationUpstream}: <b className="text-ink">{lineage.ancestors.size}</b>
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-subtle border border-line-subtle text-ink-secondary">
-                ↓ {t.constellationDownstream}: <b className="text-ink">{lineage.descendants.size}</b>
-              </span>
-            </div>
-
-            {/* Recipe Ingredients */}
-            {pinnedRecipe && (
-              <div className="rounded-xl bg-subtle/80 border border-line-subtle p-2.5 space-y-1.5">
-                <div className="text-[10px] uppercase tracking-wider font-medium text-ink-muted">
-                  {t.craftedFrom}
-                </div>
-                <div className="flex flex-wrap items-center gap-1 text-[11px]">
-                  {pinnedRecipe.inputs.map((inpId, idx) => {
-                    const has = unlockedSet.has(inpId);
-                    const c = cardMap[inpId];
-                    return (
-                      <React.Fragment key={`${inpId}-${idx}`}>
-                        {idx === 1 && <span className="text-ink-muted font-bold">+</span>}
-                        <span
-                          className={`px-1.5 py-0.5 rounded border ${
-                            has
-                              ? 'bg-success/12 border-success/35 text-success'
-                              : 'bg-surface border-line-subtle text-ink-muted'
-                          }`}
-                        >
-                          {c ? truncateTitle(getCardText(c, locale).title, 22) : inpId}
-                        </span>
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Action Buttons */}
-            <div className="flex items-center gap-2">
-              {pinnedNode.status === 'craftable' && pinnedRecipe && onLoadIntoAtelier && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onLoadIntoAtelier(pinnedRecipe.inputs[0], pinnedRecipe.inputs[1])
-                  }
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg bg-brand text-ink-inverse font-semibold hover:opacity-95 transition"
-                >
-                  <FlaskConical className="w-3.5 h-3.5" />
-                  <span>{t.constellationLoadAtelier}</span>
-                </button>
-              )}
-              {(pinnedNode.status === 'discovered' || pinnedNode.status === 'mastered') && (
-                <button
-                  type="button"
-                  onClick={() => onInspectCard(pinnedNode.id)}
-                  className="flex-1 py-1.5 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition"
-                >
-                  {t.inspectBtn}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => onPracticeStage(pinnedNode.stageId)}
-                className="py-1.5 px-3 rounded-lg bg-subtle hover:bg-elevated text-ink-secondary hover:text-ink font-medium border border-line-subtle transition"
-              >
-                {t.practiceChapterBtn} →
-              </button>
-            </div>
-          </div>
+          <StarInspector
+            pinnedNode={pinnedNode}
+            pinnedRecipe={pinnedRecipe}
+            lineage={lineage}
+            cardMap={cardMap}
+            unlockedSet={unlockedSet}
+            locale={locale}
+            t={t}
+            onClose={() => setPinnedId(null)}
+            onInspectCard={onInspectCard}
+            onPracticeStage={onPracticeStage}
+            onLoadIntoAtelier={onLoadIntoAtelier}
+          />
         )}
       </div>
     </div>

@@ -24,106 +24,15 @@ import { downscaleImageFile } from '../../utils/imageUtils';
 import { useWakeLock } from '../../utils/pwa';
 import { getThemeRuntimePalette } from '../../utils/theme';
 
-interface StrokePoint {
-  x: number;
-  y: number;
-  p: number;
-}
-
-interface CanvasStroke {
-  points: StrokePoint[];
-  color: string;
-  size: number;
-  isEraser: boolean;
-}
-
-const PEN_COLORS = [
-  { id: 'chalk', hex: '#f8fafc', label: 'Chalk' },
-  { id: 'gold', hex: '#fbbf24', label: 'Amber' },
-  { id: 'sky', hex: '#38bdf8', label: 'Sky' },
-  { id: 'emerald', hex: '#34d399', label: 'Emerald' }
-];
-
-const LATEX_CHIPS = [
-  { label: '∀', insert: '\\forall ' },
-  { label: '∃', insert: '\\exists ' },
-  { label: 'ε', insert: '\\varepsilon' },
-  { label: '⇒', insert: '\\Rightarrow' },
-  { label: '⇔', insert: '\\iff' },
-  { label: '∈', insert: '\\in ' },
-  { label: '≤', insert: '\\le ' },
-  { label: '∑', insert: '\\sum_{k=1}^{n} ' },
-  { label: 'lim', insert: '\\lim_{n \\to \\infty} ' },
-  { label: 'ℝ', insert: '\\mathbb{R}' }
-];
-
-function drawSegmentOnContext(
-  ctx: CanvasRenderingContext2D,
-  stroke: CanvasStroke,
-  idx: number,
-  inkDefault: string
-) {
-  const resolvedColor = stroke.isEraser
-    ? '#000000'
-    : stroke.color === '#f8fafc'
-    ? inkDefault
-    : stroke.color;
-  ctx.save();
-  ctx.globalCompositeOperation = stroke.isEraser ? 'destination-out' : 'source-over';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = resolvedColor;
-
-  const cur = stroke.points[idx];
-  const prev = stroke.points[idx - 1];
-  if (!prev) {
-    ctx.fillStyle = resolvedColor;
-    ctx.beginPath();
-    ctx.arc(cur.x, cur.y, Math.max(1, stroke.size * 0.6), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-    return;
-  }
-
-  const prev2 = idx >= 2 ? stroke.points[idx - 2] : prev;
-  const startX = (prev2.x + prev.x) / 2;
-  const startY = (prev2.y + prev.y) / 2;
-  const endX = (prev.x + cur.x) / 2;
-  const endY = (prev.y + cur.y) / 2;
-  const pressureScale = stroke.isEraser ? 1 : 0.65 + cur.p * 0.85;
-  ctx.lineWidth = Math.max(1.2, stroke.size * pressureScale);
-  ctx.beginPath();
-  ctx.moveTo(idx === 1 ? prev.x : startX, idx === 1 ? prev.y : startY);
-  ctx.quadraticCurveTo(prev.x, prev.y, endX, endY);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawStrokesOnContext(
-  ctx: CanvasRenderingContext2D,
-  strokes: CanvasStroke[],
-  width: number,
-  height: number,
-  transparentBg: boolean,
-  palette = getThemeRuntimePalette()
-) {
-  ctx.clearRect(0, 0, width, height);
-  if (!transparentBg) {
-    ctx.fillStyle = palette.canvasBg;
-    ctx.fillRect(0, 0, width, height);
-  }
-
-  for (const stroke of strokes) {
-    if (stroke.points.length === 0) continue;
-    if (stroke.points.length === 1) {
-      drawSegmentOnContext(ctx, stroke, 0, palette.canvasInkDefault);
-      continue;
-    }
-    for (let i = 1; i < stroke.points.length; i++) {
-      drawSegmentOnContext(ctx, stroke, i, palette.canvasInkDefault);
-    }
-  }
-}
+import {
+  drawSegmentOnContext,
+  drawStrokesOnContext,
+  PEN_COLORS,
+  type CanvasStroke,
+  type StrokePoint
+} from './proof/canvasHelpers';
+import { ProofPhotoTab } from './proof/ProofPhotoTab';
+import { ProofTextTab } from './proof/ProofTextTab';
 
 export interface ProofWorkspaceProps {
   exercise: PracticeExercise;
@@ -676,93 +585,25 @@ export function ProofWorkspace({
 
       {/* TAB 2: Photo / Image Upload or Paste */}
       {activeTab === 'photo' && (
-        <div
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            const f = e.dataTransfer.files?.[0];
-            if (f) void handleImageFile(f);
-          }}
-          className="rounded-xl border-2 border-dashed border-slate-700/90 bg-slate-900/50 p-4 text-center space-y-2.5"
-        >
-          {uploadedImage ? (
-            <div className="relative inline-block max-w-full">
-              <img
-                src={uploadedImage}
-                alt="Uploaded proof"
-                className="max-h-64 rounded-lg border border-slate-700 mx-auto object-contain"
-              />
-              <button
-                type="button"
-                onClick={() => setUploadedImage(null)}
-                className="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-950/90 hover:bg-rose-600 text-white flex items-center justify-center border border-slate-700 transition"
-                aria-label={t.proofClear}
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          ) : (
-            <>
-              <ImagePlus className="w-7 h-7 text-sky-400/80 mx-auto" />
-              <p className="text-xs text-slate-400 max-w-md mx-auto">{t.proofUploadHint}</p>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="px-3.5 py-1.5 rounded-lg bg-surface hover:bg-elevated border border-line text-xs font-medium text-ink transition inline-flex items-center gap-1.5"
-              >
-                <ImagePlus className="w-3.5 h-3.5 text-axiom" />
-                <span>{t.proofTabPhoto}</span>
-              </button>
-            </>
-          )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void handleImageFile(f);
-              e.target.value = '';
-            }}
-          />
-        </div>
+        <ProofPhotoTab
+          uploadedImage={uploadedImage}
+          fileInputRef={fileInputRef}
+          t={t}
+          onImageFile={(f) => void handleImageFile(f)}
+          onClearImage={() => setUploadedImage(null)}
+        />
       )}
 
       {/* TAB 3: Visible Text / LaTeX Scratchpad with Live KaTeX Preview */}
       {activeTab === 'text' && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap gap-1">
-            {LATEX_CHIPS.map((chip) => (
-              <button
-                key={chip.label}
-                type="button"
-                onClick={() => insertLatexChip(chip.insert)}
-                className="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-amber-200 transition active:scale-95"
-              >
-                {chip.label}
-              </button>
-            ))}
-          </div>
-          <textarea
-            ref={textareaRef}
-            rows={compact ? 3 : 4}
-            value={proofDraft}
-            onChange={(e) => setProofDraft(e.target.value)}
-            placeholder={t.aiProofPlaceholder}
-            className="w-full rounded-xl bg-slate-900/90 border border-slate-700 p-2.5 text-base sm:text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400"
-          />
-          {proofDraft.trim() && (
-            <div className="rounded-xl bg-slate-900/60 border border-slate-800 p-2.5 space-y-1">
-              <div className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
-                {t.proofPreviewLabel}
-              </div>
-              <div className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                <MathText content={proofDraft} />
-              </div>
-            </div>
-          )}
-        </div>
+        <ProofTextTab
+          textareaRef={textareaRef}
+          proofDraft={proofDraft}
+          compact={compact}
+          t={t}
+          onChangeDraft={setProofDraft}
+          onInsertChip={insertLatexChip}
+        />
       )}
 
       {/* AI Proof Evaluation Bar */}

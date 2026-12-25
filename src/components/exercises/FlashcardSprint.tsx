@@ -3,8 +3,6 @@ import { motion } from 'framer-motion';
 import {
   ArrowLeftRight,
   Bug,
-  Check,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Flame,
@@ -14,11 +12,8 @@ import {
   Puzzle,
   RotateCcw,
   RotateCw,
-  ShieldCheck,
-  Sigma,
   Sparkles,
-  Wrench,
-  XCircle
+  Wrench
 } from 'lucide-react';
 import type {
   CardRecallRecord,
@@ -28,7 +23,7 @@ import type {
   SelfCheckConfidence
 } from '../../types';
 import { MathText } from '../../utils/math';
-import { getCardText, getLocalizedText } from '../../utils/helpers';
+import { getCardText } from '../../utils/helpers';
 import { isCardRecallDue } from '../../utils/mastery';
 import { playExerciseResult, playSlotClick } from '../../utils/sfx';
 import {
@@ -37,20 +32,15 @@ import {
   buildReverseChoices,
   deriveAutoFormalNegation,
   formatScratchpadPreview,
-  normalizeLatexChip,
-  SCRATCHPAD_MATH_SYMBOLS,
-  type MutationKind
+  normalizeLatexChip
 } from '../../utils/flashcardDrills';
+import type { FlashcardStudyMode, OperationalPromptTab } from './flashcards/flashcardHelpers';
+import { OperationalToolkitPanel } from './flashcards/OperationalToolkitPanel';
+import { ClozeBuilderPanel } from './flashcards/ClozeBuilderPanel';
+import { BugDrillPanel } from './flashcards/BugDrillPanel';
+import { ScratchpadPanel } from './flashcards/ScratchpadPanel';
 
-export type FlashcardStudyMode =
-  | 'cloze'
-  | 'bug'
-  | 'operational'
-  | 'reverse'
-  | 'intuition'
-  | 'recall';
-
-type OperationalPromptTab = 'opener' | 'negation' | 'boundary';
+export type { FlashcardStudyMode };
 
 export interface FlashcardSprintProps {
   course: CourseData;
@@ -60,38 +50,6 @@ export interface FlashcardSprintProps {
   t: Record<string, string>;
   onRecordCardRecall: (cardId: string, rating: SelfCheckConfidence) => void;
   onAskAiCard?: (card: MathCard, prompt: string) => void;
-}
-
-function getMutationExplanation(kind: MutationKind | null, t: Record<string, string>): string {
-  switch (kind) {
-    case 'quantifier_swap':
-      return (
-        t.flashcardBugExplainQuantSwap ||
-        'Swapping the order of ∀ and ∃ fundamentally changes quantifier dependence (e.g., uniform vs. pointwise).'
-      );
-    case 'quantifier_flip':
-      return (
-        t.flashcardBugExplainQuantFlip ||
-        'Flipping ∀ ↔ ∃ (or dropping uniqueness ∃!) changes whether a property holds for all objects or just one.'
-      );
-    case 'precondition_invert':
-      return (
-        t.flashcardBugExplainPrecond ||
-        'Inverting or dropping a non-emptiness / non-zero precondition breaks the statement on degenerate cases.'
-      );
-    case 'connective_flip':
-      return (
-        t.flashcardBugExplainConnective ||
-        'Changing ⇒ ↔ ⇔ or ∧ ↔ ∨ alters logical necessity/sufficiency or weakens a joint requirement.'
-      );
-    case 'relation_shift':
-      return (
-        t.flashcardBugExplainRelation ||
-        'Shifting a relation (< ↔ ≤, ≠ ↔ =, ⊂ ↔ ∈) fails on boundary cases or mixes element/subset roles.'
-      );
-    default:
-      return '';
-  }
 }
 
 export function FlashcardSprint({
@@ -443,434 +401,64 @@ export function FlashcardSprint({
     }
   ];
 
-  const renderOperationalToolkit = (card: MathCard) => {
-    const op = card.operational;
-    const negLatex = op?.formalNegationLatex || autoNegation;
-    const isAutoNeg = !op?.formalNegationLatex && Boolean(autoNegation);
-    if (!op && !negLatex) return null;
+  const renderOperationalToolkit = (card: MathCard) => (
+    <OperationalToolkitPanel
+      card={card}
+      autoNegation={autoNegation}
+      locale={locale}
+      t={t}
+    />
+  );
 
-    return (
-      <div className="space-y-2.5">
-        {op?.proofOpener && (
-          <div className="rounded-xl bg-sky-950/35 border border-sky-500/35 p-3.5 text-sm text-slate-100 leading-relaxed">
-            <div className="text-[11px] uppercase tracking-wider font-bold text-sky-300 mb-1">
-              {t.flashcardOpProofOpener || 'Proof Opener (First Line)'}
-            </div>
-            <MathText content={getLocalizedText(op.proofOpener, locale)} />
-          </div>
-        )}
+  const renderClozeBuilder = () =>
+    clozeDrill ? (
+      <ClozeBuilderPanel
+        clozeDrill={clozeDrill}
+        filledBlanks={filledBlanks}
+        effectiveActiveBlankId={effectiveActiveBlankId}
+        clozeChecked={clozeChecked}
+        allClozeFilled={allClozeFilled}
+        allClozeCorrect={allClozeCorrect}
+        flipped={flipped}
+        t={t}
+        onClickBlank={handleClickBlank}
+        onSelectChip={handleSelectChip}
+        onCheckCloze={handleCheckCloze}
+        onClearWrongBlanks={handleClearWrongBlanks}
+        onFlip={() => {
+          playSlotClick('B');
+          setFlipped(true);
+        }}
+      />
+    ) : null;
 
-        {negLatex && (
-          <div className="rounded-xl bg-violet-950/35 border border-violet-500/35 p-3.5 text-sm text-slate-100 space-y-1.5 overflow-x-auto">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] uppercase tracking-wider font-bold text-violet-300">
-                {t.flashcardOpFormalNegation || 'Formal Negation (How It Fails)'}
-              </span>
-              {isAutoNeg && (
-                <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-200 border border-violet-400/35">
-                  {t.flashcardOpAutoDerived || 'Auto-derived'}
-                </span>
-              )}
-            </div>
-            <div className="text-base text-white">
-              <MathText content={`$$${negLatex}$$`} />
-            </div>
-            {op?.negationNote && (
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                <MathText content={getLocalizedText(op.negationNote, locale)} />
-              </p>
-            )}
-          </div>
-        )}
-
-        {(op?.boundaryExample || op?.boundaryNonExample) && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {op.boundaryExample && (
-              <div className="rounded-xl bg-emerald-950/35 border border-emerald-500/35 p-3 text-xs sm:text-sm text-emerald-100 leading-relaxed">
-                <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300 mb-1">
-                  ✓ {t.flashcardOpBoundaryExample || 'Boundary Example'}
-                </div>
-                <MathText content={getLocalizedText(op.boundaryExample, locale)} />
-              </div>
-            )}
-            {op.boundaryNonExample && (
-              <div className="rounded-xl bg-rose-950/35 border border-rose-500/35 p-3 text-xs sm:text-sm text-rose-100 leading-relaxed">
-                <div className="text-[11px] uppercase tracking-wider font-bold text-rose-300 mb-1">
-                  ✗ {t.flashcardOpBoundaryNonExample || 'Near-Miss Non-Example'}
-                </div>
-                <MathText content={getLocalizedText(op.boundaryNonExample, locale)} />
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  const renderClozeBuilder = () => {
-    if (!clozeDrill) return null;
-    return (
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="text-[11px] uppercase tracking-wider font-bold text-amber-300/90 flex items-center gap-1.5">
-            <Puzzle className="w-3.5 h-3.5" />
-            <span>{t.flashcardClozePrompt || 'Fill the missing formal pieces in order:'}</span>
-          </div>
-          {clozeDrill.hasQuantifierOrder && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-200 border border-violet-400/40">
-              <Sparkles className="w-3 h-3" />
-              <span>{t.flashcardQuantifierOrderBadge || 'Quantifier Order'}</span>
-            </span>
-          )}
-        </div>
-
-        {/* Formula with interactive blank pills */}
-        <div className="rounded-xl bg-slate-950/95 border border-slate-700/85 px-4 py-4 overflow-x-auto">
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-1 text-base sm:text-lg text-white leading-relaxed">
-            {clozeDrill.segments.map((seg, i) => {
-              if (seg.kind === 'text') {
-                const trimmed = seg.latex.trim();
-                if (!trimmed) return null;
-                return (
-                  <span key={`t_${i}`} className="inline-flex items-center">
-                    <MathText content={`$${trimmed}$`} />
-                  </span>
-                );
-              }
-
-              const filled = filledBlanks[seg.id];
-              const isActive = !flipped && effectiveActiveBlankId === seg.id;
-              const isCorrect =
-                clozeChecked &&
-                normalizeLatexChip(filled || '') === normalizeLatexChip(seg.answer);
-              const isWrong = clozeChecked && !isCorrect;
-
-              let pillCls =
-                'bg-slate-900/90 border-slate-600/80 text-slate-300 hover:border-amber-400/70';
-              if (isCorrect) {
-                pillCls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
-              } else if (isWrong) {
-                pillCls = 'bg-rose-500/20 border-rose-400 text-rose-100';
-              } else if (isActive) {
-                pillCls =
-                  'bg-amber-500/20 border-amber-400 text-amber-100 ring-2 ring-amber-400/35';
-              } else if (filled) {
-                pillCls = 'bg-sky-500/15 border-sky-400/60 text-sky-100';
-              }
-
-              return (
-                <button
-                  key={seg.id}
-                  type="button"
-                  onClick={() => handleClickBlank(seg.id)}
-                  disabled={flipped}
-                  title={t.flashcardBlankClickHint || 'Click to select or clear blank'}
-                  className={`inline-flex items-center justify-center min-w-[3.2rem] px-2.5 py-1 mx-0.5 rounded-lg border-2 border-dashed text-sm sm:text-base font-medium transition ${pillCls}`}
-                >
-                  {filled ? (
-                    <MathText content={`$${filled}$`} />
-                  ) : (
-                    <span className="font-mono text-xs opacity-75">?</span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Chip Bank */}
-        {!flipped && (
-          <div className="space-y-2">
-            <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
-              {t.flashcardChipBankLabel || 'Tap a token to fill the highlighted slot:'}
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {clozeDrill.chips.map((chip) => {
-                const usedCount = Object.values(filledBlanks).filter(
-                  (v) => normalizeLatexChip(v) === normalizeLatexChip(chip.latex)
-                ).length;
-                return (
-                  <button
-                    key={chip.id}
-                    type="button"
-                    onClick={() => handleSelectChip(chip.latex)}
-                    className={`px-3 py-1.5 rounded-xl border text-sm transition active:scale-95 ${
-                      usedCount > 0
-                        ? 'bg-sky-500/15 border-sky-400/45 text-sky-100 hover:bg-sky-500/25'
-                        : 'bg-slate-900/90 border-slate-700 text-slate-100 hover:border-amber-400/70 hover:bg-slate-800/90'
-                    }`}
-                  >
-                    <MathText content={`$${chip.latex}$`} />
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* Check / Retry feedback bar */}
-        {!flipped && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={handleCheckCloze}
-              disabled={!allClozeFilled}
-              className={`flex-1 py-2.5 px-4 rounded-xl border text-sm font-bold transition inline-flex items-center justify-center gap-2 ${
-                allClozeFilled
-                  ? 'bg-gradient-to-r from-emerald-500/25 to-sky-500/25 hover:from-emerald-500/35 hover:to-sky-500/35 border-emerald-400/55 text-emerald-100 active:scale-[0.99]'
-                  : 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed'
-              }`}
-            >
-              <Check className="w-4 h-4" />
-              <span>{t.flashcardCheckClozeBtn || 'Check Formal Statement'}</span>
-            </button>
-
-            {clozeChecked && !allClozeCorrect && (
-              <button
-                type="button"
-                onClick={handleClearWrongBlanks}
-                className="py-2.5 px-3.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-200 text-xs font-bold transition inline-flex items-center gap-1.5"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>{t.flashcardClearWrongBtn || 'Retry Wrong'}</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                playSlotClick('B');
-                setFlipped(true);
-              }}
-              className="py-2.5 px-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition inline-flex items-center gap-1.5"
-            >
-              <RotateCw className="w-3.5 h-3.5" />
-              <span>{t.flashcardFlipBtn}</span>
-            </button>
-          </div>
-        )}
-
-        {clozeChecked && !allClozeCorrect && !flipped && (
-          <div className="rounded-xl bg-rose-950/40 border border-rose-500/35 px-3 py-2 text-xs text-rose-200 flex items-center gap-2">
-            <XCircle className="w-4 h-4 shrink-0 text-rose-400" />
-            <span>
-              {t.flashcardClozeWrongHint ||
-                'Some slots are off — tap a red slot to replace it, or click Retry Wrong.'}
-            </span>
-          </div>
-        )}
-
-        {allClozeCorrect && (
-          <div className="rounded-xl bg-emerald-950/45 border border-emerald-500/40 px-3 py-2 text-xs text-emerald-200 flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-            <span>
-              {t.flashcardClozeExactMatch ||
-                'Exact formal structure! Review the intuition below and rate your recall.'}
-            </span>
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  const renderBugDrill = () => {
-    if (!mutationDrill) return null;
-    const isResolved = bugPickedId !== null || flipped;
-    const pickedCorrect =
-      bugPickedId === 'VALID'
-        ? mutationDrill.isValidStatement
-        : bugPickedId !== null && mutationDrill.mutatedSegmentIds.includes(bugPickedId);
-
-    return (
-      <div className="space-y-3">
-        <div className="text-[11px] uppercase tracking-wider font-bold text-rose-300/90 flex items-center gap-1.5">
-          <Bug className="w-3.5 h-3.5" />
-          <span>
-            {t.flashcardBugPrompt ||
-              'Inspect carefully: tap the subtle bug, or mark the statement as valid.'}
-          </span>
-        </div>
-
-        {/* Clickable Formula Tokens */}
-        <div className="rounded-xl bg-slate-950/95 border border-slate-700/85 px-4 py-4 overflow-x-auto">
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-1 text-base sm:text-lg text-white leading-relaxed">
-            {mutationDrill.segments.map((seg) => {
-              const trimmed = seg.latex.trim();
-              if (!trimmed) return null;
-              if (!seg.clickable) {
-                return (
-                  <span key={seg.id} className="inline-flex items-center">
-                    <MathText content={`$${trimmed}$`} />
-                  </span>
-                );
-              }
-
-              const isPicked = bugPickedId === seg.id;
-              let tokCls =
-                'bg-slate-900/80 border-slate-700/80 text-white hover:border-amber-400/75 hover:bg-amber-500/15';
-              if (isResolved) {
-                if (seg.isMutated) {
-                  tokCls = isPicked
-                    ? 'bg-emerald-500/20 border-emerald-400 text-emerald-100'
-                    : 'bg-rose-500/20 border-rose-400 text-rose-100';
-                } else if (isPicked) {
-                  tokCls = 'bg-rose-500/20 border-rose-400 text-rose-200';
-                } else {
-                  tokCls = 'bg-slate-900/40 border-slate-800/70 text-slate-300';
-                }
-              }
-
-              return (
-                <button
-                  key={seg.id}
-                  type="button"
-                  disabled={isResolved}
-                  onClick={() => handlePickBugChoice(seg.id)}
-                  className={`inline-flex items-center px-2 py-0.5 mx-0.5 rounded-lg border transition ${tokCls}`}
-                >
-                  <MathText content={`$${trimmed}$`} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Action bar before selection */}
-        {!isResolved && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handlePickBugChoice('VALID')}
-              className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-100 text-sm font-bold transition inline-flex items-center justify-center gap-2 active:scale-[0.99]"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              <span>{t.flashcardBugValidBtn || 'Statement is Valid ✓'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                playSlotClick('B');
-                setFlipped(true);
-              }}
-              className="py-2.5 px-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-semibold transition inline-flex items-center gap-1.5"
-            >
-              <RotateCw className="w-3.5 h-3.5" />
-              <span>{t.flashcardFlipBtn}</span>
-            </button>
-          </div>
-        )}
-
-        {/* Bug Result & Diff Banner */}
-        {isResolved && (
-          <div
-            className={`rounded-xl border p-3.5 text-xs sm:text-sm space-y-2 ${
-              bugPickedId === null
-                ? 'bg-slate-900/80 border-slate-700 text-slate-200'
-                : pickedCorrect
-                  ? 'bg-emerald-950/45 border-emerald-500/45 text-emerald-100'
-                  : 'bg-rose-950/45 border-rose-500/45 text-rose-100'
-            }`}
-          >
-            <div className="font-bold flex items-center gap-2">
-              {bugPickedId !== null &&
-                (pickedCorrect ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                ) : (
-                  <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                ))}
-              <span>
-                {mutationDrill.isValidStatement
-                  ? t.flashcardBugWasValid || 'This statement had no bug — it was completely valid.'
-                  : pickedCorrect
-                    ? t.flashcardBugSpotted || 'Sharp eye! You caught the subtle bug.'
-                    : t.flashcardBugMissed || 'Subtle bug spotted below — compare the mutated token with the original:'}
-              </span>
-            </div>
-
-            {!mutationDrill.isValidStatement && (
-              <>
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  {mutationDrill.segments
-                    .filter((s) => s.isMutated)
-                    .map((s) => (
-                      <span
-                        key={s.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-700/80 text-xs sm:text-sm"
-                      >
-                        <span className="line-through text-rose-300">
-                          <MathText content={`$${s.latex}$`} />
-                        </span>
-                        <span className="text-slate-400">→</span>
-                        <span className="text-emerald-300 font-semibold">
-                          <MathText content={`$${s.originalLatex || ''}$`} />
-                        </span>
-                      </span>
-                    ))}
-                </div>
-                <p className="text-xs text-slate-200/95 leading-relaxed">
-                  {getMutationExplanation(mutationDrill.mutationKind, t)}
-                </p>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    );
-  };
+  const renderBugDrill = () =>
+    mutationDrill ? (
+      <BugDrillPanel
+        mutationDrill={mutationDrill}
+        bugPickedId={bugPickedId}
+        flipped={flipped}
+        t={t}
+        onPickBugChoice={handlePickBugChoice}
+        onFlip={() => {
+          playSlotClick('B');
+          setFlipped(true);
+        }}
+      />
+    ) : null;
 
   const renderScratchpad = (placeholderOverride?: string) => (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={() => setShowSymbols((s) => !s)}
-          aria-expanded={showSymbols}
-          className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-medium border transition ${
-            showSymbols
-              ? 'bg-elevated text-ink border-line'
-              : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
-          }`}
-        >
-          <Sigma className="w-3 h-3" />
-          <span>{t.mathSymbolsToggle || 'Math symbols'}</span>
-        </button>
-      </div>
-
-      {/* Collapsible Math Symbol Toolbar */}
-      {showSymbols && (
-        <div className="flex flex-wrap items-center gap-1">
-          {SCRATCHPAD_MATH_SYMBOLS.map((sym) => (
-            <button
-              key={sym.label}
-              type="button"
-              title={sym.title}
-              onClick={() => handleInsertSymbol(sym.insert)}
-              className="px-2 py-1 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-xs font-mono text-ink transition active:scale-95"
-            >
-              {sym.label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <textarea
-        ref={scratchRef}
-        rows={3}
-        value={scratchDraft}
-        onChange={(e) => setScratchDraft(e.target.value)}
-        placeholder={placeholderOverride || t.flashcardScratchPlaceholder}
-        className="w-full rounded-xl bg-subtle/80 border border-line-subtle p-3 text-base sm:text-sm font-mono text-ink placeholder-slate-400 focus:outline-none focus:border-line-strong"
-      />
-
-      {scratchPreview && (
-        <div className="rounded-xl bg-subtle/70 border border-line-subtle px-3.5 py-2 text-sm text-ink overflow-x-auto">
-          <div className="text-[10px] uppercase tracking-wider font-medium text-ink-muted mb-0.5">
-            {t.flashcardLivePreview || 'Live Preview'}
-          </div>
-          <MathText content={scratchPreview} />
-        </div>
-      )}
-    </div>
+    <ScratchpadPanel
+      scratchRef={scratchRef}
+      scratchDraft={scratchDraft}
+      scratchPreview={scratchPreview}
+      showSymbols={showSymbols}
+      placeholder={placeholderOverride}
+      t={t}
+      onToggleSymbols={() => setShowSymbols((s) => !s)}
+      onInsertSymbol={handleInsertSymbol}
+      onChangeDraft={setScratchDraft}
+    />
   );
 
   return (

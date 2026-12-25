@@ -1,24 +1,17 @@
-import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
-  BarChart3,
   BookOpen,
-  Check,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Eye,
-  EyeOff,
   Layers,
   LayoutList,
-  Lightbulb,
   Lock,
   Play,
   RotateCcw,
   Search,
   ShieldAlert,
   SlidersHorizontal,
-  Sparkles,
   Square,
   Timer,
   X
@@ -34,31 +27,30 @@ import type {
   ExerciseMasteryRecord,
   LeanVerification,
   Locale,
-  MasteryLevel,
   MathCard,
   PracticeExercise,
   SelfCheckConfidence
 } from '../types';
-import { MathText } from '../utils/math';
-import { getCardText, getLocalizedText } from '../utils/helpers';
-import { deterministicShuffle } from '../utils/shuffle';
+import { getLocalizedText } from '../utils/helpers';
 import {
-  computeWeightedExamScore,
   getDueExercises,
-  getExerciseExamPoints,
   getMasteryLevel,
   getUnlockedStageIds,
   isExerciseDue,
   isExerciseMistake
 } from '../utils/mastery';
+import {
+  type ExerciseAttemptPayload,
+  getDifficultyDot,
+  getDifficultyLabel,
+  getKindLabel,
+  shuffleArray
+} from './exercises/exerciseHelpers';
+import { ExerciseSubFallback } from './exercises/ExerciseSubFallback';
+import { PracticeCard } from './exercises/PracticeCard';
+import { ExamChallengeRunner } from './exercises/ExamChallengeRunner';
 const LeanReceiptModal = lazy(() =>
   import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
-);
-const ProofWorkspace = lazy(() =>
-  import('./exercises/ProofWorkspace').then((m) => ({ default: m.ProofWorkspace }))
-);
-const GuidedProofBuilder = lazy(() =>
-  import('./exercises/GuidedProofBuilder').then((m) => ({ default: m.GuidedProofBuilder }))
 );
 const FlashcardSprint = lazy(() =>
   import('./exercises/FlashcardSprint').then((m) => ({ default: m.FlashcardSprint }))
@@ -70,21 +62,7 @@ import { useWakeLock } from '../utils/pwa';
 
 const PRACTICE_PAGE_SIZE = 15;
 
-function ExerciseSubFallback() {
-  return (
-    <div className="flex items-center justify-center py-6 text-xs text-ink-muted">
-      <div className="w-4 h-4 rounded-full border-2 border-line border-t-brand animate-spin" />
-    </div>
-  );
-}
-
-export interface ExerciseAttemptPayload {
-  exercise: PracticeExercise;
-  correct: boolean;
-  hintsUsed: number;
-  mode: 'practice' | 'exam' | 'mastery';
-  confidence?: SelfCheckConfidence;
-}
+export type { ExerciseAttemptPayload };
 
 export interface ExerciseLabProps {
   course: CourseData;
@@ -128,535 +106,7 @@ export interface ExerciseLabProps {
   onAskAiCard?: (card: MathCard, prompt: string) => void;
 }
 
-function getDifficultyDot(diff: ExerciseDifficulty) {
-  switch (diff) {
-    case 'warmup':
-      return 'bg-emerald-400';
-    case 'standard':
-      return 'bg-amber-400';
-    case 'exam':
-      return 'bg-rose-400';
-  }
-}
 
-function getDifficultyLabel(diff: ExerciseDifficulty, t: Record<string, string>) {
-  if (diff === 'warmup') return t.diffWarmup;
-  if (diff === 'standard') return t.diffStandard;
-  return t.diffExam;
-}
-
-function getKindLabel(kind: ExerciseKind, t: Record<string, string>) {
-  if (kind === 'true_false') return t.kindTrueFalse;
-  if (kind === 'multiple_choice') return t.kindMultipleChoice;
-  if (kind === 'guided_proof') return t.kindGuidedProof;
-  return t.kindSelfCheck;
-}
-
-function getMasteryBadgeMeta(level: MasteryLevel, t: Record<string, string>) {
-  switch (level) {
-    case 'mastered':
-      return {
-        label: t.masteryMastered,
-        dot: 'bg-amber-400',
-        cls: 'bg-brand/10 text-brand-text border-brand/30'
-      };
-    case 'proficient':
-      return {
-        label: t.masteryProficient,
-        dot: 'bg-emerald-400',
-        cls: 'bg-success/10 text-success border-success/30'
-      };
-    case 'familiar':
-      return {
-        label: t.masteryFamiliar,
-        dot: 'bg-sky-400',
-        cls: 'bg-axiom/10 text-axiom border-axiom/30'
-      };
-    case 'attempted':
-      return {
-        label: t.masteryAttempted,
-        dot: 'bg-rose-400',
-        cls: 'bg-danger/10 text-danger border-danger/30'
-      };
-    default:
-      return {
-        label: t.masteryNotStarted,
-        dot: 'bg-line-strong',
-        cls: 'bg-subtle text-ink-muted border-line-subtle'
-      };
-  }
-}
-
-function formatTimer(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-}
-
-function shuffleArray<T>(arr: T[]): T[] {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-interface PracticeCardProps {
-  exercise: PracticeExercise;
-  stageLabel: string;
-  cardMap: Record<string, MathCard>;
-  isSolved: boolean;
-  masteryRecord?: ExerciseMasteryRecord;
-  resetEpoch?: number;
-  locale: Locale;
-  t: Record<string, string>;
-  aiConfig: AiTutorConfig;
-  aiContext: AiTutorContext;
-  onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
-  onInspectCard: (cardId: string) => void;
-  onInspectLean: (receipt: LeanVerification) => void;
-  onAskAiExercise: (
-    exercise: PracticeExercise,
-    prompt?: string,
-    handoff?: Omit<AiTutorHandoffPayload, 'nonce'>
-  ) => void;
-}
-
-const PracticeCard = memo(function PracticeCard({
-  exercise,
-  stageLabel,
-  cardMap,
-  isSolved,
-  masteryRecord,
-  resetEpoch = 0,
-  locale,
-  t,
-  aiConfig,
-  aiContext,
-  onRecordAttempt,
-  onInspectCard,
-  onInspectLean,
-  onAskAiExercise
-}: PracticeCardProps) {
-  const [selectedBool, setSelectedBool] = useState<boolean | null>(null);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [selfRated, setSelfRated] = useState<SelfCheckConfidence | null>(null);
-  const [revealedHints, setRevealedHints] = useState<number>(0);
-  const [showSolution, setShowSolution] = useState<boolean>(false);
-  const [aiSuggestedRating, setAiSuggestedRating] = useState<SelfCheckConfidence | null>(null);
-  const [localResetEpoch, setLocalResetEpoch] = useState<number>(0);
-  const hadProgressRef = useRef<boolean>(Boolean(masteryRecord || isSolved));
-
-  // Reset local card UI and child workspaces when course progress is reset while staying on Exercises
-  useEffect(() => {
-    if (masteryRecord || isSolved) {
-      hadProgressRef.current = true;
-    } else if (hadProgressRef.current) {
-      hadProgressRef.current = false;
-      setSelectedBool(null);
-      setSelectedOption(null);
-      setSelfRated(null);
-      setRevealedHints(0);
-      setShowSolution(false);
-      setAiSuggestedRating(null);
-      setLocalResetEpoch((n) => n + 1);
-    }
-  }, [masteryRecord, isSolved]);
-
-  useEffect(() => {
-    if (resetEpoch > 0) {
-      setSelectedBool(null);
-      setSelectedOption(null);
-      setSelfRated(null);
-      setRevealedHints(0);
-      setShowSolution(false);
-      setAiSuggestedRating(null);
-    }
-  }, [resetEpoch]);
-
-  const shuffledOptions = useMemo(
-    () => (exercise.options ? deterministicShuffle(exercise.options, `mc:${exercise.id}`) : []),
-    [exercise.id, exercise.options]
-  );
-
-  const childResetKey = `${exercise.id}:${resetEpoch}:${localResetEpoch}`;
-
-  const masteryLevel = getMasteryLevel(masteryRecord, isSolved);
-  const due = isExerciseDue(masteryRecord);
-  const masteryBadge = getMasteryBadgeMeta(masteryLevel, t);
-
-  const isAnswered =
-    (exercise.kind === 'true_false' && selectedBool !== null) ||
-    (exercise.kind === 'multiple_choice' && selectedOption !== null);
-
-  const isCorrect =
-    (exercise.kind === 'true_false' && selectedBool === exercise.correctBool) ||
-    (exercise.kind === 'multiple_choice' && selectedOption === exercise.correctOptionId);
-
-  const handleBoolChoice = (val: boolean) => {
-    if (isAnswered) return;
-    setSelectedBool(val);
-    setShowSolution(true);
-    onRecordAttempt({
-      exercise,
-      correct: val === exercise.correctBool,
-      hintsUsed: revealedHints,
-      mode: 'practice'
-    });
-  };
-
-  const handleOptionChoice = (optId: string) => {
-    if (isAnswered) return;
-    setSelectedOption(optId);
-    setShowSolution(true);
-    onRecordAttempt({
-      exercise,
-      correct: optId === exercise.correctOptionId,
-      hintsUsed: revealedHints,
-      mode: 'practice'
-    });
-  };
-
-  const handleSelfRate = (confidence: SelfCheckConfidence) => {
-    if (selfRated !== null) return;
-    setSelfRated(confidence);
-    onRecordAttempt({
-      exercise,
-      correct: confidence !== 'again',
-      hintsUsed: revealedHints,
-      mode: 'practice',
-      confidence
-    });
-  };
-
-  return (
-    <div
-      className={`rounded-2xl border p-4 sm:p-5 transition-colors duration-200 ${
-        isAnswered
-          ? isCorrect
-            ? 'animate-pop bg-surface border-success/55'
-            : 'animate-shake bg-surface border-danger/55'
-          : masteryLevel === 'mastered'
-          ? 'bg-surface border-brand/35'
-          : isSolved
-          ? 'bg-surface border-success/30'
-          : 'bg-surface border-line-subtle hover:border-line'
-      }`}
-    >
-      {/* Calm Typographic Metadata Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
-          <span className="inline-flex items-center gap-1.5 font-medium text-ink-secondary">
-            <span className={`w-1.5 h-1.5 rounded-full ${getDifficultyDot(exercise.difficulty)}`} />
-            <span>{getDifficultyLabel(exercise.difficulty, t)}</span>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{getKindLabel(exercise.kind, t)}</span>
-          <span aria-hidden="true">·</span>
-          <span className="font-mono text-[11px]">{stageLabel}</span>
-          {exercise.verification && (
-            <>
-              <span aria-hidden="true">·</span>
-              <button
-                type="button"
-                onClick={() => onInspectLean(exercise.verification!)}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-theorem hover:underline transition"
-                title={exercise.verification.theoremName}
-              >
-                <CheckCircle2 className="w-3 h-3" />
-                <span>{t.leanVerifiedBadge}</span>
-              </button>
-            </>
-          )}
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {due && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-danger/12 text-danger border border-danger/30">
-              <RotateCcw className="w-2.5 h-2.5" />
-              <span>{t.dueShort}</span>
-            </span>
-          )}
-          {masteryLevel !== 'not_started' && (
-            <span
-              className={`inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full border ${masteryBadge.cls}`}
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${masteryBadge.dot}`} />
-              <span>{masteryBadge.label}</span>
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Title & Prompt */}
-      <h3 className="text-base sm:text-lg font-semibold text-ink mb-2.5 leading-snug">
-        <MathText content={getLocalizedText(exercise.title, locale)} />
-      </h3>
-      <div className="text-sm sm:text-[15px] text-ink leading-relaxed bg-subtle/80 border border-line-subtle rounded-xl p-4 mb-4">
-        <MathText content={getLocalizedText(exercise.prompt, locale)} />
-      </div>
-
-      {/* Interactive Answer Controls */}
-      {exercise.kind === 'true_false' && (
-        <div className="flex gap-2.5 mb-3.5">
-          {[true, false].map((val) => {
-            const chosen = selectedBool === val;
-            const correct = exercise.correctBool === val;
-            let cls =
-              'flex-1 py-2.5 px-3.5 rounded-xl border text-sm sm:text-[15px] font-semibold transition ';
-            if (!isAnswered) {
-              cls +=
-                'bg-slate-800/90 border-slate-600/90 text-slate-100 hover:border-amber-400/70 hover:bg-slate-800';
-            } else if (correct) {
-              cls += 'bg-emerald-950/65 border-emerald-400 text-emerald-100';
-            } else if (chosen) {
-              cls += 'bg-rose-950/65 border-rose-400 text-rose-100';
-            } else {
-              cls += 'bg-slate-900/60 border-slate-800 text-slate-400';
-            }
-            return (
-              <button
-                key={String(val)}
-                type="button"
-                disabled={isAnswered}
-                onClick={() => handleBoolChoice(val)}
-                className={`${cls} inline-flex items-center justify-center gap-1.5`}
-              >
-                {val ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-                <span>{val ? t.trueLabel : t.falseLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {exercise.kind === 'multiple_choice' && shuffledOptions.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3.5">
-          {shuffledOptions.map((opt) => {
-            const chosen = selectedOption === opt.id;
-            const correct = exercise.correctOptionId === opt.id;
-            let cls = 'text-left p-3.5 rounded-xl border text-sm sm:text-[15px] leading-relaxed transition ';
-            if (!isAnswered) {
-              cls +=
-                'bg-slate-800/80 border-slate-600/90 text-slate-100 hover:border-amber-400/70 hover:bg-slate-800';
-            } else if (correct) {
-              cls += 'bg-emerald-950/65 border-emerald-400 text-emerald-50';
-            } else if (chosen) {
-              cls += 'bg-rose-950/65 border-rose-400 text-rose-50';
-            } else {
-              cls += 'bg-slate-900/60 border-slate-800 text-slate-400';
-            }
-            return (
-              <button
-                key={opt.id}
-                disabled={isAnswered}
-                onClick={() => handleOptionChoice(opt.id)}
-                className={cls}
-              >
-                <MathText content={getLocalizedText(opt.text, locale)} />
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Instant feedback for auto-graded items */}
-      {isAnswered && (
-        <div
-          role={isCorrect ? 'status' : 'alert'}
-          aria-live="polite"
-          className={`text-sm font-medium px-3.5 py-2.5 rounded-xl mb-3 border inline-flex items-center gap-2 w-full ${
-            isCorrect
-              ? 'bg-emerald-950/45 border-emerald-400/45 text-emerald-200'
-              : 'bg-rose-950/45 border-rose-400/45 text-rose-200'
-          }`}
-        >
-          {isCorrect ? <Check className="w-4 h-4 shrink-0" /> : <X className="w-4 h-4 shrink-0" />}
-          <span>{isCorrect ? t.correctFeedback : t.incorrectFeedback}</span>
-        </div>
-      )}
-
-      {/* Progressive Hints */}
-      {revealedHints > 0 && (
-        <div className="space-y-2 mb-3.5">
-          {exercise.hints.slice(0, revealedHints).map((h, idx) => (
-            <div
-              key={idx}
-              className="text-sm text-ink bg-amber-950/25 border border-brand/30 rounded-xl px-3.5 py-2.5 leading-relaxed flex items-start gap-2"
-            >
-              <Lightbulb className="w-4 h-4 text-brand shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <span className="font-semibold text-brand-text mr-1.5">#{idx + 1}</span>
-                <MathText content={getLocalizedText(h, locale)} />
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Guided Multi-Step Proof Builder */}
-      {exercise.kind === 'guided_proof' && (
-        <Suspense fallback={<ExerciseSubFallback />}>
-          <GuidedProofBuilder
-            key={childResetKey}
-            exercise={exercise}
-            cardMap={cardMap}
-            locale={locale}
-            t={t}
-            aiConfig={aiConfig}
-            aiContext={aiContext}
-            onAskAiExercise={onAskAiExercise}
-            onComplete={({ correct, effectiveHintsUsed }) => {
-              setShowSolution(true);
-              onRecordAttempt({
-                exercise,
-                correct,
-                hintsUsed: revealedHints + effectiveHintsUsed,
-                mode: 'practice'
-              });
-            }}
-          />
-        </Suspense>
-      )}
-
-      {/* Visible Proof Workspace (Stylus Canvas + Photo + LaTeX Scratchpad) */}
-      {exercise.kind === 'self_check' && (
-        <Suspense fallback={<ExerciseSubFallback />}>
-          <ProofWorkspace
-            key={childResetKey}
-            exercise={exercise}
-            aiConfig={aiConfig}
-            aiContext={aiContext}
-            t={t}
-            onAskAiExercise={onAskAiExercise}
-            onAiEvaluationComplete={(res) => {
-              setAiSuggestedRating(res.suggestedRating);
-              setShowSolution(true);
-            }}
-          />
-        </Suspense>
-      )}
-
-      {/* Action Bar: Hint + Solution Toggle + Ask AI */}
-      <div className="flex flex-wrap items-center gap-2">
-        {revealedHints < exercise.hints.length && (
-          <button
-            type="button"
-            onClick={() => setRevealedHints((n) => Math.min(n + 1, exercise.hints.length))}
-            className="px-3 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-brand-text text-xs font-medium transition inline-flex items-center gap-1.5"
-          >
-            <Lightbulb className="w-3.5 h-3.5" />
-            <span>
-              {revealedHints === 0 ? t.showHint : t.nextHint} ({revealedHints}/
-              {exercise.hints.length})
-            </span>
-          </button>
-        )}
-        <button
-          type="button"
-          onClick={() => setShowSolution((s) => !s)}
-          className="px-3 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink text-xs font-medium transition inline-flex items-center gap-1.5"
-        >
-          {showSolution ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-          <span>{showSolution ? t.hideSolution : t.showSolution}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onAskAiExercise(exercise)}
-          className="ml-auto px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-ink-secondary hover:text-ink text-xs font-medium transition inline-flex items-center gap-1.5"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-axiom" />
-          <span>{t.askAiBtn}</span>
-        </button>
-      </div>
-
-      {/* Solution Panel + Anki/Khan 3-Button Self-Check Rating */}
-      {showSolution && (
-        <div className="mt-3.5 p-4 rounded-xl bg-emerald-950/35 border border-emerald-400/40 space-y-3 animate-pop">
-          <div className="text-xs uppercase tracking-wider font-bold text-emerald-300">
-            {t.solutionTitle}
-          </div>
-          <div className="text-sm sm:text-[15px] text-slate-100 leading-relaxed">
-            <MathText content={getLocalizedText(exercise.solution, locale)} />
-          </div>
-          {exercise.kind === 'self_check' && (
-            <div className="pt-2.5 border-t border-emerald-500/25 space-y-2">
-              <div className="text-xs text-slate-300">{t.selfRatePrompt}</div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  disabled={selfRated !== null}
-                  onClick={() => handleSelfRate('again')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    selfRated === 'again'
-                      ? 'ring-2 ring-rose-400 bg-rose-600/40 text-rose-100 border-rose-400'
-                      : selfRated !== null
-                      ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                      : aiSuggestedRating === 'again'
-                      ? 'ring-2 ring-rose-400 bg-rose-500/25 text-rose-200 border-rose-400/60'
-                      : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border-rose-500/40'
-                  }`}
-                >
-                  ↻ {t.rateAgain}
-                </button>
-                <button
-                  disabled={selfRated !== null}
-                  onClick={() => handleSelfRate('good')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    selfRated === 'good'
-                      ? 'ring-2 ring-sky-400 bg-sky-600/40 text-sky-100 border-sky-400'
-                      : selfRated !== null
-                      ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                      : aiSuggestedRating === 'good'
-                      ? 'ring-2 ring-sky-400 bg-sky-500/25 text-sky-200 border-sky-400/60'
-                      : 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-500/40'
-                  }`}
-                >
-                  ✓ {t.rateGood}
-                </button>
-                <button
-                  disabled={selfRated !== null}
-                  onClick={() => handleSelfRate('easy')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    selfRated === 'easy'
-                      ? 'ring-2 ring-emerald-400 bg-emerald-600/40 text-emerald-100 border-emerald-400'
-                      : selfRated !== null
-                      ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                      : aiSuggestedRating === 'easy'
-                      ? 'ring-2 ring-emerald-400 bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
-                      : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border-emerald-500/40'
-                  }`}
-                >
-                  ★ {t.rateEasy}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Related Cards */}
-      {exercise.relatedCardIds.length > 0 && (
-        <div className="mt-3 pt-2.5 border-t border-slate-800/80 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-slate-500 mr-1">{t.relatedCards}:</span>
-          {exercise.relatedCardIds.map((cid) => {
-            const c = cardMap[cid];
-            if (!c) return null;
-            return (
-              <button
-                key={cid}
-                onClick={() => onInspectCard(cid)}
-                className="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 hover:bg-slate-700 text-sky-300 border border-slate-700/80 transition"
-              >
-                <MathText content={getCardText(c, locale).title} />
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-});
 
 export function ExerciseLab({
   course,
@@ -1104,393 +554,51 @@ export function ExerciseLab({
   };
   submitExamRef.current = submitChallengeOrExam;
 
-  const buildExamCorrectById = (grades: Record<string, boolean>): Record<string, boolean> => {
-    const correctById: Record<string, boolean> = {};
-    examQuestions.forEach((eq) => {
-      const ea = examAnswers[eq.id];
-      correctById[eq.id] =
-        (eq.kind === 'true_false' && ea === eq.correctBool) ||
-        (eq.kind === 'multiple_choice' && ea === eq.correctOptionId) ||
-        ((eq.kind === 'self_check' || eq.kind === 'guided_proof') && Boolean(grades[eq.id]));
+  const handleRecordGuidedProofAttempt = (
+    q: PracticeExercise,
+    correct: boolean,
+    effectiveHintsUsed: number
+  ) => {
+    setExamSelfGrades((prev) => ({ ...prev, [q.id]: correct }));
+    const xp = onRecordAttempt({
+      exercise: q,
+      correct,
+      hintsUsed: effectiveHintsUsed,
+      mode: examModeKind === 'mastery' ? 'mastery' : 'exam'
     });
-    return correctById;
+    if (typeof xp === 'number' && xp > 0) {
+      examPreRecordedXpRef.current += xp;
+    }
   };
 
-  const examScore = useMemo(() => {
-    let correct = 0;
-    const correctById: Record<string, boolean> = {};
-    examQuestions.forEach((q) => {
-      const ans = examAnswers[q.id];
-      const ok =
-        (q.kind === 'true_false' && ans === q.correctBool) ||
-        (q.kind === 'multiple_choice' && ans === q.correctOptionId) ||
-        ((q.kind === 'self_check' || q.kind === 'guided_proof') && Boolean(examSelfGrades[q.id]));
-      correctById[q.id] = ok;
-      if (ok) correct += 1;
-    });
-    const weighted = computeWeightedExamScore(examQuestions, correctById);
-    return { correct, total: examQuestions.length, weighted };
-  }, [examQuestions, examAnswers, examSelfGrades]);
-
   const renderActiveExamOrChallenge = () => (
-    <div className="space-y-4">
-      <div className="sticky top-[var(--nav-height,56px)] z-20 rounded-xl bg-surface/95 md:backdrop-blur border border-line px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-3 text-xs">
-          <span className="font-semibold text-ink inline-flex items-center gap-1.5">
-            {examModeKind === 'mastery' ? (
-              <Award className="w-3.5 h-3.5 text-brand" />
-            ) : (
-              <Timer className="w-3.5 h-3.5 text-axiom" />
-            )}
-            <span>
-              {examModeKind === 'mastery' ? t.masteryChallengeTab : t.examPrepMode}:{' '}
-              {examQuestions.length}
-            </span>
-          </span>
-          {examModeKind === 'mock' && examTimerMin > 0 && !examSubmitted && (
-            <span
-              className={`font-mono font-semibold px-2 py-0.5 rounded-md border inline-flex items-center gap-1 ${
-                secondsLeft < 120
-                  ? 'bg-danger/15 border-danger/45 text-danger'
-                  : 'bg-subtle border-line-subtle text-ink'
-              }`}
-            >
-              <Timer className="w-3 h-3" />
-              <span>{formatTimer(secondsLeft)}</span>
-            </span>
-          )}
-          {examSubmitted && (
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold px-2.5 py-0.5 rounded-full bg-success/15 border border-success/35 text-success">
-                {t.examScoreTitle}: {examScore.correct}/{examScore.total} ·{' '}
-                {examScore.weighted.pointsEarned}/{examScore.weighted.pointsMax} {t.examPointsShort}
-              </span>
-              <span className="font-mono font-bold px-2.5 py-0.5 rounded-full bg-brand/15 border border-brand/35 text-brand-text">
-                {examScore.weighted.swissGrade.toFixed(2)} / 6.00
-              </span>
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          {!examSubmitted ? (
-            <button
-              type="button"
-              onClick={submitChallengeOrExam}
-              className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition inline-flex items-center gap-1.5"
-            >
-              <Check className="w-3.5 h-3.5" />
-              <span>{t.submitExam}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setExamQuestions([])}
-              className="px-3.5 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line text-ink text-xs font-semibold transition inline-flex items-center gap-1.5"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>{t.retakeExam}</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Per-Chapter Weighted Post-Mortem Breakdown */}
-      {examSubmitted && examScore.weighted.byStage.length > 0 && (
-        <div className="rounded-xl bg-surface border border-line-subtle p-3.5 space-y-2 animate-pop">
-          <div className="text-[11px] uppercase tracking-wider font-semibold text-ink-muted inline-flex items-center gap-1.5">
-            <BarChart3 className="w-3.5 h-3.5 text-brand" />
-            <span>{t.examPostMortemTitle}</span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            {examScore.weighted.byStage.map((row) => {
-              const st = stageById[row.stageId];
-              const pct = row.max > 0 ? Math.round((row.earned / row.max) * 100) : 0;
-              return (
-                <div
-                  key={row.stageId}
-                  className="rounded-lg bg-slate-950/75 border border-slate-800 px-3 py-2 space-y-1 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-200 truncate">
-                      {st ? getLocalizedText(st.shortTitle, locale) : row.stageId}
-                    </span>
-                    <span className="font-mono text-amber-300 shrink-0">
-                      {row.earned}/{row.max} {t.examPointsShort}
-                    </span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                    <div
-                      className={pct >= 70 ? 'h-full bg-emerald-500' : 'h-full bg-rose-500'}
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {examQuestions.map((q, idx) => {
-        const ans = examAnswers[q.id];
-        const st = stageById[q.stageId];
-        const stLabel = st ? getLocalizedText(st.shortTitle, locale) : q.stageId;
-        const lvl = getMasteryLevel(masteryMap[q.id], solvedExerciseIds.has(q.id));
-        const badge = getMasteryBadgeMeta(lvl, t);
-
-        return (
-          <div
-            key={q.id}
-            className="rounded-2xl border border-slate-800 bg-slate-900/85 p-4 sm:p-5 space-y-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-subtle border border-line-subtle text-ink">
-                  #{idx + 1}
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-secondary">
-                  <span className={`w-1.5 h-1.5 rounded-full ${getDifficultyDot(q.difficulty)}`} />
-                  <span>{getDifficultyLabel(q.difficulty, t)}</span>
-                </span>
-                <span className="text-[11px] font-mono text-ink-muted">
-                  · {getExerciseExamPoints(q.difficulty)} {t.examPointsShort} · {stLabel}
-                </span>
-              </div>
-              {lvl !== 'not_started' && (
-                <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${badge.cls}`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${badge.dot}`} />
-                  <span>{badge.label}</span>
-                </span>
-              )}
-            </div>
-
-            <h4 className="text-sm sm:text-base font-bold text-slate-100">
-              <MathText content={getLocalizedText(q.title, locale)} />
-            </h4>
-            <div className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5">
-              <MathText content={getLocalizedText(q.prompt, locale)} />
-            </div>
-
-            {q.kind === 'true_false' && (
-              <div className="flex gap-2.5">
-                {[true, false].map((val) => {
-                  const chosen = ans === val;
-                  const correct = q.correctBool === val;
-                  let cls = 'flex-1 py-2 px-3 rounded-xl border text-xs font-semibold transition ';
-                  if (!examSubmitted) {
-                    cls += chosen
-                      ? 'bg-sky-600/30 border-sky-400 text-sky-100'
-                      : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500';
-                  } else if (correct) {
-                    cls += 'bg-emerald-950/60 border-emerald-500 text-emerald-200';
-                  } else if (chosen) {
-                    cls += 'bg-rose-950/60 border-rose-500 text-rose-200';
-                  } else {
-                    cls += 'bg-slate-900/50 border-slate-800 text-slate-500';
-                  }
-                  return (
-                    <button
-                      key={String(val)}
-                      disabled={examSubmitted}
-                      onClick={() => setExamAnswers((prev) => ({ ...prev, [q.id]: val }))}
-                      className={cls}
-                    >
-                      {val ? `✓ ${t.trueLabel}` : `✕ ${t.falseLabel}`}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {q.kind === 'multiple_choice' && q.options && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {deterministicShuffle(q.options, `exam:${examSessionNonce}:${q.id}`).map((opt) => {
-                  const chosen = ans === opt.id;
-                  const correct = q.correctOptionId === opt.id;
-                  let cls = 'text-left p-3 rounded-xl border text-xs sm:text-sm transition ';
-                  if (!examSubmitted) {
-                    cls += chosen
-                      ? 'bg-sky-600/30 border-sky-400 text-sky-100'
-                      : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500';
-                  } else if (correct) {
-                    cls += 'bg-emerald-950/60 border-emerald-500 text-emerald-100';
-                  } else if (chosen) {
-                    cls += 'bg-rose-950/60 border-rose-500 text-rose-100';
-                  } else {
-                    cls += 'bg-slate-900/50 border-slate-800 text-slate-500';
-                  }
-                  return (
-                    <button
-                      key={opt.id}
-                      disabled={examSubmitted}
-                      onClick={() => setExamAnswers((prev) => ({ ...prev, [q.id]: opt.id }))}
-                      className={cls}
-                    >
-                      <MathText content={getLocalizedText(opt.text, locale)} />
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {q.kind === 'guided_proof' && (
-              <Suspense fallback={<ExerciseSubFallback />}>
-                <GuidedProofBuilder
-                  exercise={q}
-                  cardMap={cardMap}
-                  locale={locale}
-                  t={t}
-                  aiConfig={aiConfig}
-                  aiContext={aiContext}
-                  locked={examSubmitted}
-                  onAskAiExercise={onAskAiExercise}
-                  onComplete={({ correct, effectiveHintsUsed }) => {
-                    if (examSubmitted) return;
-                    setExamSelfGrades((prev) => ({ ...prev, [q.id]: correct }));
-                    const xp = onRecordAttempt({
-                      exercise: q,
-                      correct,
-                      hintsUsed: effectiveHintsUsed,
-                      mode: examModeKind === 'mastery' ? 'mastery' : 'exam'
-                    });
-                    if (typeof xp === 'number' && xp > 0) {
-                      examPreRecordedXpRef.current += xp;
-                    }
-                  }}
-                />
-              </Suspense>
-            )}
-
-            {q.kind === 'self_check' && (
-              <Suspense fallback={<ExerciseSubFallback />}>
-                <ProofWorkspace
-                  exercise={q}
-                  aiConfig={aiConfig}
-                  aiContext={aiContext}
-                  t={t}
-                  onAskAiExercise={onAskAiExercise}
-                  compact
-                />
-              </Suspense>
-            )}
-
-            {examSubmitted && (
-              <div className="p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/30 space-y-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
-                    {t.solutionTitle}
-                  </div>
-                  {q.verification && (
-                    <button
-                      type="button"
-                      onClick={() => setActiveLeanReceipt(q.verification!)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-[10px] font-medium transition"
-                    >
-                      <CheckCircle2 className="w-3 h-3" />
-                      <span>{t.leanVerifiedBadge}</span>
-                    </button>
-                  )}
-                </div>
-                <div className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-                  <MathText content={getLocalizedText(q.solution, locale)} />
-                </div>
-                {q.kind === 'self_check' && (
-                  <div className="pt-2 border-t border-emerald-500/20 flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] text-slate-400">{t.examSelfGradePrompt}</span>
-                    <button
-                      disabled={examSelfGrades[q.id] !== undefined}
-                      onClick={() => {
-                        if (examSelfGrades[q.id] !== undefined) return;
-                        const nextGrades = { ...examSelfGrades, [q.id]: true };
-                        setExamSelfGrades(nextGrades);
-                        const xpEarned = onRecordAttempt({
-                          exercise: q,
-                          correct: true,
-                          hintsUsed: 0,
-                          mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
-                          confidence: 'easy'
-                        });
-                        onUpdateLatestExamHistory(
-                          examQuestions,
-                          buildExamCorrectById(nextGrades),
-                          typeof xpEarned === 'number' ? xpEarned : 0
-                        );
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] === true
-                          ? 'bg-emerald-600 text-white border-emerald-400'
-                          : examSelfGrades[q.id] !== undefined
-                          ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-emerald-400/60'
-                      }`}
-                    >
-                      ✓ {t.confidenceEasy}
-                    </button>
-                    <button
-                      disabled={examSelfGrades[q.id] !== undefined}
-                      onClick={() => {
-                        if (examSelfGrades[q.id] !== undefined) return;
-                        const nextGrades = { ...examSelfGrades, [q.id]: true };
-                        setExamSelfGrades(nextGrades);
-                        const xpEarned = onRecordAttempt({
-                          exercise: q,
-                          correct: true,
-                          hintsUsed: 1,
-                          mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
-                          confidence: 'good'
-                        });
-                        onUpdateLatestExamHistory(
-                          examQuestions,
-                          buildExamCorrectById(nextGrades),
-                          typeof xpEarned === 'number' ? xpEarned : 0
-                        );
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] !== undefined
-                          ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/60'
-                      }`}
-                    >
-                      ~ {t.confidenceGood}
-                    </button>
-                    <button
-                      disabled={examSelfGrades[q.id] !== undefined}
-                      onClick={() => {
-                        if (examSelfGrades[q.id] !== undefined) return;
-                        const nextGrades = { ...examSelfGrades, [q.id]: false };
-                        setExamSelfGrades(nextGrades);
-                        const xpEarned = onRecordAttempt({
-                          exercise: q,
-                          correct: false,
-                          hintsUsed: 0,
-                          mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
-                          confidence: 'again'
-                        });
-                        onUpdateLatestExamHistory(
-                          examQuestions,
-                          buildExamCorrectById(nextGrades),
-                          typeof xpEarned === 'number' ? xpEarned : 0
-                        );
-                      }}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] === false
-                          ? 'bg-rose-600/80 text-white border-rose-400'
-                          : examSelfGrades[q.id] !== undefined
-                          ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-rose-400/60'
-                      }`}
-                    >
-                      ✕ {t.confidenceAgain}
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <ExamChallengeRunner
+      examModeKind={examModeKind}
+      examQuestions={examQuestions}
+      examAnswers={examAnswers}
+      examSelfGrades={examSelfGrades}
+      examSubmitted={examSubmitted}
+      examTimerMin={examTimerMin}
+      secondsLeft={secondsLeft}
+      examSessionNonce={examSessionNonce}
+      stageById={stageById}
+      cardMap={cardMap}
+      solvedExerciseIds={solvedExerciseIds}
+      masteryMap={masteryMap}
+      locale={locale}
+      t={t}
+      aiConfig={aiConfig}
+      aiContext={aiContext}
+      onSubmit={submitChallengeOrExam}
+      onExit={() => setExamQuestions([])}
+      onSelectAnswer={(id, answer) => setExamAnswers((prev) => ({ ...prev, [id]: answer }))}
+      onSetSelfGrade={(id, correct) => setExamSelfGrades((prev) => ({ ...prev, [id]: correct }))}
+      onRecordGuidedProofAttempt={handleRecordGuidedProofAttempt}
+      onRecordAttempt={onRecordAttempt}
+      onUpdateLatestExamHistory={onUpdateLatestExamHistory}
+      onInspectLean={(receipt) => setActiveLeanReceipt(receipt)}
+      onAskAiExercise={onAskAiExercise}
+    />
   );
 
   return (

@@ -14,10 +14,12 @@ import {
 } from 'lucide-react';
 import type { BossHypothesis, CourseData, LeanVerification, Locale, LocalizedCardText, MathCard, ProofBoss } from '../types';
 import { MathText } from '../utils/math';
-import { getCardText, getCategoryStyles, getLocalizedText, samePair } from '../utils/helpers';
+import { getCardText, getLocalizedText, samePair } from '../utils/helpers';
 import { playBossVictory, playFizzle, playPhaseAdvance, playSlotClick } from '../utils/sfx';
 import { burstBossVictory } from '../utils/celebrate';
 import { useWakeLock } from '../utils/pwa';
+import { BossDeckCard } from './boss/BossDeckCard';
+import { BossMobileDock } from './boss/BossMobileDock';
 
 const LeanReceiptModal = lazy(() =>
   import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
@@ -584,49 +586,18 @@ export function BossArena({
               <span>{t.extractedHand}</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {bossHandCards.map((c) => {
-                const styles = getCategoryStyles(c.category);
-                const inSlot = slotA === c.id ? 'A' : slotB === c.id ? 'B' : null;
-                const isHinted = hintCardId === c.id;
-                return (
-                  <div
-                    key={c.id}
-                    role="button"
-                    tabIndex={0}
-                    draggable={canDrag}
-                    onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', c.id) : undefined}
-                    onClick={() => placeCardInSlot(c.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        placeCardInSlot(c.id);
-                      }
-                    }}
-                    className={`math-card relative cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
-                      isHinted ? 'hint-glow' : ''
-                    } ${inSlot ? 'ring-2 ring-brand' : ''}`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[11px] font-mono text-ink-muted">
-                        {c.chapterRef}
-                      </span>
-                      {inSlot && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand text-ink-inverse">
-                          {inSlot}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-sm font-semibold text-ink leading-snug">
-                      <MathText content={getCardText(c, locale).title} />
-                    </div>
-                    {c.formulaLatex && (
-                      <div className="mt-1.5 text-xs text-ink-secondary overflow-x-auto">
-                        <MathText content={`$${c.formulaLatex}$`} />
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {bossHandCards.map((c) => (
+                <BossDeckCard
+                  key={c.id}
+                  card={c}
+                  inSlot={slotA === c.id ? 'A' : slotB === c.id ? 'B' : null}
+                  isHinted={hintCardId === c.id}
+                  canDrag={canDrag}
+                  showFormula
+                  locale={locale}
+                  onPlace={placeCardInSlot}
+                />
+              ))}
             </div>
           </div>
 
@@ -660,47 +631,17 @@ export function BossArena({
               </div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              {availableDeckCards.map((c) => {
-                const styles = getCategoryStyles(c.category);
-                const inSlot = slotA === c.id ? 'A' : slotB === c.id ? 'B' : null;
-                const isHinted = hintCardId === c.id;
-                return (
-                  <div
-                    key={c.id}
-                    role="button"
-                    tabIndex={0}
-                    draggable={canDrag}
-                    onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', c.id) : undefined}
-                    onClick={() => placeCardInSlot(c.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        placeCardInSlot(c.id);
-                      }
-                    }}
-                    className={`math-card relative cursor-pointer rounded-xl border p-3 select-none ${styles.bg} ${styles.border} ${
-                      isHinted ? 'hint-glow' : ''
-                    } ${inSlot ? 'ring-2 ring-brand' : ''}`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="text-[11px] font-mono text-ink-muted">
-                        {c.chapterRef}
-                      </span>
-                      {inSlot && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-brand text-ink-inverse">
-                          {inSlot}
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-sm font-semibold text-ink leading-snug">
-                      <MathText content={getCardText(c, locale).title} />
-                    </div>
-                    <div className="text-xs text-ink-muted mt-0.5 line-clamp-2">
-                      <MathText content={getCardText(c, locale).shortDesc} />
-                    </div>
-                  </div>
-                );
-              })}
+              {availableDeckCards.map((c) => (
+                <BossDeckCard
+                  key={c.id}
+                  card={c}
+                  inSlot={slotA === c.id ? 'A' : slotB === c.id ? 'B' : null}
+                  isHinted={hintCardId === c.id}
+                  canDrag={canDrag}
+                  locale={locale}
+                  onPlace={placeCardInSlot}
+                />
+              ))}
             </div>
           </div>
         </div>
@@ -708,43 +649,20 @@ export function BossArena({
 
       {/* Sticky mobile synthesis dock during Phase 2/3 so Slot A/B stay visible while scrolling deck */}
       {(phase === 2 || phase === 3) && (
-        <div className="md:hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-2xl">
-          <div className="flex items-center gap-2 max-w-lg mx-auto">
-            <button
-              type="button"
-              onClick={() => slotA && setSlotA(null)}
-              aria-label={`${t.slotA}${cardA ? `: ${getCardText(cardA, locale).title}` : ''}`}
-              className={`flex-1 min-w-0 px-2.5 py-2 rounded-xl border text-left text-[11px] truncate transition ${
-                cardA ? 'bg-card border-brand/60 text-ink font-semibold' : 'bg-subtle border-dashed border-line-strong text-ink-muted'
-              }`}
-            >
-              <span className="font-mono text-[9px] uppercase text-brand-text mr-1">A</span>
-              {cardA ? <MathText content={getCardText(cardA, locale).title} /> : '—'}
-            </button>
-            <span className="text-ink-muted font-bold text-xs">+</span>
-            <button
-              type="button"
-              onClick={() => slotB && setSlotB(null)}
-              aria-label={`${t.slotB}${cardB ? `: ${getCardText(cardB, locale).title}` : ''}`}
-              className={`flex-1 min-w-0 px-2.5 py-2 rounded-xl border text-left text-[11px] truncate transition ${
-                cardB ? 'bg-card border-success/60 text-ink font-semibold' : 'bg-subtle border-dashed border-line-strong text-ink-muted'
-              }`}
-            >
-              <span className="font-mono text-[9px] uppercase text-theorem mr-1">B</span>
-              {cardB ? <MathText content={getCardText(cardB, locale).title} /> : '—'}
-            </button>
-            {(slotA || slotB) && (
-              <button
-                type="button"
-                onClick={() => { setSlotA(null); setSlotB(null); }}
-                aria-label={t.tapToClear}
-                className="w-8 h-8 rounded-lg bg-subtle border border-line text-ink-muted hover:text-ink flex items-center justify-center shrink-0"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        </div>
+        <BossMobileDock
+          cardA={cardA}
+          cardB={cardB}
+          slotA={slotA}
+          slotB={slotB}
+          locale={locale}
+          t={t}
+          onClearA={() => setSlotA(null)}
+          onClearB={() => setSlotB(null)}
+          onClearBoth={() => {
+            setSlotA(null);
+            setSlotB(null);
+          }}
+        />
       )}
 
       {boss.verification && phase === 4 && (
