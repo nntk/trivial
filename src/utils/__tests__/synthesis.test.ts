@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CourseData } from '../../types';
 import { computeNodeLineage, getCourseIndex } from '../courseIndex';
-import { evaluateSynthesisPair, pickHintIngredient } from '../synthesis';
+import { evaluateSynthesisPair, pickHintDecision, pickHintIngredient } from '../synthesis';
 
 const miniCourse: CourseData = {
   courseId: 'test_course',
@@ -113,5 +113,16 @@ describe('synthesis engine & DAG lineage', () => {
     expect(lineage.ancestors.has('ax1')).toBe(true);
     expect(lineage.ancestors.has('cat1')).toBe(true);
     expect(lineage.descendants.has('thm2')).toBe(true);
+
+    // Incompatible occupied slot signals clearIncompatibleSlot so clicking hint won't fizzle
+    const incompat = pickHintDecision({
+      course: miniCourse,
+      unlockedSet: new Set(['ax1', 'cat1', 'ax2']),
+      sandboxMode: true,
+      highestUnlockedStageIndex: 1,
+      activeStageIndex: 0,
+      slotA: 'ax2'
+    });
+    expect(incompat).toEqual({ cardId: 'ax1', clearIncompatibleSlot: true });
   });
 });

@@ -7,6 +7,8 @@ import type {
   AiTutorHandoffPayload,
   AppView,
   ChapterStage,
+  CourseProgressState,
+  Locale,
   MathCard,
   PracticeExercise,
   SelfCheckConfidence,
@@ -19,7 +21,7 @@ import { getCourseIndex } from './utils/courseIndex';
 import {
   evaluateSynthesisPair,
   getCraftableUndiscoveredRecipes,
-  pickHintIngredient
+  pickHintDecision
 } from './utils/synthesis';
 import {
   exportAllProgressJson,
@@ -48,6 +50,7 @@ import {
   type StudyReminderConfig
 } from './utils/pwa';
 import {
+  AI_CONFIG_STORAGE_KEY,
   clearCourseTutorThreads,
   computePrerequisiteDiagnostics,
   loadAiTutorConfig,
@@ -124,6 +127,11 @@ export function App() {
   const cardMap = courseIndex.cardById;
   const recipeByOutput = courseIndex.recipeByOutput;
 
+  const storageWarnCallbackRef = useRef<() => void>(() => {});
+  const onStorageError = useCallback(() => {
+    storageWarnCallbackRef.current();
+  }, []);
+
   const {
     progressByCourse,
     activeProgress,
@@ -139,7 +147,7 @@ export function App() {
     recordCardRecall,
     recordCounterexampleSolved,
     importProgress
-  } = useCourseProgress(courses, activeCourseId, course);
+  } = useCourseProgress(courses, activeCourseId, course, onStorageError);
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -319,7 +327,12 @@ export function App() {
   const [banner, setBanner] = useState<SynthesisBanner>({ kind: 'idle' });
   const [hintCardId, setHintCardId] = useState<string | null>(null);
   const [resetFiltersNonce, setResetFiltersNonce] = useState<number>(0);
+  const [courseResetEpoch, setCourseResetEpoch] = useState<number>(0);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
+  const [pendingImport, setPendingImport] = useState<{
+    progressByCourse: Record<string, CourseProgressState>;
+    locale?: Locale;
+  } | null>(null);
   const [drawerState, setDrawerState] = useState<{
     cardId: string;
     recipe: SynthesisRecipe | null;
@@ -365,7 +378,21 @@ export function App() {
 
   const handleUpdateAiConfig = useCallback((next: AiTutorConfig) => {
     setAiConfig(next);
-    saveAiTutorConfig(next);
+    if (!saveAiTutorConfig(next)) {
+      storageWarnCallbackRef.current();
+    }
+  }, []);
+
+  // Multi-tab sync for AI Tutor settings
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === AI_CONFIG_STORAGE_KEY || e.key === null) {
+        setAiConfig(loadAiTutorConfig());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   // Reset transient UI state when switching courses
@@ -393,6 +420,10 @@ export function App() {
 
   const t = UI_TEXT[locale] || UI_TEXT.de;
 
+  storageWarnCallbackRef.current = () => {
+    pushXpToast('⚠', t.storageQuotaWarn);
+  };
+
   // Keep PWA home-screen App Badge and IndexedDB SRS schedule synced (debounced) for background checks
   useEffect(() => {
     const { dueNow, upcomingTimestamps } = collectUpcomingReviewTimestamps(
@@ -411,7 +442,7 @@ export function App() {
       });
     }, 750);
     return () => window.clearTimeout(tid);
-  }, [progressByCourse, reminderConfig, locale, t.studyReminderNotifTitle, t.studyReminderNotifBody]);
+  }, [courses, progressByCourse, reminderConfig, locale, t.studyReminderNotifTitle, t.studyReminderNotifBody]);
 
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
   const defeatedSet = useMemo(() => new Set(defeatedBossIds), [defeatedBossIds]);
@@ -611,7 +642,7 @@ export function App() {
   const handleHint = useCallback(() => {
     setView('atelier');
     setActiveBossId(null);
-    const ingredient = pickHintIngredient({
+    const decision = pickHintDecision({
       course,
       unlockedSet,
       sandboxMode,
@@ -620,14 +651,18 @@ export function App() {
       slotA,
       slotB
     });
-    if (!ingredient) {
+    if (!decision) {
       setHintCardId(null);
       setBanner({ kind: 'hint', message: t.allDiscovered, key: Date.now() });
       return;
     }
+    if (decision.clearIncompatibleSlot) {
+      setSlotA(null);
+      setSlotB(null);
+    }
     playPhaseAdvance();
     setResetFiltersNonce((n) => n + 1);
-    setHintCardId(ingredient);
+    setHintCardId(decision.cardId);
     setBanner({ kind: 'hint', message: t.hintActive, key: Date.now() });
   }, [
     course,
@@ -704,6 +739,7 @@ export function App() {
     setSlotB(null);
     setHintCardId(null);
     setResetFiltersNonce((n) => n + 1);
+    setCourseResetEpoch((n) => n + 1);
     setBanner({ kind: 'idle' });
     setActiveBossId(null);
     setShowResetModal(false);
@@ -742,6 +778,7 @@ export function App() {
       if (toastMsg) {
         pushXpToast(toastMsg.text, toastMsg.sub);
       }
+      return outcome.xpEarned;
     },
     [recordExerciseAttempt, pushXpToast, t.masteryFamiliar, t.masteryMastered, t.masteryProficient]
   );
@@ -749,9 +786,10 @@ export function App() {
   const handleRecordExamBatch = useCallback(
     (
       attempts: Array<{ exercise: PracticeExercise; correct: boolean; alreadyRecorded?: boolean }>,
-      mode: 'mock' | 'mastery'
+      mode: 'mock' | 'mastery',
+      preRecordedXp?: number
     ) => {
-      const { totalXp, promotions } = recordExamBatch(attempts, mode);
+      const { totalXp, promotions } = recordExamBatch(attempts, mode, preRecordedXp);
       if (totalXp > 0) {
         if (promotions > 0) {
           playDiscovery();
@@ -815,14 +853,20 @@ export function App() {
     reader.onload = () => {
       const parsed = parseImportedProgressJson(String(reader.result || ''), courses);
       if (parsed) {
-        importProgress(parsed.progressByCourse, parsed.locale);
-        pushXpToast(t.importDoneToast);
+        setPendingImport(parsed);
       } else {
         pushXpToast(t.importErrorToast);
       }
       setShowSettingsMenu(false);
     };
     reader.readAsText(file);
+  };
+
+  const handleConfirmImport = () => {
+    if (!pendingImport) return;
+    importProgress(pendingImport.progressByCourse, pendingImport.locale);
+    setPendingImport(null);
+    pushXpToast(t.importDoneToast);
   };
 
   const activeBoss = useMemo(
@@ -1124,6 +1168,7 @@ export function App() {
                 aiConfig={aiConfig}
                 aiContext={aiContext}
                 navSignal={exerciseNavSignal}
+                resetEpoch={courseResetEpoch}
                 onRecordAttempt={handleRecordExerciseAttempt}
                 onRecordExamBatch={handleRecordExamBatch}
                 onUpdateLatestExamHistory={handleUpdateLatestExamHistory}
@@ -1225,34 +1270,37 @@ export function App() {
         locale={locale}
         t={t}
         onClose={() => setDrawerState(null)}
-        onAskAi={() => {
+        onAskAi={(card) => {
           setAiActiveExercise(null);
+          setAiActiveCard(card);
           setAiDrawerOpen(true);
         }}
       />
 
       {aiDrawerOpen && (
-        <Suspense fallback={null}>
-          <AiTutorDrawer
-            isOpen={aiDrawerOpen}
-            config={aiConfig}
-            context={aiContext}
-            pendingPrompt={aiPendingPrompt}
-            pendingHandoff={aiPendingHandoff}
-            t={t}
-            onClose={() => setAiDrawerOpen(false)}
-            onUpdateConfig={handleUpdateAiConfig}
-            onConsumePendingPrompt={() => setAiPendingPrompt(null)}
-            onConsumePendingHandoff={() => setAiPendingHandoff(null)}
-            onInspectCard={(cardId) =>
-              setDrawerState({
-                cardId,
-                recipe: recipeByOutput[cardId] || null,
-                isNew: false
-              })
-            }
-          />
-        </Suspense>
+        <ErrorBoundary label={t.aiTutorTitle} resetKey={`${course.courseId}:ai`} retryLabel={t.aiRetryBtn}>
+          <Suspense fallback={null}>
+            <AiTutorDrawer
+              isOpen={aiDrawerOpen}
+              config={aiConfig}
+              context={aiContext}
+              pendingPrompt={aiPendingPrompt}
+              pendingHandoff={aiPendingHandoff}
+              t={t}
+              onClose={() => setAiDrawerOpen(false)}
+              onUpdateConfig={handleUpdateAiConfig}
+              onConsumePendingPrompt={() => setAiPendingPrompt(null)}
+              onConsumePendingHandoff={() => setAiPendingHandoff(null)}
+              onInspectCard={(cardId) =>
+                setDrawerState({
+                  cardId,
+                  recipe: recipeByOutput[cardId] || null,
+                  isNew: false
+                })
+              }
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {/* Stacked Floating XP & Mastery Toasts */}
@@ -1280,42 +1328,46 @@ export function App() {
       </div>
 
       {showGuideModal && (
-        <Suspense fallback={null}>
-          <OnboardingGuideModal
-            isOpen={showGuideModal}
-            t={t}
-            onClose={() => {
-              setShowGuideModal(false);
-              markGuideSeen();
-            }}
-            onStartTour={() => {
-              setShowGuideModal(false);
-              setTourActive(true);
-            }}
-            onNavigateView={(nextView) => {
-              setView(nextView);
-              if (nextView !== 'bosses') setActiveBossId(null);
-            }}
-          />
-        </Suspense>
+        <ErrorBoundary label={t.guideModalTitle} resetKey={`${course.courseId}:guide`} retryLabel={t.aiRetryBtn}>
+          <Suspense fallback={null}>
+            <OnboardingGuideModal
+              isOpen={showGuideModal}
+              t={t}
+              onClose={() => {
+                setShowGuideModal(false);
+                markGuideSeen();
+              }}
+              onStartTour={() => {
+                setShowGuideModal(false);
+                setTourActive(true);
+              }}
+              onNavigateView={(nextView) => {
+                setView(nextView);
+                if (nextView !== 'bosses') setActiveBossId(null);
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {tourActive && (
-        <Suspense fallback={null}>
-          <UiTourOverlay
-            isActive={tourActive}
-            view={view}
-            t={t}
-            onSelectView={(nextView) => {
-              setView(nextView);
-              if (nextView !== 'bosses') setActiveBossId(null);
-            }}
-            onFinish={() => {
-              setTourActive(false);
-              markGuideSeen();
-            }}
-          />
-        </Suspense>
+        <ErrorBoundary label={t.guideStartTourBtn} resetKey={`${course.courseId}:tour`} retryLabel={t.aiRetryBtn}>
+          <Suspense fallback={null}>
+            <UiTourOverlay
+              isActive={tourActive}
+              view={view}
+              t={t}
+              onSelectView={(nextView) => {
+                setView(nextView);
+                if (nextView !== 'bosses') setActiveBossId(null);
+              }}
+              onFinish={() => {
+                setTourActive(false);
+                markGuideSeen();
+              }}
+            />
+          </Suspense>
+        </ErrorBoundary>
       )}
 
       {/* Non-blocking PWA Update Banner */}
@@ -1343,6 +1395,52 @@ export function App() {
           </button>
         </div>
       )}
+
+      {/* Import Confirmation Modal */}
+      <ModalShell
+        open={Boolean(pendingImport)}
+        onClose={() => setPendingImport(null)}
+        ariaLabel={t.importConfirmTitle}
+        dialogClassName="animate-pop w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl"
+      >
+        <div className="space-y-2">
+          <h3 className="text-base font-bold text-amber-300">{t.importConfirmTitle}</h3>
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t.importConfirmBody}</p>
+          {pendingImport && (
+            <ul className="space-y-1.5 rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-200 font-mono">
+              {Object.entries(pendingImport.progressByCourse).map(([cid, state]) => {
+                const matchedCourse = courses.find((c) => c.courseId === cid);
+                const courseTitle = matchedCourse
+                  ? getLocalizedText(matchedCourse.shortLabel, locale)
+                  : cid;
+                const line = (t.importCourseSummaryLine || '{course}: {cards} · {exercises} · {bosses} · {xp} XP')
+                  .replace('{course}', courseTitle)
+                  .replace('{cards}', String(state.unlockedIds.length))
+                  .replace('{exercises}', String(state.solvedExerciseIds.length))
+                  .replace('{bosses}', String(state.defeatedBossIds.length))
+                  .replace('{xp}', String(state.xp));
+                return <li key={cid}>{line}</li>;
+              })}
+            </ul>
+          )}
+        </div>
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => setPendingImport(null)}
+            className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition"
+          >
+            {t.cancel}
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmImport}
+            className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition"
+          >
+            {t.importConfirmBtn}
+          </button>
+        </div>
+      </ModalShell>
 
       {/* Reset Confirmation Modal */}
       <ModalShell

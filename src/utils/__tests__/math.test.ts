@@ -68,4 +68,18 @@ describe('math rendering & XSS hardening', () => {
     expect(xss).not.toMatch(/<a\b/i);
     expect(xss).not.toContain('href="javascript:');
   });
+
+  it('does not corrupt prose on unclosed $$ during streaming, avoids display-math <br/>, and spares arithmetic *', () => {
+    const streaming = renderRichMathHtml('Wait $$x^2 + 1 and then $y > 0$ done', false);
+    expect(streaming).toContain('Wait $$x^2 + 1 and then ');
+    expect(streaming).toContain('katex');
+
+    const disp = renderRichMathHtml('Intro\n$$a_n \\to 0$$\nOutro', false);
+    expect(disp).not.toContain('<br /><span class="katex-display">');
+    expect(disp).not.toContain('</span><br />Outro');
+
+    const arith = formatRichPlainSegment('Compute 2 * 3 = 6 and 4 * 5 = 20 with *real* italics');
+    expect(arith).toContain('2 * 3 = 6 and 4 * 5 = 20');
+    expect(arith).toContain('<em class="italic text-ink">real</em>');
+  });
 });

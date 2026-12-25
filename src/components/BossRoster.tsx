@@ -40,7 +40,7 @@ export function BossRoster({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pb-10">
-        {course.bosses.map((boss) => {
+        {[...course.bosses].sort((a, b) => a.tier - b.tier).map((boss) => {
           const isUnlocked = boss.requiredTheoremIds.every((reqId) => unlockedSet.has(reqId));
           const isDefeated = defeatedSet.has(boss.id);
           const tierLabel =

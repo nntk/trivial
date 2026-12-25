@@ -90,6 +90,33 @@ export function createEmptyCourseProgress(
   };
 }
 
+const MAX_VALID_TIMESTAMP_MS = Date.UTC(2100, 0, 1);
+const MAX_COUNTEREXAMPLE_KEYS = 500;
+const SUPPORTED_EXPORT_MAX_VERSION = 3;
+
+function clampTimestamp(raw: unknown, fallback: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
+  if (raw < 0 || raw > MAX_VALID_TIMESTAMP_MS) return fallback;
+  return Math.floor(raw);
+}
+
+function isValidCalendarDayKey(dayKey: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dayKey);
+  if (!m) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (year < 2020 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+    return false;
+  }
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return (
+    d.getUTCFullYear() === year &&
+    d.getUTCMonth() === month - 1 &&
+    d.getUTCDate() === day
+  );
+}
+
 /** Pure sanitizer & v2->v3 migrator for any raw persisted course progress object. */
 export function sanitizeCourseProgress(
   course: CourseData,
@@ -143,7 +170,7 @@ export function sanitizeCourseProgress(
               (validCounterexampleKeys.size === 0 || validCounterexampleKeys.has(k))
           )
         )
-      )
+      ).slice(0, MAX_COUNTEREXAMPLE_KEYS)
     : [];
 
   // Migrate or load v3 exerciseMastery
@@ -165,14 +192,23 @@ export function sanitizeCourseProgress(
           ? r.confidence
           : undefined;
       const defaultAttempts = level === 'not_started' ? 0 : 1;
+      const attempts = Number.isFinite(r.attempts)
+        ? Math.max(0, Math.floor(Number(r.attempts)))
+        : defaultAttempts;
+      const correctCount = Number.isFinite(r.correctCount)
+        ? Math.min(attempts, Math.max(0, Math.floor(Number(r.correctCount))))
+        : 0;
+      const streak = Number.isFinite(r.streak)
+        ? Math.min(correctCount, Math.max(0, Math.floor(Number(r.streak))))
+        : 0;
       exerciseMastery[exId] = {
         level,
-        attempts: Number.isFinite(r.attempts) ? Math.max(0, Number(r.attempts)) : defaultAttempts,
-        correctCount: Number.isFinite(r.correctCount) ? Math.max(0, Number(r.correctCount)) : 0,
-        streak: Number.isFinite(r.streak) ? Math.max(0, Number(r.streak)) : 0,
-        hintsUsed: Number.isFinite(r.hintsUsed) ? Math.max(0, Number(r.hintsUsed)) : 0,
-        lastPracticedAt: Number.isFinite(r.lastPracticedAt) ? Number(r.lastPracticedAt) : now,
-        nextReviewAt: Number.isFinite(r.nextReviewAt) ? Number(r.nextReviewAt) : now,
+        attempts,
+        correctCount,
+        streak,
+        hintsUsed: Number.isFinite(r.hintsUsed) ? Math.max(0, Math.floor(Number(r.hintsUsed))) : 0,
+        lastPracticedAt: clampTimestamp(r.lastPracticedAt, now),
+        nextReviewAt: clampTimestamp(r.nextReviewAt, now),
         ...(confidence ? { confidence } : {})
       };
     }
@@ -216,21 +252,26 @@ export function sanitizeCourseProgress(
     : comboStreak;
 
   const dailyActivity: Record<string, DailyActivityEntry> = {};
-  const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
   if (
     parsed.dailyActivity &&
     typeof parsed.dailyActivity === 'object' &&
     !Array.isArray(parsed.dailyActivity)
   ) {
     const validDays = Object.entries(parsed.dailyActivity as Record<string, unknown>)
-      .filter(([dayKey, entry]) => DAY_KEY_RE.test(dayKey) && entry && typeof entry === 'object' && !Array.isArray(entry))
+      .filter(
+        ([dayKey, entry]) =>
+          isValidCalendarDayKey(dayKey) &&
+          entry &&
+          typeof entry === 'object' &&
+          !Array.isArray(entry)
+      )
       .sort(([a], [b]) => a.localeCompare(b))
       .slice(-365);
     for (const [dayKey, entry] of validDays) {
       const e = entry as Partial<DailyActivityEntry>;
       dailyActivity[dayKey] = {
-        xp: Number.isFinite(e.xp) ? Math.max(0, Number(e.xp)) : 0,
-        solved: Number.isFinite(e.solved) ? Math.max(0, Number(e.solved)) : 0
+        xp: Number.isFinite(e.xp) ? Math.max(0, Math.floor(Number(e.xp))) : 0,
+        solved: Number.isFinite(e.solved) ? Math.max(0, Math.floor(Number(e.solved))) : 0
       };
     }
   }
@@ -249,18 +290,23 @@ export function sanitizeCourseProgress(
       ) {
         continue;
       }
+      const total = Math.max(0, Math.floor(Number(r.total)));
+      const correct = Math.min(total, Math.max(0, Math.floor(Number(r.correct))));
       const cleanEntry: ExamHistoryEntry = {
-        timestamp: Number(r.timestamp),
+        timestamp: clampTimestamp(r.timestamp, now),
         mode: r.mode,
-        correct: Math.max(0, Math.floor(Number(r.correct))),
-        total: Math.max(0, Math.floor(Number(r.total))),
-        xpEarned: Math.max(0, Number(r.xpEarned))
+        correct,
+        total,
+        xpEarned: Math.max(0, Math.floor(Number(r.xpEarned)))
       };
-      if (Number.isFinite(r.pointsEarned)) {
-        cleanEntry.pointsEarned = Math.max(0, Number(r.pointsEarned));
+      const hasPointsMax = Number.isFinite(r.pointsMax);
+      const pointsMax = hasPointsMax ? Math.max(0, Number(r.pointsMax)) : undefined;
+      if (pointsMax !== undefined) {
+        cleanEntry.pointsMax = pointsMax;
       }
-      if (Number.isFinite(r.pointsMax)) {
-        cleanEntry.pointsMax = Math.max(0, Number(r.pointsMax));
+      if (Number.isFinite(r.pointsEarned)) {
+        const rawPts = Math.max(0, Number(r.pointsEarned));
+        cleanEntry.pointsEarned = pointsMax !== undefined ? Math.min(pointsMax, rawPts) : rawPts;
       }
       if (Number.isFinite(r.swissGrade)) {
         cleanEntry.swissGrade = Math.min(6, Math.max(1, Number(r.swissGrade)));
@@ -284,10 +330,12 @@ export function sanitizeCourseProgress(
           ? r.lastRating
           : 'good';
       cardRecall[cid] = {
-        streak: Number.isFinite(r.streak) ? Math.max(0, Number(r.streak)) : 0,
-        intervalDays: Number.isFinite(r.intervalDays) ? Math.max(0, Number(r.intervalDays)) : 1,
-        lastReviewedAt: Number.isFinite(r.lastReviewedAt) ? Number(r.lastReviewedAt) : now,
-        nextReviewAt: Number.isFinite(r.nextReviewAt) ? Number(r.nextReviewAt) : now,
+        streak: Number.isFinite(r.streak) ? Math.max(0, Math.floor(Number(r.streak))) : 0,
+        intervalDays: Number.isFinite(r.intervalDays)
+          ? Math.min(365, Math.max(0, Math.floor(Number(r.intervalDays))))
+          : 1,
+        lastReviewedAt: clampTimestamp(r.lastReviewedAt, now),
+        nextReviewAt: clampTimestamp(r.nextReviewAt, now),
         lastRating: rating
       };
     }
@@ -331,11 +379,13 @@ export function loadCourseProgress(course: CourseData): PersistedProgress {
   }
 }
 
-export function saveCourseProgress(courseId: string, progress: PersistedProgress) {
+export function saveCourseProgress(courseId: string, progress: PersistedProgress): boolean {
   try {
     localStorage.setItem(courseId, JSON.stringify(progress));
+    return true;
   } catch (_err) {
-    // Ignore storage quota / privacy mode errors gracefully
+    // Ignore storage quota / privacy mode errors gracefully and notify caller
+    return false;
   }
 }
 
@@ -369,6 +419,15 @@ export function parseImportedProgressJson(
       !parsed.courses ||
       typeof parsed.courses !== 'object' ||
       Array.isArray(parsed.courses)
+    ) {
+      return null;
+    }
+    if (
+      parsed.version !== undefined &&
+      (typeof parsed.version !== 'number' ||
+        !Number.isInteger(parsed.version) ||
+        parsed.version < 1 ||
+        parsed.version > SUPPORTED_EXPORT_MAX_VERSION)
     ) {
       return null;
     }

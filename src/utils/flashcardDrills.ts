@@ -1,5 +1,6 @@
 import type { Locale, MathCard } from '../types';
 import { getCardText } from './helpers';
+import { deterministicShuffle, hashString } from './shuffle';
 
 export type ClozeCategory = 'quantifier' | 'precondition' | 'connective' | 'relation';
 
@@ -69,29 +70,6 @@ interface RawCandidate {
   latex: string;
   category: ClozeCategory;
   priority: number;
-}
-
-/** Deterministic string hash for stable shuffling across re-renders. */
-function hashString(input: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return h >>> 0;
-}
-
-function deterministicShuffle<T>(items: T[], seed: string): T[] {
-  const out = [...items];
-  let state = hashString(seed) || 1;
-  for (let i = out.length - 1; i > 0; i--) {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    const j = state % (i + 1);
-    const tmp = out[i];
-    out[i] = out[j];
-    out[j] = tmp;
-  }
-  return out;
 }
 
 export function normalizeLatexChip(latex: string): string {

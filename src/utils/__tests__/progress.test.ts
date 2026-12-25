@@ -101,4 +101,47 @@ describe('progress persistence & pure backup round-trip', () => {
     expect(sanitized.cardRecall?.['ax1']?.streak).toBe(0);
     expect(sanitized.cardRecall?.['ax1']?.intervalDays).toBe(0);
   });
+
+  it('rejects impossible calendar dates, out-of-range timestamps, inconsistent counts, and unsupported versions', () => {
+    const bad = {
+      exerciseMastery: {
+        ex1: {
+          level: 'proficient',
+          attempts: 2,
+          correctCount: 99,
+          streak: 50,
+          lastPracticedAt: 1e20,
+          nextReviewAt: 1e20
+        }
+      },
+      dailyActivity: {
+        '9999-99-99': { xp: 500, solved: 5 },
+        '2026-02-30': { xp: 100, solved: 1 },
+        '2026-02-28': { xp: 40, solved: 2 }
+      },
+      examHistory: [
+        {
+          timestamp: 1e20,
+          mode: 'mock',
+          correct: 10,
+          total: 4,
+          xpEarned: 50,
+          pointsEarned: 99,
+          pointsMax: 16
+        }
+      ]
+    };
+    const sanitized = sanitizeCourseProgress(courseFixture, bad, 5000);
+    expect(sanitized.exerciseMastery.ex1.correctCount).toBe(2);
+    expect(sanitized.exerciseMastery.ex1.streak).toBe(2);
+    expect(sanitized.exerciseMastery.ex1.lastPracticedAt).toBe(5000);
+    expect(sanitized.exerciseMastery.ex1.nextReviewAt).toBe(5000);
+    expect(Object.keys(sanitized.dailyActivity)).toEqual(['2026-02-28']);
+    expect(sanitized.examHistory[0].correct).toBe(4);
+    expect(sanitized.examHistory[0].pointsEarned).toBe(16);
+    expect(sanitized.examHistory[0].timestamp).toBe(5000);
+
+    const futureBackup = JSON.stringify({ version: 99, courses: { trivial_test_v1: {} } });
+    expect(parseImportedProgressJson(futureBackup, [courseFixture])).toBeNull();
+  });
 });

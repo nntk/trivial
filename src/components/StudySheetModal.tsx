@@ -129,7 +129,7 @@ export function StudySheetModal({
               </h1>
               <p className="text-xs text-slate-400">
                 {scope === 'weak' ? t.studySheetWeakScope : t.studySheetFullScope} ·{' '}
-                {displayCards.length} {t.cards || 'Cards'} · {t.readinessGradeLabel}:{' '}
+                {displayCards.length} {t.studySheetCards} · {t.readinessGradeLabel}:{' '}
                 {summary.swissGrade.toFixed(2)} / 6.00
               </p>
             </div>

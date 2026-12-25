@@ -59,56 +59,8 @@
   ],
   "bosses": [
     {
-      "id": "ana_boss_1",
-      "tier": 1,
-      "requiredTheoremIds": [
-        "ana_thm_ivt"
-      ],
-      "title": {
-        "de": "Fixpunkt auf dem Einheitsintervall"
-      },
-      "problemStatement": {
-        "de": "Sei $f : [0; 1] \\to [0; 1]$ eine stetige Funktion mit $f(0) > 0$ und $f(1) < 1$. Beweise, dass mindestens ein Fixpunkt $c \\in (0; 1)$ existiert mit $f(c) = c$."
-      },
-      "phase1Hypotheses": [
-        {
-          "id": "ana_b1_h1",
-          "cardId": "ana_b1_h1_card",
-          "text": {
-            "de": "$f : [0; 1] \\to [0; 1]$ ist stetig"
-          }
-        },
-        {
-          "id": "ana_b1_h2",
-          "cardId": "ana_b1_h2_card",
-          "text": {
-            "de": "Randbedingungen: $f(0) > 0$ und $f(1) < 1$"
-          }
-        }
-      ],
-      "phase2Target": {
-        "inputs": [
-          "ana_b1_h2_card",
-          "ana_cat_aux"
-        ],
-        "auxiliaryCardId": "ana_b1_aux",
-        "explanation": {
-          "de": "Wir übersetzen die Fixpunktgleichung $f(x) = x$ in eine Nullstellensuche für $h(x) := f(x) - x$. Wegen $f(0) > 0$ und $f(1) < 1$ gilt $h(0) > 0$ und $h(1) < 0$."
-        }
-      },
-      "phase3Strike": {
-        "inputs": [
-          "ana_b1_aux",
-          "ana_thm_ivt"
-        ],
-        "victoryProofSkeleton": {
-          "de": "1. Definiere $h : [0; 1] \\to \\mathbb{R}$ durch $h(x) := f(x) - x$. Als Differenz stetiger Funktionen ist $h$ auf $[0; 1]$ stetig.\n2. Aus den Voraussetzungen folgt $h(0) = f(0) > 0$ und $h(1) = f(1) - 1 < 0$.\n3. Nach dem **Zwischenwertsatz (Satz 5.16)** existiert $c \\in (0; 1)$ mit $h(c) = 0$, also $f(c) = c$. $\\square$"
-        }
-      }
-    },
-    {
       "id": "ana_boss_2",
-      "tier": 2,
+      "tier": 1,
       "requiredTheoremIds": [
         "ana_thm_cauchy",
         "ana_thm_majorant"
@@ -152,6 +104,54 @@
         ],
         "victoryProofSkeleton": {
           "de": "1. Sei $\\varepsilon > 0$ und $m > n > n_0$. Per Dreiecksungleichung und geometrischer Reihe gilt $$|a_m - a_n| \\le \\sum_{k=n}^{m-1} |a_{k+1} - a_k| \\le \\sum_{k=n}^{\\infty} 3^{-k} = \\frac{3^{-n}}{1 - 1/3} = \\frac{3}{2} \\cdot 3^{-n}.$$\n2. Da $3^{-n} \\to 0$, existiert $n_0 \\in \\mathbb{N}$ mit $\\frac{3}{2}\\cdot 3^{-n} < \\varepsilon$ für alle $n > n_0$. Somit ist $(a_n)$ eine Cauchy-Folge.\n3. Nach dem **Cauchy-Kriterium (Satz 3.23)** konvergiert $(a_n)$ in $\\mathbb{R}$. $\\square$"
+        }
+      }
+    },
+    {
+      "id": "ana_boss_1",
+      "tier": 2,
+      "requiredTheoremIds": [
+        "ana_thm_ivt"
+      ],
+      "title": {
+        "de": "Fixpunkt auf dem Einheitsintervall"
+      },
+      "problemStatement": {
+        "de": "Sei $f : [0; 1] \\to [0; 1]$ eine stetige Funktion mit $f(0) > 0$ und $f(1) < 1$. Beweise, dass mindestens ein Fixpunkt $c \\in (0; 1)$ existiert mit $f(c) = c$."
+      },
+      "phase1Hypotheses": [
+        {
+          "id": "ana_b1_h1",
+          "cardId": "ana_b1_h1_card",
+          "text": {
+            "de": "$f : [0; 1] \\to [0; 1]$ ist stetig"
+          }
+        },
+        {
+          "id": "ana_b1_h2",
+          "cardId": "ana_b1_h2_card",
+          "text": {
+            "de": "Randbedingungen: $f(0) > 0$ und $f(1) < 1$"
+          }
+        }
+      ],
+      "phase2Target": {
+        "inputs": [
+          "ana_b1_h2_card",
+          "ana_cat_aux"
+        ],
+        "auxiliaryCardId": "ana_b1_aux",
+        "explanation": {
+          "de": "Wir übersetzen die Fixpunktgleichung $f(x) = x$ in eine Nullstellensuche für $h(x) := f(x) - x$. Wegen $f(0) > 0$ und $f(1) < 1$ gilt $h(0) > 0$ und $h(1) < 0$."
+        }
+      },
+      "phase3Strike": {
+        "inputs": [
+          "ana_b1_aux",
+          "ana_thm_ivt"
+        ],
+        "victoryProofSkeleton": {
+          "de": "1. Definiere $h : [0; 1] \\to \\mathbb{R}$ durch $h(x) := f(x) - x$. Als Differenz stetiger Funktionen ist $h$ auf $[0; 1]$ stetig.\n2. Aus den Voraussetzungen folgt $h(0) = f(0) > 0$ und $h(1) = f(1) - 1 < 0$.\n3. Nach dem **Zwischenwertsatz (Satz 5.16)** existiert $c \\in (0; 1)$ mit $h(c) = 0$, also $f(c) = c$. $\\square$"
         }
       }
     },

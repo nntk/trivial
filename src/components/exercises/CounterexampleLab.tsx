@@ -3,6 +3,7 @@ import { Flame, ShieldAlert } from 'lucide-react';
 import type { CourseData, Locale, MathCard } from '../../types';
 import { MathText } from '../../utils/math';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
+import { deterministicShuffle } from '../../utils/shuffle';
 import { playDiscovery, playFizzle, playSlotClick } from '../../utils/sfx';
 
 export interface CounterexampleLabProps {
@@ -147,7 +148,7 @@ export function CounterexampleLab({
       <div className="space-y-4">
         {visibleDrills.length === 0 && (
           <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center text-sm text-slate-400">
-            {t.noCardsMatch}
+            {t.noMatches}
           </div>
         )}
         {visibleDrills.map((drill) => {
@@ -226,7 +227,7 @@ export function CounterexampleLab({
                     <MathText content={getLocalizedText(activeHyp.prompt, locale)} />
                   </div>
                   <div className="space-y-2">
-                    {activeHyp.options.map((opt) => {
+                    {deterministicShuffle(activeHyp.options, `ce:${drill.id}:${activeHyp.id}`).map((opt) => {
                       const isSelected = pickedId === opt.id;
                       let cls =
                         'w-full text-left px-3.5 py-2.5 rounded-xl border text-sm sm:text-[15px] leading-relaxed transition ';

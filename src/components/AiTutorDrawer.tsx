@@ -37,11 +37,13 @@ import { getCardText, getLocalizedText } from '../utils/helpers';
 import {
   PROVIDER_DEFAULTS,
   buildTutorSystemPrompt,
+  clearAllAiKeys,
   clearAllTutorThreads,
   clearTutorThread,
   createChatMessage,
   getSavedTutorThreadCount,
   getTutorThreadKey,
+  hasAnySavedAiKey,
   isAiConfigured,
   loadTutorThread,
   saveTutorThread,
@@ -109,8 +111,19 @@ export function AiTutorDrawer({
     kind: 'idle'
   });
 
-  const [messages, setMessages] = useState<AiChatMessage[]>([]);
-  const [loadedThreadUpdatedAt, setLoadedThreadUpdatedAt] = useState<number | null>(null);
+  const [threadState, setThreadState] = useState<{
+    key: string;
+    messages: AiChatMessage[];
+    dirty: boolean;
+  }>(() => {
+    const existing = loadTutorThread(threadKey);
+    return { key: threadKey, messages: existing ? existing.messages : [], dirty: false };
+  });
+  const messages = threadState.messages;
+  const [loadedThreadUpdatedAt, setLoadedThreadUpdatedAt] = useState<number | null>(() => {
+    const existing = loadTutorThread(threadKey);
+    return existing ? existing.updatedAt : null;
+  });
   const [savedThreadCount, setSavedThreadCount] = useState<number>(() => getSavedTutorThreadCount());
 
   const [input, setInput] = useState<string>('');
@@ -122,6 +135,7 @@ export function AiTutorDrawer({
   const [lastFailedAttempt, setLastFailedAttempt] = useState<{
     text: string;
     imageDataUrl?: string;
+    failedUserMsgId: string;
   } | null>(null);
   const [copiedMsgId, setCopiedMsgId] = useState<string | null>(null);
 
@@ -147,7 +161,7 @@ export function AiTutorDrawer({
   const testAbortRef = useRef<AbortController | null>(null);
   const isSendingRef = useRef<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
-  const loadedKeyRef = useRef<string | null>(null);
+  const activeThreadKeyRef = useRef<string>(threadKey);
 
   useEffect(() => {
     setDraftConfig(config);
@@ -159,9 +173,10 @@ export function AiTutorDrawer({
     }
   }, [isOpen, configured]);
 
-  // Load scoped thread whenever threadKey changes
+  // Load scoped thread whenever threadKey changes (never mutating localStorage on view)
   useEffect(() => {
-    if (loadedKeyRef.current === threadKey) return;
+    if (activeThreadKeyRef.current === threadKey) return;
+    activeThreadKeyRef.current = threadKey;
     // Abort any in-flight stream from previous context
     if (abortRef.current) {
       abortRef.current.abort();
@@ -171,19 +186,23 @@ export function AiTutorDrawer({
       setStreamingMsgId(null);
     }
     const existing = loadTutorThread(threadKey);
-    setMessages(existing ? existing.messages : []);
+    setThreadState({
+      key: threadKey,
+      messages: existing ? existing.messages : [],
+      dirty: false
+    });
     setLoadedThreadUpdatedAt(existing ? existing.updatedAt : null);
     setErrorMsg(null);
     setLastFailedAttempt(null);
-    loadedKeyRef.current = threadKey;
   }, [threadKey]);
 
-  // Persist thread whenever messages settle (not mid-stream)
+  // Persist thread ONLY when dirty for the active threadKey and not mid-stream
   useEffect(() => {
-    if (loadedKeyRef.current !== threadKey || isSending) return;
-    saveTutorThread(threadKey, context.course.courseId, messages);
+    if (!threadState.dirty || threadState.key !== threadKey || isSending) return;
+    saveTutorThread(threadKey, context.course.courseId, threadState.messages);
     setSavedThreadCount(getSavedTutorThreadCount());
-  }, [messages, isSending, threadKey, context.course.courseId]);
+    setThreadState((prev) => (prev.key === threadKey && prev.dirty ? { ...prev, dirty: false } : prev));
+  }, [threadState, isSending, threadKey, context.course.courseId]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -215,7 +234,8 @@ export function AiTutorDrawer({
   const handleSendText = async (
     rawText: string,
     overrideImage?: string | null,
-    baseHistory?: AiChatMessage[]
+    baseHistory?: AiChatMessage[],
+    replaceUserMsgId?: string
   ) => {
     const trimmed = rawText.trim();
     const imgToSend = overrideImage !== undefined ? overrideImage : attachedImage;
@@ -229,12 +249,20 @@ export function AiTutorDrawer({
     setErrorMsg(null);
     setLastFailedAttempt(null);
 
+    const requestThreadKey = threadKey;
     const userMsg = createChatMessage('user', effectiveText, imgToSend || undefined);
     const assistantPlaceholder = createChatMessage('assistant', '');
-    const sourceHistory = baseHistory ?? messages;
+    const rawBase = baseHistory ?? messages;
+    const sourceHistory = replaceUserMsgId
+      ? rawBase.filter((m) => m.id !== replaceUserMsgId)
+      : rawBase;
     const historyForApi = [...sourceHistory, userMsg];
 
-    setMessages([...historyForApi, assistantPlaceholder]);
+    setThreadState({
+      key: requestThreadKey,
+      messages: [...historyForApi, assistantPlaceholder],
+      dirty: true
+    });
     setLoadedThreadUpdatedAt(null);
     setInput('');
     setAttachedImage(null);
@@ -245,42 +273,80 @@ export function AiTutorDrawer({
     const controller = new AbortController();
     abortRef.current = controller;
 
+    // Limit base64 images sent over the wire to at most the 2 most recent image turns
+    const recentSlice = historyForApi.slice(-12);
+    const imageIndices: number[] = [];
+    recentSlice.forEach((m, idx) => {
+      if (m.imageDataUrl) imageIndices.push(idx);
+    });
+    const keptImageIndices = new Set(imageIndices.slice(-2));
+    const apiMessages = recentSlice.map((m, idx) => ({
+      role: m.role,
+      content: m.content,
+      imageDataUrl: keptImageIndices.has(idx) ? m.imageDataUrl : undefined
+    }));
+
     try {
       const sysPrompt = buildTutorSystemPrompt(context, config.socraticMode);
-      const reply = await streamAiChat(
-        config,
-        sysPrompt,
-        historyForApi.slice(-12).map((m) => ({
-          role: m.role,
-          content: m.content,
-          imageDataUrl: m.imageDataUrl
-        })),
-        {
-          signal: controller.signal,
-          onDelta: (_chunk, accumulated) => {
-            if (controller.signal.aborted) return;
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantPlaceholder.id ? { ...m, content: accumulated } : m
-              )
-            );
-          }
+      const reply = await streamAiChat(config, sysPrompt, apiMessages, {
+        signal: controller.signal,
+        onDelta: (_chunk, accumulated) => {
+          if (controller.signal.aborted) return;
+          setThreadState((prev) =>
+            prev.key === requestThreadKey
+              ? {
+                  ...prev,
+                  messages: prev.messages.map((m) =>
+                    m.id === assistantPlaceholder.id ? { ...m, content: accumulated } : m
+                  ),
+                  dirty: true
+                }
+              : prev
+          );
         }
-      );
+      });
       if (controller.signal.aborted) return;
-      setMessages((prev) =>
-        prev.map((m) => (m.id === assistantPlaceholder.id ? { ...m, content: reply } : m))
+      setThreadState((prev) =>
+        prev.key === requestThreadKey
+          ? {
+              ...prev,
+              messages: prev.messages.map((m) =>
+                m.id === assistantPlaceholder.id ? { ...m, content: reply } : m
+              ),
+              dirty: true
+            }
+          : prev
       );
     } catch (err) {
       if (controller.signal.aborted) {
         // Keep partial content if any was streamed; remove empty placeholder otherwise
-        setMessages((prev) =>
-          prev.filter((m) => !(m.id === assistantPlaceholder.id && !m.content.trim()))
+        setThreadState((prev) =>
+          prev.key === requestThreadKey
+            ? {
+                ...prev,
+                messages: prev.messages.filter(
+                  (m) => !(m.id === assistantPlaceholder.id && !m.content.trim())
+                ),
+                dirty: true
+              }
+            : prev
         );
       } else {
-        setMessages((prev) => prev.filter((m) => m.id !== assistantPlaceholder.id));
+        setThreadState((prev) =>
+          prev.key === requestThreadKey
+            ? {
+                ...prev,
+                messages: prev.messages.filter((m) => m.id !== assistantPlaceholder.id),
+                dirty: true
+              }
+            : prev
+        );
         setErrorMsg(err instanceof Error ? err.message : String(err));
-        setLastFailedAttempt({ text: effectiveText, imageDataUrl: imgToSend || undefined });
+        setLastFailedAttempt({
+          text: effectiveText,
+          imageDataUrl: imgToSend || undefined,
+          failedUserMsgId: userMsg.id
+        });
       }
     } finally {
       if (abortRef.current === controller) {
@@ -295,10 +361,17 @@ export function AiTutorDrawer({
   // Consume pending simple prompt (load thread explicitly to avoid stale closure on threadKey switch)
   useEffect(() => {
     if (isOpen && pendingPrompt) {
+      if (abortRef.current) {
+        abortRef.current.abort();
+        abortRef.current = null;
+        isSendingRef.current = false;
+        setIsSending(false);
+        setStreamingMsgId(null);
+      }
       onConsumePendingPrompt();
       const existing = loadTutorThread(threadKey)?.messages || [];
-      setMessages(existing);
-      loadedKeyRef.current = threadKey;
+      activeThreadKeyRef.current = threadKey;
+      setThreadState({ key: threadKey, messages: existing, dirty: false });
       if (isAiConfigured(config)) {
         setShowSettings(false);
         void handleSendText(pendingPrompt, null, existing);
@@ -312,15 +385,22 @@ export function AiTutorDrawer({
   // Consume pending handoff (e.g., from ProofWorkspace or GuidedProofBuilder)
   useEffect(() => {
     if (!isOpen || !pendingHandoff) return;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+      isSendingRef.current = false;
+      setIsSending(false);
+      setStreamingMsgId(null);
+    }
     onConsumePendingHandoff?.();
     const seeded: AiChatMessage[] = (pendingHandoff.seedMessages || []).map((sm) =>
       createChatMessage(sm.role, sm.content, sm.imageDataUrl)
     );
     const existing = loadTutorThread(threadKey)?.messages || [];
     const merged = seeded.length > 0 ? [...existing, ...seeded] : existing;
-    setMessages(merged);
+    activeThreadKeyRef.current = threadKey;
+    setThreadState({ key: threadKey, messages: merged, dirty: seeded.length > 0 });
     setLoadedThreadUpdatedAt(null);
-    loadedKeyRef.current = threadKey;
     if (isAiConfigured(config)) {
       setShowSettings(false);
       if (pendingHandoff.prompt) {
@@ -552,7 +632,7 @@ export function AiTutorDrawer({
                 type="button"
                 onClick={() => {
                   handleStopStreaming();
-                  setMessages([]);
+                  setThreadState({ key: threadKey, messages: [], dirty: false });
                   setErrorMsg(null);
                   setLastFailedAttempt(null);
                   clearTutorThread(threadKey);
@@ -669,10 +749,13 @@ export function AiTutorDrawer({
             <div className="flex gap-1.5">
               <input
                 type={showKey ? 'text' : 'password'}
+                autoComplete="off"
+                spellCheck={false}
                 value={draftConfig.apiKey}
-                onChange={(e) =>
-                  setDraftConfig((prev) => ({ ...prev, apiKey: e.target.value }))
-                }
+                onChange={(e) => {
+                  setDraftConfig((prev) => ({ ...prev, apiKey: e.target.value }));
+                  if (testStatus.kind === 'err') setTestStatus({ kind: 'idle' });
+                }}
                 placeholder={PROVIDER_DEFAULTS[draftConfig.provider].placeholderKey}
                 className="flex-1 px-3 py-2 rounded-xl bg-subtle border border-line-subtle text-base sm:text-xs text-ink focus:outline-none focus:border-line-strong font-mono"
               />
@@ -685,6 +768,22 @@ export function AiTutorDrawer({
                 {showKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
             </div>
+            <label className="flex items-start gap-2 pt-1 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={Boolean(draftConfig.sessionOnly)}
+                onChange={(e) =>
+                  setDraftConfig((prev) => ({ ...prev, sessionOnly: e.target.checked }))
+                }
+                className="mt-0.5 rounded border-line bg-subtle text-brand focus:ring-0"
+              />
+              <span className="text-[11px] text-ink-secondary leading-snug">
+                <span className="font-medium text-ink">{t.aiSessionOnlyLabel}</span>
+                {t.aiSessionOnlyHint && (
+                  <span className="block text-ink-muted">{t.aiSessionOnlyHint}</span>
+                )}
+              </span>
+            </label>
           </div>
 
           <div className="space-y-1.5">
@@ -737,6 +836,21 @@ export function AiTutorDrawer({
             <button
               type="button"
               onClick={() => {
+                if (draftConfig.provider === 'custom') {
+                  const urlErr = validateCustomBaseUrl(draftConfig.customBaseUrl || '');
+                  if (urlErr) {
+                    setTestStatus({ kind: 'err', msg: urlErr });
+                    return;
+                  }
+                } else if (!draftConfig.apiKey.trim()) {
+                  setTestStatus({ kind: 'err', msg: t.aiKeyRequiredErr || 'API key is required.' });
+                  return;
+                }
+                if (!draftConfig.model.trim()) {
+                  setTestStatus({ kind: 'err', msg: 'Model ID is required.' });
+                  return;
+                }
+                setTestStatus({ kind: 'idle' });
                 onUpdateConfig(draftConfig);
                 setShowSettings(false);
               }}
@@ -744,14 +858,27 @@ export function AiTutorDrawer({
             >
               {t.aiSaveBtn}
             </button>
-            <button
-              type="button"
-              onClick={handleTestConnection}
-              disabled={testStatus.kind === 'testing'}
-              className="px-3 py-2 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-ink text-xs font-medium transition"
-            >
-              {t.aiTestBtn}
-            </button>
+            {testStatus.kind === 'testing' ? (
+              <button
+                type="button"
+                onClick={() => {
+                  testAbortRef.current?.abort();
+                  testAbortRef.current = null;
+                  setTestStatus({ kind: 'idle' });
+                }}
+                className="px-3 py-2 rounded-xl bg-danger/10 hover:bg-danger/15 border border-danger/30 text-danger text-xs font-medium transition"
+              >
+                {t.cancel}
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleTestConnection}
+                className="px-3 py-2 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-ink text-xs font-medium transition"
+              >
+                {t.aiTestBtn}
+              </button>
+            )}
             {draftConfig.apiKey && (
               <button
                 type="button"
@@ -763,6 +890,22 @@ export function AiTutorDrawer({
                 className="px-3 py-2 rounded-xl bg-danger/10 hover:bg-danger/15 border border-danger/30 text-danger text-xs font-medium transition"
               >
                 {t.aiClearKeyBtn}
+              </button>
+            )}
+            {hasAnySavedAiKey(draftConfig) &&
+              Object.entries(draftConfig.apiKeys || {}).some(
+                ([prov, val]) => prov !== draftConfig.provider && typeof val === 'string' && val.trim().length > 0
+              ) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const cleared = clearAllAiKeys(draftConfig);
+                  setDraftConfig(cleared);
+                  onUpdateConfig(cleared);
+                }}
+                className="px-3 py-2 rounded-xl bg-danger/10 hover:bg-danger/15 border border-danger/30 text-danger text-xs font-medium transition"
+              >
+                {t.aiClearAllKeysBtn}
               </button>
             )}
           </div>
@@ -777,7 +920,7 @@ export function AiTutorDrawer({
               disabled={savedThreadCount === 0}
               onClick={() => {
                 clearAllTutorThreads();
-                setMessages([]);
+                setThreadState({ key: threadKey, messages: [], dirty: false });
                 setSavedThreadCount(0);
               }}
               className="px-2.5 py-1 rounded-lg bg-subtle hover:bg-danger/10 disabled:opacity-40 border border-line-subtle hover:border-danger/35 text-[11px] text-ink-secondary hover:text-danger transition"
@@ -942,7 +1085,9 @@ export function AiTutorDrawer({
                     onClick={() =>
                       void handleSendText(
                         lastFailedAttempt.text,
-                        lastFailedAttempt.imageDataUrl || null
+                        lastFailedAttempt.imageDataUrl || null,
+                        undefined,
+                        lastFailedAttempt.failedUserMsgId
                       )
                     }
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface hover:bg-elevated border border-danger/35 text-danger text-[11px] font-medium transition"

@@ -41,6 +41,7 @@ import type {
 } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
+import { deterministicShuffle } from '../utils/shuffle';
 import {
   computeWeightedExamScore,
   getDueExercises,
@@ -84,14 +85,17 @@ export interface ExerciseLabProps {
     onlyDue?: boolean;
     nonce: number;
   } | null;
-  onRecordAttempt: (payload: ExerciseAttemptPayload) => void;
+  resetEpoch?: number;
+  onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
   onRecordExamBatch: (
     attempts: Array<{ exercise: PracticeExercise; correct: boolean; alreadyRecorded?: boolean }>,
-    mode: 'mock' | 'mastery'
+    mode: 'mock' | 'mastery',
+    preRecordedXp?: number
   ) => void;
   onUpdateLatestExamHistory: (
     questions: PracticeExercise[],
-    correctById: Record<string, boolean>
+    correctById: Record<string, boolean>,
+    extraXp?: number
   ) => void;
   onRecordCardRecall: (cardId: string, rating: SelfCheckConfidence) => void;
   onSolveCounterexample: (key: string, xp: number, label: string) => void;
@@ -184,11 +188,12 @@ interface PracticeCardProps {
   cardMap: Record<string, MathCard>;
   isSolved: boolean;
   masteryRecord?: ExerciseMasteryRecord;
+  resetEpoch?: number;
   locale: Locale;
   t: Record<string, string>;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
-  onRecordAttempt: (payload: ExerciseAttemptPayload) => void;
+  onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
   onInspectCard: (cardId: string) => void;
   onInspectLean: (receipt: LeanVerification) => void;
   onAskAiExercise: (
@@ -204,6 +209,7 @@ function PracticeCard({
   cardMap,
   isSolved,
   masteryRecord,
+  resetEpoch = 0,
   locale,
   t,
   aiConfig,
@@ -219,10 +225,27 @@ function PracticeCard({
   const [revealedHints, setRevealedHints] = useState<number>(0);
   const [showSolution, setShowSolution] = useState<boolean>(false);
   const [aiSuggestedRating, setAiSuggestedRating] = useState<SelfCheckConfidence | null>(null);
+  const [localResetEpoch, setLocalResetEpoch] = useState<number>(0);
+  const hadProgressRef = useRef<boolean>(Boolean(masteryRecord || isSolved));
 
-  // Reset local card UI when course progress is reset while staying on Exercises
+  // Reset local card UI and child workspaces when course progress is reset while staying on Exercises
   useEffect(() => {
-    if (!masteryRecord && !isSolved) {
+    if (masteryRecord || isSolved) {
+      hadProgressRef.current = true;
+    } else if (hadProgressRef.current) {
+      hadProgressRef.current = false;
+      setSelectedBool(null);
+      setSelectedOption(null);
+      setSelfRated(null);
+      setRevealedHints(0);
+      setShowSolution(false);
+      setAiSuggestedRating(null);
+      setLocalResetEpoch((n) => n + 1);
+    }
+  }, [masteryRecord, isSolved]);
+
+  useEffect(() => {
+    if (resetEpoch > 0) {
       setSelectedBool(null);
       setSelectedOption(null);
       setSelfRated(null);
@@ -230,7 +253,14 @@ function PracticeCard({
       setShowSolution(false);
       setAiSuggestedRating(null);
     }
-  }, [masteryRecord, isSolved]);
+  }, [resetEpoch]);
+
+  const shuffledOptions = useMemo(
+    () => (exercise.options ? deterministicShuffle(exercise.options, `mc:${exercise.id}`) : []),
+    [exercise.id, exercise.options]
+  );
+
+  const childResetKey = `${exercise.id}:${resetEpoch}:${localResetEpoch}`;
 
   const masteryLevel = getMasteryLevel(masteryRecord, isSolved);
   const due = isExerciseDue(masteryRecord);
@@ -381,9 +411,9 @@ function PracticeCard({
         </div>
       )}
 
-      {exercise.kind === 'multiple_choice' && exercise.options && (
+      {exercise.kind === 'multiple_choice' && shuffledOptions.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3.5">
-          {exercise.options.map((opt) => {
+          {shuffledOptions.map((opt) => {
             const chosen = selectedOption === opt.id;
             const correct = exercise.correctOptionId === opt.id;
             let cls = 'text-left p-3.5 rounded-xl border text-sm sm:text-[15px] leading-relaxed transition ';
@@ -446,6 +476,7 @@ function PracticeCard({
       {/* Guided Multi-Step Proof Builder */}
       {exercise.kind === 'guided_proof' && (
         <GuidedProofBuilder
+          key={childResetKey}
           exercise={exercise}
           cardMap={cardMap}
           locale={locale}
@@ -468,6 +499,7 @@ function PracticeCard({
       {/* Visible Proof Workspace (Stylus Canvas + Photo + LaTeX Scratchpad) */}
       {exercise.kind === 'self_check' && (
         <ProofWorkspace
+          key={childResetKey}
           exercise={exercise}
           aiConfig={aiConfig}
           aiContext={aiContext}
@@ -614,6 +646,7 @@ export function ExerciseLab({
   aiConfig,
   aiContext,
   navSignal,
+  resetEpoch = 0,
   onRecordAttempt,
   onRecordExamBatch,
   onUpdateLatestExamHistory,
@@ -637,6 +670,9 @@ export function ExerciseLab({
   const [focusIndex, setFocusIndex] = useState<number>(0);
   const [showFilterPopover, setShowFilterPopover] = useState<boolean>(false);
   const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
+  // Retain just-answered exercises in filtered practice lists (onlyDue / onlyUnsolved / onlyMistakes)
+  // so feedback and solutions remain visible instead of unmounting immediately.
+  const [sessionAnsweredIds, setSessionAnsweredIds] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
     if (!showFilterPopover) return;
@@ -674,8 +710,10 @@ export function ExerciseLab({
   const [examAnswers, setExamAnswers] = useState<Record<string, boolean | string>>({});
   const [examSelfGrades, setExamSelfGrades] = useState<Record<string, boolean>>({});
   const [examSubmitted, setExamSubmitted] = useState<boolean>(false);
+  const [examSessionNonce, setExamSessionNonce] = useState<number>(0);
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
   const [examTimerArmed, setExamTimerArmed] = useState<boolean>(false);
+  const examPreRecordedXpRef = useRef<number>(0);
 
   // Keep screen awake during active timed Mock Exams / Mastery Challenges
   useWakeLock((subMode === 'exam' || subMode === 'mastery') && examQuestions.length > 0 && !examSubmitted);
@@ -691,13 +729,39 @@ export function ExerciseLab({
     setPracticeSearch('');
     setFocusIndex(0);
     setActiveLeanReceipt(null);
+    setSessionAnsweredIds(new Set());
     setExamQuestions([]);
     setExamAnswers({});
     setExamSelfGrades({});
     setExamSubmitted(false);
     setSecondsLeft(0);
     setExamTimerArmed(false);
+    examPreRecordedXpRef.current = 0;
   }, [course.courseId]);
+
+  useEffect(() => {
+    setSessionAnsweredIds(new Set());
+  }, [
+    selectedStageId,
+    difficultyFilter,
+    kindFilter,
+    onlyUnsolved,
+    onlyDue,
+    onlyMistakes,
+    practiceSearch,
+    navSignal?.nonce,
+    resetEpoch
+  ]);
+
+  const handlePracticeRecordAttempt = (payload: ExerciseAttemptPayload): number | void => {
+    setSessionAnsweredIds((prev) => {
+      if (prev.has(payload.exercise.id)) return prev;
+      const next = new Set(prev);
+      next.add(payload.exercise.id);
+      return next;
+    });
+    return onRecordAttempt(payload);
+  };
 
   const stageById = useMemo(() => {
     const map: Record<string, (typeof course.chapterStages)[number]> = {};
@@ -801,9 +865,10 @@ export function ExerciseLab({
       if (selectedStageId === 'ALL' && !unlockedStageIds.has(ex.stageId)) return false;
       if (difficultyFilter !== 'ALL' && ex.difficulty !== difficultyFilter) return false;
       if (kindFilter !== 'ALL' && ex.kind !== kindFilter) return false;
-      if (onlyUnsolved && solvedExerciseIds.has(ex.id)) return false;
-      if (onlyDue && !isExerciseDue(masteryMap[ex.id])) return false;
-      if (onlyMistakes && !isExerciseMistake(masteryMap[ex.id])) return false;
+      const keepAnswered = sessionAnsweredIds.has(ex.id);
+      if (onlyUnsolved && !keepAnswered && solvedExerciseIds.has(ex.id)) return false;
+      if (onlyDue && !keepAnswered && !isExerciseDue(masteryMap[ex.id])) return false;
+      if (onlyMistakes && !keepAnswered && !isExerciseMistake(masteryMap[ex.id])) return false;
       if (q) {
         const title = getLocalizedText(ex.title, locale).toLowerCase();
         const prompt = getLocalizedText(ex.prompt, locale).toLowerCase();
@@ -826,7 +891,8 @@ export function ExerciseLab({
     locale,
     stageById,
     solvedExerciseIds,
-    masteryMap
+    masteryMap,
+    sessionAnsweredIds
   ]);
 
   const clampedFocusIndex = Math.min(
@@ -895,6 +961,8 @@ export function ExerciseLab({
     }
 
     setExamModeKind('mock');
+    setExamSessionNonce((n) => n + 1);
+    examPreRecordedXpRef.current = 0;
     setExamQuestions(picked);
     setExamAnswers({});
     setExamSelfGrades({});
@@ -933,6 +1001,8 @@ export function ExerciseLab({
       Math.min(6, unlockedExercises.length)
     );
     setExamModeKind('mastery');
+    setExamSessionNonce((n) => n + 1);
+    examPreRecordedXpRef.current = 0;
     setExamQuestions(picked);
     setExamAnswers({});
     setExamSelfGrades({});
@@ -975,10 +1045,22 @@ export function ExerciseLab({
       }
     });
     if (results.length > 0) {
-      onRecordExamBatch(results, examModeKind);
+      onRecordExamBatch(results, examModeKind, examPreRecordedXpRef.current);
     }
   };
   submitExamRef.current = submitChallengeOrExam;
+
+  const buildExamCorrectById = (grades: Record<string, boolean>): Record<string, boolean> => {
+    const correctById: Record<string, boolean> = {};
+    examQuestions.forEach((eq) => {
+      const ea = examAnswers[eq.id];
+      correctById[eq.id] =
+        (eq.kind === 'true_false' && ea === eq.correctBool) ||
+        (eq.kind === 'multiple_choice' && ea === eq.correctOptionId) ||
+        ((eq.kind === 'self_check' || eq.kind === 'guided_proof') && Boolean(grades[eq.id]));
+    });
+    return correctById;
+  };
 
   const examScore = useMemo(() => {
     let correct = 0;
@@ -1169,7 +1251,7 @@ export function ExerciseLab({
 
             {q.kind === 'multiple_choice' && q.options && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {q.options.map((opt) => {
+                {deterministicShuffle(q.options, `exam:${examSessionNonce}:${q.id}`).map((opt) => {
                   const chosen = ans === opt.id;
                   const correct = q.correctOptionId === opt.id;
                   let cls = 'text-left p-3 rounded-xl border text-xs sm:text-sm transition ';
@@ -1211,12 +1293,15 @@ export function ExerciseLab({
                 onComplete={({ correct, effectiveHintsUsed }) => {
                   if (examSubmitted) return;
                   setExamSelfGrades((prev) => ({ ...prev, [q.id]: correct }));
-                  onRecordAttempt({
+                  const xp = onRecordAttempt({
                     exercise: q,
                     correct,
                     hintsUsed: effectiveHintsUsed,
                     mode: examModeKind === 'mastery' ? 'mastery' : 'exam'
                   });
+                  if (typeof xp === 'number' && xp > 0) {
+                    examPreRecordedXpRef.current += xp;
+                  }
                 }}
               />
             )}
@@ -1249,23 +1334,18 @@ export function ExerciseLab({
                         if (examSelfGrades[q.id] !== undefined) return;
                         const nextGrades = { ...examSelfGrades, [q.id]: true };
                         setExamSelfGrades(nextGrades);
-                        onRecordAttempt({
+                        const xpEarned = onRecordAttempt({
                           exercise: q,
                           correct: true,
                           hintsUsed: 0,
                           mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
                           confidence: 'easy'
                         });
-                        const correctById: Record<string, boolean> = {};
-                        examQuestions.forEach((eq) => {
-                          const ea = examAnswers[eq.id];
-                          correctById[eq.id] =
-                            (eq.kind === 'true_false' && ea === eq.correctBool) ||
-                            (eq.kind === 'multiple_choice' && ea === eq.correctOptionId) ||
-                            ((eq.kind === 'self_check' || eq.kind === 'guided_proof') &&
-                              Boolean(nextGrades[eq.id]));
-                        });
-                        onUpdateLatestExamHistory(examQuestions, correctById);
+                        onUpdateLatestExamHistory(
+                          examQuestions,
+                          buildExamCorrectById(nextGrades),
+                          typeof xpEarned === 'number' ? xpEarned : 0
+                        );
                       }}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                         examSelfGrades[q.id] === true
@@ -1283,23 +1363,18 @@ export function ExerciseLab({
                         if (examSelfGrades[q.id] !== undefined) return;
                         const nextGrades = { ...examSelfGrades, [q.id]: false };
                         setExamSelfGrades(nextGrades);
-                        onRecordAttempt({
+                        const xpEarned = onRecordAttempt({
                           exercise: q,
                           correct: false,
                           hintsUsed: 0,
                           mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
                           confidence: 'again'
                         });
-                        const correctById: Record<string, boolean> = {};
-                        examQuestions.forEach((eq) => {
-                          const ea = examAnswers[eq.id];
-                          correctById[eq.id] =
-                            (eq.kind === 'true_false' && ea === eq.correctBool) ||
-                            (eq.kind === 'multiple_choice' && ea === eq.correctOptionId) ||
-                            ((eq.kind === 'self_check' || eq.kind === 'guided_proof') &&
-                              Boolean(nextGrades[eq.id]));
-                        });
-                        onUpdateLatestExamHistory(examQuestions, correctById);
+                        onUpdateLatestExamHistory(
+                          examQuestions,
+                          buildExamCorrectById(nextGrades),
+                          typeof xpEarned === 'number' ? xpEarned : 0
+                        );
                       }}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                         examSelfGrades[q.id] === false
@@ -1823,11 +1898,12 @@ export function ExerciseLab({
                     cardMap={cardMap}
                     isSolved={solvedExerciseIds.has(ex.id)}
                     masteryRecord={masteryMap[ex.id]}
+                    resetEpoch={resetEpoch}
                     locale={locale}
                     t={t}
                     aiConfig={aiConfig}
                     aiContext={aiContext}
-                    onRecordAttempt={onRecordAttempt}
+                    onRecordAttempt={handlePracticeRecordAttempt}
                     onInspectCard={onInspectCard}
                     onInspectLean={setActiveLeanReceipt}
                     onAskAiExercise={onAskAiExercise}
@@ -1848,11 +1924,12 @@ export function ExerciseLab({
                     cardMap={cardMap}
                     isSolved={solvedExerciseIds.has(ex.id)}
                     masteryRecord={masteryMap[ex.id]}
+                    resetEpoch={resetEpoch}
                     locale={locale}
                     t={t}
                     aiConfig={aiConfig}
                     aiContext={aiContext}
-                    onRecordAttempt={onRecordAttempt}
+                    onRecordAttempt={handlePracticeRecordAttempt}
                     onInspectCard={onInspectCard}
                     onInspectLean={setActiveLeanReceipt}
                     onAskAiExercise={onAskAiExercise}

@@ -29,6 +29,7 @@ import {
   splitTemplateSegments
 } from '../../utils/guidedProof';
 import { evaluateGuidedStepWithAi, isAiConfigured } from '../../utils/aiTutor';
+import { deterministicShuffle } from '../../utils/shuffle';
 import { playDiscovery, playFizzle, playPhaseAdvance, playSlotClick } from '../../utils/sfx';
 
 export interface GuidedProofBuilderProps {
@@ -267,6 +268,38 @@ export function GuidedProofBuilder({
     return splitTemplateSegments(getLocalizedText(currentStep.template, locale));
   }, [currentStep, locale]);
 
+  const shuffledPoolCardIds = useMemo(() => {
+    if (!currentStep || currentStep.mechanic !== 'select_blocks') return [];
+    return deterministicShuffle(
+      currentStep.poolCardIds,
+      `gp_blocks:${exercise.id}:${currentStep.id}`
+    );
+  }, [currentStep, exercise.id]);
+
+  const shuffledTokens = useMemo(() => {
+    if (!currentStep || currentStep.mechanic !== 'fill_template' || !currentStep.tokens) return [];
+    return deterministicShuffle(
+      currentStep.tokens,
+      `gp_tokens:${exercise.id}:${currentStep.id}`
+    );
+  }, [currentStep, exercise.id]);
+
+  const shuffledChoiceOptions = useMemo(() => {
+    if (!currentStep || currentStep.mechanic !== 'choice') return [];
+    return deterministicShuffle(
+      currentStep.options,
+      `gp_choice:${exercise.id}:${currentStep.id}`
+    );
+  }, [currentStep, exercise.id]);
+
+  const handleCancelAiCheck = () => {
+    if (aiAbortRef.current) {
+      aiAbortRef.current.abort();
+      aiAbortRef.current = null;
+    }
+    setFreeformAiChecking(false);
+  };
+
   if (steps.length === 0) return null;
 
   const completedSteps = steps.filter((s) => completedStepIds.includes(s.id));
@@ -393,7 +426,7 @@ export function GuidedProofBuilder({
           {currentStep.mechanic === 'select_blocks' && (
             <div className="space-y-2.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {currentStep.poolCardIds.map((cid) => {
+                {shuffledPoolCardIds.map((cid) => {
                   const card = cardMap[cid];
                   if (!card) return null;
                   const styles = getCategoryStyles(card.category);
@@ -466,6 +499,12 @@ export function GuidedProofBuilder({
                         key={`b-${seg.blankId}`}
                         type="text"
                         value={val}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleCheckFillTemplate();
+                          }
+                        }}
                         onChange={(e) => {
                           setBlankAnswers((prev) => ({ ...prev, [seg.blankId]: e.target.value }));
                           setBlankStatus((prev) => {
@@ -523,9 +562,32 @@ export function GuidedProofBuilder({
                 })}
               </div>
 
-              {currentStep.inputMode === 'tokens' && currentStep.tokens && (
+              {currentStep.inputMode === 'freeform' &&
+                currentStep.blanks.some((b) => (blankAnswers[b.id] || '').trim().length > 0) && (
+                  <div className="rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-1.5 text-xs text-slate-200 flex flex-wrap items-center gap-2">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">
+                      {t.proofPreviewLabel}:
+                    </span>
+                    {currentStep.blanks
+                      .filter((b) => (blankAnswers[b.id] || '').trim().length > 0)
+                      .map((b) => {
+                        const raw = (blankAnswers[b.id] || '').trim();
+                        const previewContent = raw.includes('$') ? raw : `$${raw}$`;
+                        return (
+                          <span
+                            key={`prev-${b.id}`}
+                            className="inline-flex items-center px-2 py-0.5 rounded bg-slate-900 border border-slate-800"
+                          >
+                            <MathText content={previewContent} />
+                          </span>
+                        );
+                      })}
+                  </div>
+                )}
+
+              {currentStep.inputMode === 'tokens' && shuffledTokens.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
-                  {currentStep.tokens.map((tok) => (
+                  {shuffledTokens.map((tok) => (
                     <button
                       key={tok.id}
                       type="button"
@@ -600,6 +662,16 @@ export function GuidedProofBuilder({
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>{freeformAiChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
                   </button>
+                  {freeformAiChecking && (
+                    <button
+                      type="button"
+                      onClick={handleCancelAiCheck}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-danger/10 hover:bg-danger/20 border border-danger/35 text-danger text-xs font-semibold transition"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                      <span>{t.cancel}</span>
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="rounded-xl bg-emerald-950/25 border border-emerald-500/35 p-3 space-y-2.5 animate-pop">
@@ -673,7 +745,7 @@ export function GuidedProofBuilder({
           {/* MECHANIC 4: choice */}
           {currentStep.mechanic === 'choice' && (
             <div className="space-y-1.5">
-              {currentStep.options.map((opt) => {
+              {shuffledChoiceOptions.map((opt) => {
                 const picked = selectedChoiceId === opt.id;
                 return (
                   <button

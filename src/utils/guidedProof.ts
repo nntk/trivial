@@ -13,6 +13,7 @@ export function normalizeMathExpression(raw: string): string {
     .trim()
     .replace(/^\$+|\$+$/g, '')
     .replace(/\\(?:left|right)(?![a-zA-Z])/g, '')
+    .replace(/\\(?:dfrac|tfrac)(?![a-zA-Z])/g, '\\frac')
     .replace(/\\(?:varepsilon|epsilon)(?![a-zA-Z])/g, 'eps')
     .replace(/ε/g, 'eps')
     .replace(/\\delta(?![a-zA-Z])/g, 'delta')
@@ -27,6 +28,9 @@ export function normalizeMathExpression(raw: string): string {
 
   // Remove whitespace before unwrapping \frac so spaced forms like `\frac {\varepsilon} {2}` match
   s = s.replace(/\s+/g, '').toLowerCase();
+
+  // Unwrap single-atom braces in exponents/subscripts (e.g. `k^{2}` -> `k^2`, `a_{n}` -> `a_n`)
+  s = s.replace(/([_^])\{([+-]?[a-z0-9.]+)\}/g, '$1$2');
 
   // Unwrap nested \frac{a}{b} iteratively so nested fractions also normalize cleanly
   let prev = '';
@@ -44,10 +48,32 @@ export function normalizeMathExpression(raw: string): string {
   while (s !== prev && guard < 8) {
     prev = s;
     s = s.replace(/(^|[^a-z0-9_)])\(([a-z0-9_.^]+)\)(?=$|[^a-z0-9_(])/g, '$1$2');
+    s = s.replace(/^\(([+-][a-z0-9_.^]+)\)$/, '$1');
     guard += 1;
   }
 
+  // Strip redundant leading unary '+' (e.g. "+1" -> "1")
+  s = s.replace(/^\+([a-z0-9_.(])/, '$1');
+
   return s;
+}
+
+/** Parses a normalized numeric literal or simple rational fraction (e.g. `-3`, `0.25`, `1/5`). */
+export function parseNumericLiteral(normalized: string): number | null {
+  if (!normalized) return null;
+  if (/^[+-]?\d+(?:\.\d+)?$/.test(normalized)) {
+    const val = Number(normalized);
+    return Number.isFinite(val) ? val : null;
+  }
+  const fracMatch = /^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/.exec(normalized);
+  if (fracMatch) {
+    const num = Number(fracMatch[1]);
+    const den = Number(fracMatch[2]);
+    if (Number.isFinite(num) && Number.isFinite(den) && den !== 0) {
+      return num / den;
+    }
+  }
+  return null;
 }
 
 export interface SelectBlocksResult {
@@ -84,7 +110,43 @@ export function evaluateFillTemplate(
   const blankResults: Record<string, boolean> = {};
   let firstWrongBlankId: string | null = null;
 
+  // Support coupled linear constraints across multiple freeform blanks (e.g. any valid Bezout pair 2x + 3y = 1)
+  if (step.inputMode === 'freeform' && step.linearRelation) {
+    const { coeffs, rhs, integerOnly } = step.linearRelation;
+    const parsedByBlank: Record<string, number> = {};
+    let allValidNumbers = true;
+
+    for (const blank of step.blanks) {
+      if (!Object.prototype.hasOwnProperty.call(coeffs, blank.id)) continue;
+      const norm = normalizeMathExpression(answersByBlankId[blank.id] ?? '');
+      const num = parseNumericLiteral(norm);
+      const okNum = num !== null && (!integerOnly || Number.isInteger(num));
+      if (okNum && num !== null) {
+        parsedByBlank[blank.id] = num;
+      } else {
+        allValidNumbers = false;
+      }
+    }
+
+    if (allValidNumbers) {
+      let sum = 0;
+      for (const [bid, coeff] of Object.entries(coeffs)) {
+        sum += coeff * (parsedByBlank[bid] ?? 0);
+      }
+      const relationOk = Math.abs(sum - rhs) < 1e-9;
+      for (const blank of step.blanks) {
+        if (Object.prototype.hasOwnProperty.call(coeffs, blank.id)) {
+          blankResults[blank.id] = relationOk;
+        }
+      }
+      if (relationOk && Object.keys(blankResults).length === step.blanks.length) {
+        return { passed: true, blankResults, firstWrongBlankId: null };
+      }
+    }
+  }
+
   for (const blank of step.blanks) {
+    if (blankResults[blank.id] === true) continue;
     const raw = (answersByBlankId[blank.id] ?? '').trim();
     let ok = false;
     if (step.inputMode === 'tokens') {
@@ -93,6 +155,26 @@ export function evaluateFillTemplate(
       const norm = normalizeMathExpression(raw);
       const accepted = (blank.acceptedExpressions || []).map(normalizeMathExpression);
       ok = Boolean(norm && accepted.includes(norm));
+      if (!ok && blank.numericRange && norm) {
+        const num = parseNumericLiteral(norm);
+        if (num !== null && (!blank.numericRange.integerOnly || Number.isInteger(num))) {
+          const { min, max, minExclusive, maxExclusive } = blank.numericRange;
+          const minOk =
+            min === undefined || (minExclusive ? num > min : num >= min - 1e-12);
+          const maxOk =
+            max === undefined || (maxExclusive ? num < max : num <= max + 1e-12);
+          ok = minOk && maxOk;
+        }
+      }
+      // If a linearRelation governs this blank, canonical acceptedExpressions only pass when the relation holds
+      if (
+        ok &&
+        step.linearRelation &&
+        Object.prototype.hasOwnProperty.call(step.linearRelation.coeffs, blank.id) &&
+        blankResults[blank.id] === false
+      ) {
+        ok = false;
+      }
     }
     blankResults[blank.id] = ok;
     if (!ok && firstWrongBlankId === null) {

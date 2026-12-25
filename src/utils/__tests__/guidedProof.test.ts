@@ -31,6 +31,54 @@ describe('guided proof pure evaluator engine', () => {
     expect(normalizeMathExpression('2(3)')).toBe('2(3)');
     expect(normalizeMathExpression('\\frac {\\varepsilon} {2}')).toBe('eps/2');
     expect(normalizeMathExpression('\\frac{1}{k^2}')).toBe('1/k^2');
+    expect(normalizeMathExpression('\\dfrac{1}{k^{2}}')).toBe('1/k^2');
+    expect(normalizeMathExpression('\\tfrac{\\varepsilon}{2}')).toBe('eps/2');
+    expect(normalizeMathExpression('+1')).toBe('1');
+    expect(normalizeMathExpression('(-3)')).toBe('-3');
+    expect(normalizeMathExpression('k^{-2}')).toBe('k^-2');
+  });
+
+  it('supports numericRange and coupled linearRelation freeform validation', () => {
+    const rangeStep: GuidedFillTemplateStep = {
+      id: 's_range',
+      role: 'adapt_step',
+      mechanic: 'fill_template',
+      prompt: { de: 'Pick eps in (0, 1]' },
+      canonicalProofLine: { de: 'eps = 1' },
+      template: { de: 'eps = {{b1}}' },
+      inputMode: 'freeform',
+      blanks: [
+        {
+          id: 'b1',
+          acceptedExpressions: ['1'],
+          numericRange: { min: 0, max: 1, minExclusive: true }
+        }
+      ]
+    };
+    expect(evaluateFillTemplate(rangeStep, { b1: '1/5' }).passed).toBe(true);
+    expect(evaluateFillTemplate(rangeStep, { b1: '0.01' }).passed).toBe(true);
+    expect(evaluateFillTemplate(rangeStep, { b1: '0' }).passed).toBe(false);
+    expect(evaluateFillTemplate(rangeStep, { b1: '2' }).passed).toBe(false);
+
+    const bezoutStep: GuidedFillTemplateStep = {
+      id: 's_bezout',
+      role: 'adapt_step',
+      mechanic: 'fill_template',
+      prompt: { de: 'Solve 2x + 3y = 1' },
+      canonicalProofLine: { de: '2(-1) + 3(1) = 1' },
+      template: { de: 'x = {{b1}}, y = {{b2}}' },
+      inputMode: 'freeform',
+      linearRelation: { coeffs: { b1: 2, b2: 3 }, rhs: 1, integerOnly: true },
+      blanks: [
+        { id: 'b1', acceptedExpressions: ['-1'] },
+        { id: 'b2', acceptedExpressions: ['1'] }
+      ]
+    };
+    expect(evaluateFillTemplate(bezoutStep, { b1: '-1', b2: '1' }).passed).toBe(true);
+    expect(evaluateFillTemplate(bezoutStep, { b1: '2', b2: '-1' }).passed).toBe(true);
+    expect(evaluateFillTemplate(bezoutStep, { b1: '-4', b2: '+3' }).passed).toBe(true);
+    expect(evaluateFillTemplate(bezoutStep, { b1: '0.5', b2: '0' }).passed).toBe(false);
+    expect(evaluateFillTemplate(bezoutStep, { b1: '-1', b2: '2' }).passed).toBe(false);
   });
 
   it('evaluates select_blocks order-independently and reports missing/extra cards', () => {

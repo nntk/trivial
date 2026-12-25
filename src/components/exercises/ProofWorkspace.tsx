@@ -354,7 +354,10 @@ export function ProofWorkspace({
   };
 
   const handleImageFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) return;
+    if (!file.type.startsWith('image/')) {
+      setProofError('Only PNG, JPEG, WebP, or GIF images are supported.');
+      return;
+    }
     try {
       const dataUrl = await downscaleImageFile(file);
       setUploadedImage(dataUrl);
@@ -405,6 +408,14 @@ export function ProofWorkspace({
       evalAbortRef.current?.abort();
     };
   }, [exercise.id]);
+
+  const handleCancelCheckProof = () => {
+    if (evalAbortRef.current) {
+      evalAbortRef.current.abort();
+      evalAbortRef.current = null;
+    }
+    setProofChecking(false);
+  };
 
   const handleCheckProof = async () => {
     if (!hasContent || proofChecking) return;
@@ -741,6 +752,16 @@ export function ProofWorkspace({
             <Sparkles className="w-3.5 h-3.5" />
             <span>{proofChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
           </button>
+          {proofChecking && (
+            <button
+              type="button"
+              onClick={handleCancelCheckProof}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-danger/10 hover:bg-danger/20 border border-danger/35 text-danger text-xs font-semibold transition"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>{t.cancel}</span>
+            </button>
+          )}
           {!isAiConfigured(aiConfig) && (
             <span className="text-[11px] text-amber-300/90">{t.aiKeyNeededShort}</span>
           )}

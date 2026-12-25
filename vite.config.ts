@@ -81,6 +81,44 @@ function stampServiceWorker(): Plugin {
   };
 }
 
+/**
+ * Injects a strict Content-Security-Policy meta tag into the production `dist/index.html`
+ * (keeping dev HMR unaffected since Vite React Refresh uses an inline dev preamble).
+ */
+function injectProductionCsp(): Plugin {
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://[::1]:*",
+    "worker-src 'self'",
+    "manifest-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'"
+  ].join('; ');
+  return {
+    name: 'inject-production-csp',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html) {
+        return {
+          html,
+          tags: [
+            {
+              tag: 'meta',
+              attrs: { 'http-equiv': 'Content-Security-Policy', content: csp },
+              injectTo: 'head-prepend'
+            }
+          ]
+        };
+      }
+    }
+  };
+}
+
 export default defineConfig({
   base: './',
   root: path.resolve(__dirname, 'src'),
@@ -99,7 +137,7 @@ export default defineConfig({
       allow: [__dirname]
     }
   },
-  plugins: [stripLegacyKatexFonts(), react(), stampServiceWorker()],
+  plugins: [stripLegacyKatexFonts(), injectProductionCsp(), react(), stampServiceWorker()],
   build: {
     outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,

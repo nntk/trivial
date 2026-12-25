@@ -16,12 +16,16 @@ import type {
 import { getCourseIndex } from './courseIndex';
 import { getCardText, getLocalizedText } from './helpers';
 
-const STORAGE_KEY = 'trivial_ai_tutor_config_v1';
-const THREADS_STORAGE_KEY = 'trivial_ai_tutor_threads_v1';
+export const AI_CONFIG_STORAGE_KEY = 'trivial_ai_tutor_config_v1';
+export const AI_THREADS_STORAGE_KEY = 'trivial_ai_tutor_threads_v1';
+const SESSION_KEYS_STORAGE_KEY = 'trivial_ai_tutor_session_keys_v1';
 
 export const THREAD_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
 export const MAX_STORED_THREADS = 25;
 export const MAX_MESSAGES_PER_THREAD = 30;
+export const MAX_STORED_MESSAGE_CHARS = 16_000;
+export const DEFAULT_REQUEST_TIMEOUT_MS = 45_000;
+export const DEFAULT_STREAM_IDLE_TIMEOUT_MS = 30_000;
 
 export interface ProviderModelPreset {
   id: string;
@@ -155,9 +159,40 @@ export function switchAiProvider(config: AiTutorConfig, nextProvider: AiProvider
   };
 }
 
+export function clearAllAiKeys(config: AiTutorConfig): AiTutorConfig {
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      sessionStorage.removeItem(SESSION_KEYS_STORAGE_KEY);
+    }
+  } catch (_e) {}
+  return {
+    ...config,
+    apiKey: '',
+    apiKeys: {}
+  };
+}
+
+export function hasAnySavedAiKey(config: AiTutorConfig): boolean {
+  if (config.apiKey.trim()) return true;
+  const map = config.apiKeys || {};
+  return Object.values(map).some((v) => typeof v === 'string' && v.trim().length > 0);
+}
+
+function loadSessionApiKeys(): Partial<Record<AiProvider, string>> {
+  try {
+    if (typeof sessionStorage === 'undefined') return {};
+    const raw = sessionStorage.getItem(SESSION_KEYS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return sanitizeApiKeysMap(parsed, 'gemini', '');
+  } catch (_e) {
+    return {};
+  }
+}
+
 export function loadAiTutorConfig(): AiTutorConfig {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(AI_CONFIG_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       const provider: AiProvider =
@@ -167,8 +202,11 @@ export function loadAiTutorConfig(): AiTutorConfig {
         parsed.provider === 'custom'
           ? parsed.provider
           : 'gemini';
-      const rawKey = typeof parsed.apiKey === 'string' ? parsed.apiKey : '';
-      const apiKeys = sanitizeApiKeysMap(parsed.apiKeys, provider, rawKey);
+      const sessionOnly = Boolean(parsed.sessionOnly);
+      const rawKey = sessionOnly ? '' : typeof parsed.apiKey === 'string' ? parsed.apiKey : '';
+      const apiKeys = sessionOnly
+        ? loadSessionApiKeys()
+        : sanitizeApiKeysMap(parsed.apiKeys, provider, rawKey);
       return {
         provider,
         apiKey: apiKeys[provider] ?? rawKey,
@@ -182,7 +220,8 @@ export function loadAiTutorConfig(): AiTutorConfig {
             ? parsed.customBaseUrl
             : PROVIDER_DEFAULTS.custom.defaultBaseUrl,
         socraticMode: parsed.socraticMode !== false,
-        docked: Boolean(parsed.docked)
+        docked: Boolean(parsed.docked),
+        sessionOnly
       };
     }
   } catch (_e) {}
@@ -193,21 +232,43 @@ export function loadAiTutorConfig(): AiTutorConfig {
     model: PROVIDER_DEFAULTS.gemini.defaultModel,
     customBaseUrl: PROVIDER_DEFAULTS.custom.defaultBaseUrl,
     socraticMode: true,
-    docked: false
+    docked: false,
+    sessionOnly: false
   };
 }
 
-export function saveAiTutorConfig(config: AiTutorConfig) {
+export function saveAiTutorConfig(config: AiTutorConfig): boolean {
+  const mergedKeys: Partial<Record<AiProvider, string>> = {
+    ...(config.apiKeys || {}),
+    [config.provider]: config.apiKey
+  };
   try {
-    const normalized: AiTutorConfig = {
-      ...config,
-      apiKeys: {
-        ...(config.apiKeys || {}),
-        [config.provider]: config.apiKey
+    if (config.sessionOnly) {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.setItem(SESSION_KEYS_STORAGE_KEY, JSON.stringify(mergedKeys));
       }
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
-  } catch (_e) {}
+      const persistedWithoutKeys: AiTutorConfig = {
+        ...config,
+        apiKey: '',
+        apiKeys: {},
+        sessionOnly: true
+      };
+      localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(persistedWithoutKeys));
+    } else {
+      if (typeof sessionStorage !== 'undefined') {
+        sessionStorage.removeItem(SESSION_KEYS_STORAGE_KEY);
+      }
+      const normalized: AiTutorConfig = {
+        ...config,
+        apiKeys: mergedKeys,
+        sessionOnly: false
+      };
+      localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(normalized));
+    }
+    return true;
+  } catch (_e) {
+    return false;
+  }
 }
 
 export function isAiConfigured(config: AiTutorConfig): boolean {
@@ -464,19 +525,51 @@ export function parseDataUrl(dataUrl: string): { mimeType: string; base64: strin
   return { mimeType: mimeType === 'image/jpg' ? 'image/jpeg' : mimeType, base64: match[2] };
 }
 
-/** Normalizes message history to start with a user turn and merge consecutive same-role turns. */
-function normalizeStrictTurnOrder(messages: AiChatInputMessage[]): AiChatInputMessage[] {
-  const out: AiChatInputMessage[] = [];
+export interface NormalizedAiTurn {
+  role: 'user' | 'assistant';
+  content: string;
+  imageDataUrls: string[];
+}
+
+/** Normalizes message history to start with a user turn and merge ALL consecutive same-role turns (including images). */
+export function normalizeStrictTurnOrder(messages: AiChatInputMessage[]): NormalizedAiTurn[] {
+  const out: NormalizedAiTurn[] = [];
   for (const msg of messages) {
     if (out.length === 0 && msg.role !== 'user') continue;
     const prev = out[out.length - 1];
-    if (prev && prev.role === msg.role && !prev.imageDataUrl && !msg.imageDataUrl) {
-      prev.content = `${prev.content}\n\n${msg.content}`.trim();
+    if (prev && prev.role === msg.role) {
+      prev.content = [prev.content, msg.content].filter((s) => s.trim().length > 0).join('\n\n').trim();
+      if (msg.imageDataUrl) {
+        prev.imageDataUrls.push(msg.imageDataUrl);
+      }
     } else {
-      out.push({ ...msg });
+      out.push({
+        role: msg.role,
+        content: msg.content,
+        imageDataUrls: msg.imageDataUrl ? [msg.imageDataUrl] : []
+      });
     }
   }
   return out;
+}
+
+function describeHttpStatus(status: number): string {
+  if (status === 401 || status === 403) {
+    return `Authentication failed (HTTP ${status}). Please check your API key and permissions.`;
+  }
+  if (status === 404) {
+    return `Endpoint or model not found (HTTP 404). Please verify the model ID and URL.`;
+  }
+  if (status === 413) {
+    return `Request payload too large (HTTP 413). Try removing or shrinking attached images.`;
+  }
+  if (status === 429) {
+    return `Rate limit or quota exceeded (HTTP 429). Please wait a moment and retry.`;
+  }
+  if (status >= 500) {
+    return `AI provider server error (HTTP ${status}). Please retry shortly.`;
+  }
+  return `API error (HTTP ${status})`;
 }
 
 function extractApiErrorMessage(data: unknown, fallbackStatus?: number): string {
@@ -490,7 +583,77 @@ function extractApiErrorMessage(data: unknown, fallbackStatus?: number): string 
     }
     if (typeof rec.message === 'string' && rec.message.trim()) return rec.message.trim();
   }
-  return fallbackStatus !== undefined ? `API error (${fallbackStatus})` : 'API stream error';
+  return fallbackStatus !== undefined ? describeHttpStatus(fallbackStatus) : 'API stream error';
+}
+
+function assertBrowserOnline(): void {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error('You are currently offline. Reconnect to the internet to use the AI Tutor.');
+  }
+}
+
+function mapNetworkError(err: unknown, timedOut: boolean, timeoutMs: number): Error {
+  if (timedOut) {
+    return new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s. Please try again.`);
+  }
+  if (err instanceof Error) {
+    if (err.name === 'AbortError') return err;
+    if (
+      err instanceof TypeError &&
+      /failed to fetch|load failed|networkerror|fetch failed/i.test(err.message)
+    ) {
+      return new Error(
+        'Network or CORS error reaching the AI endpoint. Check your internet connection, URL, and CORS settings.'
+      );
+    }
+    return err;
+  }
+  return new Error(String(err));
+}
+
+function createLinkedTimeoutController(externalSignal?: AbortSignal, timeoutMs: number = DEFAULT_REQUEST_TIMEOUT_MS) {
+  const controller = new AbortController();
+  let timedOut = false;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+
+  const onExternalAbort = () => {
+    controller.abort(externalSignal?.reason);
+  };
+
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  const startTimer = (ms: number) => {
+    if (timer !== null) clearTimeout(timer);
+    if (ms > 0 && Number.isFinite(ms)) {
+      timer = setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, ms);
+    }
+  };
+
+  startTimer(timeoutMs);
+
+  return {
+    signal: controller.signal,
+    resetTimer: (ms: number) => startTimer(ms),
+    isTimedOut: () => timedOut,
+    cleanup: () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (externalSignal) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+    }
+  };
 }
 
 /** Extracts incremental text delta from a single SSE JSON payload for any supported provider. */
@@ -544,8 +707,8 @@ function buildProviderRequest(
         if (m.content.trim()) {
           parts.push({ text: m.content });
         }
-        if (m.imageDataUrl) {
-          const parsed = parseDataUrl(m.imageDataUrl);
+        for (const imgUrl of m.imageDataUrls) {
+          const parsed = parseDataUrl(imgUrl);
           if (parsed) {
             parts.push({ inlineData: { mimeType: parsed.mimeType, data: parsed.base64 } });
           }
@@ -575,19 +738,22 @@ function buildProviderRequest(
       max_tokens: 4096,
       system: systemPrompt,
       messages: normalizedMsgs.map((m) => {
-        if (m.imageDataUrl) {
-          const parsed = parseDataUrl(m.imageDataUrl);
-          if (parsed) {
-            const blocks: Array<Record<string, unknown>> = [
-              {
+        if (m.imageDataUrls.length > 0) {
+          const blocks: Array<Record<string, unknown>> = [];
+          for (const imgUrl of m.imageDataUrls) {
+            const parsed = parseDataUrl(imgUrl);
+            if (parsed) {
+              blocks.push({
                 type: 'image',
                 source: {
                   type: 'base64',
                   media_type: parsed.mimeType,
                   data: parsed.base64
                 }
-              }
-            ];
+              });
+            }
+          }
+          if (blocks.length > 0) {
             if (m.content.trim()) {
               blocks.push({ type: 'text', text: m.content });
             }
@@ -681,29 +847,64 @@ function extractNonStreamingText(provider: AiProvider, data: Record<string, unkn
     : '';
 }
 
+function extractSafetyOrBlockReason(provider: AiProvider, payload: unknown): string | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const data = payload as Record<string, unknown>;
+  if (provider === 'gemini') {
+    const feedback = data.promptFeedback as { blockReason?: string } | undefined;
+    if (feedback?.blockReason && feedback.blockReason !== 'BLOCK_REASON_UNSPECIFIED') {
+      return `Gemini blocked the response (${feedback.blockReason}).`;
+    }
+    const candidates = Array.isArray(data.candidates)
+      ? (data.candidates as Array<{ finishReason?: string }>)
+      : undefined;
+    const reason = candidates?.[0]?.finishReason;
+    if (reason && (reason === 'SAFETY' || reason === 'RECITATION' || reason === 'PROHIBITED_CONTENT')) {
+      return `Gemini stopped the response (${reason}).`;
+    }
+  }
+  return null;
+}
+
 export async function sendAiChat(
   config: AiTutorConfig,
   systemPrompt: string,
   messages: AiChatInputMessage[],
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  timeoutMs: number = DEFAULT_REQUEST_TIMEOUT_MS
 ): Promise<string> {
   if (!isAiConfigured(config)) {
     throw new Error('AI Tutor is not configured. Please enter your API key in AI Tutor settings.');
   }
+  assertBrowserOnline();
   const { url, headers, body } = buildProviderRequest(config, systemPrompt, messages, false);
-  const res = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-    signal
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(extractApiErrorMessage(data, res.status));
+  const linked = createLinkedTimeoutController(signal, timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal: linked.signal
+    });
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(extractApiErrorMessage(data, res.status));
+    }
+    if (contentType && !contentType.includes('json')) {
+      throw new Error(`Unexpected response type (${contentType.split(';')[0]}). Please verify the endpoint URL.`);
+    }
+    const text = extractNonStreamingText(config.provider, (data || {}) as Record<string, unknown>);
+    if (!text) {
+      const blocked = extractSafetyOrBlockReason(config.provider, data);
+      throw new Error(blocked || 'The API returned an empty response.');
+    }
+    return text;
+  } catch (err) {
+    throw mapNetworkError(err, linked.isTimedOut(), timeoutMs);
+  } finally {
+    linked.cleanup();
   }
-  const text = extractNonStreamingText(config.provider, (data || {}) as Record<string, unknown>);
-  if (!text) throw new Error('The API returned an empty response.');
-  return text;
 }
 
 export async function streamAiChat(
@@ -713,39 +914,70 @@ export async function streamAiChat(
   options: {
     onDelta: (chunk: string, accumulated: string) => void;
     signal?: AbortSignal;
+    timeoutMs?: number;
+    idleTimeoutMs?: number;
   }
 ): Promise<string> {
   if (!isAiConfigured(config)) {
     throw new Error('AI Tutor is not configured. Please enter your API key in AI Tutor settings.');
   }
+  assertBrowserOnline();
 
+  const requestTimeoutMs = options.timeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+  const idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_STREAM_IDLE_TIMEOUT_MS;
   const { url, headers, body } = buildProviderRequest(config, systemPrompt, messages, true);
-  const res = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-    signal: options.signal
-  });
+  const linked = createLinkedTimeoutController(options.signal, requestTimeoutMs);
+
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+      signal: linked.signal
+    });
+  } catch (err) {
+    linked.cleanup();
+    throw mapNetworkError(err, linked.isTimedOut(), requestTimeoutMs);
+  }
 
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));
+    linked.cleanup();
     throw new Error(extractApiErrorMessage(data, res.status));
   }
 
-  const contentType = res.headers.get('content-type') || '';
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) {
+    linked.cleanup();
+    throw new Error(
+      'Received an HTML page instead of an API stream. Check your endpoint URL or network login.'
+    );
+  }
+
   if (!res.body || contentType.includes('application/json')) {
     // Graceful fallback for custom servers that ignore stream: true
-    const data = await res.json().catch(() => ({}));
-    const text = extractNonStreamingText(config.provider, (data || {}) as Record<string, unknown>);
-    if (!text) throw new Error('The API returned an empty response.');
-    options.onDelta(text, text);
-    return text;
+    try {
+      const data = await res.json().catch(() => ({}));
+      const text = extractNonStreamingText(config.provider, (data || {}) as Record<string, unknown>);
+      if (!text) {
+        const blocked = extractSafetyOrBlockReason(config.provider, data);
+        throw new Error(blocked || 'The API returned an empty response.');
+      }
+      options.onDelta(text, text);
+      return text;
+    } catch (err) {
+      throw mapNetworkError(err, linked.isTimedOut(), requestTimeoutMs);
+    } finally {
+      linked.cleanup();
+    }
   }
 
   const reader = res.body.getReader();
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
   let accumulated = '';
+  let lastBlockReason: string | null = null;
   let completedNormally = false;
 
   const processSseLine = (line: string) => {
@@ -766,6 +998,8 @@ export async function streamAiChat(
       if (rec.type === 'error' || rec.error) {
         throw new Error(extractApiErrorMessage(rec));
       }
+      const blocked = extractSafetyOrBlockReason(config.provider, rec);
+      if (blocked) lastBlockReason = blocked;
     }
     const delta = extractSseDelta(config.provider, parsed);
     if (delta) {
@@ -775,9 +1009,11 @@ export async function streamAiChat(
   };
 
   try {
+    linked.resetTimer(idleTimeoutMs);
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
+      linked.resetTimer(idleTimeoutMs);
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() || '';
@@ -793,7 +1029,10 @@ export async function streamAiChat(
       }
     }
     completedNormally = true;
+  } catch (err) {
+    throw mapNetworkError(err, linked.isTimedOut(), idleTimeoutMs);
   } finally {
+    linked.cleanup();
     if (!completedNormally) {
       reader.cancel().catch(() => {});
     }
@@ -801,7 +1040,9 @@ export async function streamAiChat(
   }
 
   const finalText = accumulated.trim();
-  if (!finalText) throw new Error('The API returned an empty response.');
+  if (!finalText) {
+    throw new Error(lastBlockReason || 'The API returned an empty response.');
+  }
   return finalText;
 }
 
@@ -946,7 +1187,7 @@ function sanitizeMessagesForStorage(messages: unknown[]): AiChatMessage[] {
     valid.push({
       id: m.id,
       role: m.role,
-      content: m.content,
+      content: m.content.length > MAX_STORED_MESSAGE_CHARS ? m.content.slice(0, MAX_STORED_MESSAGE_CHARS) : m.content,
       timestamp: typeof m.timestamp === 'number' && Number.isFinite(m.timestamp) ? m.timestamp : Date.now(),
       ...(m.hadImage || m.imageDataUrl ? { hadImage: true } : {})
     });
@@ -963,7 +1204,7 @@ function writeThreadsMap(map: Record<string, AiTutorThread>): void {
   }
 
   try {
-    localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(nextObj));
+    localStorage.setItem(AI_THREADS_STORAGE_KEY, JSON.stringify(nextObj));
   } catch (_err) {
     // QuotaExceededError fallback: evict oldest half and retry once
     try {
@@ -972,14 +1213,14 @@ function writeThreadsMap(map: Record<string, AiTutorThread>): void {
       for (const t of half) {
         if (!FORBIDDEN_THREAD_KEYS.has(t.key)) reduced[t.key] = t;
       }
-      localStorage.setItem(THREADS_STORAGE_KEY, JSON.stringify(reduced));
+      localStorage.setItem(AI_THREADS_STORAGE_KEY, JSON.stringify(reduced));
     } catch (_e2) {}
   }
 }
 
 export function loadTutorThreads(now = Date.now()): Record<string, AiTutorThread> {
   try {
-    const raw = localStorage.getItem(THREADS_STORAGE_KEY);
+    const raw = localStorage.getItem(AI_THREADS_STORAGE_KEY);
     if (!raw) return Object.create(null);
     const parsed = JSON.parse(raw) as Record<string, AiTutorThread>;
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return Object.create(null);
@@ -1071,7 +1312,7 @@ export function clearCourseTutorThreads(courseId: string): void {
 
 export function clearAllTutorThreads(): void {
   try {
-    localStorage.removeItem(THREADS_STORAGE_KEY);
+    localStorage.removeItem(AI_THREADS_STORAGE_KEY);
   } catch (_e) {}
 }
 

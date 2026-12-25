@@ -50,6 +50,16 @@ export function useTheme(): {
     applyTheme(theme);
   }, [theme]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== THEME_STORAGE_KEY && e.key !== null) return;
+      setThemeState(loadTheme());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   const setTheme = useCallback((next: ThemeId) => {
     saveTheme(next);
     setThemeState(next);

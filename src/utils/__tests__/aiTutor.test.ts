@@ -5,17 +5,23 @@ import {
   MAX_STORED_THREADS,
   THREAD_TTL_MS,
   buildTutorSystemPrompt,
+  clearAllAiKeys,
   clearAllTutorThreads,
   clearCourseTutorThreads,
   computePrerequisiteDiagnostics,
   createChatMessage,
   extractSseDelta,
   getTutorThreadKey,
+  hasAnySavedAiKey,
   isAiConfigured,
+  loadAiTutorConfig,
   loadTutorThread,
   loadTutorThreads,
+  normalizeStrictTurnOrder,
   parseDataUrl,
+  saveAiTutorConfig,
   saveTutorThread,
+  sendAiChat,
   streamAiChat,
   switchAiProvider,
   validateCustomBaseUrl
@@ -345,6 +351,66 @@ describe('rich math & markdown rendering for AI tutor', () => {
           { onDelta: () => {} }
         )
       ).rejects.toThrow('rate limit hit');
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('merges consecutive user image turns, supports session-only key storage, and enforces timeouts', async () => {
+    const merged = normalizeStrictTurnOrder([
+      { role: 'assistant', content: 'ignored leading' },
+      { role: 'user', content: 'Attempt 1', imageDataUrl: 'data:image/png;base64,AAA=' },
+      { role: 'user', content: 'Attempt 2', imageDataUrl: 'data:image/png;base64,BBB=' }
+    ]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0].content).toBe('Attempt 1\n\nAttempt 2');
+    expect(merged[0].imageDataUrls).toEqual([
+      'data:image/png;base64,AAA=',
+      'data:image/png;base64,BBB='
+    ]);
+
+    const mockLocal = createMockLocalStorage();
+    const mockSession = createMockLocalStorage();
+    (globalThis as unknown as { localStorage: Storage }).localStorage =
+      mockLocal as unknown as Storage;
+    (globalThis as unknown as { sessionStorage: Storage }).sessionStorage =
+      mockSession as unknown as Storage;
+
+    const cfg = {
+      provider: 'openai' as const,
+      apiKey: 'sk-session-secret',
+      apiKeys: { openai: 'sk-session-secret', gemini: 'AIza-other' },
+      model: 'gpt-5-mini',
+      socraticMode: true,
+      sessionOnly: true
+    };
+    expect(saveAiTutorConfig(cfg)).toBe(true);
+    // localStorage must NOT contain secret keys in sessionOnly mode
+    expect(mockLocal.getItem('trivial_ai_tutor_config_v1')).not.toContain('sk-session-secret');
+    expect(mockLocal.getItem('trivial_ai_tutor_config_v1')).not.toContain('AIza-other');
+    expect(loadAiTutorConfig().apiKey).toBe('sk-session-secret');
+    expect(hasAnySavedAiKey(cfg)).toBe(true);
+
+    const wiped = clearAllAiKeys(cfg);
+    expect(hasAnySavedAiKey(wiped)).toBe(false);
+    expect(mockSession.getItem('trivial_ai_tutor_session_keys_v1')).toBeNull();
+
+    // Request timeout surfaces a clear timeout error
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = ((_url: unknown, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+      })) as typeof fetch;
+    try {
+      await expect(
+        sendAiChat(
+          { provider: 'openai', apiKey: 'sk-test', model: 'gpt-5-mini', socraticMode: true },
+          'sys',
+          [{ role: 'user', content: 'hi' }],
+          undefined,
+          25
+        )
+      ).rejects.toThrow(/timed out/i);
     } finally {
       globalThis.fetch = origFetch;
     }

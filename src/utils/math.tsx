@@ -123,6 +123,10 @@ function scanMathTokens(
           plainStart = i;
           continue;
         }
+        // Unclosed `$$` (e.g. mid-stream AI output): advance past both `$` chars so the
+        // second `$` is not mistakenly parsed as an inline `$...$` opener.
+        i += 2;
+        continue;
       } else {
         let j = i + 1;
         let found = -1;
@@ -179,7 +183,7 @@ export function formatRichPlainSegment(segment: string): string {
     });
     const emphasized = withPlaceholders
       .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-brand-text">$1</strong>')
-      .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em class="italic text-ink">$2</em>');
+      .replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, '$1<em class="italic text-ink">$2</em>');
     return emphasized.replace(/\u0001CODE(\d+)\u0001/g, (_m, idx: string) => codeSpans[Number(idx)] ?? '');
   };
 
@@ -237,7 +241,8 @@ export function formatRichPlainSegment(segment: string): string {
 
     closeList();
     const formatted = inlineFormat(rawLine);
-    if (i < lines.length - 1) {
+    const nextIsBlock = i + 1 < lines.length && /^\u0000BLOCK\d+\u0000$/.test(lines[i + 1].trim());
+    if (i < lines.length - 1 && !nextIsBlock) {
       out.push(formatted + '<br />');
     } else {
       out.push(formatted);
@@ -334,17 +339,37 @@ export function renderRichMathHtml(content: string, useCache: boolean = true): s
   // 2. Normalize \[...\] and \(...\) delimiters safely, then replace math with placeholders
   const normalized = normalizeLatexDelimiters(withCodeProtected);
   let mdSkeleton = '';
+  let trimNextLeadingNewline = false;
   scanMathTokens(
     normalized,
     (plain) => {
-      mdSkeleton += plain;
+      if (trimNextLeadingNewline) {
+        trimNextLeadingNewline = false;
+        mdSkeleton += plain.replace(/^\r?\n/, '');
+      } else {
+        mdSkeleton += plain;
+      }
     },
     (latex, isDisplay) => {
-      const idx = tokens.length;
-      tokens.push(renderKatexToken(latex, isDisplay));
-      mdSkeleton += `\u0000TOK${idx}\u0000`;
+      trimNextLeadingNewline = false;
+      if (isDisplay) {
+        const idx = blocks.length;
+        blocks.push(renderKatexToken(latex, true));
+        if (mdSkeleton.length > 0 && !mdSkeleton.endsWith('\n')) {
+          mdSkeleton += '\n';
+        }
+        mdSkeleton += `\u0000BLOCK${idx}\u0000\n`;
+        trimNextLeadingNewline = true;
+      } else {
+        const idx = tokens.length;
+        tokens.push(renderKatexToken(latex, false));
+        mdSkeleton += `\u0000TOK${idx}\u0000`;
+      }
     }
   );
+  if (trimNextLeadingNewline && mdSkeleton.endsWith('\n')) {
+    mdSkeleton = mdSkeleton.slice(0, -1);
+  }
 
   // 3. Parse Markdown lists, headings, bold/italic across intact lines, then restore math & code
   const formatted = formatRichPlainSegment(mdSkeleton);

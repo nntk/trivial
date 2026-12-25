@@ -106,12 +106,27 @@ export interface GuidedSelectBlocksStep extends GuidedStepBase {
   wrongFeedback?: LocalizedTextMap;
 }
 
+export interface GuidedNumericRange {
+  min?: number;
+  max?: number;
+  minExclusive?: boolean;
+  maxExclusive?: boolean;
+  integerOnly?: boolean;
+}
+
 export interface GuidedTemplateBlank {
   id: string;
   placeholder?: string;
   acceptedTokenIds?: string[];
   acceptedExpressions?: string[];
+  numericRange?: GuidedNumericRange;
   wrongFeedback?: LocalizedTextMap;
+}
+
+export interface GuidedLinearRelation {
+  coeffs: Record<string, number>;
+  rhs: number;
+  integerOnly?: boolean;
 }
 
 export interface GuidedFillTemplateStep extends GuidedStepBase {
@@ -120,6 +135,7 @@ export interface GuidedFillTemplateStep extends GuidedStepBase {
   inputMode: 'tokens' | 'freeform';
   blanks: GuidedTemplateBlank[];
   tokens?: Array<{ id: string; label: LocalizedTextMap }>;
+  linearRelation?: GuidedLinearRelation;
 }
 
 export interface GuidedFreeformStep extends GuidedStepBase {
@@ -270,6 +286,8 @@ export interface AiTutorConfig {
   customBaseUrl?: string;
   socraticMode: boolean;
   docked?: boolean;
+  /** When true, API keys are stored only in sessionStorage (cleared when the tab closes). */
+  sessionOnly?: boolean;
 }
 
 export interface AiChatMessage {

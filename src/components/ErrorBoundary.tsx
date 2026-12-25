@@ -13,6 +13,9 @@ interface ErrorBoundaryState {
   errorMessage: string;
 }
 
+const CHUNK_ERROR_RE =
+  /Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError|Loading chunk \d+ failed/i;
+
 export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props);
@@ -32,6 +35,14 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   componentDidCatch(error: Error) {
     console.error(`[Trivial ErrorBoundary${this.props.label ? `:${this.props.label}` : ''}]`, error);
   }
+
+  private handleRetry = () => {
+    if (CHUNK_ERROR_RE.test(this.state.errorMessage) && typeof window !== 'undefined') {
+      window.location.reload();
+      return;
+    }
+    this.setState({ hasError: false, errorMessage: '' });
+  };
 
   render() {
     if (this.state.hasError) {
@@ -53,7 +64,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           </div>
           <button
             type="button"
-            onClick={() => this.setState({ hasError: false, errorMessage: '' })}
+            onClick={this.handleRetry}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition"
           >
             <RotateCcw className="w-3.5 h-3.5" />

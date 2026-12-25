@@ -111,8 +111,17 @@ export function getCraftableUndiscoveredRecipes(params: {
   });
 }
 
-/** Picks the best single ingredient card ID to highlight as a non-spoiling hint. */
-export function pickHintIngredient(params: {
+export interface HintDecision {
+  cardId: string;
+  /** True when the currently occupied slot has no craftable undiscovered partner and should be cleared. */
+  clearIncompatibleSlot: boolean;
+}
+
+/**
+ * Picks the best single ingredient card ID to highlight as a non-spoiling hint,
+ * signaling whether an incompatible slot card should be cleared first to avoid an immediate fizzle.
+ */
+export function pickHintDecision(params: {
   course: CourseData;
   unlockedSet: Set<string>;
   sandboxMode: boolean;
@@ -120,7 +129,7 @@ export function pickHintIngredient(params: {
   activeStageIndex: number;
   slotA: string | null;
   slotB?: string | null;
-}): string | null {
+}): HintDecision | null {
   const {
     course,
     unlockedSet,
@@ -148,9 +157,29 @@ export function pickHintIngredient(params: {
     ? pool.find((r) => r.inputs[0] === activeSlot || r.inputs[1] === activeSlot) ||
       craftable.find((r) => r.inputs[0] === activeSlot || r.inputs[1] === activeSlot)
     : undefined;
-  const chosen = matchingSlot || pool[0];
 
-  if (activeSlot && chosen.inputs[0] === activeSlot) return chosen.inputs[1];
-  if (activeSlot && chosen.inputs[1] === activeSlot) return chosen.inputs[0];
-  return chosen.inputs[0];
+  if (matchingSlot && activeSlot) {
+    return {
+      cardId: matchingSlot.inputs[0] === activeSlot ? matchingSlot.inputs[1] : matchingSlot.inputs[0],
+      clearIncompatibleSlot: false
+    };
+  }
+
+  return {
+    cardId: pool[0].inputs[0],
+    clearIncompatibleSlot: Boolean(activeSlot)
+  };
+}
+
+/** Picks the best single ingredient card ID to highlight as a non-spoiling hint. */
+export function pickHintIngredient(params: {
+  course: CourseData;
+  unlockedSet: Set<string>;
+  sandboxMode: boolean;
+  highestUnlockedStageIndex: number;
+  activeStageIndex: number;
+  slotA: string | null;
+  slotB?: string | null;
+}): string | null {
+  return pickHintDecision(params)?.cardId ?? null;
 }
