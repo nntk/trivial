@@ -40,8 +40,14 @@ jobs:
       - name: Verify Lean receipts match Generated/*.lean
         run: npm run verify:lean:receipts
 
+      - name: Lint
+        run: npm run lint
+
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Typecheck tools & scripts
+        run: npm run typecheck:tools
 
       - name: Unit tests
         run: npm test

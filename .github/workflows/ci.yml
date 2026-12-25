@@ -43,8 +43,16 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Typecheck tools & scripts
+        run: npm run typecheck:tools
+
       - name: Unit tests
         run: npm test
 
       - name: Build code-split PWA bundle
         run: npm run build:fast
+
+      - name: Headless Chromium E2E tests
+        env:
+          CI: 'true'
+        run: npm run test:e2e

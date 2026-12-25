@@ -4,6 +4,8 @@ const ASSET_CACHE_NAME = 'trivial-assets-v1';
 
 /* Precache core app shell, default DE bundles, fonts & icons (stamped at build time by vite.config.ts). */
 const PRECACHE_URLS = __TRIVIAL_PRECACHE_URLS__;
+/* All current emitted asset URLs incl. optional non-DE locale chunks (stamped at build time by vite.config.ts). */
+const VALID_ASSET_URLS = new Set(__TRIVIAL_VALID_ASSETS__);
 
 const IMMUTABLE_ASSET_RE = /^\.\/assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/;
 
@@ -44,18 +46,37 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            // Delete obsolete versioned shell caches while preserving `trivial-assets-v1` so
-            // unreloaded sibling tabs never hit missing hashed lazy chunks mid-session.
-            .filter((key) => key.startsWith('trivial-pwa-') && key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          // Delete obsolete versioned shell caches while preserving `trivial-assets-v1` so
+          // unreloaded sibling tabs never hit missing hashed lazy chunks mid-session.
+          .filter((key) => key.startsWith('trivial-pwa-') && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      );
+      await self.clients.claim();
+
+      // Prune stale hashed assets from previous deploys only when at most 1 window is open
+      // so sibling tabs still running an older build never hit missing lazy chunks.
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (clients.length <= 1) {
+        const assetCache = await caches.open(ASSET_CACHE_NAME);
+        const requests = await assetCache.keys();
+        const scope = self.registration.scope;
+        await Promise.all(
+          requests.map((req) => {
+            const url = new URL(req.url);
+            if (!url.href.startsWith(scope)) return Promise.resolve(false);
+            const rel = `./${url.href.slice(scope.length).split(/[?#]/)[0]}`;
+            if (isImmutableAsset(rel) && !VALID_ASSET_URLS.has(rel)) {
+              return assetCache.delete(req);
+            }
+            return Promise.resolve(false);
+          })
+        );
+      }
+    })()
   );
 });
 

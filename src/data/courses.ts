@@ -21,13 +21,12 @@ const stageModules = import.meta.glob<RawStageFile>('../../content/*/stages/*.js
   eager: true,
   import: 'default'
 });
-const bossesModules = import.meta.glob<RawBossesFile>('../../content/*/bosses.json', {
-  eager: true,
+
+// Heavy exercises, counterexample drills, and bosses (incl. Lean proof receipts) load lazily
+// so initial Atelier paint stays fast and lightweight.
+const bossLoaders = import.meta.glob<RawBossesFile>('../../content/*/bosses.json', {
   import: 'default'
 });
-
-// Heavy exercises (incl. 150+ KB Lean sources) and counterexample drills load lazily
-// so initial Atelier paint stays fast and lightweight.
 const exerciseLoaders = import.meta.glob<RawExercisesFile>('../../content/*/exercises/*.json', {
   import: 'default'
 });
@@ -52,6 +51,7 @@ const localeLoaders: Record<TranslationLocale, Record<string, () => Promise<Reco
 
 let detailsLoaded = false;
 let inflightDetailsLoad: Promise<CourseData[]> | null = null;
+const loadedBossesCache: Record<string, RawBossesFile> = {};
 const loadedExercisesCache: Record<string, RawExercisesFile> = {};
 const loadedCounterexamplesCache: Record<string, RawCounterexamplesFile> = {};
 
@@ -86,11 +86,13 @@ function assembleCourse(slug: string): CourseData {
     throw new Error(`Missing content/${slug}/course.json`);
   }
   const meta = applyLoadedOverlays(slug, 'course.json', rawMeta);
-  const bosses = applyLoadedOverlays(
-    slug,
-    'bosses.json',
-    bossesModules[`../../content/${slug}/bosses.json`] ?? {}
-  );
+  const bosses = detailsLoaded
+    ? applyLoadedOverlays(
+        slug,
+        'bosses.json',
+        loadedBossesCache[`../../content/${slug}/bosses.json`] ?? {}
+      )
+    : {};
   const counterexamples = detailsLoaded
     ? applyLoadedOverlays(
         slug,
@@ -150,14 +152,19 @@ export function ensureCourseDetailsLoaded(): Promise<CourseData[]> {
   }
   if (inflightDetailsLoad) return inflightDetailsLoad;
 
+  const bossEntries = Object.entries(bossLoaders);
   const exEntries = Object.entries(exerciseLoaders);
   const ceEntries = Object.entries(counterexampleLoaders);
 
   inflightDetailsLoad = Promise.all([
+    Promise.all(bossEntries.map(async ([key, loadFn]) => [key, await loadFn()] as const)),
     Promise.all(exEntries.map(async ([key, loadFn]) => [key, await loadFn()] as const)),
     Promise.all(ceEntries.map(async ([key, loadFn]) => [key, await loadFn()] as const))
   ])
-    .then(([exLoaded, ceLoaded]) => {
+    .then(([bossLoaded, exLoaded, ceLoaded]) => {
+      for (const [key, data] of bossLoaded) {
+        loadedBossesCache[key] = data;
+      }
       for (const [key, data] of exLoaded) {
         loadedExercisesCache[key] = data;
       }

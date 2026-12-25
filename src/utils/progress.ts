@@ -146,7 +146,11 @@ export function sanitizeCourseProgress(
     ? Array.from(
         new Set(
           parsed.defeatedBossIds.filter(
-            (id): id is string => typeof id === 'string' && validBossIds.has(id)
+            (id): id is string =>
+              typeof id === 'string' &&
+              id.length > 0 &&
+              id.length <= 160 &&
+              (!detailsReady || validBossIds.has(id))
           )
         )
       )

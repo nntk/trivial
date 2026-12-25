@@ -71,15 +71,22 @@ function stampServiceWorker(): Plugin {
       if (!rawSw.includes('__TRIVIAL_PRECACHE_URLS__')) {
         throw new Error('dist/sw.js is missing the __TRIVIAL_PRECACHE_URLS__ placeholder.');
       }
+      if (!rawSw.includes('__TRIVIAL_VALID_ASSETS__')) {
+        throw new Error('dist/sw.js is missing the __TRIVIAL_VALID_ASSETS__ placeholder.');
+      }
 
       const isOptionalLocaleChunk = (rel: string) =>
         /^assets\/(?:content-locale-|ui-locale-)(?:en|fr|it)-/.test(rel);
       const precacheUrls = relFiles
         .filter((rel) => !isOptionalLocaleChunk(rel))
         .map((rel) => `./${rel}`);
+      const validAssetUrls = relFiles
+        .filter((rel) => /^assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/.test(rel))
+        .map((rel) => `./${rel}`);
       const swContent = rawSw
         .replace(/__TRIVIAL_BUILD_HASH__/g, buildHash)
-        .replace('__TRIVIAL_PRECACHE_URLS__', JSON.stringify(precacheUrls, null, 2));
+        .replace('__TRIVIAL_PRECACHE_URLS__', JSON.stringify(precacheUrls, null, 2))
+        .replace('__TRIVIAL_VALID_ASSETS__', JSON.stringify(validAssetUrls, null, 2));
       fs.writeFileSync(distSw, swContent, 'utf8');
     }
   };
@@ -184,14 +191,16 @@ export default defineConfig({
           if (
             norm.includes('/content/') &&
             !norm.includes('/locales/') &&
-            (norm.includes('/exercises/') || norm.endsWith('/counterexamples.json'))
+            (norm.includes('/exercises/') ||
+              norm.endsWith('/counterexamples.json') ||
+              norm.endsWith('/bosses.json'))
           ) {
             return 'content-details-de';
           }
           if (
             norm.includes('/content/') &&
             !norm.includes('/locales/') &&
-            (norm.includes('/stages/') || norm.endsWith('/bosses.json') || norm.endsWith('/course.json'))
+            (norm.includes('/stages/') || norm.endsWith('/course.json'))
           ) {
             return 'content-core-de';
           }

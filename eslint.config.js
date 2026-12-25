@@ -71,7 +71,8 @@ export default tseslint.config(
       ecmaVersion: 2022,
       globals: {
         ...globals.serviceworker,
-        __TRIVIAL_PRECACHE_URLS__: 'readonly'
+        __TRIVIAL_PRECACHE_URLS__: 'readonly',
+        __TRIVIAL_VALID_ASSETS__: 'readonly'
       }
     },
     rules: {

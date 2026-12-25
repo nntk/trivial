@@ -1196,17 +1196,21 @@ export function App() {
 
       {view === 'bosses' && !activeBoss && (
         <ErrorBoundary label={t.bossesTab} resetKey={`${course.courseId}:bosses`} retryLabel={t.aiRetryBtn}>
-          <Suspense fallback={<ViewLoadingFallback />}>
-            <BossRoster
-              course={course}
-              cardMap={cardMap}
-              unlockedSet={unlockedSet}
-              defeatedSet={defeatedSet}
-              locale={locale}
-              t={t}
-              onSelectBoss={setActiveBossId}
-            />
-          </Suspense>
+          {!detailsReady ? (
+            <ViewLoadingFallback />
+          ) : (
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <BossRoster
+                course={course}
+                cardMap={cardMap}
+                unlockedSet={unlockedSet}
+                defeatedSet={defeatedSet}
+                locale={locale}
+                t={t}
+                onSelectBoss={setActiveBossId}
+              />
+            </Suspense>
+          )}
         </ErrorBoundary>
       )}
 

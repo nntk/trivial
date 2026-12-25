@@ -1,7 +1,12 @@
+import { lazy, Suspense, useState } from 'react';
 import { Check, Lock, ShieldCheck, Swords } from 'lucide-react';
-import type { CourseData, Locale, MathCard } from '../types';
+import type { CourseData, LeanVerification, Locale, MathCard } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
+
+const LeanReceiptModal = lazy(() =>
+  import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
+);
 
 export interface BossRosterProps {
   course: CourseData;
@@ -22,6 +27,8 @@ export function BossRoster({
   t,
   onSelectBoss
 }: BossRosterProps) {
+  const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
+
   return (
     <main className="flex-1 overflow-y-auto max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -70,10 +77,25 @@ export function BossRoster({
                       {tierLabel}
                     </span>
                     {boss.verification && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-300 border border-emerald-500/30">
-                        <ShieldCheck className="w-3 h-3" />
-                        <span>Lean 4</span>
-                      </span>
+                      isDefeated ? (
+                        <button
+                          type="button"
+                          onClick={() => setActiveLeanReceipt(boss.verification!)}
+                          title={boss.verification.theoremName}
+                          className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/12 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 transition"
+                        >
+                          <ShieldCheck className="w-3 h-3" />
+                          <span>{t.leanVerifiedBadge}</span>
+                        </button>
+                      ) : (
+                        <span
+                          className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300/90 border border-emerald-500/25"
+                          title={t.leanVerifiedBadge}
+                        >
+                          <ShieldCheck className="w-3 h-3" />
+                          <span>{t.leanVerifiedBadge}</span>
+                        </span>
+                      )
                     )}
                   </div>
                   <span
@@ -160,6 +182,16 @@ export function BossRoster({
           );
         })}
       </div>
+
+      {activeLeanReceipt && (
+        <Suspense fallback={null}>
+          <LeanReceiptModal
+            receipt={activeLeanReceipt}
+            t={t}
+            onClose={() => setActiveLeanReceipt(null)}
+          />
+        </Suspense>
+      )}
     </main>
   );
 }
