@@ -437,11 +437,59 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     });
     results.push(['9_offline_reload_via_sw', true, 'Reloaded cleanly while offline via SW cache']);
 
-    // 10. Zero runtime/console errors
+    // 10. Boss Roster & lazy bosses.json Lean badge check (in Linear Algebra I, Free Mode)
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-bosses"]');
+      if (!btn) throw new Error('Bosses tab not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('0/4') || document.body.innerText.includes('Lean 4')");
+    const bossInfo = await cdp.evalJs<{ leanBadges: number; cards: number }>(`
+      const leanBadges = Array.from(document.querySelectorAll('span,button')).filter(
+        el => el.textContent && el.textContent.includes('Lean 4')
+      ).length;
+      const cards = document.querySelectorAll('main h2').length;
+      return { leanBadges, cards };
+    `);
+    if (bossInfo.cards < 4 || bossInfo.leanBadges < 4) {
+      throw new Error(`Boss roster missing verified bosses: ${JSON.stringify(bossInfo)}`);
+    }
+    results.push([
+      '10_boss_roster_and_lean_badges',
+      true,
+      `Rendered ${bossInfo.cards} bosses with ${bossInfo.leanBadges} Lean 4 verified badges`
+    ]);
+
+    // 11. Flashcards (Cloze / Bug modes) & Counterexamples tabs
+    await cdp.evalJs(`
+      const btn = document.querySelector('[data-tour="nav-exercises"]');
+      if (!btn) throw new Error('Exercises tab not found');
+      btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Flashcards')");
+    await cdp.evalJs(`
+      const fcBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('Flashcards'));
+      if (!fcBtn) throw new Error('Flashcards tab not found');
+      fcBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Cloze') && document.body.innerText.includes('Bug')");
+    await cdp.evalJs(`
+      const ceBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.includes('Counterexamples'));
+      if (!ceBtn) throw new Error('Counterexamples tab not found');
+      ceBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelectorAll('button').length > 0 && document.body.innerText.length > 100");
+    results.push([
+      '11_flashcards_and_counterexamples',
+      true,
+      'Flashcards (Cloze + Spot-the-Bug) and Counterexamples loaded cleanly'
+    ]);
+
+    // 12. Zero runtime/console errors
     if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
       throw new Error(`Runtime errors: page=${JSON.stringify(cdp.pageErrors)}, console=${JSON.stringify(cdp.consoleErrors)}`);
     }
-    results.push(['10_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
+    results.push(['12_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
   } finally {
     cdp.close();
   }

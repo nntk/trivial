@@ -144,4 +144,20 @@ describe('progress persistence & pure backup round-trip', () => {
     const futureBackup = JSON.stringify({ version: 99, courses: { trivial_test_v1: {} } });
     expect(parseImportedProgressJson(futureBackup, [courseFixture])).toBeNull();
   });
+
+  it('preserves defeatedBossIds and solvedExerciseIds while lazy detailsLoaded is false', () => {
+    const partialCourse: CourseData = {
+      ...courseFixture,
+      bosses: [],
+      exercises: [],
+      detailsLoaded: false
+    };
+    const sanitized = sanitizeCourseProgress(partialCourse, {
+      unlockedIds: ['ax1', 'thm1'],
+      defeatedBossIds: ['la_boss_1', 'ana_boss_2'],
+      solvedExerciseIds: ['ex1']
+    });
+    expect(sanitized.defeatedBossIds).toEqual(['la_boss_1', 'ana_boss_2']);
+    expect(sanitized.solvedExerciseIds).toEqual(['ex1']);
+  });
 });
