@@ -41,11 +41,12 @@ import {
 } from '../utils/mastery';
 import {
   type ExerciseAttemptPayload,
-  getDifficultyDot,
-  getDifficultyLabel,
-  getKindLabel,
   shuffleArray
 } from './exercises/exerciseHelpers';
+import {
+  PracticeActiveFilterChips,
+  PracticeFilterPopover
+} from './exercises/PracticeFilterPopover';
 import { ExerciseSubFallback } from './exercises/ExerciseSubFallback';
 import { PracticeCard } from './exercises/PracticeCard';
 import { ExamChallengeRunner } from './exercises/ExamChallengeRunner';
@@ -830,219 +831,44 @@ export function ExerciseLab({
             </div>
 
             {showFilterPopover && (
-              <>
-                <div
-                  className="fixed inset-0 z-30"
-                  onClick={() => setShowFilterPopover(false)}
-                  aria-hidden="true"
-                />
-                <div
-                  role="dialog"
-                  aria-label={t.filtersBtn || 'Filters'}
-                  className="absolute right-0 top-11 z-40 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl bg-surface border border-line shadow-xl p-4 space-y-3.5 animate-pop"
-                >
-                  <div className="flex items-center justify-between pb-2 border-b border-line-subtle">
-                    <span className="text-xs font-semibold text-ink inline-flex items-center gap-1.5">
-                      <SlidersHorizontal className="w-3.5 h-3.5 text-ink-muted" />
-                      <span>{t.filtersBtn || 'Filters'}</span>
-                    </span>
-                    <div className="flex items-center gap-2">
-                      {activeFilterCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={clearPracticeFilters}
-                          className="text-[11px] font-medium text-ink-muted hover:text-ink underline"
-                        >
-                          {t.clearFiltersBtn || 'Clear filters'}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setShowFilterPopover(false)}
-                        aria-label={t.close}
-                        className="p-1 rounded-md text-ink-muted hover:text-ink hover:bg-subtle transition"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Difficulty */}
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-medium text-ink-muted">
-                      {t.filterDifficultyLabel || 'Difficulty'}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(['ALL', 'warmup', 'standard', 'exam'] as const).map((diff) => {
-                        const active = difficultyFilter === diff;
-                        return (
-                          <button
-                            key={diff}
-                            type="button"
-                            onClick={() => setDifficultyFilter(diff)}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 ${
-                              active
-                                ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
-                                : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
-                            }`}
-                          >
-                            {diff !== 'ALL' && (
-                              <span className={`w-1.5 h-1.5 rounded-full ${getDifficultyDot(diff)}`} />
-                            )}
-                            <span>{diff === 'ALL' ? t.diffAll : getDifficultyLabel(diff, t)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Exercise Type */}
-                  <div className="space-y-1.5">
-                    <div className="text-[11px] font-medium text-ink-muted">
-                      {t.filterTypeLabel || 'Exercise Type'}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(
-                        [
-                          { id: 'ALL', label: t.kindFilterAll },
-                          { id: 'guided_proof', label: t.kindGuidedProof },
-                          { id: 'true_false', label: t.kindTrueFalse },
-                          { id: 'multiple_choice', label: t.kindMultipleChoice },
-                          { id: 'self_check', label: t.kindSelfCheck }
-                        ] as const
-                      ).map((k) => {
-                        const active = kindFilter === k.id;
-                        return (
-                          <button
-                            key={k.id}
-                            type="button"
-                            onClick={() => setKindFilter(k.id)}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-                              active
-                                ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
-                                : 'bg-subtle text-ink-muted border-line-subtle hover:text-ink'
-                            }`}
-                          >
-                            {k.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Status Checkboxes */}
-                  <div className="space-y-1.5 pt-1 border-t border-line-subtle">
-                    <div className="text-[11px] font-medium text-ink-muted">
-                      {t.filterStatusLabel || 'Status'}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      <button
-                        type="button"
-                        aria-pressed={onlyDue}
-                        onClick={() => setOnlyDue((v) => !v)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-                          onlyDue
-                            ? 'bg-danger/15 text-danger border-danger/40'
-                            : 'bg-subtle text-ink-secondary border-line-subtle hover:text-ink'
-                        }`}
-                      >
-                        {t.onlyDueFilter} ({dueExercises.length})
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={onlyMistakes}
-                        onClick={() => setOnlyMistakes((v) => !v)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-                          onlyMistakes
-                            ? 'bg-brand/15 text-brand-text border-brand/40'
-                            : 'bg-subtle text-ink-secondary border-line-subtle hover:text-ink'
-                        }`}
-                      >
-                        {t.onlyMistakesFilter} ({mistakeExercises.length})
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={onlyUnsolved}
-                        onClick={() => setOnlyUnsolved((v) => !v)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
-                          onlyUnsolved
-                            ? 'bg-elevated text-ink font-semibold border-line'
-                            : 'bg-subtle text-ink-secondary border-line-subtle hover:text-ink'
-                        }`}
-                      >
-                        {t.onlyUnsolved}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </>
+              <PracticeFilterPopover
+                difficultyFilter={difficultyFilter}
+                kindFilter={kindFilter}
+                onlyDue={onlyDue}
+                onlyMistakes={onlyMistakes}
+                onlyUnsolved={onlyUnsolved}
+                dueCount={dueExercises.length}
+                mistakeCount={mistakeExercises.length}
+                activeFilterCount={activeFilterCount}
+                t={t}
+                onSelectDifficulty={setDifficultyFilter}
+                onSelectKind={setKindFilter}
+                onToggleDue={() => setOnlyDue((v) => !v)}
+                onToggleMistakes={() => setOnlyMistakes((v) => !v)}
+                onToggleUnsolved={() => setOnlyUnsolved((v) => !v)}
+                onClearAll={clearPracticeFilters}
+                onClose={() => setShowFilterPopover(false)}
+              />
             )}
           </div>
 
           {/* Active Filter Chips (only shown when ≥ 1 filter is active) */}
           {activeFilterCount > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              {difficultyFilter !== 'ALL' && (
-                <button
-                  type="button"
-                  onClick={() => setDifficultyFilter('ALL')}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle border border-line text-ink-secondary hover:text-ink transition"
-                >
-                  <span>{getDifficultyLabel(difficultyFilter, t)}</span>
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {kindFilter !== 'ALL' && (
-                <button
-                  type="button"
-                  onClick={() => setKindFilter('ALL')}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle border border-line text-ink-secondary hover:text-ink transition"
-                >
-                  <span>{getKindLabel(kindFilter, t)}</span>
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {onlyDue && (
-                <button
-                  type="button"
-                  onClick={() => setOnlyDue(false)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-danger/12 border border-danger/30 text-danger transition"
-                >
-                  <span>{t.onlyDueFilter}</span>
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {onlyMistakes && (
-                <button
-                  type="button"
-                  onClick={() => setOnlyMistakes(false)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand/12 border border-brand/30 text-brand-text transition"
-                >
-                  <span>{t.onlyMistakesFilter}</span>
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              {onlyUnsolved && (
-                <button
-                  type="button"
-                  onClick={() => setOnlyUnsolved(false)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-subtle border border-line text-ink-secondary hover:text-ink transition"
-                >
-                  <span>{t.onlyUnsolved}</span>
-                  <X className="w-3 h-3" />
-                </button>
-              )}
-              <span className="text-[11px] font-mono text-ink-muted ml-1">
-                ({filteredExercises.length})
-              </span>
-              <button
-                type="button"
-                onClick={clearPracticeFilters}
-                className="text-[11px] text-ink-muted hover:text-ink underline ml-auto"
-              >
-                {t.clearFiltersBtn || 'Clear filters'}
-              </button>
-            </div>
+            <PracticeActiveFilterChips
+              difficultyFilter={difficultyFilter}
+              kindFilter={kindFilter}
+              onlyDue={onlyDue}
+              onlyMistakes={onlyMistakes}
+              onlyUnsolved={onlyUnsolved}
+              resultCount={filteredExercises.length}
+              t={t}
+              onClearDifficulty={() => setDifficultyFilter('ALL')}
+              onClearKind={() => setKindFilter('ALL')}
+              onClearDue={() => setOnlyDue(false)}
+              onClearMistakes={() => setOnlyMistakes(false)}
+              onClearUnsolved={() => setOnlyUnsolved(false)}
+              onClearAll={clearPracticeFilters}
+            />
           )}
 
           {selectedStageLocked ? (

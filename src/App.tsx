@@ -39,20 +39,12 @@ import {
   getTodayKey
 } from './utils/mastery';
 import { useCourseProgress } from './hooks/useCourseProgress';
+import { usePwaLifecycle, type ExerciseNavSignal } from './hooks/usePwaLifecycle';
 import {
-  disableStudyReminders,
-  enableStudyReminders,
-  getPendingSwUpdate,
-  loadStudyReminderConfig,
   parseStartupShortcut,
-  requestPersistentStorage,
-  saveStudyReminderConfig,
   shareOrDownloadJson,
   syncReminderScheduleToIdb,
-  updateAppBadge,
-  useInstallPrompt,
-  type ReminderPermissionStatus,
-  type StudyReminderConfig
+  updateAppBadge
 } from './utils/pwa';
 import {
   AI_CONFIG_STORAGE_KEY,
@@ -216,28 +208,6 @@ export function App() {
     };
   }, [locale]);
 
-  // Non-blocking PWA Service Worker update notification (avoids wiping active exams/proofs)
-  const [swUpdateReg, setSwUpdateReg] = useState<ServiceWorkerRegistration | null>(() =>
-    getPendingSwUpdate()
-  );
-  useEffect(() => {
-    const onSwUpdate = (e: Event) => {
-      const reg = (e as CustomEvent<{ registration?: ServiceWorkerRegistration }>).detail?.registration;
-      if (reg) setSwUpdateReg(reg);
-    };
-    window.addEventListener('trivial:sw-update', onSwUpdate);
-    return () => window.removeEventListener('trivial:sw-update', onSwUpdate);
-  }, []);
-
-  const handleApplySwUpdate = useCallback(() => {
-    if (!swUpdateReg?.waiting) {
-      window.location.reload();
-      return;
-    }
-    (window as unknown as { __trivialSwReloadApproved?: boolean }).__trivialSwReloadApproved = true;
-    swUpdateReg.waiting.postMessage({ type: 'SKIP_WAITING' });
-  }, [swUpdateReg]);
-
   const { unlockedIds, defeatedBossIds, solvedExerciseIds, sandboxMode } = activeProgress;
 
   const startupShortcut = useMemo(
@@ -250,77 +220,35 @@ export function App() {
 
   const [view, setView] = useState<AppView>(startupShortcut.view || 'atelier');
   const [activeBossId, setActiveBossId] = useState<string | null>(null);
-  const [exerciseNavSignal, setExerciseNavSignal] = useState<{
-    subMode?: 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam';
-    stageId?: string;
-    onlyDue?: boolean;
-    nonce: number;
-  } | null>(startupShortcut.exerciseNavSignal || null);
-
-  // Clean up startup shortcut query params after consuming them
-  useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      (startupShortcut.view || startupShortcut.exerciseNavSignal) &&
-      window.location.search
-    ) {
-      const cleanUrl = `${window.location.pathname}${window.location.hash}`;
-      window.history.replaceState({}, '', cleanUrl);
-    }
-  }, [startupShortcut]);
+  const [exerciseNavSignal, setExerciseNavSignal] = useState<ExerciseNavSignal | null>(
+    startupShortcut.exerciseNavSignal || null
+  );
 
   const activeBossIdRef = useRef<string | null>(null);
   activeBossIdRef.current = activeBossId;
   const swConfirmMsgRef = useRef<string>('Leave active battle?');
 
-  // Handle in-app navigation messages from SW notificationclick without silently wiping an active Boss battle
-  useEffect(() => {
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
-    const onSwMessage = (e: MessageEvent) => {
-      if (e.data?.type === 'TRIVIAL_NAVIGATE' && typeof e.data.search === 'string') {
-        if (activeBossIdRef.current && !window.confirm(swConfirmMsgRef.current)) {
-          return;
-        }
-        const parsed = parseStartupShortcut(e.data.search);
-        if (parsed.view) {
-          setView(parsed.view);
-          if (parsed.view !== 'bosses') setActiveBossId(null);
-        }
-        if (parsed.exerciseNavSignal) {
-          setExerciseNavSignal(parsed.exerciseNavSignal);
-        }
-      }
-    };
-    navigator.serviceWorker.addEventListener('message', onSwMessage);
-    return () => navigator.serviceWorker.removeEventListener('message', onSwMessage);
+  const handleNavigateFromSw = useCallback((nextView: AppView) => {
+    setView(nextView);
+    if (nextView !== 'bosses') setActiveBossId(null);
   }, []);
 
-  // PWA persistent storage, install prompt & local spaced-repetition reminders
-  useEffect(() => {
-    requestPersistentStorage();
-  }, []);
-
-  const { canInstall: canInstallApp, promptInstall: handleInstallApp } = useInstallPrompt();
-  const [reminderConfig, setReminderConfig] = useState<StudyReminderConfig>(() =>
-    loadStudyReminderConfig()
-  );
-  const [reminderStatus, setReminderStatus] = useState<ReminderPermissionStatus | null>(() => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return 'badge_only';
-    if (Notification.permission === 'granted') return 'granted';
-    if (Notification.permission === 'denied') return 'denied';
-    return null;
+  const {
+    swUpdateReg,
+    setSwUpdateReg,
+    handleApplySwUpdate,
+    canInstallApp,
+    handleInstallApp,
+    reminderConfig,
+    reminderStatus,
+    handleUpdateReminderConfig
+  } = usePwaLifecycle({
+    activeBossIdRef,
+    swConfirmMsgRef,
+    onNavigateView: handleNavigateFromSw,
+    onExerciseNavSignal: setExerciseNavSignal,
+    startupShortcut
   });
-
-  const handleUpdateReminderConfig = useCallback(async (next: StudyReminderConfig) => {
-    setReminderConfig(next);
-    saveStudyReminderConfig(next);
-    if (next.enabled) {
-      const status = await enableStudyReminders();
-      setReminderStatus(status);
-    } else {
-      await disableStudyReminders();
-    }
-  }, []);
 
   // Sound toggle (enabled by default) & Dark/Light theme
   const { theme, setTheme } = useTheme();
