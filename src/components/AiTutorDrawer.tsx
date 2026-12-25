@@ -93,12 +93,26 @@ export function AiTutorDrawer({
   onInspectCard
 }: AiTutorDrawerProps) {
   const configured = isAiConfigured(config);
-  const threadKey = useMemo(() => getTutorThreadKey(context), [
-    context.course.courseId,
-    context.activeExercise?.id,
-    context.activeCard?.id,
-    context.activeBoss?.id
-  ]);
+  const ctxCourseId = context.course.courseId;
+  const ctxExerciseId = context.activeExercise?.id;
+  const ctxCardId = context.activeCard?.id;
+  const ctxBossId = context.activeBoss?.id;
+  const threadKey = useMemo(
+    () =>
+      getTutorThreadKey({
+        course: { courseId: ctxCourseId } as AiTutorContext['course'],
+        activeExercise: ctxExerciseId
+          ? ({ id: ctxExerciseId } as AiTutorContext['activeExercise'])
+          : null,
+        activeCard: ctxCardId
+          ? ({ id: ctxCardId } as AiTutorContext['activeCard'])
+          : null,
+        activeBoss: ctxBossId
+          ? ({ id: ctxBossId } as AiTutorContext['activeBoss'])
+          : null
+      }),
+    [ctxCourseId, ctxExerciseId, ctxCardId, ctxBossId]
+  );
 
   const [showSettings, setShowSettings] = useState<boolean>(!configured);
   const [showKey, setShowKey] = useState<boolean>(false);
@@ -379,6 +393,16 @@ export function AiTutorDrawer({
     }
   };
 
+  // Latest-value refs so pending prompt/handoff effects only re-run on new requests
+  const configRef = useRef(config);
+  configRef.current = config;
+  const handleSendTextRef = useRef(handleSendText);
+  handleSendTextRef.current = handleSendText;
+  const onConsumePendingPromptRef = useRef(onConsumePendingPrompt);
+  onConsumePendingPromptRef.current = onConsumePendingPrompt;
+  const onConsumePendingHandoffRef = useRef(onConsumePendingHandoff);
+  onConsumePendingHandoffRef.current = onConsumePendingHandoff;
+
   // Consume pending simple prompt (load thread explicitly to avoid stale closure on threadKey switch)
   useEffect(() => {
     if (isOpen && pendingPrompt) {
@@ -389,13 +413,13 @@ export function AiTutorDrawer({
         setIsSending(false);
         setStreamingMsgId(null);
       }
-      onConsumePendingPrompt();
+      onConsumePendingPromptRef.current();
       const existing = loadTutorThread(threadKey)?.messages || [];
       activeThreadKeyRef.current = threadKey;
       setThreadState({ key: threadKey, messages: existing, dirty: false });
-      if (isAiConfigured(config)) {
+      if (isAiConfigured(configRef.current)) {
         setShowSettings(false);
-        void handleSendText(pendingPrompt, null, existing);
+        void handleSendTextRef.current(pendingPrompt, null, existing);
       } else {
         setInput(pendingPrompt);
         setShowSettings(true);
@@ -413,7 +437,7 @@ export function AiTutorDrawer({
       setIsSending(false);
       setStreamingMsgId(null);
     }
-    onConsumePendingHandoff?.();
+    onConsumePendingHandoffRef.current?.();
     const seeded: AiChatMessage[] = (pendingHandoff.seedMessages || []).map((sm) =>
       createChatMessage(sm.role, sm.content, sm.imageDataUrl)
     );
@@ -422,10 +446,10 @@ export function AiTutorDrawer({
     activeThreadKeyRef.current = threadKey;
     setThreadState({ key: threadKey, messages: merged, dirty: seeded.length > 0 });
     setLoadedThreadUpdatedAt(null);
-    if (isAiConfigured(config)) {
+    if (isAiConfigured(configRef.current)) {
       setShowSettings(false);
       if (pendingHandoff.prompt) {
-        void handleSendText(pendingHandoff.prompt, null, merged);
+        void handleSendTextRef.current(pendingHandoff.prompt, null, merged);
       }
     } else {
       if (pendingHandoff.prompt) setInput(pendingHandoff.prompt);

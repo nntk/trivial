@@ -272,8 +272,10 @@ export function ExerciseLab({
   );
 
   // React to navigation signals from Dashboard / Header (reset stale filters cleanly)
+  const lastNavNonceRef = useRef<number | null>(null);
   useEffect(() => {
-    if (!navSignal) return;
+    if (!navSignal || lastNavNonceRef.current === navSignal.nonce) return;
+    lastNavNonceRef.current = navSignal.nonce;
     if (navSignal.subMode) setSubMode(navSignal.subMode);
     if (navSignal.stageId) setSelectedStageId(navSignal.stageId);
     else if (navSignal.subMode === 'practice') setSelectedStageId('ALL');
@@ -293,7 +295,7 @@ export function ExerciseLab({
       setSecondsLeft(0);
       examEndsAtRef.current = null;
     }
-  }, [navSignal?.nonce]);
+  }, [navSignal]);
 
   // Keep latest submitChallengeOrExam in a ref so the auto-submit effect never closes over stale state
   const submitExamRef = useRef<() => void>(() => {});
