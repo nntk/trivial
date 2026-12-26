@@ -20,7 +20,8 @@ import type {
   MathCard,
   MisconceptionTag,
   PracticeExercise,
-  SelfCheckConfidence
+  SelfCheckConfidence,
+  StagedProofCritique
 } from '../../types';
 import { MathText } from '../../utils/math';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
@@ -28,7 +29,7 @@ import { deterministicShuffle } from '../../utils/shuffle';
 import { getMasteryLevel, isExerciseDue } from '../../utils/mastery';
 import { ExerciseSubFallback } from './ExerciseSubFallback';
 import { SoftEffortGate } from './SoftEffortGate';
-import { ProofRubricPanel } from './ProofRubricPanel';
+import { ProofRubricPanel, type ProofRubricPrefill } from './ProofRubricPanel';
 import { PrerequisiteRepairBanner } from './PrerequisiteRepairBanner';
 import {
   type ExerciseAttemptPayload,
@@ -68,6 +69,13 @@ export interface PracticeCardProps {
     prompt?: string,
     handoff?: Omit<AiTutorHandoffPayload, 'nonce'>
   ) => void;
+  stagedCritique?: StagedProofCritique | null;
+  onAcknowledgeStagedCritique?: (critiqueId: string) => void;
+  onDraftSnapshotChange?: (snap: {
+    exerciseId: string;
+    draftText: string;
+    imageDataUrl: string | null;
+  }) => void;
 }
 
 export const PracticeCard = memo(function PracticeCard({
@@ -88,7 +96,10 @@ export const PracticeCard = memo(function PracticeCard({
   onOpenVisualLab,
   onInspectCard,
   onInspectLean,
-  onAskAiExercise
+  onAskAiExercise,
+  stagedCritique = null,
+  onAcknowledgeStagedCritique,
+  onDraftSnapshotChange
 }: PracticeCardProps) {
   const [selectedBool, setSelectedBool] = useState<boolean | null>(null);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -99,6 +110,7 @@ export const PracticeCard = memo(function PracticeCard({
   const [effortSatisfied, setEffortSatisfied] = useState<boolean>(false);
   const [effortBypassed, setEffortBypassed] = useState<boolean>(false);
   const [aiSuggestedRating, setAiSuggestedRating] = useState<SelfCheckConfidence | null>(null);
+  const [rubricPrefill, setRubricPrefill] = useState<ProofRubricPrefill | null>(null);
   const [localResetEpoch, setLocalResetEpoch] = useState<number>(0);
   const hadProgressRef = useRef<boolean>(Boolean(masteryRecord || isSolved));
 
@@ -437,9 +449,28 @@ export const PracticeCard = memo(function PracticeCard({
             aiContext={aiContext}
             t={t}
             onAskAiExercise={onAskAiExercise}
+            stagedCritique={stagedCritique}
+            onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
+            onDraftSnapshotChange={onDraftSnapshotChange}
             onAiEvaluationComplete={(res) => {
               setAiSuggestedRating(res.suggestedRating);
-              setEffortSatisfied(true);
+              if (res.parsedCritique && res.parsedCritique.hasStructuredBlock) {
+                setRubricPrefill({
+                  nonce: Date.now(),
+                  criteriaIds: res.parsedCritique.criteriaIds,
+                  mistakeIds: res.parsedCritique.mistakeIds,
+                  label:
+                    res.parsedCritique.invalidCriteriaCount > 0
+                      ? (
+                          t.subPrefillInvalidNote ||
+                          'Pre-filled from AI critique ({count} unknown ID(s) ignored) — review and confirm.'
+                        ).replace('{count}', String(res.parsedCritique.invalidCriteriaCount))
+                      : undefined
+                });
+              }
+              if (res.hasStudentAttempt !== false) {
+                setEffortSatisfied(true);
+              }
               setShowEffortGate(false);
               setShowSolution(true);
             }}
@@ -528,6 +559,7 @@ export const PracticeCard = memo(function PracticeCard({
               effortBypassed={effortBypassed}
               hintsUsed={revealedHints}
               submittedRating={selfRated}
+              prefill={rubricPrefill}
               locale={locale}
               t={t}
               onConfirm={({ confidence, missedTags }) => handleSelfRate(confidence, missedTags)}

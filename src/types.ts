@@ -434,6 +434,54 @@ export interface AiTutorHandoffPayload {
   nonce: number;
 }
 
+export interface AiMisconceptionSummaryItem {
+  tag: MisconceptionTag;
+  count: number;
+  lastSeenAt: number;
+}
+
+export type SubscriptionTarget = 'gemini' | 'claude' | 'chatgpt' | 'copy_only';
+
+export interface SubscriptionHandoffPrefs {
+  target: SubscriptionTarget;
+  gemCompactMode: boolean;
+}
+
+export interface ParsedRubricCritique {
+  feedbackMarkdown: string;
+  criteriaIds: string[];
+  mistakeIds: string[];
+  suggestedRating?: SelfCheckConfidence;
+  invalidCriteriaCount: number;
+  hasStructuredBlock: boolean;
+}
+
+export interface StagedProofCritique {
+  id: string;
+  courseId: string;
+  exerciseId: string;
+  createdAt: number;
+  source: 'mcp' | 'paste';
+  critique: ParsedRubricCritique;
+}
+
+export interface CompanionSyncConfig {
+  enabled: boolean;
+  baseUrl: string;
+  token: string;
+  includeProofImage: boolean;
+}
+
+export interface GitHubSyncConfig {
+  enabled: boolean;
+  owner: string;
+  repo: string;
+  branch: string;
+  filePath: string;
+  token: string;
+  sessionOnly?: boolean;
+}
+
 export interface AiTutorContext {
   course: CourseData;
   locale: Locale;
@@ -447,4 +495,9 @@ export interface AiTutorContext {
   prerequisites?: AiPrerequisiteDiagnostic[];
   recentMistakeTitles?: string[];
   workspaceSnapshot?: string;
+  misconceptionSummary?: AiMisconceptionSummaryItem[];
+  semesterWeek?: number | null;
+  activeGuidedTier?: GuidedProofTier;
+  activeDraftText?: string;
+  activeProofImageDataUrl?: string;
 }

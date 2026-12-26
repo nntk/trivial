@@ -1,8 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  Check,
   ChevronDown,
   ChevronUp,
+  ClipboardPaste,
+  Copy,
   Eraser,
+  ExternalLink,
   ImagePlus,
   PenTool,
   Sparkles,
@@ -15,11 +19,23 @@ import type {
   AiTutorConfig,
   AiTutorContext,
   AiTutorHandoffPayload,
+  ParsedRubricCritique,
   PracticeExercise,
-  SelfCheckConfidence
+  SelfCheckConfidence,
+  StagedProofCritique
 } from '../../types';
 import { MathText } from '../../utils/math';
-import { evaluateProofWithAi, isAiConfigured } from '../../utils/aiTutor';
+import {
+  SUBSCRIPTION_TARGET_LABELS,
+  SUBSCRIPTION_TARGET_URLS,
+  buildSubscriptionPrompt,
+  copyOrDownloadPng,
+  copyTextToClipboard,
+  evaluateProofWithAi,
+  isAiConfigured,
+  loadSubscriptionPrefs,
+  parseAiRubricCritique
+} from '../../utils/aiTutor';
 import { downscaleImageFile } from '../../utils/imageUtils';
 import { useWakeLock } from '../../utils/pwa';
 import { getThemeRuntimePalette } from '../../utils/theme';
@@ -47,6 +63,15 @@ export interface ProofWorkspaceProps {
   onAiEvaluationComplete?: (result: {
     feedback: string;
     suggestedRating: SelfCheckConfidence;
+    parsedCritique?: ParsedRubricCritique;
+    hasStudentAttempt?: boolean;
+  }) => void;
+  stagedCritique?: StagedProofCritique | null;
+  onAcknowledgeStagedCritique?: (critiqueId: string) => void;
+  onDraftSnapshotChange?: (snap: {
+    exerciseId: string;
+    draftText: string;
+    imageDataUrl: string | null;
   }) => void;
   compact?: boolean;
   defaultOpen?: boolean;
@@ -59,6 +84,9 @@ export function ProofWorkspace({
   t,
   onAskAiExercise,
   onAiEvaluationComplete,
+  stagedCritique = null,
+  onAcknowledgeStagedCritique,
+  onDraftSnapshotChange,
   compact = false,
   defaultOpen = false
 }: ProofWorkspaceProps) {
@@ -83,6 +111,9 @@ export function ProofWorkspace({
     submittedDraft?: string;
   } | null>(null);
   const [proofError, setProofError] = useState<string | null>(null);
+  const [showPasteBox, setShowPasteBox] = useState<boolean>(false);
+  const [pasteInput, setPasteInput] = useState<string>('');
+  const [subNotice, setSubNotice] = useState<string | null>(null);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -93,6 +124,19 @@ export function ProofWorkspace({
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   strokesRef.current = strokes;
+
+  useEffect(() => {
+    if (!onDraftSnapshotChange) return;
+    const timer = setTimeout(() => {
+      onDraftSnapshotChange({
+        exerciseId: exercise.id,
+        draftText: proofDraft,
+        imageDataUrl: uploadedImage || exportCanvasPng() || null
+      });
+    }, 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise.id, proofDraft, uploadedImage, strokes, onDraftSnapshotChange]);
 
   // Lazy-mount the 2x-DPR drawing canvas only when open and near the viewport so listing
   // dozens of self-check exercises does not allocate simultaneous GPU canvases.
@@ -606,17 +650,126 @@ export function ProofWorkspace({
         />
       )}
 
-      {/* AI Proof Evaluation Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div className="flex items-center gap-2">
+      {/* AI Proof Evaluation Bar (BYOK + Subscription Web Handoff + PNG Export) */}
+      {stagedCritique && (
+        <div className="rounded-xl bg-axiom/12 border border-axiom/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-pop">
+          <span className="text-xs font-medium text-axiom inline-flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {t.mcpCritiqueReadyBanner || 'AI critique ready from Gemini CLI — review and apply.'}
+            </span>
+          </span>
           <button
             type="button"
-            disabled={proofChecking || !hasContent}
-            onClick={() => void handleCheckProof()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold transition active:scale-95"
+            onClick={() => {
+              const c = stagedCritique.critique;
+              setProofResult({
+                feedback: c.feedbackMarkdown || 'Critique applied to rubric.',
+                suggestedRating: c.suggestedRating || 'good',
+                submittedDraft: proofDraft.trim() || undefined
+              });
+              onAiEvaluationComplete?.({
+                feedback: c.feedbackMarkdown,
+                suggestedRating: c.suggestedRating || 'good',
+                parsedCritique: c,
+                hasStudentAttempt: Boolean(proofDraft.trim() || uploadedImage || strokes.length > 0)
+              });
+              onAcknowledgeStagedCritique?.(stagedCritique.id);
+            }}
+            className="px-2.5 py-1 rounded-lg bg-axiom text-slate-950 text-[11px] font-bold transition hover:opacity-90"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{proofChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
+            {t.subApplyCritiqueBtn || 'Apply Critique'}
+          </button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {isAiConfigured(aiConfig) && (
+            <button
+              type="button"
+              disabled={proofChecking || !hasContent}
+              onClick={() => void handleCheckProof()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold transition active:scale-95"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{proofChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              void (async () => {
+                const prefs = loadSubscriptionPrefs();
+                const hasImg = Boolean(uploadedImage || strokes.length > 0);
+                const prompt = buildSubscriptionPrompt({
+                  ctx: { ...aiContext, activeExercise: exercise },
+                  socraticMode: false,
+                  userTask:
+                    'Evaluate my proof attempt for this exercise, pinpoint any logical gaps or missing hypotheses, and conclude with the trivial-rubric JSON block.',
+                  compactGemMode: prefs.gemCompactMode,
+                  includeRubricContract: true,
+                  studentDraft: proofDraft,
+                  hasProofImage: hasImg
+                });
+                const ok = await copyTextToClipboard(prompt);
+                const label = SUBSCRIPTION_TARGET_LABELS[prefs.target];
+                setSubNotice(
+                  ok
+                    ? prefs.target === 'copy_only'
+                      ? t.subCopiedPromptToast || 'Prompt copied to clipboard!'
+                      : (t.subCopiedAndOpenedToast || 'Copied! Paste into {target}.').replace(
+                          '{target}',
+                          label
+                        )
+                    : t.subCopyFailedToast || 'Clipboard unavailable.'
+                );
+                setTimeout(() => setSubNotice(null), 3500);
+                if (prefs.target !== 'copy_only') {
+                  window.open(SUBSCRIPTION_TARGET_URLS[prefs.target], '_blank', 'noopener,noreferrer');
+                }
+              })();
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition active:scale-95"
+          >
+            <ExternalLink className="w-3.5 h-3.5" />
+            <span>{t.subCopyProofBtn || 'Copy Proof for Gemini'}</span>
+          </button>
+          {(uploadedImage || strokes.length > 0) && (
+            <button
+              type="button"
+              onClick={() => {
+                void (async () => {
+                  const dataUrl = uploadedImage || exportCanvasPng();
+                  if (!dataUrl) return;
+                  const mode = await copyOrDownloadPng(dataUrl, `trivial-proof-${exercise.id}.png`);
+                  setSubNotice(
+                    mode === 'copied'
+                      ? t.subPngCopiedToast || 'Proof PNG copied to clipboard!'
+                      : mode === 'downloaded'
+                      ? t.subPngDownloadedToast || 'Proof PNG downloaded!'
+                      : 'Could not export proof PNG.'
+                  );
+                  setTimeout(() => setSubNotice(null), 3500);
+                })();
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink text-xs font-medium transition"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>{t.subCopyPngBtn || 'Copy / Save PNG'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowPasteBox((s) => !s)}
+            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
+              showPasteBox
+                ? 'bg-elevated border-line-strong text-ink'
+                : 'bg-subtle hover:bg-elevated border-line-subtle text-ink-secondary hover:text-ink'
+            }`}
+          >
+            <ClipboardPaste className="w-3.5 h-3.5 text-axiom" />
+            <span>{t.subPasteCritiqueTitle || 'Paste AI Critique'}</span>
           </button>
           {proofChecking && (
             <button
@@ -628,9 +781,6 @@ export function ProofWorkspace({
               <span>{t.cancel}</span>
             </button>
           )}
-          {!isAiConfigured(aiConfig) && (
-            <span className="text-[11px] text-amber-300/90">{t.aiKeyNeededShort}</span>
-          )}
         </div>
         {proofResult && (
           <span className="text-[11px] text-sky-300">
@@ -638,6 +788,71 @@ export function ProofWorkspace({
           </span>
         )}
       </div>
+
+      {subNotice && (
+        <div
+          role="status"
+          className="text-xs text-success bg-success/10 border border-success/35 rounded-lg px-3 py-1.5 flex items-center gap-1.5 animate-pop"
+        >
+          <Check className="w-3.5 h-3.5 shrink-0" />
+          <span>{subNotice}</span>
+        </div>
+      )}
+
+      {showPasteBox && (
+        <div className="rounded-xl bg-subtle/80 border border-line-subtle p-3 space-y-2 animate-pop">
+          <textarea
+            value={pasteInput}
+            onChange={(e) => setPasteInput(e.target.value)}
+            rows={4}
+            placeholder={
+              t.subPasteCritiquePlaceholder ||
+              'Paste Gemini\'s entire reply (prose + ```trivial-rubric JSON block) or just the JSON...'
+            }
+            className="w-full px-3 py-2 rounded-lg bg-surface border border-line-subtle focus:border-line-strong focus:outline-none text-xs text-ink placeholder:text-ink-muted resize-y font-mono"
+          />
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setPasteInput('');
+                setShowPasteBox(false);
+              }}
+              className="px-2.5 py-1 rounded-lg text-[11px] text-ink-muted hover:text-ink transition"
+            >
+              {t.cancel}
+            </button>
+            <button
+              type="button"
+              disabled={!pasteInput.trim()}
+              onClick={() => {
+                const parsed = parseAiRubricCritique(pasteInput, exercise.rubric);
+                const rating = parsed.suggestedRating || 'good';
+                setProofResult({
+                  feedback:
+                    parsed.feedbackMarkdown ||
+                    (parsed.hasStructuredBlock
+                      ? 'Structured rubric feedback applied below.'
+                      : pasteInput.trim()),
+                  suggestedRating: rating,
+                  submittedDraft: proofDraft.trim() || undefined
+                });
+                onAiEvaluationComplete?.({
+                  feedback: parsed.feedbackMarkdown,
+                  suggestedRating: rating,
+                  parsedCritique: parsed,
+                  hasStudentAttempt: Boolean(proofDraft.trim() || uploadedImage || strokes.length > 0)
+                });
+                setShowPasteBox(false);
+                setPasteInput('');
+              }}
+              className="px-3 py-1.5 rounded-lg bg-axiom hover:opacity-90 disabled:opacity-40 text-slate-950 text-xs font-bold transition"
+            >
+              {t.subApplyCritiqueBtn || 'Apply Critique'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {proofError && (
         <div className="text-xs text-danger bg-danger/10 border border-danger/35 rounded-lg px-3 py-2 flex items-center gap-1.5">

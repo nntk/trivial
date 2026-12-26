@@ -6,7 +6,9 @@ import type {
   AiTutorHandoffPayload,
   AppView,
   ChapterStage,
+  CompanionSyncConfig,
   CourseProgressState,
+  GitHubSyncConfig,
   Locale,
   MathCard,
   MisconceptionTag,
@@ -43,7 +45,16 @@ import {
   getTodayKey
 } from './utils/mastery';
 import { useCourseProgress } from './hooks/useCourseProgress';
+import { useCompanionSync } from './hooks/useCompanionSync';
 import { usePwaLifecycle, type ExerciseNavSignal } from './hooks/usePwaLifecycle';
+import {
+  loadCompanionSyncConfig,
+  saveCompanionSyncConfig
+} from './utils/sync/companionClient';
+import {
+  loadGitHubSyncConfig,
+  saveGitHubSyncConfig
+} from './utils/sync/githubRepoSync';
 import {
   parseStartupShortcut,
   shareOrDownloadJson,
@@ -282,6 +293,18 @@ export function App() {
 
   // AI Tutor state
   const [aiConfig, setAiConfig] = useState<AiTutorConfig>(() => loadAiTutorConfig());
+  const [companionConfig, setCompanionConfig] = useState<CompanionSyncConfig>(() =>
+    loadCompanionSyncConfig()
+  );
+  const [githubConfig, setGitHubConfig] = useState<GitHubSyncConfig>(() =>
+    loadGitHubSyncConfig()
+  );
+  const liveProofRef = useRef<{ exerciseId: string | null; draftText: string; imageDataUrl: string | null }>({
+    exerciseId: null,
+    draftText: '',
+    imageDataUrl: null
+  });
+  const [liveProofNonce, setLiveProofNonce] = useState<number>(0);
   const [aiDrawerOpen, setAiDrawerOpen] = useState<boolean>(false);
   const [aiActiveExercise, setAiActiveExercise] = useState<PracticeExercise | null>(null);
   const [aiActiveCard, setAiActiveCard] = useState<MathCard | null>(null);
@@ -1086,6 +1109,62 @@ export function App() {
       .map((ex) => getLocalizedText(ex.title, locale));
   }, [aiDrawerOpen, course.exercises, activeProgress.exerciseMastery, locale]);
 
+  const misconceptionSummary = useMemo(
+    () =>
+      Object.entries(activeProgress.misconceptionLog || {})
+        .filter(([, rec]) => rec && rec.count > 0)
+        .map(([tag, rec]) => ({
+          tag: tag as keyof NonNullable<CourseProgressState['misconceptionLog']>,
+          count: rec?.count ?? 0,
+          lastSeenAt: rec?.lastSeenAt ?? 0
+        }))
+        .sort((a, b) => b.count - a.count || b.lastSeenAt - a.lastSeenAt),
+    [activeProgress.misconceptionLog]
+  );
+
+  const handleDraftSnapshotChange = useCallback(
+    (snap: { exerciseId: string; draftText: string; imageDataUrl: string | null }) => {
+      liveProofRef.current = snap;
+      setLiveProofNonce((n) => n + 1);
+    },
+    []
+  );
+
+  const getLiveProofSnapshot = useCallback(
+    () => ({
+      draftText: liveProofRef.current.draftText,
+      imageDataUrl: liveProofRef.current.imageDataUrl
+    }),
+    []
+  );
+
+  const { companionStatus, pendingCritiques, acknowledgeCritique } = useCompanionSync({
+    config: companionConfig,
+    activeCourseId: course.courseId,
+    locale,
+    view,
+    activeExerciseId: aiActiveExercise?.id || liveProofRef.current.exerciseId,
+    activeCardId: activeAiCard?.id ?? null,
+    activeBossId: activeBoss?.id ?? null,
+    activeGuidedTier:
+      aiActiveExercise?.id && activeProgress.guidedTierByExercise
+        ? activeProgress.guidedTierByExercise[aiActiveExercise.id] ?? null
+        : null,
+    progressByCourse,
+    getLiveProofSnapshot,
+    snapshotNonce: liveProofNonce
+  });
+
+  const handleUpdateCompanionConfig = useCallback((next: CompanionSyncConfig) => {
+    setCompanionConfig(next);
+    saveCompanionSyncConfig(next);
+  }, []);
+
+  const handleUpdateGitHubConfig = useCallback((next: GitHubSyncConfig) => {
+    setGitHubConfig(next);
+    saveGitHubSyncConfig(next);
+  }, []);
+
   const aiContext: AiTutorContext = useMemo(() => {
     const weakChapterLabels = masterySummary.chapterStats
       .filter((ch) => ch.isUnlocked && ch.masteryPct < 70)
@@ -1111,7 +1190,13 @@ export function App() {
       unlockedCardIds: unlockedIds,
       prerequisites: aiPrerequisites,
       recentMistakeTitles: aiRecentMistakeTitles,
-      workspaceSnapshot
+      workspaceSnapshot,
+      misconceptionSummary,
+      semesterWeek: activeProgress.semesterWeek ?? null,
+      activeGuidedTier:
+        aiActiveExercise?.id && activeProgress.guidedTierByExercise
+          ? activeProgress.guidedTierByExercise[aiActiveExercise.id]
+          : undefined
     };
   }, [
     course,
@@ -1124,6 +1209,9 @@ export function App() {
     unlockedIds,
     aiPrerequisites,
     aiRecentMistakeTitles,
+    misconceptionSummary,
+    activeProgress.semesterWeek,
+    activeProgress.guidedTierByExercise,
     cardMap,
     slotA,
     slotB
@@ -1405,6 +1493,9 @@ export function App() {
                   if (prompt) setAiPendingPrompt(prompt);
                   setAiDrawerOpen(true);
                 }}
+                stagedCritiques={pendingCritiques}
+                onAcknowledgeCritique={(id) => void acknowledgeCritique(id)}
+                onDraftSnapshotChange={handleDraftSnapshotChange}
               />
             </Suspense>
             )}
@@ -1572,11 +1663,22 @@ export function App() {
               isOpen={aiDrawerOpen}
               config={aiConfig}
               context={aiContext}
+              progress={activeProgress}
+              courses={courses}
+              progressByCourse={progressByCourse}
+              companionConfig={companionConfig}
+              companionStatus={companionStatus}
+              githubConfig={githubConfig}
               pendingPrompt={aiPendingPrompt}
               pendingHandoff={aiPendingHandoff}
               t={t}
               onClose={() => setAiDrawerOpen(false)}
               onUpdateConfig={handleUpdateAiConfig}
+              onUpdateCompanionConfig={handleUpdateCompanionConfig}
+              onUpdateGitHubConfig={handleUpdateGitHubConfig}
+              onApplyRemoteProgress={(nextProgress, nextLocale) => {
+                setPendingImport({ progressByCourse: nextProgress, locale: nextLocale });
+              }}
               onConsumePendingPrompt={() => setAiPendingPrompt(null)}
               onConsumePendingHandoff={() => setAiPendingHandoff(null)}
               onInspectCard={(cardId) =>

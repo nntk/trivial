@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Check, Lock, ShieldCheck } from 'lucide-react';
 import type {
   Locale,
@@ -14,12 +14,20 @@ import {
   isRatingAllowed
 } from '../../utils/rubric';
 
+export interface ProofRubricPrefill {
+  nonce: number;
+  criteriaIds: string[];
+  mistakeIds: string[];
+  label?: string;
+}
+
 export interface ProofRubricPanelProps {
   rubric: ProofRubric;
   effortBypassed: boolean;
   hintsUsed: number;
   disabled?: boolean;
   submittedRating?: SelfCheckConfidence | null;
+  prefill?: ProofRubricPrefill | null;
   locale: Locale;
   t: Record<string, string>;
   onConfirm: (result: {
@@ -36,6 +44,7 @@ export function ProofRubricPanel({
   hintsUsed,
   disabled = false,
   submittedRating = null,
+  prefill = null,
   locale,
   t,
   onConfirm
@@ -43,6 +52,19 @@ export function ProofRubricPanel({
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
   const [flaggedIds, setFlaggedIds] = useState<string[]>([]);
   const [overrideRating, setOverrideRating] = useState<SelfCheckConfidence | null>(null);
+  const [prefillBanner, setPrefillBanner] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!prefill || submittedRating !== null) return;
+    const validCr = new Set(rubric.criteria.map((c) => c.id));
+    const validMk = new Set((rubric.commonMistakes || []).map((m) => m.id));
+    setCheckedIds(prefill.criteriaIds.filter((id) => validCr.has(id)));
+    setFlaggedIds(prefill.mistakeIds.filter((id) => validMk.has(id)));
+    setOverrideRating(null);
+    setPrefillBanner(
+      prefill.label || t.subPrefillNotice || 'Pre-filled from AI critique — review and confirm.'
+    );
+  }, [prefill, rubric, submittedRating, t.subPrefillNotice]);
 
   const evalResult = useMemo(
     () =>
@@ -93,6 +115,12 @@ export function ProofRubricPanel({
           {Math.round(evalResult.pct * 100)}%)
         </div>
       </div>
+
+      {prefillBanner && submittedRating === null && (
+        <div className="rounded-lg bg-axiom/12 border border-axiom/35 px-2.5 py-1.5 text-[11px] font-medium text-axiom">
+          {prefillBanner}
+        </div>
+      )}
 
       {/* Criteria checklist */}
       <div className="space-y-1.5">

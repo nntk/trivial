@@ -1,0 +1,477 @@
+import type {
+  AiTutorContext,
+  CourseData,
+  CourseProgressState,
+  Locale,
+  MathCard,
+  ParsedRubricCritique,
+  ProofRubric,
+  SelfCheckConfidence,
+  SubscriptionHandoffPrefs,
+  SubscriptionTarget
+} from '../../types';
+import { getCourseIndex } from '../courseIndex';
+import { getCardText, getLocalizedText } from '../helpers';
+import { buildTutorSystemPrompt } from './aiPrompts';
+
+export const SUBSCRIPTION_PREFS_STORAGE_KEY = 'trivial_subscription_prefs_v1';
+
+export const SUBSCRIPTION_TARGET_URLS: Record<Exclude<SubscriptionTarget, 'copy_only'>, string> = {
+  gemini: 'https://gemini.google.com/app',
+  claude: 'https://claude.ai/new',
+  chatgpt: 'https://chatgpt.com/'
+};
+
+export const SUBSCRIPTION_TARGET_LABELS: Record<SubscriptionTarget, string> = {
+  gemini: 'Gemini',
+  claude: 'Claude',
+  chatgpt: 'ChatGPT',
+  copy_only: 'Copy Only'
+};
+
+export function loadSubscriptionPrefs(): SubscriptionHandoffPrefs {
+  try {
+    const raw = localStorage.getItem(SUBSCRIPTION_PREFS_STORAGE_KEY);
+    if (!raw) return { target: 'gemini', gemCompactMode: false };
+    const parsed = JSON.parse(raw) as Partial<SubscriptionHandoffPrefs>;
+    const target: SubscriptionTarget =
+      parsed.target === 'gemini' ||
+      parsed.target === 'claude' ||
+      parsed.target === 'chatgpt' ||
+      parsed.target === 'copy_only'
+        ? parsed.target
+        : 'gemini';
+    return {
+      target,
+      gemCompactMode: Boolean(parsed.gemCompactMode)
+    };
+  } catch {
+    return { target: 'gemini', gemCompactMode: false };
+  }
+}
+
+export function saveSubscriptionPrefs(prefs: SubscriptionHandoffPrefs): void {
+  try {
+    localStorage.setItem(SUBSCRIPTION_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
+}
+
+export function buildRubricContractInstructions(rubric?: ProofRubric): string {
+  const lines = [
+    '',
+    'REQUIRED MACHINE-READABLE OUTPUT (for Trivial paste-back):',
+    'After your concise mathematical feedback (using $...$ / $$...$$ LaTeX), append ONE fenced code block tagged `trivial-rubric` containing valid JSON:'
+  ];
+  if (rubric) {
+    const validCr = rubric.criteria.map((c) => `"${c.id}"`).join(', ');
+    const validMk = (rubric.commonMistakes || []).map((m) => `"${m.id}"`).join(', ');
+    lines.push(
+      '```trivial-rubric',
+      '{',
+      `  "criteriaIds": [${validCr ? `/* subset of: ${validCr} */` : ''}],`,
+      `  "mistakeIds": [${validMk ? `/* subset of: ${validMk} */` : ''}],`,
+      '  "suggestedRating": "again | good | easy"',
+      '}',
+      '```',
+      'Only include criterion IDs in `criteriaIds` that the student clearly satisfied. Only include mistake IDs in `mistakeIds` that actually occurred.'
+    );
+  } else {
+    lines.push(
+      '```trivial-rubric',
+      '{',
+      '  "criteriaIds": [],',
+      '  "mistakeIds": [],',
+      '  "suggestedRating": "again | good | easy"',
+      '}',
+      '```'
+    );
+  }
+  return lines.join('\n');
+}
+
+export function buildSubscriptionPrompt(params: {
+  ctx: AiTutorContext;
+  socraticMode: boolean;
+  userTask: string;
+  compactGemMode?: boolean;
+  includeRubricContract?: boolean;
+  studentDraft?: string;
+  hasProofImage?: boolean;
+}): string {
+  const {
+    ctx,
+    socraticMode,
+    userTask,
+    compactGemMode = false,
+    includeRubricContract = false,
+    studentDraft,
+    hasProofImage = false
+  } = params;
+
+  const sections: string[] = [];
+
+  if (compactGemMode) {
+    const compact: string[] = [
+      `[Trivial Live Context — ${getLocalizedText(ctx.course.title, ctx.locale)} | Mode: ${
+        socraticMode ? 'SOCRATIC' : 'DIRECT'
+      } | Mastery: ${ctx.masteryPct}%${ctx.semesterWeek ? ` | Week ${ctx.semesterWeek}` : ''}]`
+    ];
+    if (ctx.weakChapterLabels.length > 0) {
+      compact.push(`Weak chapters: ${ctx.weakChapterLabels.join(', ')}`);
+    }
+    if (ctx.misconceptionSummary && ctx.misconceptionSummary.length > 0) {
+      compact.push(
+        `Top misconceptions: ${ctx.misconceptionSummary
+          .slice(0, 5)
+          .map((m) => `${m.tag}(${m.count})`)
+          .join(', ')}`
+      );
+    }
+    if (ctx.prerequisites && ctx.prerequisites.length > 0) {
+      compact.push(
+        `Prerequisites: ${ctx.prerequisites
+          .map((p) => `[${p.status.toUpperCase()}] ${p.title} (${p.chapterRef})`)
+          .join('; ')}`
+      );
+    }
+    if (ctx.activeExercise) {
+      const ex = ctx.activeExercise;
+      compact.push(
+        `Exercise ${ex.id} (${ex.difficulty}, ${ex.kind}): ${getLocalizedText(ex.title, ctx.locale)}`,
+        `Prompt: ${getLocalizedText(ex.prompt, ctx.locale)}`
+      );
+      if (ex.rubric) {
+        compact.push(
+          `Rubric (${ex.rubric.maxPoints} pts): ${ex.rubric.criteria
+            .map((c) => `${c.id}(+${c.points}): ${getLocalizedText(c.label, ctx.locale)}`)
+            .join(' | ')}`
+        );
+        if (ex.rubric.commonMistakes && ex.rubric.commonMistakes.length > 0) {
+          compact.push(
+            `Mistake IDs: ${ex.rubric.commonMistakes
+              .map((m) => `${m.id}${m.fatal ? '[FATAL]' : ''}: ${getLocalizedText(m.label, ctx.locale)}`)
+              .join(' | ')}`
+          );
+        }
+      }
+    } else if (ctx.activeCard) {
+      const ct = getCardText(ctx.activeCard, ctx.locale);
+      compact.push(
+        `Card (${ctx.activeCard.chapterRef}): ${ct.title} — ${ct.shortDesc}`,
+        ctx.activeCard.formulaLatex ? `Formula: $${ctx.activeCard.formulaLatex}$` : ''
+      );
+    } else if (ctx.activeBoss) {
+      compact.push(
+        `Proof Boss (Tier ${ctx.activeBoss.tier}): ${getLocalizedText(ctx.activeBoss.title, ctx.locale)}`,
+        `Problem: ${getLocalizedText(ctx.activeBoss.problemStatement, ctx.locale)}`
+      );
+    }
+    if (ctx.workspaceSnapshot) {
+      compact.push(`Workspace: ${ctx.workspaceSnapshot}`);
+    }
+    sections.push(compact.filter(Boolean).join('\n'));
+  } else {
+    sections.push(buildTutorSystemPrompt(ctx, socraticMode));
+  }
+
+  if (hasProofImage) {
+    sections.push(
+      'NOTE: I am also attaching a screenshot/PNG image of my handwritten proof. Please inspect every mathematical step carefully.'
+    );
+  }
+
+  const trimmedDraft = studentDraft?.trim() || ctx.activeDraftText?.trim();
+  if (trimmedDraft) {
+    sections.push(`Student's current proof draft / notes:\n"""\n${trimmedDraft}\n"""`);
+  }
+
+  if (userTask.trim()) {
+    sections.push(`STUDENT REQUEST:\n${userTask.trim()}`);
+  }
+
+  if (includeRubricContract) {
+    sections.push(buildRubricContractInstructions(ctx.activeExercise?.rubric));
+  }
+
+  return sections.join('\n\n');
+}
+
+export function buildGeminiGemKnowledgePack(params: {
+  course: CourseData;
+  progress: CourseProgressState;
+  locale: Locale;
+  masteryPct: number;
+  weakChapterLabels: string[];
+}): string {
+  const { course, progress, locale, masteryPct, weakChapterLabels } = params;
+  const index = getCourseIndex(course);
+  const unlockedSet = new Set(progress.unlockedIds);
+  const unlockedCards = course.cards.filter(
+    (c): c is MathCard => c.category !== 'auxiliary' && unlockedSet.has(c.id)
+  );
+  const langName =
+    locale === 'de'
+      ? 'German (Swiss German orthography: always use ss, never ß)'
+      : locale === 'fr'
+      ? 'French'
+      : locale === 'it'
+      ? 'Italian'
+      : 'English';
+
+  const miscEntries = Object.entries(progress.misconceptionLog || {})
+    .filter(([, rec]) => rec && rec.count > 0)
+    .sort((a, b) => (b[1]?.count ?? 0) - (a[1]?.count ?? 0))
+    .map(([tag, rec]) => `- \`${tag}\`: ${rec?.count ?? 0} occurrences`);
+
+  const lines: string[] = [
+    `# Trivial Gemini Gem Knowledge Pack — ${getLocalizedText(course.title, locale)}`,
+    `Generated: ${new Date().toISOString().slice(0, 10)} | Mastery: ${masteryPct}% | XP: ${progress.xp}${
+      progress.semesterWeek ? ` | Semester Week: ${progress.semesterWeek}/14` : ''
+    }`,
+    '',
+    '## 1. Tutor Role & Course Notation',
+    `- Respond in **${langName}**.`,
+    '- Format all math using KaTeX-compatible LaTeX (`$...$` inline, `$$...$$` display).',
+    `- Course notation: ${course.notationHint || 'Match canonical definitions strictly.'}`,
+    '- In **SOCRATIC** mode: diagnose before hinting, flag `[LOCKED]`/`[WEAK]` prerequisites, give one micro-step at a time, never spoil the whole proof unless explicitly asked.',
+    '- In **DIRECT** mode: give clear, rigorous, step-by-step proofs staying inside the unlocked toolkit whenever possible.',
+    '',
+    '## 2. Current Progress Snapshot',
+    `- Unlocked concepts: ${unlockedCards.length}`,
+    `- Defeated Proof Bosses: ${progress.defeatedBossIds.length}/${course.bosses.length}`,
+    `- Solved exercises: ${progress.solvedExerciseIds.length}/${course.exercises.length}`,
+    weakChapterLabels.length > 0
+      ? `- Chapters needing practice: ${weakChapterLabels.join(', ')}`
+      : '- Chapters needing practice: none flagged currently',
+    '',
+    '## 3. Misconception Ledger',
+    ...(miscEntries.length > 0 ? miscEntries : ['- No recurring misconceptions logged yet.']),
+    '',
+    '## 4. Unlocked Toolkit (Definitions, Catalysts & Theorems)',
+    ...unlockedCards.map((c) => {
+      const ct = getCardText(c, locale);
+      const formula = c.formulaLatex ? ` — $${c.formulaLatex}$` : '';
+      return `- **[${c.chapterRef}] ${ct.title}** (${c.id})${formula}`;
+    }),
+    '',
+    '## 5. Structured Rubric Output Format (When Asked to Check a Proof)',
+    'Always end proof evaluations with a fenced `trivial-rubric` JSON block so Trivial can pre-fill the rubric checkboxes:',
+    '```trivial-rubric',
+    '{',
+    '  "criteriaIds": ["c1", "c2"],',
+    '  "mistakeIds": [],',
+    '  "suggestedRating": "good"',
+    '}',
+    '```',
+    '',
+    `_(Total indexed cards in course: ${Object.keys(index.cardById).length})_`
+  ];
+
+  return lines.join('\n');
+}
+
+function normalizeRating(raw: unknown): SelfCheckConfidence | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const low = raw.trim().toLowerCase();
+  if (low === 'again' || low === 'good' || low === 'easy') return low;
+  return undefined;
+}
+
+function extractRatingFromProse(text: string): SelfCheckConfidence | undefined {
+  const matches = Array.from(text.matchAll(/\[RATING:\s*(EASY|GOOD|AGAIN)\]/gi));
+  const last = matches[matches.length - 1]?.[1];
+  return normalizeRating(last);
+}
+
+/**
+ * Tolerantly parses a pasted Gemini/Claude/ChatGPT reply (full prose + trailing
+ * fenced `trivial-rubric` / `json` block, or raw JSON) and validates every ID
+ * strictly against the active exercise's ProofRubric.
+ */
+export function parseAiRubricCritique(
+  rawReply: string,
+  rubric?: ProofRubric
+): ParsedRubricCritique {
+  const trimmed = rawReply.trim();
+  if (!trimmed) {
+    return {
+      feedbackMarkdown: '',
+      criteriaIds: [],
+      mistakeIds: [],
+      invalidCriteriaCount: 0,
+      hasStructuredBlock: false
+    };
+  }
+
+  let jsonCandidate: string | null = null;
+  let prose = trimmed;
+
+  // Prefer explicit ```trivial-rubric block anywhere (last match wins)
+  const rubricBlocks = Array.from(
+    trimmed.matchAll(/```(?:trivial-rubric)\s*([\s\S]*?)```/gi)
+  );
+  if (rubricBlocks.length > 0) {
+    const last = rubricBlocks[rubricBlocks.length - 1];
+    jsonCandidate = last[1].trim();
+    prose = trimmed.replace(last[0], '').trim();
+  } else {
+    // Fallback: last ```json block that parses with criteriaIds / mistakeIds / suggestedRating
+    const jsonBlocks = Array.from(trimmed.matchAll(/```json\s*([\s\S]*?)```/gi));
+    for (let i = jsonBlocks.length - 1; i >= 0; i--) {
+      const blk = jsonBlocks[i];
+      try {
+        const probe = JSON.parse(blk[1].trim()) as Record<string, unknown>;
+        if (
+          probe &&
+          typeof probe === 'object' &&
+          ('criteriaIds' in probe || 'mistakeIds' in probe || 'suggestedRating' in probe)
+        ) {
+          jsonCandidate = blk[1].trim();
+          prose = trimmed.replace(blk[0], '').trim();
+          break;
+        }
+      } catch {
+        // Not valid JSON; keep checking earlier blocks
+      }
+    }
+    if (!jsonCandidate && trimmed.startsWith('{') && trimmed.endsWith('}')) {
+      jsonCandidate = trimmed;
+      prose = '';
+    }
+  }
+
+  const validCriteriaSet = new Set((rubric?.criteria || []).map((c) => c.id));
+  const validMistakeSet = new Set((rubric?.commonMistakes || []).map((m) => m.id));
+
+  let criteriaIds: string[] = [];
+  let mistakeIds: string[] = [];
+  let suggestedRating: SelfCheckConfidence | undefined;
+  let invalidCriteriaCount = 0;
+  let hasStructuredBlock = false;
+
+  if (jsonCandidate) {
+    try {
+      const parsed = JSON.parse(jsonCandidate) as Record<string, unknown>;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        hasStructuredBlock = true;
+        if (Array.isArray(parsed.criteriaIds)) {
+          for (const rawId of parsed.criteriaIds) {
+            if (typeof rawId !== 'string') continue;
+            if (!rubric || validCriteriaSet.has(rawId)) {
+              if (!criteriaIds.includes(rawId)) criteriaIds.push(rawId);
+            } else {
+              invalidCriteriaCount += 1;
+            }
+          }
+        }
+        if (Array.isArray(parsed.mistakeIds)) {
+          for (const rawId of parsed.mistakeIds) {
+            if (typeof rawId !== 'string') continue;
+            if (!rubric || validMistakeSet.has(rawId)) {
+              if (!mistakeIds.includes(rawId)) mistakeIds.push(rawId);
+            } else {
+              invalidCriteriaCount += 1;
+            }
+          }
+        }
+        suggestedRating = normalizeRating(parsed.suggestedRating);
+        if (!prose && typeof parsed.summary === 'string' && parsed.summary.trim()) {
+          prose = parsed.summary.trim();
+        }
+      }
+    } catch {
+      // Malformed JSON: fall back gracefully to prose display without throwing
+      hasStructuredBlock = false;
+      criteriaIds = [];
+      mistakeIds = [];
+    }
+  }
+
+  if (!suggestedRating) {
+    suggestedRating = extractRatingFromProse(trimmed);
+  }
+  const cleanedProse = prose.replace(/\[RATING:\s*(EASY|GOOD|AGAIN)\]/gi, '').trim();
+
+  return {
+    feedbackMarkdown: cleanedProse || (hasStructuredBlock ? '' : trimmed),
+    criteriaIds,
+    mistakeIds,
+    suggestedRating,
+    invalidCriteriaCount,
+    hasStructuredBlock
+  };
+}
+
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to execCommand fallback
+    }
+  }
+  if (typeof document === 'undefined') return false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+export async function copyOrDownloadPng(
+  dataUrl: string,
+  filename: string
+): Promise<'copied' | 'downloaded' | 'failed'> {
+  try {
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    if (
+      typeof navigator !== 'undefined' &&
+      navigator.clipboard?.write &&
+      typeof ClipboardItem !== 'undefined' &&
+      blob.type === 'image/png'
+    ) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        return 'copied';
+      } catch {
+        // Fallback to download on browsers restricting image clipboard writes
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return 'downloaded';
+  } catch {
+    return 'failed';
+  }
+}
+
+export function downloadMarkdownFile(content: string, filename: string): void {
+  const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

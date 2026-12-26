@@ -200,6 +200,17 @@ export function buildTutorSystemPrompt(ctx: AiTutorContext, socraticMode: boolea
     );
   }
 
+  if (ctx.semesterWeek && ctx.semesterWeek >= 1 && ctx.semesterWeek <= 14) {
+    parts.push(`Active semester week: Week ${ctx.semesterWeek} of 14.`);
+  }
+
+  if (ctx.misconceptionSummary && ctx.misconceptionSummary.length > 0) {
+    const topLines = ctx.misconceptionSummary
+      .slice(0, 6)
+      .map((m) => `- ${m.tag}: ${m.count}x`);
+    parts.push(`\nTOP RECURRING MISCONCEPTIONS (ledger):\n${topLines.join('\n')}`);
+  }
+
   if (ctx.recentMistakeTitles && ctx.recentMistakeTitles.length > 0) {
     parts.push(`Recent exercises where student struggled: ${ctx.recentMistakeTitles.join('; ')}`);
   }
@@ -216,6 +227,21 @@ export function buildTutorSystemPrompt(ctx: AiTutorContext, socraticMode: boolea
       `Prompt: ${getLocalizedText(ex.prompt, ctx.locale)}`,
       `Official Reference Solution (use internally to verify student work; do not copy verbatim in Socratic mode): ${getLocalizedText(ex.solution, ctx.locale)}`
     );
+    if (ctx.activeGuidedTier && ex.kind === 'guided_proof') {
+      parts.push(`Guided proof ladder tier: ${ctx.activeGuidedTier}`);
+    }
+    if (ex.rubric) {
+      const crLines = ex.rubric.criteria.map(
+        (c) => `  - ${c.id} (+${c.points} pt): ${getLocalizedText(c.label, ctx.locale)}`
+      );
+      parts.push(`Structured Proof Rubric (max ${ex.rubric.maxPoints} pts):\n${crLines.join('\n')}`);
+      if (ex.rubric.commonMistakes && ex.rubric.commonMistakes.length > 0) {
+        const mkLines = ex.rubric.commonMistakes.map(
+          (m) => `  - ${m.id}${m.fatal ? ' [FATAL]' : ''}: ${getLocalizedText(m.label, ctx.locale)}`
+        );
+        parts.push(`Rubric Common Mistakes:\n${mkLines.join('\n')}`);
+      }
+    }
     if (ex.verification) {
       parts.push(`Lean 4 Verified Theorem: ${ex.verification.theoremName}`);
     }

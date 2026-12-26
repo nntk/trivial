@@ -46,3 +46,18 @@ export {
   loadTutorThreads,
   saveTutorThread
 } from './ai/aiThreads';
+
+export {
+  SUBSCRIPTION_PREFS_STORAGE_KEY,
+  SUBSCRIPTION_TARGET_LABELS,
+  SUBSCRIPTION_TARGET_URLS,
+  buildGeminiGemKnowledgePack,
+  buildRubricContractInstructions,
+  buildSubscriptionPrompt,
+  copyOrDownloadPng,
+  copyTextToClipboard,
+  downloadMarkdownFile,
+  loadSubscriptionPrefs,
+  parseAiRubricCritique,
+  saveSubscriptionPrefs
+} from './ai/subscriptionHandoff';

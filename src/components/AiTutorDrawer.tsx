@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -23,7 +23,12 @@ import type {
   AiProvider,
   AiTutorConfig,
   AiTutorContext,
-  AiTutorHandoffPayload
+  AiTutorHandoffPayload,
+  CompanionSyncConfig,
+  CourseData,
+  CourseProgressState,
+  GitHubSyncConfig,
+  Locale
 } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
@@ -47,16 +52,32 @@ import { downscaleImageFile } from '../utils/imageUtils';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { AiTutorSettingsPanel, type AiTestStatus } from './ai/AiTutorSettingsPanel';
 import { AiTutorComposer } from './ai/AiTutorComposer';
+import { SubscriptionHandoffPanel } from './ai/SubscriptionHandoffPanel';
+import { SyncSettingsSection } from './ai/SyncSettingsSection';
+import type { CompanionConnectionStatus } from '../hooks/useCompanionSync';
 
 export interface AiTutorDrawerProps {
   isOpen: boolean;
   config: AiTutorConfig;
   context: AiTutorContext;
+  progress: CourseProgressState;
+  courses: CourseData[];
+  progressByCourse: Record<string, CourseProgressState>;
+  companionConfig: CompanionSyncConfig;
+  companionStatus: CompanionConnectionStatus;
+  githubConfig: GitHubSyncConfig;
   pendingPrompt?: string | null;
   pendingHandoff?: AiTutorHandoffPayload | null;
   t: Record<string, string>;
   onClose: () => void;
   onUpdateConfig: (next: AiTutorConfig) => void;
+  onUpdateCompanionConfig: (next: CompanionSyncConfig) => void;
+  onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
+  onApplyRemoteProgress?: (
+    progressByCourse: Record<string, CourseProgressState>,
+    locale?: Locale,
+    exportedAt?: string
+  ) => void;
   onConsumePendingPrompt: () => void;
   onConsumePendingHandoff?: () => void;
   onInspectCard?: (cardId: string) => void;
@@ -68,11 +89,20 @@ export function AiTutorDrawer({
   isOpen,
   config,
   context,
+  progress,
+  courses,
+  progressByCourse,
+  companionConfig,
+  companionStatus,
+  githubConfig,
   pendingPrompt,
   pendingHandoff,
   t,
   onClose,
   onUpdateConfig,
+  onUpdateCompanionConfig,
+  onUpdateGitHubConfig,
+  onApplyRemoteProgress,
   onConsumePendingPrompt,
   onConsumePendingHandoff,
   onInspectCard
@@ -99,7 +129,20 @@ export function AiTutorDrawer({
     [ctxCourseId, ctxExerciseId, ctxCardId, ctxBossId]
   );
 
-  const [showSettings, setShowSettings] = useState<boolean>(!configured);
+  const [drawerMode, setDrawerMode] = useState<'subscription' | 'chat' | 'settings'>(
+    configured ? 'chat' : 'subscription'
+  );
+  const showSettings = drawerMode === 'settings';
+  const setShowSettings = useCallback(
+    (val: boolean | ((prev: boolean) => boolean)) => {
+      setDrawerMode((prev) => {
+        const nextBool = typeof val === 'function' ? val(prev === 'settings') : val;
+        if (nextBool) return 'settings';
+        return configured ? 'chat' : 'subscription';
+      });
+    },
+    [configured]
+  );
   const [showKey, setShowKey] = useState<boolean>(false);
   const [draftConfig, setDraftConfig] = useState<AiTutorConfig>(config);
   const [testStatus, setTestStatus] = useState<AiTestStatus>({
@@ -164,10 +207,10 @@ export function AiTutorDrawer({
   }, [config]);
 
   useEffect(() => {
-    if (isOpen && !configured) {
-      setShowSettings(true);
+    if (isOpen && !configured && drawerMode === 'chat') {
+      setDrawerMode('subscription');
     }
-  }, [isOpen, configured]);
+  }, [isOpen, configured, drawerMode]);
 
   // Load scoped thread whenever threadKey changes (never mutating localStorage on view)
   useEffect(() => {
@@ -410,7 +453,7 @@ export function AiTutorDrawer({
         setShowSettings(true);
       }
     }
-  }, [isOpen, pendingPrompt, threadKey]);
+  }, [isOpen, pendingPrompt, threadKey, setShowSettings]);
 
   // Consume pending handoff (e.g., from ProofWorkspace or GuidedProofBuilder)
   useEffect(() => {
@@ -440,7 +483,7 @@ export function AiTutorDrawer({
       if (pendingHandoff.prompt) setInput(pendingHandoff.prompt);
       setShowSettings(true);
     }
-  }, [isOpen, pendingHandoff, threadKey]);
+  }, [isOpen, pendingHandoff, threadKey, setShowSettings]);
 
   const handleAttachFile = (file: File) => {
     void downscaleImageFile(file)
@@ -687,6 +730,30 @@ export function AiTutorDrawer({
           </div>
         </div>
 
+        {/* 3-way Mode Tabs: Subscription (No API Key) | BYOK Chat | API & Sync */}
+        <div className="grid grid-cols-3 gap-1 bg-subtle p-0.5 rounded-lg border border-line-subtle text-[11px]">
+          {(
+            [
+              { id: 'subscription', label: t.aiModeSubscription || 'Subscription' },
+              { id: 'chat', label: t.aiModeChat || 'BYOK Chat' },
+              { id: 'settings', label: t.aiModeSettings || 'API & Sync' }
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setDrawerMode(tab.id)}
+              className={`py-1 px-1.5 rounded-md font-semibold transition truncate ${
+                drawerMode === tab.id
+                  ? 'bg-elevated text-ink shadow-sm border border-line'
+                  : 'text-ink-muted hover:text-ink border border-transparent'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
         {/* Active Context Pill */}
         <div className="text-[11px] px-2.5 py-1 rounded-lg bg-subtle border border-line-subtle text-ink-secondary truncate">
           <span className="text-ink-muted mr-1">{t.aiContextLabel}:</span>
@@ -731,8 +798,17 @@ export function AiTutorDrawer({
         )}
       </div>
 
-      {/* Settings Panel */}
-      {showSettings ? (
+      {/* Body: Subscription Mode | API & Sync Settings | BYOK Chat */}
+      {drawerMode === 'subscription' ? (
+        <SubscriptionHandoffPanel
+          context={context}
+          progress={progress}
+          socraticMode={config.socraticMode}
+          companionStatus={companionStatus}
+          t={t}
+          onOpenSyncSettings={() => setDrawerMode('settings')}
+        />
+      ) : drawerMode === 'settings' ? (
         <AiTutorSettingsPanel
           draftConfig={draftConfig}
           setDraftConfig={setDraftConfig}
@@ -751,7 +827,7 @@ export function AiTutorDrawer({
           }}
           onSave={(next) => {
             onUpdateConfig(next);
-            setShowSettings(false);
+            setDrawerMode('chat');
           }}
           onUpdateConfig={onUpdateConfig}
           onClearAllThreads={() => {
@@ -759,6 +835,20 @@ export function AiTutorDrawer({
             setThreadState({ key: threadKey, messages: [], dirty: false });
             setSavedThreadCount(0);
           }}
+          extraSection={
+            <SyncSettingsSection
+              companionConfig={companionConfig}
+              companionStatus={companionStatus}
+              onUpdateCompanionConfig={onUpdateCompanionConfig}
+              githubConfig={githubConfig}
+              onUpdateGitHubConfig={onUpdateGitHubConfig}
+              courses={courses}
+              progressByCourse={progressByCourse}
+              locale={context.locale}
+              t={t}
+              onApplyRemoteProgress={onApplyRemoteProgress}
+            />
+          }
         />
       ) : (
         <>

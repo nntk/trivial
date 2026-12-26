@@ -33,6 +33,7 @@ import type {
   MisconceptionTag,
   PracticeExercise,
   SelfCheckConfidence,
+  StagedProofCritique,
   VisualLabId
 } from '../types';
 import { getLocalizedText } from '../utils/helpers';
@@ -125,6 +126,13 @@ export interface ExerciseLabProps {
     handoff?: Omit<AiTutorHandoffPayload, 'nonce'>
   ) => void;
   onAskAiCard?: (card: MathCard, prompt: string) => void;
+  stagedCritiques?: StagedProofCritique[];
+  onAcknowledgeCritique?: (critiqueId: string) => void;
+  onDraftSnapshotChange?: (snap: {
+    exerciseId: string;
+    draftText: string;
+    imageDataUrl: string | null;
+  }) => void;
 }
 
 
@@ -162,7 +170,10 @@ export function ExerciseLab({
   onSolveCounterexample,
   onInspectCard,
   onAskAiExercise,
-  onAskAiCard
+  onAskAiCard,
+  stagedCritiques = [],
+  onAcknowledgeCritique,
+  onDraftSnapshotChange
 }: ExerciseLabProps) {
   const [subMode, setSubMode] = useState<
     'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam'
@@ -990,6 +1001,13 @@ export function ExerciseLab({
                     onInspectCard={onInspectCard}
                     onInspectLean={setActiveLeanReceipt}
                     onAskAiExercise={onAskAiExercise}
+                    stagedCritique={
+                      stagedCritiques.find(
+                        (c) => c.courseId === course.courseId && c.exerciseId === ex.id
+                      ) || null
+                    }
+                    onAcknowledgeStagedCritique={onAcknowledgeCritique}
+                    onDraftSnapshotChange={onDraftSnapshotChange}
                   />
                 </div>
               );
@@ -1020,6 +1038,13 @@ export function ExerciseLab({
                     onInspectCard={onInspectCard}
                     onInspectLean={setActiveLeanReceipt}
                     onAskAiExercise={onAskAiExercise}
+                    stagedCritique={
+                      stagedCritiques.find(
+                        (c) => c.courseId === course.courseId && c.exerciseId === ex.id
+                      ) || null
+                    }
+                    onAcknowledgeStagedCritique={onAcknowledgeCritique}
+                    onDraftSnapshotChange={onDraftSnapshotChange}
                   />
                 );
               })}

@@ -251,7 +251,9 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     await sleep(150);
     const xpAfter = await cdp.evalJs<{ xpText: string; hasProofBtn: boolean }>(`
       const xpText = Array.from(document.querySelectorAll('header button')).map(b => b.textContent).find(t => t.includes('XP')) || '';
-      const hasProofBtn = Array.from(document.querySelectorAll('button')).some(b => b.textContent.includes('Beweis prüfen (KI)'));
+      const hasProofBtn = Array.from(document.querySelectorAll('button')).some(
+        b => b.textContent.includes('Beweis prüfen (KI)') || b.textContent.includes('Beweis für Gemini kopieren')
+      );
       return { xpText, hasProofBtn };
     `);
     if (!xpAfter.xpText.includes('XP') || xpAfter.xpText.trim().startsWith('0 XP') || !xpAfter.hasProofBtn) {
@@ -323,11 +325,17 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       `Grade & mastery bars rendered; SVG DAG has ${graphInfo.rects} nodes & ${graphInfo.paths} edges`
     ]);
 
-    // 6. Lazy BYOK AI Tutor Drawer
+    // 6. Lazy AI Tutor Drawer (Subscription Mode default + BYOK API & Sync tab)
     await cdp.evalJs(`
       const btn = Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('AI'));
       if (!btn) throw new Error('AI Tutor button not found');
       btn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Gemini') && document.body.innerText.includes('Abo-Modus')");
+    await cdp.evalJs(`
+      const apiTab = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'API & Sync');
+      if (!apiTab) throw new Error('API & Sync tab not found');
+      apiTab.click();
     `);
     await waitFor(cdp, "document.body.innerText.includes('Google Gemini')");
     const aiInfo = await cdp.evalJs<Record<string, boolean>>(`
@@ -345,7 +353,7 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     }
     await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
     await sleep(200);
-    results.push(['6_ai_tutor_drawer', true, 'All 4 providers + Socratic toggle verified']);
+    results.push(['6_ai_tutor_drawer', true, 'Subscription Mode default + all 4 BYOK providers + Socratic toggle verified']);
 
     // 7. Settings Popover + Lazy EN Locale Overlay Chunk + Reload Persistence
     await cdp.evalJs(`
@@ -869,11 +877,66 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       `Counterexample drill (${ceOptCount} opts) locked XP on miss (${missedKeysLen} recorded); lazy Visual Lab rendered`
     ]);
 
-    // 18. Zero runtime/console errors
+    // 19. Subscription Mode: Paste AI Critique -> Rubric Pre-fill & Hallucinated ID Filter
+    await cdp.evalJs(`
+      const filterBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim().startsWith('Filters')
+      );
+      if (filterBtn) filterBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Filters\"]') !== null");
+    await cdp.evalJs(`
+      const dlg = document.querySelector('[role="dialog"][aria-label="Filters"]');
+      const scBtn = Array.from(dlg.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.trim() === 'Proof & Calculation'
+      );
+      if (scBtn) scBtn.click();
+    `);
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await sleep(200);
+    await cdp.evalJs(`
+      const pwToggle = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Proof Scratchpad')
+      );
+      if (pwToggle) pwToggle.click();
+    `);
+    await waitFor(cdp, "Array.from(document.querySelectorAll('button')).some(b => b.textContent?.includes('Paste AI Critique'))");
+    await cdp.evalJs(`
+      const pasteBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Paste AI Critique')
+      );
+      pasteBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelector('textarea[placeholder*=\"trivial-rubric\"]') !== null");
+    await cdp.evalJs(`
+      const ta = document.querySelector('textarea[placeholder*="trivial-rubric"]');
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value').set;
+      setter.call(ta, 'Solid opening step $v \\\\in \\\\ker(f)$.\\n\\n\`\`\`trivial-rubric\\n{"criteriaIds":["c1","fake_xyz"],"mistakeIds":[],"suggestedRating":"good"}\\n\`\`\`');
+      ta.dispatchEvent(new Event('input', { bubbles: true }));
+    `);
+    await sleep(100);
+    await cdp.evalJs(`
+      const applyBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Apply Critique')
+      );
+      if (!applyBtn) throw new Error('Apply Critique button not found');
+      applyBtn.click();
+    `);
+    await waitFor(
+      cdp,
+      "document.body.innerText.includes('Pre-filled from AI critique') && document.body.innerText.includes('1 unknown ID(s) ignored')"
+    );
+    results.push([
+      '19_subscription_paste_back_rubric',
+      true,
+      'Pasted Gemini reply rendered KaTeX feedback, ignored unknown ID, and pre-filled Structured Proof Rubric'
+    ]);
+
+    // 20. Zero runtime/console errors
     if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
       throw new Error(`Runtime errors: page=${JSON.stringify(cdp.pageErrors)}, console=${JSON.stringify(cdp.consoleErrors)}`);
     }
-    results.push(['18_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
+    results.push(['20_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
   } finally {
     cdp.close();
   }

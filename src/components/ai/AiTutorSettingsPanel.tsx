@@ -29,6 +29,7 @@ export interface AiTutorSettingsPanelProps {
   onSave: (next: AiTutorConfig) => void;
   onUpdateConfig: (next: AiTutorConfig) => void;
   onClearAllThreads: () => void;
+  extraSection?: React.ReactNode;
 }
 
 export function AiTutorSettingsPanel({
@@ -45,7 +46,8 @@ export function AiTutorSettingsPanel({
   onCancelTest,
   onSave,
   onUpdateConfig,
-  onClearAllThreads
+  onClearAllThreads,
+  extraSection
 }: AiTutorSettingsPanelProps) {
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-4">
@@ -266,6 +268,8 @@ export function AiTutorSettingsPanel({
           {t.aiClearAllChatsBtn}
         </button>
       </div>
+
+      {extraSection}
     </div>
   );
 }
