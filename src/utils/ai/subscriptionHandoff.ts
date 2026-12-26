@@ -198,7 +198,7 @@ export function buildSubscriptionPrompt(params: {
   return sections.join('\n\n');
 }
 
-export function buildGeminiGemKnowledgePack(params: {
+export function buildTutorSkillMarkdown(params: {
   course: CourseData;
   progress: CourseProgressState;
   locale: Locale;
@@ -211,6 +211,12 @@ export function buildGeminiGemKnowledgePack(params: {
   const unlockedCards = course.cards.filter(
     (c): c is MathCard => c.category !== 'auxiliary' && unlockedSet.has(c.id)
   );
+  const courseTitle = getLocalizedText(course.title, locale);
+  const skillSlug = `trivial-${course.courseId
+    .replace(/^trivial_/, '')
+    .replace(/_v\d+$/, '')
+    .replace(/[^a-z0-9]+/gi, '-')
+    .toLowerCase()}-tutor`;
   const langName =
     locale === 'de'
       ? 'German (Swiss German orthography: always use ss, never ß)'
@@ -226,7 +232,14 @@ export function buildGeminiGemKnowledgePack(params: {
     .map(([tag, rec]) => `- \`${tag}\`: ${rec?.count ?? 0} occurrences`);
 
   const lines: string[] = [
-    `# Trivial Gemini Gem Knowledge Pack — ${getLocalizedText(course.title, locale)}`,
+    '---',
+    `name: ${skillSlug}`,
+    `description: >-`,
+    `  Socratic mathematics tutor and proof-rubric evaluator for ${courseTitle} (Trivial).`,
+    `  Use when studying exercises, proofs, counterexamples, or theorems from ${courseTitle}.`,
+    '---',
+    '',
+    `# Trivial Tutor Skill — ${courseTitle}`,
     `Generated: ${new Date().toISOString().slice(0, 10)} | Mastery: ${masteryPct}% | XP: ${progress.xp}${
       progress.semesterWeek ? ` | Semester Week: ${progress.semesterWeek}/14` : ''
     }`,
@@ -271,6 +284,9 @@ export function buildGeminiGemKnowledgePack(params: {
 
   return lines.join('\n');
 }
+
+/** Back-compatible alias for `buildTutorSkillMarkdown`. */
+export const buildGeminiGemKnowledgePack = buildTutorSkillMarkdown;
 
 function normalizeRating(raw: unknown): SelfCheckConfidence | undefined {
   if (typeof raw !== 'string') return undefined;

@@ -52,6 +52,7 @@ export {
   SUBSCRIPTION_TARGET_LABELS,
   SUBSCRIPTION_TARGET_URLS,
   buildGeminiGemKnowledgePack,
+  buildTutorSkillMarkdown,
   buildRubricContractInstructions,
   buildSubscriptionPrompt,
   copyOrDownloadPng,

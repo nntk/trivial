@@ -19,7 +19,7 @@ import type {
 import {
   SUBSCRIPTION_TARGET_LABELS,
   SUBSCRIPTION_TARGET_URLS,
-  buildGeminiGemKnowledgePack,
+  buildTutorSkillMarkdown,
   buildSubscriptionPrompt,
   copyTextToClipboard,
   downloadMarkdownFile,
@@ -90,17 +90,16 @@ export function SubscriptionHandoffPanel({
     }
   };
 
-  const handleDownloadGemPack = () => {
-    const md = buildGeminiGemKnowledgePack({
+  const handleDownloadSkillPack = () => {
+    const md = buildTutorSkillMarkdown({
       course: context.course,
       progress,
       locale: context.locale,
       masteryPct: context.masteryPct,
       weakChapterLabels: context.weakChapterLabels
     });
-    const safeCourse = context.course.courseId.replace(/[^a-z0-9_-]/gi, '_');
-    downloadMarkdownFile(md, `trivial-${safeCourse}-gem-pack.md`);
-    setCopiedNotice(t.subGemPackDownloaded || 'Gem Knowledge Pack (.md) downloaded!');
+    downloadMarkdownFile(md, 'SKILL.md');
+    setCopiedNotice(t.subGemPackDownloaded || 'Tutor Skill (SKILL.md) downloaded!');
     setTimeout(() => setCopiedNotice(null), 3500);
   };
 
@@ -217,11 +216,11 @@ export function SubscriptionHandoffPanel({
           <span className="text-[11px] text-ink-secondary leading-snug">
             <span className="font-medium text-ink inline-flex items-center gap-1">
               <Layers className="w-3 h-3 text-axiom" />
-              <span>{t.subGemCompactToggle || 'Compact Gem Mode'}</span>
+              <span>{t.subGemCompactToggle || 'Compact Skill Mode'}</span>
             </span>
             <span className="block text-ink-muted">
               {t.subGemCompactHint ||
-                'Shorter prompt when your Gemini Gem already has the Knowledge Pack.'}
+                'Shorter prompt when your Gemini Skill / Project already has SKILL.md uploaded.'}
             </span>
           </span>
         </label>
@@ -303,19 +302,19 @@ export function SubscriptionHandoffPanel({
         </div>
       )}
 
-      {/* Gemini Gem Knowledge Pack Export */}
+      {/* Gemini Skill (SKILL.md) Export */}
       <div className="pt-3 border-t border-line-subtle space-y-2">
         <button
           type="button"
-          onClick={handleDownloadGemPack}
+          onClick={handleDownloadSkillPack}
           className="w-full py-2 px-3 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle hover:border-line text-xs font-medium text-ink transition inline-flex items-center justify-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5 text-brand" />
-          <span>{t.subGemPackBtn || 'Download Gemini Gem Knowledge Pack (.md)'}</span>
+          <span>{t.subGemPackBtn || 'Download Gemini Skill (SKILL.md)'}</span>
         </button>
         <p className="text-[11px] text-ink-muted leading-relaxed">
           {t.subGemPackHint ||
-            'Upload once to a Gemini Gem (or Claude Project / Custom GPT) so it knows your notation, unlocked theorems, and misconceptions.'}
+            'Upload to Gemini (Customize → Skills → Upload skill), Claude Projects/Skills, or Gemini CLI.'}
         </p>
       </div>
     </div>

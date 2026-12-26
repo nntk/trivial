@@ -116,7 +116,7 @@ describe('subscriptionHandoff', () => {
     expect(compact).toContain('missing_hypothesis(3)');
   });
 
-  it('generates a Gemini Gem Knowledge Pack markdown file', () => {
+  it('generates a Gemini Skill (SKILL.md) with YAML frontmatter', () => {
     const md = buildGeminiGemKnowledgePack({
       course: mockCourse,
       progress: mockProgress,
@@ -124,7 +124,8 @@ describe('subscriptionHandoff', () => {
       masteryPct: 45,
       weakChapterLabels: ['Ch 1']
     });
-    expect(md).toContain('# Trivial Gemini Gem Knowledge Pack');
+    expect(md).toContain('---\nname: trivial-test-tutor');
+    expect(md).toContain('# Trivial Tutor Skill');
     expect(md).toContain('Symmetric Matrix');
     expect(md).toContain('missing_hypothesis');
     expect(md).toContain('```trivial-rubric');
