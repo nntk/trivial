@@ -36,7 +36,7 @@ const VALID_MISCONCEPTION_TAGS = new Set([
   'converse_confusion',
   'logical_negation'
 ]);
-const VALID_VISUAL_LAB_IDS = new Set(['eps_n', 'eps_delta_ivt', 'linmap_2d']);
+const VALID_VISUAL_LAB_IDS = new Set(['eps_n', 'eps_delta_ivt', 'linmap_2d', 'deriv_integral']);
 const BANNED_LEAN_RE =
   /\b(?:sorry|sorryAx|admit|native_decide|unsafe)\b|(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b|\bset_option\s+(?:warningAsError|linter\.)|(?:^|;)\s*#eval\b|@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b|(?:^|;)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|initialize|builtin_initialize|run_cmd)\b/m;
 

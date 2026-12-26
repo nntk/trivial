@@ -679,7 +679,16 @@
       "solution": {
         "de": "Aus $f(x_1) = f(x_2)$ folgt $(g \\circ f)(x_1) = (g \\circ f)(x_2)$, und wegen der Injektivität von $g \\circ f$ sofort $x_1 = x_2$."
       },
-      "misconceptionTag": "converse_confusion"
+      "misconceptionTag": "converse_confusion",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_1_1",
+        "axioms": [
+          "propext"
+        ],
+        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Guided Proof `ana_gp_1_1`:\n    If `g ∘ f` is injective, then `f` is injective. -/\ntheorem ana_gp_1_1\n    {X Y Z : Type*}\n    (f : X → Y) (g : Y → Z)\n    (hinj : Function.Injective (g ∘ f)) :\n    Function.Injective f := by\n  intro x₁ x₂ hfx\n  apply hinj\n  simp only [Function.comp_apply, hfx]",
+        "verifiedAt": "2026-12-25T15:44:54Z"
+      }
     },
     {
       "id": "ana_gp_1_2",
@@ -864,7 +873,17 @@
       "solution": {
         "de": "Aus der Definition folgt stets $A \\subset f^{-1}(f(A))$. Ist $f$ injektiv, liefert $f(x) = f(a)$ sofort $x = a \\in A$. Umgekehrt ergibt $A = \\{x_1\\}$ aus $f(x_1) = f(x_2)$ direkt $x_2 \\in \\{x_1\\}$, also $x_1 = x_2$."
       },
-      "misconceptionTag": "converse_confusion"
+      "misconceptionTag": "converse_confusion",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_1_2",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Guided Proof `ana_gp_1_2`:\n    For `f : X → Y`, `f⁻¹(f(A)) = A` for all subsets `A ⊆ X` iff `f` is injective. -/\ntheorem ana_gp_1_2\n    {X Y : Type*}\n    (f : X → Y) :\n    (∀ A : Set X, f ⁻¹' (f '' A) = A) ↔ Function.Injective f := by\n  constructor\n  · intro h x₁ x₂ hfx\n    have hmem : x₁ ∈ f ⁻¹' (f '' ({x₂} : Set X)) := by\n      simp only [Set.mem_preimage, Set.mem_image, Set.mem_singleton_iff, exists_eq_left]\n      exact hfx.symm\n    rw [h {x₂}, Set.mem_singleton_iff] at hmem\n    exact hmem\n  · intro hinj A\n    ext x\n    simp only [Set.mem_preimage, Set.mem_image]\n    constructor\n    · rintro ⟨a, ha, hfa⟩\n      rwa [hinj hfa] at ha\n    · intro hx\n      exact ⟨x, hx, rfl⟩",
+        "verifiedAt": "2026-12-25T15:37:47Z"
+      }
     },
     {
       "id": "ana_gp_1_3",
@@ -1029,7 +1048,17 @@
       "solution": {
         "de": "Stets gilt $f(f^{-1}(B)) \\subseteq B$. Ist $f$ surjektiv, existiert zu jedem $y \\in B$ ein $x \\in M$ mit $f(x) = y$, also $x \\in f^{-1}(B)$ und $y = f(x) \\in f(f^{-1}(B))$. Umgekehrt ergibt $B = N$ sofort $f(M) = N$."
       },
-      "misconceptionTag": "converse_confusion"
+      "misconceptionTag": "converse_confusion",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_1_3",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Guided Proof `ana_gp_1_3`:\n    For `f : X → Y`, `f(f⁻¹(B)) = B` for all subsets `B ⊆ Y` iff `f` is surjective. -/\ntheorem ana_gp_1_3\n    {X Y : Type*}\n    (f : X → Y) :\n    (∀ B : Set Y, f '' (f ⁻¹' B) = B) ↔ Function.Surjective f := by\n  constructor\n  · intro h y\n    have hmem : y ∈ f '' (f ⁻¹' ({y} : Set Y)) := by\n      rw [h {y}]\n      exact Set.mem_singleton y\n    obtain ⟨x, _, hfx⟩ := hmem\n    exact ⟨x, hfx⟩\n  · intro hsurj B\n    ext y\n    simp only [Set.mem_image, Set.mem_preimage]\n    constructor\n    · rintro ⟨x, hx, rfl⟩\n      exact hx\n    · intro hy\n      obtain ⟨x, rfl⟩ := hsurj y\n      exact ⟨x, hy, rfl⟩",
+        "verifiedAt": "2026-12-25T15:37:56Z"
+      }
     }
   ]
 }

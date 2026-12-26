@@ -31,7 +31,8 @@
       "solution": {
         "de": "**Wahr.** Nach **Prop. 8.7** ist jede beschränkte Funktion auf $[a; b]$ mit endlich vielen Unstetigkeitsstellen Riemann-integrierbar: Man schliesst die Sprungstellen in beliebig schmale Teilintervalle ein und nutzt auf den dazwischenliegenden kompakten Stetigkeitsintervallen Prop. 8.5."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "visualLabId": "deriv_integral"
     },
     {
       "id": "ana_ex_8_2",
@@ -340,7 +341,8 @@
         "leanSource": "import Mathlib.MeasureTheory.Integral.FundThmCalculus\nimport Mathlib.Analysis.Calculus.Deriv.Pow\n\n/-- Analysis 1 Exercise `ana_ex_8_6`:\n    For every `n ∈ ℕ`, `∫_0^1 x^n dx = 1 / (n + 1)`. -/\ntheorem ana_ex_8_6 :\n    ∀ n : ℕ, (∫ x in (0 : ℝ)..(1 : ℝ), x ^ n) = 1 / ((n : ℝ) + 1) := by\n  intro n\n  have hderiv : ∀ x ∈ Set.uIcc (0 : ℝ) 1,\n      HasDerivAt (fun t : ℝ => t ^ (n + 1) / ((n : ℝ) + 1)) (x ^ n) x := by\n    intro x _\n    have h1 := (hasDerivAt_pow (n + 1) x).div_const ((n : ℝ) + 1)\n    convert h1 using 1\n    have hne : ((n : ℝ) + 1) ≠ 0 := by positivity\n    push_cast\n    field_simp [hne]\n  have hint : IntervalIntegrable (fun x : ℝ => x ^ n) MeasureTheory.volume 0 1 :=\n    (continuous_pow n).intervalIntegrable 0 1\n  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint]\n  simp",
         "verifiedAt": "2026-11-25T00:37:00Z"
       },
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "visualLabId": "deriv_integral"
     },
     {
       "id": "ana_ex_8_7",
@@ -681,7 +683,19 @@
       "solution": {
         "de": "Monotonie angewandt auf $m \\le f \\le M$ liefert $m(b-a) = \\int_a^b m\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b M\\,dx = M(b-a)$."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "visualLabId": "deriv_integral",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_8_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Guided Proof `ana_gp_8_1` (Integralschranken):\n    If `f` is interval-integrable on `[a; b]` (`a ≤ b`) and `m ≤ f(x) ≤ M` on `[a; b]`,\n    then `m * (b - a) ≤ ∫ x in a..b, f x ≤ M * (b - a)`. -/\ntheorem ana_gp_8_1\n    (f : ℝ → ℝ) (a b m M : ℝ)\n    (hab : a ≤ b)\n    (hint : IntervalIntegrable f MeasureTheory.volume a b)\n    (hlo : ∀ x ∈ Set.Icc a b, m ≤ f x)\n    (hhi : ∀ x ∈ Set.Icc a b, f x ≤ M) :\n    m * (b - a) ≤ ∫ x in a..b, f x ∧ ∫ x in a..b, f x ≤ M * (b - a) := by\n  constructor\n  · have h := intervalIntegral.integral_mono_on hab intervalIntegrable_const hint hlo\n    simpa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] using h\n  · have h := intervalIntegral.integral_mono_on hab hint intervalIntegrable_const hhi\n    simpa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] using h",
+        "verifiedAt": "2026-12-25T15:43:29Z"
+      }
     },
     {
       "id": "ana_gp_8_2",
@@ -862,7 +876,19 @@
       "solution": {
         "de": "Integrieren von $-|f(x)| \\le f(x) \\le |f(x)|$ ergibt $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$, also $\\left|\\int_a^b f\\right| \\le \\int_a^b |f|$."
       },
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "visualLabId": "deriv_integral",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_8_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\n\n/-- Guided Proof `ana_gp_8_2` (Dreiecksungleichung für Integrale):\n    For `a ≤ b`, `|∫ x in a..b, f x| ≤ ∫ x in a..b, |f x|`. -/\ntheorem ana_gp_8_2\n    (f : ℝ → ℝ) (a b : ℝ)\n    (hab : a ≤ b) :\n    |∫ x in a..b, f x| ≤ ∫ x in a..b, |f x| := by\n  simpa [Real.norm_eq_abs] using intervalIntegral.norm_integral_le_integral_norm (f := f) hab",
+        "verifiedAt": "2026-12-25T15:47:21Z"
+      }
     },
     {
       "id": "ana_gp_8_3",
@@ -1028,7 +1054,19 @@
       "solution": {
         "de": "Nach dem Satz vom Maximum existieren $x_{\\min}, x_{\\max} \\in [a; b]$ mit $m = f(x_{\\min}) \\le f(x) \\le f(x_{\\max}) = M$. Integration liefert $m \\le \\frac{1}{b-a}\\int_a^b f(x)\\,dx \\le M$, und der Zwischenwertsatz gibt $\\xi \\in [a; b]$ mit $f(\\xi) = \\frac{1}{b-a}\\int_a^b f(x)\\,dx$."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "visualLabId": "deriv_integral",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_8_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\nimport Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\n\n/-- Guided Proof `ana_gp_8_3` (Mittelwertsatz der Integralrechnung):\n    For a continuous function `f` on `[a; b]` (`a ≤ b`), there exists `c ∈ [a; b]`\n    with `∫ x in a..b, f x = f(c) * (b - a)`. -/\ntheorem ana_gp_8_3\n    (f : ℝ → ℝ) (a b : ℝ)\n    (hab : a ≤ b)\n    (hf : ContinuousOn f (Set.Icc a b)) :\n    ∃ c ∈ Set.Icc a b, ∫ x in a..b, f x = f c * (b - a) := by\n  by_cases heq : a = b\n  · subst heq\n    exact ⟨a, ⟨le_refl a, le_refl a⟩, by simp⟩\n  have hlt : a < b := lt_of_le_of_ne hab heq\n  have hba_pos : 0 < b - a := sub_pos.mpr hlt\n  have hne : (Set.Icc a b).Nonempty := Set.nonempty_Icc.mpr hab\n  obtain ⟨xMin, hxMin, hMin⟩ := isCompact_Icc.exists_isMinOn hne hf\n  obtain ⟨xMax, hxMax, hMax⟩ := isCompact_Icc.exists_isMaxOn hne hf\n  have hint : IntervalIntegrable f MeasureTheory.volume a b :=\n    (by rwa [Set.uIcc_of_le hab] : ContinuousOn f (Set.uIcc a b)).intervalIntegrable\n  have hlo : f xMin * (b - a) ≤ ∫ x in a..b, f x := by\n    have h := intervalIntegral.integral_mono_on hab intervalIntegrable_const hint hMin\n    simpa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] using h\n  have hhi : ∫ x in a..b, f x ≤ f xMax * (b - a) := by\n    have h := intervalIntegral.integral_mono_on hab hint intervalIntegrable_const hMax\n    simpa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] using h\n  let avg := (∫ x in a..b, f x) / (b - a)\n  have havg_mem : avg ∈ Set.Icc (f xMin) (f xMax) := by\n    constructor\n    · exact (le_div_iff₀ hba_pos).mpr hlo\n    · exact (div_le_iff₀ hba_pos).mpr hhi\n  have hsub_u : Set.uIcc xMin xMax ⊆ Set.Icc a b :=\n    Set.uIcc_subset_Icc hxMin hxMax\n  have hivt := intermediate_value_uIcc (hf.mono hsub_u)\n  have havg_u : avg ∈ Set.uIcc (f xMin) (f xMax) := by\n    rw [Set.uIcc_of_le (hMin hxMax)]\n    exact havg_mem\n  obtain ⟨c, hc_u, hfc⟩ := hivt havg_u\n  refine ⟨c, hsub_u hc_u, ?_⟩\n  rw [hfc]\n  exact (div_mul_cancel₀ _ (ne_of_gt hba_pos)).symm",
+        "verifiedAt": "2026-12-25T15:44:15Z"
+      }
     },
     {
       "id": "ana_ex_8_triage",

@@ -11,6 +11,9 @@ const EpsilonDeltaIvtLab = lazy(() =>
 const LinearMap2DLab = lazy(() =>
   import('./LinearMap2DLab').then((m) => ({ default: m.LinearMap2DLab }))
 );
+const DerivIntegralLab = lazy(() =>
+  import('./DerivIntegralLab').then((m) => ({ default: m.DerivIntegralLab }))
+);
 
 export interface VisualLabHostProps {
   labId: VisualLabId;
@@ -32,6 +35,8 @@ export function VisualLabHost({
       ? t.visualLabEpsNTitle || 'ε-N Sequence & Cauchy Explorer'
       : labId === 'eps_delta_ivt'
       ? t.visualLabEpsDeltaTitle || 'ε-δ Continuity & IVT Bisection Lab'
+      : labId === 'deriv_integral'
+      ? t.visualLabDerivIntegralTitle || 'Derivative & Riemann Sum Lab'
       : t.visualLabLinMapTitle || '2D Linear Map, Kernel/Image & Eigenspace Lab';
 
   return (
@@ -77,6 +82,13 @@ export function VisualLabHost({
           )}
           {labId === 'linmap_2d' && (
             <LinearMap2DLab
+              completedChallenges={completedChallenges}
+              t={t}
+              onCompleteChallenge={onCompleteChallenge}
+            />
+          )}
+          {labId === 'deriv_integral' && (
+            <DerivIntegralLab
               completedChallenges={completedChallenges}
               t={t}
               onCompleteChallenge={onCompleteChallenge}

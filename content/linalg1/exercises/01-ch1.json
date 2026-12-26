@@ -691,7 +691,16 @@
       "solution": {
         "de": "$f(1_G) = f(1_G)f(1_G) \\implies f(1_G) = 1_H$, und $f(g)f(g^{-1}) = f(1_G) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_1_1",
+        "axioms": [
+          "propext"
+        ],
+        "leanSource": "import Mathlib.Algebra.Group.Basic\n\n/-- Guided Proof `la_gp_1_1`:\n    For a group homomorphism `f : G → H` (preserving multiplication),\n    `f 1 = 1` and `f (g⁻¹) = (f g)⁻¹` for all `g : G`. -/\ntheorem la_gp_1_1\n    {G H : Type*} [Group G] [Group H]\n    (f : G → H)\n    (hf : ∀ a b : G, f (a * b) = f a * f b) :\n    f 1 = 1 ∧ ∀ g : G, f g⁻¹ = (f g)⁻¹ := by\n  have h1 : f 1 = 1 := by\n    have hmul : f 1 * f 1 = f 1 * 1 := by\n      rw [← hf 1 1, mul_one, mul_one]\n    exact mul_left_cancel hmul\n  refine ⟨h1, fun g => ?_⟩\n  have hinv : f g * f g⁻¹ = 1 := by\n    rw [← hf g g⁻¹, mul_inv_cancel, h1]\n  exact eq_inv_of_mul_eq_one_right hinv",
+        "verifiedAt": "2026-12-25T15:32:55Z"
+      }
     },
     {
       "id": "la_gp_1_2",
@@ -811,7 +820,17 @@
       "solution": {
         "de": "Mit $ua + vb = 1$ und $bc = ak$ folgt $c = uac + vbc = a(uc + vk)$, also $a \\mid c$."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_1_2",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Int.GCD\nimport Mathlib.Algebra.Ring.Divisibility.Basic\nimport Mathlib.Tactic.Ring\n\n/-- Guided Proof `la_gp_1_2` (Lemma von Euklid):\n    If `gcd(a, b) = 1` and `a ∣ b * c` in `ℤ`, then `a ∣ c`. -/\ntheorem la_gp_1_2\n    (a b c : ℤ)\n    (hcop : Int.gcd a b = 1)\n    (hdvd : a ∣ b * c) :\n    a ∣ c := by\n  have hbez : (1 : ℤ) = a * Int.gcdA a b + b * Int.gcdB a b := by\n    have h := Int.gcd_eq_gcd_ab a b\n    rw [hcop] at h\n    exact h\n  have hc : c = a * (Int.gcdA a b * c) + (b * c) * Int.gcdB a b := by\n    calc c = 1 * c := (one_mul c).symm\n      _ = (a * Int.gcdA a b + b * Int.gcdB a b) * c := by rw [hbez]\n      _ = a * (Int.gcdA a b * c) + (b * c) * Int.gcdB a b := by ring\n  rw [hc]\n  exact dvd_add (dvd_mul_right a _) (dvd_mul_of_dvd_left hdvd _)",
+        "verifiedAt": "2026-12-25T15:38:55Z"
+      }
     },
     {
       "id": "la_gp_1_3",
@@ -974,7 +993,16 @@
       "solution": {
         "de": "Sind $h_1, h_2$ Inverse zu $g$, so gilt $h_1 = h_1 e = h_1(g h_2) = (h_1 g) h_2 = e h_2 = h_2$. Das Inverse ist also eindeutig."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_1_3",
+        "axioms": [
+          "propext"
+        ],
+        "leanSource": "import Mathlib.Algebra.Group.Basic\n\n/-- Guided Proof `la_gp_1_3`:\n    Uniqueness of the two-sided inverse in a group `G`. -/\ntheorem la_gp_1_3\n    {G : Type*} [Group G]\n    (g h₁ h₂ : G)\n    (hh₁ : g * h₁ = 1 ∧ h₁ * g = 1)\n    (hh₂ : g * h₂ = 1 ∧ h₂ * g = 1) :\n    h₁ = h₂ := by\n  calc h₁ = h₁ * 1 := (mul_one h₁).symm\n    _ = h₁ * (g * h₂) := by rw [hh₂.1]\n    _ = (h₁ * g) * h₂ := (mul_assoc h₁ g h₂).symm\n    _ = 1 * h₂ := by rw [hh₁.2]\n    _ = h₂ := one_mul h₂",
+        "verifiedAt": "2026-12-25T15:33:22Z"
+      }
     }
   ]
 }

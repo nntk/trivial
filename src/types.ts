@@ -20,7 +20,7 @@ export type MisconceptionTag =
   | 'converse_confusion'
   | 'logical_negation';
 
-export type VisualLabId = 'eps_n' | 'eps_delta_ivt' | 'linmap_2d';
+export type VisualLabId = 'eps_n' | 'eps_delta_ivt' | 'linmap_2d' | 'deriv_integral';
 export type GuidedProofTier = 'scaffolded' | 'faded' | 'blank_page';
 export type FlashcardMasteryStage = 1 | 2 | 3 | 4 | 5;
 

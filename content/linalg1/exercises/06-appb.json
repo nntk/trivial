@@ -473,7 +473,17 @@
       "solution": {
         "de": "Da $2(-1) + 3(1) = 1$, erfüllt $(-m, m) \\in \\mathbb{Z}^2$ stets $2(-m) + 3m = m$, also ist $(2\\;3)$ surjektiv."
       },
-      "misconceptionTag": "domain_or_char_edge_case"
+      "misconceptionTag": "domain_or_char_edge_case",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_b_1",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Tactic.Ring\n\n/-- Guided Proof `la_gp_b_1`:\n    The `ℤ`-linear map `(x, y) ↦ 2x + 3y` from `ℤ²` to `ℤ` is surjective. -/\ntheorem la_gp_b_1 :\n    ∀ c : ℤ, ∃ x y : ℤ, 2 * x + 3 * y = c := by\n  intro c\n  refine ⟨-c, c, ?_⟩\n  ring",
+        "verifiedAt": "2026-12-25T15:36:54Z"
+      }
     },
     {
       "id": "la_gp_b_2",
@@ -614,7 +624,17 @@
       "solution": {
         "de": "Für $L = (-1\\;\\;1) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ gilt $L\\binom{2}{3} = (1)$, also ist $L$ ein $\\mathbb{Z}$-lineares Linksinverses und $A$ injektiv."
       },
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_b_2",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Algebra.Module.LinearMap.Basic\nimport Mathlib.Tactic.Ring\n\n/-- Guided Proof `la_gp_b_2`:\n    The `ℤ`-linear map `x ↦ (2x, 3x)` from `ℤ` to `ℤ²` admits a `ℤ`-linear left inverse. -/\ntheorem la_gp_b_2 :\n    ∃ g : (ℤ × ℤ) →ₗ[ℤ] ℤ, ∀ x : ℤ, g (2 * x, 3 * x) = x := by\n  refine ⟨{\n    toFun := fun p => -p.1 + p.2\n    map_add' := fun p q => by simp; ring\n    map_smul' := fun r p => by\n      change -(r * p.1) + r * p.2 = r * (-p.1 + p.2)\n      ring\n  }, fun x => by simp; ring⟩",
+        "verifiedAt": "2026-12-25T15:38:25Z"
+      }
     },
     {
       "id": "la_gp_b_3",
@@ -779,7 +799,18 @@
       "solution": {
         "de": "Da $\\det(B) \\in R^\\times$, existiert $B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$. Für jedes $y \\in R^m$ setzt man $x$ auf den zu $B$ gehörenden Indizes gleich $B^{-1} y$ und sonst gleich $0$; dann ist $Ax = B B^{-1} y = y$."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_b_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\nimport Mathlib.LinearAlgebra.Matrix.ToLin\n\n/-- Guided Proof `la_gp_b_3`:\n    If an `m × n` matrix `A` over a commutative ring `R` possesses an `m × m`\n    submatrix (selected by `cols : m → n`) whose determinant is a unit in `R`,\n    then `A.mulVecLin : (n → R) →ₗ[R] (m → R)` is surjective. -/\ntheorem la_gp_b_3\n    {m n R : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] [CommRing R]\n    (A : Matrix m n R)\n    (cols : m → n)\n    (hunit : IsUnit (A.submatrix id cols).det) :\n    Function.Surjective A.mulVecLin := by\n  intro b\n  let B : Matrix m m R := A.submatrix id cols\n  let u : m → R := B⁻¹.mulVec b\n  let x : n → R := fun j => ∑ i : m, if cols i = j then u i else 0\n  refine ⟨x, ?_⟩\n  have hmul : A.mulVec x = B.mulVec u := by\n    ext r\n    simp only [Matrix.mulVec, dotProduct, x, B, Matrix.submatrix_apply, id_eq]\n    trans ∑ j : n, ∑ i : m, if cols i = j then A r j * u i else 0\n    · refine Finset.sum_congr rfl (fun j _ => ?_)\n      rw [Finset.mul_sum]\n      refine Finset.sum_congr rfl (fun i _ => ?_)\n      split_ifs <;> simp\n    · rw [Finset.sum_comm]\n      refine Finset.sum_congr rfl (fun i _ => ?_)\n      rw [Finset.sum_ite_eq Finset.univ (cols i)]\n      simp\n  rw [Matrix.mulVecLin_apply, hmul]\n  change B.mulVec (B⁻¹.mulVec b) = b\n  rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv B hunit, Matrix.one_mulVec]",
+        "verifiedAt": "2026-12-25T15:38:40Z"
+      }
     },
     {
       "id": "la_ex_b_mc1",

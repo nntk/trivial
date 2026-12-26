@@ -691,7 +691,18 @@
       "solution": {
         "de": "$\\det(BAB^{-1}) = \\det(B)\\det(A)\\det(B^{-1}) = \\det(A)\\det(BB^{-1}) = \\det(A)\\det(E_n) = \\det(A)$."
       },
-      "misconceptionTag": "converse_confusion"
+      "misconceptionTag": "converse_confusion",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_3_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.NonsingularInverse\n\n/-- Guided Proof `la_gp_3_1`:\n    Similarity invariance of the determinant: `det(B * A * B⁻¹) = det(A)`. -/\ntheorem la_gp_3_1\n    {n K : Type*} [Fintype n] [DecidableEq n] [Field K]\n    (A B : Matrix n n K)\n    (hB : B.det ≠ 0) :\n    (B * A * B⁻¹).det = A.det := by\n  have hinv : B.det * B⁻¹.det = 1 := by\n    rw [← Matrix.det_mul, Matrix.mul_nonsing_inv B (isUnit_iff_ne_zero.mpr hB), Matrix.det_one]\n  calc (B * A * B⁻¹).det\n      = B.det * A.det * B⁻¹.det := by rw [Matrix.det_mul, Matrix.det_mul]\n    _ = (B.det * B⁻¹.det) * A.det := by ring\n    _ = 1 * A.det := by rw [hinv]\n    _ = A.det := one_mul A.det",
+        "verifiedAt": "2026-12-25T15:35:52Z"
+      }
     },
     {
       "id": "la_gp_3_2",
@@ -834,7 +845,18 @@
       "solution": {
         "de": "$\\det(A) = \\det(A^t) = \\det(-A) = (-1)^n \\det(A) = -\\det(A)$ für ungerades $n$, also $2\\det(A) = 0 \\implies \\det(A) = 0$."
       },
-      "misconceptionTag": "domain_or_char_edge_case"
+      "misconceptionTag": "domain_or_char_edge_case",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_3_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\n\n/-- Guided Proof `la_gp_3_2`:\n    An odd-dimensional skew-symmetric matrix over a field with `char(K) ≠ 2`\n    has determinant `0`. -/\ntheorem la_gp_3_2\n    {n K : Type*} [Fintype n] [DecidableEq n] [Field K]\n    (A : Matrix n n K)\n    (hodd : Odd (Fintype.card n))\n    (hskew : A.transpose = -A)\n    (hchar : (2 : K) ≠ 0) :\n    A.det = 0 := by\n  have hdet : A.det = -A.det := by\n    calc A.det = A.transpose.det := (Matrix.det_transpose A).symm\n      _ = (-A).det := by rw [hskew]\n      _ = (-1 : K) ^ Fintype.card n * A.det := Matrix.det_neg A\n      _ = (-1 : K) * A.det := by rw [Odd.neg_one_pow hodd]\n      _ = -A.det := neg_one_mul A.det\n  have htwo : (2 : K) * A.det = 0 := by\n    calc (2 : K) * A.det = A.det + A.det := two_mul A.det\n      _ = A.det + (-A.det) := by conv_rhs => rw [← hdet]\n      _ = 0 := add_neg_cancel A.det\n  exact (mul_eq_zero.mp htwo).resolve_left hchar",
+        "verifiedAt": "2026-12-25T15:36:05Z"
+      }
     },
     {
       "id": "la_ex_3_triage",

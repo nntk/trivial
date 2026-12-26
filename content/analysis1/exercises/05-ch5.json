@@ -713,7 +713,18 @@
         "de": "Zu $\\varepsilon > 0$ wähle $\\delta = \\varepsilon / L > 0$. Dann folgt aus $|x - y| < \\delta$ sofort $|f(x) - f(y)| \\le L|x - y| < \\varepsilon$."
       },
       "visualLabId": "eps_delta_ivt",
-      "misconceptionTag": "quantifier_order"
+      "misconceptionTag": "quantifier_order",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_5_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.UniformSpace.Basic\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Positivity\n\n/-- Guided Proof `ana_gp_5_1`:\n    Every Lipschitz continuous function `f : ℝ → ℝ` is uniformly continuous. -/\ntheorem ana_gp_5_1\n    (f : ℝ → ℝ) (L : ℝ) (hL : 0 < L)\n    (hlip : ∀ x y : ℝ, |f x - f y| ≤ L * |x - y|) :\n    ∀ ε > 0, ∃ δ > 0, ∀ x y : ℝ, |x - y| < δ → |f x - f y| < ε := by\n  intro ε hε\n  refine ⟨ε / L, div_pos hε hL, fun x y hxy => ?_⟩\n  calc |f x - f y|\n      ≤ L * |x - y| := hlip x y\n    _ < L * (ε / L) := mul_lt_mul_of_pos_left hxy hL\n    _ = ε := mul_div_cancel₀ ε (ne_of_gt hL)",
+        "verifiedAt": "2026-12-25T15:40:19Z"
+      }
     },
     {
       "id": "ana_gp_5_2",
@@ -892,7 +903,18 @@
         "de": "Setze $g(x) = f(x+1/2) - f(x)$ auf $[0; 1/2]$. Dann ist $g(1/2) = -g(0)$, also hat $g$ nach dem Zwischenwertsatz eine Nullstelle $c \\in [0; 1/2]$."
       },
       "visualLabId": "eps_delta_ivt",
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_5_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.NormNum\n\n/-- Guided Proof `ana_gp_5_2` (Sehnen-Satz):\n    If `f : [0; 1] → ℝ` is continuous with `f(0) = f(1)`, then there exists\n    `c ∈ [0; 1/2]` such that `f(c + 1/2) = f(c)`. -/\ntheorem ana_gp_5_2\n    (f : ℝ → ℝ)\n    (hf : ContinuousOn f (Set.Icc (0 : ℝ) 1))\n    (heq : f 0 = f 1) :\n    ∃ c ∈ Set.Icc (0 : ℝ) (1 / 2), f (c + 1 / 2) = f c := by\n  let g : ℝ → ℝ := fun x => f (x + 1 / 2) - f x\n  have hshift : ContinuousOn (fun x : ℝ => f (x + 1 / 2)) (Set.Icc (0 : ℝ) (1 / 2)) := by\n    apply hf.comp (continuous_id.add continuous_const).continuousOn\n    intro x hx\n    change x + 1 / 2 ∈ Set.Icc (0 : ℝ) 1\n    exact ⟨by linarith [hx.1], by linarith [hx.2]⟩\n  have hsub : ContinuousOn f (Set.Icc (0 : ℝ) (1 / 2)) :=\n    hf.mono (fun x hx => ⟨hx.1, by linarith [hx.2]⟩)\n  have hg : ContinuousOn g (Set.Icc (0 : ℝ) (1 / 2)) := hshift.sub hsub\n  have hg_opp : g (1 / 2) = -g 0 := by\n    show f (1 / 2 + 1 / 2) - f (1 / 2) = -(f (0 + 1 / 2) - f 0)\n    have h1 : (1 / 2 : ℝ) + 1 / 2 = 1 := by norm_num\n    have h0 : (0 : ℝ) + 1 / 2 = 1 / 2 := by norm_num\n    rw [h1, h0, heq]\n    ring\n  have h0_mem : ∃ c ∈ Set.Icc (0 : ℝ) (1 / 2), g c = 0 := by\n    by_cases hsign : g 0 ≤ 0\n    · have hge0 : 0 ≤ g (1 / 2) := by\n        rw [hg_opp]\n        exact neg_nonneg.mpr hsign\n      exact intermediate_value_Icc (by norm_num : (0 : ℝ) ≤ 1 / 2) hg ⟨hsign, hge0⟩\n    · have hpos : 0 < g 0 := lt_of_not_ge hsign\n      have hle0 : g (1 / 2) ≤ 0 := by\n        rw [hg_opp]\n        exact le_of_lt (neg_lt_zero.mpr hpos)\n      exact intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1 / 2) hg ⟨hle0, le_of_lt hpos⟩\n  obtain ⟨c, hc, hgc⟩ := h0_mem\n  exact ⟨c, hc, sub_eq_zero.mp hgc⟩",
+        "verifiedAt": "2026-12-25T15:50:31Z"
+      }
     },
     {
       "id": "ana_gp_5_3",
@@ -1064,7 +1086,18 @@
         "de": "Die Hilfsfunktion $g(x) = f(x) - x$ ist stetig auf $[0; 1]$ mit $g(0) = f(0) \\ge 0$ und $g(1) = f(1) - 1 \\le 0$. Nach dem Zwischenwertsatz existiert $c \\in [0; 1]$ mit $g(c) = 0$, d. h. $f(c) = c$."
       },
       "visualLabId": "eps_delta_ivt",
-      "misconceptionTag": "quantifier_order"
+      "misconceptionTag": "quantifier_order",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_5_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Order.IntermediateValue\nimport Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.NormNum\n\n/-- Guided Proof `ana_gp_5_3` (Fixpunktsatz auf `[0; 1]`):\n    Every continuous self-map `f : [0; 1] → [0; 1]` has a fixed point `c ∈ [0; 1]`. -/\ntheorem ana_gp_5_3\n    (f : ℝ → ℝ)\n    (hf : ContinuousOn f (Set.Icc (0 : ℝ) 1))\n    (hmaps : Set.MapsTo f (Set.Icc (0 : ℝ) 1) (Set.Icc (0 : ℝ) 1)) :\n    ∃ c ∈ Set.Icc (0 : ℝ) 1, f c = c := by\n  let g : ℝ → ℝ := fun x => f x - x\n  have hg : ContinuousOn g (Set.Icc (0 : ℝ) 1) := hf.sub continuousOn_id\n  have hf0 : 0 ≤ f 0 := (hmaps ⟨le_refl 0, by norm_num⟩).1\n  have hf1 : f 1 ≤ 1 := (hmaps ⟨by norm_num, le_refl 1⟩).2\n  have hmem : (0 : ℝ) ∈ Set.Icc (g 1) (g 0) := ⟨by simp [g]; linarith, by simp [g, hf0]⟩\n  obtain ⟨c, hc, hgc⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1) hg hmem\n  exact ⟨c, hc, sub_eq_zero.mp hgc⟩",
+        "verifiedAt": "2026-12-25T15:40:54Z"
+      }
     }
   ]
 }

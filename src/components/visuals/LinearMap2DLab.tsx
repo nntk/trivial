@@ -10,6 +10,7 @@ const SCALE = 42;
 const PRESETS: Array<{ label: string; a: number; b: number; c: number; d: number }> = [
   { label: 'Diagonalizable', a: 2, b: 1, c: 1, d: 2 },
   { label: 'Projection', a: 0.5, b: 0.5, c: 0.5, d: 0.5 },
+  { label: 'Gram-Schmidt Orth. Proj.', a: 0.8, b: 0.4, c: 0.4, d: 0.2 },
   { label: 'Jordan Shear', a: 1, b: 1, c: 0, d: 1 },
   { label: 'Rotation 90°', a: 0, b: -1, c: 1, d: 0 }
 ];
@@ -43,6 +44,10 @@ export function LinearMap2DLab({
   const cross = Math.abs(vx * avy - vy * avx);
   const isEigenAligned = avLen < 1e-4 || cross / avLen < 0.04;
   const approxLambda = vx * avx + vy * avy;
+  const orthoRx = vx - avx;
+  const orthoRy = vy - avy;
+  const orthoDot = avx * orthoRx + avy * orthoRy;
+  const isOrthoProj = Math.abs(det) < 1e-4 && Math.abs(a * a + b * c - a) < 0.05 && Math.abs(b - c) < 0.05 && Math.abs(b * c + d * d - d) < 0.05 && Math.abs(a + d - 1) < 0.05;
 
   const mapPt = (x: number, y: number): [number, number] => [
     CX + (a * x + b * y) * SCALE,
@@ -198,6 +203,11 @@ export function LinearMap2DLab({
           <div className="rounded-lg bg-subtle border border-line-subtle p-2.5 font-mono text-[11px] space-y-0.5 text-ink-secondary">
             <div>det(A) = {det.toFixed(2)} · rk(A) = {rank} · dim(ker A) = {nullity}</div>
             <div>||Av|| = {avLen.toFixed(2)} {isEigenAligned ? `· ✓ Eigen-aligned (λ ≈ ${approxLambda.toFixed(2)})` : ''}</div>
+            {isOrthoProj && (
+              <div className="text-axiom">
+                Gram-Schmidt: v − Av = ({orthoRx.toFixed(2)}, {orthoRy.toFixed(2)}) · ⟨Av, v−Av⟩ = {orthoDot.toFixed(2)}
+              </div>
+            )}
           </div>
         </div>
       </div>

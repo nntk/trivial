@@ -751,7 +751,18 @@
         "de": "Für $v \\ne 0$ mit $Av = \\lambda v$ gilt $\\lambda^2 v = A^2 v = Av = \\lambda v$, also $(\\lambda^2 - \\lambda)v = 0 \\implies \\lambda \\in \\{0, 1\\}$."
       },
       "visualLabId": "linmap_2d",
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_4_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.ToLin\n\n/-- Guided Proof `la_gp_4_1`:\n    Every eigenvalue of a projection matrix `A` (`A * A = A`) lies in `{0, 1}`. -/\ntheorem la_gp_4_1\n    {n K : Type*} [Fintype n] [DecidableEq n] [Field K]\n    (A : Matrix n n K)\n    (hproj : A * A = A)\n    (μ : K)\n    (v : n → K)\n    (hv : v ≠ 0)\n    (heig : A.mulVec v = μ • v) :\n    μ = 0 ∨ μ = 1 := by\n  have hsq : μ • v = (μ * μ) • v := by\n    calc μ • v = A.mulVec v := heig.symm\n      _ = (A * A).mulVec v := by rw [hproj]\n      _ = A.mulVec (A.mulVec v) := (Matrix.mulVec_mulVec v A A).symm\n      _ = A.mulVec (μ • v) := by rw [heig]\n      _ = μ • A.mulVec v := Matrix.mulVec_smul A μ v\n      _ = μ • (μ • v) := by rw [heig]\n      _ = (μ * μ) • v := smul_smul μ μ v\n  have hzero : (μ * (μ - 1)) • v = 0 := by\n    have h1 : (μ * μ - μ) • v = 0 := by\n      rw [sub_smul, ← hsq, sub_self]\n    have h2 : μ * μ - μ = μ * (μ - 1) := by ring\n    rwa [← h2]\n  rcases smul_eq_zero.mp hzero with hscalar | hv0\n  · rcases mul_eq_zero.mp hscalar with h0 | h1\n    · exact Or.inl h0\n    · exact Or.inr (sub_eq_zero.mp h1)\n  · exact absurd hv0 hv",
+        "verifiedAt": "2026-12-25T15:36:19Z"
+      }
     },
     {
       "id": "la_gp_4_2",
@@ -898,7 +909,17 @@
       "solution": {
         "de": "Für $v \\in E_\\lambda(f)$ gilt $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in E_\\lambda(f)$."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_4_2",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\n/-- Guided Proof `la_gp_4_2`:\n    If `f` and `g` are commuting endomorphisms (`f ∘ g = g ∘ f`), then `g`\n    preserves every eigenspace of `f`. -/\ntheorem la_gp_4_2\n    {K V : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (f g : Module.End K V)\n    (hcomm : f.comp g = g.comp f)\n    (μ : K)\n    (v : V)\n    (hv : f v = μ • v) :\n    f (g v) = μ • g v := by\n  have hfg : f (g v) = g (f v) := congr_fun (congr_arg DFunLike.coe hcomm) v\n  rw [hfg, hv, map_smul]",
+        "verifiedAt": "2026-12-25T15:38:01Z"
+      }
     },
     {
       "id": "la_gp_4_3",
@@ -1064,7 +1085,18 @@
         "de": "Aus $c_1 v_1 + c_2 v_2 = 0$ folgt durch Anwenden von $f$ die Gleichung $c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2 = 0$. Subtrahiert man $\\lambda_1(c_1 v_1 + c_2 v_2) = 0$, erhält man $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$, also $c_2 = 0$ (da $\\lambda_1 \\ne \\lambda_2$ und $v_2 \\ne 0$) und dann $c_1 v_1 = 0 \\implies c_1 = 0$."
       },
       "visualLabId": "linmap_2d",
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_4_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.LinearIndependent\n\n/-- Guided Proof `la_gp_4_3`:\n    Eigenvectors corresponding to pairwise distinct eigenvalues are linearly independent\n    (proven cleanly by induction on the number of eigenvectors `k`). -/\ntheorem la_gp_4_3\n    {K V : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (f : Module.End K V)\n    (k : ℕ)\n    (v : Fin k → V)\n    (μ : Fin k → K)\n    (hμ : Function.Injective μ)\n    (hv : ∀ i, v i ≠ 0)\n    (heig : ∀ i, f (v i) = μ i • v i) :\n    LinearIndependent K v := by\n  induction k with\n  | zero =>\n    exact linearIndependent_empty_type\n  | succ m ih =>\n    rw [linearIndependent_iff']\n    intro s g hsum\n    have hsum_all : ∑ i : Fin (m + 1), (if i ∈ s then g i else 0) • v i = 0 := by\n      have hconv :\n          ∑ i : Fin (m + 1), (if i ∈ s then g i else 0) • v i =\n          ∑ i ∈ Finset.univ, (if i ∈ s then g i • v i else 0) :=\n        Finset.sum_congr rfl (fun i _ => by split_ifs <;> simp)\n      rw [hconv, ← Finset.sum_filter]\n      have hfilt : (Finset.univ.filter (· ∈ s)) = s := by\n        ext i; simp\n      rw [hfilt]\n      exact hsum\n    let c : Fin (m + 1) → K := fun i => if i ∈ s then g i else 0\n    have hc_sum : ∑ i : Fin (m + 1), c i • v i = 0 := hsum_all\n    let last : Fin (m + 1) := Fin.last m\n    have hdiff : ∑ i : Fin m, (c i.castSucc * (μ i.castSucc - μ last)) • v i.castSucc = 0 := by\n      have hfsum : f (∑ i : Fin (m + 1), c i • v i) = 0 := by rw [hc_sum, map_zero]\n      rw [map_sum] at hfsum\n      have h1 : ∑ i : Fin (m + 1), (c i * μ i) • v i = 0 := by\n        convert hfsum using 2 with i\n        rw [map_smul, heig i, smul_smul]\n      have h2 : ∑ i : Fin (m + 1), (c i * μ last) • v i = 0 := by\n        have h := congr_arg (fun w : V => μ last • w) hc_sum\n        dsimp only at h\n        rw [smul_zero, Finset.smul_sum] at h\n        convert h using 2 with i\n        rw [smul_smul, mul_comm]\n      have hsub : ∑ i : Fin (m + 1), (c i * (μ i - μ last)) • v i = 0 := by\n        have := sub_eq_zero.mpr (h1.trans h2.symm)\n        rw [← Finset.sum_sub_distrib] at this\n        convert this using 2 with i\n        rw [mul_sub, sub_smul]\n      rw [Fin.sum_univ_castSucc] at hsub\n      simpa [last] using hsub\n    have hli_m : LinearIndependent K (fun i : Fin m => v i.castSucc) :=\n      ih (fun i => v i.castSucc) (fun i => μ i.castSucc)\n        (fun i j hij => Fin.castSucc_injective m (hμ hij))\n        (fun i => hv i.castSucc)\n        (fun i => heig i.castSucc)\n    have hci_zero : ∀ i : Fin m, c i.castSucc = 0 := by\n      intro i\n      have hmul := (linearIndependent_iff'.mp hli_m) Finset.univ\n        (fun j => c j.castSucc * (μ j.castSucc - μ last)) hdiff i (Finset.mem_univ i)\n      have hne : μ i.castSucc - μ last ≠ 0 := by\n        intro heq\n        have := hμ (sub_eq_zero.mp heq)\n        exact Fin.ne_of_lt i.castSucc_lt_last this\n      exact (mul_eq_zero.mp hmul).resolve_right hne\n    have hlast_zero : c last = 0 := by\n      rw [Fin.sum_univ_castSucc] at hc_sum\n      have hpref : ∑ i : Fin m, c i.castSucc • v i.castSucc = 0 :=\n        Finset.sum_eq_zero (fun i _ => by rw [hci_zero i, zero_smul])\n      rw [hpref, zero_add] at hc_sum\n      exact (smul_eq_zero.mp hc_sum).resolve_right (hv last)\n    intro i hi\n    have hci : c i = 0 := by\n      cases i using Fin.lastCases with\n      | last => exact hlast_zero\n      | cast j => exact hci_zero j\n    simpa [c, hi] using hci",
+        "verifiedAt": "2026-12-25T15:38:14Z"
+      }
     },
     {
       "id": "la_ex_4_triage",

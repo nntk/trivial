@@ -796,7 +796,18 @@
         "de": "Mit $\\varepsilon/2$ und $N = \\max(N_1, N_2)$ ergibt die Dreiecksungleichung $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon$."
       },
       "visualLabId": "eps_n",
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_3_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Ring\n\n/-- Guided Proof `ana_gp_3_1` (Summenregel via `ε/2`):\n    If `a_n → L` and `b_n → M` in `ℝ`, then `a_n + b_n → L + M`. -/\ntheorem ana_gp_3_1\n    (a b : ℕ → ℝ) (L M : ℝ)\n    (ha : ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |a n - L| < ε)\n    (hb : ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |b n - M| < ε) :\n    ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |(a n + b n) - (L + M)| < ε := by\n  intro ε hε\n  obtain ⟨N₁, hN₁⟩ := ha (ε / 2) (by linarith)\n  obtain ⟨N₂, hN₂⟩ := hb (ε / 2) (by linarith)\n  refine ⟨max N₁ N₂, fun n hn => ?_⟩\n  have h1 := hN₁ n (le_trans (le_max_left N₁ N₂) hn)\n  have h2 := hN₂ n (le_trans (le_max_right N₁ N₂) hn)\n  have heq : (a n + b n) - (L + M) = (a n - L) + (b n - M) := by ring\n  rw [heq]\n  linarith [abs_add_le (a n - L) (b n - M)]",
+        "verifiedAt": "2026-12-25T15:45:19Z"
+      }
     },
     {
       "id": "ana_gp_3_2",
@@ -979,7 +990,18 @@
         "de": "Teleskopsumme + geometrische Reihe ergeben $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\to 0$, also ist $(a_n)$ Cauchy und somit konvergent in $\\mathbb{R}$."
       },
       "visualLabId": "eps_n",
-      "misconceptionTag": "quantifier_order"
+      "misconceptionTag": "quantifier_order",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_3_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Analysis.SpecificLimits.Basic\nimport Mathlib.Tactic.Linarith\n\n/-- Guided Proof `ana_gp_3_2` (Kontraktive Folge):\n    If `|a (n + 1) - a n| ≤ C * q ^ n` with `0 ≤ q < 1` and `C ≥ 0`,\n    then `a` converges in `ℝ`. -/\ntheorem ana_gp_3_2\n    (a : ℕ → ℝ) (C q : ℝ)\n    (hC : 0 ≤ C) (hq0 : 0 ≤ q) (hq1 : q < 1)\n    (hstep : ∀ n : ℕ, |a (n + 1) - a n| ≤ C * q ^ n) :\n    ∃ L : ℝ, Filter.Tendsto a Filter.atTop (nhds L) := by\n  have hcauchy : CauchySeq a := by\n    apply cauchySeq_of_le_geometric q C hq1\n    intro n\n    rw [Real.dist_eq, abs_sub_comm]\n    exact hstep n\n  have _ := hC\n  have _ := hq0\n  exact cauchySeq_tendsto_of_complete hcauchy",
+        "verifiedAt": "2026-12-25T15:39:00Z"
+      }
     },
     {
       "id": "ana_gp_3_3",
@@ -1146,7 +1168,18 @@
         "de": "Wähle $M > 0$ mit $|b_n| \\le M$ für alle $n$. Zu $\\varepsilon > 0$ gibt es $N$ mit $|a_n| < \\varepsilon/M$ für alle $n \\ge N$. Dann gilt $|a_n b_n| = |a_n||b_n| < (\\varepsilon/M)\\cdot M = \\varepsilon$ für alle $n \\ge N$."
       },
       "visualLabId": "eps_n",
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_3_3",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Positivity\n\n/-- Guided Proof `ana_gp_3_3`:\n    The product of a null sequence `a_n → 0` and a bounded sequence `b_n` converges to `0`. -/\ntheorem ana_gp_3_3\n    (a b : ℕ → ℝ)\n    (ha : ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |a n| < ε)\n    (hb : ∃ M > 0, ∀ n : ℕ, |b n| ≤ M) :\n    ∀ ε > 0, ∃ N : ℕ, ∀ n ≥ N, |a n * b n| < ε := by\n  intro ε hε\n  obtain ⟨M, hMpos, hM⟩ := hb\n  obtain ⟨N, hN⟩ := ha (ε / M) (div_pos hε hMpos)\n  refine ⟨N, fun n hn => ?_⟩\n  rw [abs_mul]\n  calc |a n| * |b n|\n      ≤ |a n| * M := mul_le_mul_of_nonneg_left (hM n) (abs_nonneg (a n))\n    _ < (ε / M) * M := mul_lt_mul_of_pos_right (hN n hn) hMpos\n    _ = ε := div_mul_cancel₀ ε (ne_of_gt hMpos)",
+        "verifiedAt": "2026-12-25T15:39:12Z"
+      }
     },
     {
       "id": "ana_ex_3_triage",

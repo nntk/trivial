@@ -685,7 +685,18 @@
       "solution": {
         "de": "Für $x = 1/\\varepsilon$ liefert das Archimedes-Prinzip $n \\in \\mathbb{N}$ mit $n + 1 > 1/\\varepsilon$, also $\\frac{1}{n+1} < \\varepsilon$."
       },
-      "misconceptionTag": "domain_or_char_edge_case"
+      "misconceptionTag": "domain_or_char_edge_case",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_2_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Data.Real.Archimedean\nimport Mathlib.Tactic.Linarith\n\n/-- Guided Proof `ana_gp_2_1` (Archimedisches Korollar):\n    For every `ε > 0`, there exists `n ∈ ℕ` with `1 / (n + 1) < ε`. -/\ntheorem ana_gp_2_1\n    (ε : ℝ) (hε : 0 < ε) :\n    ∃ n : ℕ, 1 / ((n : ℝ) + 1) < ε := by\n  obtain ⟨n, hn⟩ := exists_nat_gt (1 / ε)\n  refine ⟨n, ?_⟩\n  have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity\n  rw [div_lt_iff₀ hpos]\n  have h1 : 1 < ε * (n : ℝ) := by\n    have := (div_lt_iff₀ hε).mp hn\n    linarith\n  linarith",
+        "verifiedAt": "2026-12-25T15:38:11Z"
+      }
     },
     {
       "id": "ana_gp_2_2",
@@ -871,7 +882,18 @@
       "solution": {
         "de": "Obere Schranke: $a + b \\le \\sup A + \\sup B$. Gegenrichtung: Wähle $a > \\sup A - \\varepsilon/2$, $b > \\sup B - \\varepsilon/2$, addiere und lasse $\\varepsilon \\to 0^+$."
       },
-      "misconceptionTag": "quantifier_order"
+      "misconceptionTag": "quantifier_order",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_gp_2_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Topology.Instances.Real.Lemmas\nimport Mathlib.Tactic.Linarith\n\n/-- Guided Proof `ana_gp_2_2`:\n    For nonempty bounded-above sets `A, B ⊆ ℝ`, `sup(A + B) = sup(A) + sup(B)`. -/\ntheorem ana_gp_2_2\n    (A B : Set ℝ)\n    (hAne : A.Nonempty) (hBne : B.Nonempty)\n    (hAbdd : BddAbove A) (hBbdd : BddAbove B) :\n    sSup {x : ℝ | ∃ a ∈ A, ∃ b ∈ B, x = a + b} = sSup A + sSup B := by\n  let S : Set ℝ := {x : ℝ | ∃ a ∈ A, ∃ b ∈ B, x = a + b}\n  have hne : S.Nonempty := by\n    obtain ⟨a, ha⟩ := hAne\n    obtain ⟨b, hb⟩ := hBne\n    exact ⟨a + b, a, ha, b, hb, rfl⟩\n  have hub : sSup A + sSup B ∈ upperBounds S := by\n    rintro _ ⟨a, ha, b, hb, rfl⟩\n    exact add_le_add (le_csSup hAbdd ha) (le_csSup hBbdd hb)\n  have hle : sSup S ≤ sSup A + sSup B := csSup_le hne hub\n  have hge : sSup A + sSup B ≤ sSup S := by\n    refine le_of_forall_pos_le_add (fun ε hε => ?_)\n    have hε2 : 0 < ε / 2 := half_pos hε\n    obtain ⟨a, ha, ha_gt⟩ := exists_lt_of_lt_csSup hAne (sub_lt_self (sSup A) hε2)\n    obtain ⟨b, hb, hb_gt⟩ := exists_lt_of_lt_csSup hBne (sub_lt_self (sSup B) hε2)\n    have hmem : a + b ∈ S := ⟨a, ha, b, hb, rfl⟩\n    have hle_ab : a + b ≤ sSup S := le_csSup ⟨sSup A + sSup B, hub⟩ hmem\n    have hadd : (sSup A - ε / 2) + (sSup B - ε / 2) < a + b := add_lt_add ha_gt hb_gt\n    have heq : (sSup A - ε / 2) + (sSup B - ε / 2) = sSup A + sSup B - ε := by ring\n    rw [heq] at hadd\n    exact sub_le_iff_le_add.mp (le_of_lt (lt_of_lt_of_le hadd hle_ab))\n  exact le_antisymm hle hge",
+        "verifiedAt": "2026-12-25T15:50:13Z"
+      }
     }
   ]
 }

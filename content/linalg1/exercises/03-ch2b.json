@@ -703,7 +703,18 @@
         "de": "$f \\circ f = 0 \\implies \\operatorname{im}(f) \\subset \\ker(f) \\implies \\operatorname{rk}(f) \\le \\dim(\\ker f)$, und $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$."
       },
       "visualLabId": "linmap_2d",
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_2b_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\n/-- Guided Proof `la_gp_2b_1`:\n    If an endomorphism `f` on a finite-dimensional vector space `V` satisfies\n    `f ∘ f = 0`, then `2 * rk(f) ≤ dim(V)`. -/\ntheorem la_gp_2b_1\n    {K V : Type*} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]\n    (f : Module.End K V)\n    (hf : f.comp f = 0) :\n    2 * Module.finrank K (LinearMap.range f) ≤ Module.finrank K V := by\n  have hle : LinearMap.range f ≤ LinearMap.ker f := by\n    intro w hw\n    obtain ⟨v, rfl⟩ := hw\n    rw [LinearMap.mem_ker]\n    exact congr_fun (congr_arg DFunLike.coe hf) v\n  have hrk : Module.finrank K (LinearMap.range f) ≤ Module.finrank K (LinearMap.ker f) :=\n    Submodule.finrank_mono hle\n  have hrn := LinearMap.finrank_range_add_finrank_ker f\n  omega",
+        "verifiedAt": "2026-12-25T15:35:01Z"
+      }
     },
     {
       "id": "la_gp_2b_2",
@@ -850,7 +861,18 @@
       "solution": {
         "de": "$v = (v - p(v)) + p(v)$ zeigt $V = \\ker(p) + \\operatorname{im}(p)$ wegen $p(v - p(v)) = 0$. Für $w = p(x) \\in \\ker(p)$ gilt $w = p^2(x) = p(w) = 0$."
       },
-      "misconceptionTag": "missing_hypothesis"
+      "misconceptionTag": "missing_hypothesis",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_2b_2",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.FiniteDimensional\n\n/-- Guided Proof `la_gp_2b_2`:\n    For any projection `p : End_K(V)` with `p ∘ p = p`,\n    `V = ker(p) ⊕ im(p)` (`IsCompl (ker p) (range p)`). -/\ntheorem la_gp_2b_2\n    {K V : Type*} [Field K] [AddCommGroup V] [Module K V]\n    (p : Module.End K V)\n    (hp : p.comp p = p) :\n    IsCompl (LinearMap.ker p) (LinearMap.range p) := by\n  constructor\n  · rw [Submodule.disjoint_def]\n    intro w hwKer hwRange\n    rw [LinearMap.mem_ker] at hwKer\n    obtain ⟨u, rfl⟩ := hwRange\n    have hpp : p (p u) = p u := congr_fun (congr_arg DFunLike.coe hp) u\n    rw [← hpp, hwKer]\n  · rw [codisjoint_iff_le_sup]\n    intro v _\n    rw [Submodule.mem_sup]\n    refine ⟨v - p v, ?_, p v, ⟨v, rfl⟩, sub_add_cancel v (p v)⟩\n    rw [LinearMap.mem_ker, map_sub]\n    have hpp : p (p v) = p v := congr_fun (congr_arg DFunLike.coe hp) v\n    rw [hpp, sub_self]",
+        "verifiedAt": "2026-12-25T15:35:16Z"
+      }
     },
     {
       "id": "la_gp_2b_3",
@@ -1014,7 +1036,17 @@
         "de": "($\\Rightarrow$) Für $v \\in \\ker(f)$ gilt $f(v) = 0 = f(0)$, also $v = 0$ wegen Injektivität. ($\\Leftarrow$) Aus $f(x) = f(y)$ folgt $f(x - y) = 0$, also $x - y \\in \\ker(f) = \\{0\\}$, somit $x = y$."
       },
       "visualLabId": "linmap_2d",
-      "misconceptionTag": "converse_confusion"
+      "misconceptionTag": "converse_confusion",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_gp_2b_3",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.LinearIndependent\n\n/-- Guided Proof `la_gp_2b_3`:\n    A linear map `f : V →ₗ[K] W` is injective iff `ker(f) = {0}`. -/\ntheorem la_gp_2b_3\n    {K V W : Type*} [Field K] [AddCommGroup V] [AddCommGroup W]\n    [Module K V] [Module K W]\n    (f : V →ₗ[K] W) :\n    Function.Injective f ↔ LinearMap.ker f = ⊥ := by\n  constructor\n  · intro hinj\n    ext v\n    rw [LinearMap.mem_ker, Submodule.mem_bot]\n    constructor\n    · intro hv\n      exact hinj (by rw [hv, map_zero])\n    · intro hv\n      rw [hv, map_zero]\n  · intro hker x y hxy\n    have hsub : f (x - y) = 0 := by rw [map_sub, hxy, sub_self]\n    have hmem : x - y ∈ LinearMap.ker f := hsub\n    rw [hker, Submodule.mem_bot] at hmem\n    exact sub_eq_zero.mp hmem",
+        "verifiedAt": "2026-12-25T15:35:29Z"
+      }
     },
     {
       "id": "la_ex_2b_triage",
