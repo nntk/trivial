@@ -303,7 +303,7 @@ describe('rich math & markdown rendering for AI tutor', () => {
     const openaiCfg = {
       provider: 'openai' as const,
       apiKey: 'sk-secret-openai',
-      model: 'gpt-5-mini',
+      model: 'gpt-6.1-terra',
       socraticMode: true
     };
     const customCfg = switchAiProvider(openaiCfg, 'custom');
@@ -380,7 +380,7 @@ describe('rich math & markdown rendering for AI tutor', () => {
       provider: 'openai' as const,
       apiKey: 'sk-session-secret',
       apiKeys: { openai: 'sk-session-secret', gemini: 'AIza-other' },
-      model: 'gpt-5-mini',
+      model: 'gpt-6.1-terra',
       socraticMode: true,
       sessionOnly: true
     };
@@ -404,7 +404,7 @@ describe('rich math & markdown rendering for AI tutor', () => {
     try {
       await expect(
         sendAiChat(
-          { provider: 'openai', apiKey: 'sk-test', model: 'gpt-5-mini', socraticMode: true },
+          { provider: 'openai', apiKey: 'sk-test', model: 'gpt-6.1-terra', socraticMode: true },
           'sys',
           [{ role: 'user', content: 'hi' }],
           undefined,

@@ -1,0 +1,90 @@
+import { Cloud, X } from 'lucide-react';
+import type {
+  CompanionSyncConfig,
+  CourseData,
+  CourseProgressState,
+  GitHubSyncConfig,
+  Locale
+} from '../../types';
+import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
+import { SyncSettingsSection } from '../ai/SyncSettingsSection';
+import { ModalShell } from './ModalShell';
+
+export interface SyncSettingsModalProps {
+  open: boolean;
+  onClose: () => void;
+  companionConfig: CompanionSyncConfig;
+  companionStatus: CompanionConnectionStatus;
+  onUpdateCompanionConfig: (next: CompanionSyncConfig) => void;
+  githubConfig: GitHubSyncConfig;
+  onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
+  courses: CourseData[];
+  progressByCourse: Record<string, CourseProgressState>;
+  locale: Locale;
+  t: Record<string, string>;
+  onApplyRemoteProgress: (
+    progressByCourse: Record<string, CourseProgressState>,
+    locale?: Locale,
+    exportedAt?: string
+  ) => void;
+}
+
+export function SyncSettingsModal({
+  open,
+  onClose,
+  companionConfig,
+  companionStatus,
+  onUpdateCompanionConfig,
+  githubConfig,
+  onUpdateGitHubConfig,
+  courses,
+  progressByCourse,
+  locale,
+  t,
+  onApplyRemoteProgress
+}: SyncSettingsModalProps) {
+  return (
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      ariaLabel={t.syncModalTitle || 'Cloud & MCP Sync'}
+      backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] sm:p-4"
+      dialogClassName="w-full max-w-lg max-h-[88dvh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden animate-pop"
+    >
+      {/* Header */}
+      <div className="shrink-0 px-4 py-3.5 sm:px-5 border-b border-line-subtle flex items-center justify-between gap-2">
+        <div className="inline-flex items-center gap-2 text-sm font-semibold text-ink min-w-0">
+          <Cloud className="w-4 h-4 text-axiom shrink-0" />
+          <span className="truncate">{t.syncModalTitle || 'Cloud & MCP Sync'}</span>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t.close}
+          className="shrink-0 w-8 h-8 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated flex items-center justify-center transition"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </div>
+
+      {/* Scrollable Body */}
+      <div className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-5">
+        <SyncSettingsSection
+          companionConfig={companionConfig}
+          companionStatus={companionStatus}
+          onUpdateCompanionConfig={onUpdateCompanionConfig}
+          githubConfig={githubConfig}
+          onUpdateGitHubConfig={onUpdateGitHubConfig}
+          courses={courses}
+          progressByCourse={progressByCourse}
+          locale={locale}
+          t={t}
+          onApplyRemoteProgress={(nextProgress, nextLocale, exportedAt) => {
+            onClose();
+            onApplyRemoteProgress(nextProgress, nextLocale, exportedAt);
+          }}
+        />
+      </div>
+    </ModalShell>
+  );
+}

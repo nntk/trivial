@@ -29,25 +29,25 @@ export const PROVIDER_DEFAULTS: Record<
 > = {
   gemini: {
     label: 'Google Gemini',
-    defaultModel: 'gemini-3.5-flash',
+    defaultModel: 'gemini-helium',
     placeholderKey: 'AIza...',
     presets: [
-      { id: 'gemini-3.5-flash', tier: 'fast', label: 'Gemini 3.5 Flash' },
-      { id: 'gemini-2.5-flash', tier: 'fast', label: 'Gemini 2.5 Flash' },
-      { id: 'gemini-3.1-pro-preview', tier: 'reasoning', label: 'Gemini 3.1 Pro' },
-      { id: 'gemini-2.5-pro', tier: 'reasoning', label: 'Gemini 2.5 Pro' }
+      { id: 'gemini-helium', tier: 'fast', label: 'Gemini Helium' },
+      { id: 'gemini-3.6-flash', tier: 'fast', label: 'Gemini 3.6 Flash' },
+      { id: 'gemini-3.5-flash-lite', tier: 'fast', label: 'Gemini 3.5 Flash-Lite' },
+      { id: 'gemini-4-neon', tier: 'reasoning', label: 'Gemini 4 Neon' },
+      { id: 'gemini-4-carbon', tier: 'reasoning', label: 'Gemini 4 Carbon' }
     ]
   },
   openai: {
     label: 'OpenAI',
-    defaultModel: 'gpt-5-mini',
+    defaultModel: 'gpt-6.1-terra',
     placeholderKey: 'sk-...',
     presets: [
-      { id: 'gpt-5-mini', tier: 'fast', label: 'GPT-5 mini' },
-      { id: 'gpt-4.1-mini', tier: 'fast', label: 'GPT-4.1 mini' },
-      { id: 'o4-mini', tier: 'reasoning', label: 'o4-mini' },
-      { id: 'gpt-5', tier: 'reasoning', label: 'GPT-5' },
-      { id: 'gpt-4.1', tier: 'reasoning', label: 'GPT-4.1' }
+      { id: 'gpt-6-luna', tier: 'fast', label: 'GPT-6 Luna' },
+      { id: 'gpt-6.1-terra', tier: 'fast', label: 'GPT-6.1 Terra' },
+      { id: 'gpt-6.2-sol', tier: 'reasoning', label: 'GPT-6.2 Sol' },
+      { id: 'gpt-6.3-astra', tier: 'reasoning', label: 'GPT-6.3 Astra' }
     ]
   },
   anthropic: {
@@ -56,9 +56,9 @@ export const PROVIDER_DEFAULTS: Record<
     placeholderKey: 'sk-ant-...',
     presets: [
       { id: 'claude-haiku-5-5', tier: 'fast', label: 'Claude Haiku 5.5' },
-      { id: 'claude-sonnet-5-5', tier: 'reasoning', label: 'Claude Sonnet 5.5' },
-      { id: 'claude-opus-5-5', tier: 'reasoning', label: 'Claude Opus 5.5' },
-      { id: 'claude-sonnet-4-5', tier: 'reasoning', label: 'Claude Sonnet 4.5' }
+      { id: 'claude-sonnet-5-6', tier: 'reasoning', label: 'Claude Sonnet 5.6' },
+      { id: 'claude-opus-5-6', tier: 'reasoning', label: 'Claude Opus 5.6' },
+      { id: 'claude-fable-5-2', tier: 'reasoning', label: 'Claude Fable 5.2' }
     ]
   },
   custom: {
@@ -68,6 +68,7 @@ export const PROVIDER_DEFAULTS: Record<
     defaultBaseUrl: 'http://localhost:11434/v1/chat/completions',
     presets: [
       { id: 'qwen2.5-math', tier: 'reasoning', label: 'qwen2.5-math' },
+      { id: 'gpt-oss-20b', tier: 'reasoning', label: 'gpt-oss-20b' },
       { id: 'deepseek-r1', tier: 'reasoning', label: 'deepseek-r1' },
       { id: 'llama3.2', tier: 'fast', label: 'llama3.2' }
     ]

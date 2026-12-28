@@ -24,11 +24,7 @@ import type {
   AiTutorConfig,
   AiTutorContext,
   AiTutorHandoffPayload,
-  CompanionSyncConfig,
-  CourseData,
-  CourseProgressState,
-  GitHubSyncConfig,
-  Locale
+  CourseProgressState
 } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
@@ -53,7 +49,6 @@ import { useFocusTrap } from '../hooks/useFocusTrap';
 import { AiTutorSettingsPanel, type AiTestStatus } from './ai/AiTutorSettingsPanel';
 import { AiTutorComposer } from './ai/AiTutorComposer';
 import { SubscriptionHandoffPanel } from './ai/SubscriptionHandoffPanel';
-import { SyncSettingsSection } from './ai/SyncSettingsSection';
 import type { CompanionConnectionStatus } from '../hooks/useCompanionSync';
 
 export interface AiTutorDrawerProps {
@@ -61,23 +56,13 @@ export interface AiTutorDrawerProps {
   config: AiTutorConfig;
   context: AiTutorContext;
   progress: CourseProgressState;
-  courses: CourseData[];
-  progressByCourse: Record<string, CourseProgressState>;
-  companionConfig: CompanionSyncConfig;
   companionStatus: CompanionConnectionStatus;
-  githubConfig: GitHubSyncConfig;
   pendingPrompt?: string | null;
   pendingHandoff?: AiTutorHandoffPayload | null;
   t: Record<string, string>;
   onClose: () => void;
   onUpdateConfig: (next: AiTutorConfig) => void;
-  onUpdateCompanionConfig: (next: CompanionSyncConfig) => void;
-  onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
-  onApplyRemoteProgress?: (
-    progressByCourse: Record<string, CourseProgressState>,
-    locale?: Locale,
-    exportedAt?: string
-  ) => void;
+  onOpenSyncModal?: () => void;
   onConsumePendingPrompt: () => void;
   onConsumePendingHandoff?: () => void;
   onInspectCard?: (cardId: string) => void;
@@ -90,19 +75,13 @@ export function AiTutorDrawer({
   config,
   context,
   progress,
-  courses,
-  progressByCourse,
-  companionConfig,
   companionStatus,
-  githubConfig,
   pendingPrompt,
   pendingHandoff,
   t,
   onClose,
   onUpdateConfig,
-  onUpdateCompanionConfig,
-  onUpdateGitHubConfig,
-  onApplyRemoteProgress,
+  onOpenSyncModal,
   onConsumePendingPrompt,
   onConsumePendingHandoff,
   onInspectCard
@@ -730,13 +709,13 @@ export function AiTutorDrawer({
           </div>
         </div>
 
-        {/* 3-way Mode Tabs: Subscription (No API Key) | BYOK Chat | API & Sync */}
+        {/* 3-way Mode Tabs: Subscription (No API Key) | BYOK Chat | API Settings */}
         <div className="grid grid-cols-3 gap-1 bg-subtle p-0.5 rounded-lg border border-line-subtle text-[11px]">
           {(
             [
               { id: 'subscription', label: t.aiModeSubscription || 'Subscription' },
               { id: 'chat', label: t.aiModeChat || 'BYOK Chat' },
-              { id: 'settings', label: t.aiModeSettings || 'API & Sync' }
+              { id: 'settings', label: t.aiSettingsBtn || 'API Settings' }
             ] as const
           ).map((tab) => (
             <button
@@ -798,7 +777,7 @@ export function AiTutorDrawer({
         )}
       </div>
 
-      {/* Body: Subscription Mode | API & Sync Settings | BYOK Chat */}
+      {/* Body: Subscription Mode | API Settings | BYOK Chat */}
       {drawerMode === 'subscription' ? (
         <SubscriptionHandoffPanel
           context={context}
@@ -806,7 +785,10 @@ export function AiTutorDrawer({
           socraticMode={config.socraticMode}
           companionStatus={companionStatus}
           t={t}
-          onOpenSyncSettings={() => setDrawerMode('settings')}
+          onOpenSyncSettings={() => {
+            if (onOpenSyncModal) onOpenSyncModal();
+            else setDrawerMode('settings');
+          }}
         />
       ) : drawerMode === 'settings' ? (
         <AiTutorSettingsPanel
@@ -835,20 +817,6 @@ export function AiTutorDrawer({
             setThreadState({ key: threadKey, messages: [], dirty: false });
             setSavedThreadCount(0);
           }}
-          extraSection={
-            <SyncSettingsSection
-              companionConfig={companionConfig}
-              companionStatus={companionStatus}
-              onUpdateCompanionConfig={onUpdateCompanionConfig}
-              githubConfig={githubConfig}
-              onUpdateGitHubConfig={onUpdateGitHubConfig}
-              courses={courses}
-              progressByCourse={progressByCourse}
-              locale={context.locale}
-              t={t}
-              onApplyRemoteProgress={onApplyRemoteProgress}
-            />
-          }
         />
       ) : (
         <>

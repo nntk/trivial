@@ -112,6 +112,9 @@ const JustificationGateModal = lazy(() =>
 const TodaySessionRunner = lazy(() =>
   import('./components/coach/TodaySessionRunner').then((m) => ({ default: m.TodaySessionRunner }))
 );
+const SyncSettingsModal = lazy(() =>
+  import('./components/shared/SyncSettingsModal').then((m) => ({ default: m.SyncSettingsModal }))
+);
 const TheoremGraph = lazy(() =>
   import('./components/TheoremGraph').then((m) => ({ default: m.TheoremGraph }))
 );
@@ -322,6 +325,7 @@ export function App() {
   const [showGuideModal, setShowGuideModal] = useState<boolean>(false);
   const [tourActive, setTourActive] = useState<boolean>(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState<boolean>(false);
+  const [showSyncModal, setShowSyncModal] = useState<boolean>(false);
 
   const markGuideSeen = useCallback(() => {
     setGuideSeen(true);
@@ -1259,6 +1263,11 @@ export function App() {
         onSetLocale={setLocale}
         onExportProgress={handleExportProgress}
         onImportProgressFile={handleImportProgressFile}
+        onOpenSyncModal={() => setShowSyncModal(true)}
+        syncActive={Boolean(
+          companionStatus === 'connected' ||
+            (githubConfig.owner && githubConfig.repo && githubConfig.token)
+        )}
         onRequestReset={() => setShowResetModal(true)}
         canInstallApp={canInstallApp}
         onInstallApp={() => {
@@ -1664,21 +1673,13 @@ export function App() {
               config={aiConfig}
               context={aiContext}
               progress={activeProgress}
-              courses={courses}
-              progressByCourse={progressByCourse}
-              companionConfig={companionConfig}
               companionStatus={companionStatus}
-              githubConfig={githubConfig}
               pendingPrompt={aiPendingPrompt}
               pendingHandoff={aiPendingHandoff}
               t={t}
               onClose={() => setAiDrawerOpen(false)}
               onUpdateConfig={handleUpdateAiConfig}
-              onUpdateCompanionConfig={handleUpdateCompanionConfig}
-              onUpdateGitHubConfig={handleUpdateGitHubConfig}
-              onApplyRemoteProgress={(nextProgress, nextLocale) => {
-                setPendingImport({ progressByCourse: nextProgress, locale: nextLocale });
-              }}
+              onOpenSyncModal={() => setShowSyncModal(true)}
               onConsumePendingPrompt={() => setAiPendingPrompt(null)}
               onConsumePendingHandoff={() => setAiPendingHandoff(null)}
               onInspectCard={(cardId) =>
@@ -1688,6 +1689,33 @@ export function App() {
                   isNew: false
                 })
               }
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      {showSyncModal && (
+        <ErrorBoundary
+          label={t.syncModalTitle || 'Cloud & MCP Sync'}
+          resetKey={`${course.courseId}:sync`}
+          retryLabel={t.aiRetryBtn}
+        >
+          <Suspense fallback={null}>
+            <SyncSettingsModal
+              open={showSyncModal}
+              onClose={() => setShowSyncModal(false)}
+              companionConfig={companionConfig}
+              companionStatus={companionStatus}
+              onUpdateCompanionConfig={handleUpdateCompanionConfig}
+              githubConfig={githubConfig}
+              onUpdateGitHubConfig={handleUpdateGitHubConfig}
+              courses={courses}
+              progressByCourse={progressByCourse}
+              locale={locale}
+              t={t}
+              onApplyRemoteProgress={(nextProgress, nextLocale) => {
+                setPendingImport({ progressByCourse: nextProgress, locale: nextLocale });
+              }}
             />
           </Suspense>
         </ErrorBoundary>

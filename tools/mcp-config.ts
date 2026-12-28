@@ -42,4 +42,4 @@ console.log('=== Option A: Standalone stdio MCP (works even when companion is st
 console.log(JSON.stringify(snippet, null, 2));
 console.log('\n=== Option B: Streamable HTTP MCP (requires `npm run companion` running) ===');
 console.log(JSON.stringify(httpSnippet, null, 2));
-console.log(`\nCompanion pairing token (paste into Trivial -> AI -> API & Sync):\n${token}`);
+console.log(`\nCompanion pairing token (paste into Trivial -> Settings -> Cloud & MCP Sync):\n${token}`);

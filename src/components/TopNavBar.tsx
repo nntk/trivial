@@ -8,6 +8,7 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  Cloud,
   Compass,
   Download,
   FlaskConical,
@@ -65,6 +66,8 @@ export interface TopNavBarProps {
   onSetLocale: (locale: Locale) => void;
   onExportProgress: () => void;
   onImportProgressFile: (file: File) => void;
+  onOpenSyncModal?: () => void;
+  syncActive?: boolean;
   onRequestReset: () => void;
   canInstallApp?: boolean;
   onInstallApp?: () => void;
@@ -104,6 +107,8 @@ export function TopNavBar({
   onSetLocale,
   onExportProgress,
   onImportProgressFile,
+  onOpenSyncModal,
+  syncActive = false,
   onRequestReset,
   canInstallApp,
   onInstallApp,
@@ -594,6 +599,22 @@ export function TopNavBar({
                       <span>{t.importSaveBtn}</span>
                     </button>
                   </div>
+                  {onOpenSyncModal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onCloseSettingsMenu();
+                        onOpenSyncModal();
+                      }}
+                      className="w-full py-1.5 px-2.5 rounded-lg bg-subtle hover:bg-elevated text-ink-secondary hover:text-ink text-[11px] font-medium border border-line-subtle transition inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Cloud className="w-3 h-3 text-axiom" />
+                      <span>{t.syncModalTitle || 'Cloud & MCP Sync'}</span>
+                      {syncActive && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                      )}
+                    </button>
+                  )}
                   <input
                     ref={importFileRef}
                     type="file"

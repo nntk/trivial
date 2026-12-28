@@ -325,7 +325,7 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       `Grade & mastery bars rendered; SVG DAG has ${graphInfo.rects} nodes & ${graphInfo.paths} edges`
     ]);
 
-    // 6. Lazy AI Tutor Drawer (Subscription Mode default + BYOK API & Sync tab)
+    // 6. Lazy AI Tutor Drawer (Subscription Mode default + BYOK API Settings tab) + Settings Sync modal
     await cdp.evalJs(`
       const btn = Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('AI'));
       if (!btn) throw new Error('AI Tutor button not found');
@@ -333,8 +333,8 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     `);
     await waitFor(cdp, "document.body.innerText.includes('Gemini') && document.body.innerText.includes('Abo-Modus')");
     await cdp.evalJs(`
-      const apiTab = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'API & Sync');
-      if (!apiTab) throw new Error('API & Sync tab not found');
+      const apiTab = Array.from(document.querySelectorAll('button')).find(b => b.textContent && b.textContent.trim() === 'API-Einstellungen');
+      if (!apiTab) throw new Error('API Settings tab not found');
       apiTab.click();
     `);
     await waitFor(cdp, "document.body.innerText.includes('Google Gemini')");
@@ -345,6 +345,7 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
         hasOpenAI: txt.includes('OpenAI'),
         hasAnthropic: txt.includes('Anthropic Claude'),
         hasCustom: txt.includes('Custom (OpenAI-compatible)'),
+        hasCurrentGemini: txt.includes('Gemini Helium') && txt.includes('Gemini 4 Neon'),
         hasSocratic: txt.includes('Sokratisch')
       };
     `);
@@ -353,7 +354,7 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     }
     await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
     await sleep(200);
-    results.push(['6_ai_tutor_drawer', true, 'Subscription Mode default + all 4 BYOK providers + Socratic toggle verified']);
+    results.push(['6_ai_tutor_drawer', true, 'Subscription Mode default + current 2026 BYOK models + Socratic toggle verified']);
 
     // 7. Settings Popover + Lazy EN Locale Overlay Chunk + Reload Persistence
     await cdp.evalJs(`
