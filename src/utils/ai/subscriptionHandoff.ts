@@ -12,7 +12,7 @@ import type {
 } from '../../types';
 import { getCourseIndex } from '../courseIndex';
 import { getCardText, getLocalizedText } from '../helpers';
-import { buildTutorSystemPrompt } from './aiPrompts';
+import { buildTutorSystemPrompt, selectProgressiveUnlockedToolkit } from './aiPrompts';
 
 export const SUBSCRIPTION_PREFS_STORAGE_KEY = 'trivial_subscription_prefs_v1';
 
@@ -113,11 +113,20 @@ export function buildSubscriptionPrompt(params: {
   const sections: string[] = [];
 
   if (compactGemMode) {
+    const toolkit = selectProgressiveUnlockedToolkit(ctx, 55);
     const compact: string[] = [
-      `[Trivial Live Context — ${getLocalizedText(ctx.course.title, ctx.locale)} | Mode: ${
-        socraticMode ? 'SOCRATIC' : 'DIRECT'
+      `[Trivial Live Context — ${getLocalizedText(ctx.course.title, ctx.locale)} | View: ${
+        ctx.view
+      } | Mode: ${socraticMode ? 'SOCRATIC' : 'DIRECT'} | ${
+        ctx.sandboxMode ? 'Free Mode' : 'Chapter Mode'
       } | Mastery: ${ctx.masteryPct}%${ctx.semesterWeek ? ` | Week ${ctx.semesterWeek}` : ''}]`
     ];
+    if (ctx.activeChapterSummary) {
+      compact.push(`Active chapter: ${ctx.activeChapterSummary}`);
+    }
+    if (!ctx.sandboxMode && toolkit.lockedChapterLabels.length > 0) {
+      compact.push(`Locked future chapters (do not spoil): ${toolkit.lockedChapterLabels.join(', ')}`);
+    }
     if (ctx.weakChapterLabels.length > 0) {
       compact.push(`Weak chapters: ${ctx.weakChapterLabels.join(', ')}`);
     }
@@ -140,7 +149,8 @@ export function buildSubscriptionPrompt(params: {
       const ex = ctx.activeExercise;
       compact.push(
         `Exercise ${ex.id} (${ex.difficulty}, ${ex.kind}): ${getLocalizedText(ex.title, ctx.locale)}`,
-        `Prompt: ${getLocalizedText(ex.prompt, ctx.locale)}`
+        `Prompt: ${getLocalizedText(ex.prompt, ctx.locale)}`,
+        `Official Reference Solution: ${getLocalizedText(ex.solution, ctx.locale)}`
       );
       if (ex.rubric) {
         compact.push(
@@ -166,6 +176,12 @@ export function buildSubscriptionPrompt(params: {
       compact.push(
         `Proof Boss (Tier ${ctx.activeBoss.tier}): ${getLocalizedText(ctx.activeBoss.title, ctx.locale)}`,
         `Problem: ${getLocalizedText(ctx.activeBoss.problemStatement, ctx.locale)}`
+      );
+    }
+    if (ctx.view === 'atelier' && ctx.activeAtelierTarget) {
+      const tgt = ctx.activeAtelierTarget;
+      compact.push(
+        `Atelier Target (${tgt.chapterRef}, hint tier ${tgt.hintTier}/3): ${tgt.title} — ${tgt.shortDesc}`
       );
     }
     if (ctx.workspaceSnapshot) {
@@ -262,12 +278,46 @@ export function buildTutorSkillMarkdown(params: {
     '## 3. Misconception Ledger',
     ...(miscEntries.length > 0 ? miscEntries : ['- No recurring misconceptions logged yet.']),
     '',
-    '## 4. Unlocked Toolkit (Definitions, Catalysts & Theorems)',
-    ...unlockedCards.map((c) => {
-      const ct = getCardText(c, locale);
-      const formula = c.formulaLatex ? ` — $${c.formulaLatex}$` : '';
-      return `- **[${c.chapterRef}] ${ct.title}** (${c.id})${formula}`;
-    }),
+    '## 4. Unlocked Toolkit (Grouped by Chapter)',
+    ...(() => {
+      const out: string[] = [];
+      const placedIds = new Set<string>();
+      const lockedStages: string[] = [];
+      let highestIdx = 0;
+      course.chapterStages.forEach((st, idx) => {
+        if (st.theoremIds.some((tid) => unlockedSet.has(tid)) && idx > highestIdx) {
+          highestIdx = idx;
+        }
+      });
+      course.chapterStages.forEach((st, idx) => {
+        const done = st.theoremIds.filter((tid) => unlockedSet.has(tid)).length;
+        const stUnlocked = Boolean(progress.sandboxMode) || idx <= highestIdx || done > 0;
+        const stageCards = unlockedCards.filter(
+          (c) => st.starterCardIds.includes(c.id) || st.theoremIds.includes(c.id)
+        );
+        if (!stUnlocked) {
+          lockedStages.push(getLocalizedText(st.shortTitle, locale));
+        }
+        if (stageCards.length === 0) return;
+        out.push(`### ${getLocalizedText(st.shortTitle, locale)} (${done}/${st.theoremIds.length} theorems)`);
+        for (const c of stageCards) {
+          placedIds.add(c.id);
+          const ct = getCardText(c, locale);
+          const formula = c.formulaLatex ? ` — $${c.formulaLatex}$` : '';
+          out.push(`- **[${c.chapterRef}] ${ct.title}** (${c.id})${formula}`);
+        }
+      });
+      const ungrouped = unlockedCards.filter((c) => !placedIds.has(c.id));
+      for (const c of ungrouped) {
+        const ct = getCardText(c, locale);
+        const formula = c.formulaLatex ? ` — $${c.formulaLatex}$` : '';
+        out.push(`- **[${c.chapterRef}] ${ct.title}** (${c.id})${formula}`);
+      }
+      if (!progress.sandboxMode && lockedStages.length > 0) {
+        out.push('', `### Locked Future Chapters (Do Not Spoiler)`, `- ${lockedStages.join(', ')}`);
+      }
+      return out;
+    })(),
     '',
     '## 5. Structured Rubric Output Format (When Asked to Check a Proof)',
     'Always end proof evaluations with a fenced `trivial-rubric` JSON block so Trivial can pre-fill the rubric checkboxes:',

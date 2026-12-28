@@ -483,10 +483,22 @@ export interface GitHubSyncConfig {
   sessionOnly?: boolean;
 }
 
+export interface AiActiveAtelierTarget {
+  cardId: string;
+  chapterRef: string;
+  title: string;
+  shortDesc: string;
+  formulaLatex?: string;
+  hintTier: 0 | 1 | 2 | 3;
+}
+
 export interface AiTutorContext {
   course: CourseData;
   locale: Locale;
   view: AppView;
+  sandboxMode?: boolean;
+  activeChapterSummary?: string;
+  activeAtelierTarget?: AiActiveAtelierTarget | null;
   activeCard?: MathCard | null;
   activeExercise?: PracticeExercise | null;
   activeBoss?: ProofBoss | null;
@@ -501,4 +513,6 @@ export interface AiTutorContext {
   activeGuidedTier?: GuidedProofTier;
   activeDraftText?: string;
   activeProofImageDataUrl?: string;
+  cardRecallMap?: Record<string, CardRecallRecord>;
+  exerciseMasteryMap?: Record<string, ExerciseMasteryRecord>;
 }

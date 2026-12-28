@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Check,
   Copy,
@@ -34,6 +34,8 @@ export interface SubscriptionHandoffPanelProps {
   progress: CourseProgressState;
   socraticMode: boolean;
   companionStatus: CompanionConnectionStatus;
+  prefillPrompt?: { text: string; nonce: number } | null;
+  onConsumePrefill?: () => void;
   t: Record<string, string>;
   onOpenSyncSettings: () => void;
 }
@@ -43,12 +45,20 @@ export function SubscriptionHandoffPanel({
   progress,
   socraticMode,
   companionStatus,
+  prefillPrompt = null,
+  onConsumePrefill,
   t,
   onOpenSyncSettings
 }: SubscriptionHandoffPanelProps) {
   const [prefs, setPrefs] = useState<SubscriptionHandoffPrefs>(() => loadSubscriptionPrefs());
   const [customPrompt, setCustomPrompt] = useState<string>('');
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!prefillPrompt) return;
+    setCustomPrompt(prefillPrompt.text);
+    onConsumePrefill?.();
+  }, [prefillPrompt, onConsumePrefill]);
 
   const updatePrefs = (patch: Partial<SubscriptionHandoffPrefs>) => {
     setPrefs((prev) => {

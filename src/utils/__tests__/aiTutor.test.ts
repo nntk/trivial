@@ -10,6 +10,7 @@ import {
   clearCourseTutorThreads,
   computePrerequisiteDiagnostics,
   createChatMessage,
+  enrichContextForExercise,
   extractSseDelta,
   getTutorThreadKey,
   hasAnySavedAiKey,
@@ -21,6 +22,7 @@ import {
   parseDataUrl,
   saveAiTutorConfig,
   saveTutorThread,
+  selectProgressiveUnlockedToolkit,
   sendAiChat,
   streamAiChat,
   switchAiProvider,
@@ -207,6 +209,64 @@ describe('aiTutor DAG prerequisite diagnostics & Socratic prompt', () => {
     expect(prompt).toContain("Student's unlocked toolkit");
     expect(prompt).toContain('Recent exercises where student struggled: Limit Proof');
     expect(prompt).toContain('Live workspace state: Synthesis Atelier slots');
+  });
+
+  it('prioritizes prerequisites, active chapter, and Ch. 1 foundations in progressive toolkit & renders active Atelier target', () => {
+    const course = makeMinimalCourse();
+    const enriched = enrichContextForExercise(
+      {
+        course,
+        locale: 'en',
+        view: 'exercises',
+        sandboxMode: false,
+        masteryPct: 40,
+        weakChapterLabels: ['Ch 1'],
+        unlockedCardIds: ['c_arch', 'c_limit'],
+        cardRecallMap: {
+          c_arch: {
+            streak: 0,
+            intervalDays: 1,
+            lastReviewedAt: Date.now(),
+            nextReviewAt: Date.now(),
+            lastRating: 'again'
+          }
+        }
+      },
+      course.exercises[0]
+    );
+    expect(enriched.prerequisites?.some((p) => p.cardId === 'c_axiom' && p.status === 'locked')).toBe(true);
+    expect(enriched.prerequisites?.some((p) => p.cardId === 'c_arch' && p.status === 'weak')).toBe(true);
+
+    const toolkit = selectProgressiveUnlockedToolkit(enriched, 1);
+    expect(toolkit.totalUnlocked).toBe(2);
+    expect(toolkit.selectedCards.length).toBe(1);
+    expect(toolkit.omittedCount).toBe(1);
+
+    const atelierPrompt = buildTutorSystemPrompt(
+      {
+        course,
+        locale: 'en',
+        view: 'atelier',
+        sandboxMode: false,
+        masteryPct: 40,
+        weakChapterLabels: ['Ch 1'],
+        unlockedCardIds: ['c_arch', 'c_limit'],
+        activeChapterSummary: 'Ch 1 (1/1 theorems unlocked)',
+        activeAtelierTarget: {
+          cardId: 'c_axiom',
+          chapterRef: '1.1',
+          title: 'Supremum',
+          shortDesc: 'Least upper bound',
+          formulaLatex: '\\sup A',
+          hintTier: 2
+        }
+      },
+      true
+    );
+    expect(atelierPrompt).toContain('Current app view: atelier | Learning mode: Chapter Mode');
+    expect(atelierPrompt).toContain('Active chapter progress: Ch 1 (1/1 theorems unlocked).');
+    expect(atelierPrompt).toContain('CURRENT ATELIER SYNTHESIS TARGET (1.1, hint tier 2/3):');
+    expect(atelierPrompt).toContain('Title: Supremum');
   });
 });
 

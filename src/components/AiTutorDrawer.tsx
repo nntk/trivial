@@ -142,6 +142,7 @@ export function AiTutorDrawer({
     return existing ? existing.updatedAt : null;
   });
   const [savedThreadCount, setSavedThreadCount] = useState<number>(() => getSavedTutorThreadCount());
+  const [subscriptionPrefill, setSubscriptionPrefill] = useState<{ text: string; nonce: number } | null>(null);
 
   const [input, setInput] = useState<string>('');
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
@@ -425,14 +426,15 @@ export function AiTutorDrawer({
       activeThreadKeyRef.current = threadKey;
       setThreadState({ key: threadKey, messages: existing, dirty: false });
       if (isAiConfigured(configRef.current)) {
-        setShowSettings(false);
+        setDrawerMode('chat');
         void handleSendTextRef.current(pendingPrompt, null, existing);
       } else {
         setInput(pendingPrompt);
-        setShowSettings(true);
+        setSubscriptionPrefill({ text: pendingPrompt, nonce: Date.now() });
+        setDrawerMode('subscription');
       }
     }
-  }, [isOpen, pendingPrompt, threadKey, setShowSettings]);
+  }, [isOpen, pendingPrompt, threadKey]);
 
   // Consume pending handoff (e.g., from ProofWorkspace or GuidedProofBuilder)
   useEffect(() => {
@@ -454,15 +456,18 @@ export function AiTutorDrawer({
     setThreadState({ key: threadKey, messages: merged, dirty: seeded.length > 0 });
     setLoadedThreadUpdatedAt(null);
     if (isAiConfigured(configRef.current)) {
-      setShowSettings(false);
+      setDrawerMode('chat');
       if (pendingHandoff.prompt) {
         void handleSendTextRef.current(pendingHandoff.prompt, null, merged);
       }
     } else {
-      if (pendingHandoff.prompt) setInput(pendingHandoff.prompt);
-      setShowSettings(true);
+      if (pendingHandoff.prompt) {
+        setInput(pendingHandoff.prompt);
+        setSubscriptionPrefill({ text: pendingHandoff.prompt, nonce: Date.now() });
+      }
+      setDrawerMode('subscription');
     }
-  }, [isOpen, pendingHandoff, threadKey, setShowSettings]);
+  }, [isOpen, pendingHandoff, threadKey]);
 
   const handleAttachFile = (file: File) => {
     void downscaleImageFile(file)
@@ -784,6 +789,8 @@ export function AiTutorDrawer({
           progress={progress}
           socraticMode={config.socraticMode}
           companionStatus={companionStatus}
+          prefillPrompt={subscriptionPrefill}
+          onConsumePrefill={() => setSubscriptionPrefill(null)}
           t={t}
           onOpenSyncSettings={() => {
             if (onOpenSyncModal) onOpenSyncModal();

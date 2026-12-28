@@ -20,7 +20,10 @@ export {
 
 export {
   buildTutorSystemPrompt,
-  computePrerequisiteDiagnostics
+  computePrerequisiteDiagnostics,
+  enrichContextForExercise,
+  selectProgressiveUnlockedToolkit,
+  type ProgressiveToolkitSelection
 } from './ai/aiPrompts';
 
 export {

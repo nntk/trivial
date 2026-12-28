@@ -84,6 +84,10 @@ export interface CompanionLiveStatePayload {
   activeCourseId: string;
   locale: string;
   view: string;
+  sandboxMode?: boolean;
+  workspaceSnapshot?: string | null;
+  activeTargetCardId?: string | null;
+  atelierHintTier?: number;
   activeExerciseId?: string | null;
   activeCardId?: string | null;
   activeBossId?: string | null;

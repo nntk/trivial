@@ -415,6 +415,9 @@ export const PracticeCard = memo(function PracticeCard({
             onTierChange={(nextTier) => onGuidedTierChange?.(exercise.id, nextTier)}
             onRecordMisconception={onRecordMisconception}
             onAskAiExercise={onAskAiExercise}
+            stagedCritique={stagedCritique}
+            onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
+            onDraftSnapshotChange={onDraftSnapshotChange}
             onComplete={({
               correct,
               effectiveHintsUsed,

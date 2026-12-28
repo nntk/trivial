@@ -31,6 +31,7 @@ import {
   buildSubscriptionPrompt,
   copyOrDownloadPng,
   copyTextToClipboard,
+  enrichContextForExercise,
   evaluateProofWithAi,
   isAiConfigured,
   loadSubscriptionPrefs,
@@ -404,7 +405,7 @@ export function ProofWorkspace({
       const imageDataUrl = uploadedImage || exportCanvasPng();
       const res = await evaluateProofWithAi(
         aiConfig,
-        aiContext,
+        enrichContextForExercise(aiContext, exercise),
         exercise,
         proofDraft,
         imageDataUrl,
@@ -703,7 +704,7 @@ export function ProofWorkspace({
                 const prefs = loadSubscriptionPrefs();
                 const hasImg = Boolean(uploadedImage || strokes.length > 0);
                 const prompt = buildSubscriptionPrompt({
-                  ctx: { ...aiContext, activeExercise: exercise },
+                  ctx: enrichContextForExercise(aiContext, exercise),
                   socraticMode: false,
                   userTask:
                     'Evaluate my proof attempt for this exercise, pinpoint any logical gaps or missing hypotheses, and conclude with the trivial-rubric JSON block.',

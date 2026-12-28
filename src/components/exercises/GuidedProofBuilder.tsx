@@ -19,7 +19,8 @@ import type {
   MathCard,
   MisconceptionTag,
   PracticeExercise,
-  SelfCheckConfidence
+  SelfCheckConfidence,
+  StagedProofCritique
 } from '../../types';
 import { MathText } from '../../utils/math';
 import { getCardText, getCategoryStyles, getLocalizedText } from '../../utils/helpers';
@@ -38,7 +39,7 @@ import { getRoleMeta } from './guided/guidedHelpers';
 import { GuidedStepFillTemplate } from './guided/GuidedStepFillTemplate';
 import { GuidedStepFreeform } from './guided/GuidedStepFreeform';
 import { SoftEffortGate } from './SoftEffortGate';
-import { ProofRubricPanel } from './ProofRubricPanel';
+import { ProofRubricPanel, type ProofRubricPrefill } from './ProofRubricPanel';
 import { ExerciseSubFallback } from './ExerciseSubFallback';
 
 const ProofWorkspace = lazy(() =>
@@ -69,6 +70,13 @@ export interface GuidedProofBuilderProps {
     prompt?: string,
     handoff?: Omit<AiTutorHandoffPayload, 'nonce'>
   ) => void;
+  stagedCritique?: StagedProofCritique | null;
+  onAcknowledgeStagedCritique?: (critiqueId: string) => void;
+  onDraftSnapshotChange?: (snap: {
+    exerciseId: string;
+    draftText: string;
+    imageDataUrl: string | null;
+  }) => void;
 }
 
 export function GuidedProofBuilder({
@@ -83,7 +91,10 @@ export function GuidedProofBuilder({
   onTierChange,
   onRecordMisconception,
   onComplete,
-  onAskAiExercise
+  onAskAiExercise,
+  stagedCritique = null,
+  onAcknowledgeStagedCritique,
+  onDraftSnapshotChange
 }: GuidedProofBuilderProps) {
   const steps = useMemo(() => exercise.guidedSteps || [], [exercise.guidedSteps]);
   const [tier, setTier] = useState<GuidedProofTier>(initialTier);
@@ -103,6 +114,7 @@ export function GuidedProofBuilder({
   const [blankSubmittedRating, setBlankSubmittedRating] = useState<SelfCheckConfidence | null>(null);
   const [blankChecklistDone, setBlankChecklistDone] = useState<string[]>([]);
   const [blankHintsShown, setBlankHintsShown] = useState<number>(0);
+  const [blankRubricPrefill, setBlankRubricPrefill] = useState<ProofRubricPrefill | null>(null);
 
   // Per-mechanic transient state
   const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
@@ -309,7 +321,14 @@ export function GuidedProofBuilder({
   const handleAiCheckFreeformStep = async () => {
     if (locked || !currentStep || currentStep.mechanic !== 'freeform_step' || !freeformDraft.trim()) return;
     if (!isAiConfigured(aiConfig)) {
-      onAskAiExercise(exercise);
+      const stepLines = [
+        `Check my freeform step in the guided proof "${getLocalizedText(exercise.title, locale)}".`,
+        `Step prompt: ${getLocalizedText(currentStep.prompt, locale)}`,
+        currentStep.goal ? `Current goal: ${getLocalizedText(currentStep.goal, locale)}` : '',
+        `My attempt:\n"""\n${freeformDraft.trim()}\n"""`,
+        'Tell me concisely what is sound, whether any hypothesis or quantifier detail is missing, and one micro-step forward.'
+      ].filter(Boolean);
+      onAskAiExercise(exercise, stepLines.join('\n'));
       return;
     }
     aiAbortRef.current?.abort();
@@ -470,7 +489,24 @@ export function GuidedProofBuilder({
               aiContext={aiContext}
               t={t}
               onAskAiExercise={onAskAiExercise}
-              onAiEvaluationComplete={() => {
+              stagedCritique={stagedCritique}
+              onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
+              onDraftSnapshotChange={onDraftSnapshotChange}
+              onAiEvaluationComplete={(res) => {
+                if (res.parsedCritique && res.parsedCritique.hasStructuredBlock) {
+                  setBlankRubricPrefill({
+                    nonce: Date.now(),
+                    criteriaIds: res.parsedCritique.criteriaIds,
+                    mistakeIds: res.parsedCritique.mistakeIds,
+                    label:
+                      res.parsedCritique.invalidCriteriaCount > 0
+                        ? (
+                            t.subPrefillInvalidNote ||
+                            'Pre-filled from AI critique ({count} unknown ID(s) ignored) — review and confirm.'
+                          ).replace('{count}', String(res.parsedCritique.invalidCriteriaCount))
+                        : undefined
+                  });
+                }
                 setBlankUnlocked(true);
               }}
             />
@@ -513,6 +549,7 @@ export function GuidedProofBuilder({
                   effortBypassed={blankBypassed}
                   hintsUsed={blankHintsShown}
                   submittedRating={blankSubmittedRating}
+                  prefill={blankRubricPrefill}
                   locale={locale}
                   t={t}
                   onConfirm={({ confidence, missedTags }) =>

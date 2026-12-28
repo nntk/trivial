@@ -1087,7 +1087,6 @@ export function App() {
   );
 
   const aiPrerequisites = useMemo(() => {
-    if (!aiDrawerOpen) return [];
     return computePrerequisiteDiagnostics({
       course,
       locale,
@@ -1099,7 +1098,6 @@ export function App() {
       activeBoss
     });
   }, [
-    aiDrawerOpen,
     course,
     locale,
     unlockedSet,
@@ -1111,7 +1109,6 @@ export function App() {
   ]);
 
   const aiRecentMistakeTitles = useMemo(() => {
-    if (!aiDrawerOpen) return [];
     return course.exercises
       .filter((ex) => {
         const rec = activeProgress.exerciseMastery[ex.id];
@@ -1124,7 +1121,7 @@ export function App() {
       )
       .slice(0, 4)
       .map((ex) => getLocalizedText(ex.title, locale));
-  }, [aiDrawerOpen, course.exercises, activeProgress.exerciseMastery, locale]);
+  }, [course.exercises, activeProgress.exerciseMastery, locale]);
 
   const misconceptionSummary = useMemo(
     () =>
@@ -1155,11 +1152,22 @@ export function App() {
     []
   );
 
+  const atelierWorkspaceSnapshot = useMemo(() => {
+    if (view !== 'atelier' || (!slotA && !slotB)) return undefined;
+    const aTitle = slotA && cardMap[slotA] ? getCardText(cardMap[slotA], locale).title : 'empty';
+    const bTitle = slotB && cardMap[slotB] ? getCardText(cardMap[slotB], locale).title : 'empty';
+    return `Synthesis Atelier slots: Slot A = ${aTitle}, Slot B = ${bTitle}`;
+  }, [view, slotA, slotB, cardMap, locale]);
+
   const { companionStatus, pendingCritiques, acknowledgeCritique } = useCompanionSync({
     config: companionConfig,
     activeCourseId: course.courseId,
     locale,
     view,
+    sandboxMode,
+    workspaceSnapshot: atelierWorkspaceSnapshot,
+    activeTargetCardId: view === 'atelier' ? activeTargetCard?.id ?? null : null,
+    atelierHintTier: view === 'atelier' ? atelierHintTier : 0,
     activeExerciseId: aiActiveExercise?.id || liveProofRef.current.exerciseId,
     activeCardId: activeAiCard?.id ?? null,
     activeBossId: activeBoss?.id ?? null,
@@ -1188,6 +1196,36 @@ export function App() {
       .slice(0, 3)
       .map((ch) => getLocalizedText(ch.stage.shortTitle, locale));
 
+    const resolvedExercise =
+      aiActiveExercise ||
+      (view === 'exercises' && liveProofRef.current.exerciseId
+        ? course.exercises.find((e) => e.id === liveProofRef.current.exerciseId) || null
+        : null);
+
+    const activeStageObj =
+      (resolvedExercise
+        ? course.chapterStages.find((st) => st.id === resolvedExercise.stageId)
+        : null) ||
+      course.chapterStages[activeStageIndex] ||
+      null;
+    const activeChapterSummary = activeStageObj
+      ? `${getLocalizedText(activeStageObj.shortTitle, locale)} (${
+          activeStageObj.theoremIds.filter((tid) => unlockedSet.has(tid)).length
+        }/${activeStageObj.theoremIds.length} theorems unlocked)`
+      : undefined;
+
+    const activeAtelierTarget =
+      view === 'atelier' && activeTargetCard
+        ? {
+            cardId: activeTargetCard.id,
+            chapterRef: activeTargetCard.chapterRef,
+            title: getCardText(activeTargetCard, locale).title,
+            shortDesc: getCardText(activeTargetCard, locale).shortDesc,
+            formulaLatex: activeTargetCard.formulaLatex,
+            hintTier: atelierHintTier
+          }
+        : null;
+
     let workspaceSnapshot: string | undefined;
     if (view === 'atelier' && (slotA || slotB)) {
       const aTitle = slotA && cardMap[slotA] ? getCardText(cardMap[slotA], locale).title : 'empty';
@@ -1195,12 +1233,20 @@ export function App() {
       workspaceSnapshot = `Synthesis Atelier slots: Slot A = ${aTitle}, Slot B = ${bTitle}`;
     }
 
+    const activeDraftText =
+      resolvedExercise && liveProofRef.current.exerciseId === resolvedExercise.id
+        ? liveProofRef.current.draftText.trim() || undefined
+        : undefined;
+
     return {
       course,
       locale,
       view,
+      sandboxMode,
+      activeChapterSummary,
+      activeAtelierTarget,
       activeCard: activeAiCard,
-      activeExercise: aiActiveExercise,
+      activeExercise: resolvedExercise,
       activeBoss,
       masteryPct: masterySummary.overallPct,
       weakChapterLabels,
@@ -1211,14 +1257,24 @@ export function App() {
       misconceptionSummary,
       semesterWeek: activeProgress.semesterWeek ?? null,
       activeGuidedTier:
-        aiActiveExercise?.id && activeProgress.guidedTierByExercise
-          ? activeProgress.guidedTierByExercise[aiActiveExercise.id]
-          : undefined
+        resolvedExercise?.id && activeProgress.guidedTierByExercise
+          ? activeProgress.guidedTierByExercise[resolvedExercise.id]
+          : undefined,
+      activeDraftText,
+      cardRecallMap: activeProgress.cardRecall,
+      exerciseMasteryMap: activeProgress.exerciseMastery
     };
+    // liveProofNonce refreshes activeDraftText when the student pauses typing in ProofWorkspace
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     course,
     locale,
     view,
+    sandboxMode,
+    activeStageIndex,
+    unlockedSet,
+    activeTargetCard,
+    atelierHintTier,
     activeAiCard,
     aiActiveExercise,
     activeBoss,
@@ -1229,9 +1285,12 @@ export function App() {
     misconceptionSummary,
     activeProgress.semesterWeek,
     activeProgress.guidedTierByExercise,
+    activeProgress.cardRecall,
+    activeProgress.exerciseMastery,
     cardMap,
     slotA,
-    slotB
+    slotB,
+    liveProofNonce
   ]);
 
   const isAiDockedOpen = aiDrawerOpen && Boolean(aiConfig.docked);
@@ -1278,6 +1337,10 @@ export function App() {
           setView(nextView);
           setAtelierSearchOpen(false);
           setPracticeSearchOpen(false);
+          if (nextView !== view) {
+            setAiActiveExercise(null);
+            setAiActiveCard(null);
+          }
           if (nextView !== 'bosses') setActiveBossId(null);
         }}
         onToggleSandboxMode={handleToggleSandboxMode}
@@ -1450,6 +1513,7 @@ export function App() {
                 onRecordMisconception={recordMisconception}
                 onAskAiBoss={(prompt) => {
                   setAiActiveExercise(null);
+                  setAiActiveCard(null);
                   if (prompt) setAiPendingPrompt(prompt);
                   setAiDrawerOpen(true);
                 }}
@@ -1615,6 +1679,7 @@ export function App() {
                 }
                 onOpenAiTutor={(prompt) => {
                   setAiActiveExercise(null);
+                  setAiActiveCard(null);
                   if (prompt) setAiPendingPrompt(prompt);
                   setAiDrawerOpen(true);
                 }}

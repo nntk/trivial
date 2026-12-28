@@ -127,6 +127,153 @@ export function computePrerequisiteDiagnostics(params: {
   return diagnostics.slice(0, maxResults);
 }
 
+/**
+ * Returns a copy of `ctx` whose `activeExercise` and `prerequisites` are freshly computed
+ * for the given exercise (works even when the AI Tutor drawer is closed).
+ */
+export function enrichContextForExercise(
+  ctx: AiTutorContext,
+  exercise: PracticeExercise
+): AiTutorContext {
+  const unlockedSet = new Set(ctx.unlockedCardIds || []);
+  const prerequisites = computePrerequisiteDiagnostics({
+    course: ctx.course,
+    locale: ctx.locale,
+    unlockedSet,
+    cardRecall: ctx.cardRecallMap,
+    exerciseMastery: ctx.exerciseMasteryMap,
+    activeExercise: exercise,
+    activeCard: null,
+    activeBoss: null
+  });
+  const stage = ctx.course.chapterStages.find((s) => s.id === exercise.stageId);
+  const activeChapterSummary = stage
+    ? `${getLocalizedText(stage.shortTitle, ctx.locale)} (${stage.theoremIds.filter((tid) => unlockedSet.has(tid)).length}/${stage.theoremIds.length} theorems unlocked)`
+    : ctx.activeChapterSummary;
+  return {
+    ...ctx,
+    activeExercise: exercise,
+    activeCard: null,
+    prerequisites,
+    activeChapterSummary
+  };
+}
+
+export interface ProgressiveToolkitSelection {
+  totalUnlocked: number;
+  selectedCards: MathCard[];
+  omittedCount: number;
+  chapterSummary: string;
+  lockedChapterLabels: string[];
+}
+
+/**
+ * Prioritizes unlocked concepts for prompts so foundational Ch. 1 definitions, active-chapter
+ * theorems, and DAG prerequisites are never evicted once >maxCards concepts are unlocked.
+ */
+export function selectProgressiveUnlockedToolkit(
+  ctx: AiTutorContext,
+  maxCards: number = 55
+): ProgressiveToolkitSelection {
+  const index = getCourseIndex(ctx.course);
+  const unlockedSet = new Set(ctx.unlockedCardIds || []);
+  const allUnlocked = Array.from(unlockedSet)
+    .filter((id) => Object.prototype.hasOwnProperty.call(index.cardById, id))
+    .map((id) => index.cardById[id])
+    .filter((c): c is MathCard => Boolean(c && c.category !== 'auxiliary'));
+
+  const stageByCardId = new Map<string, string>();
+  const stageOrderById = new Map<string, number>();
+  let highestUnlockedStageIdx = 0;
+
+  ctx.course.chapterStages.forEach((stage, idx) => {
+    stageOrderById.set(stage.id, idx);
+    for (const cid of stage.starterCardIds) stageByCardId.set(cid, stage.id);
+    for (const cid of stage.theoremIds) stageByCardId.set(cid, stage.id);
+    const hasUnlockedThm = stage.theoremIds.some((tid) => unlockedSet.has(tid));
+    if (hasUnlockedThm && idx > highestUnlockedStageIdx) {
+      highestUnlockedStageIdx = idx;
+    }
+  });
+
+  // Compute locked future chapters (Chapter Mode only)
+  const lockedChapterLabels: string[] = [];
+  const chapterSummaryParts: string[] = [];
+  ctx.course.chapterStages.forEach((stage, idx) => {
+    const done = stage.theoremIds.filter((tid) => unlockedSet.has(tid)).length;
+    const total = stage.theoremIds.length;
+    const label = getLocalizedText(stage.shortTitle, ctx.locale);
+    const isUnlockedStage = Boolean(ctx.sandboxMode) || idx <= highestUnlockedStageIdx || done > 0;
+    if (isUnlockedStage) {
+      chapterSummaryParts.push(`${label} (${done}/${total})`);
+    } else {
+      lockedChapterLabels.push(label);
+    }
+  });
+
+  // Determine the learner's current working stage
+  const workingStageId =
+    ctx.activeExercise?.stageId ||
+    (ctx.activeCard ? stageByCardId.get(ctx.activeCard.id) : undefined) ||
+    (ctx.activeAtelierTarget ? stageByCardId.get(ctx.activeAtelierTarget.cardId) : undefined) ||
+    ctx.course.chapterStages[highestUnlockedStageIdx]?.id;
+
+  // Priority 1: explicitly referenced prerequisites / active cards
+  const priority1Ids = new Set<string>();
+  for (const p of ctx.prerequisites || []) {
+    if (unlockedSet.has(p.cardId)) priority1Ids.add(p.cardId);
+  }
+  for (const cid of ctx.activeExercise?.relatedCardIds || []) {
+    if (unlockedSet.has(cid)) priority1Ids.add(cid);
+  }
+  for (const cid of ctx.activeBoss?.requiredTheoremIds || []) {
+    if (unlockedSet.has(cid)) priority1Ids.add(cid);
+  }
+  if (ctx.activeCard && unlockedSet.has(ctx.activeCard.id)) {
+    priority1Ids.add(ctx.activeCard.id);
+  }
+
+  const chosenIds = new Set<string>();
+  const selectedCards: MathCard[] = [];
+  const pushCard = (card: MathCard) => {
+    if (chosenIds.has(card.id) || selectedCards.length >= maxCards) return;
+    chosenIds.add(card.id);
+    selectedCards.push(card);
+  };
+
+  for (const card of allUnlocked) {
+    if (priority1Ids.has(card.id)) pushCard(card);
+  }
+
+  // Priority 2: active working chapter
+  if (workingStageId) {
+    for (const card of allUnlocked) {
+      if (stageByCardId.get(card.id) === workingStageId) pushCard(card);
+    }
+  }
+
+  // Priority 3: remaining unlocked cards ordered from foundational Ch. 1 upward
+  const remaining = [...allUnlocked]
+    .filter((c) => !chosenIds.has(c.id))
+    .sort((a, b) => {
+      const sa = stageOrderById.get(stageByCardId.get(a.id) || '') ?? 999;
+      const sb = stageOrderById.get(stageByCardId.get(b.id) || '') ?? 999;
+      if (sa !== sb) return sa - sb;
+      return a.chapterRef.localeCompare(b.chapterRef, undefined, { numeric: true });
+    });
+  for (const card of remaining) {
+    pushCard(card);
+  }
+
+  return {
+    totalUnlocked: allUnlocked.length,
+    selectedCards,
+    omittedCount: Math.max(0, allUnlocked.length - selectedCards.length),
+    chapterSummary: chapterSummaryParts.join(', '),
+    lockedChapterLabels
+  };
+}
+
 export function buildTutorSystemPrompt(ctx: AiTutorContext, socraticMode: boolean): string {
   const langName =
     ctx.locale === 'de'
@@ -166,27 +313,34 @@ export function buildTutorSystemPrompt(ctx: AiTutorContext, socraticMode: boolea
       ctx.weakChapterLabels.length > 0
         ? ` Chapters needing practice: ${ctx.weakChapterLabels.join(', ')}.`
         : ''
-    }`
+    }`,
+    `Current app view: ${ctx.view} | Learning mode: ${
+      ctx.sandboxMode ? 'Free Mode (all chapters unlocked)' : 'Chapter Mode (progressive unlock)'
+    }.`
   ];
 
+  if (ctx.activeChapterSummary) {
+    parts.push(`Active chapter progress: ${ctx.activeChapterSummary}.`);
+  }
+
   if (ctx.unlockedCardIds && ctx.unlockedCardIds.length > 0) {
-    const index = getCourseIndex(ctx.course);
-    const unlockedCards = ctx.unlockedCardIds
-      .filter((id) => Object.prototype.hasOwnProperty.call(index.cardById, id))
-      .map((id) => index.cardById[id])
-      .filter((c): c is MathCard => Boolean(c && c.category !== 'auxiliary'));
-    const maxListed = 45;
-    // Prefer the most recently unlocked / higher-chapter concepts when the toolkit exceeds 45 cards
-    const listedCards =
-      unlockedCards.length > maxListed ? unlockedCards.slice(-maxListed) : unlockedCards;
-    const unlockedTitles = listedCards.map(
+    const toolkit = selectProgressiveUnlockedToolkit(ctx, 55);
+    if (toolkit.chapterSummary) {
+      parts.push(`Chapter progression: ${toolkit.chapterSummary}`);
+    }
+    const unlockedTitles = toolkit.selectedCards.map(
       (c) => `${getCardText(c, ctx.locale).title} (${c.chapterRef})`
     );
     if (unlockedTitles.length > 0) {
-      const omitted = unlockedCards.length - listedCards.length;
-      const suffix = omitted > 0 ? ` (+${omitted} earlier unlocked concepts)` : '';
+      const suffix =
+        toolkit.omittedCount > 0 ? ` (+${toolkit.omittedCount} additional unlocked concepts)` : '';
       parts.push(
-        `Student's unlocked toolkit (${unlockedCards.length} concepts${suffix}): ${unlockedTitles.join('; ')}`
+        `Student's unlocked toolkit (${toolkit.totalUnlocked} concepts${suffix}): ${unlockedTitles.join('; ')}`
+      );
+    }
+    if (!ctx.sandboxMode && toolkit.lockedChapterLabels.length > 0) {
+      parts.push(
+        `LOCKED FUTURE CHAPTERS (do not cite or spoil theorems from these): ${toolkit.lockedChapterLabels.join(', ')}`
       );
     }
   }
@@ -217,6 +371,16 @@ export function buildTutorSystemPrompt(ctx: AiTutorContext, socraticMode: boolea
 
   if (ctx.workspaceSnapshot) {
     parts.push(`Live workspace state: ${ctx.workspaceSnapshot}`);
+  }
+
+  if (ctx.view === 'atelier' && ctx.activeAtelierTarget) {
+    const tgt = ctx.activeAtelierTarget;
+    parts.push(
+      `\nCURRENT ATELIER SYNTHESIS TARGET (${tgt.chapterRef}, hint tier ${tgt.hintTier}/3):`,
+      `Title: ${tgt.title}`,
+      `Statement: ${tgt.shortDesc}`,
+      tgt.formulaLatex ? `Formula: $$${tgt.formulaLatex}$$` : ''
+    );
   }
 
   if (ctx.activeExercise) {

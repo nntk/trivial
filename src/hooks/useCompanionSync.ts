@@ -20,6 +20,10 @@ export interface UseCompanionSyncParams {
   activeCourseId: string;
   locale: Locale;
   view: AppView;
+  sandboxMode?: boolean;
+  workspaceSnapshot?: string | null;
+  activeTargetCardId?: string | null;
+  atelierHintTier?: number;
   activeExerciseId?: string | null;
   activeCardId?: string | null;
   activeBossId?: string | null;
@@ -34,6 +38,10 @@ export function useCompanionSync({
   activeCourseId,
   locale,
   view,
+  sandboxMode,
+  workspaceSnapshot,
+  activeTargetCardId,
+  atelierHintTier,
   activeExerciseId,
   activeCardId,
   activeBossId,
@@ -70,6 +78,10 @@ export function useCompanionSync({
         activeCourseId,
         locale,
         view,
+        sandboxMode: Boolean(sandboxMode),
+        workspaceSnapshot: workspaceSnapshot ?? null,
+        activeTargetCardId: activeTargetCardId ?? null,
+        atelierHintTier: atelierHintTier ?? 0,
         activeExerciseId: activeExerciseId ?? null,
         activeCardId: activeCardId ?? null,
         activeBossId: activeBossId ?? null,
@@ -90,6 +102,10 @@ export function useCompanionSync({
     activeCourseId,
     locale,
     view,
+    sandboxMode,
+    workspaceSnapshot,
+    activeTargetCardId,
+    atelierHintTier,
     activeExerciseId,
     activeCardId,
     activeBossId,

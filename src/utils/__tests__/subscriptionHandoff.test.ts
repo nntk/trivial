@@ -106,17 +106,34 @@ describe('subscriptionHandoff', () => {
     expect(full).toContain('Let A be symmetric.');
 
     const compact = buildSubscriptionPrompt({
-      ctx,
+      ctx: {
+        ...ctx,
+        view: 'atelier',
+        sandboxMode: false,
+        activeChapterSummary: 'Ch 1 (0/1 theorems unlocked)',
+        activeAtelierTarget: {
+          cardId: 'c_def_1',
+          chapterRef: 'Ch. 1',
+          title: 'Symmetric Matrix',
+          shortDesc: 'Equals transpose',
+          hintTier: 1
+        }
+      },
       socraticMode: false,
       userTask: 'Hint please',
       compactGemMode: true
     });
     expect(compact.length).toBeLessThan(full.length);
+    expect(compact).toContain('View: atelier');
+    expect(compact).toContain('Chapter Mode');
+    expect(compact).toContain('Active chapter: Ch 1 (0/1 theorems unlocked)');
+    expect(compact).toContain('Atelier Target (Ch. 1, hint tier 1/3): Symmetric Matrix');
+    expect(compact).toContain('Official Reference Solution: Done.');
     expect(compact).toContain('Week 5');
     expect(compact).toContain('missing_hypothesis(3)');
   });
 
-  it('generates a Gemini Skill (SKILL.md) with YAML frontmatter', () => {
+  it('generates a Gemini Skill (SKILL.md) with YAML frontmatter and chapter grouping', () => {
     const md = buildGeminiGemKnowledgePack({
       course: mockCourse,
       progress: mockProgress,
@@ -126,6 +143,7 @@ describe('subscriptionHandoff', () => {
     });
     expect(md).toContain('---\nname: trivial-test-tutor');
     expect(md).toContain('# Trivial Tutor Skill');
+    expect(md).toContain('## 4. Unlocked Toolkit (Grouped by Chapter)');
     expect(md).toContain('Symmetric Matrix');
     expect(md).toContain('missing_hypothesis');
     expect(md).toContain('```trivial-rubric');

@@ -42,6 +42,10 @@ export interface LiveStateSnapshot {
   activeCourseId: string;
   locale: Locale;
   view: string;
+  sandboxMode?: boolean;
+  workspaceSnapshot?: string | null;
+  activeTargetCardId?: string | null;
+  atelierHintTier?: number;
   activeExerciseId?: string | null;
   activeCardId?: string | null;
   activeBossId?: string | null;
@@ -232,6 +236,10 @@ export class TrivialCompanionStore {
         typeof raw.activeCourseId === 'string' ? raw.activeCourseId : 'trivial_analysis1_v1',
       locale: loc,
       view: typeof raw.view === 'string' ? raw.view : 'atelier',
+      sandboxMode: Boolean(raw.sandboxMode),
+      workspaceSnapshot: typeof raw.workspaceSnapshot === 'string' ? raw.workspaceSnapshot : null,
+      activeTargetCardId: typeof raw.activeTargetCardId === 'string' ? raw.activeTargetCardId : null,
+      atelierHintTier: typeof raw.atelierHintTier === 'number' ? raw.atelierHintTier : 0,
       activeExerciseId: typeof raw.activeExerciseId === 'string' ? raw.activeExerciseId : null,
       activeCardId: typeof raw.activeCardId === 'string' ? raw.activeCardId : null,
       activeBossId: typeof raw.activeBossId === 'string' ? raw.activeBossId : null,
@@ -499,7 +507,7 @@ export function handleMcpJsonRpc(
           result: okTool({
             synced: false,
             message:
-              'No live snapshot found yet at ~/.trivial/live-state.json. Enable Local Companion Sync in Trivial AI Settings to stream live browser state.',
+              'No live snapshot found yet at ~/.trivial/live-state.json. Enable Local Companion Sync in Trivial (Settings → Progress Backup → Cloud & MCP Sync) to stream live browser state.',
             availableCourses: loadAllCourses(locale).map((c) => ({
               courseId: c.courseId,
               title: getLocalized(c.title, locale)
@@ -518,6 +526,75 @@ export function handleMcpJsonRpc(
       const activeBoss: ProofBoss | null = live.activeBossId
         ? course.bosses.find((b) => b.id === live.activeBossId) || null
         : null;
+      const activeTargetCard: MathCard | null = live.activeTargetCardId
+        ? course.cards.find((c) => c.id === live.activeTargetCardId) || null
+        : null;
+
+      // Compute locked future chapters & upstream prerequisite statuses
+      const unlockedSet = new Set(progress?.unlockedIds || []);
+      let highestUnlockedStageIdx = 0;
+      course.chapterStages.forEach((st, idx) => {
+        if (st.theoremIds.some((tid) => unlockedSet.has(tid)) && idx > highestUnlockedStageIdx) {
+          highestUnlockedStageIdx = idx;
+        }
+      });
+      const lockedChapters = live.sandboxMode
+        ? []
+        : course.chapterStages
+            .filter(
+              (st, idx) =>
+                idx > highestUnlockedStageIdx &&
+                !st.theoremIds.some((tid) => unlockedSet.has(tid))
+            )
+            .map((st) => getLocalized(st.shortTitle, locale));
+
+      const incoming = new Map<string, string[]>();
+      for (const r of course.recipes) {
+        if (!incoming.has(r.outputCardId)) incoming.set(r.outputCardId, []);
+        incoming.get(r.outputCardId)!.push(r.inputs[0], r.inputs[1]);
+      }
+      const seeds: string[] = [];
+      const excludeSelf = new Set<string>();
+      if (activeExercise) {
+        seeds.push(...activeExercise.relatedCardIds);
+      } else if (activeCard) {
+        excludeSelf.add(activeCard.id);
+        seeds.push(...(incoming.get(activeCard.id) || []));
+      } else if (activeBoss) {
+        seeds.push(...activeBoss.requiredTheoremIds);
+      }
+      const visited = new Set<string>();
+      const queue: Array<{ id: string; depth: number }> = [];
+      for (const sid of seeds) {
+        if (!visited.has(sid) && !excludeSelf.has(sid)) {
+          visited.add(sid);
+          queue.push({ id: sid, depth: 0 });
+        }
+      }
+      while (queue.length > 0) {
+        const cur = queue.shift()!;
+        if (cur.depth >= 3) continue;
+        for (const prev of incoming.get(cur.id) || []) {
+          if (!visited.has(prev) && !excludeSelf.has(prev)) {
+            visited.add(prev);
+            queue.push({ id: prev, depth: cur.depth + 1 });
+          }
+        }
+      }
+      const prerequisites = Array.from(visited)
+        .map((cid) => course.cards.find((c) => c.id === cid))
+        .filter((c): c is MathCard => Boolean(c && c.category !== 'auxiliary'))
+        .map((c) => ({
+          cardId: c.id,
+          title: getCardTitle(c, locale),
+          chapterRef: c.chapterRef,
+          status: !unlockedSet.has(c.id)
+            ? 'locked'
+            : progress?.cardRecall?.[c.id]?.lastRating === 'again'
+            ? 'weak'
+            : 'known'
+        }))
+        .slice(0, 10);
 
       return {
         jsonrpc: '2.0',
@@ -529,6 +606,20 @@ export function handleMcpJsonRpc(
           locale,
           notationHint: course.notationHint,
           view: live.view,
+          sandboxMode: Boolean(live.sandboxMode),
+          workspaceSnapshot: live.workspaceSnapshot || null,
+          activeAtelierTarget: activeTargetCard
+            ? {
+                cardId: activeTargetCard.id,
+                chapterRef: activeTargetCard.chapterRef,
+                title: getCardTitle(activeTargetCard, locale),
+                shortDesc: getCardShortDesc(activeTargetCard, locale),
+                formulaLatex: activeTargetCard.formulaLatex || null,
+                hintTier: live.atelierHintTier ?? 0
+              }
+            : null,
+          lockedChapters,
+          prerequisites,
           activeGuidedTier: live.activeGuidedTier,
           activeDraftText: live.activeDraftText || '',
           proofImagePath: live.proofImagePath || null,
