@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   disableStudyReminders,
   enableStudyReminders,
@@ -100,16 +100,25 @@ export function usePwaLifecycle(params: {
     return null;
   });
 
+  const reminderSeqRef = useRef(0);
+  const prevReminderEnabledRef = useRef(reminderConfig.enabled);
   const handleUpdateReminderConfig = useCallback(async (next: StudyReminderConfig) => {
+    const seq = ++reminderSeqRef.current;
+    const wasEnabled = prevReminderEnabledRef.current;
+    prevReminderEnabledRef.current = next.enabled;
     setReminderConfig(next);
     saveStudyReminderConfig(next);
     if (next.enabled) {
-      const status = await enableStudyReminders();
-      setReminderStatus(status);
-    } else {
+      if (!wasEnabled || reminderStatus !== 'granted') {
+        const status = await enableStudyReminders();
+        if (reminderSeqRef.current === seq) {
+          setReminderStatus(status);
+        }
+      }
+    } else if (wasEnabled) {
       await disableStudyReminders();
     }
-  }, []);
+  }, [reminderStatus]);
 
   return {
     swUpdateReg,

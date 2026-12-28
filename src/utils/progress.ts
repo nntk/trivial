@@ -115,6 +115,9 @@ export function createEmptyCourseProgress(
 
 const MAX_VALID_TIMESTAMP_MS = Date.UTC(2100, 0, 1);
 const MAX_COUNTEREXAMPLE_KEYS = 500;
+const MAX_EXERCISE_MASTERY_ENTRIES = 2000;
+const MAX_XP = 10_000_000;
+const MAX_COMBO = 10_000;
 const SUPPORTED_EXPORT_MAX_VERSION = 4;
 
 function clampTimestamp(raw: unknown, fallback: number): number {
@@ -225,8 +228,12 @@ export function sanitizeCourseProgress(
     typeof parsed.exerciseMastery === 'object' &&
     !Array.isArray(parsed.exerciseMastery)
   ) {
+    let masteryCount = 0;
     for (const [exId, rec] of Object.entries(parsed.exerciseMastery as Record<string, unknown>)) {
+      if (masteryCount >= MAX_EXERCISE_MASTERY_ENTRIES) break;
       if (
+        exId.length === 0 ||
+        exId.length > 160 ||
         (detailsReady && !validExerciseIds.has(exId)) ||
         exId === '__proto__' ||
         exId === 'constructor' ||
@@ -237,6 +244,7 @@ export function sanitizeCourseProgress(
       ) {
         continue;
       }
+      masteryCount += 1;
       const r = rec as Partial<ExerciseMasteryRecord>;
       const level: MasteryLevel =
         r.level && VALID_LEVELS.has(r.level) ? r.level : 'not_started';
@@ -301,12 +309,14 @@ export function sanitizeCourseProgress(
   const discoveredTheoremsCount = effectiveUnlocked.filter((id) => allTheoremSet.has(id)).length;
   const migratedXp =
     discoveredTheoremsCount * 25 + syncedSolvedSet.size * 30 + defeated.length * 150;
-  const xp = Number.isFinite(parsed.xp) ? Math.max(0, Number(parsed.xp)) : migratedXp;
+  const xp = Number.isFinite(parsed.xp)
+    ? Math.min(MAX_XP, Math.max(0, Math.floor(Number(parsed.xp))))
+    : migratedXp;
   const comboStreak = Number.isFinite(parsed.comboStreak)
-    ? Math.max(0, Number(parsed.comboStreak))
+    ? Math.min(MAX_COMBO, Math.max(0, Math.floor(Number(parsed.comboStreak))))
     : 0;
   const bestCombo = Number.isFinite(parsed.bestCombo)
-    ? Math.max(comboStreak, Number(parsed.bestCombo))
+    ? Math.min(MAX_COMBO, Math.max(comboStreak, Math.floor(Number(parsed.bestCombo))))
     : comboStreak;
 
   const dailyActivity: Record<string, DailyActivityEntry> = {};
@@ -498,6 +508,21 @@ export function sanitizeCourseProgress(
       ? parsed.semesterWeek
       : null;
 
+  const updatedAt =
+    typeof parsed.updatedAt === 'number' &&
+    Number.isFinite(parsed.updatedAt) &&
+    parsed.updatedAt > 0 &&
+    parsed.updatedAt <= MAX_VALID_TIMESTAMP_MS
+      ? Math.floor(parsed.updatedAt)
+      : undefined;
+  const resetAt =
+    typeof parsed.resetAt === 'number' &&
+    Number.isFinite(parsed.resetAt) &&
+    parsed.resetAt > 0 &&
+    parsed.resetAt <= MAX_VALID_TIMESTAMP_MS
+      ? Math.floor(parsed.resetAt)
+      : undefined;
+
   const loc: Locale =
     parsed.locale === 'en' ||
     parsed.locale === 'de' ||
@@ -525,6 +550,8 @@ export function sanitizeCourseProgress(
     bestCombo,
     dailyActivity,
     examHistory,
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
+    ...(resetAt !== undefined ? { resetAt } : {}),
     locale: loc
   };
 }

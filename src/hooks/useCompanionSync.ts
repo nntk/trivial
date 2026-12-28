@@ -8,8 +8,10 @@ import type {
   StagedProofCritique
 } from '../types';
 import {
+  COMPANION_SYNC_STORAGE_KEY,
   deleteCompanionCritique,
   fetchCompanionCritiques,
+  loadCompanionSyncConfig,
   pushCompanionLiveState
 } from '../utils/sync/companionClient';
 
@@ -31,6 +33,7 @@ export interface UseCompanionSyncParams {
   progressByCourse: Record<string, CourseProgressState>;
   getLiveProofSnapshot: () => { draftText: string; imageDataUrl: string | null };
   snapshotNonce: number;
+  onConfigExternalChange?: (next: CompanionSyncConfig) => void;
 }
 
 export function useCompanionSync({
@@ -48,13 +51,15 @@ export function useCompanionSync({
   activeGuidedTier,
   progressByCourse,
   getLiveProofSnapshot,
-  snapshotNonce
+  snapshotNonce,
+  onConfigExternalChange
 }: UseCompanionSyncParams) {
   const [status, setStatus] = useState<CompanionConnectionStatus>(
     config.enabled && config.token ? 'offline' : 'off'
   );
   const [pendingCritiques, setPendingCritiques] = useState<StagedProofCritique[]>([]);
   const mountedRef = useRef(true);
+  const ackedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     mountedRef.current = true;
@@ -63,7 +68,19 @@ export function useCompanionSync({
     };
   }, []);
 
-  // Debounced live state push (strictly disabled when config.enabled === false)
+  // Multi-tab sync for companion settings
+  useEffect(() => {
+    if (typeof window === 'undefined' || !onConfigExternalChange) return;
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === COMPANION_SYNC_STORAGE_KEY) {
+        onConfigExternalChange(loadCompanionSyncConfig());
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [onConfigExternalChange]);
+
+  // Debounced live state push with AbortController cancellation so older pushes never overwrite newer ones
   useEffect(() => {
     if (!config.enabled || !config.token.trim()) {
       setStatus('off');
@@ -71,32 +88,40 @@ export function useCompanionSync({
       return;
     }
 
+    const controller = new AbortController();
     const timer = setTimeout(() => {
       const snap = getLiveProofSnapshot();
-      void pushCompanionLiveState(config, {
-        updatedAt: Date.now(),
-        activeCourseId,
-        locale,
-        view,
-        sandboxMode: Boolean(sandboxMode),
-        workspaceSnapshot: workspaceSnapshot ?? null,
-        activeTargetCardId: activeTargetCardId ?? null,
-        atelierHintTier: atelierHintTier ?? 0,
-        activeExerciseId: activeExerciseId ?? null,
-        activeCardId: activeCardId ?? null,
-        activeBossId: activeBossId ?? null,
-        activeGuidedTier: activeGuidedTier ?? null,
-        activeDraftText: snap.draftText,
-        proofImageDataUrl: config.includeProofImage ? snap.imageDataUrl : null,
-        progressByCourse
-      }).then((ok) => {
-        if (mountedRef.current) {
+      void pushCompanionLiveState(
+        config,
+        {
+          updatedAt: Date.now(),
+          activeCourseId,
+          locale,
+          view,
+          sandboxMode: Boolean(sandboxMode),
+          workspaceSnapshot: workspaceSnapshot ?? null,
+          activeTargetCardId: activeTargetCardId ?? null,
+          atelierHintTier: atelierHintTier ?? 0,
+          activeExerciseId: activeExerciseId ?? null,
+          activeCardId: activeCardId ?? null,
+          activeBossId: activeBossId ?? null,
+          activeGuidedTier: activeGuidedTier ?? null,
+          activeDraftText: snap.draftText,
+          proofImageDataUrl: config.includeProofImage ? snap.imageDataUrl : null,
+          progressByCourse
+        },
+        controller.signal
+      ).then((ok) => {
+        if (mountedRef.current && !controller.signal.aborted) {
           setStatus(ok ? 'connected' : 'offline');
         }
       });
     }, 1500);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [
     config,
     activeCourseId,
@@ -115,28 +140,52 @@ export function useCompanionSync({
     snapshotNonce
   ]);
 
-  // Gentle poll for staged MCP proof critiques while tab is visible
+  // Poll for staged MCP proof critiques while tab is visible + immediate refresh on tab return
   useEffect(() => {
     if (!config.enabled || !config.token.trim()) return;
 
+    let activeController: AbortController | null = null;
     const poll = () => {
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
-      void fetchCompanionCritiques(config).then((items) => {
-        if (!mountedRef.current || items === null) return;
+      activeController?.abort();
+      const ctrl = new AbortController();
+      activeController = ctrl;
+      void fetchCompanionCritiques(config, ctrl.signal).then((items) => {
+        if (!mountedRef.current || ctrl.signal.aborted) return;
+        if (items === null) {
+          setStatus('offline');
+          return;
+        }
         setStatus('connected');
-        setPendingCritiques(items);
+        setPendingCritiques(items.filter((c) => !ackedIdsRef.current.has(c.id)));
       });
+    };
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') poll();
     };
 
     poll();
     const interval = setInterval(poll, 5000);
-    return () => clearInterval(interval);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+      activeController?.abort();
+    };
   }, [config]);
 
   const acknowledgeCritique = useCallback(
     async (critiqueId: string) => {
+      ackedIdsRef.current.add(critiqueId);
       setPendingCritiques((prev) => prev.filter((c) => c.id !== critiqueId));
-      await deleteCompanionCritique(config, critiqueId);
+      const deleted = await deleteCompanionCritique(config, critiqueId);
+      if (deleted) {
+        // Keep ID suppressed briefly to outlive any in-flight poll that started prior to DELETE
+        window.setTimeout(() => ackedIdsRef.current.delete(critiqueId), 10_000);
+      } else {
+        ackedIdsRef.current.delete(critiqueId);
+      }
     },
     [config]
   );

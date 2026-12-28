@@ -110,7 +110,9 @@ export function AiTutorSettingsPanel({
           <button
             type="button"
             onClick={() => setShowKey((s) => !s)}
-            aria-label={showKey ? 'Hide API key' : 'Show API key'}
+            aria-label={
+              showKey ? t.hideTokenLabel || 'Hide API key' : t.showTokenLabel || 'Show API key'
+            }
             className="px-2.5 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink flex items-center justify-center transition"
           >
             {showKey ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -226,7 +228,12 @@ export function AiTutorSettingsPanel({
           <button
             type="button"
             onClick={() => {
-              const cleared = { ...draftConfig, apiKey: '' };
+              const nextApiKeys = { ...(draftConfig.apiKeys || {}), [draftConfig.provider]: '' };
+              const cleared: AiTutorConfig = {
+                ...draftConfig,
+                apiKey: '',
+                apiKeys: nextApiKeys
+              };
               setDraftConfig(cleared);
               onUpdateConfig(cleared);
             }}

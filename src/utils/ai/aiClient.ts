@@ -163,8 +163,9 @@ function createLinkedTimeoutController(externalSignal?: AbortSignal, timeoutMs: 
 
 /** Extracts incremental text delta from a single SSE JSON payload for any supported provider. */
 export function extractSseDelta(provider: AiProvider, payload: unknown): string {
-  if (!payload || typeof payload !== 'object') return '';
-  const data = payload as Record<string, unknown>;
+  const root = Array.isArray(payload) ? payload[0] : payload;
+  if (!root || typeof root !== 'object') return '';
+  const data = root as Record<string, unknown>;
   if (provider === 'gemini') {
     const candidates = Array.isArray(data.candidates)
       ? (data.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }>)
@@ -294,24 +295,36 @@ function buildProviderRequest(
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
-  const isOpenAiReasoningModel = config.provider === 'openai' && (/^o\d/i.test(model) || /^gpt-5/i.test(model));
+  const isOpenAiReasoningModel =
+    config.provider === 'openai' && (/^o\d/i.test(model) || /^gpt-[5-9]/i.test(model));
+  const openAiTurns =
+    config.provider === 'custom'
+      ? normalizeStrictTurnOrder(messages)
+      : messages.map((m) => ({
+          role: m.role,
+          content: m.content,
+          imageDataUrls: m.imageDataUrl ? [m.imageDataUrl] : []
+        }));
   const body: Record<string, unknown> = {
     model,
     ...(isOpenAiReasoningModel ? {} : { temperature: 0.35 }),
     messages: [
       { role: 'system', content: systemPrompt },
-      ...messages.map((m) => {
-        if (m.imageDataUrl) {
-          const parsed = parseDataUrl(m.imageDataUrl);
-          if (parsed) {
-            const safeUrl = `data:${parsed.mimeType};base64,${parsed.base64}`;
-            return {
-              role: m.role,
-              content: [
-                { type: 'text', text: m.content },
-                { type: 'image_url', image_url: { url: safeUrl } }
-              ]
-            };
+      ...openAiTurns.map((m) => {
+        if (m.imageDataUrls.length > 0) {
+          const contentParts: Array<Record<string, unknown>> = [];
+          if (m.content.trim()) {
+            contentParts.push({ type: 'text', text: m.content });
+          }
+          for (const imgUrl of m.imageDataUrls) {
+            const parsed = parseDataUrl(imgUrl);
+            if (parsed) {
+              const safeUrl = `data:${parsed.mimeType};base64,${parsed.base64}`;
+              contentParts.push({ type: 'image_url', image_url: { url: safeUrl } });
+            }
+          }
+          if (contentParts.length > 0) {
+            return { role: m.role, content: contentParts };
           }
         }
         return { role: m.role, content: m.content };
@@ -389,6 +402,8 @@ export async function sendAiChat(
       method: 'POST',
       headers,
       body: JSON.stringify(body),
+      credentials: 'omit',
+      ...(config.provider === 'custom' ? { redirect: 'error' as const } : {}),
       signal: linked.signal
     });
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
@@ -439,6 +454,8 @@ export async function streamAiChat(
       method: 'POST',
       headers,
       body: JSON.stringify(body),
+      credentials: 'omit',
+      ...(config.provider === 'custom' ? { redirect: 'error' as const } : {}),
       signal: linked.signal
     });
   } catch (err) {
@@ -481,27 +498,28 @@ export async function streamAiChat(
   const reader = res.body.getReader();
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
+  let eventDataLines: string[] = [];
   let accumulated = '';
   let lastBlockReason: string | null = null;
   let completedNormally = false;
 
-  const processSseLine = (line: string) => {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith(':')) return;
-    if (!trimmed.startsWith('data:')) return;
-    const rawPayload = trimmed.slice(5).trim();
+  const flushSseEvent = () => {
+    if (eventDataLines.length === 0) return;
+    const rawPayload = eventDataLines.join('\n').trim();
+    eventDataLines = [];
     if (!rawPayload || rawPayload === '[DONE]') return;
     let parsed: unknown;
     try {
       parsed = JSON.parse(rawPayload);
     } catch (_e) {
-      // Ignore partial or keepalive non-JSON SSE lines
+      // Ignore partial or keepalive non-JSON SSE payloads
       return;
     }
-    if (parsed && typeof parsed === 'object') {
-      const rec = parsed as Record<string, unknown>;
+    const root = Array.isArray(parsed) ? parsed[0] : parsed;
+    if (root && typeof root === 'object') {
+      const rec = root as Record<string, unknown>;
       if (rec.type === 'error' || rec.error) {
-        throw new Error(extractApiErrorMessage(rec));
+        throw new Error(extractApiErrorMessage(parsed));
       }
       const blocked = extractSafetyOrBlockReason(config.provider, rec);
       if (blocked) lastBlockReason = blocked;
@@ -510,6 +528,18 @@ export async function streamAiChat(
     if (delta) {
       accumulated += delta;
       options.onDelta(delta, accumulated);
+    }
+  };
+
+  const processSseLine = (line: string) => {
+    if (line.trim() === '') {
+      flushSseEvent();
+      return;
+    }
+    if (line.startsWith(':')) return;
+    if (line.startsWith('data:')) {
+      const part = line.slice(5);
+      eventDataLines.push(part.startsWith(' ') ? part.slice(1) : part);
     }
   };
 
@@ -533,6 +563,7 @@ export async function streamAiChat(
         processSseLine(line);
       }
     }
+    flushSseEvent();
     completedNormally = true;
   } catch (err) {
     throw mapNetworkError(err, linked.isTimedOut(), idleTimeoutMs);

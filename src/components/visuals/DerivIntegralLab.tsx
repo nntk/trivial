@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { playDiscovery, playFizzle } from '../../utils/sfx';
 
@@ -40,6 +40,7 @@ export function DerivIntegralLab({
   t,
   onCompleteChallenge
 }: DerivIntegralLabProps) {
+  const clipId = useId();
   const [tab, setTab] = useState<LabTab>('deriv');
   const [fnId, setFnId] = useState<FuncId>('sq');
   const [x0, setX0] = useState<number>(1.0);
@@ -53,6 +54,8 @@ export function DerivIntegralLab({
     if (fnId === 'sin') return { xMin: -0.5, xMax: 3.5, yMin: -1.3, yMax: 1.3 };
     return { xMin: -1.5, xMax: 2.0, yMin: -2.0, yMax: 6.5 };
   }, [fnId]);
+  const x0Min = Number((derivBounds.xMin + 0.2).toFixed(2));
+  const x0Max = Number((derivBounds.xMax - 0.2).toFixed(2));
 
   const riemannDomain = useMemo(() => {
     if (fnId === 'sin') {
@@ -175,7 +178,11 @@ export function DerivIntegralLab({
           </button>
           <button
             type="button"
-            onClick={() => { setTab('riemann'); setFeedback(null); }}
+            onClick={() => {
+              setTab('riemann');
+              if (fnId === 'cubic') setFnId('sq');
+              setFeedback(null);
+            }}
             className={`px-2.5 py-1 rounded-md transition ${tab === 'riemann' ? 'bg-elevated text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
           >
             Riemann Sums
@@ -191,7 +198,17 @@ export function DerivIntegralLab({
             <button
               key={f.id}
               type="button"
-              onClick={() => { setFnId(f.id); setFeedback(null); }}
+              onClick={() => {
+                setFnId(f.id);
+                const nextBounds =
+                  f.id === 'sq'
+                    ? { xMin: -0.3, xMax: 2.3 }
+                    : f.id === 'sin'
+                    ? { xMin: -0.3, xMax: 3.3 }
+                    : { xMin: -1.3, xMax: 1.8 };
+                setX0((prev) => Math.max(nextBounds.xMin, Math.min(nextBounds.xMax, prev)));
+                setFeedback(null);
+              }}
               className={`px-2 py-1 rounded-md border font-mono transition ${
                 fnId === f.id
                   ? 'bg-axiom/15 text-axiom border-axiom/40 font-bold'
@@ -206,7 +223,21 @@ export function DerivIntegralLab({
 
       {/* Pure SVG Plot */}
       <div className="rounded-xl bg-subtle/60 border border-line-subtle p-2">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[420px] h-auto mx-auto block">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="w-full max-w-[420px] h-auto mx-auto block"
+          role="img"
+          aria-label={
+            tab === 'deriv'
+              ? `Secant and tangent plot at x0=${x0.toFixed(2)}, step h=${h.toFixed(2)}`
+              : `Darboux lower and upper Riemann sums with n=${partitions} partitions`
+          }
+        >
+          <defs>
+            <clipPath id={clipId}>
+              <rect x={PAD} y={PAD} width={W - 2 * PAD} height={H - 2 * PAD} />
+            </clipPath>
+          </defs>
           {/* Axes */}
           {(() => {
             const b = tab === 'deriv' ? derivBounds : { xMin: riemannDomain.a, xMax: riemannDomain.b, yMin: riemannDomain.yMin, yMax: riemannDomain.yMax };
@@ -224,49 +255,51 @@ export function DerivIntegralLab({
             );
           })()}
 
-          {/* Riemann upper & lower rectangles */}
-          {tab === 'riemann' && darboux.rects.map((r, i) => {
-            const rx1 = mapX(r.x1, riemannDomain.a, riemannDomain.b);
-            const rx2 = mapX(r.x2, riemannDomain.a, riemannDomain.b);
-            const rw = Math.max(0.5, rx2 - rx1);
-            const yBase = mapY(0, riemannDomain.yMin, riemannDomain.yMax);
-            const yHi = mapY(r.hi, riemannDomain.yMin, riemannDomain.yMax);
-            const yLo = mapY(r.lo, riemannDomain.yMin, riemannDomain.yMax);
-            return (
-              <g key={i}>
-                <rect x={rx1} y={yHi} width={rw} height={Math.max(0, yBase - yHi)} fill="rgb(var(--accent-danger))" fillOpacity={0.18} stroke="rgb(var(--accent-danger))" strokeOpacity={0.5} strokeWidth={0.7} />
-                <rect x={rx1} y={yLo} width={rw} height={Math.max(0, yBase - yLo)} fill="rgb(var(--accent-success))" fillOpacity={0.24} stroke="rgb(var(--accent-success))" strokeOpacity={0.65} strokeWidth={0.7} />
-              </g>
-            );
-          })}
+          <g clipPath={`url(#${clipId})`}>
+            {/* Riemann upper & lower rectangles */}
+            {tab === 'riemann' && darboux.rects.map((r, i) => {
+              const rx1 = mapX(r.x1, riemannDomain.a, riemannDomain.b);
+              const rx2 = mapX(r.x2, riemannDomain.a, riemannDomain.b);
+              const rw = Math.max(0.5, rx2 - rx1);
+              const yBase = mapY(0, riemannDomain.yMin, riemannDomain.yMax);
+              const yHi = mapY(r.hi, riemannDomain.yMin, riemannDomain.yMax);
+              const yLo = mapY(r.lo, riemannDomain.yMin, riemannDomain.yMax);
+              return (
+                <g key={i}>
+                  <rect x={rx1} y={yHi} width={rw} height={Math.max(0, yBase - yHi)} fill="rgb(var(--accent-danger))" fillOpacity={0.18} stroke="rgb(var(--accent-danger))" strokeOpacity={0.5} strokeWidth={0.7} />
+                  <rect x={rx1} y={yLo} width={rw} height={Math.max(0, yBase - yLo)} fill="rgb(var(--accent-success))" fillOpacity={0.24} stroke="rgb(var(--accent-success))" strokeOpacity={0.65} strokeWidth={0.7} />
+                </g>
+              );
+            })}
 
-          {/* Curve */}
-          <path d={curvePath} fill="none" stroke="rgb(var(--accent-axiom))" strokeWidth={2.2} />
+            {/* Curve */}
+            <path d={curvePath} fill="none" stroke="rgb(var(--accent-axiom))" strokeWidth={2.2} />
 
-          {/* Secant & Tangent lines */}
-          {tab === 'deriv' && (
-            <>
-              <line
-                x1={mapX(xL, derivBounds.xMin, derivBounds.xMax)}
-                y1={mapY(tanY1, derivBounds.yMin, derivBounds.yMax)}
-                x2={mapX(xR, derivBounds.xMin, derivBounds.xMax)}
-                y2={mapY(tanY2, derivBounds.yMin, derivBounds.yMax)}
-                stroke="rgb(var(--accent-success))"
-                strokeWidth={2}
-              />
-              <line
-                x1={mapX(xL, derivBounds.xMin, derivBounds.xMax)}
-                y1={mapY(secY1, derivBounds.yMin, derivBounds.yMax)}
-                x2={mapX(xR, derivBounds.xMin, derivBounds.xMax)}
-                y2={mapY(secY2, derivBounds.yMin, derivBounds.yMax)}
-                stroke="rgb(var(--accent-brand))"
-                strokeDasharray="4 3"
-                strokeWidth={2}
-              />
-              <circle cx={mapX(x0, derivBounds.xMin, derivBounds.xMax)} cy={mapY(fx0, derivBounds.yMin, derivBounds.yMax)} r={4} fill="rgb(var(--accent-success))" />
-              <circle cx={mapX(x0 + h, derivBounds.xMin, derivBounds.xMax)} cy={mapY(fxh, derivBounds.yMin, derivBounds.yMax)} r={3.5} fill="rgb(var(--accent-brand))" />
-            </>
-          )}
+            {/* Secant & Tangent lines */}
+            {tab === 'deriv' && (
+              <>
+                <line
+                  x1={mapX(xL, derivBounds.xMin, derivBounds.xMax)}
+                  y1={mapY(tanY1, derivBounds.yMin, derivBounds.yMax)}
+                  x2={mapX(xR, derivBounds.xMin, derivBounds.xMax)}
+                  y2={mapY(tanY2, derivBounds.yMin, derivBounds.yMax)}
+                  stroke="rgb(var(--accent-success))"
+                  strokeWidth={2}
+                />
+                <line
+                  x1={mapX(xL, derivBounds.xMin, derivBounds.xMax)}
+                  y1={mapY(secY1, derivBounds.yMin, derivBounds.yMax)}
+                  x2={mapX(xR, derivBounds.xMin, derivBounds.xMax)}
+                  y2={mapY(secY2, derivBounds.yMin, derivBounds.yMax)}
+                  stroke="rgb(var(--accent-brand))"
+                  strokeDasharray="4 3"
+                  strokeWidth={2}
+                />
+                <circle cx={mapX(x0, derivBounds.xMin, derivBounds.xMax)} cy={mapY(fx0, derivBounds.yMin, derivBounds.yMax)} r={4} fill="rgb(var(--accent-success))" />
+                <circle cx={mapX(x0 + h, derivBounds.xMin, derivBounds.xMax)} cy={mapY(fxh, derivBounds.yMin, derivBounds.yMax)} r={3.5} fill="rgb(var(--accent-brand))" />
+              </>
+            )}
+          </g>
         </svg>
       </div>
 
@@ -278,14 +311,14 @@ export function DerivIntegralLab({
               <span className="text-ink-secondary">Base point x₀</span>
               <span className="font-mono font-bold">{x0.toFixed(2)}</span>
             </div>
-            <input type="range" min={0} max={2} step={0.05} value={x0} onChange={(e) => setX0(Number(e.target.value))} className="w-full accent-emerald-500" />
+            <input type="range" min={x0Min} max={x0Max} step={0.05} value={x0} onChange={(e) => { setX0(Number(e.target.value)); setFeedback(null); }} className="w-full accent-emerald-500" />
           </label>
           <label className="space-y-0.5">
             <div className="flex justify-between">
               <span className="text-ink-secondary">Step h</span>
               <span className="font-mono font-bold">{h.toFixed(2)}</span>
             </div>
-            <input type="range" min={0.01} max={1.0} step={0.01} value={h} onChange={(e) => setH(Number(e.target.value))} className="w-full accent-amber-500" />
+            <input type="range" min={0.01} max={1.0} step={0.01} value={h} onChange={(e) => { setH(Number(e.target.value)); setFeedback(null); }} className="w-full accent-amber-500" />
           </label>
           <div className="sm:col-span-2 rounded-lg bg-subtle border border-line-subtle p-2.5 font-mono text-[11px] flex flex-wrap gap-x-4 gap-y-1 text-ink-secondary">
             <span>f&apos;(x₀) = <strong className="text-success">{tanSlope.toFixed(3)}</strong></span>
@@ -300,7 +333,7 @@ export function DerivIntegralLab({
               <span className="text-ink-secondary">Equidistant partitions n</span>
               <span className="font-mono font-bold">{partitions}</span>
             </div>
-            <input type="range" min={2} max={32} step={1} value={partitions} onChange={(e) => setPartitions(Number(e.target.value))} className="w-full accent-sky-500" />
+            <input type="range" min={2} max={32} step={1} value={partitions} onChange={(e) => { setPartitions(Number(e.target.value)); setFeedback(null); }} className="w-full accent-sky-500" />
           </label>
           <div className="rounded-lg bg-subtle border border-line-subtle p-2.5 font-mono text-[11px] flex flex-wrap gap-x-4 gap-y-1 text-ink-secondary">
             <span>L(f,Pₙ) = <strong className="text-success">{darboux.lower.toFixed(3)}</strong></span>

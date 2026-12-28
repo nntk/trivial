@@ -479,4 +479,98 @@ describe('mastery evaluation & spaced repetition', () => {
     expect(bypassed.nextRecord.confidence).toBe('good');
     expect(bypassed.nextLevel).toBe('familiar');
   });
+
+  it('does not inflate readiness grade when detailsLoaded is false and skips catalyst cards in upcoming reviews', () => {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const now = 1_700_000_000_000;
+    const shellCourse: CourseData = {
+      courseId: 'shell',
+      defaultLocale: 'de',
+      detailsLoaded: false,
+      shortLabel: { de: 'Shell' },
+      title: { de: 'Shell' },
+      subtitle: { de: 'Shell' },
+      chapters: [{ key: 'Ch. 1', label: { de: 'Ch 1' } }],
+      chapterStages: [
+        {
+          id: 's1',
+          key: 'Ch. 1',
+          chapterPrefixes: ['1'],
+          shortTitle: { de: 'S1' },
+          label: { de: 'S1' },
+          starterCardIds: ['cat_1'],
+          theoremIds: ['t1']
+        }
+      ],
+      cards: [
+        { id: 'cat_1', category: 'catalyst', chapterRef: '1.0', isStarter: true, text: { de: { title: 'Cat', shortDesc: '', intuition: '' } } },
+        { id: 't1', category: 'theorem', chapterRef: '1.1', isStarter: false, text: { de: { title: 'T1', shortDesc: '', intuition: '' } } }
+      ],
+      recipes: [],
+      nearMisses: [],
+      bosses: [],
+      exercises: []
+    };
+    const emptyProgress: CourseProgressState = {
+      unlockedIds: ['cat_1'],
+      defeatedBossIds: [],
+      solvedExerciseIds: [],
+      sandboxMode: false,
+      exerciseMastery: {},
+      cardRecall: {
+        cat_1: {
+          streak: 0,
+          intervalDays: 0,
+          lastReviewedAt: now - dayMs,
+          nextReviewAt: now - 1000,
+          lastRating: 'again'
+        }
+      },
+      xp: 0,
+      comboStreak: 0,
+      bestCombo: 0,
+      dailyActivity: {},
+      examHistory: []
+    };
+
+    const summary = computeCourseMasterySummary(shellCourse, emptyProgress, now);
+    expect(summary.overallPct).toBe(0);
+    expect(summary.swissGrade).toBe(1);
+
+    const schedule = collectUpcomingReviewTimestamps([shellCourse], { shell: emptyProgress }, now);
+    expect(schedule.dueNow).toBe(0);
+    expect(schedule.upcomingTimestamps).toHaveLength(0);
+
+    // Mastered exercise solved with hints or effortBypassed gets shorter review interval than clean easy
+    const masteredPrev = {
+      level: 'mastered' as const,
+      attempts: 3,
+      correctCount: 3,
+      streak: 3,
+      hintsUsed: 0,
+      lastPracticedAt: now - 10 * dayMs,
+      nextReviewAt: now - 1000
+    };
+    const cleanReview = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      prevRecord: masteredPrev,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      confidence: 'easy',
+      currentCombo: 0,
+      now
+    });
+    const hintedReview = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      prevRecord: masteredPrev,
+      correct: true,
+      hintsUsed: 2,
+      mode: 'practice',
+      confidence: 'easy',
+      currentCombo: 0,
+      now
+    });
+    expect(hintedReview.nextRecord.nextReviewAt).toBeLessThan(cleanReview.nextRecord.nextReviewAt);
+  });
 });

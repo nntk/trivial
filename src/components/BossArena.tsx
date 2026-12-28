@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -86,8 +86,16 @@ export function BossArena({
   // Keep screen awake while actively battling a Proof Boss
   useWakeLock(phase < 4);
 
-  // Reset arena state when switching bosses or when progress is reset while inside a defeated boss
+  // Reset arena state when switching bosses or when progress is reset (true -> false),
+  // WITHOUT wiping Proof Integrity when `isAlreadyDefeated` flips false -> true on first victory.
+  const prevBossIdRef = useRef<string>(boss.id);
+  const prevDefeatedRef = useRef<boolean>(isAlreadyDefeated);
   useEffect(() => {
+    const bossChanged = prevBossIdRef.current !== boss.id;
+    const progressWasReset = prevDefeatedRef.current && !isAlreadyDefeated;
+    prevBossIdRef.current = boss.id;
+    prevDefeatedRef.current = isAlreadyDefeated;
+    if (!bossChanged && !progressWasReset) return;
     setExtractedHypIds([]);
     setPhase(isAlreadyDefeated ? 4 : 1);
     setIntegrity(5);
@@ -358,8 +366,11 @@ export function BossArena({
   const cardA = slotA ? getAnyCard(slotA) : null;
   const cardB = slotB ? getAnyCard(slotB) : null;
 
+  const hasPhase4Audit = Boolean(boss.phase4Audit && boss.phase4Audit.length > 0);
+  const totalPhases = hasPhase4Audit ? 4 : 3;
+
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4 pb-12">
+    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4 pb-24 md:pb-12">
       {/* Arena Header */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <button
@@ -376,7 +387,9 @@ export function BossArena({
               type="button"
               onClick={() =>
                 onAskAiBoss(
-                  phase <= 3 ? `${t.aiQuickBossPhase} (Phase ${phase}/3)` : undefined
+                  phase < 4 || !auditCompleted
+                    ? `${t.aiQuickBossPhase} (Phase ${phase}/${totalPhases})`
+                    : undefined
                 )
               }
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-elevated text-ink-secondary hover:text-ink border border-line-subtle text-xs font-medium transition"
@@ -456,15 +469,18 @@ export function BossArena({
           </div>
         </div>
 
-        {/* Single Unified 3-Phase Progress Stepper */}
-        <div className="grid grid-cols-3 gap-2">
+        {/* Single Unified Phase Progress Stepper (3-phase or 4-phase with Proof Audit) */}
+        <div className={`grid gap-2 ${hasPhase4Audit ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'}`}>
           {[
             { num: 1, label: t.phase1Label },
             { num: 2, label: t.phase2Label },
-            { num: 3, label: t.phase3Label }
+            { num: 3, label: t.phase3Label },
+            ...(hasPhase4Audit
+              ? [{ num: 4, label: t.bossAuditStepLabel || 'Proof Audit' }]
+              : [])
           ].map((step) => {
-            const done = phase > step.num;
-            const active = phase === step.num;
+            const done = step.num === 4 ? phase === 4 && auditCompleted : phase > step.num;
+            const active = step.num === 4 ? phase === 4 && !auditCompleted : phase === step.num;
             return (
               <div
                 key={step.num}

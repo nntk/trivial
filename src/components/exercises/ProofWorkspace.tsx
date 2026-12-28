@@ -76,6 +76,12 @@ export interface ProofWorkspaceProps {
     draftText: string;
     imageDataUrl: string | null;
   }) => void;
+  /** Optional draft injected from SoftEffortGate so typed ideas are preserved in the text tab. */
+  injectedDraft?: { text: string; nonce: number } | null;
+  /** Fires whenever the student has non-empty written, drawn, or photo work. */
+  onHasWorkChange?: (hasWork: boolean) => void;
+  /** Hides Subscription copy-prompt controls containing the official solution during active Mock Exams. */
+  hideReferenceCopy?: boolean;
   compact?: boolean;
   defaultOpen?: boolean;
 }
@@ -90,6 +96,9 @@ export function ProofWorkspace({
   stagedCritique = null,
   onAcknowledgeStagedCritique,
   onDraftSnapshotChange,
+  injectedDraft = null,
+  onHasWorkChange,
+  hideReferenceCopy = false,
   compact = false,
   defaultOpen = false
 }: ProofWorkspaceProps) {
@@ -155,11 +164,30 @@ export function ProofWorkspace({
   const activePointerIdRef = useRef<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const hasInteractedRef = useRef<boolean>(false);
 
   strokesRef.current = strokes;
 
+  // Adopt draft text submitted from SoftEffortGate without discarding user work
   useEffect(() => {
-    if (!onDraftSnapshotChange) return;
+    if (!injectedDraft?.text) return;
+    hasInteractedRef.current = true;
+    setProofDraft((prev) => (prev.trim() ? prev : injectedDraft.text));
+  }, [injectedDraft]);
+
+  // Notify parent when student creates/clears proof work (satisfies Effort Gate offline)
+  const hasWorkNow = strokes.length > 0 || Boolean(uploadedImage) || Boolean(proofDraft.trim());
+  useEffect(() => {
+    if (hasWorkNow) {
+      hasInteractedRef.current = true;
+    }
+    onHasWorkChange?.(hasWorkNow);
+  }, [hasWorkNow, onHasWorkChange]);
+
+  // Only emit live draft snapshots after actual user interaction (prevents collapsed cards in list view
+  // from clobbering liveProofRef or causing N root App re-renders on mount/pagination).
+  useEffect(() => {
+    if (!onDraftSnapshotChange || !hasInteractedRef.current) return;
     const timer = setTimeout(() => {
       onDraftSnapshotChange({
         exerciseId: exercise.id,
@@ -170,6 +198,14 @@ export function ProofWorkspace({
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id, proofDraft, uploadedImage, strokes, onDraftSnapshotChange]);
+
+  // Clear stuck pointer capture if canvas unmounts or user switches tabs mid-stroke
+  useEffect(() => {
+    if (!canvasVisible || activeTab !== 'draw') {
+      activePointerIdRef.current = null;
+      activeStrokeRef.current = null;
+    }
+  }, [canvasVisible, activeTab]);
 
   // Lazy-mount the 2x-DPR drawing canvas only when open and near the viewport so listing
   // dozens of self-check exercises does not allocate simultaneous GPU canvases.
@@ -456,9 +492,44 @@ export function ProofWorkspace({
     }
   };
 
+  const handleApplyStagedCritique = () => {
+    if (!stagedCritique) return;
+    const c = stagedCritique.critique;
+    setIsOpen(true);
+    setProofResult({
+      feedback: c.feedbackMarkdown || t.subCritiqueAppliedFallback || 'Critique applied to rubric.',
+      suggestedRating: c.suggestedRating || 'good',
+      submittedDraft: proofDraft.trim() || undefined
+    });
+    onAiEvaluationComplete?.({
+      feedback: c.feedbackMarkdown,
+      suggestedRating: c.suggestedRating || 'good',
+      parsedCritique: c,
+      hasStudentAttempt: Boolean(proofDraft.trim() || uploadedImage || strokes.length > 0)
+    });
+    onAcknowledgeStagedCritique?.(stagedCritique.id);
+  };
+
   if (!isOpen) {
     return (
-      <div className="mb-3">
+      <div className="mb-3 space-y-2">
+        {stagedCritique && (
+          <div className="rounded-xl bg-axiom/12 border border-axiom/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 animate-pop">
+            <span className="text-xs font-medium text-axiom inline-flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {t.mcpCritiqueReadyBanner || 'AI critique ready via MCP — review and apply.'}
+              </span>
+            </span>
+            <button
+              type="button"
+              onClick={handleApplyStagedCritique}
+              className="px-2.5 py-1 rounded-lg bg-axiom text-slate-950 text-[11px] font-bold transition hover:opacity-90"
+            >
+              {t.subApplyCritiqueBtn || 'Apply Critique'}
+            </button>
+          </div>
+        )}
         <button
           type="button"
           onClick={() => setIsOpen(true)}
@@ -694,21 +765,7 @@ export function ProofWorkspace({
           </span>
           <button
             type="button"
-            onClick={() => {
-              const c = stagedCritique.critique;
-              setProofResult({
-                feedback: c.feedbackMarkdown || 'Critique applied to rubric.',
-                suggestedRating: c.suggestedRating || 'good',
-                submittedDraft: proofDraft.trim() || undefined
-              });
-              onAiEvaluationComplete?.({
-                feedback: c.feedbackMarkdown,
-                suggestedRating: c.suggestedRating || 'good',
-                parsedCritique: c,
-                hasStudentAttempt: Boolean(proofDraft.trim() || uploadedImage || strokes.length > 0)
-              });
-              onAcknowledgeStagedCritique?.(stagedCritique.id);
-            }}
+            onClick={handleApplyStagedCritique}
             className="px-2.5 py-1 rounded-lg bg-axiom text-slate-950 text-[11px] font-bold transition hover:opacity-90"
           >
             {t.subApplyCritiqueBtn || 'Apply Critique'}
@@ -718,7 +775,7 @@ export function ProofWorkspace({
 
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          {isAiConfigured(aiConfig) && (
+          {!hideReferenceCopy && isAiConfigured(aiConfig) && (
             <button
               type="button"
               disabled={proofChecking || !hasContent}
@@ -729,6 +786,7 @@ export function ProofWorkspace({
               <span>{proofChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
             </button>
           )}
+          {!hideReferenceCopy && (
           <button
             type="button"
             onClick={() => {
@@ -792,6 +850,7 @@ export function ProofWorkspace({
                   )}
             </span>
           </button>
+          )}
           {(uploadedImage || strokes.length > 0) && (
             <button
               type="button"

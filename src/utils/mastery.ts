@@ -263,7 +263,7 @@ export function evaluateExerciseAttempt(params: {
       Math.max(prevIntervalDays, 7),
       nextStreak,
       nextEase,
-      confidence === 'good' ? 'good' : 'easy'
+      cappedConfidence === 'good' || hintsUsed > 0 || effortBypassed ? 'good' : 'easy'
     );
     reviewIntervalMs = Math.max(7, sm2Days) * DAY_MS;
   } else if (nextLevel === 'proficient') {
@@ -389,11 +389,15 @@ export function computeCourseMasterySummary(
   const exerciseTotal = course.exercises.length;
   const exercisePointsMax = Math.max(1, exerciseTotal * 100);
 
+  const detailsReady = course.detailsLoaded !== false;
   const theoremRatio = theoremTotal > 0 ? theoremDone / theoremTotal : 1;
-  const exerciseRatio = exerciseTotal > 0 ? exercisePointsEarned / exercisePointsMax : 1;
-  const bossRatio = bossTotal > 0 ? bossDone / bossTotal : 1;
+  const exerciseRatio =
+    exerciseTotal > 0 ? exercisePointsEarned / exercisePointsMax : detailsReady ? 1 : 0;
+  const bossRatio = bossTotal > 0 ? bossDone / bossTotal : detailsReady ? 1 : 0;
 
-  const overallRatio = 0.35 * theoremRatio + 0.5 * exerciseRatio + 0.15 * bossRatio;
+  const overallRatio = detailsReady
+    ? 0.35 * theoremRatio + 0.5 * exerciseRatio + 0.15 * bossRatio
+    : theoremRatio;
   const overallPct = Math.round(overallRatio * 100);
   const swissGrade = Math.min(6, Math.max(1, Math.round((1 + 5 * overallRatio) * 4) / 4));
 
@@ -762,7 +766,9 @@ export function collectUpcomingReviewTimestamps(
 
     const cardRecall = progress.cardRecall || {};
     for (const card of course.cards) {
-      if (card.category === 'auxiliary' || !unlockedSet.has(card.id)) continue;
+      if (card.category === 'auxiliary' || card.category === 'catalyst' || !unlockedSet.has(card.id)) {
+        continue;
+      }
       const rec = cardRecall[card.id];
       if (!rec) continue;
       upcomingTimestamps.push(rec.nextReviewAt);

@@ -384,6 +384,10 @@ export interface CourseProgressState {
   bestCombo: number;
   dailyActivity: Record<string, DailyActivityEntry>;
   examHistory: ExamHistoryEntry[];
+  /** Last local mutation timestamp (ms) used for cross-device LWW & reset conflict resolution. */
+  updatedAt?: number;
+  /** Timestamp (ms) of the most recent explicit course reset so Auto-Sync propagates resets cleanly. */
+  resetAt?: number;
 }
 
 export type AiProvider = 'gemini' | 'openai' | 'anthropic' | 'custom';
@@ -471,10 +475,14 @@ export interface CompanionSyncConfig {
   baseUrl: string;
   token: string;
   includeProofImage: boolean;
+  /** When true (default), pairing token is stored only in sessionStorage (safe on shared GitHub Pages origins). */
+  sessionOnly?: boolean;
 }
 
 export interface GitHubSyncConfig {
   enabled: boolean;
+  /** Automatically pull on launch/return and push debounced progress updates to the repo. */
+  autoSync?: boolean;
   owner: string;
   repo: string;
   branch: string;
@@ -482,6 +490,16 @@ export interface GitHubSyncConfig {
   token: string;
   sessionOnly?: boolean;
 }
+
+export type GitHubSyncRuntimeStatus =
+  | 'off'
+  | 'token_required'
+  | 'idle'
+  | 'pulling'
+  | 'pushing'
+  | 'synced'
+  | 'offline_queued'
+  | 'error';
 
 export interface AiActiveAtelierTarget {
   cardId: string;

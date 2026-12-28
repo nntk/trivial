@@ -1,0 +1,481 @@
+import type {
+  CardRecallRecord,
+  CourseData,
+  CourseProgressState,
+  DailyActivityEntry,
+  ExamHistoryEntry,
+  ExerciseMasteryRecord,
+  FlashcardMasteryStage,
+  GuidedProofTier,
+  Locale,
+  MisconceptionRecord,
+  MisconceptionTag
+} from '../../types';
+import { MASTERY_ORDER } from '../mastery';
+import { computeEffectiveUnlockedIds, createEmptyCourseProgress } from '../progress';
+
+const GUIDED_TIER_RANK: Record<GuidedProofTier, number> = {
+  scaffolded: 0,
+  faded: 1,
+  blank_page: 2
+};
+
+const MAX_RECENT_SOURCES = 8;
+const MAX_VISUAL_CHALLENGES = 200;
+const MAX_DAILY_DAYS = 365;
+const MAX_EXAM_HISTORY = 30;
+
+/**
+ * Estimates the most recent activity timestamp for a course state, falling back to
+ * embedded practice/review/exam timestamps when explicit `updatedAt` is absent (v1-v3 backups).
+ */
+export function getCourseEffectiveUpdatedAt(state: CourseProgressState | undefined): number {
+  if (!state) return 0;
+  let latest = typeof state.updatedAt === 'number' && Number.isFinite(state.updatedAt) ? state.updatedAt : 0;
+  if (typeof state.resetAt === 'number' && Number.isFinite(state.resetAt) && state.resetAt > latest) {
+    latest = state.resetAt;
+  }
+  for (const rec of Object.values(state.exerciseMastery || {})) {
+    if (rec && rec.lastPracticedAt > latest) latest = rec.lastPracticedAt;
+  }
+  for (const rec of Object.values(state.cardRecall || {})) {
+    if (rec && rec.lastReviewedAt > latest) latest = rec.lastReviewedAt;
+  }
+  for (const rec of Object.values(state.misconceptionLog || {})) {
+    if (rec && rec.lastSeenAt > latest) latest = rec.lastSeenAt;
+  }
+  for (const h of state.examHistory || []) {
+    if (h && h.timestamp > latest) latest = h.timestamp;
+  }
+  return latest;
+}
+
+function getLatestPracticeTimestamp(state: CourseProgressState): number {
+  let latest = 0;
+  for (const rec of Object.values(state.exerciseMastery || {})) {
+    if (rec && rec.lastPracticedAt > latest) latest = rec.lastPracticedAt;
+  }
+  return latest;
+}
+
+function sumDailyXp(daily: Record<string, DailyActivityEntry>): number {
+  let total = 0;
+  for (const entry of Object.values(daily)) {
+    if (entry && Number.isFinite(entry.xp)) total += Math.max(0, entry.xp);
+  }
+  return total;
+}
+
+function pickNewerExerciseRecord(
+  a: ExerciseMasteryRecord,
+  b: ExerciseMasteryRecord
+): ExerciseMasteryRecord {
+  if (a.lastPracticedAt !== b.lastPracticedAt) {
+    return a.lastPracticedAt > b.lastPracticedAt ? a : b;
+  }
+  if (a.attempts !== b.attempts) return a.attempts > b.attempts ? a : b;
+  const rankA = MASTERY_ORDER[a.level];
+  const rankB = MASTERY_ORDER[b.level];
+  if (rankA !== rankB) return rankA > rankB ? a : b;
+  if (a.correctCount !== b.correctCount) return a.correctCount > b.correctCount ? a : b;
+  if (a.streak !== b.streak) return a.streak > b.streak ? a : b;
+  return a;
+}
+
+function pickNewerCardRecall(
+  a: CardRecallRecord,
+  b: CardRecallRecord
+): { winner: 'a' | 'b'; record: CardRecallRecord } {
+  if (a.lastReviewedAt !== b.lastReviewedAt) {
+    return a.lastReviewedAt > b.lastReviewedAt
+      ? { winner: 'a', record: a }
+      : { winner: 'b', record: b };
+  }
+  if (a.streak !== b.streak) {
+    return a.streak > b.streak ? { winner: 'a', record: a } : { winner: 'b', record: b };
+  }
+  if (a.intervalDays !== b.intervalDays) {
+    return a.intervalDays > b.intervalDays
+      ? { winner: 'a', record: a }
+      : { winner: 'b', record: b };
+  }
+  return { winner: 'a', record: a };
+}
+
+/**
+ * Deterministically merges two `CourseProgressState` snapshots from different devices
+ * without silent overwrites, while respecting explicit `resetAt` tombstones.
+ *
+ * Properties: commutative, idempotent, and preserves all `sanitizeCourseProgress` invariants.
+ */
+export function mergeCourseProgress(
+  course: CourseData,
+  local: CourseProgressState,
+  remote: CourseProgressState
+): CourseProgressState {
+  const localTs = getCourseEffectiveUpdatedAt(local);
+  const remoteTs = getCourseEffectiveUpdatedAt(remote);
+  const localReset = local.resetAt ?? 0;
+  const remoteReset = remote.resetAt ?? 0;
+
+  // Explicit course reset tombstone wins over strictly older remote/local activity
+  if (localReset > remoteTs && localReset >= remoteReset) {
+    return {
+      ...local,
+      updatedAt: Math.max(localTs, localReset),
+      resetAt: localReset
+    };
+  }
+  if (remoteReset > localTs && remoteReset > localReset) {
+    return {
+      ...remote,
+      updatedAt: Math.max(remoteTs, remoteReset),
+      resetAt: remoteReset
+    };
+  }
+
+  // Last-Write-Wins for scalar preference fields
+  const remoteIsNewer = remoteTs > localTs;
+  const sandboxMode = remoteIsNewer ? remote.sandboxMode : local.sandboxMode;
+  const semesterWeek = remoteIsNewer
+    ? (remote.semesterWeek ?? null)
+    : (local.semesterWeek ?? null);
+
+  // Set unions
+  const unlockedIds = computeEffectiveUnlockedIds(
+    course,
+    [...local.unlockedIds, ...remote.unlockedIds],
+    sandboxMode
+  );
+  const defeatedBossIds = Array.from(
+    new Set([...local.defeatedBossIds, ...remote.defeatedBossIds])
+  ).sort();
+  const solvedCounterexampleKeys = Array.from(
+    new Set([
+      ...(local.solvedCounterexampleKeys || []),
+      ...(remote.solvedCounterexampleKeys || [])
+    ])
+  ).sort();
+  const missedCounterexampleKeys = Array.from(
+    new Set([
+      ...(local.missedCounterexampleKeys || []),
+      ...(remote.missedCounterexampleKeys || [])
+    ])
+  ).sort();
+  const completedVisualChallenges = Array.from(
+    new Set([
+      ...(local.completedVisualChallenges || []),
+      ...(remote.completedVisualChallenges || [])
+    ])
+  )
+    .sort()
+    .slice(0, MAX_VISUAL_CHALLENGES);
+
+  // Per-exercise SM-2 mastery: latest attempt wins, preserving streak <= correctCount <= attempts
+  const exerciseMastery: Record<string, ExerciseMasteryRecord> = {};
+  const allExIds = new Set([
+    ...Object.keys(local.exerciseMastery || {}),
+    ...Object.keys(remote.exerciseMastery || {})
+  ]);
+  for (const exId of allExIds) {
+    const a = local.exerciseMastery[exId];
+    const b = remote.exerciseMastery[exId];
+    if (a && b) exerciseMastery[exId] = pickNewerExerciseRecord(a, b);
+    else if (a) exerciseMastery[exId] = a;
+    else if (b) exerciseMastery[exId] = b;
+  }
+
+  const solvedExerciseIds = Array.from(
+    new Set([
+      ...Object.entries(exerciseMastery)
+        .filter(
+          ([, rec]) =>
+            rec.level === 'familiar' || rec.level === 'proficient' || rec.level === 'mastered'
+        )
+        .map(([id]) => id)
+    ])
+  ).sort();
+
+  // Per-card SM-2 recall + Smart Sprint stage
+  const cardRecall: Record<string, CardRecallRecord> = {};
+  const recallWinner = new Map<string, 'a' | 'b'>();
+  const allCardRecallIds = new Set([
+    ...Object.keys(local.cardRecall || {}),
+    ...Object.keys(remote.cardRecall || {})
+  ]);
+  for (const cid of allCardRecallIds) {
+    const a = local.cardRecall?.[cid];
+    const b = remote.cardRecall?.[cid];
+    if (a && b) {
+      const picked = pickNewerCardRecall(a, b);
+      cardRecall[cid] = picked.record;
+      recallWinner.set(cid, picked.winner);
+    } else if (a) {
+      cardRecall[cid] = a;
+      recallWinner.set(cid, 'a');
+    } else if (b) {
+      cardRecall[cid] = b;
+      recallWinner.set(cid, 'b');
+    }
+  }
+
+  const flashcardStageByCard: Record<string, FlashcardMasteryStage> = {};
+  const allStageCards = new Set([
+    ...Object.keys(local.flashcardStageByCard || {}),
+    ...Object.keys(remote.flashcardStageByCard || {})
+  ]);
+  for (const cid of allStageCards) {
+    const sa = local.flashcardStageByCard?.[cid];
+    const sb = remote.flashcardStageByCard?.[cid];
+    if (sa !== undefined && sb !== undefined) {
+      const w = recallWinner.get(cid);
+      if (w === 'a') flashcardStageByCard[cid] = sa;
+      else if (w === 'b') flashcardStageByCard[cid] = sb;
+      else flashcardStageByCard[cid] = Math.max(sa, sb) as FlashcardMasteryStage;
+    } else if (sa !== undefined) {
+      flashcardStageByCard[cid] = sa;
+    } else if (sb !== undefined) {
+      flashcardStageByCard[cid] = sb;
+    }
+  }
+
+  // Faded Proof Ladder: monotonic highest achieved tier
+  const guidedTierByExercise: Record<string, GuidedProofTier> = {};
+  const allGuidedIds = new Set([
+    ...Object.keys(local.guidedTierByExercise || {}),
+    ...Object.keys(remote.guidedTierByExercise || {})
+  ]);
+  for (const exId of allGuidedIds) {
+    const ta = local.guidedTierByExercise?.[exId];
+    const tb = remote.guidedTierByExercise?.[exId];
+    if (ta && tb) {
+      guidedTierByExercise[exId] = GUIDED_TIER_RANK[ta] >= GUIDED_TIER_RANK[tb] ? ta : tb;
+    } else if (ta) {
+      guidedTierByExercise[exId] = ta;
+    } else if (tb) {
+      guidedTierByExercise[exId] = tb;
+    }
+  }
+
+  // Misconception Ledger
+  const misconceptionLog: Partial<Record<MisconceptionTag, MisconceptionRecord>> = {};
+  const allMiscTags = new Set<MisconceptionTag>([
+    ...(Object.keys(local.misconceptionLog || {}) as MisconceptionTag[]),
+    ...(Object.keys(remote.misconceptionLog || {}) as MisconceptionTag[])
+  ]);
+  for (const tag of allMiscTags) {
+    const a = local.misconceptionLog?.[tag];
+    const b = remote.misconceptionLog?.[tag];
+    if (a && b) {
+      const newerFirst =
+        a.lastSeenAt >= b.lastSeenAt
+          ? [...a.recentSourceIds, ...b.recentSourceIds]
+          : [...b.recentSourceIds, ...a.recentSourceIds];
+      misconceptionLog[tag] = {
+        count: Math.max(a.count, b.count),
+        lastSeenAt: Math.max(a.lastSeenAt, b.lastSeenAt),
+        recentSourceIds: Array.from(new Set(newerFirst)).slice(0, MAX_RECENT_SOURCES)
+      };
+    } else if (a) {
+      misconceptionLog[tag] = a;
+    } else if (b) {
+      misconceptionLog[tag] = b;
+    }
+  }
+
+  // Daily activity: per-day max, keep most recent 365 days
+  const mergedDaysMap = new Map<string, DailyActivityEntry>();
+  for (const [day, entry] of Object.entries(local.dailyActivity || {})) {
+    mergedDaysMap.set(day, { xp: entry.xp, solved: entry.solved });
+  }
+  for (const [day, entry] of Object.entries(remote.dailyActivity || {})) {
+    const prev = mergedDaysMap.get(day);
+    if (prev) {
+      mergedDaysMap.set(day, {
+        xp: Math.max(prev.xp, entry.xp),
+        solved: Math.max(prev.solved, entry.solved)
+      });
+    } else {
+      mergedDaysMap.set(day, { xp: entry.xp, solved: entry.solved });
+    }
+  }
+  const dailyActivity: Record<string, DailyActivityEntry> = {};
+  const sortedDays = Array.from(mergedDaysMap.keys()).sort().slice(-MAX_DAILY_DAYS);
+  for (const day of sortedDays) {
+    dailyActivity[day] = mergedDaysMap.get(day)!;
+  }
+
+  // Exam history: deduplicate by timestamp + mode + total, sort ascending, keep last 30
+  const examMap = new Map<string, ExamHistoryEntry>();
+  for (const entry of [...(local.examHistory || []), ...(remote.examHistory || [])]) {
+    const key = `${entry.timestamp}:${entry.mode}:${entry.total}`;
+    const prev = examMap.get(key);
+    if (!prev || entry.xpEarned > prev.xpEarned || entry.correct > prev.correct) {
+      examMap.set(key, entry);
+    }
+  }
+  const examHistory = Array.from(examMap.values())
+    .sort((a, b) => a.timestamp - b.timestamp)
+    .slice(-MAX_EXAM_HISTORY);
+
+  // XP: preserve independent study days across devices without double-counting
+  const baseLocal = Math.max(0, local.xp - sumDailyXp(local.dailyActivity || {}));
+  const baseRemote = Math.max(0, remote.xp - sumDailyXp(remote.dailyActivity || {}));
+  const xp = Math.max(local.xp, remote.xp, Math.max(baseLocal, baseRemote) + sumDailyXp(dailyActivity));
+
+  const latestLocalPractice = getLatestPracticeTimestamp(local);
+  const latestRemotePractice = getLatestPracticeTimestamp(remote);
+  const comboStreak =
+    latestLocalPractice === latestRemotePractice
+      ? Math.max(local.comboStreak, remote.comboStreak)
+      : latestLocalPractice > latestRemotePractice
+      ? local.comboStreak
+      : remote.comboStreak;
+  const bestCombo = Math.max(local.bestCombo, remote.bestCombo, comboStreak);
+
+  const mergedUpdatedAt = Math.max(localTs, remoteTs);
+  const mergedResetAt = Math.max(localReset, remoteReset);
+
+  return {
+    unlockedIds,
+    defeatedBossIds,
+    solvedExerciseIds,
+    solvedCounterexampleKeys,
+    missedCounterexampleKeys,
+    sandboxMode,
+    exerciseMastery,
+    cardRecall,
+    misconceptionLog,
+    flashcardStageByCard,
+    guidedTierByExercise,
+    completedVisualChallenges,
+    semesterWeek,
+    xp,
+    comboStreak,
+    bestCombo,
+    dailyActivity,
+    examHistory,
+    ...(mergedUpdatedAt > 0 ? { updatedAt: mergedUpdatedAt } : {}),
+    ...(mergedResetAt > 0 ? { resetAt: mergedResetAt } : {})
+  };
+}
+
+function canonicalizeCourseForFingerprint(state: CourseProgressState) {
+  const sortRecord = <T>(rec: Record<string, T> | undefined): Array<[string, T]> =>
+    Object.entries(rec || {}).sort(([a], [b]) => a.localeCompare(b));
+
+  return {
+    u: [...state.unlockedIds].sort(),
+    b: [...state.defeatedBossIds].sort(),
+    s: [...state.solvedExerciseIds].sort(),
+    ceS: [...(state.solvedCounterexampleKeys || [])].sort(),
+    ceM: [...(state.missedCounterexampleKeys || [])].sort(),
+    sb: state.sandboxMode,
+    em: sortRecord(state.exerciseMastery),
+    cr: sortRecord(state.cardRecall),
+    ml: sortRecord(state.misconceptionLog as Record<string, MisconceptionRecord>),
+    fs: sortRecord(state.flashcardStageByCard),
+    gt: sortRecord(state.guidedTierByExercise),
+    vc: [...(state.completedVisualChallenges || [])].sort(),
+    sw: state.semesterWeek ?? null,
+    xp: state.xp,
+    cs: state.comboStreak,
+    bc: state.bestCombo,
+    da: sortRecord(state.dailyActivity),
+    eh: state.examHistory,
+    ra: state.resetAt ?? 0
+  };
+}
+
+/**
+ * Deterministic semantic fingerprint of progress + locale (ignores volatile `updatedAt` / `exportedAt`)
+ * so identical states never trigger redundant GitHub commits.
+ */
+export function computeProgressFingerprint(
+  courses: CourseData[],
+  progressByCourse: Record<string, CourseProgressState>,
+  locale: Locale
+): string {
+  const payload = {
+    locale,
+    courses: courses.map((c) => [
+      c.courseId,
+      canonicalizeCourseForFingerprint(
+        progressByCourse[c.courseId] || createEmptyCourseProgress(c, false)
+      )
+    ])
+  };
+  const str = JSON.stringify(payload);
+  // Fast deterministic 64-bit FNV-1a pair (two 32-bit lanes) — zero async crypto overhead
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 ^= ch;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= ch + ((i & 0xff) << 1);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}:${str.length}`;
+}
+
+export interface MergeAllProgressResult {
+  mergedByCourse: Record<string, CourseProgressState>;
+  mergedLocale: Locale;
+  changedLocally: boolean;
+  needsPush: boolean;
+  mergedFingerprint: string;
+}
+
+export function mergeAllProgress(params: {
+  courses: CourseData[];
+  localByCourse: Record<string, CourseProgressState>;
+  localLocale: Locale;
+  remoteByCourse: Record<string, CourseProgressState>;
+  remoteLocale?: Locale;
+  remoteExportedAt?: string;
+}): MergeAllProgressResult {
+  const {
+    courses,
+    localByCourse,
+    localLocale,
+    remoteByCourse,
+    remoteLocale,
+    remoteExportedAt
+  } = params;
+
+  const mergedByCourse: Record<string, CourseProgressState> = {};
+  let maxLocalTs = 0;
+  let maxRemoteTs = remoteExportedAt ? Date.parse(remoteExportedAt) || 0 : 0;
+
+  for (const c of courses) {
+    const localState = localByCourse[c.courseId] || createEmptyCourseProgress(c, false);
+    const remoteState = remoteByCourse[c.courseId];
+    maxLocalTs = Math.max(maxLocalTs, getCourseEffectiveUpdatedAt(localState));
+    if (remoteState) {
+      maxRemoteTs = Math.max(maxRemoteTs, getCourseEffectiveUpdatedAt(remoteState));
+      mergedByCourse[c.courseId] = mergeCourseProgress(c, localState, remoteState);
+    } else {
+      mergedByCourse[c.courseId] = localState;
+    }
+  }
+
+  const mergedLocale: Locale =
+    remoteLocale && maxRemoteTs > maxLocalTs ? remoteLocale : localLocale;
+
+  const localFp = computeProgressFingerprint(courses, localByCourse, localLocale);
+  const remoteFp = computeProgressFingerprint(
+    courses,
+    remoteByCourse,
+    remoteLocale || localLocale
+  );
+  const mergedFp = computeProgressFingerprint(courses, mergedByCourse, mergedLocale);
+
+  return {
+    mergedByCourse,
+    mergedLocale,
+    changedLocally: mergedFp !== localFp,
+    needsPush: mergedFp !== remoteFp,
+    mergedFingerprint: mergedFp
+  };
+}

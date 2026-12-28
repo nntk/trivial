@@ -84,7 +84,12 @@ export function LinearMap2DLab({
         setFeedback({ ok: false, msg: 'Set det(A) = 0 (e.g., Projection preset) and rotate probe v until Av ≈ 0.' });
       }
     } else if (challengeIdx === 1) {
-      if (Math.abs(a - 2) < 0.05 && Math.abs(b - 1) < 0.05 && isEigenAligned) {
+      const isDiagPreset =
+        Math.abs(a - 2) < 0.05 &&
+        Math.abs(b - 1) < 0.05 &&
+        Math.abs(c - 1) < 0.05 &&
+        Math.abs(d - 2) < 0.05;
+      if (isDiagPreset && isEigenAligned) {
         playDiscovery();
         onCompleteChallenge(key, 20);
         setFeedback({ ok: true, msg: `Eigenvector found! Av ≈ ${approxLambda.toFixed(2)}·v (λ = 3 at 45° or λ = 1 at 135°).` });
@@ -111,10 +116,20 @@ export function LinearMap2DLab({
     'Ch. 3: On Jordan Shear [[1,1],[0,1]], find the unique invariant eigendirection.'
   ];
 
-  const [e1x, e1y] = mapPt(1, 0);
-  const [e2x, e2y] = mapPt(0, 1);
+  const clampRayEndpoint = (px: number, py: number, margin = 7): [number, number] => {
+    const dx = px - CX;
+    const dy = py - CY;
+    const maxR = CX - margin;
+    const maxAxis = Math.max(Math.abs(dx), Math.abs(dy));
+    if (maxAxis <= maxR || maxAxis === 0) return [px, py];
+    const scale = maxR / maxAxis;
+    return [CX + dx * scale, CY + dy * scale];
+  };
+
+  const [e1x, e1y] = clampRayEndpoint(...mapPt(1, 0));
+  const [e2x, e2y] = clampRayEndpoint(...mapPt(0, 1));
   const [pvx, pvy] = worldPt(vx, vy);
-  const [pavx, pavy] = worldPt(avx, avy);
+  const [pavx, pavy] = clampRayEndpoint(...worldPt(avx, avy));
 
   return (
     <div className="space-y-3">
@@ -139,7 +154,12 @@ export function LinearMap2DLab({
 
       <div className="grid grid-cols-1 sm:grid-cols-[260px_1fr] gap-4 items-center">
         <div className="rounded-xl bg-subtle/60 border border-line-subtle p-1.5 mx-auto">
-          <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="w-[248px] h-[248px] block">
+          <svg
+            viewBox={`0 0 ${SIZE} ${SIZE}`}
+            className="w-[248px] h-[248px] block"
+            role="img"
+            aria-label={`2D linear map visualization for matrix [[${a.toFixed(1)}, ${b.toFixed(1)}], [${c.toFixed(1)}, ${d.toFixed(1)}]], det ${det.toFixed(2)}, rank ${rank}`}
+          >
             {/* Transformed grid */}
             {gridLines.map((ln, idx) => (
               <line key={idx} {...ln} stroke="rgb(var(--accent-axiom))" opacity={0.28} strokeWidth={1} />
@@ -177,7 +197,10 @@ export function LinearMap2DLab({
                   max={2}
                   step={0.1}
                   value={item.val}
-                  onChange={(e) => item.set(Number(e.target.value))}
+                  onChange={(e) => {
+                    item.set(Number(e.target.value));
+                    setFeedback(null);
+                  }}
                   className="w-full accent-sky-500"
                 />
               </label>
@@ -195,7 +218,10 @@ export function LinearMap2DLab({
               max={360}
               step={1}
               value={angleDeg}
-              onChange={(e) => setAngleDeg(Number(e.target.value))}
+              onChange={(e) => {
+                setAngleDeg(Number(e.target.value));
+                setFeedback(null);
+              }}
               className="w-full accent-amber-500"
             />
           </label>

@@ -65,6 +65,7 @@ const VisualLabHost = lazy(() =>
 import { TodaySessionStrip } from './coach/TodaySessionStrip';
 import type { TodaySessionPlan } from '../utils/studyCoach';
 import { useWakeLock } from '../utils/pwa';
+import { ModalShell } from './shared/ModalShell';
 
 const PRACTICE_PAGE_SIZE = 15;
 
@@ -260,12 +261,13 @@ export function ExerciseLab({
   const [examModeKind, setExamModeKind] = useState<'mock' | 'mastery'>('mock');
   const [examQuestions, setExamQuestions] = useState<PracticeExercise[]>([]);
   const [examAnswers, setExamAnswers] = useState<Record<string, boolean | string>>({});
-  const [examSelfGrades, setExamSelfGrades] = useState<Record<string, boolean>>({});
+  const [examSelfGrades, setExamSelfGrades] = useState<Record<string, SelfCheckConfidence>>({});
   const [examSubmitted, setExamSubmitted] = useState<boolean>(false);
   const [examSessionNonce, setExamSessionNonce] = useState<number>(0);
   const [secondsLeft, setSecondsLeft] = useState<number>(0);
   const [examTimerArmed, setExamTimerArmed] = useState<boolean>(false);
   const examPreRecordedXpRef = useRef<number>(0);
+  const examRecordedGuidedIdsRef = useRef<Set<string>>(new Set());
 
   // Keep screen awake during active timed Mock Exams / Mastery Challenges
   useWakeLock((subMode === 'exam' || subMode === 'mastery') && examQuestions.length > 0 && !examSubmitted);
@@ -278,6 +280,7 @@ export function ExerciseLab({
     setOnlyUnsolved(false);
     setOnlyDue(false);
     setOnlyMistakes(false);
+    setActiveVisualLabId(null);
     setPracticeSearch('');
     setFocusIndex(0);
     setActiveLeanReceipt(null);
@@ -584,6 +587,7 @@ export function ExerciseLab({
     setExamModeKind('mastery');
     setExamSessionNonce((n) => n + 1);
     examPreRecordedXpRef.current = 0;
+    examRecordedGuidedIdsRef.current.clear();
     setExamQuestions(picked);
     setExamAnswers({});
     setExamSelfGrades({});
@@ -605,22 +609,25 @@ export function ExerciseLab({
     }> = [];
     examQuestions.forEach((q) => {
       const ans = examAnswers[q.id];
+      const sg = examSelfGrades[q.id];
+      const passedSelf = sg === 'easy' || sg === 'good';
       if (q.kind === 'true_false') {
         results.push({ exercise: q, correct: ans === q.correctBool });
       } else if (q.kind === 'multiple_choice') {
         results.push({ exercise: q, correct: ans === q.correctOptionId });
       } else if (q.kind === 'guided_proof') {
+        const wasCompleted = examRecordedGuidedIdsRef.current.has(q.id);
         results.push({
           exercise: q,
-          correct: Boolean(examSelfGrades[q.id]),
-          alreadyRecorded: true
+          correct: wasCompleted && passedSelf,
+          alreadyRecorded: wasCompleted
         });
       } else {
         // self_check is graded after submission; include in examHistory total/score
         // without double-recording mastery here
         results.push({
           exercise: q,
-          correct: Boolean(examSelfGrades[q.id]),
+          correct: passedSelf,
           alreadyRecorded: true
         });
       }
@@ -636,7 +643,14 @@ export function ExerciseLab({
     correct: boolean,
     effectiveHintsUsed: number
   ) => {
-    setExamSelfGrades((prev) => ({ ...prev, [q.id]: correct }));
+    if (examRecordedGuidedIdsRef.current.has(q.id)) return;
+    examRecordedGuidedIdsRef.current.add(q.id);
+    const grade: SelfCheckConfidence = !correct
+      ? 'again'
+      : effectiveHintsUsed === 0
+      ? 'easy'
+      : 'good';
+    setExamSelfGrades((prev) => ({ ...prev, [q.id]: grade }));
     const xp = onRecordAttempt({
       exercise: q,
       correct,
@@ -669,7 +683,9 @@ export function ExerciseLab({
       onSubmit={submitChallengeOrExam}
       onExit={() => setExamQuestions([])}
       onSelectAnswer={(id, answer) => setExamAnswers((prev) => ({ ...prev, [id]: answer }))}
-      onSetSelfGrade={(id, correct) => setExamSelfGrades((prev) => ({ ...prev, [id]: correct }))}
+      onSetSelfGrade={(id, confidence) =>
+        setExamSelfGrades((prev) => ({ ...prev, [id]: confidence }))
+      }
       onRecordGuidedProofAttempt={handleRecordGuidedProofAttempt}
       onRecordAttempt={onRecordAttempt}
       onUpdateLatestExamHistory={onUpdateLatestExamHistory}
@@ -1147,24 +1163,22 @@ export function ExerciseLab({
 
       {/* Lazy-Loaded Interactive Visual Lab Modal */}
       {activeVisualLabId && onCompleteVisualChallenge && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
-          onClick={() => setActiveVisualLabId(null)}
+        <ModalShell
+          open={Boolean(activeVisualLabId)}
+          onClose={() => setActiveVisualLabId(null)}
+          ariaLabel={t.openVisualLabBtn || 'Visual Lab'}
+          dialogClassName="w-full max-w-2xl max-h-[90vh] overflow-y-auto"
         >
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-            <Suspense fallback={<ExerciseSubFallback />}>
-              <VisualLabHost
-                labId={activeVisualLabId}
-                completedChallenges={completedVisualChallenges ?? new Set()}
-                t={t}
-                onCompleteChallenge={onCompleteVisualChallenge}
-                onClose={() => setActiveVisualLabId(null)}
-              />
-            </Suspense>
-          </div>
-        </div>
+          <Suspense fallback={<ExerciseSubFallback />}>
+            <VisualLabHost
+              labId={activeVisualLabId}
+              completedChallenges={completedVisualChallenges ?? new Set()}
+              t={t}
+              onCompleteChallenge={onCompleteVisualChallenge}
+              onClose={() => setActiveVisualLabId(null)}
+            />
+          </Suspense>
+        </ModalShell>
       )}
     </div>
     </>

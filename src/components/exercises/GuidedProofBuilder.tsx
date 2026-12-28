@@ -115,6 +115,7 @@ export function GuidedProofBuilder({
   const [blankChecklistDone, setBlankChecklistDone] = useState<string[]>([]);
   const [blankHintsShown, setBlankHintsShown] = useState<number>(0);
   const [blankRubricPrefill, setBlankRubricPrefill] = useState<ProofRubricPrefill | null>(null);
+  const [blankInjectedDraft, setBlankInjectedDraft] = useState<{ text: string; nonce: number } | null>(null);
 
   // Per-mechanic transient state
   const [selectedBlocks, setSelectedBlocks] = useState<string[]>([]);
@@ -136,8 +137,14 @@ export function GuidedProofBuilder({
   const stepIdxRef = useRef<number>(stepIdx);
   stepIdxRef.current = stepIdx;
 
+  const finishedRef = useRef<boolean>(false);
+  finishedRef.current = finished;
+
   useEffect(() => {
-    setTier(initialTier);
+    // Keep completed proof script visible when auto-escalation updates `initialTier` right after solve
+    if (!finishedRef.current) {
+      setTier(initialTier);
+    }
   }, [initialTier, exercise.id]);
 
   useEffect(() => {
@@ -488,10 +495,16 @@ export function GuidedProofBuilder({
               aiConfig={aiConfig}
               aiContext={aiContext}
               t={t}
+              injectedDraft={blankInjectedDraft}
               onAskAiExercise={onAskAiExercise}
               stagedCritique={stagedCritique}
               onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
               onDraftSnapshotChange={onDraftSnapshotChange}
+              onHasWorkChange={(hasWork) => {
+                if (hasWork && !blankUnlocked) {
+                  setBlankBypassed(false);
+                }
+              }}
               onAiEvaluationComplete={(res) => {
                 if (res.parsedCritique && res.parsedCritique.hasStructuredBlock) {
                   setBlankRubricPrefill({
@@ -507,6 +520,11 @@ export function GuidedProofBuilder({
                         : undefined
                   });
                 }
+                if (res.hasStudentAttempt === false) {
+                  setBlankBypassed(true);
+                } else {
+                  setBlankBypassed(false);
+                }
                 setBlankUnlocked(true);
               }}
             />
@@ -516,7 +534,10 @@ export function GuidedProofBuilder({
             <SoftEffortGate
               hasNextHint={blankHintsShown < exercise.hints.length}
               t={t}
-              onSubmitAttempt={() => {
+              onSubmitAttempt={(draft) => {
+                if (draft.trim()) {
+                  setBlankInjectedDraft({ text: draft.trim(), nonce: Date.now() });
+                }
                 setBlankBypassed(false);
                 setBlankUnlocked(true);
               }}

@@ -2,7 +2,79 @@ import type { CourseData, CourseProgressState, GitHubSyncConfig, Locale } from '
 import { exportAllProgressJson, parseImportedProgressJson } from '../progress';
 
 export const GITHUB_SYNC_STORAGE_KEY = 'trivial_github_sync_v1';
+export const GITHUB_SYNC_META_STORAGE_KEY = 'trivial_github_sync_meta_v1';
 const GITHUB_SYNC_SESSION_TOKEN_KEY = 'trivial_github_sync_session_token_v1';
+const DEFAULT_GITHUB_TIMEOUT_MS = 15_000;
+const MAX_KEEPALIVE_BODY_BYTES = 58_000;
+
+export interface GitHubSyncMeta {
+  repoKey: string;
+  lastSyncedSha: string;
+  lastEtag?: string;
+  lastSyncedAt?: number;
+  lastSyncedFingerprint?: string;
+  pendingDirty?: boolean;
+}
+
+export function normalizeGitHubConfig(cfg: GitHubSyncConfig): GitHubSyncConfig {
+  const owner = cfg.owner.trim();
+  const repo = cfg.repo.trim();
+  const branch = cfg.branch.trim() || 'main';
+  const filePath = cfg.filePath.trim().replace(/^\/+|\/+$/g, '') || 'trivial-sync.json';
+  return {
+    enabled: Boolean(cfg.enabled),
+    autoSync: Boolean(cfg.autoSync),
+    owner,
+    repo,
+    branch,
+    filePath,
+    token: cfg.token.trim(),
+    sessionOnly: cfg.sessionOnly !== false
+  };
+}
+
+export function buildGitHubRepoKey(cfg: Pick<GitHubSyncConfig, 'owner' | 'repo' | 'branch' | 'filePath'>): string {
+  const owner = cfg.owner.trim().toLowerCase();
+  const repo = cfg.repo.trim().toLowerCase();
+  const branch = cfg.branch.trim() || 'main';
+  const filePath = cfg.filePath.trim().replace(/^\/+|\/+$/g, '') || 'trivial-sync.json';
+  return `${owner}/${repo}@${branch}:${filePath}`;
+}
+
+export function loadGitHubSyncMeta(repoKey: string): GitHubSyncMeta {
+  try {
+    const raw = localStorage.getItem(GITHUB_SYNC_META_STORAGE_KEY);
+    if (!raw) return { repoKey, lastSyncedSha: '' };
+    const parsed = JSON.parse(raw) as Partial<GitHubSyncMeta>;
+    if (!parsed || parsed.repoKey !== repoKey) {
+      return { repoKey, lastSyncedSha: '' };
+    }
+    return {
+      repoKey,
+      lastSyncedSha: typeof parsed.lastSyncedSha === 'string' ? parsed.lastSyncedSha : '',
+      lastEtag: typeof parsed.lastEtag === 'string' ? parsed.lastEtag : undefined,
+      lastSyncedAt:
+        typeof parsed.lastSyncedAt === 'number' && Number.isFinite(parsed.lastSyncedAt)
+          ? parsed.lastSyncedAt
+          : undefined,
+      lastSyncedFingerprint:
+        typeof parsed.lastSyncedFingerprint === 'string'
+          ? parsed.lastSyncedFingerprint
+          : undefined,
+      pendingDirty: Boolean(parsed.pendingDirty)
+    };
+  } catch {
+    return { repoKey, lastSyncedSha: '' };
+  }
+}
+
+export function saveGitHubSyncMeta(meta: GitHubSyncMeta): void {
+  try {
+    localStorage.setItem(GITHUB_SYNC_META_STORAGE_KEY, JSON.stringify(meta));
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
+}
 
 export function loadGitHubSyncConfig(): GitHubSyncConfig {
   try {
@@ -17,6 +89,7 @@ export function loadGitHubSyncConfig(): GitHubSyncConfig {
     if (!raw) {
       return {
         enabled: false,
+        autoSync: false,
         owner: '',
         repo: '',
         branch: 'main',
@@ -27,15 +100,17 @@ export function loadGitHubSyncConfig(): GitHubSyncConfig {
     }
     const parsed = JSON.parse(raw) as Partial<GitHubSyncConfig>;
     const sessionOnly = parsed.sessionOnly !== false;
+    const autoSync = Boolean(parsed.autoSync);
     return {
-      enabled: Boolean(parsed.enabled),
+      enabled: Boolean(parsed.enabled) || autoSync,
+      autoSync,
       owner: typeof parsed.owner === 'string' ? parsed.owner.trim() : '',
       repo: typeof parsed.repo === 'string' ? parsed.repo.trim() : '',
       branch:
         typeof parsed.branch === 'string' && parsed.branch.trim() ? parsed.branch.trim() : 'main',
       filePath:
         typeof parsed.filePath === 'string' && parsed.filePath.trim()
-          ? parsed.filePath.trim().replace(/^\/+/, '')
+          ? parsed.filePath.trim().replace(/^\/+|\/+$/g, '') || 'trivial-sync.json'
           : 'trivial-sync.json',
       token: sessionOnly
         ? sessionToken
@@ -47,6 +122,7 @@ export function loadGitHubSyncConfig(): GitHubSyncConfig {
   } catch {
     return {
       enabled: false,
+      autoSync: false,
       owner: '',
       repo: '',
       branch: 'main',
@@ -59,9 +135,10 @@ export function loadGitHubSyncConfig(): GitHubSyncConfig {
 
 export function saveGitHubSyncConfig(cfg: GitHubSyncConfig): void {
   const sessionOnly = cfg.sessionOnly !== false;
+  const trimmedToken = cfg.token.trim();
   try {
     if (sessionOnly) {
-      sessionStorage.setItem(GITHUB_SYNC_SESSION_TOKEN_KEY, cfg.token.trim());
+      sessionStorage.setItem(GITHUB_SYNC_SESSION_TOKEN_KEY, trimmedToken);
     } else {
       sessionStorage.removeItem(GITHUB_SYNC_SESSION_TOKEN_KEY);
     }
@@ -73,7 +150,9 @@ export function saveGitHubSyncConfig(cfg: GitHubSyncConfig): void {
       GITHUB_SYNC_STORAGE_KEY,
       JSON.stringify({
         ...cfg,
-        token: sessionOnly ? '' : cfg.token.trim(),
+        enabled: Boolean(cfg.enabled) || Boolean(cfg.autoSync),
+        autoSync: Boolean(cfg.autoSync),
+        token: sessionOnly ? '' : trimmedToken,
         sessionOnly
       })
     );
@@ -102,27 +181,73 @@ export function base64ToUtf8(b64: string): string {
 }
 
 function buildContentsUrl(cfg: GitHubSyncConfig): string {
-  const pathEnc = cfg.filePath
+  const norm = normalizeGitHubConfig(cfg);
+  const pathEnc = norm.filePath
     .split('/')
+    .filter(Boolean)
     .map((seg) => encodeURIComponent(seg))
     .join('/');
-  return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(
-    cfg.repo
+  return `https://api.github.com/repos/${encodeURIComponent(norm.owner)}/${encodeURIComponent(
+    norm.repo
   )}/contents/${pathEnc}`;
 }
 
-function buildHeaders(token: string): Record<string, string> {
+function buildHeaders(token: string, extra?: Record<string, string>): Record<string, string> {
   return {
     Accept: 'application/vnd.github+json',
     Authorization: `Bearer ${token.trim()}`,
     'X-GitHub-Api-Version': '2022-11-28',
-    'Content-Type': 'application/json'
+    'Content-Type': 'application/json',
+    ...(extra || {})
   };
+}
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit,
+  timeoutMs: number = DEFAULT_GITHUB_TIMEOUT_MS,
+  externalSignal?: AbortSignal
+): Promise<Response> {
+  const controller = new AbortController();
+  let timedOut = false;
+  const onExternalAbort = () => controller.abort(externalSignal?.reason);
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort(externalSignal.reason);
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
+  let caughtErr: unknown;
+  try {
+    return await fetch(url, {
+      ...init,
+      cache: 'no-store',
+      credentials: 'omit',
+      signal: controller.signal
+    });
+  } catch (err) {
+    caughtErr = err;
+  } finally {
+    clearTimeout(timer);
+    if (externalSignal) {
+      externalSignal.removeEventListener('abort', onExternalAbort);
+    }
+  }
+  if (timedOut) {
+    throw new Error(`GitHub request timed out after ${Math.round(timeoutMs / 1000)}s.`);
+  }
+  throw caughtErr;
 }
 
 export type GitHubPushResult =
   | { ok: true; sha: string; committedAt: string }
-  | { ok: false; conflict?: boolean; error: string };
+  | { ok: false; conflict?: boolean; rateLimited?: boolean; authError?: boolean; error: string };
 
 export async function pushProgressToGitHub(params: {
   config: GitHubSyncConfig;
@@ -130,24 +255,61 @@ export async function pushProgressToGitHub(params: {
   progressByCourse: Record<string, CourseProgressState>;
   locale: Locale;
   expectedSha?: string;
+  /** When true and `expectedSha` is empty, return `conflict: true` if remote file already exists (prevents clobbering on first sync). */
+  failIfRemoteExists?: boolean;
+  keepalive?: boolean;
+  signal?: AbortSignal;
 }): Promise<GitHubPushResult> {
-  const { config, courses, progressByCourse, locale, expectedSha } = params;
-  if (!config.owner || !config.repo || !config.token.trim()) {
+  const {
+    config,
+    courses,
+    progressByCourse,
+    locale,
+    expectedSha,
+    failIfRemoteExists = false,
+    keepalive = false,
+    signal
+  } = params;
+  const norm = normalizeGitHubConfig(config);
+  if (!norm.owner || !norm.repo || !norm.token) {
     return { ok: false, error: 'GitHub owner, repo, and fine-grained token are required.' };
   }
 
-  const baseUrl = buildContentsUrl(config);
-  const headers = buildHeaders(config.token);
+  const baseUrl = buildContentsUrl(norm);
+  const headers = buildHeaders(norm.token);
 
-  let sha = expectedSha;
+  let sha = expectedSha?.trim() || '';
   if (!sha) {
     try {
-      const getRes = await fetch(`${baseUrl}?ref=${encodeURIComponent(config.branch || 'main')}`, {
-        headers
-      });
+      const getRes = await fetchWithTimeout(
+        `${baseUrl}?ref=${encodeURIComponent(norm.branch)}`,
+        { headers },
+        DEFAULT_GITHUB_TIMEOUT_MS,
+        signal
+      );
       if (getRes.ok) {
-        const meta = (await getRes.json()) as { sha?: string };
-        if (typeof meta.sha === 'string') sha = meta.sha;
+        const meta = (await getRes.json()) as { sha?: string } | unknown[];
+        if (Array.isArray(meta)) {
+          return { ok: false, error: `'${norm.filePath}' points to a directory, not a JSON file.` };
+        }
+        if (typeof meta.sha === 'string' && meta.sha) {
+          if (failIfRemoteExists) {
+            return {
+              ok: false,
+              conflict: true,
+              error: 'Remote sync file already exists — pulling and merging first.'
+            };
+          }
+          sha = meta.sha;
+        }
+      } else if (getRes.status === 401 || getRes.status === 403) {
+        const remaining = getRes.headers?.get?.('x-ratelimit-remaining');
+        if (getRes.status === 403 && remaining === '0') {
+          return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 403).' };
+        }
+        return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${getRes.status}).` };
+      } else if (getRes.status === 429) {
+        return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 429).' };
       } else if (getRes.status !== 404) {
         return { ok: false, error: `GitHub GET failed (HTTP ${getRes.status}).` };
       }
@@ -160,22 +322,41 @@ export async function pushProgressToGitHub(params: {
   const payload: Record<string, unknown> = {
     message: `chore(trivial): sync study progress (${new Date().toISOString()})`,
     content: utf8ToBase64(jsonBody),
-    branch: config.branch || 'main'
+    branch: norm.branch
   };
   if (sha) payload.sha = sha;
 
+  const bodyStr = JSON.stringify(payload);
+  const useKeepalive = keepalive && bodyStr.length <= MAX_KEEPALIVE_BODY_BYTES;
+
   try {
-    const putRes = await fetch(baseUrl, {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify(payload)
-    });
-    if (putRes.status === 409) {
+    const putRes = await fetchWithTimeout(
+      baseUrl,
+      {
+        method: 'PUT',
+        headers,
+        body: bodyStr,
+        ...(useKeepalive ? { keepalive: true } : {})
+      },
+      DEFAULT_GITHUB_TIMEOUT_MS,
+      signal
+    );
+    if (putRes.status === 409 || (putRes.status === 422 && !sha)) {
       return {
         ok: false,
         conflict: true,
-        error: 'Remote file changed since last sync (HTTP 409). Pull & preview first.'
+        error: 'Remote file changed since last sync (HTTP 409). Pull & merge first.'
       };
+    }
+    if (putRes.status === 401 || putRes.status === 403) {
+      const remaining = putRes.headers?.get?.('x-ratelimit-remaining');
+      if (putRes.status === 403 && remaining === '0') {
+        return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 403).' };
+      }
+      return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${putRes.status}).` };
+    }
+    if (putRes.status === 429) {
+      return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 429).' };
     }
     if (!putRes.ok) {
       return { ok: false, error: `GitHub PUT failed (HTTP ${putRes.status}).` };
@@ -194,35 +375,109 @@ export async function pushProgressToGitHub(params: {
 export type GitHubPullResult =
   | {
       ok: true;
+      notModified?: false;
       sha: string;
+      etag?: string;
       exportedAt?: string;
       progressByCourse: Record<string, CourseProgressState>;
       locale?: Locale;
     }
-  | { ok: false; error: string };
+  | {
+      ok: true;
+      notModified: true;
+      etag?: string;
+    }
+  | {
+      ok: false;
+      notFound?: boolean;
+      rateLimited?: boolean;
+      authError?: boolean;
+      error: string;
+    };
 
 export async function pullProgressFromGitHub(params: {
   config: GitHubSyncConfig;
   courses: CourseData[];
+  ifNoneMatch?: string;
+  signal?: AbortSignal;
 }): Promise<GitHubPullResult> {
-  const { config, courses } = params;
-  if (!config.owner || !config.repo || !config.token.trim()) {
+  const { config, courses, ifNoneMatch, signal } = params;
+  const norm = normalizeGitHubConfig(config);
+  if (!norm.owner || !norm.repo || !norm.token) {
     return { ok: false, error: 'GitHub owner, repo, and fine-grained token are required.' };
   }
-  const url = `${buildContentsUrl(config)}?ref=${encodeURIComponent(config.branch || 'main')}`;
+  const url = `${buildContentsUrl(norm)}?ref=${encodeURIComponent(norm.branch)}`;
+  const extraHeaders: Record<string, string> = {};
+  if (ifNoneMatch?.trim()) {
+    extraHeaders['If-None-Match'] = ifNoneMatch.trim();
+  }
+
   try {
-    const res = await fetch(url, { headers: buildHeaders(config.token) });
+    const res = await fetchWithTimeout(
+      url,
+      { headers: buildHeaders(norm.token, extraHeaders) },
+      DEFAULT_GITHUB_TIMEOUT_MS,
+      signal
+    );
+    if (res.status === 304) {
+      return {
+        ok: true,
+        notModified: true,
+        etag: res.headers?.get?.('etag') || ifNoneMatch
+      };
+    }
     if (res.status === 404) {
-      return { ok: false, error: `File '${config.filePath}' not found in ${config.owner}/${config.repo}.` };
+      return {
+        ok: false,
+        notFound: true,
+        error: `File '${norm.filePath}' not found in ${norm.owner}/${norm.repo}.`
+      };
+    }
+    if (res.status === 401 || res.status === 403) {
+      const remaining = res.headers?.get?.('x-ratelimit-remaining');
+      if (res.status === 403 && remaining === '0') {
+        return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 403).' };
+      }
+      return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${res.status}).` };
+    }
+    if (res.status === 429) {
+      return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 429).' };
     }
     if (!res.ok) {
       return { ok: false, error: `GitHub GET failed (HTTP ${res.status}).` };
     }
-    const meta = (await res.json()) as { sha?: string; content?: string };
-    if (typeof meta.content !== 'string') {
+
+    const etag = res.headers?.get?.('etag') || undefined;
+    const meta = (await res.json()) as
+      | { sha?: string; content?: string; encoding?: string; git_url?: string }
+      | unknown[];
+    if (Array.isArray(meta)) {
+      return { ok: false, error: `'${norm.filePath}' points to a directory, not a JSON file.` };
+    }
+
+    let rawBase64 = typeof meta.content === 'string' ? meta.content : '';
+    // GitHub Contents API omits inline content for files > 1 MB (`encoding: "none"`); fall back to Git Blobs API
+    if ((!rawBase64 || meta.encoding === 'none') && typeof meta.sha === 'string' && meta.sha) {
+      const blobUrl = `https://api.github.com/repos/${encodeURIComponent(
+        norm.owner
+      )}/${encodeURIComponent(norm.repo)}/git/blobs/${encodeURIComponent(meta.sha)}`;
+      const blobRes = await fetchWithTimeout(
+        blobUrl,
+        { headers: buildHeaders(norm.token) },
+        DEFAULT_GITHUB_TIMEOUT_MS,
+        signal
+      );
+      if (blobRes.ok) {
+        const blobData = (await blobRes.json()) as { content?: string };
+        if (typeof blobData.content === 'string') rawBase64 = blobData.content;
+      }
+    }
+
+    if (!rawBase64) {
       return { ok: false, error: 'Unexpected GitHub response (missing file content).' };
     }
-    const decoded = base64ToUtf8(meta.content);
+
+    const decoded = base64ToUtf8(rawBase64);
     let exportedAt: string | undefined;
     try {
       const rawObj = JSON.parse(decoded) as { exportedAt?: unknown };
@@ -236,7 +491,9 @@ export async function pullProgressFromGitHub(params: {
     }
     return {
       ok: true,
+      notModified: false,
       sha: meta.sha || '',
+      etag,
       exportedAt,
       progressByCourse: parsed.progressByCourse,
       locale: parsed.locale

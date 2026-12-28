@@ -1,7 +1,7 @@
 import type { RefObject } from 'react';
 import { Sigma } from 'lucide-react';
 import { SCRATCHPAD_MATH_SYMBOLS } from '../../../utils/flashcardDrills';
-import { MathText } from '../../../utils/math';
+import { MathText, normalizeLatexDelimiters } from '../../../utils/math';
 
 export interface ScratchpadPanelProps {
   scratchRef: RefObject<HTMLTextAreaElement>;
@@ -75,7 +75,7 @@ export function ScratchpadPanel({
           <div className="text-[10px] uppercase tracking-wider font-medium text-ink-muted mb-0.5">
             {t.flashcardLivePreview || 'Live Preview'}
           </div>
-          <MathText content={scratchPreview} />
+          <MathText content={normalizeLatexDelimiters(scratchPreview)} cache={false} />
         </div>
       )}
     </div>

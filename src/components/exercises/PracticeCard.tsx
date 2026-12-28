@@ -27,6 +27,7 @@ import { MathText } from '../../utils/math';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { getMasteryLevel, isExerciseDue } from '../../utils/mastery';
+import { computePrerequisiteDiagnostics } from '../../utils/ai/aiPrompts';
 import { ExerciseSubFallback } from './ExerciseSubFallback';
 import { SoftEffortGate } from './SoftEffortGate';
 import { ProofRubricPanel, type ProofRubricPrefill } from './ProofRubricPanel';
@@ -111,6 +112,7 @@ export const PracticeCard = memo(function PracticeCard({
   const [effortBypassed, setEffortBypassed] = useState<boolean>(false);
   const [aiSuggestedRating, setAiSuggestedRating] = useState<SelfCheckConfidence | null>(null);
   const [rubricPrefill, setRubricPrefill] = useState<ProofRubricPrefill | null>(null);
+  const [injectedDraft, setInjectedDraft] = useState<{ text: string; nonce: number } | null>(null);
   const [localResetEpoch, setLocalResetEpoch] = useState<number>(0);
   const hadProgressRef = useRef<boolean>(Boolean(masteryRecord || isSolved));
 
@@ -129,6 +131,8 @@ export const PracticeCard = memo(function PracticeCard({
       setEffortSatisfied(false);
       setEffortBypassed(false);
       setAiSuggestedRating(null);
+      setRubricPrefill(null);
+      setInjectedDraft(null);
       setLocalResetEpoch((n) => n + 1);
     }
   }, [masteryRecord, isSolved]);
@@ -144,6 +148,8 @@ export const PracticeCard = memo(function PracticeCard({
       setEffortSatisfied(false);
       setEffortBypassed(false);
       setAiSuggestedRating(null);
+      setRubricPrefill(null);
+      setInjectedDraft(null);
     }
   }, [resetEpoch]);
 
@@ -225,6 +231,26 @@ export const PracticeCard = memo(function PracticeCard({
 
   const showPrereqRepair =
     (isAnswered && !isCorrect) || selfRated === 'again';
+
+  const exercisePrerequisites = useMemo(() => {
+    if (!showPrereqRepair) return [];
+    return computePrerequisiteDiagnostics({
+      course: aiContext.course,
+      locale,
+      unlockedSet: new Set(aiContext.unlockedCardIds || []),
+      cardRecall: aiContext.cardRecallMap,
+      exerciseMastery: aiContext.exerciseMasteryMap,
+      activeExercise: exercise
+    });
+  }, [
+    showPrereqRepair,
+    aiContext.course,
+    aiContext.unlockedCardIds,
+    aiContext.cardRecallMap,
+    aiContext.exerciseMasteryMap,
+    locale,
+    exercise
+  ]);
 
   return (
     <div
@@ -451,10 +477,17 @@ export const PracticeCard = memo(function PracticeCard({
             aiConfig={aiConfig}
             aiContext={aiContext}
             t={t}
+            injectedDraft={injectedDraft}
             onAskAiExercise={onAskAiExercise}
             stagedCritique={stagedCritique}
             onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
             onDraftSnapshotChange={onDraftSnapshotChange}
+            onHasWorkChange={(hasWork) => {
+              if (hasWork) {
+                setEffortSatisfied(true);
+                setEffortBypassed(false);
+              }
+            }}
             onAiEvaluationComplete={(res) => {
               setAiSuggestedRating(res.suggestedRating);
               if (res.parsedCritique && res.parsedCritique.hasStructuredBlock) {
@@ -473,6 +506,9 @@ export const PracticeCard = memo(function PracticeCard({
               }
               if (res.hasStudentAttempt !== false) {
                 setEffortSatisfied(true);
+                setEffortBypassed(false);
+              } else if (!effortSatisfied) {
+                setEffortBypassed(true);
               }
               setShowEffortGate(false);
               setShowSolution(true);
@@ -528,7 +564,10 @@ export const PracticeCard = memo(function PracticeCard({
         <SoftEffortGate
           hasNextHint={revealedHints < exercise.hints.length}
           t={t}
-          onSubmitAttempt={() => {
+          onSubmitAttempt={(draft) => {
+            if (draft.trim()) {
+              setInjectedDraft({ text: draft.trim(), nonce: Date.now() });
+            }
             setEffortSatisfied(true);
             setEffortBypassed(false);
             setShowEffortGate(false);
@@ -628,9 +667,9 @@ export const PracticeCard = memo(function PracticeCard({
       )}
 
       {/* Inline Offline Prerequisite Back-Chaining on Failed Attempts */}
-      {showPrereqRepair && aiContext.prerequisites && aiContext.prerequisites.length > 0 && (
+      {showPrereqRepair && exercisePrerequisites.length > 0 && (
         <PrerequisiteRepairBanner
-          diagnostics={aiContext.prerequisites}
+          diagnostics={exercisePrerequisites}
           t={t}
           onInspectCard={onInspectCard}
         />

@@ -98,8 +98,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Pass cross-origin requests (e.g. BYOK AI Tutor APIs) straight through to the network.
+  // Pass cross-origin requests (e.g. BYOK AI Tutor APIs) or out-of-scope paths straight through.
   if (url.origin !== self.location.origin) return;
+  if (!url.href.startsWith(self.registration.scope)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

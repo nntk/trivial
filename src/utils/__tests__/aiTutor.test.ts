@@ -3,7 +3,9 @@ import type { CourseData, PracticeExercise } from '../../types';
 import {
   MAX_MESSAGES_PER_THREAD,
   MAX_STORED_THREADS,
+  PROVIDER_DEFAULTS,
   THREAD_TTL_MS,
+  buildRubricContractInstructions,
   buildTutorSystemPrompt,
   clearAllAiKeys,
   clearAllTutorThreads,
@@ -471,6 +473,80 @@ describe('rich math & markdown rendering for AI tutor', () => {
           25
         )
       ).rejects.toThrow(/timed out/i);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('uses active 2026 model presets, omits temperature for GPT-6 reasoning models, and handles multi-line & array SSE payloads', async () => {
+    const geminiIds = PROVIDER_DEFAULTS.gemini.presets.map((p) => p.id);
+    expect(geminiIds).toContain('gemini-4-hydrogen');
+    expect(geminiIds).not.toContain('gemini-3.6-flash');
+
+    const rubricTemplate = buildRubricContractInstructions({
+      maxPoints: 4,
+      criteria: [{ id: 'c1', points: 4, label: { de: 'Step 1' } }]
+    });
+    expect(rubricTemplate).not.toContain('/*');
+    const jsonBlock = /```trivial-rubric\n([\s\S]*?)\n```/.exec(rubricTemplate);
+    expect(jsonBlock).not.toBeNull();
+    expect(() => JSON.parse(jsonBlock![1])).not.toThrow();
+
+    const origFetch = globalThis.fetch;
+    let capturedBody: Record<string, unknown> | null = null;
+    const encoder = new TextEncoder();
+    // 1. Verify GPT-6 omits temperature and handles multi-line SSE data frames
+    globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+      capturedBody = JSON.parse(String(init?.body || '{}'));
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(
+            encoder.encode('data: {"choices":[\ndata: {"delta":{"content":"OK"}}\ndata: ]}\n\n')
+          );
+          controller.close();
+        }
+      });
+      return new Response(stream, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' }
+      });
+    }) as typeof fetch;
+
+    try {
+      const out = await streamAiChat(
+        { provider: 'openai', apiKey: 'sk-test', model: 'gpt-6.2-sol', socraticMode: true },
+        'sys',
+        [{ role: 'user', content: 'hi' }],
+        { onDelta: () => {} }
+      );
+      expect(out).toBe('OK');
+      expect(capturedBody).not.toBeNull();
+      expect('temperature' in capturedBody!).toBe(false);
+
+      // 2. Verify Gemini array-wrapped SSE error payload throws cleanly
+      globalThis.fetch = (async () => {
+        const stream = new ReadableStream({
+          start(controller) {
+            controller.enqueue(
+              encoder.encode('data: [{"error":{"message":"quota exceeded"}}]\n\n')
+            );
+            controller.close();
+          }
+        });
+        return new Response(stream, {
+          status: 200,
+          headers: { 'Content-Type': 'text/event-stream' }
+        });
+      }) as typeof fetch;
+
+      await expect(
+        streamAiChat(
+          { provider: 'gemini', apiKey: 'AIza-test', model: 'gemini-4-hydrogen', socraticMode: true },
+          'sys',
+          [{ role: 'user', content: 'hi' }],
+          { onDelta: () => {} }
+        )
+      ).rejects.toThrow('quota exceeded');
     } finally {
       globalThis.fetch = origFetch;
     }

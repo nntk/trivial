@@ -4,9 +4,11 @@ import type {
   CourseData,
   CourseProgressState,
   GitHubSyncConfig,
+  GitHubSyncRuntimeStatus,
   Locale
 } from '../../types';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
+import type { GitHubPullResult, GitHubPushResult } from '../../utils/sync/githubRepoSync';
 import { SyncSettingsSection } from '../ai/SyncSettingsSection';
 import { ModalShell } from './ModalShell';
 
@@ -17,7 +19,14 @@ export interface SyncSettingsModalProps {
   companionStatus: CompanionConnectionStatus;
   onUpdateCompanionConfig: (next: CompanionSyncConfig) => void;
   githubConfig: GitHubSyncConfig;
+  githubSyncStatus?: GitHubSyncRuntimeStatus;
+  githubLastSyncedAt?: number | null;
+  githubLastError?: string | null;
+  githubPendingDirty?: boolean;
   onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
+  onGitHubSyncNow?: () => Promise<{ ok: boolean; msg: string }>;
+  onGitHubManualPush?: () => Promise<GitHubPushResult>;
+  onGitHubManualPull?: () => Promise<GitHubPullResult>;
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
   locale: Locale;
@@ -25,7 +34,7 @@ export interface SyncSettingsModalProps {
   onApplyRemoteProgress: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,
-    exportedAt?: string
+    meta?: { exportedAt?: string; sha?: string; etag?: string }
   ) => void;
 }
 
@@ -36,7 +45,14 @@ export function SyncSettingsModal({
   companionStatus,
   onUpdateCompanionConfig,
   githubConfig,
+  githubSyncStatus,
+  githubLastSyncedAt,
+  githubLastError,
+  githubPendingDirty,
   onUpdateGitHubConfig,
+  onGitHubSyncNow,
+  onGitHubManualPush,
+  onGitHubManualPull,
   courses,
   progressByCourse,
   locale,
@@ -74,14 +90,21 @@ export function SyncSettingsModal({
           companionStatus={companionStatus}
           onUpdateCompanionConfig={onUpdateCompanionConfig}
           githubConfig={githubConfig}
+          githubSyncStatus={githubSyncStatus}
+          githubLastSyncedAt={githubLastSyncedAt}
+          githubLastError={githubLastError}
+          githubPendingDirty={githubPendingDirty}
           onUpdateGitHubConfig={onUpdateGitHubConfig}
+          onGitHubSyncNow={onGitHubSyncNow}
+          onGitHubManualPush={onGitHubManualPush}
+          onGitHubManualPull={onGitHubManualPull}
           courses={courses}
           progressByCourse={progressByCourse}
           locale={locale}
           t={t}
-          onApplyRemoteProgress={(nextProgress, nextLocale, exportedAt) => {
+          onApplyRemoteProgress={(nextProgress, nextLocale, meta) => {
             onClose();
-            onApplyRemoteProgress(nextProgress, nextLocale, exportedAt);
+            onApplyRemoteProgress(nextProgress, nextLocale, meta);
           }}
         />
       </div>

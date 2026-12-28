@@ -34,9 +34,19 @@ describe('Smart Sprint flashcard mastery ladder', () => {
     expect(resolveSmartSprintDrill(formulaCard, 5).concreteMode).toBe('recall');
   });
 
-  it('gracefully skips unsupported modes for prose-only cards', () => {
+  it('gracefully skips unsupported modes for prose-only and non-clozable formula cards', () => {
     expect(resolveSmartSprintDrill(proseOnlyCard, 1).concreteMode).toBe('recall');
     expect(resolveSmartSprintDrill(proseOnlyCard, 3).concreteMode).toBe('recall');
+
+    const tinyFormulaCard: MathCard = {
+      id: 'c_tiny',
+      chapterRef: '1.1',
+      category: 'axiom',
+      isStarter: true,
+      formulaLatex: 'x',
+      text: { de: { title: 'Tiny', shortDesc: '', intuition: '' } }
+    };
+    expect(resolveSmartSprintDrill(tinyFormulaCard, 2).concreteMode).not.toBe('cloze');
   });
 
   it('advances on easy or 2nd good and regresses on again', () => {

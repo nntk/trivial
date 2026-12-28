@@ -9,7 +9,8 @@ import type {
   LeanVerification,
   Locale,
   MathCard,
-  PracticeExercise
+  PracticeExercise,
+  SelfCheckConfidence
 } from '../../types';
 import { MathText } from '../../utils/math';
 import { getLocalizedText } from '../../utils/helpers';
@@ -39,7 +40,7 @@ export interface ExamChallengeRunnerProps {
   examModeKind: 'mock' | 'mastery';
   examQuestions: PracticeExercise[];
   examAnswers: Record<string, boolean | string>;
-  examSelfGrades: Record<string, boolean>;
+  examSelfGrades: Record<string, SelfCheckConfidence>;
   examSubmitted: boolean;
   examTimerMin: number;
   secondsLeft: number;
@@ -55,7 +56,7 @@ export interface ExamChallengeRunnerProps {
   onSubmit: () => void;
   onExit: () => void;
   onSelectAnswer: (exerciseId: string, answer: boolean | string) => void;
-  onSetSelfGrade: (exerciseId: string, correct: boolean) => void;
+  onSetSelfGrade: (exerciseId: string, confidence: SelfCheckConfidence) => void;
   onRecordGuidedProofAttempt: (
     exercise: PracticeExercise,
     correct: boolean,
@@ -102,14 +103,19 @@ export function ExamChallengeRunner({
   onInspectLean,
   onAskAiExercise
 }: ExamChallengeRunnerProps) {
-  const buildExamCorrectById = (grades: Record<string, boolean>): Record<string, boolean> => {
+  const isPassingGrade = (g: SelfCheckConfidence | undefined): boolean =>
+    g === 'easy' || g === 'good';
+
+  const buildExamCorrectById = (
+    grades: Record<string, SelfCheckConfidence>
+  ): Record<string, boolean> => {
     const correctById: Record<string, boolean> = {};
     examQuestions.forEach((eq) => {
       const ea = examAnswers[eq.id];
       correctById[eq.id] =
         (eq.kind === 'true_false' && ea === eq.correctBool) ||
         (eq.kind === 'multiple_choice' && ea === eq.correctOptionId) ||
-        ((eq.kind === 'self_check' || eq.kind === 'guided_proof') && Boolean(grades[eq.id]));
+        ((eq.kind === 'self_check' || eq.kind === 'guided_proof') && isPassingGrade(grades[eq.id]));
     });
     return correctById;
   };
@@ -122,7 +128,8 @@ export function ExamChallengeRunner({
       const ok =
         (q.kind === 'true_false' && ans === q.correctBool) ||
         (q.kind === 'multiple_choice' && ans === q.correctOptionId) ||
-        ((q.kind === 'self_check' || q.kind === 'guided_proof') && Boolean(examSelfGrades[q.id]));
+        ((q.kind === 'self_check' || q.kind === 'guided_proof') &&
+          isPassingGrade(examSelfGrades[q.id]));
       correctById[q.id] = ok;
       if (ok) correct += 1;
     });
@@ -134,11 +141,14 @@ export function ExamChallengeRunner({
     q: PracticeExercise,
     correct: boolean,
     hintsUsed: number,
-    confidence: 'easy' | 'good' | 'again'
+    confidence: SelfCheckConfidence
   ) => {
     if (examSelfGrades[q.id] !== undefined) return;
-    const nextGrades = { ...examSelfGrades, [q.id]: correct };
-    onSetSelfGrade(q.id, correct);
+    const nextGrades: Record<string, SelfCheckConfidence> = {
+      ...examSelfGrades,
+      [q.id]: confidence
+    };
+    onSetSelfGrade(q.id, confidence);
     const xpEarned = onRecordAttempt({
       exercise: q,
       correct,
@@ -384,6 +394,7 @@ export function ExamChallengeRunner({
                   aiContext={aiContext}
                   t={t}
                   onAskAiExercise={onAskAiExercise}
+                  hideReferenceCopy={!examSubmitted}
                   compact
                 />
               </Suspense>
@@ -416,7 +427,7 @@ export function ExamChallengeRunner({
                       disabled={examSelfGrades[q.id] !== undefined}
                       onClick={() => handleSelfGrade(q, true, 0, 'easy')}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] === true
+                        examSelfGrades[q.id] === 'easy'
                           ? 'bg-emerald-600 text-white border-emerald-400'
                           : examSelfGrades[q.id] !== undefined
                           ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
@@ -429,7 +440,9 @@ export function ExamChallengeRunner({
                       disabled={examSelfGrades[q.id] !== undefined}
                       onClick={() => handleSelfGrade(q, true, 1, 'good')}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] !== undefined
+                        examSelfGrades[q.id] === 'good'
+                          ? 'bg-amber-600 text-white border-amber-400'
+                          : examSelfGrades[q.id] !== undefined
                           ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
                           : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/60'
                       }`}
@@ -440,7 +453,7 @@ export function ExamChallengeRunner({
                       disabled={examSelfGrades[q.id] !== undefined}
                       onClick={() => handleSelfGrade(q, false, 0, 'again')}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] === false
+                        examSelfGrades[q.id] === 'again'
                           ? 'bg-rose-600/80 text-white border-rose-400'
                           : examSelfGrades[q.id] !== undefined
                           ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'

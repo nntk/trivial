@@ -97,10 +97,11 @@ export function buildRubricContractInstructions(rubric?: ProofRubric): string {
     const validCr = rubric.criteria.map((c) => `"${c.id}"`).join(', ');
     const validMk = (rubric.commonMistakes || []).map((m) => `"${m.id}"`).join(', ');
     lines.push(
+      `Allowed criteriaIds: ${validCr || '(none)'}. Allowed mistakeIds: ${validMk || '(none)'}.`,
       '```trivial-rubric',
       '{',
-      `  "criteriaIds": [${validCr ? `/* subset of: ${validCr} */` : ''}],`,
-      `  "mistakeIds": [${validMk ? `/* subset of: ${validMk} */` : ''}],`,
+      '  "criteriaIds": [],',
+      '  "mistakeIds": [],',
       '  "suggestedRating": "again | good | easy"',
       '}',
       '```',
@@ -178,9 +179,11 @@ export function buildSubscriptionPrompt(params: {
       const ex = ctx.activeExercise;
       compact.push(
         `Exercise ${ex.id} (${ex.difficulty}, ${ex.kind}): ${getLocalizedText(ex.title, ctx.locale)}`,
-        `Prompt: ${getLocalizedText(ex.prompt, ctx.locale)}`,
-        `Official Reference Solution: ${getLocalizedText(ex.solution, ctx.locale)}`
+        `Prompt: ${getLocalizedText(ex.prompt, ctx.locale)}`
       );
+      if (!socraticMode || includeRubricContract) {
+        compact.push(`Official Reference Solution: ${getLocalizedText(ex.solution, ctx.locale)}`);
+      }
       if (ex.rubric) {
         compact.push(
           `Rubric (${ex.rubric.maxPoints} pts): ${ex.rubric.criteria
@@ -229,7 +232,8 @@ export function buildSubscriptionPrompt(params: {
 
   const trimmedDraft = studentDraft?.trim() || ctx.activeDraftText?.trim();
   if (trimmedDraft) {
-    sections.push(`Student's current proof draft / notes:\n"""\n${trimmedDraft}\n"""`);
+    const safeDraft = trimmedDraft.replace(/"""/g, '\\"\\"\\"');
+    sections.push(`Student's current proof draft / notes:\n"""\n${safeDraft}\n"""`);
   }
 
   if (userTask.trim()) {
@@ -410,7 +414,11 @@ export function parseAiRubricCritique(
   if (rubricBlocks.length > 0) {
     const last = rubricBlocks[rubricBlocks.length - 1];
     jsonCandidate = last[1].trim();
-    prose = trimmed.replace(last[0], '').trim();
+    const startIdx = last.index ?? -1;
+    prose =
+      startIdx >= 0
+        ? (trimmed.slice(0, startIdx) + trimmed.slice(startIdx + last[0].length)).trim()
+        : trimmed.replace(last[0], '').trim();
   } else {
     // Fallback: last ```json block that parses with criteriaIds / mistakeIds / suggestedRating
     const jsonBlocks = Array.from(trimmed.matchAll(/```json\s*([\s\S]*?)```/gi));
@@ -424,7 +432,11 @@ export function parseAiRubricCritique(
           ('criteriaIds' in probe || 'mistakeIds' in probe || 'suggestedRating' in probe)
         ) {
           jsonCandidate = blk[1].trim();
-          prose = trimmed.replace(blk[0], '').trim();
+          const startIdx = blk.index ?? -1;
+          prose =
+            startIdx >= 0
+              ? (trimmed.slice(0, startIdx) + trimmed.slice(startIdx + blk[0].length)).trim()
+              : trimmed.replace(blk[0], '').trim();
           break;
         }
       } catch {
@@ -525,30 +537,74 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
+function decodeImageDataUrlToBlob(dataUrl: string): Blob | null {
+  const m = /^data:(image\/(?:png|jpeg|jpg|webp|gif));base64,([A-Za-z0-9+/=]+)$/i.exec(
+    dataUrl.trim()
+  );
+  if (!m) return null;
+  const mime = m[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : m[1].toLowerCase();
+  const binary = atob(m[2]);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mime });
+}
+
+async function convertBlobToPng(blob: Blob): Promise<Blob | null> {
+  if (blob.type === 'image/png') return blob;
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return null;
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Image decode failed'));
+      el.src = url;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || img.width;
+    canvas.height = img.naturalHeight || img.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0);
+    return await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export async function copyOrDownloadPng(
   dataUrl: string,
   filename: string
 ): Promise<'copied' | 'downloaded' | 'failed'> {
   try {
-    const res = await fetch(dataUrl);
-    const blob = await res.blob();
+    const blob = decodeImageDataUrlToBlob(dataUrl);
+    if (!blob) return 'failed';
     if (
       typeof navigator !== 'undefined' &&
       navigator.clipboard?.write &&
-      typeof ClipboardItem !== 'undefined' &&
-      blob.type === 'image/png'
+      typeof ClipboardItem !== 'undefined'
     ) {
-      try {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        return 'copied';
-      } catch {
-        // Fallback to download on browsers restricting image clipboard writes
+      const pngBlob = blob.type === 'image/png' ? blob : await convertBlobToPng(blob);
+      if (pngBlob) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+          return 'copied';
+        } catch {
+          // Fallback to download on browsers restricting image clipboard writes
+        }
       }
     }
+    const ext =
+      blob.type === 'image/jpeg' ? '.jpg' : blob.type === 'image/webp' ? '.webp' : '.png';
+    const safeFilename = filename.replace(/\.(png|jpe?g|webp)$/i, '') + ext;
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = safeFilename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

@@ -4,6 +4,7 @@ import { ArrowDownRight, Check, Lock, Sparkles, Trophy, X } from 'lucide-react';
 import type { ChapterStage, Locale, MathCard, SynthesisRecipe } from '../types';
 import { MathText } from '../utils/math';
 import { formatChapterRef, getCardText, getLocalizedText } from '../utils/helpers';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 const VisualLabHost = lazy(() =>
   import('./visuals/VisualLabHost').then((m) => ({ default: m.VisualLabHost }))
@@ -45,54 +46,7 @@ export function DiscoveryDrawer({
     setShowVisualLab(false);
   }, [card?.id]);
   const dialogRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!card) return;
-    const prevFocused = document.activeElement as HTMLElement | null;
-    const focusSel =
-      'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const focusTimer = window.requestAnimationFrame(() => {
-      const container = dialogRef.current;
-      if (container && !container.contains(document.activeElement)) {
-        const first = container.querySelector<HTMLElement>(focusSel);
-        (first || container).focus();
-      }
-    });
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onClose();
-        return;
-      }
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusables = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(focusSel)
-        ).filter((el) => el.offsetParent !== null);
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey) {
-          if (active === first || active === dialogRef.current || !dialogRef.current.contains(active)) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else if (active === last || !dialogRef.current.contains(active)) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      window.cancelAnimationFrame(focusTimer);
-      window.removeEventListener('keydown', onKeyDown, true);
-      if (prevFocused && typeof prevFocused.focus === 'function') {
-        prevFocused.focus();
-      }
-    };
-  }, [card, onClose]);
+  useFocusTrap(dialogRef, Boolean(card), { onEscape: onClose, lockScroll: true });
 
   const cardText = card ? getCardText(card, locale) : null;
   const plainCardTitle = cardText
@@ -317,7 +271,7 @@ export function DiscoveryDrawer({
                     <Suspense
                       fallback={
                         <div className="py-6 text-center text-xs text-ink-muted">
-                          Loading visual lab...
+                          {t.visualLabLoading || 'Loading interactive visual lab...'}
                         </div>
                       }
                     >

@@ -1,7 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+import React, { useRef } from 'react';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 
 export interface ModalShellProps {
   open: boolean;
@@ -15,12 +13,9 @@ export interface ModalShellProps {
 
 /**
  * Accessible dialog wrapper with `role="dialog"`, `aria-modal="true"`,
- * Escape-key dismissal, Tab focus trapping, and focus restoration on close.
+ * unified stacked Escape-key dismissal, Tab focus trapping, body scroll lock,
+ * and focus restoration on close.
  */
-// Track mounted open modals so Escape closes only the topmost stacked dialog and body scroll locks cleanly.
-const openModalStack: symbol[] = [];
-let savedBodyOverflow: string | null = null;
-
 export function ModalShell({
   open,
   onClose,
@@ -31,69 +26,7 @@ export function ModalShell({
   children
 }: ModalShellProps) {
   const dialogRef = useRef<HTMLDivElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  useEffect(() => {
-    if (!open) return;
-    const token = Symbol('modal');
-    if (openModalStack.length === 0 && typeof document !== 'undefined') {
-      savedBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-    }
-    openModalStack.push(token);
-
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-
-    // Move initial focus inside dialog if focus is outside
-    const container = dialogRef.current;
-    if (container && !container.contains(document.activeElement)) {
-      const firstFocusable = container.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
-      (firstFocusable || container).focus();
-    }
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (openModalStack[openModalStack.length - 1] !== token) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        onCloseRef.current();
-        return;
-      }
-      if (e.key === 'Tab' && dialogRef.current) {
-        const focusables = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-        ).filter((el) => el.offsetParent !== null);
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey) {
-          if (active === first || active === dialogRef.current || !dialogRef.current.contains(active)) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else if (active === last || !dialogRef.current.contains(active)) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown, true);
-      const idx = openModalStack.lastIndexOf(token);
-      if (idx !== -1) openModalStack.splice(idx, 1);
-      if (openModalStack.length === 0 && typeof document !== 'undefined' && savedBodyOverflow !== null) {
-        document.body.style.overflow = savedBodyOverflow;
-        savedBodyOverflow = null;
-      }
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
-        previouslyFocused.focus();
-      }
-    };
-  }, [open]);
+  useFocusTrap(dialogRef, open, { onEscape: onClose, lockScroll: true });
 
   if (!open) return null;
 

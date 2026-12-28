@@ -33,7 +33,7 @@ export const PROVIDER_DEFAULTS: Record<
     placeholderKey: 'AIza...',
     presets: [
       { id: 'gemini-helium', tier: 'fast', label: 'Gemini Helium' },
-      { id: 'gemini-3.6-flash', tier: 'fast', label: 'Gemini 3.6 Flash' },
+      { id: 'gemini-4-hydrogen', tier: 'fast', label: 'Gemini 4 Hydrogen' },
       { id: 'gemini-3.5-flash-lite', tier: 'fast', label: 'Gemini 3.5 Flash-Lite' },
       { id: 'gemini-4-neon', tier: 'reasoning', label: 'Gemini 4 Neon' },
       { id: 'gemini-4-carbon', tier: 'reasoning', label: 'Gemini 4 Carbon' }

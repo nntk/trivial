@@ -26,7 +26,8 @@ Built with React 18, strict TypeScript, Tailwind CSS, KaTeX, Framer Motion, and 
   - Audited **Lean 4** proof receipts attached to verified exercises.
 - **Proof Bosses:** Multi-phase boss battles requiring hypothesis extraction and theorem chaining to break the boss's proof shield.
 - **Mastery Dashboard & Study Sheet:** Spaced-repetition review queue, **7-day review forecast** (exercises + flashcards) with configurable study reminders, 5-level mastery tracking, XP/combo streaks, 14-day activity chart, JSON progress export/import (via native Web Share on mobile), and a Print-to-PDF 2-column LaTeX cheat sheet.
-- **BYOK AI Math Tutor:** Optional Bring-Your-Own-Key Socratic or Direct AI tutor drawer aware of your active theorem/exercise, course notation rules, and weak prerequisites.
+- **AI Math Tutor & Subscription Mode:** Optional Socratic or Direct AI tutor drawer aware of your active theorem/exercise, course notation rules, and weak prerequisites — works either via **Subscription Mode** (no API key needed; copies enriched prompts + `SKILL.md` for Gemini/Claude/ChatGPT with rubric paste-back) or **BYOK API** (Gemini, OpenAI, Anthropic, or local Ollama).
+- **Conflict-Safe GitHub Auto-Sync (BYOS) & Local MCP Companion:** Optional automatic cross-device sync to your own private GitHub repository (`trivial-sync.json`) with CRDT/LWW progress merging, `If-None-Match` (`304`) conditional polling, debounced pushes, and automatic HTTP `409` merge-retry — plus an opt-in localhost MCP Companion (`127.0.0.1:4177`) for Gemini CLI / Claude Desktop / Cursor.
 - **Zero-Backend Offline-First PWA:** Installable mobile/desktop PWA with code-split vendor/view/locale chunks, binary `.woff2` KaTeX fonts, build-stamped full-asset precaching in `dist/sw.js`, home-screen shortcuts, live due-count icon badging, Android background periodic sync reminders, Screen Wake Lock, persistent storage, subtle haptics, and an in-app install prompt.
 
 ---
@@ -52,9 +53,14 @@ npm run preview
 npm run catalog
 npm run validate:missing
 
-# Run TypeScript strict type-checking & Vitest unit tests
+# Run TypeScript strict type-checking, lint & Vitest unit tests
+npm run lint
 npm run typecheck
+npm run typecheck:tools
 npm test
+
+# Companion HTTP + Streamable HTTP & stdio MCP integration tests
+npm run test:mcp
 
 # Validate curriculum JSON, overlays, DAG integrity, LaTeX, notation, and i18n key parity
 npm run validate:stats
@@ -71,6 +77,10 @@ npm run build:fast
 ### Additional Verification
 
 ```bash
+# Local Companion & MCP server (desktop CLI pairing)
+npm run companion
+npm run mcp:config
+
 # Headless Edge/Chromium CDP end-to-end test suite (against dist/)
 npm run test:e2e
 
@@ -108,4 +118,4 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for in-depth architecture notes, content 
 
 ## Deployment
 
-Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) (Node.js 22 only), which runs curriculum validation (`npm run validate:stats`), Lean receipt checks (`npm run verify:lean:receipts`), `npm run typecheck`, `npm test`, builds the code-split PWA into `dist/` via `npm run build:fast` (stamping a SHA-256 cache hash and precache manifest into `dist/sw.js`), and deploys to GitHub Pages.
+Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) (Node.js 22 only), which runs curriculum validation (`npm run validate:stats`), Lean receipt checks (`npm run verify:lean:receipts`), `npm run lint`, `npm run typecheck`, `npm run typecheck:tools`, `npm test`, `npm run test:mcp`, builds the code-split PWA into `dist/` via `npm run build:fast` (stamping a SHA-256 cache hash and precache manifest into `dist/sw.js`), verifies `dist/` with headless Chromium E2E (`npm run test:e2e`), and deploys to GitHub Pages.

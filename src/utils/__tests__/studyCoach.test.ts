@@ -150,4 +150,67 @@ describe('studyCoach offline adaptive session planner', () => {
     expect(plan.counts.proofPractice).toBe(1);
     expect(plan.estimatedMinutes).toBeGreaterThan(0);
   });
+
+  it('prioritizes overdue reviewed flashcards, deduplicates Step 1 vs Step 2 cards, and gates counterexamples by unlocked cards', () => {
+    const progress: CourseProgressState = {
+      unlockedIds: ['a1', 't1', 'a2'],
+      defeatedBossIds: [],
+      solvedExerciseIds: ['ex1'],
+      solvedCounterexampleKeys: [],
+      sandboxMode: false,
+      exerciseMastery: {
+        ex1: {
+          level: 'mastered',
+          attempts: 3,
+          correctCount: 3,
+          streak: 3,
+          hintsUsed: 0,
+          lastPracticedAt: 4000,
+          nextReviewAt: 999_999
+        }
+      },
+      cardRecall: {
+        // t1 is overdue (reviewed before); a1 is never reviewed; a2 is in Week 5 (outside week 2)
+        t1: {
+          streak: 0,
+          intervalDays: 1,
+          lastReviewedAt: 1000,
+          nextReviewAt: 2000,
+          lastRating: 'again'
+        }
+      },
+      misconceptionLog: {
+        quantifier_order: { count: 2, lastSeenAt: 3000, recentSourceIds: ['ex1'] }
+      },
+      semesterWeek: 2,
+      xp: 0,
+      comboStreak: 0,
+      bestCombo: 0,
+      dailyActivity: {},
+      examHistory: []
+    };
+
+    const plan = buildTodaySessionQueue({
+      course: fixtureCourse,
+      progress,
+      locale: 'de',
+      semesterWeek: 2,
+      now: 5000
+    });
+    const flashcardItems = plan.items.filter((i) => i.kind === 'flashcard');
+    expect(flashcardItems[0]?.cardId).toBe('t1'); // Overdue reviewed card comes first
+    expect(flashcardItems.some((i) => i.cardId === 'a2')).toBe(false); // Filtered out by Week 2
+
+    // No card appears both as a Step 1 flashcard and a Step 2 prereq_card
+    const fcIds = new Set(flashcardItems.map((i) => i.cardId));
+    const prereqIds = plan.items
+      .filter((i): i is Extract<(typeof plan.items)[number], { kind: 'prereq_card' }> => i.kind === 'prereq_card')
+      .map((i) => i.cardId);
+    for (const pid of prereqIds) {
+      expect(fcIds.has(pid)).toBe(false);
+    }
+
+    // Mastered non-due ex1 is NOT recommended for proof practice
+    expect(plan.items.some((i) => i.kind === 'exercise' && i.exerciseId === 'ex1')).toBe(false);
+  });
 });

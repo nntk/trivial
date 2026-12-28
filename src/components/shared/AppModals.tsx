@@ -20,7 +20,7 @@ export function XpToastStack({ toasts, view }: XpToastStackProps) {
       role="status"
       aria-live="polite"
       className={`fixed right-[calc(1.25rem+env(safe-area-inset-right))] z-50 flex flex-col items-end gap-2 pointer-events-none ${
-        view === 'atelier'
+        view === 'atelier' || view === 'bosses'
           ? 'bottom-[calc(6.75rem+env(safe-area-inset-bottom))] md:bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
           : 'bottom-[calc(1.25rem+env(safe-area-inset-bottom))]'
       }`}
@@ -62,7 +62,7 @@ export function SwUpdateBanner({ view, t, onApply, onDismiss }: SwUpdateBannerPr
       role="status"
       aria-live="polite"
       className={`fixed left-[calc(1rem+env(safe-area-inset-left))] z-50 flex items-center gap-3 rounded-xl bg-surface border border-brand/50 px-4 py-2.5 shadow-2xl text-xs sm:text-sm text-ink ${
-        view === 'atelier'
+        view === 'atelier' || view === 'bosses'
           ? 'bottom-[calc(6.75rem+env(safe-area-inset-bottom))] md:bottom-[calc(1rem+env(safe-area-inset-bottom))]'
           : 'bottom-[calc(1rem+env(safe-area-inset-bottom))]'
       }`}
@@ -88,7 +88,10 @@ export function SwUpdateBanner({ view, t, onApply, onDismiss }: SwUpdateBannerPr
 }
 
 export interface ImportConfirmModalProps {
-  pendingImport: { progressByCourse: Record<string, CourseProgressState> } | null;
+  pendingImport: {
+    progressByCourse: Record<string, CourseProgressState>;
+    exportedAt?: string;
+  } | null;
   courses: CourseData[];
   locale: Locale;
   t: Record<string, string>;
@@ -114,6 +117,19 @@ export function ImportConfirmModal({
       <div className="space-y-2">
         <h3 className="text-base font-bold text-amber-300">{t.importConfirmTitle}</h3>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t.importConfirmBody}</p>
+        {pendingImport?.exportedAt && (
+          <div className="text-[11px] font-mono text-slate-400">
+            {(t.importExportedAtLabel || 'Snapshot timestamp: {time}').replace(
+              '{time}',
+              (() => {
+                const parsed = Date.parse(pendingImport.exportedAt);
+                return Number.isFinite(parsed)
+                  ? new Date(parsed).toLocaleString()
+                  : pendingImport.exportedAt;
+              })()
+            )}
+          </div>
+        )}
         {pendingImport && (
           <ul className="space-y-1.5 rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-200 font-mono">
             {Object.entries(pendingImport.progressByCourse).map(([cid, state]) => {

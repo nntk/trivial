@@ -15,8 +15,11 @@ tools\npm.cmd run catalog               :: Inspect curriculum coverage & Lean co
 tools\npm.cmd run validate:stats        :: Fast Node 22 static checks + per-chapter stats
 tools\npm.cmd run validate:missing      :: List untranslated EN/FR/IT overlay fields
 tools\npm.cmd run verify:lean:receipts  :: Fast receipt diff vs Generated/*.lean
+tools\npm.cmd run lint                  :: ESLint static checks
 tools\npm.cmd run typecheck             :: TypeScript strict check (tsc --noEmit)
+tools\npm.cmd run typecheck:tools       :: TypeScript strict check for tools/tests
 tools\npm.cmd test                      :: Vitest unit tests
+tools\npm.cmd run test:mcp              :: Local Companion + MCP integration tests
 tools\npm.cmd run build                 :: validate -> tsc -> vite build -> dist/
 tools\npm.cmd run test:e2e              :: Node 22 headless Edge CDP E2E suite (dist/)
 tools\npm.cmd run verify:lean           :: Re-verify all Lean 4 proofs (local Lean toolchain)
@@ -56,7 +59,7 @@ Trivial/
 │       ├── boss/                       # BossRoster, BossArena (Proof Integrity 5/5) & BossPhase4Audit
 │       ├── coach/                      # TodaySessionStrip, TodaySessionRunner & MisconceptionLedgerCard
 │       ├── exercises/                  # ExerciseLab, PracticeCard, SoftEffortGate, ProofRubricPanel, PrerequisiteRepairBanner, GuidedProofBuilder (Scaffolded→Faded→Blank Page), FlashcardSprint (Smart Sprint L1–L5), CounterexampleLab
-│       └── visuals/                    # Lazy VisualLabHost + EpsilonNSequenceLab, EpsilonDeltaIvtLab, LinearMap2DLab
+│       └── visuals/                    # Lazy VisualLabHost + EpsilonNSequenceLab, EpsilonDeltaIvtLab, LinearMap2DLab, DerivIntegralLab
 ├── content/                            # Per-chapter curriculum data (canonical DE + per-locale overlays)
 │   ├── courses.json                    # Ordered course folder list
 │   ├── analysis1/ & linalg1/
@@ -92,8 +95,8 @@ All pedagogical engines run **100% deterministically offline** with backward-com
 ## Subscription AI Mode, Local MCP Companion & BYOS Sync
 
 - **Zero-Backend Subscription Mode (`src/utils/ai/subscriptionHandoff.ts`, `SubscriptionHandoffPanel.tsx`):** Default tab in `AiTutorDrawer` when no API key is configured. Bundles enriched v4 context (course notation, unlocked toolkit, 3-level DAG prerequisites, Misconception Ledger, Semester Week, active rubric IDs) for Gemini/Claude/ChatGPT Web, exports a ready-to-upload **Gemini Skill (`SKILL.md`)** with YAML frontmatter, copies/saves handwritten proof PNGs, and parses pasted replies (including trailing fenced `trivial-rubric` JSON) to pre-fill `ProofRubricPanel` while preserving all downward-only caps.
-- **Local Companion & Dual-Transport `trivial-mcp` (`tools/mcp/core.ts`, `tools/companion.ts`, `tools/mcp-server.ts`, `tools/mcp-config.ts`):** Pure Node 22 opt-in companion bound strictly to `127.0.0.1:4177` (token-authenticated via `~/.trivial/companion-token`, CORS allowlist + Chromium PNA headers) persisting `~/.trivial/live-state.json` & `live-proof.png`. Exposes 5 MCP tools (`get_live_context`, `get_progress_summary`, `get_curriculum_item`, `get_today_session`, and staged `submit_proof_feedback`) over both Streamable HTTP (`/mcp`) and standalone stdio (`npm run mcp`).
-- **Optional Personal GitHub Private Repo Sync (`src/utils/sync/githubRepoSync.ts`, `SyncSettingsModal.tsx`, `SyncSettingsSection.tsx`):** Accessible under **Settings → Progress Backup → Cloud & MCP Sync** (alongside Local Companion & MCP settings). Bring-Your-Own-Storage cross-device sync via each user's own fine-grained PAT scoped to a single private repo (`trivial-sync.json`, reusing `exportAllProgressJson` / `parseImportedProgressJson` and the `ImportConfirmModal` preview dialog).
+- **Local Companion & Dual-Transport `trivial-mcp` (`tools/mcp/core.ts`, `tools/companion.ts`, `tools/mcp-server.ts`, `tools/mcp-config.ts`):** Pure Node 22 opt-in companion bound strictly to `127.0.0.1:4177` (constant-time token auth via `~/.trivial/companion-token`, loopback `Host` DNS-rebinding protection, sliding-window auth rate limit, CORS allowlist incl. `https://*.github.io` for forks/users + Chromium PNA headers) persisting `~/.trivial/live-state.json` & atomic `live-proof.{png,jpg,webp}`. Exposes 5 MCP tools (`get_live_context`, `get_progress_summary`, `get_curriculum_item`, `get_today_session`, and staged `submit_proof_feedback`) over both Streamable HTTP (`/mcp`) and standalone stdio (`npm run mcp`).
+- **Conflict-Safe Personal GitHub Private Repo Auto-Sync (`src/utils/sync/githubRepoSync.ts`, `src/utils/sync/progressMerge.ts`, `src/hooks/useGitHubAutoSync.ts`, `SyncSettingsModal.tsx`, `SyncSettingsSection.tsx`):** Accessible under **Settings → Progress Backup → Cloud & MCP Sync**. Bring-Your-Own-Storage cross-device sync via each user's own fine-grained PAT scoped to a single private repo (`trivial-sync.json`) with optional **Auto-Sync** (boot pull + tab-return pull via zero-quota `If-None-Match`/`304`, 20s debounced / 90s max-wait push, hide/reconnect flush, deterministic CRDT/LWW merge with `resetAt` tombstones, automatic HTTP `409` pull-merge-retry, and manual `Sync Now` / `Push Now` / `Pull & Preview`).
 
 ## Fast Content & Engineering Workflow
 

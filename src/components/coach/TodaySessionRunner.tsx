@@ -17,6 +17,7 @@ import type {
 import { getMisconceptionLabel, type SessionQueueItem, type TodaySessionPlan } from '../../utils/studyCoach';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { MathText } from '../../utils/math';
+import { ModalShell } from '../shared/ModalShell';
 
 export interface TodaySessionRunnerProps {
   plan: TodaySessionPlan;
@@ -66,6 +67,7 @@ export function TodaySessionRunner({
       onOpenFlashcards();
       onClose();
     } else if (cur.kind === 'prereq_card') {
+      onClose();
       onInspectCard(cur.cardId);
     } else if (cur.kind === 'counterexample') {
       onOpenCounterexamples();
@@ -80,17 +82,13 @@ export function TodaySessionRunner({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t.todaySessionTitle || "Today's Session"}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
-      onClick={onClose}
+    <ModalShell
+      open={true}
+      onClose={onClose}
+      ariaLabel={t.todaySessionTitle || "Today's Session"}
+      backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4"
+      dialogClassName="w-full max-w-lg rounded-2xl bg-surface border border-brand/40 shadow-2xl p-5 space-y-4 animate-pop"
     >
-      <div
-        className="w-full max-w-lg rounded-2xl bg-surface border border-brand/40 shadow-2xl p-5 space-y-4 animate-pop"
-        onClick={(e) => e.stopPropagation()}
-      >
         <div className="flex items-center justify-between gap-2">
           <div className="inline-flex items-center gap-2 text-sm font-bold text-ink">
             <Sparkles className="w-4 h-4 text-brand" />
@@ -245,7 +243,6 @@ export function TodaySessionRunner({
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </ModalShell>
   );
 }

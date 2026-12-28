@@ -42,6 +42,23 @@ export function normalizeLatexDelimiters(content: string): string {
   const len = content.length;
 
   while (i < len) {
+    // Preserve inline backtick code spans verbatim so `\(x\)` stays literal code
+    if (content[i] === '`' && countPrecedingBackslashes(content, i) % 2 === 0) {
+      let j = i + 1;
+      let found = -1;
+      while (j < len && content[j] !== '\n') {
+        if (content[j] === '`') {
+          found = j;
+          break;
+        }
+        j++;
+      }
+      if (found > i + 1) {
+        out += content.slice(i, found + 1);
+        i = found + 1;
+        continue;
+      }
+    }
     if (content[i] === '\\' && countPrecedingBackslashes(content, i) % 2 === 0) {
       const next = content[i + 1];
       if (next === '[' || next === '(') {
@@ -95,13 +112,32 @@ function renderKatexToken(latex: string, isDisplay: boolean): string {
 function scanMathTokens(
   text: string,
   onPlain: (plain: string) => void,
-  onMath: (latex: string, isDisplay: boolean) => void
+  onMath: (latex: string, isDisplay: boolean) => void,
+  onCode?: (code: string) => void
 ): void {
   const len = text.length;
   let plainStart = 0;
   let i = 0;
 
   while (i < len) {
+    if (onCode && text[i] === '`' && countPrecedingBackslashes(text, i) % 2 === 0) {
+      let j = i + 1;
+      let found = -1;
+      while (j < len && text[j] !== '\n') {
+        if (text[j] === '`') {
+          found = j;
+          break;
+        }
+        j++;
+      }
+      if (found > i + 1) {
+        if (i > plainStart) onPlain(text.slice(plainStart, i));
+        onCode(text.slice(i + 1, found));
+        i = found + 1;
+        plainStart = i;
+        continue;
+      }
+    }
     if (text[i] === '$' && countPrecedingBackslashes(text, i) % 2 === 0) {
       if (text[i + 1] === '$') {
         let j = i + 2;
@@ -306,9 +342,10 @@ export function renderRichMathHtml(content: string, useCache: boolean = true): s
   const tokens: string[] = [];
   const blocks: string[] = [];
 
-  // 1. Protect fenced code blocks and inline code spans before math tokenization
-  const withCodeProtected = safeInput
-    .replace(/```(?:[a-zA-Z0-9_+-]+)?\r?\n([\s\S]*?)```/g, (_m, code: string) => {
+  // 1. Protect fenced code blocks first before math or inline-code tokenization
+  const withFencedProtected = safeInput.replace(
+    /```(?:[a-zA-Z0-9_+-]+)?\r?\n([\s\S]*?)```/g,
+    (_m, code: string) => {
       const idx = blocks.length;
       blocks.push(
         `<pre class="my-1.5 p-2.5 rounded-lg bg-elevated border border-line text-ink font-mono text-xs overflow-x-auto whitespace-pre"><code>${escapeHtml(
@@ -316,19 +353,12 @@ export function renderRichMathHtml(content: string, useCache: boolean = true): s
         )}</code></pre>`
       );
       return `\n\u0000BLOCK${idx}\u0000\n`;
-    })
-    .replace(/`([^`\n]+)`/g, (_m, code: string) => {
-      const idx = tokens.length;
-      tokens.push(
-        `<code class="px-1 py-0.5 rounded bg-elevated text-brand-text font-mono text-[0.9em]">${escapeHtml(
-          code
-        )}</code>`
-      );
-      return `\u0000TOK${idx}\u0000`;
-    });
+    }
+  );
 
-  // 2. Normalize \[...\] and \(...\) delimiters safely, then replace math with placeholders
-  const normalized = normalizeLatexDelimiters(withCodeProtected);
+  // 2. Normalize \[...\] and \(...\) delimiters, then scan math & inline-code tokens together
+  //    left-to-right so backticks inside $$...$$ / $...$ stay math AND `$x$` stays inline code.
+  const normalized = normalizeLatexDelimiters(withFencedProtected);
   let mdSkeleton = '';
   let trimNextLeadingNewline = false;
   scanMathTokens(
@@ -356,17 +386,27 @@ export function renderRichMathHtml(content: string, useCache: boolean = true): s
         tokens.push(renderKatexToken(latex, false));
         mdSkeleton += `\u0000TOK${idx}\u0000`;
       }
+    },
+    (code) => {
+      trimNextLeadingNewline = false;
+      const idx = tokens.length;
+      tokens.push(
+        `<code class="px-1 py-0.5 rounded bg-elevated text-brand-text font-mono text-[0.9em]">${escapeHtml(
+          code
+        )}</code>`
+      );
+      mdSkeleton += `\u0000TOK${idx}\u0000`;
     }
   );
   if (trimNextLeadingNewline && mdSkeleton.endsWith('\n')) {
     mdSkeleton = mdSkeleton.slice(0, -1);
   }
 
-  // 3. Parse Markdown lists, headings, bold/italic across intact lines, then restore math & code
+  // 3. Parse Markdown lists, headings, bold/italic across intact lines, then restore BLOCK & TOK in one pass
   const formatted = formatRichPlainSegment(mdSkeleton);
-  const html = formatted
-    .replace(/\u0000BLOCK(\d+)\u0000/g, (_m, idx: string) => blocks[Number(idx)] ?? '')
-    .replace(/\u0000TOK(\d+)\u0000/g, (_m, idx: string) => tokens[Number(idx)] ?? '');
+  const html = formatted.replace(/\u0000(BLOCK|TOK)(\d+)\u0000/g, (_m, kind: string, idx: string) =>
+    kind === 'BLOCK' ? blocks[Number(idx)] ?? '' : tokens[Number(idx)] ?? ''
+  );
 
   if (canCache) setCached(richMathHtmlCache, MAX_RICH_CACHE_ENTRIES, content, html);
   return html;

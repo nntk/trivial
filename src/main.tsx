@@ -9,6 +9,7 @@ import './styles/components.css';
 import './styles/animations.css';
 import './styles/print.css';
 import { App } from './App';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { setPendingSwUpdate } from './utils/pwa';
 
 const rootEl = document.getElementById('root');
@@ -16,7 +17,9 @@ if (rootEl) {
   ReactDOM.createRoot(rootEl).render(
     <React.StrictMode>
       <MotionConfig reducedMotion="user">
-        <App />
+        <ErrorBoundary label="Trivial Application" retryLabel="Reload / Retry">
+          <App />
+        </ErrorBoundary>
       </MotionConfig>
     </React.StrictMode>
   );

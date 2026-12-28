@@ -36,6 +36,10 @@ const CONTENT_DIR = path.join(ROOT, 'content');
 export const DEFAULT_TRIVIAL_HOME = path.join(os.homedir(), '.trivial');
 export const MAX_STAGED_CRITIQUES = 20;
 export const MAX_IMAGE_BYTES = 1_500_000;
+const MAX_FEEDBACK_CHARS = 32_768;
+const MAX_RUBRIC_IDS = 50;
+const SUPPORTED_MCP_PROTOCOLS = new Set(['2025-03-26', '2024-11-05']);
+const PROOF_IMAGE_EXTS = ['png', 'jpg', 'webp'] as const;
 
 export interface LiveStateSnapshot {
   updatedAt: number;
@@ -73,11 +77,89 @@ function readJsonFile<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
 }
 
-function atomicWriteJson(targetPath: string, data: unknown): void {
+const sleepBuf = new Int32Array(new SharedArrayBuffer(4));
+function sleepSyncMs(ms: number): void {
+  Atomics.wait(sleepBuf, 0, 0, ms);
+}
+
+function renameWithRetry(src: string, dest: string): void {
+  let lastErr: unknown;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      fs.renameSync(src, dest);
+      return;
+    } catch (err) {
+      lastErr = err;
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code === 'EPERM' || code === 'EBUSY' || code === 'EACCES') {
+        sleepSyncMs(15 * (attempt + 1));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
+}
+
+function atomicWriteBuffer(targetPath: string, data: Buffer | string): void {
   fs.mkdirSync(path.dirname(targetPath), { recursive: true });
   const tmpPath = `${targetPath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2) + '\n', 'utf8');
-  fs.renameSync(tmpPath, targetPath);
+  try {
+    if (typeof data === 'string') {
+      fs.writeFileSync(tmpPath, data, 'utf8');
+    } else {
+      fs.writeFileSync(tmpPath, data);
+    }
+    renameWithRetry(tmpPath, targetPath);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
+    } catch {
+      // Ignore temp cleanup errors
+    }
+    throw err;
+  }
+}
+
+function atomicWriteJson(targetPath: string, data: unknown): void {
+  atomicWriteBuffer(targetPath, JSON.stringify(data, null, 2) + '\n');
+}
+
+function withFileLock<T>(lockPath: string, fn: () => T): T {
+  fs.mkdirSync(path.dirname(lockPath), { recursive: true });
+  let acquired = false;
+  for (let attempt = 0; attempt < 20; attempt++) {
+    try {
+      const fd = fs.openSync(lockPath, 'wx');
+      fs.closeSync(fd);
+      acquired = true;
+      break;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      if (code !== 'EEXIST') break;
+      try {
+        const stat = fs.statSync(lockPath);
+        if (Date.now() - stat.mtimeMs > 5_000) {
+          fs.unlinkSync(lockPath);
+          continue;
+        }
+      } catch {
+        continue;
+      }
+      sleepSyncMs(15);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    if (acquired) {
+      try {
+        fs.unlinkSync(lockPath);
+      } catch {
+        // Ignore lock cleanup errors
+      }
+    }
+  }
 }
 
 export function getTrivialHomeDir(): string {
@@ -175,11 +257,25 @@ function decodeSafeImageDataUrl(dataUrl: string): { ext: string; buf: Buffer } |
   const mime = m[1];
   const buf = Buffer.from(m[2], 'base64');
   if (buf.length === 0 || buf.length > MAX_IMAGE_BYTES) return null;
-  // Basic magic byte verification
-  if (mime === 'image/png' && (buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4e || buf[3] !== 0x47)) {
+  // Magic byte verification for all accepted formats
+  if (
+    mime === 'image/png' &&
+    (buf.length < 8 || buf[0] !== 0x89 || buf[1] !== 0x50 || buf[2] !== 0x4e || buf[3] !== 0x47)
+  ) {
     return null;
   }
-  if (mime === 'image/jpeg' && (buf[0] !== 0xff || buf[1] !== 0xd8)) {
+  if (
+    mime === 'image/jpeg' &&
+    (buf.length < 3 || buf[0] !== 0xff || buf[1] !== 0xd8 || buf[2] !== 0xff)
+  ) {
+    return null;
+  }
+  if (
+    mime === 'image/webp' &&
+    (buf.length < 12 ||
+      buf.subarray(0, 4).toString('ascii') !== 'RIFF' ||
+      buf.subarray(8, 12).toString('ascii') !== 'WEBP')
+  ) {
     return null;
   }
   const ext = mime === 'image/jpeg' ? 'jpg' : mime === 'image/webp' ? 'webp' : 'png';
@@ -190,11 +286,13 @@ export class TrivialCompanionStore {
   readonly homeDir: string;
   readonly statePath: string;
   readonly critiquesPath: string;
+  private readonly critiquesLockPath: string;
 
   constructor(homeDir: string = getTrivialHomeDir()) {
     this.homeDir = homeDir;
     this.statePath = path.join(homeDir, 'live-state.json');
     this.critiquesPath = path.join(homeDir, 'pending-critiques.json');
+    this.critiquesLockPath = path.join(homeDir, 'pending-critiques.lock');
   }
 
   readLiveState(): LiveStateSnapshot | null {
@@ -209,19 +307,23 @@ export class TrivialCompanionStore {
   saveLiveState(raw: Record<string, unknown>): LiveStateSnapshot {
     fs.mkdirSync(this.homeDir, { recursive: true });
     let proofImagePath: string | null = null;
-    const pngPath = path.join(this.homeDir, 'live-proof.png');
     if (typeof raw.proofImageDataUrl === 'string' && raw.proofImageDataUrl.trim()) {
       const decoded = decodeSafeImageDataUrl(raw.proofImageDataUrl);
       if (decoded) {
         const outPath = path.join(this.homeDir, `live-proof.${decoded.ext}`);
-        fs.writeFileSync(outPath, decoded.buf);
+        atomicWriteBuffer(outPath, decoded.buf);
         proofImagePath = outPath;
       }
-    } else if (fs.existsSync(pngPath)) {
-      try {
-        fs.unlinkSync(pngPath);
-      } catch {
-        // Ignore cleanup errors
+    }
+    // Always clean up stale proof image files of other formats (or all when cleared / invalid)
+    for (const ext of PROOF_IMAGE_EXTS) {
+      const candidate = path.join(this.homeDir, `live-proof.${ext}`);
+      if (candidate !== proofImagePath && fs.existsSync(candidate)) {
+        try {
+          fs.unlinkSync(candidate);
+        } catch {
+          // Ignore cleanup errors
+        }
       }
     }
 
@@ -230,8 +332,17 @@ export class TrivialCompanionStore {
         ? raw.locale
         : 'de';
 
+    const rawUpdatedAt = raw.updatedAt;
+    const updatedAt =
+      typeof rawUpdatedAt === 'number' &&
+      Number.isFinite(rawUpdatedAt) &&
+      rawUpdatedAt >= 0 &&
+      rawUpdatedAt <= 8.64e15
+        ? rawUpdatedAt
+        : Date.now();
+
     const snapshot: LiveStateSnapshot = {
-      updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now(),
+      updatedAt,
       activeCourseId:
         typeof raw.activeCourseId === 'string' ? raw.activeCourseId : 'trivial_analysis1_v1',
       locale: loc,
@@ -266,20 +377,24 @@ export class TrivialCompanionStore {
   }
 
   addCritique(item: StagedProofCritique): StagedProofCritique {
-    const existing = this.readCritiques().filter(
-      (c) => !(c.courseId === item.courseId && c.exerciseId === item.exerciseId)
-    );
-    const next = [...existing, item].slice(-MAX_STAGED_CRITIQUES);
-    atomicWriteJson(this.critiquesPath, next);
-    return item;
+    return withFileLock(this.critiquesLockPath, () => {
+      const existing = this.readCritiques().filter(
+        (c) => !(c.courseId === item.courseId && c.exerciseId === item.exerciseId)
+      );
+      const next = [...existing, item].slice(-MAX_STAGED_CRITIQUES);
+      atomicWriteJson(this.critiquesPath, next);
+      return item;
+    });
   }
 
   deleteCritique(id: string): boolean {
-    const existing = this.readCritiques();
-    const next = existing.filter((c) => c.id !== id);
-    if (next.length === existing.length) return false;
-    atomicWriteJson(this.critiquesPath, next);
-    return true;
+    return withFileLock(this.critiquesLockPath, () => {
+      const existing = this.readCritiques();
+      const next = existing.filter((c) => c.id !== id);
+      if (next.length === existing.length) return false;
+      atomicWriteJson(this.critiquesPath, next);
+      return true;
+    });
   }
 }
 
@@ -450,25 +565,48 @@ function errTool(message: string) {
 }
 
 export function handleMcpJsonRpc(
-  req: JsonRpcRequest,
+  rawReq: unknown,
   store: TrivialCompanionStore
 ): JsonRpcResponse | null {
-  const id = req.id ?? null;
-  const method = req.method || '';
+  if (!rawReq || typeof rawReq !== 'object' || Array.isArray(rawReq)) {
+    return {
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Invalid Request' }
+    };
+  }
+  const req = rawReq as JsonRpcRequest;
+  const hasId = req.id !== undefined;
+  const safeId: string | number | null =
+    typeof req.id === 'string' || typeof req.id === 'number' || req.id === null ? req.id : null;
 
-  // Notifications have no response
-  if (method === 'notifications/initialized' || method.startsWith('notifications/')) {
+  if (req.jsonrpc !== '2.0' || typeof req.method !== 'string' || !req.method.trim()) {
+    return {
+      jsonrpc: '2.0',
+      id: safeId,
+      error: { code: -32600, message: 'Invalid Request' }
+    };
+  }
+
+  const id = safeId;
+  const method = req.method;
+
+  // JSON-RPC notifications (omitted `id` or explicit `notifications/*`) receive no reply
+  if (!hasId || method === 'notifications/initialized' || method.startsWith('notifications/')) {
     return null;
   }
 
   if (method === 'initialize') {
     const requestedProto =
       typeof req.params?.protocolVersion === 'string' ? req.params.protocolVersion : '2025-03-26';
+    const negotiatedProto = SUPPORTED_MCP_PROTOCOLS.has(requestedProto)
+      ? requestedProto
+      : '2025-03-26';
     return {
       jsonrpc: '2.0',
       id,
       result: {
-        protocolVersion: requestedProto,
+        protocolVersion: negotiatedProto,
         capabilities: { tools: {} },
         serverInfo: {
           name: 'trivial-mcp',
@@ -491,11 +629,19 @@ export function handleMcpJsonRpc(
   }
 
   if (method === 'tools/call') {
-    const toolName = String(req.params?.name || '');
-    const args =
-      req.params?.arguments && typeof req.params.arguments === 'object'
-        ? (req.params.arguments as Record<string, unknown>)
-        : {};
+    const toolName = typeof req.params?.name === 'string' ? req.params.name : '';
+    const rawArgs = req.params?.arguments;
+    if (
+      rawArgs !== undefined &&
+      (typeof rawArgs !== 'object' || rawArgs === null || Array.isArray(rawArgs))
+    ) {
+      return {
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32602, message: 'Invalid params: arguments must be an object' }
+      };
+    }
+    const args = (rawArgs as Record<string, unknown> | undefined) || {};
     const live = store.readLiveState();
     const locale: Locale = live?.locale || 'de';
 
@@ -581,19 +727,47 @@ export function handleMcpJsonRpc(
           }
         }
       }
+      const weakCardFromExercises = new Set<string>();
+      const exerciseMastery = progress?.exerciseMastery || {};
+      for (const ex of course.exercises) {
+        const rec = exerciseMastery[ex.id];
+        if (
+          rec &&
+          (rec.level === 'attempted' ||
+            rec.confidence === 'again' ||
+            (rec.attempts > 0 &&
+              rec.level !== 'mastered' &&
+              rec.streak < 2 &&
+              rec.correctCount / rec.attempts < 0.5))
+        ) {
+          for (const cid of ex.relatedCardIds) {
+            weakCardFromExercises.add(cid);
+          }
+        }
+      }
+      const priority: Record<'locked' | 'weak' | 'known', number> = {
+        locked: 0,
+        weak: 1,
+        known: 2
+      };
       const prerequisites = Array.from(visited)
         .map((cid) => course.cards.find((c) => c.id === cid))
         .filter((c): c is MathCard => Boolean(c && c.category !== 'auxiliary'))
-        .map((c) => ({
-          cardId: c.id,
-          title: getCardTitle(c, locale),
-          chapterRef: c.chapterRef,
-          status: !unlockedSet.has(c.id)
+        .map((c) => {
+          const status: 'locked' | 'weak' | 'known' = !unlockedSet.has(c.id)
             ? 'locked'
-            : progress?.cardRecall?.[c.id]?.lastRating === 'again'
+            : progress?.cardRecall?.[c.id]?.lastRating === 'again' ||
+              weakCardFromExercises.has(c.id)
             ? 'weak'
-            : 'known'
-        }))
+            : 'known';
+          return {
+            cardId: c.id,
+            title: getCardTitle(c, locale),
+            chapterRef: c.chapterRef,
+            status
+          };
+        })
+        .sort((a, b) => priority[a.status] - priority[b.status])
         .slice(0, 10);
 
       return {
@@ -712,7 +886,11 @@ export function handleMcpJsonRpc(
         ...course.cards
           .filter((c) => getCardTitle(c, locale).toLowerCase().includes(low) || c.id.toLowerCase().includes(low))
           .slice(0, 6)
-          .map((c) => ({ kind: 'card', id: c.id, title: getCardTitle(c, locale) }))
+          .map((c) => ({ kind: 'card', id: c.id, title: getCardTitle(c, locale) })),
+        ...course.bosses
+          .filter((b) => getLocalized(b.title, locale).toLowerCase().includes(low) || b.id.toLowerCase().includes(low))
+          .slice(0, 4)
+          .map((b) => ({ kind: 'boss', id: b.id, title: getLocalized(b.title, locale) }))
       ];
       return { jsonrpc: '2.0', id, result: okTool({ query: q, matches }) };
     }
@@ -763,7 +941,9 @@ export function handleMcpJsonRpc(
 
     if (toolName === 'submit_proof_feedback') {
       const exerciseId = String(args.exerciseId || '').trim();
-      const feedbackMarkdown = String(args.feedbackMarkdown || '').trim();
+      const feedbackMarkdown = String(args.feedbackMarkdown || '')
+        .trim()
+        .slice(0, MAX_FEEDBACK_CHARS);
       if (!exerciseId || !feedbackMarkdown) {
         return {
           jsonrpc: '2.0',
@@ -783,8 +963,8 @@ export function handleMcpJsonRpc(
       }
       const validCr = new Set((ex.rubric?.criteria || []).map((c) => c.id));
       const validMk = new Set((ex.rubric?.commonMistakes || []).map((m) => m.id));
-      const rawCr = Array.isArray(args.criteriaIds) ? args.criteriaIds : [];
-      const rawMk = Array.isArray(args.mistakeIds) ? args.mistakeIds : [];
+      const rawCr = Array.isArray(args.criteriaIds) ? args.criteriaIds.slice(0, MAX_RUBRIC_IDS) : [];
+      const rawMk = Array.isArray(args.mistakeIds) ? args.mistakeIds.slice(0, MAX_RUBRIC_IDS) : [];
       const criteriaIds: string[] = [];
       const mistakeIds: string[] = [];
       let invalidCount = 0;
@@ -834,7 +1014,7 @@ export function handleMcpJsonRpc(
           mistakeIds,
           ignoredUnknownIds: invalidCount,
           message:
-            'Critique staged! The student will see "AI critique ready from Gemini CLI" in Trivial ProofWorkspace to review & confirm.'
+            'Critique staged! The student will see "AI critique ready via MCP" in Trivial ProofWorkspace to review & confirm.'
         })
       };
     }
@@ -842,7 +1022,7 @@ export function handleMcpJsonRpc(
     return {
       jsonrpc: '2.0',
       id,
-      error: { code: -32601, message: `Unknown tool: ${toolName}` }
+      error: { code: -32602, message: `Unknown tool: ${toolName}` }
     };
   }
 

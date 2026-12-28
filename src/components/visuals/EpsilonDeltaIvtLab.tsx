@@ -133,7 +133,7 @@ export function EpsilonDeltaIvtLab({
       <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          onClick={() => setTab('eps_delta')}
+          onClick={() => { setTab('eps_delta'); setFeedback(null); }}
           className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
             tab === 'eps_delta'
               ? 'bg-axiom/15 text-axiom border-axiom/45'
@@ -144,7 +144,7 @@ export function EpsilonDeltaIvtLab({
         </button>
         <button
           type="button"
-          onClick={() => setTab('ivt')}
+          onClick={() => { setTab('ivt'); setFeedback(null); }}
           className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
             tab === 'ivt'
               ? 'bg-axiom/15 text-axiom border-axiom/45'
@@ -180,7 +180,12 @@ export function EpsilonDeltaIvtLab({
       {tab === 'eps_delta' ? (
         <>
           <div className="rounded-xl bg-subtle/60 border border-line-subtle p-2">
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[560px] mx-auto block">
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              className="w-full max-w-[560px] mx-auto block"
+              role="img"
+              aria-label={`Epsilon-delta continuity plot for ${fnId === 'sq' ? 'f(x)=x^2' : 'f(x)=1/x'} at x0=${x0.toFixed(2)}, epsilon=${eps.toFixed(2)}, delta=${delta.toFixed(2)}`}
+            >
               <rect
                 x={PAD.l}
                 y={Math.max(PAD.t, sy(y0 + eps))}
@@ -204,15 +209,15 @@ export function EpsilonDeltaIvtLab({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <label className="space-y-1">
               <div className="flex justify-between"><span>x₀</span><span className="font-mono font-bold">{x0.toFixed(2)}</span></div>
-              <input type="range" min={fnId === 'sq' ? 0.2 : 0.2} max={fnId === 'sq' ? 2.4 : 1.8} step={0.05} value={x0} onChange={(e) => setX0(Number(e.target.value))} className="w-full accent-sky-500" />
+              <input type="range" min={0.2} max={fnId === 'sq' ? 2.4 : 1.8} step={0.05} value={x0} onChange={(e) => { setX0(Number(e.target.value)); setFeedback(null); }} className="w-full accent-sky-500" />
             </label>
             <label className="space-y-1">
               <div className="flex justify-between"><span>ε</span><span className="font-mono font-bold">{eps.toFixed(2)}</span></div>
-              <input type="range" min={0.1} max={1.5} step={0.05} value={eps} onChange={(e) => setEps(Number(e.target.value))} className="w-full accent-emerald-500" />
+              <input type="range" min={0.1} max={1.5} step={0.05} value={eps} onChange={(e) => { setEps(Number(e.target.value)); setFeedback(null); }} className="w-full accent-emerald-500" />
             </label>
             <label className="space-y-1">
               <div className="flex justify-between"><span>δ</span><span className="font-mono font-bold">{delta.toFixed(2)}</span></div>
-              <input type="range" min={0.02} max={0.5} step={0.02} value={delta} onChange={(e) => setDelta(Number(e.target.value))} className="w-full accent-amber-500" />
+              <input type="range" min={0.02} max={0.5} step={0.02} value={delta} onChange={(e) => { setDelta(Number(e.target.value)); setFeedback(null); }} className="w-full accent-amber-500" />
             </label>
           </div>
           <div className={`text-xs font-mono px-3 py-1.5 rounded-lg border ${boxHolds ? 'bg-success/10 border-success/35 text-success' : 'bg-danger/10 border-danger/35 text-danger'}`}>
@@ -222,7 +227,12 @@ export function EpsilonDeltaIvtLab({
       ) : (
         <>
           <div className="rounded-xl bg-subtle/60 border border-line-subtle p-2">
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[560px] mx-auto block">
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              className="w-full max-w-[560px] mx-auto block"
+              role="img"
+              aria-label={`IVT bisection plot for x^3-x-1 on [${ivtA.toFixed(4)}; ${ivtB.toFixed(4)}] after ${ivtSteps} steps`}
+            >
               <line x1={PAD.l} x2={W - PAD.r} y1={sy(0, -1.5, 5.5)} y2={sy(0, -1.5, 5.5)} stroke="currentColor" opacity={0.35} />
               <rect x={sx(ivtA, 1, 2)} y={PAD.t} width={Math.max(2, sx(ivtB, 1, 2) - sx(ivtA, 1, 2))} height={H - PAD.t - PAD.b} fill="rgb(var(--accent-brand))" opacity={0.18} />
               <path d={ivtPath} fill="none" stroke="rgb(var(--accent-axiom))" strokeWidth={2.2} />
@@ -238,7 +248,7 @@ export function EpsilonDeltaIvtLab({
               <button type="button" onClick={handleBisect} className="px-3 py-1 rounded-lg bg-brand text-ink-inverse font-semibold">
                 Bisect Interval
               </button>
-              <button type="button" onClick={() => { setIvtA(1); setIvtB(2); setIvtSteps(0); }} className="p-1.5 rounded-lg bg-subtle border border-line-subtle text-ink-muted hover:text-ink" aria-label="Reset">
+              <button type="button" onClick={() => { setIvtA(1); setIvtB(2); setIvtSteps(0); setFeedback(null); }} className="p-1.5 rounded-lg bg-subtle border border-line-subtle text-ink-muted hover:text-ink" aria-label={t.resetBtn || 'Reset'}>
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
             </div>

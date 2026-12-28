@@ -171,7 +171,10 @@ export function EpsilonNSequenceLab({
         ))}
         <button
           type="button"
-          onClick={() => setCauchyMode((c) => !c)}
+          onClick={() => {
+            setCauchyMode((c) => !c);
+            setFeedback(null);
+          }}
           className={`ml-auto px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
             cauchyMode
               ? 'bg-brand/15 text-brand-text border-brand/45'
@@ -184,9 +187,14 @@ export function EpsilonNSequenceLab({
 
       {/* Plot SVG */}
       <div className="rounded-xl bg-subtle/60 border border-line-subtle p-2 overflow-x-auto">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full max-w-[560px] mx-auto block">
-          {/* ε-tube band */}
-          {!cauchyMode && (
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          className="w-full max-w-[560px] mx-auto block"
+          role="img"
+          aria-label={`Sequence plot for ${seq.label}, epsilon ${eps.toFixed(2)}, threshold N=${nThresh}`}
+        >
+          {/* ε-tube band (shown when limit exists or test target lies within plot range) */}
+          {!cauchyMode && (seq.limit !== null || (targetL >= seq.yMin && targetL <= seq.yMax)) && (
             <rect
               x={PAD.l}
               y={Math.max(PAD.t, sy(targetL + eps))}
@@ -199,8 +207,8 @@ export function EpsilonNSequenceLab({
               opacity={0.14}
             />
           )}
-          {/* Limit line */}
-          {!cauchyMode && (
+          {/* Limit line (only for convergent sequences with a finite limit) */}
+          {!cauchyMode && seq.limit !== null && (
             <line
               x1={PAD.l}
               x2={W - PAD.r}
@@ -247,7 +255,7 @@ export function EpsilonNSequenceLab({
             const clampedY = Math.max(seq.yMin, Math.min(seq.yMax, p.val));
             const inTail = p.n >= nThresh;
             const color = !inTail
-              ? 'rgb(var(--ink-muted))'
+              ? 'rgb(var(--text-muted))'
               : cauchyMode
               ? tailMaxSpread < eps
                 ? 'rgb(var(--accent-success))'

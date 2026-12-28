@@ -121,7 +121,17 @@ export function computeSafeTopLevelMask(latex: string, trackParens: boolean = fa
     }
 
     if (trackParens && ch === '(') {
-      parenDepth++;
+      // Do not treat half-open intervals `(a; b]` as unclosed parentheses
+      const rest = latex.slice(i + 1, Math.min(latex.length, i + 40));
+      const nextCloseParen = rest.indexOf(')');
+      const nextCloseBracket = rest.indexOf(']');
+      const isHalfOpenInterval =
+        nextCloseBracket !== -1 &&
+        (nextCloseParen === -1 || nextCloseBracket < nextCloseParen) &&
+        rest.slice(0, nextCloseBracket).includes(';');
+      if (!isHalfOpenInterval) {
+        parenDepth++;
+      }
       safe[i] = false;
       i++;
       continue;

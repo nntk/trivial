@@ -4,7 +4,7 @@ import type {
   MisconceptionTag,
   SelfCheckConfidence
 } from '../../types';
-import { buildMutationDrill, deriveAutoFormalNegation } from '../flashcardDrills';
+import { buildClozeDrill, buildMutationDrill, deriveAutoFormalNegation } from '../flashcardDrills';
 import type { FlashcardStudyMode } from '../../components/exercises/flashcards/flashcardHelpers';
 
 export interface SmartSprintResolution {
@@ -37,7 +37,7 @@ function isModeSupportedForCard(
     case 'reverse':
       return Boolean(card.formulaLatex);
     case 'cloze':
-      return Boolean(card.formulaLatex);
+      return Boolean(card.formulaLatex && buildClozeDrill(card.id, card.formulaLatex, 0) !== null);
     case 'bug':
       return Boolean(card.formulaLatex && buildMutationDrill(card.id, card.formulaLatex, 0) !== null);
     case 'operational':

@@ -62,7 +62,7 @@ export function VisualLabHost({
         <Suspense
           fallback={
             <div className="py-10 text-center text-xs text-ink-muted">
-              Loading interactive visual lab...
+              {t.visualLabLoading || 'Loading interactive visual lab...'}
             </div>
           }
         >

@@ -59,10 +59,14 @@ function applyExerciseAttemptTransition(
     hintsUsed: payload.hintsUsed,
     mode: payload.mode,
     confidence: payload.confidence,
+    guidedTier: payload.guidedTier,
+    effortBypassed: payload.effortBypassed,
     currentCombo: cur.comboStreak,
     now
   });
-  const isEffectivelyCorrect = payload.confidence ? payload.confidence !== 'again' : payload.correct;
+  const isEffectivelyCorrect = outcome.nextRecord.confidence
+    ? outcome.nextRecord.confidence !== 'again'
+    : payload.correct;
   const solvedSet = new Set(cur.solvedExerciseIds);
   if (
     outcome.nextLevel === 'familiar' ||
@@ -90,7 +94,8 @@ function applyExerciseAttemptTransition(
         xp: prevDay.xp + outcome.xpEarned,
         solved: prevDay.solved + (isEffectivelyCorrect ? 1 : 0)
       }
-    }
+    },
+    updatedAt: now
   };
   return { nextState, outcome, isEffectivelyCorrect };
 }
@@ -185,7 +190,8 @@ function applyExamBatchTransition(
         pointsMax: weighted.pointsMax,
         swissGrade: weighted.swissGrade
       }
-    ]
+    ],
+    updatedAt: now
   };
   return { nextState, totalXp, promotions };
 }
@@ -213,7 +219,8 @@ function applyCardRecallTransition(
         xp: prevDay.xp + outcome.xpEarned,
         solved: prevDay.solved + (rating === 'again' ? 0 : 1)
       }
-    }
+    },
+    updatedAt: now
   };
   return { nextState, xpEarned: outcome.xpEarned };
 }
@@ -259,14 +266,12 @@ export function useCourseProgress(
         }
       }
     });
-    prevLocaleRef.current = locale;
-    if (failedAny) {
-      if (!storageErrorReportedRef.current) {
-        storageErrorReportedRef.current = true;
-        onStorageErrorRef.current?.();
-      }
-    } else {
+    if (!failedAny) {
+      prevLocaleRef.current = locale;
       storageErrorReportedRef.current = false;
+    } else if (!storageErrorReportedRef.current) {
+      storageErrorReportedRef.current = true;
+      onStorageErrorRef.current?.();
     }
   }, [courses, progressByCourse, locale]);
 
@@ -290,11 +295,7 @@ export function useCourseProgress(
       if (!matched) return;
       const { locale: nextLoc, ...rest } = loadCourseProgress(matched);
       prevSavedRef.current[matched.courseId] = rest;
-      setProgressByCourse((prev) => {
-        const next = { ...prev, [matched.courseId]: rest };
-        progressRef.current = next;
-        return next;
-      });
+      setProgressByCourse((prev) => ({ ...prev, [matched.courseId]: rest }));
       if (matched.courseId === activeCourseId && nextLoc) {
         prevLocaleRef.current = nextLoc;
         setLocale(nextLoc);
@@ -309,6 +310,7 @@ export function useCourseProgress(
 
   const toggleSandboxMode = useCallback(
     (nextSandbox: boolean) => {
+      const now = Date.now();
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         const recomputed = computeEffectiveUnlockedIds(course, cur.unlockedIds, nextSandbox);
@@ -317,7 +319,8 @@ export function useCourseProgress(
           [course.courseId]: {
             ...cur,
             sandboxMode: nextSandbox,
-            unlockedIds: recomputed
+            unlockedIds: recomputed,
+            updatedAt: now
           }
         };
       });
@@ -327,9 +330,11 @@ export function useCourseProgress(
 
   const recordDiscovery = useCallback(
     (cardId: string, fallbackSandbox: boolean) => {
-      const todayKey = getTodayKey();
+      const now = Date.now();
+      const todayKey = getTodayKey(now);
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, fallbackSandbox);
+        if (cur.unlockedIds.includes(cardId)) return prev;
         const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
         return {
           ...prev,
@@ -344,7 +349,8 @@ export function useCourseProgress(
             dailyActivity: {
               ...cur.dailyActivity,
               [todayKey]: { xp: prevDay.xp + 25, solved: prevDay.solved + 1 }
-            }
+            },
+            updatedAt: now
           }
         };
       });
@@ -353,20 +359,41 @@ export function useCourseProgress(
   );
 
   const resetActiveCourse = useCallback(() => {
+    const now = Date.now();
     setProgressByCourse((prev) => {
       const curSandbox = prev[course.courseId]?.sandboxMode ?? false;
+      const empty = createEmptyCourseProgress(course, curSandbox);
       return {
         ...prev,
-        [course.courseId]: createEmptyCourseProgress(course, curSandbox)
+        [course.courseId]: {
+          ...empty,
+          updatedAt: now,
+          resetAt: now
+        }
       };
     });
   }, [course]);
 
   const recordBossVictory = useCallback(
     (bossId: string): boolean => {
-      const existing = progressRef.current[course.courseId];
-      if (existing?.defeatedBossIds.includes(bossId)) return false;
-      const todayKey = getTodayKey();
+      const existing =
+        progressRef.current[course.courseId] || createEmptyCourseProgress(course, false);
+      if (existing.defeatedBossIds.includes(bossId)) return false;
+      const now = Date.now();
+      const todayKey = getTodayKey(now);
+      const prevDaySnap = existing.dailyActivity[todayKey] || { xp: 0, solved: 0 };
+      const previewState: CourseProgressState = {
+        ...existing,
+        defeatedBossIds: [...existing.defeatedBossIds, bossId],
+        xp: existing.xp + 150,
+        dailyActivity: {
+          ...existing.dailyActivity,
+          [todayKey]: { xp: prevDaySnap.xp + 150, solved: prevDaySnap.solved + 1 }
+        },
+        updatedAt: now
+      };
+      progressRef.current = { ...progressRef.current, [course.courseId]: previewState };
+
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         if (cur.defeatedBossIds.includes(bossId)) return prev;
@@ -380,7 +407,8 @@ export function useCourseProgress(
             dailyActivity: {
               ...cur.dailyActivity,
               [todayKey]: { xp: prevDay.xp + 150, solved: prevDay.solved + 1 }
-            }
+            },
+            updatedAt: now
           }
         };
       });
@@ -459,6 +487,7 @@ export function useCourseProgress(
       correctById: Record<string, boolean>,
       extraXp: number = 0
     ) => {
+      const now = Date.now();
       const weighted = computeWeightedExamScore(questions, correctById);
       const correctCount = questions.filter((q) => Boolean(correctById[q.id])).length;
       const xpAdd = Math.max(0, Math.floor(extraXp));
@@ -480,7 +509,8 @@ export function useCourseProgress(
           ...prev,
           [course.courseId]: {
             ...cur,
-            examHistory: nextHistory
+            examHistory: nextHistory,
+            updatedAt: now
           }
         };
       });
@@ -516,13 +546,27 @@ export function useCourseProgress(
       const curSnapshot =
         progressRef.current[course.courseId] || createEmptyCourseProgress(course, false);
       if ((curSnapshot.solvedCounterexampleKeys || []).includes(key)) return false;
-      const todayKey = getTodayKey();
+      const now = Date.now();
+      const todayKey = getTodayKey(now);
+      const gain = Math.max(0, xp);
+      const prevDaySnap = curSnapshot.dailyActivity[todayKey] || { xp: 0, solved: 0 };
+      const previewState: CourseProgressState = {
+        ...curSnapshot,
+        solvedCounterexampleKeys: [...(curSnapshot.solvedCounterexampleKeys || []), key],
+        xp: curSnapshot.xp + gain,
+        dailyActivity: {
+          ...curSnapshot.dailyActivity,
+          [todayKey]: { xp: prevDaySnap.xp + gain, solved: prevDaySnap.solved + 1 }
+        },
+        updatedAt: now
+      };
+      progressRef.current = { ...progressRef.current, [course.courseId]: previewState };
+
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         const existing = cur.solvedCounterexampleKeys || [];
         if (existing.includes(key)) return prev;
         const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        const gain = Math.max(0, xp);
         return {
           ...prev,
           [course.courseId]: {
@@ -535,7 +579,8 @@ export function useCourseProgress(
                 xp: prevDay.xp + gain,
                 solved: prevDay.solved + 1
               }
-            }
+            },
+            updatedAt: now
           }
         };
       });
@@ -559,19 +604,21 @@ export function useCourseProgress(
           sourceId,
           ...existing.recentSourceIds.filter((id) => id !== sourceId)
         ].slice(0, 8);
-        const nextState: CourseProgressState = {
-          ...cur,
-          misconceptionLog: {
-            ...log,
-            [tag]: {
-              count: existing.count + 1,
-              lastSeenAt: now,
-              recentSourceIds: nextSources
-            }
+        return {
+          ...prev,
+          [course.courseId]: {
+            ...cur,
+            misconceptionLog: {
+              ...log,
+              [tag]: {
+                count: existing.count + 1,
+                lastSeenAt: now,
+                recentSourceIds: nextSources
+              }
+            },
+            updatedAt: now
           }
         };
-        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
-        return { ...prev, [course.courseId]: nextState };
       });
     },
     [course]
@@ -579,19 +626,22 @@ export function useCourseProgress(
 
   const advanceGuidedTier = useCallback(
     (exerciseId: string, tier: GuidedProofTier) => {
+      const now = Date.now();
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         const existing = cur.guidedTierByExercise || {};
         if (existing[exerciseId] === tier) return prev;
-        const nextState: CourseProgressState = {
-          ...cur,
-          guidedTierByExercise: {
-            ...existing,
-            [exerciseId]: tier
+        return {
+          ...prev,
+          [course.courseId]: {
+            ...cur,
+            guidedTierByExercise: {
+              ...existing,
+              [exerciseId]: tier
+            },
+            updatedAt: now
           }
         };
-        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
-        return { ...prev, [course.courseId]: nextState };
       });
     },
     [course]
@@ -599,19 +649,22 @@ export function useCourseProgress(
 
   const setFlashcardStage = useCallback(
     (cardId: string, stage: FlashcardMasteryStage) => {
+      const now = Date.now();
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         const existing = cur.flashcardStageByCard || {};
         if (existing[cardId] === stage) return prev;
-        const nextState: CourseProgressState = {
-          ...cur,
-          flashcardStageByCard: {
-            ...existing,
-            [cardId]: stage
+        return {
+          ...prev,
+          [course.courseId]: {
+            ...cur,
+            flashcardStageByCard: {
+              ...existing,
+              [cardId]: stage
+            },
+            updatedAt: now
           }
         };
-        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
-        return { ...prev, [course.courseId]: nextState };
       });
     },
     [course]
@@ -622,27 +675,43 @@ export function useCourseProgress(
       const curSnapshot =
         progressRef.current[course.courseId] || createEmptyCourseProgress(course, false);
       if ((curSnapshot.completedVisualChallenges || []).includes(challengeKey)) return false;
-      const todayKey = getTodayKey();
+      const now = Date.now();
+      const todayKey = getTodayKey(now);
+      const gain = Math.max(0, Math.floor(xpReward));
+      const prevDaySnap = curSnapshot.dailyActivity[todayKey] || { xp: 0, solved: 0 };
+      const previewState: CourseProgressState = {
+        ...curSnapshot,
+        completedVisualChallenges: [...(curSnapshot.completedVisualChallenges || []), challengeKey],
+        xp: curSnapshot.xp + gain,
+        dailyActivity: {
+          ...curSnapshot.dailyActivity,
+          [todayKey]: { xp: prevDaySnap.xp + gain, solved: prevDaySnap.solved + 1 }
+        },
+        updatedAt: now
+      };
+      progressRef.current = { ...progressRef.current, [course.courseId]: previewState };
+
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         const existing = cur.completedVisualChallenges || [];
         if (existing.includes(challengeKey)) return prev;
         const prevDay = cur.dailyActivity[todayKey] || { xp: 0, solved: 0 };
-        const gain = Math.max(0, Math.floor(xpReward));
-        const nextState: CourseProgressState = {
-          ...cur,
-          completedVisualChallenges: [...existing, challengeKey],
-          xp: cur.xp + gain,
-          dailyActivity: {
-            ...cur.dailyActivity,
-            [todayKey]: {
-              xp: prevDay.xp + gain,
-              solved: prevDay.solved + 1
-            }
+        return {
+          ...prev,
+          [course.courseId]: {
+            ...cur,
+            completedVisualChallenges: [...existing, challengeKey],
+            xp: cur.xp + gain,
+            dailyActivity: {
+              ...cur.dailyActivity,
+              [todayKey]: {
+                xp: prevDay.xp + gain,
+                solved: prevDay.solved + 1
+              }
+            },
+            updatedAt: now
           }
         };
-        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
-        return { ...prev, [course.courseId]: nextState };
       });
       return true;
     },
@@ -669,20 +738,22 @@ export function useCourseProgress(
           0,
           8
         );
-        const nextState: CourseProgressState = {
-          ...cur,
-          missedCounterexampleKeys: nextMissed,
-          misconceptionLog: {
-            ...log,
-            [tag]: {
-              count: prevRec.count + 1,
-              lastSeenAt: now,
-              recentSourceIds: nextSources
-            }
+        return {
+          ...prev,
+          [course.courseId]: {
+            ...cur,
+            missedCounterexampleKeys: nextMissed,
+            misconceptionLog: {
+              ...log,
+              [tag]: {
+                count: prevRec.count + 1,
+                lastSeenAt: now,
+                recentSourceIds: nextSources
+              }
+            },
+            updatedAt: now
           }
         };
-        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
-        return { ...prev, [course.courseId]: nextState };
       });
     },
     [course]
@@ -692,12 +763,14 @@ export function useCourseProgress(
     (week: number | null) => {
       const normalized =
         typeof week === 'number' && Number.isInteger(week) && week >= 1 && week <= 14 ? week : null;
+      const now = Date.now();
       setProgressByCourse((prev) => {
         const cur = prev[course.courseId] || createEmptyCourseProgress(course, false);
         if ((cur.semesterWeek ?? null) === normalized) return prev;
-        const nextState: CourseProgressState = { ...cur, semesterWeek: normalized };
-        progressRef.current = { ...progressRef.current, [course.courseId]: nextState };
-        return { ...prev, [course.courseId]: nextState };
+        return {
+          ...prev,
+          [course.courseId]: { ...cur, semesterWeek: normalized, updatedAt: now }
+        };
       });
     },
     [course]

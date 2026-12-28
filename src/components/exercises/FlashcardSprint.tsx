@@ -210,15 +210,19 @@ export function FlashcardSprint({
 
   const effectiveOpTab: OperationalPromptTab = useMemo(() => {
     if (!currentCard) return 'opener';
-    const hasCurated = Boolean(currentCard.operational);
-    const hasNeg = Boolean(currentCard.operational?.formalNegationLatex || autoNegation);
-    const hasBoundary = Boolean(
-      currentCard.operational?.boundaryExample || currentCard.operational?.boundaryNonExample
+    const op = currentCard.operational;
+    const hasOpenerOrTheoremCues = Boolean(
+      op?.proofOpener ||
+        op?.whenToApply ||
+        (op?.hypothesisChecklist && op.hypothesisChecklist.length > 0) ||
+        op?.typicalTrap
     );
-    if (opTab === 'opener' && hasCurated) return 'opener';
+    const hasNeg = Boolean(op?.formalNegationLatex || autoNegation);
+    const hasBoundary = Boolean(op?.boundaryExample || op?.boundaryNonExample);
+    if (opTab === 'opener' && hasOpenerOrTheoremCues) return 'opener';
     if (opTab === 'negation' && hasNeg) return 'negation';
     if (opTab === 'boundary' && hasBoundary) return 'boundary';
-    if (hasCurated) return 'opener';
+    if (hasOpenerOrTheoremCues) return 'opener';
     if (hasNeg) return 'negation';
     return 'boundary';
   }, [currentCard, opTab, autoNegation]);
@@ -515,19 +519,25 @@ export function FlashcardSprint({
             <button
               key={m.id}
               type="button"
+              aria-pressed={selectedMode === m.id}
               onClick={() => {
                 setStudyMode(m.id);
                 setSelectedCardId(null);
                 resetCardState();
               }}
               className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 whitespace-nowrap ${
-                studyMode === m.id
+                selectedMode === m.id
                   ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
                   : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               {m.icon}
               <span>{m.label}</span>
+              {m.id === 'smart' && selectedMode === 'smart' && smartResolution && (
+                <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-brand/15 text-brand-text border border-brand/30">
+                  L{smartResolution.stage}
+                </span>
+              )}
             </button>
           ))}
         </div>
@@ -601,8 +611,7 @@ export function FlashcardSprint({
           const txt = getCardText(currentCard, locale);
           const rec = cardRecall[currentCard.id];
           const hideIdentity = (studyMode === 'reverse' || studyMode === 'intuition') && !flipped;
-          const useClozeOnFront =
-            (studyMode === 'cloze' || studyMode === 'intuition') && Boolean(clozeDrill);
+          const useClozeOnFront = studyMode === 'cloze' && Boolean(clozeDrill);
           const useBugOnFront = studyMode === 'bug' && Boolean(mutationDrill);
           const hasAnyOperational = Boolean(currentCard.operational || autoNegation);
           const accentStripe =
@@ -657,72 +666,88 @@ export function FlashcardSprint({
                   </h2>
 
                   {/* 3-Tab Operational Micro-Prompt Selector */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {(
-                      [
-                        {
-                          id: 'opener',
-                          label: t.flashcardOpTabOpener || 'Proof Opener',
-                          enabled: Boolean(currentCard.operational?.proofOpener)
-                        },
-                        {
-                          id: 'negation',
-                          label: t.flashcardOpTabNegation || 'Formal Negation',
-                          enabled: Boolean(
-                            currentCard.operational?.formalNegationLatex || autoNegation
-                          )
-                        },
-                        {
-                          id: 'boundary',
-                          label: t.flashcardOpTabBoundary || 'Boundary Check',
-                          enabled: Boolean(
-                            currentCard.operational?.boundaryExample ||
-                              currentCard.operational?.boundaryNonExample
-                          )
-                        }
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        disabled={!tab.enabled}
-                        onClick={() => setOpTab(tab.id)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-                          !tab.enabled
-                            ? 'bg-slate-950/30 text-slate-600 border-slate-800/60 cursor-not-allowed'
-                            : effectiveOpTab === tab.id
-                              ? 'bg-amber-500/20 text-amber-200 border-amber-400/55'
-                              : 'bg-slate-950/75 text-slate-400 border-slate-800 hover:text-slate-200'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
+                  {(() => {
+                    const op = currentCard.operational;
+                    const hasProofOpener = Boolean(op?.proofOpener);
+                    const hasTheoremGuide = Boolean(
+                      !hasProofOpener &&
+                        (op?.whenToApply ||
+                          (op?.hypothesisChecklist && op.hypothesisChecklist.length > 0) ||
+                          op?.typicalTrap)
+                    );
+                    const opTabs = [
+                      {
+                        id: 'opener' as const,
+                        label: hasTheoremGuide
+                          ? t.flashcardOpWhenToApply || 'When to Apply'
+                          : t.flashcardOpTabOpener || 'Proof Opener',
+                        enabled: hasProofOpener || hasTheoremGuide
+                      },
+                      {
+                        id: 'negation' as const,
+                        label: t.flashcardOpTabNegation || 'Formal Negation',
+                        enabled: Boolean(op?.formalNegationLatex || autoNegation)
+                      },
+                      {
+                        id: 'boundary' as const,
+                        label: t.flashcardOpTabBoundary || 'Boundary Check',
+                        enabled: Boolean(op?.boundaryExample || op?.boundaryNonExample)
+                      }
+                    ];
+                    return (
+                      <>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {opTabs.map((tab) => (
+                            <button
+                              key={tab.id}
+                              type="button"
+                              disabled={!tab.enabled}
+                              onClick={() => setOpTab(tab.id)}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
+                                !tab.enabled
+                                  ? 'bg-slate-950/30 text-slate-600 border-slate-800/60 cursor-not-allowed'
+                                  : effectiveOpTab === tab.id
+                                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/55'
+                                    : 'bg-slate-950/75 text-slate-400 border-slate-800 hover:text-slate-200'
+                              }`}
+                            >
+                              {tab.label}
+                            </button>
+                          ))}
+                        </div>
 
-                  {/* Active Operational Question */}
-                  <div className="rounded-xl bg-slate-950/80 border border-sky-400/35 p-3.5 text-sm text-sky-100 leading-relaxed">
-                    {effectiveOpTab === 'opener'
-                      ? t.flashcardOpPromptOpener ||
-                        'You need to prove an object satisfies this definition. Write the exact first line(s) of your proof:'
-                      : effectiveOpTab === 'negation'
-                        ? t.flashcardOpPromptNegation ||
-                          'State formally what it means for this definition to FAIL (flip quantifiers & negate the conclusion):'
-                        : t.flashcardOpPromptBoundary ||
-                          'Name one object that barely satisfies this definition and one near-miss that fails it:'}
-                  </div>
+                        {/* Active Operational Question */}
+                        <div className="rounded-xl bg-slate-950/80 border border-sky-400/35 p-3.5 text-sm text-sky-100 leading-relaxed">
+                          {effectiveOpTab === 'opener'
+                            ? hasTheoremGuide
+                              ? t.flashcardOpPromptTheorem ||
+                                'When do you invoke this theorem in an exam proof, what hypotheses must you check first, and what is the typical trap?'
+                              : t.flashcardOpPromptOpener ||
+                                'You need to prove an object satisfies this definition. Write the exact first line(s) of your proof:'
+                            : effectiveOpTab === 'negation'
+                              ? t.flashcardOpPromptNegation ||
+                                'State formally what it means for this definition to FAIL (flip quantifiers & negate the conclusion):'
+                              : t.flashcardOpPromptBoundary ||
+                                'Name one object that barely satisfies this definition and one near-miss that fails it:'}
+                        </div>
 
-                  {!flipped &&
-                    renderScratchpad(
-                      effectiveOpTab === 'opener'
-                        ? t.flashcardOpPlaceholderOpener ||
-                            'e.g. Let \\varepsilon > 0 be arbitrary. We must find...'
-                        : effectiveOpTab === 'negation'
-                          ? t.flashcardOpPlaceholderNegation ||
-                            'e.g. \\exists \\varepsilon > 0 \\forall n_0 \\in \\mathbb{N} ...'
-                          : t.flashcardOpPlaceholderBoundary ||
-                            'Example that satisfies vs. near-miss that fails...'
-                    )}
+                        {!flipped &&
+                          renderScratchpad(
+                            effectiveOpTab === 'opener'
+                              ? hasTheoremGuide
+                                ? t.flashcardOpPlaceholderTheorem ||
+                                  'Hypotheses to verify, when to apply, and common trap...'
+                                : t.flashcardOpPlaceholderOpener ||
+                                  'e.g. Let \\varepsilon > 0 be arbitrary. We must find...'
+                              : effectiveOpTab === 'negation'
+                                ? t.flashcardOpPlaceholderNegation ||
+                                  'e.g. \\exists \\varepsilon > 0 \\forall n_0 \\in \\mathbb{N} ...'
+                                : t.flashcardOpPlaceholderBoundary ||
+                                  'Example that satisfies vs. near-miss that fails...'
+                          )}
+                      </>
+                    );
+                  })()}
                 </div>
               ) : studyMode === 'reverse' ? (
                 <div className="space-y-3 py-1">

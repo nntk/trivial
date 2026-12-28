@@ -36,6 +36,7 @@ import {
   buildTutorSystemPrompt,
   clearAllTutorThreads,
   clearTutorThread,
+  copyTextToClipboard,
   createChatMessage,
   formatHandoffSeedAsPrompt,
   getSavedTutorThreadCount,
@@ -194,8 +195,26 @@ export function AiTutorDrawer({
   const copyTimerRef = useRef<number | null>(null);
   const activeThreadKeyRef = useRef<string>(threadKey);
 
+  const prevConfigRef = useRef<AiTutorConfig>(config);
   useEffect(() => {
-    setDraftConfig(config);
+    const prev = prevConfigRef.current;
+    prevConfigRef.current = config;
+    const onlyLayoutOrPedagogyChanged =
+      prev.provider === config.provider &&
+      prev.apiKey === config.apiKey &&
+      prev.model === config.model &&
+      prev.customBaseUrl === config.customBaseUrl &&
+      prev.sessionOnly === config.sessionOnly;
+    if (onlyLayoutOrPedagogyChanged) {
+      // Preserve unsaved draft edits (API key / model / URL) when toggling top-bar Socratic or Dock
+      setDraftConfig((cur) => ({
+        ...cur,
+        socraticMode: config.socraticMode,
+        docked: config.docked
+      }));
+    } else {
+      setDraftConfig(config);
+    }
   }, [config]);
 
   // Load scoped thread whenever threadKey changes (never mutating localStorage on view)
@@ -457,16 +476,19 @@ export function AiTutorDrawer({
       createChatMessage(sm.role, sm.content, sm.imageDataUrl)
     );
     const existing = loadTutorThread(threadKey)?.messages || [];
-    const merged = seeded.length > 0 ? [...existing, ...seeded] : existing;
+    const willUseByokChat = isAiConfigured(configRef.current);
     activeThreadKeyRef.current = threadKey;
-    setThreadState({ key: threadKey, messages: merged, dirty: seeded.length > 0 });
-    setLoadedThreadUpdatedAt(null);
-    if (isAiConfigured(configRef.current)) {
+    if (willUseByokChat) {
+      const merged = seeded.length > 0 ? [...existing, ...seeded] : existing;
+      setThreadState({ key: threadKey, messages: merged, dirty: seeded.length > 0 });
+      setLoadedThreadUpdatedAt(null);
       setDrawerMode('chat');
       if (pendingHandoff.prompt) {
         void handleSendTextRef.current(pendingHandoff.prompt, null, merged);
       }
     } else {
+      // Do not dirty/persist the BYOK chat thread when routing a handoff to Subscription Mode
+      setThreadState({ key: threadKey, messages: existing, dirty: false });
       const prefillText =
         pendingHandoff.prompt?.trim() ||
         formatHandoffSeedAsPrompt(pendingHandoff.seedMessages);
@@ -522,32 +544,18 @@ export function AiTutorDrawer({
   };
 
   const handleCopyMessage = async (id: string, content: string) => {
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopiedMsgId(id);
-      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => {
-        copyTimerRef.current = null;
-        setCopiedMsgId((cur) => (cur === id ? null : cur));
-      }, 1600);
-    } catch (_e) {}
+    const ok = await copyTextToClipboard(content);
+    if (!ok) return;
+    setCopiedMsgId(id);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => {
+      copyTimerRef.current = null;
+      setCopiedMsgId((cur) => (cur === id ? null : cur));
+    }, 1600);
   };
 
   const effectiveDocked = Boolean(config.docked) && isDesktopViewport;
-  useFocusTrap(dialogOverlayRef, isOpen && !effectiveDocked);
-
-  // Close overlay drawer with Escape key (including mobile overlay when docked=true)
-  useEffect(() => {
-    if (!isOpen || effectiveDocked) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopImmediatePropagation();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, [isOpen, effectiveDocked, onClose]);
+  useFocusTrap(dialogOverlayRef, isOpen && !effectiveDocked, { onEscape: onClose });
 
   if (!isOpen) return null;
 
@@ -593,7 +601,6 @@ export function AiTutorDrawer({
         controller.signal
       );
       if (controller.signal.aborted || testAbortRef.current !== controller) return;
-      onUpdateConfig(testedConfig);
       setTestStatus({ kind: 'ok', msg: `${t.aiTestOk}: ${reply.slice(0, 40)}` });
     } catch (err) {
       if (controller.signal.aborted || testAbortRef.current !== controller) return;
@@ -702,7 +709,7 @@ export function AiTutorDrawer({
             >
               <Settings className="w-3.5 h-3.5" />
             </button>
-            {messages.length > 0 && !showSettings && (
+            {messages.length > 0 && drawerMode === 'chat' && (
               <button
                 type="button"
                 onClick={() => {

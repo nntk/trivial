@@ -102,7 +102,7 @@ export function OnboardingGuideModal({
     { badge: <BookOpen className="w-3.5 h-3.5 text-axiom" />, title: t.exercisesTab, desc: t.guideUiExercisesDesc },
     { badge: <Swords className="w-3.5 h-3.5 text-auxiliary" />, title: t.bossesTab, desc: t.guideUiBossesDesc },
     { badge: <BarChart3 className="w-3.5 h-3.5 text-brand" />, title: t.progressTab, desc: t.guideUiProgressDesc },
-    { badge: <Sparkles className="w-3.5 h-3.5 text-axiom" />, title: `${t.hintBtn} & ${t.aiTutorTitle}`, desc: t.guideUiHelpersDesc },
+    { badge: <Sparkles className="w-3.5 h-3.5 text-axiom" />, title: t.aiTutorTitle, desc: t.guideUiHelpersDesc },
     { badge: <Settings className="w-3.5 h-3.5 text-ink-secondary" />, title: t.settingsMenuTitle, desc: t.guideUiSettingsDesc }
   ];
 

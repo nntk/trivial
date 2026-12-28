@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Check,
+  Cloud,
+  CloudOff,
   Download,
   Eye,
   EyeOff,
   GitBranch,
+  RefreshCw,
   Terminal,
   Upload,
   Wifi,
@@ -16,6 +19,7 @@ import type {
   CourseData,
   CourseProgressState,
   GitHubSyncConfig,
+  GitHubSyncRuntimeStatus,
   Locale
 } from '../../types';
 import {
@@ -24,7 +28,9 @@ import {
 } from '../../utils/sync/companionClient';
 import {
   pullProgressFromGitHub,
-  pushProgressToGitHub
+  pushProgressToGitHub,
+  type GitHubPullResult,
+  type GitHubPushResult
 } from '../../utils/sync/githubRepoSync';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
 
@@ -33,7 +39,14 @@ export interface SyncSettingsSectionProps {
   companionStatus: CompanionConnectionStatus;
   onUpdateCompanionConfig: (next: CompanionSyncConfig) => void;
   githubConfig: GitHubSyncConfig;
+  githubSyncStatus?: GitHubSyncRuntimeStatus;
+  githubLastSyncedAt?: number | null;
+  githubLastError?: string | null;
+  githubPendingDirty?: boolean;
   onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
+  onGitHubSyncNow?: () => Promise<{ ok: boolean; msg: string }>;
+  onGitHubManualPush?: () => Promise<GitHubPushResult>;
+  onGitHubManualPull?: () => Promise<GitHubPullResult>;
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
   locale: Locale;
@@ -41,8 +54,19 @@ export interface SyncSettingsSectionProps {
   onApplyRemoteProgress?: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,
-    exportedAt?: string
+    meta?: { exportedAt?: string; sha?: string; etag?: string }
   ) => void;
+}
+
+function formatRelativeTime(ts: number | null | undefined, t: Record<string, string>): string {
+  if (!ts) return '';
+  const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+  if (diffSec < 45) return t.syncJustNow || 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h`;
+  return new Date(ts).toLocaleDateString();
 }
 
 export function SyncSettingsSection({
@@ -50,7 +74,14 @@ export function SyncSettingsSection({
   companionStatus,
   onUpdateCompanionConfig,
   githubConfig,
+  githubSyncStatus = 'off',
+  githubLastSyncedAt = null,
+  githubLastError = null,
+  githubPendingDirty = false,
   onUpdateGitHubConfig,
+  onGitHubSyncNow,
+  onGitHubManualPush,
+  onGitHubManualPull,
   courses,
   progressByCourse,
   locale,
@@ -63,6 +94,14 @@ export function SyncSettingsSection({
   const [ghStatus, setGhStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [ghBusy, setGhBusy] = useState(false);
   const [showCliHelp, setShowCliHelp] = useState(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const handleTestCompanion = async () => {
     const urlErr = validateCompanionUrl(companionConfig.baseUrl);
@@ -70,7 +109,8 @@ export function SyncSettingsSection({
       setCompanionTest({ ok: false, msg: urlErr });
       return;
     }
-    const res = await testCompanionHealth(companionConfig.baseUrl);
+    const res = await testCompanionHealth(companionConfig.baseUrl, companionConfig.token);
+    if (!mountedRef.current) return;
     setCompanionTest(
       res.ok
         ? { ok: true, msg: t.aiTestOk || 'Connection OK' }
@@ -78,15 +118,35 @@ export function SyncSettingsSection({
     );
   };
 
+  const handleGhSyncNow = async () => {
+    if (!onGitHubSyncNow) {
+      await handleGhPush();
+      return;
+    }
+    setGhBusy(true);
+    setGhStatus(null);
+    const res = await onGitHubSyncNow();
+    if (!mountedRef.current) return;
+    setGhBusy(false);
+    setGhStatus(
+      res.ok
+        ? { ok: true, msg: t.syncAutoSyncedToast || res.msg || 'Synced with GitHub!' }
+        : { ok: false, msg: res.msg }
+    );
+  };
+
   const handleGhPush = async () => {
     setGhBusy(true);
     setGhStatus(null);
-    const res = await pushProgressToGitHub({
-      config: githubConfig,
-      courses,
-      progressByCourse,
-      locale
-    });
+    const res = onGitHubManualPush
+      ? await onGitHubManualPush()
+      : await pushProgressToGitHub({
+          config: githubConfig,
+          courses,
+          progressByCourse,
+          locale
+        });
+    if (!mountedRef.current) return;
     setGhBusy(false);
     setGhStatus(
       res.ok
@@ -98,17 +158,28 @@ export function SyncSettingsSection({
   const handleGhPull = async () => {
     setGhBusy(true);
     setGhStatus(null);
-    const res = await pullProgressFromGitHub({
-      config: githubConfig,
-      courses
-    });
+    const res = onGitHubManualPull
+      ? await onGitHubManualPull()
+      : await pullProgressFromGitHub({
+          config: githubConfig,
+          courses
+        });
+    if (!mountedRef.current) return;
     setGhBusy(false);
     if (!res.ok) {
       setGhStatus({ ok: false, msg: res.error });
       return;
     }
+    if (res.notModified) {
+      setGhStatus({ ok: true, msg: t.syncAutoUpToDate || 'Already up to date.' });
+      return;
+    }
     if (onApplyRemoteProgress) {
-      onApplyRemoteProgress(res.progressByCourse, res.locale, res.exportedAt);
+      onApplyRemoteProgress(res.progressByCourse, res.locale, {
+        exportedAt: res.exportedAt,
+        sha: res.sha,
+        etag: res.etag
+      });
       setGhStatus({
         ok: true,
         msg: t.syncGitHubPulled || 'Remote backup loaded — confirm to apply.'
@@ -118,18 +189,98 @@ export function SyncSettingsSection({
     }
   };
 
+  const statusBadge = (() => {
+    if (githubSyncStatus === 'pulling' || githubSyncStatus === 'pushing') {
+      return {
+        icon: <RefreshCw className="w-3 h-3 text-axiom animate-spin" />,
+        label: t.syncAutoSyncing || 'syncing…',
+        cls: 'text-axiom'
+      };
+    }
+    if (githubSyncStatus === 'synced') {
+      const rel = formatRelativeTime(githubLastSyncedAt, t);
+      return {
+        icon: <Cloud className="w-3 h-3 text-success" />,
+        label: rel
+          ? `${t.syncAutoSynced || 'synced'} · ${rel}`
+          : t.syncAutoSynced || 'synced',
+        cls: 'text-success'
+      };
+    }
+    if (githubSyncStatus === 'offline_queued') {
+      return {
+        icon: <CloudOff className="w-3 h-3 text-brand" />,
+        label: t.syncAutoOfflineQueued || 'offline (queued)',
+        cls: 'text-brand-text'
+      };
+    }
+    if (githubSyncStatus === 'token_required') {
+      return {
+        icon: <CloudOff className="w-3 h-3 text-brand" />,
+        label: t.syncAutoTokenNeeded || 'token needed',
+        cls: 'text-brand-text'
+      };
+    }
+    if (githubSyncStatus === 'error') {
+      return {
+        icon: <CloudOff className="w-3 h-3 text-danger" />,
+        label: t.syncAutoError || 'sync error',
+        cls: 'text-danger'
+      };
+    }
+    return {
+      icon: <Cloud className="w-3 h-3 text-ink-muted" />,
+      label: githubPendingDirty
+        ? t.syncAutoPending || 'pending'
+        : t.syncStatusOff || 'off',
+      cls: 'text-ink-muted'
+    };
+  })();
+
+  const autoSyncOn = Boolean(githubConfig.autoSync);
+
   return (
     <div className="space-y-4">
-      {/* 1. Personal GitHub Private Repo Sync (BYOS Cross-Device) */}
+      {/* 1. Personal GitHub Private Repo Sync (BYOS Cross-Device + Auto-Sync) */}
       <div className="rounded-xl bg-subtle/70 border border-line-subtle p-3.5 space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-          <GitBranch className="w-3.5 h-3.5 text-ink" />
-          <span>{t.syncGitHubTitle || 'Personal GitHub Private Repo Sync (BYOS)'}</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
+            <GitBranch className="w-3.5 h-3.5 text-ink" />
+            <span>{t.syncGitHubTitle || 'Personal GitHub Private Repo Sync (BYOS)'}</span>
+          </div>
+          <span className={`inline-flex items-center gap-1 text-[10px] font-mono ${statusBadge.cls}`}>
+            {statusBadge.icon}
+            <span>{statusBadge.label}</span>
+          </span>
         </div>
         <p className="text-[11px] text-ink-muted leading-relaxed">
           {t.syncGitHubHint ||
             'Sync progress across laptop & tablet using your own private repo and a fine-grained PAT scoped only to that repository (Contents: Read & write).'}
         </p>
+
+        <label className="flex items-start gap-2 text-xs text-ink-secondary cursor-pointer select-none rounded-lg bg-surface/70 border border-line-subtle px-2.5 py-2">
+          <input
+            type="checkbox"
+            checked={autoSyncOn}
+            onChange={(e) =>
+              onUpdateGitHubConfig({
+                ...githubConfig,
+                enabled: e.target.checked || githubConfig.enabled,
+                autoSync: e.target.checked
+              })
+            }
+            className="mt-0.5 rounded border-line bg-surface text-brand focus:ring-0"
+          />
+          <span className="leading-snug">
+            <span className="font-semibold text-ink block">
+              {t.syncAutoToggleLabel || 'Auto-Sync with GitHub (pull on launch, debounced push)'}
+            </span>
+            <span className="text-[11px] text-ink-muted block">
+              {t.syncAutoToggleHint ||
+                'Automatically merges remote changes on startup/tab return and pushes batched progress after ~20s (conflict-safe across devices).'}
+            </span>
+          </span>
+        </label>
 
         <div className="grid grid-cols-2 gap-1.5">
           <input
@@ -137,6 +288,7 @@ export function SyncSettingsSection({
             value={githubConfig.owner}
             onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, owner: e.target.value })}
             placeholder="owner"
+            aria-label="GitHub owner"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <input
@@ -144,6 +296,7 @@ export function SyncSettingsSection({
             value={githubConfig.repo}
             onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, repo: e.target.value })}
             placeholder="trivial-sync"
+            aria-label="GitHub repository"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <input
@@ -151,6 +304,7 @@ export function SyncSettingsSection({
             value={githubConfig.branch}
             onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, branch: e.target.value })}
             placeholder="main"
+            aria-label="GitHub branch"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <input
@@ -158,6 +312,7 @@ export function SyncSettingsSection({
             value={githubConfig.filePath}
             onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, filePath: e.target.value })}
             placeholder="trivial-sync.json"
+            aria-label="Sync file path"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
         </div>
@@ -170,36 +325,54 @@ export function SyncSettingsSection({
             value={githubConfig.token}
             onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, token: e.target.value })}
             placeholder="github_pat_..."
+            aria-label="GitHub fine-grained token"
             className="flex-1 px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <button
             type="button"
             onClick={() => setShowGhToken((s) => !s)}
             className="px-2 rounded-lg bg-surface border border-line-subtle text-ink-muted hover:text-ink"
-            aria-label={t.close}
+            aria-label={showGhToken ? t.hideTokenLabel || 'Hide token' : t.showTokenLabel || 'Show token'}
           >
             {showGhToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           </button>
         </div>
 
-        <label className="flex items-center gap-2 text-[11px] text-ink-muted cursor-pointer select-none">
+        <label className="flex items-start gap-2 text-[11px] text-ink-muted cursor-pointer select-none">
           <input
             type="checkbox"
             checked={githubConfig.sessionOnly !== false}
             onChange={(e) =>
               onUpdateGitHubConfig({ ...githubConfig, sessionOnly: e.target.checked })
             }
-            className="rounded border-line bg-surface text-brand focus:ring-0"
+            className="mt-0.5 rounded border-line bg-surface text-brand focus:ring-0"
           />
-          <span>{t.aiSessionOnlyLabel}</span>
+          <span className="leading-snug">
+            <span>{t.aiSessionOnlyLabel}</span>
+            {autoSyncOn && githubConfig.sessionOnly !== false && (
+              <span className="block text-brand-text mt-0.5">
+                {t.syncAutoSessionHint ||
+                  'Uncheck on personal devices so Auto-Sync resumes automatically after closing the browser.'}
+              </span>
+            )}
+          </span>
         </label>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
+          <button
+            type="button"
+            disabled={ghBusy}
+            onClick={() => void handleGhSyncNow()}
+            className="py-1.5 px-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[11px] font-semibold transition inline-flex items-center justify-center gap-1"
+          >
+            <RefreshCw className={`w-3 h-3 ${ghBusy ? 'animate-spin' : ''}`} />
+            <span>{t.syncNowBtn || 'Sync Now'}</span>
+          </button>
           <button
             type="button"
             disabled={ghBusy}
             onClick={() => void handleGhPush()}
-            className="py-1.5 px-2.5 rounded-lg bg-surface hover:bg-elevated disabled:opacity-50 border border-line-subtle text-[11px] font-medium text-ink transition inline-flex items-center justify-center gap-1.5"
+            className="py-1.5 px-2 rounded-lg bg-surface hover:bg-elevated disabled:opacity-50 border border-line-subtle text-[11px] font-medium text-ink transition inline-flex items-center justify-center gap-1"
           >
             <Upload className="w-3 h-3 text-success" />
             <span>{t.syncPushBtn || 'Push Now'}</span>
@@ -208,23 +381,27 @@ export function SyncSettingsSection({
             type="button"
             disabled={ghBusy}
             onClick={() => void handleGhPull()}
-            className="py-1.5 px-2.5 rounded-lg bg-surface hover:bg-elevated disabled:opacity-50 border border-line-subtle text-[11px] font-medium text-ink transition inline-flex items-center justify-center gap-1.5"
+            className="py-1.5 px-2 rounded-lg bg-surface hover:bg-elevated disabled:opacity-50 border border-line-subtle text-[11px] font-medium text-ink transition inline-flex items-center justify-center gap-1"
           >
             <Download className="w-3 h-3 text-axiom" />
             <span>{t.syncPullBtn || 'Pull & Preview'}</span>
           </button>
         </div>
 
-        {ghStatus && (
+        {(ghStatus || (githubSyncStatus === 'error' && githubLastError)) && (
           <div
             className={`text-[11px] px-2.5 py-1.5 rounded-lg border inline-flex items-center gap-1.5 w-full ${
-              ghStatus.ok
+              ghStatus?.ok
                 ? 'bg-success/10 border-success/35 text-success'
                 : 'bg-danger/10 border-danger/35 text-danger'
             }`}
           >
-            {ghStatus.ok ? <Check className="w-3 h-3 shrink-0" /> : <X className="w-3 h-3 shrink-0" />}
-            <span>{ghStatus.msg}</span>
+            {ghStatus?.ok ? (
+              <Check className="w-3 h-3 shrink-0" />
+            ) : (
+              <X className="w-3 h-3 shrink-0" />
+            )}
+            <span className="break-words">{ghStatus?.msg || githubLastError}</span>
           </div>
         )}
       </div>
@@ -272,6 +449,7 @@ export function SyncSettingsSection({
               onUpdateCompanionConfig({ ...companionConfig, baseUrl: e.target.value })
             }
             placeholder="http://127.0.0.1:4177"
+            aria-label="Local companion URL"
             className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <div className="flex gap-1.5">
@@ -284,17 +462,36 @@ export function SyncSettingsSection({
                 onUpdateCompanionConfig({ ...companionConfig, token: e.target.value })
               }
               placeholder={t.syncTokenPlaceholder || 'Pairing token from ~/.trivial/companion-token'}
+              aria-label="Companion pairing token"
               className="flex-1 px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
             />
             <button
               type="button"
               onClick={() => setShowCompanionToken((s) => !s)}
               className="px-2 rounded-lg bg-surface border border-line-subtle text-ink-muted hover:text-ink"
-              aria-label={t.close}
+              aria-label={
+                showCompanionToken
+                  ? t.hideTokenLabel || 'Hide token'
+                  : t.showTokenLabel || 'Show token'
+              }
             >
               {showCompanionToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             </button>
           </div>
+          <label className="flex items-center gap-2 text-[11px] text-ink-muted cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={companionConfig.sessionOnly !== false}
+              onChange={(e) =>
+                onUpdateCompanionConfig({
+                  ...companionConfig,
+                  sessionOnly: e.target.checked
+                })
+              }
+              className="rounded border-line bg-surface text-brand focus:ring-0"
+            />
+            <span>{t.aiSessionOnlyLabel}</span>
+          </label>
           <label className="flex items-center gap-2 text-[11px] text-ink-muted cursor-pointer select-none">
             <input
               type="checkbox"
@@ -330,7 +527,12 @@ export function SyncSettingsSection({
 
         {showCliHelp && (
           <pre className="rounded-lg bg-slate-950 border border-slate-800 p-2 text-[10px] font-mono text-slate-200 overflow-x-auto leading-relaxed">
-{`tools\\npm.cmd run companion
+{`# macOS / Linux / Node on PATH:
+npm run companion
+npm run mcp:config
+
+# Windows (portable toolchain):
+tools\\npm.cmd run companion
 tools\\npm.cmd run mcp:config`}
           </pre>
         )}
@@ -344,7 +546,7 @@ tools\\npm.cmd run mcp:config`}
             }`}
           >
             {companionTest.ok ? <Check className="w-3 h-3 shrink-0" /> : <X className="w-3 h-3 shrink-0" />}
-            <span className="truncate">{companionTest.msg}</span>
+            <span className="break-words">{companionTest.msg}</span>
           </div>
         )}
       </div>

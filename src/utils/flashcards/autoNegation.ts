@@ -16,7 +16,9 @@ function negateSimplePredicate(body: string): string {
       const lhs = trimmed.slice(0, impMatch.index).trim();
       const rhs = trimmed.slice(impMatch.index + impMatch[0].length).trim();
       if (lhs && rhs) {
-        return `${lhs} \\;\\wedge\\; ${negateSimplePredicate(rhs)}`;
+        const needsParens = /\\(?:vee|lor|iff|Leftrightarrow|implies|Rightarrow)(?![a-zA-Z])/.test(lhs);
+        const safeLhs = needsParens ? `\\bigl(${lhs}\\bigr)` : lhs;
+        return `${safeLhs} \\;\\wedge\\; ${negateSimplePredicate(rhs)}`;
       }
     }
   }
@@ -24,8 +26,9 @@ function negateSimplePredicate(body: string): string {
   // Only flip a single comparison operator when no nested quantifiers, connectives,
   // or prose quantifiers (e.g. "für unendlich viele n") are present.
   const hasComplexLogic =
-    /\\(?:forall|exists|nexists|wedge|vee|iff|implies)(?![a-zA-Z])/.test(trimmed) ||
-    PROSE_QUANTIFIER_RE.test(trimmed);
+    /\\(?:forall|exists|nexists|wedge|land|vee|lor|neg|lnot|iff|Leftrightarrow|implies|Rightarrow)(?![a-zA-Z])/.test(
+      trimmed
+    ) || PROSE_QUANTIFIER_RE.test(trimmed);
 
   if (!hasComplexLogic) {
     const relFlips: Array<[RegExp, string]> = [

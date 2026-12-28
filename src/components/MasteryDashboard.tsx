@@ -47,6 +47,7 @@ export interface MasteryDashboardProps {
   onStartMasteryChallenge: () => void;
   onOpenFlashcards?: () => void;
   onOpenCounterexamples?: () => void;
+  onStartTodaySession?: () => void;
   onSetSemesterWeek?: (week: number | null) => void;
   onPracticeStage: (stageId: string) => void;
   onGoToAtelier: () => void;
@@ -101,6 +102,7 @@ export function MasteryDashboard({
   onStartMasteryChallenge,
   onOpenFlashcards,
   onOpenCounterexamples,
+  onStartTodaySession,
   onSetSemesterWeek,
   onPracticeStage,
   onGoToAtelier,
@@ -133,14 +135,16 @@ export function MasteryDashboard({
   const SealIcon = sealMeta.Icon;
   const multiplier = getComboMultiplier(progress.comboStreak);
 
-  // Build 14-day daily XP bar data
+  // Build 14-day daily XP bar data using local calendar dates (DST-safe across 23h/25h transitions)
   const recentDays = useMemo(() => {
     const out: Array<{ key: string; label: string; xp: number; solved: number }> = [];
-    const now = Date.now();
+    const today = new Date();
+    const y = today.getFullYear();
+    const m = today.getMonth();
+    const dayOfMonth = today.getDate();
     for (let i = 13; i >= 0; i--) {
-      const ts = now - i * 24 * 60 * 60 * 1000;
-      const key = getTodayKey(ts);
-      const d = new Date(ts);
+      const d = new Date(y, m, dayOfMonth - i);
+      const key = getTodayKey(d.getTime());
       const entry = progress.dailyActivity[key] || { xp: 0, solved: 0 };
       out.push({
         key,
@@ -226,7 +230,7 @@ export function MasteryDashboard({
         {/* Unified Course Readiness & Metrics */}
         <div className="lg:col-span-3 rounded-2xl bg-surface border border-line-subtle p-5 flex flex-col sm:flex-row sm:items-center gap-5">
           <div className="relative w-24 h-24 shrink-0">
-            <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+            <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
               <circle
                 cx="50"
                 cy="50"
@@ -324,12 +328,15 @@ export function MasteryDashboard({
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {todayPlan.items.length > 0 && (
               <button
                 type="button"
-                onClick={() => setShowSessionRunner(true)}
-                className="flex-1 py-2 px-3 rounded-xl bg-axiom/15 hover:bg-axiom/25 border border-axiom/35 text-axiom text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"
+                onClick={() => {
+                  if (onStartTodaySession) onStartTodaySession();
+                  else setShowSessionRunner(true);
+                }}
+                className="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-axiom/15 hover:bg-axiom/25 border border-axiom/35 text-axiom text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
@@ -632,7 +639,12 @@ export function MasteryDashboard({
           </div>
 
           {insightsTab === 'activity' ? (
-            <svg viewBox="0 0 280 110" className="w-full h-32">
+            <svg
+              viewBox="0 0 280 110"
+              className="w-full h-32"
+              role="img"
+              aria-label={t.activityChartTitle}
+            >
               {recentDays.map((day, idx) => {
                 const barH = Math.max(3, Math.round((day.xp / maxDailyXp) * 78));
                 const x = idx * 20 + 2;

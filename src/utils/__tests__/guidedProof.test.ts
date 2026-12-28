@@ -37,6 +37,28 @@ describe('guided proof pure evaluator engine', () => {
     expect(normalizeMathExpression('+1')).toBe('1');
     expect(normalizeMathExpression('(-3)')).toBe('-3');
     expect(normalizeMathExpression('k^{-2}')).toBe('k^-2');
+    expect(normalizeMathExpression('\\frac{-1}{2}')).toBe('-1/2');
+    expect(normalizeMathExpression('\\frac{1}{-2}')).toBe('-1/2');
+    expect(normalizeMathExpression('1/(-2)')).toBe('-1/2');
+  });
+
+  it('enforces blank numericRange even when linearRelation is satisfied', () => {
+    const boundedLinear: GuidedFillTemplateStep = {
+      id: 's_lin_range',
+      role: 'adapt_step',
+      mechanic: 'fill_template',
+      prompt: { de: 'Pick positive x + y = 1' },
+      canonicalProofLine: { de: 'x = 0.5, y = 0.5' },
+      template: { de: 'x = {{b1}}, y = {{b2}}' },
+      inputMode: 'freeform',
+      linearRelation: { coeffs: { b1: 1, b2: 1 }, rhs: 1 },
+      blanks: [
+        { id: 'b1', acceptedExpressions: ['0.5'], numericRange: { min: 0, max: 1, minExclusive: true } },
+        { id: 'b2', acceptedExpressions: ['0.5'], numericRange: { min: 0, max: 1, minExclusive: true } }
+      ]
+    };
+    expect(evaluateFillTemplate(boundedLinear, { b1: '0.25', b2: '0.75' }).passed).toBe(true);
+    expect(evaluateFillTemplate(boundedLinear, { b1: '-1', b2: '2' }).passed).toBe(false);
   });
 
   it('supports numericRange and coupled linearRelation freeform validation', () => {

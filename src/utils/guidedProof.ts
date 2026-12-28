@@ -43,15 +43,27 @@ export function normalizeMathExpression(raw: string): string {
   }
 
   // Strip redundant parentheses around single atoms/powers (e.g. "(eps)/(2)" -> "eps/2",
-  // "1/(k^2)" -> "1/k^2") while preserving function calls and implicit products like "f(x)" or "2(3)".
+  // "1/(k^2)" -> "1/k^2", "(-1)/2" -> "-1/2") while preserving function calls and implicit products.
   prev = '';
   guard = 0;
   while (s !== prev && guard < 8) {
     prev = s;
     s = s.replace(/(^|[^a-z0-9_)])\(([a-z0-9_.^]+)\)(?=$|[^a-z0-9_(])/g, '$1$2');
+    s = s.replace(/^\(([+-][a-z0-9_.^]+)\)(?=$|\/)/, '$1');
     s = s.replace(/^\(([+-][a-z0-9_.^]+)\)$/, '$1');
     guard += 1;
   }
+
+  // Canonicalize signed denominators on pure rational literals: `1/(-2)` -> `-1/2`, `(-1)/(-2)` -> `1/2`
+  s = s.replace(/^([+-]?\d+(?:\.\d+)?)\/\((-?\d+(?:\.\d+)?)\)$/, (_m, num: string, den: string) => {
+    if (den.startsWith('-')) {
+      const absDen = den.slice(1);
+      if (num.startsWith('-')) return `${num.slice(1)}/${absDen}`;
+      if (num.startsWith('+')) return `-${num.slice(1)}/${absDen}`;
+      return `-${num}/${absDen}`;
+    }
+    return `${num}/${den}`;
+  });
 
   // Strip redundant leading unary '+' (e.g. "+1" -> "1")
   s = s.replace(/^\+([a-z0-9_.(])/, '$1');
@@ -136,11 +148,22 @@ export function evaluateFillTemplate(
       }
       const relationOk = Math.abs(sum - rhs) < 1e-9;
       for (const blank of step.blanks) {
-        if (Object.prototype.hasOwnProperty.call(coeffs, blank.id)) {
-          blankResults[blank.id] = relationOk;
+        if (!Object.prototype.hasOwnProperty.call(coeffs, blank.id)) continue;
+        let ok = relationOk;
+        if (ok && blank.numericRange) {
+          const num = parsedByBlank[blank.id];
+          const { min, max, minExclusive, maxExclusive, integerOnly: blankInt } = blank.numericRange;
+          const intOk = !blankInt || Number.isInteger(num);
+          const minOk = min === undefined || (minExclusive ? num > min : num >= min - 1e-12);
+          const maxOk = max === undefined || (maxExclusive ? num < max : num <= max + 1e-12);
+          ok = intOk && minOk && maxOk;
         }
+        blankResults[blank.id] = ok;
       }
-      if (relationOk && Object.keys(blankResults).length === step.blanks.length) {
+      if (
+        Object.keys(blankResults).length === step.blanks.length &&
+        Object.values(blankResults).every(Boolean)
+      ) {
         return { passed: true, blankResults, firstWrongBlankId: null };
       }
     }

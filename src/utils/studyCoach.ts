@@ -157,17 +157,37 @@ export function buildTodaySessionQueue(params: {
   const items: SessionQueueItem[] = [];
   const usedExerciseIds = new Set<string>();
 
-  // 1. Due SRS Flashcards (up to 2)
+  // 1. Due SRS Flashcards (up to 2) — genuinely overdue reviewed cards first, then never-reviewed cards
+  const eligibleStageCardIds = new Set<string>();
+  for (const st of course.chapterStages) {
+    if (!effectiveStageIds.has(st.id)) continue;
+    for (const cid of st.starterCardIds) eligibleStageCardIds.add(cid);
+    for (const cid of st.theoremIds) eligibleStageCardIds.add(cid);
+  }
+
   const dueCards = course.cards
     .filter((c) => {
       if (c.category === 'auxiliary' || c.category === 'catalyst') return false;
       if (!unlockedSet.has(c.id)) return false;
+      if (semesterWeek && eligibleStageCardIds.size > 0 && !eligibleStageCardIds.has(c.id)) {
+        return false;
+      }
       return isCardRecallDue(cardRecall[c.id], now);
     })
-    .sort((a, b) => (cardRecall[a.id]?.nextReviewAt ?? 0) - (cardRecall[b.id]?.nextReviewAt ?? 0))
+    .sort((a, b) => {
+      const ra = cardRecall[a.id];
+      const rb = cardRecall[b.id];
+      const aReviewed = Boolean(ra);
+      const bReviewed = Boolean(rb);
+      if (aReviewed !== bReviewed) return aReviewed ? -1 : 1;
+      if (ra && rb) return ra.nextReviewAt - rb.nextReviewAt;
+      return a.chapterRef.localeCompare(b.chapterRef, undefined, { numeric: true });
+    })
     .slice(0, 2);
 
+  const queuedCardIds = new Set<string>();
   for (const card of dueCards) {
+    queuedCardIds.add(card.id);
     items.push({
       id: `fc:${card.id}`,
       kind: 'flashcard',
@@ -176,7 +196,7 @@ export function buildTodaySessionQueue(params: {
     });
   }
 
-  // 2. Weak/locked prerequisite repair (up to 1)
+  // 2. Weak/locked prerequisite repair (up to 1, excluding cards already queued in Step 1)
   const failedExercises = course.exercises.filter((ex) => {
     const rec = mastery[ex.id];
     return rec && (rec.level === 'attempted' || rec.confidence === 'again');
@@ -191,10 +211,13 @@ export function buildTodaySessionQueue(params: {
       cardRecall,
       exerciseMastery: mastery,
       activeExercise: ex,
-      maxResults: 4
+      maxResults: 6
     });
-    const gap = diags.find((d) => d.status === 'locked' || d.status === 'weak');
+    const gap = diags.find(
+      (d) => (d.status === 'locked' || d.status === 'weak') && !queuedCardIds.has(d.cardId)
+    );
     if (gap) {
+      queuedCardIds.add(gap.cardId);
       items.push({
         id: `pre:${gap.cardId}`,
         kind: 'prereq_card',
@@ -206,59 +229,68 @@ export function buildTodaySessionQueue(params: {
     }
   }
 
-  // 3. Misconception check (up to 1)
+  // 3. Misconception check (up to 1, scoped to unlocked cards/chapters)
   const topMisconceptions = summarizeMisconceptions(course, progress.misconceptionLog);
   let misconceptionCount = 0;
   if (topMisconceptions.length > 0) {
-    const topTag = topMisconceptions[0].tag;
     const solvedCe = new Set(progress.solvedCounterexampleKeys || []);
-    const unsolvedDrill = (course.counterexampleDrills || []).find((d) =>
-      d.hypotheses.some(
-        (h) =>
-          (h.misconceptionTag ?? 'missing_hypothesis') === topTag &&
-          !solvedCe.has(`${d.id}:${h.id}`)
-      )
-    );
-    if (unsolvedDrill) {
-      const hyp = unsolvedDrill.hypotheses.find(
-        (h) =>
-          (h.misconceptionTag ?? 'missing_hypothesis') === topTag &&
-          !solvedCe.has(`${unsolvedDrill.id}:${h.id}`)
+    for (const miscItem of topMisconceptions) {
+      if (misconceptionCount >= 1) break;
+      const tag = miscItem.tag;
+      const unsolvedDrill = (course.counterexampleDrills || []).find(
+        (d) =>
+          (progress.sandboxMode || unlockedSet.has(d.cardId)) &&
+          d.hypotheses.some(
+            (h) =>
+              (h.misconceptionTag ?? 'missing_hypothesis') === tag &&
+              !solvedCe.has(`${d.id}:${h.id}`)
+          )
       );
-      if (hyp) {
-        items.push({
-          id: `ce:${unsolvedDrill.id}:${hyp.id}`,
-          kind: 'counterexample',
-          drillId: unsolvedDrill.id,
-          hypId: hyp.id,
-          misconceptionTag: topTag,
-          reason: 'misconception_check'
-        });
-        misconceptionCount += 1;
+      if (unsolvedDrill) {
+        const hyp = unsolvedDrill.hypotheses.find(
+          (h) =>
+            (h.misconceptionTag ?? 'missing_hypothesis') === tag &&
+            !solvedCe.has(`${unsolvedDrill.id}:${h.id}`)
+        );
+        if (hyp) {
+          items.push({
+            id: `ce:${unsolvedDrill.id}:${hyp.id}`,
+            kind: 'counterexample',
+            drillId: unsolvedDrill.id,
+            hypId: hyp.id,
+            misconceptionTag: tag,
+            reason: 'misconception_check'
+          });
+          misconceptionCount += 1;
+          break;
+        }
       }
-    }
-    if (misconceptionCount === 0) {
-      const taggedEx = course.exercises.find(
-        (ex) => effectiveStageIds.has(ex.stageId) && ex.misconceptionTag === topTag
-      );
+      const taggedEx = course.exercises.find((ex) => {
+        if (!effectiveStageIds.has(ex.stageId) || ex.misconceptionTag !== tag) return false;
+        const rec = mastery[ex.id];
+        return !rec || rec.level !== 'mastered' || isExerciseDue(rec, now);
+      });
       if (taggedEx) {
         items.push({
           id: `ex:${taggedEx.id}`,
           kind: 'exercise',
           exerciseId: taggedEx.id,
           reason: 'misconception_check',
-          misconceptionTag: topTag
+          misconceptionTag: tag
         });
         usedExerciseIds.add(taggedEx.id);
         misconceptionCount += 1;
+        break;
       }
     }
   }
 
-  // 4. Proof & due exercise practice (up to 2)
-  const eligibleExercises = course.exercises.filter(
-    (ex) => effectiveStageIds.has(ex.stageId) && !usedExerciseIds.has(ex.id)
-  );
+  // 4. Proof & due exercise practice (up to 2, skipping mastered non-due items)
+  const eligibleExercises = course.exercises.filter((ex) => {
+    if (!effectiveStageIds.has(ex.stageId) || usedExerciseIds.has(ex.id)) return false;
+    const rec = mastery[ex.id];
+    return !rec || rec.level !== 'mastered' || isExerciseDue(rec, now);
+  });
   const dueOrNewProofs = eligibleExercises.sort((a, b) => {
     const ra = mastery[a.id];
     const rb = mastery[b.id];

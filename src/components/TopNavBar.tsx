@@ -75,6 +75,7 @@ export interface TopNavBarProps {
   onImportProgressFile: (file: File) => void;
   onOpenSyncModal?: () => void;
   syncActive?: boolean;
+  syncIndicator?: 'active' | 'warning' | 'error' | 'off';
   onRequestReset: () => void;
   canInstallApp?: boolean;
   onInstallApp?: () => void;
@@ -121,6 +122,7 @@ export function TopNavBar({
   onImportProgressFile,
   onOpenSyncModal,
   syncActive = false,
+  syncIndicator = 'off',
   onRequestReset,
   canInstallApp,
   onInstallApp,
@@ -678,8 +680,16 @@ export function TopNavBar({
                     >
                       <Cloud className="w-3 h-3 text-axiom" />
                       <span>{t.syncModalTitle || 'Cloud & MCP Sync'}</span>
-                      {syncActive && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-success" />
+                      {(syncIndicator !== 'off' || syncActive) && (
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            syncIndicator === 'error'
+                              ? 'bg-danger'
+                              : syncIndicator === 'warning'
+                              ? 'bg-brand'
+                              : 'bg-success'
+                          }`}
+                        />
                       )}
                     </button>
                   )}

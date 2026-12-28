@@ -58,9 +58,11 @@ function mutateSingleCandidate(
   }
 
   if (cand.category === 'connective') {
+    // Note: intentionally omit `\iff -> \implies` because weakening an equivalence to a
+    // one-way implication yields a statement that is still mathematically true.
     const connMap: Record<string, string> = {
       '\\implies': '\\iff',
-      '\\iff': '\\implies',
+      '\\iff': '\\not\\iff',
       '\\wedge': '\\vee',
       '\\vee': '\\wedge'
     };

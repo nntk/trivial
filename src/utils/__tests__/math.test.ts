@@ -82,4 +82,11 @@ describe('math rendering & XSS hardening', () => {
     expect(arith).toContain('2 * 3 = 6 and 4 * 5 = 20');
     expect(arith).toContain('<em class="italic text-ink">real</em>');
   });
+
+  it('preserves backticks inside display/inline math without breaking KaTeX while keeping `$x$` as inline code', () => {
+    const mathWithBacktick = renderRichMathHtml('$$\\text{`a` and `b`} + x^2$$ and `$y$`', false);
+    expect(mathWithBacktick).toContain('katex-display');
+    expect(mathWithBacktick).toContain('>$y$</code>');
+    expect(mathWithBacktick).not.toContain('TOK0');
+  });
 });

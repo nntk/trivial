@@ -384,7 +384,11 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
         hasOpenAI: txt.includes('OpenAI'),
         hasAnthropic: txt.includes('Anthropic Claude'),
         hasCustom: txt.includes('Custom (OpenAI-compatible)'),
-        hasCurrentGemini: txt.includes('Gemini Helium') && txt.includes('Gemini 4 Neon'),
+        hasCurrentGemini:
+          txt.includes('Gemini Helium') &&
+          txt.includes('Gemini 4 Hydrogen') &&
+          txt.includes('Gemini 4 Neon') &&
+          !txt.includes('Gemini 3.6 Flash'),
         hasSocratic: txt.includes('Sokratisch')
       };
     `);
@@ -780,7 +784,13 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       const modeBtns = Array.from(document.querySelectorAll('button')).filter(
         b => ['Smart Sprint', 'Cloze Build', 'Spot the Bug', 'Work With It'].some(lbl => b.textContent?.includes(lbl))
       );
-      return modeBtns.length > 0 && Boolean(modeBtns[0].textContent?.includes('Smart Sprint'));
+      const smartBtn = modeBtns[0];
+      return Boolean(
+        smartBtn &&
+        smartBtn.textContent?.includes('Smart Sprint') &&
+        /L[1-5]/.test(smartBtn.textContent) &&
+        smartBtn.getAttribute('aria-pressed') === 'true'
+      );
     `);
     if (!defaultSmartOk) {
       throw new Error('Smart Sprint is not the leading/default flashcard mode button');
@@ -916,10 +926,38 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
       cdp,
       "document.body.innerText.includes('Verify Challenge') && document.querySelectorAll('svg').length > 0"
     );
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await waitFor(cdp, "!document.body.innerText.includes('Verify Challenge')");
     results.push([
       '17_counterexample_lock_and_visual_lab',
       true,
-      `Counterexample drill (${ceOptCount} opts) locked XP on miss (${missedKeysLen} recorded); lazy Visual Lab rendered`
+      `Counterexample drill (${ceOptCount} opts) locked XP on miss (${missedKeysLen} recorded); lazy Visual Lab modal opened & closed cleanly`
+    ]);
+
+    // 18. Cloud & MCP Sync Modal (Auto-Sync with GitHub toggle + Sync Now button)
+    await cdp.evalJs(`
+      const settingsBtn = document.querySelector('[data-tour="header-settings"]');
+      if (!settingsBtn) throw new Error('Settings button not found');
+      settingsBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Cloud & MCP Sync')");
+    await cdp.evalJs(`
+      const syncBtn = Array.from(document.querySelectorAll('button')).find(
+        b => b.textContent && b.textContent.includes('Cloud & MCP Sync')
+      );
+      if (!syncBtn) throw new Error('Cloud & MCP Sync button not found');
+      syncBtn.click();
+    `);
+    await waitFor(
+      cdp,
+      "document.body.innerText.includes('Auto-Sync with GitHub') && document.body.innerText.includes('Sync Now')"
+    );
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await waitFor(cdp, "!document.body.innerText.includes('Auto-Sync with GitHub')");
+    results.push([
+      '18_cloud_auto_sync_modal',
+      true,
+      'Cloud & MCP Sync modal verified with Auto-Sync toggle, Sync Now button, and Escape close'
     ]);
 
     // 19. Subscription Mode: Paste AI Critique -> Rubric Pre-fill & Hallucinated ID Filter

@@ -46,6 +46,7 @@ import {
 } from './utils/mastery';
 import { useCourseProgress } from './hooks/useCourseProgress';
 import { useCompanionSync } from './hooks/useCompanionSync';
+import { useGitHubAutoSync } from './hooks/useGitHubAutoSync';
 import { usePwaLifecycle, type ExerciseNavSignal } from './hooks/usePwaLifecycle';
 import {
   loadCompanionSyncConfig,
@@ -128,7 +129,31 @@ const UiTourOverlay = lazy(() =>
   import('./components/UiTourOverlay').then((m) => ({ default: m.UiTourOverlay }))
 );
 
-function ViewLoadingFallback() {
+function ViewLoadingFallback({
+  error,
+  retryLabel,
+  onRetry
+}: {
+  error?: string | null;
+  retryLabel?: string;
+  onRetry?: () => void;
+} = {}) {
+  if (error) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 px-4 text-center">
+        <p className="text-xs font-mono text-danger max-w-md break-words">{error}</p>
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="px-3.5 py-1.5 rounded-lg bg-surface hover:bg-elevated border border-line text-xs font-semibold text-ink transition"
+          >
+            {retryLabel || 'Retry'}
+          </button>
+        )}
+      </div>
+    );
+  }
   return (
     <div className="flex-1 flex items-center justify-center py-16 text-xs text-ink-muted">
       <div className="w-5 h-5 rounded-full border-2 border-line border-t-brand animate-spin" />
@@ -139,6 +164,8 @@ function ViewLoadingFallback() {
 export function App() {
   const [courses, setCourses] = useState(() => getLoadedCourses());
   const [detailsReady, setDetailsReady] = useState(() => areCourseDetailsLoaded());
+  const [detailsError, setDetailsError] = useState<string | null>(null);
+  const [detailsRetryNonce, setDetailsRetryNonce] = useState<number>(0);
   const [, setUiLocaleVersion] = useState(0);
   const [activeCourseId, setActiveCourseId] = useState<string>(() => {
     try {
@@ -185,56 +212,64 @@ export function App() {
     importProgress
   } = useCourseProgress(courses, activeCourseId, course, onStorageError);
 
-  // Load lazy exercise & counterexample chunks right after first paint (or immediately for Exercises/Progress)
+  // Load lazy exercise & counterexample chunks right after first paint (or on retry)
   useEffect(() => {
     if (detailsReady) return;
     let cancelled = false;
+    setDetailsError(null);
     const kickOff = () => {
       void ensureCourseDetailsLoaded()
         .then((nextCourses) => {
           if (!cancelled) {
             setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
             setDetailsReady(true);
+            setDetailsError(null);
           }
         })
-        .catch(() => {});
+        .catch((err) => {
+          if (!cancelled) {
+            setDetailsError(
+              err instanceof Error ? err.message : 'Failed to load course details chunk.'
+            );
+          }
+        });
     };
     const w = window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
       cancelIdleCallback?: (id: number) => void;
     };
-    if (typeof w.requestIdleCallback === 'function') {
+    if (detailsRetryNonce === 0 && typeof w.requestIdleCallback === 'function') {
       const id = w.requestIdleCallback(kickOff, { timeout: 1200 });
       return () => {
         cancelled = true;
         w.cancelIdleCallback?.(id);
       };
     }
-    const tid = window.setTimeout(kickOff, 120);
+    const tid = window.setTimeout(kickOff, detailsRetryNonce === 0 ? 120 : 0);
     return () => {
       cancelled = true;
       window.clearTimeout(tid);
     };
-  }, [detailsReady]);
+  }, [detailsReady, detailsRetryNonce]);
 
   useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.lang = locale;
-    }
     let cancelled = false;
-    void Promise.all([
+    void Promise.allSettled([
       ensureUiLocaleLoaded(locale),
       ensureCurriculumLocaleLoaded(locale)
-    ])
-      .then(([_uiDict, nextCourses]) => {
-        if (!cancelled) {
-          setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
-          setUiLocaleVersion((v) => v + 1);
+    ]).then(([uiRes, currRes]) => {
+      if (cancelled) return;
+      if (uiRes.status === 'fulfilled') {
+        if (typeof document !== 'undefined') {
+          document.documentElement.lang = locale;
         }
-      })
-      .catch(() => {
-        // Keep canonical DE text rendered if offline overlay chunk fails to load
-      });
+        setUiLocaleVersion((v) => v + 1);
+      }
+      if (currRes.status === 'fulfilled') {
+        const nextCourses = currRes.value;
+        setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -379,6 +414,9 @@ export function App() {
   const [pendingImport, setPendingImport] = useState<{
     progressByCourse: Record<string, CourseProgressState>;
     locale?: Locale;
+    exportedAt?: string;
+    githubSha?: string;
+    githubEtag?: string;
   } | null>(null);
   const [drawerState, setDrawerState] = useState<{
     cardId: string;
@@ -396,7 +434,13 @@ export function App() {
     const prevView = prevViewRef.current;
     prevViewRef.current = view;
     if (view !== prevView) {
-      if (view !== 'exercises') setAiActiveExercise(null);
+      if (view !== 'exercises') {
+        setAiActiveExercise(null);
+        if (liveProofRef.current.exerciseId !== null) {
+          liveProofRef.current = { exerciseId: null, draftText: '', imageDataUrl: null };
+          setLiveProofNonce((n) => n + 1);
+        }
+      }
       setAiActiveCard(null);
       setAtelierSearchOpen(false);
       setPracticeSearchOpen(false);
@@ -487,6 +531,8 @@ export function App() {
     setAiPendingPrompt(null);
     setAiPendingHandoff(null);
     setRecentlyUnlockedIds([]);
+    liveProofRef.current = { exerciseId: null, draftText: '', imageDataUrl: null };
+    setLiveProofNonce((n) => n + 1);
     try {
       localStorage.setItem('trivial_active_course', course.courseId);
     } catch (_e) {}
@@ -498,14 +544,15 @@ export function App() {
   );
 
   const t = getUiText(locale);
-  swConfirmMsgRef.current = t.resetConfirmTitle || 'Leave active battle?';
+  swConfirmMsgRef.current = t.leaveBossConfirm || 'Leave active Proof Boss battle?';
 
   storageWarnCallbackRef.current = () => {
     pushXpToast('⚠', t.storageQuotaWarn);
   };
 
-  // Keep PWA home-screen App Badge and IndexedDB SRS schedule synced (debounced) for background checks
+  // Keep PWA home-screen App Badge and IndexedDB SRS schedule synced once details are ready
   useEffect(() => {
+    if (!detailsReady) return;
     const { dueNow, upcomingTimestamps } = collectUpcomingReviewTimestamps(
       courses,
       progressByCourse
@@ -522,7 +569,15 @@ export function App() {
       });
     }, 750);
     return () => window.clearTimeout(tid);
-  }, [courses, progressByCourse, reminderConfig, locale, t.studyReminderNotifTitle, t.studyReminderNotifBody]);
+  }, [
+    detailsReady,
+    courses,
+    progressByCourse,
+    reminderConfig,
+    locale,
+    t.studyReminderNotifTitle,
+    t.studyReminderNotifBody
+  ]);
 
   const unlockedSet = useMemo(() => new Set(unlockedIds), [unlockedIds]);
   const defeatedSet = useMemo(() => new Set(defeatedBossIds), [defeatedBossIds]);
@@ -616,8 +671,8 @@ export function App() {
     const decision = pickSocraticAtelierHint({
       targetRecipe: activeTargetRecipe,
       tier: atelierHintTier,
-      slotA,
-      slotB
+      slotA: atelierHintTier === 2 ? null : slotA,
+      slotB: atelierHintTier === 2 ? null : slotB
     });
     const hl = decision.highlightCardId ? cardMap[decision.highlightCardId] : null;
     if (!hl) return null;
@@ -915,7 +970,16 @@ export function App() {
           setAtelierSearchOpen(false);
         } else if (view === 'exercises' && practiceSearchOpen) {
           setPracticeSearchOpen(false);
-        } else if (!drawerState && !showGuideModal && !tourActive && (slotA || slotB)) {
+        } else if (
+          !drawerState &&
+          !showGuideModal &&
+          !tourActive &&
+          !showTodaySession &&
+          !showSyncModal &&
+          !pendingJustification &&
+          !pendingImport &&
+          (slotA || slotB)
+        ) {
           setSlotA(null);
           setSlotB(null);
         }
@@ -932,6 +996,10 @@ export function App() {
     showResetModal,
     showGuideModal,
     tourActive,
+    showTodaySession,
+    showSyncModal,
+    pendingJustification,
+    pendingImport,
     drawerState,
     atelierSearchOpen,
     practiceSearchOpen,
@@ -968,9 +1036,6 @@ export function App() {
           recordMisconception(tag, payload.exercise.id);
         }
       }
-      if (payload.guidedTier) {
-        advanceGuidedTier(payload.exercise.id, payload.guidedTier);
-      }
       const { outcome, isEffectivelyCorrect } = recordExerciseAttempt(payload);
       const hitMastered = outcome.promoted && outcome.nextLevel === 'mastered';
       const toastMsg: { text: string; sub?: string } | null =
@@ -998,7 +1063,6 @@ export function App() {
     [
       recordExerciseAttempt,
       recordMisconception,
-      advanceGuidedTier,
       pushXpToast,
       t.masteryFamiliar,
       t.masteryMastered,
@@ -1094,13 +1158,6 @@ export function App() {
     reader.readAsText(file);
   };
 
-  const handleConfirmImport = () => {
-    if (!pendingImport) return;
-    importProgress(pendingImport.progressByCourse, pendingImport.locale);
-    setPendingImport(null);
-    pushXpToast(t.importDoneToast);
-  };
-
   const activeBoss = useMemo(
     () => (activeBossId ? course.bosses.find((b) => b.id === activeBossId) || null : null),
     [activeBossId, course.bosses]
@@ -1114,6 +1171,16 @@ export function App() {
     [drawerState, cardMap, aiActiveCard]
   );
 
+  const resolvedExercise = useMemo(() => {
+    if (aiActiveExercise) return aiActiveExercise;
+    if (view === 'exercises' && liveProofRef.current.exerciseId) {
+      return course.exercises.find((e) => e.id === liveProofRef.current.exerciseId) || null;
+    }
+    return null;
+    // liveProofNonce refreshes resolvedExercise when the student starts drafting in ProofWorkspace
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aiActiveExercise, view, course.exercises, liveProofNonce]);
+
   const aiPrerequisites = useMemo(() => {
     return computePrerequisiteDiagnostics({
       course,
@@ -1121,7 +1188,7 @@ export function App() {
       unlockedSet,
       cardRecall: activeProgress.cardRecall,
       exerciseMastery: activeProgress.exerciseMastery,
-      activeExercise: aiActiveExercise,
+      activeExercise: resolvedExercise,
       activeCard: activeAiCard,
       activeBoss
     });
@@ -1131,7 +1198,7 @@ export function App() {
     unlockedSet,
     activeProgress.cardRecall,
     activeProgress.exerciseMastery,
-    aiActiveExercise,
+    resolvedExercise,
     activeAiCard,
     activeBoss
   ]);
@@ -1196,17 +1263,47 @@ export function App() {
     workspaceSnapshot: atelierWorkspaceSnapshot,
     activeTargetCardId: view === 'atelier' ? activeTargetCard?.id ?? null : null,
     atelierHintTier: view === 'atelier' ? atelierHintTier : 0,
-    activeExerciseId: aiActiveExercise?.id || liveProofRef.current.exerciseId,
+    activeExerciseId: resolvedExercise?.id ?? null,
     activeCardId: activeAiCard?.id ?? null,
     activeBossId: activeBoss?.id ?? null,
     activeGuidedTier:
-      aiActiveExercise?.id && activeProgress.guidedTierByExercise
-        ? activeProgress.guidedTierByExercise[aiActiveExercise.id] ?? null
+      resolvedExercise?.id && activeProgress.guidedTierByExercise
+        ? activeProgress.guidedTierByExercise[resolvedExercise.id] ?? null
         : null,
     progressByCourse,
     getLiveProofSnapshot,
-    snapshotNonce: liveProofNonce
+    snapshotNonce: liveProofNonce,
+    onConfigExternalChange: setCompanionConfig
   });
+
+  const handleApplyAutoMergedProgress = useCallback(
+    (nextByCourse: Record<string, CourseProgressState>, nextLocale: Locale) => {
+      importProgress(nextByCourse, nextLocale);
+    },
+    [importProgress]
+  );
+
+  const githubSync = useGitHubAutoSync({
+    config: githubConfig,
+    detailsReady,
+    courses,
+    progressByCourse,
+    locale,
+    onConfigExternalChange: setGitHubConfig,
+    onApplyMergedProgress: handleApplyAutoMergedProgress
+  });
+
+  const handleConfirmImport = () => {
+    if (!pendingImport) return;
+    const { progressByCourse: nextByCourse, locale: nextLocale, githubSha, githubEtag } =
+      pendingImport;
+    importProgress(nextByCourse, nextLocale);
+    if (githubSha) {
+      githubSync.recordManualPullConfirmed(githubSha, githubEtag, nextByCourse, nextLocale);
+    }
+    setPendingImport(null);
+    pushXpToast(t.importDoneToast);
+  };
 
   const handleUpdateCompanionConfig = useCallback((next: CompanionSyncConfig) => {
     setCompanionConfig(next);
@@ -1223,12 +1320,6 @@ export function App() {
       .filter((ch) => ch.isUnlocked && ch.masteryPct < 70)
       .slice(0, 3)
       .map((ch) => getLocalizedText(ch.stage.shortTitle, locale));
-
-    const resolvedExercise =
-      aiActiveExercise ||
-      (view === 'exercises' && liveProofRef.current.exerciseId
-        ? course.exercises.find((e) => e.id === liveProofRef.current.exerciseId) || null
-        : null);
 
     const activeStageObj =
       (resolvedExercise
@@ -1254,13 +1345,6 @@ export function App() {
           }
         : null;
 
-    let workspaceSnapshot: string | undefined;
-    if (view === 'atelier' && (slotA || slotB)) {
-      const aTitle = slotA && cardMap[slotA] ? getCardText(cardMap[slotA], locale).title : 'empty';
-      const bTitle = slotB && cardMap[slotB] ? getCardText(cardMap[slotB], locale).title : 'empty';
-      workspaceSnapshot = `Synthesis Atelier slots: Slot A = ${aTitle}, Slot B = ${bTitle}`;
-    }
-
     const activeDraftText =
       resolvedExercise && liveProofRef.current.exerciseId === resolvedExercise.id
         ? liveProofRef.current.draftText.trim() || undefined
@@ -1281,7 +1365,7 @@ export function App() {
       unlockedCardIds: unlockedIds,
       prerequisites: aiPrerequisites,
       recentMistakeTitles: aiRecentMistakeTitles,
-      workspaceSnapshot,
+      workspaceSnapshot: atelierWorkspaceSnapshot,
       misconceptionSummary,
       semesterWeek: activeProgress.semesterWeek ?? null,
       activeGuidedTier:
@@ -1304,20 +1388,19 @@ export function App() {
     activeTargetCard,
     atelierHintTier,
     activeAiCard,
-    aiActiveExercise,
+    resolvedExercise,
     activeBoss,
     masterySummary,
     unlockedIds,
     aiPrerequisites,
     aiRecentMistakeTitles,
+    atelierWorkspaceSnapshot,
     misconceptionSummary,
     activeProgress.semesterWeek,
     activeProgress.guidedTierByExercise,
     activeProgress.cardRecall,
     activeProgress.exerciseMastery,
     cardMap,
-    slotA,
-    slotB,
     liveProofNonce
   ]);
 
@@ -1390,8 +1473,21 @@ export function App() {
         onOpenSyncModal={() => setShowSyncModal(true)}
         syncActive={Boolean(
           companionStatus === 'connected' ||
+            githubSync.status === 'synced' ||
             (githubConfig.owner && githubConfig.repo && githubConfig.token)
         )}
+        syncIndicator={
+          githubSync.status === 'error'
+            ? 'error'
+            : githubSync.status === 'token_required' || githubSync.status === 'offline_queued'
+            ? 'warning'
+            : companionStatus === 'connected' ||
+              githubSync.status === 'synced' ||
+              githubSync.status === 'pulling' ||
+              githubSync.status === 'pushing'
+            ? 'active'
+            : 'off'
+        }
         onRequestReset={() => setShowResetModal(true)}
         canInstallApp={canInstallApp}
         onInstallApp={() => {
@@ -1554,7 +1650,11 @@ export function App() {
       {view === 'bosses' && !activeBoss && (
         <ErrorBoundary label={t.bossesTab} resetKey={`${course.courseId}:bosses`} retryLabel={t.aiRetryBtn}>
           {!detailsReady ? (
-            <ViewLoadingFallback />
+            <ViewLoadingFallback
+              error={detailsError}
+              retryLabel={t.aiRetryBtn}
+              onRetry={() => setDetailsRetryNonce((n) => n + 1)}
+            />
           ) : (
             <Suspense fallback={<ViewLoadingFallback />}>
               <BossRoster
@@ -1575,7 +1675,11 @@ export function App() {
         <ErrorBoundary label={t.exercisesTab} resetKey={`${course.courseId}:exercises`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1">
             {!detailsReady ? (
-              <ViewLoadingFallback />
+              <ViewLoadingFallback
+                error={detailsError}
+                retryLabel={t.aiRetryBtn}
+                onRetry={() => setDetailsRetryNonce((n) => n + 1)}
+              />
             ) : (
             <Suspense fallback={<ViewLoadingFallback />}>
               <ExerciseLab
@@ -1652,7 +1756,11 @@ export function App() {
         <ErrorBoundary label={t.progressTab} resetKey={`${course.courseId}:progress`} retryLabel={t.aiRetryBtn}>
           <main className="flex-1 overflow-y-auto">
             {!detailsReady ? (
-              <ViewLoadingFallback />
+              <ViewLoadingFallback
+                error={detailsError}
+                retryLabel={t.aiRetryBtn}
+                onRetry={() => setDetailsRetryNonce((n) => n + 1)}
+              />
             ) : (
             <Suspense fallback={<ViewLoadingFallback />}>
               <MasteryDashboard
@@ -1661,6 +1769,7 @@ export function App() {
                 progress={activeProgress}
                 locale={locale}
                 t={t}
+                onStartTodaySession={() => setShowTodaySession(true)}
                 onStartReviewQueue={() => {
                   setView('exercises');
                   setExerciseNavSignal({
@@ -1845,13 +1954,26 @@ export function App() {
               companionStatus={companionStatus}
               onUpdateCompanionConfig={handleUpdateCompanionConfig}
               githubConfig={githubConfig}
+              githubSyncStatus={githubSync.status}
+              githubLastSyncedAt={githubSync.lastSyncedAt}
+              githubLastError={githubSync.lastError}
+              githubPendingDirty={githubSync.pendingDirty}
               onUpdateGitHubConfig={handleUpdateGitHubConfig}
+              onGitHubSyncNow={githubSync.syncNow}
+              onGitHubManualPush={githubSync.manualPush}
+              onGitHubManualPull={githubSync.manualPullPreview}
               courses={courses}
               progressByCourse={progressByCourse}
               locale={locale}
               t={t}
-              onApplyRemoteProgress={(nextProgress, nextLocale) => {
-                setPendingImport({ progressByCourse: nextProgress, locale: nextLocale });
+              onApplyRemoteProgress={(nextProgress, nextLocale, meta) => {
+                setPendingImport({
+                  progressByCourse: nextProgress,
+                  locale: nextLocale,
+                  exportedAt: meta?.exportedAt,
+                  githubSha: meta?.sha,
+                  githubEtag: meta?.etag
+                });
               }}
             />
           </Suspense>
