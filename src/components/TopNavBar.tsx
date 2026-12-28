@@ -12,7 +12,6 @@ import {
   Compass,
   Download,
   FlaskConical,
-  Lightbulb,
   Moon,
   RotateCcw,
   Settings,
@@ -55,7 +54,7 @@ export interface TopNavBarProps {
   showSettingsMenu: boolean;
   onSelectCourse: (courseId: string) => void;
   onSelectView: (view: AppView) => void;
-  onHint: () => void;
+  onHint?: () => void;
   onOpenAiTutor: () => void;
   onOpenGuide: () => void;
   onStartTour: () => void;
@@ -96,7 +95,6 @@ export function TopNavBar({
   showSettingsMenu,
   onSelectCourse,
   onSelectView,
-  onHint,
   onOpenAiTutor,
   onOpenGuide,
   onStartTour,
@@ -363,19 +361,6 @@ export function TopNavBar({
           />
 
           <div data-tour="header-helpers" className="inline-flex items-center gap-1.5">
-            {view === 'atelier' && (
-              <button
-                type="button"
-                onClick={onHint}
-                className="px-2.5 min-h-[34px] sm:min-h-0 py-1.5 sm:py-1 rounded-lg bg-subtle hover:bg-elevated active:scale-95 text-brand-text border border-line-subtle hover:border-line text-xs font-medium transition inline-flex items-center gap-1.5"
-                title={`${t.hintBtn} (H)`}
-                aria-label={t.hintBtn}
-              >
-                <Lightbulb className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t.hintBtn}</span>
-              </button>
-            )}
-
             <button
               type="button"
               onClick={onOpenAiTutor}

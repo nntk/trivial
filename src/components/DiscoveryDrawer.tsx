@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDownRight, Check, Lock, Sparkles, Trophy, X } from 'lucide-react';
 import type { ChapterStage, Locale, MathCard, SynthesisRecipe } from '../types';
 import { MathText } from '../utils/math';
-import { getCardText, getLocalizedText } from '../utils/helpers';
+import { formatChapterRef, getCardText, getLocalizedText } from '../utils/helpers';
 
 const VisualLabHost = lazy(() =>
   import('./visuals/VisualLabHost').then((m) => ({ default: m.VisualLabHost }))
@@ -161,7 +161,7 @@ export function DiscoveryDrawer({
                     <span>{catLabel}</span>
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono text-[11px]">{card.chapterRef}</span>
+                  <span className="font-mono text-[11px]">{formatChapterRef(card.chapterRef, locale)}</span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-display font-bold text-ink leading-snug">
                   <MathText content={cardText.title} />

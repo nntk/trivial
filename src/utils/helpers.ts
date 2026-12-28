@@ -22,6 +22,21 @@ export function getLocalizedText(
   return map[locale] ?? map.de ?? map.en ?? map.fr ?? map.it ?? '';
 }
 
+const TRAILING_REF_RE =
+  /\s*\((?:Def|Prop|Satz|Lemma|Kor|Bsp|Bem|Thm|Cor)\.?\s*[0-9.a-zA-Z-]+\)\.?$/;
+
+/** Removes redundant trailing textbook references like `(Def. 1.5).` from card descriptions. */
+export function stripTrailingRef(text: string): string {
+  return text.replace(TRAILING_REF_RE, '').trim();
+}
+
+/** Localizes leading `Ch.` prefix (`Kap.` in German, `Cap.` in Italian). */
+export function formatChapterRef(ref: string, locale: Locale): string {
+  if (locale === 'de') return ref.replace(/^Ch\.\s*/i, 'Kap. ');
+  if (locale === 'it') return ref.replace(/^Ch\.\s*/i, 'Cap. ');
+  return ref;
+}
+
 export function getCategoryStyles(category: CardCategory) {
   switch (category) {
     case 'axiom':

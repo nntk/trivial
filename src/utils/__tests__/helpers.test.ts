@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { MathCard } from '../../types';
-import { getCardText, getCategoryStyles, getLocalizedText, samePair } from '../helpers';
+import {
+  formatChapterRef,
+  getCardText,
+  getCategoryStyles,
+  getLocalizedText,
+  samePair,
+  stripTrailingRef
+} from '../helpers';
 
 describe('helpers utilities', () => {
   it('matches card pairs regardless of order', () => {
@@ -36,5 +43,24 @@ describe('helpers utilities', () => {
       expect(styles.bg).toBe(`card-surface-${cat}`);
       expect(styles.icon.length).toBeGreaterThan(0);
     }
+  });
+
+  it('strips trailing textbook references without touching formulas', () => {
+    expect(stripTrailingRef('Reflexive Relation $\\preceq$ (Def. 1.10).')).toBe(
+      'Reflexive Relation $\\preceq$'
+    );
+    expect(stripTrailingRef('Induktion für $n \\in \\mathbb{N}$ (Prop. 2.3).')).toBe(
+      'Induktion für $n \\in \\mathbb{N}$'
+    );
+    expect(stripTrailingRef('Stetige Funktion (ohne Referenz)')).toBe(
+      'Stetige Funktion (ohne Referenz)'
+    );
+  });
+
+  it('formats chapter references per locale', () => {
+    expect(formatChapterRef('Ch. 1.3, Def. 1.5', 'de')).toBe('Kap. 1.3, Def. 1.5');
+    expect(formatChapterRef('Ch. 1.3, Def. 1.5', 'it')).toBe('Cap. 1.3, Def. 1.5');
+    expect(formatChapterRef('Ch. 1.3, Def. 1.5', 'en')).toBe('Ch. 1.3, Def. 1.5');
+    expect(formatChapterRef('Ch. 1.3, Def. 1.5', 'fr')).toBe('Ch. 1.3, Def. 1.5');
   });
 });

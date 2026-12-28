@@ -1337,6 +1337,7 @@ export function App() {
             onAdvanceAtelierHint={handleAdvanceAtelierHint}
             todayPlan={detailsReady ? todayPlan : null}
             onStartTodaySession={() => setShowTodaySession(true)}
+            onDismissBanner={() => setBanner({ kind: 'idle' })}
             onInspectCard={setDrawerState}
           />
         </ErrorBoundary>
