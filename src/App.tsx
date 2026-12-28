@@ -388,6 +388,34 @@ export function App() {
     allStagesCleared?: boolean;
   } | null>(null);
 
+  const prevViewRef = useRef<AppView>(view);
+  const prevDrawerCardIdRef = useRef<string | null>(null);
+
+  // Deterministic cross-view / Boss / DiscoveryDrawer active-context cleanup
+  useEffect(() => {
+    const prevView = prevViewRef.current;
+    prevViewRef.current = view;
+    if (view !== prevView) {
+      if (view !== 'exercises') setAiActiveExercise(null);
+      setAiActiveCard(null);
+      setAtelierSearchOpen(false);
+      setPracticeSearchOpen(false);
+    }
+    if (view === 'bosses' && activeBossId) {
+      setAiActiveExercise(null);
+      setAiActiveCard(null);
+    }
+  }, [view, activeBossId]);
+
+  useEffect(() => {
+    const curCardId = drawerState?.cardId ?? null;
+    const prevCardId = prevDrawerCardIdRef.current;
+    prevDrawerCardIdRef.current = curCardId;
+    if (prevCardId && !curCardId && (view === 'exercises' || view === 'bosses')) {
+      setAiActiveCard(null);
+    }
+  }, [drawerState, view]);
+
   const toastTimersRef = useRef<Set<number>>(new Set());
   const synthFxTimerRef = useRef<number | null>(null);
 

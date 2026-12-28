@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   Copy,
   Download,
   ExternalLink,
+  Eye,
+  EyeOff,
   Layers,
   Link2,
   Sparkles,
@@ -53,12 +55,38 @@ export function SubscriptionHandoffPanel({
   const [prefs, setPrefs] = useState<SubscriptionHandoffPrefs>(() => loadSubscriptionPrefs());
   const [customPrompt, setCustomPrompt] = useState<string>('');
   const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState<boolean>(false);
+
+  const entityKey = `${context.course.courseId}:${context.activeExercise?.id || ''}:${
+    context.activeCard?.id || ''
+  }:${context.activeBoss?.id || ''}:${
+    context.view === 'atelier' ? context.activeAtelierTarget?.cardId || '' : ''
+  }`;
+  const prevEntityKeyRef = useRef<string>(entityKey);
+
+  useEffect(() => {
+    if (prevEntityKeyRef.current !== entityKey) {
+      prevEntityKeyRef.current = entityKey;
+      if (!prefillPrompt) setCustomPrompt('');
+    }
+  }, [entityKey, prefillPrompt]);
 
   useEffect(() => {
     if (!prefillPrompt) return;
     setCustomPrompt(prefillPrompt.text);
     onConsumePrefill?.();
   }, [prefillPrompt, onConsumePrefill]);
+
+  const previewPromptText = useMemo(() => {
+    if (!showPreview) return '';
+    return buildSubscriptionPrompt({
+      ctx: context,
+      socraticMode,
+      userTask: customPrompt || t.aiQuickHint,
+      compactGemMode: prefs.gemCompactMode,
+      includeRubricContract: Boolean(context.activeExercise?.rubric)
+    });
+  }, [showPreview, context, socraticMode, customPrompt, t.aiQuickHint, prefs.gemCompactMode]);
 
   const updatePrefs = (patch: Partial<SubscriptionHandoffPrefs>) => {
     setPrefs((prev) => {
@@ -119,6 +147,8 @@ export function SubscriptionHandoffPanel({
     ? getCardText(context.activeCard, context.locale).title
     : context.activeBoss
     ? getLocalizedText(context.activeBoss.title, context.locale)
+    : context.view === 'atelier' && context.activeAtelierTarget
+    ? `◎ ${context.activeAtelierTarget.title}`
     : null;
 
   return (
@@ -189,6 +219,16 @@ export function SubscriptionHandoffPanel({
           {context.activeExercise?.rubric && (
             <span className="px-1.5 py-0.5 rounded bg-theorem/10 border border-theorem/30 text-theorem">
               Rubric ({context.activeExercise.rubric.maxPoints} pts)
+            </span>
+          )}
+          {context.view === 'atelier' && context.activeAtelierTarget && (
+            <span className="px-1.5 py-0.5 rounded bg-brand/10 border border-brand/30 text-brand-text">
+              Target ({context.activeAtelierTarget.chapterRef})
+            </span>
+          )}
+          {context.activeDraftText && (
+            <span className="px-1.5 py-0.5 rounded bg-axiom/10 border border-axiom/30 text-axiom">
+              Draft attached
             </span>
           )}
         </div>
@@ -300,6 +340,54 @@ export function SubscriptionHandoffPanel({
                 )}
           </span>
         </button>
+
+        {/* Collapsible Prompt Preview (0 extra clutter when closed) */}
+        <div className="space-y-2">
+          <button
+            type="button"
+            aria-expanded={showPreview}
+            onClick={() => setShowPreview((v) => !v)}
+            className="w-full py-1.5 px-2.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-[11px] font-medium text-ink-secondary hover:text-ink transition inline-flex items-center justify-center gap-1.5"
+          >
+            {showPreview ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            <span>
+              {showPreview
+                ? t.subPreviewPromptHideBtn || 'Hide preview'
+                : t.subPreviewPromptBtn || 'Preview prompt'}
+            </span>
+          </button>
+
+          {showPreview && (
+            <div className="rounded-xl bg-canvas border border-line-subtle p-2.5 space-y-2 animate-pop">
+              <div className="flex items-center justify-between gap-2 text-[10px] text-ink-muted">
+                <span className="font-mono tabular-nums">
+                  {previewPromptText.length.toLocaleString()} chars
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void (async () => {
+                      const ok = await copyTextToClipboard(previewPromptText);
+                      setCopiedNotice(
+                        ok
+                          ? t.subCopiedPromptToast || 'Prompt copied to clipboard!'
+                          : t.subCopyFailedToast || 'Could not access clipboard — copy manually.'
+                      );
+                      setTimeout(() => setCopiedNotice(null), 3500);
+                    })();
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink font-medium transition"
+                >
+                  <Copy className="w-3 h-3" />
+                  <span>{t.subCopyOnlyBtn || 'Copy'}</span>
+                </button>
+              </div>
+              <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words font-mono text-[10px] leading-relaxed text-ink-secondary">
+                {previewPromptText}
+              </pre>
+            </div>
+          )}
+        </div>
       </div>
 
       {copiedNotice && (

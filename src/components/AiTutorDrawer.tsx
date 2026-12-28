@@ -24,19 +24,24 @@ import type {
   AiTutorConfig,
   AiTutorContext,
   AiTutorHandoffPayload,
-  CourseProgressState
+  CourseProgressState,
+  SubscriptionTarget
 } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
 import {
   PROVIDER_DEFAULTS,
+  SUBSCRIPTION_PREFS_EVENT,
+  SUBSCRIPTION_TARGET_LABELS,
   buildTutorSystemPrompt,
   clearAllTutorThreads,
   clearTutorThread,
   createChatMessage,
+  formatHandoffSeedAsPrompt,
   getSavedTutorThreadCount,
   getTutorThreadKey,
   isAiConfigured,
+  loadSubscriptionPrefs,
   loadTutorThread,
   saveTutorThread,
   sendAiChat,
@@ -143,6 +148,13 @@ export function AiTutorDrawer({
   });
   const [savedThreadCount, setSavedThreadCount] = useState<number>(() => getSavedTutorThreadCount());
   const [subscriptionPrefill, setSubscriptionPrefill] = useState<{ text: string; nonce: number } | null>(null);
+  const [subTarget, setSubTarget] = useState<SubscriptionTarget>(() => loadSubscriptionPrefs().target);
+
+  useEffect(() => {
+    const syncPrefs = () => setSubTarget(loadSubscriptionPrefs().target);
+    window.addEventListener(SUBSCRIPTION_PREFS_EVENT, syncPrefs);
+    return () => window.removeEventListener(SUBSCRIPTION_PREFS_EVENT, syncPrefs);
+  }, []);
 
   const [input, setInput] = useState<string>('');
   const [attachedImage, setAttachedImage] = useState<string | null>(null);
@@ -461,9 +473,12 @@ export function AiTutorDrawer({
         void handleSendTextRef.current(pendingHandoff.prompt, null, merged);
       }
     } else {
-      if (pendingHandoff.prompt) {
-        setInput(pendingHandoff.prompt);
-        setSubscriptionPrefill({ text: pendingHandoff.prompt, nonce: Date.now() });
+      const prefillText =
+        pendingHandoff.prompt?.trim() ||
+        formatHandoffSeedAsPrompt(pendingHandoff.seedMessages);
+      if (prefillText) {
+        setInput(prefillText);
+        setSubscriptionPrefill({ text: prefillText, nonce: Date.now() });
       }
       setDrawerMode('subscription');
     }
@@ -548,6 +563,8 @@ export function AiTutorDrawer({
     ? `★ ${getCardText(context.activeCard, context.locale).title}`
     : context.activeBoss
     ? `⚔ ${getLocalizedText(context.activeBoss.title, context.locale)}`
+    : context.view === 'atelier' && context.activeAtelierTarget
+    ? `◎ ${context.activeAtelierTarget.title}`
     : `📚 ${getLocalizedText(context.course.shortLabel, context.locale)}`;
 
   const flaggedPrereqs = (context.prerequisites || []).filter(
@@ -636,7 +653,9 @@ export function AiTutorDrawer({
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-ink truncate">{t.aiTutorTitle}</h2>
               <div className="text-[11px] text-ink-muted truncate">
-                {PROVIDER_DEFAULTS[config.provider].label} · {config.model}
+                {drawerMode === 'subscription'
+                  ? `${t.aiModeSubscription || 'Subscription'} · ${SUBSCRIPTION_TARGET_LABELS[subTarget]}`
+                  : `${PROVIDER_DEFAULTS[config.provider].label} · ${config.model}`}
               </div>
             </div>
           </div>
@@ -757,10 +776,14 @@ export function AiTutorDrawer({
                 onClick={() => {
                   if (p.status === 'weak' && onInspectCard) {
                     onInspectCard(p.cardId);
+                    return;
+                  }
+                  const promptText = `${t.aiReviewPrereqPrefix} "${p.title}" (${p.chapterRef}).`;
+                  if (drawerMode === 'subscription' || !configured) {
+                    setSubscriptionPrefill({ text: promptText, nonce: Date.now() });
+                    setDrawerMode('subscription');
                   } else {
-                    void handleSendText(
-                      `${t.aiReviewPrereqPrefix} "${p.title}" (${p.chapterRef}).`
-                    );
+                    void handleSendText(promptText);
                   }
                 }}
                 className={`shrink-0 inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition ${

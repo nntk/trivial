@@ -51,6 +51,7 @@ export {
 } from './ai/aiThreads';
 
 export {
+  SUBSCRIPTION_PREFS_EVENT,
   SUBSCRIPTION_PREFS_STORAGE_KEY,
   SUBSCRIPTION_TARGET_LABELS,
   SUBSCRIPTION_TARGET_URLS,
@@ -61,6 +62,7 @@ export {
   copyOrDownloadPng,
   copyTextToClipboard,
   downloadMarkdownFile,
+  formatHandoffSeedAsPrompt,
   loadSubscriptionPrefs,
   parseAiRubricCritique,
   saveSubscriptionPrefs

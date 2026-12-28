@@ -22,10 +22,12 @@ import type {
   ParsedRubricCritique,
   PracticeExercise,
   SelfCheckConfidence,
-  StagedProofCritique
+  StagedProofCritique,
+  SubscriptionTarget
 } from '../../types';
 import { MathText } from '../../utils/math';
 import {
+  SUBSCRIPTION_PREFS_EVENT,
   SUBSCRIPTION_TARGET_LABELS,
   SUBSCRIPTION_TARGET_URLS,
   buildSubscriptionPrompt,
@@ -115,6 +117,13 @@ export function ProofWorkspace({
   const [showPasteBox, setShowPasteBox] = useState<boolean>(false);
   const [pasteInput, setPasteInput] = useState<string>('');
   const [subNotice, setSubNotice] = useState<string | null>(null);
+  const [subTarget, setSubTarget] = useState<SubscriptionTarget>(() => loadSubscriptionPrefs().target);
+
+  useEffect(() => {
+    const syncPrefs = () => setSubTarget(loadSubscriptionPrefs().target);
+    window.addEventListener(SUBSCRIPTION_PREFS_EVENT, syncPrefs);
+    return () => window.removeEventListener(SUBSCRIPTION_PREFS_EVENT, syncPrefs);
+  }, []);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -733,8 +742,19 @@ export function ProofWorkspace({
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition active:scale-95"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>{t.subCopyProofBtn || 'Copy Proof for Gemini'}</span>
+            {subTarget === 'copy_only' ? (
+              <Copy className="w-3.5 h-3.5" />
+            ) : (
+              <ExternalLink className="w-3.5 h-3.5" />
+            )}
+            <span>
+              {subTarget === 'copy_only'
+                ? t.subCopyProofOnlyBtn || 'Copy Proof Prompt'
+                : (t.subCopyProofForTargetBtn || t.subCopyProofBtn || 'Copy Proof for {target}').replace(
+                    '{target}',
+                    SUBSCRIPTION_TARGET_LABELS[subTarget]
+                  )}
+            </span>
           </button>
           {(uploadedImage || strokes.length > 0) && (
             <button

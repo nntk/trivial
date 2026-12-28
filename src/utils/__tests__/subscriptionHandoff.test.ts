@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { CourseData, CourseProgressState, ProofRubric } from '../../types';
 import {
+  SUBSCRIPTION_PREFS_EVENT,
   buildGeminiGemKnowledgePack,
   buildSubscriptionPrompt,
-  parseAiRubricCritique
+  formatHandoffSeedAsPrompt,
+  parseAiRubricCritique,
+  saveSubscriptionPrefs
 } from '../ai/subscriptionHandoff';
 
 const mockRubric: ProofRubric = {
@@ -179,5 +182,32 @@ describe('subscriptionHandoff', () => {
     expect(parsed.criteriaIds).toEqual([]);
     expect(parsed.suggestedRating).toBe('good');
     expect(parsed.feedbackMarkdown).toContain('Nice try!');
+  });
+
+  it('formats seeded handoff messages into a follow-up Subscription Mode prompt', () => {
+    const text = formatHandoffSeedAsPrompt([
+      { role: 'user', content: 'Let x be arbitrary.' },
+      { role: 'assistant', content: 'You missed the non-empty check.' }
+    ]);
+    expect(text).toContain('My attempt:\nLet x be arbitrary.');
+    expect(text).toContain('Previous feedback:\nYou missed the non-empty check.');
+    expect(formatHandoffSeedAsPrompt([], 'Fallback')).toBe('Fallback');
+  });
+
+  it('dispatches SUBSCRIPTION_PREFS_EVENT when subscription prefs are saved', () => {
+    const origWindow = (globalThis as unknown as { window?: unknown }).window;
+    let fired = false;
+    (globalThis as unknown as { window: { dispatchEvent: (e: Event) => boolean } }).window = {
+      dispatchEvent: (e: Event) => {
+        if (e.type === SUBSCRIPTION_PREFS_EVENT) fired = true;
+        return true;
+      }
+    };
+    try {
+      saveSubscriptionPrefs({ target: 'claude', gemCompactMode: true });
+      expect(fired).toBe(true);
+    } finally {
+      (globalThis as unknown as { window?: unknown }).window = origWindow;
+    }
   });
 });

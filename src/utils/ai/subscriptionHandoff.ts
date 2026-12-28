@@ -15,6 +15,7 @@ import { getCardText, getLocalizedText } from '../helpers';
 import { buildTutorSystemPrompt, selectProgressiveUnlockedToolkit } from './aiPrompts';
 
 export const SUBSCRIPTION_PREFS_STORAGE_KEY = 'trivial_subscription_prefs_v1';
+export const SUBSCRIPTION_PREFS_EVENT = 'trivial:sub-prefs-changed';
 
 export const SUBSCRIPTION_TARGET_URLS: Record<Exclude<SubscriptionTarget, 'copy_only'>, string> = {
   gemini: 'https://gemini.google.com/app',
@@ -56,6 +57,34 @@ export function saveSubscriptionPrefs(prefs: SubscriptionHandoffPrefs): void {
   } catch {
     // Ignore storage quota / privacy errors
   }
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent(SUBSCRIPTION_PREFS_EVENT, { detail: prefs }));
+  }
+}
+
+/**
+ * Formats seeded chat messages (e.g. from ProofWorkspace or GuidedStepFreeform
+ * "Discuss feedback with AI") into a single readable prompt for Subscription Mode.
+ */
+export function formatHandoffSeedAsPrompt(
+  seedMessages?: Array<{ role: 'user' | 'assistant'; content: string }>,
+  fallbackPrompt?: string
+): string {
+  if (!seedMessages || seedMessages.length === 0) {
+    return fallbackPrompt?.trim() || '';
+  }
+  const lines = ['Follow-up on my previous attempt and feedback:'];
+  for (const msg of seedMessages) {
+    const body = msg.content.trim();
+    if (!body) continue;
+    lines.push(msg.role === 'user' ? `\nMy attempt:\n${body}` : `\nPrevious feedback:\n${body}`);
+  }
+  if (fallbackPrompt?.trim()) {
+    lines.push(`\nQuestion:\n${fallbackPrompt.trim()}`);
+  } else {
+    lines.push('\nPlease help me understand the feedback and guide my next step.');
+  }
+  return lines.join('\n');
 }
 
 export function buildRubricContractInstructions(rubric?: ProofRubric): string {
