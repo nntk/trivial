@@ -12,8 +12,10 @@ import {
   Compass,
   Download,
   FlaskConical,
+  Infinity as InfinityIcon,
   Moon,
   RotateCcw,
+  Search,
   Settings,
   Sparkles,
   Sun,
@@ -51,9 +53,15 @@ export interface TopNavBarProps {
   aiConfig: AiTutorConfig;
   sfxMuted: boolean;
   theme: ThemeId;
+  sandboxMode: boolean;
+  showSearchToggle?: boolean;
+  searchOpen?: boolean;
+  searchActiveCount?: number;
   showSettingsMenu: boolean;
   onSelectCourse: (courseId: string) => void;
   onSelectView: (view: AppView) => void;
+  onToggleSandboxMode: (nextSandbox: boolean) => void;
+  onToggleSearch?: () => void;
   onHint?: () => void;
   onOpenAiTutor: () => void;
   onOpenGuide: () => void;
@@ -92,9 +100,15 @@ export function TopNavBar({
   aiConfig,
   sfxMuted,
   theme,
+  sandboxMode,
+  showSearchToggle = false,
+  searchOpen = false,
+  searchActiveCount = 0,
   showSettingsMenu,
   onSelectCourse,
   onSelectView,
+  onToggleSandboxMode,
+  onToggleSearch,
   onOpenAiTutor,
   onOpenGuide,
   onStartTour,
@@ -222,7 +236,10 @@ export function TopNavBar({
             <span className="w-7 h-7 rounded-lg bg-brand text-ink-inverse font-black flex items-center justify-center text-sm shrink-0">
               ∀
             </span>
-            <span className="text-xs sm:text-sm font-semibold whitespace-nowrap">
+            <span className="min-[480px]:hidden text-xs font-semibold whitespace-nowrap">
+              {course.compactLabel || getLocalizedText(course.shortLabel, locale)}
+            </span>
+            <span className="hidden min-[480px]:inline text-xs sm:text-sm font-semibold whitespace-nowrap">
               {getLocalizedText(course.shortLabel, locale)}
             </span>
             <ChevronDown
@@ -349,8 +366,35 @@ export function TopNavBar({
           })}
         </nav>
 
-        {/* Right: XP Counter + Contextual Helpers + Settings */}
+        {/* Right: Contextual Search + XP Counter + AI + Settings */}
         <div className="order-2 lg:order-3 flex items-center gap-1.5 sm:gap-2 relative shrink-0">
+          {showSearchToggle && onToggleSearch && (
+            <button
+              type="button"
+              data-tour="header-search"
+              onClick={() => {
+                if (courseMenuOpen) setCourseMenuOpen(false);
+                if (showSettingsMenu) onCloseSettingsMenu();
+                onToggleSearch();
+              }}
+              aria-expanded={searchOpen}
+              aria-label={t.searchToggleLabel || t.searchPlaceholder}
+              title={t.searchToggleLabel || t.searchPlaceholder}
+              className={`relative w-9 h-9 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center transition active:scale-95 ${
+                searchOpen || searchActiveCount > 0
+                  ? 'bg-elevated border-line-strong text-ink shadow-sm'
+                  : 'bg-subtle hover:bg-elevated border-line-subtle text-ink-secondary hover:text-ink'
+              }`}
+            >
+              <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+              {!searchOpen && searchActiveCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-brand text-ink-inverse text-[10px] font-mono font-bold leading-none flex items-center justify-center shadow-sm">
+                  {searchActiveCount}
+                </span>
+              )}
+            </button>
+          )}
+
           <AnimatedXpCounter
             xp={xp}
             courseId={course.courseId}
@@ -445,6 +489,45 @@ export function TopNavBar({
                       </button>
                     ))}
                   </div>
+                </div>
+
+                {/* Learning Mode (Chapter Mode vs. Free Mode) */}
+                <div className="space-y-1.5 pt-2 border-t border-line-subtle">
+                  <div className="text-[11px] font-medium text-ink-muted">
+                    {t.learningModeLabel || 'Learning Mode'}
+                  </div>
+                  <div className="grid grid-cols-2 gap-1 bg-subtle p-1 rounded-lg border border-line-subtle">
+                    <button
+                      type="button"
+                      aria-pressed={!sandboxMode}
+                      onClick={() => onToggleSandboxMode(false)}
+                      className={`py-1 px-2 rounded-md text-[11px] font-medium transition inline-flex items-center justify-center gap-1.5 ${
+                        !sandboxMode
+                          ? 'bg-elevated text-ink shadow-sm font-semibold'
+                          : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      <BookOpen className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{t.campaignMode}</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={sandboxMode}
+                      onClick={() => onToggleSandboxMode(true)}
+                      className={`py-1 px-2 rounded-md text-[11px] font-medium transition inline-flex items-center justify-center gap-1.5 ${
+                        sandboxMode
+                          ? 'bg-elevated text-ink shadow-sm font-semibold'
+                          : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      <InfinityIcon className="w-3 h-3 shrink-0" />
+                      <span className="truncate">{t.freeMode}</span>
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-ink-muted leading-snug">
+                    {t.learningModeHint ||
+                      'Chapter Mode locks later chapters; Free Mode unlocks all chapters & exercises.'}
+                  </p>
                 </div>
 
                 {/* Theme + Sound */}

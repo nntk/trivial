@@ -26,6 +26,7 @@ export interface RawCourseMeta {
   courseId: string;
   defaultLocale: Locale;
   notationHint?: string;
+  compactLabel?: string;
   shortLabel: LocalizedTextMap;
   title: LocalizedTextMap;
   subtitle: LocalizedTextMap;
@@ -279,6 +280,7 @@ export function assembleCourseFromRaw(raw: RawCourseBundle): CourseData {
     courseId: meta.courseId,
     defaultLocale: meta.defaultLocale,
     notationHint: meta.notationHint,
+    compactLabel: meta.compactLabel,
     shortLabel: meta.shortLabel,
     title: meta.title,
     subtitle: meta.subtitle,

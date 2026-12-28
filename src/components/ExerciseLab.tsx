@@ -5,16 +5,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Layers,
-  LayoutList,
   Lock,
   Play,
   RotateCcw,
-  Search,
   ShieldAlert,
-  SlidersHorizontal,
-  Square,
-  Timer,
-  X
+  Timer
 } from 'lucide-react';
 import type {
   AiTutorConfig,
@@ -50,8 +45,8 @@ import {
 } from './exercises/exerciseHelpers';
 import {
   PracticeActiveFilterChips,
-  PracticeFilterPopover
-} from './exercises/PracticeFilterPopover';
+  PracticeSearchPanel
+} from './exercises/PracticeSearchPanel';
 import { ExerciseSubFallback } from './exercises/ExerciseSubFallback';
 import { PracticeCard } from './exercises/PracticeCard';
 import { ExamChallengeRunner } from './exercises/ExamChallengeRunner';
@@ -99,6 +94,12 @@ export interface ExerciseLabProps {
     onlyDue?: boolean;
     nonce: number;
   } | null;
+  practiceSearchOpen?: boolean;
+  onSetPracticeSearchOpen?: (open: boolean) => void;
+  onSubModeChange?: (
+    subMode: 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam'
+  ) => void;
+  onActiveFilterCountChange?: (count: number) => void;
   resetEpoch?: number;
   onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
   onRecordExamBatch: (
@@ -156,6 +157,10 @@ export function ExerciseLab({
   aiConfig,
   aiContext,
   navSignal,
+  practiceSearchOpen = false,
+  onSetPracticeSearchOpen,
+  onSubModeChange,
+  onActiveFilterCountChange,
   resetEpoch = 0,
   onRecordAttempt,
   onRecordExamBatch,
@@ -188,33 +193,59 @@ export function ExerciseLab({
   const [practiceLayout, setPracticeLayout] = useState<'list' | 'focus'>('list');
   const [focusIndex, setFocusIndex] = useState<number>(0);
   const [visibleListCount, setVisibleListCount] = useState<number>(PRACTICE_PAGE_SIZE);
-  const [showFilterPopover, setShowFilterPopover] = useState<boolean>(false);
+  const practiceSearchInputRef = useRef<HTMLInputElement | null>(null);
   const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
   const [activeVisualLabId, setActiveVisualLabId] = useState<VisualLabId | null>(null);
   // Retain just-answered exercises in filtered practice lists (onlyDue / onlyUnsolved / onlyMistakes)
   // so feedback and solutions remain visible instead of unmounting immediately.
   const [sessionAnsweredIds, setSessionAnsweredIds] = useState<Set<string>>(() => new Set());
 
+  // Report subMode changes upward so TopNavBar shows 🔍 only during Chapter Practice
   useEffect(() => {
-    if (!showFilterPopover) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.stopImmediatePropagation();
-        setShowFilterPopover(false);
+    onSubModeChange?.(subMode);
+  }, [subMode, onSubModeChange]);
+
+  // Auto-focus search input whenever the expandable practice search panel opens
+  useEffect(() => {
+    if (!practiceSearchOpen || subMode !== 'practice') return;
+    const id = requestAnimationFrame(() => practiceSearchInputRef.current?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [practiceSearchOpen, subMode]);
+
+  // '/' opens and focuses the practice search panel without stealing focus from open dialogs
+  useEffect(() => {
+    if (subMode !== 'practice') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if (e.key === '/' && !isTyping && !document.querySelector('[role="dialog"]')) {
+        e.preventDefault();
+        onSetPracticeSearchOpen?.(true);
+        requestAnimationFrame(() => practiceSearchInputRef.current?.focus());
       }
     };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, [showFilterPopover]);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [subMode, onSetPracticeSearchOpen]);
 
   const activeFilterCount =
+    (practiceSearch.trim() ? 1 : 0) +
+    (selectedStageId !== 'ALL' ? 1 : 0) +
     (difficultyFilter !== 'ALL' ? 1 : 0) +
     (kindFilter !== 'ALL' ? 1 : 0) +
     (onlyDue ? 1 : 0) +
     (onlyMistakes ? 1 : 0) +
     (onlyUnsolved ? 1 : 0);
 
+  useEffect(() => {
+    onActiveFilterCountChange?.(activeFilterCount);
+  }, [activeFilterCount, onActiveFilterCountChange]);
+
   const clearPracticeFilters = () => {
+    setPracticeSearch('');
+    setSelectedStageId('ALL');
     setDifficultyFilter('ALL');
     setKindFilter('ALL');
     setOnlyDue(false);
@@ -648,7 +679,42 @@ export function ExerciseLab({
   );
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4">
+    <>
+      {/* Expandable Practice Search & Filter Panel (sticky directly below TopNavBar) */}
+      {subMode === 'practice' && practiceSearchOpen && (
+        <PracticeSearchPanel
+          inputRef={practiceSearchInputRef}
+          practiceSearch={practiceSearch}
+          practiceLayout={practiceLayout}
+          stages={course.chapterStages}
+          selectedStageId={selectedStageId}
+          unlockedStageIds={unlockedStageIds}
+          exerciseCountByStage={exerciseCountByStage}
+          totalUnlockedCount={unlockedExercises.length}
+          difficultyFilter={difficultyFilter}
+          kindFilter={kindFilter}
+          onlyDue={onlyDue}
+          onlyMistakes={onlyMistakes}
+          onlyUnsolved={onlyUnsolved}
+          dueCount={dueExercises.length}
+          mistakeCount={mistakeExercises.length}
+          activeFilterCount={activeFilterCount}
+          locale={locale}
+          t={t}
+          onSearchChange={setPracticeSearch}
+          onSelectLayout={setPracticeLayout}
+          onSelectStage={setSelectedStageId}
+          onSelectDifficulty={setDifficultyFilter}
+          onSelectKind={setKindFilter}
+          onToggleDue={() => setOnlyDue((v) => !v)}
+          onToggleMistakes={() => setOnlyMistakes((v) => !v)}
+          onToggleUnsolved={() => setOnlyUnsolved((v) => !v)}
+          onClearAll={clearPracticeFilters}
+          onClose={() => onSetPracticeSearchOpen?.(false)}
+        />
+      )}
+
+      <div className="max-w-5xl mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4">
       {/* Header & Calm Segmented Submode Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5">
@@ -689,7 +755,7 @@ export function ExerciseLab({
                 onClick={() => {
                   setSubMode(mode.id);
                   setExamQuestions([]);
-                  setShowFilterPopover(false);
+                  if (mode.id !== 'practice') onSetPracticeSearchOpen?.(false);
                 }}
                 className={`shrink-0 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition inline-flex items-center gap-1.5 whitespace-nowrap ${
                   active
@@ -749,165 +815,15 @@ export function ExerciseLab({
       {/* MODE 1: CHAPTER PRACTICE */}
       {subMode === 'practice' && (
         <div className="space-y-3.5">
-          {/* Chapter Rail */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-            <button
-              type="button"
-              onClick={() => setSelectedStageId('ALL')}
-              className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
-                selectedStageId === 'ALL'
-                  ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
-                  : 'bg-surface text-ink-muted border-line-subtle hover:text-ink'
-              }`}
-            >
-              {t.allUnlockedChapters} ({unlockedExercises.length})
-            </button>
-            {course.chapterStages.map((st) => {
-              const count = exerciseCountByStage[st.id] || 0;
-              const unlocked = unlockedStageIds.has(st.id);
-              const active = selectedStageId === st.id;
-              return (
-                <button
-                  key={st.id}
-                  type="button"
-                  onClick={() => setSelectedStageId(st.id)}
-                  className={`shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition inline-flex items-center gap-1.5 ${
-                    active
-                      ? 'bg-elevated text-ink font-semibold border-line shadow-sm'
-                      : unlocked
-                      ? 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
-                      : 'bg-subtle/60 text-ink-muted/70 border-line-subtle'
-                  }`}
-                >
-                  {!unlocked && <Lock className="w-3 h-3 opacity-70" />}
-                  <span>{getLocalizedText(st.shortTitle, locale)}</span>
-                  <span className="text-[11px] font-mono text-ink-muted">{count}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Search + List/Focus Switch + Filter Popover Row */}
-          <div className="flex flex-wrap items-center gap-2 relative">
-            <div className="relative flex-1 min-w-[180px]">
-              <Search className="w-3.5 h-3.5 text-ink-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={practiceSearch}
-                onChange={(e) => setPracticeSearch(e.target.value)}
-                placeholder={t.exerciseSearchPlaceholder || t.searchPlaceholder}
-                aria-label={t.exerciseSearchPlaceholder || t.searchPlaceholder}
-                className="w-full pl-8 pr-7 py-1.5 rounded-xl bg-surface border border-line-subtle text-base sm:text-xs text-ink placeholder-slate-400 focus:outline-none focus:border-line-strong"
-              />
-              {practiceSearch && (
-                <button
-                  type="button"
-                  onClick={() => setPracticeSearch('')}
-                  aria-label={t.close}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-muted hover:text-ink"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 shrink-0">
-              {/* List vs 1-at-a-time Focus Switch */}
-              <div className="inline-flex rounded-lg bg-subtle p-0.5 border border-line-subtle">
-                <button
-                  type="button"
-                  aria-pressed={practiceLayout === 'list'}
-                  onClick={() => setPracticeLayout('list')}
-                  title={t.practiceViewList || 'List'}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition ${
-                    practiceLayout === 'list'
-                      ? 'bg-elevated text-ink font-semibold shadow-sm'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  <LayoutList className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{t.practiceViewList || 'List'}</span>
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={practiceLayout === 'focus'}
-                  onClick={() => setPracticeLayout('focus')}
-                  title={t.practiceViewFocus || 'Focus'}
-                  className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium transition ${
-                    practiceLayout === 'focus'
-                      ? 'bg-elevated text-ink font-semibold shadow-sm'
-                      : 'text-ink-muted hover:text-ink'
-                  }`}
-                >
-                  <Square className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{t.practiceViewFocus || 'Focus'}</span>
-                </button>
-              </div>
-
-              {dueExercises.length > 0 && (
-                <button
-                  type="button"
-                  aria-pressed={onlyDue}
-                  onClick={() => setOnlyDue((d) => !d)}
-                  className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
-                    onlyDue
-                      ? 'bg-danger/15 text-danger border-danger/40'
-                      : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
-                  }`}
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>
-                    {t.dueShort} ({dueExercises.length})
-                  </span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                aria-expanded={showFilterPopover}
-                aria-haspopup="dialog"
-                onClick={() => setShowFilterPopover((o) => !o)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
-                  showFilterPopover || activeFilterCount > 0
-                    ? 'bg-elevated text-ink border-line shadow-sm'
-                    : 'bg-surface text-ink-secondary border-line-subtle hover:border-line hover:text-ink'
-                }`}
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>{t.filtersBtn || 'Filters'}</span>
-                {activeFilterCount > 0 && (
-                  <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded-full bg-brand/20 text-brand-text">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </button>
-            </div>
-
-            {showFilterPopover && (
-              <PracticeFilterPopover
-                difficultyFilter={difficultyFilter}
-                kindFilter={kindFilter}
-                onlyDue={onlyDue}
-                onlyMistakes={onlyMistakes}
-                onlyUnsolved={onlyUnsolved}
-                dueCount={dueExercises.length}
-                mistakeCount={mistakeExercises.length}
-                activeFilterCount={activeFilterCount}
-                t={t}
-                onSelectDifficulty={setDifficultyFilter}
-                onSelectKind={setKindFilter}
-                onToggleDue={() => setOnlyDue((v) => !v)}
-                onToggleMistakes={() => setOnlyMistakes((v) => !v)}
-                onToggleUnsolved={() => setOnlyUnsolved((v) => !v)}
-                onClearAll={clearPracticeFilters}
-                onClose={() => setShowFilterPopover(false)}
-              />
-            )}
-          </div>
-
-          {/* Active Filter Chips (only shown when ≥ 1 filter is active) */}
-          {activeFilterCount > 0 && (
+          {/* Active Filter Chips (0px height by default when search panel is collapsed) */}
+          {!practiceSearchOpen && activeFilterCount > 0 && (
             <PracticeActiveFilterChips
+              searchQuery={practiceSearch}
+              selectedStageLabel={
+                selectedStageId !== 'ALL' && stageById[selectedStageId]
+                  ? getLocalizedText(stageById[selectedStageId].shortTitle, locale)
+                  : null
+              }
               difficultyFilter={difficultyFilter}
               kindFilter={kindFilter}
               onlyDue={onlyDue}
@@ -915,6 +831,8 @@ export function ExerciseLab({
               onlyUnsolved={onlyUnsolved}
               resultCount={filteredExercises.length}
               t={t}
+              onClearSearch={() => setPracticeSearch('')}
+              onClearStage={() => setSelectedStageId('ALL')}
               onClearDifficulty={() => setDifficultyFilter('ALL')}
               onClearKind={() => setKindFilter('ALL')}
               onClearDue={() => setOnlyDue(false)}
@@ -1249,5 +1167,6 @@ export function ExerciseLab({
         </div>
       )}
     </div>
+    </>
   );
 }

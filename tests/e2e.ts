@@ -221,13 +221,52 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     }
     results.push(['2_service_worker_precache', true, `Service worker state=${swState}`]);
 
-    // 3. Free Mode -> lazy ExerciseLab -> solve T/F -> expand ProofWorkspace AI button
+    // 3. Verify zero default search bar -> top-nav Search & Filter toggle -> Free Mode via Settings -> ExerciseLab
+    const defaultAtelierInputs = await cdp.evalJs<number>(
+      "return document.querySelectorAll('[data-panel=\"atelier-search\"], main input[type=\"text\"]').length;"
+    );
+    if (defaultAtelierInputs !== 0) {
+      throw new Error(`Expected 0 inline Atelier search bars by default, got ${defaultAtelierInputs}`);
+    }
+    await cdp.evalJs(`
+      const sBtn = document.querySelector('[data-tour="header-search"]');
+      if (!sBtn) throw new Error('Top-nav search toggle missing in Atelier');
+      sBtn.click();
+    `);
+    await waitFor(cdp, "document.querySelector('[data-panel=\"atelier-search\"]') !== null");
+    await cdp.evalJs(`
+      const input = document.querySelector('[data-panel="atelier-search"] input');
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(input, 'Potenz');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    `);
+    await sleep(150);
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await waitFor(cdp, "document.querySelector('[data-panel=\"atelier-search\"]') === null");
+    const chipKept = await cdp.evalJs<boolean>(
+      "return document.body.innerText.includes('Potenz') && document.querySelectorAll('.math-card').length === 1;"
+    );
+    if (!chipKept) throw new Error('Expected Atelier filter to persist as chip when search panel closes');
+    await cdp.evalJs(`
+      const clr = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.includes('Filter zurücksetzen'));
+      if (clr) clr.click();
+    `);
+    await sleep(150);
+
+    await cdp.evalJs(`
+      const settingsBtn = document.querySelector('[data-tour="header-settings"]');
+      if (!settingsBtn) throw new Error('Settings button not found');
+      settingsBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Freier Modus')");
     await cdp.evalJs(`
       const btn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Freier Modus'));
-      if (!btn) throw new Error('Free Mode button not found');
+      if (!btn) throw new Error('Free Mode button not found inside Settings');
       btn.click();
     `);
-    await sleep(250);
+    await sleep(150);
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+    await sleep(200);
     await cdp.evalJs(`
       const btn = document.querySelector('[data-tour="nav-exercises"]') ||
         Array.from(document.querySelectorAll('header button')).find(b => b.textContent.includes('Übungen'));
@@ -587,11 +626,20 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
 
     // 14. Guided Proof Faded Ladder (Scaffolded -> Faded -> Blank Page) + live Given/Goal panel
     await cdp.evalJs(`
+      const settingsBtn = document.querySelector('[data-tour="header-settings"]');
+      if (!settingsBtn) throw new Error('Settings button not found');
+      settingsBtn.click();
+    `);
+    await waitFor(cdp, "document.body.innerText.includes('Free Mode')");
+    await cdp.evalJs(`
       const freeBtn = Array.from(document.querySelectorAll('button')).find(
         b => b.textContent && b.textContent.includes('Free Mode')
       );
-      if (freeBtn) freeBtn.click();
+      if (!freeBtn) throw new Error('Free Mode button not found in Settings');
+      freeBtn.click();
     `);
+    await sleep(100);
+    await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
     await sleep(150);
     await cdp.evalJs(`
       const navEx = document.querySelector('[data-tour="nav-exercises"]');
@@ -607,16 +655,14 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     `);
     await sleep(200);
     await cdp.evalJs(`
-      const filterBtn = Array.from(document.querySelectorAll('button')).find(
-        b => b.textContent && b.textContent.trim().startsWith('Filters')
-      );
-      if (!filterBtn) throw new Error('Filters button not found');
-      filterBtn.click();
+      const searchBtn = document.querySelector('[data-tour="header-search"]');
+      if (!searchBtn) throw new Error('Top-nav search toggle not found in Exercises Practice');
+      searchBtn.click();
     `);
-    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Filters\"]') !== null");
+    await waitFor(cdp, "document.querySelector('[data-panel=\"practice-search\"]') !== null");
     await cdp.evalJs(`
-      const dlg = document.querySelector('[role="dialog"][aria-label="Filters"]');
-      const gpBtn = Array.from(dlg.querySelectorAll('button')).find(
+      const pnl = document.querySelector('[data-panel="practice-search"]');
+      const gpBtn = Array.from(pnl.querySelectorAll('button')).find(
         b => b.textContent && b.textContent.trim() === 'Guided Proof'
       );
       if (!gpBtn) throw new Error('Guided Proof filter option not found');
@@ -661,16 +707,14 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
     `);
     await sleep(150);
     await cdp.evalJs(`
-      const filterBtn = Array.from(document.querySelectorAll('button')).find(
-        b => b.textContent && b.textContent.trim().startsWith('Filters')
-      );
-      if (!filterBtn) throw new Error('Filters button not found');
-      filterBtn.click();
+      const searchBtn = document.querySelector('[data-tour="header-search"]');
+      if (!searchBtn) throw new Error('Top-nav search toggle not found in Exercises Practice');
+      searchBtn.click();
     `);
-    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Filters\"]') !== null");
+    await waitFor(cdp, "document.querySelector('[data-panel=\"practice-search\"]') !== null");
     await cdp.evalJs(`
-      const dlg = document.querySelector('[role="dialog"][aria-label="Filters"]');
-      const scBtn = Array.from(dlg.querySelectorAll('button')).find(
+      const pnl = document.querySelector('[data-panel="practice-search"]');
+      const scBtn = Array.from(pnl.querySelectorAll('button')).find(
         b => b.textContent && b.textContent.trim() === 'Proof & Calculation'
       );
       if (!scBtn) throw new Error('Proof & Calculation filter option not found');
@@ -880,15 +924,13 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<Array<[string, 
 
     // 19. Subscription Mode: Paste AI Critique -> Rubric Pre-fill & Hallucinated ID Filter
     await cdp.evalJs(`
-      const filterBtn = Array.from(document.querySelectorAll('button')).find(
-        b => b.textContent && b.textContent.trim().startsWith('Filters')
-      );
-      if (filterBtn) filterBtn.click();
+      const searchBtn = document.querySelector('[data-tour="header-search"]');
+      if (searchBtn) searchBtn.click();
     `);
-    await waitFor(cdp, "document.querySelector('[role=\"dialog\"][aria-label=\"Filters\"]') !== null");
+    await waitFor(cdp, "document.querySelector('[data-panel=\"practice-search\"]') !== null");
     await cdp.evalJs(`
-      const dlg = document.querySelector('[role="dialog"][aria-label="Filters"]');
-      const scBtn = Array.from(dlg.querySelectorAll('button')).find(
+      const pnl = document.querySelector('[data-panel="practice-search"]');
+      const scBtn = Array.from(pnl.querySelectorAll('button')).find(
         b => b.textContent && b.textContent.trim() === 'Proof & Calculation'
       );
       if (scBtn) scBtn.click();

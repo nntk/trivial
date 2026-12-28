@@ -301,6 +301,7 @@ export interface CourseData {
   courseId: string;
   defaultLocale: Locale;
   notationHint?: string;
+  compactLabel?: string;
   shortLabel: LocalizedTextMap;
   title: LocalizedTextMap;
   subtitle: LocalizedTextMap;

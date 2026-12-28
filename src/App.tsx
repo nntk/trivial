@@ -326,6 +326,13 @@ export function App() {
   const [tourActive, setTourActive] = useState<boolean>(false);
   const [showSettingsMenu, setShowSettingsMenu] = useState<boolean>(false);
   const [showSyncModal, setShowSyncModal] = useState<boolean>(false);
+  const [atelierSearchOpen, setAtelierSearchOpen] = useState<boolean>(false);
+  const [atelierFilterCount, setAtelierFilterCount] = useState<number>(0);
+  const [practiceSearchOpen, setPracticeSearchOpen] = useState<boolean>(false);
+  const [practiceFilterCount, setPracticeFilterCount] = useState<number>(0);
+  const [exerciseSubMode, setExerciseSubMode] = useState<
+    'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam'
+  >('practice');
 
   const markGuideSeen = useCallback(() => {
     setGuideSeen(true);
@@ -876,6 +883,10 @@ export function App() {
           setShowSettingsMenu(false);
         } else if (aiDrawerOpen && !aiConfig.docked) {
           setAiDrawerOpen(false);
+        } else if (view === 'atelier' && atelierSearchOpen) {
+          setAtelierSearchOpen(false);
+        } else if (view === 'exercises' && practiceSearchOpen) {
+          setPracticeSearchOpen(false);
         } else if (!drawerState && !showGuideModal && !tourActive && (slotA || slotB)) {
           setSlotA(null);
           setSlotB(null);
@@ -894,6 +905,8 @@ export function App() {
     showGuideModal,
     tourActive,
     drawerState,
+    atelierSearchOpen,
+    practiceSearchOpen,
     slotA,
     slotB
   ]);
@@ -1222,6 +1235,11 @@ export function App() {
   ]);
 
   const isAiDockedOpen = aiDrawerOpen && Boolean(aiConfig.docked);
+  const showHeaderSearch =
+    view === 'atelier' || (view === 'exercises' && exerciseSubMode === 'practice');
+  const headerSearchOpen = view === 'atelier' ? atelierSearchOpen : practiceSearchOpen;
+  const headerSearchActiveCount =
+    view === 'atelier' ? atelierFilterCount : practiceFilterCount;
 
   return (
     <div
@@ -1246,11 +1264,26 @@ export function App() {
         aiConfig={aiConfig}
         sfxMuted={sfxMuted}
         theme={theme}
+        sandboxMode={sandboxMode}
+        showSearchToggle={showHeaderSearch}
+        searchOpen={headerSearchOpen}
+        searchActiveCount={headerSearchActiveCount}
         showSettingsMenu={showSettingsMenu}
-        onSelectCourse={setActiveCourseId}
+        onSelectCourse={(nextCourseId) => {
+          setActiveCourseId(nextCourseId);
+          setAtelierSearchOpen(false);
+          setPracticeSearchOpen(false);
+        }}
         onSelectView={(nextView) => {
           setView(nextView);
+          setAtelierSearchOpen(false);
+          setPracticeSearchOpen(false);
           if (nextView !== 'bosses') setActiveBossId(null);
+        }}
+        onToggleSandboxMode={handleToggleSandboxMode}
+        onToggleSearch={() => {
+          if (view === 'atelier') setAtelierSearchOpen((o) => !o);
+          else if (view === 'exercises') setPracticeSearchOpen((o) => !o);
         }}
         onHint={handleHint}
         onOpenAiTutor={() => setAiDrawerOpen(true)}
@@ -1309,7 +1342,13 @@ export function App() {
               setSlotA(null);
               setSlotB(null);
             }}
-            onToggleSandboxMode={handleToggleSandboxMode}
+            searchOpen={atelierSearchOpen}
+            onSetSearchOpen={setAtelierSearchOpen}
+            onActiveFilterCountChange={setAtelierFilterCount}
+            onOpenSettings={() => {
+              setAtelierSearchOpen(false);
+              setShowSettingsMenu(true);
+            }}
             showWelcomeBanner={!guideSeen}
             onOpenGuide={() => setShowGuideModal(true)}
             onStartTour={() => setTourActive(true)}
@@ -1466,6 +1505,10 @@ export function App() {
                 aiConfig={aiConfig}
                 aiContext={aiContext}
                 navSignal={exerciseNavSignal}
+                practiceSearchOpen={practiceSearchOpen}
+                onSetPracticeSearchOpen={setPracticeSearchOpen}
+                onSubModeChange={setExerciseSubMode}
+                onActiveFilterCountChange={setPracticeFilterCount}
                 resetEpoch={courseResetEpoch}
                 onRecordAttempt={handleRecordExerciseAttempt}
                 onRecordExamBatch={handleRecordExamBatch}
