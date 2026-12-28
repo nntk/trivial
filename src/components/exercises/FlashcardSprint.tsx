@@ -3,8 +3,6 @@ import { motion } from 'framer-motion';
 import {
   ArrowLeftRight,
   Bug,
-  ChevronDown,
-  ChevronUp,
   Flame,
   Layers,
   Lightbulb,
@@ -42,10 +40,12 @@ import {
   normalizeLatexChip
 } from '../../utils/flashcardDrills';
 import type { FlashcardStudyMode, OperationalPromptTab } from './flashcards/flashcardHelpers';
-import { OperationalToolkitPanel } from './flashcards/OperationalToolkitPanel';
 import { ClozeBuilderPanel } from './flashcards/ClozeBuilderPanel';
 import { BugDrillPanel } from './flashcards/BugDrillPanel';
 import { ScratchpadPanel } from './flashcards/ScratchpadPanel';
+import { OperationalPromptCard } from './flashcards/OperationalPromptCard';
+import { ReverseChoicePanel } from './flashcards/ReverseChoicePanel';
+import { FlashcardBackPanel, type FlashcardAuditChecks } from './flashcards/FlashcardBackPanel';
 
 export type { FlashcardStudyMode };
 
@@ -88,11 +88,11 @@ export function FlashcardSprint({
   const [opTab, setOpTab] = useState<OperationalPromptTab>('opener');
   const [showBackOpToolkit, setShowBackOpToolkit] = useState<boolean>(false);
   const [showSymbols, setShowSymbols] = useState<boolean>(false);
-  const [auditChecks, setAuditChecks] = useState<{
-    quantifiers: boolean;
-    preconditions: boolean;
-    conclusion: boolean;
-  }>({ quantifiers: false, preconditions: false, conclusion: false });
+  const [auditChecks, setAuditChecks] = useState<FlashcardAuditChecks>({
+    quantifiers: false,
+    preconditions: false,
+    conclusion: false
+  });
 
   const scratchRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -449,15 +449,6 @@ export function FlashcardSprint({
     }
   ];
 
-  const renderOperationalToolkit = (card: MathCard) => (
-    <OperationalToolkitPanel
-      card={card}
-      autoNegation={autoNegation}
-      locale={locale}
-      t={t}
-    />
-  );
-
   const renderClozeBuilder = () =>
     clozeDrill ? (
       <ClozeBuilderPanel
@@ -660,143 +651,25 @@ export function FlashcardSprint({
                   {useBugOnFront ? renderBugDrill() : renderScratchpad()}
                 </div>
               ) : studyMode === 'operational' ? (
-                <div className="space-y-3 py-1">
-                  <h2 className="text-lg sm:text-2xl font-bold text-slate-100 leading-snug">
-                    <MathText content={txt.title} />
-                  </h2>
-
-                  {/* 3-Tab Operational Micro-Prompt Selector */}
-                  {(() => {
-                    const op = currentCard.operational;
-                    const hasProofOpener = Boolean(op?.proofOpener);
-                    const hasTheoremGuide = Boolean(
-                      !hasProofOpener &&
-                        (op?.whenToApply ||
-                          (op?.hypothesisChecklist && op.hypothesisChecklist.length > 0) ||
-                          op?.typicalTrap)
-                    );
-                    const opTabs = [
-                      {
-                        id: 'opener' as const,
-                        label: hasTheoremGuide
-                          ? t.flashcardOpWhenToApply || 'When to Apply'
-                          : t.flashcardOpTabOpener || 'Proof Opener',
-                        enabled: hasProofOpener || hasTheoremGuide
-                      },
-                      {
-                        id: 'negation' as const,
-                        label: t.flashcardOpTabNegation || 'Formal Negation',
-                        enabled: Boolean(op?.formalNegationLatex || autoNegation)
-                      },
-                      {
-                        id: 'boundary' as const,
-                        label: t.flashcardOpTabBoundary || 'Boundary Check',
-                        enabled: Boolean(op?.boundaryExample || op?.boundaryNonExample)
-                      }
-                    ];
-                    return (
-                      <>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {opTabs.map((tab) => (
-                            <button
-                              key={tab.id}
-                              type="button"
-                              disabled={!tab.enabled}
-                              onClick={() => setOpTab(tab.id)}
-                              className={`px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
-                                !tab.enabled
-                                  ? 'bg-slate-950/30 text-slate-600 border-slate-800/60 cursor-not-allowed'
-                                  : effectiveOpTab === tab.id
-                                    ? 'bg-amber-500/20 text-amber-200 border-amber-400/55'
-                                    : 'bg-slate-950/75 text-slate-400 border-slate-800 hover:text-slate-200'
-                              }`}
-                            >
-                              {tab.label}
-                            </button>
-                          ))}
-                        </div>
-
-                        {/* Active Operational Question */}
-                        <div className="rounded-xl bg-slate-950/80 border border-sky-400/35 p-3.5 text-sm text-sky-100 leading-relaxed">
-                          {effectiveOpTab === 'opener'
-                            ? hasTheoremGuide
-                              ? t.flashcardOpPromptTheorem ||
-                                'When do you invoke this theorem in an exam proof, what hypotheses must you check first, and what is the typical trap?'
-                              : t.flashcardOpPromptOpener ||
-                                'You need to prove an object satisfies this definition. Write the exact first line(s) of your proof:'
-                            : effectiveOpTab === 'negation'
-                              ? t.flashcardOpPromptNegation ||
-                                'State formally what it means for this definition to FAIL (flip quantifiers & negate the conclusion):'
-                              : t.flashcardOpPromptBoundary ||
-                                'Name one object that barely satisfies this definition and one near-miss that fails it:'}
-                        </div>
-
-                        {!flipped &&
-                          renderScratchpad(
-                            effectiveOpTab === 'opener'
-                              ? hasTheoremGuide
-                                ? t.flashcardOpPlaceholderTheorem ||
-                                  'Hypotheses to verify, when to apply, and common trap...'
-                                : t.flashcardOpPlaceholderOpener ||
-                                  'e.g. Let \\varepsilon > 0 be arbitrary. We must find...'
-                              : effectiveOpTab === 'negation'
-                                ? t.flashcardOpPlaceholderNegation ||
-                                  'e.g. \\exists \\varepsilon > 0 \\forall n_0 \\in \\mathbb{N} ...'
-                                : t.flashcardOpPlaceholderBoundary ||
-                                  'Example that satisfies vs. near-miss that fails...'
-                          )}
-                      </>
-                    );
-                  })()}
-                </div>
+                <OperationalPromptCard
+                  card={currentCard}
+                  title={txt.title}
+                  autoNegation={autoNegation}
+                  effectiveOpTab={effectiveOpTab}
+                  flipped={flipped}
+                  t={t}
+                  onSelectTab={setOpTab}
+                  renderScratchpad={renderScratchpad}
+                />
               ) : studyMode === 'reverse' ? (
-                <div className="space-y-3 py-1">
-                  <div className="text-[11px] uppercase tracking-wider font-bold text-sky-300/90">
-                    {t.flashcardReversePrompt || 'Which definition or theorem is stated here?'}
-                  </div>
-                  {currentCard.formulaLatex && (
-                    <div className="rounded-xl bg-slate-950/95 border border-slate-700/85 px-4 py-4 overflow-x-auto text-base sm:text-lg text-white">
-                      <MathText content={`$$${currentCard.formulaLatex}$$`} />
-                    </div>
-                  )}
-
-                  {/* 4-Choice Identification */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                    {reverseChoices.map((opt) => {
-                      const isPicked = selectedReverseId === opt.cardId;
-                      const showResult = selectedReverseId !== null || flipped;
-                      let btnCls =
-                        'bg-slate-950/80 border-slate-700/80 text-slate-100 hover:border-sky-400/70 hover:bg-slate-900';
-                      if (showResult) {
-                        if (opt.isCorrect) {
-                          btnCls = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
-                        } else if (isPicked) {
-                          btnCls = 'bg-rose-500/20 border-rose-400 text-rose-100';
-                        } else {
-                          btnCls = 'bg-slate-950/40 border-slate-800 text-slate-500';
-                        }
-                      }
-                      return (
-                        <button
-                          key={opt.cardId}
-                          type="button"
-                          disabled={showResult}
-                          onClick={() => handlePickReverseOption(opt.cardId, opt.isCorrect)}
-                          className={`text-left p-3 rounded-xl border text-xs sm:text-sm font-semibold transition ${btnCls}`}
-                        >
-                          <div>
-                            <MathText content={opt.title} />
-                          </div>
-                          {showResult && (
-                            <div className="text-[11px] font-mono opacity-75 mt-0.5">
-                              {opt.chapterRef}
-                            </div>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <ReverseChoicePanel
+                  card={currentCard}
+                  choices={reverseChoices}
+                  selectedReverseId={selectedReverseId}
+                  flipped={flipped}
+                  t={t}
+                  onPickOption={handlePickReverseOption}
+                />
               ) : studyMode === 'intuition' ? (
                 <div className="space-y-3 py-1">
                   <div className="text-[11px] uppercase tracking-wider font-bold text-amber-300/90">
@@ -847,181 +720,26 @@ export function FlashcardSprint({
 
               {/* BACK / REVEALED PANEL */}
               {flipped && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="space-y-3 pt-3 border-t border-slate-800"
-                >
-                  {/* Reveal title if hidden on front */}
-                  {(studyMode === 'reverse' || studyMode === 'intuition') && (
-                    <div className="space-y-0.5">
-                      <div className="text-[11px] font-mono text-amber-300/90">
-                        {currentCard.chapterRef}
-                      </div>
-                      <h3 className="text-base sm:text-xl font-bold text-white">
-                        <MathText content={txt.title} />
-                      </h3>
-                    </div>
-                  )}
-
-                  {/* Operational Toolkit shown directly in Operational mode */}
-                  {studyMode === 'operational' && renderOperationalToolkit(currentCard)}
-
-                  {/* Side-by-Side Comparison when scratchpad was used */}
-                  {scratchPreview && currentCard.formulaLatex ? (
-                    <div className="space-y-2">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        <div className="rounded-xl bg-slate-950/85 border border-sky-500/40 px-4 py-3.5 overflow-x-auto text-sm sm:text-base text-slate-100">
-                          <div className="text-xs uppercase tracking-wider font-semibold text-sky-300 mb-1">
-                            {t.flashcardYourAttempt || 'Your Attempt'}
-                          </div>
-                          <MathText content={scratchPreview} />
-                        </div>
-                        <div className="rounded-xl bg-slate-950/95 border border-emerald-500/45 px-4 py-3.5 overflow-x-auto text-sm sm:text-base text-white">
-                          <div className="text-xs uppercase tracking-wider font-semibold text-emerald-300 mb-1">
-                            {t.formalStatement}
-                          </div>
-                          <MathText content={`$$${currentCard.formulaLatex}$$`} />
-                        </div>
-                      </div>
-
-                      {onAskAiCard && (
-                        <div className="flex justify-end">
-                          <button
-                            type="button"
-                            onClick={() => handleCheckAttemptWithAi(currentCard)}
-                            className="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-200 text-xs font-semibold transition inline-flex items-center gap-1.5"
-                          >
-                            <Sparkles className="w-3.5 h-3.5" />
-                            <span>
-                              {t.flashcardCheckWithAiBtn || 'Check my attempt with AI Tutor'}
-                            </span>
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    currentCard.formulaLatex &&
-                    studyMode !== 'reverse' && (
-                      <div className="rounded-xl bg-slate-950/95 border border-slate-700/85 px-4 py-3.5 overflow-x-auto text-base sm:text-lg text-white">
-                        <div className="text-xs uppercase tracking-wider font-semibold text-slate-300 mb-1">
-                          {t.formalStatement}
-                        </div>
-                        <MathText content={`$$${currentCard.formulaLatex}$$`} />
-                      </div>
-                    )
-                  )}
-
-                  {/* Quick Self-Audit Checklist in Free Recall */}
-                  {studyMode === 'recall' && (
-                    <div className="rounded-xl bg-slate-950/60 border border-slate-800 px-3.5 py-2.5 flex flex-wrap items-center gap-3 text-xs text-slate-300">
-                      <span className="font-semibold text-slate-400">
-                        {t.flashcardAuditLabel || 'Quick check:'}
-                      </span>
-                      {(
-                        [
-                          {
-                            key: 'quantifiers',
-                            label: t.flashcardAuditQuantifiers || 'Quantifiers & order'
-                          },
-                          {
-                            key: 'preconditions',
-                            label: t.flashcardAuditPreconditions || 'Preconditions / domains'
-                          },
-                          {
-                            key: 'conclusion',
-                            label: t.flashcardAuditConclusion || 'Conclusion / relation'
-                          }
-                        ] as const
-                      ).map((item) => (
-                        <label
-                          key={item.key}
-                          className="inline-flex items-center gap-1.5 cursor-pointer select-none hover:text-white"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={auditChecks[item.key]}
-                            onChange={(e) =>
-                              setAuditChecks((prev) => ({
-                                ...prev,
-                                [item.key]: e.target.checked
-                              }))
-                            }
-                            className="rounded border-slate-600 bg-slate-900 text-emerald-400 focus:ring-emerald-400/50"
-                          />
-                          <span>{item.label}</span>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-
-                  <p className="text-sm sm:text-base text-slate-100 leading-relaxed">
-                    <MathText content={txt.shortDesc} />
-                  </p>
-
-                  {studyMode !== 'intuition' && (
-                    <div className="rounded-xl bg-slate-900/90 border border-slate-700/85 p-3.5 text-sm text-slate-100 leading-relaxed">
-                      <span className="font-bold text-amber-300 mr-1.5">{t.intuitionTitle}:</span>
-                      <MathText content={txt.intuition} />
-                    </div>
-                  )}
-
-                  {/* Collapsible Operational Toolkit on back of non-operational modes */}
-                  {studyMode !== 'operational' && hasAnyOperational && (
-                    <div className="rounded-xl bg-slate-950/60 border border-slate-800 overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => setShowBackOpToolkit((v) => !v)}
-                        className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-sky-200 hover:bg-slate-900/70 transition"
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          <Wrench className="w-3.5 h-3.5 text-sky-400" />
-                          <span>
-                            {t.flashcardOpToolkitToggle ||
-                              'Operational Toolkit (Proof Opener, Negation & Edge Cases)'}
-                          </span>
-                        </span>
-                        {showBackOpToolkit ? (
-                          <ChevronUp className="w-4 h-4 text-slate-400" />
-                        ) : (
-                          <ChevronDown className="w-4 h-4 text-slate-400" />
-                        )}
-                      </button>
-                      {showBackOpToolkit && (
-                        <div className="p-3 pt-0 border-t border-slate-800/70">
-                          {renderOperationalToolkit(currentCard)}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Spaced Repetition Rating Buttons */}
-                  <div className="grid grid-cols-3 gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleRate('again')}
-                      className="py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/45 text-rose-200 text-xs font-bold transition active:scale-95"
-                    >
-                      ↻ {t.rateAgain}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRate('good')}
-                      className="py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-200 text-xs font-bold transition active:scale-95"
-                    >
-                      ✓ {t.rateGood}
-                      {isCardRecallDue(rec) ? ' (+10 XP)' : ''}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleRate('easy')}
-                      className="py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-xs font-bold transition active:scale-95"
-                    >
-                      ★ {t.rateEasy}
-                      {isCardRecallDue(rec) ? ' (+15 XP)' : ''}
-                    </button>
-                  </div>
-                </motion.div>
+                <FlashcardBackPanel
+                  card={currentCard}
+                  title={txt.title}
+                  shortDesc={txt.shortDesc}
+                  intuition={txt.intuition}
+                  studyMode={studyMode}
+                  autoNegation={autoNegation}
+                  hasAnyOperational={hasAnyOperational}
+                  scratchPreview={scratchPreview}
+                  rec={rec}
+                  auditChecks={auditChecks}
+                  showBackOpToolkit={showBackOpToolkit}
+                  hasAskAi={Boolean(onAskAiCard)}
+                  locale={locale}
+                  t={t}
+                  onChangeAuditChecks={setAuditChecks}
+                  onToggleBackOpToolkit={() => setShowBackOpToolkit((v) => !v)}
+                  onCheckAttemptWithAi={() => handleCheckAttemptWithAi(currentCard)}
+                  onRate={handleRate}
+                />
               )}
             </motion.div>
           );

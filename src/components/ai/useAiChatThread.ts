@@ -1,0 +1,383 @@
+import { useEffect, useRef, useState } from 'react';
+import type {
+  AiChatMessage,
+  AiTutorConfig,
+  AiTutorContext,
+  AiTutorHandoffPayload
+} from '../../types';
+import {
+  buildTutorSystemPrompt,
+  clearAllTutorThreads,
+  clearTutorThread,
+  createChatMessage,
+  formatHandoffSeedAsPrompt,
+  getSavedTutorThreadCount,
+  isAiConfigured,
+  loadTutorThread,
+  saveTutorThread,
+  streamAiChat
+} from '../../utils/aiTutor';
+
+export interface FailedAttempt {
+  text: string;
+  imageDataUrl?: string;
+  failedUserMsgId: string;
+}
+
+export function useAiChatThread(options: {
+  isOpen: boolean;
+  threadKey: string;
+  config: AiTutorConfig;
+  context: AiTutorContext;
+  t: Record<string, string>;
+  pendingPrompt?: string | null;
+  pendingHandoff?: AiTutorHandoffPayload | null;
+  onConsumePendingPrompt: () => void;
+  onConsumePendingHandoff?: () => void;
+  onOpenSettings: () => void;
+  onSetDrawerMode: (mode: 'subscription' | 'chat' | 'settings') => void;
+  onSetInput: (val: string) => void;
+  onSetSubscriptionPrefill: (val: { text: string; nonce: number } | null) => void;
+  attachedImage: string | null;
+  onClearAttachedImage: () => void;
+}) {
+  const {
+    isOpen,
+    threadKey,
+    config,
+    context,
+    t,
+    pendingPrompt,
+    pendingHandoff,
+    onConsumePendingPrompt,
+    onConsumePendingHandoff,
+    onOpenSettings,
+    onSetDrawerMode,
+    onSetInput,
+    onSetSubscriptionPrefill,
+    attachedImage,
+    onClearAttachedImage
+  } = options;
+
+  const [threadState, setThreadState] = useState<{
+    key: string;
+    messages: AiChatMessage[];
+    dirty: boolean;
+  }>(() => {
+    const existing = loadTutorThread(threadKey);
+    return { key: threadKey, messages: existing ? existing.messages : [], dirty: false };
+  });
+  const [loadedThreadUpdatedAt, setLoadedThreadUpdatedAt] = useState<number | null>(() => {
+    const existing = loadTutorThread(threadKey);
+    return existing ? existing.updatedAt : null;
+  });
+  const [savedThreadCount, setSavedThreadCount] = useState<number>(() => getSavedTutorThreadCount());
+  const [isSending, setIsSending] = useState<boolean>(false);
+  const [streamingMsgId, setStreamingMsgId] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [lastFailedAttempt, setLastFailedAttempt] = useState<FailedAttempt | null>(null);
+
+  const abortRef = useRef<AbortController | null>(null);
+  const isSendingRef = useRef<boolean>(false);
+  const activeThreadKeyRef = useRef<string>(threadKey);
+
+  useEffect(() => {
+    if (activeThreadKeyRef.current === threadKey) return;
+    activeThreadKeyRef.current = threadKey;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+      isSendingRef.current = false;
+      setIsSending(false);
+      setStreamingMsgId(null);
+    }
+    const existing = loadTutorThread(threadKey);
+    setThreadState({
+      key: threadKey,
+      messages: existing ? existing.messages : [],
+      dirty: false
+    });
+    setLoadedThreadUpdatedAt(existing ? existing.updatedAt : null);
+    setErrorMsg(null);
+    setLastFailedAttempt(null);
+  }, [threadKey]);
+
+  useEffect(() => {
+    if (!threadState.dirty || threadState.key !== threadKey || isSending) return;
+    saveTutorThread(threadKey, context.course.courseId, threadState.messages);
+    setSavedThreadCount(getSavedTutorThreadCount());
+    setThreadState((prev) =>
+      prev.key === threadKey && prev.dirty ? { ...prev, dirty: false } : prev
+    );
+  }, [threadState, isSending, threadKey, context.course.courseId]);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, []);
+
+  const handleStopStreaming = () => {
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+    }
+    isSendingRef.current = false;
+    setIsSending(false);
+    setStreamingMsgId(null);
+  };
+
+  const handleSendText = async (
+    rawText: string,
+    overrideImage?: string | null,
+    baseHistory?: AiChatMessage[],
+    replaceUserMsgId?: string
+  ) => {
+    const trimmed = rawText.trim();
+    const imgToSend = overrideImage !== undefined ? overrideImage : attachedImage;
+    if ((!trimmed && !imgToSend) || isSendingRef.current) return;
+    if (!isAiConfigured(config)) {
+      onOpenSettings();
+      return;
+    }
+
+    const effectiveText = trimmed || t.aiImageOnlyPrompt || 'Please review my attached work.';
+    setErrorMsg(null);
+    setLastFailedAttempt(null);
+
+    const requestThreadKey = threadKey;
+    const userMsg = createChatMessage('user', effectiveText, imgToSend || undefined);
+    const assistantPlaceholder = createChatMessage('assistant', '');
+    const rawBase = baseHistory ?? threadState.messages;
+    const sourceHistory = replaceUserMsgId
+      ? rawBase.filter((m) => m.id !== replaceUserMsgId)
+      : rawBase;
+    const historyForApi = [...sourceHistory, userMsg];
+
+    setThreadState({
+      key: requestThreadKey,
+      messages: [...historyForApi, assistantPlaceholder],
+      dirty: true
+    });
+    setLoadedThreadUpdatedAt(null);
+    onSetInput('');
+    onClearAttachedImage();
+    isSendingRef.current = true;
+    setIsSending(true);
+    setStreamingMsgId(assistantPlaceholder.id);
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const recentSlice = historyForApi.slice(-12);
+    const imageIndices: number[] = [];
+    recentSlice.forEach((m, idx) => {
+      if (m.imageDataUrl) imageIndices.push(idx);
+    });
+    const keptImageIndices = new Set(imageIndices.slice(-2));
+    const apiMessages = recentSlice.map((m, idx) => ({
+      role: m.role,
+      content: m.content,
+      imageDataUrl: keptImageIndices.has(idx) ? m.imageDataUrl : undefined
+    }));
+
+    let streamRafId: number | null = null;
+    let pendingAccumulated = '';
+    const flushStreamDelta = () => {
+      streamRafId = null;
+      if (controller.signal.aborted) return;
+      const snapshot = pendingAccumulated;
+      setThreadState((prev) =>
+        prev.key === requestThreadKey
+          ? {
+              ...prev,
+              messages: prev.messages.map((m) =>
+                m.id === assistantPlaceholder.id ? { ...m, content: snapshot } : m
+              ),
+              dirty: true
+            }
+          : prev
+      );
+    };
+
+    try {
+      const sysPrompt = buildTutorSystemPrompt(context, config.socraticMode);
+      const reply = await streamAiChat(config, sysPrompt, apiMessages, {
+        signal: controller.signal,
+        onDelta: (_chunk, accumulated) => {
+          if (controller.signal.aborted) return;
+          pendingAccumulated = accumulated;
+          if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+            if (streamRafId === null) {
+              streamRafId = window.requestAnimationFrame(flushStreamDelta);
+            }
+          } else {
+            flushStreamDelta();
+          }
+        }
+      });
+      if (streamRafId !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(streamRafId);
+        streamRafId = null;
+      }
+      if (controller.signal.aborted) return;
+      setThreadState((prev) =>
+        prev.key === requestThreadKey
+          ? {
+              ...prev,
+              messages: prev.messages.map((m) =>
+                m.id === assistantPlaceholder.id ? { ...m, content: reply } : m
+              ),
+              dirty: true
+            }
+          : prev
+      );
+    } catch (err) {
+      if (streamRafId !== null && typeof window !== 'undefined') {
+        window.cancelAnimationFrame(streamRafId);
+        streamRafId = null;
+      }
+      if (controller.signal.aborted) {
+        setThreadState((prev) =>
+          prev.key === requestThreadKey
+            ? {
+                ...prev,
+                messages: prev.messages.filter(
+                  (m) => !(m.id === assistantPlaceholder.id && !m.content.trim())
+                ),
+                dirty: true
+              }
+            : prev
+        );
+      } else {
+        setThreadState((prev) =>
+          prev.key === requestThreadKey
+            ? {
+                ...prev,
+                messages: prev.messages.filter((m) => m.id !== assistantPlaceholder.id),
+                dirty: true
+              }
+            : prev
+        );
+        setErrorMsg(err instanceof Error ? err.message : String(err));
+        setLastFailedAttempt({
+          text: effectiveText,
+          imageDataUrl: imgToSend || undefined,
+          failedUserMsgId: userMsg.id
+        });
+      }
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        isSendingRef.current = false;
+        setIsSending(false);
+        setStreamingMsgId(null);
+      }
+    }
+  };
+
+  const configRef = useRef(config);
+  configRef.current = config;
+  const handleSendTextRef = useRef(handleSendText);
+  handleSendTextRef.current = handleSendText;
+  const onConsumePendingPromptRef = useRef(onConsumePendingPrompt);
+  onConsumePendingPromptRef.current = onConsumePendingPrompt;
+  const onConsumePendingHandoffRef = useRef(onConsumePendingHandoff);
+  onConsumePendingHandoffRef.current = onConsumePendingHandoff;
+  const onSetDrawerModeRef = useRef(onSetDrawerMode);
+  onSetDrawerModeRef.current = onSetDrawerMode;
+  const onSetInputRef = useRef(onSetInput);
+  onSetInputRef.current = onSetInput;
+  const onSetSubscriptionPrefillRef = useRef(onSetSubscriptionPrefill);
+  onSetSubscriptionPrefillRef.current = onSetSubscriptionPrefill;
+
+  useEffect(() => {
+    if (isOpen && pendingPrompt) {
+      if (abortRef.current) {
+        abortRef.current.abort();
+        abortRef.current = null;
+        isSendingRef.current = false;
+        setIsSending(false);
+        setStreamingMsgId(null);
+      }
+      onConsumePendingPromptRef.current();
+      const existing = loadTutorThread(threadKey)?.messages || [];
+      activeThreadKeyRef.current = threadKey;
+      setThreadState({ key: threadKey, messages: existing, dirty: false });
+      if (isAiConfigured(configRef.current)) {
+        onSetDrawerModeRef.current('chat');
+        void handleSendTextRef.current(pendingPrompt, null, existing);
+      } else {
+        onSetInputRef.current(pendingPrompt);
+        onSetSubscriptionPrefillRef.current({ text: pendingPrompt, nonce: Date.now() });
+        onSetDrawerModeRef.current('subscription');
+      }
+    }
+  }, [isOpen, pendingPrompt, threadKey]);
+
+  useEffect(() => {
+    if (!isOpen || !pendingHandoff) return;
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+      isSendingRef.current = false;
+      setIsSending(false);
+      setStreamingMsgId(null);
+    }
+    onConsumePendingHandoffRef.current?.();
+    const seeded: AiChatMessage[] = (pendingHandoff.seedMessages || []).map((sm) =>
+      createChatMessage(sm.role, sm.content, sm.imageDataUrl)
+    );
+    const existing = loadTutorThread(threadKey)?.messages || [];
+    const willUseByokChat = isAiConfigured(configRef.current);
+    activeThreadKeyRef.current = threadKey;
+    if (willUseByokChat) {
+      const merged = seeded.length > 0 ? [...existing, ...seeded] : existing;
+      setThreadState({ key: threadKey, messages: merged, dirty: seeded.length > 0 });
+      setLoadedThreadUpdatedAt(null);
+      onSetDrawerModeRef.current('chat');
+      if (pendingHandoff.prompt) {
+        void handleSendTextRef.current(pendingHandoff.prompt, null, merged);
+      }
+    } else {
+      setThreadState({ key: threadKey, messages: existing, dirty: false });
+      const prefillText =
+        pendingHandoff.prompt?.trim() || formatHandoffSeedAsPrompt(pendingHandoff.seedMessages);
+      if (prefillText) {
+        onSetInputRef.current(prefillText);
+        onSetSubscriptionPrefillRef.current({ text: prefillText, nonce: Date.now() });
+      }
+      onSetDrawerModeRef.current('subscription');
+    }
+  }, [isOpen, pendingHandoff, threadKey]);
+
+  const handleClearCurrentThread = () => {
+    handleStopStreaming();
+    setThreadState({ key: threadKey, messages: [], dirty: false });
+    setErrorMsg(null);
+    setLastFailedAttempt(null);
+    clearTutorThread(threadKey);
+    setSavedThreadCount(getSavedTutorThreadCount());
+  };
+
+  const handleClearAllThreads = () => {
+    clearAllTutorThreads();
+    setThreadState({ key: threadKey, messages: [], dirty: false });
+    setSavedThreadCount(0);
+  };
+
+  return {
+    messages: threadState.messages,
+    loadedThreadUpdatedAt,
+    savedThreadCount,
+    isSending,
+    streamingMsgId,
+    errorMsg,
+    setErrorMsg,
+    lastFailedAttempt,
+    handleSendText,
+    handleStopStreaming,
+    handleClearCurrentThread,
+    handleClearAllThreads
+  };
+}

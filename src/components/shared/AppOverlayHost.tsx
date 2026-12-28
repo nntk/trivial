@@ -1,0 +1,386 @@
+import { lazy, Suspense } from 'react';
+import type {
+  AiTutorConfig,
+  AiTutorContext,
+  AiTutorHandoffPayload,
+  AppView,
+  CompanionSyncConfig,
+  CourseData,
+  CourseProgressState,
+  GitHubSyncConfig,
+  GitHubSyncRuntimeStatus,
+  Locale,
+  MathCard,
+  MisconceptionTag,
+  SynthesisRecipe
+} from '../../types';
+import type { TodaySessionPlan } from '../../utils/studyCoach';
+import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
+import type { GitHubPullResult, GitHubPushResult } from '../../utils/sync/githubRepoSync';
+import type { DrawerState, PendingJustification } from '../../hooks/useAtelierSession';
+import type { ExerciseNavSignal } from '../../hooks/usePwaLifecycle';
+import type { XpToastItem } from '../../hooks/useFeedbackToasts';
+import { DiscoveryDrawer } from '../DiscoveryDrawer';
+import { ErrorBoundary } from '../ErrorBoundary';
+import {
+  ImportConfirmModal,
+  ResetConfirmModal,
+  SwUpdateBanner,
+  XpToastStack
+} from './AppModals';
+
+const JustificationGateModal = lazy(() =>
+  import('../atelier/JustificationGateModal').then((m) => ({
+    default: m.JustificationGateModal
+  }))
+);
+const TodaySessionRunner = lazy(() =>
+  import('../coach/TodaySessionRunner').then((m) => ({ default: m.TodaySessionRunner }))
+);
+const SyncSettingsModal = lazy(() =>
+  import('./SyncSettingsModal').then((m) => ({ default: m.SyncSettingsModal }))
+);
+const AiTutorDrawer = lazy(() =>
+  import('../AiTutorDrawer').then((m) => ({ default: m.AiTutorDrawer }))
+);
+const OnboardingGuideModal = lazy(() =>
+  import('../OnboardingGuideModal').then((m) => ({ default: m.OnboardingGuideModal }))
+);
+const UiTourOverlay = lazy(() =>
+  import('../UiTourOverlay').then((m) => ({ default: m.UiTourOverlay }))
+);
+
+export interface PendingImportState {
+  progressByCourse: Record<string, CourseProgressState>;
+  locale?: Locale;
+  exportedAt?: string;
+  githubSha?: string;
+  githubEtag?: string;
+}
+
+export interface AppOverlayHostProps {
+  course: CourseData;
+  courses: CourseData[];
+  cardMap: Record<string, MathCard>;
+  recipeByOutput: Record<string, SynthesisRecipe>;
+  activeProgress: CourseProgressState;
+  progressByCourse: Record<string, CourseProgressState>;
+  completedVisualSet: Set<string>;
+  downstreamCardsForDrawer: Array<{ card: MathCard; unlocked: boolean }>;
+  todayPlan: TodaySessionPlan;
+  locale: Locale;
+  view: AppView;
+  t: Record<string, string>;
+  drawerState: DrawerState | null;
+  setDrawerState: (next: DrawerState | null) => void;
+  pendingJustification: PendingJustification | null;
+  onPassJustification: (payload: PendingJustification) => void;
+  onWrongJustification: (tag: MisconceptionTag | undefined, recipeId: string) => void;
+  onCancelJustification: () => void;
+  showTodaySession: boolean;
+  onCloseTodaySession: () => void;
+  aiDrawerOpen: boolean;
+  aiConfig: AiTutorConfig;
+  aiContext: AiTutorContext;
+  aiPendingPrompt: string | null;
+  aiPendingHandoff: AiTutorHandoffPayload | null;
+  onCloseAiDrawer: () => void;
+  onUpdateAiConfig: (next: AiTutorConfig) => void;
+  onConsumeAiPrompt: () => void;
+  onConsumeAiHandoff: () => void;
+  onAskAiCard: (card: MathCard) => void;
+  showSyncModal: boolean;
+  onOpenSyncModal: () => void;
+  onCloseSyncModal: () => void;
+  companionConfig: CompanionSyncConfig;
+  companionStatus: CompanionConnectionStatus;
+  onUpdateCompanionConfig: (next: CompanionSyncConfig) => void;
+  githubConfig: GitHubSyncConfig;
+  githubSyncStatus: GitHubSyncRuntimeStatus;
+  githubLastSyncedAt: number | null;
+  githubLastError: string | null;
+  githubPendingDirty: boolean;
+  onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
+  onGitHubSyncNow: () => Promise<{ ok: boolean; msg: string }>;
+  onGitHubManualPush: () => Promise<GitHubPushResult>;
+  onGitHubManualPull: () => Promise<GitHubPullResult>;
+  onApplyRemoteProgress: (
+    nextProgress: Record<string, CourseProgressState>,
+    nextLocale?: Locale,
+    meta?: { exportedAt?: string; sha?: string; etag?: string }
+  ) => void;
+  xpToasts: XpToastItem[];
+  showGuideModal: boolean;
+  onCloseGuideModal: () => void;
+  onStartTourFromGuide: () => void;
+  tourActive: boolean;
+  onFinishTour: () => void;
+  onNavigateView: (nextView: AppView) => void;
+  onExerciseNavSignal: (sig: ExerciseNavSignal) => void;
+  onCompleteVisualChallenge: (challengeKey: string, xpReward?: number) => void;
+  swUpdateReg: ServiceWorkerRegistration | null;
+  onApplySwUpdate: () => void;
+  onDismissSwUpdate: () => void;
+  pendingImport: PendingImportState | null;
+  onCancelImport: () => void;
+  onConfirmImport: () => void;
+  showResetModal: boolean;
+  onCancelReset: () => void;
+  onConfirmReset: () => void;
+}
+
+export function AppOverlayHost(props: AppOverlayHostProps) {
+  const {
+    course,
+    courses,
+    cardMap,
+    recipeByOutput,
+    activeProgress,
+    progressByCourse,
+    completedVisualSet,
+    downstreamCardsForDrawer,
+    todayPlan,
+    locale,
+    view,
+    t,
+    drawerState,
+    setDrawerState,
+    pendingJustification,
+    onPassJustification,
+    onWrongJustification,
+    onCancelJustification,
+    showTodaySession,
+    onCloseTodaySession,
+    aiDrawerOpen,
+    aiConfig,
+    aiContext,
+    aiPendingPrompt,
+    aiPendingHandoff,
+    onCloseAiDrawer,
+    onUpdateAiConfig,
+    onConsumeAiPrompt,
+    onConsumeAiHandoff,
+    onAskAiCard,
+    showSyncModal,
+    onOpenSyncModal,
+    onCloseSyncModal,
+    companionConfig,
+    companionStatus,
+    onUpdateCompanionConfig,
+    githubConfig,
+    githubSyncStatus,
+    githubLastSyncedAt,
+    githubLastError,
+    githubPendingDirty,
+    onUpdateGitHubConfig,
+    onGitHubSyncNow,
+    onGitHubManualPush,
+    onGitHubManualPull,
+    onApplyRemoteProgress,
+    xpToasts,
+    showGuideModal,
+    onCloseGuideModal,
+    onStartTourFromGuide,
+    tourActive,
+    onFinishTour,
+    onNavigateView,
+    onExerciseNavSignal,
+    onCompleteVisualChallenge,
+    swUpdateReg,
+    onApplySwUpdate,
+    onDismissSwUpdate,
+    pendingImport,
+    onCancelImport,
+    onConfirmImport,
+    showResetModal,
+    onCancelReset,
+    onConfirmReset
+  } = props;
+
+  const inspectCard = (cardId: string) =>
+    setDrawerState({
+      cardId,
+      recipe: recipeByOutput[cardId] || null,
+      isNew: false
+    });
+
+  return (
+    <>
+      <DiscoveryDrawer
+        card={drawerState ? cardMap[drawerState.cardId] || null : null}
+        recipe={drawerState ? drawerState.recipe : null}
+        isNew={drawerState ? drawerState.isNew : false}
+        unlockedStage={drawerState ? drawerState.unlockedStage || null : null}
+        allStagesCleared={drawerState ? Boolean(drawerState.allStagesCleared) : false}
+        downstreamCards={downstreamCardsForDrawer}
+        cardMap={cardMap}
+        completedVisualChallenges={completedVisualSet}
+        locale={locale}
+        t={t}
+        onClose={() => setDrawerState(null)}
+        onCompleteVisualChallenge={onCompleteVisualChallenge}
+        onAskAi={onAskAiCard}
+      />
+
+      {pendingJustification &&
+        cardMap[pendingJustification.cardId] &&
+        cardMap[pendingJustification.recipe.inputs[0]] &&
+        cardMap[pendingJustification.recipe.inputs[1]] && (
+          <Suspense fallback={null}>
+            <JustificationGateModal
+              recipe={pendingJustification.recipe}
+              outputCard={cardMap[pendingJustification.cardId]}
+              inputCardA={cardMap[pendingJustification.recipe.inputs[0]]}
+              inputCardB={cardMap[pendingJustification.recipe.inputs[1]]}
+              locale={locale}
+              t={t}
+              onPass={() => onPassJustification(pendingJustification)}
+              onWrongAttempt={(tag) => onWrongJustification(tag, pendingJustification.recipe.id)}
+              onCancel={onCancelJustification}
+            />
+          </Suspense>
+        )}
+
+      {showTodaySession && (
+        <Suspense fallback={null}>
+          <TodaySessionRunner
+            plan={todayPlan}
+            course={course}
+            cardMap={cardMap}
+            locale={locale}
+            t={t}
+            onOpenFlashcards={() => {
+              onNavigateView('exercises');
+              onExerciseNavSignal({ subMode: 'flashcards', nonce: Date.now() });
+            }}
+            onOpenCounterexamples={() => {
+              onNavigateView('exercises');
+              onExerciseNavSignal({ subMode: 'counterexamples', nonce: Date.now() });
+            }}
+            onOpenExercise={(stageId) => {
+              onNavigateView('exercises');
+              onExerciseNavSignal({
+                subMode: 'practice',
+                stageId,
+                onlyDue: false,
+                nonce: Date.now()
+              });
+            }}
+            onInspectCard={inspectCard}
+            onClose={onCloseTodaySession}
+          />
+        </Suspense>
+      )}
+
+      {aiDrawerOpen && (
+        <ErrorBoundary label={t.aiTutorTitle} resetKey={`${course.courseId}:ai`} retryLabel={t.aiRetryBtn}>
+          <Suspense fallback={null}>
+            <AiTutorDrawer
+              isOpen={aiDrawerOpen}
+              config={aiConfig}
+              context={aiContext}
+              progress={activeProgress}
+              companionStatus={companionStatus}
+              pendingPrompt={aiPendingPrompt}
+              pendingHandoff={aiPendingHandoff}
+              t={t}
+              onClose={onCloseAiDrawer}
+              onUpdateConfig={onUpdateAiConfig}
+              onOpenSyncModal={onOpenSyncModal}
+              onConsumePendingPrompt={onConsumeAiPrompt}
+              onConsumePendingHandoff={onConsumeAiHandoff}
+              onInspectCard={inspectCard}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      {showSyncModal && (
+        <ErrorBoundary
+          label={t.syncModalTitle || 'Cloud & MCP Sync'}
+          resetKey={`${course.courseId}:sync`}
+          retryLabel={t.aiRetryBtn}
+        >
+          <Suspense fallback={null}>
+            <SyncSettingsModal
+              open={showSyncModal}
+              onClose={onCloseSyncModal}
+              companionConfig={companionConfig}
+              companionStatus={companionStatus}
+              onUpdateCompanionConfig={onUpdateCompanionConfig}
+              githubConfig={githubConfig}
+              githubSyncStatus={githubSyncStatus}
+              githubLastSyncedAt={githubLastSyncedAt}
+              githubLastError={githubLastError}
+              githubPendingDirty={githubPendingDirty}
+              onUpdateGitHubConfig={onUpdateGitHubConfig}
+              onGitHubSyncNow={onGitHubSyncNow}
+              onGitHubManualPush={onGitHubManualPush}
+              onGitHubManualPull={onGitHubManualPull}
+              courses={courses}
+              progressByCourse={progressByCourse}
+              locale={locale}
+              t={t}
+              onApplyRemoteProgress={onApplyRemoteProgress}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      <XpToastStack toasts={xpToasts} view={view} />
+
+      {showGuideModal && (
+        <ErrorBoundary label={t.guideModalTitle} resetKey={`${course.courseId}:guide`} retryLabel={t.aiRetryBtn}>
+          <Suspense fallback={null}>
+            <OnboardingGuideModal
+              isOpen={showGuideModal}
+              t={t}
+              onClose={onCloseGuideModal}
+              onStartTour={onStartTourFromGuide}
+              onNavigateView={onNavigateView}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      {tourActive && (
+        <ErrorBoundary label={t.guideStartTourBtn} resetKey={`${course.courseId}:tour`} retryLabel={t.aiRetryBtn}>
+          <Suspense fallback={null}>
+            <UiTourOverlay
+              isActive={tourActive}
+              view={view}
+              t={t}
+              onSelectView={onNavigateView}
+              onFinish={onFinishTour}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      {swUpdateReg && (
+        <SwUpdateBanner
+          view={view}
+          t={t}
+          onApply={onApplySwUpdate}
+          onDismiss={onDismissSwUpdate}
+        />
+      )}
+
+      <ImportConfirmModal
+        pendingImport={pendingImport}
+        courses={courses}
+        locale={locale}
+        t={t}
+        onCancel={onCancelImport}
+        onConfirm={onConfirmImport}
+      />
+
+      <ResetConfirmModal
+        open={showResetModal}
+        t={t}
+        onCancel={onCancelReset}
+        onConfirm={onConfirmReset}
+      />
+    </>
+  );
+}

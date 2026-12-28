@@ -1,14 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import {
-  Check,
-  Compass,
-  FileText,
-  Lightbulb,
-  RotateCcw,
-  Target,
-  X
-} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import { Check, Lightbulb, X } from 'lucide-react';
 import type {
   AiTutorConfig,
   AiTutorContext,
@@ -38,13 +30,9 @@ import { playDiscovery, playFizzle, playPhaseAdvance, playSlotClick } from '../.
 import { getRoleMeta } from './guided/guidedHelpers';
 import { GuidedStepFillTemplate } from './guided/GuidedStepFillTemplate';
 import { GuidedStepFreeform } from './guided/GuidedStepFreeform';
-import { SoftEffortGate } from './SoftEffortGate';
-import { ProofRubricPanel, type ProofRubricPrefill } from './ProofRubricPanel';
-import { ExerciseSubFallback } from './ExerciseSubFallback';
-
-const ProofWorkspace = lazy(() =>
-  import('./ProofWorkspace').then((m) => ({ default: m.ProofWorkspace }))
-);
+import { GuidedBlankPagePanel } from './guided/GuidedBlankPagePanel';
+import { GuidedStepRail } from './guided/GuidedStepRail';
+import type { ProofRubricPrefill } from './ProofRubricPanel';
 
 export interface GuidedProofBuilderProps {
   exercise: PracticeExercise;
@@ -488,288 +476,89 @@ export function GuidedProofBuilder({
 
       {/* BLANK PAGE TIER: Full Proof Workspace + Soft Effort Gate + Rubric/Checklist */}
       {tier === 'blank_page' && (
-        <div className="space-y-3">
-          <Suspense fallback={<ExerciseSubFallback />}>
-            <ProofWorkspace
-              exercise={exercise}
-              aiConfig={aiConfig}
-              aiContext={aiContext}
-              t={t}
-              injectedDraft={blankInjectedDraft}
-              onAskAiExercise={onAskAiExercise}
-              stagedCritique={stagedCritique}
-              onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
-              onDraftSnapshotChange={onDraftSnapshotChange}
-              onHasWorkChange={(hasWork) => {
-                if (hasWork && !blankUnlocked) {
-                  setBlankBypassed(false);
-                }
-              }}
-              onAiEvaluationComplete={(res) => {
-                if (res.parsedCritique && res.parsedCritique.hasStructuredBlock) {
-                  setBlankRubricPrefill({
-                    nonce: Date.now(),
-                    criteriaIds: res.parsedCritique.criteriaIds,
-                    mistakeIds: res.parsedCritique.mistakeIds,
-                    label:
-                      res.parsedCritique.invalidCriteriaCount > 0
-                        ? (
-                            t.subPrefillInvalidNote ||
-                            'Pre-filled from AI critique ({count} unknown ID(s) ignored) — review and confirm.'
-                          ).replace('{count}', String(res.parsedCritique.invalidCriteriaCount))
-                        : undefined
-                  });
-                }
-                if (res.hasStudentAttempt === false) {
-                  setBlankBypassed(true);
-                } else {
-                  setBlankBypassed(false);
-                }
-                setBlankUnlocked(true);
-              }}
-            />
-          </Suspense>
-
-          {!blankUnlocked ? (
-            <SoftEffortGate
-              hasNextHint={blankHintsShown < exercise.hints.length}
-              t={t}
-              onSubmitAttempt={(draft) => {
-                if (draft.trim()) {
-                  setBlankInjectedDraft({ text: draft.trim(), nonce: Date.now() });
-                }
-                setBlankBypassed(false);
-                setBlankUnlocked(true);
-              }}
-              onRequestHint={() => setBlankHintsShown((n) => Math.min(n + 1, exercise.hints.length))}
-              onBypassReveal={() => {
-                setBlankBypassed(true);
-                setBlankUnlocked(true);
-              }}
-              onCancel={() => handleSelectTier('faded')}
-            />
-          ) : (
-            <div className="rounded-xl bg-emerald-950/35 border border-emerald-400/40 p-3.5 space-y-3 animate-pop">
-              <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
-                {t.guidedLiveProofTitle} (∎ Q.E.D.)
-              </div>
-              <div className="space-y-1.5 text-sm text-slate-100 leading-relaxed">
-                {steps.map((st, idx) => (
-                  <div key={st.id} className="pl-2.5 border-l-2 border-emerald-400/50">
-                    <span className="text-[11px] font-mono text-emerald-300/80 mr-1.5">
-                      {idx + 1}.
-                    </span>
-                    <MathText content={getLocalizedText(st.canonicalProofLine, locale)} />
-                  </div>
-                ))}
-              </div>
-
-              {exercise.rubric ? (
-                <ProofRubricPanel
-                  rubric={exercise.rubric}
-                  effortBypassed={blankBypassed}
-                  hintsUsed={blankHintsShown}
-                  submittedRating={blankSubmittedRating}
-                  prefill={blankRubricPrefill}
-                  locale={locale}
-                  t={t}
-                  onConfirm={({ confidence, missedTags }) =>
-                    handleBlankConfirm(confidence, missedTags)
-                  }
-                />
-              ) : (
-                <div className="pt-2.5 border-t border-emerald-500/25 space-y-2">
-                  <div className="text-[11px] text-slate-300">
-                    {t.guidedBlankChecklistPrompt || 'Verify every proof step in your own write-up:'}
-                  </div>
-                  <div className="space-y-1">
-                    {steps.map((st) => {
-                      const checked = blankChecklistDone.includes(st.id);
-                      return (
-                        <button
-                          key={st.id}
-                          type="button"
-                          disabled={blankSubmittedRating !== null}
-                          onClick={() =>
-                            setBlankChecklistDone((prev) =>
-                              prev.includes(st.id)
-                                ? prev.filter((x) => x !== st.id)
-                                : [...prev, st.id]
-                            )
-                          }
-                          className={`w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition ${
-                            checked
-                              ? 'bg-emerald-900/45 border-emerald-400/60 text-emerald-50'
-                              : 'bg-slate-950/60 border-slate-700/80 text-slate-300'
-                          }`}
-                        >
-                          <Check className={`w-3.5 h-3.5 shrink-0 ${checked ? 'opacity-100 text-emerald-300' : 'opacity-25'}`} />
-                          <span>{getRoleMeta(st.role, t).label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button
-                      type="button"
-                      disabled={blankSubmittedRating !== null}
-                      onClick={() => handleBlankConfirm('again', [])}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border-rose-500/40"
-                    >
-                      ↻ {t.rateAgain}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={blankSubmittedRating !== null}
-                      onClick={() => handleBlankConfirm('good', [])}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-500/40"
-                    >
-                      ✓ {t.rateGood}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={
-                        blankSubmittedRating !== null ||
-                        blankBypassed ||
-                        blankHintsShown > 0 ||
-                        blankChecklistDone.length < steps.length
-                      }
-                      onClick={() => handleBlankConfirm('easy', [])}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-emerald-200 border-emerald-500/40"
-                    >
-                      ★ {t.rateEasy}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {blankHintsShown > 0 && (
-            <div className="space-y-1.5">
-              {exercise.hints.slice(0, blankHintsShown).map((h, i) => (
-                <div key={i} className="rounded-xl bg-brand/10 border border-brand/30 px-3 py-2 text-xs text-ink flex items-start gap-2">
-                  <Lightbulb className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
-                  <div className="min-w-0">
-                    <MathText content={getLocalizedText(h, locale)} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <GuidedBlankPagePanel
+          exercise={exercise}
+          steps={steps}
+          aiConfig={aiConfig}
+          aiContext={aiContext}
+          locale={locale}
+          t={t}
+          blankUnlocked={blankUnlocked}
+          blankBypassed={blankBypassed}
+          blankSubmittedRating={blankSubmittedRating}
+          blankChecklistDone={blankChecklistDone}
+          blankHintsShown={blankHintsShown}
+          blankRubricPrefill={blankRubricPrefill}
+          blankInjectedDraft={blankInjectedDraft}
+          stagedCritique={stagedCritique}
+          onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
+          onDraftSnapshotChange={onDraftSnapshotChange}
+          onAskAiExercise={onAskAiExercise}
+          onHasWorkChange={(hasWork) => {
+            if (hasWork && !blankUnlocked) {
+              setBlankBypassed(false);
+            }
+          }}
+          onAiEvaluationComplete={(res) => {
+            if (res.parsedCritique && res.parsedCritique.hasStructuredBlock) {
+              setBlankRubricPrefill({
+                nonce: Date.now(),
+                criteriaIds: res.parsedCritique.criteriaIds,
+                mistakeIds: res.parsedCritique.mistakeIds,
+                label:
+                  res.parsedCritique.invalidCriteriaCount > 0
+                    ? (
+                        t.subPrefillInvalidNote ||
+                        'Pre-filled from AI critique ({count} unknown ID(s) ignored) — review and confirm.'
+                      ).replace('{count}', String(res.parsedCritique.invalidCriteriaCount))
+                    : undefined
+              });
+            }
+            if (res.hasStudentAttempt === false) {
+              setBlankBypassed(true);
+            } else {
+              setBlankBypassed(false);
+            }
+            setBlankUnlocked(true);
+          }}
+          onSubmitEffortAttempt={(draft) => {
+            if (draft.trim()) {
+              setBlankInjectedDraft({ text: draft.trim(), nonce: Date.now() });
+            }
+            setBlankBypassed(false);
+            setBlankUnlocked(true);
+          }}
+          onRequestHint={() => setBlankHintsShown((n) => Math.min(n + 1, exercise.hints.length))}
+          onBypassReveal={() => {
+            setBlankBypassed(true);
+            setBlankUnlocked(true);
+          }}
+          onCancelEffortGate={() => handleSelectTier('faded')}
+          onToggleChecklistStep={(stepId) =>
+            setBlankChecklistDone((prev) =>
+              prev.includes(stepId) ? prev.filter((x) => x !== stepId) : [...prev, stepId]
+            )
+          }
+          onBlankConfirm={handleBlankConfirm}
+        />
       )}
 
       {/* SCAFFOLDED & FADED TIERS */}
       {tier !== 'blank_page' && (
         <>
-      {/* Live Given / Goal Proof State Panel */}
-      {(accumulatedGivens.length > 0 || activeGoalText) && !finished && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-surface/80 border border-line-subtle p-2.5 text-xs">
-          {accumulatedGivens.length > 0 && (
-            <div className="space-y-1 min-w-0">
-              <div className="text-[10px] uppercase tracking-wider font-bold text-axiom inline-flex items-center gap-1">
-                <Compass className="w-3 h-3" />
-                <span>{t.guidedGivenLabel || 'Given / Known'}</span>
-              </div>
-              <ul className="space-y-0.5 text-ink-secondary">
-                {accumulatedGivens.map((g, gi) => (
-                  <li key={gi} className="leading-snug flex items-start gap-1.5">
-                    <span className="text-axiom">•</span>
-                    <div className="min-w-0">
-                      <MathText content={g} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {activeGoalText && (
-            <div className="space-y-1 min-w-0 sm:border-l sm:border-line-subtle sm:pl-2.5">
-              <div className="text-[10px] uppercase tracking-wider font-bold text-brand-text inline-flex items-center gap-1">
-                <Target className="w-3 h-3" />
-                <span>{t.guidedGoalLabel || 'Current Goal'}</span>
-              </div>
-              <div className="text-ink leading-snug">
-                <MathText content={activeGoalText} />
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Step Progress Rail */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-          {steps.map((st, idx) => {
-            const done = completedStepIds.includes(st.id);
-            const active = !finished && idx === stepIdx;
-            const roleMeta = getRoleMeta(st.role, t);
-            return (
-              <span
-                key={st.id}
-                className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border transition ${
-                  done
-                    ? 'bg-success/12 text-success border-success/35'
-                    : active
-                    ? 'bg-elevated text-ink font-semibold border-line-strong'
-                    : 'bg-surface text-ink-muted border-line-subtle'
-                }`}
-              >
-                {done ? <Check className="w-3 h-3" /> : <span className="font-mono text-[10px]">{idx + 1}.</span>}
-                <span>{roleMeta.label}</span>
-              </span>
-            );
-          })}
-        </div>
-
-        {finished && !locked && (
-          <button
-            type="button"
-            onClick={handleRestart}
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted hover:text-ink transition"
-          >
-            <RotateCcw className="w-3 h-3" />
-            <span>{t.markUnsolved}</span>
-          </button>
-        )}
-      </div>
-
-      {/* Live Growing Proof Script */}
-      {completedSteps.length > 0 && (
-        <div className="pt-2.5 border-t border-line-subtle space-y-2">
-          <div className="text-[11px] font-medium text-ink-muted flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-success">
-              <FileText className="w-3.5 h-3.5" />
-              <span>{t.guidedLiveProofTitle}</span>
-            </span>
-            {finished && <span className="font-mono font-semibold text-ink">∎ Q.E.D.</span>}
-          </div>
-          <div className="space-y-1.5">
-            <AnimatePresence initial={false}>
-              {completedSteps.map((st, idx) => {
-                const rm = getRoleMeta(st.role, t);
-                return (
-                  <motion.div
-                    key={st.id}
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-                    className="flex items-start gap-2 text-sm text-ink leading-relaxed pl-2.5 border-l-2 border-success/50"
-                  >
-                    <span className="text-[11px] font-mono text-ink-muted mt-0.5 shrink-0">
-                      {idx + 1}. [{rm.label}]
-                    </span>
-                    <div className="min-w-0">
-                      <MathText content={getLocalizedText(st.canonicalProofLine, locale)} />
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </AnimatePresence>
-          </div>
-        </div>
-      )}
+          <GuidedStepRail
+            steps={steps}
+            completedStepIds={completedStepIds}
+            completedSteps={completedSteps}
+            accumulatedGivens={accumulatedGivens}
+            activeGoalText={activeGoalText}
+            stepIdx={stepIdx}
+            finished={finished}
+            locked={locked}
+            locale={locale}
+            t={t}
+            onRestart={handleRestart}
+          />
 
       {/* Active Step Workspace */}
       {currentStep && (

@@ -9,7 +9,6 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
-  Trophy,
   X
 } from 'lucide-react';
 import type {
@@ -30,7 +29,9 @@ import { deterministicShuffle } from '../utils/shuffle';
 import { useWakeLock } from '../utils/pwa';
 import { BossDeckCard } from './boss/BossDeckCard';
 import { BossMobileDock } from './boss/BossMobileDock';
-import { BossPhase4Audit } from './boss/BossPhase4Audit';
+import { BossPhase1Panel } from './boss/BossPhase1Panel';
+import { BossSynthesisSlots } from './boss/BossSynthesisSlots';
+import { BossVictoryCard } from './boss/BossVictoryCard';
 
 const LeanReceiptModal = lazy(() =>
   import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
@@ -524,262 +525,60 @@ export function BossArena({
 
         {/* Phase 1 Interactive Hypothesis Extraction (with optional distractors) */}
         {phase === 1 && (
-          <div className="space-y-2.5 pt-1">
-            <p className="text-xs sm:text-sm text-ink-secondary font-medium">{t.phase1Instruction}</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {phase1Items.map((entry) => {
-                if (entry.kind === 'valid') {
-                  const hyp = entry.hyp;
-                  const isExtracted = extractedHypIds.includes(hyp.cardId);
-                  return (
-                    <button
-                      key={hyp.id}
-                      type="button"
-                      onClick={() => handleExtractHypothesis(hyp)}
-                      disabled={isExtracted}
-                      className={`text-left rounded-xl p-3.5 border transition ${
-                        isExtracted
-                          ? 'bg-success/10 border-success/35 text-success cursor-default'
-                          : 'bg-subtle/70 hover:bg-elevated border-line-subtle hover:border-line-strong text-ink cursor-pointer'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span
-                          className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                            isExtracted ? 'text-success' : 'text-brand-text'
-                          }`}
-                        >
-                          {isExtracted ? (
-                            <Check className="w-3 h-3" />
-                          ) : (
-                            <Sparkles className="w-3 h-3" />
-                          )}
-                          <span>{isExtracted ? t.extracted : t.clickToExtract}</span>
-                        </span>
-                      </div>
-                      <div className="text-sm font-medium text-ink">
-                        <MathText content={getLocalizedText(hyp.text, locale)} />
-                      </div>
-                    </button>
-                  );
-                }
-                const dist = entry.dist;
-                const rejected = rejectedDistractorIds.includes(dist.id);
-                return (
-                  <button
-                    key={dist.id}
-                    type="button"
-                    onClick={() =>
-                      handleRejectDistractor(
-                        dist.id,
-                        getLocalizedText(dist.rejectReason, locale),
-                        dist.misconceptionTag
-                      )
-                    }
-                    className={`text-left rounded-xl p-3.5 border transition ${
-                      rejected
-                        ? 'bg-danger/10 border-danger/45 text-danger/90'
-                        : 'bg-subtle/70 hover:bg-elevated border-line-subtle hover:border-line-strong text-ink cursor-pointer'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span
-                        className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                          rejected ? 'text-danger' : 'text-brand-text'
-                        }`}
-                      >
-                        {rejected ? <X className="w-3 h-3" /> : <Sparkles className="w-3 h-3" />}
-                        <span>
-                          {rejected
-                            ? t.bossDistractorRejected || 'Not needed / Invalid'
-                            : t.clickToExtract}
-                        </span>
-                      </span>
-                    </div>
-                    <div className={`text-sm font-medium ${rejected ? 'line-through opacity-75' : 'text-ink'}`}>
-                      <MathText content={getLocalizedText(dist.text, locale)} />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-            {feedback && (
-              <div
-                key={feedback.key}
-                role="alert"
-                className="rounded-xl bg-danger/10 border border-danger/35 px-3.5 py-2.5 text-xs sm:text-sm text-danger"
-              >
-                <MathText content={feedback.message} />
-              </div>
-            )}
-          </div>
+          <BossPhase1Panel
+            items={phase1Items}
+            extractedHypIds={extractedHypIds}
+            rejectedDistractorIds={rejectedDistractorIds}
+            feedback={feedback}
+            locale={locale}
+            t={t}
+            onExtract={handleExtractHypothesis}
+            onRejectDistractor={handleRejectDistractor}
+          />
         )}
 
         {/* Phase 4: Interactive Final Proof Audit + Victory Proof Skeleton */}
         {phase === 4 && (
-          <div className="space-y-3">
-            <div className="animate-pop rounded-xl bg-success/10 border border-success/35 p-4 sm:p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <Trophy className="w-5 h-5 text-success shrink-0" />
-                  <div>
-                    <div className="text-base sm:text-lg font-semibold text-ink">{t.bossVictoryTitle}</div>
-                    <div className="text-xs text-ink-secondary">{t.bossVictorySubtitle}</div>
-                  </div>
-                </div>
-                {auditCompleted && (
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-brand/15 text-brand-text border border-brand/35">
-                    {integrity === 5
-                      ? t.bossSealFlawless || 'Flawless Proof'
-                      : integrity >= 3
-                      ? t.bossSealSolid || 'Solid Proof'
-                      : t.bossSealHardFought || 'Hard-Fought Proof'}
-                  </span>
-                )}
-              </div>
-              <div className="rounded-xl bg-surface border border-line-subtle p-4 text-sm sm:text-[15px] text-ink leading-relaxed space-y-2">
-                <MathText content={getLocalizedText(boss.phase3Strike.victoryProofSkeleton, locale)} />
-              </div>
-            </div>
-
-            {boss.phase4Audit && boss.phase4Audit.length > 0 && !auditCompleted && (
-              <BossPhase4Audit
-                bossId={boss.id}
-                items={boss.phase4Audit}
-                locale={locale}
-                t={t}
-                onMistake={(tag) => {
-                  setIntegrity((v) => Math.max(1, v - 1));
-                  if (tag) onRecordMisconception?.(tag, boss.id);
-                }}
-                onAllPassed={() => {
-                  setAuditCompleted(true);
-                  playBossVictory();
-                  burstBossVictory();
-                  onVictory(boss.id);
-                }}
-              />
-            )}
-          </div>
+          <BossVictoryCard
+            boss={boss}
+            integrity={integrity}
+            auditCompleted={auditCompleted}
+            locale={locale}
+            t={t}
+            onAuditMistake={(tag) => {
+              setIntegrity((v) => Math.max(1, v - 1));
+              if (tag) onRecordMisconception?.(tag, boss.id);
+            }}
+            onAuditAllPassed={() => {
+              setAuditCompleted(true);
+              playBossVictory();
+              burstBossVictory();
+              onVictory(boss.id);
+            }}
+          />
         )}
       </div>
 
       {/* Phase 2 & 3 Boss Synthesis Chamber */}
       {(phase === 2 || phase === 3) && (
         <div className="space-y-4">
-          <div className="rounded-2xl bg-surface border border-line-subtle p-4 space-y-3">
-            <p className="text-xs sm:text-sm text-ink-secondary font-medium">
-              {phase === 2 ? t.phase2Instruction : t.phase3Instruction}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2.5">
-              {/* Slot A */}
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => slotA && setSlotA(null)}
-                onKeyDown={(e) => {
-                  if ((e.key === 'Enter' || e.key === ' ') && slotA) {
-                    e.preventDefault();
-                    setSlotA(null);
-                  }
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverSlot('A');
-                }}
-                onDragLeave={() => setDragOverSlot(null)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOverSlot(null);
-                  const cid = e.dataTransfer.getData('text/plain');
-                  if (cid && getAnyCard(cid) && isCardPlayableInArena(cid)) placeCardInSlot(cid, 'A');
-                }}
-                className={`min-h-[66px] rounded-xl border border-dashed px-3.5 py-2.5 flex flex-col justify-center cursor-pointer transition ${
-                  dragOverSlot === 'A'
-                    ? 'border-brand bg-brand/10'
-                    : cardA
-                    ? 'border-solid border-brand/60 bg-card shadow-sm'
-                    : 'border-line-strong/70 bg-subtle/60 hover:border-line-strong'
-                }`}
-              >
-                <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-ink-muted mb-0.5">
-                  <span className="font-semibold text-brand-text">{t.slotA}</span>
-                  {cardA && <span>{t.tapToClear}</span>}
-                </div>
-                {cardA ? (
-                  <div className="text-sm font-semibold text-ink">
-                    <MathText content={getCardText(cardA, locale).title} />
-                  </div>
-                ) : (
-                  <div className="text-xs text-ink-muted italic">{t.tapOrDrop}</div>
-                )}
-              </div>
-
-              <div className="text-center text-ink-muted font-semibold text-lg select-none">+</div>
-
-              {/* Slot B */}
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => slotB && setSlotB(null)}
-                onKeyDown={(e) => {
-                  if ((e.key === 'Enter' || e.key === ' ') && slotB) {
-                    e.preventDefault();
-                    setSlotB(null);
-                  }
-                }}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverSlot('B');
-                }}
-                onDragLeave={() => setDragOverSlot(null)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOverSlot(null);
-                  const cid = e.dataTransfer.getData('text/plain');
-                  if (cid && getAnyCard(cid) && isCardPlayableInArena(cid)) placeCardInSlot(cid, 'B');
-                }}
-                className={`min-h-[66px] rounded-xl border border-dashed px-3.5 py-2.5 flex flex-col justify-center cursor-pointer transition ${
-                  dragOverSlot === 'B'
-                    ? 'border-success bg-success/10'
-                    : cardB
-                    ? 'border-solid border-success/60 bg-card shadow-sm'
-                    : 'border-line-strong/70 bg-subtle/60 hover:border-line-strong'
-                }`}
-              >
-                <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-ink-muted mb-0.5">
-                  <span className="font-semibold text-theorem">{t.slotB}</span>
-                  {cardB && <span>{t.tapToClear}</span>}
-                </div>
-                {cardB ? (
-                  <div className="text-sm font-semibold text-ink">
-                    <MathText content={getCardText(cardB, locale).title} />
-                  </div>
-                ) : (
-                  <div className="text-xs text-ink-muted italic">{t.tapOrDrop}</div>
-                )}
-              </div>
-            </div>
-
-            {/* Boss Feedback Banner */}
-            {feedback && (
-              <div
-                key={feedback.key}
-                role={feedback.type === 'error' ? 'alert' : 'status'}
-                aria-live="polite"
-                className={`rounded-xl px-4 py-3 border text-xs sm:text-sm ${
-                  feedback.type === 'error'
-                    ? 'animate-shake bg-danger/10 border-danger/35 text-danger'
-                    : feedback.type === 'success'
-                    ? 'animate-pop bg-success/10 border-success/35 text-success'
-                    : 'bg-brand/10 border-brand/35 text-brand-text'
-                }`}
-              >
-                <MathText content={feedback.message} />
-              </div>
-            )}
-          </div>
+          <BossSynthesisSlots
+            phase={phase}
+            cardA={cardA ?? null}
+            cardB={cardB ?? null}
+            slotA={slotA}
+            slotB={slotB}
+            dragOverSlot={dragOverSlot}
+            feedback={feedback}
+            locale={locale}
+            t={t}
+            onClearA={() => setSlotA(null)}
+            onClearB={() => setSlotB(null)}
+            onSetDragOver={setDragOverSlot}
+            onDropCard={(cid, slot) => {
+              if (getAnyCard(cid) && isCardPlayableInArena(cid)) placeCardInSlot(cid, slot);
+            }}
+          />
 
           {/* Boss Hand (Extracted Hypotheses & Forged Auxiliary) */}
           <div className="space-y-2">

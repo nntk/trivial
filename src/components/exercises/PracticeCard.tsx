@@ -1,13 +1,11 @@
 import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Check,
   CheckCircle2,
   Eye,
   EyeOff,
   Lightbulb,
   RotateCcw,
-  Sparkles,
-  X
+  Sparkles
 } from 'lucide-react';
 import type {
   AiTutorConfig,
@@ -30,8 +28,10 @@ import { getMasteryLevel, isExerciseDue } from '../../utils/mastery';
 import { computePrerequisiteDiagnostics } from '../../utils/ai/aiPrompts';
 import { ExerciseSubFallback } from './ExerciseSubFallback';
 import { SoftEffortGate } from './SoftEffortGate';
-import { ProofRubricPanel, type ProofRubricPrefill } from './ProofRubricPanel';
+import type { ProofRubricPrefill } from './ProofRubricPanel';
 import { PrerequisiteRepairBanner } from './PrerequisiteRepairBanner';
+import { PracticeAnswerControls } from './PracticeAnswerControls';
+import { PracticeSolutionPanel } from './PracticeSolutionPanel';
 import {
   type ExerciseAttemptPayload,
   getDifficultyDot,
@@ -320,84 +320,18 @@ export const PracticeCard = memo(function PracticeCard({
       </div>
 
       {/* Interactive Answer Controls */}
-      {exercise.kind === 'true_false' && (
-        <div className="flex gap-2.5 mb-3.5">
-          {[true, false].map((val) => {
-            const chosen = selectedBool === val;
-            const correct = exercise.correctBool === val;
-            let cls =
-              'flex-1 py-2.5 px-3.5 rounded-xl border text-sm sm:text-[15px] font-semibold transition ';
-            if (!isAnswered) {
-              cls +=
-                'bg-slate-800/90 border-slate-600/90 text-slate-100 hover:border-amber-400/70 hover:bg-slate-800';
-            } else if (correct) {
-              cls += 'bg-emerald-950/65 border-emerald-400 text-emerald-100';
-            } else if (chosen) {
-              cls += 'bg-rose-950/65 border-rose-400 text-rose-100';
-            } else {
-              cls += 'bg-slate-900/60 border-slate-800 text-slate-400';
-            }
-            return (
-              <button
-                key={String(val)}
-                type="button"
-                disabled={isAnswered}
-                onClick={() => handleBoolChoice(val)}
-                className={`${cls} inline-flex items-center justify-center gap-1.5`}
-              >
-                {val ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
-                <span>{val ? t.trueLabel : t.falseLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {exercise.kind === 'multiple_choice' && shuffledOptions.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3.5">
-          {shuffledOptions.map((opt) => {
-            const chosen = selectedOption === opt.id;
-            const correct = exercise.correctOptionId === opt.id;
-            let cls = 'text-left p-3.5 rounded-xl border text-sm sm:text-[15px] leading-relaxed transition ';
-            if (!isAnswered) {
-              cls +=
-                'bg-slate-800/80 border-slate-600/90 text-slate-100 hover:border-amber-400/70 hover:bg-slate-800';
-            } else if (correct) {
-              cls += 'bg-emerald-950/65 border-emerald-400 text-emerald-50';
-            } else if (chosen) {
-              cls += 'bg-rose-950/65 border-rose-400 text-rose-50';
-            } else {
-              cls += 'bg-slate-900/60 border-slate-800 text-slate-400';
-            }
-            return (
-              <button
-                key={opt.id}
-                disabled={isAnswered}
-                onClick={() => handleOptionChoice(opt.id)}
-                className={cls}
-              >
-                <MathText content={getLocalizedText(opt.text, locale)} />
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Instant feedback for auto-graded items */}
-      {isAnswered && (
-        <div
-          role={isCorrect ? 'status' : 'alert'}
-          aria-live="polite"
-          className={`text-sm font-medium px-3.5 py-2.5 rounded-xl mb-3 border inline-flex items-center gap-2 w-full ${
-            isCorrect
-              ? 'bg-emerald-950/45 border-emerald-400/45 text-emerald-200'
-              : 'bg-rose-950/45 border-rose-400/45 text-rose-200'
-          }`}
-        >
-          {isCorrect ? <Check className="w-4 h-4 shrink-0" /> : <X className="w-4 h-4 shrink-0" />}
-          <span>{isCorrect ? t.correctFeedback : t.incorrectFeedback}</span>
-        </div>
-      )}
+      <PracticeAnswerControls
+        exercise={exercise}
+        shuffledOptions={shuffledOptions}
+        selectedBool={selectedBool}
+        selectedOption={selectedOption}
+        isAnswered={isAnswered}
+        isCorrect={isCorrect}
+        locale={locale}
+        t={t}
+        onBoolChoice={handleBoolChoice}
+        onOptionChoice={handleOptionChoice}
+      />
 
       {/* Progressive 3-Tier Socratic Hints */}
       {revealedHints > 0 && (
@@ -588,82 +522,17 @@ export const PracticeCard = memo(function PracticeCard({
 
       {/* Solution Panel + Structured Point Rubric (or Legacy 3-Button Fallback) */}
       {showSolution && (
-        <div className="mt-3.5 p-4 rounded-xl bg-emerald-950/35 border border-emerald-400/40 space-y-3 animate-pop">
-          <div className="text-xs uppercase tracking-wider font-bold text-emerald-300">
-            {t.solutionTitle}
-          </div>
-          <div className="text-sm sm:text-[15px] text-slate-100 leading-relaxed">
-            <MathText content={getLocalizedText(exercise.solution, locale)} />
-          </div>
-          {exercise.kind === 'self_check' && exercise.rubric && (
-            <ProofRubricPanel
-              rubric={exercise.rubric}
-              effortBypassed={effortBypassed}
-              hintsUsed={revealedHints}
-              submittedRating={selfRated}
-              prefill={rubricPrefill}
-              locale={locale}
-              t={t}
-              onConfirm={({ confidence, missedTags }) => handleSelfRate(confidence, missedTags)}
-            />
-          )}
-          {exercise.kind === 'self_check' && !exercise.rubric && (
-            <div className="pt-2.5 border-t border-emerald-500/25 space-y-2">
-              <div className="text-xs text-slate-300">
-                {effortBypassed
-                  ? t.rubricCapEffortBypass || 'Solution revealed before attempt — Easy is capped at Good.'
-                  : t.selfRatePrompt}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  disabled={selfRated !== null}
-                  onClick={() => handleSelfRate('again')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    selfRated === 'again'
-                      ? 'ring-2 ring-rose-400 bg-rose-600/40 text-rose-100 border-rose-400'
-                      : selfRated !== null
-                      ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                      : aiSuggestedRating === 'again'
-                      ? 'ring-2 ring-rose-400 bg-rose-500/25 text-rose-200 border-rose-400/60'
-                      : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border-rose-500/40'
-                  }`}
-                >
-                  ↻ {t.rateAgain}
-                </button>
-                <button
-                  disabled={selfRated !== null}
-                  onClick={() => handleSelfRate('good')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    selfRated === 'good'
-                      ? 'ring-2 ring-sky-400 bg-sky-600/40 text-sky-100 border-sky-400'
-                      : selfRated !== null
-                      ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                      : aiSuggestedRating === 'good'
-                      ? 'ring-2 ring-sky-400 bg-sky-500/25 text-sky-200 border-sky-400/60'
-                      : 'bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-500/40'
-                  }`}
-                >
-                  ✓ {t.rateGood}
-                </button>
-                <button
-                  disabled={selfRated !== null || effortBypassed}
-                  onClick={() => handleSelfRate('easy')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                    selfRated === 'easy'
-                      ? 'ring-2 ring-emerald-400 bg-emerald-600/40 text-emerald-100 border-emerald-400'
-                      : selfRated !== null || effortBypassed
-                      ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                      : aiSuggestedRating === 'easy'
-                      ? 'ring-2 ring-emerald-400 bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
-                      : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border-emerald-500/40'
-                  }`}
-                >
-                  ★ {t.rateEasy}
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
+        <PracticeSolutionPanel
+          exercise={exercise}
+          effortBypassed={effortBypassed}
+          revealedHints={revealedHints}
+          selfRated={selfRated}
+          aiSuggestedRating={aiSuggestedRating}
+          rubricPrefill={rubricPrefill}
+          locale={locale}
+          t={t}
+          onSelfRate={handleSelfRate}
+        />
       )}
 
       {/* Inline Offline Prerequisite Back-Chaining on Failed Attempts */}
