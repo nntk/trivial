@@ -176,7 +176,7 @@ export function SyncSettingsSection({
             type="button"
             onClick={() => setShowGhToken((s) => !s)}
             className="px-2 rounded-lg bg-surface border border-line-subtle text-ink-muted hover:text-ink"
-            aria-label="Toggle GitHub token"
+            aria-label={t.close}
           >
             {showGhToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           </button>
@@ -242,7 +242,13 @@ export function SyncSettingsSection({
             ) : (
               <WifiOff className="w-3 h-3" />
             )}
-            <span>{companionStatus}</span>
+            <span>
+              {companionStatus === 'connected'
+                ? t.syncStatusConnected || 'connected'
+                : companionStatus === 'offline'
+                ? t.syncStatusOffline || 'offline'
+                : t.syncStatusOff || 'off'}
+            </span>
           </span>
         </div>
 
@@ -284,7 +290,7 @@ export function SyncSettingsSection({
               type="button"
               onClick={() => setShowCompanionToken((s) => !s)}
               className="px-2 rounded-lg bg-surface border border-line-subtle text-ink-muted hover:text-ink"
-              aria-label="Toggle companion token"
+              aria-label={t.close}
             >
               {showCompanionToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             </button>

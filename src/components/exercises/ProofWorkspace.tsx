@@ -116,14 +116,37 @@ export function ProofWorkspace({
   const [proofError, setProofError] = useState<string | null>(null);
   const [showPasteBox, setShowPasteBox] = useState<boolean>(false);
   const [pasteInput, setPasteInput] = useState<string>('');
-  const [subNotice, setSubNotice] = useState<string | null>(null);
+  const [subNotice, setSubNotice] = useState<{
+    text: string;
+    fallbackUrl?: string;
+    fallbackLabel?: string;
+  } | null>(null);
+  const subNoticeTimerRef = useRef<number | null>(null);
   const [subTarget, setSubTarget] = useState<SubscriptionTarget>(() => loadSubscriptionPrefs().target);
 
   useEffect(() => {
     const syncPrefs = () => setSubTarget(loadSubscriptionPrefs().target);
     window.addEventListener(SUBSCRIPTION_PREFS_EVENT, syncPrefs);
-    return () => window.removeEventListener(SUBSCRIPTION_PREFS_EVENT, syncPrefs);
+    return () => {
+      window.removeEventListener(SUBSCRIPTION_PREFS_EVENT, syncPrefs);
+      if (subNoticeTimerRef.current !== null) {
+        window.clearTimeout(subNoticeTimerRef.current);
+      }
+    };
   }, []);
+
+  const showSubNotice = (notice: {
+    text: string;
+    fallbackUrl?: string;
+    fallbackLabel?: string;
+  }) => {
+    if (subNoticeTimerRef.current !== null) window.clearTimeout(subNoticeTimerRef.current);
+    setSubNotice(notice);
+    subNoticeTimerRef.current = window.setTimeout(() => {
+      subNoticeTimerRef.current = null;
+      setSubNotice(null);
+    }, notice.fallbackUrl ? 6500 : 4000);
+  };
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -724,20 +747,33 @@ export function ProofWorkspace({
                 });
                 const ok = await copyTextToClipboard(prompt);
                 const label = SUBSCRIPTION_TARGET_LABELS[prefs.target];
-                setSubNotice(
-                  ok
-                    ? prefs.target === 'copy_only'
-                      ? t.subCopiedPromptToast || 'Prompt copied to clipboard!'
-                      : (t.subCopiedAndOpenedToast || 'Copied! Paste into {target}.').replace(
-                          '{target}',
-                          label
-                        )
-                    : t.subCopyFailedToast || 'Clipboard unavailable.'
-                );
-                setTimeout(() => setSubNotice(null), 3500);
+                let popupBlocked = false;
+                let fallbackUrl: string | undefined;
                 if (prefs.target !== 'copy_only') {
-                  window.open(SUBSCRIPTION_TARGET_URLS[prefs.target], '_blank', 'noopener,noreferrer');
+                  fallbackUrl = SUBSCRIPTION_TARGET_URLS[prefs.target];
+                  const win = window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+                  popupBlocked = !win;
                 }
+                const text = !ok
+                  ? t.subCopyFailedToast || 'Clipboard unavailable.'
+                  : prefs.target === 'copy_only'
+                  ? hasImg
+                    ? t.subCopiedWithImgToast || 'Prompt copied! Also attach your proof via Copy / Save PNG.'
+                    : t.subCopiedPromptToast || 'Prompt copied to clipboard!'
+                  : hasImg
+                  ? (
+                      t.subCopiedAndOpenedWithImgToast ||
+                      'Copied! Paste into {target} and also attach your proof PNG.'
+                    ).replace('{target}', label)
+                  : (t.subCopiedAndOpenedToast || 'Copied! Paste into {target}.').replace(
+                      '{target}',
+                      label
+                    );
+                showSubNotice({
+                  text,
+                  fallbackUrl: popupBlocked ? fallbackUrl : undefined,
+                  fallbackLabel: popupBlocked ? label : undefined
+                });
               })();
             }}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition active:scale-95"
@@ -764,14 +800,14 @@ export function ProofWorkspace({
                   const dataUrl = uploadedImage || exportCanvasPng();
                   if (!dataUrl) return;
                   const mode = await copyOrDownloadPng(dataUrl, `trivial-proof-${exercise.id}.png`);
-                  setSubNotice(
-                    mode === 'copied'
-                      ? t.subPngCopiedToast || 'Proof PNG copied to clipboard!'
-                      : mode === 'downloaded'
-                      ? t.subPngDownloadedToast || 'Proof PNG downloaded!'
-                      : 'Could not export proof PNG.'
-                  );
-                  setTimeout(() => setSubNotice(null), 3500);
+                  showSubNotice({
+                    text:
+                      mode === 'copied'
+                        ? t.subPngCopiedToast || 'Proof PNG copied to clipboard!'
+                        : mode === 'downloaded'
+                        ? t.subPngDownloadedToast || 'Proof PNG downloaded!'
+                        : t.subPngExportFailed || 'Could not export proof PNG.'
+                  });
                 })();
               }}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink text-xs font-medium transition"
@@ -813,10 +849,28 @@ export function ProofWorkspace({
       {subNotice && (
         <div
           role="status"
-          className="text-xs text-success bg-success/10 border border-success/35 rounded-lg px-3 py-1.5 flex items-center gap-1.5 animate-pop"
+          className="text-xs text-success bg-success/10 border border-success/35 rounded-lg px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 animate-pop"
         >
-          <Check className="w-3.5 h-3.5 shrink-0" />
-          <span>{subNotice}</span>
+          <span className="inline-flex items-center gap-1.5">
+            <Check className="w-3.5 h-3.5 shrink-0" />
+            <span>{subNotice.text}</span>
+          </span>
+          {subNotice.fallbackUrl && subNotice.fallbackLabel && (
+            <a
+              href={subNotice.fallbackUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold underline hover:opacity-80 shrink-0"
+            >
+              <span>
+                {(t.subOpenTargetFallback || 'Open {target}').replace(
+                  '{target}',
+                  subNotice.fallbackLabel
+                )}
+              </span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
         </div>
       )}
 
@@ -853,7 +907,7 @@ export function ProofWorkspace({
                   feedback:
                     parsed.feedbackMarkdown ||
                     (parsed.hasStructuredBlock
-                      ? 'Structured rubric feedback applied below.'
+                      ? t.subCritiqueAppliedFallback || 'Structured rubric feedback applied below.'
                       : pasteInput.trim()),
                   suggestedRating: rating,
                   submittedDraft: proofDraft.trim() || undefined

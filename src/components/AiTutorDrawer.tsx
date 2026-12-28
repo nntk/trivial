@@ -198,12 +198,6 @@ export function AiTutorDrawer({
     setDraftConfig(config);
   }, [config]);
 
-  useEffect(() => {
-    if (isOpen && !configured && drawerMode === 'chat') {
-      setDrawerMode('subscription');
-    }
-  }, [isOpen, configured, drawerMode]);
-
   // Load scoped thread whenever threadKey changes (never mutating localStorage on view)
   useEffect(() => {
     if (activeThreadKeyRef.current === threadKey) return;
@@ -654,7 +648,11 @@ export function AiTutorDrawer({
               <h2 className="text-sm font-semibold text-ink truncate">{t.aiTutorTitle}</h2>
               <div className="text-[11px] text-ink-muted truncate">
                 {drawerMode === 'subscription'
-                  ? `${t.aiModeSubscription || 'Subscription'} · ${SUBSCRIPTION_TARGET_LABELS[subTarget]}`
+                  ? `${t.aiModeSubscription || 'Subscription'} · ${
+                      subTarget === 'copy_only'
+                        ? t.subTargetCopyOnly || SUBSCRIPTION_TARGET_LABELS[subTarget]
+                        : SUBSCRIPTION_TARGET_LABELS[subTarget]
+                    }`
                   : `${PROVIDER_DEFAULTS[config.provider].label} · ${config.model}`}
               </div>
             </div>
@@ -726,7 +724,7 @@ export function AiTutorDrawer({
               type="button"
               onClick={onClose}
               className="w-7 h-7 rounded-lg bg-subtle border border-line-subtle text-ink-muted hover:text-ink flex items-center justify-center transition"
-              aria-label="Close AI Tutor"
+              aria-label={t.close}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -848,6 +846,39 @@ export function AiTutorDrawer({
             setSavedThreadCount(0);
           }}
         />
+      ) : !configured ? (
+        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4">
+          <div className="w-11 h-11 rounded-2xl bg-subtle border border-line flex items-center justify-center text-axiom">
+            <Settings className="w-5 h-5" />
+          </div>
+          <div className="space-y-1.5 max-w-xs">
+            <h3 className="text-sm font-semibold text-ink">
+              {t.aiByokUnconfiguredTitle || 'No API key configured'}
+            </h3>
+            <p className="text-xs text-ink-muted leading-relaxed">
+              {t.aiByokUnconfiguredBody ||
+                'Add your own API key to chat directly in the app, or use Subscription Mode with Gemini, Claude, or ChatGPT without a key.'}
+            </p>
+          </div>
+          <div className="flex flex-col w-full max-w-xs gap-2">
+            <button
+              type="button"
+              onClick={() => setDrawerMode('settings')}
+              className="w-full py-2 px-3 rounded-xl bg-brand text-ink-inverse text-xs font-semibold hover:opacity-95 transition inline-flex items-center justify-center gap-1.5"
+            >
+              <Settings className="w-3.5 h-3.5" />
+              <span>{t.aiOpenSettingsBtn || 'Open API Settings'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerMode('subscription')}
+              className="w-full py-2 px-3 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-ink text-xs font-medium transition inline-flex items-center justify-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-axiom" />
+              <span>{t.aiSwitchToSubBtn || 'Use Subscription Mode'}</span>
+            </button>
+          </div>
+        </div>
       ) : (
         <>
           {/* Chat Messages */}
@@ -903,7 +934,7 @@ export function AiTutorDrawer({
                     {m.imageDataUrl ? (
                       <img
                         src={m.imageDataUrl}
-                        alt="Attached work"
+                        alt={t.aiImageAttachedBadge || 'Attached work'}
                         className="mb-2 max-h-40 rounded-lg border border-line-subtle object-contain bg-canvas"
                       />
                     ) : m.hadImage ? (
