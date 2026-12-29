@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react';
 import type {
   AiTutorConfig,
-  AiTutorContext,
   AiTutorHandoffPayload,
   AppView,
   CompanionSyncConfig,
@@ -11,9 +10,9 @@ import type {
   GitHubSyncRuntimeStatus,
   Locale,
   MathCard,
-  MisconceptionTag,
-  SynthesisRecipe
+  MisconceptionTag
 } from '../../types';
+import { useTrivialAppContext } from '../../context/useTrivialAppContext';
 import type { TodaySessionPlan } from '../../utils/studyCoach';
 import type { UnknownCoursesMap } from '../../utils/progress';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
@@ -62,20 +61,15 @@ export interface PendingImportState {
 }
 
 export interface AppOverlayHostProps {
-  course: CourseData;
   courses: CourseData[];
-  cardMap: Record<string, MathCard>;
-  recipeByOutput: Record<string, SynthesisRecipe>;
-  activeProgress: CourseProgressState;
   progressByCourse: Record<string, CourseProgressState>;
-  completedVisualSet: Set<string>;
+  unknownCourses?: UnknownCoursesMap;
+  localeUpdatedAt?: number;
   downstreamCardsForDrawer: Array<{ card: MathCard; unlocked: boolean }>;
   todayPlan: TodaySessionPlan;
   todayCompletedIds: string[];
   onMarkTodayItemCompleted: (itemId: string) => void;
-  locale: Locale;
-  view: AppView;
-  t: Record<string, string>;
+  onRefreshTodayPlan?: () => void;
   drawerState: DrawerState | null;
   setDrawerState: (next: DrawerState | null) => void;
   pendingJustification: PendingJustification | null;
@@ -85,8 +79,6 @@ export interface AppOverlayHostProps {
   showTodaySession: boolean;
   onCloseTodaySession: () => void;
   aiDrawerOpen: boolean;
-  aiConfig: AiTutorConfig;
-  aiContext: AiTutorContext;
   aiPendingPrompt: string | null;
   aiPendingHandoff: AiTutorHandoffPayload | null;
   onCloseAiDrawer: () => void;
@@ -106,9 +98,9 @@ export interface AppOverlayHostProps {
   githubLastError: string | null;
   githubPendingDirty: boolean;
   onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
-  onGitHubSyncNow: () => Promise<{ ok: boolean; msg: string }>;
-  onGitHubManualPush: () => Promise<GitHubPushResult>;
-  onGitHubManualPull: () => Promise<GitHubPullResult>;
+  onGitHubSyncNow: (configOverride?: GitHubSyncConfig) => Promise<{ ok: boolean; msg: string }>;
+  onGitHubManualPush: (configOverride?: GitHubSyncConfig) => Promise<GitHubPushResult>;
+  onGitHubManualPull: (configOverride?: GitHubSyncConfig) => Promise<GitHubPullResult>;
   onApplyRemoteProgress: (
     nextProgress: Record<string, CourseProgressState>,
     nextLocale?: Locale,
@@ -143,19 +135,26 @@ export interface AppOverlayHostProps {
 export function AppOverlayHost(props: AppOverlayHostProps) {
   const {
     course,
-    courses,
     cardMap,
     recipeByOutput,
     activeProgress,
-    progressByCourse,
     completedVisualSet,
+    locale,
+    view,
+    t,
+    aiConfig,
+    aiContext
+  } = useTrivialAppContext();
+  const {
+    courses,
+    progressByCourse,
+    unknownCourses,
+    localeUpdatedAt,
     downstreamCardsForDrawer,
     todayPlan,
     todayCompletedIds,
     onMarkTodayItemCompleted,
-    locale,
-    view,
-    t,
+    onRefreshTodayPlan,
     drawerState,
     setDrawerState,
     pendingJustification,
@@ -165,8 +164,6 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
     showTodaySession,
     onCloseTodaySession,
     aiDrawerOpen,
-    aiConfig,
-    aiContext,
     aiPendingPrompt,
     aiPendingHandoff,
     onCloseAiDrawer,
@@ -275,6 +272,7 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
             locale={locale}
             t={t}
             onMarkItemCompleted={onMarkTodayItemCompleted}
+            onRefreshPlan={onRefreshTodayPlan}
             onOpenFlashcards={(cardId) => {
               onNavigateView('exercises');
               onExerciseNavSignal({
@@ -356,7 +354,9 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
               onGitHubManualPull={onGitHubManualPull}
               courses={courses}
               progressByCourse={progressByCourse}
+              unknownCourses={unknownCourses}
               locale={locale}
+              localeUpdatedAt={localeUpdatedAt}
               t={t}
               onApplyRemoteProgress={onApplyRemoteProgress}
             />

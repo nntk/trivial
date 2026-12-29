@@ -32,7 +32,18 @@
         "de": "**Wahr.** Nach **Prop. 8.7** ist jede beschränkte Funktion auf $[a; b]$ mit endlich vielen Unstetigkeitsstellen Riemann-integrierbar: Man schliesst die Sprungstellen in beliebig schmale Teilintervalle ein und nutzt auf den dazwischenliegenden kompakten Stetigkeitsintervallen Prop. 8.5."
       },
       "misconceptionTag": "missing_hypothesis",
-      "visualLabId": "deriv_integral"
+      "visualLabId": "deriv_integral",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_1",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.MeasureTheory.Integral.IntervalIntegral\nimport Mathlib.MeasureTheory.Measure.Lebesgue.Basic\n\n/-- Analysis 1 Exercise `ana_ex_8_1`:\n    A bounded function `f : ℝ → ℝ` on `[a, b]` that is continuous outside a finite set\n    `S` of 5 points is integrable on `[a, b]` (Prop. 8.7). -/\ntheorem ana_ex_8_1 (a b : ℝ) (f : ℝ → ℝ) (S : Finset ℝ)\n    (hab : a ≤ b)\n    (_hcard : S.card = 5)\n    (hcont : ∀ x ∈ Set.Icc a b, x ∉ S → ContinuousAt f x)\n    (hbdd : ∃ M : ℝ, ∀ x ∈ Set.Icc a b, |f x| ≤ M) :\n    IntervalIntegrable f MeasureTheory.volume a b := by\n  rcases hbdd with ⟨M, hM⟩\n  have hIoc_sub : ∀ c d : ℝ, Set.Icc c d ⊆ Set.Icc a b →\n      MeasureTheory.IntegrableOn f (Set.Ioc c d) MeasureTheory.volume := by\n    intro c d hsub\n    have hfin : MeasureTheory.volume (S : Set ℝ) = 0 := S.finite_toSet.measure_zero _\n    have hcontOn : ContinuousOn f (Set.Icc c d \\ (S : Set ℝ)) := fun x hx =>\n      (hcont x (hsub hx.1) hx.2).continuousWithinAt\n    have hmeas : MeasureTheory.AEStronglyMeasurable f\n        (MeasureTheory.volume.restrict (Set.Icc c d)) := by\n      have hae : (Set.Icc c d \\ (S : Set ℝ)) =ᵐ[MeasureTheory.volume] Set.Icc c d :=\n        Filter.eventuallyEq_set.mpr <|\n          MeasureTheory.measure_mono_null\n            (fun x hx => by\n              simp only [Set.mem_setOf_eq, Set.mem_diff, Finset.mem_coe] at hx\n              by_contra hnotS\n              exact hx ⟨fun h => h.1, fun h => ⟨h, hnotS⟩⟩)\n            hfin\n      rw [← MeasureTheory.Measure.restrict_congr_set hae]\n      exact hcontOn.aestronglyMeasurable (measurableSet_Icc.diff S.measurableSet)\n    exact MeasureTheory.IntegrableOn.mono_set\n      ⟨hmeas, MeasureTheory.hasFiniteIntegral_of_bounded (C := max M 0) <|\n        (MeasureTheory.ae_restrict_mem measurableSet_Icc).mono fun x hx => by\n          rw [Real.norm_eq_abs]\n          exact le_trans (hM x (hsub hx)) (le_max_left M 0)⟩\n      Set.Ioc_subset_Icc_self\n  exact ⟨hIoc_sub a b Set.Subset.rfl, by simp [Set.Ioc_eq_empty (not_lt.mpr hab)]⟩",
+        "verifiedAt": "2026-12-29T15:09:25Z"
+      }
     },
     {
       "id": "ana_ex_8_2",
@@ -1124,7 +1135,18 @@
       "solution": {
         "de": "Für $p \\ne 1$ gilt $\\int_\\varepsilon^1 x^{-p}\\,dx = \\frac{1 - \\varepsilon^{1-p}}{1-p}$; dies bleibt für $\\varepsilon \\searrow 0$ genau dann endlich, wenn $1 - p > 0$, also $p < 1$ (und bei $p = 1$ divergiert $-\\log\\varepsilon \\to \\infty$)."
       },
-      "misconceptionTag": "domain_or_char_edge_case"
+      "misconceptionTag": "domain_or_char_edge_case",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_8_triage",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Pow.Continuity\n\n/-- Analysis 1 Exercise `ana_ex_8_triage`:\n    For every `p < 1`, the antiderivative evaluation `(1 - ε^(1 - p)) / (1 - p)` converges\n    to `1 / (1 - p)` as `ε → 0+`. -/\ntheorem ana_ex_8_triage (p : ℝ) (hp : p < 1) :\n    Filter.Tendsto (fun ε : ℝ => (1 - ε ^ (1 - p)) / (1 - p))\n      (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 / (1 - p))) := by\n  have hpos : 0 < 1 - p := sub_pos.mpr hp\n  have hrpow : Filter.Tendsto (fun ε : ℝ => ε ^ (1 - p))\n      (nhdsWithin 0 (Set.Ioi 0)) (nhds ((0 : ℝ) ^ (1 - p))) :=\n    (Real.continuousAt_rpow_const 0 (1 - p) (Or.inr hpos.le)).tendsto.mono_left\n      nhdsWithin_le_nhds\n  rw [Real.zero_rpow hpos.ne'] at hrpow\n  have hsub : Filter.Tendsto (fun ε : ℝ => 1 - ε ^ (1 - p))\n      (nhdsWithin 0 (Set.Ioi 0)) (nhds (1 - 0)) :=\n    tendsto_const_nhds.sub hrpow\n  simpa using hsub.div_const (1 - p)",
+        "verifiedAt": "2026-12-29T15:06:02Z"
+      }
     }
   ]
 }

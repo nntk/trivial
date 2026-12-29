@@ -34,11 +34,11 @@ export function XpToastStack({ toasts, view }: XpToastStackProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12, scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-            className="rounded-2xl bg-slate-900/95 border border-amber-400/60 shadow-2xl shadow-amber-500/20 px-4 py-2.5 flex items-center gap-2.5 backdrop-blur-md"
+            className="rounded-2xl bg-surface/95 border border-brand/60 shadow-2xl shadow-brand/15 px-4 py-2.5 flex items-center gap-2.5 backdrop-blur-md"
           >
-            <span className="text-sm font-black font-mono text-amber-300">{toast.text}</span>
+            <span className="text-sm font-black font-mono text-brand-text">{toast.text}</span>
             {toast.sub && (
-              <span className="text-xs font-semibold text-emerald-300 border-l border-slate-700 pl-2">
+              <span className="text-xs font-semibold text-success border-l border-line pl-2">
                 {toast.sub}
               </span>
             )}
@@ -112,13 +112,13 @@ export function ImportConfirmModal({
       open={Boolean(pendingImport)}
       onClose={onCancel}
       ariaLabel={t.importConfirmTitle}
-      dialogClassName="animate-pop w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl"
+      dialogClassName="animate-pop w-full max-w-md rounded-2xl bg-surface border border-line p-5 space-y-4 shadow-2xl"
     >
       <div className="space-y-2">
-        <h3 className="text-base font-bold text-amber-300">{t.importConfirmTitle}</h3>
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t.importConfirmBody}</p>
+        <h3 className="text-base font-bold text-brand-text">{t.importConfirmTitle}</h3>
+        <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">{t.importConfirmBody}</p>
         {pendingImport?.exportedAt && (
-          <div className="text-[11px] font-mono text-slate-400">
+          <div className="text-[11px] font-mono text-ink-muted">
             {(t.importExportedAtLabel || 'Snapshot timestamp: {time}').replace(
               '{time}',
               (() => {
@@ -131,7 +131,7 @@ export function ImportConfirmModal({
           </div>
         )}
         {pendingImport && (
-          <ul className="space-y-1.5 rounded-xl bg-slate-950/70 border border-slate-800 p-3 text-xs text-slate-200 font-mono">
+          <ul className="space-y-1.5 rounded-xl bg-subtle border border-line-subtle p-3 text-xs text-ink font-mono">
             {Object.entries(pendingImport.progressByCourse).map(([cid, state]) => {
               const matchedCourse = courses.find((c) => c.courseId === cid);
               const courseTitle = matchedCourse
@@ -154,7 +154,7 @@ export function ImportConfirmModal({
         <button
           type="button"
           onClick={onCancel}
-          className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition"
+          className="px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-hover text-ink text-xs sm:text-sm font-medium transition"
         >
           {t.cancel}
         </button>
@@ -183,17 +183,17 @@ export function ResetConfirmModal({ open, t, onCancel, onConfirm }: ResetConfirm
       open={open}
       onClose={onCancel}
       ariaLabel={t.resetConfirmTitle}
-      dialogClassName="animate-pop w-full max-w-sm rounded-2xl bg-slate-900 border border-slate-700 p-5 space-y-4 shadow-2xl"
+      dialogClassName="animate-pop w-full max-w-sm rounded-2xl bg-surface border border-line p-5 space-y-4 shadow-2xl"
     >
       <div className="space-y-1.5">
-        <h3 className="text-base font-bold text-rose-300">{t.resetConfirmTitle}</h3>
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">{t.resetConfirmBody}</p>
+        <h3 className="text-base font-bold text-danger">{t.resetConfirmTitle}</h3>
+        <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">{t.resetConfirmBody}</p>
       </div>
       <div className="flex justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition"
+          className="px-3.5 py-1.5 rounded-lg bg-elevated hover:bg-hover text-ink text-xs sm:text-sm font-medium transition"
         >
           {t.cancel}
         </button>

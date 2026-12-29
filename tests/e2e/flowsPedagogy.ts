@@ -439,12 +439,51 @@ export async function runPedagogyFlows(
     cdp,
     "document.body.innerText.includes('Auto-Sync with GitHub') && document.body.innerText.includes('Sync Now')"
   );
+  // Verify unsaved-draft auto-commit: type owner/repo without clicking Save, then toggle Auto-Sync
+  await cdp.evalJs(`
+    const setVal = (el, val) => {
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(el, val);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    const ownerEl = document.querySelector('input[aria-label="GitHub owner"]');
+    const repoEl = document.querySelector('input[aria-label="GitHub repository"]');
+    if (!ownerEl || !repoEl) throw new Error('GitHub owner/repo inputs not found');
+    setVal(ownerEl, 'e2e-alice');
+    setVal(repoEl, 'e2e-trivial-sync');
+  `);
+  await sleep(100);
+  await cdp.evalJs(`
+    const lbl = Array.from(document.querySelectorAll('label')).find(
+      l => l.textContent && l.textContent.includes('Auto-Sync with GitHub')
+    );
+    const cb = lbl ? lbl.querySelector('input[type="checkbox"]') : null;
+    if (!cb) throw new Error('Auto-Sync checkbox not found');
+    cb.click();
+  `);
+  await sleep(100);
+  const savedGhCfg = await cdp.evalJs<{ owner: string; repo: string; autoSync: boolean } | null>(`
+    const raw = localStorage.getItem('trivial_github_sync_v1');
+    return raw ? JSON.parse(raw) : null;
+  `);
+  if (!savedGhCfg || savedGhCfg.owner !== 'e2e-alice' || savedGhCfg.repo !== 'e2e-trivial-sync' || !savedGhCfg.autoSync) {
+    throw new Error('Expected unsaved GitHub draft to auto-commit on toggle: ' + JSON.stringify(savedGhCfg));
+  }
+  // Toggle off and clear test config so background auto-sync never fires during subsequent E2E tests
+  await cdp.evalJs(`
+    const lbl = Array.from(document.querySelectorAll('label')).find(
+      l => l.textContent && l.textContent.includes('Auto-Sync with GitHub')
+    );
+    const cb = lbl ? lbl.querySelector('input[type="checkbox"]') : null;
+    if (cb) cb.click();
+    localStorage.removeItem('trivial_github_sync_v1');
+  `);
   await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
   await waitFor(cdp, "!document.body.innerText.includes('Auto-Sync with GitHub')");
   results.push([
     '18_cloud_auto_sync_modal',
     true,
-    'Cloud & MCP Sync modal verified with Auto-Sync toggle, Sync Now button, and Escape close'
+    'Cloud & MCP Sync modal verified with unsaved-draft auto-commit, Auto-Sync toggle, Sync Now button, and Escape close'
   ]);
 
   // 19. Subscription Mode: Paste AI Critique -> Rubric Pre-fill & Hallucinated ID Filter
@@ -507,12 +546,28 @@ export async function runPedagogyFlows(
     navProg.click();
   `);
   await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-start-btn\"]') !== null");
+  const dashCountText = await cdp.evalJs<string>(
+    "return document.querySelector('[data-testid=\"today-session-start-btn\"]')?.textContent || '';"
+  );
+  const dashCountMatch = dashCountText.match(/\((\d+)\)/);
+  const dashItemCount = dashCountMatch ? Number(dashCountMatch[1]) : 0;
+  if (dashItemCount < 1) {
+    throw new Error(`Expected Today Session count badge "(N)" on dashboard button, got: ${JSON.stringify(dashCountText)}`);
+  }
   await cdp.evalJs(`
     const startBtn = document.querySelector('[data-testid="today-session-start-btn"]');
     if (!startBtn) throw new Error('Today Session start button not found');
     startBtn.click();
   `);
   await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-mark-next\"]') !== null");
+  const runnerStepCount = await cdp.evalJs<number>(`
+    const dlg = document.querySelector('[role="dialog"]');
+    const m = dlg ? dlg.innerText.match(/1\\s*\\/\\s*(\\d+)/) : null;
+    return m ? Number(m[1]) : 0;
+  `);
+  if (runnerStepCount !== dashItemCount) {
+    throw new Error(`Today Session item count mismatch: dashboard=${dashItemCount}, runner=${runnerStepCount}`);
+  }
   await cdp.evalJs(`
     const markBtn = document.querySelector('[data-testid="today-session-mark-next"]');
     markBtn.click();
@@ -536,11 +591,21 @@ export async function runPedagogyFlows(
   `);
   await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-open-item\"]') !== null");
   const resumedAtSecond = await cdp.evalJs<boolean>(
-    "return /2\\s*\\/\\s*\\d+/.test(document.body.innerText);"
+    "const dlg = document.querySelector('[role=\"dialog\"]'); return Boolean(dlg && /2\\s*\\/\\s*\\d+/.test(dlg.innerText));"
   );
   if (!resumedAtSecond) {
     throw new Error('Expected reopened Today Session to resume at step 2');
   }
+  // Verify Refresh Plan button resets step to 1 / N cleanly
+  await cdp.evalJs(`
+    const refreshBtn = document.querySelector('[data-testid="today-session-refresh-btn"]');
+    if (!refreshBtn) throw new Error('Today Session refresh button not found');
+    refreshBtn.click();
+  `);
+  await waitFor(
+    cdp,
+    "(() => { const dlg = document.querySelector('[role=\"dialog\"]'); return Boolean(dlg && /1\\s*\\/\\s*\\d+/.test(dlg.innerText)); })()"
+  );
   await cdp.evalJs(`
     const openBtn = document.querySelector('[data-testid="today-session-open-item"]');
     openBtn.click();
@@ -721,6 +786,35 @@ export async function runPedagogyFlows(
     '23_mock_exam_submission_and_postmortem',
     true,
     `Submitted Mock Exam: grade=${examMeta.grade}, examHistory=${examMeta.historyLen} persisted`
+  ]);
+
+  // 23b. Lazy Lean 4 Receipt Modal source loading (on-demand content-lean-sources chunk)
+  await cdp.evalJs(`
+    const navBoss = document.querySelector('[data-tour="nav-bosses"]');
+    if (!navBoss) throw new Error('Bosses nav tab not found');
+    navBoss.click();
+  `);
+  await waitFor(
+    cdp,
+    "Array.from(document.querySelectorAll('button')).some(b => b.textContent?.includes('Lean 4 Verified'))"
+  );
+  await cdp.evalJs(`
+    const leanBtn = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent && b.textContent.includes('Lean 4 Verified')
+    );
+    if (!leanBtn) throw new Error('Lean 4 Verified button not found on Boss Roster');
+    leanBtn.click();
+  `);
+  await waitFor(
+    cdp,
+    "document.querySelector('[data-testid=\"lean-receipt-source\"]')?.textContent?.includes('theorem ')"
+  );
+  await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+  await waitFor(cdp, "document.querySelector('[data-testid=\"lean-receipt-source\"]') === null");
+  results.push([
+    '23b_lazy_lean_receipt_source_load',
+    true,
+    'Opened Lean 4 Verified receipt modal and rendered theorem source via lazy content-lean-sources chunk'
   ]);
 
   // 24. Zero runtime/console errors

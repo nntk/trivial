@@ -15,7 +15,6 @@ import {
   loadGitHubSyncMeta,
   normalizeGitHubConfig,
   pullProgressFromGitHub,
-  pushProgressToGitHub,
   saveGitHubSyncMeta,
   type GitHubPullResult,
   type GitHubPushResult
@@ -52,9 +51,9 @@ export interface UseGitHubAutoSyncReturn {
   lastSyncedAt: number | null;
   lastError: string | null;
   pendingDirty: boolean;
-  syncNow: () => Promise<{ ok: boolean; msg: string }>;
-  manualPush: () => Promise<GitHubPushResult>;
-  manualPullPreview: () => Promise<GitHubPullResult>;
+  syncNow: (configOverride?: GitHubSyncConfig) => Promise<{ ok: boolean; msg: string }>;
+  manualPush: (configOverride?: GitHubSyncConfig) => Promise<GitHubPushResult>;
+  manualPullPreview: (configOverride?: GitHubSyncConfig) => Promise<GitHubPullResult>;
   recordManualPullConfirmed: (
     sha: string,
     etag?: string,
@@ -355,71 +354,48 @@ export function useGitHubAutoSync({
     };
   }, [detailsReady, autoEnabled, executePushWithConflictRecovery]);
 
+  const applyConfigOverride = useCallback((configOverride?: GitHubSyncConfig) => {
+    if (!configOverride) return;
+    const nextNorm = normalizeGitHubConfig(configOverride);
+    configRef.current = nextNorm;
+    repoKeyRef.current = buildGitHubRepoKey(nextNorm);
+  }, []);
+
   const syncNow = useCallback(
-    () => executePushWithConflictRecovery({ forcePullCheck: true }),
-    [executePushWithConflictRecovery]
+    (configOverride?: GitHubSyncConfig) => {
+      applyConfigOverride(configOverride);
+      return executePushWithConflictRecovery({ forcePullCheck: true });
+    },
+    [applyConfigOverride, executePushWithConflictRecovery]
   );
 
-  const manualPush = useCallback(async (): Promise<GitHubPushResult> => {
-    clearPushTimers();
-    if (runnerRef.current?.isInFlight()) {
-      const res = await runnerRef.current.run({ forcePullCheck: false });
+  const manualPush = useCallback(
+    async (configOverride?: GitHubSyncConfig): Promise<GitHubPushResult> => {
+      clearPushTimers();
+      applyConfigOverride(configOverride);
+      const res = await runnerRef.current!.run({ forcePullCheck: false, forcePush: true });
       const meta = loadGitHubSyncMeta(repoKeyRef.current);
       return res.ok
-        ? { ok: true, sha: meta.lastSyncedSha, committedAt: new Date().toISOString() }
+        ? {
+            ok: true,
+            sha: res.sha ?? meta.lastSyncedSha,
+            committedAt: res.committedAt ?? new Date().toISOString()
+          }
         : { ok: false, error: res.msg };
-    }
-    const cfg = configRef.current;
-    const key = repoKeyRef.current;
-    const meta = loadGitHubSyncMeta(key);
-    const snapCourses = coursesRef.current;
-    const snapProgress = progressRef.current;
-    const snapUnknown = unknownCoursesRef.current;
-    const snapLocale = localeRef.current;
-    const res = await pushProgressToGitHub({
-      config: cfg,
-      courses: snapCourses,
-      progressByCourse: snapProgress,
-      unknownCourses: snapUnknown,
-      locale: snapLocale,
-      localeUpdatedAt: localeUpdatedAtRef.current || undefined,
-      expectedSha: meta.lastSyncedSha || undefined,
-      failIfRemoteExists: !meta.lastSyncedSha
-    });
-    if (res.ok) {
-      const now = Date.now();
-      const fp = computeProgressFingerprint(snapCourses, snapProgress, snapLocale, snapUnknown);
-      const liveFp = computeProgressFingerprint(
-        coursesRef.current,
-        progressRef.current,
-        localeRef.current,
-        unknownCoursesRef.current
-      );
-      const stillDirty = liveFp !== fp;
-      saveGitHubSyncMeta({
-        repoKey: key,
-        lastSyncedSha: res.sha,
-        lastEtag: undefined,
-        lastSyncedAt: now,
-        lastSyncedFingerprint: fp,
-        pendingDirty: stillDirty
-      });
-      if (mountedRef.current) {
-        setLastSyncedAt(now);
-        setPendingDirty(stillDirty);
-        setLastError(null);
-        if (cfg.autoSync && !stillDirty) setStatus('synced');
-      }
-    }
-    return res;
-  }, [clearPushTimers]);
+    },
+    [applyConfigOverride, clearPushTimers]
+  );
 
-  const manualPullPreview = useCallback(async (): Promise<GitHubPullResult> => {
-    return pullProgressFromGitHub({
-      config: configRef.current,
-      courses: coursesRef.current
-    });
-  }, []);
+  const manualPullPreview = useCallback(
+    async (configOverride?: GitHubSyncConfig): Promise<GitHubPullResult> => {
+      applyConfigOverride(configOverride);
+      return pullProgressFromGitHub({
+        config: configRef.current,
+        courses: coursesRef.current
+      });
+    },
+    [applyConfigOverride]
+  );
 
   const recordManualPullConfirmed = useCallback(
     (

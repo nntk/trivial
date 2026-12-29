@@ -404,4 +404,117 @@ describe('createGitHubSyncRunner concurrency & conflict resilience', () => {
     expect(pushedUnknown[0]).toEqual({ trivial_future_v1: remoteFuture });
     expect(savedMeta.pendingDirty).toBe(false);
   });
+
+  it('executes manual forcePush even when local state is otherwise up to date', async () => {
+    let pushCalls = 0;
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_same',
+      lastSyncedAt: 1000,
+      lastSyncedFingerprint: '',
+      pendingDirty: false
+    };
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => ({ [mockCourse.courseId]: baseProgress() }),
+      getLocale: () => 'de',
+      getLocaleUpdatedAt: () => 1000,
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: () => {},
+      push: async (): Promise<PushProgressResult> => {
+        pushCalls += 1;
+        return { ok: true, sha: 'sha_forced', committedAt: '2026-12-29T15:00:00.000Z' };
+      }
+    });
+
+    // First run establishes the synced fingerprint
+    const initialRes = await runner.run({ forcePullCheck: false });
+    expect(initialRes.ok).toBe(true);
+    expect(pushCalls).toBe(1);
+
+    // Second normal run skips push because local state matches lastSyncedFingerprint
+    const normalRes = await runner.run({ forcePullCheck: false });
+    expect(normalRes.ok).toBe(true);
+    expect(pushCalls).toBe(1);
+
+    // Explicit forcePush bypasses the "Up to date" short-circuit
+    const forcedRes = await runner.run({ forcePullCheck: false, forcePush: true });
+    expect(forcedRes.ok).toBe(true);
+    expect(forcedRes.sha).toBe('sha_forced');
+    expect(forcedRes.committedAt).toBe('2026-12-29T15:00:00.000Z');
+    expect(pushCalls).toBe(2);
+    expect(savedMeta.lastSyncedSha).toBe('sha_forced');
+  });
+
+  it('serializes manual forcePush behind an in-flight auto-sync and resolves HTTP 409 conflicts', async () => {
+    let progressByCourse: Record<string, CourseProgressState> = {
+      [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't1'], xp: 50, updatedAt: 2000 })
+    };
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_0',
+      lastSyncedAt: undefined,
+      lastSyncedFingerprint: '',
+      pendingDirty: true
+    };
+    const firstPush = createDeferred<PushProgressResult>();
+    let pushCalls = 0;
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => progressByCourse,
+      getLocale: () => 'de',
+      getLocaleUpdatedAt: () => 1000,
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: (next) => {
+        progressByCourse = next;
+      },
+      pull: async (): Promise<PullProgressResult> => ({
+        ok: true,
+        notModified: false,
+        sha: 'sha_remote_conflict',
+        etag: '"etag-c"',
+        locale: 'de',
+        localeUpdatedAt: 1000,
+        progressByCourse: {
+          [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't2'], xp: 70, updatedAt: 2500 })
+        }
+      }),
+      push: async (): Promise<PushProgressResult> => {
+        pushCalls += 1;
+        if (pushCalls === 1) return firstPush.promise;
+        if (pushCalls === 2) return { ok: false, error: 'Conflict 409', conflict: true };
+        return { ok: true, sha: 'sha_after_409', committedAt: '2026-12-29T16:00:00.000Z' };
+      }
+    });
+
+    const autoRun = runner.run();
+    await Promise.resolve();
+    expect(pushCalls).toBe(1);
+
+    // Manual Push Now arrives while auto-sync is in flight -> queued, not parallelized
+    const manualRun = runner.run({ forcePullCheck: false, forcePush: true });
+    expect(pushCalls).toBe(1);
+
+    firstPush.resolve({ ok: true, sha: 'sha_1', committedAt: '2026-12-29T15:59:00.000Z' });
+    const [r1, r2] = await Promise.all([autoRun, manualRun]);
+
+    expect(r1.ok).toBe(true);
+    expect(r2.ok).toBe(true);
+    expect(r2.sha).toBe('sha_after_409');
+    expect(pushCalls).toBe(3);
+    expect(progressByCourse[mockCourse.courseId].unlockedIds.sort()).toEqual(['a', 't1', 't2']);
+    expect(savedMeta.lastSyncedSha).toBe('sha_after_409');
+  });
 });

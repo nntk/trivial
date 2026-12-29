@@ -22,6 +22,15 @@ const MAX_QUEUED_DRAIN_PASSES = 4;
 export interface GitHubSyncRunOptions {
   keepalive?: boolean;
   forcePullCheck?: boolean;
+  /** Skip the early "Up to date" no-op exit when the user explicitly clicked Push Now. */
+  forcePush?: boolean;
+}
+
+export interface GitHubSyncRunResult {
+  ok: boolean;
+  msg: string;
+  sha?: string;
+  committedAt?: string;
 }
 
 export interface GitHubSyncStatePatch {
@@ -56,7 +65,7 @@ export interface GitHubSyncRunnerDeps {
 }
 
 export interface GitHubSyncRunner {
-  run: (options?: GitHubSyncRunOptions) => Promise<{ ok: boolean; msg: string }>;
+  run: (options?: GitHubSyncRunOptions) => Promise<GitHubSyncRunResult>;
   isInFlight: () => boolean;
 }
 
@@ -79,7 +88,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
   let inFlight = false;
   let backoffUntil = 0;
   let queued: GitHubSyncRunOptions | null = null;
-  let queuedWaiters: Array<(res: { ok: boolean; msg: string }) => void> = [];
+  let queuedWaiters: Array<(res: GitHubSyncRunResult) => void> = [];
 
   const emit = (patch: GitHubSyncStatePatch) => {
     deps.onStateChange?.(patch);
@@ -87,7 +96,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
 
   const executeOnce = async (
     options?: GitHubSyncRunOptions
-  ): Promise<{ ok: boolean; msg: string }> => {
+  ): Promise<GitHubSyncRunResult> => {
     const cfg = deps.getConfig();
     const key = deps.getRepoKey();
     if (!cfg.owner || !cfg.repo) {
@@ -210,7 +219,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
             lastError: null,
             status: 'synced'
           });
-          return { ok: true, msg: 'Up to date.' };
+          return { ok: true, msg: 'Up to date.', sha: meta.lastSyncedSha };
         }
       }
     }
@@ -222,9 +231,14 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
       workingLocale,
       workingUnknownCourses
     );
-    if (meta.lastSyncedSha && meta.lastSyncedFingerprint === currentFp && !meta.pendingDirty) {
+    if (
+      !options?.forcePush &&
+      meta.lastSyncedSha &&
+      meta.lastSyncedFingerprint === currentFp &&
+      !meta.pendingDirty
+    ) {
       emit({ pendingDirty: false, lastError: null, status: 'synced' });
-      return { ok: true, msg: 'Up to date.' };
+      return { ok: true, msg: 'Up to date.', sha: meta.lastSyncedSha };
     }
 
     // 2. Push with optimistic concurrency (`expectedSha`) + bounded 409 pull-merge-retry loop
@@ -275,9 +289,15 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
           emit({ lastSyncedAt: now, pendingDirty: true, lastError: null });
           queued = {
             forcePullCheck: Boolean(queued?.forcePullCheck),
-            keepalive: Boolean(queued?.keepalive || options?.keepalive)
+            keepalive: Boolean(queued?.keepalive || options?.keepalive),
+            forcePush: Boolean(queued?.forcePush)
           };
-          return { ok: true, msg: 'Synced to GitHub; flushing newer local edits.' };
+          return {
+            ok: true,
+            msg: 'Synced to GitHub; flushing newer local edits.',
+            sha: pushRes.sha,
+            committedAt: pushRes.committedAt
+          };
         }
 
         emit({
@@ -286,7 +306,12 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
           lastError: null,
           status: 'synced'
         });
-        return { ok: true, msg: 'Synced to GitHub.' };
+        return {
+          ok: true,
+          msg: 'Synced to GitHub.',
+          sha: pushRes.sha,
+          committedAt: pushRes.committedAt
+        };
       }
 
       if (pushRes.conflict && attempt < MAX_CONFLICT_RETRIES) {
@@ -393,19 +418,20 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
     return fn();
   };
 
-  const run = async (options?: GitHubSyncRunOptions): Promise<{ ok: boolean; msg: string }> => {
+  const run = async (options?: GitHubSyncRunOptions): Promise<GitHubSyncRunResult> => {
     if (inFlight) {
       queued = {
         forcePullCheck: Boolean(queued?.forcePullCheck || options?.forcePullCheck),
-        keepalive: Boolean(queued?.keepalive || options?.keepalive)
+        keepalive: Boolean(queued?.keepalive || options?.keepalive),
+        forcePush: Boolean(queued?.forcePush || options?.forcePush)
       };
-      return new Promise<{ ok: boolean; msg: string }>((resolve) => {
+      return new Promise<GitHubSyncRunResult>((resolve) => {
         queuedWaiters.push(resolve);
       });
     }
 
     inFlight = true;
-    let lastRes: { ok: boolean; msg: string } = { ok: false, msg: 'Sync failed.' };
+    let lastRes: GitHubSyncRunResult = { ok: false, msg: 'Sync failed.' };
     try {
       lastRes = await runWithCrossTabLock(() => executeOnce(options));
       let drainCount = 0;

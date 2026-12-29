@@ -90,7 +90,7 @@ export function BossRoster({
                         </button>
                       ) : (
                         <span
-                          className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300/90 border border-emerald-500/25"
+                          className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-theorem/10 text-theorem border border-theorem/25"
                           title={t.leanVerifiedBadge}
                         >
                           <ShieldCheck className="w-3 h-3" />

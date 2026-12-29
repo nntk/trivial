@@ -1059,7 +1059,18 @@
       "solution": {
         "de": "**Falsch.** Bei $f(x) = x^4$ gilt $f'(0) = f''(0) = 0$, dennoch hat $f$ bei $x_0 = 0$ ein striktes globales Minimum! ($x^3$ hat dagegen einen Sattelpunkt.)"
       },
-      "misconceptionTag": "converse_confusion"
+      "misconceptionTag": "converse_confusion",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_7_triage",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.Calculus.Deriv.Pow\nimport Mathlib.Analysis.Calculus.LocalExtr.Basic\nimport Mathlib.Tactic.NormNum\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Positivity\n\n/-- Analysis 1 Exercise `ana_ex_7_triage`:\n    Counterexample showing `f'(x₀) = 0` and `f''(x₀) = 0` does NOT rule out a local extremum.\n    Witness: `f(x) = x^4` at `x₀ = 0`, which has a global (hence local) minimum. -/\ntheorem ana_ex_7_triage :\n    ¬ (∀ (f : ℝ → ℝ) (x₀ : ℝ),\n        Differentiable ℝ f →\n        deriv f x₀ = 0 →\n        deriv (deriv f) x₀ = 0 →\n        ¬ IsLocalMin f x₀ ∧ ¬ IsLocalMax f x₀) := by\n  intro h\n  let f : ℝ → ℝ := fun x => x ^ 4\n  have hdiff : Differentiable ℝ f := differentiable_pow 4\n  have hderiv_fn : deriv f = fun x => 4 * x ^ 3 := by\n    ext x\n    rw [(hasDerivAt_pow 4 x).deriv]\n    ring\n  have hderiv0 : deriv f 0 = 0 := by\n    rw [hderiv_fn]\n    norm_num\n  have hderiv2 : deriv (deriv f) 0 = 0 := by\n    rw [hderiv_fn, ((hasDerivAt_pow 3 (0 : ℝ)).const_mul 4).deriv]\n    norm_num\n  have hmin : IsLocalMin f 0 := by\n    refine Filter.Eventually.of_forall (fun x => ?_)\n    simp only [f]\n    norm_num\n    positivity\n  exact (h f 0 hdiff hderiv0 hderiv2).1 hmin",
+        "verifiedAt": "2026-12-29T15:07:40Z"
+      }
     }
   ]
 }

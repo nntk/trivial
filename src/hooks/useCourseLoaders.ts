@@ -9,7 +9,7 @@ import {
 import { ensureUiLocaleLoaded } from '../i18n';
 import type { CourseData, Locale } from '../types';
 
-export function useCourseLoaders() {
+export function useCourseLoaders(priorityCourseId?: string) {
   const [courses, setCourses] = useState<CourseData[]>(() => getLoadedCourses());
   const [detailsReady, setDetailsReady] = useState(() => areCourseDetailsLoaded());
   const [detailsError, setDetailsError] = useState<string | null>(null);
@@ -21,7 +21,7 @@ export function useCourseLoaders() {
     let cancelled = false;
     setDetailsError(null);
     const kickOff = () => {
-      void ensureCourseDetailsLoaded()
+      void ensureCourseDetailsLoaded(priorityCourseId)
         .then((nextCourses) => {
           if (!cancelled) {
             setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
@@ -53,7 +53,7 @@ export function useCourseLoaders() {
       cancelled = true;
       window.clearTimeout(tid);
     };
-  }, [detailsReady, detailsRetryNonce]);
+  }, [detailsReady, detailsRetryNonce, priorityCourseId]);
 
   const retryDetailsLoad = () => setDetailsRetryNonce((n) => n + 1);
 

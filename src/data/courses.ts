@@ -192,18 +192,35 @@ export function areCourseDetailsLoaded(): boolean {
 }
 
 /**
- * Lazily loads canonical DE exercises (incl. Lean sources) and counterexample drills
+ * Lazily loads canonical DE exercises (incl. Lean receipt metadata) and counterexample drills
  * into separate Vite chunks and returns an updated `CourseData[]` snapshot.
+ * Prioritizes `priorityCourseId` entries first when scheduling module requests.
  */
-export function ensureCourseDetailsLoaded(): Promise<CourseData[]> {
+export function ensureCourseDetailsLoaded(priorityCourseId?: string): Promise<CourseData[]> {
   if (detailsLoaded) {
     return Promise.resolve(currentCoursesSnapshot);
   }
   if (inflightDetailsLoad) return inflightDetailsLoad;
 
-  const bossEntries = Object.entries(bossLoaders);
-  const exEntries = Object.entries(exerciseLoaders);
-  const ceEntries = Object.entries(counterexampleLoaders);
+  const prioritySlug = priorityCourseId
+    ? (courseOrder as string[]).find((slug) => {
+        const meta = courseMetaModules[`../../content/${slug}/course.json`];
+        return meta?.courseId === priorityCourseId;
+      })
+    : undefined;
+  const sortPriority = <T,>(entries: Array<[string, T]>) => {
+    if (!prioritySlug) return entries;
+    const prefix = `../../content/${prioritySlug}/`;
+    return [...entries].sort(([a], [b]) => {
+      const pa = a.startsWith(prefix) ? 0 : 1;
+      const pb = b.startsWith(prefix) ? 0 : 1;
+      return pa - pb;
+    });
+  };
+
+  const bossEntries = sortPriority(Object.entries(bossLoaders));
+  const exEntries = sortPriority(Object.entries(exerciseLoaders));
+  const ceEntries = sortPriority(Object.entries(counterexampleLoaders));
   const preActiveLocales = TRANSLATION_LOCALES.filter(
     (loc) => loadedCoreLocales.has(loc) || Boolean(inflightCoreLocaleLoads[loc])
   );

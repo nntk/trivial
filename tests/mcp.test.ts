@@ -519,6 +519,47 @@ async function main() {
     });
     assert.equal(aliceAllowed.status, 200);
 
+    // 9b. Aggregate unverified-origin DoS cap: a second rogue origin hitting 30 more failures (60 total)
+    //     blocks a third unverified origin, while verified alice.github.io keeps working.
+    for (let i = 0; i < 30; i++) {
+      await fetch(`${base}/api/ping`, {
+        headers: { Origin: 'https://rogue2.github.io', 'X-Trivial-Token': 'wrong_token' }
+      });
+    }
+    const rogue3Blocked = await fetch(`${base}/api/ping`, {
+      headers: { Origin: 'https://rogue3.github.io', 'X-Trivial-Token': token }
+    });
+    assert.equal(rogue3Blocked.status, 429);
+    const aliceStillAllowed = await fetch(`${base}/api/ping`, {
+      headers: { Origin: 'https://alice.github.io', 'X-Trivial-Token': token }
+    });
+    assert.equal(aliceStillAllowed.status, 200);
+
+    // 9c. Backward clock-jump recovery: a skewed future timestamp on disk must not permanently wedge PUT /api/state
+    const statePath = path.join(tmpHome, 'live-state.json');
+    const skewed = JSON.parse(fs.readFileSync(statePath, 'utf8')) as Record<string, unknown>;
+    skewed.updatedAt = Date.now() + 10 * 60_000;
+    fs.writeFileSync(statePath, JSON.stringify(skewed, null, 2), 'utf8');
+    const recoveredPut = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: {
+        Origin: 'https://alice.github.io',
+        'Content-Type': 'application/json',
+        'X-Trivial-Token': token
+      },
+      body: JSON.stringify({
+        updatedAt: Date.now(),
+        activeCourseId: 'trivial_analysis1_v1',
+        locale: 'de',
+        view: 'exercises',
+        activeDraftText: 'Recovered after clock jump',
+        progressByCourse: {}
+      })
+    });
+    assert.equal(recoveredPut.status, 200);
+    const recoveredDisk = JSON.parse(fs.readFileSync(statePath, 'utf8')) as { activeDraftText?: string };
+    assert.equal(recoveredDisk.activeDraftText, 'Recovered after clock jump');
+
     console.log('[PASS] Local Companion HTTP + Streamable HTTP MCP + stdio MCP verified!');
   } finally {
     server.close();

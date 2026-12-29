@@ -914,7 +914,18 @@
       "solution": {
         "de": "Es gilt $\\det(A) = \\det(A^t) = \\det(-A) = (-1)^5 \\det(A) = -\\det(A)$, also $2\\det(A) = 0$ und damit $\\det(A) = 0$ (über jedem Körper mit $\\operatorname{char}(K) \\ne 2$)."
       },
-      "misconceptionTag": "domain_or_char_edge_case"
+      "misconceptionTag": "domain_or_char_edge_case",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_3_triage",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.Determinant.Basic\nimport Mathlib.Data.Real.Basic\nimport Mathlib.Tactic.NormNum\nimport Mathlib.Tactic.Linarith\n\n/-- Linear Algebra I Exercise `la_ex_3_triage`:\n    Every skew-symmetric `5 × 5` real matrix (`Aᵀ = -A`) has determinant `0`. -/\ntheorem la_ex_3_triage (A : Matrix (Fin 5) (Fin 5) ℝ) (hskew : A.transpose = -A) :\n    A.det = 0 := by\n  have h : A.det = -A.det := by\n    calc A.det = A.transpose.det := (Matrix.det_transpose A).symm\n      _ = (-A).det := by rw [hskew]\n      _ = (-1 : ℝ) ^ Fintype.card (Fin 5) * A.det := by\n            rw [show -A = (-1 : ℝ) • A by simp, Matrix.det_smul]\n      _ = -A.det := by rw [Fintype.card_fin]; norm_num\n  linarith",
+        "verifiedAt": "2026-12-29T15:06:04Z"
+      }
     }
   ]
 }

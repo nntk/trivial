@@ -10,13 +10,16 @@ import { getUiText } from './i18n';
 import { getCourseIndex } from './utils/courseIndex';
 import {
   buildTodaySessionQueue,
+  clearAllTodaySessionSnapshots,
   clearTodaySessionSnapshot,
   loadTodaySessionCompleted,
   loadTodaySessionSnapshot,
   markTodaySessionItemDone,
   saveTodaySessionCompleted,
-  saveTodaySessionSnapshot
+  saveTodaySessionSnapshot,
+  summarizeTodaySessionItems
 } from './utils/studyCoach';
+import { getUnlockedStageIds } from './data/progressionRules';
 import type { UnknownCoursesMap } from './utils/progress';
 import { getHighestUnlockedStageIndex } from './utils/progress';
 import {
@@ -24,6 +27,7 @@ import {
   computeCourseMasterySummary,
   getComboMultiplier
 } from './utils/mastery';
+import { getLoadedCourses } from './data/courses';
 import { useCourseProgress } from './hooks/useCourseProgress';
 import { useCourseLoaders, useLocaleOverlayLoader } from './hooks/useCourseLoaders';
 import { useFeedbackToasts } from './hooks/useFeedbackToasts';
@@ -47,16 +51,19 @@ import { isSfxMuted, playSlotClick, setSfxMuted } from './utils/sfx';
 import { TopNavBar } from './components/TopNavBar';
 import { AppViewRouter } from './components/shared/AppViewRouter';
 import { AppOverlayHost, type PendingImportState } from './components/shared/AppOverlayHost';
+import { TrivialAppProvider } from './context/TrivialAppContext';
 
 export function App() {
-  const { courses, setCourses, detailsReady, detailsError, retryDetailsLoad } = useCourseLoaders();
   const [activeCourseId, setActiveCourseId] = useState<string>(() => {
+    const initialCourses = getLoadedCourses();
     try {
       const saved = localStorage.getItem('trivial_active_course');
-      if (saved && courses.some((c) => c.courseId === saved)) return saved;
+      if (saved && initialCourses.some((c) => c.courseId === saved)) return saved;
     } catch (_e) {}
-    return courses[0].courseId;
+    return initialCourses[0].courseId;
   });
+  const { courses, setCourses, detailsReady, detailsError, retryDetailsLoad } =
+    useCourseLoaders(activeCourseId);
 
   const course = useMemo(
     () => courses.find((c) => c.courseId === activeCourseId) || courses[0],
@@ -172,6 +179,7 @@ export function App() {
     'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam'
   >('practice');
   const [showTodaySession, setShowTodaySession] = useState<boolean>(false);
+  const [todayPlanRefreshNonce, setTodayPlanRefreshNonce] = useState<number>(0);
   const [todayCompletedByCourse, setTodayCompletedByCourse] = useState<Record<string, string[]>>(
     () =>
       Object.fromEntries(
@@ -186,6 +194,11 @@ export function App() {
     },
     [course.courseId]
   );
+  const handleRefreshTodayPlan = useCallback(() => {
+    clearTodaySessionSnapshot(course.courseId);
+    setTodayCompletedByCourse((prev) => ({ ...prev, [course.courseId]: [] }));
+    setTodayPlanRefreshNonce((n) => n + 1);
+  }, [course.courseId]);
   const [courseResetEpoch, setCourseResetEpoch] = useState<number>(0);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
   const [pendingImport, setPendingImport] = useState<PendingImportState | null>(null);
@@ -218,44 +231,53 @@ export function App() {
     () => new Set(activeProgress.completedVisualChallenges || []),
     [activeProgress.completedVisualChallenges]
   );
-  const todayPlan = useMemo(() => {
+  const unlockedStageKey = useMemo(
+    () => Array.from(getUnlockedStageIds(course, unlockedSet, activeProgress.sandboxMode)).sort().join(','),
+    [course, unlockedSet, activeProgress.sandboxMode]
+  );
+  const { plan: todayPlan, loadedFromSnapshot: todayPlanFromSnapshot } = useMemo(() => {
+    void todayPlanRefreshNonce;
     const semWeek = activeProgress.semesterWeek ?? null;
-    const savedItems = loadTodaySessionSnapshot(course.courseId, semWeek, activeProgress.sandboxMode);
+    const savedItems = loadTodaySessionSnapshot(
+      course.courseId,
+      semWeek,
+      activeProgress.sandboxMode,
+      unlockedStageKey
+    );
     if (savedItems && savedItems.length > 0) {
-      let flashcards = 0;
-      let prereqRepairs = 0;
-      let misconceptionChecks = 0;
-      let proofPractice = 0;
-      for (const it of savedItems) {
-        if (it.kind === 'flashcard') flashcards += 1;
-        else if (it.kind === 'prereq_card') prereqRepairs += 1;
-        else if (it.kind === 'counterexample' || it.reason === 'misconception_check') {
-          misconceptionChecks += 1;
-        } else {
-          proofPractice += 1;
-        }
-      }
-      const estimatedMinutes = Math.round(
-        Math.max(3, flashcards * 1.5 + prereqRepairs * 2 + misconceptionChecks * 2.5 + proofPractice * 4)
-      );
       return {
-        items: savedItems,
-        estimatedMinutes,
-        semesterWeek: semWeek,
-        counts: { flashcards, prereqRepairs, misconceptionChecks, proofPractice }
+        plan: summarizeTodaySessionItems(savedItems, semWeek),
+        loadedFromSnapshot: true
       };
     }
-    const built = buildTodaySessionQueue({
-      course,
-      progress: activeProgress,
-      locale,
-      semesterWeek: semWeek
-    });
-    if (detailsReady && built.items.length > 0) {
-      saveTodaySessionSnapshot(course.courseId, built.items, semWeek, activeProgress.sandboxMode);
-    }
-    return built;
-  }, [course, activeProgress, locale, detailsReady]);
+    return {
+      plan: buildTodaySessionQueue({
+        course,
+        progress: activeProgress,
+        locale,
+        semesterWeek: semWeek
+      }),
+      loadedFromSnapshot: false
+    };
+  }, [course, activeProgress, locale, unlockedStageKey, todayPlanRefreshNonce]);
+  useEffect(() => {
+    if (!detailsReady || todayPlanFromSnapshot || todayPlan.items.length === 0) return;
+    saveTodaySessionSnapshot(
+      course.courseId,
+      todayPlan.items,
+      activeProgress.semesterWeek ?? null,
+      activeProgress.sandboxMode,
+      unlockedStageKey
+    );
+  }, [
+    detailsReady,
+    todayPlanFromSnapshot,
+    todayPlan.items,
+    course.courseId,
+    activeProgress.semesterWeek,
+    activeProgress.sandboxMode,
+    unlockedStageKey
+  ]);
   const highestUnlockedStageIndex = useMemo(
     () => getHighestUnlockedStageIndex(course, unlockedIds, sandboxMode),
     [course, unlockedIds, sandboxMode]
@@ -355,8 +377,11 @@ export function App() {
       nextUnknownCourses?: UnknownCoursesMap
     ) => {
       importProgress(nextByCourse, nextLocale, nextLocaleUpdatedAt, nextUnknownCourses);
+      clearAllTodaySessionSnapshots();
+      setTodayCompletedByCourse(Object.fromEntries(courses.map((c) => [c.courseId, []])));
+      setTodayPlanRefreshNonce((n) => n + 1);
     },
-    [importProgress]
+    [importProgress, courses]
   );
 
   const githubSync = useGitHubAutoSync({
@@ -544,6 +569,9 @@ export function App() {
       );
     }
     setPendingImport(null);
+    clearAllTodaySessionSnapshots();
+    setTodayCompletedByCourse(Object.fromEntries(courses.map((c) => [c.courseId, []])));
+    setTodayPlanRefreshNonce((n) => n + 1);
     pushXpToast(t.importDoneToast);
   };
 
@@ -553,6 +581,33 @@ export function App() {
   const showHeaderSearch = view === 'atelier' || (view === 'exercises' && exerciseSubMode === 'practice');
   const inspectCard = (cardId: string) =>
     atelier.setDrawerState({ cardId, recipe: recipeByOutput[cardId] || null, isNew: false });
+
+  const appContextValue = useMemo(
+    () => ({
+      view,
+      course,
+      cardMap,
+      recipeByOutput,
+      activeProgress,
+      completedVisualSet,
+      locale,
+      t,
+      aiConfig: ai.aiConfig,
+      aiContext: ai.aiContext
+    }),
+    [
+      view,
+      course,
+      cardMap,
+      recipeByOutput,
+      activeProgress,
+      completedVisualSet,
+      locale,
+      t,
+      ai.aiConfig,
+      ai.aiContext
+    ]
+  );
 
   return (
     <div
@@ -643,30 +698,23 @@ export function App() {
         }}
       />
 
-      <AppViewRouter
-        view={view}
-        course={course}
-        cardMap={cardMap}
-        recipeByOutput={recipeByOutput}
-        activeProgress={activeProgress}
-        unlockedSet={unlockedSet}
-        defeatedSet={defeatedSet}
-        solvedExerciseSet={solvedExerciseSet}
-        solvedCounterexampleSet={solvedCounterexampleSet}
-        missedCounterexampleSet={missedCounterexampleSet}
-        completedVisualSet={completedVisualSet}
-        unlockedCollectible={unlockedCollectible}
-        totalCollectible={totalCollectible}
-        sandboxMode={sandboxMode}
-        highestUnlockedStageIndex={highestUnlockedStageIndex}
-        activeStageIndex={activeStageIndex}
-        allChaptersCleared={allChaptersCleared}
-        detailsReady={detailsReady}
-        detailsError={detailsError}
-        retryDetailsLoad={retryDetailsLoad}
-        locale={locale}
-        t={t}
-        activeBoss={activeBoss}
+      <TrivialAppProvider value={appContextValue}>
+        <AppViewRouter
+          unlockedSet={unlockedSet}
+          defeatedSet={defeatedSet}
+          solvedExerciseSet={solvedExerciseSet}
+          solvedCounterexampleSet={solvedCounterexampleSet}
+          missedCounterexampleSet={missedCounterexampleSet}
+          unlockedCollectible={unlockedCollectible}
+          totalCollectible={totalCollectible}
+          sandboxMode={sandboxMode}
+          highestUnlockedStageIndex={highestUnlockedStageIndex}
+          activeStageIndex={activeStageIndex}
+          allChaptersCleared={allChaptersCleared}
+          detailsReady={detailsReady}
+          detailsError={detailsError}
+          retryDetailsLoad={retryDetailsLoad}
+          activeBoss={activeBoss}
         setActiveBossId={setActiveBossId}
         setView={setView}
         setExerciseNavSignal={setExerciseNavSignal}
@@ -716,8 +764,6 @@ export function App() {
         onInspectCardDrawer={atelier.setDrawerState}
         onInspectCard={inspectCard}
         onLoadFromConstellation={atelier.handleLoadFromConstellation}
-        aiConfig={ai.aiConfig}
-        aiContext={ai.aiContext}
         stagedCritiques={pendingCritiques}
         onAcknowledgeCritique={(id) => void acknowledgeCritique(id)}
         onDraftSnapshotChange={ai.handleDraftSnapshotChange}
@@ -761,20 +807,15 @@ export function App() {
       />
 
       <AppOverlayHost
-        course={course}
         courses={courses}
-        cardMap={cardMap}
-        recipeByOutput={recipeByOutput}
-        activeProgress={activeProgress}
         progressByCourse={progressByCourse}
-        completedVisualSet={completedVisualSet}
+        unknownCourses={unknownCourses}
+        localeUpdatedAt={localeUpdatedAt}
         downstreamCardsForDrawer={atelier.downstreamCardsForDrawer}
         todayPlan={todayPlan}
         todayCompletedIds={todayCompletedIds}
         onMarkTodayItemCompleted={handleMarkTodayItemDone}
-        locale={locale}
-        view={view}
-        t={t}
+        onRefreshTodayPlan={handleRefreshTodayPlan}
         drawerState={atelier.drawerState}
         setDrawerState={atelier.setDrawerState}
         pendingJustification={atelier.pendingJustification}
@@ -789,8 +830,6 @@ export function App() {
         showTodaySession={showTodaySession}
         onCloseTodaySession={() => setShowTodaySession(false)}
         aiDrawerOpen={ai.aiDrawerOpen}
-        aiConfig={ai.aiConfig}
-        aiContext={ai.aiContext}
         aiPendingPrompt={ai.aiPendingPrompt}
         aiPendingHandoff={ai.aiPendingHandoff}
         onCloseAiDrawer={() => ai.setAiDrawerOpen(false)}
@@ -862,6 +901,7 @@ export function App() {
         onCancelReset={() => setShowResetModal(false)}
         onConfirmReset={handleConfirmReset}
       />
+      </TrivialAppProvider>
     </div>
   );
 }

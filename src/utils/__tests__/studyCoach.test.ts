@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import type { CourseData, CourseProgressState } from '../../types';
 import {
   buildTodaySessionQueue,
+  clearAllTodaySessionSnapshots,
   getStagesForSemesterWeek,
   loadTodaySessionCompleted,
+  loadTodaySessionSnapshot,
   markTodaySessionItemDone,
   saveTodaySessionCompleted,
+  saveTodaySessionSnapshot,
   summarizeMisconceptions
 } from '../studyCoach';
 
@@ -291,6 +294,18 @@ describe('studyCoach offline adaptive session planner', () => {
 
       // Calendar day rollover automatically resets completed IDs
       expect(loadTodaySessionCompleted('course_a', day2)).toEqual([]);
+
+      // Snapshot invalidates when unlockedStageKey changes
+      const snapItems = [{ id: 'fc:a1', kind: 'flashcard' as const, cardId: 'a1', reason: 'due_srs' as const }];
+      saveTodaySessionSnapshot('course_a', snapItems, null, false, 's1', day1);
+      expect(loadTodaySessionSnapshot('course_a', null, false, 's1', day1)).toEqual(snapItems);
+      expect(loadTodaySessionSnapshot('course_a', null, false, 's1,s2', day1)).toBeNull();
+
+      // clearAllTodaySessionSnapshots wipes every course snapshot
+      saveTodaySessionSnapshot('course_b', snapItems, null, false, 's1', day1);
+      clearAllTodaySessionSnapshots();
+      expect(loadTodaySessionSnapshot('course_a', null, false, 's1', day1)).toBeNull();
+      expect(loadTodaySessionSnapshot('course_b', null, false, 's1', day1)).toBeNull();
     } finally {
       if (prevStorage !== undefined) {
         (globalThis as unknown as { localStorage: Storage }).localStorage = prevStorage;

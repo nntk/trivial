@@ -1104,7 +1104,18 @@
       "solution": {
         "de": "Die Abbildung $x \\mapsto Ax$ geht von $\\mathbb{R}^5 \\to \\mathbb{R}^3$. Nach dem Rangsatz gilt $\\dim(\\ker(A)) = 5 - \\operatorname{rk}(A) = 5 - 3 = 2$."
       },
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "la_ex_2b_triage",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.LinearAlgebra.Matrix.ToLin\nimport Mathlib.LinearAlgebra.Dimension.Finrank\nimport Mathlib.LinearAlgebra.FiniteDimensional\nimport Mathlib.Data.Real.Basic\n\n/-- Linear Algebra I Exercise `la_ex_2b_triage`:\n    For `A ∈ M_{3×5}(ℝ)` with `rk(A) = 3`, rank-nullity gives `dim(ker(A)) = 2`. -/\ntheorem la_ex_2b_triage (A : Matrix (Fin 3) (Fin 5) ℝ)\n    (hrk : Module.finrank ℝ (LinearMap.range A.mulVecLin) = 3) :\n    Module.finrank ℝ (LinearMap.ker A.mulVecLin) = 2 := by\n  have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin\n  rw [hrk, Module.finrank_fin_fun] at h\n  omega",
+        "verifiedAt": "2026-12-29T15:08:17Z"
+      }
     }
   ]
 }

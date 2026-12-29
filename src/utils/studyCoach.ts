@@ -43,6 +43,42 @@ interface StoredTodaySessionEntry {
   snapshotItems?: SessionQueueItem[];
   semesterWeek?: number | null;
   sandboxMode?: boolean;
+  unlockedStageKey?: string;
+}
+
+/** Computes a pure TodaySessionPlan summary from a list of queue items. */
+export function summarizeTodaySessionItems(
+  items: SessionQueueItem[],
+  semesterWeek: number | null
+): TodaySessionPlan {
+  let flashcards = 0;
+  let prereqRepairs = 0;
+  let misconceptionChecks = 0;
+  let proofPractice = 0;
+  for (const it of items) {
+    if (it.kind === 'flashcard') flashcards += 1;
+    else if (it.kind === 'prereq_card') prereqRepairs += 1;
+    else if (it.kind === 'counterexample' || it.reason === 'misconception_check') {
+      misconceptionChecks += 1;
+    } else {
+      proofPractice += 1;
+    }
+  }
+  const estimatedMinutes =
+    items.length === 0
+      ? 0
+      : Math.round(
+          Math.max(
+            3,
+            flashcards * 1.5 + prereqRepairs * 2 + misconceptionChecks * 2.5 + proofPractice * 4
+          )
+        );
+  return {
+    items,
+    estimatedMinutes,
+    semesterWeek,
+    counts: { flashcards, prereqRepairs, misconceptionChecks, proofPractice }
+  };
 }
 
 function readAllTodaySessionState(): Record<string, StoredTodaySessionEntry> {
@@ -99,11 +135,13 @@ export function saveTodaySessionCompleted(
 /**
  * Loads the persisted daily snapshot of Today's Session queue items (preventing solved items
  * from disappearing and endlessly backfilling the queue mid-session).
+ * Automatically invalidates when `semesterWeek`, `sandboxMode`, or `unlockedStageKey` changes.
  */
 export function loadTodaySessionSnapshot(
   courseId: string,
   semesterWeek: number | null,
   sandboxMode: boolean,
+  unlockedStageKey?: string,
   now: number = Date.now()
 ): SessionQueueItem[] | null {
   const todayKey = getTodayKey(now);
@@ -120,6 +158,9 @@ export function loadTodaySessionSnapshot(
   if ((entry.semesterWeek ?? null) !== semesterWeek || Boolean(entry.sandboxMode) !== sandboxMode) {
     return null;
   }
+  if (unlockedStageKey !== undefined && entry.unlockedStageKey !== undefined && entry.unlockedStageKey !== unlockedStageKey) {
+    return null;
+  }
   return entry.snapshotItems;
 }
 
@@ -129,6 +170,7 @@ export function saveTodaySessionSnapshot(
   items: SessionQueueItem[],
   semesterWeek: number | null,
   sandboxMode: boolean,
+  unlockedStageKey?: string,
   now: number = Date.now()
 ): void {
   const todayKey = getTodayKey(now);
@@ -139,7 +181,8 @@ export function saveTodaySessionSnapshot(
     completedIds: existing?.completedIds || [],
     snapshotItems: items,
     semesterWeek,
-    sandboxMode
+    sandboxMode,
+    ...(unlockedStageKey !== undefined ? { unlockedStageKey } : {})
   };
   writeAllTodaySessionState(all);
 }
@@ -155,6 +198,15 @@ export function clearTodaySessionSnapshot(courseId: string, now: number = Date.n
     completedIds: []
   };
   writeAllTodaySessionState(all);
+}
+
+/** Clears all persisted Today's Session snapshots across all courses (e.g. on backup import or cloud merge). */
+export function clearAllTodaySessionSnapshots(): void {
+  try {
+    localStorage.removeItem(TODAY_SESSION_STORAGE_KEY);
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
 }
 
 /** Idempotently marks a Today's Session item ID done for today and returns the updated list. */

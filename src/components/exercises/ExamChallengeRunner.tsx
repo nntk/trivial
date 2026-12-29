@@ -248,17 +248,17 @@ export function ExamChallengeRunner({
               return (
                 <div
                   key={row.stageId}
-                  className="rounded-lg bg-slate-950/75 border border-slate-800 px-3 py-2 space-y-1 text-xs"
+                  className="rounded-lg bg-subtle border border-line-subtle px-3 py-2 space-y-1 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-200 truncate">
+                    <span className="font-semibold text-ink truncate">
                       {st ? getLocalizedText(st.shortTitle, locale) : row.stageId}
                     </span>
-                    <span className="font-mono text-amber-300 shrink-0">
+                    <span className="font-mono text-brand-text shrink-0">
                       {row.earned}/{row.max} {t.examPointsShort}
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                  <div className="h-1.5 rounded-full bg-elevated overflow-hidden">
                     <div
                       className={pct >= 70 ? 'h-full bg-emerald-500' : 'h-full bg-rose-500'}
                       style={{ width: `${pct}%` }}
@@ -282,7 +282,7 @@ export function ExamChallengeRunner({
           <div
             key={q.id}
             data-exam-question-id={q.id}
-            className="rounded-2xl border border-slate-800 bg-slate-900/85 p-4 sm:p-5 space-y-3"
+            className="rounded-2xl border border-line-subtle bg-surface p-4 sm:p-5 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -307,10 +307,10 @@ export function ExamChallengeRunner({
               )}
             </div>
 
-            <h4 className="text-sm sm:text-base font-bold text-slate-100">
+            <h4 className="text-sm sm:text-base font-bold text-ink">
               <MathText content={getLocalizedText(q.title, locale)} />
             </h4>
-            <div className="text-xs sm:text-sm text-slate-200 leading-relaxed bg-slate-950/60 border border-slate-800/80 rounded-xl p-3.5">
+            <div className="text-xs sm:text-sm text-ink leading-relaxed bg-subtle border border-line-subtle rounded-xl p-3.5">
               <MathText content={getLocalizedText(q.prompt, locale)} />
             </div>
 
@@ -322,14 +322,14 @@ export function ExamChallengeRunner({
                   let cls = 'flex-1 py-2 px-3 rounded-xl border text-xs font-semibold transition ';
                   if (!examSubmitted) {
                     cls += chosen
-                      ? 'bg-sky-600/30 border-sky-400 text-sky-100'
-                      : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500';
+                      ? 'bg-axiom/15 border-axiom text-ink'
+                      : 'bg-subtle border-line-subtle text-ink-secondary hover:border-line-strong hover:text-ink';
                   } else if (correct) {
-                    cls += 'bg-emerald-950/60 border-emerald-500 text-emerald-200';
+                    cls += 'bg-success/15 border-success text-success';
                   } else if (chosen) {
-                    cls += 'bg-rose-950/60 border-rose-500 text-rose-200';
+                    cls += 'bg-danger/15 border-danger text-danger';
                   } else {
-                    cls += 'bg-slate-900/50 border-slate-800 text-slate-500';
+                    cls += 'bg-subtle/50 border-line-subtle text-ink-muted';
                   }
                   return (
                     <button
@@ -353,14 +353,14 @@ export function ExamChallengeRunner({
                   let cls = 'text-left p-3 rounded-xl border text-xs sm:text-sm transition ';
                   if (!examSubmitted) {
                     cls += chosen
-                      ? 'bg-sky-600/30 border-sky-400 text-sky-100'
-                      : 'bg-slate-800/70 border-slate-700 text-slate-300 hover:border-slate-500';
+                      ? 'bg-axiom/15 border-axiom text-ink'
+                      : 'bg-subtle border-line-subtle text-ink-secondary hover:border-line-strong hover:text-ink';
                   } else if (correct) {
-                    cls += 'bg-emerald-950/60 border-emerald-500 text-emerald-100';
+                    cls += 'bg-success/15 border-success text-ink';
                   } else if (chosen) {
-                    cls += 'bg-rose-950/60 border-rose-500 text-rose-100';
+                    cls += 'bg-danger/15 border-danger text-ink';
                   } else {
-                    cls += 'bg-slate-900/50 border-slate-800 text-slate-500';
+                    cls += 'bg-subtle/50 border-line-subtle text-ink-muted';
                   }
                   return (
                     <button
@@ -414,23 +414,23 @@ export function ExamChallengeRunner({
             )}
 
             {examSubmitted && (
-              <div className="p-3.5 rounded-xl bg-emerald-950/25 border border-emerald-500/30 space-y-2">
+              <div className="p-3.5 rounded-xl bg-success/10 border border-success/30 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
+                  <div className="text-[11px] uppercase tracking-wider font-bold text-success">
                     {t.solutionTitle}
                   </div>
                   {q.verification && (
                     <button
                       type="button"
                       onClick={() => onInspectLean(q.verification!)}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 text-[10px] font-medium transition"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success/15 hover:bg-success/25 border border-success/35 text-success text-[10px] font-medium transition"
                     >
                       <CheckCircle2 className="w-3 h-3" />
                       <span>{t.leanVerifiedBadge}</span>
                     </button>
                   )}
                 </div>
-                <div className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                <div className="text-xs sm:text-sm text-ink leading-relaxed">
                   <MathText content={getLocalizedText(q.solution, locale)} />
                 </div>
                 {q.kind === 'self_check' && (
@@ -444,8 +444,8 @@ export function ExamChallengeRunner({
                         examSelfGrades[q.id] === 'easy'
                           ? 'bg-emerald-600 text-white border-emerald-400'
                           : examSelfGrades[q.id] !== undefined
-                          ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-emerald-400/60'
+                          ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
+                          : 'bg-elevated text-ink-secondary border-line hover:border-success/60'
                       }`}
                     >
                       ✓ {t.confidenceEasy}
@@ -458,8 +458,8 @@ export function ExamChallengeRunner({
                         examSelfGrades[q.id] === 'good'
                           ? 'bg-amber-600 text-white border-amber-400'
                           : examSelfGrades[q.id] !== undefined
-                          ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-400/60'
+                          ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
+                          : 'bg-elevated text-ink-secondary border-line hover:border-brand/60'
                       }`}
                     >
                       ~ {t.confidenceGood}
@@ -472,8 +472,8 @@ export function ExamChallengeRunner({
                         examSelfGrades[q.id] === 'again'
                           ? 'bg-rose-600/80 text-white border-rose-400'
                           : examSelfGrades[q.id] !== undefined
-                          ? 'bg-slate-900/60 text-slate-500 border-slate-800 cursor-not-allowed'
-                          : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-rose-400/60'
+                          ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
+                          : 'bg-elevated text-ink-secondary border-line hover:border-danger/60'
                       }`}
                     >
                       ✕ {t.confidenceAgain}

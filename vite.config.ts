@@ -26,6 +26,42 @@ function stripLegacyKatexFonts(): Plugin {
   };
 }
 
+/**
+ * Strips inline `verification.leanSource` strings from bundled canonical exercise/boss JSONs
+ * during Vite builds so ~212 KB of Lean source loads strictly on demand via `leanSources.ts`
+ * (`content-lean-sources-*`), leaving canonical JSONs on disk untouched for CI receipt checks.
+ */
+function stripInlineLeanSource(): Plugin {
+  return {
+    name: 'strip-inline-lean-source',
+    enforce: 'pre',
+    transform(code, id) {
+      const norm = id.replace(/\\/g, '/');
+      if (
+        !norm.includes('/content/') ||
+        norm.includes('/locales/') ||
+        !(norm.includes('/exercises/') || norm.endsWith('/bosses.json')) ||
+        !norm.endsWith('.json')
+      ) {
+        return null;
+      }
+      if (!code.includes('"leanSource"')) return null;
+      const data = JSON.parse(code) as {
+        exercises?: Array<{ verification?: { leanSource?: string } }>;
+        bosses?: Array<{ verification?: { leanSource?: string } }>;
+      };
+      let changed = false;
+      for (const item of [...(data.exercises || []), ...(data.bosses || [])]) {
+        if (item?.verification && typeof item.verification.leanSource === 'string' && item.verification.leanSource) {
+          item.verification.leanSource = '';
+          changed = true;
+        }
+      }
+      return changed ? { code: JSON.stringify(data), map: null } : null;
+    }
+  };
+}
+
 function collectDistFiles(dir: string, rootDir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -75,10 +111,11 @@ function stampServiceWorker(): Plugin {
         throw new Error('dist/sw.js is missing the __TRIVIAL_VALID_ASSETS__ placeholder.');
       }
 
-      const isOptionalLocaleChunk = (rel: string) =>
-        /^assets\/(?:content-locale-(?:core-|details-)?|ui-locale-)(?:en|fr|it)-/.test(rel);
+      const isOptionalLazyChunk = (rel: string) =>
+        /^assets\/(?:content-locale-(?:core-|details-)?|ui-locale-)(?:en|fr|it)-/.test(rel) ||
+        /^assets\/content-lean-sources-/.test(rel);
       const precacheUrls = relFiles
-        .filter((rel) => !isOptionalLocaleChunk(rel))
+        .filter((rel) => !isOptionalLazyChunk(rel))
         .map((rel) => `./${rel}`);
       const validAssetUrls = relFiles
         .filter((rel) => /^assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/.test(rel))
@@ -149,7 +186,7 @@ export default defineConfig({
       allow: [__dirname]
     }
   },
-  plugins: [stripLegacyKatexFonts(), injectProductionCsp(), react(), stampServiceWorker()],
+  plugins: [stripLegacyKatexFonts(), stripInlineLeanSource(), injectProductionCsp(), react(), stampServiceWorker()],
   build: {
     outDir: path.resolve(__dirname, 'dist'),
     emptyOutDir: true,
@@ -159,6 +196,9 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           const norm = id.replace(/\\/g, '/');
+          if (norm.includes('/factory/lean_project/Generated/')) {
+            return 'content-lean-sources';
+          }
           if (norm.includes('/node_modules/react-dom/') || norm.includes('/node_modules/react/')) {
             return 'vendor-react';
           }

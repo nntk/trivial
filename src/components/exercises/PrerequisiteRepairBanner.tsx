@@ -17,9 +17,9 @@ export function PrerequisiteRepairBanner({
   if (gaps.length === 0) return null;
 
   return (
-    <div className="mt-3 rounded-xl bg-amber-950/20 border border-amber-500/35 p-3 space-y-2 animate-pop">
-      <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-200">
-        <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+    <div className="mt-3 rounded-xl bg-brand/10 border border-brand/35 p-3 space-y-2 animate-pop">
+      <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-text">
+        <AlertCircle className="w-3.5 h-3.5 text-brand shrink-0" />
         <span>
           {t.prereqBackchainTitle || 'Prerequisite Gaps Detected — Review These First'}
         </span>
@@ -32,8 +32,8 @@ export function PrerequisiteRepairBanner({
             onClick={() => onInspectCard(g.cardId)}
             className={`inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-lg border transition ${
               g.status === 'locked'
-                ? 'bg-rose-950/40 border-rose-500/40 text-rose-200 hover:bg-rose-900/50'
-                : 'bg-amber-950/40 border-amber-500/40 text-amber-100 hover:bg-amber-900/50'
+                ? 'bg-danger/10 border-danger/35 text-danger hover:bg-danger/20'
+                : 'bg-brand/10 border-brand/35 text-brand-text hover:bg-brand/20'
             }`}
           >
             {g.status === 'locked' ? (

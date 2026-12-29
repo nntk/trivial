@@ -1,56 +1,13 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { playDiscovery, playFizzle } from '../../utils/sfx';
-
-type SeqId = 'rational' | 'alternating' | 'oscillating' | 'harmonic';
-
-interface SeqDef {
-  id: SeqId;
-  label: string;
-  limit: number | null;
-  fn: (n: number) => number;
-  yMin: number;
-  yMax: number;
-}
-
-const SEQUENCES: SeqDef[] = [
-  {
-    id: 'rational',
-    label: 'aₙ = (2n + 1)/(n + 3)',
-    limit: 2,
-    fn: (n) => (2 * n + 1) / (n + 3),
-    yMin: 0.4,
-    yMax: 2.3
-  },
-  {
-    id: 'alternating',
-    label: 'aₙ = (-1)ⁿ / n',
-    limit: 0,
-    fn: (n) => ((-1) ** n) / n,
-    yMin: -1.1,
-    yMax: 1.1
-  },
-  {
-    id: 'oscillating',
-    label: 'aₙ = (-1)ⁿ (divergent)',
-    limit: null,
-    fn: (n) => (-1) ** n,
-    yMin: -1.4,
-    yMax: 1.4
-  },
-  {
-    id: 'harmonic',
-    label: 'Hₙ = Σ 1/k (divergent)',
-    limit: null,
-    fn: (n) => {
-      let s = 0;
-      for (let k = 1; k <= n; k++) s += 1 / k;
-      return s;
-    },
-    yMin: 0.5,
-    yMax: 4.5
-  }
-];
+import {
+  evaluateEpsilonNState,
+  N_MAX,
+  SEQUENCES,
+  type SeqDef,
+  type SeqId
+} from './epsilonNLogic';
 
 export interface EpsilonNSequenceLabProps {
   completedChallenges: Set<string>;
@@ -58,7 +15,6 @@ export interface EpsilonNSequenceLabProps {
   onCompleteChallenge: (challengeKey: string, xpReward?: number) => void;
 }
 
-const N_MAX = 32;
 const W = 560;
 const H = 220;
 const PAD = { l: 42, r: 16, t: 16, b: 28 };
@@ -75,32 +31,19 @@ export function EpsilonNSequenceLab({
   const [challengeIdx, setChallengeIdx] = useState<0 | 1 | 2>(0);
   const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  const seq = SEQUENCES.find((s) => s.id === seqId) ?? SEQUENCES[0];
-  const targetL = seq.limit ?? 0;
-
-  const points = useMemo(() => {
-    const out: Array<{ n: number; val: number; ok: boolean }> = [];
-    for (let n = 1; n <= N_MAX; n++) {
-      const val = seq.fn(n);
-      const ok = !cauchyMode
-        ? seq.limit !== null && Math.abs(val - targetL) < eps
-        : true;
-      out.push({ n, val, ok });
-    }
-    return out;
-  }, [seq, targetL, eps, cauchyMode]);
-
-  const tailMaxSpread = useMemo(() => {
-    const tail = points.filter((p) => p.n >= nThresh).map((p) => p.val);
-    if (tail.length === 0) return 0;
-    return Math.max(...tail) - Math.min(...tail);
-  }, [points, nThresh]);
-
-  const tailInsideTube = useMemo(() => {
-    if (seq.limit === null) return false;
-    if (cauchyMode) return tailMaxSpread < eps;
-    return points.filter((p) => p.n >= nThresh).every((p) => Math.abs(p.val - targetL) < eps);
-  }, [seq.limit, cauchyMode, tailMaxSpread, points, nThresh, targetL, eps]);
+  const computed = useMemo(
+    () => evaluateEpsilonNState({ seqId, eps, nThresh, cauchyMode }),
+    [seqId, eps, nThresh, cauchyMode]
+  );
+  const {
+    seq,
+    targetL,
+    points,
+    tailMaxSpread,
+    visibleTailInsideTube: tailInsideTube,
+    showFiniteTube,
+    divergentInsideTube
+  } = computed;
 
   const sx = (n: number) => PAD.l + ((n - 1) / (N_MAX - 1)) * (W - PAD.l - PAD.r);
   const sy = (y: number) =>
@@ -143,7 +86,7 @@ export function EpsilonNSequenceLab({
           ok: true,
           msg:
             t.vlEpsNCh2Ok ||
-            'Correct! Any 0 < ε < 1 breaks convergence of (-1)ⁿ around L = 0 for every N.'
+            'Correct! Any 0 < ε ≤ 1 breaks convergence of (-1)ⁿ around L = 0 for every N.'
         });
       } else {
         playFizzle();
@@ -151,7 +94,7 @@ export function EpsilonNSequenceLab({
           ok: false,
           msg:
             t.vlEpsNCh2Fail ||
-            'Pick aₙ = (-1)ⁿ and choose ε < 1 so points always escape the tube around 0.'
+            'Pick aₙ = (-1)ⁿ and choose ε ≤ 1 so points fail to stay inside the open tube around 0.'
         });
       }
     } else {
@@ -231,8 +174,8 @@ export function EpsilonNSequenceLab({
           role="img"
           aria-label={`Sequence plot for ${seq.label}, epsilon ${eps.toFixed(2)}, threshold N=${nThresh}`}
         >
-          {/* ε-tube band (shown when limit exists or test target lies within plot range) */}
-          {!cauchyMode && (seq.limit !== null || (targetL >= seq.yMin && targetL <= seq.yMax)) && (
+          {/* ε-tube band (shown when limit exists or testing oscillating sequence around 0) */}
+          {showFiniteTube && (
             <rect
               x={PAD.l}
               y={Math.max(PAD.t, sy(targetL + eps))}
@@ -357,13 +300,20 @@ export function EpsilonNSequenceLab({
       {/* Status readout */}
       <div
         className={`text-xs px-3 py-1.5 rounded-lg border font-mono ${
-          tailInsideTube
+          divergentInsideTube
+            ? 'bg-brand/10 border-brand/40 text-brand-text'
+            : tailInsideTube
             ? 'bg-success/10 border-success/35 text-success'
             : 'bg-danger/10 border-danger/35 text-danger'
         }`}
       >
         {cauchyMode
           ? `max_{m,n≥${nThresh}} |aₘ − aₙ| = ${tailMaxSpread.toFixed(3)} ${tailInsideTube ? '<' : '≥'} ε (${eps.toFixed(2)})`
+          : divergentInsideTube
+          ? (
+              t.vlEpsNStatusDivergentInside ||
+              '✓ All visible terms n ≥ {N} lie in (0−ε; 0+ε) — yet this sequence still diverges! Shrink ε ≤ 1 to break the tube.'
+            ).replace('{N}', String(nThresh))
           : tailInsideTube
           ? (t.vlEpsNStatusInside || '✓ All visible terms n ≥ {N} lie inside (L−ε; L+ε)').replace(
               '{N}',

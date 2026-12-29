@@ -1,15 +1,10 @@
 import { lazy, Suspense } from 'react';
 import { Compass } from 'lucide-react';
 import type {
-  AiTutorConfig,
-  AiTutorContext,
   AiTutorHandoffPayload,
   AppView,
-  CourseData,
-  CourseProgressState,
   FlashcardMasteryStage,
   GuidedProofTier,
-  Locale,
   MathCard,
   MisconceptionTag,
   PracticeExercise,
@@ -18,6 +13,7 @@ import type {
   StagedProofCritique,
   SynthesisRecipe
 } from '../../types';
+import { useTrivialAppContext } from '../../context/useTrivialAppContext';
 import type { TodaySessionPlan } from '../../utils/studyCoach';
 import { getLocalizedText } from '../../utils/helpers';
 import { AtelierView, type SynthesisBanner } from '../AtelierView';
@@ -43,17 +39,11 @@ const TheoremGraph = lazy(() =>
 );
 
 export interface AppViewRouterProps {
-  view: AppView;
-  course: CourseData;
-  cardMap: Record<string, MathCard>;
-  recipeByOutput: Record<string, SynthesisRecipe>;
-  activeProgress: CourseProgressState;
   unlockedSet: Set<string>;
   defeatedSet: Set<string>;
   solvedExerciseSet: Set<string>;
   solvedCounterexampleSet: Set<string>;
   missedCounterexampleSet: Set<string>;
-  completedVisualSet: Set<string>;
   unlockedCollectible: number;
   totalCollectible: number;
   sandboxMode: boolean;
@@ -63,8 +53,6 @@ export interface AppViewRouterProps {
   detailsReady: boolean;
   detailsError: string | null;
   retryDetailsLoad: () => void;
-  locale: Locale;
-  t: Record<string, string>;
   activeBoss: ProofBoss | null;
   setActiveBossId: (id: string | null) => void;
   setView: (view: AppView) => void;
@@ -115,8 +103,6 @@ export interface AppViewRouterProps {
   }) => void;
   onInspectCard: (cardId: string) => void;
   onLoadFromConstellation: (inputA: string, inputB?: string) => void;
-  aiConfig: AiTutorConfig;
-  aiContext: AiTutorContext;
   stagedCritiques: StagedProofCritique[];
   onAcknowledgeCritique: (id: string) => void;
   onDraftSnapshotChange: (snap: {
@@ -161,12 +147,18 @@ export function AppViewRouter(props: AppViewRouterProps) {
     cardMap,
     recipeByOutput,
     activeProgress,
+    completedVisualSet,
+    locale,
+    t,
+    aiConfig,
+    aiContext
+  } = useTrivialAppContext();
+  const {
     unlockedSet,
     defeatedSet,
     solvedExerciseSet,
     solvedCounterexampleSet,
     missedCounterexampleSet,
-    completedVisualSet,
     unlockedCollectible,
     totalCollectible,
     sandboxMode,
@@ -176,8 +168,6 @@ export function AppViewRouter(props: AppViewRouterProps) {
     detailsReady,
     detailsError,
     retryDetailsLoad,
-    locale,
-    t,
     activeBoss,
     setActiveBossId,
     setView,
@@ -377,8 +367,8 @@ export function AppViewRouter(props: AppViewRouterProps) {
                   sandboxMode={sandboxMode}
                   locale={locale}
                   t={t}
-                  aiConfig={props.aiConfig}
-                  aiContext={props.aiContext}
+                  aiConfig={aiConfig}
+                  aiContext={aiContext}
                   navSignal={exerciseNavSignal}
                   onConsumeNavSignal={() => setExerciseNavSignal(null)}
                   practiceSearchOpen={props.practiceSearchOpen}
@@ -429,6 +419,7 @@ export function AppViewRouter(props: AppViewRouterProps) {
                   course={course}
                   cardMap={cardMap}
                   progress={activeProgress}
+                  todayPlan={detailsReady ? props.todayPlan : null}
                   locale={locale}
                   t={t}
                   onStartTodaySession={props.onStartTodaySession}
@@ -449,17 +440,22 @@ export function AppViewRouter(props: AppViewRouterProps) {
                     setView('exercises');
                     setExerciseNavSignal({ subMode: 'flashcards', nonce: Date.now() });
                   }}
-                  onOpenCounterexamples={() => {
+                  onOpenCounterexamples={(targetDrillId) => {
                     setView('exercises');
-                    setExerciseNavSignal({ subMode: 'counterexamples', nonce: Date.now() });
+                    setExerciseNavSignal({
+                      subMode: 'counterexamples',
+                      targetDrillId,
+                      nonce: Date.now()
+                    });
                   }}
                   onSetSemesterWeek={props.onSetSemesterWeek}
-                  onPracticeStage={(stageId) => {
+                  onPracticeStage={(stageId, targetExerciseId) => {
                     setView('exercises');
                     setExerciseNavSignal({
                       subMode: 'practice',
                       stageId,
                       onlyDue: false,
+                      targetExerciseId,
                       nonce: Date.now()
                     });
                   }}

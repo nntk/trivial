@@ -130,10 +130,10 @@ export function GuidedBlankPagePanel({
           <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
             {t.guidedLiveProofTitle} (∎ Q.E.D.)
           </div>
-          <div className="space-y-1.5 text-sm text-slate-100 leading-relaxed">
+          <div className="space-y-1.5 text-sm text-ink leading-relaxed">
             {steps.map((st, idx) => (
               <div key={st.id} className="pl-2.5 border-l-2 border-emerald-400/50">
-                <span className="text-[11px] font-mono text-emerald-300/80 mr-1.5">
+                <span className="text-[11px] font-mono text-theorem/80 mr-1.5">
                   {idx + 1}.
                 </span>
                 <MathText content={getLocalizedText(st.canonicalProofLine, locale)} />
@@ -169,7 +169,7 @@ export function GuidedBlankPagePanel({
                       className={`w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition ${
                         checked
                           ? 'bg-emerald-900/45 border-emerald-400/60 text-emerald-50'
-                          : 'bg-slate-950/60 border-slate-700/80 text-slate-300'
+                          : 'bg-subtle border-line text-ink-secondary'
                       }`}
                     >
                       <Check

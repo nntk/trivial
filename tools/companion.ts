@@ -198,6 +198,8 @@ export function createCompanionServer(options?: {
   const token = options?.token || getOrCreateCompanionToken(homeDir);
   const authFailureTimestamps = new Map<string, number[]>();
   const remoteFailureTimestamps = new Map<string, number[]>();
+  const verifiedClients = new Set<string>();
+  const MAX_VERIFIED_CLIENTS = 32;
 
   const isBucketLimited = (
     map: Map<string, number[]>,
@@ -274,9 +276,11 @@ export function createCompanionServer(options?: {
       const clientKey = buildAuthRateLimitKey(req);
       const remoteKey = req.socket?.remoteAddress || 'local';
       const now = Date.now();
+      const isVerifiedClient = verifiedClients.has(clientKey);
       if (
         isBucketLimited(authFailureTimestamps, clientKey, AUTH_MAX_FAILURES, now) ||
-        isBucketLimited(remoteFailureTimestamps, remoteKey, AUTH_MAX_REMOTE_FAILURES, now)
+        (!isVerifiedClient &&
+          isBucketLimited(remoteFailureTimestamps, remoteKey, AUTH_MAX_REMOTE_FAILURES, now))
       ) {
         sendJson(
           res,
@@ -293,6 +297,13 @@ export function createCompanionServer(options?: {
         recordBucketFailure(remoteFailureTimestamps, remoteKey, now);
         sendJson(res, 401, { error: 'Invalid or missing X-Trivial-Token' });
         return;
+      }
+      if (!verifiedClients.has(clientKey)) {
+        if (verifiedClients.size >= MAX_VERIFIED_CLIENTS) {
+          const oldest = verifiedClients.values().next().value;
+          if (oldest !== undefined) verifiedClients.delete(oldest);
+        }
+        verifiedClients.add(clientKey);
       }
 
       if (req.method === 'GET' && pathname === '/api/ping') {

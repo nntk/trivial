@@ -106,11 +106,11 @@ export function ProofRubricPanel({
   return (
     <div className="pt-3 border-t border-emerald-500/25 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-200">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-theorem">
+          <ShieldCheck className="w-3.5 h-3.5 text-theorem" />
           <span>{t.rubricTitle || 'Structured Proof Rubric'}</span>
         </div>
-        <div className="text-xs font-mono font-bold text-slate-100 px-2 py-0.5 rounded-md bg-slate-900/70 border border-slate-700/80">
+        <div className="text-xs font-mono font-bold text-ink px-2 py-0.5 rounded-md bg-subtle border border-line-subtle">
           {evalResult.pointsEarned} / {evalResult.maxPoints} {t.pointsShort || 'pts'} (
           {Math.round(evalResult.pct * 100)}%)
         </div>
@@ -135,15 +135,15 @@ export function ProofRubricPanel({
               onClick={() => toggleCriterion(cr.id)}
               className={`w-full text-left flex items-start gap-2.5 p-2.5 rounded-lg border text-xs sm:text-sm transition ${
                 checked
-                  ? 'bg-emerald-900/45 border-emerald-400/60 text-emerald-50'
-                  : 'bg-slate-950/60 border-slate-700/80 text-slate-200 hover:border-emerald-400/40'
+                  ? 'bg-success/15 border-success/55 text-ink'
+                  : 'bg-subtle border-line-subtle text-ink-secondary hover:border-success/40 hover:text-ink'
               }`}
             >
               <span
                 className={`mt-0.5 w-4 h-4 rounded shrink-0 flex items-center justify-center border ${
                   checked
-                    ? 'bg-emerald-500 border-emerald-400 text-slate-950'
-                    : 'bg-slate-900 border-slate-600'
+                    ? 'bg-success border-success text-ink-inverse'
+                    : 'bg-surface border-line-strong'
                 }`}
               >
                 {checked && <Check className="w-3 h-3 stroke-[3]" />}
@@ -151,7 +151,7 @@ export function ProofRubricPanel({
               <div className="min-w-0 flex-1 leading-snug">
                 <MathText content={getLocalizedText(cr.label, locale)} />
               </div>
-              <span className="shrink-0 font-mono text-[11px] font-semibold text-amber-300">
+              <span className="shrink-0 font-mono text-[11px] font-semibold text-brand-text">
                 +{cr.points}
               </span>
             </button>
@@ -177,15 +177,15 @@ export function ProofRubricPanel({
                 onClick={() => toggleMistake(mk.id)}
                 className={`w-full text-left flex items-start gap-2.5 p-2 rounded-lg border text-xs transition ${
                   flagged
-                    ? 'bg-rose-950/60 border-rose-400/70 text-rose-100'
-                    : 'bg-slate-950/50 border-slate-800 text-slate-300 hover:border-rose-400/40'
+                    ? 'bg-danger/15 border-danger/60 text-ink'
+                    : 'bg-subtle/80 border-line-subtle text-ink-secondary hover:border-danger/40 hover:text-ink'
                 }`}
               >
                 <span
                   className={`mt-0.5 w-3.5 h-3.5 rounded shrink-0 flex items-center justify-center border ${
                     flagged
-                      ? 'bg-rose-500 border-rose-400 text-white'
-                      : 'bg-slate-900 border-slate-600'
+                      ? 'bg-danger border-danger text-white'
+                      : 'bg-surface border-line-strong'
                   }`}
                 >
                   {flagged && <Check className="w-2.5 h-2.5 stroke-[3]" />}
@@ -207,7 +207,7 @@ export function ProofRubricPanel({
       {/* Rating summary + downward-only override */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-emerald-500/20">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-300">
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-ink-secondary">
             <span>{t.rubricOverrideLabel || 'SM-2 Rating (downward override only):'}</span>
             {(['again', 'good', 'easy'] as const).map((cand) => {
               const allowed = isRatingAllowed(evalResult.maxAllowedRating, cand);
@@ -220,10 +220,10 @@ export function ProofRubricPanel({
                   : t.rateEasy;
               const cls =
                 cand === 'again'
-                  ? 'border-rose-400/70 bg-rose-500/20 text-rose-100'
+                  ? 'border-danger/60 bg-danger/15 text-danger'
                   : cand === 'good'
-                  ? 'border-sky-400/70 bg-sky-500/20 text-sky-100'
-                  : 'border-emerald-400/70 bg-emerald-500/20 text-emerald-100';
+                  ? 'border-axiom/60 bg-axiom/15 text-axiom'
+                  : 'border-success/60 bg-success/15 text-success';
               return (
                 <button
                   key={cand}
@@ -234,10 +234,10 @@ export function ProofRubricPanel({
                   title={!allowed ? capMessage || undefined : undefined}
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold transition ${
                     active
-                      ? `${cls} ring-2 ring-white/60`
+                      ? `${cls} ring-2 ring-brand/50`
                       : allowed
-                      ? 'border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500'
-                      : 'border-slate-800/70 bg-slate-950/60 text-slate-600 cursor-not-allowed'
+                      ? 'border-line bg-subtle text-ink-secondary hover:border-line-strong hover:text-ink'
+                      : 'border-line-subtle bg-subtle/50 text-ink-muted opacity-50 cursor-not-allowed'
                   }`}
                 >
                   {!allowed && <Lock className="w-2.5 h-2.5" />}

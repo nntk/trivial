@@ -1239,7 +1239,18 @@
         "de": "Wegen $-\\frac{1}{n} \\le \\frac{\\sin(n^2)}{n} \\le \\frac{1}{n}$ folgt der Grenzwert $0$ in einer Zeile aus dem Sandwich-Satz (oder Nullfolge $\\times$ beschränkte Folge)."
       },
       "visualLabId": "eps_n",
-      "misconceptionTag": "converse_confusion"
+      "misconceptionTag": "converse_confusion",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_3_triage",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds\nimport Mathlib.Analysis.SpecificLimits.Basic\n\n/-- Analysis 1 Exercise `ana_ex_3_triage`:\n    By the squeeze theorem (null sequence times bounded sequence),\n    `lim_{n → ∞} sin(n^2) / n = 0`. -/\ntheorem ana_ex_3_triage :\n    Filter.Tendsto (fun n : ℕ => Real.sin ((n : ℝ) ^ 2) / (n : ℝ))\n      Filter.atTop (nhds 0) := by\n  refine squeeze_zero_norm (fun n => ?_) tendsto_one_div_atTop_nhds_zero_nat\n  rw [Real.norm_eq_abs, abs_div, Nat.abs_cast]\n  by_cases hn : (n : ℝ) = 0\n  · simp [hn]\n  · have hpos : (0 : ℝ) < (n : ℝ) := lt_of_le_of_ne (Nat.cast_nonneg n) (Ne.symm hn)\n    exact div_le_div_of_nonneg_right (Real.abs_sin_le_one _) hpos.le",
+        "verifiedAt": "2026-12-29T15:04:13Z"
+      }
     }
   ]
 }

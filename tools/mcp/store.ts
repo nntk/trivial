@@ -320,18 +320,21 @@ export class TrivialCompanionStore {
   saveLiveState(raw: Record<string, unknown>): LiveStateSnapshot {
     ensurePrivateDir(this.homeDir);
 
+    const serverNow = Date.now();
+    const maxFutureTs = serverNow + 60_000;
     const rawUpdatedAt = raw.updatedAt;
     const updatedAt =
       typeof rawUpdatedAt === 'number' &&
       Number.isFinite(rawUpdatedAt) &&
       rawUpdatedAt >= 0 &&
-      rawUpdatedAt <= 8.64e15
+      rawUpdatedAt <= maxFutureTs
         ? rawUpdatedAt
-        : Date.now();
+        : serverNow;
 
-    // Monotonicity guard: ignore stale out-of-order PUTs (e.g. slow image upload or background tab)
+    // Monotonicity guard: ignore stale out-of-order PUTs (e.g. slow image upload or background tab),
+    // but recover automatically if a previous snapshot carried a clock-skewed future timestamp.
     const existing = this.readLiveState();
-    if (existing && updatedAt < existing.updatedAt) {
+    if (existing && existing.updatedAt <= maxFutureTs && updatedAt < existing.updatedAt) {
       return existing;
     }
 

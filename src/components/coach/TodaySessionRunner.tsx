@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Compass,
   Layers,
+  RefreshCw,
   ShieldAlert,
   Sparkles,
   Trophy,
@@ -27,6 +28,7 @@ export interface TodaySessionRunnerProps {
   locale: Locale;
   t: Record<string, string>;
   onMarkItemCompleted?: (itemId: string) => void;
+  onRefreshPlan?: () => void;
   onOpenFlashcards: (cardId?: string) => void;
   onOpenCounterexamples: (drillId?: string, hypId?: string) => void;
   onOpenExercise: (stageId: string, exerciseId?: string) => void;
@@ -42,6 +44,7 @@ export function TodaySessionRunner({
   locale,
   t,
   onMarkItemCompleted,
+  onRefreshPlan,
   onOpenFlashcards,
   onOpenCounterexamples,
   onOpenExercise,
@@ -130,14 +133,34 @@ export function TodaySessionRunner({
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t.close || 'Close'}
-          className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1">
+          {onRefreshPlan && (
+            <button
+              type="button"
+              data-testid="today-session-refresh-btn"
+              onClick={() => {
+                onRefreshPlan();
+                setLocalCompleted([]);
+                setIdx(0);
+                setShowComplete(false);
+              }}
+              aria-label={t.todaySessionRefreshBtn || 'Refresh Plan'}
+              title={t.todaySessionRefreshBtn || 'Refresh Plan'}
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-ink-muted hover:text-ink hover:bg-elevated transition"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{t.todaySessionRefreshBtn || 'Refresh Plan'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.close || 'Close'}
+            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-elevated transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* Step progress bar (clickable segments to review/switch items) */}
@@ -172,13 +195,31 @@ export function TodaySessionRunner({
             {t.todaySessionDoneDesc ||
               'Great work mixing spaced recall, prerequisite checks, and proof practice.'}
           </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-brand text-ink-inverse text-xs font-semibold hover:opacity-95 transition"
-          >
-            {t.close || 'Done'}
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {onRefreshPlan && (
+              <button
+                type="button"
+                data-testid="today-session-done-refresh-btn"
+                onClick={() => {
+                  onRefreshPlan();
+                  setLocalCompleted([]);
+                  setIdx(0);
+                  setShowComplete(false);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-subtle hover:bg-elevated border border-line-subtle text-xs font-medium text-ink-secondary hover:text-ink transition"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                <span>{t.todaySessionRefreshBtn || 'Refresh Plan'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 rounded-xl bg-brand text-ink-inverse text-xs font-semibold hover:opacity-95 transition"
+            >
+              {t.close || 'Done'}
+            </button>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

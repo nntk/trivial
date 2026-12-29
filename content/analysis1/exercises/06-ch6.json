@@ -1088,7 +1088,18 @@
       "solution": {
         "de": "Für $n = 2k$ ist $\\sqrt[n]{|a_n|} = \\sqrt[2k]{4^k} = 2$ (und für ungerades $n$ ist $a_n = 0$), also $\\limsup \\sqrt[n]{|a_n|} = 2$ und $\\rho = \\frac{1}{2}$."
       },
-      "misconceptionTag": "algebraic_bound"
+      "misconceptionTag": "algebraic_bound",
+      "verification": {
+        "engine": "lean-4.16.0 + mathlib4",
+        "theoremName": "ana_ex_6_triage",
+        "axioms": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "leanSource": "import Mathlib.Analysis.SpecificLimits.Normed\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Positivity\n\n/-- Analysis 1 Exercise `ana_ex_6_triage`:\n    The power series `∑ 4^k x^(2k)` converges if and only if `|x| < 1/2`. -/\ntheorem ana_ex_6_triage (x : ℝ) :\n    Summable (fun k : ℕ => (4 : ℝ) ^ k * x ^ (2 * k)) ↔ |x| < 1 / 2 := by\n  have heq : (fun k : ℕ => (4 : ℝ) ^ k * x ^ (2 * k)) = (fun k : ℕ => (4 * x ^ 2) ^ k) := by\n    ext k\n    rw [mul_pow, pow_mul]\n  rw [heq, summable_geometric_iff_norm_lt_one, Real.norm_eq_abs, abs_of_nonneg (by positivity)]\n  constructor\n  · intro h\n    have hsq : |x| ^ 2 < (1 / 2 : ℝ) ^ 2 := by\n      rw [sq_abs]\n      linarith\n    have h1 : |x| < 1 / 2 := by nlinarith [abs_nonneg x]\n    exact h1\n  · intro h\n    have hsq : |x| ^ 2 < (1 / 2 : ℝ) ^ 2 := by nlinarith [abs_nonneg x]\n    rw [sq_abs] at hsq\n    linarith",
+        "verifiedAt": "2026-12-29T15:06:00Z"
+      }
     }
   ]
 }

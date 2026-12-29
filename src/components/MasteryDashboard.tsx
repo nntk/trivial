@@ -13,7 +13,7 @@ import {
 import type { CourseData, CourseProgressState, Locale, MasterySeal, MathCard } from '../types';
 import { getLocalizedText } from '../utils/helpers';
 import { computeCourseMasterySummary, getComboMultiplier } from '../utils/mastery';
-import { buildTodaySessionQueue } from '../utils/studyCoach';
+import type { TodaySessionPlan } from '../utils/studyCoach';
 import { MisconceptionLedgerCard } from './coach/MisconceptionLedgerCard';
 import { StudySheetModal } from './StudySheetModal';
 import { ChapterMasteryCard, ReviewInsightsGrid } from './progress/DashboardPanels';
@@ -22,15 +22,16 @@ export interface MasteryDashboardProps {
   course: CourseData;
   cardMap: Record<string, MathCard>;
   progress: CourseProgressState;
+  todayPlan?: TodaySessionPlan | null;
   locale: Locale;
   t: Record<string, string>;
   onStartReviewQueue: () => void;
   onStartMasteryChallenge: () => void;
   onOpenFlashcards?: () => void;
-  onOpenCounterexamples?: () => void;
+  onOpenCounterexamples?: (drillId?: string) => void;
   onStartTodaySession?: () => void;
   onSetSemesterWeek?: (week: number | null) => void;
-  onPracticeStage: (stageId: string) => void;
+  onPracticeStage: (stageId: string, exerciseId?: string) => void;
   onGoToAtelier: () => void;
   onOpenConstellation?: () => void;
   onFightBoss: (bossId: string) => void;
@@ -57,6 +58,7 @@ export function MasteryDashboard({
   course,
   cardMap,
   progress,
+  todayPlan = null,
   locale,
   t,
   onStartReviewQueue,
@@ -74,10 +76,6 @@ export function MasteryDashboard({
   const [showStudySheet, setShowStudySheet] = useState(false);
 
   const summary = useMemo(() => computeCourseMasterySummary(course, progress), [course, progress]);
-  const todayPlan = useMemo(
-    () => buildTodaySessionQueue({ course, progress, locale, semesterWeek: progress.semesterWeek ?? null }),
-    [course, progress, locale]
-  );
 
   const sealMeta = getSealMeta(summary.seal, t);
   const SealIcon = sealMeta.Icon;
@@ -215,7 +213,7 @@ export function MasteryDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {todayPlan.items.length > 0 && onStartTodaySession && (
+            {todayPlan && todayPlan.items.length > 0 && onStartTodaySession && (
               <button
                 type="button"
                 data-testid="today-session-start-btn"
@@ -261,10 +259,10 @@ export function MasteryDashboard({
         progress={progress}
         t={t}
         onTrainWeakness={(target) => {
-          if (target.kind === 'counterexample') onOpenCounterexamples?.();
+          if (target.kind === 'counterexample') onOpenCounterexamples?.(target.drillId);
           else {
             const ex = course.exercises.find((e) => e.id === target.id);
-            if (ex) onPracticeStage(ex.stageId);
+            if (ex) onPracticeStage(ex.stageId, ex.id);
             else onStartReviewQueue();
           }
         }}

@@ -34,6 +34,10 @@ import {
 } from '../../utils/sync/githubRepoSync';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
 import type { UnknownCoursesMap } from '../../utils/progress';
+import {
+  buildCommittedCompanionConfig,
+  buildCommittedGitHubConfig
+} from './syncSettingsHelpers';
 
 export interface SyncSettingsSectionProps {
   companionConfig: CompanionSyncConfig;
@@ -45,12 +49,14 @@ export interface SyncSettingsSectionProps {
   githubLastError?: string | null;
   githubPendingDirty?: boolean;
   onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
-  onGitHubSyncNow?: () => Promise<{ ok: boolean; msg: string }>;
-  onGitHubManualPush?: () => Promise<GitHubPushResult>;
-  onGitHubManualPull?: () => Promise<GitHubPullResult>;
+  onGitHubSyncNow?: (configOverride?: GitHubSyncConfig) => Promise<{ ok: boolean; msg: string }>;
+  onGitHubManualPush?: (configOverride?: GitHubSyncConfig) => Promise<GitHubPushResult>;
+  onGitHubManualPull?: (configOverride?: GitHubSyncConfig) => Promise<GitHubPullResult>;
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses?: UnknownCoursesMap;
   locale: Locale;
+  localeUpdatedAt?: number;
   t: Record<string, string>;
   onApplyRemoteProgress?: (
     progressByCourse: Record<string, CourseProgressState>,
@@ -91,7 +97,9 @@ export function SyncSettingsSection({
   onGitHubManualPull,
   courses,
   progressByCourse,
+  unknownCourses,
   locale,
+  localeUpdatedAt,
   t,
   onApplyRemoteProgress
 }: SyncSettingsSectionProps) {
@@ -147,23 +155,39 @@ export function SyncSettingsSection({
     compDraft.baseUrl !== companionConfig.baseUrl ||
     compDraft.token !== companionConfig.token;
 
+  const commitGhDraft = (patch?: Partial<GitHubSyncConfig>): GitHubSyncConfig => {
+    const next = buildCommittedGitHubConfig(githubConfig, ghDraft, patch);
+    if (
+      patch ||
+      ghDraft.owner !== githubConfig.owner ||
+      ghDraft.repo !== githubConfig.repo ||
+      ghDraft.branch !== githubConfig.branch ||
+      ghDraft.filePath !== githubConfig.filePath ||
+      ghDraft.token !== githubConfig.token
+    ) {
+      onUpdateGitHubConfig(next);
+    }
+    return next;
+  };
+
+  const commitCompDraft = (patch?: Partial<CompanionSyncConfig>): CompanionSyncConfig => {
+    const next = buildCommittedCompanionConfig(companionConfig, compDraft, patch);
+    if (
+      patch ||
+      compDraft.baseUrl !== companionConfig.baseUrl ||
+      compDraft.token !== companionConfig.token
+    ) {
+      onUpdateCompanionConfig(next);
+    }
+    return next;
+  };
+
   const saveGhDraft = () => {
-    onUpdateGitHubConfig({
-      ...githubConfig,
-      owner: ghDraft.owner,
-      repo: ghDraft.repo,
-      branch: ghDraft.branch,
-      filePath: ghDraft.filePath,
-      token: ghDraft.token
-    });
+    commitGhDraft();
   };
 
   const saveCompDraft = () => {
-    onUpdateCompanionConfig({
-      ...companionConfig,
-      baseUrl: compDraft.baseUrl,
-      token: compDraft.token
-    });
+    commitCompDraft();
   };
 
   useEffect(() => {
@@ -196,13 +220,14 @@ export function SyncSettingsSection({
   };
 
   const handleGhSyncNow = async () => {
+    const committed = commitGhDraft();
     if (!onGitHubSyncNow) {
-      await handleGhPush();
+      await handleGhPush(committed);
       return;
     }
     setGhBusy(true);
     setGhStatus(null);
-    const res = await onGitHubSyncNow();
+    const res = await onGitHubSyncNow(committed);
     if (!mountedRef.current) return;
     setGhBusy(false);
     setGhStatus(
@@ -212,16 +237,19 @@ export function SyncSettingsSection({
     );
   };
 
-  const handleGhPush = async () => {
+  const handleGhPush = async (override?: GitHubSyncConfig) => {
+    const committed = override ?? commitGhDraft();
     setGhBusy(true);
     setGhStatus(null);
     const res = onGitHubManualPush
-      ? await onGitHubManualPush()
+      ? await onGitHubManualPush(committed)
       : await pushProgressToGitHub({
-          config: githubConfig,
+          config: committed,
           courses,
           progressByCourse,
-          locale
+          unknownCourses,
+          locale,
+          localeUpdatedAt
         });
     if (!mountedRef.current) return;
     setGhBusy(false);
@@ -233,12 +261,13 @@ export function SyncSettingsSection({
   };
 
   const handleGhPull = async () => {
+    const committed = commitGhDraft();
     setGhBusy(true);
     setGhStatus(null);
     const res = onGitHubManualPull
-      ? await onGitHubManualPull()
+      ? await onGitHubManualPull(committed)
       : await pullProgressFromGitHub({
-          config: githubConfig,
+          config: committed,
           courses
         });
     if (!mountedRef.current) return;
@@ -351,8 +380,7 @@ export function SyncSettingsSection({
             type="checkbox"
             checked={autoSyncOn}
             onChange={(e) =>
-              onUpdateGitHubConfig({
-                ...githubConfig,
+              commitGhDraft({
                 enabled: e.target.checked || githubConfig.enabled,
                 autoSync: e.target.checked
               })
@@ -440,7 +468,7 @@ export function SyncSettingsSection({
             type="checkbox"
             checked={githubConfig.sessionOnly !== false}
             onChange={(e) =>
-              onUpdateGitHubConfig({ ...githubConfig, sessionOnly: e.target.checked })
+              commitGhDraft({ sessionOnly: e.target.checked })
             }
             className="mt-0.5 rounded border-line bg-surface text-brand focus:ring-0"
           />
@@ -531,7 +559,7 @@ export function SyncSettingsSection({
             type="checkbox"
             checked={companionConfig.enabled}
             onChange={(e) =>
-              onUpdateCompanionConfig({ ...companionConfig, enabled: e.target.checked })
+              commitCompDraft({ enabled: e.target.checked })
             }
             className="rounded border-line bg-surface text-brand focus:ring-0"
           />
@@ -585,10 +613,7 @@ export function SyncSettingsSection({
               type="checkbox"
               checked={companionConfig.sessionOnly !== false}
               onChange={(e) =>
-                onUpdateCompanionConfig({
-                  ...companionConfig,
-                  sessionOnly: e.target.checked
-                })
+                commitCompDraft({ sessionOnly: e.target.checked })
               }
               className="rounded border-line bg-surface text-brand focus:ring-0"
             />
@@ -599,10 +624,7 @@ export function SyncSettingsSection({
               type="checkbox"
               checked={companionConfig.includeProofImage}
               onChange={(e) =>
-                onUpdateCompanionConfig({
-                  ...companionConfig,
-                  includeProofImage: e.target.checked
-                })
+                commitCompDraft({ includeProofImage: e.target.checked })
               }
               className="rounded border-line bg-surface text-brand focus:ring-0"
             />

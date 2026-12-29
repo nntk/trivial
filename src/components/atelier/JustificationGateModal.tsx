@@ -130,7 +130,7 @@ export function JustificationGateModal({
                   activeWrong
                     ? 'bg-rose-950/60 border-rose-400 text-rose-100 animate-shake'
                     : triedWrong
-                    ? 'bg-rose-950/30 border-rose-500/40 text-rose-200/80'
+                    ? 'bg-danger/10 border-danger/35 text-danger/85'
                     : 'bg-subtle/70 hover:bg-elevated border-line-subtle hover:border-axiom/60 text-ink'
                 }`}
               >

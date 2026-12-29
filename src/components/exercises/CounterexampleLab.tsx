@@ -187,7 +187,7 @@ export function CounterexampleLab({
       {/* Interactive Drop-a-Hypothesis Drill Cards */}
       <div className="space-y-4">
         {visibleDrills.length === 0 && (
-          <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center text-sm text-slate-400">
+          <div className="rounded-2xl bg-surface border border-line-subtle p-8 text-center text-sm text-ink-muted">
             {t.noMatches}
           </div>
         )}
@@ -203,34 +203,34 @@ export function CounterexampleLab({
             <div
               key={drill.id}
               data-drill-id={drill.id}
-              className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 space-y-3.5"
+              className="rounded-2xl bg-surface border border-line-subtle p-4 sm:p-5 space-y-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                  <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-subtle text-ink-secondary border border-line-subtle">
                     {drill.chapterRef}
                   </span>
-                  <h3 className="text-base sm:text-lg font-bold text-white">
+                  <h3 className="text-base sm:text-lg font-bold text-ink">
                     <MathText content={getLocalizedText(drill.theoremTitle, locale)} />
                   </h3>
                 </div>
                 {cardMap[drill.cardId] && (
                   <button
                     onClick={() => onInspectCard(drill.cardId)}
-                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition"
+                    className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-subtle hover:bg-elevated text-axiom border border-line-subtle transition"
                   >
                     {t.inspectBtn} →
                   </button>
                 )}
               </div>
 
-              <div className="rounded-xl bg-slate-950/90 border border-slate-700/85 px-4 py-3 text-sm sm:text-base text-slate-100 leading-relaxed">
+              <div className="rounded-xl bg-subtle border border-line-subtle px-4 py-3 text-sm sm:text-base text-ink leading-relaxed">
                 <MathText content={getLocalizedText(drill.theoremStatement, locale)} />
               </div>
 
               {/* Clickable Hypothesis Pills to Drop */}
               <div className="space-y-1.5">
-                <div className="text-[11px] uppercase tracking-wider font-semibold text-rose-300/90">
+                <div className="text-[11px] uppercase tracking-wider font-semibold text-danger">
                   ⚡ {t.ceDropPrompt}
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -251,7 +251,7 @@ export function CounterexampleLab({
                             ? 'bg-rose-500/20 text-rose-200 border-rose-400/70 line-through decoration-rose-400 decoration-2'
                             : isDone
                             ? 'bg-emerald-950/40 text-emerald-300 border-emerald-500/40'
-                            : 'bg-slate-950/70 hover:bg-slate-800 text-slate-300 border-slate-700'
+                            : 'bg-subtle hover:bg-elevated text-ink-secondary border-line'
                         }`}
                       >
                         <MathText content={getLocalizedText(hyp.hypothesisLabel, locale)} />
@@ -263,8 +263,8 @@ export function CounterexampleLab({
               </div>
 
               {activeHyp && (
-                <div className="rounded-xl bg-slate-950/75 border border-slate-700/85 p-4 space-y-3">
-                  <div className="text-sm sm:text-base font-semibold text-amber-200 leading-relaxed">
+                <div className="rounded-xl bg-subtle/80 border border-line-subtle p-4 space-y-3">
+                  <div className="text-sm sm:text-base font-semibold text-brand-text leading-relaxed">
                     <MathText content={getLocalizedText(activeHyp.prompt, locale)} />
                   </div>
                   <div className="space-y-2">
@@ -274,11 +274,11 @@ export function CounterexampleLab({
                         'w-full text-left px-3.5 py-2.5 rounded-xl border text-sm sm:text-[15px] leading-relaxed transition ';
                       if (isSelected) {
                         cls += opt.isCorrect
-                          ? 'bg-emerald-950/60 border-emerald-400 text-emerald-50'
-                          : 'bg-rose-950/60 border-rose-400 text-rose-50';
+                          ? 'bg-success/15 border-success text-ink'
+                          : 'bg-danger/15 border-danger text-ink';
                       } else {
                         cls +=
-                          'bg-slate-900/90 hover:bg-slate-800 border-slate-700 hover:border-amber-400/60 text-slate-100';
+                          'bg-surface hover:bg-elevated border-line-subtle hover:border-brand/60 text-ink';
                       }
                       return (
                         <button
@@ -326,7 +326,7 @@ export function CounterexampleLab({
       {/* Existing Course Near-Miss Counterexamples Gallery */}
       {course.nearMisses.length > 0 && (
         <div className="space-y-2.5 pt-2">
-          <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-bold text-amber-300">
+          <div className="flex items-center gap-2 text-xs uppercase tracking-wider font-bold text-brand-text">
             <Flame className="w-4 h-4" />
             <span>
               {t.ceNearMissGalleryTitle} ({course.nearMisses.length})
@@ -339,22 +339,22 @@ export function CounterexampleLab({
               return (
                 <div
                   key={`${nm.inputs[0]}-${nm.inputs[1]}-${idx}`}
-                  className="rounded-xl bg-slate-900/80 border border-slate-800 p-3.5 space-y-2"
+                  className="rounded-xl bg-surface border border-line-subtle p-3.5 space-y-2"
                 >
                   <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-200 border border-slate-700">
+                    <span className="px-2 py-0.5 rounded bg-subtle text-brand-text border border-line-subtle">
                       <MathText content={cA ? getCardText(cA, locale).title : nm.inputs[0]} />
                     </span>
-                    <span className="text-rose-400 font-bold">✕</span>
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-amber-200 border border-slate-700">
+                    <span className="text-danger font-bold">✕</span>
+                    <span className="px-2 py-0.5 rounded bg-subtle text-brand-text border border-line-subtle">
                       <MathText content={cB ? getCardText(cB, locale).title : nm.inputs[1]} />
                     </span>
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-ink-secondary leading-relaxed">
                     <MathText content={getLocalizedText(nm.explanation, locale)} />
                   </p>
                   {nm.counterexampleLatex && (
-                    <div className="rounded-lg bg-slate-950/90 border border-rose-500/25 px-2.5 py-1.5 text-xs text-rose-200 overflow-x-auto">
+                    <div className="rounded-lg bg-subtle border border-danger/25 px-2.5 py-1.5 text-xs text-danger overflow-x-auto">
                       <MathText content={`$${nm.counterexampleLatex}$`} />
                     </div>
                   )}

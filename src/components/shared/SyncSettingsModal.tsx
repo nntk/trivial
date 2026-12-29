@@ -25,12 +25,14 @@ export interface SyncSettingsModalProps {
   githubLastError?: string | null;
   githubPendingDirty?: boolean;
   onUpdateGitHubConfig: (next: GitHubSyncConfig) => void;
-  onGitHubSyncNow?: () => Promise<{ ok: boolean; msg: string }>;
-  onGitHubManualPush?: () => Promise<GitHubPushResult>;
-  onGitHubManualPull?: () => Promise<GitHubPullResult>;
+  onGitHubSyncNow?: (configOverride?: GitHubSyncConfig) => Promise<{ ok: boolean; msg: string }>;
+  onGitHubManualPush?: (configOverride?: GitHubSyncConfig) => Promise<GitHubPushResult>;
+  onGitHubManualPull?: (configOverride?: GitHubSyncConfig) => Promise<GitHubPullResult>;
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses?: UnknownCoursesMap;
   locale: Locale;
+  localeUpdatedAt?: number;
   t: Record<string, string>;
   onApplyRemoteProgress: (
     progressByCourse: Record<string, CourseProgressState>,
@@ -62,7 +64,9 @@ export function SyncSettingsModal({
   onGitHubManualPull,
   courses,
   progressByCourse,
+  unknownCourses,
   locale,
+  localeUpdatedAt,
   t,
   onApplyRemoteProgress
 }: SyncSettingsModalProps) {
@@ -107,7 +111,9 @@ export function SyncSettingsModal({
           onGitHubManualPull={onGitHubManualPull}
           courses={courses}
           progressByCourse={progressByCourse}
+          unknownCourses={unknownCourses}
           locale={locale}
+          localeUpdatedAt={localeUpdatedAt}
           t={t}
           onApplyRemoteProgress={(nextProgress, nextLocale, meta) => {
             onClose();

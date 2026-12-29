@@ -80,21 +80,21 @@ export function StudySheetModal({
       onClose={onClose}
       ariaLabel={t.studySheetTitle}
       backdropClassName="print-modal-root fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:p-4"
-      dialogClassName="print-modal-dialog w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden"
+      dialogClassName="print-modal-dialog w-full max-w-5xl max-h-[92dvh] flex flex-col rounded-2xl bg-surface border border-line shadow-2xl overflow-hidden"
     >
         {/* Non-printed Modal Header */}
-        <div className="no-print px-5 py-3.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-950/90">
+        <div className="no-print px-5 py-3.5 border-b border-line-subtle flex flex-wrap items-center justify-between gap-2 bg-subtle/90">
           <div className="flex items-center gap-2.5">
-            <h2 className="text-sm sm:text-base font-bold text-slate-100">
+            <h2 className="text-sm sm:text-base font-bold text-ink">
               📄 {t.studySheetTitle}
             </h2>
-            <div className="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+            <div className="inline-flex rounded-lg bg-surface p-0.5 border border-line-subtle">
               <button
                 onClick={() => setScope('weak')}
                 className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
                   scope === 'weak'
-                    ? 'bg-amber-500/20 text-amber-200 border border-amber-400/50'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-brand/15 text-brand-text border border-brand/45'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {t.studySheetWeakScope}
@@ -103,8 +103,8 @@ export function StudySheetModal({
                 onClick={() => setScope('full')}
                 className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
                   scope === 'full'
-                    ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/50'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-success/15 text-success border border-success/45'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {t.studySheetFullScope}
@@ -122,7 +122,7 @@ export function StudySheetModal({
             </button>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center"
+              className="w-8 h-8 rounded-lg bg-elevated hover:bg-hover text-ink-secondary hover:text-ink flex items-center justify-center"
               aria-label={t.close}
             >
               <X className="w-4 h-4" />
@@ -131,19 +131,19 @@ export function StudySheetModal({
         </div>
 
         {/* Printable 2-Column Cheat Sheet Content */}
-        <div className="print-sheet flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-slate-950/60">
-          <div className="border-b border-slate-800 pb-3 flex flex-wrap items-end justify-between gap-2">
+        <div className="print-sheet flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 bg-canvas/60">
+          <div className="border-b border-line-subtle pb-3 flex flex-wrap items-end justify-between gap-2">
             <div>
-              <h1 className="text-lg sm:text-xl font-display font-bold text-slate-100">
+              <h1 className="text-lg sm:text-xl font-display font-bold text-ink">
                 {getLocalizedText(course.title, locale)} — {t.studySheetTitle}
               </h1>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-ink-muted">
                 {scope === 'weak' ? t.studySheetWeakScope : t.studySheetFullScope} ·{' '}
                 {displayCards.length} {t.studySheetCards} · {t.readinessGradeLabel}:{' '}
                 {summary.swissGrade.toFixed(2)} / 6.00
               </p>
               {isWeakFallback && (
-                <p className="mt-1 text-[11px] text-amber-300/90">
+                <p className="mt-1 text-[11px] text-brand-text">
                   {t.studySheetFallbackNote}
                 </p>
               )}
@@ -164,21 +164,21 @@ export function StudySheetModal({
               return (
                 <div
                   key={card.id}
-                  className="print-card rounded-xl bg-slate-900/90 border border-slate-800 p-3 space-y-1.5 break-inside-avoid"
+                  className="print-card rounded-xl bg-surface border border-line-subtle p-3 space-y-1.5 break-inside-avoid"
                 >
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-amber-300">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-brand-text">
                     <span>{card.chapterRef}</span>
-                    <span className="uppercase text-slate-400">{catLabel || card.category}</span>
+                    <span className="uppercase text-ink-muted">{catLabel || card.category}</span>
                   </div>
-                  <div className="text-xs sm:text-sm font-bold text-slate-100">
+                  <div className="text-xs sm:text-sm font-bold text-ink">
                     <MathText content={txt.title} />
                   </div>
                   {card.formulaLatex && (
-                    <div className="text-xs text-slate-100 bg-slate-950/80 border border-slate-800 rounded-lg px-2.5 py-1.5 overflow-x-auto">
+                    <div className="text-xs text-ink bg-subtle border border-line-subtle rounded-lg px-2.5 py-1.5 overflow-x-auto">
                       <MathText content={`$$${card.formulaLatex}$$`} />
                     </div>
                   )}
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                  <p className="text-[11px] text-ink-secondary leading-relaxed">
                     <MathText content={txt.shortDesc} />
                   </p>
                 </div>
@@ -187,17 +187,17 @@ export function StudySheetModal({
           </div>
 
           {visibleNearMisses.length > 0 && (
-            <div className="space-y-2 pt-2 border-t border-slate-800">
-              <h2 className="text-xs uppercase tracking-wider font-bold text-rose-300">
+            <div className="space-y-2 pt-2 border-t border-line-subtle">
+              <h2 className="text-xs uppercase tracking-wider font-bold text-danger">
                 ⚡ {t.ceNearMissGalleryTitle}
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 print:grid-cols-2 gap-2.5">
                 {visibleNearMisses.map((nm, idx) => (
                   <div
                     key={idx}
-                    className="print-card rounded-xl bg-slate-900/80 border border-slate-800 p-2.5 text-[11px] text-slate-300 space-y-1 break-inside-avoid"
+                    className="print-card rounded-xl bg-surface border border-line-subtle p-2.5 text-[11px] text-ink-secondary space-y-1 break-inside-avoid"
                   >
-                    <div className="font-semibold text-amber-200">
+                    <div className="font-semibold text-brand-text">
                       <MathText
                         content={`${cardMap[nm.inputs[0]] ? getCardText(cardMap[nm.inputs[0]], locale).title : nm.inputs[0]} ✕ ${cardMap[nm.inputs[1]] ? getCardText(cardMap[nm.inputs[1]], locale).title : nm.inputs[1]}`}
                       />
