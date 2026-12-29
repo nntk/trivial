@@ -105,6 +105,15 @@ export class CdpClient {
           })
           .join(' ');
         this.consoleErrors.push(line);
+      } else if (method === 'Log.entryAdded') {
+        const entry = (params.entry as Record<string, unknown>) ?? {};
+        if (entry.level === 'error') {
+          this.consoleErrors.push(
+            `[${String(entry.source ?? 'log')}] ${String(entry.text ?? 'error')}${
+              entry.url ? ` (${String(entry.url)})` : ''
+            }`
+          );
+        }
       }
     });
   }

@@ -1,7 +1,8 @@
 type ConfettiFn = typeof import('canvas-confetti');
+type ConfettiRunner = (opts?: Parameters<ConfettiFn>[0]) => unknown;
 
-let cachedConfetti: ConfettiFn | null = null;
-let confettiPromise: Promise<ConfettiFn | null> | null = null;
+let cachedConfetti: ConfettiRunner | null = null;
+let confettiPromise: Promise<ConfettiRunner | null> | null = null;
 let bossSecondBurstTimer: number | null = null;
 
 function prefersReducedMotion(): boolean {
@@ -9,14 +10,19 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function loadConfetti(): Promise<ConfettiFn | null> {
+function loadConfetti(): Promise<ConfettiRunner | null> {
   if (cachedConfetti) return Promise.resolve(cachedConfetti);
   if (confettiPromise) return confettiPromise;
   confettiPromise = import('canvas-confetti')
     .then((mod) => {
       const fn = (mod.default ?? mod) as ConfettiFn;
-      cachedConfetti = fn;
-      return fn;
+      // Avoid `blob:` Worker creation so strict CSP `worker-src 'self'` is never violated.
+      const runner: ConfettiRunner =
+        typeof fn.create === 'function'
+          ? fn.create(undefined, { resize: true, useWorker: false })
+          : fn;
+      cachedConfetti = runner;
+      return runner;
     })
     .catch(() => null);
   return confettiPromise;

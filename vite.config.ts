@@ -103,11 +103,12 @@ function injectProductionCsp(): Plugin {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",
-    "connect-src 'self' https: http://localhost:* http://127.0.0.1:* http://[::1]:*",
+    "connect-src 'self' https: http://localhost:* http://127.0.0.1:*",
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",
-    "base-uri 'self'"
+    "base-uri 'self'",
+    "form-action 'none'"
   ].join('; ');
   return {
     name: 'inject-production-csp',
@@ -169,6 +170,9 @@ export default defineConfig({
           }
           if (norm.includes('/node_modules/d3-force/')) {
             return 'vendor-d3';
+          }
+          if (norm.includes('/node_modules/lucide-react/')) {
+            return 'vendor-icons';
           }
           if (norm.includes('/src/i18n/en.json')) {
             return 'ui-locale-en';

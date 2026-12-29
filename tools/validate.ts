@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   ALL_LOCALES,
+  CONTENT_DIR,
   ROOT,
   TRANSLATION_LOCALES,
   assembleCourse,
@@ -25,13 +26,17 @@ import {
 import { pairKey, type TranslationLocale } from '../src/data/courseAssembly.ts';
 import type { MathCard } from '../src/types.ts';
 import {
+  CONTROL_CHAR_RE,
   VALID_MISCONCEPTION_TAGS,
   VALID_VISUAL_LAB_IDS,
+  checkInlineKatex,
   checkInlineMathBraces,
+  checkKatexCompilation,
   checkLatexBraces,
   checkMathDelimiters,
   isLocaleRecord,
   isNonEmptyString,
+  validateLocalizedText,
   validateUiI18n,
   walkStrings
 } from './validate/checks.ts';
@@ -105,6 +110,18 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
     }
   }
 
+  // 0b. Validate course meta localized fields
+  for (const [fld, val] of [
+    ['title', meta.title],
+    ['subtitle', meta.subtitle],
+    ['shortLabel', meta.shortLabel]
+  ] as const) {
+    validateLocalizedText(val, `${name}/course.json.${fld}`, allLocaleSet, errors);
+  }
+  (meta.chapters ?? []).forEach((ch, idx) => {
+    validateLocalizedText(ch.label, `${name}/course.json.chapters[${ch.key || idx}].label`, allLocaleSet, errors);
+  });
+
   // 1. Card & stage integrity
   const cardById = new Map<string, MathCard>();
   const stageOf = new Map<string, number>();
@@ -112,8 +129,14 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
 
   files.stages.forEach(([fn, st], sIdx) => {
     const sid = st.id || '';
-    if (stageIds.has(sid)) errors.push(`${name}/${fn}: duplicate stage id '${sid}'`);
+    if (!sid) {
+      errors.push(`${name}/${fn}: stage missing id`);
+    } else if (stageIds.has(sid)) {
+      errors.push(`${name}/${fn}: duplicate stage id '${sid}'`);
+    }
     stageIds.add(sid);
+    validateLocalizedText(st.shortTitle, `${name}/${fn}.shortTitle`, allLocaleSet, errors);
+    validateLocalizedText(st.label, `${name}/${fn}.label`, allLocaleSet, errors);
     if (st.semesterWeeks !== undefined) {
       if (
         !Array.isArray(st.semesterWeeks) ||
@@ -274,6 +297,10 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
   files.stages.forEach(([fn, st], sIdx) => {
     for (const r of st.recipes ?? []) {
       const rid = r.id || '';
+      if (!rid) {
+        errors.push(`${name}/${fn}: recipe missing id`);
+        continue;
+      }
       if (recipeIds.has(rid)) errors.push(`${name}/${fn}: duplicate recipe id '${rid}'`);
       recipeIds.add(rid);
       const inps = r.inputs ?? [];
@@ -314,33 +341,13 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
       recipePairs.set(pk, rid);
       outputsWithRecipe.add(outId);
 
-      const rexp = r.reactionExplanation as unknown;
-      if (!isLocaleRecord(rexp) || !isNonEmptyString(rexp.de)) {
-        errors.push(`${name}/${fn}: recipe '${rid}' missing 'de' reactionExplanation`);
-      } else {
-        for (const [loc, val] of Object.entries(rexp)) {
-          if (!allLocaleSet.has(loc)) {
-            errors.push(`${name}/${fn}: recipe '${rid}' unexpected locale '${loc}'`);
-          } else if (!isNonEmptyString(val)) {
-            errors.push(`${name}/${fn}: recipe '${rid}'.reactionExplanation.${loc} empty`);
-          } else {
-            for (const iss of [...checkMathDelimiters(val), ...checkInlineMathBraces(val)]) {
-              errors.push(`${name}/${fn}: recipe '${rid}'.reactionExplanation.${loc}: ${iss}`);
-            }
-          }
-        }
-      }
+      validateLocalizedText(r.reactionExplanation, `${name}/${fn}: recipe '${rid}'.reactionExplanation`, allLocaleSet, errors);
       if (r.socraticHint !== undefined) {
-        const sh = r.socraticHint as unknown;
-        if (!isLocaleRecord(sh) || !isNonEmptyString(sh.de)) {
-          errors.push(`${name}/${fn}: recipe '${rid}'.socraticHint missing 'de'`);
-        }
+        validateLocalizedText(r.socraticHint, `${name}/${fn}: recipe '${rid}'.socraticHint`, allLocaleSet, errors);
       }
       if (r.justificationCheck !== undefined) {
         const jc = r.justificationCheck;
-        if (!isLocaleRecord(jc.prompt) || !isNonEmptyString(jc.prompt.de)) {
-          errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.prompt missing 'de'`);
-        }
+        validateLocalizedText(jc.prompt, `${name}/${fn}: recipe '${rid}'.justificationCheck.prompt`, allLocaleSet, errors);
         const jopts = jc.options ?? [];
         const jCorrect = jopts.filter((o) => o.isCorrect).length;
         const jIds = new Set<string>();
@@ -354,12 +361,8 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
             errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck duplicate/missing option id '${o.id}'`);
           }
           jIds.add(o.id);
-          if (!isLocaleRecord(o.text) || !isNonEmptyString(o.text.de)) {
-            errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}].text missing 'de'`);
-          }
-          if (!isLocaleRecord(o.feedback) || !isNonEmptyString(o.feedback.de)) {
-            errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}].feedback missing 'de'`);
-          }
+          validateLocalizedText(o.text, `${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}].text`, allLocaleSet, errors);
+          validateLocalizedText(o.feedback, `${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}].feedback`, allLocaleSet, errors);
           if (o.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(o.misconceptionTag)) {
             errors.push(`${name}/${fn}: recipe '${rid}'.justificationCheck.options[${o.id}] invalid misconceptionTag '${String(o.misconceptionTag)}'`);
           }
@@ -405,6 +408,7 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
         return;
       }
       const [a, b] = inps;
+      if (a === b) errors.push(`${name}/${fn}: nearMiss[${idx}] self-combines '${a}'`);
       for (const x of [a, b]) {
         if (!cardById.has(x)) errors.push(`${name}/${fn}: nearMiss[${idx}] unknown card '${x}'`);
       }
@@ -421,31 +425,32 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
           errors.push(`${name}/${fn}: nearMiss[${idx}].counterexampleLatex: ${iss}`);
         }
       }
-      const exp = nm.explanation as unknown;
-      if (!isLocaleRecord(exp) || !isNonEmptyString(exp.de)) {
-        errors.push(`${name}/${fn}: nearMiss[${idx}] missing 'de' explanation`);
-      } else {
-        for (const [loc, val] of Object.entries(exp)) {
-          if (typeof val === 'string') {
-            for (const iss of [...checkMathDelimiters(val), ...checkInlineMathBraces(val)]) {
-              errors.push(`${name}/${fn}: nearMiss[${idx}].explanation.${loc}: ${iss}`);
-            }
-          }
-        }
-      }
+      validateLocalizedText(nm.explanation, `${name}/${fn}: nearMiss[${idx}].explanation`, allLocaleSet, errors);
     });
   }
 
   // 4. Proof Bosses, Practice Exercises & Counterexample Drills
-  validateBosses(name, course, cardById, allTheorems, errors);
-  validateExercises(name, files.stages, files.exercises, stageIds, cardById, errors);
+  validateBosses(name, course, cardById, allTheorems, allLocaleSet, errors);
+  validateExercises(name, files.stages, files.exercises, stageIds, cardById, allLocaleSet, errors);
   validateCounterexamples(name, course, meta.courseId, cardById, allLocaleSet, errors);
 
-  // 5. Raw LaTeX hygiene, Swiss German (no Eszett) & course-specific professor notation
+  // 5. Control chars, KaTeX compilation, raw LaTeX hygiene, Swiss German & professor notation
   walkStrings(course, '', (p, val) => {
-    if (/(?:^|\.)(?:formulaLatex|formalNegationLatex|counterexampleLatex)$/.test(p)) {
+    if (/(?:^|\.)leanSource$/.test(p)) return;
+    if (CONTROL_CHAR_RE.test(val)) {
+      errors.push(`${name}: ASCII control character found at ${p}`);
+    }
+    const isRawLatex = /(?:^|\.)(?:formulaLatex|formalNegationLatex|counterexampleLatex)$/.test(p);
+    if (isRawLatex) {
       if (/(?<!\\)\$/.test(val)) {
         errors.push(`${name}: stray unescaped '$' inside raw LaTeX field at ${p}`);
+      }
+      for (const iss of checkKatexCompilation(val, false)) {
+        errors.push(`${name}: ${iss} at ${p}`);
+      }
+    } else if (val.includes('$')) {
+      for (const iss of checkInlineKatex(val)) {
+        errors.push(`${name}: ${iss} at ${p}`);
       }
     }
     if (val.includes('ß') || val.includes('ẞ')) {
@@ -458,26 +463,25 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
       if (/\\(?:operatorname|mathrm)\{Bild\}/.test(val)) {
         errors.push(`${name}: Schlein notation uses \\operatorname{Ran}, not Bild (at ${p})`);
       }
-      if (/\[[^[\]$;,\s]+,\s*[^[\]$;,\s]+\]/.test(val) && !/\\mathbb|\\mathrm|\\text/.test(val)) {
-        // Check specifically for Schlein closed comma intervals inside math expressions
-        for (const m of val.matchAll(/\$(?:\\.|[^$\\])+\$/g)) {
-          const math = m[0];
-          if (/\[(?:[a-zA-Z0-9_+-]+),\s*(?:[a-zA-Z0-9_+-]+)\]/.test(math) && !/\\begin|\\(?:gcd|lcm|binom|frac)/.test(math) && !/,[a-zA-Z]/.test(math) && !/a,\s*b|0,\s*1|0,\s*r/.test(math)) {
-            continue;
-          }
-          if (/\[(?:0|a|c|x_0),\s*(?:1|b|r|x|d)\]/.test(math)) {
-            errors.push(`${name}: Schlein notation uses semicolon intervals [a; b], not comma intervals (at ${p})`);
-          }
+      const mathSpans: string[] = isRawLatex
+        ? [val]
+        : Array.from(val.matchAll(/\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$/g), (m) => m[0]);
+      for (const math of mathSpans) {
+        if (
+          /\[(?:-?\d+|a|c|x_0|x),\s*(?:-?\d+|b|r|x|z|d)\]/i.test(math) &&
+          !/\\begin|\\(?:gcd|lcm|binom|frac)/.test(math)
+        ) {
+          errors.push(`${name}: Schlein notation uses semicolon intervals [a; b], not comma intervals (at ${p})`);
         }
       }
     } else if (meta.courseId === 'trivial_linalg1_v1') {
       const checks: Array<[string, RegExp]> = [
         ['\\mathbb{K}', /\\mathbb\{K\}/],
-        ['\\dim_K', /\\dim_K/],
+        ['\\dim_K', /\\dim_\{?K\}?/],
         ['Bild', /\\(?:operatorname|mathrm)\{Bild\}/],
         ['Rang', /\\(?:operatorname|mathrm)\{Rang\}/],
-        ['A^T/A^\\top', /\^T\b|\^\\top/],
-        ['I_n', /(?<![A-Za-z])I_n\b/]
+        ['A^T/A^\\top', /\^\{?(?:T|\\top)\}?/],
+        ['I_n', /(?<![A-Za-z])I_\{?(?:[nmk]|[1-9]\d*)\}?/]
       ];
       for (const [label, pat] of checks) {
         if (pat.test(val)) {
@@ -567,11 +571,32 @@ function parseArgs(argv: string[]) {
 function main(): number {
   const { courses, showStats, showMissingLocales, strictLocales } = parseArgs(process.argv.slice(2));
   const allErrors = validateUiI18n();
-  const targets = courses.length > 0 ? courses : courseNames();
+  const listedCourses = courseNames();
+  const listedSet = new Set(listedCourses);
+
+  // Check for orphan course directories unlisted in content/courses.json
+  if (fs.existsSync(CONTENT_DIR)) {
+    for (const entry of fs.readdirSync(CONTENT_DIR, { withFileTypes: true })) {
+      if (entry.isDirectory() && !listedSet.has(entry.name)) {
+        allErrors.push(`content/${entry.name}: orphan course directory not listed in content/courses.json`);
+      }
+    }
+  }
+
+  const targets = courses.length > 0 ? courses : listedCourses;
+  const seenCourseIds = new Set<string>();
 
   for (const name of targets) {
     const { errors, stats } = validateCourse(name);
     allErrors.push(...errors);
+    const metaCourseId = loadCourseFiles(name).meta.courseId;
+    if (!metaCourseId) {
+      allErrors.push(`${name}/course.json: missing courseId`);
+    } else if (seenCourseIds.has(metaCourseId)) {
+      allErrors.push(`${name}/course.json: duplicate courseId '${metaCourseId}'`);
+    } else {
+      seenCourseIds.add(metaCourseId);
+    }
     if (strictLocales) {
       for (const m of Object.values(stats.missingByFile)) {
         for (const loc of TRANSLATION_LOCALES) {

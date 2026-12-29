@@ -127,9 +127,14 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
 
       if (!pullRes.ok) {
         if (pullRes.notFound) {
-          // Brand-new private repo with no trivial-sync.json yet -> proceed to initial push
-          meta = { ...meta, lastSyncedSha: '', lastEtag: undefined };
+          // Brand-new private repo with no trivial-sync.json yet -> re-read latest live state and proceed to initial push
+          meta = { ...loadMeta(key), lastSyncedSha: '', lastEtag: undefined };
           saveMeta(meta);
+          workingCourses = deps.getCourses();
+          workingProgress = deps.getProgress();
+          workingUnknownCourses = deps.getUnknownCourses?.() ?? {};
+          workingLocale = deps.getLocale();
+          workingLocaleUpdatedAt = deps.getLocaleUpdatedAt();
         } else {
           if (pullRes.rateLimited) {
             backoffUntil = nowFn() + RATE_LIMIT_BACKOFF_MS;
@@ -137,7 +142,21 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
           emit({ status: 'error', lastError: pullRes.error });
           return { ok: false, msg: pullRes.error };
         }
-      } else if (!pullRes.notModified) {
+      } else if (pullRes.notModified) {
+        // Re-read latest live state in case user studied while conditional GET was in flight
+        const syncedTime = nowFn();
+        meta = {
+          ...loadMeta(key),
+          lastEtag: pullRes.etag ?? meta.lastEtag,
+          lastSyncedAt: syncedTime
+        };
+        saveMeta(meta);
+        workingCourses = deps.getCourses();
+        workingProgress = deps.getProgress();
+        workingUnknownCourses = deps.getUnknownCourses?.() ?? {};
+        workingLocale = deps.getLocale();
+        workingLocaleUpdatedAt = deps.getLocaleUpdatedAt();
+      } else {
         // Re-read latest local state in case user studied while GET was in flight
         workingCourses = deps.getCourses();
         const latestLocalProgress = deps.getProgress();
@@ -357,8 +376,21 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
       emit({ pendingDirty: true, lastError: pushRes.error, status: 'error' });
       return { ok: false, msg: pushRes.error };
     }
-
+    /* istanbul ignore next */
     return { ok: false, msg: 'Conflict retry limit reached.' };
+  };
+
+  const runWithCrossTabLock = async <T>(fn: () => Promise<T>): Promise<T> => {
+    const locks =
+      typeof navigator !== 'undefined'
+        ? (navigator as unknown as {
+            locks?: { request: <R>(name: string, cb: () => Promise<R>) => Promise<R> };
+          }).locks
+        : undefined;
+    if (locks && typeof locks.request === 'function') {
+      return locks.request(`trivial_github_sync:${deps.getRepoKey()}`, fn);
+    }
+    return fn();
   };
 
   const run = async (options?: GitHubSyncRunOptions): Promise<{ ok: boolean; msg: string }> => {
@@ -373,8 +405,9 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
     }
 
     inFlight = true;
+    let lastRes: { ok: boolean; msg: string } = { ok: false, msg: 'Sync failed.' };
     try {
-      let lastRes = await executeOnce(options);
+      lastRes = await runWithCrossTabLock(() => executeOnce(options));
       let drainCount = 0;
       while (queued !== null && drainCount < MAX_QUEUED_DRAIN_PASSES) {
         const nextOpts = queued;
@@ -382,17 +415,22 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
         queued = null;
         queuedWaiters = [];
         drainCount += 1;
-        lastRes = await executeOnce(nextOpts);
+        lastRes = await runWithCrossTabLock(() => executeOnce(nextOpts));
         for (const w of waiters) w(lastRes);
       }
-      if (queuedWaiters.length > 0) {
-        const waiters = queuedWaiters;
-        queuedWaiters = [];
+      if (queued !== null) {
+        // Reached drain pass cap while edits kept arriving: leave pendingDirty=true and reset status to idle
         queued = null;
-        for (const w of waiters) w(lastRes);
+        emit({ status: 'idle', pendingDirty: true });
       }
       return lastRes;
     } finally {
+      queued = null;
+      if (queuedWaiters.length > 0) {
+        const waiters = queuedWaiters;
+        queuedWaiters = [];
+        for (const w of waiters) w(lastRes);
+      }
       inFlight = false;
     }
   };

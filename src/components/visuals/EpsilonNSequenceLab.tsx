@@ -83,7 +83,7 @@ export function EpsilonNSequenceLab({
     for (let n = 1; n <= N_MAX; n++) {
       const val = seq.fn(n);
       const ok = !cauchyMode
-        ? Math.abs(val - targetL) < eps
+        ? seq.limit !== null && Math.abs(val - targetL) < eps
         : true;
       out.push({ n, val, ok });
     }
@@ -97,9 +97,10 @@ export function EpsilonNSequenceLab({
   }, [points, nThresh]);
 
   const tailInsideTube = useMemo(() => {
+    if (seq.limit === null) return false;
     if (cauchyMode) return tailMaxSpread < eps;
     return points.filter((p) => p.n >= nThresh).every((p) => Math.abs(p.val - targetL) < eps);
-  }, [cauchyMode, tailMaxSpread, points, nThresh, targetL, eps]);
+  }, [seq.limit, cauchyMode, tailMaxSpread, points, nThresh, targetL, eps]);
 
   const sx = (n: number) => PAD.l + ((n - 1) / (N_MAX - 1)) * (W - PAD.l - PAD.r);
   const sy = (y: number) =>
@@ -116,7 +117,7 @@ export function EpsilonNSequenceLab({
     const key = `eps_n:ch${challengeIdx + 1}`;
     if (challengeIdx === 0) {
       // a_n = (2n+1)/(n+3) -> |a_n - 2| = 5/(n+3) < 0.25 <=> n+3 > 20 <=> n >= 18
-      const ok = seqId === 'rational' && Math.abs(eps - 0.25) < 0.01 && nThresh === 18;
+      const ok = !cauchyMode && seqId === 'rational' && Math.abs(eps - 0.25) < 0.01 && nThresh === 18;
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);
@@ -134,7 +135,7 @@ export function EpsilonNSequenceLab({
         });
       }
     } else if (challengeIdx === 1) {
-      const ok = seqId === 'oscillating' && eps > 0 && eps < 1;
+      const ok = seqId === 'oscillating' && eps > 0 && eps <= 1;
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);

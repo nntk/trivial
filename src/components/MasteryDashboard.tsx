@@ -61,6 +61,7 @@ export function MasteryDashboard({
   t,
   onStartReviewQueue,
   onStartMasteryChallenge,
+  onOpenFlashcards,
   onOpenCounterexamples,
   onStartTodaySession,
   onSetSemesterWeek,
@@ -270,7 +271,13 @@ export function MasteryDashboard({
       />
 
       <ChapterMasteryCard summary={summary} locale={locale} t={t} onPracticeStage={onPracticeStage} />
-      <ReviewInsightsGrid course={course} progress={progress} t={t} onStartReviewQueue={onStartReviewQueue} />
+      <ReviewInsightsGrid
+        course={course}
+        progress={progress}
+        t={t}
+        onStartReviewQueue={onStartReviewQueue}
+        onOpenFlashcards={onOpenFlashcards}
+      />
 
       {showStudySheet && (
         <StudySheetModal

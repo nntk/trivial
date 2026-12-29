@@ -49,6 +49,8 @@ export function useConstellationViewport(params: UseConstellationViewportParams)
   const simRef = useRef<Simulation<SimNode, SimLink> | null>(null);
   const simNodesMapRef = useRef<Map<string, SimNode>>(new Map());
   const draggingNodeRef = useRef<string | null>(null);
+  const dragStartClientRef = useRef<{ x: number; y: number } | null>(null);
+  const dragSimWokenRef = useRef<boolean>(false);
   const didDragRef = useRef<boolean>(false);
   const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
   const pinchRef = useRef({
@@ -287,6 +289,18 @@ export function useConstellationViewport(params: UseConstellationViewportParams)
     }
     const dragId = draggingNodeRef.current;
     if (dragId && layoutMode === 'constellation') {
+      const startPt = dragStartClientRef.current;
+      if (
+        !dragSimWokenRef.current &&
+        startPt &&
+        Math.hypot(e.clientX - startPt.x, e.clientY - startPt.y) <= 3
+      ) {
+        return;
+      }
+      if (!dragSimWokenRef.current) {
+        dragSimWokenRef.current = true;
+        if (simRef.current) simRef.current.alphaTarget(0.24).restart();
+      }
       didDragRef.current = true;
       const world = clientToWorld(e.clientX, e.clientY);
       const sn = simNodesMapRef.current.get(dragId);
@@ -354,8 +368,10 @@ export function useConstellationViewport(params: UseConstellationViewportParams)
           sn.fx = null;
           sn.fy = null;
         }
-        if (simRef.current) simRef.current.alphaTarget(0);
+        if (dragSimWokenRef.current && simRef.current) simRef.current.alphaTarget(0);
         draggingNodeRef.current = null;
+        dragStartClientRef.current = null;
+        dragSimWokenRef.current = false;
       }
       if (panDragRef.current.active) {
         const committed = { x: panDragRef.current.curX, y: panDragRef.current.curY };
@@ -384,6 +400,8 @@ export function useConstellationViewport(params: UseConstellationViewportParams)
     e.stopPropagation();
     didDragRef.current = false;
     draggingNodeRef.current = nodeId;
+    dragStartClientRef.current = { x: e.clientX, y: e.clientY };
+    dragSimWokenRef.current = false;
     try {
       svgRef.current?.setPointerCapture(e.pointerId);
     } catch {}
@@ -392,7 +410,6 @@ export function useConstellationViewport(params: UseConstellationViewportParams)
       sn.fx = sn.x;
       sn.fy = sn.y;
     }
-    if (simRef.current) simRef.current.alphaTarget(0.24).restart();
   };
 
   return {

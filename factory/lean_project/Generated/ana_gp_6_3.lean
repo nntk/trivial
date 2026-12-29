@@ -1,15 +1,23 @@
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Analysis.PSeries
+import Mathlib.Topology.Order.MonotoneConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-- Guided Proof `ana_gp_6_3`:
-    The power series `∑ xⁿ / n` converges for `|x| < 1` and diverges for `|x| > 1`. -/
+    The power series `∑ xⁿ / n` has radius of convergence `ρ = 1`:
+    it converges for `|x| < 1`, diverges for `|x| > 1`, diverges at `x = 1` (harmonic series),
+    and converges conditionally at `x = -1` (alternating harmonic series). -/
 theorem ana_gp_6_3
     (x : ℝ) :
     (|x| < 1 → Summable (fun n : ℕ => x ^ n / (n : ℝ))) ∧
-    (1 < |x| → ¬ Summable (fun n : ℕ => x ^ n / (n : ℝ))) := by
-  constructor
+    (1 < |x| → ¬ Summable (fun n : ℕ => x ^ n / (n : ℝ))) ∧
+    (¬ Summable (fun n : ℕ => (1 : ℝ) ^ n / (n : ℝ))) ∧
+    (∃ L : ℝ, Filter.Tendsto
+      (fun N : ℕ => ∑ n ∈ Finset.range N, (-1 : ℝ) ^ n / ((n : ℝ) + 1))
+      Filter.atTop (nhds L)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro hx
     have hgeom : Summable (fun n : ℕ => |x| ^ n) :=
       summable_geometric_of_lt_one (abs_nonneg x) hx
@@ -74,3 +82,90 @@ theorem ana_gp_6_3
         _ ≤ |x| ^ n := hlow
     have := (div_lt_iff₀ hn_pos).mp hn_lt
     linarith
+  · simpa [one_div] using Real.not_summable_natCast_inv
+  · let S : ℕ → ℝ := fun N => ∑ n ∈ Finset.range N, (-1 : ℝ) ^ n / ((n : ℝ) + 1)
+    have hS_succ : ∀ N, S (N + 1) = S N + (-1 : ℝ) ^ N / ((N : ℝ) + 1) :=
+      fun N => Finset.sum_range_succ _ N
+    have h_even_step : ∀ k : ℕ, S (2 * (k + 1)) =
+        S (2 * k) + 1 / ((2 * k : ℝ) + 1) - 1 / ((2 * k : ℝ) + 2) := by
+      intro k
+      have h1 : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+      rw [h1, hS_succ, hS_succ]
+      have he : (-1 : ℝ) ^ (2 * k) = 1 := by simp [pow_mul]
+      have ho : (-1 : ℝ) ^ (2 * k + 1) = -1 := by simp [pow_succ, pow_mul]
+      rw [he, ho]
+      push_cast
+      ring
+    have h_odd_step : ∀ k : ℕ, S (2 * (k + 1) + 1) =
+        S (2 * k + 1) - 1 / ((2 * k : ℝ) + 2) + 1 / ((2 * k : ℝ) + 3) := by
+      intro k
+      have h1 : 2 * (k + 1) + 1 = (2 * (k + 1)) + 1 := rfl
+      rw [h1, hS_succ, h_even_step]
+      have h2 : S (2 * k + 1) = S (2 * k) + 1 / ((2 * k : ℝ) + 1) := by
+        rw [hS_succ]
+        have he : (-1 : ℝ) ^ (2 * k) = 1 := by simp [pow_mul]
+        rw [he]
+        push_cast
+        ring
+      have he2 : (-1 : ℝ) ^ (2 * (k + 1)) = 1 := by simp [pow_mul]
+      rw [he2, h2]
+      push_cast
+      ring
+    have h_even_mono : Monotone (fun k : ℕ => S (2 * k)) := by
+      refine monotone_nat_of_le_succ (fun k => ?_)
+      rw [h_even_step]
+      have hpos1 : (0 : ℝ) < (2 * k : ℝ) + 1 := by positivity
+      have hle : (2 * k : ℝ) + 1 ≤ (2 * k : ℝ) + 2 := by linarith
+      have hdiv : 1 / ((2 * k : ℝ) + 2) ≤ 1 / ((2 * k : ℝ) + 1) :=
+        one_div_le_one_div_of_le hpos1 hle
+      linarith
+    have h_odd_le_one : ∀ k : ℕ, S (2 * k + 1) ≤ 1 := by
+      intro k
+      induction k with
+      | zero =>
+        simp [S]
+      | succ m ih =>
+        rw [h_odd_step]
+        have hpos : (0 : ℝ) < (2 * m : ℝ) + 2 := by positivity
+        have hle : (2 * m : ℝ) + 2 ≤ (2 * m : ℝ) + 3 := by linarith
+        have hdiv : 1 / ((2 * m : ℝ) + 3) ≤ 1 / ((2 * m : ℝ) + 2) :=
+          one_div_le_one_div_of_le hpos hle
+        linarith
+    have h_even_bdd : BddAbove (Set.range (fun k : ℕ => S (2 * k))) := by
+      refine ⟨1, ?_⟩
+      rintro _ ⟨k, rfl⟩
+      have hstep : S (2 * k + 1) = S (2 * k) + 1 / ((2 * k : ℝ) + 1) := by
+        rw [hS_succ]
+        have he : (-1 : ℝ) ^ (2 * k) = 1 := by simp [pow_mul]
+        rw [he]
+        push_cast
+        ring
+      have hpos : (0 : ℝ) ≤ 1 / ((2 * k : ℝ) + 1) := by positivity
+      linarith [h_odd_le_one k]
+    let L := ⨆ k : ℕ, S (2 * k)
+    have h_even_tendsto : Filter.Tendsto (fun k : ℕ => S (2 * k)) Filter.atTop (nhds L) :=
+      tendsto_atTop_ciSup h_even_mono h_even_bdd
+    have h_term_zero : Filter.Tendsto (fun k : ℕ => 1 / ((2 * k : ℝ) + 1)) Filter.atTop (nhds 0) := by
+      refine squeeze_zero (fun k => by positivity) (fun k => ?_) tendsto_one_div_add_atTop_nhds_zero_nat
+      have hpos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+      have hle : (k : ℝ) + 1 ≤ (2 * k : ℝ) + 1 := by linarith
+      exact one_div_le_one_div_of_le hpos hle
+    have h_odd_tendsto : Filter.Tendsto (fun k : ℕ => S (2 * k + 1)) Filter.atTop (nhds L) := by
+      have hadd := h_even_tendsto.add h_term_zero
+      rw [add_zero] at hadd
+      refine hadd.congr (fun k => ?_)
+      rw [hS_succ]
+      have he : (-1 : ℝ) ^ (2 * k) = 1 := by simp [pow_mul]
+      rw [he]
+      push_cast
+      ring
+    refine ⟨L, Metric.tendsto_atTop.mpr (fun ε hε => ?_)⟩
+    obtain ⟨K1, hK1⟩ := Metric.tendsto_atTop.mp h_even_tendsto ε hε
+    obtain ⟨K2, hK2⟩ := Metric.tendsto_atTop.mp h_odd_tendsto ε hε
+    refine ⟨2 * max K1 K2, fun N hN => ?_⟩
+    rcases Nat.even_or_odd N with ⟨k, hk⟩ | ⟨k, hk⟩
+    · have hk' : N = 2 * k := by omega
+      rw [hk']
+      exact hK1 k (by omega)
+    · rw [hk]
+      exact hK2 k (by omega)

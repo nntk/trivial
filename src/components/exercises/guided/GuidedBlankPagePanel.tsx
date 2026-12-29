@@ -34,6 +34,7 @@ export interface GuidedBlankPagePanelProps {
   blankSubmittedRating: SelfCheckConfidence | null;
   blankChecklistDone: string[];
   blankHintsShown: number;
+  hideReferenceCopy?: boolean;
   blankRubricPrefill: ProofRubricPrefill | null;
   blankInjectedDraft: { text: string; nonce: number } | null;
   stagedCritique: StagedProofCritique | null;
@@ -80,6 +81,7 @@ export function GuidedBlankPagePanel({
   blankSubmittedRating,
   blankChecklistDone,
   blankHintsShown,
+  hideReferenceCopy = false,
   blankRubricPrefill,
   blankInjectedDraft,
   stagedCritique,
@@ -105,6 +107,7 @@ export function GuidedBlankPagePanel({
           t={t}
           injectedDraft={blankInjectedDraft}
           onAskAiExercise={onAskAiExercise}
+          hideReferenceCopy={hideReferenceCopy}
           stagedCritique={stagedCritique}
           onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
           onDraftSnapshotChange={onDraftSnapshotChange}

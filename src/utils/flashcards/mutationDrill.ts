@@ -1,5 +1,5 @@
 import { hashString } from '../shuffle';
-import { extractCandidates, type RawCandidate } from './latexScanner';
+import { computeSafeTopLevelMask, extractCandidates, type RawCandidate } from './latexScanner';
 
 export type MutationKind =
   | 'quantifier_swap'
@@ -31,15 +31,51 @@ function getQuantifierHead(latex: string): 'forall' | 'exists' | 'exists_unique'
   return null;
 }
 
+type CandidatePolarity = 'positive' | 'negative' | 'biconditional';
+
+function classifyPolarity(formulaLatex: string, pos: number): CandidatePolarity {
+  const mask = computeSafeTopLevelMask(formulaLatex, true);
+  let topIff = -1;
+  let topImp = -1;
+  const re = /\\(iff|implies)(?![a-zA-Z])/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(formulaLatex)) !== null) {
+    if (!mask[m.index]) continue;
+    if (m[1] === 'iff' && topIff === -1) topIff = m.index;
+    if (m[1] === 'implies' && topImp === -1) topImp = m.index;
+  }
+  if (topIff !== -1) {
+    if (topImp !== -1 && topImp > topIff && pos > topIff && pos < topImp) {
+      return 'negative';
+    }
+    return 'biconditional';
+  }
+  if (topImp !== -1) {
+    return pos < topImp ? 'negative' : 'positive';
+  }
+  return 'positive';
+}
+
 function mutateSingleCandidate(
-  cand: RawCandidate
+  cand: RawCandidate,
+  formulaLatex: string
 ): { mutatedLatex: string; kind: MutationKind } | null {
   const s = cand.latex;
+  const polarity = classifyPolarity(formulaLatex, cand.start);
+
   if (cand.category === 'quantifier') {
     if (s.startsWith('\\forall')) {
+      // Weakening `\forall -> \exists` in positive polarity (a standalone theorem or consequent)
+      // produces a still-true existential statement; only allow in negative/biconditional positions.
+      if (polarity === 'positive') return null;
       return { mutatedLatex: s.replace(/^\\forall/, '\\exists'), kind: 'quantifier_flip' };
     }
     if (s.startsWith('\\exists!')) {
+      // Avoid weakening `\exists! -> \exists` where uniqueness is automatic (e.g. inverses f^{-1})
+      // or in positive polarity; strengthen to `\forall` instead, which is genuinely false.
+      if (polarity === 'positive' || /\^\{?-1\}?/.test(s)) {
+        return { mutatedLatex: s.replace(/^\\exists!/, '\\forall'), kind: 'quantifier_flip' };
+      }
       return { mutatedLatex: s.replace(/^\\exists!/, '\\exists'), kind: 'quantifier_flip' };
     }
     if (s.startsWith('\\exists')) {
@@ -58,8 +94,9 @@ function mutateSingleCandidate(
   }
 
   if (cand.category === 'connective') {
-    // Note: intentionally omit `\iff -> \implies` because weakening an equivalence to a
-    // one-way implication yields a statement that is still mathematically true.
+    // Omit weakening flips (`\iff -> \implies`, and `\wedge -> \vee` in positive polarity)
+    // because weakening a true consequent leaves the statement mathematically true.
+    if (s === '\\wedge' && polarity === 'positive') return null;
     const connMap: Record<string, string> = {
       '\\implies': '\\iff',
       '\\iff': '\\not\\iff',
@@ -72,6 +109,13 @@ function mutateSingleCandidate(
   }
 
   if (cand.category === 'relation') {
+    // Weakening `< -> \le` / `> -> \ge` in positive polarity leaves the statement true;
+    // also avoid `i < j, \sigma(i) > \sigma(j)` where `i = j` is excluded by the companion strict inequality.
+    if ((s === '<' || s === '>') && polarity === 'positive') return null;
+    if (s === '<' || s === '>') {
+      const after = formulaLatex.slice(cand.end, cand.end + 40);
+      if (/[,;\\]\s*[^<>]*[<>]/.test(after)) return null;
+    }
     const relMap: Record<string, string> = {
       '<': '\\le',
       '>': '\\ge',
@@ -177,7 +221,7 @@ export function buildMutationDrill(
       }> = [];
 
       selected.forEach((cand, idx) => {
-        const res = mutateSingleCandidate(cand);
+        const res = mutateSingleCandidate(cand, formulaLatex);
         if (res) {
           mutable.push({
             idx,

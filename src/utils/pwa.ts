@@ -88,6 +88,8 @@ export function requestPersistentStorage(): void {
 /** Subtle Android haptic pulses (no-op on unsupported browsers or reduced motion). */
 export function triggerHaptic(kind: 'tap' | 'success' | 'fizzle' | 'victory'): void {
   if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
+  if (ua && !ua.hasBeenActive) return;
   if (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&

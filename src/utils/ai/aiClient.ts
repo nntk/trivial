@@ -5,7 +5,7 @@ import {
   DEFAULT_STREAM_IDLE_TIMEOUT_MS,
   isAiConfigured
 } from './aiConfig';
-import { buildTutorSystemPrompt } from './aiPrompts';
+import { buildTutorSystemPrompt, enrichContextForExercise } from './aiPrompts';
 import {
   assertBrowserOnline,
   buildProviderRequest,
@@ -20,6 +20,8 @@ import {
   type AiChatInputMessage,
   type NormalizedAiTurn
 } from './aiHttp';
+
+const MAX_STREAM_ACCUMULATED_CHARS = 128_000;
 
 export {
   extractSseDelta,
@@ -174,6 +176,9 @@ export async function streamAiChat(
     }
     const delta = extractSseDelta(config.provider, parsed);
     if (delta) {
+      if (accumulated.length + delta.length > MAX_STREAM_ACCUMULATED_CHARS) {
+        throw new Error('AI response exceeded maximum allowed stream size.');
+      }
       accumulated += delta;
       options.onDelta(delta, accumulated);
     }
@@ -254,7 +259,7 @@ export async function evaluateProofWithAi(
   imageDataUrl?: string,
   signal?: AbortSignal
 ): Promise<{ feedback: string; suggestedRating: 'again' | 'good' | 'easy' }> {
-  const systemPrompt = buildTutorSystemPrompt({ ...ctx, activeExercise: exercise }, false);
+  const systemPrompt = buildTutorSystemPrompt(enrichContextForExercise(ctx, exercise), false);
   const trimmed = studentProof.trim();
   const submissionLines: string[] = [];
   if (imageDataUrl) {
@@ -301,7 +306,7 @@ export async function evaluateGuidedStepWithAi(
   imageDataUrl?: string,
   signal?: AbortSignal
 ): Promise<{ passed: boolean; feedback: string }> {
-  const systemPrompt = buildTutorSystemPrompt({ ...ctx, activeExercise: exercise }, false);
+  const systemPrompt = buildTutorSystemPrompt(enrichContextForExercise(ctx, exercise), false);
   const lines: string[] = [
     `Evaluate a single step of the guided proof "${getLocalizedText(exercise.title, ctx.locale)}".`,
     `Step prompt: ${stepPrompt}`,

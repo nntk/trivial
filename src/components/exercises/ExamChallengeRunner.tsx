@@ -60,7 +60,8 @@ export interface ExamChallengeRunnerProps {
   onRecordGuidedProofAttempt: (
     exercise: PracticeExercise,
     correct: boolean,
-    effectiveHintsUsed: number
+    effectiveHintsUsed: number,
+    meta?: { effortBypassed?: boolean; confidence?: SelfCheckConfidence }
   ) => void;
   onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
   onUpdateLatestExamHistory: (
@@ -385,10 +386,14 @@ export function ExamChallengeRunner({
                   aiConfig={aiConfig}
                   aiContext={aiContext}
                   locked={examSubmitted}
+                  hideReferenceCopy={!examSubmitted}
                   onAskAiExercise={onAskAiExercise}
-                  onComplete={({ correct, effectiveHintsUsed }) => {
+                  onComplete={({ correct, effectiveHintsUsed, effortBypassed, confidence }) => {
                     if (examSubmitted) return;
-                    onRecordGuidedProofAttempt(q, correct, effectiveHintsUsed);
+                    onRecordGuidedProofAttempt(q, correct, effectiveHintsUsed, {
+                      effortBypassed,
+                      confidence
+                    });
                   }}
                 />
               </Suspense>
@@ -432,6 +437,7 @@ export function ExamChallengeRunner({
                   <div className="pt-2 border-t border-emerald-500/20 flex flex-wrap items-center gap-2">
                     <span className="text-[11px] text-slate-400">{t.examSelfGradePrompt}</span>
                     <button
+                      type="button"
                       disabled={examSelfGrades[q.id] !== undefined}
                       onClick={() => handleSelfGrade(q, true, 0, 'easy')}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
@@ -445,8 +451,9 @@ export function ExamChallengeRunner({
                       ✓ {t.confidenceEasy}
                     </button>
                     <button
+                      type="button"
                       disabled={examSelfGrades[q.id] !== undefined}
-                      onClick={() => handleSelfGrade(q, true, 1, 'good')}
+                      onClick={() => handleSelfGrade(q, true, 0, 'good')}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
                         examSelfGrades[q.id] === 'good'
                           ? 'bg-amber-600 text-white border-amber-400'
@@ -458,6 +465,7 @@ export function ExamChallengeRunner({
                       ~ {t.confidenceGood}
                     </button>
                     <button
+                      type="button"
                       disabled={examSelfGrades[q.id] !== undefined}
                       onClick={() => handleSelfGrade(q, false, 0, 'again')}
                       className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${

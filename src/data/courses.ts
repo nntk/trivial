@@ -178,7 +178,7 @@ function buildAllCourses(): CourseData[] {
   return (courseOrder as string[]).map(assembleCourse);
 }
 
-/** Eagerly assembled courses containing canonical DE core (stages + bosses); extras load lazily. */
+/** Eagerly assembled courses containing canonical DE core (course metadata + stages); bosses, exercises & counterexamples load lazily. */
 export const COURSES: CourseData[] = buildAllCourses();
 
 let currentCoursesSnapshot: CourseData[] = COURSES;
@@ -316,8 +316,11 @@ export async function ensureCurriculumLocaleLoaded(locale: Locale): Promise<Cour
       ensureCurriculumLocaleCoreLoaded(locale),
       ensureCurriculumLocaleDetailsLoaded(locale)
     ]);
-    if (coreRes.status === 'rejected' && detailsRes.status === 'rejected') {
+    if (coreRes.status === 'rejected') {
       throw coreRes.reason;
+    }
+    if (detailsRes.status === 'rejected') {
+      throw detailsRes.reason;
     }
     return currentCoursesSnapshot;
   }

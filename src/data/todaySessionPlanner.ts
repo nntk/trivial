@@ -71,19 +71,27 @@ export interface TodaySessionPlan {
 
 export function summarizeMisconceptions(
   course: CourseData,
-  log: Partial<Record<MisconceptionTag, MisconceptionRecord>> | undefined
+  log: Partial<Record<MisconceptionTag, MisconceptionRecord>> | undefined,
+  options?: { unlockedStageIds?: Set<string>; unlockedCardIds?: Set<string>; sandboxMode?: boolean }
 ): MisconceptionSummaryItem[] {
   if (!log) return [];
   const entries = Object.entries(log) as Array<[MisconceptionTag, MisconceptionRecord | undefined]>;
   const items: MisconceptionSummaryItem[] = [];
+  const filterByUnlock = Boolean(options && !options.sandboxMode);
 
   for (const [tag, rec] of entries) {
     if (!rec || rec.count <= 0) continue;
     let repairTarget: MisconceptionSummaryItem['repairTarget'];
-    const matchingDrill = (course.counterexampleDrills || []).find((d) =>
-      d.hypotheses.some((h) => (h.misconceptionTag ?? 'missing_hypothesis') === tag)
+    const matchingDrill = (course.counterexampleDrills || []).find(
+      (d) =>
+        (!filterByUnlock || !options?.unlockedCardIds || options.unlockedCardIds.has(d.cardId)) &&
+        d.hypotheses.some((h) => (h.misconceptionTag ?? 'missing_hypothesis') === tag)
     );
-    const matchingEx = course.exercises.find((ex) => ex.misconceptionTag === tag);
+    const matchingEx = course.exercises.find(
+      (ex) =>
+        ex.misconceptionTag === tag &&
+        (!filterByUnlock || !options?.unlockedStageIds || options.unlockedStageIds.has(ex.stageId))
+    );
     if (matchingEx) {
       repairTarget = { kind: 'exercise', id: matchingEx.id };
     } else if (matchingDrill) {
@@ -227,6 +235,7 @@ export function buildTodaySessionQueue(params: {
       const unsolvedDrill = (course.counterexampleDrills || []).find(
         (d) =>
           (progress.sandboxMode || unlockedSet.has(d.cardId)) &&
+          (!semesterWeek || eligibleStageCardIds.size === 0 || eligibleStageCardIds.has(d.cardId)) &&
           d.hypotheses.some(
             (h) =>
               (h.misconceptionTag ?? 'missing_hypothesis') === tag &&

@@ -48,7 +48,12 @@ stage_filter = set(args.get("stages") or [])
 target_filter = set(args.get("targets") or [])
 model = args.get("model") or ("flash" if mode == "translate" else "inherit")
 
-course_dir = ROOT / "content" / course
+if not isinstance(course, str) or not course or "/" in course or "\\" in course or course in (".", ".."):
+    raise ValueError(f"Invalid course name: {course!r}")
+content_root = (ROOT / "content").resolve()
+course_dir = (content_root / course).resolve()
+if content_root not in course_dir.parents:
+    raise ValueError(f"Course path escapes content/: {course!r}")
 meta = json.loads((course_dir / "course.json").read_text(encoding="utf-8"))
 notation_hint = meta.get("notationHint", "")
 
@@ -75,7 +80,7 @@ def _available_prior_ids(target_fn: str) -> list[str]:
 
 if mode == "translate":
     if stage_filter and not target_filter:
-        target_filter = {f"stages/{fn}" for fn in stage_filter}
+        target_filter = {f"stages/{fn}" for fn in stage_filter} | {f"exercises/{fn}" for fn in stage_filter}
 
     proc = subprocess.run(
         [NODE_EXE, str(ROOT / "tools" / "catalog.ts"), "--course", course, "--json-missing"],

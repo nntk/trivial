@@ -30,6 +30,7 @@ import {
   getLocalized,
   loadAllCourses,
   resolveCourse,
+  resolveCourseStrict,
   summarizeProgress
 } from './curriculum.ts';
 
@@ -151,6 +152,24 @@ function errTool(message: string) {
 export function handleMcpJsonRpc(
   rawReq: unknown,
   store: TrivialCompanionStore
+): JsonRpcResponse | JsonRpcResponse[] | null {
+  if (Array.isArray(rawReq)) {
+    if (rawReq.length === 0) {
+      return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } };
+    }
+    const replies: JsonRpcResponse[] = [];
+    for (const entry of rawReq) {
+      const r = handleSingleMcpJsonRpc(entry, store);
+      if (r) replies.push(r);
+    }
+    return replies.length > 0 ? replies : null;
+  }
+  return handleSingleMcpJsonRpc(rawReq, store);
+}
+
+function handleSingleMcpJsonRpc(
+  rawReq: unknown,
+  store: TrivialCompanionStore
 ): JsonRpcResponse | null {
   if (!rawReq || typeof rawReq !== 'object' || Array.isArray(rawReq)) {
     return {
@@ -161,27 +180,67 @@ export function handleMcpJsonRpc(
   }
   const req = rawReq as JsonRpcRequest;
   const hasId = req.id !== undefined;
-  const safeId: string | number | null =
-    typeof req.id === 'string' || typeof req.id === 'number' || req.id === null ? req.id : null;
+  if (
+    hasId &&
+    req.id !== null &&
+    typeof req.id !== 'string' &&
+    (typeof req.id !== 'number' || !Number.isFinite(req.id))
+  ) {
+    return {
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Invalid Request: id must be string, number, or null' }
+    };
+  }
+  const id: string | number | null = hasId ? (req.id as string | number | null) : null;
 
   if (req.jsonrpc !== '2.0' || typeof req.method !== 'string' || !req.method.trim()) {
     return {
       jsonrpc: '2.0',
-      id: safeId,
+      id,
       error: { code: -32600, message: 'Invalid Request' }
     };
   }
+  if (
+    req.params !== undefined &&
+    (typeof req.params !== 'object' || req.params === null || Array.isArray(req.params))
+  ) {
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32602, message: 'Invalid params: params must be an object' }
+    };
+  }
 
-  const id = safeId;
   const method = req.method;
 
-  if (!hasId || method === 'notifications/initialized' || method.startsWith('notifications/')) {
+  if (!hasId) {
     return null;
   }
 
+  try {
+    return dispatchMcpRequest(id, method, req.params, store);
+  } catch (err) {
+    return {
+      jsonrpc: '2.0',
+      id,
+      error: {
+        code: -32603,
+        message: err instanceof Error ? err.message : String(err)
+      }
+    };
+  }
+}
+
+function dispatchMcpRequest(
+  id: string | number | null,
+  method: string,
+  params: Record<string, unknown> | undefined,
+  store: TrivialCompanionStore
+): JsonRpcResponse {
   if (method === 'initialize') {
     const requestedProto =
-      typeof req.params?.protocolVersion === 'string' ? req.params.protocolVersion : '2025-03-26';
+      typeof params?.protocolVersion === 'string' ? params.protocolVersion : '2025-03-26';
     const negotiatedProto = SUPPORTED_MCP_PROTOCOLS.has(requestedProto)
       ? requestedProto
       : '2025-03-26';
@@ -212,8 +271,8 @@ export function handleMcpJsonRpc(
   }
 
   if (method === 'tools/call') {
-    const toolName = typeof req.params?.name === 'string' ? req.params.name : '';
-    const rawArgs = req.params?.arguments;
+    const toolName = typeof params?.name === 'string' ? params.name : '';
+    const rawArgs = params?.arguments;
     if (
       rawArgs !== undefined &&
       (typeof rawArgs !== 'object' || rawArgs === null || Array.isArray(rawArgs))
@@ -335,9 +394,12 @@ export function handleMcpJsonRpc(
     }
 
     if (toolName === 'get_progress_summary') {
-      const courseId = typeof args.courseId === 'string' ? args.courseId : live?.activeCourseId;
-      const course = resolveCourse(courseId, locale);
-      const progress = live?.progressByCourse[course.courseId];
+      const explicitId = typeof args.courseId === 'string' && args.courseId.trim() ? args.courseId.trim() : undefined;
+      const course = resolveCourseStrict(explicitId, live?.activeCourseId, locale);
+      if (!course) {
+        return { jsonrpc: '2.0', id, result: errTool(`Unknown courseId '${explicitId}'.`) };
+      }
+      const progress = live?.progressByCourse?.[course.courseId];
       return {
         jsonrpc: '2.0',
         id,
@@ -346,10 +408,13 @@ export function handleMcpJsonRpc(
     }
 
     if (toolName === 'get_curriculum_item') {
-      const q = String(args.query || '').trim();
-      if (!q) return { jsonrpc: '2.0', id, result: errTool('Missing required parameter: query') };
-      const courseId = typeof args.courseId === 'string' ? args.courseId : live?.activeCourseId;
-      const course = resolveCourse(courseId, locale);
+      const q = typeof args.query === 'string' ? args.query.trim() : '';
+      if (!q) return { jsonrpc: '2.0', id, result: errTool('Missing required string parameter: query') };
+      const explicitId = typeof args.courseId === 'string' && args.courseId.trim() ? args.courseId.trim() : undefined;
+      const course = resolveCourseStrict(explicitId, live?.activeCourseId, locale);
+      if (!course) {
+        return { jsonrpc: '2.0', id, result: errTool(`Unknown courseId '${explicitId}'.`) };
+      }
 
       const exExact = course.exercises.find((e) => e.id === q);
       if (exExact) {
@@ -426,12 +491,20 @@ export function handleMcpJsonRpc(
     }
 
     if (toolName === 'get_today_session') {
-      const courseId = typeof args.courseId === 'string' ? args.courseId : live?.activeCourseId;
+      const explicitId = typeof args.courseId === 'string' && args.courseId.trim() ? args.courseId.trim() : undefined;
       const limit =
-        typeof args.limit === 'number' && args.limit > 0 ? Math.min(12, Math.floor(args.limit)) : 6;
-      const course = resolveCourse(courseId, locale);
-      const rawProgress = live?.progressByCourse[course.courseId];
-      const sandboxMode = Boolean(rawProgress?.sandboxMode ?? live?.sandboxMode);
+        typeof args.limit === 'number' && Number.isFinite(args.limit) && args.limit > 0
+          ? Math.min(12, Math.floor(args.limit))
+          : 6;
+      const course = resolveCourseStrict(explicitId, live?.activeCourseId, locale);
+      if (!course) {
+        return { jsonrpc: '2.0', id, result: errTool(`Unknown courseId '${explicitId}'.`) };
+      }
+      const rawProgress = live?.progressByCourse?.[course.courseId];
+      const sandboxMode = Boolean(
+        rawProgress?.sandboxMode ??
+          (live && live.activeCourseId === course.courseId ? live.sandboxMode : false)
+      );
       const effectiveProgress: CourseProgressState = rawProgress
         ? { ...rawProgress, sandboxMode }
         : {
@@ -536,19 +609,23 @@ export function handleMcpJsonRpc(
     }
 
     if (toolName === 'submit_proof_feedback') {
-      const exerciseId = String(args.exerciseId || '').trim();
-      const feedbackMarkdown = String(args.feedbackMarkdown || '')
-        .trim()
-        .slice(0, MAX_FEEDBACK_CHARS);
+      const exerciseId = typeof args.exerciseId === 'string' ? args.exerciseId.trim() : '';
+      const feedbackMarkdown =
+        typeof args.feedbackMarkdown === 'string'
+          ? args.feedbackMarkdown.trim().slice(0, MAX_FEEDBACK_CHARS)
+          : '';
       if (!exerciseId || !feedbackMarkdown) {
         return {
           jsonrpc: '2.0',
           id,
-          result: errTool('Both exerciseId and feedbackMarkdown are required.')
+          result: errTool('Both exerciseId and feedbackMarkdown string parameters are required.')
         };
       }
-      const courseId = typeof args.courseId === 'string' ? args.courseId : live?.activeCourseId;
-      const course = resolveCourse(courseId, locale);
+      const explicitId = typeof args.courseId === 'string' && args.courseId.trim() ? args.courseId.trim() : undefined;
+      const course = resolveCourseStrict(explicitId, live?.activeCourseId, locale);
+      if (!course) {
+        return { jsonrpc: '2.0', id, result: errTool(`Unknown courseId '${explicitId}'.`) };
+      }
       const ex = course.exercises.find((e) => e.id === exerciseId);
       if (!ex) {
         return {
@@ -566,7 +643,7 @@ export function handleMcpJsonRpc(
       let invalidCount = 0;
       for (const x of rawCr) {
         if (typeof x !== 'string') continue;
-        if (!ex.rubric || validCr.has(x)) {
+        if (ex.rubric && validCr.has(x)) {
           if (!criteriaIds.includes(x)) criteriaIds.push(x);
         } else {
           invalidCount += 1;
@@ -574,7 +651,7 @@ export function handleMcpJsonRpc(
       }
       for (const x of rawMk) {
         if (typeof x !== 'string') continue;
-        if (!ex.rubric || validMk.has(x)) {
+        if (ex.rubric && validMk.has(x)) {
           if (!mistakeIds.includes(x)) mistakeIds.push(x);
         } else {
           invalidCount += 1;

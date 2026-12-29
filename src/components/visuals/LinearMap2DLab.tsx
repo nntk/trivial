@@ -75,7 +75,8 @@ export function LinearMap2DLab({
   const handleCheckChallenge = () => {
     const key = `linmap_2d:ch${challengeIdx + 1}`;
     if (challengeIdx === 0) {
-      if (rank === 1 && avLen < 0.08) {
+      const matNorm = Math.hypot(a, b, c, d);
+      if (rank === 1 && matNorm > 1e-6 && avLen / matNorm < 0.05) {
         playDiscovery();
         onCompleteChallenge(key, 20);
         setFeedback({

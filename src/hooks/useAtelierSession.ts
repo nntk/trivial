@@ -215,6 +215,8 @@ export function useAtelierSession(params: UseAtelierSessionParams) {
       setSlotA(null);
       setSlotB(null);
       setHintCardId(null);
+      setAtelierHintTier(0);
+      setTargetRecipeIdx(0);
       setResetFiltersNonce((n) => n + 1);
       setBanner({ kind: 'idle' });
     },
@@ -355,6 +357,10 @@ export function useAtelierSession(params: UseAtelierSessionParams) {
   const handleHint = useCallback(() => {
     setView('atelier');
     setActiveBossId(null);
+    if (activeTargetRecipe) {
+      handleAdvanceAtelierHint();
+      return;
+    }
     const decision = pickHintDecision({
       course,
       unlockedSet,
@@ -378,6 +384,8 @@ export function useAtelierSession(params: UseAtelierSessionParams) {
     setHintCardId(decision.cardId);
     setBanner({ kind: 'hint', message: t.hintActive, key: Date.now() });
   }, [
+    activeTargetRecipe,
+    handleAdvanceAtelierHint,
     course,
     unlockedSet,
     sandboxMode,

@@ -84,7 +84,12 @@ function pickNewerExerciseRecord(
   if (rankA !== rankB) return rankA > rankB ? a : b;
   if (a.correctCount !== b.correctCount) return a.correctCount > b.correctCount ? a : b;
   if (a.streak !== b.streak) return a.streak > b.streak ? a : b;
-  return a;
+  if (a.nextReviewAt !== b.nextReviewAt) return a.nextReviewAt > b.nextReviewAt ? a : b;
+  if ((a.easeFactor ?? 2.5) !== (b.easeFactor ?? 2.5)) {
+    return (a.easeFactor ?? 2.5) > (b.easeFactor ?? 2.5) ? a : b;
+  }
+  if (a.hintsUsed !== b.hintsUsed) return a.hintsUsed < b.hintsUsed ? a : b;
+  return (a.confidence ?? '') >= (b.confidence ?? '') ? a : b;
 }
 
 function pickNewerCardRecall(
@@ -104,7 +109,19 @@ function pickNewerCardRecall(
       ? { winner: 'a', record: a }
       : { winner: 'b', record: b };
   }
-  return { winner: 'a', record: a };
+  if (a.nextReviewAt !== b.nextReviewAt) {
+    return a.nextReviewAt > b.nextReviewAt
+      ? { winner: 'a', record: a }
+      : { winner: 'b', record: b };
+  }
+  if ((a.easeFactor ?? 2.5) !== (b.easeFactor ?? 2.5)) {
+    return (a.easeFactor ?? 2.5) > (b.easeFactor ?? 2.5)
+      ? { winner: 'a', record: a }
+      : { winner: 'b', record: b };
+  }
+  return a.lastRating >= b.lastRating
+    ? { winner: 'a', record: a }
+    : { winner: 'b', record: b };
 }
 
 /**
@@ -123,15 +140,16 @@ export function mergeCourseProgress(
   const localReset = local.resetAt ?? 0;
   const remoteReset = remote.resetAt ?? 0;
 
-  // Explicit course reset tombstone wins over strictly older remote/local activity
-  if (localReset > remoteTs && localReset >= remoteReset) {
+  // Hard epoch boundary: a strictly newer explicit course reset supersedes pre-reset replicas
+  // so trivial offline touches or slight clock skew on an un-reset device never resurrect old progress.
+  if (localReset > remoteReset) {
     return {
       ...local,
       updatedAt: Math.max(localTs, localReset),
       resetAt: localReset
     };
   }
-  if (remoteReset > localTs && remoteReset > localReset) {
+  if (remoteReset > localReset) {
     return {
       ...remote,
       updatedAt: Math.max(remoteTs, remoteReset),
@@ -139,12 +157,24 @@ export function mergeCourseProgress(
     };
   }
 
-  // Last-Write-Wins for scalar preference fields
-  const remoteIsNewer = remoteTs > localTs;
-  const sandboxMode = remoteIsNewer ? remote.sandboxMode : local.sandboxMode;
-  const semesterWeek = remoteIsNewer
-    ? (remote.semesterWeek ?? null)
-    : (local.semesterWeek ?? null);
+  // Commutative Last-Write-Wins for scalar preference fields
+  const sandboxMode =
+    remoteTs === localTs
+      ? Boolean(local.sandboxMode || remote.sandboxMode)
+      : remoteTs > localTs
+      ? remote.sandboxMode
+      : local.sandboxMode;
+  const semesterWeek =
+    remoteTs === localTs
+      ? local.semesterWeek !== null &&
+        local.semesterWeek !== undefined &&
+        remote.semesterWeek !== null &&
+        remote.semesterWeek !== undefined
+        ? Math.max(local.semesterWeek, remote.semesterWeek)
+        : (local.semesterWeek ?? remote.semesterWeek ?? null)
+      : remoteTs > localTs
+      ? (remote.semesterWeek ?? null)
+      : (local.semesterWeek ?? null);
 
   // Set unions
   const unlockedIds = computeEffectiveUnlockedIds(
@@ -272,10 +302,14 @@ export function mergeCourseProgress(
     const a = local.misconceptionLog?.[tag];
     const b = remote.misconceptionLog?.[tag];
     if (a && b) {
-      const newerFirst =
-        a.lastSeenAt >= b.lastSeenAt
-          ? [...a.recentSourceIds, ...b.recentSourceIds]
-          : [...b.recentSourceIds, ...a.recentSourceIds];
+      let newerFirst: string[];
+      if (a.lastSeenAt > b.lastSeenAt) {
+        newerFirst = [...a.recentSourceIds, ...b.recentSourceIds];
+      } else if (b.lastSeenAt > a.lastSeenAt) {
+        newerFirst = [...b.recentSourceIds, ...a.recentSourceIds];
+      } else {
+        newerFirst = Array.from(new Set([...a.recentSourceIds, ...b.recentSourceIds])).sort();
+      }
       misconceptionLog[tag] = {
         count: Math.max(a.count, b.count),
         lastSeenAt: Math.max(a.lastSeenAt, b.lastSeenAt),
@@ -310,17 +344,34 @@ export function mergeCourseProgress(
     dailyActivity[day] = mergedDaysMap.get(day)!;
   }
 
-  // Exam history: deduplicate by timestamp + mode + total, sort ascending, keep last 30
+  // Exam history: deduplicate by timestamp + mode + total with commutative tie-breaking
   const examMap = new Map<string, ExamHistoryEntry>();
+  const pickExamEntry = (prev: ExamHistoryEntry, next: ExamHistoryEntry): ExamHistoryEntry => {
+    if (next.correct !== prev.correct) return next.correct > prev.correct ? next : prev;
+    if ((next.pointsEarned ?? -1) !== (prev.pointsEarned ?? -1)) {
+      return (next.pointsEarned ?? -1) > (prev.pointsEarned ?? -1) ? next : prev;
+    }
+    if ((next.swissGrade ?? -1) !== (prev.swissGrade ?? -1)) {
+      return (next.swissGrade ?? -1) > (prev.swissGrade ?? -1) ? next : prev;
+    }
+    if (next.xpEarned !== prev.xpEarned) return next.xpEarned > prev.xpEarned ? next : prev;
+    return JSON.stringify(canonicalizeUnknownValue(next, false)) >=
+      JSON.stringify(canonicalizeUnknownValue(prev, false))
+      ? next
+      : prev;
+  };
   for (const entry of [...(local.examHistory || []), ...(remote.examHistory || [])]) {
     const key = `${entry.timestamp}:${entry.mode}:${entry.total}`;
     const prev = examMap.get(key);
-    if (!prev || entry.xpEarned > prev.xpEarned || entry.correct > prev.correct) {
-      examMap.set(key, entry);
-    }
+    examMap.set(key, prev ? pickExamEntry(prev, entry) : entry);
   }
   const examHistory = Array.from(examMap.values())
-    .sort((a, b) => a.timestamp - b.timestamp)
+    .sort(
+      (a, b) =>
+        a.timestamp - b.timestamp ||
+        a.mode.localeCompare(b.mode) ||
+        a.total - b.total
+    )
     .slice(-MAX_EXAM_HISTORY);
 
   // XP: preserve independent study days across devices without double-counting
@@ -366,8 +417,10 @@ export function mergeCourseProgress(
 }
 
 function canonicalizeCourseForFingerprint(state: CourseProgressState) {
-  const sortRecord = <T>(rec: Record<string, T> | undefined): Array<[string, T]> =>
-    Object.entries(rec || {}).sort(([a], [b]) => a.localeCompare(b));
+  const sortRecord = <T>(rec: Record<string, T> | undefined): Array<[string, unknown]> =>
+    Object.entries(rec || {})
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => [k, canonicalizeUnknownValue(v, false)]);
 
   return {
     u: [...state.unlockedIds].sort(),
@@ -387,7 +440,7 @@ function canonicalizeCourseForFingerprint(state: CourseProgressState) {
     cs: state.comboStreak,
     bc: state.bestCombo,
     da: sortRecord(state.dailyActivity),
-    eh: state.examHistory,
+    eh: (state.examHistory || []).map((e) => canonicalizeUnknownValue(e, false)),
     ra: state.resetAt ?? 0
   };
 }
@@ -583,14 +636,24 @@ export function mergeAllProgress(params: {
     if (remoteLocTs > localLocTs) {
       mergedLocale = remoteLocale;
       mergedLocaleUpdatedAt = remoteLocTs;
-    } else {
+    } else if (localLocTs > remoteLocTs) {
       mergedLocale = localLocale;
+      mergedLocaleUpdatedAt = localLocTs;
+    } else {
+      mergedLocale = remoteLocale.localeCompare(localLocale) >= 0 ? remoteLocale : localLocale;
       mergedLocaleUpdatedAt = localLocTs;
     }
   } else {
     // Legacy backups without explicit localeUpdatedAt: compare actual course activity timestamps
     // rather than push-time `remoteExportedAt` so local edits are not clobbered by upload time.
-    mergedLocale = maxRemoteCourseTs > maxLocalCourseTs ? remoteLocale : localLocale;
+    mergedLocale =
+      maxRemoteCourseTs > maxLocalCourseTs
+        ? remoteLocale
+        : maxLocalCourseTs > maxRemoteCourseTs
+        ? localLocale
+        : remoteLocale.localeCompare(localLocale) >= 0
+        ? remoteLocale
+        : localLocale;
     mergedLocaleUpdatedAt = 0;
   }
 

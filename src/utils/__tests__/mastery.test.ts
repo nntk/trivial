@@ -416,19 +416,25 @@ describe('mastery evaluation & spaced repetition', () => {
   });
 
   it('uses monotonic SM-2 flashcard intervals so good after easy never shrinks intervalDays', () => {
-    const now = 1_700_000_000_000;
+    let t = 1_700_000_000_000;
     let rec = undefined;
     for (let i = 0; i < 5; i++) {
-      rec = evaluateCardRecall(rec, 'easy', now + i * 1000).nextRecord;
+      rec = evaluateCardRecall(rec, 'easy', t).nextRecord;
+      t = rec.nextReviewAt;
     }
     const afterEasy = rec!;
     expect(afterEasy.intervalDays).toBeGreaterThanOrEqual(15);
     expect(afterEasy.easeFactor).toBeGreaterThan(2.5);
 
-    const afterGood = evaluateCardRecall(afterEasy, 'good', now + 10_000).nextRecord;
+    // Early (<50% elapsed) practice does not inflate intervalDays or easeFactor
+    const earlyCheck = evaluateCardRecall(afterEasy, 'easy', afterEasy.lastReviewedAt + 1000).nextRecord;
+    expect(earlyCheck.intervalDays).toBe(afterEasy.intervalDays);
+    expect(earlyCheck.easeFactor).toBe(afterEasy.easeFactor);
+
+    const afterGood = evaluateCardRecall(afterEasy, 'good', afterEasy.nextReviewAt).nextRecord;
     expect(afterGood.intervalDays).toBeGreaterThanOrEqual(afterEasy.intervalDays);
 
-    const afterAgain = evaluateCardRecall(afterGood, 'again', now + 20_000).nextRecord;
+    const afterAgain = evaluateCardRecall(afterGood, 'again', afterGood.nextReviewAt).nextRecord;
     expect(afterAgain.intervalDays).toBe(0);
     expect(afterAgain.streak).toBe(0);
   });

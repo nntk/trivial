@@ -380,6 +380,7 @@ export function AppViewRouter(props: AppViewRouterProps) {
                   aiConfig={props.aiConfig}
                   aiContext={props.aiContext}
                   navSignal={exerciseNavSignal}
+                  onConsumeNavSignal={() => setExerciseNavSignal(null)}
                   practiceSearchOpen={props.practiceSearchOpen}
                   onSetPracticeSearchOpen={props.setPracticeSearchOpen}
                   onSubModeChange={props.setExerciseSubMode}

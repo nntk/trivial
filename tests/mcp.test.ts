@@ -312,7 +312,19 @@ async function main() {
     });
     const submitData = JSON.parse(submit.result!.content![0].text);
     assert.equal(submitData.staged, true);
+    assert.equal(submitData.ignoredUnknownIds, 1);
+    assert.deepEqual(submitData.criteriaIds, []);
     assert.equal(String(submitData.message).includes('via MCP'), true);
+
+    // 5b. Security & protocol regressions: malformed URL must return 400 (not crash server),
+    //     and unknown explicit courseId must return an MCP tool error instead of falling back.
+    const badUrlRes = await fetch(`${base}//[`);
+    assert.equal(badUrlRes.status, 400);
+    const badCourseRpc = await callMcpRaw('tools/call', {
+      name: 'get_progress_summary',
+      arguments: { courseId: 'nonexistent_course_xyz' }
+    });
+    assert.equal((badCourseRpc.result as { isError?: boolean })?.isError, true);
 
     // 6. Browser polls and deletes staged critique
     const crRes = await fetch(`${base}/api/critiques`, {

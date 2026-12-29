@@ -128,12 +128,14 @@ export function ReviewInsightsGrid({
   course,
   progress,
   t,
-  onStartReviewQueue
+  onStartReviewQueue,
+  onOpenFlashcards
 }: {
   course: CourseData;
   progress: CourseProgressState;
   t: Record<string, string>;
   onStartReviewQueue: () => void;
+  onOpenFlashcards?: () => void;
 }) {
   const [insightsTab, setInsightsTab] = useState<'activity' | 'exams'>('activity');
 
@@ -168,7 +170,17 @@ export function ReviewInsightsGrid({
           {reviewForecast[0]?.totalDue > 0 && (
             <button
               type="button"
-              onClick={onStartReviewQueue}
+              onClick={() => {
+                if (
+                  reviewForecast[0].exercisesDue === 0 &&
+                  reviewForecast[0].flashcardsDue > 0 &&
+                  onOpenFlashcards
+                ) {
+                  onOpenFlashcards();
+                } else {
+                  onStartReviewQueue();
+                }
+              }}
               className="px-2.5 py-1 rounded-lg bg-danger/12 hover:bg-danger/20 border border-danger/30 text-[11px] font-semibold text-danger transition inline-flex items-center gap-1"
             >
               <RotateCcw className="w-3 h-3" />

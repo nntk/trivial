@@ -1,11 +1,8 @@
 import type { CourseData, MathCard } from '../../src/types.ts';
 import {
   VALID_MISCONCEPTION_TAGS,
-  checkInlineMathBraces,
-  checkMathDelimiters,
-  isLocaleRecord,
-  isNonEmptyString,
-  validateLeanReceipt
+  validateLeanReceipt,
+  validateLocalizedText
 } from './checks.ts';
 
 export function validateBosses(
@@ -13,45 +10,87 @@ export function validateBosses(
   course: CourseData,
   cardById: Map<string, MathCard>,
   allTheorems: Set<string>,
+  allLocaleSet: Set<string>,
   errors: string[]
 ): void {
   const bossIds = new Set<string>();
   for (const b of course.bosses) {
     const bid = b.id || '';
+    if (!bid) {
+      errors.push(`${name}/bosses.json: boss missing id`);
+      continue;
+    }
     if (bossIds.has(bid)) errors.push(`${name}/bosses.json: duplicate boss id '${bid}'`);
     bossIds.add(bid);
-    for (const req of b.requiredTheoremIds ?? []) {
+    if (b.tier !== 1 && b.tier !== 2 && b.tier !== 3 && b.tier !== 4) {
+      errors.push(`${name}/bosses.json: boss '${bid}' invalid tier '${String(b.tier)}'`);
+    }
+    const reqSet = new Set(b.requiredTheoremIds ?? []);
+    for (const req of reqSet) {
       if (!allTheorems.has(req)) {
         errors.push(`${name}/bosses.json: boss '${bid}' requires unknown theorem '${req}'`);
       }
     }
-    const hypCards = new Set((b.phase1Hypotheses ?? []).map((h) => h.cardId));
+    const phase1Hyps = b.phase1Hypotheses ?? [];
+    if (phase1Hyps.length === 0) {
+      errors.push(`${name}/bosses.json: boss '${bid}' has empty phase1Hypotheses`);
+    }
+    const hypIds = new Set<string>();
+    const hypCards = new Set<string>();
+    for (const h of phase1Hyps) {
+      if (!h.id || hypIds.has(h.id)) {
+        errors.push(`${name}/bosses.json: boss '${bid}' duplicate/missing hypothesis id '${h.id}'`);
+      }
+      hypIds.add(h.id);
+      if (!h.cardId || hypCards.has(h.cardId)) {
+        errors.push(`${name}/bosses.json: boss '${bid}' duplicate/missing hypothesis cardId '${h.cardId}'`);
+      }
+      hypCards.add(h.cardId);
+    }
+
     const p2 = b.phase2Target;
     const auxId = p2?.auxiliaryCardId || '';
     const auxCard = cardById.get(auxId);
     if (!auxCard || auxCard.category !== 'auxiliary') {
       errors.push(`${name}/bosses.json: boss '${bid}' unknown auxiliaryCardId '${auxId}'`);
     }
-    if ((p2?.inputs ?? []).length !== 2) {
+    const p2Inputs = p2?.inputs ?? [];
+    if (p2Inputs.length !== 2) {
       errors.push(`${name}/bosses.json: boss '${bid}' phase2Target.inputs must have 2 items`);
+    } else if (p2Inputs[0] === p2Inputs[1]) {
+      errors.push(`${name}/bosses.json: boss '${bid}' phase2Target.inputs self-combines '${p2Inputs[0]}'`);
     }
-    for (const x of p2?.inputs ?? []) {
-      if (!hypCards.has(x) && !cardById.has(x)) {
+    for (const x of p2Inputs) {
+      const card = cardById.get(x);
+      if (!hypCards.has(x) && !card) {
         errors.push(
           `${name}/bosses.json: boss '${bid}' phase2 input '${x}' not in hypotheses or deck`
+        );
+      } else if (card && card.category === 'theorem' && !hypCards.has(x) && !reqSet.has(x)) {
+        errors.push(
+          `${name}/bosses.json: boss '${bid}' phase2 theorem input '${x}' not listed in requiredTheoremIds`
         );
       }
     }
     const p3 = b.phase3Strike;
-    if ((p3?.inputs ?? []).length !== 2) {
+    const p3Inputs = p3?.inputs ?? [];
+    if (p3Inputs.length !== 2) {
       errors.push(`${name}/bosses.json: boss '${bid}' phase3Strike.inputs must have 2 items`);
+    } else if (p3Inputs[0] === p3Inputs[1]) {
+      errors.push(`${name}/bosses.json: boss '${bid}' phase3Strike.inputs self-combines '${p3Inputs[0]}'`);
     }
-    if (!(p3?.inputs ?? []).includes(auxId)) {
+    if (!p3Inputs.includes(auxId)) {
       errors.push(`${name}/bosses.json: boss '${bid}' phase3 inputs must include '${auxId}'`);
     }
-    for (const x of p3?.inputs ?? []) {
-      if (x !== auxId && !cardById.has(x)) {
+    for (const x of p3Inputs) {
+      if (x === auxId) continue;
+      const card = cardById.get(x);
+      if (!card) {
         errors.push(`${name}/bosses.json: boss '${bid}' phase3 input '${x}' unknown`);
+      } else if (card.category === 'theorem' && !hypCards.has(x) && !reqSet.has(x)) {
+        errors.push(
+          `${name}/bosses.json: boss '${bid}' phase3 theorem input '${x}' not listed in requiredTheoremIds`
+        );
       }
     }
     for (const [bfld, bmap] of [
@@ -60,33 +99,15 @@ export function validateBosses(
       ['phase2Target.explanation', p2?.explanation],
       ['phase3Strike.victoryProofSkeleton', p3?.victoryProofSkeleton]
     ] as const) {
-      if (!isLocaleRecord(bmap) || !isNonEmptyString(bmap.de)) {
-        errors.push(`${name}/bosses.json: boss '${bid}'.${bfld} missing 'de'`);
-      } else {
-        for (const [loc, val] of Object.entries(bmap)) {
-          if (typeof val === 'string') {
-            for (const iss of [...checkMathDelimiters(val), ...checkInlineMathBraces(val)]) {
-              errors.push(`${name}/bosses.json: boss '${bid}'.${bfld}.${loc}: ${iss}`);
-            }
-          }
-        }
-      }
+      validateLocalizedText(bmap, `${name}/bosses.json: boss '${bid}'.${bfld}`, allLocaleSet, errors);
     }
-    (b.phase1Hypotheses ?? []).forEach((hyp, hIdx) => {
-      const htext = hyp.text as unknown;
-      if (!isLocaleRecord(htext) || !isNonEmptyString(htext.de)) {
-        errors.push(`${name}/bosses.json: boss '${bid}'.phase1Hypotheses[${hIdx}].text missing 'de'`);
-      } else {
-        for (const [loc, val] of Object.entries(htext)) {
-          if (typeof val === 'string') {
-            for (const iss of [...checkMathDelimiters(val), ...checkInlineMathBraces(val)]) {
-              errors.push(
-                `${name}/bosses.json: boss '${bid}'.phase1Hypotheses[${hIdx}].text.${loc}: ${iss}`
-              );
-            }
-          }
-        }
-      }
+    phase1Hyps.forEach((hyp, hIdx) => {
+      validateLocalizedText(
+        hyp.text,
+        `${name}/bosses.json: boss '${bid}'.phase1Hypotheses[${hIdx}].text`,
+        allLocaleSet,
+        errors
+      );
     });
     if (b.phase1Distractors !== undefined) {
       const dIds = new Set<string>();
@@ -97,16 +118,18 @@ export function validateBosses(
           );
         }
         dIds.add(dist.id);
-        if (!isLocaleRecord(dist.text) || !isNonEmptyString(dist.text.de)) {
-          errors.push(
-            `${name}/bosses.json: boss '${bid}'.phase1Distractors[${dist.id}].text missing 'de'`
-          );
-        }
-        if (!isLocaleRecord(dist.rejectReason) || !isNonEmptyString(dist.rejectReason.de)) {
-          errors.push(
-            `${name}/bosses.json: boss '${bid}'.phase1Distractors[${dist.id}].rejectReason missing 'de'`
-          );
-        }
+        validateLocalizedText(
+          dist.text,
+          `${name}/bosses.json: boss '${bid}'.phase1Distractors[${dist.id}].text`,
+          allLocaleSet,
+          errors
+        );
+        validateLocalizedText(
+          dist.rejectReason,
+          `${name}/bosses.json: boss '${bid}'.phase1Distractors[${dist.id}].rejectReason`,
+          allLocaleSet,
+          errors
+        );
         if (
           dist.misconceptionTag !== undefined &&
           !VALID_MISCONCEPTION_TAGS.has(dist.misconceptionTag)
@@ -126,9 +149,12 @@ export function validateBosses(
           errors.push(`${name}/bosses.json: boss '${bid}'.${hfld} must be a non-empty array`);
         } else {
           hlist.forEach((h, hIdx) => {
-            if (!isLocaleRecord(h) || !isNonEmptyString(h.de)) {
-              errors.push(`${name}/bosses.json: boss '${bid}'.${hfld}[${hIdx}] missing 'de'`);
-            }
+            validateLocalizedText(
+              h,
+              `${name}/bosses.json: boss '${bid}'.${hfld}[${hIdx}]`,
+              allLocaleSet,
+              errors
+            );
           });
         }
       }
@@ -142,11 +168,12 @@ export function validateBosses(
           );
         }
         aIds.add(item.id);
-        if (!isLocaleRecord(item.prompt) || !isNonEmptyString(item.prompt.de)) {
-          errors.push(
-            `${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].prompt missing 'de'`
-          );
-        }
+        validateLocalizedText(
+          item.prompt,
+          `${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].prompt`,
+          allLocaleSet,
+          errors
+        );
         const aopts = item.options ?? [];
         const aCorrect = aopts.filter((o) => o.isCorrect).length;
         if (aopts.length < 2 || aCorrect !== 1) {
@@ -162,16 +189,18 @@ export function validateBosses(
             );
           }
           aoIds.add(o.id);
-          if (!isLocaleRecord(o.text) || !isNonEmptyString(o.text.de)) {
-            errors.push(
-              `${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].options[${o.id}].text missing 'de'`
-            );
-          }
-          if (!isLocaleRecord(o.feedback) || !isNonEmptyString(o.feedback.de)) {
-            errors.push(
-              `${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].options[${o.id}].feedback missing 'de'`
-            );
-          }
+          validateLocalizedText(
+            o.text,
+            `${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].options[${o.id}].text`,
+            allLocaleSet,
+            errors
+          );
+          validateLocalizedText(
+            o.feedback,
+            `${name}/bosses.json: boss '${bid}'.phase4Audit[${item.id}].options[${o.id}].feedback`,
+            allLocaleSet,
+            errors
+          );
           if (
             o.misconceptionTag !== undefined &&
             !VALID_MISCONCEPTION_TAGS.has(o.misconceptionTag)

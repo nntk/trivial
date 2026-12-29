@@ -228,6 +228,7 @@ export function ProofRubricPanel({
                 <button
                   key={cand}
                   type="button"
+                  aria-pressed={active}
                   disabled={!allowed || disabled || submittedRating !== null}
                   onClick={() => setOverrideRating(cand)}
                   title={!allowed ? capMessage || undefined : undefined}

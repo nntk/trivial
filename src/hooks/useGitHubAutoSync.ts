@@ -188,8 +188,9 @@ export function useGitHubAutoSync({
     []
   );
 
-  // Refresh displayed meta when switching target repo/branch/path
+  // Refresh displayed meta & cancel any stale debounce timer when switching target repo or toggling auto-sync
   useEffect(() => {
+    clearPushTimers();
     const meta = loadGitHubSyncMeta(repoKey);
     setLastSyncedAt(meta.lastSyncedAt ?? null);
     setPendingDirty(Boolean(meta.pendingDirty));
@@ -203,23 +204,36 @@ export function useGitHubAutoSync({
     } else {
       setStatus(meta.lastSyncedAt ? 'synced' : 'idle');
     }
-  }, [repoKey, autoEnabled, norm.token]);
+  }, [repoKey, autoEnabled, norm.token, clearPushTimers]);
 
   // Multi-tab sync for GitHub config & sync cursor metadata
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onStorage = (e: StorageEvent) => {
+      if (e.key === null) {
+        clearPushTimers();
+        onConfigExternalChange?.(loadGitHubSyncConfig());
+        setLastSyncedAt(null);
+        setPendingDirty(false);
+        return;
+      }
       if (e.key === GITHUB_SYNC_STORAGE_KEY && onConfigExternalChange) {
         onConfigExternalChange(loadGitHubSyncConfig());
       } else if (e.key === GITHUB_SYNC_META_STORAGE_KEY) {
         const meta = loadGitHubSyncMeta(repoKeyRef.current);
         setLastSyncedAt(meta.lastSyncedAt ?? null);
         setPendingDirty(Boolean(meta.pendingDirty));
+        if (!meta.pendingDirty) {
+          clearPushTimers();
+          if (configRef.current.autoSync && configRef.current.token) {
+            setStatus('synced');
+          }
+        }
       }
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [onConfigExternalChange]);
+  }, [onConfigExternalChange, clearPushTimers]);
 
   // Trigger 1: Initial pull + merge once course details finish loading
   useEffect(() => {
@@ -270,6 +284,7 @@ export function useGitHubAutoSync({
     }
     debounceTimerRef.current = window.setTimeout(() => {
       debounceTimerRef.current = null;
+      if (!configRef.current.autoSync || !configRef.current.token) return;
       void executePushWithConflictRecovery({ forcePullCheck: false });
     }, delay);
   }, [
@@ -346,6 +361,14 @@ export function useGitHubAutoSync({
   );
 
   const manualPush = useCallback(async (): Promise<GitHubPushResult> => {
+    clearPushTimers();
+    if (runnerRef.current?.isInFlight()) {
+      const res = await runnerRef.current.run({ forcePullCheck: false });
+      const meta = loadGitHubSyncMeta(repoKeyRef.current);
+      return res.ok
+        ? { ok: true, sha: meta.lastSyncedSha, committedAt: new Date().toISOString() }
+        : { ok: false, error: res.msg };
+    }
     const cfg = configRef.current;
     const key = repoKeyRef.current;
     const meta = loadGitHubSyncMeta(key);
@@ -389,7 +412,7 @@ export function useGitHubAutoSync({
       }
     }
     return res;
-  }, []);
+  }, [clearPushTimers]);
 
   const manualPullPreview = useCallback(async (): Promise<GitHubPullResult> => {
     return pullProgressFromGitHub({
@@ -406,36 +429,45 @@ export function useGitHubAutoSync({
       appliedLocale?: Locale,
       appliedUnknownCourses?: UnknownCoursesMap
     ) => {
+      clearPushTimers();
       const key = repoKeyRef.current;
       const now = Date.now();
-      const targetProgress = appliedProgress
+      const remoteOnlyProgress = appliedProgress ?? progressRef.current;
+      const mergedTargetProgress = appliedProgress
         ? { ...progressRef.current, ...appliedProgress }
         : progressRef.current;
       const targetUnknown =
         appliedUnknownCourses !== undefined ? appliedUnknownCourses : unknownCoursesRef.current;
       const targetLocale = appliedLocale || localeRef.current;
-      const fp = computeProgressFingerprint(
+      const remoteFp = computeProgressFingerprint(
         coursesRef.current,
-        targetProgress,
+        remoteOnlyProgress,
+        targetLocale,
+        appliedUnknownCourses ?? {}
+      );
+      const localFp = computeProgressFingerprint(
+        coursesRef.current,
+        mergedTargetProgress,
         targetLocale,
         targetUnknown
       );
+      const hasLocalOnlyData = localFp !== remoteFp;
       saveGitHubSyncMeta({
         repoKey: key,
         lastSyncedSha: sha,
         lastEtag: etag,
         lastSyncedAt: now,
-        lastSyncedFingerprint: fp,
-        pendingDirty: false
+        lastSyncedFingerprint: remoteFp,
+        pendingDirty: hasLocalOnlyData
       });
       if (mountedRef.current) {
         setLastSyncedAt(now);
-        setPendingDirty(false);
+        setPendingDirty(hasLocalOnlyData);
         setLastError(null);
-        if (configRef.current.autoSync) setStatus('synced');
+        if (configRef.current.autoSync) setStatus(hasLocalOnlyData ? 'idle' : 'synced');
       }
     },
-    []
+    [clearPushTimers]
   );
 
   return {

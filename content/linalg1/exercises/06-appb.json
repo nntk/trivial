@@ -632,8 +632,8 @@
           "propext",
           "Quot.sound"
         ],
-        "leanSource": "import Mathlib.Algebra.Module.LinearMap.Basic\nimport Mathlib.Tactic.Ring\n\n/-- Guided Proof `la_gp_b_2`:\n    The `ℤ`-linear map `x ↦ (2x, 3x)` from `ℤ` to `ℤ²` admits a `ℤ`-linear left inverse. -/\ntheorem la_gp_b_2 :\n    ∃ g : (ℤ × ℤ) →ₗ[ℤ] ℤ, ∀ x : ℤ, g (2 * x, 3 * x) = x := by\n  refine ⟨{\n    toFun := fun p => -p.1 + p.2\n    map_add' := fun p q => by simp; ring\n    map_smul' := fun r p => by\n      change -(r * p.1) + r * p.2 = r * (-p.1 + p.2)\n      ring\n  }, fun x => by simp; ring⟩",
-        "verifiedAt": "2026-12-25T15:38:25Z"
+        "leanSource": "import Mathlib.Algebra.Module.LinearMap.Basic\nimport Mathlib.Tactic.Ring\n\n/-- Guided Proof `la_gp_b_2`:\n    The `ℤ`-linear map `x ↦ (2x, 3x)` from `ℤ` to `ℤ²` admits a `ℤ`-linear left inverse\n    and is therefore injective. -/\ntheorem la_gp_b_2 :\n    (∃ g : (ℤ × ℤ) →ₗ[ℤ] ℤ, ∀ x : ℤ, g (2 * x, 3 * x) = x) ∧\n    Function.Injective (fun x : ℤ => (2 * x, 3 * x)) := by\n  have hleft : ∃ g : (ℤ × ℤ) →ₗ[ℤ] ℤ, ∀ x : ℤ, g (2 * x, 3 * x) = x :=\n    ⟨{\n      toFun := fun p => -p.1 + p.2\n      map_add' := fun p q => by simp; ring\n      map_smul' := fun r p => by\n        change -(r * p.1) + r * p.2 = r * (-p.1 + p.2)\n        ring\n    }, fun x => by simp; ring⟩\n  refine ⟨hleft, fun x y hxy => ?_⟩\n  obtain ⟨g, hg⟩ := hleft\n  calc x = g (2 * x, 3 * x) := (hg x).symm\n    _ = g (2 * y, 3 * y) := congrArg g hxy\n    _ = y := hg y",
+        "verifiedAt": "2026-12-29T14:18:09Z"
       }
     },
     {

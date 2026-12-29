@@ -43,7 +43,7 @@ export function DerivIntegralLab({
   const clipId = useId();
   const [tab, setTab] = useState<LabTab>('deriv');
   const [fnId, setFnId] = useState<FuncId>('sq');
-  const [x0, setX0] = useState<number>(1.0);
+  const [x0, setX0] = useState<number>(0.4);
   const [h, setH] = useState<number>(0.6);
   const [partitions, setPartitions] = useState<number>(6);
   const [challengeIdx, setChallengeIdx] = useState<0 | 1 | 2>(0);

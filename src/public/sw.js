@@ -57,13 +57,16 @@ self.addEventListener('activate', (event) => {
       );
       await self.clients.claim();
 
-      // Prune stale hashed assets from previous deploys only when at most 1 window is open
+      // Prune stale hashed assets from previous deploys only when at most 1 window in this app scope is open
       // so sibling tabs still running an older build never hit missing lazy chunks.
+      const scope = self.registration.scope;
       const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      if (clients.length <= 1) {
+      const scopedClients = clients.filter(
+        (c) => typeof c.url === 'string' && c.url.startsWith(scope)
+      );
+      if (scopedClients.length <= 1) {
         const assetCache = await caches.open(ASSET_CACHE_NAME);
         const requests = await assetCache.keys();
-        const scope = self.registration.scope;
         await Promise.all(
           requests.map((req) => {
             const url = new URL(req.url);
@@ -108,7 +111,9 @@ self.addEventListener('fetch', (event) => {
         try {
           const response = await fetchWithTimeout(request, { cache: 'no-cache' }, 4000);
           if (response && response.ok && !response.redirected) {
-            cache.put('./index.html', response.clone()).catch(() => {});
+            // Do NOT overwrite CACHE_NAME's precached `./index.html` here: keeping the offline
+            // fallback strictly paired with PRECACHE_URLS prevents Build B's HTML from referencing
+            // lazy chunks that Build A's SW never precached.
             return response;
           }
           if (response && response.status >= 500) {
@@ -203,12 +208,19 @@ async function readSrsSchedule() {
   }
 }
 
-async function writeSrsSchedule(record) {
+async function markSrsNotifiedToday(todayKey) {
   try {
     const db = await openPwaMetaDb();
     await new Promise((resolve) => {
       const tx = db.transaction(PWA_IDB_STORE, 'readwrite');
-      tx.objectStore(PWA_IDB_STORE).put(record, PWA_IDB_KEY);
+      const store = tx.objectStore(PWA_IDB_STORE);
+      const getReq = store.get(PWA_IDB_KEY);
+      getReq.onsuccess = () => {
+        const latest = getReq.result;
+        if (latest && typeof latest === 'object') {
+          store.put({ ...latest, lastNotifiedDay: todayKey }, PWA_IDB_KEY);
+        }
+      };
       const finish = () => {
         db.close();
         resolve();
@@ -271,7 +283,7 @@ self.addEventListener('periodicsync', (event) => {
           tag: 'trivial-srs-due',
           data: { url: './?view=exercises&onlyDue=1' }
         });
-        await writeSrsSchedule({ ...schedule, lastNotifiedDay: todayKey });
+        await markSrsNotifiedToday(todayKey);
       }
     })()
   );

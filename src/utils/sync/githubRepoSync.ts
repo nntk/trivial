@@ -184,6 +184,37 @@ export function base64ToUtf8(b64: string): string {
   return new TextDecoder().decode(bytes);
 }
 
+const GITHUB_OWNER_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/;
+const GITHUB_REPO_RE = /^[A-Za-z0-9._-]{1,100}$/;
+const GIT_SHA_RE = /^[0-9a-f]{40,64}$/i;
+
+function validateGitHubTarget(norm: GitHubSyncConfig): string | null {
+  if (!norm.owner || !norm.repo || !norm.token) {
+    return 'GitHub owner, repo, and fine-grained token are required.';
+  }
+  if (!GITHUB_OWNER_RE.test(norm.owner)) {
+    return 'Invalid GitHub owner name.';
+  }
+  if (!GITHUB_REPO_RE.test(norm.repo) || norm.repo === '.' || norm.repo === '..') {
+    return 'Invalid GitHub repository name.';
+  }
+  const segments = norm.filePath.split('/').filter(Boolean);
+  if (segments.length === 0 || segments.some((seg) => seg === '.' || seg === '..')) {
+    return 'Invalid sync file path (must not contain "." or ".." segments).';
+  }
+  return null;
+}
+
+function isRateLimitResponse(res: Response): boolean {
+  if (res.status === 429) return true;
+  if (res.status === 403) {
+    const remaining = res.headers?.get?.('x-ratelimit-remaining');
+    const retryAfter = res.headers?.get?.('retry-after');
+    return remaining === '0' || Boolean(retryAfter);
+  }
+  return false;
+}
+
 function buildContentsUrl(cfg: GitHubSyncConfig): string {
   const norm = normalizeGitHubConfig(cfg);
   const pathEnc = norm.filePath
@@ -279,8 +310,9 @@ export async function pushProgressToGitHub(params: {
     signal
   } = params;
   const norm = normalizeGitHubConfig(config);
-  if (!norm.owner || !norm.repo || !norm.token) {
-    return { ok: false, error: 'GitHub owner, repo, and fine-grained token are required.' };
+  const targetErr = validateGitHubTarget(norm);
+  if (targetErr) {
+    return { ok: false, error: targetErr };
   }
 
   const baseUrl = buildContentsUrl(norm);
@@ -310,14 +342,10 @@ export async function pushProgressToGitHub(params: {
           }
           sha = meta.sha;
         }
+      } else if (isRateLimitResponse(getRes)) {
+        return { ok: false, rateLimited: true, error: `GitHub API rate limit exceeded (HTTP ${getRes.status}).` };
       } else if (getRes.status === 401 || getRes.status === 403) {
-        const remaining = getRes.headers?.get?.('x-ratelimit-remaining');
-        if (getRes.status === 403 && remaining === '0') {
-          return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 403).' };
-        }
         return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${getRes.status}).` };
-      } else if (getRes.status === 429) {
-        return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 429).' };
       } else if (getRes.status !== 404) {
         return { ok: false, error: `GitHub GET failed (HTTP ${getRes.status}).` };
       }
@@ -362,15 +390,11 @@ export async function pushProgressToGitHub(params: {
         error: 'Remote file changed since last sync (HTTP 409). Pull & merge first.'
       };
     }
-    if (putRes.status === 401 || putRes.status === 403) {
-      const remaining = putRes.headers?.get?.('x-ratelimit-remaining');
-      if (putRes.status === 403 && remaining === '0') {
-        return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 403).' };
-      }
-      return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${putRes.status}).` };
+    if (isRateLimitResponse(putRes)) {
+      return { ok: false, rateLimited: true, error: `GitHub API rate limit exceeded (HTTP ${putRes.status}).` };
     }
-    if (putRes.status === 429) {
-      return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 429).' };
+    if (putRes.status === 401 || putRes.status === 403) {
+      return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${putRes.status}).` };
     }
     if (!putRes.ok) {
       return { ok: false, error: `GitHub PUT failed (HTTP ${putRes.status}).` };
@@ -419,8 +443,9 @@ export async function pullProgressFromGitHub(params: {
 }): Promise<GitHubPullResult> {
   const { config, courses, ifNoneMatch, signal } = params;
   const norm = normalizeGitHubConfig(config);
-  if (!norm.owner || !norm.repo || !norm.token) {
-    return { ok: false, error: 'GitHub owner, repo, and fine-grained token are required.' };
+  const targetErr = validateGitHubTarget(norm);
+  if (targetErr) {
+    return { ok: false, error: targetErr };
   }
   const url = `${buildContentsUrl(norm)}?ref=${encodeURIComponent(norm.branch)}`;
   const extraHeaders: Record<string, string> = {};
@@ -449,15 +474,11 @@ export async function pullProgressFromGitHub(params: {
         error: `File '${norm.filePath}' not found in ${norm.owner}/${norm.repo}.`
       };
     }
-    if (res.status === 401 || res.status === 403) {
-      const remaining = res.headers?.get?.('x-ratelimit-remaining');
-      if (res.status === 403 && remaining === '0') {
-        return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 403).' };
-      }
-      return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${res.status}).` };
+    if (isRateLimitResponse(res)) {
+      return { ok: false, rateLimited: true, error: `GitHub API rate limit exceeded (HTTP ${res.status}).` };
     }
-    if (res.status === 429) {
-      return { ok: false, rateLimited: true, error: 'GitHub API rate limit exceeded (HTTP 429).' };
+    if (res.status === 401 || res.status === 403) {
+      return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${res.status}).` };
     }
     if (!res.ok) {
       return { ok: false, error: `GitHub GET failed (HTTP ${res.status}).` };
@@ -473,7 +494,7 @@ export async function pullProgressFromGitHub(params: {
 
     let rawBase64 = typeof meta.content === 'string' ? meta.content : '';
     // GitHub Contents API omits inline content for files > 1 MB (`encoding: "none"`); fall back to Git Blobs API
-    if ((!rawBase64 || meta.encoding === 'none') && typeof meta.sha === 'string' && meta.sha) {
+    if ((!rawBase64 || meta.encoding === 'none') && typeof meta.sha === 'string' && GIT_SHA_RE.test(meta.sha)) {
       const blobUrl = `https://api.github.com/repos/${encodeURIComponent(
         norm.owner
       )}/${encodeURIComponent(norm.repo)}/git/blobs/${encodeURIComponent(meta.sha)}`;
@@ -483,10 +504,17 @@ export async function pullProgressFromGitHub(params: {
         DEFAULT_GITHUB_TIMEOUT_MS,
         signal
       );
-      if (blobRes.ok) {
-        const blobData = (await blobRes.json()) as { content?: string };
-        if (typeof blobData.content === 'string') rawBase64 = blobData.content;
+      if (isRateLimitResponse(blobRes)) {
+        return { ok: false, rateLimited: true, error: `GitHub API rate limit exceeded (HTTP ${blobRes.status}).` };
       }
+      if (blobRes.status === 401 || blobRes.status === 403) {
+        return { ok: false, authError: true, error: `GitHub authentication failed (HTTP ${blobRes.status}).` };
+      }
+      if (!blobRes.ok) {
+        return { ok: false, error: `GitHub Blob GET failed (HTTP ${blobRes.status}).` };
+      }
+      const blobData = (await blobRes.json()) as { content?: string };
+      if (typeof blobData.content === 'string') rawBase64 = blobData.content;
     }
 
     if (!rawBase64) {

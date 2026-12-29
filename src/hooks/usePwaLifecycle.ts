@@ -117,6 +117,8 @@ export function usePwaLifecycle(params: {
         const status = await enableStudyReminders();
         if (reminderSeqRef.current === seq) {
           setReminderStatus(status);
+        } else if (!prevReminderEnabledRef.current && status === 'granted') {
+          await disableStudyReminders();
         }
       }
     } else if (wasEnabled) {

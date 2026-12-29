@@ -252,7 +252,8 @@ export function FlashcardSprint({
       const nextStage = computeNextFlashcardStage({
         currentStage: curStage,
         rating,
-        prevStreak: currentRec?.streak ?? 0
+        prevStreak: currentRec?.streak ?? 0,
+        card: currentCard
       });
       if (nextStage !== curStage) {
         onUpdateCardStage?.(currentCard.id, nextStage);
@@ -694,7 +695,7 @@ export function FlashcardSprint({
                   <div className="rounded-xl bg-slate-950/80 border border-amber-400/35 p-4 text-sm sm:text-base text-slate-100 leading-relaxed">
                     <MathText content={txt.intuition} />
                   </div>
-                  {useClozeOnFront ? renderClozeBuilder() : renderScratchpad()}
+                  {!flipped && renderScratchpad()}
                 </div>
               ) : studyMode === 'cloze' ? (
                 <div className="space-y-3 py-1">

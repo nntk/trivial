@@ -99,6 +99,22 @@ export function findInlineNonDeLocales(obj: unknown, currentPath = ''): string[]
     return issues;
   }
   if (isPlainObject(obj)) {
+    // Catch objects that look like locale maps (`de` is string or card text) with unexpected keys (e.g. `es`)
+    if (
+      'de' in obj &&
+      (typeof obj.de === 'string' ||
+        (isPlainObject(obj.de) && CARD_TEXT_KEYS.every((k) => k in (obj.de as Record<string, unknown>))))
+    ) {
+      const extra = Object.keys(obj)
+        .filter((k) => k !== 'de')
+        .sort();
+      if (extra.length > 0) {
+        issues.push(
+          `${currentPath}: contains unexpected inline locale key(s) ${JSON.stringify(extra)} alongside 'de'`
+        );
+        return issues;
+      }
+    }
     for (const [k, v] of Object.entries(obj)) {
       issues.push(...findInlineNonDeLocales(v, currentPath ? `${currentPath}.${k}` : k));
     }

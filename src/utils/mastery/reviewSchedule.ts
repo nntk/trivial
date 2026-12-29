@@ -93,9 +93,33 @@ export function evaluateCardRecall(
     };
   }
   const wasDue = isCardRecallDue(prev, now);
+  const scheduledMs =
+    prev && prev.nextReviewAt > prev.lastReviewedAt ? prev.nextReviewAt - prev.lastReviewedAt : 0;
+  const elapsedMs = prev ? Math.max(0, now - prev.lastReviewedAt) : scheduledMs;
+  const earlyReview = Boolean(prev && !wasDue && scheduledMs > 0 && elapsedMs < scheduledMs * 0.5);
+
+  if (earlyReview && prev) {
+    // Early practice (<50% of scheduled interval elapsed): record review without inflating SM-2 interval/ease
+    return {
+      nextRecord: {
+        ...prev,
+        lastReviewedAt: now,
+        lastRating: rating
+      },
+      xpEarned: 0
+    };
+  }
+
   const nextStreak = (prev?.streak ?? 0) + 1;
   const nextEase = updateSm2Ease(prev?.easeFactor, rating === 'easy' ? 5 : 4);
-  const intervalDays = computeNextSm2Days(prev?.intervalDays ?? 0, nextStreak, nextEase, rating);
+  const rawDays = computeNextSm2Days(prev?.intervalDays ?? 0, nextStreak, nextEase, rating);
+  const intervalDays =
+    prev && !wasDue && scheduledMs > 0
+      ? Math.max(
+          prev.intervalDays,
+          Math.round(prev.intervalDays + (rawDays - prev.intervalDays) * Math.min(1, elapsedMs / scheduledMs))
+        )
+      : rawDays;
   return {
     nextRecord: {
       streak: nextStreak,

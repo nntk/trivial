@@ -10,7 +10,7 @@ import type {
 import {
   COMPANION_SYNC_STORAGE_KEY,
   deleteCompanionCritique,
-  fetchCompanionCritiques,
+  fetchCompanionCritiquesWithStatus,
   loadCompanionSyncConfig,
   pushCompanionLiveState
 } from '../utils/sync/companionClient';
@@ -72,7 +72,7 @@ export function useCompanionSync({
   useEffect(() => {
     if (typeof window === 'undefined' || !onConfigExternalChange) return;
     const onStorage = (e: StorageEvent) => {
-      if (e.key === COMPANION_SYNC_STORAGE_KEY) {
+      if (e.key === COMPANION_SYNC_STORAGE_KEY || e.key === null) {
         onConfigExternalChange(loadCompanionSyncConfig());
       }
     };
@@ -144,20 +144,34 @@ export function useCompanionSync({
   useEffect(() => {
     if (!config.enabled || !config.token.trim()) return;
 
+    const pollCfg: CompanionSyncConfig = {
+      enabled: config.enabled,
+      baseUrl: config.baseUrl,
+      token: config.token,
+      includeProofImage: config.includeProofImage,
+      sessionOnly: config.sessionOnly
+    };
     let activeController: AbortController | null = null;
+    let backoffUntil = 0;
+
     const poll = () => {
       if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      if (Date.now() < backoffUntil) return;
       activeController?.abort();
       const ctrl = new AbortController();
       activeController = ctrl;
-      void fetchCompanionCritiques(config, ctrl.signal).then((items) => {
+      void fetchCompanionCritiquesWithStatus(pollCfg, ctrl.signal).then(({ critiques, status: httpStatus }) => {
         if (!mountedRef.current || ctrl.signal.aborted) return;
-        if (items === null) {
+        if (critiques === null) {
           setStatus('offline');
+          if (httpStatus === 401 || httpStatus === 429) {
+            backoffUntil = Date.now() + 60_000;
+          }
           return;
         }
+        backoffUntil = 0;
         setStatus('connected');
-        setPendingCritiques(items.filter((c) => !ackedIdsRef.current.has(c.id)));
+        setPendingCritiques(critiques.filter((c) => !ackedIdsRef.current.has(c.id)));
       });
     };
 
@@ -173,7 +187,8 @@ export function useCompanionSync({
       document.removeEventListener('visibilitychange', onVisibility);
       activeController?.abort();
     };
-  }, [config]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config.enabled, config.baseUrl, config.token]);
 
   const acknowledgeCritique = useCallback(
     async (critiqueId: string) => {

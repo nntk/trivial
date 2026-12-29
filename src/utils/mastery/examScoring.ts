@@ -93,12 +93,13 @@ export function evaluateExerciseAttempt(params: {
     else if (prevLevel === 'proficient') nextLevel = 'familiar';
     else nextLevel = 'attempted';
   } else if (mode === 'mastery' || mode === 'exam') {
+    const cleanSolve = hintsUsed === 0 && !effortBypassed && cappedConfidence !== 'good';
     if (prevLevel === 'mastered') {
       nextLevel = 'mastered';
     } else if (prevLevel === 'proficient') {
-      nextLevel = hintsUsed === 0 && !effortBypassed ? 'mastered' : 'proficient';
+      nextLevel = cleanSolve ? 'mastered' : 'proficient';
     } else {
-      nextLevel = hintsUsed === 0 && !effortBypassed ? 'proficient' : 'familiar';
+      nextLevel = cleanSolve ? 'proficient' : 'familiar';
     }
   } else {
     if (exercise.kind === 'guided_proof' && guidedTier) {
@@ -142,6 +143,21 @@ export function evaluateExerciseAttempt(params: {
     }
   }
 
+  const wasDue = !prevRecord || isExerciseDue(prevRecord, now);
+  const scheduledMs =
+    prevRecord && prevRecord.nextReviewAt > prevRecord.lastPracticedAt
+      ? prevRecord.nextReviewAt - prevRecord.lastPracticedAt
+      : 0;
+  const elapsedMs = prevRecord ? Math.max(0, now - prevRecord.lastPracticedAt) : scheduledMs;
+  const earlyReview = Boolean(
+    effectiveCorrect &&
+      prevRecord &&
+      !wasDue &&
+      scheduledMs > 0 &&
+      elapsedMs < scheduledMs * 0.5 &&
+      MASTERY_ORDER[nextLevel] <= MASTERY_ORDER[prevLevel]
+  );
+
   const nextStreak = effectiveCorrect ? (prevRecord?.streak ?? 0) + 1 : 0;
   const nextCombo = effectiveCorrect ? currentCombo + 1 : 0;
   const multiplier = getComboMultiplier(nextCombo);
@@ -151,29 +167,41 @@ export function evaluateExerciseAttempt(params: {
     : cappedConfidence === 'good' || hintsUsed > 0 || effortBypassed
     ? 4
     : 5;
-  const nextEase = updateSm2Ease(prevRecord?.easeFactor, quality);
+  const nextEase = earlyReview
+    ? (prevRecord?.easeFactor ?? 2.5)
+    : updateSm2Ease(prevRecord?.easeFactor, quality);
   const prevIntervalDays =
     prevRecord && prevRecord.nextReviewAt > prevRecord.lastPracticedAt
       ? Math.round((prevRecord.nextReviewAt - prevRecord.lastPracticedAt) / DAY_MS)
       : 0;
 
   let reviewIntervalMs = 0;
-  if (!effectiveCorrect || nextLevel === 'attempted') {
-    reviewIntervalMs = 0;
-  } else if (nextLevel === 'mastered') {
-    const sm2Days = computeNextSm2Days(
-      Math.max(prevIntervalDays, 7),
-      nextStreak,
-      nextEase,
-      cappedConfidence === 'good' || hintsUsed > 0 || effortBypassed ? 'good' : 'easy'
-    );
-    reviewIntervalMs = Math.max(7, sm2Days) * DAY_MS;
-  } else if (nextLevel === 'proficient') {
-    reviewIntervalMs =
-      Math.max(3, Math.min(21, prevIntervalDays > 0 ? Math.round(prevIntervalDays * nextEase) : 3)) *
-      DAY_MS;
-  } else if (nextLevel === 'familiar') {
-    reviewIntervalMs = DAY_MS;
+  let nextReviewAt: number;
+  if (earlyReview && prevRecord) {
+    nextReviewAt = prevRecord.nextReviewAt;
+  } else {
+    if (!effectiveCorrect || nextLevel === 'attempted') {
+      reviewIntervalMs = 0;
+    } else if (nextLevel === 'mastered') {
+      const sm2Days = computeNextSm2Days(
+        Math.max(prevIntervalDays, 7),
+        nextStreak,
+        nextEase,
+        cappedConfidence === 'good' || hintsUsed > 0 || effortBypassed ? 'good' : 'easy'
+      );
+      reviewIntervalMs = Math.max(7, sm2Days) * DAY_MS;
+    } else if (nextLevel === 'proficient') {
+      reviewIntervalMs =
+        Math.max(3, Math.min(21, prevIntervalDays > 0 ? Math.round(prevIntervalDays * nextEase) : 3)) *
+        DAY_MS;
+    } else if (nextLevel === 'familiar') {
+      reviewIntervalMs = DAY_MS;
+    }
+    if (effectiveCorrect && prevRecord && !wasDue && scheduledMs > 0 && reviewIntervalMs > scheduledMs) {
+      const frac = Math.min(1, elapsedMs / scheduledMs);
+      reviewIntervalMs = Math.round(scheduledMs + (reviewIntervalMs - scheduledMs) * frac);
+    }
+    nextReviewAt = now + reviewIntervalMs;
   }
 
   const promoted = MASTERY_ORDER[nextLevel] > MASTERY_ORDER[prevLevel];
@@ -197,7 +225,7 @@ export function evaluateExerciseAttempt(params: {
     streak: nextStreak,
     hintsUsed: (prevRecord?.hintsUsed ?? 0) + hintsUsed,
     lastPracticedAt: now,
-    nextReviewAt: now + reviewIntervalMs,
+    nextReviewAt,
     easeFactor: nextEase,
     confidence: cappedConfidence
   };

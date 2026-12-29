@@ -112,14 +112,18 @@ export type UnknownCoursesMap = Record<string, Record<string, unknown>>;
 export const UNKNOWN_COURSES_STORAGE_KEY = 'trivial_unknown_courses_v1';
 
 function stripDangerousKeys(val: unknown, depth: number = 0): unknown {
-  if (depth > 20 || val === null || typeof val !== 'object') return val;
+  if (val === null || typeof val !== 'object') return val;
+  if (depth > 20) return undefined;
   if (Array.isArray(val)) {
-    return val.map((item) => stripDangerousKeys(item, depth + 1));
+    return val
+      .map((item) => stripDangerousKeys(item, depth + 1))
+      .filter((item) => item !== undefined);
   }
   const out: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
     if (FORBIDDEN_OBJECT_KEYS.has(k)) continue;
-    out[k] = stripDangerousKeys(v, depth + 1);
+    const cleaned = stripDangerousKeys(v, depth + 1);
+    if (cleaned !== undefined) out[k] = cleaned;
   }
   return out;
 }
@@ -430,12 +434,12 @@ export function sanitizeCourseProgress(
       };
       const hasPointsMax = Number.isFinite(r.pointsMax);
       const pointsMax = hasPointsMax ? Math.max(0, Number(r.pointsMax)) : undefined;
-      if (pointsMax !== undefined) {
-        cleanEntry.pointsMax = pointsMax;
-      }
       if (Number.isFinite(r.pointsEarned)) {
         const rawPts = Math.max(0, Number(r.pointsEarned));
         cleanEntry.pointsEarned = pointsMax !== undefined ? Math.min(pointsMax, rawPts) : rawPts;
+      }
+      if (pointsMax !== undefined) {
+        cleanEntry.pointsMax = pointsMax;
       }
       if (Number.isFinite(r.swissGrade)) {
         cleanEntry.swissGrade = Math.min(6, Math.max(1, Number(r.swissGrade)));

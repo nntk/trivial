@@ -1,5 +1,6 @@
 import { AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import type { CourseData, CourseProgressState } from '../../types';
+import { getUnlockedStageIds } from '../../data/progressionRules';
 import { getMisconceptionLabel, summarizeMisconceptions } from '../../utils/studyCoach';
 
 export interface MisconceptionLedgerCardProps {
@@ -15,7 +16,13 @@ export function MisconceptionLedgerCard({
   t,
   onTrainWeakness
 }: MisconceptionLedgerCardProps) {
-  const items = summarizeMisconceptions(course, progress.misconceptionLog);
+  const unlockedCardIds = new Set(progress.unlockedIds);
+  const unlockedStageIds = getUnlockedStageIds(course, unlockedCardIds, progress.sandboxMode);
+  const items = summarizeMisconceptions(course, progress.misconceptionLog, {
+    unlockedStageIds,
+    unlockedCardIds,
+    sandboxMode: progress.sandboxMode
+  });
   const maxCount = Math.max(1, ...items.map((i) => i.count));
 
   return (

@@ -3,9 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "vite",
     "test": "vitest run",
+    "test:validate": "node tests/validate.test.ts",
     "test:mcp": "node tests/mcp.test.ts",
     "test:e2e": "node tests/e2e.ts",
     "typecheck": "tsc --noEmit",
@@ -15,6 +19,7 @@
     "validate": "node tools/validate.ts",
     "validate:stats": "node tools/validate.ts --stats",
     "validate:missing": "node tools/validate.ts --missing-locales",
+    "validate:strict": "node tools/validate.ts --strict-locales",
     "catalog": "node tools/catalog.ts",
     "verify:lean": "node factory/verify_lean.ts --check-all",
     "verify:lean:receipts": "node factory/verify_lean.ts --check-receipts",
@@ -39,7 +44,7 @@
     "@types/canvas-confetti": "^1.9.0",
     "@types/d3-force": "^3.0.10",
     "@types/katex": "^0.16.7",
-    "@types/node": "^26.6.12",
+    "@types/node": "^22.13.0",
     "@types/react": "^18.3.18",
     "@types/react-dom": "^18.3.5",
     "@vitejs/plugin-react": "^4.3.4",
@@ -52,7 +57,7 @@
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.77.0",
-    "vite": "^6.0.11",
+    "vite": "^6.4.6",
     "vitest": "^5.1.2"
   }
 }

@@ -42,6 +42,8 @@ export interface GuidedProofBuilderProps {
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   locked?: boolean;
+  hideReferenceCopy?: boolean;
+  externalHintsUsed?: number;
   initialTier?: GuidedProofTier;
   onTierChange?: (tier: GuidedProofTier) => void;
   onRecordMisconception?: (tag: MisconceptionTag, sourceId: string) => void;
@@ -75,6 +77,8 @@ export function GuidedProofBuilder({
   aiConfig,
   aiContext,
   locked = false,
+  hideReferenceCopy = false,
+  externalHintsUsed = 0,
   initialTier = 'scaffolded',
   onTierChange,
   onRecordMisconception,
@@ -214,7 +218,7 @@ export function GuidedProofBuilder({
       const outcome = computeGuidedProofOutcome({
         totalSteps: steps.length,
         mistakes,
-        hintsUsed: stepHintsUsed,
+        hintsUsed: stepHintsUsed + externalHintsUsed,
         selfRatedAgainCount: nextAgain
       });
       const recommended = computeRecommendedGuidedTier({
@@ -487,7 +491,8 @@ export function GuidedProofBuilder({
           blankBypassed={blankBypassed}
           blankSubmittedRating={blankSubmittedRating}
           blankChecklistDone={blankChecklistDone}
-          blankHintsShown={blankHintsShown}
+          blankHintsShown={blankHintsShown + externalHintsUsed}
+          hideReferenceCopy={hideReferenceCopy}
           blankRubricPrefill={blankRubricPrefill}
           blankInjectedDraft={blankInjectedDraft}
           stagedCritique={stagedCritique}

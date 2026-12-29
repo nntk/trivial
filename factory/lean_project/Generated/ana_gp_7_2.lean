@@ -4,9 +4,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-- Guided Proof `ana_gp_7_2`:
-    The polynomial `p(x) = x⁵ + 3x + 1` has a unique root in `(-1; 0)`. -/
+    The polynomial `p(x) = x⁵ + 3x + 1` has a unique real root, and it lies in `(-1; 0)`. -/
 theorem ana_gp_7_2 :
-    ∃! x : ℝ, x ∈ Set.Ioo (-1 : ℝ) 0 ∧ x ^ 5 + 3 * x + 1 = 0 := by
+    (∃! x : ℝ, x ^ 5 + 3 * x + 1 = 0) ∧
+    (∀ x : ℝ, x ^ 5 + 3 * x + 1 = 0 → x ∈ Set.Ioo (-1 : ℝ) 0) := by
   let p : ℝ → ℝ := fun x => x ^ 5 + 3 * x + 1
   have hcont : ContinuousOn p (Set.Icc (-1 : ℝ) 0) := by
     fun_prop
@@ -23,5 +24,6 @@ theorem ana_gp_7_2 :
     simp only [p]
     have hpow : a ^ 5 < b ^ 5 := Odd.strictMono_pow (by decide : Odd 5) hab
     linarith
-  refine ⟨c, ⟨hc_oo, hpc⟩, fun y hy => ?_⟩
-  exact hstrict.injective (hy.2.trans hpc.symm)
+  have huniq : ∀ y : ℝ, y ^ 5 + 3 * y + 1 = 0 → y = c := fun y hy =>
+    hstrict.injective (hy.trans hpc.symm)
+  exact ⟨⟨c, hpc, huniq⟩, fun y hy => huniq y hy ▸ hc_oo⟩

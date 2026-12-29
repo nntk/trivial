@@ -31,6 +31,12 @@ async function runSuite(baseUrl: string, wsUrl: string): Promise<E2eResult[]> {
   try {
     await runCoreFlows(cdp, baseUrl, results);
     await runPedagogyFlows(cdp, results);
+  } catch (err) {
+    if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
+      console.error('[DIAGNOSTIC] pageErrors:', cdp.pageErrors);
+      console.error('[DIAGNOSTIC] consoleErrors:', cdp.consoleErrors);
+    }
+    throw err;
   } finally {
     cdp.close();
   }

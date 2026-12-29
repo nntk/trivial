@@ -121,7 +121,21 @@ export function TopNavBar(props: TopNavBarProps) {
   } = props;
 
   const headerRef = useRef<HTMLElement | null>(null);
+  const courseBtnRef = useRef<HTMLButtonElement | null>(null);
+  const courseListboxRef = useRef<HTMLDivElement | null>(null);
   const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!courseMenuOpen) return;
+    const raf = window.requestAnimationFrame(() => {
+      const box = courseListboxRef.current;
+      if (!box) return;
+      const selected = box.querySelector<HTMLButtonElement>('[role="option"][aria-selected="true"]');
+      const first = box.querySelector<HTMLButtonElement>('[role="option"]');
+      (selected || first)?.focus();
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [courseMenuOpen]);
 
   useEffect(() => {
     const el = headerRef.current;
@@ -142,7 +156,10 @@ export function TopNavBar(props: TopNavBarProps) {
     if (!courseMenuOpen && !showSettingsMenu) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        if (courseMenuOpen) setCourseMenuOpen(false);
+        if (courseMenuOpen) {
+          setCourseMenuOpen(false);
+          courseBtnRef.current?.focus();
+        }
         if (showSettingsMenu) onCloseSettingsMenu();
       }
     };
@@ -167,6 +184,7 @@ export function TopNavBar(props: TopNavBarProps) {
         {/* Course Switcher */}
         <div className="relative flex items-center order-1 shrink-0">
           <button
+            ref={courseBtnRef}
             type="button"
             data-tour="course-switcher"
             onClick={() => {
@@ -202,6 +220,7 @@ export function TopNavBar(props: TopNavBarProps) {
             <>
               <div className="fixed inset-0 z-40" onClick={() => setCourseMenuOpen(false)} aria-hidden="true" />
               <div
+                ref={courseListboxRef}
                 role="listbox"
                 aria-label={t.appTitle}
                 onKeyDown={(e) => {

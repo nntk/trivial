@@ -173,6 +173,7 @@ describe('githubRepoSync', () => {
   });
 
   it('falls back to the Git Blobs API when Contents API omits content for files > 1 MB', async () => {
+    const bigSha = 'a'.repeat(40);
     const body = JSON.stringify({
       version: 4,
       exportedAt: '2026-12-28T10:00:00.000Z',
@@ -184,22 +185,45 @@ describe('githubRepoSync', () => {
         ok: true,
         status: 200,
         headers: new Headers(),
-        json: async () => ({ sha: 'bigsha', size: 1_200_000, content: '' })
+        json: async () => ({ sha: bigSha, size: 1_200_000, content: '' })
       })
       .mockResolvedValueOnce({
         ok: true,
         status: 200,
         headers: new Headers(),
-        json: async () => ({ sha: 'bigsha', content: utf8ToBase64(body) })
+        json: async () => ({ sha: bigSha, content: utf8ToBase64(body) })
       });
     vi.stubGlobal('fetch', fetchMock);
 
     const res = await pullProgressFromGitHub({ config: cfg, courses: [course] });
     expect(res.ok).toBe(true);
     if (res.ok && !res.notModified) {
-      expect(res.sha).toBe('bigsha');
+      expect(res.sha).toBe(bigSha);
       expect(res.progressByCourse[course.courseId].xp).toBe(250);
     }
-    expect(String(fetchMock.mock.calls[1]?.[0])).toContain('/git/blobs/bigsha');
+    expect(String(fetchMock.mock.calls[1]?.[0])).toContain(`/git/blobs/${bigSha}`);
+  });
+
+  it('rejects path traversal segments and classifies 403 + Retry-After as rateLimited', async () => {
+    const badPathRes = await pullProgressFromGitHub({
+      config: { ...cfg, filePath: '../../issues' },
+      courses: [course]
+    });
+    expect(badPathRes.ok).toBe(false);
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValueOnce({
+        ok: false,
+        status: 403,
+        headers: new Headers({ 'Retry-After': '60' }),
+        json: async () => ({ message: 'secondary rate limit' })
+      })
+    );
+    const rlRes = await pullProgressFromGitHub({ config: cfg, courses: [course] });
+    expect(rlRes.ok).toBe(false);
+    if (!rlRes.ok) {
+      expect(rlRes.rateLimited).toBe(true);
+    }
   });
 });

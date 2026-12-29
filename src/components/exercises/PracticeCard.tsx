@@ -372,6 +372,7 @@ export const PracticeCard = memo(function PracticeCard({
             t={t}
             aiConfig={aiConfig}
             aiContext={aiContext}
+            externalHintsUsed={revealedHints}
             initialTier={guidedTier}
             onTierChange={(nextTier) => onGuidedTierChange?.(exercise.id, nextTier)}
             onRecordMisconception={onRecordMisconception}
@@ -418,7 +419,7 @@ export const PracticeCard = memo(function PracticeCard({
             onAcknowledgeStagedCritique={onAcknowledgeStagedCritique}
             onDraftSnapshotChange={onDraftSnapshotChange}
             onHasWorkChange={(hasWork) => {
-              if (hasWork) {
+              if (hasWork && !showSolution && !effortBypassed) {
                 setEffortSatisfied(true);
                 setEffortBypassed(false);
               }

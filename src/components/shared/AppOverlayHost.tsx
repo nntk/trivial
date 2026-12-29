@@ -239,24 +239,35 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
         cardMap[pendingJustification.cardId] &&
         cardMap[pendingJustification.recipe.inputs[0]] &&
         cardMap[pendingJustification.recipe.inputs[1]] && (
-          <Suspense fallback={null}>
-            <JustificationGateModal
-              recipe={pendingJustification.recipe}
-              outputCard={cardMap[pendingJustification.cardId]}
-              inputCardA={cardMap[pendingJustification.recipe.inputs[0]]}
-              inputCardB={cardMap[pendingJustification.recipe.inputs[1]]}
-              locale={locale}
-              t={t}
-              onPass={() => onPassJustification(pendingJustification)}
-              onWrongAttempt={(tag) => onWrongJustification(tag, pendingJustification.recipe.id)}
-              onCancel={onCancelJustification}
-            />
-          </Suspense>
+          <ErrorBoundary
+            label={t.justificationGateTitle || 'Justification Check'}
+            resetKey={pendingJustification.recipe.id}
+            retryLabel={t.aiRetryBtn}
+          >
+            <Suspense fallback={null}>
+              <JustificationGateModal
+                recipe={pendingJustification.recipe}
+                outputCard={cardMap[pendingJustification.cardId]}
+                inputCardA={cardMap[pendingJustification.recipe.inputs[0]]}
+                inputCardB={cardMap[pendingJustification.recipe.inputs[1]]}
+                locale={locale}
+                t={t}
+                onPass={() => onPassJustification(pendingJustification)}
+                onWrongAttempt={(tag) => onWrongJustification(tag, pendingJustification.recipe.id)}
+                onCancel={onCancelJustification}
+              />
+            </Suspense>
+          </ErrorBoundary>
         )}
 
       {showTodaySession && (
-        <Suspense fallback={null}>
-          <TodaySessionRunner
+        <ErrorBoundary
+          label={t.todaySessionTitle || "Today's Session"}
+          resetKey={`${course.courseId}:today`}
+          retryLabel={t.aiRetryBtn}
+        >
+          <Suspense fallback={null}>
+            <TodaySessionRunner
             plan={todayPlan}
             course={course}
             cardMap={cardMap}
@@ -295,6 +306,7 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
             onClose={onCloseTodaySession}
           />
         </Suspense>
+        </ErrorBoundary>
       )}
 
       {aiDrawerOpen && (

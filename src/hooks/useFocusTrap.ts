@@ -79,7 +79,11 @@ export function useFocusTrap(
       if (e.key !== 'Tab' || !containerRef.current) return;
       const container = containerRef.current;
       const focusables = getVisibleFocusables(container);
-      if (focusables.length === 0) return;
+      if (focusables.length === 0) {
+        e.preventDefault();
+        container.focus();
+        return;
+      }
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
       const activeEl = document.activeElement;
@@ -107,7 +111,12 @@ export function useFocusTrap(
           savedBodyOverflow = null;
         }
       }
-      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+      if (
+        overlayStack.length === 0 &&
+        previouslyFocused &&
+        previouslyFocused.isConnected &&
+        typeof previouslyFocused.focus === 'function'
+      ) {
         previouslyFocused.focus();
       }
     };

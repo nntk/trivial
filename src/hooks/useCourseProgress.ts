@@ -17,6 +17,7 @@ import {
   loadCourseProgress,
   loadLocaleUpdatedAt,
   loadUnknownCoursesProgress,
+  sanitizeCourseProgress,
   sanitizeUnknownCoursesMap,
   saveCourseProgress,
   saveLocaleUpdatedAt,
@@ -42,25 +43,34 @@ function loadInitialCoursesState(
 ): {
   progressByCourse: Record<string, CourseProgressState>;
   unknownCourses: UnknownCoursesMap;
+  rawUnknownCourses: UnknownCoursesMap;
+  promotedCourseIds: Set<string>;
   initialLocale: Locale;
 } {
   const progressByCourse: Record<string, CourseProgressState> = {};
   let initialLocale: Locale = courses[0]?.defaultLocale ?? 'de';
   const knownIds = new Set(courses.map((c) => c.courseId));
+  const rawUnknownCourses = loadUnknownCoursesProgress();
+  const promotedCourseIds = new Set<string>();
+
   courses.forEach((c) => {
+    let hadDirectEntry: boolean;
+    try {
+      hadDirectEntry = localStorage.getItem(c.courseId) !== null;
+    } catch {
+      hadDirectEntry = false;
+    }
     const { locale, ...rest } = loadCourseProgress(c);
     progressByCourse[c.courseId] = rest;
+    if (!hadDirectEntry && Object.prototype.hasOwnProperty.call(rawUnknownCourses, c.courseId)) {
+      promotedCourseIds.add(c.courseId);
+    }
     if (c.courseId === activeCourseId && locale) {
       initialLocale = locale;
     }
   });
-  const rawUnknown = loadUnknownCoursesProgress();
-  const unknownCourses = sanitizeUnknownCoursesMap(rawUnknown, knownIds);
-  // If any previously unknown course is now recognized by this build, promote it cleanly
-  if (Object.keys(rawUnknown).length !== Object.keys(unknownCourses).length) {
-    saveUnknownCoursesProgress(unknownCourses);
-  }
-  return { progressByCourse, unknownCourses, initialLocale };
+  const unknownCourses = sanitizeUnknownCoursesMap(rawUnknownCourses, knownIds);
+  return { progressByCourse, unknownCourses, rawUnknownCourses, promotedCourseIds, initialLocale };
 }
 
 /**
@@ -71,7 +81,8 @@ export function useCourseProgress(
   courses: CourseData[],
   activeCourseId: string,
   course: CourseData,
-  onStorageError?: () => void
+  onStorageError?: () => void,
+  detailsReady: boolean = true
 ) {
   const [initialState] = useState(() => loadInitialCoursesState(courses, activeCourseId));
   const [progressByCourse, setProgressByCourse] = useState<Record<string, CourseProgressState>>(
@@ -98,13 +109,42 @@ export function useCourseProgress(
     saveLocaleUpdatedAt(now);
   }, []);
 
-  // Initialize prevSavedRef with the loaded map so initial mount does not rewrite untouched courses
-  const prevSavedRef = useRef<Record<string, CourseProgressState>>(initialState.progressByCourse);
-  const prevSavedUnknownRef = useRef<UnknownCoursesMap>(initialState.unknownCourses);
+  // Exclude promoted courses from initial prevSavedRef so their first save writes to localStorage[courseId]
+  // BEFORE they are pruned from trivial_unknown_courses_v1 (React StrictMode & reload safe).
+  const prevSavedRef = useRef<Record<string, CourseProgressState>>(
+    Object.fromEntries(
+      Object.entries(initialState.progressByCourse).filter(
+        ([cid]) => !initialState.promotedCourseIds.has(cid)
+      )
+    )
+  );
+  const prevSavedUnknownRef = useRef<UnknownCoursesMap>(initialState.rawUnknownCourses);
   const prevLocaleRef = useRef<Locale>(initialState.initialLocale);
   const storageErrorReportedRef = useRef<boolean>(false);
   const onStorageErrorRef = useRef(onStorageError);
   onStorageErrorRef.current = onStorageError;
+  const postDetailsSanitizedRef = useRef<boolean>(false);
+
+  // One-time re-sanitization after lazy course details finish loading so retired/invalid
+  // exercise, boss, or counterexample IDs skipped at boot are pruned cleanly.
+  useEffect(() => {
+    if (!detailsReady || postDetailsSanitizedRef.current) return;
+    postDetailsSanitizedRef.current = true;
+    setProgressByCourse((prev) => {
+      let changed = false;
+      const next: Record<string, CourseProgressState> = { ...prev };
+      for (const c of courses) {
+        const cur = prev[c.courseId];
+        if (!cur) continue;
+        const { locale: _loc, ...sanitized } = sanitizeCourseProgress(c, cur);
+        if (JSON.stringify(sanitized) !== JSON.stringify(cur)) {
+          next[c.courseId] = sanitized;
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [detailsReady, courses]);
 
   useEffect(() => {
     const localeChanged = prevLocaleRef.current !== locale;
@@ -120,7 +160,7 @@ export function useCourseProgress(
         }
       }
     });
-    if (prevSavedUnknownRef.current !== unknownCourses) {
+    if (!failedAny && prevSavedUnknownRef.current !== unknownCourses) {
       const ok = saveUnknownCoursesProgress(unknownCourses);
       if (ok) {
         prevSavedUnknownRef.current = unknownCourses;
@@ -172,6 +212,7 @@ export function useCourseProgress(
       if (!matched) return;
       const { locale: nextLoc, ...rest } = loadCourseProgress(matched);
       prevSavedRef.current[matched.courseId] = rest;
+      progressRef.current = { ...progressRef.current, [matched.courseId]: rest };
       setProgressByCourse((prev) => ({ ...prev, [matched.courseId]: rest }));
       if (matched.courseId === activeCourseId && nextLoc) {
         prevLocaleRef.current = nextLoc;

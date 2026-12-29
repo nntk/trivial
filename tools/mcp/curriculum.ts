@@ -93,6 +93,22 @@ export function resolveCourse(courseId: string | undefined, locale: Locale): Cou
   return courses[0];
 }
 
+export function resolveCourseStrict(
+  explicitCourseId: string | undefined,
+  fallbackCourseId: string | undefined,
+  locale: Locale
+): CourseData | null {
+  const courses = loadAllCourses(locale);
+  if (explicitCourseId !== undefined) {
+    return courses.find((c) => c.courseId === explicitCourseId) ?? null;
+  }
+  if (fallbackCourseId) {
+    const found = courses.find((c) => c.courseId === fallbackCourseId);
+    if (found) return found;
+  }
+  return courses[0] ?? null;
+}
+
 export function getLocalized(
   map: Partial<Record<Locale, string>> | undefined,
   locale: Locale

@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import katex from 'katex';
 import { ALL_LOCALES, ROOT, readJson } from '../content-fs.ts';
+import { ALLOWED_LEAN_AXIOMS, findBannedLeanConstructs } from './leanGates.ts';
 
 const SRC_I18N_DIR = path.join(ROOT, 'src', 'i18n');
 
-export const ALLOWED_LEAN_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound']);
+export { ALLOWED_LEAN_AXIOMS };
 export const VALID_MISCONCEPTION_TAGS = new Set([
   'quantifier_order',
   'missing_hypothesis',
@@ -14,8 +16,8 @@ export const VALID_MISCONCEPTION_TAGS = new Set([
   'logical_negation'
 ]);
 export const VALID_VISUAL_LAB_IDS = new Set(['eps_n', 'eps_delta_ivt', 'linmap_2d', 'deriv_integral']);
-const BANNED_LEAN_RE =
-  /\b(?:sorry|sorryAx|admit|native_decide|unsafe)\b|(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b|\bset_option\s+(?:warningAsError|linter\.)|(?:^|;)\s*#eval\b|@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b|(?:^|;)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|initialize|builtin_initialize|run_cmd)\b/m;
+// eslint-disable-next-line no-control-regex
+export const CONTROL_CHAR_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f]/;
 
 export function isNonEmptyString(val: unknown): val is string {
   return typeof val === 'string' && val.trim().length > 0;
@@ -23,28 +25,6 @@ export function isNonEmptyString(val: unknown): val is string {
 
 export function isLocaleRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === 'object' && val !== null && !Array.isArray(val);
-}
-
-export function stripLeanNestedComments(source: string): string {
-  const out: string[] = [];
-  let i = 0;
-  let depth = 0;
-  while (i < source.length) {
-    const ch = source[i];
-    const nxt = i + 1 < source.length ? source[i + 1] : '';
-    if (depth > 0) {
-      if (ch === '/' && nxt === '-') { depth += 1; i += 2; }
-      else if (ch === '-' && nxt === '/') { depth -= 1; i += 2; }
-      else { if (ch === '\n') out.push('\n'); i += 1; }
-    } else if (ch === '-' && nxt === '-') {
-      while (i < source.length && source[i] !== '\n') i += 1;
-    } else if (ch === '/' && nxt === '-') {
-      depth = 1; i += 2;
-    } else {
-      out.push(ch); i += 1;
-    }
-  }
-  return out.join('');
 }
 
 export function validateLeanReceipt(
@@ -60,9 +40,64 @@ export function validateLeanReceipt(
   if (!Array.isArray(ver.axioms) || !ver.axioms.every((ax) => ALLOWED_LEAN_AXIOMS.has(ax))) {
     errors.push(`${ctx}.verification.axioms invalid: ${JSON.stringify(ver.axioms)}`);
   }
-  const cleanedLean = stripLeanNestedComments(String(ver.leanSource ?? ''));
-  if (BANNED_LEAN_RE.test(cleanedLean)) {
-    errors.push(`${ctx}.verification.leanSource contains banned construct`);
+  const banned = findBannedLeanConstructs(String(ver.leanSource ?? ''));
+  for (const label of banned) {
+    errors.push(`${ctx}.verification.leanSource contains banned construct (${label})`);
+  }
+}
+
+export function checkKatexCompilation(rawLatex: string, displayMode = false): string[] {
+  const sanitized = rawLatex.replace(/\{\{[a-zA-Z0-9_-]+\}\}/g, '\\square');
+  if (!sanitized.trim()) return [];
+  try {
+    katex.renderToString(sanitized, {
+      displayMode,
+      throwOnError: true,
+      strict: false,
+      trust: false,
+      maxExpand: 1000
+    });
+    return [];
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return [`KaTeX parse error: ${msg}`];
+  }
+}
+
+export function checkInlineKatex(text: string): string[] {
+  const issues: string[] = [];
+  const masked = text.replace(/(?<!\\)((?:\\\\)*)\\\$/g, '$1\u0000');
+  const re = /\$\$([\s\S]+?)\$\$|\$((?:\\.|[^$\\])+)\$/g;
+  for (const m of masked.matchAll(re)) {
+    const isDisplay = m[1] !== undefined;
+    // eslint-disable-next-line no-control-regex
+    const body = (isDisplay ? m[1] : m[2]).replace(/\u0000/g, '\\$');
+    issues.push(...checkKatexCompilation(body, isDisplay));
+  }
+  return issues;
+}
+
+export function validateLocalizedText(
+  val: unknown,
+  ctx: string,
+  allLocaleSet: Set<string>,
+  errors: string[],
+  checkMath = true
+): void {
+  if (!isLocaleRecord(val) || !isNonEmptyString(val.de)) {
+    errors.push(`${ctx}: missing required 'de' text`);
+    return;
+  }
+  for (const [loc, txt] of Object.entries(val)) {
+    if (!allLocaleSet.has(loc)) {
+      errors.push(`${ctx}: unexpected locale '${loc}'`);
+    } else if (!isNonEmptyString(txt)) {
+      errors.push(`${ctx}.${loc}: empty text`);
+    } else if (checkMath) {
+      for (const iss of [...checkMathDelimiters(txt), ...checkInlineMathBraces(txt)]) {
+        errors.push(`${ctx}.${loc}: ${iss}`);
+      }
+    }
   }
 }
 
@@ -105,7 +140,7 @@ export function checkLatexBraces(latex: string): string[] {
 
 export function checkInlineMathBraces(text: string): string[] {
   const issues: string[] = [];
-  const masked = text.replace(/\\\$/g, '\u0000');
+  const masked = text.replace(/(?<!\\)((?:\\\\)*)\\\$/g, '$1\u0000');
   const re = /\$\$[\s\S]+?\$\$|\$(?:\\.|[^$\\])+\$/g;
   for (const m of masked.matchAll(re)) {
     const tok = m[0];
@@ -145,6 +180,9 @@ export function validateUiI18n(): string[] {
       if (!isNonEmptyString(v)) {
         errors.push(`i18n.${loc}.${k}: empty string`);
         continue;
+      }
+      if (CONTROL_CHAR_RE.test(v)) {
+        errors.push(`i18n.${loc}.${k}: contains ASCII control character`);
       }
       if (v.includes('ß') || v.includes('ẞ')) {
         errors.push(`i18n.${loc}.${k}: contains Eszett 'ß'/'ẞ' (use 'ss'/'SS')`);

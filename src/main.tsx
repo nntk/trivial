@@ -57,17 +57,21 @@ if (
     navigator.serviceWorker
       .register('./sw.js', { scope: './' })
       .then((registration) => {
-        if (registration.waiting && navigator.serviceWorker.controller) {
-          notifyUpdateReady(registration);
-        }
-        registration.addEventListener('updatefound', () => {
-          const installing = registration.installing;
-          if (!installing) return;
-          installing.addEventListener('statechange', () => {
-            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+        const watchInstalling = (sw: ServiceWorker | null) => {
+          if (!sw) return;
+          sw.addEventListener('statechange', () => {
+            if (sw.state === 'installed' && navigator.serviceWorker.controller) {
               notifyUpdateReady(registration);
             }
           });
+        };
+        if (registration.waiting && navigator.serviceWorker.controller) {
+          notifyUpdateReady(registration);
+        } else if (registration.installing) {
+          watchInstalling(registration.installing);
+        }
+        registration.addEventListener('updatefound', () => {
+          watchInstalling(registration.installing);
         });
 
         document.addEventListener('visibilitychange', () => {

@@ -12,11 +12,13 @@ import { fileURLToPath } from 'node:url';
 import { getOrCreateCompanionToken } from './mcp/core.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const portableNode = path.join(ROOT, '.tools', 'node', 'node.exe');
-const nodeCmd = fs.existsSync(portableNode) ? portableNode : process.execPath;
+const portableNode =
+  process.platform === 'win32' ? path.join(ROOT, '.tools', 'node', 'node.exe') : '';
+const nodeCmd = portableNode && fs.existsSync(portableNode) ? portableNode : process.execPath;
 const serverPath = path.join(ROOT, 'tools', 'mcp-server.ts');
 const token = getOrCreateCompanionToken();
-const port = Number(process.env.TRIVIAL_COMPANION_PORT || 4177);
+const rawPort = Number(process.env.TRIVIAL_COMPANION_PORT || 4177);
+const port = Number.isInteger(rawPort) && rawPort >= 1 && rawPort <= 65535 ? rawPort : 4177;
 
 const snippet = {
   mcpServers: {

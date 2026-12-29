@@ -75,7 +75,7 @@ export const PROVIDER_DEFAULTS: Record<
   }
 };
 
-const LOCAL_HTTP_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+const LOCAL_HTTP_HOSTS = new Set(['localhost', '127.0.0.1']);
 
 /**
  * Validates a custom OpenAI-compatible endpoint URL.

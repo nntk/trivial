@@ -60,8 +60,11 @@ export function useAppKeyboardShortcuts(options: {
       const target = e.target as HTMLElement | null;
       const isTyping =
         target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
-      if (e.key === '?' && !isTyping) {
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+      if (e.key === '?' && !isTyping && !e.ctrlKey && !e.metaKey && !e.altKey) {
         if (document.querySelector('[role="dialog"]') && !showGuideModal) return;
         e.preventDefault();
         setShowGuideModal((open) => !open);
@@ -70,12 +73,14 @@ export function useAppKeyboardShortcuts(options: {
         !isTyping &&
         !e.ctrlKey &&
         !e.metaKey &&
+        !e.altKey &&
         view === 'atelier'
       ) {
         if (document.querySelector('[role="dialog"]')) return;
         e.preventDefault();
         onHint();
       } else if ((e.key === 't' || e.key === 'T') && e.altKey && !isTyping) {
+        if (!aiDrawerOpen && document.querySelector('[role="dialog"]')) return;
         e.preventDefault();
         setAiDrawerOpen((open) => !open);
       } else if (e.key === 'Escape') {

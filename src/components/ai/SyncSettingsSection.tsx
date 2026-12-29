@@ -98,10 +98,73 @@ export function SyncSettingsSection({
   const [showCompanionToken, setShowCompanionToken] = useState(false);
   const [showGhToken, setShowGhToken] = useState(false);
   const [companionTest, setCompanionTest] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [companionTesting, setCompanionTesting] = useState(false);
+  const companionTestSeqRef = useRef(0);
   const [ghStatus, setGhStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [ghBusy, setGhBusy] = useState(false);
   const [showCliHelp, setShowCliHelp] = useState(false);
   const mountedRef = useRef(true);
+
+  // Buffer text inputs in local draft state so typing filePath or tokens never fires
+  // partial-filename GitHub commits or trips Companion's HTTP 429 auth rate limit.
+  const [ghDraft, setGhDraft] = useState(() => ({
+    owner: githubConfig.owner,
+    repo: githubConfig.repo,
+    branch: githubConfig.branch,
+    filePath: githubConfig.filePath,
+    token: githubConfig.token
+  }));
+  const [compDraft, setCompDraft] = useState(() => ({
+    baseUrl: companionConfig.baseUrl,
+    token: companionConfig.token
+  }));
+
+  useEffect(() => {
+    setGhDraft({
+      owner: githubConfig.owner,
+      repo: githubConfig.repo,
+      branch: githubConfig.branch,
+      filePath: githubConfig.filePath,
+      token: githubConfig.token
+    });
+  }, [githubConfig.owner, githubConfig.repo, githubConfig.branch, githubConfig.filePath, githubConfig.token]);
+
+  useEffect(() => {
+    setCompDraft({
+      baseUrl: companionConfig.baseUrl,
+      token: companionConfig.token
+    });
+  }, [companionConfig.baseUrl, companionConfig.token]);
+
+  const ghDraftDirty =
+    ghDraft.owner !== githubConfig.owner ||
+    ghDraft.repo !== githubConfig.repo ||
+    ghDraft.branch !== githubConfig.branch ||
+    ghDraft.filePath !== githubConfig.filePath ||
+    ghDraft.token !== githubConfig.token;
+
+  const compDraftDirty =
+    compDraft.baseUrl !== companionConfig.baseUrl ||
+    compDraft.token !== companionConfig.token;
+
+  const saveGhDraft = () => {
+    onUpdateGitHubConfig({
+      ...githubConfig,
+      owner: ghDraft.owner,
+      repo: ghDraft.repo,
+      branch: ghDraft.branch,
+      filePath: ghDraft.filePath,
+      token: ghDraft.token
+    });
+  };
+
+  const saveCompDraft = () => {
+    onUpdateCompanionConfig({
+      ...companionConfig,
+      baseUrl: compDraft.baseUrl,
+      token: compDraft.token
+    });
+  };
 
   useEffect(() => {
     mountedRef.current = true;
@@ -111,13 +174,20 @@ export function SyncSettingsSection({
   }, []);
 
   const handleTestCompanion = async () => {
-    const urlErr = validateCompanionUrl(companionConfig.baseUrl);
+    if (companionTesting) return;
+    const urlToTest = compDraft.baseUrl;
+    const tokenToTest = compDraft.token;
+    const urlErr = validateCompanionUrl(urlToTest);
     if (urlErr) {
       setCompanionTest({ ok: false, msg: urlErr });
       return;
     }
-    const res = await testCompanionHealth(companionConfig.baseUrl, companionConfig.token);
-    if (!mountedRef.current) return;
+    const seq = ++companionTestSeqRef.current;
+    setCompanionTesting(true);
+    setCompanionTest(null);
+    const res = await testCompanionHealth(urlToTest, tokenToTest);
+    if (!mountedRef.current || companionTestSeqRef.current !== seq) return;
+    setCompanionTesting(false);
     setCompanionTest(
       res.ok
         ? { ok: true, msg: t.aiTestOk || 'Connection OK' }
@@ -237,6 +307,15 @@ export function SyncSettingsSection({
         cls: 'text-danger'
       };
     }
+    if (githubSyncStatus === 'idle') {
+      return {
+        icon: <Cloud className="w-3 h-3 text-axiom" />,
+        label: githubPendingDirty
+          ? t.syncAutoPending || 'pending'
+          : t.syncAutoReady || 'ready',
+        cls: 'text-axiom'
+      };
+    }
     return {
       icon: <Cloud className="w-3 h-3 text-ink-muted" />,
       label: githubPendingDirty
@@ -294,32 +373,32 @@ export function SyncSettingsSection({
         <div className="grid grid-cols-2 gap-1.5">
           <input
             type="text"
-            value={githubConfig.owner}
-            onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, owner: e.target.value })}
+            value={ghDraft.owner}
+            onChange={(e) => setGhDraft((d) => ({ ...d, owner: e.target.value }))}
             placeholder="owner"
             aria-label="GitHub owner"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <input
             type="text"
-            value={githubConfig.repo}
-            onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, repo: e.target.value })}
+            value={ghDraft.repo}
+            onChange={(e) => setGhDraft((d) => ({ ...d, repo: e.target.value }))}
             placeholder="trivial-sync"
             aria-label="GitHub repository"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <input
             type="text"
-            value={githubConfig.branch}
-            onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, branch: e.target.value })}
+            value={ghDraft.branch}
+            onChange={(e) => setGhDraft((d) => ({ ...d, branch: e.target.value }))}
             placeholder="main"
             aria-label="GitHub branch"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
           />
           <input
             type="text"
-            value={githubConfig.filePath}
-            onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, filePath: e.target.value })}
+            value={ghDraft.filePath}
+            onChange={(e) => setGhDraft((d) => ({ ...d, filePath: e.target.value }))}
             placeholder="trivial-sync.json"
             aria-label="Sync file path"
             className="px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
@@ -331,8 +410,8 @@ export function SyncSettingsSection({
             type={showGhToken ? 'text' : 'password'}
             autoComplete="off"
             spellCheck={false}
-            value={githubConfig.token}
-            onChange={(e) => onUpdateGitHubConfig({ ...githubConfig, token: e.target.value })}
+            value={ghDraft.token}
+            onChange={(e) => setGhDraft((d) => ({ ...d, token: e.target.value }))}
             placeholder="github_pat_..."
             aria-label="GitHub fine-grained token"
             className="flex-1 px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
@@ -344,6 +423,15 @@ export function SyncSettingsSection({
             aria-label={showGhToken ? t.hideTokenLabel || 'Hide token' : t.showTokenLabel || 'Show token'}
           >
             {showGhToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={saveGhDraft}
+            disabled={!ghDraftDirty}
+            className="px-2.5 py-1.5 rounded-lg bg-brand text-ink-inverse disabled:opacity-40 text-xs font-semibold transition inline-flex items-center gap-1"
+          >
+            <Check className="w-3.5 h-3.5" />
+            <span>{t.syncSaveBtn || 'Save'}</span>
           </button>
         </div>
 
@@ -453,10 +541,8 @@ export function SyncSettingsSection({
         <div className="space-y-1.5">
           <input
             type="text"
-            value={companionConfig.baseUrl}
-            onChange={(e) =>
-              onUpdateCompanionConfig({ ...companionConfig, baseUrl: e.target.value })
-            }
+            value={compDraft.baseUrl}
+            onChange={(e) => setCompDraft((d) => ({ ...d, baseUrl: e.target.value }))}
             placeholder="http://127.0.0.1:4177"
             aria-label="Local companion URL"
             className="w-full px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
@@ -466,10 +552,8 @@ export function SyncSettingsSection({
               type={showCompanionToken ? 'text' : 'password'}
               autoComplete="off"
               spellCheck={false}
-              value={companionConfig.token}
-              onChange={(e) =>
-                onUpdateCompanionConfig({ ...companionConfig, token: e.target.value })
-              }
+              value={compDraft.token}
+              onChange={(e) => setCompDraft((d) => ({ ...d, token: e.target.value }))}
               placeholder={t.syncTokenPlaceholder || 'Pairing token from ~/.trivial/companion-token'}
               aria-label="Companion pairing token"
               className="flex-1 px-2.5 py-1.5 rounded-lg bg-surface border border-line-subtle text-xs font-mono text-ink focus:outline-none focus:border-line-strong"
@@ -485,6 +569,15 @@ export function SyncSettingsSection({
               }
             >
               {showCompanionToken ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+            </button>
+            <button
+              type="button"
+              onClick={saveCompDraft}
+              disabled={!compDraftDirty}
+              className="px-2.5 py-1.5 rounded-lg bg-brand text-ink-inverse disabled:opacity-40 text-xs font-semibold transition inline-flex items-center gap-1"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>{t.syncSaveBtn || 'Save'}</span>
             </button>
           </div>
           <label className="flex items-center gap-2 text-[11px] text-ink-muted cursor-pointer select-none">

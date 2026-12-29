@@ -243,6 +243,7 @@ export function BossArena({
           playFizzle();
           setIntegrity((v) => Math.max(1, v - 1));
           setFeedback({ type: 'error', message: t.bossWrongPhase3, key: Date.now() });
+          setSlotA(null);
           setSlotB(null);
         }
       }
@@ -666,7 +667,7 @@ export function BossArena({
         />
       )}
 
-      {boss.verification && phase === 4 && (
+      {boss.verification && phase === 4 && auditCompleted && (
         <div className="flex justify-center pt-1">
           <button
             type="button"

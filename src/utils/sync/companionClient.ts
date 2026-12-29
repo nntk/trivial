@@ -4,7 +4,18 @@ export const COMPANION_SYNC_STORAGE_KEY = 'trivial_companion_sync_v1';
 const COMPANION_SYNC_SESSION_TOKEN_KEY = 'trivial_companion_sync_session_token_v1';
 export const DEFAULT_COMPANION_URL = 'http://127.0.0.1:4177';
 
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1']);
+
+export function normalizeCompanionBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return DEFAULT_COMPANION_URL;
+  try {
+    const u = new URL(trimmed);
+    return u.origin;
+  } catch {
+    return trimmed.replace(/\/+$/, '');
+  }
+}
 
 export function validateCompanionUrl(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
@@ -13,6 +24,12 @@ export function validateCompanionUrl(rawUrl: string): string | null {
     const u = new URL(trimmed);
     if (u.protocol !== 'http:' && u.protocol !== 'https:') {
       return 'Companion URL must use http:// or https://.';
+    }
+    if (u.username || u.password) {
+      return 'Companion URL must not contain embedded credentials.';
+    }
+    if (u.search || u.hash) {
+      return 'Companion URL must not contain query parameters or hash fragments.';
     }
     if (!LOOPBACK_HOSTS.has(u.hostname.toLowerCase())) {
       return 'Local Companion must point to localhost / 127.0.0.1.';
@@ -52,7 +69,7 @@ export function loadCompanionSyncConfig(): CompanionSyncConfig {
       enabled: Boolean(parsed.enabled),
       baseUrl:
         typeof parsed.baseUrl === 'string' && parsed.baseUrl.trim()
-          ? parsed.baseUrl.trim().replace(/\/+$/, '')
+          ? normalizeCompanionBaseUrl(parsed.baseUrl)
           : DEFAULT_COMPANION_URL,
       token: sessionOnly
         ? sessionToken
@@ -90,6 +107,7 @@ export function saveCompanionSyncConfig(cfg: CompanionSyncConfig): void {
       COMPANION_SYNC_STORAGE_KEY,
       JSON.stringify({
         ...cfg,
+        baseUrl: normalizeCompanionBaseUrl(cfg.baseUrl),
         token: sessionOnly ? '' : trimmedToken,
         sessionOnly
       })
@@ -122,7 +140,7 @@ export async function testCompanionHealth(
 ): Promise<{ ok: boolean; error?: string }> {
   const err = validateCompanionUrl(baseUrl);
   if (err) return { ok: false, error: err };
-  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanBase = normalizeCompanionBaseUrl(baseUrl);
   const linked = createLinkedSignal(3500);
   try {
     const healthRes = await fetch(`${cleanBase}/health`, {
@@ -204,7 +222,7 @@ export async function pushCompanionLiveState(
   if (validateCompanionUrl(cfg.baseUrl)) return false;
   const linked = createLinkedSignal(4000, externalSignal);
   try {
-    const res = await fetch(`${cfg.baseUrl.replace(/\/+$/, '')}/api/state`, {
+    const res = await fetch(`${normalizeCompanionBaseUrl(cfg.baseUrl)}/api/state`, {
       method: 'PUT',
       headers: {
         'Content-Type': 'application/json',
@@ -223,28 +241,44 @@ export async function pushCompanionLiveState(
   }
 }
 
-export async function fetchCompanionCritiques(
+export interface FetchCritiquesResult {
+  critiques: StagedProofCritique[] | null;
+  status?: number;
+}
+
+export async function fetchCompanionCritiquesWithStatus(
   cfg: CompanionSyncConfig,
   externalSignal?: AbortSignal
-): Promise<StagedProofCritique[] | null> {
-  if (!cfg.enabled || !cfg.token.trim()) return null;
-  if (validateCompanionUrl(cfg.baseUrl)) return null;
+): Promise<FetchCritiquesResult> {
+  if (!cfg.enabled || !cfg.token.trim()) return { critiques: null };
+  if (validateCompanionUrl(cfg.baseUrl)) return { critiques: null };
   const linked = createLinkedSignal(4000, externalSignal);
   try {
-    const res = await fetch(`${cfg.baseUrl.replace(/\/+$/, '')}/api/critiques`, {
+    const res = await fetch(`${normalizeCompanionBaseUrl(cfg.baseUrl)}/api/critiques`, {
       headers: { 'X-Trivial-Token': cfg.token.trim() },
       credentials: 'omit',
       cache: 'no-store',
       signal: linked.signal
     });
-    if (!res.ok) return null;
+    if (!res.ok) return { critiques: null, status: res.status };
     const data = (await res.json()) as { critiques?: StagedProofCritique[] };
-    return Array.isArray(data.critiques) ? data.critiques : [];
+    return {
+      critiques: Array.isArray(data.critiques) ? data.critiques : [],
+      status: res.status
+    };
   } catch {
-    return null;
+    return { critiques: null };
   } finally {
     linked.cleanup();
   }
+}
+
+export async function fetchCompanionCritiques(
+  cfg: CompanionSyncConfig,
+  externalSignal?: AbortSignal
+): Promise<StagedProofCritique[] | null> {
+  const res = await fetchCompanionCritiquesWithStatus(cfg, externalSignal);
+  return res.critiques;
 }
 
 export async function deleteCompanionCritique(
@@ -256,7 +290,7 @@ export async function deleteCompanionCritique(
   const linked = createLinkedSignal(4000);
   try {
     const res = await fetch(
-      `${cfg.baseUrl.replace(/\/+$/, '')}/api/critiques/${encodeURIComponent(critiqueId)}`,
+      `${normalizeCompanionBaseUrl(cfg.baseUrl)}/api/critiques/${encodeURIComponent(critiqueId)}`,
       {
         method: 'DELETE',
         headers: { 'X-Trivial-Token': cfg.token.trim() },

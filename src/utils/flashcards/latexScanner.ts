@@ -209,13 +209,15 @@ export function isSpanSafe(latex: string, start: number, end: number, safeMask: 
 export function scanQuantifierEnd(latex: string, afterCmd: number): number {
   let i = afterCmd;
   let braceDepth = 0;
-  const maxEnd = Math.min(latex.length, afterCmd + 40);
+  let parenDepth = 0;
+  let bracketDepth = 0;
+  const maxEnd = Math.min(latex.length, afterCmd + 64);
 
   while (i < maxEnd) {
     const ch = latex[i];
     if (ch === '\\') {
       if (latex[i + 1] === '\\') {
-        if (braceDepth === 0) break;
+        if (braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) break;
         i += 2;
         continue;
       }
@@ -223,7 +225,7 @@ export function scanQuantifierEnd(latex: string, afterCmd: number): number {
         i += 2;
         continue;
       }
-      if (braceDepth === 0) {
+      if (braceDepth === 0 && parenDepth === 0 && bracketDepth === 0) {
         // Stop at spacing/separator/connective/next-quantifier commands
         const rest = latex.slice(i);
         if (
@@ -252,25 +254,82 @@ export function scanQuantifierEnd(latex: string, afterCmd: number): number {
     }
 
     if (braceDepth === 0) {
-      if (ch === ':' || ch === ';' || ch === ')' || ch === ']' || ch === '(') {
-        break;
+      if (ch === '[') {
+        bracketDepth++;
+        i++;
+        continue;
       }
-      if (ch === ',') {
-        // Allow `\forall x, y \in \mathbb{R}` where comma is followed by a short variable list
-        const afterComma = latex.slice(i + 1);
-        if (/^\s*[a-zA-Z](?:_[0-9a-zA-Z]+)?\s*(?:\\in|,)/.test(afterComma)) {
+      if (ch === ']') {
+        if (bracketDepth === 0) break;
+        bracketDepth--;
+        i++;
+        continue;
+      }
+      if (ch === '(') {
+        // Allow `(...)` when it is an interval or domain argument right after `\in`, a set/operator, or already inside delimiters
+        const before = latex.slice(afterCmd, i).trimEnd();
+        const isDomainArg =
+          parenDepth > 0 ||
+          bracketDepth > 0 ||
+          /\\in$/.test(before) ||
+          /(?:\\(?:operatorname|mathrm)\{[A-Za-z0-9_]+\}|[A-Za-z0-9_}\]])$/.test(before);
+        if (isDomainArg) {
+          parenDepth++;
           i++;
           continue;
         }
         break;
       }
+      if (ch === ')') {
+        if (parenDepth === 0) break;
+        parenDepth--;
+        i++;
+        continue;
+      }
+
+      if (parenDepth === 0 && bracketDepth === 0) {
+        if (ch === ':' || ch === ';') {
+          break;
+        }
+        if (ch === ',') {
+          // Allow `\forall x, y \in \mathbb{R}` where comma is followed by a short variable list
+          const afterComma = latex.slice(i + 1);
+          if (/^\s*[a-zA-Z](?:_[0-9a-zA-Z]+)?\s*(?:\\in|,)/.test(afterComma)) {
+            i++;
+            continue;
+          }
+          break;
+        }
+      }
     }
     i++;
   }
 
-  // Trim trailing whitespace
-  while (i > afterCmd && /\s/.test(latex[i - 1])) i--;
-  return i;
+  let end = i;
+  // Trim trailing whitespace or dangling `\in` if the domain exceeded maxEnd or was truncated
+  let slice = latex.slice(afterCmd, end).trimEnd();
+  if (/\\in$/.test(slice)) {
+    slice = slice.replace(/\\in$/, '').trimEnd();
+  }
+  // Ensure balanced `()` and `[]` so we never emit broken LaTeX chips
+  let pBal = 0;
+  let bBal = 0;
+  for (let k = 0; k < slice.length; k++) {
+    if (slice[k] === '(') pBal++;
+    else if (slice[k] === ')') pBal--;
+    else if (slice[k] === '[') bBal++;
+    else if (slice[k] === ']') bBal--;
+  }
+  if (pBal !== 0 || bBal !== 0) {
+    // Strip back to before the first unclosed opener
+    const firstOpen = Math.min(
+      pBal > 0 ? slice.indexOf('(') : slice.length,
+      bBal > 0 ? slice.indexOf('[') : slice.length
+    );
+    slice = slice.slice(0, firstOpen).replace(/\\in\s*$/, '').trimEnd();
+  }
+  end = afterCmd + slice.length;
+  return end;
 }
 
 export function extractCandidates(latex: string): RawCandidate[] {

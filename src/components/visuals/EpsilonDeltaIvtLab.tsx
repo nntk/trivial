@@ -41,14 +41,18 @@ export function EpsilonDeltaIvtLab({
 
   const y0 = f(x0);
   const boxHolds = useMemo(() => {
-    const samples = 40;
-    for (let i = 0; i <= samples; i++) {
-      const x = Math.max(xMin, Math.min(xMax, x0 - delta + (2 * delta * i) / samples));
-      if (Math.abs(f(x) - y0) >= eps) return false;
+    const left = x0 - delta;
+    const right = x0 + delta;
+    if (fnId === 'inv') {
+      if (left <= 0) return false;
+      return Math.abs(1 / left - 1 / x0) <= eps + 1e-9 && Math.abs(1 / right - 1 / x0) <= eps + 1e-9;
     }
-    return true;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fnId, x0, eps, delta]);
+    // Exact analytic check for f(x) = x^2 on open interval (x0 - delta; x0 + delta)
+    const maxDiffLeft = Math.abs(left * left - y0);
+    const maxDiffRight = Math.abs(right * right - y0);
+    const maxDiffZero = left < 0 && right > 0 ? Math.abs(0 - y0) : 0;
+    return Math.max(maxDiffLeft, maxDiffRight, maxDiffZero) <= eps + 1e-9;
+  }, [fnId, x0, y0, eps, delta]);
 
   const sx = (x: number, min = xMin, max = xMax) =>
     PAD.l + ((x - min) / (max - min)) * (W - PAD.l - PAD.r);

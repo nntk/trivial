@@ -881,8 +881,8 @@
           "propext",
           "Quot.sound"
         ],
-        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Guided Proof `ana_gp_1_2`:\n    For `f : X → Y`, `f⁻¹(f(A)) = A` for all subsets `A ⊆ X` iff `f` is injective. -/\ntheorem ana_gp_1_2\n    {X Y : Type*}\n    (f : X → Y) :\n    (∀ A : Set X, f ⁻¹' (f '' A) = A) ↔ Function.Injective f := by\n  constructor\n  · intro h x₁ x₂ hfx\n    have hmem : x₁ ∈ f ⁻¹' (f '' ({x₂} : Set X)) := by\n      simp only [Set.mem_preimage, Set.mem_image, Set.mem_singleton_iff, exists_eq_left]\n      exact hfx.symm\n    rw [h {x₂}, Set.mem_singleton_iff] at hmem\n    exact hmem\n  · intro hinj A\n    ext x\n    simp only [Set.mem_preimage, Set.mem_image]\n    constructor\n    · rintro ⟨a, ha, hfa⟩\n      rwa [hinj hfa] at ha\n    · intro hx\n      exact ⟨x, hx, rfl⟩",
-        "verifiedAt": "2026-12-25T15:37:47Z"
+        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Guided Proof `ana_gp_1_2`:\n    For `f : X → Y`, `A ⊆ f⁻¹(f(A))` always holds, and `f⁻¹(f(A)) = A` for all `A ⊆ X` iff `f` is injective. -/\ntheorem ana_gp_1_2\n    {X Y : Type*}\n    (f : X → Y) :\n    (∀ A : Set X, A ⊆ f ⁻¹' (f '' A)) ∧\n    ((∀ A : Set X, f ⁻¹' (f '' A) = A) ↔ Function.Injective f) := by\n  refine ⟨fun A x hx => ⟨x, hx, rfl⟩, ?_⟩\n  constructor\n  · intro h x₁ x₂ hfx\n    have hmem : x₁ ∈ f ⁻¹' (f '' ({x₂} : Set X)) := by\n      simp only [Set.mem_preimage, Set.mem_image, Set.mem_singleton_iff, exists_eq_left]\n      exact hfx.symm\n    rw [h {x₂}, Set.mem_singleton_iff] at hmem\n    exact hmem\n  · intro hinj A\n    ext x\n    simp only [Set.mem_preimage, Set.mem_image]\n    constructor\n    · rintro ⟨a, ha, hfa⟩\n      rwa [hinj hfa] at ha\n    · intro hx\n      exact ⟨x, hx, rfl⟩",
+        "verifiedAt": "2026-12-29T14:14:23Z"
       }
     },
     {
@@ -1056,8 +1056,8 @@
           "propext",
           "Quot.sound"
         ],
-        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Guided Proof `ana_gp_1_3`:\n    For `f : X → Y`, `f(f⁻¹(B)) = B` for all subsets `B ⊆ Y` iff `f` is surjective. -/\ntheorem ana_gp_1_3\n    {X Y : Type*}\n    (f : X → Y) :\n    (∀ B : Set Y, f '' (f ⁻¹' B) = B) ↔ Function.Surjective f := by\n  constructor\n  · intro h y\n    have hmem : y ∈ f '' (f ⁻¹' ({y} : Set Y)) := by\n      rw [h {y}]\n      exact Set.mem_singleton y\n    obtain ⟨x, _, hfx⟩ := hmem\n    exact ⟨x, hfx⟩\n  · intro hsurj B\n    ext y\n    simp only [Set.mem_image, Set.mem_preimage]\n    constructor\n    · rintro ⟨x, hx, rfl⟩\n      exact hx\n    · intro hy\n      obtain ⟨x, rfl⟩ := hsurj y\n      exact ⟨x, hy, rfl⟩",
-        "verifiedAt": "2026-12-25T15:37:56Z"
+        "leanSource": "import Mathlib.Data.Set.Image\n\n/-- Guided Proof `ana_gp_1_3`:\n    For `f : X → Y`, `f(f⁻¹(B)) ⊆ B` always holds, and `f(f⁻¹(B)) = B` for all `B ⊆ Y` iff `f` is surjective. -/\ntheorem ana_gp_1_3\n    {X Y : Type*}\n    (f : X → Y) :\n    (∀ B : Set Y, f '' (f ⁻¹' B) ⊆ B) ∧\n    ((∀ B : Set Y, f '' (f ⁻¹' B) = B) ↔ Function.Surjective f) := by\n  refine ⟨fun B _ hy => by rcases hy with ⟨x, hx, rfl⟩; exact hx, ?_⟩\n  constructor\n  · intro h y\n    have hmem : y ∈ f '' (f ⁻¹' ({y} : Set Y)) := by\n      rw [h {y}]\n      exact Set.mem_singleton y\n    obtain ⟨x, _, hfx⟩ := hmem\n    exact ⟨x, hfx⟩\n  · intro hsurj B\n    ext y\n    simp only [Set.mem_image, Set.mem_preimage]\n    constructor\n    · rintro ⟨x, hx, rfl⟩\n      exact hx\n    · intro hy\n      obtain ⟨x, rfl⟩ := hsurj y\n      exact ⟨x, hy, rfl⟩",
+        "verifiedAt": "2026-12-29T14:14:30Z"
       }
     }
   ]

@@ -15,94 +15,20 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  ALLOWED_LEAN_AXIOMS,
+  VALID_THM_RE,
+  detectTheoremNames as extractTheoremNames,
+  findBannedLeanConstructs,
+  stripLeanComments
+} from '../tools/validate/leanGates.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LEAN_PROJECT = path.join(ROOT, 'factory', 'lean_project');
 const GENERATED_DIR = path.join(LEAN_PROJECT, 'Generated');
 const LOCAL_LEAN_BIN = path.join(ROOT, '.tools', 'lean', 'bin');
 
-const ALLOWED_AXIOMS = new Set(['propext', 'Classical.choice', 'Quot.sound']);
-const VALID_THM_RE = /^[A-Za-z_][A-Za-z0-9_'.]*$/;
-
-const BANNED_PATTERNS: ReadonlyArray<[string, RegExp]> = [
-  ['sorry / sorryAx / admit', /\b(?:sorry|sorryAx|admit)\b/],
-  ['native_decide', /\bnative_decide\b/],
-  ['unsafe declaration', /\bunsafe\b/],
-  [
-    'custom axiom',
-    /(?:^|;)\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|local|scoped|noncomputable)\s+)*axiom\b/m
-  ],
-  ['linter/warningAsError override', /\bset_option\s+(?:warningAsError|linter\.)/],
-  ['#eval command', /(?:^|;)\s*#eval\b/m],
-  ['implemented_by / extern attribute', /@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b/],
-  [
-    'metaprogramming / compile-time exec',
-    /(?:^|;)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|initialize|builtin_initialize|run_cmd)\b/m
-  ]
-];
-
-function stripLeanComments(source: string): string {
-  const out: string[] = [];
-  let i = 0;
-  const n = source.length;
-  let depth = 0;
-  let inString = false;
-
-  while (i < n) {
-    const ch = source[i];
-    const nxt = i + 1 < n ? source[i + 1] : '';
-    if (depth > 0) {
-      if (ch === '/' && nxt === '-') {
-        depth += 1;
-        i += 2;
-      } else if (ch === '-' && nxt === '/') {
-        depth -= 1;
-        i += 2;
-      } else {
-        if (ch === '\n') out.push('\n');
-        i += 1;
-      }
-      continue;
-    }
-    if (inString) {
-      out.push(ch);
-      if (ch === '\\' && i + 1 < n) {
-        out.push(nxt);
-        i += 2;
-        continue;
-      }
-      if (ch === '"') inString = false;
-      i += 1;
-      continue;
-    }
-    if (ch === "'" && i + 2 < n) {
-      if (nxt === '\\' && i + 3 < n && source[i + 3] === "'") {
-        out.push(source.slice(i, i + 4));
-        i += 4;
-        continue;
-      }
-      if (nxt !== "'" && nxt !== '\n' && source[i + 2] === "'") {
-        out.push(source.slice(i, i + 3));
-        i += 3;
-        continue;
-      }
-    }
-    if (ch === '"') {
-      inString = true;
-      out.push(ch);
-      i += 1;
-    } else if (ch === '-' && nxt === '-') {
-      while (i < n && source[i] !== '\n') i += 1;
-    } else if (ch === '/' && nxt === '-') {
-      depth = 1;
-      i += 2;
-    } else {
-      out.push(ch);
-      i += 1;
-    }
-  }
-  return out.join('');
-}
+const ALLOWED_AXIOMS = ALLOWED_LEAN_AXIOMS;
 
 function findExecutable(name: string, envPath: string): string | null {
   const isWin = process.platform === 'win32';
@@ -146,35 +72,7 @@ function getLeanVersion(leanExe: string, env: NodeJS.ProcessEnv): string {
 }
 
 function detectTheoremNames(strippedSource: string): string[] {
-  const scopeStack: Array<['namespace' | 'section', string | null]> = [];
-  const found: string[] = [];
-  for (const line of strippedSource.split(/\r?\n/)) {
-    const mNs = /^\s*namespace\s+([A-Za-z_][A-Za-z0-9_'.]*)/.exec(line);
-    if (mNs) {
-      scopeStack.push(['namespace', mNs[1]]);
-      continue;
-    }
-    const mSec = /^\s*section(?:\s+([A-Za-z_][A-Za-z0-9_'.]*))?\s*$/.exec(line);
-    if (mSec) {
-      scopeStack.push(['section', mSec[1] ?? null]);
-      continue;
-    }
-    if (/^\s*end(?:\s+[A-Za-z_][A-Za-z0-9_'.]*)?\s*$/.test(line) && scopeStack.length > 0) {
-      scopeStack.pop();
-      continue;
-    }
-    const mThm =
-      /^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable)\s+)*(?:theorem|lemma)\s+([A-Za-z_][A-Za-z0-9_'.]*)/.exec(
-        line
-      );
-    if (mThm) {
-      const nsParts = scopeStack
-        .filter(([kind, n]) => kind === 'namespace' && Boolean(n))
-        .map(([, n]) => n as string);
-      const full = nsParts.length > 0 ? [...nsParts, mThm[1]].join('.') : mThm[1];
-      if (!found.includes(full)) found.push(full);
-    }
-  }
+  const found = extractTheoremNames(strippedSource);
   if (found.length === 0) {
     throw new Error('No `theorem` or `lemma` declaration found in Lean source.');
   }
@@ -213,10 +111,9 @@ function verifyLeanFile(leanPath: string, theoremName?: string): LeanReceipt {
   const source = fs.readFileSync(leanPath, 'utf8');
   const stripped = stripLeanComments(source);
 
-  for (const [label, pat] of BANNED_PATTERNS) {
-    if (pat.test(stripped)) {
-      throw new Error(`${path.basename(leanPath)}: contains banned construct (${label})`);
-    }
+  const banned = findBannedLeanConstructs(source);
+  if (banned.length > 0) {
+    throw new Error(`${path.basename(leanPath)}: contains banned construct (${banned[0]})`);
   }
 
   let theorems: string[];
@@ -332,11 +229,8 @@ function attachReceipt(jsonPath: string, itemId: string, receipt: LeanReceipt): 
 }
 
 function checkStaticLeanGates(label: string, source: string, errors: string[]): void {
-  const stripped = stripLeanComments(source);
-  for (const [patLabel, pat] of BANNED_PATTERNS) {
-    if (pat.test(stripped)) {
-      errors.push(`${label}: contains banned construct (${patLabel})`);
-    }
+  for (const patLabel of findBannedLeanConstructs(source)) {
+    errors.push(`${label}: contains banned construct (${patLabel})`);
   }
 }
 
@@ -401,9 +295,12 @@ function checkReceipts(): number {
       if (!VALID_THM_RE.test(thmName)) {
         errors.push(`${relLabel}: invalid verification.theoremName '${thmName}'`);
       } else {
-        const declared = detectTheoremNames(stripLeanComments(diskSrc));
-        if (declared.length > 0 && !declared.includes(thmName)) {
-          errors.push(`${relLabel}: verification.theoremName '${thmName}' not declared in ${path.basename(leanFile)} (found: ${declared.join(', ')})`);
+        if (thmName !== itemId) {
+          errors.push(`${relLabel}: verification.theoremName '${thmName}' must match item id '${itemId}'`);
+        }
+        const declared = extractTheoremNames(stripLeanComments(diskSrc));
+        if (!declared.includes(thmName)) {
+          errors.push(`${relLabel}: verification.theoremName '${thmName}' not declared as non-private theorem in ${path.basename(leanFile)} (found: ${declared.join(', ')})`);
         }
       }
       if (typeof ver.engine !== 'string' || !ver.engine.trim()) {
@@ -511,6 +408,14 @@ function main(): number {
   if (attachArg) {
     if (!idArg) {
       console.error('--attach requires --id');
+      return 2;
+    }
+    if (path.basename(fileArg) !== `${idArg}.lean`) {
+      console.error(`--file basename '${path.basename(fileArg)}' must match --id '${idArg}.lean'`);
+      return 2;
+    }
+    if (receipt.theoremName !== idArg) {
+      console.error(`Verified theoremName '${receipt.theoremName}' must match --id '${idArg}'`);
       return 2;
     }
     attachReceipt(path.resolve(attachArg), idArg, receipt);

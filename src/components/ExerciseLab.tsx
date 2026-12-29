@@ -69,6 +69,7 @@ export interface ExerciseLabProps {
     targetHypId?: string;
     nonce: number;
   } | null;
+  onConsumeNavSignal?: () => void;
   practiceSearchOpen?: boolean;
   onSetPracticeSearchOpen?: (open: boolean) => void;
   onSubModeChange?: (subMode: 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam') => void;
@@ -101,7 +102,7 @@ export function ExerciseLab(props: ExerciseLabProps) {
   const {
     course, cardMap, unlockedSet, solvedExerciseIds, solvedCounterexampleKeys, missedCounterexampleKeys,
     masteryMap, cardRecall, flashcardStageByCard, guidedTierByExercise, completedVisualChallenges,
-    todayPlan = null, sandboxMode, locale, t, aiConfig, aiContext, navSignal,
+    todayPlan = null, sandboxMode, locale, t, aiConfig, aiContext, navSignal, onConsumeNavSignal,
     practiceSearchOpen = false, onSetPracticeSearchOpen, onSubModeChange, onActiveFilterCountChange,
     resetEpoch = 0, onRecordAttempt, onRecordExamBatch, onUpdateLatestExamHistory, onRecordCardRecall,
     onUpdateCardStage, onGuidedTierChange, onRecordMisconception, onMissCounterexample,
@@ -230,6 +231,7 @@ export function ExerciseLab(props: ExerciseLabProps) {
     if (navSignal.subMode === 'mastery' || navSignal.subMode === 'exam') {
       exam.clearExamSession();
     }
+    onConsumeNavSignal?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navSignal]);
 

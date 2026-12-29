@@ -55,16 +55,34 @@ function renameWithRetry(src: string, dest: string): void {
   throw lastErr;
 }
 
+function ensurePrivateDir(dirPath: string): void {
+  fs.mkdirSync(dirPath, { recursive: true, mode: 0o700 });
+  if (process.platform !== 'win32') {
+    try {
+      fs.chmodSync(dirPath, 0o700);
+    } catch {
+      // Ignore chmod errors on restricted filesystems
+    }
+  }
+}
+
 function atomicWriteBuffer(targetPath: string, data: Buffer | string): void {
-  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  ensurePrivateDir(path.dirname(targetPath));
   const tmpPath = `${targetPath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
   try {
     if (typeof data === 'string') {
-      fs.writeFileSync(tmpPath, data, 'utf8');
+      fs.writeFileSync(tmpPath, data, { encoding: 'utf8', mode: 0o600 });
     } else {
-      fs.writeFileSync(tmpPath, data);
+      fs.writeFileSync(tmpPath, data, { mode: 0o600 });
     }
     renameWithRetry(tmpPath, targetPath);
+    if (process.platform !== 'win32') {
+      try {
+        fs.chmodSync(targetPath, 0o600);
+      } catch {
+        // Ignore chmod errors
+      }
+    }
   } catch (err) {
     try {
       if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath);
@@ -80,12 +98,17 @@ function atomicWriteJson(targetPath: string, data: unknown): void {
 }
 
 function withFileLock<T>(lockPath: string, fn: () => T): T {
-  fs.mkdirSync(path.dirname(lockPath), { recursive: true });
+  ensurePrivateDir(path.dirname(lockPath));
+  const lockToken = `${process.pid}:${crypto.randomBytes(6).toString('hex')}`;
   let acquired = false;
-  for (let attempt = 0; attempt < 20; attempt++) {
+  for (let attempt = 0; attempt < 30; attempt++) {
     try {
-      const fd = fs.openSync(lockPath, 'wx');
-      fs.closeSync(fd);
+      const fd = fs.openSync(lockPath, 'wx', 0o600);
+      try {
+        fs.writeSync(fd, lockToken);
+      } finally {
+        fs.closeSync(fd);
+      }
       acquired = true;
       break;
     } catch (err) {
@@ -103,15 +126,18 @@ function withFileLock<T>(lockPath: string, fn: () => T): T {
       sleepSyncMs(15);
     }
   }
+  if (!acquired) {
+    throw new Error('Could not acquire companion store lock (timeout).');
+  }
   try {
     return fn();
   } finally {
-    if (acquired) {
-      try {
+    try {
+      if (fs.existsSync(lockPath) && fs.readFileSync(lockPath, 'utf8') === lockToken) {
         fs.unlinkSync(lockPath);
-      } catch {
-        // Ignore lock cleanup errors
       }
+    } catch {
+      // Ignore lock cleanup errors
     }
   }
 }
@@ -121,15 +147,42 @@ export function getTrivialHomeDir(): string {
 }
 
 export function getOrCreateCompanionToken(homeDir: string = getTrivialHomeDir()): string {
-  fs.mkdirSync(homeDir, { recursive: true });
+  ensurePrivateDir(homeDir);
   const tokenPath = path.join(homeDir, 'companion-token');
-  if (fs.existsSync(tokenPath)) {
-    const existing = fs.readFileSync(tokenPath, 'utf8').trim();
-    if (existing.length >= 16) return existing;
-  }
+  const readExisting = (): string | null => {
+    try {
+      const existing = fs.readFileSync(tokenPath, 'utf8').trim();
+      if (existing.length >= 16) {
+        if (process.platform !== 'win32') {
+          try {
+            fs.chmodSync(tokenPath, 0o600);
+          } catch {
+            // Ignore chmod errors
+          }
+        }
+        return existing;
+      }
+    } catch {
+      // Not present or unreadable
+    }
+    return null;
+  };
+
+  const first = readExisting();
+  if (first) return first;
+
   const token = crypto.randomBytes(24).toString('hex');
-  fs.writeFileSync(tokenPath, token + '\n', { encoding: 'utf8', mode: 0o600 });
-  return token;
+  try {
+    fs.writeFileSync(tokenPath, token + '\n', { encoding: 'utf8', mode: 0o600, flag: 'wx' });
+    return token;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === 'EEXIST') {
+      const raced = readExisting();
+      if (raced) return raced;
+    }
+    atomicWriteBuffer(tokenPath, token + '\n');
+    return token;
+  }
 }
 
 function decodeSafeImageDataUrl(dataUrl: string): { ext: string; buf: Buffer } | null {
@@ -162,6 +215,53 @@ function decodeSafeImageDataUrl(dataUrl: string): { ext: string; buf: Buffer } |
   return { ext, buf };
 }
 
+function sanitizeProgressMap(raw: unknown): Record<string, CourseProgressState> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: Record<string, CourseProgressState> = {};
+  for (const [cid, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (cid === '__proto__' || cid === 'constructor' || cid === 'prototype') continue;
+    if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
+    const p = val as Record<string, unknown>;
+    const toStringArray = (x: unknown): string[] =>
+      Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [];
+    const toPlainObj = <T>(x: unknown): Record<string, T> =>
+      x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, T>) : {};
+    out[cid] = {
+      unlockedIds: toStringArray(p.unlockedIds),
+      defeatedBossIds: toStringArray(p.defeatedBossIds),
+      solvedExerciseIds: toStringArray(p.solvedExerciseIds),
+      solvedCounterexampleKeys: toStringArray(p.solvedCounterexampleKeys),
+      missedCounterexampleKeys: toStringArray(p.missedCounterexampleKeys),
+      sandboxMode: Boolean(p.sandboxMode),
+      exerciseMastery: toPlainObj(p.exerciseMastery),
+      cardRecall: toPlainObj(p.cardRecall),
+      misconceptionLog: toPlainObj(p.misconceptionLog),
+      flashcardStageByCard: toPlainObj(p.flashcardStageByCard),
+      guidedTierByExercise: toPlainObj(p.guidedTierByExercise),
+      completedVisualChallenges: toStringArray(p.completedVisualChallenges),
+      semesterWeek:
+        typeof p.semesterWeek === 'number' &&
+        Number.isInteger(p.semesterWeek) &&
+        p.semesterWeek >= 1 &&
+        p.semesterWeek <= 14
+          ? p.semesterWeek
+          : null,
+      xp: typeof p.xp === 'number' && Number.isFinite(p.xp) ? Math.max(0, Math.floor(p.xp)) : 0,
+      comboStreak:
+        typeof p.comboStreak === 'number' && Number.isFinite(p.comboStreak)
+          ? Math.max(0, Math.floor(p.comboStreak))
+          : 0,
+      bestCombo:
+        typeof p.bestCombo === 'number' && Number.isFinite(p.bestCombo)
+          ? Math.max(0, Math.floor(p.bestCombo))
+          : 0,
+      dailyActivity: toPlainObj(p.dailyActivity),
+      examHistory: Array.isArray(p.examHistory) ? p.examHistory : []
+    };
+  }
+  return out;
+}
+
 export class TrivialCompanionStore {
   readonly homeDir: string;
   readonly statePath: string;
@@ -178,14 +278,63 @@ export class TrivialCompanionStore {
   readLiveState(): LiveStateSnapshot | null {
     try {
       if (!fs.existsSync(this.statePath)) return null;
-      return readJsonFile<LiveStateSnapshot>(this.statePath);
+      const raw = readJsonFile<Record<string, unknown>>(this.statePath);
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+      const updatedAt =
+        typeof raw.updatedAt === 'number' &&
+        Number.isFinite(raw.updatedAt) &&
+        raw.updatedAt >= 0 &&
+        raw.updatedAt <= 8.64e15
+          ? raw.updatedAt
+          : Date.now();
+      const loc: Locale =
+        raw.locale === 'en' || raw.locale === 'fr' || raw.locale === 'it' || raw.locale === 'de'
+          ? raw.locale
+          : 'de';
+      return {
+        updatedAt,
+        activeCourseId:
+          typeof raw.activeCourseId === 'string' ? raw.activeCourseId : 'trivial_analysis1_v1',
+        locale: loc,
+        view: typeof raw.view === 'string' ? raw.view : 'atelier',
+        sandboxMode: Boolean(raw.sandboxMode),
+        workspaceSnapshot: typeof raw.workspaceSnapshot === 'string' ? raw.workspaceSnapshot : null,
+        activeTargetCardId: typeof raw.activeTargetCardId === 'string' ? raw.activeTargetCardId : null,
+        atelierHintTier:
+          typeof raw.atelierHintTier === 'number' && Number.isFinite(raw.atelierHintTier)
+            ? Math.min(3, Math.max(0, Math.floor(raw.atelierHintTier)))
+            : 0,
+        activeExerciseId: typeof raw.activeExerciseId === 'string' ? raw.activeExerciseId : null,
+        activeCardId: typeof raw.activeCardId === 'string' ? raw.activeCardId : null,
+        activeBossId: typeof raw.activeBossId === 'string' ? raw.activeBossId : null,
+        activeGuidedTier: typeof raw.activeGuidedTier === 'string' ? raw.activeGuidedTier : null,
+        activeDraftText: typeof raw.activeDraftText === 'string' ? raw.activeDraftText : '',
+        proofImagePath: typeof raw.proofImagePath === 'string' ? raw.proofImagePath : null,
+        progressByCourse: sanitizeProgressMap(raw.progressByCourse)
+      };
     } catch {
       return null;
     }
   }
 
   saveLiveState(raw: Record<string, unknown>): LiveStateSnapshot {
-    fs.mkdirSync(this.homeDir, { recursive: true });
+    ensurePrivateDir(this.homeDir);
+
+    const rawUpdatedAt = raw.updatedAt;
+    const updatedAt =
+      typeof rawUpdatedAt === 'number' &&
+      Number.isFinite(rawUpdatedAt) &&
+      rawUpdatedAt >= 0 &&
+      rawUpdatedAt <= 8.64e15
+        ? rawUpdatedAt
+        : Date.now();
+
+    // Monotonicity guard: ignore stale out-of-order PUTs (e.g. slow image upload or background tab)
+    const existing = this.readLiveState();
+    if (existing && updatedAt < existing.updatedAt) {
+      return existing;
+    }
+
     let proofImagePath: string | null = null;
     if (typeof raw.proofImageDataUrl === 'string' && raw.proofImageDataUrl.trim()) {
       const decoded = decodeSafeImageDataUrl(raw.proofImageDataUrl);
@@ -211,15 +360,6 @@ export class TrivialCompanionStore {
         ? raw.locale
         : 'de';
 
-    const rawUpdatedAt = raw.updatedAt;
-    const updatedAt =
-      typeof rawUpdatedAt === 'number' &&
-      Number.isFinite(rawUpdatedAt) &&
-      rawUpdatedAt >= 0 &&
-      rawUpdatedAt <= 8.64e15
-        ? rawUpdatedAt
-        : Date.now();
-
     const snapshot: LiveStateSnapshot = {
       updatedAt,
       activeCourseId:
@@ -229,17 +369,17 @@ export class TrivialCompanionStore {
       sandboxMode: Boolean(raw.sandboxMode),
       workspaceSnapshot: typeof raw.workspaceSnapshot === 'string' ? raw.workspaceSnapshot : null,
       activeTargetCardId: typeof raw.activeTargetCardId === 'string' ? raw.activeTargetCardId : null,
-      atelierHintTier: typeof raw.atelierHintTier === 'number' ? raw.atelierHintTier : 0,
+      atelierHintTier:
+        typeof raw.atelierHintTier === 'number' && Number.isFinite(raw.atelierHintTier)
+          ? Math.min(3, Math.max(0, Math.floor(raw.atelierHintTier)))
+          : 0,
       activeExerciseId: typeof raw.activeExerciseId === 'string' ? raw.activeExerciseId : null,
       activeCardId: typeof raw.activeCardId === 'string' ? raw.activeCardId : null,
       activeBossId: typeof raw.activeBossId === 'string' ? raw.activeBossId : null,
       activeGuidedTier: typeof raw.activeGuidedTier === 'string' ? raw.activeGuidedTier : null,
       activeDraftText: typeof raw.activeDraftText === 'string' ? raw.activeDraftText : '',
       proofImagePath,
-      progressByCourse:
-        raw.progressByCourse && typeof raw.progressByCourse === 'object' && !Array.isArray(raw.progressByCourse)
-          ? (raw.progressByCourse as Record<string, CourseProgressState>)
-          : {}
+      progressByCourse: sanitizeProgressMap(raw.progressByCourse)
     };
     atomicWriteJson(this.statePath, snapshot);
     return snapshot;

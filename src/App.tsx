@@ -10,9 +10,12 @@ import { getUiText } from './i18n';
 import { getCourseIndex } from './utils/courseIndex';
 import {
   buildTodaySessionQueue,
+  clearTodaySessionSnapshot,
   loadTodaySessionCompleted,
+  loadTodaySessionSnapshot,
   markTodaySessionItemDone,
-  saveTodaySessionCompleted
+  saveTodaySessionCompleted,
+  saveTodaySessionSnapshot
 } from './utils/studyCoach';
 import type { UnknownCoursesMap } from './utils/progress';
 import { getHighestUnlockedStageIndex } from './utils/progress';
@@ -91,7 +94,7 @@ export function App() {
     markCounterexampleMissed,
     setSemesterWeek,
     importProgress
-  } = useCourseProgress(courses, activeCourseId, course, onStorageError);
+  } = useCourseProgress(courses, activeCourseId, course, onStorageError, detailsReady);
 
   useLocaleOverlayLoader(locale, setCourses, detailsReady);
 
@@ -215,16 +218,44 @@ export function App() {
     () => new Set(activeProgress.completedVisualChallenges || []),
     [activeProgress.completedVisualChallenges]
   );
-  const todayPlan = useMemo(
-    () =>
-      buildTodaySessionQueue({
-        course,
-        progress: activeProgress,
-        locale,
-        semesterWeek: activeProgress.semesterWeek ?? null
-      }),
-    [course, activeProgress, locale]
-  );
+  const todayPlan = useMemo(() => {
+    const semWeek = activeProgress.semesterWeek ?? null;
+    const savedItems = loadTodaySessionSnapshot(course.courseId, semWeek, activeProgress.sandboxMode);
+    if (savedItems && savedItems.length > 0) {
+      let flashcards = 0;
+      let prereqRepairs = 0;
+      let misconceptionChecks = 0;
+      let proofPractice = 0;
+      for (const it of savedItems) {
+        if (it.kind === 'flashcard') flashcards += 1;
+        else if (it.kind === 'prereq_card') prereqRepairs += 1;
+        else if (it.kind === 'counterexample' || it.reason === 'misconception_check') {
+          misconceptionChecks += 1;
+        } else {
+          proofPractice += 1;
+        }
+      }
+      const estimatedMinutes = Math.round(
+        Math.max(3, flashcards * 1.5 + prereqRepairs * 2 + misconceptionChecks * 2.5 + proofPractice * 4)
+      );
+      return {
+        items: savedItems,
+        estimatedMinutes,
+        semesterWeek: semWeek,
+        counts: { flashcards, prereqRepairs, misconceptionChecks, proofPractice }
+      };
+    }
+    const built = buildTodaySessionQueue({
+      course,
+      progress: activeProgress,
+      locale,
+      semesterWeek: semWeek
+    });
+    if (detailsReady && built.items.length > 0) {
+      saveTodaySessionSnapshot(course.courseId, built.items, semWeek, activeProgress.sandboxMode);
+    }
+    return built;
+  }, [course, activeProgress, locale, detailsReady]);
   const highestUnlockedStageIndex = useMemo(
     () => getHighestUnlockedStageIndex(course, unlockedIds, sandboxMode),
     [course, unlockedIds, sandboxMode]
@@ -375,6 +406,7 @@ export function App() {
     atelier.resetAtelierTransientState(true);
     setShowTodaySession(false);
     setActiveBossId(null);
+    setExerciseNavSignal(null);
     ai.resetAiTransientContext();
     try {
       localStorage.setItem('trivial_active_course', course.courseId);
@@ -432,6 +464,7 @@ export function App() {
   const handleConfirmReset = () => {
     clearCourseTutorThreads(course.courseId);
     resetActiveCourse();
+    clearTodaySessionSnapshot(course.courseId);
     saveTodaySessionCompleted(course.courseId, []);
     setTodayCompletedByCourse((prev) => ({ ...prev, [course.courseId]: [] }));
     atelier.resetAtelierTransientState(false);

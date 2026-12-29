@@ -23,8 +23,11 @@ const MAX_BODY_BYTES = 2_500_000;
 const HARD_ABORT_BODY_BYTES = MAX_BODY_BYTES * 4;
 const AUTH_WINDOW_MS = 60_000;
 const AUTH_MAX_FAILURES = 30;
+const AUTH_MAX_REMOTE_FAILURES = 60;
 const MAX_AUTH_RATE_LIMIT_BUCKETS = 256;
 const ALLOWED_LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+const STRICT_LOOPBACK_HOST_RE = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
+const GITHUB_PAGES_HOST_RE = /^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\.github\.io$/;
 
 class PayloadTooLargeError extends Error {
   constructor() {
@@ -35,12 +38,14 @@ class PayloadTooLargeError extends Error {
 
 export function isAllowedHost(hostHeader: string | undefined): boolean {
   if (!hostHeader || typeof hostHeader !== 'string') return false;
-  try {
-    const parsed = new URL(`http://${hostHeader.trim()}`);
-    return ALLOWED_LOOPBACK_HOSTS.has(parsed.hostname.toLowerCase());
-  } catch {
-    return false;
+  const trimmed = hostHeader.trim();
+  if (!STRICT_LOOPBACK_HOST_RE.test(trimmed)) return false;
+  const portMatch = /:(\d+)$/.exec(trimmed);
+  if (portMatch) {
+    const port = Number(portMatch[1]);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return false;
   }
+  return true;
 }
 
 export function isAllowedOrigin(origin: string | undefined): boolean {
@@ -52,17 +57,18 @@ export function isAllowedOrigin(origin: string | undefined): boolean {
   if (extra.includes(origin)) return true;
   try {
     const u = new URL(origin);
+    if (u.origin !== origin) return false;
     if (
       (u.protocol === 'http:' || u.protocol === 'https:') &&
       ALLOWED_LOOPBACK_HOSTS.has(u.hostname.toLowerCase())
     ) {
       return true;
     }
-    // Intentionally allows any GitHub Pages origin (`https://*.github.io`) by default so forks
-    // and other users hosting Trivial on their own GitHub Pages account can pair with the Local
-    // Companion using their own local `X-Trivial-Token`. Set `TRIVIAL_ALLOWED_GITHUB_OWNERS`
-    // (comma-separated GitHub usernames) to pin allowed Pages subdomains.
-    if (u.protocol === 'https:' && u.hostname.endsWith('.github.io')) {
+    if (
+      u.protocol === 'https:' &&
+      u.port === '' &&
+      GITHUB_PAGES_HOST_RE.test(u.hostname.toLowerCase())
+    ) {
       const pinnedOwners = (process.env.TRIVIAL_ALLOWED_GITHUB_OWNERS || '')
         .split(',')
         .map((s) => s.trim().toLowerCase())
@@ -83,7 +89,17 @@ export function buildAuthRateLimitKey(req: http.IncomingMessage): string {
   const remote = req.socket?.remoteAddress || 'local';
   const rawOrigin =
     typeof req.headers.origin === 'string' ? req.headers.origin.trim().toLowerCase() : '';
-  return `${remote}|${rawOrigin || 'no-origin'}`;
+  if (!rawOrigin) return `${remote}|no-origin`;
+  try {
+    const u = new URL(rawOrigin);
+    if (ALLOWED_LOOPBACK_HOSTS.has(u.hostname.toLowerCase())) {
+      // Bucket all loopback ports together so local callers cannot bypass limits by rotating port numbers
+      return `${remote}|${u.protocol}//${u.hostname.toLowerCase()}`;
+    }
+  } catch {
+    // Fall through to raw origin
+  }
+  return `${remote}|${rawOrigin}`;
 }
 
 function tokensEqual(supplied: string, expected: string): boolean {
@@ -165,6 +181,7 @@ function sendJson(
   body: unknown,
   extraHeaders?: Record<string, string>
 ): void {
+  if (res.destroyed || res.writableEnded) return;
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     ...(extraHeaders || {})
@@ -180,86 +197,104 @@ export function createCompanionServer(options?: {
   const store = new TrivialCompanionStore(homeDir);
   const token = options?.token || getOrCreateCompanionToken(homeDir);
   const authFailureTimestamps = new Map<string, number[]>();
+  const remoteFailureTimestamps = new Map<string, number[]>();
 
-  const isAuthRateLimited = (key: string, now: number): boolean => {
-    const existing = authFailureTimestamps.get(key);
+  const isBucketLimited = (
+    map: Map<string, number[]>,
+    key: string,
+    maxFailures: number,
+    now: number
+  ): boolean => {
+    const existing = map.get(key);
     if (!existing || existing.length === 0) return false;
     const recent = existing.filter((ts) => now - ts < AUTH_WINDOW_MS);
     if (recent.length === 0) {
-      authFailureTimestamps.delete(key);
+      map.delete(key);
       return false;
     }
-    authFailureTimestamps.set(key, recent);
-    return recent.length >= AUTH_MAX_FAILURES;
+    map.set(key, recent);
+    return recent.length >= maxFailures;
   };
 
-  const recordAuthFailure = (key: string, now: number): void => {
-    if (!authFailureTimestamps.has(key) && authFailureTimestamps.size >= MAX_AUTH_RATE_LIMIT_BUCKETS) {
-      for (const [bucketKey, timestamps] of authFailureTimestamps.entries()) {
+  const recordBucketFailure = (map: Map<string, number[]>, key: string, now: number): void => {
+    if (!map.has(key) && map.size >= MAX_AUTH_RATE_LIMIT_BUCKETS) {
+      for (const [bucketKey, timestamps] of map.entries()) {
         if (timestamps.every((ts) => now - ts >= AUTH_WINDOW_MS)) {
-          authFailureTimestamps.delete(bucketKey);
+          map.delete(bucketKey);
         }
       }
-      if (authFailureTimestamps.size >= MAX_AUTH_RATE_LIMIT_BUCKETS) {
-        const oldestKey = authFailureTimestamps.keys().next().value;
-        if (oldestKey !== undefined) authFailureTimestamps.delete(oldestKey);
+      if (map.size >= MAX_AUTH_RATE_LIMIT_BUCKETS) {
+        const oldestKey = map.keys().next().value;
+        if (oldestKey !== undefined) map.delete(oldestKey);
       }
     }
-    const recent = (authFailureTimestamps.get(key) || []).filter(
-      (ts) => now - ts < AUTH_WINDOW_MS
-    );
+    const recent = (map.get(key) || []).filter((ts) => now - ts < AUTH_WINDOW_MS);
     recent.push(now);
-    authFailureTimestamps.set(key, recent);
+    map.set(key, recent);
   };
 
   const server = http.createServer(async (req, res) => {
-    // Block DNS-rebinding attacks by verifying loopback Host header
-    if (!isAllowedHost(req.headers.host)) {
-      sendJson(res, 403, { error: 'Host not allowed' });
-      return;
-    }
-
-    const origin = req.headers.origin;
-    if (origin && !isAllowedOrigin(origin)) {
-      sendJson(res, 403, { error: 'Origin not allowed' });
-      return;
-    }
-    setCorsHeaders(req, res);
-
-    if (req.method === 'OPTIONS') {
-      res.writeHead(204);
-      res.end();
-      return;
-    }
-
-    const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
-    const pathname = reqUrl.pathname;
-
-    if (req.method === 'GET' && pathname === '/health') {
-      sendJson(res, 200, { ok: true, version: 1 });
-      return;
-    }
-
-    const clientKey = buildAuthRateLimitKey(req);
-    const now = Date.now();
-    if (isAuthRateLimited(clientKey, now)) {
-      sendJson(
-        res,
-        429,
-        { error: 'Too many authentication failures. Try again shortly.' },
-        { 'Retry-After': '60' }
-      );
-      return;
-    }
-
-    const supplied = extractToken(req);
-    if (!supplied || !tokensEqual(supplied, token)) {
-      recordAuthFailure(clientKey, now);
-      sendJson(res, 401, { error: 'Invalid or missing X-Trivial-Token' });
-      return;
-    }
-
+    let pathname = '/';
     try {
+      // Block DNS-rebinding attacks by verifying loopback Host header
+      if (!isAllowedHost(req.headers.host)) {
+        sendJson(res, 403, { error: 'Host not allowed' });
+        return;
+      }
+
+      const origin = req.headers.origin;
+      if (origin && !isAllowedOrigin(origin)) {
+        sendJson(res, 403, { error: 'Origin not allowed' });
+        return;
+      }
+      setCorsHeaders(req, res);
+
+      if (req.method === 'OPTIONS') {
+        if (!res.destroyed && !res.writableEnded) {
+          res.writeHead(204);
+          res.end();
+        }
+        return;
+      }
+
+      let reqUrl: URL;
+      try {
+        reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+      } catch {
+        sendJson(res, 400, { error: 'Malformed request URL' });
+        return;
+      }
+      pathname = reqUrl.pathname;
+
+      if (req.method === 'GET' && pathname === '/health') {
+        sendJson(res, 200, { ok: true, version: 1 });
+        return;
+      }
+
+      const clientKey = buildAuthRateLimitKey(req);
+      const remoteKey = req.socket?.remoteAddress || 'local';
+      const now = Date.now();
+      if (
+        isBucketLimited(authFailureTimestamps, clientKey, AUTH_MAX_FAILURES, now) ||
+        isBucketLimited(remoteFailureTimestamps, remoteKey, AUTH_MAX_REMOTE_FAILURES, now)
+      ) {
+        sendJson(
+          res,
+          429,
+          { error: 'Too many authentication failures. Try again shortly.' },
+          { 'Retry-After': '60' }
+        );
+        return;
+      }
+
+      const supplied = extractToken(req);
+      if (!supplied || !tokensEqual(supplied, token)) {
+        recordBucketFailure(authFailureTimestamps, clientKey, now);
+        recordBucketFailure(remoteFailureTimestamps, remoteKey, now);
+        sendJson(res, 401, { error: 'Invalid or missing X-Trivial-Token' });
+        return;
+      }
+
       if (req.method === 'GET' && pathname === '/api/ping') {
         sendJson(res, 200, { ok: true });
         return;
@@ -313,8 +348,10 @@ export function createCompanionServer(options?: {
         }
         const reply = handleMcpJsonRpc(rpc, store);
         if (!reply) {
-          res.writeHead(202);
-          res.end();
+          if (!res.destroyed && !res.writableEnded) {
+            res.writeHead(202);
+            res.end();
+          }
           return;
         }
         sendJson(res, 200, reply);
@@ -324,10 +361,24 @@ export function createCompanionServer(options?: {
       sendJson(res, 404, { error: 'Not found' });
     } catch (err) {
       if (err instanceof PayloadTooLargeError) {
-        sendJson(res, 413, { error: 'Payload too large' }, { Connection: 'close' });
+        if (pathname === '/mcp') {
+          sendJson(
+            res,
+            413,
+            { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Payload too large' } },
+            { Connection: 'close' }
+          );
+        } else {
+          sendJson(res, 413, { error: 'Payload too large' }, { Connection: 'close' });
+        }
         return;
       }
-      sendJson(res, 400, { error: err instanceof Error ? err.message : String(err) });
+      const msg = err instanceof Error ? err.message : String(err);
+      if (pathname === '/mcp') {
+        sendJson(res, 500, { jsonrpc: '2.0', id: null, error: { code: -32603, message: msg } });
+      } else {
+        sendJson(res, 400, { error: msg });
+      }
     }
   });
 
@@ -339,7 +390,9 @@ export function createCompanionServer(options?: {
 
 const isMain = process.argv[1] && process.argv[1].endsWith('companion.ts');
 if (isMain) {
-  const port = Number(process.env.TRIVIAL_COMPANION_PORT || 4177);
+  const rawPort = Number(process.env.TRIVIAL_COMPANION_PORT || 4177);
+  const port =
+    Number.isInteger(rawPort) && rawPort >= 1 && rawPort <= 65535 ? rawPort : 4177;
   const { server, store, token } = createCompanionServer();
   server.on('error', (err: NodeJS.ErrnoException) => {
     if (err.code === 'EADDRINUSE') {

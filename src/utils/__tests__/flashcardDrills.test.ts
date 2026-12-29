@@ -126,11 +126,16 @@ describe('flashcardDrills', () => {
   });
 
   it('derives clean auto formal negation for quantifier-headed definitions', () => {
-    const seqFormula =
+    // Implicitly quantified `n > n_0 \implies ...` without `\forall n` returns null (avoids free variables)
+    const implicitSeq =
       'a_n \\to a \\iff \\forall \\varepsilon > 0\\;\\exists n_0 \\in \\mathbb{N}:\\; n > n_0 \\implies |a_n - a| < \\varepsilon';
-    const neg = deriveAutoFormalNegation(seqFormula);
-    expect(neg).toBe(
-      '\\exists \\varepsilon > 0\\;\\forall n_0 \\in \\mathbb{N}:\\; n > n_0 \\;\\wedge\\; |a_n - a| \\ge \\varepsilon'
+    expect(deriveAutoFormalNegation(implicitSeq)).toBeNull();
+
+    // Explicitly quantified formula negates cleanly
+    const explicitSeq =
+      'a_n \\to a \\iff \\forall \\varepsilon > 0\\;\\exists n_0 \\in \\mathbb{N}\\;\\forall n > n_0:\\; |a_n - a| < \\varepsilon';
+    expect(deriveAutoFormalNegation(explicitSeq)).toBe(
+      '\\exists \\varepsilon > 0\\;\\forall n_0 \\in \\mathbb{N}\\;\\exists n > n_0:\\; |a_n - a| \\ge \\varepsilon'
     );
 
     const bddFormula = '\\exists b > 0\\;\\forall n \\in \\mathbb{N}:\\; |a_n| < b';
@@ -145,6 +150,27 @@ describe('flashcardDrills', () => {
     expect(deriveAutoFormalNegation('\\nexists x \\in X:\\; x > 0')).toBe(
       '\\exists x \\in X:\\; x > 0'
     );
+  });
+
+  it('captures full Swiss interval and matrix domains in quantifier blanks without truncating brackets', () => {
+    const ivt = buildClozeDrill(
+      'ana_thm_ivt',
+      '\\exists c \\in (a; b):\\; f(c) = y',
+      0
+    );
+    expect(ivt).not.toBeNull();
+    expect(ivt!.blanks.some((b) => b.answer === '\\exists c \\in (a; b)')).toBe(true);
+
+    const unif = buildClozeDrill(
+      'ana_thm_unif_cont',
+      '\\forall \\varepsilon > 0\\;\\exists \\delta > 0\\;\\forall x, y \\in [a; b]:\\; |x - y| < \\delta \\implies |f(x) - f(y)| < \\varepsilon',
+      2
+    );
+    expect(unif).not.toBeNull();
+    for (const b of unif!.blanks) {
+      expect(b.answer).not.toMatch(/\[[^\]]*$/);
+      expect(b.answer).not.toMatch(/\\in$/);
+    }
   });
 
   it('safely parses and reconstructs cloze and mutation drills across all 285 course cards', () => {

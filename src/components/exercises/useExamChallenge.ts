@@ -233,17 +233,25 @@ export function useExamChallenge(params: UseExamChallengeParams) {
   const handleRecordGuidedProofAttempt = (
     q: PracticeExercise,
     correct: boolean,
-    effectiveHintsUsed: number
+    effectiveHintsUsed: number,
+    meta?: { effortBypassed?: boolean; confidence?: SelfCheckConfidence }
   ) => {
     if (examRecordedGuidedIdsRef.current.has(q.id)) return;
     examRecordedGuidedIdsRef.current.add(q.id);
-    const grade: SelfCheckConfidence = !correct ? 'again' : effectiveHintsUsed === 0 ? 'easy' : 'good';
+    const effortBypassed = Boolean(meta?.effortBypassed);
+    const grade: SelfCheckConfidence = !correct
+      ? 'again'
+      : meta?.confidence === 'good' || effortBypassed || effectiveHintsUsed > 0
+      ? 'good'
+      : 'easy';
     setExamSelfGrades((prev) => ({ ...prev, [q.id]: grade }));
     const xp = onRecordAttempt({
       exercise: q,
       correct,
       hintsUsed: effectiveHintsUsed,
-      mode: examModeKind === 'mastery' ? 'mastery' : 'exam'
+      mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
+      confidence: grade,
+      effortBypassed
     });
     if (typeof xp === 'number' && xp > 0) {
       examPreRecordedXpRef.current += xp;

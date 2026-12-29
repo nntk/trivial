@@ -199,20 +199,27 @@ export function useProofCanvas(options: {
     const scale = 2;
     off.width = width * scale;
     off.height = height * scale;
-    const ctx = off.getContext('2d');
-    if (!ctx) return undefined;
     const inkCanvas = document.createElement('canvas');
-    inkCanvas.width = off.width;
-    inkCanvas.height = off.height;
-    const inkCtx = inkCanvas.getContext('2d');
-    if (!inkCtx) return undefined;
-    inkCtx.setTransform(scale, 0, 0, scale, 0, 0);
-    drawStrokesOnContext(inkCtx, strokes, width, height, true, paletteRef.current);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.fillStyle = paletteRef.current.canvasBg;
-    ctx.fillRect(0, 0, width, height);
-    ctx.drawImage(inkCanvas, 0, 0, width, height);
-    return off.toDataURL('image/png');
+    try {
+      const ctx = off.getContext('2d');
+      if (!ctx) return undefined;
+      inkCanvas.width = off.width;
+      inkCanvas.height = off.height;
+      const inkCtx = inkCanvas.getContext('2d');
+      if (!inkCtx) return undefined;
+      inkCtx.setTransform(scale, 0, 0, scale, 0, 0);
+      drawStrokesOnContext(inkCtx, strokes, width, height, true, paletteRef.current);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.fillStyle = paletteRef.current.canvasBg;
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(inkCanvas, 0, 0, width, height);
+      return off.toDataURL('image/png');
+    } finally {
+      off.width = 0;
+      off.height = 0;
+      inkCanvas.width = 0;
+      inkCanvas.height = 0;
+    }
   }, [strokes, compact]);
 
   return {

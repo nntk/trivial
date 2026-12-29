@@ -78,7 +78,11 @@ export function normalizeLatexDelimiters(content: string): string {
         }
         if (found !== -1) {
           const inner = content.slice(i + 2, found);
-          out += next === '[' ? `$$${inner}$$` : `$${inner}$`;
+          if (inner.trim().length > 0) {
+            out += next === '[' ? `$$${inner}$$` : `$${inner}$`;
+          } else {
+            out += content.slice(i, found + 2);
+          }
           i = found + 2;
           continue;
         }
@@ -344,7 +348,7 @@ export function renderRichMathHtml(content: string, useCache: boolean = true): s
 
   // 1. Protect fenced code blocks first before math or inline-code tokenization
   const withFencedProtected = safeInput.replace(
-    /```(?:[a-zA-Z0-9_+-]+)?\r?\n([\s\S]*?)```/g,
+    /```[^\r\n]*\r?\n([\s\S]*?)```/g,
     (_m, code: string) => {
       const idx = blocks.length;
       blocks.push(

@@ -72,9 +72,11 @@ export function useLocaleOverlayLoader(
   detailsReady = false
 ) {
   const [, setUiLocaleVersion] = useState(0);
+  const [retryNonce, setRetryNonce] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
+    let onOnline: (() => void) | null = null;
     void Promise.allSettled([
       ensureUiLocaleLoaded(locale),
       ensureCurriculumLocaleLoaded(locale)
@@ -90,15 +92,27 @@ export function useLocaleOverlayLoader(
         const nextCourses = currRes.value;
         setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
       }
+      if (
+        locale !== 'de' &&
+        (uiRes.status === 'rejected' || currRes.status === 'rejected') &&
+        typeof window !== 'undefined'
+      ) {
+        onOnline = () => setRetryNonce((n) => n + 1);
+        window.addEventListener('online', onOnline, { once: true });
+      }
     });
     return () => {
       cancelled = true;
+      if (onOnline && typeof window !== 'undefined') {
+        window.removeEventListener('online', onOnline);
+      }
     };
-  }, [locale, setCourses]);
+  }, [locale, setCourses, retryNonce]);
 
   useEffect(() => {
     if (!detailsReady || locale === 'de') return;
     let cancelled = false;
+    let onOnline: (() => void) | null = null;
     void ensureCurriculumLocaleDetailsLoaded(locale)
       .then((nextCourses) => {
         if (!cancelled) {
@@ -106,10 +120,17 @@ export function useLocaleOverlayLoader(
         }
       })
       .catch(() => {
-        // Keep canonical DE details if optional locale details chunk is unavailable offline
+        // Keep canonical DE details while offline; retry automatically once back online
+        if (!cancelled && typeof window !== 'undefined') {
+          onOnline = () => setRetryNonce((n) => n + 1);
+          window.addEventListener('online', onOnline, { once: true });
+        }
       });
     return () => {
       cancelled = true;
+      if (onOnline && typeof window !== 'undefined') {
+        window.removeEventListener('online', onOnline);
+      }
     };
-  }, [detailsReady, locale, setCourses]);
+  }, [detailsReady, locale, setCourses, retryNonce]);
 }

@@ -75,10 +75,18 @@ export function useAiTutorContext(params: UseAiTutorContextParams) {
   });
   const [liveProofNonce, setLiveProofNonce] = useState<number>(0);
   const [aiDrawerOpen, setAiDrawerOpen] = useState<boolean>(false);
-  const [aiActiveExercise, setAiActiveExercise] = useState<PracticeExercise | null>(null);
-  const [aiActiveCard, setAiActiveCard] = useState<MathCard | null>(null);
+  const [aiActiveExerciseId, setAiActiveExerciseId] = useState<string | null>(null);
+  const [aiActiveCardId, setAiActiveCardId] = useState<string | null>(null);
   const [aiPendingPrompt, setAiPendingPrompt] = useState<string | null>(null);
   const [aiPendingHandoff, setAiPendingHandoff] = useState<AiTutorHandoffPayload | null>(null);
+
+  const setAiActiveExercise = useCallback((ex: PracticeExercise | null) => {
+    setAiActiveExerciseId(ex ? ex.id : null);
+  }, []);
+
+  const setAiActiveCard = useCallback((card: MathCard | null) => {
+    setAiActiveCardId(card ? card.id : null);
+  }, []);
 
   const handleUpdateAiConfig = useCallback(
     (next: AiTutorConfig) => {
@@ -116,7 +124,7 @@ export function useAiTutorContext(params: UseAiTutorContextParams) {
     setAiPendingHandoff(null);
     liveProofRef.current = { exerciseId: null, draftText: '', imageDataUrl: null };
     setLiveProofNonce((n) => n + 1);
-  }, []);
+  }, [setAiActiveExercise, setAiActiveCard]);
 
   const handleDraftSnapshotChange = useCallback(
     (snap: { exerciseId: string; draftText: string; imageDataUrl: string | null }) => {
@@ -135,19 +143,21 @@ export function useAiTutorContext(params: UseAiTutorContextParams) {
   );
 
   const activeAiCard = useMemo(
-    () => (drawerCardId ? cardMap[drawerCardId] || null : aiActiveCard),
-    [drawerCardId, cardMap, aiActiveCard]
+    () => (drawerCardId ? cardMap[drawerCardId] || null : aiActiveCardId ? cardMap[aiActiveCardId] || null : null),
+    [drawerCardId, cardMap, aiActiveCardId]
   );
 
   const resolvedExercise = useMemo(() => {
-    if (aiActiveExercise) return aiActiveExercise;
+    if (aiActiveExerciseId) {
+      return course.exercises.find((e) => e.id === aiActiveExerciseId) || null;
+    }
     if (view === 'exercises' && liveProofRef.current.exerciseId) {
       return course.exercises.find((e) => e.id === liveProofRef.current.exerciseId) || null;
     }
     return null;
     // liveProofNonce refreshes resolvedExercise when the student starts drafting in ProofWorkspace
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiActiveExercise, view, course.exercises, liveProofNonce]);
+  }, [aiActiveExerciseId, view, course.exercises, liveProofNonce]);
 
   const aiPrerequisites = useMemo(
     () =>

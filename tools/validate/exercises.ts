@@ -3,11 +3,9 @@ import type { RawExercisesFile, RawStageFile } from '../../src/data/courseAssemb
 import {
   VALID_MISCONCEPTION_TAGS,
   VALID_VISUAL_LAB_IDS,
-  checkInlineMathBraces,
-  checkMathDelimiters,
   isLocaleRecord,
-  isNonEmptyString,
-  validateLeanReceipt
+  validateLeanReceipt,
+  validateLocalizedText
 } from './checks.ts';
 
 export function validateExercises(
@@ -16,6 +14,7 @@ export function validateExercises(
   exercises: Array<[string, RawExercisesFile]>,
   stageIds: Set<string>,
   cardById: Map<string, MathCard>,
+  allLocaleSet: Set<string>,
   errors: string[]
 ): void {
   const stageIdByFile = new Map(stages.map(([sfn, st]) => [sfn, st.id]));
@@ -57,12 +56,36 @@ export function validateExercises(
       }
       if (ex.kind === 'multiple_choice') {
         const opts = ex.options ?? [];
-        const optIds = new Set(opts.map((o) => o.id));
+        const optIds = new Set<string>();
+        for (const o of opts) {
+          if (!o.id || optIds.has(o.id)) {
+            errors.push(`${name}/exercises/${fn}: '${eid}' duplicate/missing option id '${o.id}'`);
+          }
+          optIds.add(o.id);
+          validateLocalizedText(
+            o.text,
+            `${name}/exercises/${fn}: '${eid}'.options[${o.id}].text`,
+            allLocaleSet,
+            errors
+          );
+        }
         if (opts.length < 2 || !ex.correctOptionId || !optIds.has(ex.correctOptionId)) {
           errors.push(
             `${name}/exercises/${fn}: '${eid}' invalid multiple_choice options/correctOptionId`
           );
         }
+      }
+      if (!Array.isArray(ex.hints)) {
+        errors.push(`${name}/exercises/${fn}: '${eid}'.hints must be an array`);
+      } else {
+        ex.hints.forEach((h, hIdx) => {
+          validateLocalizedText(
+            h,
+            `${name}/exercises/${fn}: '${eid}'.hints[${hIdx}]`,
+            allLocaleSet,
+            errors
+          );
+        });
       }
       if (ex.kind === 'guided_proof') {
         const gsteps = ex.guidedSteps ?? [];
@@ -93,10 +116,61 @@ export function validateExercises(
               );
             }
             for (const sfld of ['prompt', 'canonicalProofLine'] as const) {
-              const sm = stp[sfld] as unknown;
-              if (!isLocaleRecord(sm) || !isNonEmptyString(sm.de)) {
-                errors.push(`${name}/exercises/${fn}: '${eid}' step '${sid}' missing 'de' ${sfld}`);
+              validateLocalizedText(
+                stp[sfld],
+                `${name}/exercises/${fn}: '${eid}' step '${sid}'.${sfld}`,
+                allLocaleSet,
+                errors
+              );
+            }
+            if (stp.hint !== undefined) {
+              validateLocalizedText(
+                stp.hint,
+                `${name}/exercises/${fn}: '${eid}' step '${sid}'.hint`,
+                allLocaleSet,
+                errors
+              );
+            }
+            if (stp.stepHints !== undefined) {
+              if (!Array.isArray(stp.stepHints)) {
+                errors.push(`${name}/exercises/${fn}: '${eid}' step '${sid}'.stepHints must be array`);
+              } else {
+                stp.stepHints.forEach((sh, shIdx) => {
+                  validateLocalizedText(
+                    sh,
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}'.stepHints[${shIdx}]`,
+                    allLocaleSet,
+                    errors
+                  );
+                });
               }
+            }
+            if (stp.given !== undefined) {
+              if (!Array.isArray(stp.given)) {
+                errors.push(`${name}/exercises/${fn}: '${eid}' step '${sid}'.given must be array`);
+              } else {
+                stp.given.forEach((g, gIdx) => {
+                  validateLocalizedText(
+                    g,
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}'.given[${gIdx}]`,
+                    allLocaleSet,
+                    errors
+                  );
+                });
+              }
+            }
+            if (stp.goal !== undefined) {
+              validateLocalizedText(
+                stp.goal,
+                `${name}/exercises/${fn}: '${eid}' step '${sid}'.goal`,
+                allLocaleSet,
+                errors
+              );
+            }
+            if (stp.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(stp.misconceptionTag)) {
+              errors.push(
+                `${name}/exercises/${fn}: '${eid}' step '${sid}' invalid misconceptionTag '${String(stp.misconceptionTag)}'`
+              );
             }
             if (stp.mechanic === 'select_blocks') {
               const pool = stp.poolCardIds ?? [];
@@ -114,6 +188,14 @@ export function validateExercises(
                   );
                 }
               }
+              if (stp.wrongFeedback !== undefined) {
+                validateLocalizedText(
+                  stp.wrongFeedback,
+                  `${name}/exercises/${fn}: '${eid}' step '${sid}'.wrongFeedback`,
+                  allLocaleSet,
+                  errors
+                );
+              }
             } else if (stp.mechanic === 'fill_template') {
               const blanks = stp.blanks ?? [];
               if ((stp.inputMode !== 'tokens' && stp.inputMode !== 'freeform') || blanks.length === 0) {
@@ -121,13 +203,23 @@ export function validateExercises(
                   `${name}/exercises/${fn}: '${eid}' step '${sid}' invalid fill_template inputMode/blanks`
                 );
               }
-              const blankIds = new Set(blanks.map((blk) => blk.id || ''));
+              const blankIds = new Set<string>();
+              for (const blk of blanks) {
+                if (!blk.id || blankIds.has(blk.id)) {
+                  errors.push(
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}' duplicate/missing blank id '${blk.id}'`
+                  );
+                }
+                blankIds.add(blk.id);
+              }
               const tplMap = stp.template as unknown;
-              if (!isLocaleRecord(tplMap) || !isNonEmptyString(tplMap.de)) {
-                errors.push(
-                  `${name}/exercises/${fn}: '${eid}' step '${sid}' fill_template missing 'de' template`
-                );
-              } else {
+              validateLocalizedText(
+                tplMap,
+                `${name}/exercises/${fn}: '${eid}' step '${sid}'.template`,
+                allLocaleSet,
+                errors
+              );
+              if (isLocaleRecord(tplMap)) {
                 for (const [tloc, tval] of Object.entries(tplMap)) {
                   if (typeof tval === 'string') {
                     const refs = new Set([...tval.matchAll(blankRefRe)].map((m) => m[1]));
@@ -146,7 +238,21 @@ export function validateExercises(
                   }
                 }
               }
-              const tokIds = new Set((stp.tokens ?? []).map((tk) => tk.id));
+              const tokIds = new Set<string>();
+              for (const tk of stp.tokens ?? []) {
+                if (!tk.id || tokIds.has(tk.id)) {
+                  errors.push(
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}' duplicate/missing token id '${tk.id}'`
+                  );
+                }
+                tokIds.add(tk.id);
+                validateLocalizedText(
+                  tk.label,
+                  `${name}/exercises/${fn}: '${eid}' step '${sid}'.tokens[${tk.id}].label`,
+                  allLocaleSet,
+                  errors
+                );
+              }
               for (const blk of blanks) {
                 if (stp.inputMode === 'tokens') {
                   const acc = blk.acceptedTokenIds ?? [];
@@ -155,9 +261,48 @@ export function validateExercises(
                       `${name}/exercises/${fn}: '${eid}' step '${sid}' blank '${blk.id}' invalid acceptedTokenIds`
                     );
                   }
-                } else if (!blk.acceptedExpressions || blk.acceptedExpressions.length === 0) {
+                } else if (
+                  (!blk.acceptedExpressions || blk.acceptedExpressions.length === 0) &&
+                  !blk.numericRange &&
+                  !stp.linearRelation
+                ) {
                   errors.push(
-                    `${name}/exercises/${fn}: '${eid}' step '${sid}' blank '${blk.id}' missing acceptedExpressions`
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}' blank '${blk.id}' missing acceptedExpressions/numericRange`
+                  );
+                }
+                if (blk.numericRange) {
+                  const nr = blk.numericRange;
+                  if (nr.min !== undefined && nr.max !== undefined && nr.min > nr.max) {
+                    errors.push(
+                      `${name}/exercises/${fn}: '${eid}' step '${sid}' blank '${blk.id}' numericRange min > max`
+                    );
+                  }
+                }
+                if (blk.wrongFeedback !== undefined) {
+                  validateLocalizedText(
+                    blk.wrongFeedback,
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}' blank '${blk.id}'.wrongFeedback`,
+                    allLocaleSet,
+                    errors
+                  );
+                }
+                if (blk.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(blk.misconceptionTag)) {
+                  errors.push(
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}' blank '${blk.id}' invalid misconceptionTag`
+                  );
+                }
+              }
+              if (stp.linearRelation) {
+                for (const [bId, coeff] of Object.entries(stp.linearRelation.coeffs || {})) {
+                  if (!blankIds.has(bId) || !Number.isFinite(coeff)) {
+                    errors.push(
+                      `${name}/exercises/${fn}: '${eid}' step '${sid}'.linearRelation invalid coeff for '${bId}'`
+                    );
+                  }
+                }
+                if (!Number.isFinite(stp.linearRelation.rhs)) {
+                  errors.push(
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}'.linearRelation invalid rhs`
                   );
                 }
               }
@@ -166,10 +311,46 @@ export function validateExercises(
                 errors.push(
                   `${name}/exercises/${fn}: '${eid}' step '${sid}' freeform_step missing checklist`
                 );
+              } else {
+                stp.checklist.forEach((chk, cIdx) => {
+                  validateLocalizedText(
+                    chk,
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}'.checklist[${cIdx}]`,
+                    allLocaleSet,
+                    errors
+                  );
+                });
               }
             } else if (stp.mechanic === 'choice') {
               const copts = stp.options ?? [];
-              const cids = new Set(copts.map((o) => o.id));
+              const cids = new Set<string>();
+              for (const o of copts) {
+                if (!o.id || cids.has(o.id)) {
+                  errors.push(
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}' duplicate/missing choice option id '${o.id}'`
+                  );
+                }
+                cids.add(o.id);
+                validateLocalizedText(
+                  o.text,
+                  `${name}/exercises/${fn}: '${eid}' step '${sid}'.options[${o.id}].text`,
+                  allLocaleSet,
+                  errors
+                );
+                if (o.feedback !== undefined) {
+                  validateLocalizedText(
+                    o.feedback,
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}'.options[${o.id}].feedback`,
+                    allLocaleSet,
+                    errors
+                  );
+                }
+                if (o.misconceptionTag !== undefined && !VALID_MISCONCEPTION_TAGS.has(o.misconceptionTag)) {
+                  errors.push(
+                    `${name}/exercises/${fn}: '${eid}' step '${sid}'.options[${o.id}] invalid misconceptionTag`
+                  );
+                }
+              }
               if (copts.length < 2 || !cids.has(stp.correctOptionId)) {
                 errors.push(
                   `${name}/exercises/${fn}: '${eid}' step '${sid}' invalid choice options/correctOptionId`
@@ -218,11 +399,12 @@ export function validateExercises(
             } else {
               sumPts += cr.points;
             }
-            if (!isLocaleRecord(cr.label) || !isNonEmptyString(cr.label.de)) {
-              errors.push(
-                `${name}/exercises/${fn}: '${eid}'.rubric criterion '${cr.id}' missing 'de' label`
-              );
-            }
+            validateLocalizedText(
+              cr.label,
+              `${name}/exercises/${fn}: '${eid}'.rubric.criteria[${cr.id}].label`,
+              allLocaleSet,
+              errors
+            );
             if (
               cr.misconceptionTag !== undefined &&
               !VALID_MISCONCEPTION_TAGS.has(cr.misconceptionTag)
@@ -245,11 +427,17 @@ export function validateExercises(
               );
             }
             mIds.add(mk.id);
-            if (!isLocaleRecord(mk.label) || !isNonEmptyString(mk.label.de)) {
+            if (typeof mk.fatal !== 'boolean') {
               errors.push(
-                `${name}/exercises/${fn}: '${eid}'.rubric mistake '${mk.id}' missing 'de' label`
+                `${name}/exercises/${fn}: '${eid}'.rubric mistake '${mk.id}' fatal must be boolean`
               );
             }
+            validateLocalizedText(
+              mk.label,
+              `${name}/exercises/${fn}: '${eid}'.rubric.commonMistakes[${mk.id}].label`,
+              allLocaleSet,
+              errors
+            );
             if (!VALID_MISCONCEPTION_TAGS.has(mk.misconceptionTag)) {
               errors.push(
                 `${name}/exercises/${fn}: '${eid}'.rubric mistake '${mk.id}' invalid misconceptionTag`
@@ -259,18 +447,12 @@ export function validateExercises(
         }
       }
       for (const fld of ['title', 'prompt', 'solution'] as const) {
-        const m = ex[fld] as unknown;
-        if (!isLocaleRecord(m) || !isNonEmptyString(m.de)) {
-          errors.push(`${name}/exercises/${fn}: '${eid}'.${fld} missing 'de'`);
-        } else {
-          for (const [loc, val] of Object.entries(m)) {
-            if (typeof val === 'string') {
-              for (const iss of [...checkMathDelimiters(val), ...checkInlineMathBraces(val)]) {
-                errors.push(`${name}/exercises/${fn}: '${eid}'.${fld}.${loc}: ${iss}`);
-              }
-            }
-          }
-        }
+        validateLocalizedText(
+          ex[fld],
+          `${name}/exercises/${fn}: '${eid}'.${fld}`,
+          allLocaleSet,
+          errors
+        );
       }
       if (ex.verification) {
         validateLeanReceipt(ex.verification, `${name}/exercises/${fn}: '${eid}'`, errors);
@@ -289,7 +471,11 @@ export function validateCounterexamples(
 ): void {
   const ceSeen = new Set<string>();
   for (const drill of course.counterexampleDrills ?? []) {
-    const did = drill.id || '<missing>';
+    const did = drill.id || '';
+    if (!did) {
+      errors.push(`${name}/counterexamples.json: drill missing id`);
+      continue;
+    }
     if (ceSeen.has(did)) errors.push(`${name}/counterexamples.json: duplicate drill id '${did}'`);
     ceSeen.add(did);
     if (drill.courseId !== expectedCourseId) {
@@ -298,30 +484,18 @@ export function validateCounterexamples(
     if (!cardById.has(drill.cardId)) {
       errors.push(`${name}/counterexamples.json: '${did}' references unknown cardId '${drill.cardId}'`);
     }
-    const checkDrillMap = (fmap: unknown, label: string): void => {
-      if (!isLocaleRecord(fmap) || !isNonEmptyString(fmap.de)) {
-        errors.push(`${label} missing required 'de'`);
-        return;
-      }
-      for (const [loc, txt] of Object.entries(fmap)) {
-        if (!allLocaleSet.has(loc)) {
-          errors.push(`${label} unexpected locale '${loc}'`);
-        } else if (!isNonEmptyString(txt)) {
-          errors.push(`${label}.${loc} empty`);
-        } else {
-          for (const iss of [...checkMathDelimiters(txt), ...checkInlineMathBraces(txt)]) {
-            errors.push(`${label}.${loc}: ${iss}`);
-          }
-        }
-      }
-    };
-    checkDrillMap(drill.theoremTitle, `${name}/counterexamples.json: '${did}'.theoremTitle`);
-    checkDrillMap(drill.theoremStatement, `${name}/counterexamples.json: '${did}'.theoremStatement`);
+    validateLocalizedText(drill.theoremTitle, `${name}/counterexamples.json: '${did}'.theoremTitle`, allLocaleSet, errors);
+    validateLocalizedText(drill.theoremStatement, `${name}/counterexamples.json: '${did}'.theoremStatement`, allLocaleSet, errors);
 
     const hyps = drill.hypotheses ?? [];
     if (hyps.length === 0) errors.push(`${name}/counterexamples.json: '${did}' has no hypotheses`);
+    const hypIds = new Set<string>();
     for (const hyp of hyps) {
-      const hid = hyp.id || '<missing>';
+      const hid = hyp.id || '';
+      if (!hid || hypIds.has(hid)) {
+        errors.push(`${name}/counterexamples.json: '${did}' duplicate/missing hypothesis id '${hid}'`);
+      }
+      hypIds.add(hid);
       if (
         hyp.misconceptionTag !== undefined &&
         !VALID_MISCONCEPTION_TAGS.has(hyp.misconceptionTag)
@@ -337,15 +511,17 @@ export function validateCounterexamples(
           `${name}/counterexamples.json: '${did}'.${hid} must have >=2 options with exactly 1 correct (found ${correctCount})`
         );
       }
-      checkDrillMap(hyp.hypothesisLabel, `${name}/counterexamples.json: '${did}'.${hid}.hypothesisLabel`);
-      checkDrillMap(hyp.prompt, `${name}/counterexamples.json: '${did}'.${hid}.prompt`);
+      validateLocalizedText(hyp.hypothesisLabel, `${name}/counterexamples.json: '${did}'.${hid}.hypothesisLabel`, allLocaleSet, errors);
+      validateLocalizedText(hyp.prompt, `${name}/counterexamples.json: '${did}'.${hid}.prompt`, allLocaleSet, errors);
+      const optIds = new Set<string>();
       for (const opt of opts) {
-        const oid = opt.id || '<missing>';
-        checkDrillMap(opt.text, `${name}/counterexamples.json: '${did}'.${hid}.${oid}.text`);
-        checkDrillMap(
-          opt.explanation,
-          `${name}/counterexamples.json: '${did}'.${hid}.${oid}.explanation`
-        );
+        const oid = opt.id || '';
+        if (!oid || optIds.has(oid)) {
+          errors.push(`${name}/counterexamples.json: '${did}'.${hid} duplicate/missing option id '${oid}'`);
+        }
+        optIds.add(oid);
+        validateLocalizedText(opt.text, `${name}/counterexamples.json: '${did}'.${hid}.${oid}.text`, allLocaleSet, errors);
+        validateLocalizedText(opt.explanation, `${name}/counterexamples.json: '${did}'.${hid}.${oid}.explanation`, allLocaleSet, errors);
       }
     }
   }

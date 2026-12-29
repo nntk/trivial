@@ -51,16 +51,18 @@ export function TodaySessionRunner({
   const [localCompleted, setLocalCompleted] = useState<string[]>([]);
   const completed = completedItemIds ?? localCompleted;
 
+  const allItemsCompleted =
+    plan.items.length === 0 || plan.items.every((it) => completed.includes(it.id));
+
   const [idx, setIdx] = useState<number>(() => {
     const firstPending = plan.items.findIndex((it) => !completed.includes(it.id));
-    return firstPending === -1 ? plan.items.length : firstPending;
+    return firstPending === -1 ? 0 : firstPending;
   });
+  const [showComplete, setShowComplete] = useState<boolean>(allItemsCompleted);
 
-  const item: SessionQueueItem | undefined = plan.items[idx];
-  const allDone =
-    plan.items.length === 0 ||
-    plan.items.every((it) => completed.includes(it.id)) ||
-    !item;
+  const safeIdx = plan.items.length > 0 ? Math.min(idx, plan.items.length - 1) : 0;
+  const item: SessionQueueItem | undefined = plan.items[safeIdx];
+  const showingDone = showComplete || plan.items.length === 0 || !item;
 
   const markAndNext = () => {
     if (!item) return;
@@ -72,15 +74,21 @@ export function TodaySessionRunner({
       }
     }
     const nextPending = plan.items.findIndex(
-      (it, i) => i > idx && !completed.includes(it.id) && it.id !== item.id
+      (it, i) => i > safeIdx && !completed.includes(it.id) && it.id !== item.id
     );
     if (nextPending !== -1) {
       setIdx(nextPending);
+      setShowComplete(false);
     } else {
       const anyEarlierPending = plan.items.findIndex(
         (it) => it.id !== item.id && !completed.includes(it.id)
       );
-      setIdx(anyEarlierPending !== -1 ? anyEarlierPending : plan.items.length);
+      if (anyEarlierPending !== -1) {
+        setIdx(anyEarlierPending);
+        setShowComplete(false);
+      } else {
+        setShowComplete(true);
+      }
     }
   };
 
@@ -138,12 +146,15 @@ export function TodaySessionRunner({
           <button
             key={it.id}
             type="button"
-            onClick={() => setIdx(i)}
+            onClick={() => {
+              setIdx(i);
+              setShowComplete(false);
+            }}
             aria-label={`${i + 1} / ${plan.items.length}`}
             className={`h-2 flex-1 rounded-full transition-colors ${
               completed.includes(it.id)
                 ? 'bg-success'
-                : i === idx
+                : !showingDone && i === safeIdx
                 ? 'bg-brand'
                 : 'bg-line-subtle hover:bg-line'
             }`}
@@ -151,7 +162,7 @@ export function TodaySessionRunner({
         ))}
       </div>
 
-      {allDone ? (
+      {showingDone ? (
         <div className="rounded-xl bg-success/10 border border-success/35 p-5 text-center space-y-3">
           <Trophy className="w-8 h-8 text-success mx-auto" />
           <div className="text-base font-bold text-ink">
@@ -172,7 +183,7 @@ export function TodaySessionRunner({
       ) : (
         <div className="space-y-4">
           <div className="text-xs font-mono text-ink-muted">
-            {idx + 1} / {plan.items.length} · ~{plan.estimatedMinutes} min
+            {safeIdx + 1} / {plan.items.length} · ~{plan.estimatedMinutes} min
           </div>
 
           {item.kind === 'flashcard' && (() => {
@@ -197,7 +208,11 @@ export function TodaySessionRunner({
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                   <Compass className="w-3.5 h-3.5" />
                   <span>
-                    {t.sessionStepPrereq || 'Prerequisite Repair'} ({item.status})
+                    {t.sessionStepPrereq || 'Prerequisite Repair'} (
+                    {item.status === 'locked'
+                      ? t.prereqStatusLocked || 'locked'
+                      : t.prereqStatusWeak || 'weak'}
+                    )
                   </span>
                 </div>
                 <div className="text-sm font-semibold text-ink">

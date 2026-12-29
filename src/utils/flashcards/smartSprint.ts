@@ -103,12 +103,29 @@ export function computeNextFlashcardStage(params: {
   currentStage: FlashcardMasteryStage;
   rating: SelfCheckConfidence;
   prevStreak: number;
+  card?: MathCard;
 }): FlashcardMasteryStage {
-  const { currentStage, rating, prevStreak } = params;
+  const { currentStage, rating, prevStreak, card } = params;
   if (rating === 'again') {
+    if (card) {
+      for (let s = currentStage - 1; s >= 1; s--) {
+        if (isModeSupportedForCard(card, STAGE_TO_MODE[s as FlashcardMasteryStage])) {
+          return s as FlashcardMasteryStage;
+        }
+      }
+      return currentStage;
+    }
     return Math.max(1, currentStage - 1) as FlashcardMasteryStage;
   }
   if (rating === 'easy' || (rating === 'good' && prevStreak >= 1)) {
+    if (card) {
+      for (let s = currentStage + 1; s <= 5; s++) {
+        if (isModeSupportedForCard(card, STAGE_TO_MODE[s as FlashcardMasteryStage])) {
+          return s as FlashcardMasteryStage;
+        }
+      }
+      return currentStage;
+    }
     return Math.min(5, currentStage + 1) as FlashcardMasteryStage;
   }
   return currentStage;
