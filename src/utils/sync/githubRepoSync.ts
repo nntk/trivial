@@ -1,5 +1,9 @@
 import type { CourseData, CourseProgressState, GitHubSyncConfig, Locale } from '../../types';
-import { exportAllProgressJson, parseImportedProgressJson } from '../progress';
+import {
+  exportAllProgressJson,
+  parseImportedProgressJson,
+  type UnknownCoursesMap
+} from '../progress';
 
 export const GITHUB_SYNC_STORAGE_KEY = 'trivial_github_sync_v1';
 export const GITHUB_SYNC_META_STORAGE_KEY = 'trivial_github_sync_meta_v1';
@@ -253,6 +257,7 @@ export async function pushProgressToGitHub(params: {
   config: GitHubSyncConfig;
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses?: UnknownCoursesMap;
   locale: Locale;
   localeUpdatedAt?: number;
   expectedSha?: string;
@@ -265,6 +270,7 @@ export async function pushProgressToGitHub(params: {
     config,
     courses,
     progressByCourse,
+    unknownCourses,
     locale,
     localeUpdatedAt,
     expectedSha,
@@ -320,7 +326,13 @@ export async function pushProgressToGitHub(params: {
     }
   }
 
-  const jsonBody = exportAllProgressJson(courses, progressByCourse, locale, localeUpdatedAt);
+  const jsonBody = exportAllProgressJson(
+    courses,
+    progressByCourse,
+    locale,
+    localeUpdatedAt,
+    unknownCourses
+  );
   const payload: Record<string, unknown> = {
     message: `chore(trivial): sync study progress (${new Date().toISOString()})`,
     content: utf8ToBase64(jsonBody),
@@ -382,6 +394,7 @@ export type GitHubPullResult =
       etag?: string;
       exportedAt?: string;
       progressByCourse: Record<string, CourseProgressState>;
+      unknownCourses?: UnknownCoursesMap;
       locale?: Locale;
       localeUpdatedAt?: number;
     }
@@ -499,6 +512,7 @@ export async function pullProgressFromGitHub(params: {
       etag,
       exportedAt,
       progressByCourse: parsed.progressByCourse,
+      ...(parsed.unknownCourses ? { unknownCourses: parsed.unknownCourses } : {}),
       locale: parsed.locale,
       ...(parsed.localeUpdatedAt !== undefined ? { localeUpdatedAt: parsed.localeUpdatedAt } : {})
     };

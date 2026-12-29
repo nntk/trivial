@@ -33,6 +33,7 @@ import {
   type GitHubPushResult
 } from '../../utils/sync/githubRepoSync';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
+import type { UnknownCoursesMap } from '../../utils/progress';
 
 export interface SyncSettingsSectionProps {
   companionConfig: CompanionSyncConfig;
@@ -54,7 +55,13 @@ export interface SyncSettingsSectionProps {
   onApplyRemoteProgress?: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,
-    meta?: { exportedAt?: string; sha?: string; etag?: string; localeUpdatedAt?: number }
+    meta?: {
+      exportedAt?: string;
+      sha?: string;
+      etag?: string;
+      localeUpdatedAt?: number;
+      unknownCourses?: UnknownCoursesMap;
+    }
   ) => void;
 }
 
@@ -179,7 +186,8 @@ export function SyncSettingsSection({
         exportedAt: res.exportedAt,
         sha: res.sha,
         etag: res.etag,
-        localeUpdatedAt: res.localeUpdatedAt
+        localeUpdatedAt: res.localeUpdatedAt,
+        unknownCourses: res.unknownCourses
       });
       setGhStatus({
         ok: true,

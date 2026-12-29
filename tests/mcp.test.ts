@@ -29,6 +29,18 @@ async function main() {
     assert.equal(isAllowedOrigin('http://[::1]:5173'), true);
     assert.equal(isAllowedOrigin('https://evil.example.com'), false);
 
+    // Optional GitHub Pages owner pinning via TRIVIAL_ALLOWED_GITHUB_OWNERS
+    const prevPinnedOwners = process.env.TRIVIAL_ALLOWED_GITHUB_OWNERS;
+    try {
+      process.env.TRIVIAL_ALLOWED_GITHUB_OWNERS = 'alice,bob';
+      assert.equal(isAllowedOrigin('https://alice.github.io'), true);
+      assert.equal(isAllowedOrigin('https://bob.github.io'), true);
+      assert.equal(isAllowedOrigin('https://rogue.github.io'), false);
+    } finally {
+      if (prevPinnedOwners === undefined) delete process.env.TRIVIAL_ALLOWED_GITHUB_OWNERS;
+      else process.env.TRIVIAL_ALLOWED_GITHUB_OWNERS = prevPinnedOwners;
+    }
+
     assert.equal(isAllowedHost('127.0.0.1:4177'), true);
     assert.equal(isAllowedHost('localhost:4177'), true);
     assert.equal(isAllowedHost('[::1]:4177'), true);
@@ -459,14 +471,41 @@ async function main() {
     });
     const boundarySess = JSON.parse(boundarySessRes.result!.content![0].text) as {
       unlockedStageIds: string[];
-      items: Array<{ reason: string; id: string; kind: string }>;
+      estimatedMinutes: number;
+      counts: {
+        flashcards: number;
+        prereqRepairs: number;
+        misconceptionChecks: number;
+        proofPractice: number;
+      };
+      items: Array<{ reason: string; id: string; kind: string; category: string }>;
     };
     assert.equal(boundarySess.unlockedStageIds.includes(st0.id), true);
     assert.equal(boundarySess.unlockedStageIds.includes(st2.id), false);
+    assert.equal(boundarySess.estimatedMinutes > 0, true);
+    assert.equal(boundarySess.counts.flashcards > 0, true);
+    assert.equal(boundarySess.counts.proofPractice > 0, true);
     assert.equal(
       boundarySess.items.some((e) => e.id === st2Ex.id),
       false
     );
+
+    // 9. Origin-scoped auth rate limiting: rogue *.github.io failures cannot lock out legitimate origin
+    for (let i = 0; i < 30; i++) {
+      const bad = await fetch(`${base}/api/ping`, {
+        headers: { Origin: 'https://rogue.github.io', 'X-Trivial-Token': 'wrong_token' }
+      });
+      assert.equal(bad.status, 401);
+    }
+    const rogueBlocked = await fetch(`${base}/api/ping`, {
+      headers: { Origin: 'https://rogue.github.io', 'X-Trivial-Token': token }
+    });
+    assert.equal(rogueBlocked.status, 429);
+
+    const aliceAllowed = await fetch(`${base}/api/ping`, {
+      headers: { Origin: 'https://alice.github.io', 'X-Trivial-Token': token }
+    });
+    assert.equal(aliceAllowed.status, 200);
 
     console.log('[PASS] Local Companion HTTP + Streamable HTTP MCP + stdio MCP verified!');
   } finally {

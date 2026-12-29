@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CourseData, CourseProgressState, GitHubSyncConfig, Locale } from '../../types';
+import type { UnknownCoursesMap } from '../progress';
 import type {
   GitHubSyncMeta,
   pullProgressFromGitHub,
@@ -341,5 +342,66 @@ describe('createGitHubSyncRunner concurrency & conflict resilience', () => {
     clock += RATE_LIMIT_BACKOFF_MS + 1;
     await runner.run({ forcePullCheck: true });
     expect(pullCalls).toBe(3);
+  });
+
+  it('preserves remote-only unknown future courses on pull-merge and includes them on subsequent push', async () => {
+    let progressByCourse: Record<string, CourseProgressState> = {
+      [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't1'], xp: 80, updatedAt: 2000 })
+    };
+    let unknownCourses: UnknownCoursesMap = {};
+    let locale: Locale = 'de';
+    let localeUpdatedAt = 1000;
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_0',
+      lastSyncedAt: undefined,
+      lastSyncedFingerprint: '',
+      pendingDirty: false
+    };
+    const remoteFuture = { unlockedIds: ['f1'], xp: 500, updatedAt: 4000 };
+    const pushedUnknown: UnknownCoursesMap[] = [];
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => progressByCourse,
+      getUnknownCourses: () => unknownCourses,
+      getLocale: () => locale,
+      getLocaleUpdatedAt: () => localeUpdatedAt,
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: (next, nextLoc, nextLocAt, nextUnknown) => {
+        progressByCourse = next;
+        locale = nextLoc;
+        if (nextLocAt !== undefined) localeUpdatedAt = nextLocAt;
+        if (nextUnknown !== undefined) unknownCourses = nextUnknown;
+      },
+      pull: async (): Promise<PullProgressResult> => ({
+        ok: true,
+        notModified: false,
+        sha: 'sha_remote_future',
+        etag: '"etag-future"',
+        locale: 'de',
+        localeUpdatedAt: 1000,
+        progressByCourse: {
+          [mockCourse.courseId]: baseProgress({ unlockedIds: ['a'], xp: 0, updatedAt: 1000 })
+        },
+        unknownCourses: { trivial_future_v1: remoteFuture }
+      }),
+      push: async (params): Promise<PushProgressResult> => {
+        pushedUnknown.push(params.unknownCourses || {});
+        return { ok: true, sha: 'sha_after_push', committedAt: '2026-12-29T12:00:00.000Z' };
+      }
+    });
+
+    const res = await runner.run({ forcePullCheck: true });
+    expect(res.ok).toBe(true);
+    expect(unknownCourses).toEqual({ trivial_future_v1: remoteFuture });
+    expect(pushedUnknown).toHaveLength(1);
+    expect(pushedUnknown[0]).toEqual({ trivial_future_v1: remoteFuture });
+    expect(savedMeta.pendingDirty).toBe(false);
   });
 });

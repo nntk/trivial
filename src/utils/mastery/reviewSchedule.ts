@@ -6,9 +6,9 @@ import type {
   PracticeExercise,
   SelfCheckConfidence
 } from '../../types';
-import { getUnlockedStageIds, isExerciseDue } from '../../data/progressionRules';
+import { getUnlockedStageIds, isCardRecallDue, isExerciseDue } from '../../data/progressionRules';
 
-export { getUnlockedStageIds, isExerciseDue };
+export { getUnlockedStageIds, isCardRecallDue, isExerciseDue };
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -71,14 +71,6 @@ export function getDueExercises(
       if (rb?.level === 'attempted' && ra?.level !== 'attempted') return 1;
       return (ra?.nextReviewAt ?? 0) - (rb?.nextReviewAt ?? 0);
     });
-}
-
-export function isCardRecallDue(
-  record: CardRecallRecord | undefined,
-  now: number = Date.now()
-): boolean {
-  if (!record) return true;
-  return now >= record.nextReviewAt;
 }
 
 /** Schedules spaced repetition for Grimoire definition/theorem flashcards using SM-2. */

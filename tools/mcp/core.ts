@@ -6,12 +6,13 @@
  */
 
 import crypto from 'node:crypto';
-import type { Locale, MathCard, ProofBoss } from '../../src/types.ts';
+import type { CourseProgressState, Locale, MathCard, ProofBoss } from '../../src/types.ts';
 import {
   getHighestUnlockedStageIndex,
   getStagesForSemesterWeek,
   getUnlockedStageIds
 } from '../../src/data/progressionRules.ts';
+import { buildTodaySessionQueue } from '../../src/data/todaySessionPlanner.ts';
 import {
   DEFAULT_TRIVIAL_HOME,
   MAX_IMAGE_BYTES,
@@ -429,12 +430,27 @@ export function handleMcpJsonRpc(
       const limit =
         typeof args.limit === 'number' && args.limit > 0 ? Math.min(12, Math.floor(args.limit)) : 6;
       const course = resolveCourse(courseId, locale);
-      const progress = live?.progressByCourse[course.courseId];
-      const unlocked = new Set(progress?.unlockedIds || []);
-      const sandboxMode = Boolean(progress?.sandboxMode ?? live?.sandboxMode);
+      const rawProgress = live?.progressByCourse[course.courseId];
+      const sandboxMode = Boolean(rawProgress?.sandboxMode ?? live?.sandboxMode);
+      const effectiveProgress: CourseProgressState = rawProgress
+        ? { ...rawProgress, sandboxMode }
+        : {
+            unlockedIds: [],
+            defeatedBossIds: [],
+            solvedExerciseIds: [],
+            sandboxMode,
+            exerciseMastery: {},
+            xp: 0,
+            comboStreak: 0,
+            bestCombo: 0,
+            dailyActivity: {},
+            examHistory: []
+          };
+
+      const unlocked = new Set(effectiveProgress.unlockedIds || []);
       const unlockedStageIds = getUnlockedStageIds(course, unlocked, sandboxMode);
       const weekStageIds = new Set(
-        getStagesForSemesterWeek(course, progress?.semesterWeek ?? null).map((s) => s.id)
+        getStagesForSemesterWeek(course, effectiveProgress.semesterWeek ?? null).map((s) => s.id)
       );
       const eligibleStageIds = new Set(
         Array.from(unlockedStageIds).filter((id) => weekStageIds.has(id))
@@ -442,89 +458,79 @@ export function handleMcpJsonRpc(
       const effectiveStageIds =
         eligibleStageIds.size > 0 ? eligibleStageIds : unlockedStageIds;
 
-      const solved = new Set(progress?.solvedExerciseIds || []);
-      const summary = summarizeProgress(course, progress, locale);
-      const topMisc = summary.misconceptions[0]?.tag;
+      const plan = buildTodaySessionQueue({
+        course,
+        progress: effectiveProgress,
+        locale,
+        semesterWeek: effectiveProgress.semesterWeek ?? null,
+        limit
+      });
 
-      const items: Array<{ reason: string; id: string; title: string; kind: string }> = [];
-      for (const idDue of summary.dueExerciseIds) {
-        if (items.length >= 2) break;
-        const ex = course.exercises.find((e) => e.id === idDue);
-        if (ex && effectiveStageIds.has(ex.stageId)) {
-          items.push({
-            reason: 'due_review',
-            id: ex.id,
-            title: getLocalized(ex.title, locale),
-            kind: ex.kind
-          });
+      const items = plan.items.map((item) => {
+        if (item.kind === 'flashcard') {
+          const card = course.cards.find((c) => c.id === item.cardId);
+          return {
+            sessionItemId: item.id,
+            category: item.kind,
+            reason: item.reason,
+            id: item.cardId,
+            title: card ? getCardTitle(card, locale) : item.cardId,
+            kind: 'flashcard'
+          };
         }
-      }
-      if (topMisc && items.length < limit) {
-        const miscEx = course.exercises.find(
-          (e) =>
-            effectiveStageIds.has(e.stageId) &&
-            e.misconceptionTag === topMisc &&
-            !solved.has(e.id) &&
-            !items.some((i) => i.id === e.id)
-        );
-        if (miscEx) {
-          items.push({
-            reason: `misconception:${topMisc}`,
-            id: miscEx.id,
-            title: getLocalized(miscEx.title, locale),
-            kind: miscEx.kind
-          });
+        if (item.kind === 'prereq_card') {
+          const card = course.cards.find((c) => c.id === item.cardId);
+          return {
+            sessionItemId: item.id,
+            category: item.kind,
+            reason: item.reason,
+            id: item.cardId,
+            title: card ? getCardTitle(card, locale) : item.cardId,
+            kind: 'prereq_card',
+            status: item.status
+          };
         }
-      }
-      for (const ex of course.exercises) {
-        if (items.length >= limit) break;
-        if (
-          effectiveStageIds.has(ex.stageId) &&
-          !solved.has(ex.id) &&
-          !items.some((i) => i.id === ex.id)
-        ) {
-          items.push({
-            reason: 'next_unsolved',
-            id: ex.id,
-            title: getLocalized(ex.title, locale),
-            kind: ex.kind
-          });
+        if (item.kind === 'counterexample') {
+          const drill = (course.counterexampleDrills || []).find((d) => d.id === item.drillId);
+          return {
+            sessionItemId: item.id,
+            category: item.kind,
+            reason: item.reason,
+            id: `${item.drillId}:${item.hypId}`,
+            drillId: item.drillId,
+            hypId: item.hypId,
+            misconceptionTag: item.misconceptionTag,
+            title: drill ? getLocalized(drill.theoremTitle, locale) : item.drillId,
+            kind: 'counterexample'
+          };
         }
-      }
-
-      // If no chapter exercises are unlocked yet (early Campaign Mode), recommend due/unlocked flashcards
-      if (items.length === 0) {
-        const now = Date.now();
-        const cardRecall = progress?.cardRecall || {};
-        for (const card of course.cards) {
-          if (items.length >= Math.min(limit, 3)) break;
-          if (card.category === 'auxiliary' || card.category === 'catalyst') continue;
-          if (!unlocked.has(card.id)) continue;
-          const rec = cardRecall[card.id];
-          if (!rec || now >= rec.nextReviewAt) {
-            items.push({
-              reason: 'due_flashcard',
-              id: card.id,
-              title: getCardTitle(card, locale),
-              kind: 'flashcard'
-            });
-          }
-        }
-      }
+        const ex = course.exercises.find((e) => e.id === item.exerciseId);
+        return {
+          sessionItemId: item.id,
+          category: item.kind,
+          reason: item.reason,
+          id: item.exerciseId,
+          title: ex ? getLocalized(ex.title, locale) : item.exerciseId,
+          kind: ex ? ex.kind : 'exercise',
+          ...(item.misconceptionTag ? { misconceptionTag: item.misconceptionTag } : {})
+        };
+      });
 
       return {
         jsonrpc: '2.0',
         id,
         result: okTool({
           courseId: course.courseId,
-          semesterWeek: progress?.semesterWeek ?? null,
+          semesterWeek: plan.semesterWeek,
+          estimatedMinutes: plan.estimatedMinutes,
+          counts: plan.counts,
           unlockedStageIds: Array.from(effectiveStageIds),
           ...(effectiveStageIds.size === 0
             ? {
                 note: 'No chapter exercises unlocked yet in Chapter Mode. Finish synthesizing the active chapter theorems in the Atelier (or enable Free Mode) to unlock exercises.'
               }
             : {}),
-          items: items.slice(0, limit)
+          items
         })
       };
     }

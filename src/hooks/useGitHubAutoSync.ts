@@ -6,6 +6,7 @@ import type {
   GitHubSyncRuntimeStatus,
   Locale
 } from '../types';
+import type { UnknownCoursesMap } from '../utils/progress';
 import {
   GITHUB_SYNC_META_STORAGE_KEY,
   GITHUB_SYNC_STORAGE_KEY,
@@ -34,13 +35,15 @@ export interface UseGitHubAutoSyncParams {
   detailsReady: boolean;
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses?: UnknownCoursesMap;
   locale: Locale;
   localeUpdatedAt: number;
   onConfigExternalChange?: (next: GitHubSyncConfig) => void;
   onApplyMergedProgress: (
     nextByCourse: Record<string, CourseProgressState>,
     nextLocale: Locale,
-    nextLocaleUpdatedAt?: number
+    nextLocaleUpdatedAt?: number,
+    nextUnknownCourses?: UnknownCoursesMap
   ) => void;
 }
 
@@ -56,7 +59,8 @@ export interface UseGitHubAutoSyncReturn {
     sha: string,
     etag?: string,
     appliedProgress?: Record<string, CourseProgressState>,
-    appliedLocale?: Locale
+    appliedLocale?: Locale,
+    appliedUnknownCourses?: UnknownCoursesMap
   ) => void;
 }
 
@@ -72,6 +76,7 @@ export function useGitHubAutoSync({
   detailsReady,
   courses,
   progressByCourse,
+  unknownCourses = {},
   locale,
   localeUpdatedAt,
   onConfigExternalChange,
@@ -106,6 +111,8 @@ export function useGitHubAutoSync({
   coursesRef.current = courses;
   const progressRef = useRef(progressByCourse);
   progressRef.current = progressByCourse;
+  const unknownCoursesRef = useRef(unknownCourses);
+  unknownCoursesRef.current = unknownCourses;
   const localeRef = useRef(locale);
   localeRef.current = locale;
   const localeUpdatedAtRef = useRef(localeUpdatedAt);
@@ -145,15 +152,24 @@ export function useGitHubAutoSync({
       getRepoKey: () => repoKeyRef.current,
       getCourses: () => coursesRef.current,
       getProgress: () => progressRef.current,
+      getUnknownCourses: () => unknownCoursesRef.current,
       getLocale: () => localeRef.current,
       getLocaleUpdatedAt: () => localeUpdatedAtRef.current,
-      onApplyMerged: (nextByCourse, nextLocale, nextLocaleUpdatedAt) => {
+      onApplyMerged: (nextByCourse, nextLocale, nextLocaleUpdatedAt, nextUnknownCourses) => {
         progressRef.current = nextByCourse;
+        if (nextUnknownCourses !== undefined) {
+          unknownCoursesRef.current = nextUnknownCourses;
+        }
         localeRef.current = nextLocale;
         if (typeof nextLocaleUpdatedAt === 'number' && nextLocaleUpdatedAt > 0) {
           localeUpdatedAtRef.current = nextLocaleUpdatedAt;
         }
-        applyMergedRef.current(nextByCourse, nextLocale, nextLocaleUpdatedAt);
+        applyMergedRef.current(
+          nextByCourse,
+          nextLocale,
+          nextLocaleUpdatedAt,
+          nextUnknownCourses
+        );
       },
       onClearTimers: () => clearPushTimers(),
       onStateChange: (patch) => {
@@ -216,7 +232,7 @@ export function useGitHubAutoSync({
   // Trigger 2: Debounced auto-push on local progress or locale changes (20s idle / 90s max-wait)
   useEffect(() => {
     if (!detailsReady || !autoEnabled) return;
-    const fp = computeProgressFingerprint(courses, progressByCourse, locale);
+    const fp = computeProgressFingerprint(courses, progressByCourse, locale, unknownCourses);
     const meta = loadGitHubSyncMeta(repoKey);
     if (meta.lastSyncedFingerprint === fp) {
       if (meta.pendingDirty) {
@@ -263,6 +279,7 @@ export function useGitHubAutoSync({
     repoKey,
     courses,
     progressByCourse,
+    unknownCourses,
     locale,
     executePushWithConflictRecovery
   ]);
@@ -334,11 +351,13 @@ export function useGitHubAutoSync({
     const meta = loadGitHubSyncMeta(key);
     const snapCourses = coursesRef.current;
     const snapProgress = progressRef.current;
+    const snapUnknown = unknownCoursesRef.current;
     const snapLocale = localeRef.current;
     const res = await pushProgressToGitHub({
       config: cfg,
       courses: snapCourses,
       progressByCourse: snapProgress,
+      unknownCourses: snapUnknown,
       locale: snapLocale,
       localeUpdatedAt: localeUpdatedAtRef.current || undefined,
       expectedSha: meta.lastSyncedSha || undefined,
@@ -346,11 +365,12 @@ export function useGitHubAutoSync({
     });
     if (res.ok) {
       const now = Date.now();
-      const fp = computeProgressFingerprint(snapCourses, snapProgress, snapLocale);
+      const fp = computeProgressFingerprint(snapCourses, snapProgress, snapLocale, snapUnknown);
       const liveFp = computeProgressFingerprint(
         coursesRef.current,
         progressRef.current,
-        localeRef.current
+        localeRef.current,
+        unknownCoursesRef.current
       );
       const stillDirty = liveFp !== fp;
       saveGitHubSyncMeta({
@@ -383,15 +403,23 @@ export function useGitHubAutoSync({
       sha: string,
       etag?: string,
       appliedProgress?: Record<string, CourseProgressState>,
-      appliedLocale?: Locale
+      appliedLocale?: Locale,
+      appliedUnknownCourses?: UnknownCoursesMap
     ) => {
       const key = repoKeyRef.current;
       const now = Date.now();
       const targetProgress = appliedProgress
         ? { ...progressRef.current, ...appliedProgress }
         : progressRef.current;
+      const targetUnknown =
+        appliedUnknownCourses !== undefined ? appliedUnknownCourses : unknownCoursesRef.current;
       const targetLocale = appliedLocale || localeRef.current;
-      const fp = computeProgressFingerprint(coursesRef.current, targetProgress, targetLocale);
+      const fp = computeProgressFingerprint(
+        coursesRef.current,
+        targetProgress,
+        targetLocale,
+        targetUnknown
+      );
       saveGitHubSyncMeta({
         repoKey: key,
         lastSyncedSha: sha,

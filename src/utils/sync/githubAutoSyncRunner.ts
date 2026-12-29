@@ -5,6 +5,7 @@ import type {
   GitHubSyncRuntimeStatus,
   Locale
 } from '../../types';
+import type { UnknownCoursesMap } from '../progress';
 import {
   loadGitHubSyncMeta,
   pullProgressFromGitHub,
@@ -35,6 +36,7 @@ export interface GitHubSyncRunnerDeps {
   getRepoKey: () => string;
   getCourses: () => CourseData[];
   getProgress: () => Record<string, CourseProgressState>;
+  getUnknownCourses?: () => UnknownCoursesMap;
   getLocale: () => Locale;
   getLocaleUpdatedAt: () => number;
   isOnline?: () => boolean;
@@ -46,7 +48,8 @@ export interface GitHubSyncRunnerDeps {
   onApplyMerged: (
     nextByCourse: Record<string, CourseProgressState>,
     nextLocale: Locale,
-    nextLocaleUpdatedAt?: number
+    nextLocaleUpdatedAt?: number,
+    nextUnknownCourses?: UnknownCoursesMap
   ) => void;
   onClearTimers?: () => void;
   onStateChange?: (patch: GitHubSyncStatePatch) => void;
@@ -109,6 +112,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
     let meta = loadMeta(key);
     let workingCourses = deps.getCourses();
     let workingProgress = deps.getProgress();
+    let workingUnknownCourses: UnknownCoursesMap = deps.getUnknownCourses?.() ?? {};
     let workingLocale = deps.getLocale();
     let workingLocaleUpdatedAt = deps.getLocaleUpdatedAt();
 
@@ -137,25 +141,34 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
         // Re-read latest local state in case user studied while GET was in flight
         workingCourses = deps.getCourses();
         const latestLocalProgress = deps.getProgress();
+        const latestLocalUnknown = deps.getUnknownCourses?.() ?? {};
         const latestLocalLocale = deps.getLocale();
         const latestLocalLocaleUpdatedAt = deps.getLocaleUpdatedAt();
 
         const merged = mergeAllProgress({
           courses: workingCourses,
           localByCourse: latestLocalProgress,
+          localUnknownCourses: latestLocalUnknown,
           localLocale: latestLocalLocale,
           localLocaleUpdatedAt: latestLocalLocaleUpdatedAt,
           remoteByCourse: pullRes.progressByCourse,
+          remoteUnknownCourses: pullRes.unknownCourses,
           remoteLocale: pullRes.locale,
           remoteLocaleUpdatedAt: pullRes.localeUpdatedAt,
           remoteExportedAt: pullRes.exportedAt
         });
         workingProgress = merged.mergedByCourse;
+        workingUnknownCourses = merged.mergedUnknownCourses;
         workingLocale = merged.mergedLocale;
         workingLocaleUpdatedAt = merged.mergedLocaleUpdatedAt;
 
         if (merged.changedLocally) {
-          deps.onApplyMerged(workingProgress, workingLocale, workingLocaleUpdatedAt);
+          deps.onApplyMerged(
+            workingProgress,
+            workingLocale,
+            workingLocaleUpdatedAt,
+            workingUnknownCourses
+          );
         }
 
         const syncedTime = nowFn();
@@ -187,7 +200,8 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
     const currentFp = computeProgressFingerprint(
       workingCourses,
       workingProgress,
-      workingLocale
+      workingLocale,
+      workingUnknownCourses
     );
     if (meta.lastSyncedSha && meta.lastSyncedFingerprint === currentFp && !meta.pendingDirty) {
       emit({ pendingDirty: false, lastError: null, status: 'synced' });
@@ -202,6 +216,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
         config: cfg,
         courses: workingCourses,
         progressByCourse: workingProgress,
+        unknownCourses: workingUnknownCourses,
         locale: workingLocale,
         localeUpdatedAt: workingLocaleUpdatedAt || undefined,
         expectedSha: meta.lastSyncedSha || undefined,
@@ -214,13 +229,15 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
         const syncedFp = computeProgressFingerprint(
           workingCourses,
           workingProgress,
-          workingLocale
+          workingLocale,
+          workingUnknownCourses
         );
         // Re-check live state in case the student mutated progress/locale while PUT was in flight
         const liveFp = computeProgressFingerprint(
           deps.getCourses(),
           deps.getProgress(),
-          deps.getLocale()
+          deps.getLocale(),
+          deps.getUnknownCourses?.() ?? {}
         );
         const stillDirty = liveFp !== syncedFp;
 
@@ -269,19 +286,27 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
         const merged = mergeAllProgress({
           courses: workingCourses,
           localByCourse: deps.getProgress(),
+          localUnknownCourses: deps.getUnknownCourses?.() ?? {},
           localLocale: deps.getLocale(),
           localLocaleUpdatedAt: deps.getLocaleUpdatedAt(),
           remoteByCourse: freshPull.progressByCourse,
+          remoteUnknownCourses: freshPull.unknownCourses,
           remoteLocale: freshPull.locale,
           remoteLocaleUpdatedAt: freshPull.localeUpdatedAt,
           remoteExportedAt: freshPull.exportedAt
         });
         workingProgress = merged.mergedByCourse;
+        workingUnknownCourses = merged.mergedUnknownCourses;
         workingLocale = merged.mergedLocale;
         workingLocaleUpdatedAt = merged.mergedLocaleUpdatedAt;
 
         if (merged.changedLocally) {
-          deps.onApplyMerged(workingProgress, workingLocale, workingLocaleUpdatedAt);
+          deps.onApplyMerged(
+            workingProgress,
+            workingLocale,
+            workingLocaleUpdatedAt,
+            workingUnknownCourses
+          );
         }
 
         meta = {
@@ -301,7 +326,8 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
           const liveFp = computeProgressFingerprint(
             deps.getCourses(),
             deps.getProgress(),
-            deps.getLocale()
+            deps.getLocale(),
+            deps.getUnknownCourses?.() ?? {}
           );
           const stillDirty = liveFp !== merged.mergedFingerprint;
           saveMeta({ ...meta, lastSyncedAt: now, pendingDirty: stillDirty });

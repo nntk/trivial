@@ -23,7 +23,7 @@ const fixtureCourse: CourseData = {
       chapterPrefixes: ['1.'],
       shortTitle: { de: 'Ch. 1' },
       label: { de: 'Ch. 1' },
-      starterCardIds: ['a1'],
+      starterCardIds: ['a1', 'a1b'],
       theoremIds: ['t1'],
       semesterWeeks: [1, 2]
     },
@@ -40,11 +40,13 @@ const fixtureCourse: CourseData = {
   ],
   cards: [
     { id: 'a1', chapterRef: '1.1', category: 'axiom', isStarter: true, text: { de: { title: 'A1', shortDesc: '', intuition: '' } } },
+    { id: 'a1b', chapterRef: '1.1b', category: 'axiom', isStarter: true, text: { de: { title: 'A1b', shortDesc: '', intuition: '' } } },
     { id: 't1', chapterRef: '1.2', category: 'theorem', isStarter: false, text: { de: { title: 'T1', shortDesc: '', intuition: '' } } },
     { id: 'a2', chapterRef: '2.1', category: 'axiom', isStarter: true, text: { de: { title: 'A2', shortDesc: '', intuition: '' } } },
     { id: 't2', chapterRef: '2.2', category: 'theorem', isStarter: false, text: { de: { title: 'T2', shortDesc: '', intuition: '' } } }
   ],
   recipes: [
+    { id: 'r0', inputs: ['a1', 'a1b'], outputCardId: 't1', reactionExplanation: { de: 'ok' } },
     { id: 'r1', inputs: ['a1', 'a2'], outputCardId: 't2', reactionExplanation: { de: 'ok' } }
   ],
   nearMisses: [],
@@ -105,14 +107,23 @@ describe('studyCoach offline adaptive session planner', () => {
     expect(getStagesForSemesterWeek(fixtureCourse, null).map((s) => s.id)).toEqual(['s1', 's2']);
   });
 
-  it('ranks misconceptions and builds balanced Today Session queue', () => {
+  it('ranks misconceptions and builds balanced Today Session queue without leaking locked stages', () => {
     const progress: CourseProgressState = {
-      unlockedIds: ['a1', 't1'],
+      unlockedIds: ['a1', 'a1b', 't1'],
       defeatedBossIds: [],
       solvedExerciseIds: [],
       solvedCounterexampleKeys: [],
       sandboxMode: false,
       exerciseMastery: {
+        ex1: {
+          level: 'attempted',
+          attempts: 1,
+          correctCount: 0,
+          streak: 0,
+          hintsUsed: 0,
+          lastPracticedAt: 1000,
+          nextReviewAt: 1000
+        },
         ex2: {
           level: 'attempted',
           attempts: 1,
@@ -123,7 +134,16 @@ describe('studyCoach offline adaptive session planner', () => {
           nextReviewAt: 1000
         }
       },
-      cardRecall: {},
+      cardRecall: {
+        // a1b is weak (lastRating: 'again') but not currently due for Step 1 -> surfaced as Step 2 prereq_card
+        a1b: {
+          streak: 0,
+          intervalDays: 1,
+          lastReviewedAt: 1000,
+          nextReviewAt: 999_999,
+          lastRating: 'again'
+        }
+      },
       misconceptionLog: {
         quantifier_order: { count: 4, lastSeenAt: 2000, recentSourceIds: ['ex1'] },
         algebraic_bound: { count: 1, lastSeenAt: 3000, recentSourceIds: ['ex2'] }
@@ -152,6 +172,23 @@ describe('studyCoach offline adaptive session planner', () => {
     expect(plan.counts.misconceptionChecks).toBe(1);
     expect(plan.counts.proofPractice).toBe(1);
     expect(plan.estimatedMinutes).toBeGreaterThan(0);
+
+    // Locked-stage failed exercise (ex2 in s2) must never leak locked card a2 in Campaign Mode
+    const lockedOnlyProgress: CourseProgressState = {
+      ...progress,
+      unlockedIds: ['a1', 'a1b'],
+      exerciseMastery: { ex2: progress.exerciseMastery.ex2 },
+      misconceptionLog: {}
+    };
+    const lockedPlan = buildTodaySessionQueue({
+      course: fixtureCourse,
+      progress: lockedOnlyProgress,
+      locale: 'de',
+      semesterWeek: 2,
+      now: 5000
+    });
+    expect(lockedPlan.counts.prereqRepairs).toBe(0);
+    expect(lockedPlan.items.every((it) => it.kind === 'flashcard')).toBe(true);
   });
 
   it('prioritizes overdue reviewed flashcards, deduplicates Step 1 vs Step 2 cards, and gates counterexamples by unlocked cards', () => {

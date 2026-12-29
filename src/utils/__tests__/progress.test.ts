@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { CourseData } from '../../types';
 import {
+  UNKNOWN_COURSES_STORAGE_KEY,
   createEmptyCourseProgress,
   exportAllProgressJson,
+  loadCourseProgress,
   parseImportedProgressJson,
-  sanitizeCourseProgress
+  sanitizeCourseProgress,
+  saveUnknownCoursesProgress
 } from '../progress';
 
 const courseFixture: CourseData = {
@@ -193,5 +196,75 @@ describe('progress persistence & pure backup round-trip', () => {
 
     const badWeek = sanitizeCourseProgress(courseFixture, { semesterWeek: 99 }, 2000);
     expect(badWeek.semesterWeek).toBeNull();
+  });
+
+  it('preserves unrecognized future courses across backup round-trip and hydrates them on upgrade', () => {
+    const knownState = {
+      ...createEmptyCourseProgress(courseFixture, false),
+      unlockedIds: ['ax1', 'thm1'],
+      xp: 120
+    };
+    const futureRaw = {
+      unlockedIds: ['ax1', 'thm1'],
+      xp: 480,
+      updatedAt: 9000
+    };
+    const backupWithUnknown = JSON.stringify({
+      version: 4,
+      exportedAt: '2026-12-29T12:00:00.000Z',
+      locale: 'en',
+      courses: {
+        [courseFixture.courseId]: knownState,
+        trivial_future_v1: futureRaw,
+        __proto__: { evil: true },
+        'bad key!': { xp: 10 }
+      }
+    });
+
+    const parsed = parseImportedProgressJson(backupWithUnknown, [courseFixture]);
+    expect(parsed).not.toBeNull();
+    expect(parsed?.unknownCourses).toEqual({ trivial_future_v1: futureRaw });
+
+    const reExported = exportAllProgressJson(
+      [courseFixture],
+      parsed!.progressByCourse,
+      'en',
+      undefined,
+      parsed?.unknownCourses
+    );
+    const reparsedRaw = JSON.parse(reExported) as { courses: Record<string, { xp?: number }> };
+    expect(reparsedRaw.courses[courseFixture.courseId]?.xp).toBe(120);
+    expect(reparsedRaw.courses.trivial_future_v1?.xp).toBe(480);
+
+    // Upgrade hydration: once the client loads a course matching a preserved unknown ID, loadCourseProgress recovers it
+    const store = new Map<string, string>();
+    const prevStorage = (globalThis as unknown as { localStorage?: Storage }).localStorage;
+    (globalThis as unknown as { localStorage: Storage }).localStorage = {
+      getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+      setItem: (k: string, v: string) => {
+        store.set(k, String(v));
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+      clear: () => {
+        store.clear();
+      },
+      key: () => null,
+      length: 0
+    } as Storage;
+
+    try {
+      saveUnknownCoursesProgress({ trivial_future_v1: futureRaw });
+      expect(store.has(UNKNOWN_COURSES_STORAGE_KEY)).toBe(true);
+      const upgradedCourse: CourseData = { ...courseFixture, courseId: 'trivial_future_v1' };
+      const hydrated = loadCourseProgress(upgradedCourse);
+      expect(hydrated.xp).toBe(480);
+      expect(hydrated.unlockedIds).toContain('thm1');
+    } finally {
+      if (prevStorage !== undefined) {
+        (globalThis as unknown as { localStorage: Storage }).localStorage = prevStorage;
+      }
+    }
   });
 });

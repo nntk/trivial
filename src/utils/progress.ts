@@ -103,6 +103,83 @@ const MAX_EXERCISE_MASTERY_ENTRIES = 2000;
 const MAX_XP = 10_000_000;
 const MAX_COMBO = 10_000;
 const SUPPORTED_EXPORT_MAX_VERSION = 4;
+const MAX_UNKNOWN_COURSES = 32;
+const MAX_UNKNOWN_COURSE_BYTES = 512_000;
+const SAFE_COURSE_ID_RE = /^[a-zA-Z0-9._:-]{1,120}$/;
+const FORBIDDEN_OBJECT_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+export type UnknownCoursesMap = Record<string, Record<string, unknown>>;
+export const UNKNOWN_COURSES_STORAGE_KEY = 'trivial_unknown_courses_v1';
+
+function stripDangerousKeys(val: unknown, depth: number = 0): unknown {
+  if (depth > 20 || val === null || typeof val !== 'object') return val;
+  if (Array.isArray(val)) {
+    return val.map((item) => stripDangerousKeys(item, depth + 1));
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(val as Record<string, unknown>)) {
+    if (FORBIDDEN_OBJECT_KEYS.has(k)) continue;
+    out[k] = stripDangerousKeys(v, depth + 1);
+  }
+  return out;
+}
+
+/**
+ * Sanitizes unrecognized course progress objects (from newer/archived Trivial builds)
+ * so they can be preserved across sync/backup without prototype pollution or unbounded bloat.
+ */
+export function sanitizeUnknownCoursesMap(
+  raw: unknown,
+  excludeCourseIds?: ReadonlySet<string>
+): UnknownCoursesMap {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out: UnknownCoursesMap = {};
+  let count = 0;
+  for (const [cid, val] of Object.entries(raw as Record<string, unknown>)) {
+    if (count >= MAX_UNKNOWN_COURSES) break;
+    if (
+      FORBIDDEN_OBJECT_KEYS.has(cid) ||
+      !SAFE_COURSE_ID_RE.test(cid) ||
+      excludeCourseIds?.has(cid)
+    ) {
+      continue;
+    }
+    if (!val || typeof val !== 'object' || Array.isArray(val)) continue;
+    const cleaned = stripDangerousKeys(val) as Record<string, unknown>;
+    try {
+      if (JSON.stringify(cleaned).length > MAX_UNKNOWN_COURSE_BYTES) continue;
+    } catch {
+      continue;
+    }
+    out[cid] = cleaned;
+    count += 1;
+  }
+  return out;
+}
+
+export function loadUnknownCoursesProgress(): UnknownCoursesMap {
+  try {
+    const raw = localStorage.getItem(UNKNOWN_COURSES_STORAGE_KEY);
+    if (!raw) return {};
+    return sanitizeUnknownCoursesMap(JSON.parse(raw));
+  } catch {
+    return {};
+  }
+}
+
+export function saveUnknownCoursesProgress(map: UnknownCoursesMap): boolean {
+  try {
+    const cleaned = sanitizeUnknownCoursesMap(map);
+    if (Object.keys(cleaned).length === 0) {
+      localStorage.removeItem(UNKNOWN_COURSES_STORAGE_KEY);
+    } else {
+      localStorage.setItem(UNKNOWN_COURSES_STORAGE_KEY, JSON.stringify(cleaned));
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function clampTimestamp(raw: unknown, fallback: number): number {
   if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
@@ -545,6 +622,11 @@ export function loadCourseProgress(course: CourseData): PersistedProgress {
   try {
     const raw = localStorage.getItem(course.courseId);
     if (!raw) {
+      // Seamlessly hydrate preserved progress if this course was previously synced by a newer build
+      const preserved = loadUnknownCoursesProgress()[course.courseId];
+      if (preserved) {
+        return sanitizeCourseProgress(course, preserved);
+      }
       return { ...empty, locale: course.defaultLocale };
     }
     return sanitizeCourseProgress(course, JSON.parse(raw));
@@ -590,7 +672,8 @@ export function exportAllProgressJson(
   courses: CourseData[],
   progressByCourse: Record<string, CourseProgressState>,
   locale: Locale,
-  localeUpdatedAt?: number
+  localeUpdatedAt?: number,
+  unknownCourses?: UnknownCoursesMap
 ): string {
   const cleanLocaleTs =
     typeof localeUpdatedAt === 'number' &&
@@ -599,14 +682,20 @@ export function exportAllProgressJson(
     localeUpdatedAt <= MAX_VALID_TIMESTAMP_MS
       ? Math.floor(localeUpdatedAt)
       : undefined;
+  const knownIds = new Set(courses.map((c) => c.courseId));
+  const preservedUnknown = sanitizeUnknownCoursesMap(unknownCourses, knownIds);
+  const coursesPayload: Record<string, unknown> = Object.fromEntries(
+    courses.map((c) => [c.courseId, progressByCourse[c.courseId] || createEmptyCourseProgress(c)])
+  );
+  for (const cid of Object.keys(preservedUnknown).sort()) {
+    coursesPayload[cid] = preservedUnknown[cid];
+  }
   const payload = {
     version: 4,
     exportedAt: new Date().toISOString(),
     locale,
     ...(cleanLocaleTs !== undefined ? { localeUpdatedAt: cleanLocaleTs } : {}),
-    courses: Object.fromEntries(
-      courses.map((c) => [c.courseId, progressByCourse[c.courseId] || createEmptyCourseProgress(c)])
-    )
+    courses: coursesPayload
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -617,6 +706,7 @@ export function parseImportedProgressJson(
   courses: CourseData[]
 ): {
   progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses?: UnknownCoursesMap;
   locale?: Locale;
   localeUpdatedAt?: number;
 } | null {
@@ -641,6 +731,7 @@ export function parseImportedProgressJson(
     ) {
       return null;
     }
+    const knownIds = new Set(courses.map((c) => c.courseId));
     const out: Record<string, CourseProgressState> = {};
     courses.forEach((c) => {
       if (!Object.prototype.hasOwnProperty.call(parsed.courses, c.courseId)) return;
@@ -652,6 +743,7 @@ export function parseImportedProgressJson(
       }
     });
     if (Object.keys(out).length === 0) return null;
+    const unknownCourses = sanitizeUnknownCoursesMap(parsed.courses, knownIds);
     const locale: Locale | undefined =
       parsed.locale === 'de' ||
       parsed.locale === 'en' ||
@@ -668,6 +760,7 @@ export function parseImportedProgressJson(
         : undefined;
     return {
       progressByCourse: out,
+      ...(Object.keys(unknownCourses).length > 0 ? { unknownCourses } : {}),
       locale,
       ...(localeUpdatedAt !== undefined ? { localeUpdatedAt } : {})
     };

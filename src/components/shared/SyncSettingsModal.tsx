@@ -8,6 +8,7 @@ import type {
   Locale
 } from '../../types';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
+import type { UnknownCoursesMap } from '../../utils/progress';
 import type { GitHubPullResult, GitHubPushResult } from '../../utils/sync/githubRepoSync';
 import { SyncSettingsSection } from '../ai/SyncSettingsSection';
 import { ModalShell } from './ModalShell';
@@ -34,7 +35,13 @@ export interface SyncSettingsModalProps {
   onApplyRemoteProgress: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,
-    meta?: { exportedAt?: string; sha?: string; etag?: string; localeUpdatedAt?: number }
+    meta?: {
+      exportedAt?: string;
+      sha?: string;
+      etag?: string;
+      localeUpdatedAt?: number;
+      unknownCourses?: UnknownCoursesMap;
+    }
   ) => void;
 }
 

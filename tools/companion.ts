@@ -23,6 +23,7 @@ const MAX_BODY_BYTES = 2_500_000;
 const HARD_ABORT_BODY_BYTES = MAX_BODY_BYTES * 4;
 const AUTH_WINDOW_MS = 60_000;
 const AUTH_MAX_FAILURES = 30;
+const MAX_AUTH_RATE_LIMIT_BUCKETS = 256;
 const ALLOWED_LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 class PayloadTooLargeError extends Error {
@@ -57,16 +58,32 @@ export function isAllowedOrigin(origin: string | undefined): boolean {
     ) {
       return true;
     }
-    // Intentionally allows any GitHub Pages origin (`https://*.github.io`) so forks and
-    // other users hosting Trivial on their own GitHub Pages account can pair with the
-    // Local Companion using their own local `X-Trivial-Token`.
+    // Intentionally allows any GitHub Pages origin (`https://*.github.io`) by default so forks
+    // and other users hosting Trivial on their own GitHub Pages account can pair with the Local
+    // Companion using their own local `X-Trivial-Token`. Set `TRIVIAL_ALLOWED_GITHUB_OWNERS`
+    // (comma-separated GitHub usernames) to pin allowed Pages subdomains.
     if (u.protocol === 'https:' && u.hostname.endsWith('.github.io')) {
+      const pinnedOwners = (process.env.TRIVIAL_ALLOWED_GITHUB_OWNERS || '')
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      if (pinnedOwners.length > 0) {
+        const ownerHost = u.hostname.toLowerCase();
+        return pinnedOwners.some((owner) => ownerHost === `${owner}.github.io`);
+      }
       return true;
     }
     return false;
   } catch {
     return false;
   }
+}
+
+export function buildAuthRateLimitKey(req: http.IncomingMessage): string {
+  const remote = req.socket?.remoteAddress || 'local';
+  const rawOrigin =
+    typeof req.headers.origin === 'string' ? req.headers.origin.trim().toLowerCase() : '';
+  return `${remote}|${rawOrigin || 'no-origin'}`;
 }
 
 function tokensEqual(supplied: string, expected: string): boolean {
@@ -177,6 +194,17 @@ export function createCompanionServer(options?: {
   };
 
   const recordAuthFailure = (key: string, now: number): void => {
+    if (!authFailureTimestamps.has(key) && authFailureTimestamps.size >= MAX_AUTH_RATE_LIMIT_BUCKETS) {
+      for (const [bucketKey, timestamps] of authFailureTimestamps.entries()) {
+        if (timestamps.every((ts) => now - ts >= AUTH_WINDOW_MS)) {
+          authFailureTimestamps.delete(bucketKey);
+        }
+      }
+      if (authFailureTimestamps.size >= MAX_AUTH_RATE_LIMIT_BUCKETS) {
+        const oldestKey = authFailureTimestamps.keys().next().value;
+        if (oldestKey !== undefined) authFailureTimestamps.delete(oldestKey);
+      }
+    }
     const recent = (authFailureTimestamps.get(key) || []).filter(
       (ts) => now - ts < AUTH_WINDOW_MS
     );
@@ -212,7 +240,7 @@ export function createCompanionServer(options?: {
       return;
     }
 
-    const clientKey = req.socket.remoteAddress || 'local';
+    const clientKey = buildAuthRateLimitKey(req);
     const now = Date.now();
     if (isAuthRateLimited(clientKey, now)) {
       sendJson(

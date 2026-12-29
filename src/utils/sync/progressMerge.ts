@@ -12,7 +12,12 @@ import type {
   MisconceptionTag
 } from '../../types';
 import { MASTERY_ORDER } from '../mastery';
-import { computeEffectiveUnlockedIds, createEmptyCourseProgress } from '../progress';
+import {
+  computeEffectiveUnlockedIds,
+  createEmptyCourseProgress,
+  sanitizeUnknownCoursesMap,
+  type UnknownCoursesMap
+} from '../progress';
 
 const GUIDED_TIER_RANK: Record<GuidedProofTier, number> = {
   scaffolded: 0,
@@ -387,6 +392,52 @@ function canonicalizeCourseForFingerprint(state: CourseProgressState) {
   };
 }
 
+function extractRawCourseUpdatedAt(raw: Record<string, unknown>): number {
+  let latest = 0;
+  if (typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) && raw.updatedAt > latest) {
+    latest = raw.updatedAt;
+  }
+  if (typeof raw.resetAt === 'number' && Number.isFinite(raw.resetAt) && raw.resetAt > latest) {
+    latest = raw.resetAt;
+  }
+  return latest;
+}
+
+function canonicalizeUnknownValue(val: unknown, isRoot: boolean = false): unknown {
+  if (val === null || typeof val !== 'object') return val;
+  if (Array.isArray(val)) {
+    return val.map((item) => canonicalizeUnknownValue(item, false));
+  }
+  const entries: Array<[string, unknown]> = [];
+  for (const k of Object.keys(val as Record<string, unknown>).sort()) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    if (isRoot && k === 'updatedAt') continue;
+    entries.push([k, canonicalizeUnknownValue((val as Record<string, unknown>)[k], false)]);
+  }
+  return entries;
+}
+
+function collectUnknownCourses(
+  knownIds: ReadonlySet<string>,
+  byCourse: Record<string, CourseProgressState>,
+  explicitUnknown?: UnknownCoursesMap
+): UnknownCoursesMap {
+  const combined: Record<string, unknown> = {};
+  for (const [cid, val] of Object.entries(byCourse || {})) {
+    if (!knownIds.has(cid)) {
+      combined[cid] = val;
+    }
+  }
+  if (explicitUnknown) {
+    for (const [cid, val] of Object.entries(explicitUnknown)) {
+      if (!knownIds.has(cid)) {
+        combined[cid] = val;
+      }
+    }
+  }
+  return sanitizeUnknownCoursesMap(combined, knownIds);
+}
+
 /**
  * Deterministic semantic fingerprint of progress + locale (ignores volatile `updatedAt` / `exportedAt`)
  * so identical states never trigger redundant GitHub commits.
@@ -394,9 +445,13 @@ function canonicalizeCourseForFingerprint(state: CourseProgressState) {
 export function computeProgressFingerprint(
   courses: CourseData[],
   progressByCourse: Record<string, CourseProgressState>,
-  locale: Locale
+  locale: Locale,
+  unknownCourses?: UnknownCoursesMap
 ): string {
-  const payload = {
+  const knownIds = new Set(courses.map((c) => c.courseId));
+  const preservedUnknown = collectUnknownCourses(knownIds, progressByCourse, unknownCourses);
+  const unknownKeys = Object.keys(preservedUnknown).sort();
+  const payload: Record<string, unknown> = {
     locale,
     courses: courses.map((c) => [
       c.courseId,
@@ -405,6 +460,12 @@ export function computeProgressFingerprint(
       )
     ])
   };
+  if (unknownKeys.length > 0) {
+    payload.unknownCourses = unknownKeys.map((cid) => [
+      cid,
+      canonicalizeUnknownValue(preservedUnknown[cid], true)
+    ]);
+  }
   const str = JSON.stringify(payload);
   // Fast deterministic 64-bit FNV-1a pair (two 32-bit lanes) — zero async crypto overhead
   let h1 = 0x811c9dc5;
@@ -421,6 +482,7 @@ export function computeProgressFingerprint(
 
 export interface MergeAllProgressResult {
   mergedByCourse: Record<string, CourseProgressState>;
+  mergedUnknownCourses: UnknownCoursesMap;
   mergedLocale: Locale;
   mergedLocaleUpdatedAt: number;
   changedLocally: boolean;
@@ -431,9 +493,11 @@ export interface MergeAllProgressResult {
 export function mergeAllProgress(params: {
   courses: CourseData[];
   localByCourse: Record<string, CourseProgressState>;
+  localUnknownCourses?: UnknownCoursesMap;
   localLocale: Locale;
   localLocaleUpdatedAt?: number;
   remoteByCourse: Record<string, CourseProgressState>;
+  remoteUnknownCourses?: UnknownCoursesMap;
   remoteLocale?: Locale;
   remoteLocaleUpdatedAt?: number;
   remoteExportedAt?: string;
@@ -441,13 +505,16 @@ export function mergeAllProgress(params: {
   const {
     courses,
     localByCourse,
+    localUnknownCourses,
     localLocale,
     localLocaleUpdatedAt = 0,
     remoteByCourse,
+    remoteUnknownCourses,
     remoteLocale,
     remoteLocaleUpdatedAt = 0
   } = params;
 
+  const knownIds = new Set(courses.map((c) => c.courseId));
   const mergedByCourse: Record<string, CourseProgressState> = {};
   let maxLocalCourseTs = 0;
   let maxRemoteCourseTs = 0;
@@ -461,6 +528,36 @@ export function mergeAllProgress(params: {
       mergedByCourse[c.courseId] = mergeCourseProgress(c, localState, remoteState);
     } else {
       mergedByCourse[c.courseId] = localState;
+    }
+  }
+
+  // Preserve unrecognized courseId entries (e.g. courses from newer/archived builds)
+  // deterministically so older clients never silently drop them on push.
+  const cleanLocalUnknown = collectUnknownCourses(knownIds, localByCourse, localUnknownCourses);
+  const cleanRemoteUnknown = collectUnknownCourses(knownIds, remoteByCourse, remoteUnknownCourses);
+  const mergedUnknownCourses: UnknownCoursesMap = {};
+  const allUnknownIds = Array.from(
+    new Set([...Object.keys(cleanLocalUnknown), ...Object.keys(cleanRemoteUnknown)])
+  ).sort();
+  for (const cid of allUnknownIds) {
+    const a = cleanLocalUnknown[cid];
+    const b = cleanRemoteUnknown[cid];
+    if (a) maxLocalCourseTs = Math.max(maxLocalCourseTs, extractRawCourseUpdatedAt(a));
+    if (b) maxRemoteCourseTs = Math.max(maxRemoteCourseTs, extractRawCourseUpdatedAt(b));
+    if (a && b) {
+      const tsA = extractRawCourseUpdatedAt(a);
+      const tsB = extractRawCourseUpdatedAt(b);
+      if (tsA !== tsB) {
+        mergedUnknownCourses[cid] = tsB > tsA ? b : a;
+      } else {
+        const canonA = JSON.stringify(canonicalizeUnknownValue(a, true));
+        const canonB = JSON.stringify(canonicalizeUnknownValue(b, true));
+        mergedUnknownCourses[cid] = canonB >= canonA ? b : a;
+      }
+    } else if (a) {
+      mergedUnknownCourses[cid] = a;
+    } else if (b) {
+      mergedUnknownCourses[cid] = b;
     }
   }
 
@@ -497,16 +594,23 @@ export function mergeAllProgress(params: {
     mergedLocaleUpdatedAt = 0;
   }
 
-  const localFp = computeProgressFingerprint(courses, localByCourse, localLocale);
+  const localFp = computeProgressFingerprint(courses, localByCourse, localLocale, cleanLocalUnknown);
   const remoteFp = computeProgressFingerprint(
     courses,
     remoteByCourse,
-    remoteLocale || localLocale
+    remoteLocale || localLocale,
+    cleanRemoteUnknown
   );
-  const mergedFp = computeProgressFingerprint(courses, mergedByCourse, mergedLocale);
+  const mergedFp = computeProgressFingerprint(
+    courses,
+    mergedByCourse,
+    mergedLocale,
+    mergedUnknownCourses
+  );
 
   return {
     mergedByCourse,
+    mergedUnknownCourses,
     mergedLocale,
     mergedLocaleUpdatedAt,
     changedLocally: mergedFp !== localFp,

@@ -4,7 +4,12 @@
  * so Vite browser code and Node 22 MCP/CLI tools share one single source of truth.
  */
 
-import type { ChapterStage, CourseData, ExerciseMasteryRecord } from '../types.ts';
+import type {
+  CardRecallRecord,
+  ChapterStage,
+  CourseData,
+  ExerciseMasteryRecord
+} from '../types.ts';
 
 /**
  * Returns the highest stage index accessible in the Atelier:
@@ -79,5 +84,17 @@ export function isExerciseDue(
 ): boolean {
   if (!record || record.level === 'not_started') return false;
   if (record.level === 'attempted') return true;
+  return now >= record.nextReviewAt;
+}
+
+/**
+ * Canonical spaced-repetition due check for definition/theorem flashcards:
+ * unreviewed cards are immediately eligible; reviewed cards are due once `now >= record.nextReviewAt`.
+ */
+export function isCardRecallDue(
+  record: CardRecallRecord | undefined,
+  now: number = Date.now()
+): boolean {
+  if (!record) return true;
   return now >= record.nextReviewAt;
 }

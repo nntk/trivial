@@ -11,12 +11,17 @@ import type {
 } from '../types';
 import {
   LOCALE_UPDATED_AT_STORAGE_KEY,
+  UNKNOWN_COURSES_STORAGE_KEY,
   computeEffectiveUnlockedIds,
   createEmptyCourseProgress,
   loadCourseProgress,
   loadLocaleUpdatedAt,
+  loadUnknownCoursesProgress,
+  sanitizeUnknownCoursesMap,
   saveCourseProgress,
-  saveLocaleUpdatedAt
+  saveLocaleUpdatedAt,
+  saveUnknownCoursesProgress,
+  type UnknownCoursesMap
 } from '../utils/progress';
 import {
   computeWeightedExamScore,
@@ -34,9 +39,14 @@ import {
 function loadInitialCoursesState(
   courses: CourseData[],
   activeCourseId: string
-): { progressByCourse: Record<string, CourseProgressState>; initialLocale: Locale } {
+): {
+  progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses: UnknownCoursesMap;
+  initialLocale: Locale;
+} {
   const progressByCourse: Record<string, CourseProgressState> = {};
   let initialLocale: Locale = courses[0]?.defaultLocale ?? 'de';
+  const knownIds = new Set(courses.map((c) => c.courseId));
   courses.forEach((c) => {
     const { locale, ...rest } = loadCourseProgress(c);
     progressByCourse[c.courseId] = rest;
@@ -44,7 +54,13 @@ function loadInitialCoursesState(
       initialLocale = locale;
     }
   });
-  return { progressByCourse, initialLocale };
+  const rawUnknown = loadUnknownCoursesProgress();
+  const unknownCourses = sanitizeUnknownCoursesMap(rawUnknown, knownIds);
+  // If any previously unknown course is now recognized by this build, promote it cleanly
+  if (Object.keys(rawUnknown).length !== Object.keys(unknownCourses).length) {
+    saveUnknownCoursesProgress(unknownCourses);
+  }
+  return { progressByCourse, unknownCourses, initialLocale };
 }
 
 /**
@@ -60,6 +76,9 @@ export function useCourseProgress(
   const [initialState] = useState(() => loadInitialCoursesState(courses, activeCourseId));
   const [progressByCourse, setProgressByCourse] = useState<Record<string, CourseProgressState>>(
     initialState.progressByCourse
+  );
+  const [unknownCourses, setUnknownCourses] = useState<UnknownCoursesMap>(
+    initialState.unknownCourses
   );
   const [locale, setLocaleState] = useState<Locale>(initialState.initialLocale);
   const [localeUpdatedAt, setLocaleUpdatedAt] = useState<number>(() => loadLocaleUpdatedAt());
@@ -81,6 +100,7 @@ export function useCourseProgress(
 
   // Initialize prevSavedRef with the loaded map so initial mount does not rewrite untouched courses
   const prevSavedRef = useRef<Record<string, CourseProgressState>>(initialState.progressByCourse);
+  const prevSavedUnknownRef = useRef<UnknownCoursesMap>(initialState.unknownCourses);
   const prevLocaleRef = useRef<Locale>(initialState.initialLocale);
   const storageErrorReportedRef = useRef<boolean>(false);
   const onStorageErrorRef = useRef(onStorageError);
@@ -100,6 +120,14 @@ export function useCourseProgress(
         }
       }
     });
+    if (prevSavedUnknownRef.current !== unknownCourses) {
+      const ok = saveUnknownCoursesProgress(unknownCourses);
+      if (ok) {
+        prevSavedUnknownRef.current = unknownCourses;
+      } else {
+        failedAny = true;
+      }
+    }
     if (!failedAny) {
       prevLocaleRef.current = locale;
       storageErrorReportedRef.current = false;
@@ -107,28 +135,37 @@ export function useCourseProgress(
       storageErrorReportedRef.current = true;
       onStorageErrorRef.current?.();
     }
-  }, [courses, progressByCourse, locale]);
+  }, [courses, progressByCourse, unknownCourses, locale]);
 
   // Multi-tab localStorage sync: adopt updates written by sibling tabs without clobbering
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const courseById = new Map(courses.map((c) => [c.courseId, c]));
+    const knownIds = new Set(courses.map((c) => c.courseId));
     const onStorage = (e: StorageEvent) => {
       if (e.storageArea && e.storageArea !== window.localStorage) return;
       if (e.key === null) {
         // localStorage.clear() in another tab
         const reloaded = loadInitialCoursesState(courses, activeCourseId);
         prevSavedRef.current = { ...reloaded.progressByCourse };
+        prevSavedUnknownRef.current = reloaded.unknownCourses;
         prevLocaleRef.current = reloaded.initialLocale;
         progressRef.current = reloaded.progressByCourse;
         localeRef.current = reloaded.initialLocale;
         setProgressByCourse(reloaded.progressByCourse);
+        setUnknownCourses(reloaded.unknownCourses);
         setLocaleState(reloaded.initialLocale);
         setLocaleUpdatedAt(loadLocaleUpdatedAt());
         return;
       }
       if (e.key === LOCALE_UPDATED_AT_STORAGE_KEY) {
         setLocaleUpdatedAt(loadLocaleUpdatedAt());
+        return;
+      }
+      if (e.key === UNKNOWN_COURSES_STORAGE_KEY) {
+        const reloadedUnknown = sanitizeUnknownCoursesMap(loadUnknownCoursesProgress(), knownIds);
+        prevSavedUnknownRef.current = reloadedUnknown;
+        setUnknownCourses(reloadedUnknown);
         return;
       }
       const matched = courseById.get(e.key);
@@ -581,9 +618,14 @@ export function useCourseProgress(
     (
       imported: Record<string, CourseProgressState>,
       nextLocale?: Locale,
-      nextLocaleUpdatedAt?: number
+      nextLocaleUpdatedAt?: number,
+      nextUnknownCourses?: UnknownCoursesMap
     ) => {
       setProgressByCourse((prev) => ({ ...prev, ...imported }));
+      if (nextUnknownCourses !== undefined) {
+        const knownIds = new Set(courses.map((c) => c.courseId));
+        setUnknownCourses(sanitizeUnknownCoursesMap(nextUnknownCourses, knownIds));
+      }
       if (nextLocale) {
         localeRef.current = nextLocale;
         setLocaleState(nextLocale);
@@ -593,11 +635,12 @@ export function useCourseProgress(
         }
       }
     },
-    []
+    [courses]
   );
 
   return {
     progressByCourse,
+    unknownCourses,
     activeProgress,
     locale,
     localeUpdatedAt,

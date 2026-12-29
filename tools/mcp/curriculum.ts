@@ -15,6 +15,7 @@ import {
   getUnlockedStageIds,
   isExerciseDue
 } from '../../src/data/progressionRules.ts';
+import { computePrerequisiteDiagnostics } from '../../src/data/prerequisiteDiagnostics.ts';
 import type {
   CourseData,
   CourseProgressState,
@@ -206,80 +207,15 @@ export function computeLivePrerequisites(params: {
   locale: Locale;
 }) {
   const { course, progress, activeExercise, activeCard, activeBoss, locale } = params;
-  const unlockedSet = new Set(progress?.unlockedIds || []);
-  const incoming = new Map<string, string[]>();
-  for (const r of course.recipes) {
-    if (!incoming.has(r.outputCardId)) incoming.set(r.outputCardId, []);
-    incoming.get(r.outputCardId)!.push(r.inputs[0], r.inputs[1]);
-  }
-  const seeds: string[] = [];
-  const excludeSelf = new Set<string>();
-  if (activeExercise) {
-    seeds.push(...activeExercise.relatedCardIds);
-  } else if (activeCard) {
-    excludeSelf.add(activeCard.id);
-    seeds.push(...(incoming.get(activeCard.id) || []));
-  } else if (activeBoss) {
-    seeds.push(...activeBoss.requiredTheoremIds);
-  }
-  const visited = new Set<string>();
-  const queue: Array<{ id: string; depth: number }> = [];
-  for (const sid of seeds) {
-    if (!visited.has(sid) && !excludeSelf.has(sid)) {
-      visited.add(sid);
-      queue.push({ id: sid, depth: 0 });
-    }
-  }
-  while (queue.length > 0) {
-    const cur = queue.shift()!;
-    if (cur.depth >= 3) continue;
-    for (const prev of incoming.get(cur.id) || []) {
-      if (!visited.has(prev) && !excludeSelf.has(prev)) {
-        visited.add(prev);
-        queue.push({ id: prev, depth: cur.depth + 1 });
-      }
-    }
-  }
-  const weakCardFromExercises = new Set<string>();
-  const exerciseMastery = progress?.exerciseMastery || {};
-  for (const ex of course.exercises) {
-    const rec = exerciseMastery[ex.id];
-    if (
-      rec &&
-      (rec.level === 'attempted' ||
-        rec.confidence === 'again' ||
-        (rec.attempts > 0 &&
-          rec.level !== 'mastered' &&
-          rec.streak < 2 &&
-          rec.correctCount / rec.attempts < 0.5))
-    ) {
-      for (const cid of ex.relatedCardIds) {
-        weakCardFromExercises.add(cid);
-      }
-    }
-  }
-  const priority: Record<'locked' | 'weak' | 'known', number> = {
-    locked: 0,
-    weak: 1,
-    known: 2
-  };
-  return Array.from(visited)
-    .map((cid) => course.cards.find((c) => c.id === cid))
-    .filter((c): c is MathCard => Boolean(c && c.category !== 'auxiliary'))
-    .map((c) => {
-      const status: 'locked' | 'weak' | 'known' = !unlockedSet.has(c.id)
-        ? 'locked'
-        : progress?.cardRecall?.[c.id]?.lastRating === 'again' ||
-          weakCardFromExercises.has(c.id)
-        ? 'weak'
-        : 'known';
-      return {
-        cardId: c.id,
-        title: getCardTitle(c, locale),
-        chapterRef: c.chapterRef,
-        status
-      };
-    })
-    .sort((a, b) => priority[a.status] - priority[b.status])
-    .slice(0, 10);
+  return computePrerequisiteDiagnostics({
+    course,
+    locale,
+    unlockedSet: new Set(progress?.unlockedIds || []),
+    cardRecall: progress?.cardRecall,
+    exerciseMastery: progress?.exerciseMastery,
+    activeExercise,
+    activeCard,
+    activeBoss,
+    maxResults: 10
+  });
 }

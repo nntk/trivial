@@ -9,7 +9,11 @@ import type {
 } from '../types';
 import type { AttemptOutcome } from '../utils/mastery';
 import { getTodayKey } from '../utils/mastery';
-import { exportAllProgressJson, parseImportedProgressJson } from '../utils/progress';
+import {
+  exportAllProgressJson,
+  parseImportedProgressJson,
+  type UnknownCoursesMap
+} from '../utils/progress';
 import { shareOrDownloadJson } from '../utils/pwa';
 import { playDiscovery, playExerciseResult } from '../utils/sfx';
 import { burstMasteryUp } from '../utils/celebrate';
@@ -19,6 +23,7 @@ import type { PendingImportState } from '../components/shared/AppOverlayHost';
 export function useAppActivityHandlers(options: {
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses?: UnknownCoursesMap;
   locale: Locale;
   localeUpdatedAt?: number;
   t: Record<string, string>;
@@ -43,6 +48,7 @@ export function useAppActivityHandlers(options: {
   const {
     courses,
     progressByCourse,
+    unknownCourses,
     locale,
     localeUpdatedAt,
     t,
@@ -151,7 +157,13 @@ export function useAppActivityHandlers(options: {
   );
 
   const handleExportProgress = async () => {
-    const json = exportAllProgressJson(courses, progressByCourse, locale, localeUpdatedAt);
+    const json = exportAllProgressJson(
+      courses,
+      progressByCourse,
+      locale,
+      localeUpdatedAt,
+      unknownCourses
+    );
     const outcome = await shareOrDownloadJson(
       `trivial-progress-${getTodayKey()}.json`,
       json,

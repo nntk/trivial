@@ -263,4 +263,58 @@ describe('progressMerge CRDT / LWW engine', () => {
     });
     expect(legacyCompare.mergedLocale).toBe('fr');
   });
+
+  it('preserves and deterministically merges unknown future courseId entries across devices', () => {
+    const localCourse = baseProgress({ unlockedIds: ['a', 't1'], xp: 100, updatedAt: 2000 });
+    const remoteCourse = baseProgress({ unlockedIds: ['a', 't1'], xp: 100, updatedAt: 2000 });
+
+    const remoteFutureA = { unlockedIds: ['f1'], xp: 300, updatedAt: 5000 };
+    const localFutureA = { unlockedIds: ['f1'], xp: 200, updatedAt: 3000 };
+    const localFutureB = { unlockedIds: ['g1'], xp: 50, updatedAt: 4000 };
+
+    const ab = mergeAllProgress({
+      courses: [mockCourse],
+      localByCourse: { [mockCourse.courseId]: localCourse },
+      localUnknownCourses: { trivial_future_a: localFutureA, trivial_future_b: localFutureB },
+      localLocale: 'de',
+      remoteByCourse: { [mockCourse.courseId]: remoteCourse },
+      remoteUnknownCourses: { trivial_future_a: remoteFutureA },
+      remoteLocale: 'de'
+    });
+
+    const ba = mergeAllProgress({
+      courses: [mockCourse],
+      localByCourse: { [mockCourse.courseId]: remoteCourse },
+      localUnknownCourses: { trivial_future_a: remoteFutureA },
+      localLocale: 'de',
+      remoteByCourse: { [mockCourse.courseId]: localCourse },
+      remoteUnknownCourses: { trivial_future_a: localFutureA, trivial_future_b: localFutureB },
+      remoteLocale: 'de'
+    });
+
+    expect(ab.mergedUnknownCourses).toEqual({
+      trivial_future_a: remoteFutureA,
+      trivial_future_b: localFutureB
+    });
+    expect(ab.changedLocally).toBe(true);
+    expect(ab.needsPush).toBe(true);
+    expect(ab.mergedFingerprint).toBe(ba.mergedFingerprint);
+
+    // Fingerprint detects remote-only unknown course addition and ignores updatedAt noise
+    const fpWithout = computeProgressFingerprint([mockCourse], { [mockCourse.courseId]: localCourse }, 'de');
+    const fpWith = computeProgressFingerprint(
+      [mockCourse],
+      { [mockCourse.courseId]: localCourse },
+      'de',
+      { trivial_future_a: remoteFutureA }
+    );
+    const fpWithDifferentUpdatedAt = computeProgressFingerprint(
+      [mockCourse],
+      { [mockCourse.courseId]: localCourse },
+      'de',
+      { trivial_future_a: { ...remoteFutureA, updatedAt: 999_999 } }
+    );
+    expect(fpWith).not.toBe(fpWithout);
+    expect(fpWith).toBe(fpWithDifferentUpdatedAt);
+  });
 });

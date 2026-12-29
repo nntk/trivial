@@ -14,6 +14,7 @@ import {
   markTodaySessionItemDone,
   saveTodaySessionCompleted
 } from './utils/studyCoach';
+import type { UnknownCoursesMap } from './utils/progress';
 import { getHighestUnlockedStageIndex } from './utils/progress';
 import {
   collectUpcomingReviewTimestamps,
@@ -69,6 +70,7 @@ export function App() {
 
   const {
     progressByCourse,
+    unknownCourses,
     activeProgress,
     locale,
     localeUpdatedAt,
@@ -318,9 +320,10 @@ export function App() {
     (
       nextByCourse: Record<string, CourseProgressState>,
       nextLocale: Locale,
-      nextLocaleUpdatedAt?: number
+      nextLocaleUpdatedAt?: number,
+      nextUnknownCourses?: UnknownCoursesMap
     ) => {
-      importProgress(nextByCourse, nextLocale, nextLocaleUpdatedAt);
+      importProgress(nextByCourse, nextLocale, nextLocaleUpdatedAt, nextUnknownCourses);
     },
     [importProgress]
   );
@@ -330,6 +333,7 @@ export function App() {
     detailsReady,
     courses,
     progressByCourse,
+    unknownCourses,
     locale,
     localeUpdatedAt,
     onConfigExternalChange: setGitHubConfig,
@@ -448,6 +452,7 @@ export function App() {
   } = useAppActivityHandlers({
     courses,
     progressByCourse,
+    unknownCourses,
     locale,
     localeUpdatedAt,
     t,
@@ -493,14 +498,16 @@ export function App() {
     importProgress(
       pendingImport.progressByCourse,
       pendingImport.locale,
-      pendingImport.localeUpdatedAt
+      pendingImport.localeUpdatedAt,
+      pendingImport.unknownCourses
     );
     if (pendingImport.githubSha) {
       githubSync.recordManualPullConfirmed(
         pendingImport.githubSha,
         pendingImport.githubEtag,
         pendingImport.progressByCourse,
-        pendingImport.locale
+        pendingImport.locale,
+        pendingImport.unknownCourses
       );
     }
     setPendingImport(null);
@@ -786,6 +793,7 @@ export function App() {
         onApplyRemoteProgress={(nextProgress, nextLocale, meta) => {
           setPendingImport({
             progressByCourse: nextProgress,
+            unknownCourses: meta?.unknownCourses,
             locale: nextLocale,
             localeUpdatedAt: meta?.localeUpdatedAt,
             exportedAt: meta?.exportedAt,

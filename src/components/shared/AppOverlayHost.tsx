@@ -15,6 +15,7 @@ import type {
   SynthesisRecipe
 } from '../../types';
 import type { TodaySessionPlan } from '../../utils/studyCoach';
+import type { UnknownCoursesMap } from '../../utils/progress';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
 import type { GitHubPullResult, GitHubPushResult } from '../../utils/sync/githubRepoSync';
 import type { DrawerState, PendingJustification } from '../../hooks/useAtelierSession';
@@ -52,6 +53,7 @@ const UiTourOverlay = lazy(() =>
 
 export interface PendingImportState {
   progressByCourse: Record<string, CourseProgressState>;
+  unknownCourses?: UnknownCoursesMap;
   locale?: Locale;
   localeUpdatedAt?: number;
   exportedAt?: string;
@@ -110,7 +112,13 @@ export interface AppOverlayHostProps {
   onApplyRemoteProgress: (
     nextProgress: Record<string, CourseProgressState>,
     nextLocale?: Locale,
-    meta?: { exportedAt?: string; sha?: string; etag?: string; localeUpdatedAt?: number }
+    meta?: {
+      exportedAt?: string;
+      sha?: string;
+      etag?: string;
+      localeUpdatedAt?: number;
+      unknownCourses?: UnknownCoursesMap;
+    }
   ) => void;
   xpToasts: XpToastItem[];
   showGuideModal: boolean;
