@@ -33,6 +33,7 @@ export function TodaySessionStrip({
 
       <button
         type="button"
+        data-testid="today-session-start-btn"
         onClick={onStartSession}
         className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand/15 hover:bg-brand/25 border border-brand/40 text-brand-text text-xs font-semibold transition"
       >

@@ -37,16 +37,52 @@ const counterexampleLoaders = import.meta.glob<RawCounterexamplesFile>(
   }
 );
 
-const localeLoaders: Record<TranslationLocale, Record<string, () => Promise<Record<string, unknown>>>> = {
-  en: import.meta.glob<Record<string, unknown>>('../../content/*/locales/en/**/*.json', {
-    import: 'default'
-  }),
-  fr: import.meta.glob<Record<string, unknown>>('../../content/*/locales/fr/**/*.json', {
-    import: 'default'
-  }),
-  it: import.meta.glob<Record<string, unknown>>('../../content/*/locales/it/**/*.json', {
-    import: 'default'
-  })
+const coreLocaleLoaders: Record<
+  TranslationLocale,
+  Record<string, () => Promise<Record<string, unknown>>>
+> = {
+  en: import.meta.glob<Record<string, unknown>>(
+    ['../../content/*/locales/en/course.json', '../../content/*/locales/en/stages/*.json'],
+    { import: 'default' }
+  ),
+  fr: import.meta.glob<Record<string, unknown>>(
+    ['../../content/*/locales/fr/course.json', '../../content/*/locales/fr/stages/*.json'],
+    { import: 'default' }
+  ),
+  it: import.meta.glob<Record<string, unknown>>(
+    ['../../content/*/locales/it/course.json', '../../content/*/locales/it/stages/*.json'],
+    { import: 'default' }
+  )
+};
+
+const detailLocaleLoaders: Record<
+  TranslationLocale,
+  Record<string, () => Promise<Record<string, unknown>>>
+> = {
+  en: import.meta.glob<Record<string, unknown>>(
+    [
+      '../../content/*/locales/en/bosses.json',
+      '../../content/*/locales/en/counterexamples.json',
+      '../../content/*/locales/en/exercises/*.json'
+    ],
+    { import: 'default' }
+  ),
+  fr: import.meta.glob<Record<string, unknown>>(
+    [
+      '../../content/*/locales/fr/bosses.json',
+      '../../content/*/locales/fr/counterexamples.json',
+      '../../content/*/locales/fr/exercises/*.json'
+    ],
+    { import: 'default' }
+  ),
+  it: import.meta.glob<Record<string, unknown>>(
+    [
+      '../../content/*/locales/it/bosses.json',
+      '../../content/*/locales/it/counterexamples.json',
+      '../../content/*/locales/it/exercises/*.json'
+    ],
+    { import: 'default' }
+  )
 };
 
 let detailsLoaded = false;
@@ -56,7 +92,20 @@ const loadedExercisesCache: Record<string, RawExercisesFile> = {};
 const loadedCounterexamplesCache: Record<string, RawCounterexamplesFile> = {};
 
 const loadedOverlayCache: Partial<Record<TranslationLocale, Record<string, Record<string, unknown>>>> = {};
-const inflightLocaleLoads: Partial<Record<TranslationLocale, Promise<CourseData[]>>> = {};
+const loadedCoreLocales = new Set<TranslationLocale>();
+const loadedDetailLocales = new Set<TranslationLocale>();
+const inflightCoreLocaleLoads: Partial<Record<TranslationLocale, Promise<CourseData[]>>> = {};
+const inflightDetailLocaleLoads: Partial<Record<TranslationLocale, Promise<CourseData[]>>> = {};
+
+function mergeIntoLocaleBucket(
+  locale: TranslationLocale,
+  loadedEntries: ReadonlyArray<readonly [string, Record<string, unknown>]>
+): void {
+  const bucket = loadedOverlayCache[locale] ?? (loadedOverlayCache[locale] = {});
+  for (const [key, data] of loadedEntries) {
+    bucket[key] = data;
+  }
+}
 
 function applyLoadedOverlays<T>(slug: string, relPath: string, rawData: T): T {
   let hasOverlay = false;
@@ -155,13 +204,17 @@ export function ensureCourseDetailsLoaded(): Promise<CourseData[]> {
   const bossEntries = Object.entries(bossLoaders);
   const exEntries = Object.entries(exerciseLoaders);
   const ceEntries = Object.entries(counterexampleLoaders);
+  const preActiveLocales = TRANSLATION_LOCALES.filter(
+    (loc) => loadedCoreLocales.has(loc) || Boolean(inflightCoreLocaleLoads[loc])
+  );
 
   inflightDetailsLoad = Promise.all([
     Promise.all(bossEntries.map(async ([key, loadFn]) => [key, await loadFn()] as const)),
     Promise.all(exEntries.map(async ([key, loadFn]) => [key, await loadFn()] as const)),
-    Promise.all(ceEntries.map(async ([key, loadFn]) => [key, await loadFn()] as const))
+    Promise.all(ceEntries.map(async ([key, loadFn]) => [key, await loadFn()] as const)),
+    Promise.allSettled(preActiveLocales.map((loc) => ensureCurriculumLocaleDetailsLoaded(loc)))
   ])
-    .then(([bossLoaded, exLoaded, ceLoaded]) => {
+    .then(async ([bossLoaded, exLoaded, ceLoaded]) => {
       for (const [key, data] of bossLoaded) {
         loadedBossesCache[key] = data;
       }
@@ -172,6 +225,16 @@ export function ensureCourseDetailsLoaded(): Promise<CourseData[]> {
         loadedCounterexamplesCache[key] = data;
       }
       detailsLoaded = true;
+      const newlyActiveLocales = TRANSLATION_LOCALES.filter(
+        (loc) =>
+          !loadedDetailLocales.has(loc) &&
+          (loadedCoreLocales.has(loc) || Boolean(inflightCoreLocaleLoads[loc]))
+      );
+      if (newlyActiveLocales.length > 0) {
+        await Promise.allSettled(
+          newlyActiveLocales.map((loc) => ensureCurriculumLocaleDetailsLoaded(loc))
+        );
+      }
       currentCoursesSnapshot = buildAllCourses();
       return currentCoursesSnapshot;
     })
@@ -182,38 +245,87 @@ export function ensureCourseDetailsLoaded(): Promise<CourseData[]> {
   return inflightDetailsLoad;
 }
 
-/**
- * Lazily loads the requested curriculum translation overlay chunk (`en`, `fr`, or `it`)
- * and returns a freshly assembled `CourseData[]` array with all loaded overlays merged.
- */
-export function ensureCurriculumLocaleLoaded(locale: Locale): Promise<CourseData[]> {
-  if (locale === 'de' || loadedOverlayCache[locale]) {
+function ensureCurriculumLocaleCoreLoaded(locale: TranslationLocale): Promise<CourseData[]> {
+  if (loadedCoreLocales.has(locale)) {
     return Promise.resolve(currentCoursesSnapshot);
   }
-  const pending = inflightLocaleLoads[locale];
+  const pending = inflightCoreLocaleLoads[locale];
   if (pending) return pending;
 
-  const loaders = localeLoaders[locale];
-  const entries = Object.entries(loaders);
-
+  const entries = Object.entries(coreLocaleLoaders[locale]);
   const loadPromise = Promise.all(
     entries.map(async ([key, loadFn]) => [key, await loadFn()] as const)
   )
     .then((loadedEntries) => {
-      const bucket: Record<string, Record<string, unknown>> = {};
-      for (const [key, data] of loadedEntries) {
-        bucket[key] = data;
-      }
-      loadedOverlayCache[locale] = bucket;
+      mergeIntoLocaleBucket(locale, loadedEntries);
+      loadedCoreLocales.add(locale);
       currentCoursesSnapshot = buildAllCourses();
       return currentCoursesSnapshot;
     })
     .finally(() => {
-      delete inflightLocaleLoads[locale];
+      delete inflightCoreLocaleLoads[locale];
     });
 
-  inflightLocaleLoads[locale] = loadPromise;
+  inflightCoreLocaleLoads[locale] = loadPromise;
   return loadPromise;
+}
+
+/**
+ * Lazily loads the exercises, bosses, and counterexample translation overlays
+ * (`content-locale-details-{en,fr,it}`) for a non-DE locale.
+ */
+export function ensureCurriculumLocaleDetailsLoaded(locale: Locale): Promise<CourseData[]> {
+  if (locale === 'de' || loadedDetailLocales.has(locale)) {
+    return Promise.resolve(currentCoursesSnapshot);
+  }
+  const pending = inflightDetailLocaleLoads[locale];
+  if (pending) return pending;
+
+  const entries = Object.entries(detailLocaleLoaders[locale]);
+  const loadPromise = Promise.all(
+    entries.map(async ([key, loadFn]) => [key, await loadFn()] as const)
+  )
+    .then((loadedEntries) => {
+      mergeIntoLocaleBucket(locale, loadedEntries);
+      loadedDetailLocales.add(locale);
+      if (detailsLoaded) {
+        currentCoursesSnapshot = buildAllCourses();
+      }
+      return currentCoursesSnapshot;
+    })
+    .finally(() => {
+      delete inflightDetailLocaleLoads[locale];
+    });
+
+  inflightDetailLocaleLoads[locale] = loadPromise;
+  return loadPromise;
+}
+
+/**
+ * Lazily loads the requested curriculum translation overlay (`en`, `fr`, or `it`).
+ * Loads core overlays (`course.json` + `stages/*.json`) immediately so Atelier paints quickly,
+ * and loads detail overlays (`bosses.json`, `counterexamples.json`, `exercises/*.json`)
+ * once course details are loaded.
+ */
+export async function ensureCurriculumLocaleLoaded(locale: Locale): Promise<CourseData[]> {
+  if (locale === 'de') {
+    return currentCoursesSnapshot;
+  }
+  if (detailsLoaded) {
+    const [coreRes, detailsRes] = await Promise.allSettled([
+      ensureCurriculumLocaleCoreLoaded(locale),
+      ensureCurriculumLocaleDetailsLoaded(locale)
+    ]);
+    if (coreRes.status === 'rejected' && detailsRes.status === 'rejected') {
+      throw coreRes.reason;
+    }
+    return currentCoursesSnapshot;
+  }
+  await ensureCurriculumLocaleCoreLoaded(locale);
+  if (detailsLoaded && !loadedDetailLocales.has(locale)) {
+    await ensureCurriculumLocaleDetailsLoaded(locale).catch(() => currentCoursesSnapshot);
+  }
+  return currentCoursesSnapshot;
 }
 
 /** Loads lazy course details and all non-DE curriculum overlays (primarily for unit tests). */

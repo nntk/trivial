@@ -8,6 +8,11 @@
 import crypto from 'node:crypto';
 import type { Locale, MathCard, ProofBoss } from '../../src/types.ts';
 import {
+  getHighestUnlockedStageIndex,
+  getStagesForSemesterWeek,
+  getUnlockedStageIds
+} from '../../src/data/progressionRules.ts';
+import {
   DEFAULT_TRIVIAL_HOME,
   MAX_IMAGE_BYTES,
   MAX_STAGED_CRITIQUES,
@@ -254,12 +259,11 @@ export function handleMcpJsonRpc(
         : null;
 
       const unlockedSet = new Set(progress?.unlockedIds || []);
-      let highestUnlockedStageIdx = 0;
-      course.chapterStages.forEach((st, idx) => {
-        if (st.theoremIds.some((tid) => unlockedSet.has(tid)) && idx > highestUnlockedStageIdx) {
-          highestUnlockedStageIdx = idx;
-        }
-      });
+      const highestUnlockedStageIdx = getHighestUnlockedStageIndex(
+        course,
+        unlockedSet,
+        Boolean(live.sandboxMode)
+      );
       const lockedChapters = live.sandboxMode
         ? []
         : course.chapterStages
@@ -426,14 +430,27 @@ export function handleMcpJsonRpc(
         typeof args.limit === 'number' && args.limit > 0 ? Math.min(12, Math.floor(args.limit)) : 6;
       const course = resolveCourse(courseId, locale);
       const progress = live?.progressByCourse[course.courseId];
+      const unlocked = new Set(progress?.unlockedIds || []);
+      const sandboxMode = Boolean(progress?.sandboxMode ?? live?.sandboxMode);
+      const unlockedStageIds = getUnlockedStageIds(course, unlocked, sandboxMode);
+      const weekStageIds = new Set(
+        getStagesForSemesterWeek(course, progress?.semesterWeek ?? null).map((s) => s.id)
+      );
+      const eligibleStageIds = new Set(
+        Array.from(unlockedStageIds).filter((id) => weekStageIds.has(id))
+      );
+      const effectiveStageIds =
+        eligibleStageIds.size > 0 ? eligibleStageIds : unlockedStageIds;
+
       const solved = new Set(progress?.solvedExerciseIds || []);
       const summary = summarizeProgress(course, progress, locale);
       const topMisc = summary.misconceptions[0]?.tag;
 
       const items: Array<{ reason: string; id: string; title: string; kind: string }> = [];
-      for (const idDue of summary.dueExerciseIds.slice(0, 2)) {
+      for (const idDue of summary.dueExerciseIds) {
+        if (items.length >= 2) break;
         const ex = course.exercises.find((e) => e.id === idDue);
-        if (ex) {
+        if (ex && effectiveStageIds.has(ex.stageId)) {
           items.push({
             reason: 'due_review',
             id: ex.id,
@@ -442,9 +459,10 @@ export function handleMcpJsonRpc(
           });
         }
       }
-      if (topMisc) {
+      if (topMisc && items.length < limit) {
         const miscEx = course.exercises.find(
           (e) =>
+            effectiveStageIds.has(e.stageId) &&
             e.misconceptionTag === topMisc &&
             !solved.has(e.id) &&
             !items.some((i) => i.id === e.id)
@@ -460,7 +478,11 @@ export function handleMcpJsonRpc(
       }
       for (const ex of course.exercises) {
         if (items.length >= limit) break;
-        if (!solved.has(ex.id) && !items.some((i) => i.id === ex.id)) {
+        if (
+          effectiveStageIds.has(ex.stageId) &&
+          !solved.has(ex.id) &&
+          !items.some((i) => i.id === ex.id)
+        ) {
           items.push({
             reason: 'next_unsolved',
             id: ex.id,
@@ -469,12 +491,39 @@ export function handleMcpJsonRpc(
           });
         }
       }
+
+      // If no chapter exercises are unlocked yet (early Campaign Mode), recommend due/unlocked flashcards
+      if (items.length === 0) {
+        const now = Date.now();
+        const cardRecall = progress?.cardRecall || {};
+        for (const card of course.cards) {
+          if (items.length >= Math.min(limit, 3)) break;
+          if (card.category === 'auxiliary' || card.category === 'catalyst') continue;
+          if (!unlocked.has(card.id)) continue;
+          const rec = cardRecall[card.id];
+          if (!rec || now >= rec.nextReviewAt) {
+            items.push({
+              reason: 'due_flashcard',
+              id: card.id,
+              title: getCardTitle(card, locale),
+              kind: 'flashcard'
+            });
+          }
+        }
+      }
+
       return {
         jsonrpc: '2.0',
         id,
         result: okTool({
           courseId: course.courseId,
           semesterWeek: progress?.semesterWeek ?? null,
+          unlockedStageIds: Array.from(effectiveStageIds),
+          ...(effectiveStageIds.size === 0
+            ? {
+                note: 'No chapter exercises unlocked yet in Chapter Mode. Finish synthesizing the active chapter theorems in the Atelier (or enable Free Mode) to unlock exercises.'
+              }
+            : {}),
           items: items.slice(0, limit)
         })
       };

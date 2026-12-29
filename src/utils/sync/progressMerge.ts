@@ -422,6 +422,7 @@ export function computeProgressFingerprint(
 export interface MergeAllProgressResult {
   mergedByCourse: Record<string, CourseProgressState>;
   mergedLocale: Locale;
+  mergedLocaleUpdatedAt: number;
   changedLocally: boolean;
   needsPush: boolean;
   mergedFingerprint: string;
@@ -431,37 +432,70 @@ export function mergeAllProgress(params: {
   courses: CourseData[];
   localByCourse: Record<string, CourseProgressState>;
   localLocale: Locale;
+  localLocaleUpdatedAt?: number;
   remoteByCourse: Record<string, CourseProgressState>;
   remoteLocale?: Locale;
+  remoteLocaleUpdatedAt?: number;
   remoteExportedAt?: string;
 }): MergeAllProgressResult {
   const {
     courses,
     localByCourse,
     localLocale,
+    localLocaleUpdatedAt = 0,
     remoteByCourse,
     remoteLocale,
-    remoteExportedAt
+    remoteLocaleUpdatedAt = 0
   } = params;
 
   const mergedByCourse: Record<string, CourseProgressState> = {};
-  let maxLocalTs = 0;
-  let maxRemoteTs = remoteExportedAt ? Date.parse(remoteExportedAt) || 0 : 0;
+  let maxLocalCourseTs = 0;
+  let maxRemoteCourseTs = 0;
 
   for (const c of courses) {
     const localState = localByCourse[c.courseId] || createEmptyCourseProgress(c, false);
     const remoteState = remoteByCourse[c.courseId];
-    maxLocalTs = Math.max(maxLocalTs, getCourseEffectiveUpdatedAt(localState));
+    maxLocalCourseTs = Math.max(maxLocalCourseTs, getCourseEffectiveUpdatedAt(localState));
     if (remoteState) {
-      maxRemoteTs = Math.max(maxRemoteTs, getCourseEffectiveUpdatedAt(remoteState));
+      maxRemoteCourseTs = Math.max(maxRemoteCourseTs, getCourseEffectiveUpdatedAt(remoteState));
       mergedByCourse[c.courseId] = mergeCourseProgress(c, localState, remoteState);
     } else {
       mergedByCourse[c.courseId] = localState;
     }
   }
 
-  const mergedLocale: Locale =
-    remoteLocale && maxRemoteTs > maxLocalTs ? remoteLocale : localLocale;
+  const localLocTs =
+    typeof localLocaleUpdatedAt === 'number' &&
+    Number.isFinite(localLocaleUpdatedAt) &&
+    localLocaleUpdatedAt > 0
+      ? Math.floor(localLocaleUpdatedAt)
+      : 0;
+  const remoteLocTs =
+    typeof remoteLocaleUpdatedAt === 'number' &&
+    Number.isFinite(remoteLocaleUpdatedAt) &&
+    remoteLocaleUpdatedAt > 0
+      ? Math.floor(remoteLocaleUpdatedAt)
+      : 0;
+
+  let mergedLocale: Locale;
+  let mergedLocaleUpdatedAt: number;
+  if (!remoteLocale) {
+    mergedLocale = localLocale;
+    mergedLocaleUpdatedAt = localLocTs;
+  } else if (localLocTs > 0 || remoteLocTs > 0) {
+    if (remoteLocTs > localLocTs) {
+      mergedLocale = remoteLocale;
+      mergedLocaleUpdatedAt = remoteLocTs;
+    } else {
+      mergedLocale = localLocale;
+      mergedLocaleUpdatedAt = localLocTs;
+    }
+  } else {
+    // Legacy backups without explicit localeUpdatedAt: compare actual course activity timestamps
+    // rather than push-time `remoteExportedAt` so local edits are not clobbered by upload time.
+    mergedLocale = maxRemoteCourseTs > maxLocalCourseTs ? remoteLocale : localLocale;
+    mergedLocaleUpdatedAt = 0;
+  }
 
   const localFp = computeProgressFingerprint(courses, localByCourse, localLocale);
   const remoteFp = computeProgressFingerprint(
@@ -474,6 +508,7 @@ export function mergeAllProgress(params: {
   return {
     mergedByCourse,
     mergedLocale,
+    mergedLocaleUpdatedAt,
     changedLocally: mergedFp !== localFp,
     needsPush: mergedFp !== remoteFp,
     mergedFingerprint: mergedFp

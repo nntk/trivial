@@ -270,6 +270,90 @@ describe('aiTutor DAG prerequisite diagnostics & Socratic prompt', () => {
     expect(atelierPrompt).toContain('CURRENT ATELIER SYNTHESIS TARGET (1.1, hint tier 2/3):');
     expect(atelierPrompt).toContain('Title: Supremum');
   });
+
+  it('unlocks Stage 1 at the exact stage boundary when Stage 0 theorems are 100% cleared', () => {
+    const base = makeMinimalCourse();
+    const multiStageCourse: CourseData = {
+      ...base,
+      chapters: [
+        { key: 'ch1', label: { de: 'Kap 1', en: 'Ch 1' } },
+        { key: 'ch2', label: { de: 'Kap 2', en: 'Ch 2' } },
+        { key: 'ch3', label: { de: 'Kap 3', en: 'Ch 3' } }
+      ],
+      chapterStages: [
+        base.chapterStages[0],
+        {
+          id: 'ch2',
+          key: 'ch2',
+          chapterPrefixes: ['2'],
+          shortTitle: { de: 'Kap 2', en: 'Ch 2' },
+          label: { de: 'Kapitel 2', en: 'Chapter 2' },
+          starterCardIds: ['c_ch2_start'],
+          theoremIds: ['c_ch2_thm']
+        },
+        {
+          id: 'ch3',
+          key: 'ch3',
+          chapterPrefixes: ['3'],
+          shortTitle: { de: 'Kap 3', en: 'Ch 3' },
+          label: { de: 'Kapitel 3', en: 'Chapter 3' },
+          starterCardIds: ['c_ch3_start'],
+          theoremIds: ['c_ch3_thm']
+        }
+      ],
+      cards: [
+        ...base.cards,
+        {
+          id: 'c_ch2_start',
+          chapterRef: '2.1',
+          category: 'axiom',
+          isStarter: true,
+          text: { de: { title: 'Def 2', shortDesc: 'S', intuition: 'I' }, en: { title: 'Def 2', shortDesc: 'S', intuition: 'I' } }
+        },
+        {
+          id: 'c_ch2_thm',
+          chapterRef: '2.2',
+          category: 'theorem',
+          isStarter: false,
+          text: { de: { title: 'Thm 2', shortDesc: 'S', intuition: 'I' }, en: { title: 'Thm 2', shortDesc: 'S', intuition: 'I' } }
+        },
+        {
+          id: 'c_ch3_start',
+          chapterRef: '3.1',
+          category: 'axiom',
+          isStarter: true,
+          text: { de: { title: 'Def 3', shortDesc: 'S', intuition: 'I' }, en: { title: 'Def 3', shortDesc: 'S', intuition: 'I' } }
+        },
+        {
+          id: 'c_ch3_thm',
+          chapterRef: '3.2',
+          category: 'theorem',
+          isStarter: false,
+          text: { de: { title: 'Thm 3', shortDesc: 'S', intuition: 'I' }, en: { title: 'Thm 3', shortDesc: 'S', intuition: 'I' } }
+        }
+      ]
+    };
+
+    // Stage 0's sole theorem `c_limit` is unlocked; Stage 1 has 0 theorems unlocked yet
+    const ctx = {
+      course: multiStageCourse,
+      locale: 'en' as const,
+      view: 'atelier' as const,
+      sandboxMode: false,
+      masteryPct: 33,
+      weakChapterLabels: [],
+      unlockedCardIds: ['c_axiom', 'c_arch', 'c_limit']
+    };
+
+    const toolkit = selectProgressiveUnlockedToolkit(ctx);
+    expect(toolkit.lockedChapterLabels).not.toContain('Ch 2');
+    expect(toolkit.lockedChapterLabels).toContain('Ch 3');
+
+    const prompt = buildTutorSystemPrompt(ctx, true);
+    expect(prompt).toContain('LOCKED FUTURE CHAPTERS');
+    expect(prompt).toContain('Ch 3');
+    expect(prompt).not.toMatch(/LOCKED FUTURE CHAPTERS[^\n]*Ch 2/);
+  });
 });
 
 describe('aiTutor scoped thread persistence & eviction', () => {

@@ -6,6 +6,9 @@ import type {
   PracticeExercise,
   SelfCheckConfidence
 } from '../../types';
+import { getUnlockedStageIds, isExerciseDue } from '../../data/progressionRules';
+
+export { getUnlockedStageIds, isExerciseDue };
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -51,31 +54,6 @@ export function getTodayKey(now: number = Date.now()): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
-}
-
-export function getUnlockedStageIds(
-  course: CourseData,
-  unlockedSet: Set<string>,
-  sandboxMode: boolean
-): Set<string> {
-  const set = new Set<string>();
-  course.chapterStages.forEach((st) => {
-    const cleared =
-      st.theoremIds.length === 0 || st.theoremIds.every((tid) => unlockedSet.has(tid));
-    if (sandboxMode || cleared) {
-      set.add(st.id);
-    }
-  });
-  return set;
-}
-
-export function isExerciseDue(
-  record: ExerciseMasteryRecord | undefined,
-  now: number = Date.now()
-): boolean {
-  if (!record || record.level === 'not_started') return false;
-  if (record.level === 'attempted') return true;
-  return now >= record.nextReviewAt;
 }
 
 export function getDueExercises(

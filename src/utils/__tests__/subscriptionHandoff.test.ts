@@ -152,6 +152,90 @@ describe('subscriptionHandoff', () => {
     expect(md).toContain('```trivial-rubric');
   });
 
+  it('respects exact stage-boundary unlocking in SKILL.md Locked Future Chapters', () => {
+    const stagedCourse = {
+      ...mockCourse,
+      chapterStages: [
+        {
+          id: 'st1',
+          key: 'ch1',
+          chapterPrefixes: ['1'],
+          shortTitle: { en: 'Ch 1' },
+          label: { en: 'Chapter 1: Foundations' },
+          starterCardIds: ['c_def_1'],
+          theoremIds: ['c_thm_1']
+        },
+        {
+          id: 'st2',
+          key: 'ch2',
+          chapterPrefixes: ['2'],
+          shortTitle: { en: 'Ch 2' },
+          label: { en: 'Chapter 2: Spaces' },
+          starterCardIds: ['c_def_2'],
+          theoremIds: ['c_thm_2']
+        },
+        {
+          id: 'st3',
+          key: 'ch3',
+          chapterPrefixes: ['3'],
+          shortTitle: { en: 'Ch 3' },
+          label: { en: 'Chapter 3: Determinants' },
+          starterCardIds: ['c_def_3'],
+          theoremIds: ['c_thm_3']
+        }
+      ],
+      cards: [
+        ...mockCourse.cards,
+        {
+          id: 'c_thm_1',
+          chapterRef: '1.2',
+          category: 'theorem',
+          isStarter: false,
+          text: { en: { title: 'Thm 1', shortDesc: '', intuition: '' } }
+        },
+        {
+          id: 'c_def_2',
+          chapterRef: '2.1',
+          category: 'definition',
+          isStarter: true,
+          text: { en: { title: 'Def 2', shortDesc: '', intuition: '' } }
+        },
+        {
+          id: 'c_thm_2',
+          chapterRef: '2.2',
+          category: 'theorem',
+          isStarter: false,
+          text: { en: { title: 'Thm 2', shortDesc: '', intuition: '' } }
+        }
+      ]
+    } as unknown as CourseData;
+
+    const stageBoundaryProgress: CourseProgressState = {
+      ...mockProgress,
+      sandboxMode: false,
+      unlockedIds: ['c_def_1', 'c_thm_1']
+    };
+
+    const md = buildGeminiGemKnowledgePack({
+      course: stagedCourse,
+      progress: stageBoundaryProgress,
+      locale: 'en',
+      masteryPct: 33,
+      weakChapterLabels: []
+    });
+    expect(md).toContain('### Locked Future Chapters (Do Not Spoiler)\n- Ch 3');
+    expect(md).not.toMatch(/Locked Future Chapters[\s\S]*?- Ch 2/);
+
+    const sandboxMd = buildGeminiGemKnowledgePack({
+      course: stagedCourse,
+      progress: { ...stageBoundaryProgress, sandboxMode: true },
+      locale: 'en',
+      masteryPct: 33,
+      weakChapterLabels: []
+    });
+    expect(sandboxMd).not.toContain('Locked Future Chapters');
+  });
+
   it('tolerantly parses whole Gemini reply and strips hallucinated rubric IDs', () => {
     const reply = [
       'Good base case ($n = 0$), but you skipped the inductive hypothesis!',

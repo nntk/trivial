@@ -219,4 +219,48 @@ describe('progressMerge CRDT / LWW engine', () => {
     });
     expect(all.mergedLocale).toBe('en');
   });
+
+  it('prefers explicit localeUpdatedAt over newer push-time remoteExportedAt and falls back to course timestamps for legacy backups', () => {
+    const localCourse = baseProgress({ unlockedIds: ['a', 't1'], updatedAt: 5000 });
+    const remoteCourse = baseProgress({ unlockedIds: ['a', 't1'], updatedAt: 3000 });
+
+    // 1. Explicit localLocaleUpdatedAt > remoteLocaleUpdatedAt wins even when remoteExportedAt is much newer
+    const explicitLocalWins = mergeAllProgress({
+      courses: [mockCourse],
+      localByCourse: { [mockCourse.courseId]: localCourse },
+      localLocale: 'fr',
+      localLocaleUpdatedAt: 6000,
+      remoteByCourse: { [mockCourse.courseId]: remoteCourse },
+      remoteLocale: 'en',
+      remoteLocaleUpdatedAt: 4000,
+      remoteExportedAt: '2099-01-01T00:00:00.000Z'
+    });
+    expect(explicitLocalWins.mergedLocale).toBe('fr');
+    expect(explicitLocalWins.mergedLocaleUpdatedAt).toBe(6000);
+
+    // 2. Explicit remoteLocaleUpdatedAt > localLocaleUpdatedAt wins
+    const explicitRemoteWins = mergeAllProgress({
+      courses: [mockCourse],
+      localByCourse: { [mockCourse.courseId]: localCourse },
+      localLocale: 'fr',
+      localLocaleUpdatedAt: 6000,
+      remoteByCourse: { [mockCourse.courseId]: remoteCourse },
+      remoteLocale: 'it',
+      remoteLocaleUpdatedAt: 8000,
+      remoteExportedAt: '2099-01-01T00:00:00.000Z'
+    });
+    expect(explicitRemoteWins.mergedLocale).toBe('it');
+    expect(explicitRemoteWins.mergedLocaleUpdatedAt).toBe(8000);
+
+    // 3. Legacy remote backup (no localeUpdatedAt): compares actual course updatedAt (5000 vs 3000), NOT push-time remoteExportedAt
+    const legacyCompare = mergeAllProgress({
+      courses: [mockCourse],
+      localByCourse: { [mockCourse.courseId]: localCourse },
+      localLocale: 'fr',
+      remoteByCourse: { [mockCourse.courseId]: remoteCourse },
+      remoteLocale: 'en',
+      remoteExportedAt: '2099-01-01T00:00:00.000Z'
+    });
+    expect(legacyCompare.mergedLocale).toBe('fr');
+  });
 });

@@ -254,6 +254,7 @@ export const PracticeCard = memo(function PracticeCard({
 
   return (
     <div
+      data-exercise-id={exercise.id}
       className={`rounded-2xl border p-4 sm:p-5 transition-colors duration-200 ${
         isAnswered
           ? isCorrect

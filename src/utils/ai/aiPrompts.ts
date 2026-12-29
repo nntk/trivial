@@ -11,6 +11,7 @@ import type {
 } from '../../types';
 import { getCourseIndex } from '../courseIndex';
 import { getCardText, getLocalizedText } from '../helpers';
+import { getHighestUnlockedStageIndex } from '../../data/progressionRules';
 
 /**
  * Traverses the course recipe DAG upstream from the active exercise, card, or boss
@@ -184,16 +185,16 @@ export function selectProgressiveUnlockedToolkit(
 
   const stageByCardId = new Map<string, string>();
   const stageOrderById = new Map<string, number>();
-  let highestUnlockedStageIdx = 0;
+  const highestUnlockedStageIdx = getHighestUnlockedStageIndex(
+    ctx.course,
+    unlockedSet,
+    Boolean(ctx.sandboxMode)
+  );
 
   ctx.course.chapterStages.forEach((stage, idx) => {
     stageOrderById.set(stage.id, idx);
     for (const cid of stage.starterCardIds) stageByCardId.set(cid, stage.id);
     for (const cid of stage.theoremIds) stageByCardId.set(cid, stage.id);
-    const hasUnlockedThm = stage.theoremIds.some((tid) => unlockedSet.has(tid));
-    if (hasUnlockedThm && idx > highestUnlockedStageIdx) {
-      highestUnlockedStageIdx = idx;
-    }
   });
 
   // Compute locked future chapters (Chapter Mode only)

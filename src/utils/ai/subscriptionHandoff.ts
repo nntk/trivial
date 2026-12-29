@@ -12,6 +12,7 @@ import type {
 } from '../../types';
 import { getCourseIndex } from '../courseIndex';
 import { getCardText, getLocalizedText } from '../helpers';
+import { getHighestUnlockedStageIndex } from '../../data/progressionRules';
 import { buildTutorSystemPrompt, selectProgressiveUnlockedToolkit } from './aiPrompts';
 
 export const SUBSCRIPTION_PREFS_STORAGE_KEY = 'trivial_subscription_prefs_v1';
@@ -316,12 +317,11 @@ export function buildTutorSkillMarkdown(params: {
       const out: string[] = [];
       const placedIds = new Set<string>();
       const lockedStages: string[] = [];
-      let highestIdx = 0;
-      course.chapterStages.forEach((st, idx) => {
-        if (st.theoremIds.some((tid) => unlockedSet.has(tid)) && idx > highestIdx) {
-          highestIdx = idx;
-        }
-      });
+      const highestIdx = getHighestUnlockedStageIndex(
+        course,
+        unlockedSet,
+        Boolean(progress.sandboxMode)
+      );
       course.chapterStages.forEach((st, idx) => {
         const done = st.theoremIds.filter((tid) => unlockedSet.has(tid)).length;
         const stUnlocked = Boolean(progress.sandboxMode) || idx <= highestIdx || done > 0;

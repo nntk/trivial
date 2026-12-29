@@ -34,7 +34,7 @@ export interface SyncSettingsModalProps {
   onApplyRemoteProgress: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,
-    meta?: { exportedAt?: string; sha?: string; etag?: string }
+    meta?: { exportedAt?: string; sha?: string; etag?: string; localeUpdatedAt?: number }
   ) => void;
 }
 

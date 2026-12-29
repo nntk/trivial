@@ -105,6 +105,13 @@ export function EpsilonNSequenceLab({
   const sy = (y: number) =>
     PAD.t + (1 - (y - seq.yMin) / (seq.yMax - seq.yMin)) * (H - PAD.t - PAD.b);
 
+  const seqLabel = (s: SeqDef) =>
+    s.id === 'oscillating'
+      ? t.vlEpsNSeqOscillating || s.label
+      : s.id === 'harmonic'
+      ? t.vlEpsNSeqHarmonic || s.label
+      : s.label;
+
   const handleCheckChallenge = () => {
     const key = `eps_n:ch${challengeIdx + 1}`;
     if (challengeIdx === 0) {
@@ -113,20 +120,38 @@ export function EpsilonNSequenceLab({
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: 'Exact! |aₙ − 2| = 5/(n+3) < 0.25 ⇔ n ≥ 18.' });
+        setFeedback({
+          ok: true,
+          msg: t.vlEpsNCh1Ok || 'Exact! |aₙ − 2| = 5/(n+3) < 0.25 ⇔ n ≥ 18.'
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Set sequence to (2n+1)/(n+3), ε = 0.25, and find the smallest N keeping all tails green.' });
+        setFeedback({
+          ok: false,
+          msg:
+            t.vlEpsNCh1Fail ||
+            'Set sequence to (2n+1)/(n+3), ε = 0.25, and find the smallest N keeping all tails green.'
+        });
       }
     } else if (challengeIdx === 1) {
       const ok = seqId === 'oscillating' && eps > 0 && eps < 1;
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: 'Correct! Any 0 < ε < 1 breaks convergence of (-1)ⁿ around L = 0 for every N.' });
+        setFeedback({
+          ok: true,
+          msg:
+            t.vlEpsNCh2Ok ||
+            'Correct! Any 0 < ε < 1 breaks convergence of (-1)ⁿ around L = 0 for every N.'
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Pick aₙ = (-1)ⁿ and choose ε < 1 so points always escape the tube around 0.' });
+        setFeedback({
+          ok: false,
+          msg:
+            t.vlEpsNCh2Fail ||
+            'Pick aₙ = (-1)ⁿ and choose ε < 1 so points always escape the tube around 0.'
+        });
       }
     } else {
       // Cauchy: a_n = (-1)^n / n, eps = 0.2 -> max |a_m - a_n| for m,n >= N is 1/N + 1/(N+1) < 0.2 <=> N >= 10
@@ -134,18 +159,28 @@ export function EpsilonNSequenceLab({
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: 'Verified! For Cauchy spread |aₙ − aₘ| < 0.2 on (-1)ⁿ/n, you need N ≥ 10 (twice as strict as |aₙ| < 0.2!).' });
+        setFeedback({
+          ok: true,
+          msg:
+            t.vlEpsNCh3Ok ||
+            'Verified! For Cauchy spread |aₙ − aₘ| < 0.2 on (-1)ⁿ/n, you need N ≥ 10 (twice as strict as |aₙ| < 0.2!).'
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Switch to (-1)ⁿ/n, enable Cauchy Mode, set ε = 0.2, and drag N to the smallest valid threshold (10..12).' });
+        setFeedback({
+          ok: false,
+          msg:
+            t.vlEpsNCh3Fail ||
+            'Switch to (-1)ⁿ/n, enable Cauchy Mode, set ε = 0.2, and drag N to the smallest valid threshold (10..12).'
+        });
       }
     }
   };
 
   const challengePrompts = [
-    'Ch. 1: On (2n+1)/(n+3) with ε = 0.25, find the exact minimal N.',
-    'Ch. 2: On (-1)ⁿ, pick an ε that breaks convergence to L = 0 for every N.',
-    'Ch. 3: On (-1)ⁿ/n in Cauchy Mode with ε = 0.2, find minimal N keeping spread < ε.'
+    t.vlEpsNCh1Prompt || 'Ch. 1: On (2n+1)/(n+3) with ε = 0.25, find the exact minimal N.',
+    t.vlEpsNCh2Prompt || 'Ch. 2: On (-1)ⁿ, pick an ε that breaks convergence to L = 0 for every N.',
+    t.vlEpsNCh3Prompt || 'Ch. 3: On (-1)ⁿ/n in Cauchy Mode with ε = 0.2, find minimal N keeping spread < ε.'
   ];
 
   return (
@@ -166,7 +201,7 @@ export function EpsilonNSequenceLab({
                 : 'bg-subtle text-ink-secondary border-line-subtle hover:text-ink'
             }`}
           >
-            {s.label}
+            {seqLabel(s)}
           </button>
         ))}
         <button
@@ -181,7 +216,9 @@ export function EpsilonNSequenceLab({
               : 'bg-subtle text-ink-muted border-line-subtle'
           }`}
         >
-          {cauchyMode ? 'Cauchy |aₘ − aₙ| ON' : 'Limit |aₙ − L| Mode'}
+          {cauchyMode
+            ? t.vlEpsNCauchyOn || 'Cauchy |aₘ − aₙ| ON'
+            : t.vlEpsNLimitMode || 'Limit |aₙ − L| Mode'}
         </button>
       </div>
 
@@ -280,7 +317,7 @@ export function EpsilonNSequenceLab({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
         <label className="space-y-1">
           <div className="flex justify-between">
-            <span className="text-ink-secondary">ε (tube radius)</span>
+            <span className="text-ink-secondary">{t.vlEpsNEpsLabel || 'ε (tube radius)'}</span>
             <span className="font-mono font-bold text-ink">{eps.toFixed(2)}</span>
           </div>
           <input
@@ -298,7 +335,7 @@ export function EpsilonNSequenceLab({
         </label>
         <label className="space-y-1">
           <div className="flex justify-between">
-            <span className="text-ink-secondary">Threshold N</span>
+            <span className="text-ink-secondary">{t.vlEpsNThreshLabel || 'Threshold N'}</span>
             <span className="font-mono font-bold text-ink">{nThresh}</span>
           </div>
           <input
@@ -327,8 +364,14 @@ export function EpsilonNSequenceLab({
         {cauchyMode
           ? `max_{m,n≥${nThresh}} |aₘ − aₙ| = ${tailMaxSpread.toFixed(3)} ${tailInsideTube ? '<' : '≥'} ε (${eps.toFixed(2)})`
           : tailInsideTube
-          ? `✓ All visible terms n ≥ ${nThresh} lie inside (L−ε; L+ε)`
-          : `✗ At least one term n ≥ ${nThresh} escapes the ε-tube!`}
+          ? (t.vlEpsNStatusInside || '✓ All visible terms n ≥ {N} lie inside (L−ε; L+ε)').replace(
+              '{N}',
+              String(nThresh)
+            )
+          : (t.vlEpsNStatusOutside || '✗ At least one term n ≥ {N} escapes the ε-tube!').replace(
+              '{N}',
+              String(nThresh)
+            )}
       </div>
 
       {/* Graded Micro-Challenges */}

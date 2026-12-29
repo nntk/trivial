@@ -62,6 +62,7 @@ export function BossRoster({
           return (
             <div
               key={boss.id}
+              data-boss-id={boss.id}
               className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 transition ${
                 isDefeated
                   ? 'bg-surface border-success/40'
@@ -166,6 +167,7 @@ export function BossRoster({
 
               <button
                 type="button"
+                data-testid={`boss-enter-${boss.id}`}
                 disabled={!isUnlocked}
                 onClick={() => onSelectBoss(boss.id)}
                 className={`w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${

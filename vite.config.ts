@@ -76,7 +76,7 @@ function stampServiceWorker(): Plugin {
       }
 
       const isOptionalLocaleChunk = (rel: string) =>
-        /^assets\/(?:content-locale-|ui-locale-)(?:en|fr|it)-/.test(rel);
+        /^assets\/(?:content-locale-(?:core-|details-)?|ui-locale-)(?:en|fr|it)-/.test(rel);
       const precacheUrls = relFiles
         .filter((rel) => !isOptionalLocaleChunk(rel))
         .map((rel) => `./${rel}`);
@@ -179,15 +179,20 @@ export default defineConfig({
           if (norm.includes('/src/i18n/it.json')) {
             return 'ui-locale-it';
           }
-          if (norm.includes('/content/') && norm.includes('/locales/en/')) {
-            return 'content-locale-en';
+          for (const loc of ['en', 'fr', 'it'] as const) {
+            if (norm.includes('/content/') && norm.includes(`/locales/${loc}/`)) {
+              if (
+                norm.includes('/exercises/') ||
+                norm.endsWith('/counterexamples.json') ||
+                norm.endsWith('/bosses.json')
+              ) {
+                return `content-locale-details-${loc}`;
+              }
+              return `content-locale-core-${loc}`;
+            }
           }
-          if (norm.includes('/content/') && norm.includes('/locales/fr/')) {
-            return 'content-locale-fr';
-          }
-          if (norm.includes('/content/') && norm.includes('/locales/it/')) {
-            return 'content-locale-it';
-          }
+          const courseSlugMatch = norm.match(/\/content\/([^/]+)\//);
+          const courseSlug = courseSlugMatch ? courseSlugMatch[1] : 'shared';
           if (
             norm.includes('/content/') &&
             !norm.includes('/locales/') &&
@@ -195,14 +200,14 @@ export default defineConfig({
               norm.endsWith('/counterexamples.json') ||
               norm.endsWith('/bosses.json'))
           ) {
-            return 'content-details-de';
+            return `content-details-de-${courseSlug}`;
           }
           if (
             norm.includes('/content/') &&
             !norm.includes('/locales/') &&
             (norm.includes('/stages/') || norm.endsWith('/course.json'))
           ) {
-            return 'content-core-de';
+            return `content-core-de-${courseSlug}`;
           }
           return undefined;
         }

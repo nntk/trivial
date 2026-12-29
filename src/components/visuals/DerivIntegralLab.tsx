@@ -123,36 +123,60 @@ export function DerivIntegralLab({
       if (tab === 'deriv' && fnId === 'sq' && Math.abs(x0 - 1.0) <= 0.05 && Math.abs(h) <= 0.05 && slopeErr <= 0.051) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: `Exact! With h = ${h.toFixed(2)}, |m_sec − f'(1)| = ${slopeErr.toFixed(3)} ≤ 0.05.` });
+        setFeedback({
+          ok: true,
+          msg: (t.vlDerivCh1Ok || "Exact! With h = {h}, |m_sec − f'(1)| = {err} ≤ 0.05.")
+            .replace('{h}', h.toFixed(2))
+            .replace('{err}', slopeErr.toFixed(3))
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Use the Secant→Tangent tab with f(x)=x², set x₀ = 1.0, and shrink h ≤ 0.05.' });
+        setFeedback({
+          ok: false,
+          msg: t.vlDerivCh1Fail || 'Use the Secant→Tangent tab with f(x)=x², set x₀ = 1.0, and shrink h ≤ 0.05.'
+        });
       }
     } else if (challengeIdx === 1) {
       if (tab === 'riemann' && fnId !== 'sin' && darboux.gap <= 0.501) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: `Verified! At n = ${partitions}, U(f,Pₙ) − L(f,Pₙ) = ${darboux.gap.toFixed(3)} ≤ 0.50 (exact 8/n).` });
+        setFeedback({
+          ok: true,
+          msg: (t.vlDerivCh2Ok || 'Verified! At n = {n}, U(f,Pₙ) − L(f,Pₙ) = {gap} ≤ 0.50 (exact 8/n).')
+            .replace('{n}', String(partitions))
+            .replace('{gap}', darboux.gap.toFixed(3))
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Switch to Riemann Sums with f(x)=x² on [0; 2] and raise n until U − L ≤ 0.50 (n ≥ 16).' });
+        setFeedback({
+          ok: false,
+          msg: t.vlDerivCh2Fail || 'Switch to Riemann Sums with f(x)=x² on [0; 2] and raise n until U − L ≤ 0.50 (n ≥ 16).'
+        });
       }
     } else {
       if (tab === 'deriv' && fnId === 'sq' && Math.abs(tanSlope - 2.0) <= 0.06) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: `MVT point found! f'(${x0.toFixed(2)}) = ${tanSlope.toFixed(2)} equals the secant slope (4−0)/(2−0) = 2.` });
+        setFeedback({
+          ok: true,
+          msg: (t.vlDerivCh3Ok || "MVT point found! f'({x0}) = {slope} equals the secant slope (4−0)/(2−0) = 2.")
+            .replace('{x0}', x0.toFixed(2))
+            .replace('{slope}', tanSlope.toFixed(2))
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'On Secant→Tangent with f(x)=x², move x₀ so the tangent slope f\'(x₀) equals the mean slope 2 on [0; 2].' });
+        setFeedback({
+          ok: false,
+          msg: t.vlDerivCh3Fail || "On Secant→Tangent with f(x)=x², move x₀ so the tangent slope f'(x₀) equals the mean slope 2 on [0; 2]."
+        });
       }
     }
   };
 
   const prompts = [
-    'Ch. 1: On f(x) = x² at x₀ = 1, shrink h until |m_sec − f\'(1)| ≤ 0.05.',
-    'Ch. 2: On Riemann Sums for f(x) = x² over [0; 2], refine n until U(f,Pₙ) − L(f,Pₙ) ≤ 0.50.',
-    'Ch. 3 (MVT): Find c ∈ (0; 2) for f(x) = x² where f\'(c) = (f(2) − f(0)) / (2 − 0) = 2.'
+    t.vlDerivCh1Prompt || "Ch. 1: On f(x) = x² at x₀ = 1, shrink h until |m_sec − f'(1)| ≤ 0.05.",
+    t.vlDerivCh2Prompt || 'Ch. 2: On Riemann Sums for f(x) = x² over [0; 2], refine n until U(f,Pₙ) − L(f,Pₙ) ≤ 0.50.',
+    t.vlDerivCh3Prompt || "Ch. 3 (MVT): Find c ∈ (0; 2) for f(x) = x² where f'(c) = (f(2) − f(0)) / (2 − 0) = 2."
   ];
 
   // Line endpoints for tangent & secant in deriv view
@@ -174,7 +198,7 @@ export function DerivIntegralLab({
             onClick={() => { setTab('deriv'); setFeedback(null); }}
             className={`px-2.5 py-1 rounded-md transition ${tab === 'deriv' ? 'bg-elevated text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
           >
-            Secant → Tangent
+            {t.vlDerivTabSecant || 'Secant → Tangent'}
           </button>
           <button
             type="button"
@@ -185,7 +209,7 @@ export function DerivIntegralLab({
             }}
             className={`px-2.5 py-1 rounded-md transition ${tab === 'riemann' ? 'bg-elevated text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
           >
-            Riemann Sums
+            {t.vlDerivTabRiemann || 'Riemann Sums'}
           </button>
         </div>
 
@@ -308,14 +332,14 @@ export function DerivIntegralLab({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <label className="space-y-0.5">
             <div className="flex justify-between">
-              <span className="text-ink-secondary">Base point x₀</span>
+              <span className="text-ink-secondary">{t.vlDerivBasePoint || 'Base point x₀'}</span>
               <span className="font-mono font-bold">{x0.toFixed(2)}</span>
             </div>
             <input type="range" min={x0Min} max={x0Max} step={0.05} value={x0} onChange={(e) => { setX0(Number(e.target.value)); setFeedback(null); }} className="w-full accent-emerald-500" />
           </label>
           <label className="space-y-0.5">
             <div className="flex justify-between">
-              <span className="text-ink-secondary">Step h</span>
+              <span className="text-ink-secondary">{t.vlDerivStepH || 'Step h'}</span>
               <span className="font-mono font-bold">{h.toFixed(2)}</span>
             </div>
             <input type="range" min={0.01} max={1.0} step={0.01} value={h} onChange={(e) => { setH(Number(e.target.value)); setFeedback(null); }} className="w-full accent-amber-500" />
@@ -330,7 +354,7 @@ export function DerivIntegralLab({
         <div className="space-y-2 text-xs">
           <label className="space-y-0.5 block">
             <div className="flex justify-between">
-              <span className="text-ink-secondary">Equidistant partitions n</span>
+              <span className="text-ink-secondary">{t.vlDerivPartitions || 'Equidistant partitions n'}</span>
               <span className="font-mono font-bold">{partitions}</span>
             </div>
             <input type="range" min={2} max={32} step={1} value={partitions} onChange={(e) => { setPartitions(Number(e.target.value)); setFeedback(null); }} className="w-full accent-sky-500" />

@@ -28,6 +28,7 @@ export function BossDeckCard({
     <div
       role="button"
       tabIndex={0}
+      data-boss-card-id={card.id}
       draggable={canDrag}
       onDragStart={canDrag ? (e) => e.dataTransfer.setData('text/plain', card.id) : undefined}
       onClick={() => onPlace(card.id)}

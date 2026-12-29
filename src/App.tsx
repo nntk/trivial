@@ -8,7 +8,12 @@ import type {
 } from './types';
 import { getUiText } from './i18n';
 import { getCourseIndex } from './utils/courseIndex';
-import { buildTodaySessionQueue } from './utils/studyCoach';
+import {
+  buildTodaySessionQueue,
+  loadTodaySessionCompleted,
+  markTodaySessionItemDone,
+  saveTodaySessionCompleted
+} from './utils/studyCoach';
 import { getHighestUnlockedStageIndex } from './utils/progress';
 import {
   collectUpcomingReviewTimestamps,
@@ -66,6 +71,7 @@ export function App() {
     progressByCourse,
     activeProgress,
     locale,
+    localeUpdatedAt,
     setLocale,
     toggleSandboxMode,
     recordDiscovery,
@@ -85,7 +91,7 @@ export function App() {
     importProgress
   } = useCourseProgress(courses, activeCourseId, course, onStorageError);
 
-  useLocaleOverlayLoader(locale, setCourses);
+  useLocaleOverlayLoader(locale, setCourses, detailsReady);
 
   const { unlockedIds, defeatedBossIds, solvedExerciseIds, sandboxMode } = activeProgress;
   const startupShortcut = useMemo(
@@ -161,6 +167,20 @@ export function App() {
     'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam'
   >('practice');
   const [showTodaySession, setShowTodaySession] = useState<boolean>(false);
+  const [todayCompletedByCourse, setTodayCompletedByCourse] = useState<Record<string, string[]>>(
+    () =>
+      Object.fromEntries(
+        courses.map((c) => [c.courseId, loadTodaySessionCompleted(c.courseId)])
+      )
+  );
+  const todayCompletedIds = todayCompletedByCourse[course.courseId] || [];
+  const handleMarkTodayItemDone = useCallback(
+    (itemId: string) => {
+      const next = markTodaySessionItemDone(course.courseId, itemId);
+      setTodayCompletedByCourse((prev) => ({ ...prev, [course.courseId]: next }));
+    },
+    [course.courseId]
+  );
   const [courseResetEpoch, setCourseResetEpoch] = useState<number>(0);
   const [showResetModal, setShowResetModal] = useState<boolean>(false);
   const [pendingImport, setPendingImport] = useState<PendingImportState | null>(null);
@@ -295,8 +315,12 @@ export function App() {
   });
 
   const handleApplyAutoMergedProgress = useCallback(
-    (nextByCourse: Record<string, CourseProgressState>, nextLocale: Locale) => {
-      importProgress(nextByCourse, nextLocale);
+    (
+      nextByCourse: Record<string, CourseProgressState>,
+      nextLocale: Locale,
+      nextLocaleUpdatedAt?: number
+    ) => {
+      importProgress(nextByCourse, nextLocale, nextLocaleUpdatedAt);
     },
     [importProgress]
   );
@@ -307,6 +331,7 @@ export function App() {
     courses,
     progressByCourse,
     locale,
+    localeUpdatedAt,
     onConfigExternalChange: setGitHubConfig,
     onApplyMergedProgress: handleApplyAutoMergedProgress
   });
@@ -403,6 +428,8 @@ export function App() {
   const handleConfirmReset = () => {
     clearCourseTutorThreads(course.courseId);
     resetActiveCourse();
+    saveTodaySessionCompleted(course.courseId, []);
+    setTodayCompletedByCourse((prev) => ({ ...prev, [course.courseId]: [] }));
     atelier.resetAtelierTransientState(false);
     setCourseResetEpoch((n) => n + 1);
     setActiveBossId(null);
@@ -411,17 +438,18 @@ export function App() {
 
   const {
     handleBossVictory,
-    handleRecordExerciseAttempt,
+    handleRecordExerciseAttempt: rawHandleRecordExerciseAttempt,
     handleCompleteVisualChallenge,
     handleRecordExamBatch,
-    handleRecordCardRecall,
-    handleSolveCounterexample,
+    handleRecordCardRecall: rawHandleRecordCardRecall,
+    handleSolveCounterexample: rawHandleSolveCounterexample,
     handleExportProgress,
     handleImportProgressFile
   } = useAppActivityHandlers({
     courses,
     progressByCourse,
     locale,
+    localeUpdatedAt,
     t,
     recordBossVictory,
     recordExerciseAttempt,
@@ -435,9 +463,38 @@ export function App() {
     setPendingImport
   });
 
+  const handleRecordExerciseAttempt = useCallback(
+    (payload: Parameters<typeof rawHandleRecordExerciseAttempt>[0]) => {
+      const xp = rawHandleRecordExerciseAttempt(payload);
+      if (payload.correct) handleMarkTodayItemDone(`ex:${payload.exercise.id}`);
+      return xp;
+    },
+    [rawHandleRecordExerciseAttempt, handleMarkTodayItemDone]
+  );
+
+  const handleRecordCardRecall = useCallback(
+    (cardId: string, rating: Parameters<typeof rawHandleRecordCardRecall>[1]) => {
+      rawHandleRecordCardRecall(cardId, rating);
+      if (rating !== 'again') handleMarkTodayItemDone(`fc:${cardId}`);
+    },
+    [rawHandleRecordCardRecall, handleMarkTodayItemDone]
+  );
+
+  const handleSolveCounterexample = useCallback(
+    (key: string, xp: number, label: string) => {
+      rawHandleSolveCounterexample(key, xp, label);
+      handleMarkTodayItemDone(`ce:${key}`);
+    },
+    [rawHandleSolveCounterexample, handleMarkTodayItemDone]
+  );
+
   const handleConfirmImport = () => {
     if (!pendingImport) return;
-    importProgress(pendingImport.progressByCourse, pendingImport.locale);
+    importProgress(
+      pendingImport.progressByCourse,
+      pendingImport.locale,
+      pendingImport.localeUpdatedAt
+    );
     if (pendingImport.githubSha) {
       githubSync.recordManualPullConfirmed(
         pendingImport.githubSha,
@@ -673,6 +730,8 @@ export function App() {
         completedVisualSet={completedVisualSet}
         downstreamCardsForDrawer={atelier.downstreamCardsForDrawer}
         todayPlan={todayPlan}
+        todayCompletedIds={todayCompletedIds}
+        onMarkTodayItemCompleted={handleMarkTodayItemDone}
         locale={locale}
         view={view}
         t={t}
@@ -728,6 +787,7 @@ export function App() {
           setPendingImport({
             progressByCourse: nextProgress,
             locale: nextLocale,
+            localeUpdatedAt: meta?.localeUpdatedAt,
             exportedAt: meta?.exportedAt,
             githubSha: meta?.sha,
             githubEtag: meta?.etag

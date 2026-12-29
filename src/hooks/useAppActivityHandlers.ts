@@ -20,6 +20,7 @@ export function useAppActivityHandlers(options: {
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
   locale: Locale;
+  localeUpdatedAt?: number;
   t: Record<string, string>;
   recordBossVictory: (bossId: string) => boolean;
   recordExerciseAttempt: (payload: ExerciseAttemptPayload) => {
@@ -43,6 +44,7 @@ export function useAppActivityHandlers(options: {
     courses,
     progressByCourse,
     locale,
+    localeUpdatedAt,
     t,
     recordBossVictory,
     recordExerciseAttempt,
@@ -149,7 +151,7 @@ export function useAppActivityHandlers(options: {
   );
 
   const handleExportProgress = async () => {
-    const json = exportAllProgressJson(courses, progressByCourse, locale);
+    const json = exportAllProgressJson(courses, progressByCourse, locale, localeUpdatedAt);
     const outcome = await shareOrDownloadJson(
       `trivial-progress-${getTodayKey()}.json`,
       json,

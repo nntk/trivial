@@ -254,6 +254,7 @@ export async function pushProgressToGitHub(params: {
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
   locale: Locale;
+  localeUpdatedAt?: number;
   expectedSha?: string;
   /** When true and `expectedSha` is empty, return `conflict: true` if remote file already exists (prevents clobbering on first sync). */
   failIfRemoteExists?: boolean;
@@ -265,6 +266,7 @@ export async function pushProgressToGitHub(params: {
     courses,
     progressByCourse,
     locale,
+    localeUpdatedAt,
     expectedSha,
     failIfRemoteExists = false,
     keepalive = false,
@@ -318,7 +320,7 @@ export async function pushProgressToGitHub(params: {
     }
   }
 
-  const jsonBody = exportAllProgressJson(courses, progressByCourse, locale);
+  const jsonBody = exportAllProgressJson(courses, progressByCourse, locale, localeUpdatedAt);
   const payload: Record<string, unknown> = {
     message: `chore(trivial): sync study progress (${new Date().toISOString()})`,
     content: utf8ToBase64(jsonBody),
@@ -381,6 +383,7 @@ export type GitHubPullResult =
       exportedAt?: string;
       progressByCourse: Record<string, CourseProgressState>;
       locale?: Locale;
+      localeUpdatedAt?: number;
     }
   | {
       ok: true;
@@ -496,7 +499,8 @@ export async function pullProgressFromGitHub(params: {
       etag,
       exportedAt,
       progressByCourse: parsed.progressByCourse,
-      locale: parsed.locale
+      locale: parsed.locale,
+      ...(parsed.localeUpdatedAt !== undefined ? { localeUpdatedAt: parsed.localeUpdatedAt } : {})
     };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };

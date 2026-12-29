@@ -81,6 +81,7 @@ export function BossPhase4Audit({
           return (
             <div
               key={item.id}
+              data-audit-item-id={item.id}
               className={`rounded-xl border p-3 space-y-2 transition ${
                 solved
                   ? 'bg-emerald-950/30 border-emerald-400/45'
@@ -106,6 +107,7 @@ export function BossPhase4Audit({
                     <button
                       key={opt.id}
                       type="button"
+                      data-audit-option-id={opt.id}
                       disabled={solved}
                       onClick={() => handlePick(item, opt.id)}
                       className={`w-full text-left px-3 py-2 rounded-lg border text-xs leading-relaxed transition ${

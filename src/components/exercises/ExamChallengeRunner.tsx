@@ -192,11 +192,17 @@ export function ExamChallengeRunner({
           )}
           {examSubmitted && (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold px-2.5 py-0.5 rounded-full bg-success/15 border border-success/35 text-success">
+              <span
+                data-testid="exam-score-summary"
+                className="font-semibold px-2.5 py-0.5 rounded-full bg-success/15 border border-success/35 text-success"
+              >
                 {t.examScoreTitle}: {examScore.correct}/{examScore.total} ·{' '}
                 {examScore.weighted.pointsEarned}/{examScore.weighted.pointsMax} {t.examPointsShort}
               </span>
-              <span className="font-mono font-bold px-2.5 py-0.5 rounded-full bg-brand/15 border border-brand/35 text-brand-text">
+              <span
+                data-testid="exam-swiss-grade"
+                className="font-mono font-bold px-2.5 py-0.5 rounded-full bg-brand/15 border border-brand/35 text-brand-text"
+              >
                 {examScore.weighted.swissGrade.toFixed(2)} / 6.00
               </span>
             </div>
@@ -207,6 +213,7 @@ export function ExamChallengeRunner({
           {!examSubmitted ? (
             <button
               type="button"
+              data-testid="exam-submit-btn"
               onClick={onSubmit}
               className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition inline-flex items-center gap-1.5"
             >
@@ -273,6 +280,7 @@ export function ExamChallengeRunner({
         return (
           <div
             key={q.id}
+            data-exam-question-id={q.id}
             className="rounded-2xl border border-slate-800 bg-slate-900/85 p-4 sm:p-5 space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">

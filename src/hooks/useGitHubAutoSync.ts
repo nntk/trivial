@@ -17,19 +17,17 @@ import {
   pushProgressToGitHub,
   saveGitHubSyncMeta,
   type GitHubPullResult,
-  type GitHubPushResult,
-  type GitHubSyncMeta
+  type GitHubPushResult
 } from '../utils/sync/githubRepoSync';
+import { computeProgressFingerprint } from '../utils/sync/progressMerge';
 import {
-  computeProgressFingerprint,
-  mergeAllProgress
-} from '../utils/sync/progressMerge';
+  createGitHubSyncRunner,
+  type GitHubSyncRunner
+} from '../utils/sync/githubAutoSyncRunner';
 
 const PUSH_DEBOUNCE_MS = 20_000;
 const PUSH_MAX_WAIT_MS = 90_000;
 const RETURN_PULL_THRESHOLD_MS = 60_000;
-const RATE_LIMIT_BACKOFF_MS = 60_000;
-const MAX_CONFLICT_RETRIES = 2;
 
 export interface UseGitHubAutoSyncParams {
   config: GitHubSyncConfig;
@@ -37,10 +35,12 @@ export interface UseGitHubAutoSyncParams {
   courses: CourseData[];
   progressByCourse: Record<string, CourseProgressState>;
   locale: Locale;
+  localeUpdatedAt: number;
   onConfigExternalChange?: (next: GitHubSyncConfig) => void;
   onApplyMergedProgress: (
     nextByCourse: Record<string, CourseProgressState>,
-    nextLocale: Locale
+    nextLocale: Locale,
+    nextLocaleUpdatedAt?: number
   ) => void;
 }
 
@@ -65,7 +65,7 @@ export interface UseGitHubAutoSyncReturn {
  * `trivial-sync` GitHub repository:
  *  - Conditional `If-None-Match` (`304 Not Modified`) pull on boot & tab return
  *  - Debounced auto-push (20s idle / 90s max-wait) + immediate flush on tab hide / reconnect
- *  - Automatic HTTP 409 conflict resolution via deterministic CRDT/LWW merge + bounded retry
+ *  - In-flight edit queueing + automatic HTTP 409 conflict resolution via deterministic CRDT/LWW merge
  */
 export function useGitHubAutoSync({
   config,
@@ -73,6 +73,7 @@ export function useGitHubAutoSync({
   courses,
   progressByCourse,
   locale,
+  localeUpdatedAt,
   onConfigExternalChange,
   onApplyMergedProgress
 }: UseGitHubAutoSyncParams): UseGitHubAutoSyncReturn {
@@ -107,16 +108,16 @@ export function useGitHubAutoSync({
   progressRef.current = progressByCourse;
   const localeRef = useRef(locale);
   localeRef.current = locale;
+  const localeUpdatedAtRef = useRef(localeUpdatedAt);
+  localeUpdatedAtRef.current = localeUpdatedAt;
   const applyMergedRef = useRef(onApplyMergedProgress);
   applyMergedRef.current = onApplyMergedProgress;
 
   const mountedRef = useRef(true);
-  const syncInFlightRef = useRef(false);
   const bootSyncedRepoRef = useRef<string | null>(null);
   const debounceTimerRef = useRef<number | null>(null);
   const firstDirtyAtRef = useRef<number | null>(null);
   const hiddenAtRef = useRef<number | null>(null);
-  const backoffUntilRef = useRef<number>(0);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -136,6 +137,40 @@ export function useGitHubAutoSync({
     }
     firstDirtyAtRef.current = null;
   }, []);
+
+  const runnerRef = useRef<GitHubSyncRunner | null>(null);
+  if (!runnerRef.current) {
+    runnerRef.current = createGitHubSyncRunner({
+      getConfig: () => configRef.current,
+      getRepoKey: () => repoKeyRef.current,
+      getCourses: () => coursesRef.current,
+      getProgress: () => progressRef.current,
+      getLocale: () => localeRef.current,
+      getLocaleUpdatedAt: () => localeUpdatedAtRef.current,
+      onApplyMerged: (nextByCourse, nextLocale, nextLocaleUpdatedAt) => {
+        progressRef.current = nextByCourse;
+        localeRef.current = nextLocale;
+        if (typeof nextLocaleUpdatedAt === 'number' && nextLocaleUpdatedAt > 0) {
+          localeUpdatedAtRef.current = nextLocaleUpdatedAt;
+        }
+        applyMergedRef.current(nextByCourse, nextLocale, nextLocaleUpdatedAt);
+      },
+      onClearTimers: () => clearPushTimers(),
+      onStateChange: (patch) => {
+        if (!mountedRef.current) return;
+        if (patch.status !== undefined) setStatus(patch.status);
+        if (patch.lastSyncedAt !== undefined) setLastSyncedAt(patch.lastSyncedAt);
+        if (patch.lastError !== undefined) setLastError(patch.lastError);
+        if (patch.pendingDirty !== undefined) setPendingDirty(patch.pendingDirty);
+      }
+    });
+  }
+
+  const executePushWithConflictRecovery = useCallback(
+    (options?: { keepalive?: boolean; forcePullCheck?: boolean }) =>
+      runnerRef.current!.run(options),
+    []
+  );
 
   // Refresh displayed meta when switching target repo/branch/path
   useEffect(() => {
@@ -169,241 +204,6 @@ export function useGitHubAutoSync({
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
   }, [onConfigExternalChange]);
-
-  const executePushWithConflictRecovery = useCallback(
-    async (options?: { keepalive?: boolean; forcePullCheck?: boolean }): Promise<{ ok: boolean; msg: string }> => {
-      const cfg = configRef.current;
-      const key = repoKeyRef.current;
-      if (!cfg.owner || !cfg.repo) {
-        return { ok: false, msg: 'GitHub owner and repo are required.' };
-      }
-      if (!cfg.token) {
-        if (mountedRef.current) setStatus('token_required');
-        return { ok: false, msg: 'GitHub token required.' };
-      }
-      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-        const meta = loadGitHubSyncMeta(key);
-        saveGitHubSyncMeta({ ...meta, pendingDirty: true });
-        if (mountedRef.current) {
-          setPendingDirty(true);
-          setStatus('offline_queued');
-        }
-        return { ok: false, msg: 'Offline — changes queued.' };
-      }
-      if (Date.now() < backoffUntilRef.current) {
-        return { ok: false, msg: 'Rate-limit backoff active.' };
-      }
-      if (syncInFlightRef.current) {
-        return { ok: true, msg: 'Sync already in progress.' };
-      }
-
-      syncInFlightRef.current = true;
-      clearPushTimers();
-
-      try {
-        let meta = loadGitHubSyncMeta(key);
-        let workingCourses = coursesRef.current;
-        let workingProgress = progressRef.current;
-        let workingLocale = localeRef.current;
-
-        // 1. Optional Pull & Merge phase (boot, tab return, manual Sync Now)
-        if (options?.forcePullCheck) {
-          if (mountedRef.current) setStatus('pulling');
-          const pullRes = await pullProgressFromGitHub({
-            config: cfg,
-            courses: workingCourses,
-            ifNoneMatch: meta.lastEtag
-          });
-
-          if (!pullRes.ok) {
-            if (pullRes.notFound) {
-              // Brand-new private repo with no trivial-sync.json yet -> proceed to initial push!
-              meta = { ...meta, lastSyncedSha: '', lastEtag: undefined };
-              saveGitHubSyncMeta(meta);
-            } else {
-              if (pullRes.rateLimited) {
-                backoffUntilRef.current = Date.now() + RATE_LIMIT_BACKOFF_MS;
-              }
-              if (mountedRef.current) {
-                setStatus(pullRes.authError ? 'error' : 'error');
-                setLastError(pullRes.error);
-              }
-              return { ok: false, msg: pullRes.error };
-            }
-          } else if (!pullRes.notModified) {
-            const merged = mergeAllProgress({
-              courses: workingCourses,
-              localByCourse: workingProgress,
-              localLocale: workingLocale,
-              remoteByCourse: pullRes.progressByCourse,
-              remoteLocale: pullRes.locale,
-              remoteExportedAt: pullRes.exportedAt
-            });
-            workingProgress = merged.mergedByCourse;
-            workingLocale = merged.mergedLocale;
-
-            if (merged.changedLocally) {
-              progressRef.current = workingProgress;
-              localeRef.current = workingLocale;
-              applyMergedRef.current(workingProgress, workingLocale);
-            }
-
-            meta = {
-              repoKey: key,
-              lastSyncedSha: pullRes.sha,
-              lastEtag: pullRes.etag,
-              lastSyncedAt: Date.now(),
-              lastSyncedFingerprint: merged.needsPush
-                ? meta.lastSyncedFingerprint
-                : merged.mergedFingerprint,
-              pendingDirty: merged.needsPush
-            };
-            saveGitHubSyncMeta(meta);
-
-            if (!merged.needsPush) {
-              if (mountedRef.current) {
-                setLastSyncedAt(meta.lastSyncedAt ?? Date.now());
-                setPendingDirty(false);
-                setLastError(null);
-                setStatus('synced');
-              }
-              return { ok: true, msg: 'Up to date.' };
-            }
-          }
-        }
-
-        // Check if local state actually differs from last synced fingerprint
-        const currentFp = computeProgressFingerprint(
-          workingCourses,
-          workingProgress,
-          workingLocale
-        );
-        if (meta.lastSyncedSha && meta.lastSyncedFingerprint === currentFp && !meta.pendingDirty) {
-          if (mountedRef.current) {
-            setPendingDirty(false);
-            setLastError(null);
-            setStatus('synced');
-          }
-          return { ok: true, msg: 'Up to date.' };
-        }
-
-        // 2. Push with optimistic concurrency (`expectedSha`) + bounded 409 pull-merge-retry loop
-        if (mountedRef.current) setStatus('pushing');
-        let attempt = 0;
-        while (attempt <= MAX_CONFLICT_RETRIES) {
-          const pushRes = await pushProgressToGitHub({
-            config: cfg,
-            courses: workingCourses,
-            progressByCourse: workingProgress,
-            locale: workingLocale,
-            expectedSha: meta.lastSyncedSha || undefined,
-            failIfRemoteExists: !meta.lastSyncedSha,
-            keepalive: options?.keepalive && attempt === 0
-          });
-
-          if (pushRes.ok) {
-            const now = Date.now();
-            const syncedFp = computeProgressFingerprint(
-              workingCourses,
-              workingProgress,
-              workingLocale
-            );
-            const nextMeta: GitHubSyncMeta = {
-              repoKey: key,
-              lastSyncedSha: pushRes.sha,
-              lastEtag: undefined, // ETag invalidated by our own commit; refreshed on next pull
-              lastSyncedAt: now,
-              lastSyncedFingerprint: syncedFp,
-              pendingDirty: false
-            };
-            saveGitHubSyncMeta(nextMeta);
-            if (mountedRef.current) {
-              setLastSyncedAt(now);
-              setPendingDirty(false);
-              setLastError(null);
-              setStatus('synced');
-            }
-            return { ok: true, msg: 'Synced to GitHub.' };
-          }
-
-          if (pushRes.conflict && attempt < MAX_CONFLICT_RETRIES) {
-            attempt += 1;
-            const freshPull = await pullProgressFromGitHub({
-              config: cfg,
-              courses: workingCourses
-            });
-            if (!freshPull.ok || freshPull.notModified) {
-              const errMsg = !freshPull.ok ? freshPull.error : 'Conflict resolution failed.';
-              if (mountedRef.current) {
-                setLastError(errMsg);
-                setStatus('error');
-              }
-              return { ok: false, msg: errMsg };
-            }
-            // Re-read latest local state in case user studied during the network roundtrip
-            workingCourses = coursesRef.current;
-            const merged = mergeAllProgress({
-              courses: workingCourses,
-              localByCourse: progressRef.current,
-              localLocale: localeRef.current,
-              remoteByCourse: freshPull.progressByCourse,
-              remoteLocale: freshPull.locale,
-              remoteExportedAt: freshPull.exportedAt
-            });
-            workingProgress = merged.mergedByCourse;
-            workingLocale = merged.mergedLocale;
-
-            if (merged.changedLocally) {
-              progressRef.current = workingProgress;
-              localeRef.current = workingLocale;
-              applyMergedRef.current(workingProgress, workingLocale);
-            }
-
-            meta = {
-              repoKey: key,
-              lastSyncedSha: freshPull.sha,
-              lastEtag: freshPull.etag,
-              lastSyncedAt: meta.lastSyncedAt,
-              lastSyncedFingerprint: merged.needsPush
-                ? meta.lastSyncedFingerprint
-                : merged.mergedFingerprint,
-              pendingDirty: merged.needsPush
-            };
-            saveGitHubSyncMeta(meta);
-
-            if (!merged.needsPush) {
-              const now = Date.now();
-              saveGitHubSyncMeta({ ...meta, lastSyncedAt: now, pendingDirty: false });
-              if (mountedRef.current) {
-                setLastSyncedAt(now);
-                setPendingDirty(false);
-                setLastError(null);
-                setStatus('synced');
-              }
-              return { ok: true, msg: 'Merged remote changes.' };
-            }
-            continue;
-          }
-
-          if (pushRes.rateLimited) {
-            backoffUntilRef.current = Date.now() + RATE_LIMIT_BACKOFF_MS;
-          }
-          saveGitHubSyncMeta({ ...meta, pendingDirty: true });
-          if (mountedRef.current) {
-            setPendingDirty(true);
-            setLastError(pushRes.error);
-            setStatus('error');
-          }
-          return { ok: false, msg: pushRes.error };
-        }
-
-        return { ok: false, msg: 'Conflict retry limit reached.' };
-      } finally {
-        syncInFlightRef.current = false;
-      }
-    },
-    [clearPushTimers]
-  );
 
   // Trigger 1: Initial pull + merge once course details finish loading
   useEffect(() => {
@@ -481,7 +281,10 @@ export function useGitHubAutoSync({
       } else if (document.visibilityState === 'visible') {
         const awayMs = hiddenAtRef.current !== null ? Date.now() - hiddenAtRef.current : 0;
         hiddenAtRef.current = null;
-        if (configRef.current.token && (awayMs >= RETURN_PULL_THRESHOLD_MS || loadGitHubSyncMeta(repoKeyRef.current).pendingDirty)) {
+        if (
+          configRef.current.token &&
+          (awayMs >= RETURN_PULL_THRESHOLD_MS || loadGitHubSyncMeta(repoKeyRef.current).pendingDirty)
+        ) {
           void executePushWithConflictRecovery({ forcePullCheck: true });
         }
       }
@@ -529,34 +332,40 @@ export function useGitHubAutoSync({
     const cfg = configRef.current;
     const key = repoKeyRef.current;
     const meta = loadGitHubSyncMeta(key);
+    const snapCourses = coursesRef.current;
+    const snapProgress = progressRef.current;
+    const snapLocale = localeRef.current;
     const res = await pushProgressToGitHub({
       config: cfg,
-      courses: coursesRef.current,
-      progressByCourse: progressRef.current,
-      locale: localeRef.current,
+      courses: snapCourses,
+      progressByCourse: snapProgress,
+      locale: snapLocale,
+      localeUpdatedAt: localeUpdatedAtRef.current || undefined,
       expectedSha: meta.lastSyncedSha || undefined,
       failIfRemoteExists: !meta.lastSyncedSha
     });
     if (res.ok) {
       const now = Date.now();
-      const fp = computeProgressFingerprint(
+      const fp = computeProgressFingerprint(snapCourses, snapProgress, snapLocale);
+      const liveFp = computeProgressFingerprint(
         coursesRef.current,
         progressRef.current,
         localeRef.current
       );
+      const stillDirty = liveFp !== fp;
       saveGitHubSyncMeta({
         repoKey: key,
         lastSyncedSha: res.sha,
         lastEtag: undefined,
         lastSyncedAt: now,
         lastSyncedFingerprint: fp,
-        pendingDirty: false
+        pendingDirty: stillDirty
       });
       if (mountedRef.current) {
         setLastSyncedAt(now);
-        setPendingDirty(false);
+        setPendingDirty(stillDirty);
         setLastError(null);
-        if (cfg.autoSync) setStatus('synced');
+        if (cfg.autoSync && !stillDirty) setStatus('synced');
       }
     }
     return res;

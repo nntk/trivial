@@ -14,6 +14,7 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { createCompanionServer, isAllowedHost, isAllowedOrigin } from '../tools/companion.ts';
+import { loadCourse } from '../tools/content-fs.ts';
 
 async function main() {
   const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'trivial_mcp_test_'));
@@ -333,6 +334,139 @@ async function main() {
     assert.equal(stdioParsed.id, 42);
     const prog = JSON.parse(stdioParsed.result.content[0].text);
     assert.equal(prog.xp, 90);
+
+    // 8. Unified progression rules in MCP: Campaign Mode gating, stage-boundary unlocking & semesterWeek
+    const ana = loadCourse('analysis1');
+    const st0 = ana.chapterStages[0];
+    const st1 = ana.chapterStages[1];
+    const st2 = ana.chapterStages[2];
+    const st2Ex = ana.exercises.find((e) => e.stageId === st2.id)!;
+
+    // 8a. 0 unlocked theorems in Campaign Mode -> no locked-chapter exercises leaked; flashcard fallback + note
+    await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Trivial-Token': token },
+      body: JSON.stringify({
+        updatedAt: Date.now(),
+        activeCourseId: ana.courseId,
+        locale: 'en',
+        view: 'atelier',
+        sandboxMode: false,
+        progressByCourse: {
+          [ana.courseId]: {
+            unlockedIds: [...st0.starterCardIds],
+            defeatedBossIds: [],
+            solvedExerciseIds: [],
+            sandboxMode: false,
+            semesterWeek: 2,
+            exerciseMastery: {
+              [st2Ex.id]: {
+                level: 'attempted',
+                attempts: 1,
+                correctCount: 0,
+                streak: 0,
+                hintsUsed: 0,
+                lastPracticedAt: 1000,
+                nextReviewAt: 1000
+              }
+            },
+            xp: 0,
+            comboStreak: 0,
+            bestCombo: 0,
+            dailyActivity: {},
+            examHistory: []
+          }
+        }
+      })
+    });
+
+    const lockedSessRes = await callMcpRaw('tools/call', { name: 'get_today_session', arguments: {} });
+    const lockedSess = JSON.parse(lockedSessRes.result!.content![0].text) as {
+      unlockedStageIds: string[];
+      items: Array<{ reason: string; id: string; kind: string }>;
+      note?: string;
+    };
+    assert.deepEqual(lockedSess.unlockedStageIds, []);
+    assert.equal(lockedSess.items.length > 0, true);
+    assert.equal(
+      lockedSess.items.every((it) => it.kind === 'flashcard'),
+      true
+    );
+    assert.equal(typeof lockedSess.note, 'string');
+
+    const lockedProgRes = await callMcpRaw('tools/call', {
+      name: 'get_progress_summary',
+      arguments: {}
+    });
+    const lockedProg = JSON.parse(lockedProgRes.result!.content![0].text) as {
+      dueExercisesCount: number;
+    };
+    assert.equal(lockedProg.dueExercisesCount, 0);
+
+    // 8b. Stage 0 100% cleared (0 theorems in Stage 1 yet) -> Stage 1 unlocked at boundary, Stage 2 still locked
+    await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Trivial-Token': token },
+      body: JSON.stringify({
+        updatedAt: Date.now(),
+        activeCourseId: ana.courseId,
+        locale: 'en',
+        view: 'atelier',
+        sandboxMode: false,
+        progressByCourse: {
+          [ana.courseId]: {
+            unlockedIds: [...st0.starterCardIds, ...st0.theoremIds],
+            defeatedBossIds: [],
+            solvedExerciseIds: [],
+            sandboxMode: false,
+            semesterWeek: 4,
+            exerciseMastery: {
+              [st2Ex.id]: {
+                level: 'attempted',
+                attempts: 1,
+                correctCount: 0,
+                streak: 0,
+                hintsUsed: 0,
+                lastPracticedAt: 1000,
+                nextReviewAt: 1000
+              }
+            },
+            xp: 120,
+            comboStreak: 1,
+            bestCombo: 1,
+            dailyActivity: {},
+            examHistory: []
+          }
+        }
+      })
+    });
+
+    const boundaryLiveRes = await callMcpRaw('tools/call', {
+      name: 'get_live_context',
+      arguments: {}
+    });
+    const boundaryLive = JSON.parse(boundaryLiveRes.result!.content![0].text) as {
+      lockedChapters: string[];
+    };
+    const st1LabelEn = st1.shortTitle.en || st1.shortTitle.de;
+    const st2LabelEn = st2.shortTitle.en || st2.shortTitle.de;
+    assert.equal(boundaryLive.lockedChapters.includes(st1LabelEn), false);
+    assert.equal(boundaryLive.lockedChapters.includes(st2LabelEn), true);
+
+    const boundarySessRes = await callMcpRaw('tools/call', {
+      name: 'get_today_session',
+      arguments: {}
+    });
+    const boundarySess = JSON.parse(boundarySessRes.result!.content![0].text) as {
+      unlockedStageIds: string[];
+      items: Array<{ reason: string; id: string; kind: string }>;
+    };
+    assert.equal(boundarySess.unlockedStageIds.includes(st0.id), true);
+    assert.equal(boundarySess.unlockedStageIds.includes(st2.id), false);
+    assert.equal(
+      boundarySess.items.some((e) => e.id === st2Ex.id),
+      false
+    );
 
     console.log('[PASS] Local Companion HTTP + Streamable HTTP MCP + stdio MCP verified!');
   } finally {

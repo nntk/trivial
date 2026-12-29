@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -17,10 +17,6 @@ import { buildTodaySessionQueue } from '../utils/studyCoach';
 import { MisconceptionLedgerCard } from './coach/MisconceptionLedgerCard';
 import { StudySheetModal } from './StudySheetModal';
 import { ChapterMasteryCard, ReviewInsightsGrid } from './progress/DashboardPanels';
-
-const TodaySessionRunner = lazy(() =>
-  import('./coach/TodaySessionRunner').then((m) => ({ default: m.TodaySessionRunner }))
-);
 
 export interface MasteryDashboardProps {
   course: CourseData;
@@ -65,7 +61,6 @@ export function MasteryDashboard({
   t,
   onStartReviewQueue,
   onStartMasteryChallenge,
-  onOpenFlashcards,
   onOpenCounterexamples,
   onStartTodaySession,
   onSetSemesterWeek,
@@ -73,11 +68,9 @@ export function MasteryDashboard({
   onGoToAtelier,
   onOpenConstellation,
   onFightBoss,
-  onInspectCard,
   onOpenAiTutor
 }: MasteryDashboardProps) {
   const [showStudySheet, setShowStudySheet] = useState(false);
-  const [showSessionRunner, setShowSessionRunner] = useState(false);
 
   const summary = useMemo(() => computeCourseMasterySummary(course, progress), [course, progress]);
   const todayPlan = useMemo(
@@ -221,13 +214,11 @@ export function MasteryDashboard({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {todayPlan.items.length > 0 && (
+            {todayPlan.items.length > 0 && onStartTodaySession && (
               <button
                 type="button"
-                onClick={() => {
-                  if (onStartTodaySession) onStartTodaySession();
-                  else setShowSessionRunner(true);
-                }}
+                data-testid="today-session-start-btn"
+                onClick={onStartTodaySession}
                 className="flex-1 min-w-[130px] py-2 px-3 rounded-xl bg-axiom/15 hover:bg-axiom/25 border border-axiom/35 text-axiom text-xs font-semibold transition inline-flex items-center justify-center gap-1.5"
               >
                 <Sparkles className="w-3.5 h-3.5" />
@@ -277,23 +268,6 @@ export function MasteryDashboard({
           }
         }}
       />
-
-      {showSessionRunner && (
-        <Suspense fallback={null}>
-          <TodaySessionRunner
-            plan={todayPlan}
-            course={course}
-            cardMap={cardMap}
-            locale={locale}
-            t={t}
-            onOpenFlashcards={() => onOpenFlashcards?.()}
-            onOpenCounterexamples={() => onOpenCounterexamples?.()}
-            onOpenExercise={(stageId) => onPracticeStage(stageId)}
-            onInspectCard={onInspectCard}
-            onClose={() => setShowSessionRunner(false)}
-          />
-        </Suspense>
-      )}
 
       <ChapterMasteryCard summary={summary} locale={locale} t={t} onPracticeStage={onPracticeStage} />
       <ReviewInsightsGrid course={course} progress={progress} t={t} onStartReviewQueue={onStartReviewQueue} />

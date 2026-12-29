@@ -11,6 +11,10 @@ import {
   type RawStageFile,
   type TranslationLocale
 } from '../../src/data/courseAssembly.ts';
+import {
+  getUnlockedStageIds,
+  isExerciseDue
+} from '../../src/data/progressionRules.ts';
 import type {
   CourseData,
   CourseProgressState,
@@ -121,10 +125,14 @@ export function summarizeProgress(
     .sort((a, b) => b.count - a.count || b.lastSeenAt - a.lastSeenAt);
 
   const now = Date.now();
-  const dueExercises = course.exercises.filter((ex) => {
-    const rec = mastery[ex.id];
-    return Boolean(rec && rec.nextReviewAt > 0 && rec.nextReviewAt <= now);
-  });
+  const unlockedStageIds = getUnlockedStageIds(
+    course,
+    unlocked,
+    Boolean(progress?.sandboxMode)
+  );
+  const dueExercises = course.exercises.filter(
+    (ex) => unlockedStageIds.has(ex.stageId) && isExerciseDue(mastery[ex.id], now)
+  );
 
   const chapters = course.chapterStages.map((st) => {
     const stEx = course.exercises.filter((e) => e.stageId === st.id);

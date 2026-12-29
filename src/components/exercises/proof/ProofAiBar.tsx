@@ -164,7 +164,7 @@ export function ProofAiBar({
           <button
             type="button"
             onClick={onApplyStagedCritique}
-            className="px-2.5 py-1 rounded-lg bg-axiom text-slate-950 text-[11px] font-bold transition hover:opacity-90"
+            className="px-2.5 py-1 rounded-lg bg-axiom text-ink-inverse text-[11px] font-bold transition hover:opacity-90"
           >
             {t.subApplyCritiqueBtn || 'Apply Critique'}
           </button>
@@ -297,7 +297,7 @@ export function ProofAiBar({
               type="button"
               disabled={!pasteInput.trim()}
               onClick={onApplyPastedCritique}
-              className="px-3 py-1.5 rounded-lg bg-axiom hover:opacity-90 disabled:opacity-40 text-slate-950 text-xs font-bold transition"
+              className="px-3 py-1.5 rounded-lg bg-axiom hover:opacity-90 disabled:opacity-40 text-ink-inverse text-xs font-bold transition"
             >
               {t.subApplyCritiqueBtn || 'Apply Critique'}
             </button>

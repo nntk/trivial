@@ -1,0 +1,345 @@
+import { describe, expect, it } from 'vitest';
+import type { CourseData, CourseProgressState, GitHubSyncConfig, Locale } from '../../types';
+import type {
+  GitHubSyncMeta,
+  pullProgressFromGitHub,
+  pushProgressToGitHub
+} from '../sync/githubRepoSync';
+
+type PullProgressResult = Awaited<ReturnType<typeof pullProgressFromGitHub>>;
+type PushProgressResult = Awaited<ReturnType<typeof pushProgressToGitHub>>;
+import {
+  RATE_LIMIT_BACKOFF_MS,
+  createGitHubSyncRunner,
+  type GitHubSyncStatePatch
+} from '../sync/githubAutoSyncRunner';
+
+const mockCourse = {
+  courseId: 'trivial_test_v1',
+  defaultLocale: 'de',
+  shortLabel: { de: 'Test' },
+  title: { de: 'Test' },
+  subtitle: { de: 'Sub' },
+  chapters: [],
+  chapterStages: [
+    {
+      id: 'st1',
+      key: 'ch1',
+      shortTitle: { de: 'Ch 1' },
+      label: { de: 'Ch 1' },
+      chapterPrefixes: ['1.'],
+      starterCardIds: ['a'],
+      theoremIds: ['t1', 't2']
+    }
+  ],
+  cards: [
+    { id: 'a', chapterRef: '1.1', category: 'axiom', isStarter: true, text: { de: { title: 'A', shortDesc: '', intuition: '' } } },
+    { id: 't1', chapterRef: '1.2', category: 'theorem', isStarter: false, text: { de: { title: 'T1', shortDesc: '', intuition: '' } } },
+    { id: 't2', chapterRef: '1.3', category: 'theorem', isStarter: false, text: { de: { title: 'T2', shortDesc: '', intuition: '' } } }
+  ],
+  recipes: [],
+  nearMisses: [],
+  bosses: [],
+  exercises: []
+} as unknown as CourseData;
+
+function baseProgress(overrides: Partial<CourseProgressState> = {}): CourseProgressState {
+  return {
+    unlockedIds: ['a'],
+    defeatedBossIds: [],
+    solvedExerciseIds: [],
+    sandboxMode: false,
+    exerciseMastery: {},
+    cardRecall: {},
+    solvedCounterexampleKeys: [],
+    missedCounterexampleKeys: [],
+    guidedTierByExercise: {},
+    misconceptionLog: {},
+    completedVisualChallenges: [],
+    semesterWeek: null,
+    xp: 0,
+    comboStreak: 0,
+    bestCombo: 0,
+    dailyActivity: {},
+    examHistory: [],
+    updatedAt: 1000,
+    ...overrides
+  };
+}
+
+const baseConfig: GitHubSyncConfig = {
+  enabled: true,
+  owner: 'alice',
+  repo: 'trivial-sync',
+  branch: 'main',
+  filePath: 'trivial-sync.json',
+  token: 'github_pat_test',
+  sessionOnly: true,
+  autoSync: true
+};
+
+function createDeferred<T>() {
+  let resolve!: (val: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+}
+
+describe('createGitHubSyncRunner concurrency & conflict resilience', () => {
+  it('preserves pendingDirty and immediately flushes edits made while a PUT is in flight', async () => {
+    let clock = 10_000;
+    let progressByCourse: Record<string, CourseProgressState> = {
+      [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't1'], xp: 50, updatedAt: 2000 })
+    };
+    let locale: Locale = 'de';
+    let localeUpdatedAt = 1000;
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_0',
+      lastSyncedAt: undefined,
+      lastSyncedFingerprint: '',
+      pendingDirty: true
+    };
+    const patches: GitHubSyncStatePatch[] = [];
+    const pushedSnapshots: string[][] = [];
+
+    const firstPushDeferred = createDeferred<PushProgressResult>();
+    let pushCalls = 0;
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => progressByCourse,
+      getLocale: () => locale,
+      getLocaleUpdatedAt: () => localeUpdatedAt,
+      now: () => (clock += 100),
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: (next, nextLoc, nextLocAt) => {
+        progressByCourse = next;
+        locale = nextLoc;
+        if (nextLocAt !== undefined) localeUpdatedAt = nextLocAt;
+      },
+      onStateChange: (p) => patches.push(p),
+      push: async (params) => {
+        pushCalls += 1;
+        pushedSnapshots.push([...params.progressByCourse[mockCourse.courseId].unlockedIds]);
+        if (pushCalls === 1) {
+          return firstPushDeferred.promise;
+        }
+        return { ok: true, sha: `sha_${pushCalls}`, committedAt: '2026-12-29T10:00:00.000Z' };
+      }
+    });
+
+    const runPromise = runner.run();
+    // Wait a tick so push #1 is in flight
+    await Promise.resolve();
+    expect(pushCalls).toBe(1);
+    expect(runner.isInFlight()).toBe(true);
+
+    // Student unlocks `t2` while PUT #1 is still in flight
+    progressByCourse = {
+      [mockCourse.courseId]: baseProgress({
+        unlockedIds: ['a', 't1', 't2'],
+        xp: 120,
+        updatedAt: 3000
+      })
+    };
+
+    firstPushDeferred.resolve({ ok: true, sha: 'sha_1', committedAt: '2026-12-29T10:00:00.000Z' });
+    const res = await runPromise;
+
+    expect(res.ok).toBe(true);
+    expect(pushCalls).toBe(2);
+    expect(pushedSnapshots[0]).toEqual(['a', 't1']);
+    expect(pushedSnapshots[1]).toEqual(['a', 't1', 't2']);
+    expect(savedMeta.lastSyncedSha).toBe('sha_2');
+    expect(savedMeta.pendingDirty).toBe(false);
+    expect(patches.some((p) => p.pendingDirty === true)).toBe(true);
+    expect(patches[patches.length - 1]).toMatchObject({ status: 'synced', pendingDirty: false });
+  });
+
+  it('coalesces overlapping run() calls instead of silently dropping manual Sync Now', async () => {
+    const progressByCourse: Record<string, CourseProgressState> = {
+      [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't1'], xp: 50, updatedAt: 2000 })
+    };
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_0',
+      lastSyncedAt: undefined,
+      lastSyncedFingerprint: '',
+      pendingDirty: true
+    };
+    const firstPushDeferred = createDeferred<PushProgressResult>();
+    let pushCalls = 0;
+    let pullCalls = 0;
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => progressByCourse,
+      getLocale: () => 'de',
+      getLocaleUpdatedAt: () => 1000,
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: () => {},
+      pull: async (): Promise<PullProgressResult> => {
+        pullCalls += 1;
+        return { ok: true, notModified: true };
+      },
+      push: async (): Promise<PushProgressResult> => {
+        pushCalls += 1;
+        if (pushCalls === 1) return firstPushDeferred.promise;
+        return { ok: true, sha: `sha_${pushCalls}`, committedAt: '2026-12-29T10:00:00.000Z' };
+      }
+    });
+
+    const p1 = runner.run();
+    await Promise.resolve();
+    // Concurrent manual Sync Now (with forcePullCheck: true) arrives while push #1 is in flight
+    const p2 = runner.run({ forcePullCheck: true });
+    expect(pullCalls).toBe(0);
+
+    firstPushDeferred.resolve({ ok: true, sha: 'sha_1', committedAt: '2026-12-29T10:00:00.000Z' });
+    const [r1, r2] = await Promise.all([p1, p2]);
+
+    expect(r1.ok).toBe(true);
+    expect(r2.ok).toBe(true);
+    expect(pullCalls).toBe(1);
+    expect(savedMeta.pendingDirty).toBe(false);
+  });
+
+  it('converges on HTTP 409 conflict by pulling, merging, and retrying with fresh SHA', async () => {
+    let progressByCourse: Record<string, CourseProgressState> = {
+      [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't1'], xp: 100, updatedAt: 2000 })
+    };
+    let locale: Locale = 'de';
+    let localeUpdatedAt = 2000;
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_stale',
+      lastSyncedAt: undefined,
+      lastSyncedFingerprint: '',
+      pendingDirty: true
+    };
+    let pushCalls = 0;
+    let appliedMerged = false;
+    const expectedShas: Array<string | undefined> = [];
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => progressByCourse,
+      getLocale: () => locale,
+      getLocaleUpdatedAt: () => localeUpdatedAt,
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: (next, nextLoc, nextLocAt) => {
+        appliedMerged = true;
+        progressByCourse = next;
+        locale = nextLoc;
+        if (nextLocAt !== undefined) localeUpdatedAt = nextLocAt;
+      },
+      pull: async (): Promise<PullProgressResult> => ({
+        ok: true,
+        notModified: false,
+        sha: 'sha_remote_2',
+        etag: '"etag2"',
+        exportedAt: '2026-12-28T10:00:00.000Z',
+        locale: 'en',
+        localeUpdatedAt: 1000, // older than localLocaleUpdatedAt=2000 -> keep 'de'
+        progressByCourse: {
+          [mockCourse.courseId]: baseProgress({
+            unlockedIds: ['a', 't2'],
+            xp: 80,
+            dailyActivity: { '2026-12-28': { xp: 80, solved: 1 } },
+            updatedAt: 2500
+          })
+        }
+      }),
+      push: async (params): Promise<PushProgressResult> => {
+        pushCalls += 1;
+        expectedShas.push(params.expectedSha);
+        if (pushCalls === 1) {
+          return { ok: false, error: 'Conflict 409', conflict: true };
+        }
+        return { ok: true, sha: 'sha_merged_3', committedAt: '2026-12-29T10:00:00.000Z' };
+      }
+    });
+
+    const res = await runner.run();
+    expect(res.ok).toBe(true);
+    expect(appliedMerged).toBe(true);
+    expect(pushCalls).toBe(2);
+    expect(expectedShas).toEqual(['sha_stale', 'sha_remote_2']);
+    expect(progressByCourse[mockCourse.courseId].unlockedIds.sort()).toEqual(['a', 't1', 't2']);
+    expect(locale).toBe('de');
+    expect(savedMeta.lastSyncedSha).toBe('sha_merged_3');
+    expect(savedMeta.pendingDirty).toBe(false);
+  });
+
+  it('surfaces auth errors cleanly and honors rate-limit backoff window', async () => {
+    let clock = 50_000;
+    const patches: GitHubSyncStatePatch[] = [];
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_1',
+      lastSyncedAt: undefined,
+      lastSyncedFingerprint: '',
+      pendingDirty: true
+    };
+    let pullCalls = 0;
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => ({ [mockCourse.courseId]: baseProgress() }),
+      getLocale: () => 'de',
+      getLocaleUpdatedAt: () => 1000,
+      now: () => clock,
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: () => {},
+      onStateChange: (p) => patches.push(p),
+      pull: async (): Promise<PullProgressResult> => {
+        pullCalls += 1;
+        if (pullCalls === 1) {
+          return { ok: false, error: 'Bad credentials', authError: true };
+        }
+        return { ok: false, error: 'Rate limited', rateLimited: true };
+      }
+    });
+
+    const authRes = await runner.run({ forcePullCheck: true });
+    expect(authRes.ok).toBe(false);
+    expect(patches[patches.length - 1]).toEqual({ status: 'error', lastError: 'Bad credentials' });
+
+    const rlRes = await runner.run({ forcePullCheck: true });
+    expect(rlRes.ok).toBe(false);
+    expect(pullCalls).toBe(2);
+
+    // Immediate retry within backoff window is suppressed without hitting network
+    const blockedRes = await runner.run({ forcePullCheck: true });
+    expect(blockedRes.ok).toBe(false);
+    expect(blockedRes.msg).toMatch(/backoff/i);
+    expect(pullCalls).toBe(2);
+
+    // Once backoff expires, network call proceeds again
+    clock += RATE_LIMIT_BACKOFF_MS + 1;
+    await runner.run({ forcePullCheck: true });
+    expect(pullCalls).toBe(3);
+  });
+});

@@ -3,6 +3,9 @@ import type { CourseData, CourseProgressState } from '../../types';
 import {
   buildTodaySessionQueue,
   getStagesForSemesterWeek,
+  loadTodaySessionCompleted,
+  markTodaySessionItemDone,
+  saveTodaySessionCompleted,
   summarizeMisconceptions
 } from '../studyCoach';
 
@@ -212,5 +215,49 @@ describe('studyCoach offline adaptive session planner', () => {
 
     // Mastered non-due ex1 is NOT recommended for proof practice
     expect(plan.items.some((i) => i.kind === 'exercise' && i.exerciseId === 'ex1')).toBe(false);
+  });
+
+  it('persists Today Session completed item IDs per course and resets on calendar day rollover', () => {
+    const store = new Map<string, string>();
+    const prevStorage = (globalThis as unknown as { localStorage?: Storage }).localStorage;
+    (globalThis as unknown as { localStorage: Storage }).localStorage = {
+      getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+      setItem: (k: string, v: string) => {
+        store.set(k, String(v));
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+      clear: () => {
+        store.clear();
+      },
+      key: () => null,
+      length: 0
+    } as Storage;
+
+    try {
+      const day1 = new Date(2026, 11, 29, 10, 0, 0).getTime();
+      const day2 = new Date(2026, 11, 30, 9, 0, 0).getTime();
+
+      expect(loadTodaySessionCompleted('course_a', day1)).toEqual([]);
+      saveTodaySessionCompleted('course_a', ['fc:a1'], day1);
+      saveTodaySessionCompleted('course_b', ['ex:b1'], day1);
+
+      expect(loadTodaySessionCompleted('course_a', day1)).toEqual(['fc:a1']);
+      expect(loadTodaySessionCompleted('course_b', day1)).toEqual(['ex:b1']);
+
+      const updated = markTodaySessionItemDone('course_a', 'ex:ex1', day1);
+      expect(updated).toEqual(['fc:a1', 'ex:ex1']);
+      // Deduplicates repeated completions
+      expect(markTodaySessionItemDone('course_a', 'ex:ex1', day1)).toEqual(['fc:a1', 'ex:ex1']);
+      expect(loadTodaySessionCompleted('course_a', day1)).toEqual(['fc:a1', 'ex:ex1']);
+
+      // Calendar day rollover automatically resets completed IDs
+      expect(loadTodaySessionCompleted('course_a', day2)).toEqual([]);
+    } finally {
+      if (prevStorage !== undefined) {
+        (globalThis as unknown as { localStorage: Storage }).localStorage = prevStorage;
+      }
+    }
   });
 });

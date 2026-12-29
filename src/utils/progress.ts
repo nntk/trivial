@@ -14,6 +14,9 @@ import type {
   SelfCheckConfidence
 } from '../types';
 import { getCourseIndex } from './courseIndex';
+import { getHighestUnlockedStageIndex } from '../data/progressionRules';
+
+export { getHighestUnlockedStageIndex };
 
 export interface PersistedProgress extends CourseProgressState {
   locale?: Locale;
@@ -39,25 +42,6 @@ const VALID_MISCONCEPTION_TAGS = new Set<MisconceptionTag>([
 const VALID_GUIDED_TIERS = new Set<GuidedProofTier>(['scaffolded', 'faded', 'blank_page']);
 const MAX_VISUAL_CHALLENGES = 200;
 const MAX_RECENT_MISCONCEPTION_SOURCES = 8;
-
-export function getHighestUnlockedStageIndex(
-  course: CourseData,
-  unlockedIds: Iterable<string>,
-  sandboxMode: boolean
-): number {
-  const stages = course.chapterStages;
-  if (stages.length === 0) return 0;
-  if (sandboxMode) return stages.length - 1;
-  const unlockedSet = new Set(unlockedIds);
-  let idx = 0;
-  while (
-    idx < stages.length - 1 &&
-    stages[idx].theoremIds.every((tid) => unlockedSet.has(tid))
-  ) {
-    idx += 1;
-  }
-  return idx;
-}
 
 export function computeEffectiveUnlockedIds(
   course: CourseData,
@@ -579,15 +563,47 @@ export function saveCourseProgress(courseId: string, progress: PersistedProgress
   }
 }
 
+export const LOCALE_UPDATED_AT_STORAGE_KEY = 'trivial_locale_updated_at_v1';
+
+export function loadLocaleUpdatedAt(): number {
+  try {
+    const raw = localStorage.getItem(LOCALE_UPDATED_AT_STORAGE_KEY);
+    if (!raw) return 0;
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n < 0 || n > MAX_VALID_TIMESTAMP_MS) return 0;
+    return Math.floor(n);
+  } catch {
+    return 0;
+  }
+}
+
+export function saveLocaleUpdatedAt(ts: number): void {
+  if (!Number.isFinite(ts) || ts < 0 || ts > MAX_VALID_TIMESTAMP_MS) return;
+  try {
+    localStorage.setItem(LOCALE_UPDATED_AT_STORAGE_KEY, String(Math.floor(ts)));
+  } catch {
+    // Ignore storage quota / privacy errors
+  }
+}
+
 export function exportAllProgressJson(
   courses: CourseData[],
   progressByCourse: Record<string, CourseProgressState>,
-  locale: Locale
+  locale: Locale,
+  localeUpdatedAt?: number
 ): string {
+  const cleanLocaleTs =
+    typeof localeUpdatedAt === 'number' &&
+    Number.isFinite(localeUpdatedAt) &&
+    localeUpdatedAt > 0 &&
+    localeUpdatedAt <= MAX_VALID_TIMESTAMP_MS
+      ? Math.floor(localeUpdatedAt)
+      : undefined;
   const payload = {
     version: 4,
     exportedAt: new Date().toISOString(),
     locale,
+    ...(cleanLocaleTs !== undefined ? { localeUpdatedAt: cleanLocaleTs } : {}),
     courses: Object.fromEntries(
       courses.map((c) => [c.courseId, progressByCourse[c.courseId] || createEmptyCourseProgress(c)])
     )
@@ -599,7 +615,11 @@ export function exportAllProgressJson(
 export function parseImportedProgressJson(
   rawJson: string,
   courses: CourseData[]
-): { progressByCourse: Record<string, CourseProgressState>; locale?: Locale } | null {
+): {
+  progressByCourse: Record<string, CourseProgressState>;
+  locale?: Locale;
+  localeUpdatedAt?: number;
+} | null {
   try {
     const parsed = JSON.parse(rawJson);
     if (
@@ -639,7 +659,18 @@ export function parseImportedProgressJson(
       parsed.locale === 'it'
         ? parsed.locale
         : undefined;
-    return { progressByCourse: out, locale };
+    const localeUpdatedAt =
+      typeof parsed.localeUpdatedAt === 'number' &&
+      Number.isFinite(parsed.localeUpdatedAt) &&
+      parsed.localeUpdatedAt > 0 &&
+      parsed.localeUpdatedAt <= MAX_VALID_TIMESTAMP_MS
+        ? Math.floor(parsed.localeUpdatedAt)
+        : undefined;
+    return {
+      progressByCourse: out,
+      locale,
+      ...(localeUpdatedAt !== undefined ? { localeUpdatedAt } : {})
+    };
   } catch (_e) {
     return null;
   }

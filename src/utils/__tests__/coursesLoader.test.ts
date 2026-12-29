@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { COURSES, loadAllCurriculumLocales } from '../../data/courses';
 import type { CourseData } from '../../types';
 
@@ -48,5 +48,33 @@ describe('COURSES canonical DE + lazy locale overlay assembly', () => {
         expect(course.exercises[0].hints[0][loc]?.trim().length).toBeGreaterThan(0);
       }
     }
+  });
+
+  it('loads split core and detail locale overlays cleanly regardless of load order', async () => {
+    // Order A: locale core loaded BEFORE course details
+    vi.resetModules();
+    const modA = await import('../../data/courses');
+    expect(modA.areCourseDetailsLoaded()).toBe(false);
+    const coreOnlyEn = await modA.ensureCurriculumLocaleLoaded('en');
+    expect(modA.areCourseDetailsLoaded()).toBe(false);
+    expect(coreOnlyEn[0].title.en?.trim().length).toBeGreaterThan(0);
+    expect(coreOnlyEn[0].cards[0].text.en?.title.trim().length).toBeGreaterThan(0);
+    expect(coreOnlyEn[0].exercises.length).toBe(0);
+
+    // Once course details load, EN detail overlays (exercises, bosses, counterexamples) merge automatically
+    const afterDetailsEn = await modA.ensureCourseDetailsLoaded();
+    expect(modA.areCourseDetailsLoaded()).toBe(true);
+    expect(afterDetailsEn[0].exercises[0].title.en?.trim().length).toBeGreaterThan(0);
+    expect(afterDetailsEn[0].bosses[0].title.en?.trim().length).toBeGreaterThan(0);
+    expect(afterDetailsEn[0].counterexampleDrills?.[0].theoremTitle.en?.trim().length).toBeGreaterThan(0);
+
+    // Order B: course details loaded BEFORE locale
+    vi.resetModules();
+    const modB = await import('../../data/courses');
+    await modB.ensureCourseDetailsLoaded();
+    const fullFr = await modB.ensureCurriculumLocaleLoaded('fr');
+    expect(fullFr[0].cards[0].text.fr?.title.trim().length).toBeGreaterThan(0);
+    expect(fullFr[0].exercises[0].title.fr?.trim().length).toBeGreaterThan(0);
+    expect(fullFr[0].bosses[0].title.fr?.trim().length).toBeGreaterThan(0);
   });
 });

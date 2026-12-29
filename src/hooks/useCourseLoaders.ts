@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   areCourseDetailsLoaded,
   ensureCourseDetailsLoaded,
+  ensureCurriculumLocaleDetailsLoaded,
   ensureCurriculumLocaleLoaded,
   getLoadedCourses
 } from '../data/courses';
@@ -67,7 +68,8 @@ export function useCourseLoaders() {
 
 export function useLocaleOverlayLoader(
   locale: Locale,
-  setCourses: React.Dispatch<React.SetStateAction<CourseData[]>>
+  setCourses: React.Dispatch<React.SetStateAction<CourseData[]>>,
+  detailsReady = false
 ) {
   const [, setUiLocaleVersion] = useState(0);
 
@@ -93,4 +95,21 @@ export function useLocaleOverlayLoader(
       cancelled = true;
     };
   }, [locale, setCourses]);
+
+  useEffect(() => {
+    if (!detailsReady || locale === 'de') return;
+    let cancelled = false;
+    void ensureCurriculumLocaleDetailsLoaded(locale)
+      .then((nextCourses) => {
+        if (!cancelled) {
+          setCourses((prev) => (prev === nextCourses ? prev : nextCourses));
+        }
+      })
+      .catch(() => {
+        // Keep canonical DE details if optional locale details chunk is unavailable offline
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [detailsReady, locale, setCourses]);
 }

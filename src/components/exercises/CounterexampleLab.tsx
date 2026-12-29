@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Flame, ShieldAlert } from 'lucide-react';
 import type { CourseData, Locale, MathCard, MisconceptionTag } from '../../types';
 import { MathText } from '../../utils/math';
@@ -11,6 +11,7 @@ export interface CounterexampleLabProps {
   cardMap: Record<string, MathCard>;
   solvedCounterexampleKeys: Set<string>;
   missedCounterexampleKeys?: Set<string>;
+  targetDrillSignal?: { drillId: string; hypId?: string; nonce: number } | null;
   locale: Locale;
   t: Record<string, string>;
   onInspectCard: (cardId: string) => void;
@@ -23,6 +24,7 @@ export function CounterexampleLab({
   cardMap,
   solvedCounterexampleKeys,
   missedCounterexampleKeys,
+  targetDrillSignal = null,
   locale,
   t,
   onInspectCard,
@@ -42,6 +44,26 @@ export function CounterexampleLab({
     setSelectedOptByKey({});
     setMissedLocalKeys({});
   }, [course.courseId]);
+
+  const lastTargetDrillNonceRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!targetDrillSignal || lastTargetDrillNonceRef.current === targetDrillSignal.nonce) return;
+    lastTargetDrillNonceRef.current = targetDrillSignal.nonce;
+    setSelectedChapter('ALL');
+    if (targetDrillSignal.hypId) {
+      setDroppedByDrill((prev) => ({
+        ...prev,
+        [targetDrillSignal.drillId]: targetDrillSignal.hypId!
+      }));
+    }
+    const drillId = targetDrillSignal.drillId;
+    window.requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(
+        `[data-drill-id="${CSS.escape ? CSS.escape(drillId) : drillId}"]`
+      );
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }, [targetDrillSignal]);
 
   const { chapterRefs, chapterCounts } = useMemo(() => {
     const counts: Record<string, number> = Object.create(null);
@@ -180,6 +202,7 @@ export function CounterexampleLab({
           return (
             <div
               key={drill.id}
+              data-drill-id={drill.id}
               className="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 sm:p-5 space-y-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">

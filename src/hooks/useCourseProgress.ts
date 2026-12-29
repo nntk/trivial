@@ -10,10 +10,13 @@ import type {
   SelfCheckConfidence
 } from '../types';
 import {
+  LOCALE_UPDATED_AT_STORAGE_KEY,
   computeEffectiveUnlockedIds,
   createEmptyCourseProgress,
   loadCourseProgress,
-  saveCourseProgress
+  loadLocaleUpdatedAt,
+  saveCourseProgress,
+  saveLocaleUpdatedAt
 } from '../utils/progress';
 import {
   computeWeightedExamScore,
@@ -58,11 +61,23 @@ export function useCourseProgress(
   const [progressByCourse, setProgressByCourse] = useState<Record<string, CourseProgressState>>(
     initialState.progressByCourse
   );
-  const [locale, setLocale] = useState<Locale>(initialState.initialLocale);
+  const [locale, setLocaleState] = useState<Locale>(initialState.initialLocale);
+  const [localeUpdatedAt, setLocaleUpdatedAt] = useState<number>(() => loadLocaleUpdatedAt());
 
   // Kept in sync on render and synchronously across batched transitions (never mutated inside React updaters)
   const progressRef = useRef(progressByCourse);
   progressRef.current = progressByCourse;
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+
+  const setLocale = useCallback((nextLocale: Locale) => {
+    if (localeRef.current === nextLocale) return;
+    const now = Date.now();
+    localeRef.current = nextLocale;
+    setLocaleState(nextLocale);
+    setLocaleUpdatedAt(now);
+    saveLocaleUpdatedAt(now);
+  }, []);
 
   // Initialize prevSavedRef with the loaded map so initial mount does not rewrite untouched courses
   const prevSavedRef = useRef<Record<string, CourseProgressState>>(initialState.progressByCourse);
@@ -106,8 +121,14 @@ export function useCourseProgress(
         prevSavedRef.current = { ...reloaded.progressByCourse };
         prevLocaleRef.current = reloaded.initialLocale;
         progressRef.current = reloaded.progressByCourse;
+        localeRef.current = reloaded.initialLocale;
         setProgressByCourse(reloaded.progressByCourse);
-        setLocale(reloaded.initialLocale);
+        setLocaleState(reloaded.initialLocale);
+        setLocaleUpdatedAt(loadLocaleUpdatedAt());
+        return;
+      }
+      if (e.key === LOCALE_UPDATED_AT_STORAGE_KEY) {
+        setLocaleUpdatedAt(loadLocaleUpdatedAt());
         return;
       }
       const matched = courseById.get(e.key);
@@ -117,7 +138,8 @@ export function useCourseProgress(
       setProgressByCourse((prev) => ({ ...prev, [matched.courseId]: rest }));
       if (matched.courseId === activeCourseId && nextLoc) {
         prevLocaleRef.current = nextLoc;
-        setLocale(nextLoc);
+        localeRef.current = nextLoc;
+        setLocaleState(nextLoc);
       }
     };
     window.addEventListener('storage', onStorage);
@@ -556,9 +578,20 @@ export function useCourseProgress(
   );
 
   const importProgress = useCallback(
-    (imported: Record<string, CourseProgressState>, nextLocale?: Locale) => {
+    (
+      imported: Record<string, CourseProgressState>,
+      nextLocale?: Locale,
+      nextLocaleUpdatedAt?: number
+    ) => {
       setProgressByCourse((prev) => ({ ...prev, ...imported }));
-      if (nextLocale) setLocale(nextLocale);
+      if (nextLocale) {
+        localeRef.current = nextLocale;
+        setLocaleState(nextLocale);
+        if (typeof nextLocaleUpdatedAt === 'number' && nextLocaleUpdatedAt > 0) {
+          setLocaleUpdatedAt(nextLocaleUpdatedAt);
+          saveLocaleUpdatedAt(nextLocaleUpdatedAt);
+        }
+      }
     },
     []
   );
@@ -567,6 +600,7 @@ export function useCourseProgress(
     progressByCourse,
     activeProgress,
     locale,
+    localeUpdatedAt,
     setLocale,
     toggleSandboxMode,
     recordDiscovery,

@@ -54,6 +54,7 @@ export interface FlashcardSprintProps {
   unlockedSet: Set<string>;
   cardRecall: Record<string, CardRecallRecord>;
   flashcardStageByCard?: Record<string, FlashcardMasteryStage>;
+  targetCardSignal?: { cardId: string; nonce: number } | null;
   locale: Locale;
   t: Record<string, string>;
   onRecordCardRecall: (cardId: string, rating: SelfCheckConfidence) => void;
@@ -67,6 +68,7 @@ export function FlashcardSprint({
   unlockedSet,
   cardRecall,
   flashcardStageByCard = {},
+  targetCardSignal = null,
   locale,
   t,
   onRecordCardRecall,
@@ -113,6 +115,19 @@ export function FlashcardSprint({
     setSelectedCardId(null);
     resetCardState();
   }, [course.courseId]);
+
+  // Honor explicit card deep-links from Today's Session
+  const lastTargetCardNonceRef = useRef<number | null>(null);
+  useEffect(() => {
+    if (!targetCardSignal || lastTargetCardNonceRef.current === targetCardSignal.nonce) return;
+    lastTargetCardNonceRef.current = targetCardSignal.nonce;
+    setCatFilter('ALL');
+    if (!isCardRecallDue(cardRecall[targetCardSignal.cardId])) {
+      setOnlyDue(false);
+    }
+    setSelectedCardId(targetCardSignal.cardId);
+    resetCardState();
+  }, [targetCardSignal, cardRecall]);
 
   const deck = useMemo(() => {
     const eligible = course.cards.filter((c) => {

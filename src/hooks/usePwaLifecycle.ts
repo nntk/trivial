@@ -17,6 +17,10 @@ export interface ExerciseNavSignal {
   subMode?: 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam';
   stageId?: string;
   onlyDue?: boolean;
+  targetExerciseId?: string;
+  targetCardId?: string;
+  targetDrillId?: string;
+  targetHypId?: string;
   nonce: number;
 }
 

@@ -94,38 +94,67 @@ export function EpsilonDeltaIvtLab({
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: 'Exact! Near x₀ = 2, f′(2) = 4 is steeper, so δ must shrink (δ ≤ 0.12) to stay inside ε = 0.5.' });
+        setFeedback({
+          ok: true,
+          msg:
+            t.vlEpsDeltaCh1Ok ||
+            'Exact! Near x₀ = 2, f′(2) = 4 is steeper, so δ must shrink (δ ≤ 0.12) to stay inside ε = 0.5.'
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'On f(x)=x², set x₀ = 2.0, ε = 0.5, and shrink δ until the vertical box stays green.' });
+        setFeedback({
+          ok: false,
+          msg:
+            t.vlEpsDeltaCh1Fail ||
+            'On f(x)=x², set x₀ = 2.0, ε = 0.5, and shrink δ until the vertical box stays green.'
+        });
       }
     } else if (challengeIdx === 1) {
       const ok = tab === 'eps_delta' && fnId === 'inv' && Math.abs(delta - 0.1) < 0.02 && !boxHolds;
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: 'Verified! No single δ = 0.1 works uniformly for 1/x near 0.' });
+        setFeedback({
+          ok: true,
+          msg: t.vlEpsDeltaCh2Ok || 'Verified! No single δ = 0.1 works uniformly for 1/x near 0.'
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Switch to f(x)=1/x, keep δ = 0.1, and move x₀ closer to 0 until the box overflows (turns red).' });
+        setFeedback({
+          ok: false,
+          msg:
+            t.vlEpsDeltaCh2Fail ||
+            'Switch to f(x)=1/x, keep δ = 0.1, and move x₀ closer to 0 until the box overflows (turns red).'
+        });
       }
     } else {
       const ok = tab === 'ivt' && ivtSteps >= 4 && ivtB - ivtA <= 0.0626;
       if (ok) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: `IVT Bisection nailed! Root c ∈ [${ivtA.toFixed(4)}; ${ivtB.toFixed(4)}] (width ${(ivtB - ivtA).toFixed(4)}).` });
+        setFeedback({
+          ok: true,
+          msg: (t.vlEpsDeltaCh3Ok || 'IVT Bisection nailed! Root c ∈ [{a}; {b}] (width {w}).')
+            .replace('{a}', ivtA.toFixed(4))
+            .replace('{b}', ivtB.toFixed(4))
+            .replace('{w}', (ivtB - ivtA).toFixed(4))
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Open the IVT Bisection tab and bisect at least 4 times until b − a ≤ 0.0625.' });
+        setFeedback({
+          ok: false,
+          msg:
+            t.vlEpsDeltaCh3Fail ||
+            'Open the IVT Bisection tab and bisect at least 4 times until b − a ≤ 0.0625.'
+        });
       }
     }
   };
 
   const prompts = [
-    'Ch. 1: On f(x)=x², move to x₀ = 2.0 with ε = 0.5 and shrink δ until the box holds.',
-    'Ch. 2: On f(x)=1/x with δ = 0.1, move x₀ toward 0 to break uniform continuity.',
-    'Ch. 3: Use IVT Bisection to trap the root of x³−x−1=0 in width ≤ 0.0625 (4 steps).'
+    t.vlEpsDeltaCh1Prompt || 'Ch. 1: On f(x)=x², move to x₀ = 2.0 with ε = 0.5 and shrink δ until the box holds.',
+    t.vlEpsDeltaCh2Prompt || 'Ch. 2: On f(x)=1/x with δ = 0.1, move x₀ toward 0 to break uniform continuity.',
+    t.vlEpsDeltaCh3Prompt || 'Ch. 3: Use IVT Bisection to trap the root of x³−x−1=0 in width ≤ 0.0625 (4 steps).'
   ];
 
   return (
@@ -140,7 +169,7 @@ export function EpsilonDeltaIvtLab({
               : 'bg-subtle text-ink-secondary border-line-subtle'
           }`}
         >
-          ε-δ Continuity
+          {t.vlEpsDeltaTabContinuity || 'ε-δ Continuity'}
         </button>
         <button
           type="button"
@@ -151,7 +180,7 @@ export function EpsilonDeltaIvtLab({
               : 'bg-subtle text-ink-secondary border-line-subtle'
           }`}
         >
-          IVT Bisection Lab
+          {t.vlEpsDeltaTabIvt || 'IVT Bisection Lab'}
         </button>
         {tab === 'eps_delta' && (
           <div className="ml-auto flex gap-1">
@@ -221,7 +250,9 @@ export function EpsilonDeltaIvtLab({
             </label>
           </div>
           <div className={`text-xs font-mono px-3 py-1.5 rounded-lg border ${boxHolds ? 'bg-success/10 border-success/35 text-success' : 'bg-danger/10 border-danger/35 text-danger'}`}>
-            {boxHolds ? `✓ f((x₀−δ; x₀+δ)) ⊆ (f(x₀)−ε; f(x₀)+ε)` : `✗ Overflow! Some x with |x−x₀| < δ leaves the ε-band.`}
+            {boxHolds
+              ? t.vlEpsDeltaStatusHolds || '✓ f((x₀−δ; x₀+δ)) ⊆ (f(x₀)−ε; f(x₀)+ε)'
+              : t.vlEpsDeltaStatusOverflow || '✗ Overflow! Some x with |x−x₀| < δ leaves the ε-band.'}
           </div>
         </>
       ) : (
@@ -242,11 +273,15 @@ export function EpsilonDeltaIvtLab({
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-mono text-ink-secondary">
-              [{ivtA.toFixed(4)}; {ivtB.toFixed(4)}] · width = {(ivtB - ivtA).toFixed(4)} · steps = {ivtSteps}
+              {(t.vlEpsDeltaIvtReadout || '[{a}; {b}] · width = {w} · steps = {steps}')
+                .replace('{a}', ivtA.toFixed(4))
+                .replace('{b}', ivtB.toFixed(4))
+                .replace('{w}', (ivtB - ivtA).toFixed(4))
+                .replace('{steps}', String(ivtSteps))}
             </span>
             <div className="flex gap-1.5">
               <button type="button" onClick={handleBisect} className="px-3 py-1 rounded-lg bg-brand text-ink-inverse font-semibold">
-                Bisect Interval
+                {t.vlEpsDeltaBisectBtn || 'Bisect Interval'}
               </button>
               <button type="button" onClick={() => { setIvtA(1); setIvtB(2); setIvtSteps(0); setFeedback(null); }} className="p-1.5 rounded-lg bg-subtle border border-line-subtle text-ink-muted hover:text-ink" aria-label={t.resetBtn || 'Reset'}>
                 <RotateCcw className="w-3.5 h-3.5" />

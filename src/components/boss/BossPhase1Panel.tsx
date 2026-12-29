@@ -45,6 +45,7 @@ export function BossPhase1Panel({
               <button
                 key={hyp.id}
                 type="button"
+                data-phase1-id={hyp.id}
                 onClick={() => onExtract(hyp)}
                 disabled={isExtracted}
                 className={`text-left rounded-xl p-3.5 border transition ${
@@ -79,6 +80,7 @@ export function BossPhase1Panel({
             <button
               key={dist.id}
               type="button"
+              data-phase1-id={dist.id}
               onClick={() =>
                 onRejectDistractor(
                   dist.id,

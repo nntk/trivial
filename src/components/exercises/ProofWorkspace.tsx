@@ -314,7 +314,7 @@ export function ProofWorkspace({
             <button
               type="button"
               onClick={handleApplyStagedCritique}
-              className="px-2.5 py-1 rounded-lg bg-axiom text-slate-950 text-[11px] font-bold transition hover:opacity-90"
+              className="px-2.5 py-1 rounded-lg bg-axiom text-ink-inverse text-[11px] font-bold transition hover:opacity-90"
             >
               {t.subApplyCritiqueBtn || 'Apply Critique'}
             </button>

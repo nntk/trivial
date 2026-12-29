@@ -7,12 +7,12 @@ const CX = SIZE / 2;
 const CY = SIZE / 2;
 const SCALE = 42;
 
-const PRESETS: Array<{ label: string; a: number; b: number; c: number; d: number }> = [
-  { label: 'Diagonalizable', a: 2, b: 1, c: 1, d: 2 },
-  { label: 'Projection', a: 0.5, b: 0.5, c: 0.5, d: 0.5 },
-  { label: 'Gram-Schmidt Orth. Proj.', a: 0.8, b: 0.4, c: 0.4, d: 0.2 },
-  { label: 'Jordan Shear', a: 1, b: 1, c: 0, d: 1 },
-  { label: 'Rotation 90°', a: 0, b: -1, c: 1, d: 0 }
+const PRESETS: Array<{ labelKey: string; fallback: string; a: number; b: number; c: number; d: number }> = [
+  { labelKey: 'vlLinMapPresetDiag', fallback: 'Diagonalizable', a: 2, b: 1, c: 1, d: 2 },
+  { labelKey: 'vlLinMapPresetProj', fallback: 'Projection', a: 0.5, b: 0.5, c: 0.5, d: 0.5 },
+  { labelKey: 'vlLinMapPresetOrtho', fallback: 'Gram-Schmidt Orth. Proj.', a: 0.8, b: 0.4, c: 0.4, d: 0.2 },
+  { labelKey: 'vlLinMapPresetShear', fallback: 'Jordan Shear', a: 1, b: 1, c: 0, d: 1 },
+  { labelKey: 'vlLinMapPresetRot', fallback: 'Rotation 90°', a: 0, b: -1, c: 1, d: 0 }
 ];
 
 export interface LinearMap2DLabProps {
@@ -78,10 +78,16 @@ export function LinearMap2DLab({
       if (rank === 1 && avLen < 0.08) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: 'Exact! rank(A) = 1, dim(ker A) = 1, and v ∈ ker(A) satisfies Av = 0.' });
+        setFeedback({
+          ok: true,
+          msg: t.vlLinMapCh1Ok || 'Exact! rk(A) = 1, dim(ker A) = 1, and v ∈ ker(A) satisfies Av = 0.'
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Set det(A) = 0 (e.g., Projection preset) and rotate probe v until Av ≈ 0.' });
+        setFeedback({
+          ok: false,
+          msg: t.vlLinMapCh1Fail || 'Set det(A) = 0 (e.g., Projection preset) and rotate probe v until Av ≈ 0.'
+        });
       }
     } else if (challengeIdx === 1) {
       const isDiagPreset =
@@ -92,28 +98,47 @@ export function LinearMap2DLab({
       if (isDiagPreset && isEigenAligned) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: `Eigenvector found! Av ≈ ${approxLambda.toFixed(2)}·v (λ = 3 at 45° or λ = 1 at 135°).` });
+        setFeedback({
+          ok: true,
+          msg: (t.vlLinMapCh2Ok || 'Eigenvector found! Av ≈ {lambda}·v (λ = 3 at 45° or λ = 1 at 135°).').replace(
+            '{lambda}',
+            approxLambda.toFixed(2)
+          )
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Load the Diagonalizable preset [[2,1],[1,2]] and rotate v until Av aligns with v.' });
+        setFeedback({
+          ok: false,
+          msg: t.vlLinMapCh2Fail || 'Load the Diagonalizable preset [[2,1],[1,2]] and rotate v until Av aligns with v.'
+        });
       }
     } else {
       const isShear = Math.abs(a - 1) < 0.05 && Math.abs(b - 1) < 0.05 && Math.abs(c) < 0.05 && Math.abs(d - 1) < 0.05;
       if (isShear && isEigenAligned && avLen > 0.5) {
         playDiscovery();
         onCompleteChallenge(key, 20);
-        setFeedback({ ok: true, msg: 'Verified! On the Jordan shear, only span(e₁) is invariant — dim(E₁) = 1 < 2, so it is not diagonalizable.' });
+        setFeedback({
+          ok: true,
+          msg:
+            t.vlLinMapCh3Ok ||
+            'Verified! On the Jordan shear, only span(e₁) is invariant — dim(E₁) = 1 < 2, so it is not diagonalizable.'
+        });
       } else {
         playFizzle();
-        setFeedback({ ok: false, msg: 'Load the Jordan Shear preset [[1,1],[0,1]] and locate its unique eigendirection (0° / 180°).' });
+        setFeedback({
+          ok: false,
+          msg:
+            t.vlLinMapCh3Fail ||
+            'Load the Jordan Shear preset [[1,1],[0,1]] and locate its unique eigendirection (0° / 180°).'
+        });
       }
     }
   };
 
   const prompts = [
-    'Ch. 1: Make det(A) = 0 (rank 1) and rotate probe v into ker(A) so Av = 0.',
-    'Ch. 2: On Diagonalizable [[2,1],[1,2]], rotate probe v to align Av = λv.',
-    'Ch. 3: On Jordan Shear [[1,1],[0,1]], find the unique invariant eigendirection.'
+    t.vlLinMapCh1Prompt || 'Ch. 1: Make det(A) = 0 (rk(A) = 1) and rotate probe v into ker(A) so Av = 0.',
+    t.vlLinMapCh2Prompt || 'Ch. 2: On Diagonalizable [[2,1],[1,2]], rotate probe v to align Av = λv.',
+    t.vlLinMapCh3Prompt || 'Ch. 3: On Jordan Shear [[1,1],[0,1]], find the unique invariant eigendirection.'
   ];
 
   const clampRayEndpoint = (px: number, py: number, margin = 7): [number, number] => {
@@ -136,7 +161,7 @@ export function LinearMap2DLab({
       <div className="flex flex-wrap gap-1.5">
         {PRESETS.map((p) => (
           <button
-            key={p.label}
+            key={p.labelKey}
             type="button"
             onClick={() => {
               setA(p.a);
@@ -147,7 +172,7 @@ export function LinearMap2DLab({
             }}
             className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-subtle hover:bg-elevated border border-line-subtle text-ink-secondary hover:text-ink transition"
           >
-            {p.label}
+            {t[p.labelKey] || p.fallback}
           </button>
         ))}
       </div>
@@ -158,7 +183,7 @@ export function LinearMap2DLab({
             viewBox={`0 0 ${SIZE} ${SIZE}`}
             className="w-[248px] h-[248px] block"
             role="img"
-            aria-label={`2D linear map visualization for matrix [[${a.toFixed(1)}, ${b.toFixed(1)}], [${c.toFixed(1)}, ${d.toFixed(1)}]], det ${det.toFixed(2)}, rank ${rank}`}
+            aria-label={`2D linear map visualization for matrix [[${a.toFixed(1)}, ${b.toFixed(1)}], [${c.toFixed(1)}, ${d.toFixed(1)}]], det ${det.toFixed(2)}, rk ${rank}`}
           >
             {/* Transformed grid */}
             {gridLines.map((ln, idx) => (
@@ -209,7 +234,7 @@ export function LinearMap2DLab({
 
           <label className="space-y-0.5 block">
             <div className="flex justify-between">
-              <span className="text-ink-secondary">Probe angle v (amber)</span>
+              <span className="text-ink-secondary">{t.vlLinMapProbeAngle || 'Probe angle v (amber)'}</span>
               <span className="font-mono font-bold">{angleDeg}°</span>
             </div>
             <input
@@ -228,7 +253,15 @@ export function LinearMap2DLab({
 
           <div className="rounded-lg bg-subtle border border-line-subtle p-2.5 font-mono text-[11px] space-y-0.5 text-ink-secondary">
             <div>det(A) = {det.toFixed(2)} · rk(A) = {rank} · dim(ker A) = {nullity}</div>
-            <div>||Av|| = {avLen.toFixed(2)} {isEigenAligned ? `· ✓ Eigen-aligned (λ ≈ ${approxLambda.toFixed(2)})` : ''}</div>
+            <div>
+              ||Av|| = {avLen.toFixed(2)}{' '}
+              {isEigenAligned
+                ? (t.vlLinMapEigenAligned || '· ✓ Eigen-aligned (λ ≈ {lambda})').replace(
+                    '{lambda}',
+                    approxLambda.toFixed(2)
+                  )
+                : ''}
+            </div>
             {isOrthoProj && (
               <div className="text-axiom">
                 Gram-Schmidt: v − Av = ({orthoRx.toFixed(2)}, {orthoRy.toFixed(2)}) · ⟨Av, v−Av⟩ = {orthoDot.toFixed(2)}

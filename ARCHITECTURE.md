@@ -1,6 +1,6 @@
 # Trivial — Modular Code-Split Vite PWA Architecture
 
-Trivial builds into a **code-split, offline-capable Progressive Web App** under `dist/` (gitignored) designed for zero-backend hosting on GitHub Pages. Heavy views/modals (`TheoremGraph` + `d3-force`, `ExerciseLab`, `BossRoster`, `BossArena`, `MasteryDashboard`, `AiTutorDrawer`, onboarding/tour modals) and non-`de` curriculum locale overlays (`en`, `fr`, `it`) load lazily as separate hashed chunks and are automatically precached by `dist/sw.js` for 100% offline use.
+Trivial builds into a **code-split, offline-capable Progressive Web App** under `dist/` (gitignored) designed for zero-backend hosting on GitHub Pages. Heavy views/modals (`TheoremGraph` + `d3-force`, `ExerciseLab`, `BossRoster`, `BossArena`, `MasteryDashboard`, `AiTutorDrawer`, onboarding/tour modals) and non-`de` curriculum locale overlays (`content-locale-core-{en,fr,it}` and `content-locale-details-{en,fr,it}`) load lazily as separate hashed chunks; core app shell + `de` curriculum chunks are precached eagerly by `dist/sw.js`, and optional locale chunks are warmed into `ASSET_CACHE_NAME` when selected for 100% offline use.
 
 All development, validation, Lean receipt checks, and E2E tests run on a **single Node.js 22 / TypeScript stack** with zero Python runtime requirement for CI or builds.
 
@@ -48,9 +48,9 @@ Trivial/
 │   │   └── {de,en,fr,it}.json          # Per-locale UI dictionaries (Swiss German `ss`, strict key parity)
 │   ├── data/
 │   │   ├── courseAssembly.ts           # Pure TS overlay merger & CourseData assembler (shared w/ Node CLI)
-│   │   ├── courses.ts                  # Eager DE + lazy EN/FR/IT overlay chunks via import.meta.glob
-│   │   └── counterexampleDrills.ts     # Re-exports flattened counterexampleDrills from COURSES
-│   ├── utils/                          # Pure engines (courseIndex, synthesis, guidedProof, rubric, studyCoach, flashcards/smartSprint, mastery, progress v1-v4, pwa, math, aiTutor, sfx, celebrate, helpers) + __tests__/
+│   │   ├── progressionRules.ts         # Single source of truth for stage unlocking, semester-week filtering & SRS due predicates (shared w/ Node MCP)
+│   │   └── courses.ts                  # Eager DE core + lazy DE details & split EN/FR/IT core/details overlay chunks via import.meta.glob
+│   ├── utils/                          # Pure engines (courseIndex, synthesis, guidedProof, rubric, studyCoach, flashcards/smartSprint, mastery, progress v1-v4, sync/githubAutoSyncRunner, pwa, math, aiTutor, sfx, celebrate, helpers) + __tests__/
 │   ├── public/
 │   │   ├── manifest.webmanifest        # PWA manifest with standalone display, icons & 4 shortcuts
 │   │   └── sw.js                       # Full-asset precache (__TRIVIAL_PRECACHE_URLS__), network-first nav, IDB SRS sync
@@ -96,7 +96,7 @@ All pedagogical engines run **100% deterministically offline** with backward-com
 
 - **Zero-Backend Subscription Mode (`src/utils/ai/subscriptionHandoff.ts`, `SubscriptionHandoffPanel.tsx`):** Default tab in `AiTutorDrawer` when no API key is configured. Bundles enriched v4 context (course notation, unlocked toolkit, 3-level DAG prerequisites, Misconception Ledger, Semester Week, active rubric IDs) for Gemini/Claude/ChatGPT Web, exports a ready-to-upload **Gemini Skill (`SKILL.md`)** with YAML frontmatter, copies/saves handwritten proof PNGs, and parses pasted replies (including trailing fenced `trivial-rubric` JSON) to pre-fill `ProofRubricPanel` while preserving all downward-only caps.
 - **Local Companion & Dual-Transport `trivial-mcp` (`tools/mcp/core.ts`, `tools/companion.ts`, `tools/mcp-server.ts`, `tools/mcp-config.ts`):** Pure Node 22 opt-in companion bound strictly to `127.0.0.1:4177` (constant-time token auth via `~/.trivial/companion-token`, loopback `Host` DNS-rebinding protection, sliding-window auth rate limit, CORS allowlist incl. `https://*.github.io` for forks/users + Chromium PNA headers) persisting `~/.trivial/live-state.json` & atomic `live-proof.{png,jpg,webp}`. Exposes 5 MCP tools (`get_live_context`, `get_progress_summary`, `get_curriculum_item`, `get_today_session`, and staged `submit_proof_feedback`) over both Streamable HTTP (`/mcp`) and standalone stdio (`npm run mcp`).
-- **Conflict-Safe Personal GitHub Private Repo Auto-Sync (`src/utils/sync/githubRepoSync.ts`, `src/utils/sync/progressMerge.ts`, `src/hooks/useGitHubAutoSync.ts`, `SyncSettingsModal.tsx`, `SyncSettingsSection.tsx`):** Accessible under **Settings → Progress Backup → Cloud & MCP Sync**. Bring-Your-Own-Storage cross-device sync via each user's own fine-grained PAT scoped to a single private repo (`trivial-sync.json`) with optional **Auto-Sync** (boot pull + tab-return pull via zero-quota `If-None-Match`/`304`, 20s debounced / 90s max-wait push, hide/reconnect flush, deterministic CRDT/LWW merge with `resetAt` tombstones, automatic HTTP `409` pull-merge-retry, and manual `Sync Now` / `Push Now` / `Pull & Preview`).
+- **Conflict-Safe Personal GitHub Private Repo Auto-Sync (`src/utils/sync/githubRepoSync.ts`, `src/utils/sync/githubAutoSyncRunner.ts`, `src/utils/sync/progressMerge.ts`, `src/hooks/useGitHubAutoSync.ts`, `SyncSettingsModal.tsx`, `SyncSettingsSection.tsx`):** Accessible under **Settings → Progress Backup → Cloud & MCP Sync**. Bring-Your-Own-Storage cross-device sync via each user's own fine-grained PAT scoped to a single private repo (`trivial-sync.json`) with optional **Auto-Sync** (boot pull + tab-return pull via zero-quota `If-None-Match`/`304`, 20s debounced / 90s max-wait push, hide/reconnect flush, queued concurrent sync coalescing + mid-flight edit re-verification, deterministic CRDT/LWW merge with `resetAt` tombstones and explicit `localeUpdatedAt` recency, automatic HTTP `409` pull-merge-retry, and manual `Sync Now` / `Push Now` / `Pull & Preview`).
 
 ## Fast Content & Engineering Workflow
 

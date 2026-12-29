@@ -54,7 +54,7 @@ export interface SyncSettingsSectionProps {
   onApplyRemoteProgress?: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,
-    meta?: { exportedAt?: string; sha?: string; etag?: string }
+    meta?: { exportedAt?: string; sha?: string; etag?: string; localeUpdatedAt?: number }
   ) => void;
 }
 
@@ -178,7 +178,8 @@ export function SyncSettingsSection({
       onApplyRemoteProgress(res.progressByCourse, res.locale, {
         exportedAt: res.exportedAt,
         sha: res.sha,
-        etag: res.etag
+        etag: res.etag,
+        localeUpdatedAt: res.localeUpdatedAt
       });
       setGhStatus({
         ok: true,

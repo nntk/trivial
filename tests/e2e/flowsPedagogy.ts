@@ -500,9 +500,232 @@ export async function runPedagogyFlows(
     'Pasted Gemini reply rendered KaTeX feedback, ignored unknown ID, and pre-filled Structured Proof Rubric'
   ]);
 
-  // 20. Zero runtime/console errors
+  // 20. Today's Session persistence across close/reopen + deep-link launch
+  await cdp.evalJs(`
+    const navProg = document.querySelector('[data-tour="nav-progress"]');
+    if (!navProg) throw new Error('Progress nav tab not found');
+    navProg.click();
+  `);
+  await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-start-btn\"]') !== null");
+  await cdp.evalJs(`
+    const startBtn = document.querySelector('[data-testid="today-session-start-btn"]');
+    if (!startBtn) throw new Error('Today Session start button not found');
+    startBtn.click();
+  `);
+  await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-mark-next\"]') !== null");
+  await cdp.evalJs(`
+    const markBtn = document.querySelector('[data-testid="today-session-mark-next"]');
+    markBtn.click();
+  `);
+  await sleep(150);
+  const persistedDoneCount = await cdp.evalJs<number>(`
+    const raw = localStorage.getItem('trivial_today_session_done_v1');
+    const parsed = raw ? JSON.parse(raw) : null;
+    const entry = parsed && parsed['trivial_linalg1_v1'];
+    return entry && Array.isArray(entry.completedIds) ? entry.completedIds.length : 0;
+  `);
+  if (persistedDoneCount < 1) {
+    throw new Error(`Expected >= 1 persisted Today Session item, got ${persistedDoneCount}`);
+  }
+  await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+  await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-mark-next\"]') === null");
+  await cdp.evalJs(`
+    const startBtn = document.querySelector('[data-testid="today-session-start-btn"]');
+    if (!startBtn) throw new Error('Today Session start button not found on reopen');
+    startBtn.click();
+  `);
+  await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-open-item\"]') !== null");
+  const resumedAtSecond = await cdp.evalJs<boolean>(
+    "return /2\\s*\\/\\s*\\d+/.test(document.body.innerText);"
+  );
+  if (!resumedAtSecond) {
+    throw new Error('Expected reopened Today Session to resume at step 2');
+  }
+  await cdp.evalJs(`
+    const openBtn = document.querySelector('[data-testid="today-session-open-item"]');
+    openBtn.click();
+  `);
+  await waitFor(cdp, "document.querySelector('[data-testid=\"today-session-open-item\"]') === null");
+  results.push([
+    '20_today_session_persistence_and_deep_link',
+    true,
+    `Persisted ${persistedDoneCount} completed item(s), resumed at step 2 on reopen, and deep-linked cleanly`
+  ]);
+
+  // 21. Localized Visual Lab notation check (Kresch rk(A), never rank(A), + DE localization check)
+  await cdp.evalJs(`
+    const navEx = document.querySelector('[data-tour="nav-exercises"]');
+    if (!navEx) throw new Error('Exercises nav tab not found');
+    navEx.click();
+  `);
+  await waitFor(cdp, "document.body.innerText.includes('Chapter Practice')");
+  await cdp.evalJs(`
+    const cpBtn = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent && b.textContent.includes('Chapter Practice')
+    );
+    if (cpBtn) cpBtn.click();
+  `);
+  await sleep(150);
+  await cdp.evalJs(`
+    const clearBtn = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent && b.textContent.includes('Clear filters')
+    );
+    if (clearBtn) clearBtn.click();
+  `);
+  await waitFor(
+    cdp,
+    "Array.from(document.querySelectorAll('button')).some(b => b.textContent?.includes('Visual Lab'))"
+  );
+  await cdp.evalJs(`
+    const vlBtn = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent && b.textContent.includes('Visual Lab')
+    );
+    vlBtn.click();
+  `);
+  await waitFor(cdp, "document.body.innerText.includes('Verify Challenge')");
+  const vlEnCheck = await cdp.evalJs<{ hasRk: boolean; hasRank: boolean }>(`
+    const txt = document.body.innerText;
+    return { hasRk: txt.includes('rk(A)'), hasRank: txt.includes('rank(A)') };
+  `);
+  if (!vlEnCheck.hasRk || vlEnCheck.hasRank) {
+    throw new Error(`Expected Kresch rk(A) without rank(A) in LinearMap2DLab: ${JSON.stringify(vlEnCheck)}`);
+  }
+  await cdp.evalJs("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));");
+  await waitFor(cdp, "!document.body.innerText.includes('Verify Challenge')");
+  results.push([
+    '21_visual_lab_kresch_notation',
+    true,
+    'LinearMap2DLab verified with Kresch rk(A) notation (0 rank(A) leaks)'
+  ]);
+
+  // 22. Full 4-phase Proof Boss battle (Phase 1 distractor -> extraction -> Phase 2 -> Phase 3 -> Phase 4 Audit -> Victory)
+  // Seed prerequisite theorem la_thm_rank_nullity into Linear Algebra I progress and reload to unlock Boss 1
+  await cdp.evalJs(`
+    const raw = localStorage.getItem('trivial_linalg1_v1');
+    const parsed = raw ? JSON.parse(raw) : { unlockedIds: [], defeatedBossIds: [], solvedExerciseIds: [], sandboxMode: true };
+    if (!Array.isArray(parsed.unlockedIds)) parsed.unlockedIds = [];
+    if (!parsed.unlockedIds.includes('la_thm_rank_nullity')) {
+      parsed.unlockedIds.push('la_thm_rank_nullity');
+    }
+    localStorage.setItem('trivial_linalg1_v1', JSON.stringify(parsed));
+  `);
+  await cdp.send('Page.reload');
+  await sleep(500);
+  await waitFor(cdp, "document.querySelector('[data-tour=\"nav-bosses\"]') !== null");
+  await cdp.evalJs(`
+    const navBoss = document.querySelector('[data-tour="nav-bosses"]');
+    if (!navBoss) throw new Error('Bosses nav tab not found');
+    navBoss.click();
+  `);
+  await waitFor(cdp, "document.querySelector('[data-testid=\"boss-enter-la_boss_1\"]') !== null");
+  await cdp.evalJs(`
+    const enterBtn = document.querySelector('[data-testid="boss-enter-la_boss_1"]');
+    if (!enterBtn || enterBtn.disabled) throw new Error('la_boss_1 enter button unavailable');
+    enterBtn.click();
+  `);
+  await waitFor(cdp, "document.querySelector('[data-phase1-id=\"d1\"]') !== null");
+  // Phase 1: click distractor d1 -> integrity drops to 4/5
+  await cdp.evalJs(`document.querySelector('[data-phase1-id="d1"]').click();`);
+  await waitFor(cdp, "document.body.innerText.includes('4/5')");
+  // Extract valid hypotheses la_b1_h1 & la_b1_h2 -> Phase 2
+  await cdp.evalJs(`document.querySelector('[data-phase1-id="la_b1_h1"]').click();`);
+  await sleep(100);
+  await cdp.evalJs(`document.querySelector('[data-phase1-id="la_b1_h2"]').click();`);
+  await waitFor(
+    cdp,
+    "document.querySelector('[data-boss-card-id=\"la_b1_h2_card\"]') !== null && document.querySelector('[data-boss-card-id=\"la_def_vs\"]') !== null"
+  );
+  // Phase 2: combine la_b1_h2_card + la_def_vs -> forges la_b1_aux and advances to Phase 3
+  await cdp.evalJs(`document.querySelector('[data-boss-card-id="la_b1_h2_card"]').click();`);
+  await sleep(100);
+  await cdp.evalJs(`document.querySelector('[data-boss-card-id="la_def_vs"]').click();`);
+  await waitFor(
+    cdp,
+    "document.querySelector('[data-boss-card-id=\"la_b1_aux\"]') !== null && document.querySelector('[data-boss-card-id=\"la_thm_rank_nullity\"]') !== null"
+  );
+  // Phase 3: la_b1_aux is pre-loaded in Slot A; click la_thm_rank_nullity -> advances to Phase 4 Audit
+  await cdp.evalJs(`document.querySelector('[data-boss-card-id="la_thm_rank_nullity"]').click();`);
+  await waitFor(cdp, "document.querySelector('[data-audit-item-id=\"a1\"] [data-audit-option-id=\"a1_ok\"]') !== null");
+  // Phase 4: pass both audit items -> Victory & defeatedBossIds persistence
+  await cdp.evalJs(`document.querySelector('[data-audit-item-id="a1"] [data-audit-option-id="a1_ok"]').click();`);
+  await sleep(100);
+  await cdp.evalJs(`document.querySelector('[data-audit-item-id="a2"] [data-audit-option-id="a2_ok"]').click();`);
+  await waitFor(cdp, "document.body.innerText.includes('Defeated')");
+  const bossDefeatedPersisted = await cdp.evalJs<boolean>(`
+    const raw = localStorage.getItem('trivial_linalg1_v1');
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Boolean(parsed && Array.isArray(parsed.defeatedBossIds) && parsed.defeatedBossIds.includes('la_boss_1'));
+  `);
+  if (!bossDefeatedPersisted) {
+    throw new Error('Expected la_boss_1 to be recorded in defeatedBossIds after Phase 4 Audit victory');
+  }
+  results.push([
+    '22_full_4phase_proof_boss_battle',
+    true,
+    'Completed full 4-phase Proof Boss (la_boss_1): distractor (4/5 integrity) -> Phase 2 -> Phase 3 -> Phase 4 Audit -> Victory persisted'
+  ]);
+
+  // 23. Full Mock Exam run (setup -> answer -> submit -> weighted score + Swiss grade + history persisted)
+  await cdp.evalJs(`
+    const navEx = document.querySelector('[data-tour="nav-exercises"]');
+    if (!navEx) throw new Error('Exercises nav tab not found');
+    navEx.click();
+  `);
+  await waitFor(cdp, "document.body.innerText.includes('Mock Exam')");
+  await cdp.evalJs(`
+    const mockTab = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent && b.textContent.includes('Mock Exam')
+    );
+    if (!mockTab) throw new Error('Mock Exam tab not found');
+    mockTab.click();
+  `);
+  await waitFor(cdp, "Array.from(document.querySelectorAll('button')).some(b => b.textContent?.includes('Start Mock Exam'))");
+  await cdp.evalJs(`
+    const len4 = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.trim() === '4');
+    if (len4) len4.click();
+    const startBtn = Array.from(document.querySelectorAll('button')).find(
+      b => b.textContent && b.textContent.includes('Start Mock Exam')
+    );
+    if (!startBtn) throw new Error('Start Mock Exam button not found');
+    startBtn.click();
+  `);
+  await waitFor(cdp, "document.querySelector('[data-testid=\"exam-submit-btn\"]') !== null");
+  await cdp.evalJs(`
+    const qCards = Array.from(document.querySelectorAll('[data-exam-question-id]'));
+    for (const card of qCards) {
+      const optBtn = Array.from(card.querySelectorAll('button')).find(
+        b => !b.disabled && (b.textContent?.includes('True') || b.className.includes('text-left'))
+      );
+      if (optBtn) optBtn.click();
+    }
+  `);
+  await sleep(100);
+  await cdp.evalJs(`document.querySelector('[data-testid="exam-submit-btn"]').click();`);
+  await waitFor(
+    cdp,
+    "document.querySelector('[data-testid=\"exam-score-summary\"]') !== null && document.querySelector('[data-testid=\"exam-swiss-grade\"]') !== null"
+  );
+  const examMeta = await cdp.evalJs<{ grade: string; historyLen: number }>(`
+    const grade = document.querySelector('[data-testid="exam-swiss-grade"]')?.textContent?.trim() || '';
+    const raw = localStorage.getItem('trivial_linalg1_v1');
+    const parsed = raw ? JSON.parse(raw) : null;
+    return {
+      grade,
+      historyLen: parsed && Array.isArray(parsed.examHistory) ? parsed.examHistory.length : 0
+    };
+  `);
+  if (!/\/ 6\.00/.test(examMeta.grade) || examMeta.historyLen < 1) {
+    throw new Error(`Mock Exam submission check failed: ${JSON.stringify(examMeta)}`);
+  }
+  results.push([
+    '23_mock_exam_submission_and_postmortem',
+    true,
+    `Submitted Mock Exam: grade=${examMeta.grade}, examHistory=${examMeta.historyLen} persisted`
+  ]);
+
+  // 24. Zero runtime/console errors
   if (cdp.pageErrors.length > 0 || cdp.consoleErrors.length > 0) {
     throw new Error(`Runtime errors: page=${JSON.stringify(cdp.pageErrors)}, console=${JSON.stringify(cdp.consoleErrors)}`);
   }
-  results.push(['20_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
+  results.push(['24_zero_runtime_errors', true, '0 console errors, 0 uncaught exceptions']);
 }

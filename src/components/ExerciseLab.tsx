@@ -63,6 +63,10 @@ export interface ExerciseLabProps {
     subMode?: 'practice' | 'flashcards' | 'counterexamples' | 'mastery' | 'exam';
     stageId?: string;
     onlyDue?: boolean;
+    targetExerciseId?: string;
+    targetCardId?: string;
+    targetDrillId?: string;
+    targetHypId?: string;
     nonce: number;
   } | null;
   practiceSearchOpen?: boolean;
@@ -120,6 +124,13 @@ export function ExerciseLab(props: ExerciseLabProps) {
   const [activeLeanReceipt, setActiveLeanReceipt] = useState<LeanVerification | null>(null);
   const [activeVisualLabId, setActiveVisualLabId] = useState<VisualLabId | null>(null);
   const [sessionAnsweredIds, setSessionAnsweredIds] = useState<Set<string>>(() => new Set());
+  const [pendingScrollExerciseId, setPendingScrollExerciseId] = useState<string | null>(null);
+  const [targetCardSignal, setTargetCardSignal] = useState<{ cardId: string; nonce: number } | null>(null);
+  const [targetDrillSignal, setTargetDrillSignal] = useState<{
+    drillId: string;
+    hypId?: string;
+    nonce: number;
+  } | null>(null);
 
   const stageById = useMemo(() => {
     const map: Record<string, (typeof course.chapterStages)[number]> = {};
@@ -203,6 +214,19 @@ export function ExerciseLab(props: ExerciseLabProps) {
     setOnlyDue(Boolean(navSignal.onlyDue));
     setOnlyUnsolved(false); setOnlyMistakes(false); setPracticeSearch(''); setFocusIndex(0);
     setDifficultyFilter('ALL'); setKindFilter('ALL');
+    if (navSignal.targetExerciseId) {
+      setPendingScrollExerciseId(navSignal.targetExerciseId);
+    }
+    if (navSignal.targetCardId) {
+      setTargetCardSignal({ cardId: navSignal.targetCardId, nonce: navSignal.nonce });
+    }
+    if (navSignal.targetDrillId) {
+      setTargetDrillSignal({
+        drillId: navSignal.targetDrillId,
+        hypId: navSignal.targetHypId,
+        nonce: navSignal.nonce
+      });
+    }
     if (navSignal.subMode === 'mastery' || navSignal.subMode === 'exam') {
       exam.clearExamSession();
     }
@@ -243,6 +267,30 @@ export function ExerciseLab(props: ExerciseLabProps) {
 
   const clampedFocusIndex = Math.min(focusIndex, Math.max(0, filteredExercises.length - 1));
   useEffect(() => { setFocusIndex(0); setVisibleListCount(PRACTICE_PAGE_SIZE); }, [selectedStageId, difficultyFilter, kindFilter, onlyUnsolved, onlyDue, onlyMistakes, practiceSearch]);
+
+  // Deep-link jump to a targeted exercise (from Today's Session)
+  useEffect(() => {
+    if (!pendingScrollExerciseId || subMode !== 'practice') return;
+    const idx = filteredExercises.findIndex((ex) => ex.id === pendingScrollExerciseId);
+    if (idx === -1) return;
+    if (practiceLayout === 'focus') {
+      setFocusIndex(idx);
+      setPendingScrollExerciseId(null);
+      return;
+    }
+    if (idx >= visibleListCount) {
+      setVisibleListCount(idx + 3);
+      return;
+    }
+    const targetId = pendingScrollExerciseId;
+    setPendingScrollExerciseId(null);
+    window.requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(
+        `[data-exercise-id="${CSS.escape ? CSS.escape(targetId) : targetId}"]`
+      );
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }, [pendingScrollExerciseId, subMode, filteredExercises, practiceLayout, visibleListCount]);
 
   useEffect(() => {
     if (subMode !== 'practice' || practiceLayout !== 'focus' || filteredExercises.length <= 1) return;
@@ -417,6 +465,7 @@ export function ExerciseLab(props: ExerciseLabProps) {
               unlockedSet={unlockedSet}
               cardRecall={cardRecall}
               flashcardStageByCard={flashcardStageByCard}
+              targetCardSignal={targetCardSignal}
               locale={locale}
               t={t}
               onRecordCardRecall={onRecordCardRecall}
@@ -434,6 +483,7 @@ export function ExerciseLab(props: ExerciseLabProps) {
               cardMap={cardMap}
               solvedCounterexampleKeys={solvedCounterexampleKeys}
               missedCounterexampleKeys={missedCounterexampleKeys}
+              targetDrillSignal={targetDrillSignal}
               locale={locale}
               t={t}
               onInspectCard={onInspectCard}

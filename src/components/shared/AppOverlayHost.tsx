@@ -53,6 +53,7 @@ const UiTourOverlay = lazy(() =>
 export interface PendingImportState {
   progressByCourse: Record<string, CourseProgressState>;
   locale?: Locale;
+  localeUpdatedAt?: number;
   exportedAt?: string;
   githubSha?: string;
   githubEtag?: string;
@@ -68,6 +69,8 @@ export interface AppOverlayHostProps {
   completedVisualSet: Set<string>;
   downstreamCardsForDrawer: Array<{ card: MathCard; unlocked: boolean }>;
   todayPlan: TodaySessionPlan;
+  todayCompletedIds: string[];
+  onMarkTodayItemCompleted: (itemId: string) => void;
   locale: Locale;
   view: AppView;
   t: Record<string, string>;
@@ -107,7 +110,7 @@ export interface AppOverlayHostProps {
   onApplyRemoteProgress: (
     nextProgress: Record<string, CourseProgressState>,
     nextLocale?: Locale,
-    meta?: { exportedAt?: string; sha?: string; etag?: string }
+    meta?: { exportedAt?: string; sha?: string; etag?: string; localeUpdatedAt?: number }
   ) => void;
   xpToasts: XpToastItem[];
   showGuideModal: boolean;
@@ -140,6 +143,8 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
     completedVisualSet,
     downstreamCardsForDrawer,
     todayPlan,
+    todayCompletedIds,
+    onMarkTodayItemCompleted,
     locale,
     view,
     t,
@@ -247,22 +252,34 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
             plan={todayPlan}
             course={course}
             cardMap={cardMap}
+            completedItemIds={todayCompletedIds}
             locale={locale}
             t={t}
-            onOpenFlashcards={() => {
+            onMarkItemCompleted={onMarkTodayItemCompleted}
+            onOpenFlashcards={(cardId) => {
               onNavigateView('exercises');
-              onExerciseNavSignal({ subMode: 'flashcards', nonce: Date.now() });
+              onExerciseNavSignal({
+                subMode: 'flashcards',
+                targetCardId: cardId,
+                nonce: Date.now()
+              });
             }}
-            onOpenCounterexamples={() => {
+            onOpenCounterexamples={(drillId, hypId) => {
               onNavigateView('exercises');
-              onExerciseNavSignal({ subMode: 'counterexamples', nonce: Date.now() });
+              onExerciseNavSignal({
+                subMode: 'counterexamples',
+                targetDrillId: drillId,
+                targetHypId: hypId,
+                nonce: Date.now()
+              });
             }}
-            onOpenExercise={(stageId) => {
+            onOpenExercise={(stageId, exerciseId) => {
               onNavigateView('exercises');
               onExerciseNavSignal({
                 subMode: 'practice',
                 stageId,
                 onlyDue: false,
+                targetExerciseId: exerciseId,
                 nonce: Date.now()
               });
             }}
