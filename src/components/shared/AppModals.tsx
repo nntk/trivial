@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { AppView, CourseData, CourseProgressState, Locale } from '../../types';
 import { getLocalizedText } from '../../utils/helpers';
 import { ModalShell } from './ModalShell';
+import type { UiTextMap } from '../../i18n';
 
 export interface XpToastItem {
   key: number;
@@ -51,7 +52,7 @@ export function XpToastStack({ toasts, view }: XpToastStackProps) {
 
 export interface SwUpdateBannerProps {
   view: AppView;
-  t: Record<string, string>;
+  t: UiTextMap;
   onApply: () => void;
   onDismiss: () => void;
 }
@@ -94,7 +95,7 @@ export interface ImportConfirmModalProps {
   } | null;
   courses: CourseData[];
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onCancel: () => void;
   onConfirm: () => void;
 }
@@ -172,7 +173,7 @@ export function ImportConfirmModal({
 
 export interface ResetConfirmModalProps {
   open: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onCancel: () => void;
   onConfirm: () => void;
 }

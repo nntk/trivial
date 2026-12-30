@@ -95,7 +95,7 @@ function pickNewerExerciseRecord(
 function pickNewerCardRecall(
   a: CardRecallRecord,
   b: CardRecallRecord
-): { winner: 'a' | 'b'; record: CardRecallRecord } {
+): { winner: 'a' | 'b' | 'tie'; record: CardRecallRecord } {
   if (a.lastReviewedAt !== b.lastReviewedAt) {
     return a.lastReviewedAt > b.lastReviewedAt
       ? { winner: 'a', record: a }
@@ -119,9 +119,12 @@ function pickNewerCardRecall(
       ? { winner: 'a', record: a }
       : { winner: 'b', record: b };
   }
-  return a.lastRating >= b.lastRating
-    ? { winner: 'a', record: a }
-    : { winner: 'b', record: b };
+  if (a.lastRating !== b.lastRating) {
+    return a.lastRating > b.lastRating
+      ? { winner: 'a', record: a }
+      : { winner: 'b', record: b };
+  }
+  return { winner: 'tie', record: a };
 }
 
 /**
@@ -233,7 +236,7 @@ export function mergeCourseProgress(
 
   // Per-card SM-2 recall + Smart Sprint stage
   const cardRecall: Record<string, CardRecallRecord> = {};
-  const recallWinner = new Map<string, 'a' | 'b'>();
+  const recallWinner = new Map<string, 'a' | 'b' | 'tie'>();
   const allCardRecallIds = new Set([
     ...Object.keys(local.cardRecall || {}),
     ...Object.keys(remote.cardRecall || {})

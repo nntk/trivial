@@ -56,26 +56,50 @@ function sanitizeMessagesForStorage(messages: unknown[]): AiChatMessage[] {
   return valid.slice(-MAX_MESSAGES_PER_THREAD);
 }
 
-function writeThreadsMap(map: Record<string, AiTutorThread>): void {
-  const entries = Object.values(map).sort((a, b) => b.updatedAt - a.updatedAt);
-  const trimmed = entries.slice(0, MAX_STORED_THREADS);
+const MAX_THREADS_TOTAL_CHARS = 512_000;
+
+function serializeThreadsMap(threads: AiTutorThread[]): string {
   const nextObj: Record<string, AiTutorThread> = Object.create(null);
-  for (const t of trimmed) {
+  for (const t of threads) {
     if (!FORBIDDEN_THREAD_KEYS.has(t.key)) nextObj[t.key] = t;
+  }
+  return JSON.stringify(nextObj);
+}
+
+function writeThreadsMap(map: Record<string, AiTutorThread>): boolean {
+  const entries = Object.values(map).sort((a, b) => b.updatedAt - a.updatedAt);
+  let trimmed = entries.slice(0, MAX_STORED_THREADS);
+  let serialized = serializeThreadsMap(trimmed);
+
+  // Enforce a hard serialized character budget so chat history never starves course progress saves
+  while (serialized.length > MAX_THREADS_TOTAL_CHARS && trimmed.length > 1) {
+    trimmed = trimmed.slice(0, trimmed.length - 1);
+    serialized = serializeThreadsMap(trimmed);
+  }
+  if (serialized.length > MAX_THREADS_TOTAL_CHARS && trimmed.length === 1) {
+    const only = trimmed[0];
+    let msgs = [...only.messages];
+    while (msgs.length > 1) {
+      msgs = msgs.slice(1);
+      serialized = serializeThreadsMap([{ ...only, messages: msgs }]);
+      if (serialized.length <= MAX_THREADS_TOTAL_CHARS) break;
+    }
+    trimmed = [{ ...only, messages: msgs }];
   }
 
   try {
-    localStorage.setItem(AI_THREADS_STORAGE_KEY, JSON.stringify(nextObj));
+    localStorage.setItem(AI_THREADS_STORAGE_KEY, serialized);
+    return true;
   } catch (_err) {
-    // QuotaExceededError fallback: evict oldest half and retry once
-    try {
-      const half = trimmed.slice(0, Math.max(1, Math.floor(trimmed.length / 2)));
-      const reduced: Record<string, AiTutorThread> = Object.create(null);
-      for (const t of half) {
-        if (!FORBIDDEN_THREAD_KEYS.has(t.key)) reduced[t.key] = t;
-      }
-      localStorage.setItem(AI_THREADS_STORAGE_KEY, JSON.stringify(reduced));
-    } catch (_e2) {}
+    // QuotaExceededError fallback: evict oldest threads in a loop until write succeeds
+    while (trimmed.length > 1) {
+      trimmed = trimmed.slice(0, Math.max(1, Math.floor(trimmed.length / 2)));
+      try {
+        localStorage.setItem(AI_THREADS_STORAGE_KEY, serializeThreadsMap(trimmed));
+        return true;
+      } catch (_e2) {}
+    }
+    return false;
   }
 }
 

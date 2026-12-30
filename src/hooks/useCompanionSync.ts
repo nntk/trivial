@@ -31,7 +31,10 @@ export interface UseCompanionSyncParams {
   activeBossId?: string | null;
   activeGuidedTier?: GuidedProofTier | null;
   progressByCourse: Record<string, CourseProgressState>;
-  getLiveProofSnapshot: () => { draftText: string; imageDataUrl: string | null };
+  getLiveProofSnapshot: (expectedExerciseId?: string | null) => {
+    draftText: string;
+    imageDataUrl: string | null;
+  };
   snapshotNonce: number;
   onConfigExternalChange?: (next: CompanionSyncConfig) => void;
 }
@@ -90,7 +93,7 @@ export function useCompanionSync({
 
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      const snap = getLiveProofSnapshot();
+      const snap = getLiveProofSnapshot(activeExerciseId ?? null);
       void pushCompanionLiveState(
         config,
         {

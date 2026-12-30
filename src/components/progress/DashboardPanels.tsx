@@ -7,6 +7,7 @@ import {
   computeReviewForecast,
   getTodayKey
 } from '../../utils/mastery';
+import type { UiTextMap } from '../../i18n';
 
 export function ChapterMasteryCard({
   summary,
@@ -16,7 +17,7 @@ export function ChapterMasteryCard({
 }: {
   summary: CourseMasterySummary;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onPracticeStage: (stageId: string) => void;
 }) {
   return (
@@ -133,7 +134,7 @@ export function ReviewInsightsGrid({
 }: {
   course: CourseData;
   progress: CourseProgressState;
-  t: Record<string, string>;
+  t: UiTextMap;
   onStartReviewQueue: () => void;
   onOpenFlashcards?: () => void;
 }) {

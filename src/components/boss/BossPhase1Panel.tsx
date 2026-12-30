@@ -7,6 +7,7 @@ import type {
 } from '../../types';
 import { MathText } from '../../utils/math';
 import { getLocalizedText } from '../../utils/helpers';
+import type { UiTextMap } from '../../i18n';
 
 export type Phase1Item =
   | { kind: 'valid'; id: string; hyp: BossHypothesis }
@@ -18,7 +19,7 @@ export interface BossPhase1PanelProps {
   rejectedDistractorIds: string[];
   feedback: { type: 'error' | 'success' | 'hint'; message: string; key: number } | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onExtract: (hyp: BossHypothesis) => void;
   onRejectDistractor: (distId: string, reason: string, tag?: MisconceptionTag) => void;
 }

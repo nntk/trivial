@@ -6,6 +6,7 @@ import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
 import { computeCourseMasterySummary, isExerciseMistake } from '../utils/mastery';
 import { ModalShell } from './shared/ModalShell';
+import type { UiTextMap } from '../i18n';
 
 export interface StudySheetModalProps {
   isOpen: boolean;
@@ -13,7 +14,7 @@ export interface StudySheetModalProps {
   cardMap: Record<string, MathCard>;
   progress: CourseProgressState;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClose: () => void;
 }
 

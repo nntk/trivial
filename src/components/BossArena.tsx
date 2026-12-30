@@ -32,6 +32,7 @@ import { BossMobileDock } from './boss/BossMobileDock';
 import { BossPhase1Panel } from './boss/BossPhase1Panel';
 import { BossSynthesisSlots } from './boss/BossSynthesisSlots';
 import { BossVictoryCard } from './boss/BossVictoryCard';
+import type { UiTextMap } from '../i18n';
 
 const LeanReceiptModal = lazy(() =>
   import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
@@ -44,7 +45,7 @@ export interface BossArenaProps {
   unlockedIds: Set<string>;
   isAlreadyDefeated: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onVictory: (bossId: string) => void;
   onBack: () => void;
   onAskAiBoss?: (prompt?: string) => void;

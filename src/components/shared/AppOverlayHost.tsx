@@ -216,21 +216,27 @@ export function AppOverlayHost(props: AppOverlayHostProps) {
 
   return (
     <>
-      <DiscoveryDrawer
-        card={drawerState ? cardMap[drawerState.cardId] || null : null}
-        recipe={drawerState ? drawerState.recipe : null}
-        isNew={drawerState ? drawerState.isNew : false}
-        unlockedStage={drawerState ? drawerState.unlockedStage || null : null}
-        allStagesCleared={drawerState ? Boolean(drawerState.allStagesCleared) : false}
-        downstreamCards={downstreamCardsForDrawer}
-        cardMap={cardMap}
-        completedVisualChallenges={completedVisualSet}
-        locale={locale}
-        t={t}
-        onClose={() => setDrawerState(null)}
-        onCompleteVisualChallenge={onCompleteVisualChallenge}
-        onAskAi={onAskAiCard}
-      />
+      <ErrorBoundary
+        label={t.inspectBtn || 'Inspect'}
+        resetKey={`${course.courseId}:drawer:${drawerState?.cardId || ''}`}
+        retryLabel={t.aiRetryBtn}
+      >
+        <DiscoveryDrawer
+          card={drawerState ? cardMap[drawerState.cardId] || null : null}
+          recipe={drawerState ? drawerState.recipe : null}
+          isNew={drawerState ? drawerState.isNew : false}
+          unlockedStage={drawerState ? drawerState.unlockedStage || null : null}
+          allStagesCleared={drawerState ? Boolean(drawerState.allStagesCleared) : false}
+          downstreamCards={downstreamCardsForDrawer}
+          cardMap={cardMap}
+          completedVisualChallenges={completedVisualSet}
+          locale={locale}
+          t={t}
+          onClose={() => setDrawerState(null)}
+          onCompleteVisualChallenge={onCompleteVisualChallenge}
+          onAskAi={onAskAiCard}
+        />
+      </ErrorBoundary>
 
       {pendingJustification &&
         cardMap[pendingJustification.cardId] &&

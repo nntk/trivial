@@ -246,6 +246,49 @@ export interface FetchCritiquesResult {
   status?: number;
 }
 
+function sanitizeStagedCritique(raw: unknown): StagedProofCritique | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const r = raw as Record<string, unknown>;
+  if (
+    typeof r.id !== 'string' ||
+    !r.id.trim() ||
+    typeof r.courseId !== 'string' ||
+    !r.courseId.trim() ||
+    typeof r.exerciseId !== 'string' ||
+    !r.exerciseId.trim()
+  ) {
+    return null;
+  }
+  const c = r.critique;
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
+  const cr = c as Record<string, unknown>;
+  const ratingRaw = typeof cr.suggestedRating === 'string' ? cr.suggestedRating : undefined;
+  const suggestedRating =
+    ratingRaw === 'again' || ratingRaw === 'good' || ratingRaw === 'easy' ? ratingRaw : undefined;
+  return {
+    id: r.id,
+    courseId: r.courseId,
+    exerciseId: r.exerciseId,
+    createdAt: typeof r.createdAt === 'number' && Number.isFinite(r.createdAt) ? r.createdAt : Date.now(),
+    source: r.source === 'paste' ? 'paste' : 'mcp',
+    critique: {
+      feedbackMarkdown: typeof cr.feedbackMarkdown === 'string' ? cr.feedbackMarkdown : '',
+      criteriaIds: Array.isArray(cr.criteriaIds)
+        ? cr.criteriaIds.filter((x): x is string => typeof x === 'string')
+        : [],
+      mistakeIds: Array.isArray(cr.mistakeIds)
+        ? cr.mistakeIds.filter((x): x is string => typeof x === 'string')
+        : [],
+      suggestedRating,
+      invalidCriteriaCount:
+        typeof cr.invalidCriteriaCount === 'number' && Number.isFinite(cr.invalidCriteriaCount)
+          ? Math.max(0, Math.floor(cr.invalidCriteriaCount))
+          : 0,
+      hasStructuredBlock: Boolean(cr.hasStructuredBlock)
+    }
+  };
+}
+
 export async function fetchCompanionCritiquesWithStatus(
   cfg: CompanionSyncConfig,
   externalSignal?: AbortSignal
@@ -261,9 +304,14 @@ export async function fetchCompanionCritiquesWithStatus(
       signal: linked.signal
     });
     if (!res.ok) return { critiques: null, status: res.status };
-    const data = (await res.json()) as { critiques?: StagedProofCritique[] };
+    const data = (await res.json()) as { critiques?: unknown[] };
+    const sanitized = Array.isArray(data.critiques)
+      ? data.critiques
+          .map(sanitizeStagedCritique)
+          .filter((item): item is StagedProofCritique => item !== null)
+      : [];
     return {
-      critiques: Array.isArray(data.critiques) ? data.critiques : [],
+      critiques: sanitized,
       status: res.status
     };
   } catch {

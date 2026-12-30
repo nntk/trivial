@@ -3,6 +3,7 @@ import type { GuidedFillTemplateStep, Locale } from '../../../types';
 import { getLocalizedText } from '../../../utils/helpers';
 import { MathText } from '../../../utils/math';
 import { playSlotClick } from '../../../utils/sfx';
+import type { UiTextMap } from '../../../i18n';
 
 type TemplateSegment =
   | { kind: 'text'; text: string }
@@ -16,7 +17,7 @@ export interface GuidedStepFillTemplateProps {
   blankStatus: Record<string, boolean>;
   activeBlankId: string | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onChangeBlankAnswers: (next: Record<string, string>) => void;
   onChangeBlankStatus: (next: Record<string, boolean>) => void;
   onSetActiveBlankId: (id: string | null) => void;
@@ -134,7 +135,7 @@ export function GuidedStepFillTemplate({
                     key={`prev-${b.id}`}
                     className="inline-flex items-center px-2 py-0.5 rounded bg-slate-900 border border-slate-800"
                   >
-                    <MathText content={previewContent} />
+                    <MathText content={previewContent} cache={false} />
                   </span>
                 );
               })}

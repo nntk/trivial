@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { getUiText } from '../../i18n';
 import { LeanReceiptModal } from '../exercises/LeanReceiptModal';
 import * as leanSources from '../../data/leanSources';
 import type { LeanVerification } from '../../types';
@@ -13,7 +14,8 @@ const baseReceipt: LeanVerification = {
   leanSource: ''
 };
 
-const baseT: Record<string, string> = {
+const baseT = {
+  ...getUiText('de'),
   leanVerifiedBadge: 'Lean 4 Verified',
   leanModalTitle: 'Formal Verification Receipt',
   leanTheoremLabel: 'Theorem',

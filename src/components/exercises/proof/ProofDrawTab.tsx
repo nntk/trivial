@@ -1,6 +1,7 @@
 import React from 'react';
 import { Eraser, PenTool, Trash2, Undo2 } from 'lucide-react';
 import { PEN_COLORS } from './canvasHelpers';
+import type { UiTextMap } from '../../../i18n';
 
 export interface ProofDrawTabProps {
   containerRef: React.RefObject<HTMLDivElement>;
@@ -12,7 +13,7 @@ export interface ProofDrawTabProps {
   penSize: number;
   eraserOn: boolean;
   stylusOnly: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSelectColor: (hex: string) => void;
   onTogglePenSize: () => void;
   onToggleEraser: () => void;

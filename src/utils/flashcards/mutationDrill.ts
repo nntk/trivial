@@ -51,7 +51,17 @@ function classifyPolarity(formulaLatex: string, pos: number): CandidatePolarity 
     return 'biconditional';
   }
   if (topImp !== -1) {
-    return pos < topImp ? 'negative' : 'positive';
+    if (pos < topImp) {
+      // An outer prenex quantifier before a top-level `:` scoping over `P \implies Q`
+      // (e.g. `\forall x, y \in \mathbb{R}: x < y \implies ...`) has positive polarity.
+      for (let i = pos; i < topImp; i++) {
+        if (mask[i] && formulaLatex[i] === ':' && formulaLatex[i + 1] !== '=') {
+          return 'positive';
+        }
+      }
+      return 'negative';
+    }
+    return 'positive';
   }
   return 'positive';
 }
@@ -79,6 +89,8 @@ function mutateSingleCandidate(
       return { mutatedLatex: s.replace(/^\\exists!/, '\\exists'), kind: 'quantifier_flip' };
     }
     if (s.startsWith('\\exists')) {
+      // Strengthening `\exists -> \forall` in negative polarity (antecedent) weakens the implication.
+      if (polarity === 'negative') return null;
       return { mutatedLatex: s.replace(/^\\exists/, '\\forall'), kind: 'quantifier_flip' };
     }
     if (s.startsWith('\\nexists')) {
@@ -94,11 +106,12 @@ function mutateSingleCandidate(
   }
 
   if (cand.category === 'connective') {
-    // Omit weakening flips (`\iff -> \implies`, and `\wedge -> \vee` in positive polarity)
-    // because weakening a true consequent leaves the statement mathematically true.
+    // Omit weakening flips (`\iff -> \implies`, `\wedge -> \vee` in positive polarity,
+    // `\vee -> \wedge` in negative polarity) and omit `\implies -> \iff` (which produces
+    // still-true biconditionals on symmetric/equivalent definitions).
     if (s === '\\wedge' && polarity === 'positive') return null;
+    if (s === '\\vee' && polarity === 'negative') return null;
     const connMap: Record<string, string> = {
-      '\\implies': '\\iff',
       '\\iff': '\\not\\iff',
       '\\wedge': '\\vee',
       '\\vee': '\\wedge'
@@ -109,9 +122,12 @@ function mutateSingleCandidate(
   }
 
   if (cand.category === 'relation') {
-    // Weakening `< -> \le` / `> -> \ge` in positive polarity leaves the statement true;
-    // also avoid `i < j, \sigma(i) > \sigma(j)` where `i = j` is excluded by the companion strict inequality.
+    // Weakening `< -> \le` / `> -> \ge` in positive polarity, or strengthening `\le -> <` / `\ge -> >`
+    // in negative polarity (antecedent), leaves the statement mathematically true.
     if ((s === '<' || s === '>') && polarity === 'positive') return null;
+    if ((s === '\\le' || s === '\\leq' || s === '\\ge' || s === '\\geq') && polarity === 'negative') {
+      return null;
+    }
     if (s === '<' || s === '>') {
       const after = formulaLatex.slice(cand.end, cand.end + 40);
       if (/[,;\\]\s*[^<>]*[<>]/.test(after)) return null;
@@ -171,6 +187,54 @@ export function buildMutationDrill(
 
   selected.sort((a, b) => a.start - b.start);
 
+  // Compute available genuine mutations first so cards with 0 valid bugs return null
+  // (preventing always-valid cards from entering Bug mode / Smart Sprint L3).
+  const swapPairs: Array<[number, number]> = [];
+  for (let i = 0; i < selected.length - 1; i++) {
+    const a = selected[i];
+    const b = selected[i + 1];
+    if (a.category === 'quantifier' && b.category === 'quantifier') {
+      const between = formulaLatex.slice(a.end, b.start);
+      const headA = getQuantifierHead(a.latex);
+      const headB = getQuantifierHead(b.latex);
+      if (
+        headA &&
+        headB &&
+        headA !== headB &&
+        /^[\s,;]*(?:\\[;,]|\\quad|\\qquad)?[\s,;]*$/.test(between)
+      ) {
+        swapPairs.push([i, i + 1]);
+      }
+    }
+  }
+
+  const mutable: Array<{
+    idx: number;
+    priority: number;
+    mutatedLatex: string;
+    originalLatex: string;
+    kind: MutationKind;
+  }> = [];
+
+  if (swapPairs.length === 0) {
+    selected.forEach((cand, idx) => {
+      const res = mutateSingleCandidate(cand, formulaLatex);
+      if (res) {
+        mutable.push({
+          idx,
+          priority: cand.priority,
+          mutatedLatex: res.mutatedLatex,
+          originalLatex: cand.latex,
+          kind: res.kind
+        });
+      }
+    });
+  }
+
+  if (swapPairs.length === 0 && mutable.length === 0) {
+    return null;
+  }
+
   const shouldBeValid = hashString(`mutValid:${cardId}:${streak}`) % 10 < 3;
 
   // Determine mutation if not valid
@@ -178,26 +242,6 @@ export function buildMutationDrill(
   let chosenKind: MutationKind | null = null;
 
   if (!shouldBeValid) {
-    // 1. Check for adjacent alternating quantifiers to swap (highest pedagogical value)
-    const swapPairs: Array<[number, number]> = [];
-    for (let i = 0; i < selected.length - 1; i++) {
-      const a = selected[i];
-      const b = selected[i + 1];
-      if (a.category === 'quantifier' && b.category === 'quantifier') {
-        const between = formulaLatex.slice(a.end, b.start);
-        const headA = getQuantifierHead(a.latex);
-        const headB = getQuantifierHead(b.latex);
-        if (
-          headA &&
-          headB &&
-          headA !== headB &&
-          /^[\s,;]*(?:\\[;,]|\\quad|\\qquad)?[\s,;]*$/.test(between)
-        ) {
-          swapPairs.push([i, i + 1]);
-        }
-      }
-    }
-
     if (swapPairs.length > 0) {
       const pick = swapPairs[hashString(`mutSwap:${cardId}:${streak}`) % swapPairs.length];
       const [idxA, idxB] = pick;
@@ -210,39 +254,15 @@ export function buildMutationDrill(
         originalLatex: selected[idxB].latex
       });
       chosenKind = 'quantifier_swap';
-    } else {
-      // 2. Pick highest-priority mutable candidate
-      const mutable: Array<{
-        idx: number;
-        priority: number;
-        mutatedLatex: string;
-        originalLatex: string;
-        kind: MutationKind;
-      }> = [];
-
-      selected.forEach((cand, idx) => {
-        const res = mutateSingleCandidate(cand, formulaLatex);
-        if (res) {
-          mutable.push({
-            idx,
-            priority: cand.priority,
-            mutatedLatex: res.mutatedLatex,
-            originalLatex: cand.latex,
-            kind: res.kind
-          });
-        }
+    } else if (mutable.length > 0) {
+      const topPriority = Math.max(...mutable.map((m) => m.priority));
+      const topBucket = mutable.filter((m) => m.priority === topPriority);
+      const pick = topBucket[hashString(`mutPick:${cardId}:${streak}`) % topBucket.length];
+      mutatedIndexMap.set(pick.idx, {
+        mutatedLatex: pick.mutatedLatex,
+        originalLatex: pick.originalLatex
       });
-
-      if (mutable.length > 0) {
-        const topPriority = Math.max(...mutable.map((m) => m.priority));
-        const topBucket = mutable.filter((m) => m.priority === topPriority);
-        const pick = topBucket[hashString(`mutPick:${cardId}:${streak}`) % topBucket.length];
-        mutatedIndexMap.set(pick.idx, {
-          mutatedLatex: pick.mutatedLatex,
-          originalLatex: pick.originalLatex
-        });
-        chosenKind = pick.kind;
-      }
+      chosenKind = pick.kind;
     }
   }
 

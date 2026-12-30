@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { playDiscovery, playFizzle } from '../../utils/sfx';
+import type { UiTextMap } from '../../i18n';
 
 const SIZE = 260;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
 const SCALE = 42;
 
-const PRESETS: Array<{ labelKey: string; fallback: string; a: number; b: number; c: number; d: number }> = [
+const PRESETS: Array<{ labelKey: keyof UiTextMap; fallback: string; a: number; b: number; c: number; d: number }> = [
   { labelKey: 'vlLinMapPresetDiag', fallback: 'Diagonalizable', a: 2, b: 1, c: 1, d: 2 },
   { labelKey: 'vlLinMapPresetProj', fallback: 'Projection', a: 0.5, b: 0.5, c: 0.5, d: 0.5 },
   { labelKey: 'vlLinMapPresetOrtho', fallback: 'Gram-Schmidt Orth. Proj.', a: 0.8, b: 0.4, c: 0.4, d: 0.2 },
@@ -17,7 +18,7 @@ const PRESETS: Array<{ labelKey: string; fallback: string; a: number; b: number;
 
 export interface LinearMap2DLabProps {
   completedChallenges: Set<string>;
-  t: Record<string, string>;
+  t: UiTextMap;
   onCompleteChallenge: (challengeKey: string, xpReward?: number) => void;
 }
 

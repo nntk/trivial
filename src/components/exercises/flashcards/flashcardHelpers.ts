@@ -1,4 +1,5 @@
 import type { MutationKind } from '../../../utils/flashcardDrills';
+import type { UiTextMap } from '../../../i18n';
 
 export type FlashcardStudyMode =
   | 'smart'
@@ -11,7 +12,7 @@ export type FlashcardStudyMode =
 
 export type OperationalPromptTab = 'opener' | 'negation' | 'boundary';
 
-export function getMutationExplanation(kind: MutationKind | null, t: Record<string, string>): string {
+export function getMutationExplanation(kind: MutationKind | null, t: UiTextMap): string {
   switch (kind) {
     case 'quantifier_swap':
       return (

@@ -7,6 +7,7 @@ import {
   hasAnySavedAiKey,
   validateCustomBaseUrl
 } from '../../utils/aiTutor';
+import type { UiTextMap } from '../../i18n';
 
 export type AiTestStatus =
   | { kind: 'idle' }
@@ -22,7 +23,7 @@ export interface AiTutorSettingsPanelProps {
   testStatus: AiTestStatus;
   setTestStatus: React.Dispatch<React.SetStateAction<AiTestStatus>>;
   savedThreadCount: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   onProviderChange: (prov: AiProvider) => void;
   onTestConnection: () => void;
   onCancelTest: () => void;

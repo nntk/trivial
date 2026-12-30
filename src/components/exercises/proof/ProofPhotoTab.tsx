@@ -1,10 +1,11 @@
 import type { RefObject } from 'react';
 import { ImagePlus, X } from 'lucide-react';
+import type { UiTextMap } from '../../../i18n';
 
 export interface ProofPhotoTabProps {
   uploadedImage: string | null;
   fileInputRef: RefObject<HTMLInputElement>;
-  t: Record<string, string>;
+  t: UiTextMap;
   onImageFile: (file: File) => void;
   onClearImage: () => void;
 }

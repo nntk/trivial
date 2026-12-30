@@ -54,6 +54,18 @@ assert.ok(
   findBannedLeanConstructs('theorem foo : True := trivial').length > 0,
   'Must reject trivial True theorem'
 );
+assert.ok(
+  findBannedLeanConstructs('theorem foo (x : Nat) : True := trivial').length > 0,
+  'Must reject trivial True theorem with typed binders'
+);
+assert.ok(
+  findBannedLeanConstructs('attribute [implemented_by bar] foo').length > 0,
+  'Must reject standalone attribute [implemented_by ...]'
+);
+assert.ok(
+  findBannedLeanConstructs('local notation "∀" x ", " p => True').length > 0,
+  'Must reject custom notation shadowing'
+);
 assert.equal(
   findBannedLeanConstructs('/- sorry axiom #eval -/\ntheorem ok : 1 + 1 = 2 := by rfl').length,
   0,

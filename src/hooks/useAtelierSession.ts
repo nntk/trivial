@@ -25,6 +25,7 @@ import {
   playSlotClick
 } from '../utils/sfx';
 import { burstChapterClear, burstDiscovery } from '../utils/celebrate';
+import type { UiTextMap } from '../i18n';
 
 export interface DrawerState {
   cardId: string;
@@ -52,7 +53,7 @@ interface UseAtelierSessionParams {
   activeStageIndex: number;
   allChaptersCleared: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   recordDiscovery: (cardId: string, sandbox: boolean) => void;
   toggleSandboxMode: (nextSandbox: boolean) => void;
   triggerSynthFx: (kind: 'success' | 'fizzle') => void;

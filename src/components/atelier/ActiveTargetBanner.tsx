@@ -3,6 +3,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Lightbulb, Target } 
 import type { Locale, MathCard, SynthesisRecipe } from '../../types';
 import { MathText } from '../../utils/math';
 import { formatChapterRef, getCardText, stripTrailingRef } from '../../utils/helpers';
+import type { UiTextMap } from '../../i18n';
 
 export interface ActiveTargetBannerProps {
   targetRecipe: SynthesisRecipe | null;
@@ -12,7 +13,7 @@ export interface ActiveTargetBannerProps {
   hintTier: 0 | 1 | 2 | 3;
   hintText: string | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onPrevTarget: () => void;
   onNextTarget: () => void;
   onAdvanceHint: () => void;

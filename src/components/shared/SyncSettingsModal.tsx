@@ -12,6 +12,7 @@ import type { UnknownCoursesMap } from '../../utils/progress';
 import type { GitHubPullResult, GitHubPushResult } from '../../utils/sync/githubRepoSync';
 import { SyncSettingsSection } from '../ai/SyncSettingsSection';
 import { ModalShell } from './ModalShell';
+import type { UiTextMap } from '../../i18n';
 
 export interface SyncSettingsModalProps {
   open: boolean;
@@ -33,7 +34,7 @@ export interface SyncSettingsModalProps {
   unknownCourses?: UnknownCoursesMap;
   locale: Locale;
   localeUpdatedAt?: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   onApplyRemoteProgress: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,

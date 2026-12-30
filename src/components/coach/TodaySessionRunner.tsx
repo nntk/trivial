@@ -19,6 +19,7 @@ import { getMisconceptionLabel, type SessionQueueItem, type TodaySessionPlan } f
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { MathText } from '../../utils/math';
 import { ModalShell } from '../shared/ModalShell';
+import type { UiTextMap } from '../../i18n';
 
 export interface TodaySessionRunnerProps {
   plan: TodaySessionPlan;
@@ -26,7 +27,7 @@ export interface TodaySessionRunnerProps {
   cardMap: Record<string, MathCard>;
   completedItemIds?: string[];
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onMarkItemCompleted?: (itemId: string) => void;
   onRefreshPlan?: () => void;
   onOpenFlashcards: (cardId?: string) => void;

@@ -317,4 +317,27 @@ describe('progressMerge CRDT / LWW engine', () => {
     expect(fpWith).not.toBe(fpWithout);
     expect(fpWith).toBe(fpWithDifferentUpdatedAt);
   });
+
+  it('keeps flashcardStageByCard strictly commutative when cardRecall records are tied', () => {
+    const sharedRecall = {
+      streak: 2,
+      intervalDays: 6,
+      lastReviewedAt: 10_000,
+      nextReviewAt: 60_000,
+      easeFactor: 2.5,
+      lastRating: 'good' as const
+    };
+    const a = baseProgress({
+      cardRecall: { t1: sharedRecall },
+      flashcardStageByCard: { t1: 2 }
+    });
+    const b = baseProgress({
+      cardRecall: { t1: sharedRecall },
+      flashcardStageByCard: { t1: 4 }
+    });
+    const ab = mergeCourseProgress(mockCourse, a, b);
+    const ba = mergeCourseProgress(mockCourse, b, a);
+    expect(ab.flashcardStageByCard?.t1).toBe(4);
+    expect(ba.flashcardStageByCard?.t1).toBe(4);
+  });
 });

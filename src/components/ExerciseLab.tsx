@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Award, BookOpen, ChevronLeft, ChevronRight, Layers, Lock, ShieldAlert, Timer } from 'lucide-react';
 import type {
   AiTutorConfig,
@@ -32,6 +32,7 @@ import { MasteryChallengeSetupCard, MockExamSetupCard } from './exercises/ExamSe
 import { TodaySessionStrip } from './coach/TodaySessionStrip';
 import type { TodaySessionPlan } from '../utils/studyCoach';
 import { ModalShell } from './shared/ModalShell';
+import type { UiTextMap } from '../i18n';
 
 const LeanReceiptModal = lazy(() => import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal })));
 const FlashcardSprint = lazy(() => import('./exercises/FlashcardSprint').then((m) => ({ default: m.FlashcardSprint })));
@@ -56,7 +57,7 @@ export interface ExerciseLabProps {
   todayPlan?: TodaySessionPlan | null;
   sandboxMode: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   navSignal?: {
@@ -235,15 +236,18 @@ export function ExerciseLab(props: ExerciseLabProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navSignal]);
 
-  const handlePracticeRecordAttempt = (payload: ExerciseAttemptPayload): number | void => {
-    setSessionAnsweredIds((prev) => {
-      if (prev.has(payload.exercise.id)) return prev;
-      const next = new Set(prev);
-      next.add(payload.exercise.id);
-      return next;
-    });
-    return onRecordAttempt(payload);
-  };
+  const handlePracticeRecordAttempt = useCallback(
+    (payload: ExerciseAttemptPayload): number | void => {
+      setSessionAnsweredIds((prev) => {
+        if (prev.has(payload.exercise.id)) return prev;
+        const next = new Set(prev);
+        next.add(payload.exercise.id);
+        return next;
+      });
+      return onRecordAttempt(payload);
+    },
+    [onRecordAttempt]
+  );
 
   const filteredExercises = useMemo(() => {
     const q = practiceSearch.trim().toLowerCase();

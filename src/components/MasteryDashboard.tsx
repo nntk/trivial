@@ -17,6 +17,7 @@ import type { TodaySessionPlan } from '../utils/studyCoach';
 import { MisconceptionLedgerCard } from './coach/MisconceptionLedgerCard';
 import { StudySheetModal } from './StudySheetModal';
 import { ChapterMasteryCard, ReviewInsightsGrid } from './progress/DashboardPanels';
+import type { UiTextMap } from '../i18n';
 
 export interface MasteryDashboardProps {
   course: CourseData;
@@ -24,7 +25,7 @@ export interface MasteryDashboardProps {
   progress: CourseProgressState;
   todayPlan?: TodaySessionPlan | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onStartReviewQueue: () => void;
   onStartMasteryChallenge: () => void;
   onOpenFlashcards?: () => void;
@@ -39,7 +40,7 @@ export interface MasteryDashboardProps {
   onOpenAiTutor: (prompt?: string) => void;
 }
 
-function getSealMeta(seal: MasterySeal, t: Record<string, string>) {
+function getSealMeta(seal: MasterySeal, t: UiTextMap) {
   switch (seal) {
     case 'qed_master':
       return { label: t.sealQedMaster, Icon: Crown, cls: 'bg-brand/15 text-brand-text border-brand/35' };

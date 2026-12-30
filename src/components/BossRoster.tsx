@@ -3,6 +3,7 @@ import { Check, Lock, ShieldCheck, Swords } from 'lucide-react';
 import type { CourseData, LeanVerification, Locale, MathCard } from '../types';
 import { MathText } from '../utils/math';
 import { getCardText, getLocalizedText } from '../utils/helpers';
+import type { UiTextMap } from '../i18n';
 
 const LeanReceiptModal = lazy(() =>
   import('./exercises/LeanReceiptModal').then((m) => ({ default: m.LeanReceiptModal }))
@@ -14,7 +15,7 @@ export interface BossRosterProps {
   unlockedSet: Set<string>;
   defeatedSet: Set<string>;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSelectBoss: (bossId: string) => void;
 }
 

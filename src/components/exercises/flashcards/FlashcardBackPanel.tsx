@@ -10,6 +10,7 @@ import { MathText } from '../../../utils/math';
 import { isCardRecallDue } from '../../../utils/mastery';
 import type { FlashcardStudyMode } from './flashcardHelpers';
 import { OperationalToolkitPanel } from './OperationalToolkitPanel';
+import type { UiTextMap } from '../../../i18n';
 
 export interface FlashcardAuditChecks {
   quantifiers: boolean;
@@ -31,7 +32,7 @@ export interface FlashcardBackPanelProps {
   showBackOpToolkit: boolean;
   hasAskAi: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onChangeAuditChecks: (next: FlashcardAuditChecks) => void;
   onToggleBackOpToolkit: () => void;
   onCheckAttemptWithAi: () => void;

@@ -1,12 +1,13 @@
 import type { Locale, MathCard } from '../../../types';
 import { getLocalizedText } from '../../../utils/helpers';
 import { MathText } from '../../../utils/math';
+import type { UiTextMap } from '../../../i18n';
 
 export interface OperationalToolkitPanelProps {
   card: MathCard;
   autoNegation: string | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
 }
 
 export function OperationalToolkitPanel({

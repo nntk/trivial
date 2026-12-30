@@ -1,12 +1,13 @@
 import type { RefObject } from 'react';
 import { MathText } from '../../../utils/math';
 import { LATEX_CHIPS } from './canvasHelpers';
+import type { UiTextMap } from '../../../i18n';
 
 export interface ProofTextTabProps {
   textareaRef: RefObject<HTMLTextAreaElement>;
   proofDraft: string;
   compact: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onChangeDraft: (next: string) => void;
   onInsertChip: (snippet: string) => void;
 }
@@ -47,7 +48,7 @@ export function ProofTextTab({
             {t.proofPreviewLabel}
           </div>
           <div className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            <MathText content={proofDraft} />
+            <MathText content={proofDraft} cache={false} />
           </div>
         </div>
       )}

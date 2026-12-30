@@ -33,10 +33,13 @@ export function enrichContextForExercise(
   const activeChapterSummary = stage
     ? `${getLocalizedText(stage.shortTitle, ctx.locale)} (${stage.theoremIds.filter((tid) => unlockedSet.has(tid)).length}/${stage.theoremIds.length} theorems unlocked)`
     : ctx.activeChapterSummary;
+  const sameExercise = ctx.activeExercise?.id === exercise.id;
   return {
     ...ctx,
     activeExercise: exercise,
     activeCard: null,
+    activeDraftText: sameExercise ? ctx.activeDraftText : undefined,
+    activeGuidedTier: sameExercise ? ctx.activeGuidedTier : undefined,
     prerequisites,
     activeChapterSummary
   };

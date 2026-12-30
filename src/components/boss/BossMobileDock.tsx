@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import type { Locale, MathCard } from '../../types';
 import { getCardText } from '../../utils/helpers';
 import { MathText } from '../../utils/math';
+import type { UiTextMap } from '../../i18n';
 
 export interface BossMobileDockProps {
   cardA: MathCard | null | undefined;
@@ -9,7 +10,7 @@ export interface BossMobileDockProps {
   slotA: string | null;
   slotB: string | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClearA: () => void;
   onClearB: () => void;
   onClearBoth: () => void;

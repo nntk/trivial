@@ -13,6 +13,7 @@ import {
   evaluateProofRubric,
   isRatingAllowed
 } from '../../utils/rubric';
+import type { UiTextMap } from '../../i18n';
 
 export interface ProofRubricPrefill {
   nonce: number;
@@ -29,7 +30,7 @@ export interface ProofRubricPanelProps {
   submittedRating?: SelfCheckConfidence | null;
   prefill?: ProofRubricPrefill | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onConfirm: (result: {
     confidence: SelfCheckConfidence;
     pointsEarned: number;
@@ -184,7 +185,7 @@ export function ProofRubricPanel({
                 <span
                   className={`mt-0.5 w-3.5 h-3.5 rounded shrink-0 flex items-center justify-center border ${
                     flagged
-                      ? 'bg-danger border-danger text-white'
+                      ? 'bg-danger border-danger text-ink-inverse'
                       : 'bg-surface border-line-strong'
                   }`}
                 >

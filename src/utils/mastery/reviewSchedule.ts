@@ -99,11 +99,11 @@ export function evaluateCardRecall(
   const earlyReview = Boolean(prev && !wasDue && scheduledMs > 0 && elapsedMs < scheduledMs * 0.5);
 
   if (earlyReview && prev) {
-    // Early practice (<50% of scheduled interval elapsed): record review without inflating SM-2 interval/ease
+    // Early practice (<50% of scheduled interval elapsed): preserve lastReviewedAt & nextReviewAt
+    // so the scheduled SM-2 interval never shrinks on repeated early practice
     return {
       nextRecord: {
         ...prev,
-        lastReviewedAt: now,
         lastRating: rating
       },
       xpEarned: 0

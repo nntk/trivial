@@ -1,11 +1,12 @@
+import type { UiTextMap } from '../../i18n';
 import type { AppView } from '../TopNavBar';
 
 export interface UiTourStep {
   id: string;
   selector: string;
   requiredView?: AppView;
-  titleKey: string;
-  bodyKey: string;
+  titleKey: keyof UiTextMap;
+  bodyKey: keyof UiTextMap;
 }
 
 export const UI_TOUR_STEPS: UiTourStep[] = [

@@ -31,12 +31,13 @@ import { ProofDrawTab } from './proof/ProofDrawTab';
 import { ProofAiBar, type ProofResultState } from './proof/ProofAiBar';
 import { ProofPhotoTab } from './proof/ProofPhotoTab';
 import { ProofTextTab } from './proof/ProofTextTab';
+import type { UiTextMap } from '../../i18n';
 
 export interface ProofWorkspaceProps {
   exercise: PracticeExercise;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
-  t: Record<string, string>;
+  t: UiTextMap;
   onAskAiExercise: (
     exercise: PracticeExercise,
     prompt?: string,
@@ -154,13 +155,15 @@ export function ProofWorkspace({
   }, [injectedDraft]);
 
   // Notify parent when student creates/clears proof work (satisfies Effort Gate offline)
+  const onHasWorkChangeRef = useRef(onHasWorkChange);
+  onHasWorkChangeRef.current = onHasWorkChange;
   const hasWorkNow = strokes.length > 0 || Boolean(uploadedImage) || Boolean(proofDraft.trim());
   useEffect(() => {
     if (hasWorkNow) {
       hasInteractedRef.current = true;
     }
-    onHasWorkChange?.(hasWorkNow);
-  }, [hasWorkNow, onHasWorkChange]);
+    onHasWorkChangeRef.current?.(hasWorkNow);
+  }, [hasWorkNow]);
 
   // Only emit live draft snapshots after actual user interaction (prevents collapsed cards in list view
   // from clobbering liveProofRef or causing N root App re-renders on mount/pagination).
@@ -177,16 +180,21 @@ export function ProofWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise.id, proofDraft, uploadedImage, strokes, onDraftSnapshotChange]);
 
+  const imageSeqRef = useRef(0);
+
   const handleImageFile = async (file: File) => {
     if (!file.type.startsWith('image/')) {
       setProofError('Only PNG, JPEG, WebP, or GIF images are supported.');
       return;
     }
+    const seq = ++imageSeqRef.current;
     try {
       const dataUrl = await downscaleImageFile(file);
+      if (imageSeqRef.current !== seq) return;
       setUploadedImage(dataUrl);
       setProofError(null);
     } catch (err) {
+      if (imageSeqRef.current !== seq) return;
       setProofError(err instanceof Error ? err.message : String(err));
     }
   };

@@ -17,6 +17,7 @@ import {
   saveTutorThread,
   streamAiChat
 } from '../../utils/aiTutor';
+import type { UiTextMap } from '../../i18n';
 
 export interface FailedAttempt {
   text: string;
@@ -29,7 +30,7 @@ export function useAiChatThread(options: {
   threadKey: string;
   config: AiTutorConfig;
   context: AiTutorContext;
-  t: Record<string, string>;
+  t: UiTextMap;
   pendingPrompt?: string | null;
   pendingHandoff?: AiTutorHandoffPayload | null;
   onConsumePendingPrompt: () => void;
@@ -80,17 +81,44 @@ export function useAiChatThread(options: {
   const abortRef = useRef<AbortController | null>(null);
   const isSendingRef = useRef<boolean>(false);
   const activeThreadKeyRef = useRef<string>(threadKey);
+  const threadStateRef = useRef(threadState);
+  threadStateRef.current = threadState;
+  const courseIdRef = useRef(context.course.courseId);
+  courseIdRef.current = context.course.courseId;
+  const activeStreamRef = useRef<{
+    key: string;
+    placeholderId: string;
+    getPending: () => string;
+  } | null>(null);
+
+  const flushAndSaveActiveThread = () => {
+    const cur = threadStateRef.current;
+    const stream = activeStreamRef.current;
+    let msgs = cur.messages;
+    if (stream && stream.key === cur.key) {
+      const pending = stream.getPending();
+      msgs = msgs
+        .map((m) => (m.id === stream.placeholderId && pending ? { ...m, content: pending } : m))
+        .filter((m) => !(m.id === stream.placeholderId && !m.content.trim()));
+      activeStreamRef.current = null;
+    }
+    if ((cur.dirty || stream) && msgs.length > 0) {
+      saveTutorThread(cur.key, courseIdRef.current, msgs);
+    }
+    return msgs;
+  };
 
   useEffect(() => {
     if (activeThreadKeyRef.current === threadKey) return;
-    activeThreadKeyRef.current = threadKey;
     if (abortRef.current) {
+      flushAndSaveActiveThread();
       abortRef.current.abort();
       abortRef.current = null;
       isSendingRef.current = false;
       setIsSending(false);
       setStreamingMsgId(null);
     }
+    activeThreadKeyRef.current = threadKey;
     const existing = loadTutorThread(threadKey);
     setThreadState({
       key: threadKey,
@@ -113,14 +141,29 @@ export function useAiChatThread(options: {
 
   useEffect(() => {
     return () => {
-      abortRef.current?.abort();
+      if (abortRef.current) {
+        flushAndSaveActiveThread();
+        abortRef.current.abort();
+      }
     };
   }, []);
 
   const handleStopStreaming = () => {
+    const stream = activeStreamRef.current;
     if (abortRef.current) {
       abortRef.current.abort();
       abortRef.current = null;
+    }
+    if (stream) {
+      const pending = stream.getPending();
+      activeStreamRef.current = null;
+      setThreadState((prev) => {
+        if (prev.key !== stream.key) return prev;
+        const cleaned = prev.messages
+          .map((m) => (m.id === stream.placeholderId && pending ? { ...m, content: pending } : m))
+          .filter((m) => !(m.id === stream.placeholderId && !m.content.trim()));
+        return { ...prev, messages: cleaned, dirty: cleaned.length > 0 };
+      });
     }
     isSendingRef.current = false;
     setIsSending(false);
@@ -183,6 +226,11 @@ export function useAiChatThread(options: {
 
     let streamRafId: number | null = null;
     let pendingAccumulated = '';
+    activeStreamRef.current = {
+      key: requestThreadKey,
+      placeholderId: assistantPlaceholder.id,
+      getPending: () => pendingAccumulated
+    };
     const flushStreamDelta = () => {
       streamRafId = null;
       if (controller.signal.aborted) return;
@@ -221,6 +269,9 @@ export function useAiChatThread(options: {
         streamRafId = null;
       }
       if (controller.signal.aborted) return;
+      if (activeStreamRef.current?.placeholderId === assistantPlaceholder.id) {
+        activeStreamRef.current = null;
+      }
       setThreadState((prev) =>
         prev.key === requestThreadKey
           ? {
@@ -294,6 +345,7 @@ export function useAiChatThread(options: {
   useEffect(() => {
     if (isOpen && pendingPrompt) {
       if (abortRef.current) {
+        flushAndSaveActiveThread();
         abortRef.current.abort();
         abortRef.current = null;
         isSendingRef.current = false;
@@ -318,6 +370,7 @@ export function useAiChatThread(options: {
   useEffect(() => {
     if (!isOpen || !pendingHandoff) return;
     if (abortRef.current) {
+      flushAndSaveActiveThread();
       abortRef.current.abort();
       abortRef.current = null;
       isSendingRef.current = false;
@@ -361,8 +414,11 @@ export function useAiChatThread(options: {
   };
 
   const handleClearAllThreads = () => {
+    handleStopStreaming();
     clearAllTutorThreads();
     setThreadState({ key: threadKey, messages: [], dirty: false });
+    setErrorMsg(null);
+    setLastFailedAttempt(null);
     setSavedThreadCount(0);
   };
 

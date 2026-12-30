@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { AiPrerequisiteDiagnostic, AiTutorConfig, SubscriptionTarget } from '../../types';
 import { PROVIDER_DEFAULTS, SUBSCRIPTION_TARGET_LABELS } from '../../utils/aiTutor';
+import type { UiTextMap } from '../../i18n';
 
 export interface AiDrawerHeaderProps {
   drawerMode: 'subscription' | 'chat' | 'settings';
@@ -22,7 +23,7 @@ export interface AiDrawerHeaderProps {
   hasMessages: boolean;
   activeContextLabel: string;
   flaggedPrereqs: AiPrerequisiteDiagnostic[];
-  t: Record<string, string>;
+  t: UiTextMap;
   onToggleSocratic: () => void;
   onToggleDocked: () => void;
   onToggleSettings: () => void;

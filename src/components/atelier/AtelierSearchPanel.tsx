@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { Check, Lock, Search, Settings, Trophy, X } from 'lucide-react';
 import type { ChapterStage, Locale } from '../../types';
 import { getLocalizedText } from '../../utils/helpers';
+import type { UiTextMap } from '../../i18n';
 
 export type AtelierCategoryFilter = 'ALL' | 'axiom' | 'catalyst' | 'theorem';
 
@@ -20,7 +21,7 @@ export interface AtelierSearchPanelProps {
   allChaptersCleared: boolean;
   activeFilterCount: number;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSearchChange: (val: string) => void;
   onSelectCategory: (cat: AtelierCategoryFilter) => void;
   onSelectStage: (stageId: string) => void;
@@ -244,7 +245,7 @@ export interface AtelierActiveFilterChipsProps {
   selectedCategory: AtelierCategoryFilter;
   selectedStageLabel: string | null;
   resultCount: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClearSearch: () => void;
   onClearCategory: () => void;
   onClearStage: () => void;

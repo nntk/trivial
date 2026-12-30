@@ -172,11 +172,16 @@ function scanMathTokens(
         let j = i + 1;
         let found = -1;
         while (j < len) {
-          // Never allow an unclosed single `$` to swallow across a paragraph break
-          if (text[j] === '\n' && text[j + 1] === '\n') {
+          // Never allow an unclosed single `$` to swallow across a paragraph break (LF or CRLF)
+          if (
+            (text[j] === '\n' && text[j + 1] === '\n') ||
+            (text[j] === '\r' && text[j + 1] === '\n' && text[j + 2] === '\r' && text[j + 3] === '\n')
+          ) {
             break;
           }
           if (text[j] === '$' && countPrecedingBackslashes(text, j) % 2 === 0) {
+            // Do not let an unclosed inline `$` collide with a `$$` display-math opener
+            if (text[j + 1] === '$') break;
             found = j;
             break;
           }
@@ -221,12 +226,16 @@ export function formatRichPlainSegment(segment: string): string {
   const lines = escaped.split('\n');
   const out: string[] = [];
   let listType: 'ul' | 'ol' | null = null;
+  let olCounter = 0;
+  let lastClosedWasBlock = false;
 
-  const closeList = () => {
+  const closeList = (fromBlock = false) => {
     if (listType) {
       out.push(`</${listType}>`);
+      if (!fromBlock) olCounter = 0;
       listType = null;
     }
+    lastClosedWasBlock = fromBlock;
   };
 
   for (let i = 0; i < lines.length; i++) {
@@ -234,7 +243,7 @@ export function formatRichPlainSegment(segment: string): string {
     const trimmed = rawLine.trim();
 
     if (/^\u0000BLOCK\d+\u0000$/.test(trimmed)) {
-      closeList();
+      closeList(true);
       out.push(trimmed);
       continue;
     }
@@ -259,14 +268,28 @@ export function formatRichPlainSegment(segment: string): string {
       continue;
     }
 
-    const olMatch = /^\d+\.\s+(.+)$/.exec(trimmed);
+    const olMatch = /^(\d+)\.\s+(.+)$/.exec(trimmed);
     if (olMatch) {
+      const explicitNum = Number(olMatch[1]);
       if (listType !== 'ol') {
-        closeList();
+        closeList(lastClosedWasBlock);
         listType = 'ol';
-        out.push('<ol class="list-decimal pl-4 my-1 space-y-0.5">');
+        const startNum =
+          lastClosedWasBlock && olCounter > 0
+            ? Math.max(olCounter + 1, Number.isFinite(explicitNum) ? explicitNum : olCounter + 1)
+            : Number.isFinite(explicitNum) && explicitNum > 1
+            ? explicitNum
+            : 1;
+        olCounter = startNum - 1;
+        out.push(
+          startNum > 1
+            ? `<ol start="${startNum}" class="list-decimal pl-4 my-1 space-y-0.5">`
+            : '<ol class="list-decimal pl-4 my-1 space-y-0.5">'
+        );
       }
-      out.push(`<li>${inlineFormat(olMatch[1])}</li>`);
+      olCounter += 1;
+      lastClosedWasBlock = false;
+      out.push(`<li>${inlineFormat(olMatch[2])}</li>`);
       continue;
     }
 

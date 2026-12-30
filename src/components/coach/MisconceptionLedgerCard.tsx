@@ -2,11 +2,12 @@ import { AlertTriangle, ArrowRight, ShieldCheck } from 'lucide-react';
 import type { CourseData, CourseProgressState } from '../../types';
 import { getUnlockedStageIds } from '../../data/progressionRules';
 import { getMisconceptionLabel, summarizeMisconceptions } from '../../utils/studyCoach';
+import type { UiTextMap } from '../../i18n';
 
 export interface MisconceptionLedgerCardProps {
   course: CourseData;
   progress: CourseProgressState;
-  t: Record<string, string>;
+  t: UiTextMap;
   onTrainWeakness: (target: { kind: 'exercise'; id: string } | { kind: 'counterexample'; drillId: string }) => void;
 }
 

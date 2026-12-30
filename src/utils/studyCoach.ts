@@ -8,6 +8,7 @@ import {
   type SessionQueueItem,
   type TodaySessionPlan
 } from '../data/todaySessionPlanner';
+import type { UiTextMap } from '../i18n';
 
 export {
   buildTodaySessionQueue,
@@ -18,7 +19,7 @@ export {
   type TodaySessionPlan
 };
 
-export function getMisconceptionLabel(tag: MisconceptionTag, t: Record<string, string>): string {
+export function getMisconceptionLabel(tag: MisconceptionTag, t: UiTextMap): string {
   switch (tag) {
     case 'quantifier_order':
       return t.miscQuantifierOrder || 'Quantifier Order (∀ / ∃)';

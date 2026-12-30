@@ -1,6 +1,7 @@
 import { Check, CheckCircle2, Puzzle, RotateCcw, RotateCw, Sparkles, XCircle } from 'lucide-react';
 import { type ClozeDrill, normalizeLatexChip } from '../../../utils/flashcardDrills';
 import { MathText } from '../../../utils/math';
+import type { UiTextMap } from '../../../i18n';
 
 export interface ClozeBuilderPanelProps {
   clozeDrill: ClozeDrill;
@@ -10,7 +11,7 @@ export interface ClozeBuilderPanelProps {
   allClozeFilled: boolean;
   allClozeCorrect: boolean;
   flipped: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClickBlank: (blankId: string) => void;
   onSelectChip: (latex: string) => void;
   onCheckCloze: () => void;

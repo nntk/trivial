@@ -1,10 +1,11 @@
 import { AlertCircle, Compass, Lock } from 'lucide-react';
 import type { AiPrerequisiteDiagnostic } from '../../types';
 import { MathText } from '../../utils/math';
+import type { UiTextMap } from '../../i18n';
 
 export interface PrerequisiteRepairBannerProps {
   diagnostics: AiPrerequisiteDiagnostic[];
-  t: Record<string, string>;
+  t: UiTextMap;
   onInspectCard: (cardId: string) => void;
 }
 

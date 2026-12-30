@@ -7,6 +7,7 @@ import type {
 import { MathText } from '../../utils/math';
 import { getLocalizedText } from '../../utils/helpers';
 import { ProofRubricPanel, type ProofRubricPrefill } from './ProofRubricPanel';
+import type { UiTextMap } from '../../i18n';
 
 export interface PracticeSolutionPanelProps {
   exercise: PracticeExercise;
@@ -16,7 +17,7 @@ export interface PracticeSolutionPanelProps {
   aiSuggestedRating: SelfCheckConfidence | null;
   rubricPrefill: ProofRubricPrefill | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSelfRate: (confidence: SelfCheckConfidence, missedTags?: MisconceptionTag[]) => void;
 }
 

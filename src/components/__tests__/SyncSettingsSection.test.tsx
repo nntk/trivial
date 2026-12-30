@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { getUiText } from '../../i18n';
 import { SyncSettingsSection } from '../ai/SyncSettingsSection';
 import type { CompanionSyncConfig, CourseData, GitHubSyncConfig } from '../../types';
 
@@ -47,9 +48,10 @@ describe('SyncSettingsSection unsaved-draft auto-commit', () => {
         progressByCourse={{}}
         locale="en"
         t={{
-          syncGitHubSyncNowBtn: 'Sync Now',
-          syncGitHubPullBtn: 'Pull & Preview',
-          syncGitHubAutoToggle: 'Auto-Sync with GitHub'
+          ...getUiText('de'),
+          syncNowBtn: 'Sync Now',
+          syncPullBtn: 'Pull & Preview',
+          syncAutoToggleLabel: 'Auto-Sync with GitHub'
         }}
       />
     );

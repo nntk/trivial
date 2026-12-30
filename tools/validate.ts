@@ -55,6 +55,7 @@ interface StageStat {
 
 interface CourseStats {
   name: string;
+  courseId: string;
   stages: number;
   cards: number;
   starters: number;
@@ -473,6 +474,13 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
         ) {
           errors.push(`${name}: Schlein notation uses semicolon intervals [a; b], not comma intervals (at ${p})`);
         }
+        if (
+          /\\in\s*\((?:\\sqrt\{[^}]+\}|-?\d+|a|c|x_0),\s*(?:\\sqrt\{[^}]+\}|-?\d+|b|r|u|d)\)/.test(
+            math
+          )
+        ) {
+          errors.push(`${name}: Schlein notation uses semicolon intervals (a; b), not comma intervals (at ${p})`);
+        }
       }
     } else if (meta.courseId === 'trivial_linalg1_v1') {
       const checks: Array<[string, RegExp]> = [
@@ -515,6 +523,7 @@ function validateCourse(name: string): { errors: string[]; stats: CourseStats } 
 
   const stats: CourseStats = {
     name,
+    courseId: meta.courseId,
     stages: files.stages.length,
     cards: course.cards.length,
     starters: course.cards.filter((c) => c.isStarter).length,
@@ -589,7 +598,7 @@ function main(): number {
   for (const name of targets) {
     const { errors, stats } = validateCourse(name);
     allErrors.push(...errors);
-    const metaCourseId = loadCourseFiles(name).meta.courseId;
+    const metaCourseId = stats.courseId;
     if (!metaCourseId) {
       allErrors.push(`${name}/course.json: missing courseId`);
     } else if (seenCourseIds.has(metaCourseId)) {

@@ -28,6 +28,7 @@ import { AiDrawerHeader } from './ai/AiDrawerHeader';
 import { AiChatMessageList } from './ai/AiChatMessageList';
 import { useAiChatThread } from './ai/useAiChatThread';
 import type { CompanionConnectionStatus } from '../hooks/useCompanionSync';
+import type { UiTextMap } from '../i18n';
 
 export interface AiTutorDrawerProps {
   isOpen: boolean;
@@ -37,7 +38,7 @@ export interface AiTutorDrawerProps {
   companionStatus: CompanionConnectionStatus;
   pendingPrompt?: string | null;
   pendingHandoff?: AiTutorHandoffPayload | null;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClose: () => void;
   onUpdateConfig: (next: AiTutorConfig) => void;
   onOpenSyncModal?: () => void;
@@ -146,7 +147,8 @@ export function AiTutorDrawer({
       prev.apiKey === config.apiKey &&
       prev.model === config.model &&
       prev.customBaseUrl === config.customBaseUrl &&
-      prev.sessionOnly === config.sessionOnly;
+      prev.sessionOnly === config.sessionOnly &&
+      JSON.stringify(prev.apiKeys || {}) === JSON.stringify(config.apiKeys || {});
     if (onlyLayoutOrPedagogyChanged) {
       setDraftConfig((cur) => ({
         ...cur,
@@ -191,13 +193,18 @@ export function AiTutorDrawer({
     };
   }, []);
 
+  const attachSeqRef = useRef(0);
+
   const handleAttachFile = (file: File) => {
+    const seq = ++attachSeqRef.current;
     void downscaleImageFile(file)
       .then((dataUrl) => {
+        if (attachSeqRef.current !== seq) return;
         setAttachedImage(dataUrl);
         chat.setErrorMsg(null);
       })
       .catch((err) => {
+        if (attachSeqRef.current !== seq) return;
         chat.setErrorMsg(err instanceof Error ? err.message : String(err));
       });
   };
@@ -247,7 +254,7 @@ export function AiTutorDrawer({
   };
 
   const effectiveDocked = Boolean(config.docked) && isDesktopViewport;
-  useFocusTrap(dialogOverlayRef, isOpen && !effectiveDocked, { onEscape: onClose });
+  useFocusTrap(dialogOverlayRef, isOpen && !effectiveDocked, { onEscape: onClose, lockScroll: true });
 
   if (!isOpen) return null;
 

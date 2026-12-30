@@ -1,6 +1,7 @@
 import type { GuidedStepRole } from '../../../types';
+import type { UiTextMap } from '../../../i18n';
 
-export function getRoleMeta(role: GuidedStepRole, t: Record<string, string>) {
+export function getRoleMeta(role: GuidedStepRole, t: UiTextMap) {
   switch (role) {
     case 'select_block':
       return {

@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import { Sigma } from 'lucide-react';
 import { SCRATCHPAD_MATH_SYMBOLS } from '../../../utils/flashcardDrills';
 import { MathText, normalizeLatexDelimiters } from '../../../utils/math';
+import type { UiTextMap } from '../../../i18n';
 
 export interface ScratchpadPanelProps {
   scratchRef: RefObject<HTMLTextAreaElement>;
@@ -9,7 +10,7 @@ export interface ScratchpadPanelProps {
   scratchPreview: string | null;
   showSymbols: boolean;
   placeholder?: string;
-  t: Record<string, string>;
+  t: UiTextMap;
   onToggleSymbols: () => void;
   onInsertSymbol: (insert: string) => void;
   onChangeDraft: (next: string) => void;

@@ -1,6 +1,7 @@
 import { MathText } from '../../../utils/math';
 import type { MathCard } from '../../../types';
 import type { OperationalPromptTab } from './flashcardHelpers';
+import type { UiTextMap } from '../../../i18n';
 
 export interface OperationalPromptCardProps {
   card: MathCard;
@@ -8,7 +9,7 @@ export interface OperationalPromptCardProps {
   autoNegation: string | null;
   effectiveOpTab: OperationalPromptTab;
   flipped: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSelectTab: (tab: OperationalPromptTab) => void;
   renderScratchpad: (placeholder?: string) => React.ReactNode;
 }

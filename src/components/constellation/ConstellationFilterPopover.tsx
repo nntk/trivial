@@ -1,8 +1,11 @@
+import { useRef } from 'react';
 import { Lock, SlidersHorizontal, Sparkles, Star, X } from 'lucide-react';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import type { ChapterStage, Locale } from '../../types';
 import { getLocalizedText } from '../../utils/helpers';
 import type { TheoremNodeStatus } from '../../utils/mastery';
 import { CLUSTER_COLORS } from './constellationTypes';
+import type { UiTextMap } from '../../i18n';
 
 export interface ConstellationFilterPopoverProps {
   stages: ChapterStage[];
@@ -11,7 +14,7 @@ export interface ConstellationFilterPopoverProps {
   craftableCount: number;
   activeFilterCount: number;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSelectStatus: (status: 'ALL' | TheoremNodeStatus) => void;
   onSelectStage: (stageId: string) => void;
   onClearFilters: () => void;
@@ -31,11 +34,17 @@ export function ConstellationFilterPopover({
   onClearFilters,
   onClose
 }: ConstellationFilterPopoverProps) {
+  const popoverRef = useRef<HTMLDivElement | null>(null);
+  useFocusTrap(popoverRef, true, { onEscape: onClose });
+
   return (
     <>
       <div className="fixed inset-0 z-30" onClick={onClose} aria-hidden="true" />
       <div
+        ref={popoverRef}
         role="dialog"
+        aria-modal="true"
+        tabIndex={-1}
         aria-label={t.filtersBtn || 'Filters'}
         className="absolute right-0 top-10 z-40 w-[min(22rem,calc(100vw-1.5rem))] rounded-2xl bg-surface border border-line shadow-xl p-4 space-y-3.5 animate-pop"
       >

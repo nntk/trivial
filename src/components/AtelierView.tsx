@@ -15,6 +15,7 @@ import { type SynthesisBanner, SynthesisFeedbackBanner } from './atelier/Synthes
 import { ActiveTargetBanner } from './atelier/ActiveTargetBanner';
 import { TodaySessionStrip } from './coach/TodaySessionStrip';
 import type { TodaySessionPlan } from '../utils/studyCoach';
+import type { UiTextMap } from '../i18n';
 
 export type { SynthesisBanner };
 
@@ -30,7 +31,7 @@ export interface AtelierViewProps {
   activeStageIndex: number;
   allChaptersCleared: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   slotA: string | null;
   slotB: string | null;
   synthFx: 'idle' | 'success' | 'fizzle';

@@ -3,13 +3,14 @@ import type { Locale, MisconceptionTag, ProofBoss } from '../../types';
 import { MathText } from '../../utils/math';
 import { getLocalizedText } from '../../utils/helpers';
 import { BossPhase4Audit } from './BossPhase4Audit';
+import type { UiTextMap } from '../../i18n';
 
 export interface BossVictoryCardProps {
   boss: ProofBoss;
   integrity: number;
   auditCompleted: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onAuditMistake: (tag?: MisconceptionTag) => void;
   onAuditAllPassed: () => void;
 }

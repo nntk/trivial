@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, RotateCcw } from 'lucide-react';
 import { playDiscovery, playFizzle } from '../../utils/sfx';
+import type { UiTextMap } from '../../i18n';
 
 type FnId = 'sq' | 'inv';
 
@@ -10,7 +11,7 @@ const PAD = { l: 42, r: 16, t: 16, b: 28 };
 
 export interface EpsilonDeltaIvtLabProps {
   completedChallenges: Set<string>;
-  t: Record<string, string>;
+  t: UiTextMap;
   onCompleteChallenge: (challengeKey: string, xpReward?: number) => void;
 }
 

@@ -9,6 +9,7 @@ import type {
   MathCard,
   SynthesisRecipe
 } from '../types';
+import type { UiTextMap } from '../i18n';
 
 /**
  * Shared runtime slice broadcast from `App` to `AppViewRouter` and `AppOverlayHost`
@@ -22,7 +23,7 @@ export interface TrivialAppContextValue {
   activeProgress: CourseProgressState;
   completedVisualSet: Set<string>;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
 }

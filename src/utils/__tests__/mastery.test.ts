@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CourseData, CourseProgressState, PracticeExercise } from '../../types';
+import type { CourseData, CourseProgressState, ExerciseMasteryRecord, PracticeExercise } from '../../types';
 import {
   collectUpcomingReviewTimestamps,
   computeCourseMasterySummary,
@@ -578,5 +578,51 @@ describe('mastery evaluation & spaced repetition', () => {
       now
     });
     expect(hintedReview.nextRecord.nextReviewAt).toBeLessThan(cleanReview.nextRecord.nextReviewAt);
+  });
+
+  it('caps blank_page guided proof with Good confidence at proficient instead of mastered', () => {
+    const guidedEx: PracticeExercise = { ...sampleExercise, kind: 'guided_proof' };
+    const res = evaluateExerciseAttempt({
+      exercise: guidedEx,
+      prevRecord: undefined,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      guidedTier: 'blank_page',
+      confidence: 'good',
+      currentCombo: 0,
+      now: 1_700_000_000_000
+    });
+    expect(res.nextLevel).toBe('proficient');
+  });
+
+  it('preserves SM-2 interval and combo/streak on early reviews of mastered exercises', () => {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const t0 = 1_700_000_000_000;
+    const prev: ExerciseMasteryRecord = {
+      level: 'mastered',
+      attempts: 3,
+      correctCount: 3,
+      streak: 3,
+      hintsUsed: 0,
+      lastPracticedAt: t0,
+      nextReviewAt: t0 + 30 * dayMs,
+      easeFactor: 2.5
+    };
+    const early = evaluateExerciseAttempt({
+      exercise: sampleExercise,
+      prevRecord: prev,
+      correct: true,
+      hintsUsed: 0,
+      mode: 'practice',
+      confidence: 'easy',
+      currentCombo: 2,
+      now: t0 + 10 * dayMs
+    });
+    expect(early.xpEarned).toBe(0);
+    expect(early.nextCombo).toBe(2);
+    expect(early.nextRecord.streak).toBe(3);
+    expect(early.nextRecord.lastPracticedAt).toBe(t0);
+    expect(early.nextRecord.nextReviewAt).toBe(t0 + 30 * dayMs);
   });
 });

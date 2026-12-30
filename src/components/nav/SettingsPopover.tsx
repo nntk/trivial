@@ -20,6 +20,7 @@ import type { Locale } from '../../types';
 import { useFocusTrap } from '../../hooks/useFocusTrap';
 import type { ReminderPermissionStatus, StudyReminderConfig } from '../../utils/pwa';
 import type { ThemeId } from '../../utils/theme';
+import type { UiTextMap } from '../../i18n';
 
 export interface SettingsPopoverProps {
   open: boolean;
@@ -27,7 +28,7 @@ export interface SettingsPopoverProps {
   sandboxMode: boolean;
   theme: ThemeId;
   sfxMuted: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   reminderConfig?: StudyReminderConfig;
   reminderStatus?: ReminderPermissionStatus | null;
   syncActive?: boolean;

@@ -33,12 +33,13 @@ import { GuidedStepFreeform } from './guided/GuidedStepFreeform';
 import { GuidedBlankPagePanel } from './guided/GuidedBlankPagePanel';
 import { GuidedStepRail } from './guided/GuidedStepRail';
 import type { ProofRubricPrefill } from './ProofRubricPanel';
+import type { UiTextMap } from '../../i18n';
 
 export interface GuidedProofBuilderProps {
   exercise: PracticeExercise;
   cardMap: Record<string, MathCard>;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   locked?: boolean;
@@ -201,6 +202,8 @@ export function GuidedProofBuilder({
     setBlankSubmittedRating(null);
     setBlankChecklistDone([]);
     setBlankHintsShown(0);
+    setBlankRubricPrefill(null);
+    setBlankInjectedDraft(null);
     resetStepInputs();
   };
 
@@ -252,6 +255,8 @@ export function GuidedProofBuilder({
     setBlankSubmittedRating(null);
     setBlankChecklistDone([]);
     setBlankHintsShown(0);
+    setBlankRubricPrefill(null);
+    setBlankInjectedDraft(null);
     resetStepInputs();
   };
 
@@ -424,14 +429,14 @@ export function GuidedProofBuilder({
   ];
 
   const handleBlankConfirm = (confidence: SelfCheckConfidence, missedTags: MisconceptionTag[]) => {
-    if (blankSubmittedRating !== null) return;
+    if (locked || blankSubmittedRating !== null) return;
     setBlankSubmittedRating(confidence);
     setFinished(true);
     playDiscovery();
     const effectiveCorrect = confidence !== 'again';
     onComplete({
       correct: effectiveCorrect,
-      effectiveHintsUsed: blankHintsShown,
+      effectiveHintsUsed: blankHintsShown + externalHintsUsed,
       guidedTier: 'blank_page',
       effortBypassed: blankBypassed,
       confidence,
@@ -491,7 +496,9 @@ export function GuidedProofBuilder({
           blankBypassed={blankBypassed}
           blankSubmittedRating={blankSubmittedRating}
           blankChecklistDone={blankChecklistDone}
-          blankHintsShown={blankHintsShown + externalHintsUsed}
+          blankHintsShown={blankHintsShown}
+          externalHintsUsed={externalHintsUsed}
+          locked={locked}
           hideReferenceCopy={hideReferenceCopy}
           blankRubricPrefill={blankRubricPrefill}
           blankInjectedDraft={blankInjectedDraft}
@@ -533,7 +540,11 @@ export function GuidedProofBuilder({
             setBlankBypassed(false);
             setBlankUnlocked(true);
           }}
-          onRequestHint={() => setBlankHintsShown((n) => Math.min(n + 1, exercise.hints.length))}
+          onRequestHint={() =>
+            setBlankHintsShown((n) =>
+              Math.min(n + 1, Math.max(0, exercise.hints.length - externalHintsUsed))
+            )
+          }
           onBypassReveal={() => {
             setBlankBypassed(true);
             setBlankUnlocked(true);
@@ -555,8 +566,8 @@ export function GuidedProofBuilder({
             steps={steps}
             completedStepIds={completedStepIds}
             completedSteps={completedSteps}
-            accumulatedGivens={accumulatedGivens}
-            activeGoalText={activeGoalText}
+            accumulatedGivens={tier === 'faded' ? [] : accumulatedGivens}
+            activeGoalText={tier === 'faded' ? null : activeGoalText}
             stepIdx={stepIdx}
             finished={finished}
             locked={locked}
@@ -712,6 +723,7 @@ export function GuidedProofBuilder({
               freeformComparing={freeformComparing}
               freeformAiChecking={freeformAiChecking}
               freeformAiFeedback={freeformAiFeedback}
+              hideReferenceCopy={hideReferenceCopy}
               locale={locale}
               t={t}
               onChangeDraft={setFreeformDraft}

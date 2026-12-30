@@ -18,12 +18,13 @@ import {
 } from 'lucide-react';
 import type { AppView } from '../types';
 import { ModalShell } from './shared/ModalShell';
+import type { UiTextMap } from '../i18n';
 
 export type GuideTab = 'why' | 'study' | 'ui';
 
 export interface OnboardingGuideModalProps {
   isOpen: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClose: () => void;
   onStartTour: () => void;
   onNavigateView: (view: AppView) => void;

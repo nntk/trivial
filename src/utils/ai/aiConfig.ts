@@ -187,7 +187,15 @@ export function loadAiTutorConfig(): AiTutorConfig {
         parsed.provider === 'custom'
           ? parsed.provider
           : 'gemini';
-      const sessionOnly = typeof parsed.sessionOnly === 'boolean' ? parsed.sessionOnly : false;
+      const hasLegacyKey =
+        (typeof parsed.apiKey === 'string' && parsed.apiKey.trim().length > 0) ||
+        (parsed.apiKeys &&
+          typeof parsed.apiKeys === 'object' &&
+          Object.values(parsed.apiKeys as Record<string, unknown>).some(
+            (v) => typeof v === 'string' && v.trim().length > 0
+          ));
+      const sessionOnly =
+        typeof parsed.sessionOnly === 'boolean' ? parsed.sessionOnly : !hasLegacyKey;
       const rawKey = sessionOnly ? '' : typeof parsed.apiKey === 'string' ? parsed.apiKey : '';
       const apiKeys = sessionOnly
         ? loadSessionApiKeys()
@@ -227,11 +235,21 @@ export function saveAiTutorConfig(config: AiTutorConfig): boolean {
     ...(config.apiKeys || {}),
     [config.provider]: config.apiKey
   };
+  let sessionOk = true;
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      if (config.sessionOnly) {
+        sessionStorage.setItem(SESSION_KEYS_STORAGE_KEY, JSON.stringify(mergedKeys));
+      } else {
+        sessionStorage.removeItem(SESSION_KEYS_STORAGE_KEY);
+      }
+    }
+  } catch (_e) {
+    sessionOk = false;
+  }
+
   try {
     if (config.sessionOnly) {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.setItem(SESSION_KEYS_STORAGE_KEY, JSON.stringify(mergedKeys));
-      }
       const persistedWithoutKeys: AiTutorConfig = {
         ...config,
         apiKey: '',
@@ -240,9 +258,6 @@ export function saveAiTutorConfig(config: AiTutorConfig): boolean {
       };
       localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(persistedWithoutKeys));
     } else {
-      if (typeof sessionStorage !== 'undefined') {
-        sessionStorage.removeItem(SESSION_KEYS_STORAGE_KEY);
-      }
       const normalized: AiTutorConfig = {
         ...config,
         apiKeys: mergedKeys,
@@ -250,7 +265,7 @@ export function saveAiTutorConfig(config: AiTutorConfig): boolean {
       };
       localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(normalized));
     }
-    return true;
+    return sessionOk;
   } catch (_e) {
     return false;
   }

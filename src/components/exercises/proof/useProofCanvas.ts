@@ -207,10 +207,12 @@ export function useProofCanvas(options: {
       inkCanvas.height = off.height;
       const inkCtx = inkCanvas.getContext('2d');
       if (!inkCtx) return undefined;
+      const freshPalette = getThemeRuntimePalette();
+      paletteRef.current = freshPalette;
       inkCtx.setTransform(scale, 0, 0, scale, 0, 0);
-      drawStrokesOnContext(inkCtx, strokes, width, height, true, paletteRef.current);
+      drawStrokesOnContext(inkCtx, strokes, width, height, true, freshPalette);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.fillStyle = paletteRef.current.canvasBg;
+      ctx.fillStyle = freshPalette.canvasBg;
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(inkCanvas, 0, 0, width, height);
       return off.toDataURL('image/png');

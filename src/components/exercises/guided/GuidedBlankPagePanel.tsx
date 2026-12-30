@@ -17,6 +17,7 @@ import { getRoleMeta } from './guidedHelpers';
 import { SoftEffortGate } from '../SoftEffortGate';
 import { ProofRubricPanel, type ProofRubricPrefill } from '../ProofRubricPanel';
 import { ExerciseSubFallback } from '../ExerciseSubFallback';
+import type { UiTextMap } from '../../../i18n';
 
 const ProofWorkspace = lazy(() =>
   import('../ProofWorkspace').then((m) => ({ default: m.ProofWorkspace }))
@@ -28,12 +29,14 @@ export interface GuidedBlankPagePanelProps {
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   blankUnlocked: boolean;
   blankBypassed: boolean;
   blankSubmittedRating: SelfCheckConfidence | null;
   blankChecklistDone: string[];
   blankHintsShown: number;
+  externalHintsUsed?: number;
+  locked?: boolean;
   hideReferenceCopy?: boolean;
   blankRubricPrefill: ProofRubricPrefill | null;
   blankInjectedDraft: { text: string; nonce: number } | null;
@@ -81,6 +84,8 @@ export function GuidedBlankPagePanel({
   blankSubmittedRating,
   blankChecklistDone,
   blankHintsShown,
+  externalHintsUsed = 0,
+  locked = false,
   hideReferenceCopy = false,
   blankRubricPrefill,
   blankInjectedDraft,
@@ -97,6 +102,12 @@ export function GuidedBlankPagePanel({
   onToggleChecklistStep,
   onBlankConfirm
 }: GuidedBlankPagePanelProps) {
+  const totalHintsUsed = blankHintsShown + externalHintsUsed;
+  const localHintsToRender =
+    blankHintsShown > 0
+      ? exercise.hints.slice(externalHintsUsed, externalHintsUsed + blankHintsShown)
+      : [];
+
   return (
     <div className="space-y-3">
       <Suspense fallback={<ExerciseSubFallback />}>
@@ -117,14 +128,16 @@ export function GuidedBlankPagePanel({
       </Suspense>
 
       {!blankUnlocked ? (
-        <SoftEffortGate
-          hasNextHint={blankHintsShown < exercise.hints.length}
-          t={t}
-          onSubmitAttempt={onSubmitEffortAttempt}
-          onRequestHint={onRequestHint}
-          onBypassReveal={onBypassReveal}
-          onCancel={onCancelEffortGate}
-        />
+        !locked && (
+          <SoftEffortGate
+            hasNextHint={totalHintsUsed < exercise.hints.length}
+            t={t}
+            onSubmitAttempt={onSubmitEffortAttempt}
+            onRequestHint={onRequestHint}
+            onBypassReveal={onBypassReveal}
+            onCancel={onCancelEffortGate}
+          />
+        )
       ) : (
         <div className="rounded-xl bg-emerald-950/35 border border-emerald-400/40 p-3.5 space-y-3 animate-pop">
           <div className="text-[11px] uppercase tracking-wider font-bold text-emerald-300">
@@ -145,12 +158,14 @@ export function GuidedBlankPagePanel({
             <ProofRubricPanel
               rubric={exercise.rubric}
               effortBypassed={blankBypassed}
-              hintsUsed={blankHintsShown}
-              submittedRating={blankSubmittedRating}
+              hintsUsed={totalHintsUsed}
+              submittedRating={locked ? (blankSubmittedRating ?? 'again') : blankSubmittedRating}
               prefill={blankRubricPrefill}
               locale={locale}
               t={t}
-              onConfirm={({ confidence, missedTags }) => onBlankConfirm(confidence, missedTags)}
+              onConfirm={({ confidence, missedTags }) => {
+                if (!locked) onBlankConfirm(confidence, missedTags);
+              }}
             />
           ) : (
             <div className="pt-2.5 border-t border-emerald-500/25 space-y-2">
@@ -164,7 +179,7 @@ export function GuidedBlankPagePanel({
                     <button
                       key={st.id}
                       type="button"
-                      disabled={blankSubmittedRating !== null}
+                      disabled={locked || blankSubmittedRating !== null}
                       onClick={() => onToggleChecklistStep(st.id)}
                       className={`w-full text-left flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs transition ${
                         checked
@@ -183,26 +198,27 @@ export function GuidedBlankPagePanel({
               <div className="flex flex-wrap gap-2 pt-1">
                 <button
                   type="button"
-                  disabled={blankSubmittedRating !== null}
+                  disabled={locked || blankSubmittedRating !== null}
                   onClick={() => onBlankConfirm('again', [])}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 border-rose-500/40"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-rose-200 border-rose-500/40"
                 >
                   ↻ {t.rateAgain}
                 </button>
                 <button
                   type="button"
-                  disabled={blankSubmittedRating !== null}
+                  disabled={locked || blankSubmittedRating !== null}
                   onClick={() => onBlankConfirm('good', [])}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 border-sky-500/40"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold border bg-sky-500/15 hover:bg-sky-500/25 disabled:opacity-40 disabled:cursor-not-allowed text-sky-200 border-sky-500/40"
                 >
                   ✓ {t.rateGood}
                 </button>
                 <button
                   type="button"
                   disabled={
+                    locked ||
                     blankSubmittedRating !== null ||
                     blankBypassed ||
-                    blankHintsShown > 0 ||
+                    totalHintsUsed > 0 ||
                     blankChecklistDone.length < steps.length
                   }
                   onClick={() => onBlankConfirm('easy', [])}
@@ -216,11 +232,11 @@ export function GuidedBlankPagePanel({
         </div>
       )}
 
-      {blankHintsShown > 0 && (
+      {localHintsToRender.length > 0 && (
         <div className="space-y-1.5">
-          {exercise.hints.slice(0, blankHintsShown).map((h, i) => (
+          {localHintsToRender.map((h, i) => (
             <div
-              key={i}
+              key={externalHintsUsed + i}
               className="rounded-xl bg-brand/10 border border-brand/30 px-3 py-2 text-xs text-ink flex items-start gap-2"
             >
               <Lightbulb className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />

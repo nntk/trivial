@@ -377,11 +377,28 @@ export function App() {
       nextUnknownCourses?: UnknownCoursesMap
     ) => {
       importProgress(nextByCourse, nextLocale, nextLocaleUpdatedAt, nextUnknownCourses);
-      clearAllTodaySessionSnapshots();
-      setTodayCompletedByCourse(Object.fromEntries(courses.map((c) => [c.courseId, []])));
-      setTodayPlanRefreshNonce((n) => n + 1);
+      let shouldRefreshActivePlan = false;
+      for (const c of courses) {
+        const prev = progressByCourse[c.courseId];
+        const next = nextByCourse[c.courseId];
+        if (!next) continue;
+        const resetChanged = (prev?.resetAt ?? 0) !== (next.resetAt ?? 0);
+        const scopeChanged =
+          Boolean(prev?.sandboxMode) !== Boolean(next.sandboxMode) ||
+          (prev?.semesterWeek ?? null) !== (next.semesterWeek ?? null);
+        if (resetChanged) {
+          clearTodaySessionSnapshot(c.courseId);
+          setTodayCompletedByCourse((cur) => ({ ...cur, [c.courseId]: [] }));
+          if (c.courseId === course.courseId) shouldRefreshActivePlan = true;
+        } else if (scopeChanged && c.courseId === course.courseId) {
+          shouldRefreshActivePlan = true;
+        }
+      }
+      if (shouldRefreshActivePlan) {
+        setTodayPlanRefreshNonce((n) => n + 1);
+      }
     },
-    [importProgress, courses]
+    [importProgress, courses, progressByCourse, course.courseId]
   );
 
   const githubSync = useGitHubAutoSync({
@@ -416,6 +433,13 @@ export function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [view, activeBossId]);
+
+  useEffect(() => {
+    if (view === 'exercises' && exerciseSubMode !== 'practice') {
+      ai.clearLiveProof();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view, exerciseSubMode]);
 
   useEffect(() => {
     const curCardId = atelier.drawerState?.cardId ?? null;

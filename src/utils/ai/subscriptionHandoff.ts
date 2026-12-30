@@ -407,30 +407,46 @@ export function parseAiRubricCritique(
   let jsonCandidate: string | null = null;
   let prose = trimmed;
 
-  // Prefer explicit ```trivial-rubric block anywhere (last match wins)
+  const isValidRubricPayload = (val: unknown): val is Record<string, unknown> => {
+    if (!val || typeof val !== 'object' || Array.isArray(val)) return false;
+    const rec = val as Record<string, unknown>;
+    return (
+      Array.isArray(rec.criteriaIds) ||
+      Array.isArray(rec.mistakeIds) ||
+      normalizeRating(rec.suggestedRating) !== undefined
+    );
+  };
+
+  // Prefer explicit ```trivial-rubric block anywhere (last valid match wins)
   const rubricBlocks = Array.from(
     trimmed.matchAll(/```(?:trivial-rubric)\s*([\s\S]*?)```/gi)
   );
-  if (rubricBlocks.length > 0) {
-    const last = rubricBlocks[rubricBlocks.length - 1];
-    jsonCandidate = last[1].trim();
-    const startIdx = last.index ?? -1;
-    prose =
-      startIdx >= 0
-        ? (trimmed.slice(0, startIdx) + trimmed.slice(startIdx + last[0].length)).trim()
-        : trimmed.replace(last[0], '').trim();
-  } else {
-    // Fallback: last ```json block that parses with criteriaIds / mistakeIds / suggestedRating
+  for (let i = rubricBlocks.length - 1; i >= 0; i--) {
+    const blk = rubricBlocks[i];
+    try {
+      const probe = JSON.parse(blk[1].trim());
+      if (isValidRubricPayload(probe)) {
+        jsonCandidate = blk[1].trim();
+        const startIdx = blk.index ?? -1;
+        prose =
+          startIdx >= 0
+            ? (trimmed.slice(0, startIdx) + trimmed.slice(startIdx + blk[0].length)).trim()
+            : trimmed.replace(blk[0], '').trim();
+        break;
+      }
+    } catch {
+      // Malformed trivial-rubric block; fall through to earlier/json blocks
+    }
+  }
+
+  if (!jsonCandidate) {
+    // Fallback: last ```json block that parses with valid rubric fields
     const jsonBlocks = Array.from(trimmed.matchAll(/```json\s*([\s\S]*?)```/gi));
     for (let i = jsonBlocks.length - 1; i >= 0; i--) {
       const blk = jsonBlocks[i];
       try {
-        const probe = JSON.parse(blk[1].trim()) as Record<string, unknown>;
-        if (
-          probe &&
-          typeof probe === 'object' &&
-          ('criteriaIds' in probe || 'mistakeIds' in probe || 'suggestedRating' in probe)
-        ) {
+        const probe = JSON.parse(blk[1].trim());
+        if (isValidRubricPayload(probe)) {
           jsonCandidate = blk[1].trim();
           const startIdx = blk.index ?? -1;
           prose =
@@ -444,8 +460,15 @@ export function parseAiRubricCritique(
       }
     }
     if (!jsonCandidate && trimmed.startsWith('{') && trimmed.endsWith('}')) {
-      jsonCandidate = trimmed;
-      prose = '';
+      try {
+        const probe = JSON.parse(trimmed);
+        if (isValidRubricPayload(probe)) {
+          jsonCandidate = trimmed;
+          prose = '';
+        }
+      } catch {
+        // Fall back to prose
+      }
     }
   }
 

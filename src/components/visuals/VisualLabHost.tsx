@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { X } from 'lucide-react';
 import type { VisualLabId } from '../../types';
+import type { UiTextMap } from '../../i18n';
 
 const EpsilonNSequenceLab = lazy(() =>
   import('./EpsilonNSequenceLab').then((m) => ({ default: m.EpsilonNSequenceLab }))
@@ -18,7 +19,7 @@ const DerivIntegralLab = lazy(() =>
 export interface VisualLabHostProps {
   labId: VisualLabId;
   completedChallenges: Set<string>;
-  t: Record<string, string>;
+  t: UiTextMap;
   onCompleteChallenge: (challengeKey: string, xpReward?: number) => void;
   onClose?: () => void;
 }

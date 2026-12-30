@@ -7,6 +7,7 @@ import type {
 } from '../../../types';
 import { getLocalizedText } from '../../../utils/helpers';
 import { MathText } from '../../../utils/math';
+import type { UiTextMap } from '../../../i18n';
 
 export interface GuidedStepFreeformProps {
   exercise: PracticeExercise;
@@ -15,8 +16,9 @@ export interface GuidedStepFreeformProps {
   freeformComparing: boolean;
   freeformAiChecking: boolean;
   freeformAiFeedback: { passed: boolean; feedback: string } | null;
+  hideReferenceCopy?: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onChangeDraft: (next: string) => void;
   onStartCompare: () => void;
   onAiCheck: () => void;
@@ -36,6 +38,7 @@ export function GuidedStepFreeform({
   freeformComparing,
   freeformAiChecking,
   freeformAiFeedback,
+  hideReferenceCopy = false,
   locale,
   t,
   onChangeDraft,
@@ -59,7 +62,7 @@ export function GuidedStepFreeform({
           <span className="text-[10px] uppercase tracking-wider text-slate-500 mr-2">
             {t.proofPreviewLabel}:
           </span>
-          <MathText content={freeformDraft} />
+          <MathText content={freeformDraft} cache={false} />
         </div>
       )}
 
@@ -73,15 +76,17 @@ export function GuidedStepFreeform({
           >
             {t.guidedCompareBtn}
           </button>
-          <button
-            type="button"
-            disabled={!freeformDraft.trim() || freeformAiChecking}
-            onClick={onAiCheck}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600/90 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold transition"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{freeformAiChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
-          </button>
+          {!hideReferenceCopy && (
+            <button
+              type="button"
+              disabled={!freeformDraft.trim() || freeformAiChecking}
+              onClick={onAiCheck}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600/90 hover:bg-sky-500 disabled:bg-slate-800 disabled:text-slate-500 text-white text-xs font-bold transition"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{freeformAiChecking ? t.aiThinking : t.aiCheckProofToggle}</span>
+            </button>
+          )}
           {freeformAiChecking && (
             <button
               type="button"

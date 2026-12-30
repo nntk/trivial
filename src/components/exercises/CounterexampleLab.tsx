@@ -5,6 +5,7 @@ import { MathText } from '../../utils/math';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { playDiscovery, playFizzle, playSlotClick } from '../../utils/sfx';
+import type { UiTextMap } from '../../i18n';
 
 export interface CounterexampleLabProps {
   course: CourseData;
@@ -13,7 +14,7 @@ export interface CounterexampleLabProps {
   missedCounterexampleKeys?: Set<string>;
   targetDrillSignal?: { drillId: string; hypId?: string; nonce: number } | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onInspectCard: (cardId: string) => void;
   onSolveCounterexample: (key: string, xp: number, label: string) => void;
   onMissCounterexample?: (key: string, tag: MisconceptionTag, sourceId: string) => void;

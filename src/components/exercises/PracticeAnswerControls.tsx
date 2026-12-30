@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react';
 import type { Locale, PracticeExercise } from '../../types';
 import { MathText } from '../../utils/math';
 import { getLocalizedText } from '../../utils/helpers';
+import type { UiTextMap } from '../../i18n';
 
 export interface PracticeAnswerControlsProps {
   exercise: PracticeExercise;
@@ -11,7 +12,7 @@ export interface PracticeAnswerControlsProps {
   isAnswered: boolean;
   isCorrect: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onBoolChoice: (val: boolean) => void;
   onOptionChoice: (optId: string) => void;
 }

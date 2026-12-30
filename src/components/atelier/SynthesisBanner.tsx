@@ -8,6 +8,7 @@ import type {
 } from '../../types';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { MathText } from '../../utils/math';
+import type { UiTextMap } from '../../i18n';
 
 export type SynthesisBanner =
   | { kind: 'idle' }
@@ -30,7 +31,7 @@ export interface SynthesisFeedbackBannerProps {
   banner: SynthesisBanner;
   cardMap: Record<string, MathCard>;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   compact?: boolean;
   onDismiss?: () => void;
   onInspectCard: (params: {

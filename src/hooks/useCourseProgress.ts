@@ -36,6 +36,7 @@ import {
   applyMisconceptionTransition,
   type ProgressAttemptInput
 } from '../utils/progressMutations';
+import { mergeCourseProgress } from '../utils/sync/progressMerge';
 
 function loadInitialCoursesState(
   courses: CourseData[],
@@ -211,9 +212,15 @@ export function useCourseProgress(
       const matched = courseById.get(e.key);
       if (!matched) return;
       const { locale: nextLoc, ...rest } = loadCourseProgress(matched);
-      prevSavedRef.current[matched.courseId] = rest;
-      progressRef.current = { ...progressRef.current, [matched.courseId]: rest };
-      setProgressByCourse((prev) => ({ ...prev, [matched.courseId]: rest }));
+      const curLocal = progressRef.current[matched.courseId];
+      const merged = curLocal ? mergeCourseProgress(matched, curLocal, rest) : rest;
+      prevSavedRef.current[matched.courseId] = merged;
+      progressRef.current = { ...progressRef.current, [matched.courseId]: merged };
+      setProgressByCourse((prev) => {
+        const cur = prev[matched.courseId];
+        const nextState = cur ? mergeCourseProgress(matched, cur, rest) : rest;
+        return { ...prev, [matched.courseId]: nextState };
+      });
       if (matched.courseId === activeCourseId && nextLoc) {
         prevLocaleRef.current = nextLoc;
         localeRef.current = nextLoc;

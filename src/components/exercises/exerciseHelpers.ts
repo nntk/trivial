@@ -7,6 +7,7 @@ import type {
   PracticeExercise,
   SelfCheckConfidence
 } from '../../types';
+import type { UiTextMap } from '../../i18n';
 
 export interface ExerciseAttemptPayload {
   exercise: PracticeExercise;
@@ -30,20 +31,20 @@ export function getDifficultyDot(diff: ExerciseDifficulty) {
   }
 }
 
-export function getDifficultyLabel(diff: ExerciseDifficulty, t: Record<string, string>) {
+export function getDifficultyLabel(diff: ExerciseDifficulty, t: UiTextMap) {
   if (diff === 'warmup') return t.diffWarmup;
   if (diff === 'standard') return t.diffStandard;
   return t.diffExam;
 }
 
-export function getKindLabel(kind: ExerciseKind, t: Record<string, string>) {
+export function getKindLabel(kind: ExerciseKind, t: UiTextMap) {
   if (kind === 'true_false') return t.kindTrueFalse;
   if (kind === 'multiple_choice') return t.kindMultipleChoice;
   if (kind === 'guided_proof') return t.kindGuidedProof;
   return t.kindSelfCheck;
 }
 
-export function getMasteryBadgeMeta(level: MasteryLevel, t: Record<string, string>) {
+export function getMasteryBadgeMeta(level: MasteryLevel, t: UiTextMap) {
   switch (level) {
     case 'mastered':
       return {

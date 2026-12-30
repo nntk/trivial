@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { playDiscovery, playFizzle } from '../../utils/sfx';
+import type { UiTextMap } from '../../i18n';
 
 const W = 320;
 const H = 190;
@@ -31,7 +32,7 @@ function exactIntegralSin(a: number, b: number): number {
 
 export interface DerivIntegralLabProps {
   completedChallenges: Set<string>;
-  t: Record<string, string>;
+  t: UiTextMap;
   onCompleteChallenge: (challengeKey: string, xpReward?: number) => void;
 }
 

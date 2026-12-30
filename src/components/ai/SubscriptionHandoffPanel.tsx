@@ -30,6 +30,7 @@ import {
 } from '../../utils/aiTutor';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import type { CompanionConnectionStatus } from '../../hooks/useCompanionSync';
+import type { UiTextMap } from '../../i18n';
 
 export interface SubscriptionHandoffPanelProps {
   context: AiTutorContext;
@@ -38,7 +39,7 @@ export interface SubscriptionHandoffPanelProps {
   companionStatus: CompanionConnectionStatus;
   prefillPrompt?: { text: string; nonce: number } | null;
   onConsumePrefill?: () => void;
-  t: Record<string, string>;
+  t: UiTextMap;
   onOpenSyncSettings: () => void;
 }
 
@@ -66,7 +67,11 @@ export function SubscriptionHandoffPanel({
   const [exportedSkillCounts, setExportedSkillCounts] = useState<Record<string, number>>(() => {
     try {
       const raw = localStorage.getItem(SKILL_EXPORT_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+      if (!raw) return {};
+      const parsed = JSON.parse(raw) as unknown;
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, number>)
+        : {};
     } catch {
       return {};
     }
@@ -153,14 +158,28 @@ export function SubscriptionHandoffPanel({
       compactGemMode: prefs.gemCompactMode,
       includeRubricContract
     });
-    const ok = await copyTextToClipboard(prompt);
     const label = SUBSCRIPTION_TARGET_LABELS[prefs.target];
-    let popupBlocked = false;
     let fallbackUrl: string | undefined;
+    let preOpenedWin: Window | null = null;
     if (prefs.target !== 'copy_only') {
       fallbackUrl = SUBSCRIPTION_TARGET_URLS[prefs.target];
-      const win = window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-      popupBlocked = !win;
+      // Open synchronously under user gesture without `noopener` feature string so Safari allows it
+      // and `!preOpenedWin` accurately detects real popup blockers; clear opener immediately.
+      preOpenedWin = window.open('about:blank', '_blank');
+      if (preOpenedWin) preOpenedWin.opener = null;
+    }
+    const ok = await copyTextToClipboard(prompt);
+    let popupBlocked = false;
+    if (fallbackUrl) {
+      if (preOpenedWin) {
+        try {
+          preOpenedWin.location.href = fallbackUrl;
+        } catch {
+          popupBlocked = true;
+        }
+      } else {
+        popupBlocked = true;
+      }
     }
     showNotice({
       text: ok

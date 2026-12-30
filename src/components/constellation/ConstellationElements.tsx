@@ -162,7 +162,7 @@ export function ConstellationNode({
       aria-label={fullTitle}
       transform={`translate(${pos.x}, ${pos.y})`}
       opacity={dimmed ? 0.18 : 1}
-      className="cursor-pointer transition-opacity duration-150 focus:outline-none"
+      className="cursor-pointer transition-opacity duration-150 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400"
       onMouseEnter={() => onHover(node.id)}
       onMouseLeave={() => onHover(null)}
       onPointerDown={(e) => onPointerDown(e, node.id)}

@@ -134,13 +134,18 @@ export function useAiTutorContext(params: UseAiTutorContextParams) {
     []
   );
 
-  const getLiveProofSnapshot = useCallback(
-    () => ({
+  const getLiveProofSnapshot = useCallback((expectedExerciseId?: string | null) => {
+    if (
+      expectedExerciseId !== undefined &&
+      (!expectedExerciseId || liveProofRef.current.exerciseId !== expectedExerciseId)
+    ) {
+      return { draftText: '', imageDataUrl: null };
+    }
+    return {
       draftText: liveProofRef.current.draftText,
       imageDataUrl: liveProofRef.current.imageDataUrl
-    }),
-    []
-  );
+    };
+  }, []);
 
   const activeAiCard = useMemo(
     () => (drawerCardId ? cardMap[drawerCardId] || null : aiActiveCardId ? cardMap[aiActiveCardId] || null : null),
@@ -151,13 +156,16 @@ export function useAiTutorContext(params: UseAiTutorContextParams) {
     if (aiActiveExerciseId) {
       return course.exercises.find((e) => e.id === aiActiveExerciseId) || null;
     }
+    if (activeAiCard) {
+      return null;
+    }
     if (view === 'exercises' && liveProofRef.current.exerciseId) {
       return course.exercises.find((e) => e.id === liveProofRef.current.exerciseId) || null;
     }
     return null;
     // liveProofNonce refreshes resolvedExercise when the student starts drafting in ProofWorkspace
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aiActiveExerciseId, view, course.exercises, liveProofNonce]);
+  }, [aiActiveExerciseId, activeAiCard, view, course.exercises, liveProofNonce]);
 
   const aiPrerequisites = useMemo(
     () =>

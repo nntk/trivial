@@ -38,6 +38,7 @@ import {
   buildCommittedCompanionConfig,
   buildCommittedGitHubConfig
 } from './syncSettingsHelpers';
+import type { UiTextMap } from '../../i18n';
 
 export interface SyncSettingsSectionProps {
   companionConfig: CompanionSyncConfig;
@@ -57,7 +58,7 @@ export interface SyncSettingsSectionProps {
   unknownCourses?: UnknownCoursesMap;
   locale: Locale;
   localeUpdatedAt?: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   onApplyRemoteProgress?: (
     progressByCourse: Record<string, CourseProgressState>,
     locale?: Locale,
@@ -71,7 +72,7 @@ export interface SyncSettingsSectionProps {
   ) => void;
 }
 
-function formatRelativeTime(ts: number | null | undefined, t: Record<string, string>): string {
+function formatRelativeTime(ts: number | null | undefined, t: UiTextMap): string {
   if (!ts) return '';
   const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
   if (diffSec < 45) return t.syncJustNow || 'just now';

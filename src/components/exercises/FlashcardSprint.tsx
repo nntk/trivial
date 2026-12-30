@@ -46,6 +46,7 @@ import { ScratchpadPanel } from './flashcards/ScratchpadPanel';
 import { OperationalPromptCard } from './flashcards/OperationalPromptCard';
 import { ReverseChoicePanel } from './flashcards/ReverseChoicePanel';
 import { FlashcardBackPanel, type FlashcardAuditChecks } from './flashcards/FlashcardBackPanel';
+import type { UiTextMap } from '../../i18n';
 
 export type { FlashcardStudyMode };
 
@@ -56,7 +57,7 @@ export interface FlashcardSprintProps {
   flashcardStageByCard?: Record<string, FlashcardMasteryStage>;
   targetCardSignal?: { cardId: string; nonce: number } | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onRecordCardRecall: (cardId: string, rating: SelfCheckConfidence) => void;
   onUpdateCardStage?: (cardId: string, nextStage: FlashcardMasteryStage) => void;
   onRecordMisconception?: (tag: MisconceptionTag, sourceId: string) => void;

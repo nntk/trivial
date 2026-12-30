@@ -8,10 +8,11 @@ import {
   type SeqDef,
   type SeqId
 } from './epsilonNLogic';
+import type { UiTextMap } from '../../i18n';
 
 export interface EpsilonNSequenceLabProps {
   completedChallenges: Set<string>;
-  t: Record<string, string>;
+  t: UiTextMap;
   onCompleteChallenge: (challengeKey: string, xpReward?: number) => void;
 }
 
@@ -285,7 +286,7 @@ export function EpsilonNSequenceLab({
           <input
             type="range"
             min={1}
-            max={N_MAX}
+            max={N_MAX - 1}
             step={1}
             value={nThresh}
             onChange={(e) => {

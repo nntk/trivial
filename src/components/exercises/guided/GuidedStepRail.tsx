@@ -4,6 +4,7 @@ import type { GuidedProofStep, Locale } from '../../../types';
 import { MathText } from '../../../utils/math';
 import { getLocalizedText } from '../../../utils/helpers';
 import { getRoleMeta } from './guidedHelpers';
+import type { UiTextMap } from '../../../i18n';
 
 export interface GuidedStepRailProps {
   steps: GuidedProofStep[];
@@ -15,7 +16,7 @@ export interface GuidedStepRailProps {
   finished: boolean;
   locked: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onRestart: () => void;
 }
 

@@ -23,6 +23,7 @@ import { ConstellationFilterPopover } from './constellation/ConstellationFilterP
 import { useConstellationTopology } from './constellation/useConstellationTopology';
 import { useConstellationViewport } from './constellation/useConstellationViewport';
 import { ConstellationEdges, ConstellationNode } from './constellation/ConstellationElements';
+import type { UiTextMap } from '../i18n';
 
 export interface TheoremGraphProps {
   course: CourseData;
@@ -33,7 +34,7 @@ export interface TheoremGraphProps {
   sandboxMode?: boolean;
   highestUnlockedStageIndex?: number;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onInspectCard: (cardId: string) => void;
   onPracticeStage: (stageId: string) => void;
   onLoadIntoAtelier?: (inputA: string, inputB?: string) => void;
@@ -434,7 +435,7 @@ export function TheoremGraph({
             ))}
           </defs>
 
-          <g ref={viewportRef} transform={`translate(${pan.x}, ${pan.y}) scale(${zoom})`}>
+          <g ref={viewportRef}>
             {layoutMode === 'constellation' &&
               clusters.map((cl) => (
                 <g key={`cluster-${cl.stageId}`} className="pointer-events-none">

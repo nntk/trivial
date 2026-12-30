@@ -1,4 +1,5 @@
 import { Award, BookOpen, Play, RotateCcw, Timer } from 'lucide-react';
+import type { UiTextMap } from '../../i18n';
 
 export function MasteryChallengeSetupCard({
   dueCount,
@@ -8,7 +9,7 @@ export function MasteryChallengeSetupCard({
 }: {
   dueCount: number;
   unlockedCount: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   onStart: () => void;
 }) {
   return (
@@ -67,7 +68,7 @@ export function MockExamSetupCard({
   examLength: number;
   examMix: 'balanced' | 'exam_only';
   examTimerMin: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSetLength: (n: number) => void;
   onSetMix: (mix: 'balanced' | 'exam_only') => void;
   onSetTimer: (mins: number) => void;

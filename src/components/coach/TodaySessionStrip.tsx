@@ -1,9 +1,10 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
 import type { TodaySessionPlan } from '../../utils/studyCoach';
+import type { UiTextMap } from '../../i18n';
 
 export interface TodaySessionStripProps {
   plan: TodaySessionPlan;
-  t: Record<string, string>;
+  t: UiTextMap;
   onStartSession: () => void;
 }
 

@@ -4,6 +4,7 @@ import type { Locale, MathCard, SynthesisRecipe } from '../../types';
 import { getCardText } from '../../utils/helpers';
 import { MathText } from '../../utils/math';
 import { type GraphNodeMeta, truncateTitle } from './constellationTypes';
+import type { UiTextMap } from '../../i18n';
 
 export interface StarInspectorProps {
   pinnedNode: GraphNodeMeta;
@@ -12,7 +13,7 @@ export interface StarInspectorProps {
   cardMap: Record<string, MathCard>;
   unlockedSet: Set<string>;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClose: () => void;
   onInspectCard: (cardId: string) => void;
   onPracticeStage: (stageId: string) => void;

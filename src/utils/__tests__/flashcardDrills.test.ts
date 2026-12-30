@@ -234,5 +234,28 @@ describe('flashcardDrills', () => {
 
     // Chained \iff must return null
     expect(deriveAutoFormalNegation('A \\iff B \\iff \\forall x: x > 0')).toBeNull();
+
+    // Unbound function argument `f(x)` and trailing `\quad \forall` must return null
+    expect(
+      deriveAutoFormalNegation('\\exists k \\text{ stetig in } x_0:\\; f(x) = f(x_0) + k(x)(x - x_0)')
+    ).toBeNull();
+    expect(
+      deriveAutoFormalNegation('\\exists r > 0:\\; f(x) = \\sum_{k=0}^{\\infty} a_k(x-x_0)^k \\quad \\forall x \\in (x_0-r; x_0+r)')
+    ).toBeNull();
+  });
+
+  it('never weakens prenex forall before implies and returns null for 0-bug formulas', () => {
+    // ana_thm_2_16: outer prenex \forall before `:` scoping over `x < y \implies ...` must not flip to \exists
+    const dense = '\\forall x, y \\in \\mathbb{R}:\\; x < y \\implies \\exists r \\in \\mathbb{Q}:\\; x < r < y';
+    for (let s = 0; s < 10; s++) {
+      const drill = buildMutationDrill('ana_thm_2_16', dense, s);
+      if (drill && !drill.isValidStatement) {
+        const rendered = drill.segments.map((seg) => seg.latex).join('');
+        expect(rendered.startsWith('\\exists x, y')).toBe(false);
+      }
+    }
+
+    // Pure symmetric implication with no other valid bug returns null instead of always-valid drill
+    expect(buildMutationDrill('sym_only', 'a \\implies b', 0)).toBeNull();
   });
 });

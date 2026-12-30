@@ -39,6 +39,7 @@ import {
   getKindLabel,
   getMasteryBadgeMeta
 } from './exerciseHelpers';
+import type { UiTextMap } from '../../i18n';
 
 const ProofWorkspace = lazy(() =>
   import('./ProofWorkspace').then((m) => ({ default: m.ProofWorkspace }))
@@ -56,7 +57,7 @@ export interface PracticeCardProps {
   guidedTier?: GuidedProofTier;
   resetEpoch?: number;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
@@ -182,6 +183,7 @@ export const PracticeCard = memo(function PracticeCard({
       correct,
       hintsUsed: revealedHints,
       mode: 'practice',
+      effortBypassed,
       misconceptionTags: !correct && exercise.misconceptionTag ? [exercise.misconceptionTag] : undefined
     });
   };
@@ -196,6 +198,7 @@ export const PracticeCard = memo(function PracticeCard({
       correct,
       hintsUsed: revealedHints,
       mode: 'practice',
+      effortBypassed,
       misconceptionTags: !correct && exercise.misconceptionTag ? [exercise.misconceptionTag] : undefined
     });
   };
@@ -225,6 +228,9 @@ export const PracticeCard = memo(function PracticeCard({
     if (exercise.kind === 'self_check' && !isSolved && !effortSatisfied && !effortBypassed) {
       setShowEffortGate(true);
       return;
+    }
+    if (exercise.kind !== 'self_check' && !isAnswered && !isSolved) {
+      setEffortBypassed(true);
     }
     setShowSolution(true);
   };
@@ -392,10 +398,10 @@ export const PracticeCard = memo(function PracticeCard({
               onRecordAttempt({
                 exercise,
                 correct,
-                hintsUsed: revealedHints + effectiveHintsUsed,
+                hintsUsed: effectiveHintsUsed,
                 mode: 'practice',
                 guidedTier: usedTier,
-                effortBypassed: bypassed,
+                effortBypassed: bypassed || effortBypassed,
                 confidence,
                 misconceptionTags
               });

@@ -19,6 +19,7 @@ import { playDiscovery, playExerciseResult } from '../utils/sfx';
 import { burstMasteryUp } from '../utils/celebrate';
 import type { ExerciseAttemptPayload } from '../components/ExerciseLab';
 import type { PendingImportState } from '../components/shared/AppOverlayHost';
+import type { UiTextMap } from '../i18n';
 
 export function useAppActivityHandlers(options: {
   courses: CourseData[];
@@ -26,7 +27,7 @@ export function useAppActivityHandlers(options: {
   unknownCourses?: UnknownCoursesMap;
   locale: Locale;
   localeUpdatedAt?: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   recordBossVictory: (bossId: string) => boolean;
   recordExerciseAttempt: (payload: ExerciseAttemptPayload) => {
     outcome: AttemptOutcome;

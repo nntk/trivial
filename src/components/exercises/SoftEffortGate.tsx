@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Eye, Lightbulb, PenLine } from 'lucide-react';
+import type { UiTextMap } from '../../i18n';
 
 export interface SoftEffortGateProps {
   hasNextHint: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSubmitAttempt: (draft: string) => void;
   onRequestHint: () => void;
   onBypassReveal: () => void;

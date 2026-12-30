@@ -5,12 +5,13 @@ import { MathText } from '../../utils/math';
 import { getLocalizedText } from '../../utils/helpers';
 import { deterministicShuffle } from '../../utils/shuffle';
 import { playFizzle, playPhaseAdvance } from '../../utils/sfx';
+import type { UiTextMap } from '../../i18n';
 
 export interface BossPhase4AuditProps {
   bossId: string;
   items: BossPhase4AuditItem[];
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onMistake: (tag?: MisconceptionTag) => void;
   onAllPassed: () => void;
 }

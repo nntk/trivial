@@ -59,4 +59,12 @@ describe('deterministicShuffle & answer-position fairness', () => {
     expect(ceTotal).toBeGreaterThan(50);
     expect(ceFirst / ceTotal).toBeLessThan(0.5);
   });
+
+  it('produces all 24 permutations for 4-item lists without LCG low-bit degeneracy', () => {
+    const seen = new Set<string>();
+    for (let i = 0; i < 2000; i++) {
+      seen.add(deterministicShuffle([0, 1, 2, 3], `perm-${i}`).join(','));
+    }
+    expect(seen.size).toBe(24);
+  });
 });

@@ -3,11 +3,12 @@ import { ArrowLeft, ArrowRight, Check, MapPin, X } from 'lucide-react';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { AppView } from './TopNavBar';
 import { UI_TOUR_STEPS } from './tour/tourSteps';
+import type { UiTextMap } from '../i18n';
 
 export interface UiTourOverlayProps {
   isActive: boolean;
   view: AppView;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSelectView: (view: AppView) => void;
   onFinish: () => void;
 }
@@ -318,7 +319,8 @@ export function UiTourOverlay({
               key={s.id}
               onClick={() => setStepIdx(idx)}
               className="p-1.5 -m-0.5 flex items-center justify-center"
-              aria-label={`${idx + 1}`}
+              aria-label={`${idx + 1}/${UI_TOUR_STEPS.length}`}
+              aria-current={idx === stepIdx ? 'step' : undefined}
             >
               <span
                 className={`block h-1.5 rounded-full transition-all ${
@@ -326,7 +328,7 @@ export function UiTourOverlay({
                     ? 'w-5 bg-cyan-400'
                     : idx < stepIdx
                     ? 'w-2 bg-emerald-400/70'
-                    : 'w-2 bg-slate-700 hover:bg-slate-600'
+                    : 'w-2 bg-slate-400/50 hover:bg-slate-400/80'
                 }`}
               />
             </button>

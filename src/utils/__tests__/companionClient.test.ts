@@ -41,4 +41,43 @@ describe('companionClient', () => {
     );
     fetchSpy.mockRestore();
   });
+
+  it('sanitizes malformed critiques instead of crashing downstream rubric UI', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          critiques: [
+            null,
+            { id: 'bad-missing-critique', courseId: 'c1', exerciseId: 'e1' },
+            {
+              id: 'ok-1',
+              courseId: 'c1',
+              exerciseId: 'e1',
+              critique: {
+                feedbackMarkdown: 'Looks good',
+                criteriaIds: 'not-an-array',
+                mistakeIds: [123, 'm1'],
+                suggestedRating: 'invalid-rating'
+              }
+            }
+          ]
+        }),
+        { status: 200 }
+      )
+    );
+
+    const res = await fetchCompanionCritiquesWithStatus({
+      enabled: true,
+      baseUrl: 'http://127.0.0.1:4177',
+      token: 'abc',
+      includeProofImage: true,
+      sessionOnly: true
+    });
+
+    expect(res.critiques).toHaveLength(1);
+    expect(res.critiques![0].critique.criteriaIds).toEqual([]);
+    expect(res.critiques![0].critique.mistakeIds).toEqual(['m1']);
+    expect(res.critiques![0].critique.suggestedRating).toBeUndefined();
+    fetchSpy.mockRestore();
+  });
 });

@@ -1,5 +1,6 @@
 import type { ClipboardEvent, RefObject } from 'react';
 import { ArrowUp, ImagePlus, Sigma, Square, X } from 'lucide-react';
+import type { UiTextMap } from '../../i18n';
 
 const LATEX_CHIPS = [
   { label: '∀', snippet: '\\forall ' },
@@ -21,7 +22,7 @@ export interface AiTutorComposerProps {
   isSending: boolean;
   fileInputRef: RefObject<HTMLInputElement>;
   textareaRef: RefObject<HTMLTextAreaElement>;
-  t: Record<string, string>;
+  t: UiTextMap;
   onChangeInput: (next: string) => void;
   onClearImage: () => void;
   onToggleLatexBar: () => void;
@@ -130,7 +131,7 @@ export function AiTutorComposer({
           value={input}
           onChange={(e) => onChangeInput(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               onSend();
             }

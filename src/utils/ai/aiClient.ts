@@ -55,6 +55,11 @@ export async function sendAiChat(
     });
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
     const data = await res.json().catch(() => ({}));
+    if (linked.signal.aborted) {
+      throw linked.signal.reason instanceof Error
+        ? linked.signal.reason
+        : new DOMException('Aborted', 'AbortError');
+    }
     if (!res.ok) {
       throw new Error(extractApiErrorMessage(data, res.status));
     }
@@ -63,9 +68,13 @@ export async function sendAiChat(
         `Unexpected response type (${contentType.split(';')[0]}). Please verify the endpoint URL.`
       );
     }
-    const text = extractNonStreamingText(config.provider, (data || {}) as Record<string, unknown>);
+    const root = Array.isArray(data) ? data[0] : data;
+    if (root && typeof root === 'object' && ('error' in root || (root as Record<string, unknown>).type === 'error')) {
+      throw new Error(extractApiErrorMessage(root));
+    }
+    const text = extractNonStreamingText(config.provider, (root || {}) as Record<string, unknown>);
     if (!text) {
-      const blocked = extractSafetyOrBlockReason(config.provider, data);
+      const blocked = extractSafetyOrBlockReason(config.provider, root);
       throw new Error(blocked || 'The API returned an empty response.');
     }
     return text;
@@ -129,12 +138,21 @@ export async function streamAiChat(
   if (!res.body || contentType.includes('application/json')) {
     try {
       const data = await res.json().catch(() => ({}));
+      if (linked.signal.aborted) {
+        throw linked.signal.reason instanceof Error
+          ? linked.signal.reason
+          : new DOMException('Aborted', 'AbortError');
+      }
+      const root = Array.isArray(data) ? data[0] : data;
+      if (root && typeof root === 'object' && ('error' in root || (root as Record<string, unknown>).type === 'error')) {
+        throw new Error(extractApiErrorMessage(root));
+      }
       const text = extractNonStreamingText(
         config.provider,
-        (data || {}) as Record<string, unknown>
+        (root || {}) as Record<string, unknown>
       );
       if (!text) {
-        const blocked = extractSafetyOrBlockReason(config.provider, data);
+        const blocked = extractSafetyOrBlockReason(config.provider, root);
         throw new Error(blocked || 'The API returned an empty response.');
       }
       options.onDelta(text, text);
@@ -146,10 +164,17 @@ export async function streamAiChat(
     }
   }
 
+  const MAX_RAW_STREAM_BYTES = 2 * 1024 * 1024;
+  const MAX_SSE_BUFFER_CHARS = 256_000;
+  const MAX_STREAM_DURATION_MS = 5 * 60 * 1000;
+  const streamStartedAt = Date.now();
+  let totalRawBytes = 0;
+
   const reader = res.body.getReader();
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
   let eventDataLines: string[] = [];
+  let eventDataChars = 0;
   let accumulated = '';
   let lastBlockReason: string | null = null;
   let completedNormally = false;
@@ -158,6 +183,7 @@ export async function streamAiChat(
     if (eventDataLines.length === 0) return;
     const rawPayload = eventDataLines.join('\n').trim();
     eventDataLines = [];
+    eventDataChars = 0;
     if (!rawPayload || rawPayload === '[DONE]') return;
     let parsed: unknown;
     try {
@@ -192,7 +218,12 @@ export async function streamAiChat(
     if (line.startsWith(':')) return;
     if (line.startsWith('data:')) {
       const part = line.slice(5);
-      eventDataLines.push(part.startsWith(' ') ? part.slice(1) : part);
+      const val = part.startsWith(' ') ? part.slice(1) : part;
+      eventDataChars += val.length;
+      if (eventDataChars > MAX_SSE_BUFFER_CHARS) {
+        throw new Error('AI stream event exceeded maximum allowed buffer size.');
+      }
+      eventDataLines.push(val);
     }
   };
 
@@ -201,8 +232,18 @@ export async function streamAiChat(
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
+      if (Date.now() - streamStartedAt > MAX_STREAM_DURATION_MS) {
+        throw new Error('AI stream exceeded maximum duration.');
+      }
+      totalRawBytes += value.byteLength;
+      if (totalRawBytes > MAX_RAW_STREAM_BYTES) {
+        throw new Error('AI response exceeded maximum allowed stream size.');
+      }
       linked.resetTimer(idleTimeoutMs);
       buffer += decoder.decode(value, { stream: true });
+      if (buffer.length > MAX_SSE_BUFFER_CHARS) {
+        throw new Error('AI stream line exceeded maximum allowed buffer size.');
+      }
       const lines = buffer.split(/\r?\n/);
       buffer = lines.pop() || '';
 

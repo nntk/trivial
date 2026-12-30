@@ -104,7 +104,7 @@ export function evaluateExerciseAttempt(params: {
   } else {
     if (exercise.kind === 'guided_proof' && guidedTier) {
       if (guidedTier === 'blank_page') {
-        if (hintsUsed === 0 && !effortBypassed) {
+        if (hintsUsed === 0 && !effortBypassed && cappedConfidence !== 'good') {
           nextLevel = 'mastered';
         } else {
           nextLevel =
@@ -158,8 +158,12 @@ export function evaluateExerciseAttempt(params: {
       MASTERY_ORDER[nextLevel] <= MASTERY_ORDER[prevLevel]
   );
 
-  const nextStreak = effectiveCorrect ? (prevRecord?.streak ?? 0) + 1 : 0;
-  const nextCombo = effectiveCorrect ? currentCombo + 1 : 0;
+  const nextStreak = effectiveCorrect
+    ? earlyReview
+      ? (prevRecord?.streak ?? 0)
+      : (prevRecord?.streak ?? 0) + 1
+    : 0;
+  const nextCombo = effectiveCorrect ? (earlyReview ? currentCombo : currentCombo + 1) : 0;
   const multiplier = getComboMultiplier(nextCombo);
 
   const quality: 2 | 4 | 5 = !effectiveCorrect
@@ -224,7 +228,7 @@ export function evaluateExerciseAttempt(params: {
     correctCount: (prevRecord?.correctCount ?? 0) + (effectiveCorrect ? 1 : 0),
     streak: nextStreak,
     hintsUsed: (prevRecord?.hintsUsed ?? 0) + hintsUsed,
-    lastPracticedAt: now,
+    lastPracticedAt: earlyReview && prevRecord ? prevRecord.lastPracticedAt : now,
     nextReviewAt,
     easeFactor: nextEase,
     confidence: cappedConfidence

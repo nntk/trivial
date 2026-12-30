@@ -5,6 +5,7 @@ import type { ChapterStage, Locale, MathCard, SynthesisRecipe } from '../types';
 import { MathText } from '../utils/math';
 import { formatChapterRef, getCardText, getLocalizedText } from '../utils/helpers';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import type { UiTextMap } from '../i18n';
 
 const VisualLabHost = lazy(() =>
   import('./visuals/VisualLabHost').then((m) => ({ default: m.VisualLabHost }))
@@ -20,7 +21,7 @@ export interface DiscoveryDrawerProps {
   cardMap: Record<string, MathCard>;
   completedVisualChallenges?: Set<string>;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClose: () => void;
   onCompleteVisualChallenge?: (challengeKey: string, xpReward?: number) => void;
   onAskAi?: (card: MathCard) => void;

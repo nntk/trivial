@@ -19,14 +19,17 @@ export const BANNED_LEAN_PATTERNS: ReadonlyArray<[string, RegExp]> = [
     /\bset_option\s+(?!maxHeartbeats\b|maxRecDepth\b|pp\.)/
   ],
   ['#eval command', /(?:^|;|\bin\b)\s*#eval\b/m],
-  ['implemented_by / extern attribute', /@\[(?:[^\]]*\b)?(?:implemented_by|extern)\b/],
+  [
+    'implemented_by / extern attribute',
+    /(?:@|attribute\s+)\[(?:[^\]]*\b)?(?:implemented_by|extern)\b/
+  ],
   [
     'metaprogramming / compile-time exec',
-    /(?:^|;|\bin\b)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|initialize|builtin_initialize|run_cmd)\b/m
+    /(?:^|;|\bin\b)\s*(?:(?:private|protected|local|scoped)\s+)*(?:elab|elab_rules|macro|macro_rules|syntax|declare_syntax_cat|notation|infix|infixl|infixr|prefix|postfix|initialize|builtin_initialize|run_cmd)\b/m
   ],
   [
     'trivial True theorem',
-    /\b(?:theorem|lemma)\s+[A-Za-z_][A-Za-z0-9_'.]*(?:[^:=]*):\s*True\s*:=/m
+    /\b(?:theorem|lemma)\s+[A-Za-z_][A-Za-z0-9_'.]*[\s\S]*?:\s*True\s*:=/m
   ]
 ];
 

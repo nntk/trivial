@@ -19,6 +19,7 @@ import type { ReminderPermissionStatus, StudyReminderConfig } from '../utils/pwa
 import type { ThemeId } from '../utils/theme';
 import { AnimatedXpCounter } from './shared/AnimatedXpCounter';
 import { SettingsPopover } from './nav/SettingsPopover';
+import type { UiTextMap } from '../i18n';
 
 // NOTE: When adding, removing, or renaming views/controls here, also update
 // OnboardingGuideModal.tsx, UiTourOverlay.tsx, and guide*/tour* keys in src/i18n/{de,en,fr,it}.json.
@@ -29,7 +30,7 @@ export interface TopNavBarProps {
   course: CourseData;
   view: AppView;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   craftableNowCount: number;
   dueCount: number;
   swissGrade: number;

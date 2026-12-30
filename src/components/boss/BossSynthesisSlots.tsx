@@ -1,6 +1,7 @@
 import type { Locale, MathCard } from '../../types';
 import { MathText } from '../../utils/math';
 import { getCardText } from '../../utils/helpers';
+import type { UiTextMap } from '../../i18n';
 
 export interface BossSynthesisSlotsProps {
   phase: 2 | 3;
@@ -11,7 +12,7 @@ export interface BossSynthesisSlotsProps {
   dragOverSlot: 'A' | 'B' | null;
   feedback: { type: 'error' | 'success' | 'hint'; message: string; key: number } | null;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClearA: () => void;
   onClearB: () => void;
   onSetDragOver: (slot: 'A' | 'B' | null) => void;

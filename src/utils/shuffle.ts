@@ -18,7 +18,7 @@ export function deterministicShuffle<T>(items: readonly T[], seed: string): T[] 
   let state = hashString(seed) || 1;
   for (let i = out.length - 1; i > 0; i--) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    const j = state % (i + 1);
+    const j = Math.floor((state / 0x100000000) * (i + 1));
     const tmp = out[i];
     out[i] = out[j];
     out[j] = tmp;

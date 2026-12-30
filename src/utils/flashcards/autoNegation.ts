@@ -135,12 +135,13 @@ export function deriveAutoFormalNegation(formulaLatex: string | undefined): stri
     .trim();
   if (!prefix || !body) return null;
 
-  // Reject formulas with trailing non-predicate commentary (`; \quad ...` or `, \quad ...`)
-  if (/[;,]\s*\\q?quad\b/.test(body)) return null;
+  // Reject formulas with trailing non-predicate commentary or trailing quantifiers (`\quad \forall ...`)
+  if (/[;,]\s*\\q?quad\b/.test(body) || /\\q?quad\s*\\(?:forall|exists)\b/.test(body)) return null;
 
-  // Reject `P \implies Q` where `P` introduces an implicitly universally quantified variable
-  // not bound in `prefix` (e.g. `n, m > n_0 \implies ...` or `x \in D \wedge ... \implies ...`),
-  // since mechanical negation would drop `\exists n, m` / `\exists x` and leave free variables.
+  // Reject when `body` contains an implicitly universally quantified variable (in an antecedent
+  // `P \implies Q` or as an unbound single-letter argument like `f(x)`) not bound in `prefix`,
+  // since mechanical negation would drop `\exists x` and leave free variables.
+  const strippedPrefix = prefix.replace(/\\[a-zA-Z]+/g, ' ');
   const bodyMask = computeSafeTopLevelMask(body, true);
   const impRe = /\\implies(?![a-zA-Z])/g;
   let impM: RegExpExecArray | null;
@@ -149,13 +150,19 @@ export function deriveAutoFormalNegation(formulaLatex: string | undefined): stri
     const lhs = body.slice(0, impM.index);
     const strippedLhs = lhs.replace(/\\[a-zA-Z]+/g, ' ');
     const lhsVars = strippedLhs.match(/\b[a-z]\b/g) || [];
-    const strippedPrefix = prefix.replace(/\\[a-zA-Z]+/g, ' ');
     for (const v of lhsVars) {
       if (!new RegExp(`\\b${v}\\b`).test(strippedPrefix)) {
         return null;
       }
     }
     break;
+  }
+  const argVarMatches = body.matchAll(/[a-zA-Z]\(\s*([a-z])\s*\)/g);
+  for (const am of argVarMatches) {
+    const v = am[1];
+    if (!new RegExp(`\\b${v}\\b`).test(strippedPrefix)) {
+      return null;
+    }
   }
 
   // \exists! ("there exists a unique") cannot be negated by a simple quantifier flip

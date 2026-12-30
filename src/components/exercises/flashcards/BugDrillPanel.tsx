@@ -2,12 +2,13 @@ import { Bug, CheckCircle2, RotateCw, ShieldCheck, XCircle } from 'lucide-react'
 import type { MutationDrill } from '../../../utils/flashcardDrills';
 import { MathText } from '../../../utils/math';
 import { getMutationExplanation } from './flashcardHelpers';
+import type { UiTextMap } from '../../../i18n';
 
 export interface BugDrillPanelProps {
   mutationDrill: MutationDrill;
   bugPickedId: string | 'VALID' | null;
   flipped: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onPickBugChoice: (choice: string | 'VALID') => void;
   onFlip: () => void;
 }

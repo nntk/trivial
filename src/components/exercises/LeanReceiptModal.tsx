@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react';
 import type { LeanVerification } from '../../types';
 import { loadLeanSource } from '../../data/leanSources';
 import { ModalShell } from '../shared/ModalShell';
+import type { UiTextMap } from '../../i18n';
 
 export interface LeanReceiptModalProps {
   receipt: LeanVerification | null;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClose: () => void;
 }
 

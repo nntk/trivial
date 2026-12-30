@@ -19,6 +19,7 @@ import {
   isAiConfigured,
   loadSubscriptionPrefs
 } from '../../../utils/aiTutor';
+import type { UiTextMap } from '../../../i18n';
 
 export interface ProofResultState {
   feedback: string;
@@ -31,7 +32,7 @@ export interface ProofAiBarProps {
   exercise: PracticeExercise;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
-  t: Record<string, string>;
+  t: UiTextMap;
   hideReferenceCopy: boolean;
   hasContent: boolean;
   hasVisual: boolean;
@@ -103,14 +104,26 @@ export function ProofAiBar({
         studentDraft: proofDraft,
         hasProofImage: hasVisual
       });
-      const ok = await copyTextToClipboard(prompt);
       const label = SUBSCRIPTION_TARGET_LABELS[prefs.target];
-      let popupBlocked = false;
       let fallbackUrl: string | undefined;
+      let preOpenedWin: Window | null = null;
       if (prefs.target !== 'copy_only') {
         fallbackUrl = SUBSCRIPTION_TARGET_URLS[prefs.target];
-        const win = window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
-        popupBlocked = !win;
+        preOpenedWin = window.open('about:blank', '_blank');
+        if (preOpenedWin) preOpenedWin.opener = null;
+      }
+      const ok = await copyTextToClipboard(prompt);
+      let popupBlocked = false;
+      if (fallbackUrl) {
+        if (preOpenedWin) {
+          try {
+            preOpenedWin.location.href = fallbackUrl;
+          } catch {
+            popupBlocked = true;
+          }
+        } else {
+          popupBlocked = true;
+        }
       }
       const text = !ok
         ? t.subCopyFailedToast || 'Clipboard unavailable.'
@@ -215,18 +228,20 @@ export function ProofAiBar({
               <span>{t.subCopyPngBtn || 'Copy / Save PNG'}</span>
             </button>
           )}
-          <button
-            type="button"
-            onClick={onTogglePasteBox}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
-              showPasteBox
-                ? 'bg-elevated border-line-strong text-ink'
-                : 'bg-subtle hover:bg-elevated border-line-subtle text-ink-secondary hover:text-ink'
-            }`}
-          >
-            <ClipboardPaste className="w-3.5 h-3.5 text-axiom" />
-            <span>{t.subPasteCritiqueTitle || 'Paste AI Critique'}</span>
-          </button>
+          {!hideReferenceCopy && (
+            <button
+              type="button"
+              onClick={onTogglePasteBox}
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
+                showPasteBox
+                  ? 'bg-elevated border-line-strong text-ink'
+                  : 'bg-subtle hover:bg-elevated border-line-subtle text-ink-secondary hover:text-ink'
+              }`}
+            >
+              <ClipboardPaste className="w-3.5 h-3.5 text-axiom" />
+              <span>{t.subPasteCritiqueTitle || 'Paste AI Critique'}</span>
+            </button>
+          )}
           {proofChecking && (
             <button
               type="button"
@@ -273,7 +288,7 @@ export function ProofAiBar({
         </div>
       )}
 
-      {showPasteBox && (
+      {!hideReferenceCopy && showPasteBox && (
         <div className="rounded-xl bg-subtle/80 border border-line-subtle p-3 space-y-2 animate-pop">
           <textarea
             value={pasteInput}

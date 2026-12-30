@@ -14,6 +14,7 @@ import {
 import type { AiChatMessage } from '../../types';
 import { MathText } from '../../utils/math';
 import type { FailedAttempt } from './useAiChatThread';
+import type { UiTextMap } from '../../i18n';
 
 export interface AiChatMessageListProps {
   scrollRef: React.RefObject<HTMLDivElement>;
@@ -25,7 +26,7 @@ export interface AiChatMessageListProps {
   showNudgeLadder: boolean;
   errorMsg: string | null;
   lastFailedAttempt: FailedAttempt | null;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSendPrompt: (text: string, overrideImage?: string | null, replaceUserMsgId?: string) => void;
   onCopyMessage: (id: string, content: string) => void;
 }

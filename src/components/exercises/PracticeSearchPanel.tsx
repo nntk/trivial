@@ -3,6 +3,7 @@ import { LayoutList, Lock, Search, Square, X } from 'lucide-react';
 import type { ChapterStage, ExerciseDifficulty, ExerciseKind, Locale } from '../../types';
 import { getLocalizedText } from '../../utils/helpers';
 import { getDifficultyDot, getDifficultyLabel, getKindLabel } from './exerciseHelpers';
+import type { UiTextMap } from '../../i18n';
 
 export interface PracticeSearchPanelProps {
   inputRef: RefObject<HTMLInputElement>;
@@ -22,7 +23,7 @@ export interface PracticeSearchPanelProps {
   mistakeCount: number;
   activeFilterCount: number;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onSearchChange: (val: string) => void;
   onSelectLayout: (layout: 'list' | 'focus') => void;
   onSelectStage: (stageId: string) => void;
@@ -296,7 +297,7 @@ export interface PracticeActiveFilterChipsProps {
   onlyMistakes: boolean;
   onlyUnsolved: boolean;
   resultCount: number;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClearSearch: () => void;
   onClearStage: () => void;
   onClearDifficulty: () => void;

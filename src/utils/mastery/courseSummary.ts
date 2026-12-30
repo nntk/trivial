@@ -102,7 +102,7 @@ export function computeCourseMasterySummary(
   const swissGrade = Math.min(6, Math.max(1, Math.round((1 + 5 * overallRatio) * 4) / 4));
 
   let seal: MasterySeal = 'novice';
-  if (overallPct >= 85 && bossDone >= course.bosses.length) {
+  if (detailsReady && overallPct >= 85 && bossDone >= course.bosses.length) {
     seal = 'qed_master';
   } else if (overallPct >= 75) {
     seal = 'magister';
@@ -134,8 +134,8 @@ export function computeCourseMasterySummary(
     const tDone = stage.theoremIds.filter((tid) => unlockedSet.has(tid)).length;
     const tTotal = stage.theoremIds.length;
     const tRatio = tTotal > 0 ? tDone / tTotal : 1;
-    const eRatio = stageExercises.length > 0 ? pts / (stageExercises.length * 100) : 1;
-    const masteryPct = Math.round((0.4 * tRatio + 0.6 * eRatio) * 100);
+    const eRatio = stageExercises.length > 0 ? pts / (stageExercises.length * 100) : detailsReady ? 1 : 0;
+    const masteryPct = Math.round((detailsReady ? 0.4 * tRatio + 0.6 * eRatio : tRatio) * 100);
 
     return {
       stage,

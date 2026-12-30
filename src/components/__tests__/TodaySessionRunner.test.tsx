@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
+import { getUiText } from '../../i18n';
 import { TodaySessionRunner } from '../coach/TodaySessionRunner';
 import type { CourseData } from '../../types';
 import type { TodaySessionPlan } from '../../utils/studyCoach';
@@ -68,9 +69,10 @@ describe('TodaySessionRunner', () => {
         completedItemIds={[]}
         locale="de"
         t={{
+          ...getUiText('de'),
           todaySessionTitle: 'Heutige Sitzung',
           todaySessionRefreshBtn: 'Plan aktualisieren',
-          todaySessionCloseBtn: 'Schliessen'
+          close: 'Schliessen'
         }}
         onMarkItemCompleted={vi.fn()}
         onRefreshPlan={onRefreshPlan}

@@ -220,7 +220,18 @@ export function useConstellationViewport(params: UseConstellationViewportParams)
   );
 
   const zoomPanRef = useRef({ zoom, pan });
-  zoomPanRef.current = { zoom, pan };
+  if (!panDragRef.current.active && !pinchRef.current.active) {
+    zoomPanRef.current = { zoom, pan };
+  }
+
+  useEffect(() => {
+    if (viewportRef.current && !panDragRef.current.active && !pinchRef.current.active) {
+      viewportRef.current.setAttribute(
+        'transform',
+        `translate(${pan.x}, ${pan.y}) scale(${zoom})`
+      );
+    }
+  }, [pan, zoom]);
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -378,6 +389,12 @@ export function useConstellationViewport(params: UseConstellationViewportParams)
         panDragRef.current.active = false;
         panDragRef.current.pointerId = null;
         setPan(committed);
+      }
+      if (didDragRef.current) {
+        // Clear drag flag after the pointerup/click microtask so keyboard Enter/Space activation never stays blocked
+        window.setTimeout(() => {
+          didDragRef.current = false;
+        }, 0);
       }
     },
     []

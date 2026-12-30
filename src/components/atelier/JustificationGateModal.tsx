@@ -9,8 +9,9 @@ import type {
 import { MathText } from '../../utils/math';
 import { getCardText, getLocalizedText } from '../../utils/helpers';
 import { deterministicShuffle } from '../../utils/shuffle';
-import { playDiscovery, playFizzle } from '../../utils/sfx';
+import { playFizzle } from '../../utils/sfx';
 import { ModalShell } from '../shared/ModalShell';
+import type { UiTextMap } from '../../i18n';
 
 export interface JustificationGateModalProps {
   recipe: SynthesisRecipe;
@@ -18,7 +19,7 @@ export interface JustificationGateModalProps {
   inputCardA: MathCard;
   inputCardB: MathCard;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onPass: () => void;
   onWrongAttempt: (tag?: MisconceptionTag) => void;
   onCancel: () => void;
@@ -68,7 +69,6 @@ export function JustificationGateModal({
     if (!opt) return;
     setPickedId(optId);
     if (opt.isCorrect) {
-      playDiscovery();
       onPass();
     } else {
       playFizzle();

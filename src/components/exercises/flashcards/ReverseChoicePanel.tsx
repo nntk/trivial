@@ -1,5 +1,6 @@
 import { MathText } from '../../../utils/math';
 import type { MathCard } from '../../../types';
+import type { UiTextMap } from '../../../i18n';
 
 export interface ReverseChoiceOption {
   cardId: string;
@@ -13,7 +14,7 @@ export interface ReverseChoicePanelProps {
   choices: ReverseChoiceOption[];
   selectedReverseId: string | null;
   flipped: boolean;
-  t: Record<string, string>;
+  t: UiTextMap;
   onPickOption: (cardId: string, isCorrect: boolean) => void;
 }
 

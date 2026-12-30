@@ -321,6 +321,12 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
           courses: workingCourses
         });
         if (!freshPull.ok || freshPull.notModified) {
+          if (!freshPull.ok && freshPull.notFound) {
+            // Remote file was deleted externally: clear stale SHA and retry creating it
+            meta = { ...meta, lastSyncedSha: '', lastEtag: undefined };
+            saveMeta(meta);
+            continue;
+          }
           const errMsg = !freshPull.ok ? freshPull.error : 'Conflict resolution failed.';
           emit({ lastError: errMsg, status: 'error' });
           return { ok: false, msg: errMsg };

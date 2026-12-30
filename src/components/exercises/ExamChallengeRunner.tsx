@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { Award, BarChart3, Check, CheckCircle2, RotateCcw, Timer } from 'lucide-react';
 import type {
   AiTutorConfig,
@@ -9,9 +9,11 @@ import type {
   LeanVerification,
   Locale,
   MathCard,
+  MisconceptionTag,
   PracticeExercise,
   SelfCheckConfidence
 } from '../../types';
+import { ProofRubricPanel } from './ProofRubricPanel';
 import { MathText } from '../../utils/math';
 import { getLocalizedText } from '../../utils/helpers';
 import { deterministicShuffle } from '../../utils/shuffle';
@@ -28,6 +30,7 @@ import {
   getDifficultyLabel,
   getMasteryBadgeMeta
 } from './exerciseHelpers';
+import type { UiTextMap } from '../../i18n';
 
 const ProofWorkspace = lazy(() =>
   import('./ProofWorkspace').then((m) => ({ default: m.ProofWorkspace }))
@@ -50,7 +53,7 @@ export interface ExamChallengeRunnerProps {
   solvedExerciseIds: Set<string>;
   masteryMap: Record<string, ExerciseMasteryRecord>;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   onSubmit: () => void;
@@ -138,11 +141,22 @@ export function ExamChallengeRunner({
     return { correct, total: examQuestions.length, weighted };
   }, [examQuestions, examAnswers, examSelfGrades]);
 
+  const [examWorkByKey, setExamWorkByKey] = useState<Record<string, boolean>>({});
+  const handleExamWorkChange = useCallback(
+    (exId: string, hasWork: boolean) => {
+      const k = `${examSessionNonce}:${exId}`;
+      setExamWorkByKey((prev) => (prev[k] === hasWork ? prev : { ...prev, [k]: hasWork }));
+    },
+    [examSessionNonce]
+  );
+
   const handleSelfGrade = (
     q: PracticeExercise,
     correct: boolean,
     hintsUsed: number,
-    confidence: SelfCheckConfidence
+    confidence: SelfCheckConfidence,
+    effortBypassed: boolean = false,
+    misconceptionTags?: MisconceptionTag[]
   ) => {
     if (examSelfGrades[q.id] !== undefined) return;
     const nextGrades: Record<string, SelfCheckConfidence> = {
@@ -155,7 +169,9 @@ export function ExamChallengeRunner({
       correct,
       hintsUsed,
       mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
-      confidence
+      confidence,
+      effortBypassed,
+      misconceptionTags
     });
     onUpdateLatestExamHistory(
       examQuestions,
@@ -407,6 +423,7 @@ export function ExamChallengeRunner({
                   aiContext={aiContext}
                   t={t}
                   onAskAiExercise={onAskAiExercise}
+                  onHasWorkChange={(hasWork) => handleExamWorkChange(q.id, hasWork)}
                   hideReferenceCopy={!examSubmitted}
                   compact
                 />
@@ -434,51 +451,102 @@ export function ExamChallengeRunner({
                   <MathText content={getLocalizedText(q.solution, locale)} />
                 </div>
                 {q.kind === 'self_check' && (
-                  <div className="pt-2 border-t border-emerald-500/20 flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] text-slate-400">{t.examSelfGradePrompt}</span>
-                    <button
-                      type="button"
-                      disabled={examSelfGrades[q.id] !== undefined}
-                      onClick={() => handleSelfGrade(q, true, 0, 'easy')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] === 'easy'
-                          ? 'bg-emerald-600 text-white border-emerald-400'
-                          : examSelfGrades[q.id] !== undefined
-                          ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
-                          : 'bg-elevated text-ink-secondary border-line hover:border-success/60'
-                      }`}
-                    >
-                      ✓ {t.confidenceEasy}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={examSelfGrades[q.id] !== undefined}
-                      onClick={() => handleSelfGrade(q, true, 0, 'good')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] === 'good'
-                          ? 'bg-amber-600 text-white border-amber-400'
-                          : examSelfGrades[q.id] !== undefined
-                          ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
-                          : 'bg-elevated text-ink-secondary border-line hover:border-brand/60'
-                      }`}
-                    >
-                      ~ {t.confidenceGood}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={examSelfGrades[q.id] !== undefined}
-                      onClick={() => handleSelfGrade(q, false, 0, 'again')}
-                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
-                        examSelfGrades[q.id] === 'again'
-                          ? 'bg-rose-600/80 text-white border-rose-400'
-                          : examSelfGrades[q.id] !== undefined
-                          ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
-                          : 'bg-elevated text-ink-secondary border-line hover:border-danger/60'
-                      }`}
-                    >
-                      ✕ {t.confidenceAgain}
-                    </button>
-                  </div>
+                  q.rubric ? (
+                    <div className="pt-2 border-t border-emerald-500/20">
+                      <ProofRubricPanel
+                        rubric={q.rubric}
+                        effortBypassed={!examWorkByKey[`${examSessionNonce}:${q.id}`]}
+                        hintsUsed={0}
+                        submittedRating={examSelfGrades[q.id] ?? null}
+                        locale={locale}
+                        t={t}
+                        onConfirm={({ confidence, missedTags }) =>
+                          handleSelfGrade(
+                            q,
+                            confidence !== 'again',
+                            0,
+                            confidence,
+                            !examWorkByKey[`${examSessionNonce}:${q.id}`],
+                            missedTags
+                          )
+                        }
+                      />
+                    </div>
+                  ) : (
+                    <div className="pt-2 border-t border-emerald-500/20 flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] text-slate-400">{t.examSelfGradePrompt}</span>
+                      <button
+                        type="button"
+                        disabled={
+                          examSelfGrades[q.id] !== undefined ||
+                          !examWorkByKey[`${examSessionNonce}:${q.id}`]
+                        }
+                        onClick={() =>
+                          handleSelfGrade(
+                            q,
+                            true,
+                            0,
+                            'easy',
+                            !examWorkByKey[`${examSessionNonce}:${q.id}`]
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                          examSelfGrades[q.id] === 'easy'
+                            ? 'bg-emerald-600 text-white border-emerald-400'
+                            : examSelfGrades[q.id] !== undefined ||
+                              !examWorkByKey[`${examSessionNonce}:${q.id}`]
+                            ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
+                            : 'bg-elevated text-ink-secondary border-line hover:border-success/60'
+                        }`}
+                      >
+                        ✓ {t.rateEasy}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={examSelfGrades[q.id] !== undefined}
+                        onClick={() =>
+                          handleSelfGrade(
+                            q,
+                            true,
+                            0,
+                            'good',
+                            !examWorkByKey[`${examSessionNonce}:${q.id}`]
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                          examSelfGrades[q.id] === 'good'
+                            ? 'bg-amber-600 text-white border-amber-400'
+                            : examSelfGrades[q.id] !== undefined
+                            ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
+                            : 'bg-elevated text-ink-secondary border-line hover:border-brand/60'
+                        }`}
+                      >
+                        ~ {t.rateGood}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={examSelfGrades[q.id] !== undefined}
+                        onClick={() =>
+                          handleSelfGrade(
+                            q,
+                            false,
+                            0,
+                            'again',
+                            !examWorkByKey[`${examSessionNonce}:${q.id}`]
+                          )
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold border ${
+                          examSelfGrades[q.id] === 'again'
+                            ? 'bg-rose-600/80 text-white border-rose-400'
+                            : examSelfGrades[q.id] !== undefined
+                            ? 'bg-subtle text-ink-muted border-line-subtle cursor-not-allowed'
+                            : 'bg-elevated text-ink-secondary border-line hover:border-danger/60'
+                        }`}
+                      >
+                        ✕ {t.rateAgain}
+                      </button>
+                    </div>
+                  )
                 )}
               </div>
             )}

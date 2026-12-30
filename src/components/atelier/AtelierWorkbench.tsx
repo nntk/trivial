@@ -4,6 +4,7 @@ import type { Locale, MathCard, SynthesisRecipe } from '../../types';
 import { MathText } from '../../utils/math';
 import { formatChapterRef, getCardText, getCategoryStyles, stripTrailingRef } from '../../utils/helpers';
 import { ActiveTargetBanner } from './ActiveTargetBanner';
+import type { UiTextMap } from '../../i18n';
 
 export interface AtelierDesktopWorkbenchProps {
   hasTargetBanner: boolean;
@@ -23,7 +24,7 @@ export interface AtelierDesktopWorkbenchProps {
   unlockedSet: Set<string>;
   synthFx: 'idle' | 'success' | 'fizzle';
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onPlaceInSlot: (cardId: string, preferred?: 'A' | 'B') => void;
   onClearSlotA: () => void;
   onClearSlotB: () => void;
@@ -263,7 +264,7 @@ export interface AtelierMobileDockProps {
   slotBCard: MathCard | null;
   synthFx: 'idle' | 'success' | 'fizzle';
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onClearSlotA: () => void;
   onClearSlotB: () => void;
   onClearBothSlots: () => void;
@@ -393,7 +394,7 @@ export interface AtelierCardDeckProps {
   recentlyUnlockedSet: Set<string>;
   canDrag: boolean;
   locale: Locale;
-  t: Record<string, string>;
+  t: UiTextMap;
   onPlaceInSlot: (cardId: string) => void;
   onInspectCard: (params: {
     cardId: string;
@@ -479,8 +480,8 @@ export function AtelierCardDeck({
                           });
                         }}
                         className="relative z-10 w-9 h-9 md:w-7 md:h-7 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center transition border border-slate-600/80"
-                        title={t.inspectBtn}
-                        aria-label={t.inspectBtn}
+                        title={`${t.inspectBtn}: ${cardTxt.title}`}
+                        aria-label={`${t.inspectBtn}: ${cardTxt.title}`}
                       >
                         i
                       </button>
