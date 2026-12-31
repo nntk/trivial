@@ -36,7 +36,7 @@ Trivial/
 ├── tailwind.config.js / postcss.config.js
 ├── .tools/node/ & .tools/lean/         # Project-local portable Node.js 22 & Lean 4 toolchains (gitignored)
 ├── AGENTS.md                           # Always-on AI agent workspace rules
-├── .agents/skills/                     # On-demand AI runbooks (curriculum, Lean 4, UI/PWA/E2E)
+├── .agents/                            # Antigravity hooks.json guardrails, scoped rules/, custom agents/ & skills/
 ├── src/                                # Modular ES-module app source
 │   ├── index.html                      # Vite HTML entry
 │   ├── main.tsx                        # ReactDOM mount + KaTeX & Tailwind CSS + SW registration

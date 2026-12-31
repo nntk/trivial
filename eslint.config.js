@@ -42,7 +42,7 @@ export default tseslint.config(
     }
   },
   {
-    files: ['tools/**/*.ts', 'factory/*.ts', 'tests/**/*.ts', 'vite.config.ts'],
+    files: ['tools/**/*.ts', 'factory/*.ts', 'tests/**/*.ts', '.agents/hooks/**/*.ts', 'vite.config.ts'],
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.node
