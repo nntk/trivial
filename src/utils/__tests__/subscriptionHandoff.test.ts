@@ -294,4 +294,15 @@ describe('subscriptionHandoff', () => {
       (globalThis as unknown as { window?: unknown }).window = origWindow;
     }
   });
+
+  it('ignores quoted [RATING: EASY] tags buried in earlier prose lines', () => {
+    const prose = [
+      'Your proof does NOT qualify for [RATING: EASY] yet because step 2 has a gap.',
+      'Please justify the boundedness claim carefully.',
+      'Once fixed, re-check the induction hypothesis.',
+      'Keep practicing!'
+    ].join('\n');
+    const parsed = parseAiRubricCritique(prose, mockRubric);
+    expect(parsed.suggestedRating).toBeUndefined();
+  });
 });

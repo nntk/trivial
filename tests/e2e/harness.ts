@@ -18,7 +18,7 @@ export function resolveBrowserExe(): string {
   const override = process.env.EDGE_EXE || process.env.TRIVIAL_BROWSER_EXE;
   if (override && fs.existsSync(override)) return override;
   const pathDirs = (process.env.PATH ?? '').split(path.delimiter);
-  for (const name of ['msedge', 'msedge.exe', 'chromium', 'google-chrome', 'chrome', 'chrome.exe']) {
+  for (const name of ['msedge', 'msedge.exe', 'chromium', 'chromium-browser', 'google-chrome', 'chrome', 'chrome.exe']) {
     for (const dir of pathDirs) {
       if (!dir) continue;
       const cand = path.join(dir, name);

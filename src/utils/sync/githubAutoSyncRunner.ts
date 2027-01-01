@@ -7,7 +7,9 @@ import type {
 } from '../../types';
 import type { UnknownCoursesMap } from '../progress';
 import {
+  buildGitHubRepoKey,
   loadGitHubSyncMeta,
+  normalizeGitHubConfig,
   pullProgressFromGitHub,
   pushProgressToGitHub,
   saveGitHubSyncMeta,
@@ -24,6 +26,8 @@ export interface GitHubSyncRunOptions {
   forcePullCheck?: boolean;
   /** Skip the early "Up to date" no-op exit when the user explicitly clicked Push Now. */
   forcePush?: boolean;
+  /** Per-invocation config override so in-flight retries & locks stay bound to the caller's target repo. */
+  configOverride?: GitHubSyncConfig;
 }
 
 export interface GitHubSyncRunResult {
@@ -97,8 +101,10 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
   const executeOnce = async (
     options?: GitHubSyncRunOptions
   ): Promise<GitHubSyncRunResult> => {
-    const cfg = deps.getConfig();
-    const key = deps.getRepoKey();
+    const cfg = options?.configOverride
+      ? normalizeGitHubConfig(options.configOverride)
+      : deps.getConfig();
+    const key = options?.configOverride ? buildGitHubRepoKey(cfg) : deps.getRepoKey();
     if (!cfg.owner || !cfg.repo) {
       return { ok: false, msg: 'GitHub owner and repo are required.' };
     }
@@ -290,7 +296,8 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
           queued = {
             forcePullCheck: Boolean(queued?.forcePullCheck),
             keepalive: Boolean(queued?.keepalive || options?.keepalive),
-            forcePush: Boolean(queued?.forcePush)
+            forcePush: Boolean(queued?.forcePush),
+            configOverride: queued?.configOverride ?? options?.configOverride
           };
           return {
             ok: true,
@@ -385,7 +392,8 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
             emit({ lastSyncedAt: now, pendingDirty: true, lastError: null });
             queued = {
               forcePullCheck: Boolean(queued?.forcePullCheck),
-              keepalive: Boolean(queued?.keepalive || options?.keepalive)
+              keepalive: Boolean(queued?.keepalive || options?.keepalive),
+              configOverride: queued?.configOverride ?? options?.configOverride
             };
           } else {
             emit({
@@ -411,7 +419,12 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
     return { ok: false, msg: 'Conflict retry limit reached.' };
   };
 
-  const runWithCrossTabLock = async <T>(fn: () => Promise<T>): Promise<T> => {
+  const resolveLockKey = (options?: GitHubSyncRunOptions): string =>
+    options?.configOverride
+      ? buildGitHubRepoKey(normalizeGitHubConfig(options.configOverride))
+      : deps.getRepoKey();
+
+  const runWithCrossTabLock = async <T>(lockKey: string, fn: () => Promise<T>): Promise<T> => {
     const locks =
       typeof navigator !== 'undefined'
         ? (navigator as unknown as {
@@ -419,7 +432,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
           }).locks
         : undefined;
     if (locks && typeof locks.request === 'function') {
-      return locks.request(`trivial_github_sync:${deps.getRepoKey()}`, fn);
+      return locks.request(`trivial_github_sync:${lockKey}`, fn);
     }
     return fn();
   };
@@ -429,7 +442,8 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
       queued = {
         forcePullCheck: Boolean(queued?.forcePullCheck || options?.forcePullCheck),
         keepalive: Boolean(queued?.keepalive || options?.keepalive),
-        forcePush: Boolean(queued?.forcePush || options?.forcePush)
+        forcePush: Boolean(queued?.forcePush || options?.forcePush),
+        configOverride: options?.configOverride ?? queued?.configOverride
       };
       return new Promise<GitHubSyncRunResult>((resolve) => {
         queuedWaiters.push(resolve);
@@ -439,7 +453,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
     inFlight = true;
     let lastRes: GitHubSyncRunResult = { ok: false, msg: 'Sync failed.' };
     try {
-      lastRes = await runWithCrossTabLock(() => executeOnce(options));
+      lastRes = await runWithCrossTabLock(resolveLockKey(options), () => executeOnce(options));
       let drainCount = 0;
       while (queued !== null && drainCount < MAX_QUEUED_DRAIN_PASSES) {
         const nextOpts = queued;
@@ -447,7 +461,7 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
         queued = null;
         queuedWaiters = [];
         drainCount += 1;
-        lastRes = await runWithCrossTabLock(() => executeOnce(nextOpts));
+        lastRes = await runWithCrossTabLock(resolveLockKey(nextOpts), () => executeOnce(nextOpts));
         for (const w of waiters) w(lastRes);
       }
       if (queued !== null) {

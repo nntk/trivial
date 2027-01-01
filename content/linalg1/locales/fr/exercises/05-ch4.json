@@ -165,9 +165,9 @@
       "title": "Les endomorphismes qui commutent préservent les espaces propres",
       "prompt": "Soient $V$ un $K$-espace vectoriel et $f, g \\in \\operatorname{End}_K(V)$ deux endomorphismes qui commutent, c’est-à-dire $f \\circ g = g \\circ f$.\n1. Montrer que pour tout $\\lambda \\in K$ et tout $v \\in \\operatorname{Eig}(f, \\lambda)$ (soit $f(v) = \\lambda v$), on a $f(g(v)) = \\lambda g(v)$, donc $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. Expliquer brièvement pourquoi cette stabilité est une étape clé pour l’existence de vecteurs propres communs (cf. Lemme 4.8).",
       "hints": [
-        "Soit $v \\in E_\\lambda(f)$.",
+        "Soit $v \\in \\operatorname{Eig}(f, \\lambda)$.",
         "Calculez $f(g(v)) = g(f(v))$.",
-        "Donne $\\lambda g(v)$, donc $g(v) \\in E_\\lambda(f)$ !"
+        "Donne $\\lambda g(v)$, donc $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ !"
       ],
       "solution": "1. **Stabilité de l’espace propre :** Soit $v \\in \\operatorname{Eig}(f, \\lambda)$, c’est-à-dire $f(v) = \\lambda v$. Par $f \\circ g = g \\circ f$ et la $K$-linéarité de $g$, on obtient $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Ainsi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$, donc $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Conséquence pour les vecteurs propres communs :** L’espace propre $\\operatorname{Eig}(f, \\lambda)$ étant stable par $g$, la restriction $g|_{\\operatorname{Eig}(f, \\lambda)}$ est un endomorphisme de $\\operatorname{Eig}(f, \\lambda)$ ; tout vecteur propre de cette restriction est alors vecteur propre commun de $f$ et $g$ (étape clé du **Lemme 4.8**). $\\square$",
       "rubric": {
@@ -240,19 +240,19 @@
     },
     "la_gp_4_2": {
       "title": "Preuve guidée : Des endomorphismes qui commutent préservent les espaces propres",
-      "prompt": "Soient $f, g : V \\to V$ linéaires tels que $f \\circ g = g \\circ f$. Démontrez $g(E_\\lambda(f)) \\subset E_\\lambda(f)$.",
+      "prompt": "Soient $f, g : V \\to V$ linéaires tels que $f \\circ g = g \\circ f$. Démontrez $g(\\operatorname{Eig}(f, \\lambda)) \\subset \\operatorname{Eig}(f, \\lambda)$.",
       "guidedSteps": {
         "s1": {
-          "prompt": "Sélectionnez la définition de l'espace propre $E_\\lambda(f)$.",
-          "canonicalProofLine": "Déplions $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$.",
+          "prompt": "Sélectionnez la définition de l'espace propre $\\operatorname{Eig}(f, \\lambda)$.",
+          "canonicalProofLine": "Déplions $\\operatorname{Eig}(f, \\lambda) = \\{v \\in V : f(v) = \\lambda v\\}$.",
           "given": [
-            "$fg = gf$, $v \\in E_\\lambda(f)$."
+            "$fg = gf$, $v \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
           "goal": "Choisir espace propre."
         },
         "s2": {
-          "prompt": "Traduisez l'objectif $g(v) \\in E_\\lambda(f)$ en une équation.",
-          "template": "Soit $v \\in E_\\lambda(f)$ ($f(v) = \\lambda v$). Il faut montrer {{b1}} $=$ {{b2}}.",
+          "prompt": "Traduisez l'objectif $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ en une équation.",
+          "template": "Soit $v \\in \\operatorname{Eig}(f, \\lambda)$ ($f(v) = \\lambda v$). Il faut montrer {{b1}} $=$ {{b2}}.",
           "tokens": {
             "t_fgv": {
               "label": "$f(g(v))$"
@@ -264,9 +264,9 @@
               "label": "$g(v)$"
             }
           },
-          "canonicalProofLine": "Pour $v \\in E_\\lambda(f)$, il faut montrer $f(g(v)) = \\lambda g(v)$.",
+          "canonicalProofLine": "Pour $v \\in \\operatorname{Eig}(f, \\lambda)$, il faut montrer $f(g(v)) = \\lambda g(v)$.",
           "given": [
-            "But : $g(v) \\in E_\\lambda(f)$."
+            "But : $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
           "goal": "Écrire $f(g(v)) = \\lambda g(v)$."
         },
@@ -276,7 +276,7 @@
             "Vous commutez $f(g(v)) = g(f(v))$ via $fg = gf$.",
             "Vous remplacez $f(v) = \\lambda v$ et sortez $\\lambda$ par linéarité de $g$."
           ],
-          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, donc $g(v) \\in E_\\lambda(f)$.",
+          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, donc $g(v) \\in \\operatorname{Eig}(f, \\lambda)$.",
           "given": [
             "$fg = gf, f(v) = \\lambda v$."
           ],
@@ -288,7 +288,7 @@
         "But : $f(g(v)) = \\lambda g(v)$.",
         "Utilisez $fg = gf$ !"
       ],
-      "solution": "Pour $v \\in E_\\lambda(f)$, $f(g(v)) = g(f(v)) = \\lambda g(v)$, donc $g(v) \\in E_\\lambda(f)$."
+      "solution": "Pour $v \\in \\operatorname{Eig}(f, \\lambda)$, $f(g(v)) = g(f(v)) = \\lambda g(v)$, donc $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
     },
     "la_gp_4_3": {
       "title": "Preuve guidée : Les vecteurs propres associés à des valeurs propres distinctes sont linéairement indépendants",

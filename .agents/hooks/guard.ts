@@ -189,12 +189,14 @@ function simulateResultingContent(
     return { before: null, after: null };
   }
 
-  let current = before;
+  let current = before.replace(/\r\n/g, '\n');
   for (const edit of info.edits) {
-    if (!edit.target || !current.includes(edit.target)) {
+    const normTarget = edit.target.replace(/\r\n/g, '\n');
+    const normReplacement = edit.replacement.replace(/\r\n/g, '\n');
+    if (!normTarget || !current.includes(normTarget)) {
       return { before, after: null };
     }
-    current = current.split(edit.target).join(edit.replacement);
+    current = current.split(normTarget).join(normReplacement);
   }
   return { before, after: current };
 }
@@ -232,7 +234,16 @@ function collectStringLeaves(obj: unknown, prefix = '', out = new Map<string, st
   return out;
 }
 
-function extractLeanSourcesById(parsed: unknown): Map<string, string> {
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+    a.localeCompare(b)
+  );
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(',')}}`;
+}
+
+function extractVerificationsById(parsed: unknown): Map<string, string> {
   const out = new Map<string, string>();
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
   const rec = parsed as Record<string, unknown>;
@@ -243,12 +254,8 @@ function extractLeanSourcesById(parsed: unknown): Map<string, string> {
       if (!item || typeof item !== 'object') continue;
       const itemRec = item as Record<string, unknown>;
       const id = typeof itemRec.id === 'string' ? itemRec.id : '';
-      const ver = itemRec.verification;
-      if (id && ver && typeof ver === 'object' && !Array.isArray(ver)) {
-        const src = (ver as Record<string, unknown>).leanSource;
-        if (typeof src === 'string') {
-          out.set(id, src);
-        }
+      if (id && 'verification' in itemRec && itemRec.verification !== undefined) {
+        out.set(id, stableStringify(itemRec.verification));
       }
     }
   }
@@ -308,12 +315,16 @@ function checkCourseNotation(
 function evaluateFileTool(
   toolName: string,
   args: Record<string, unknown>,
-  rootDir: string
+  repoRoot: string,
+  cwdDir: string
 ): PreToolUseDecision {
   const info = extractFileEditInfo(toolName, args);
   if (!info) return allow();
 
-  const rel = normalizeRelPath(info.rawPath, rootDir);
+  const absPath = path.isAbsolute(info.rawPath)
+    ? path.resolve(info.rawPath)
+    : path.resolve(cwdDir, info.rawPath);
+  const rel = normalizeRelPath(absPath, repoRoot);
   if (rel === null) return allow();
   const relLower = rel.toLowerCase();
 
@@ -321,9 +332,6 @@ function evaluateFileTool(
   const protectedBlock = checkProtectedPaths(relLower);
   if (protectedBlock) return protectedBlock;
 
-  const absPath = path.isAbsolute(info.rawPath)
-    ? path.resolve(info.rawPath)
-    : path.resolve(rootDir, info.rawPath);
   const { before, after } = simulateResultingContent(absPath, info);
   const addedText = collectAddedText(info);
 
@@ -406,18 +414,19 @@ function evaluateFileTool(
 
   if (isLeanReceiptJson) {
     if (afterJson !== undefined) {
-      const beforeMap = extractLeanSourcesById(beforeJson);
-      const afterMap = extractLeanSourcesById(afterJson);
-      for (const [id, src] of afterMap.entries()) {
-        if (beforeMap.get(id) !== src) {
+      const beforeMap = extractVerificationsById(beforeJson);
+      const afterMap = extractVerificationsById(afterJson);
+      const allIds = new Set<string>([...beforeMap.keys(), ...afterMap.keys()]);
+      for (const id of allIds) {
+        if (beforeMap.get(id) !== afterMap.get(id)) {
           return deny(
-            `Never hand-edit \`verification.leanSource\` for '${id}' in \`${rel}\`. Edit \`factory/lean_project/Generated/${id}.lean\` and run \`node factory/verify_lean.ts --file factory/lean_project/Generated/${id}.lean --theorem ${id} --attach ${rel} --id ${id}\`.`
+            `Never hand-edit or delete \`verification\` receipt for '${id}' in \`${rel}\`. Edit \`factory/lean_project/Generated/${id}.lean\` and run \`node factory/verify_lean.ts --file factory/lean_project/Generated/${id}.lean --theorem ${id} --attach ${rel} --id ${id}\`.`
           );
         }
       }
-    } else if (/"leanSource"\s*:/.test(addedText)) {
+    } else if (/"(?:leanSource|verification|axioms)"\s*:/.test(addedText)) {
       return deny(
-        `Never hand-edit \`verification.leanSource\` in \`${rel}\`. Attach verified receipts via \`node factory/verify_lean.ts --attach ...\`.`
+        `Never hand-edit \`verification\` receipts in \`${rel}\`. Attach verified receipts via \`node factory/verify_lean.ts --attach ...\`.`
       );
     }
   }
@@ -475,8 +484,8 @@ export function splitCommandSegments(cmdLine: string): string[][] {
     const nxt = i + 1 < cmdLine.length ? cmdLine[i + 1] : '';
 
     if (quote !== null) {
-      if (ch === '\\' && quote === '"' && i + 1 < cmdLine.length) {
-        current += cmdLine[i + 1];
+      if (ch === '\\' && quote === '"' && nxt === '"') {
+        current += '"';
         i += 1;
         continue;
       }
@@ -519,23 +528,48 @@ export function splitCommandSegments(cmdLine: string): string[][] {
   return segments;
 }
 
-function isProtectedDeleteTarget(arg: string): string | null {
-  const norm = arg.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+$/, '').toLowerCase();
-  if (!norm || norm.startsWith('-')) return null;
-  if (norm === '.tools' || norm.startsWith('.tools/')) return '.tools/';
-  if (norm === '.lake' || norm === 'factory/lean_project/.lake' || norm.endsWith('/.lake')) {
+function isProtectedDeleteTarget(arg: string, repoRoot: string, cwdDir: string): string | null {
+  const trimmed = arg.trim();
+  if (!trimmed || trimmed.startsWith('-')) return null;
+
+  const abs = path.isAbsolute(trimmed)
+    ? path.resolve(trimmed)
+    : path.resolve(cwdDir, trimmed);
+  const rel = normalizeRelPath(abs, repoRoot);
+  if (rel !== null) {
+    const relLower = rel.replace(/\/+$/, '').toLowerCase();
+    if (relLower === '') return '.';
+    if (relLower === '.tools' || relLower.startsWith('.tools/')) return '.tools/';
+    if (
+      relLower === 'factory' ||
+      relLower === 'factory/lean_project' ||
+      relLower === 'factory/lean_project/.lake' ||
+      relLower.startsWith('factory/lean_project/.lake/')
+    ) {
+      return 'factory/lean_project/.lake/';
+    }
+    if (relLower === '.git' || relLower.startsWith('.git/')) return '.git/';
+    if (relLower === 'content' || relLower === 'src') return `${relLower}/`;
+    return null;
+  }
+
+  const norm = trimmed.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+  if (norm === '.lake' || norm.endsWith('/.lake') || norm.includes('/.lake/')) {
     return 'factory/lean_project/.lake/';
   }
-  if (norm === '.git' || norm.startsWith('.git/')) return '.git/';
-  if (norm === 'content' || norm === 'src') return `${norm}/`;
   return null;
 }
 
-function evaluateRunCommand(args: Record<string, unknown>): PreToolUseDecision {
-  const cmdLine =
-    (typeof args.CommandLine === 'string' && args.CommandLine) ||
-    (typeof args.command === 'string' && args.command) ||
-    '';
+function isShortFlag(arg: string): boolean {
+  return /^-[a-zA-Z]+$/.test(arg);
+}
+
+function evaluateCommandString(
+  cmdLine: string,
+  repoRoot: string,
+  cwdDir: string,
+  depth = 0
+): PreToolUseDecision {
   if (!cmdLine.trim()) return allow();
 
   const segments = splitCommandSegments(cmdLine);
@@ -550,6 +584,25 @@ function evaluateRunCommand(args: Record<string, unknown>): PreToolUseDecision {
     const exe = path.basename(tokens[0]).toLowerCase().replace(/\.(?:exe|cmd|bat)$/, '');
     const rest = tokens.slice(1);
 
+    // 0. Recursively inspect nested shell payloads (`powershell -Command`, `pwsh -c`, `cmd /c`, `sh -c`, `bash -c`)
+    if (
+      depth < 3 &&
+      (exe === 'powershell' || exe === 'pwsh' || exe === 'cmd' || exe === 'sh' || exe === 'bash')
+    ) {
+      for (let i = 0; i < rest.length - 1; i++) {
+        const flag = rest[i].toLowerCase();
+        if (flag === '-command' || flag === '-c' || flag === '/c') {
+          const payload = rest.slice(i + 1).join(' ');
+          const nested = evaluateCommandString(payload, repoRoot, cwdDir, depth + 1);
+          if (nested.decision === 'deny') return nested;
+          if (nested.decision === 'force_ask' && nested.reason) {
+            askReason = nested.reason;
+          }
+          break;
+        }
+      }
+    }
+
     // 1. Destructive file/directory removal targeting critical workspace directories
     if (
       exe === 'rm' ||
@@ -561,11 +614,15 @@ function evaluateRunCommand(args: Record<string, unknown>): PreToolUseDecision {
       exe === 'ri'
     ) {
       for (const arg of rest) {
-        const hit = isProtectedDeleteTarget(arg);
-        if (hit) {
-          return deny(
-            `Blocked deleting protected workspace directory \`${hit}\` via \`${tokens[0]}\`.`
-          );
+        if (arg.startsWith('-')) continue;
+        // Split PowerShell comma-separated path lists (e.g. `Remove-Item .tools,dist`)
+        for (const piece of arg.split(',')) {
+          const hit = isProtectedDeleteTarget(piece, repoRoot, cwdDir);
+          if (hit) {
+            return deny(
+              `Blocked deleting protected workspace directory \`${hit}\` via \`${tokens[0]}\`.`
+            );
+          }
         }
       }
     }
@@ -582,24 +639,29 @@ function evaluateRunCommand(args: Record<string, unknown>): PreToolUseDecision {
       const subArgs = rest.slice(idx + 1);
 
       if (sub === 'clean') {
-        const flags = subArgs.filter((a) => a.startsWith('-')).join(' ');
-        if (/-[a-z]*x/i.test(flags)) {
+        if (subArgs.some((a) => isShortFlag(a) && /x/i.test(a))) {
           return deny(
             'Blocked `git clean` with `-x`: it would wipe gitignored `.tools/` (Node 22 + Lean 4) and `factory/lean_project/.lake/` (Mathlib4 cache).'
           );
         }
-        if (/-[a-z]*f/i.test(flags) || subArgs.includes('--force')) {
+        if (subArgs.some((a) => a === '--force' || (isShortFlag(a) && /f/i.test(a)))) {
           askReason = 'Destructive `git clean -f` deletes untracked files permanently. Confirm before running.';
         }
       } else if (sub === 'reset' && subArgs.includes('--hard')) {
         askReason = 'Destructive `git reset --hard` discards uncommitted changes. Confirm before running.';
       } else if (
         sub === 'push' &&
-        subArgs.some((a) => a === '-f' || a === '--force' || a.startsWith('--force-with-lease'))
+        subArgs.some(
+          (a) =>
+            a === '--force' ||
+            a.startsWith('--force-with-lease') ||
+            (isShortFlag(a) && /f/.test(a)) ||
+            (!a.startsWith('-') && (a.startsWith('+') || a.includes(':+')))
+        )
       ) {
         askReason = 'Force-pushing (`git push --force`) rewrites remote git history. Confirm before running.';
       } else if (
-        (sub === 'checkout' && subArgs.includes('--') && subArgs.includes('.')) ||
+        (sub === 'checkout' && subArgs.includes('.')) ||
         (sub === 'restore' && subArgs.includes('.'))
       ) {
         askReason = `Destructive \`git ${sub}\` discards working-tree edits across the repository. Confirm before running.`;
@@ -612,13 +674,25 @@ function evaluateRunCommand(args: Record<string, unknown>): PreToolUseDecision {
   return askReason ? forceAsk(askReason) : allow();
 }
 
+function evaluateRunCommand(
+  args: Record<string, unknown>,
+  repoRoot: string,
+  cwdDir: string
+): PreToolUseDecision {
+  const cmdLine =
+    (typeof args.CommandLine === 'string' && args.CommandLine) ||
+    (typeof args.command === 'string' && args.command) ||
+    '';
+  return evaluateCommandString(cmdLine, repoRoot, cwdDir, 0);
+}
+
 export function evaluateHookEvent(event: PreToolUseEvent, rootDir = REPO_ROOT): PreToolUseDecision {
   const toolName = event.toolCall?.name ?? '';
   const args = event.toolCall?.args ?? {};
-  const effectiveRoot =
+  const repoRoot =
     (Array.isArray(event.workspacePaths) && typeof event.workspacePaths[0] === 'string' && event.workspacePaths[0]) ||
-    (typeof event.cwd === 'string' && event.cwd) ||
     rootDir;
+  const cwdDir = (typeof event.cwd === 'string' && event.cwd) || repoRoot;
 
   if (
     toolName === 'edit_file' ||
@@ -627,11 +701,11 @@ export function evaluateHookEvent(event: PreToolUseEvent, rootDir = REPO_ROOT): 
     toolName === 'replace_file_content' ||
     toolName === 'multi_replace_file_content'
   ) {
-    return evaluateFileTool(toolName, args, effectiveRoot);
+    return evaluateFileTool(toolName, args, repoRoot, cwdDir);
   }
 
   if (toolName === 'run_command') {
-    return evaluateRunCommand(args);
+    return evaluateRunCommand(args, repoRoot, cwdDir);
   }
 
   return allow();

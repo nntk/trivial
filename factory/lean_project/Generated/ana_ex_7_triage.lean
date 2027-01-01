@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Tactic.NormNum
@@ -5,17 +6,18 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
 
 /-- Analysis 1 Exercise `ana_ex_7_triage`:
-    Counterexample showing `f'(x₀) = 0` and `f''(x₀) = 0` does NOT rule out a local extremum.
-    Witness: `f(x) = x^4` at `x₀ = 0`, which has a global (hence local) minimum. -/
+    Counterexample showing `f'(x₀) = 0` and `f''(x₀) = 0` for a twice continuously
+    differentiable function `f` does NOT rule out a local extremum.
+    Witness: `f(x) = x^4` at `x₀ = 0`, which is `C²` and has a global (hence local) minimum. -/
 theorem ana_ex_7_triage :
     ¬ (∀ (f : ℝ → ℝ) (x₀ : ℝ),
-        Differentiable ℝ f →
+        ContDiff ℝ 2 f →
         deriv f x₀ = 0 →
         deriv (deriv f) x₀ = 0 →
         ¬ IsLocalMin f x₀ ∧ ¬ IsLocalMax f x₀) := by
   intro h
   let f : ℝ → ℝ := fun x => x ^ 4
-  have hdiff : Differentiable ℝ f := differentiable_pow 4
+  have hc2 : ContDiff ℝ 2 f := contDiff_id.pow 4
   have hderiv_fn : deriv f = fun x => 4 * x ^ 3 := by
     ext x
     rw [(hasDerivAt_pow 4 x).deriv]
@@ -31,4 +33,4 @@ theorem ana_ex_7_triage :
     simp only [f]
     norm_num
     positivity
-  exact (h f 0 hdiff hderiv0 hderiv2).1 hmin
+  exact (h f 0 hc2 hderiv0 hderiv2).1 hmin

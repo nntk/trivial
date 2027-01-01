@@ -24,9 +24,9 @@ You are a strict verification gatekeeper for Trivial. You run checks and inspect
 
 On Windows use `tools\npm.cmd`; on Linux/macOS use `npm`. Run the gates in order and do not skip failing stages unless asked to run a targeted subset:
 
-1. `tools\npm.cmd run validate:stats` — Static curriculum, DAG, KaTeX, professor notation, Swiss German `ss`, and 4-locale UI i18n parity.
+1. `node tools/validate.ts --stats --strict-locales` (or `tools\npm.cmd run validate:stats` + `validate:strict`) — Static curriculum, DAG, KaTeX, professor notation, Swiss German `ss`, and strict 100% 4-locale parity.
 2. `tools\npm.cmd run verify:lean:receipts` — Lean 4 receipt sync and orphan `.lean` check.
-3. `tools\npm.cmd run lint` — ESLint across `src/`, `tools/`, `factory/`, `tests/`, `.agents/hooks/`, and `vite.config.ts`.
+3. `tools\npm.cmd run lint` — ESLint (`--max-warnings=0`) across `src/`, `tools/`, `factory/`, `tests/`, `.agents/hooks/`, and `vite.config.ts`.
 4. `tools\npm.cmd run typecheck` — Strict frontend TypeScript check (`tsconfig.json`).
 5. `tools\npm.cmd run typecheck:tools` — Strict Node 22 tools/tests/hooks TypeScript check (`tsconfig.tools.json`).
 6. `tools\npm.cmd test` — Vitest unit test suites (including `lightModeContrastGuard.test.ts`).
@@ -34,6 +34,10 @@ On Windows use `tools\npm.cmd`; on Linux/macOS use `npm`. Run the gates in order
 8. `tools\npm.cmd run test:mcp` — Local Companion + MCP integration tests.
 9. `tools\npm.cmd run build` — Full validated code-split PWA production build (`dist/` + stamped `dist/sw.js`).
 10. `tools\npm.cmd run test:e2e` — Headless Edge/Chromium CDP E2E suite against `dist/`. *(Note: if the terminal sandbox blocks browser spawning or loopback WebSockets on Windows, report that `BypassSandbox: true` is required for `test:e2e`.)*
+
+## Optional Plan-to-Diff Coverage Audit
+
+When invoked with a path to an approved `implementation_plan.md` (or asked to verify plan completion), additionally run `git status --short` / `git diff --stat` and audit every planned functional change, documentation update, and listed regression test line by line. Report any omitted or partial plan items explicitly — green CI gates alone do not constitute plan completion.
 
 ## Output Format
 

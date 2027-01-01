@@ -26,23 +26,23 @@
     },
     "ce_la_onesided": {
       "theoremTitle": "Inversa unilatera $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
-      "theoremStatement": "Su uno spazio vettoriale $V$ di dimensione finita, un endomorfismo $f : V \\to V$ è iniettivo $\\iff$ suriettivo $\\iff$ biiettivo.",
+      "theoremStatement": "Su uno spazio vettoriale $V$ di dimensione finita, da $f \\circ g = \\mathrm{id}_V$ segue automaticamente $g \\circ f = \\mathrm{id}_V$ (ogni inversa unilatera è bilatera).",
       "hypotheses": {
         "findim": {
           "hypothesisLabel": "$\\dim(V) < \\infty$",
-          "prompt": "Senza dimensione finita (su $V = K[T]$): quale applicazione lineare è iniettiva ma NON suriettiva?",
+          "prompt": "Senza dimensione finita (su $V = K[T]$): quale coppia $(f, g)$ soddisfa $f \\circ g = \\mathrm{id}_{K[T]}$ ma $g \\circ f \\ne \\mathrm{id}_{K[T]}$?",
           "options": {
             "a": {
-              "text": "Scorrimento a destra $f(p(T)) = T \\cdot p(T)$ su $K[T]$",
-              "explanation": "Esatto! $\\ker(f) = \\{0\\}$ (iniettiva), ma il polinomio costante $1 \\notin \\operatorname{im}(f)$!"
+              "text": "Scorrimento a sinistra $f(\\sum_{k \\ge 0} a_k T^k) = \\sum_{k \\ge 1} a_k T^{k-1}$ e scorrimento a destra $g(p) = T \\cdot p$",
+              "explanation": "Esatto! $(f \\circ g)(p) = p$ ($f$ è suriettiva con inversa destra $g$), ma $(g \\circ f)(1) = g(0) = 0 \\ne 1$, quindi $g \\circ f \\ne \\mathrm{id}_{K[T]}$!"
             },
             "b": {
-              "text": "Identità $f(p) = p$ su $K[T]$",
-              "explanation": "L'identità è ovviamente biiettiva."
+              "text": "Identità $f = g = \\mathrm{id}_{K[T]}$ su $K[T]$",
+              "explanation": "Per l'identità vale ovviamente $f \\circ g = g \\circ f = \\mathrm{id}_{K[T]}$."
             },
             "d_rot": {
-              "text": "$f(x, y) = (-y, x)$ su $\\mathbb{R}^2$",
-              "explanation": "Sullo spazio di dimensione finita $\\mathbb{R}^2$ la rotazione è bilateralmente invertibile."
+              "text": "$f(x, y) = (-y, x)$ e $g(x, y) = (y, -x)$ su $\\mathbb{R}^2$",
+              "explanation": "Sullo spazio di dimensione finita $\\mathbb{R}^2$ vale $f \\circ g = g \\circ f = \\mathrm{id}_{\\mathbb{R}^2}$."
             }
           }
         }
@@ -113,8 +113,8 @@
               "explanation": "Questo è il nucleo di un'applicazione lineare, dunque un autentico sottospazio di dimensione 1."
             },
             "d_span": {
-              "text": "$U = \\{(x, x, 0) : x \\in \\mathbb{R}\\}$",
-              "explanation": "Una retta passante per l'origine è chiusa rispetto all'addizione e alla moltiplicazione scalare — è un autentico sottospazio."
+              "text": "$U = \\{(x, x) : x \\in \\mathbb{R}\\}$",
+              "explanation": "Una retta passante per l'origine in $\\mathbb{R}^2$ è chiusa rispetto all'addizione e alla moltiplicazione scalare — è un autentico sottospazio."
             }
           }
         },
@@ -131,8 +131,8 @@
               "explanation": "Lo spazio nullo $\\{0\\}$ è sempre un sottospazio vettoriale valido."
             },
             "d_plane": {
-              "text": "$U = \\{(x, y, 0) : x, y \\in \\mathbb{R}\\}$",
-              "explanation": "Un piano passante per l'origine è un autentico $\\mathbb{R}$-sottospazio vettoriale."
+              "text": "$U = \\{(x, 0) : x \\in \\mathbb{R}\\}$",
+              "explanation": "L'asse $x$ è una retta passante per l'origine e quindi un autentico $\\mathbb{R}$-sottospazio vettoriale di $\\mathbb{R}^2$."
             }
           }
         }
@@ -197,8 +197,8 @@
               "explanation": "Con $B = 0$ l'uguaglianza vale per caso ($1 = 1 + 0$)."
             },
             "d_zero_pair": {
-              "text": "$A = E_2,\\; B = \\begin{pmatrix}1&0\\\\0&2\\end{pmatrix}$ — verificare $\\det(AB) = \\det(A)\\det(B)$",
-              "explanation": "La moltiplicatività vale sempre — scegli il controesempio all’additività!"
+              "text": "$A = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix},\\; B = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$",
+              "explanation": "Qui $\\det(A) = \\det(B) = 0$ e $\\det(A + B) = \\det(\\operatorname{diag}(2, 0)) = 0 = 0 + 0$ — quindi per caso non confuta l'additività!"
             }
           }
         },
@@ -365,8 +365,8 @@
               "explanation": "$2x - 5y$ è sia additiva sia omogenea, quindi lineare."
             },
             "d_mat": {
-              "text": "$f(x, y) = (x + y, 3x)$",
-              "explanation": "Un'applicazione lineare nelle coordinate — soddisfa additività e omogeneità."
+              "text": "$f(x, y) = 3x + y$",
+              "explanation": "Un'applicazione lineare $\\mathbb{R}^2 \\to \\mathbb{R}$ — soddisfa additività e omogeneità."
             }
           }
         },
@@ -575,8 +575,8 @@
               "explanation": "Per $x_1 = x_2 = 1$ il fattore $x_2 - x_1 = 0$ annulla comunque $\\det V$."
             },
             "d_ok": {
-              "text": "Per $x_1 = 0, x_2 = 1, x_3 = 2$, $\\det V = 2 \\ne 0$.",
-              "explanation": "Ciò conferma il teorema per nodi distinti!"
+              "text": "$\\det V$ cambia semplicemente segno, ma resta diverso da $0$.",
+              "explanation": "Scambiare due righe cambia il segno — con due righe identiche ($x_1 = x_2$) vale $\\det V = -\\det V$, quindi $\\det V = 0$!"
             }
           }
         },
@@ -601,24 +601,24 @@
       }
     },
     "ce_la_adjugate_ring": {
-      "theoremTitle": "Invertibilità su anelli e matrice aggiunta $A^\\#$",
-      "theoremStatement": "Su un anello commutativo $R$, $A A^\\# = \\det(A) E_n$, e $A \\in M_n(R)$ è invertibile in $M_n(R)$ sse $\\det(A) \\in R^\\times$.",
+      "theoremTitle": "Invertibilità su anelli di polinomi e matrice aggiunta $A^\\#$",
+      "theoremStatement": "Su un anello commutativo $R$ (come $R = K[T]$), $A A^\\# = \\det(A) E_n$, e $A \\in M_n(R)$ è invertibile in $M_n(R)$ sse $\\det(A) \\in R^\\times$ (per $K[T]$, un polinomio costante non nullo).",
       "hypotheses": {
         "unit_det": {
-          "hypothesisLabel": "$\\det(A) \\in R^\\times$ (non solo $\\det(A) \\ne 0$)",
-          "prompt": "Su $R = \\mathbb{Z}$ con solo $\\det(A) \\ne 0$: quale matrice in $M_2(\\mathbb{Z})$ NON appartiene a $GL_2(\\mathbb{Z})$?",
+          "hypothesisLabel": "$\\det(A) \\in K[T]^\\times = K \\setminus \\{0\\}$ (non solo $\\det(A) \\ne 0$)",
+          "prompt": "Su $R = K[T]$ con solo $\\det(A) \\ne 0$: quale matrice in $M_2(K[T])$ NON appartiene a $GL_2(K[T])$?",
           "options": {
             "a": {
-              "text": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
-              "explanation": "Esatto! $A^{-1} = \\frac{1}{2} E_2 \\notin M_2(\\mathbb{Z})$ perché $4 \\notin \\mathbb{Z}^\\times$."
+              "text": "$A = \\begin{pmatrix} T & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det A = T \\notin K \\setminus \\{0\\}$)",
+              "explanation": "Esatto! $A^{-1} = \\begin{pmatrix} 1/T & 0 \\\\ 0 & 1 \\end{pmatrix} \\notin M_2(K[T])$ perché $T \\notin K[T]^\\times$."
             },
             "b": {
-              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
-              "explanation": "Qui $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, quindi $A \\in GL_2(\\mathbb{Z})$."
+              "text": "$A = \\begin{pmatrix} 1 & T \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Qui $\\det(A) = 1 \\in K[T]^\\times$, quindi $A^{-1} = \\begin{pmatrix} 1 & -T \\\\ 0 & 1 \\end{pmatrix} \\in GL_2(K[T])$."
             },
             "d_inv": {
-              "text": "$A = \\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ ($\\det A = -1$)",
-              "explanation": "$-1 \\in \\mathbb{Z}^\\times$ è un’unità — $A$ è invertibile!"
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ T & -1 \\end{pmatrix}$ ($\\det A = -1$)",
+              "explanation": "$-1 \\in K[T]^\\times$ è un’unità — $A^{-1} = A \\in GL_2(K[T])$!"
             }
           }
         }

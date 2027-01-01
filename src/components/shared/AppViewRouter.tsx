@@ -465,7 +465,6 @@ export function AppViewRouter(props: AppViewRouterProps) {
                     setView('bosses');
                     setActiveBossId(bossId);
                   }}
-                  onInspectCard={onInspectCard}
                   onOpenAiTutor={props.onOpenAiTutor}
                 />
               </Suspense>

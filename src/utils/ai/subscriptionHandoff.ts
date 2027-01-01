@@ -379,9 +379,22 @@ function normalizeRating(raw: unknown): SelfCheckConfidence | undefined {
 }
 
 function extractRatingFromProse(text: string): SelfCheckConfidence | undefined {
-  const matches = Array.from(text.matchAll(/\[RATING:\s*(EASY|GOOD|AGAIN)\]/gi));
-  const last = matches[matches.length - 1]?.[1];
-  return normalizeRating(last);
+  const nonEmptyLines = text
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const standaloneRe = /^\[RATING:\s*(EASY|GOOD|AGAIN)\]$/i;
+  const inlineTailRe = /\[RATING:\s*(EASY|GOOD|AGAIN)\][\s*_.,!;:?]*$/i;
+  for (let i = nonEmptyLines.length - 1; i >= 0; i--) {
+    const m = nonEmptyLines[i].match(standaloneRe);
+    if (m?.[1]) return normalizeRating(m[1]);
+  }
+  const tailStart = Math.max(0, nonEmptyLines.length - 2);
+  for (let i = nonEmptyLines.length - 1; i >= tailStart; i--) {
+    const m = nonEmptyLines[i].match(inlineTailRe);
+    if (m?.[1]) return normalizeRating(m[1]);
+  }
+  return undefined;
 }
 
 /**

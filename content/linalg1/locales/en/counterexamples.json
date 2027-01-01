@@ -26,23 +26,23 @@
     },
     "ce_la_onesided": {
       "theoremTitle": "One-Sided Inverse $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
-      "theoremStatement": "On a finite-dimensional vector space $V$, an endomorphism $f : V \\to V$ is injective $\\iff$ surjective $\\iff$ bijective.",
+      "theoremStatement": "On a finite-dimensional vector space $V$, $f \\circ g = \\mathrm{id}_V$ automatically implies $g \\circ f = \\mathrm{id}_V$ (every one-sided inverse is two-sided).",
       "hypotheses": {
         "findim": {
           "hypothesisLabel": "$\\dim(V) < \\infty$",
-          "prompt": "Without finite dimension (on $V = K[T]$): which linear map is injective yet NOT surjective?",
+          "prompt": "Without finite dimension (on $V = K[T]$): which pair $(f, g)$ satisfies $f \\circ g = \\mathrm{id}_{K[T]}$ yet $g \\circ f \\ne \\mathrm{id}_{K[T]}$?",
           "options": {
             "a": {
-              "text": "Right shift $f(p(T)) = T \\cdot p(T)$ on $K[T]$",
-              "explanation": "Correct! $\\ker(f) = \\{0\\}$ (injective), yet the constant polynomial $1 \\notin \\operatorname{im}(f)$!"
+              "text": "Left shift $f(\\sum_{k \\ge 0} a_k T^k) = \\sum_{k \\ge 1} a_k T^{k-1}$ and right shift $g(p) = T \\cdot p$",
+              "explanation": "Correct! $(f \\circ g)(p) = p$ ($f$ is surjective with right inverse $g$), yet $(g \\circ f)(1) = g(0) = 0 \\ne 1$, so $g \\circ f \\ne \\mathrm{id}_{K[T]}$!"
             },
             "b": {
-              "text": "Identity $f(p) = p$ on $K[T]$",
-              "explanation": "The identity is obviously bijective."
+              "text": "Identity $f = g = \\mathrm{id}_{K[T]}$ on $K[T]$",
+              "explanation": "For the identity we obviously have $f \\circ g = g \\circ f = \\mathrm{id}_{K[T]}$."
             },
             "d_rot": {
-              "text": "$f(x, y) = (-y, x)$ on $\\mathbb{R}^2$",
-              "explanation": "On the finite-dimensional space $\\mathbb{R}^2$, the rotation is two-sided invertible."
+              "text": "$f(x, y) = (-y, x)$ and $g(x, y) = (y, -x)$ on $\\mathbb{R}^2$",
+              "explanation": "On the finite-dimensional space $\\mathbb{R}^2$, we have $f \\circ g = g \\circ f = \\mathrm{id}_{\\mathbb{R}^2}$."
             }
           }
         }
@@ -113,8 +113,8 @@
               "explanation": "This is the kernel of a linear map, hence a genuine 1-dimensional subspace."
             },
             "d_span": {
-              "text": "$U = \\{(x, x, 0) : x \\in \\mathbb{R}\\}$",
-              "explanation": "A line through the origin is closed under addition and scalar multiplication — a genuine subspace."
+              "text": "$U = \\{(x, x) : x \\in \\mathbb{R}\\}$",
+              "explanation": "A line through the origin in $\\mathbb{R}^2$ is closed under addition and scalar multiplication — a genuine subspace."
             }
           }
         },
@@ -131,8 +131,8 @@
               "explanation": "The zero space $\\{0\\}$ is always a valid subspace."
             },
             "d_plane": {
-              "text": "$U = \\{(x, y, 0) : x, y \\in \\mathbb{R}\\}$",
-              "explanation": "A plane through the origin is a genuine $\\mathbb{R}$-subspace."
+              "text": "$U = \\{(x, 0) : x \\in \\mathbb{R}\\}$",
+              "explanation": "The $x$-axis is a line through the origin and hence a genuine $\\mathbb{R}$-subspace of $\\mathbb{R}^2$."
             }
           }
         }
@@ -197,8 +197,8 @@
               "explanation": "With $B = 0$ the equation holds by coincidence ($1 = 1 + 0$)."
             },
             "d_zero_pair": {
-              "text": "$A = E_2,\\; B = \\begin{pmatrix}1&0\\\\0&2\\end{pmatrix}$ — checking $\\det(AB) = \\det(A)\\det(B)$",
-              "explanation": "Multiplicativity always holds — pick the counterexample to additivity!"
+              "text": "$A = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix},\\; B = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$",
+              "explanation": "Here $\\det(A) = \\det(B) = 0$ and $\\det(A + B) = \\det(\\operatorname{diag}(2, 0)) = 0 = 0 + 0$ — so this happens not to disprove additivity!"
             }
           }
         },
@@ -365,8 +365,8 @@
               "explanation": "$2x - 5y$ is both additive and homogeneous, hence linear."
             },
             "d_mat": {
-              "text": "$f(x, y) = (x + y, 3x)$",
-              "explanation": "A linear coordinate map — satisfies additivity and homogeneity."
+              "text": "$f(x, y) = 3x + y$",
+              "explanation": "A linear map $\\mathbb{R}^2 \\to \\mathbb{R}$ — satisfies additivity and homogeneity."
             }
           }
         },
@@ -575,8 +575,8 @@
               "explanation": "For $x_1 = x_2 = 1$, the factor $x_2 - x_1 = 0$ still forces $\\det V = 0$."
             },
             "d_ok": {
-              "text": "For $x_1 = 0, x_2 = 1, x_3 = 2$, $\\det V = 2 \\ne 0$.",
-              "explanation": "That confirms the theorem for distinct nodes!"
+              "text": "$\\det V$ merely flips sign, but remains non-zero.",
+              "explanation": "Swapping two rows flips the sign — for two identical rows ($x_1 = x_2$) we must have $\\det V = -\\det V$, hence $\\det V = 0$!"
             }
           }
         },
@@ -601,24 +601,24 @@
       }
     },
     "ce_la_adjugate_ring": {
-      "theoremTitle": "Invertibility over Rings & Adjugate Matrix $A^\\#$",
-      "theoremStatement": "Over a commutative ring $R$, $A A^\\# = \\det(A) E_n$, and $A \\in M_n(R)$ is invertible in $M_n(R)$ iff $\\det(A) \\in R^\\times$.",
+      "theoremTitle": "Invertibility over Polynomial Rings & Adjugate Matrix $A^\\#$",
+      "theoremStatement": "Over a commutative ring $R$ (such as $R = K[T]$), $A A^\\# = \\det(A) E_n$, and $A \\in M_n(R)$ is invertible in $M_n(R)$ iff $\\det(A) \\in R^\\times$ (for $K[T]$, a non-zero constant polynomial).",
       "hypotheses": {
         "unit_det": {
-          "hypothesisLabel": "$\\det(A) \\in R^\\times$ (not just $\\det(A) \\ne 0$)",
-          "prompt": "Weaken over $R = \\mathbb{Z}$ to $\\det(A) \\ne 0$: which matrix in $M_2(\\mathbb{Z})$ has $\\det(A) \\ne 0$ yet is NOT in $GL_2(\\mathbb{Z})$?",
+          "hypothesisLabel": "$\\det(A) \\in K[T]^\\times = K \\setminus \\{0\\}$ (not just $\\det(A) \\ne 0$)",
+          "prompt": "Weaken over $R = K[T]$ to $\\det(A) \\ne 0$: which matrix in $M_2(K[T])$ has $\\det(A) \\ne 0$ yet is NOT in $GL_2(K[T])$?",
           "options": {
             "a": {
-              "text": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
-              "explanation": "Correct! $A^{-1} = \\frac{1}{2} E_2$ does not have integer entries because $\\det(A) = 4$ is not a unit in $\\mathbb{Z}$."
+              "text": "$A = \\begin{pmatrix} T & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det A = T \\notin K \\setminus \\{0\\}$)",
+              "explanation": "Correct! $A^{-1} = \\begin{pmatrix} 1/T & 0 \\\\ 0 & 1 \\end{pmatrix}$ does not have polynomial entries since $1/T \\notin K[T]$ and $\\det(A) = T$ is not a unit in $K[T]$."
             },
             "b": {
-              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
-              "explanation": "Here $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, so $A^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix} \\in GL_2(\\mathbb{Z})$."
+              "text": "$A = \\begin{pmatrix} 1 & T \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Here $\\det(A) = 1 \\in K[T]^\\times$, so $A^{-1} = \\begin{pmatrix} 1 & -T \\\\ 0 & 1 \\end{pmatrix} \\in GL_2(K[T])$."
             },
             "d_inv": {
-              "text": "$A = \\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ ($\\det A = -1$)",
-              "explanation": "$-1 \\in \\mathbb{Z}^\\times$ is a unit — $A$ is invertible over $\\mathbb{Z}$!"
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ T & -1 \\end{pmatrix}$ ($\\det A = -1$)",
+              "explanation": "$-1 \\in K[T]^\\times$ is a unit — $A^{-1} = A$ lies in $GL_2(K[T])$!"
             }
           }
         }

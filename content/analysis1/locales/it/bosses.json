@@ -54,18 +54,18 @@
         },
         "d2": {
           "text": "$f$ è strettamente monotona crescente.",
-          "rejectReason": "La monotonia garantirebbe l'unicità, ma non è necessaria per l'esistenza di un punto fisso."
+          "rejectReason": "La monotonia strettamente crescente non garantisce nemmeno l'unicità (ad es. $f(x) = x + 0{,}05\\cos(3\\pi x)$ ha più punti fissi; solo $f$ strettamente decrescente o una contrazione garantisce l'unicità) e non serve per l'esistenza."
         }
       },
       "phase2Hints": [
         "Come si riformula l'equazione del punto fisso $f(c) = c$ come problema di ricerca di uno zero?",
         "Definisci una funzione ausiliaria $h(x) := f(x) - x$ e verifica i segni agli estremi $x = 0$ e $x = 1$.",
-        "Combina le condizioni al bordo (`ana_b1_h2_card`) con il catalizzatore di costruzione della funzione ausiliaria."
+        "Combina l'ipotesi sulle condizioni al bordo ($f(0) > 0$ e $f(1) < 1$) con il catalizzatore di costruzione della funzione ausiliaria."
       ],
       "phase3Hints": [
         "$h$ è continua su $[0; 1]$ e soddisfa $h(0) > 0 > h(1)$. Quale teorema impone $h(c) = 0$?",
         "Il cambio di segno su un intervallo chiuso è esattamente l'ipotesi del teorema dei valori intermedi.",
-        "Combina la funzione differenza `ana_b1_aux` con il teorema dei valori intermedi."
+        "Combina la carta ausiliaria «Funzione differenza $h(x) = f(x) - x$» con il teorema dei valori intermedi."
       ],
       "phase4Audit": {
         "a1": {
@@ -126,12 +126,12 @@
       "phase2Hints": [
         "Per dimostrare la proprietà di Cauchy, devi stimare $|a_m - a_n|$ per $m > n$ arbitrari.",
         "Usa la disuguaglianza triangolare come somma telescopica sulle limitazioni al passo date $|a_{k+1} - a_k| \\le 3^{-k}$.",
-        "Combina la limitazione sul passo `ana_b2_h2_card` con il catalizzatore $\\varepsilon$-triangolo `ana_cat_eps`."
+        "Combina l'ipotesi sulla limitazione del passo ($|a_{n+1} - a_n| \\le 3^{-n}$) con il catalizzatore della disuguaglianza triangolare $\\varepsilon$."
       ],
       "phase3Hints": [
         "Ora hai $|a_m - a_n| < \\varepsilon$ per tutti i $m, n$ abbastanza grandi. Quale teorema ne deduce la convergenza in $\\mathbb{R}$?",
         "Poiché $\\mathbb{R}$ è completo, ogni successione di Cauchy converge.",
-        "Combina la stima telescopica geometrica `ana_b2_aux` con il criterio di Cauchy."
+        "Combina la carta ausiliaria «Stima telescopica geometrica» con il criterio di Cauchy."
       ],
       "phase4Audit": {
         "a1": {
@@ -192,12 +192,12 @@
       "phase2Hints": [
         "Porta entrambi i membri da una parte per definire una funzione ausiliaria $g(t)$ con $g(0) = 0$.",
         "Poni $g(t) = \\log(1+t) - \\frac{t}{1+t}$ e verifica $g'(t) = \\frac{t}{(1+t)^2} > 0$ su $(0; x)$.",
-        "Combina `ana_b3_h2_card` con il catalizzatore funzione ausiliaria."
+        "Combina l'ipotesi di continuità/derivabilità di $\\log(1+t)$ e $\\frac{t}{1+t}$ con il catalizzatore funzione ausiliaria."
       ],
       "phase3Hints": [
         "Sai che $g(0) = 0$ e $g'(t) > 0$ su $(0; x)$. Quale teorema dà $g(x) > g(0)$?",
         "Il TVM fornisce $\\xi \\in (0; x)$ tale che $g(x) - g(0) = g'(\\xi) \\cdot x > 0$.",
-        "Combina `ana_b3_aux` con il TVM `ana_thm_mvt`."
+        "Combina la carta ausiliaria «Funzione scarto logaritmica $g(t)$» con il teorema del valor medio."
       ],
       "phase4Audit": {
         "a1": {
@@ -258,12 +258,12 @@
       "phase2Hints": [
         "Come deduci da $|f_n(x)| \\le 2^{-n}$ la convergenza uniforme delle somme parziali $S_N$?",
         "La maggiorante geometrica $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$ attiva il test M di Weierstrass!",
-        "Combina `ana_b4_h2_card` con `ana_thm_6_1`."
+        "Combina l'ipotesi di limitazione uniforme ($|f_n(x)| \\le 2^{-n}$) con il criterio di Weierstrass."
       ],
       "phase3Hints": [
         "Ora hai $S_N \\rightrightarrows S$ uniformemente su $[0; 1]$ con $S_N$ continue.",
         "La convergenza uniforme permette di scambiare limite e integrale su $[0; 1]$.",
-        "Combina `ana_b4_aux` con `ana_thm_lim_int`."
+        "Combina la carta ausiliaria «Somme parziali uniformemente convergenti $S_N$» con lo scambio tra limite e integrale."
       ],
       "phase4Audit": {
         "a1": {

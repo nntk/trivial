@@ -79,8 +79,8 @@ function collectDistFiles(dir: string, rootDir: string, out: string[] = []): str
 /**
  * Stamps `dist/sw.js` with:
  * - `__TRIVIAL_BUILD_HASH__`: SHA-256 content hash over all emitted assets and `sw.js`
- * - `__TRIVIAL_PRECACHE_URLS__`: JSON array of every relative file in `dist/` (HTML, JS/CSS/woff2 chunks, manifest, icons)
- * so every lazy view, locale chunk, and math font works 100% offline once installed or visited.
+ * - `__TRIVIAL_PRECACHE_URLS__`: JSON array of eager shell/DE/font/icon files in `dist/` (excluding optional non-DE locale & Lean source chunks)
+ * - `__TRIVIAL_VALID_ASSETS__`: JSON array of all current hashed assets for multi-tab-safe cache pruning
  */
 function stampServiceWorker(): Plugin {
   return {
@@ -121,9 +121,9 @@ function stampServiceWorker(): Plugin {
         .filter((rel) => /^assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/.test(rel))
         .map((rel) => `./${rel}`);
       const swContent = rawSw
-        .replace(/__TRIVIAL_BUILD_HASH__/g, buildHash)
-        .replace('__TRIVIAL_PRECACHE_URLS__', JSON.stringify(precacheUrls, null, 2))
-        .replace('__TRIVIAL_VALID_ASSETS__', JSON.stringify(validAssetUrls, null, 2));
+        .replace(/__TRIVIAL_BUILD_HASH__/g, () => buildHash)
+        .replace('__TRIVIAL_PRECACHE_URLS__', () => JSON.stringify(precacheUrls, null, 2))
+        .replace('__TRIVIAL_VALID_ASSETS__', () => JSON.stringify(validAssetUrls, null, 2));
       fs.writeFileSync(distSw, swContent, 'utf8');
     }
   };

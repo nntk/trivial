@@ -534,6 +534,49 @@ async function main() {
       headers: { Origin: 'https://alice.github.io', 'X-Trivial-Token': token }
     });
     assert.equal(aliceStillAllowed.status, 200);
+    // Isolated CLI rate-limit channel: browser-origin failures must not lock out local no-origin CLI callers
+    const cliStillAllowed = await fetch(`${base}/api/ping`, {
+      headers: { 'X-Trivial-Token': token }
+    });
+    assert.equal(cliStillAllowed.status, 200);
+
+    // 9b2. JSON-RPC batch size cap (> 32 rejected with -32600)
+    const oversizedBatch = Array.from({ length: 33 }, (_, i) => ({
+      jsonrpc: '2.0',
+      id: i + 1,
+      method: 'tools/list'
+    }));
+    const batchRes = await fetch(`${base}/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Trivial-Token': token },
+      body: JSON.stringify(oversizedBatch)
+    });
+    const batchJson = (await batchRes.json()) as { error?: { code: number; message: string } };
+    assert.equal(batchJson.error?.code, -32600);
+
+    // 9b3. Nested prototype-pollution keys are stripped from progressByCourse on saveLiveState
+    const protoPut = await fetch(`${base}/api/state`, {
+      method: 'PUT',
+      headers: {
+        Origin: 'https://alice.github.io',
+        'Content-Type': 'application/json',
+        'X-Trivial-Token': token
+      },
+      body: JSON.stringify({
+        updatedAt: Date.now() + 100,
+        activeCourseId: 'trivial_analysis1_v1',
+        locale: 'de',
+        view: 'exercises',
+        progressByCourse: {
+          trivial_analysis1_v1: {
+            exerciseMastery: JSON.parse('{"__proto__":{"polluted":true},"ex1":{"level":"familiar"}}')
+          }
+        }
+      })
+    });
+    assert.equal(protoPut.status, 200);
+    const protoRawDisk = fs.readFileSync(path.join(tmpHome, 'live-state.json'), 'utf8');
+    assert.equal(protoRawDisk.includes('"__proto__"'), false);
 
     // 9c. Backward clock-jump recovery: a skewed future timestamp on disk must not permanently wedge PUT /api/state
     const statePath = path.join(tmpHome, 'live-state.json');

@@ -3,6 +3,7 @@ import type {
   CourseData,
   ExerciseDifficulty,
   ExerciseMasteryRecord,
+  MisconceptionTag,
   PracticeExercise,
   SelfCheckConfidence
 } from '../../types';
@@ -234,7 +235,11 @@ export function useExamChallenge(params: UseExamChallengeParams) {
     q: PracticeExercise,
     correct: boolean,
     effectiveHintsUsed: number,
-    meta?: { effortBypassed?: boolean; confidence?: SelfCheckConfidence }
+    meta?: {
+      effortBypassed?: boolean;
+      confidence?: SelfCheckConfidence;
+      misconceptionTags?: MisconceptionTag[];
+    }
   ) => {
     if (examRecordedGuidedIdsRef.current.has(q.id)) return;
     examRecordedGuidedIdsRef.current.add(q.id);
@@ -251,7 +256,8 @@ export function useExamChallenge(params: UseExamChallengeParams) {
       hintsUsed: effectiveHintsUsed,
       mode: examModeKind === 'mastery' ? 'mastery' : 'exam',
       confidence: grade,
-      effortBypassed
+      effortBypassed,
+      misconceptionTags: meta?.misconceptionTags
     });
     if (typeof xp === 'number' && xp > 0) {
       examPreRecordedXpRef.current += xp;

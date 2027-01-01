@@ -37,6 +37,7 @@ export interface GuidedBlankPagePanelProps {
   blankHintsShown: number;
   externalHintsUsed?: number;
   locked?: boolean;
+  examMode?: boolean;
   hideReferenceCopy?: boolean;
   blankRubricPrefill: ProofRubricPrefill | null;
   blankInjectedDraft: { text: string; nonce: number } | null;
@@ -86,6 +87,7 @@ export function GuidedBlankPagePanel({
   blankHintsShown,
   externalHintsUsed = 0,
   locked = false,
+  examMode = false,
   hideReferenceCopy = false,
   blankRubricPrefill,
   blankInjectedDraft,
@@ -127,7 +129,7 @@ export function GuidedBlankPagePanel({
         />
       </Suspense>
 
-      {!blankUnlocked ? (
+      {!examMode && (!blankUnlocked ? (
         !locked && (
           <SoftEffortGate
             hasNextHint={totalHintsUsed < exercise.hints.length}
@@ -230,7 +232,7 @@ export function GuidedBlankPagePanel({
             </div>
           )}
         </div>
-      )}
+      ))}
 
       {localHintsToRender.length > 0 && (
         <div className="space-y-1.5">

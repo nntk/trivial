@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sendAiChat, streamAiChat } from '../ai/aiClient';
+import { evaluateGuidedStepWithAi, sendAiChat, streamAiChat } from '../ai/aiClient';
 import { loadAiTutorConfig, saveAiTutorConfig } from '../ai/aiConfig';
 import { loadTutorThreads, saveTutorThread } from '../ai/aiThreads';
 import { parseAiRubricCritique } from '../ai/subscriptionHandoff';
@@ -149,5 +149,92 @@ describe('aiClient, aiConfig, aiThreads, subscriptionHandoff & imageUtils', () =
     const hugeFile = new File(['x'], 'big.png', { type: 'image/png' });
     Object.defineProperty(hugeFile, 'size', { value: MAX_IMAGE_FILE_BYTES + 1 });
     await expect(downscaleImageFile(hugeFile)).rejects.toThrow(/too large/i);
+  });
+
+  it('sendAiChat rejects oversized non-streaming responses exceeding MAX_STREAM_ACCUMULATED_CHARS', async () => {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({
+        candidates: [{ content: { parts: [{ text: 'a'.repeat(130_000) }] } }]
+      })
+    }) as unknown as typeof fetch;
+    try {
+      await expect(
+        sendAiChat(
+          { provider: 'gemini', apiKey: 'AIzaTestKey123456', model: 'gemini-2.5-flash', socraticMode: true, sessionOnly: true },
+          'sys',
+          [{ role: 'user', content: 'hi' }]
+        )
+      ).rejects.toThrow(/maximum allowed stream size/i);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('evaluateGuidedStepWithAi does not false-positive on quoted [STEP: PASS] in 2-line prose', async () => {
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: 'Your attempt does not merit [STEP: PASS] yet because boundedness is missing.\nPlease justify the upper bound first.'
+                }
+              ]
+            }
+          }
+        ]
+      })
+    }) as unknown as typeof fetch;
+    try {
+      const res = await evaluateGuidedStepWithAi(
+        geminiCfg,
+        {
+          course: {
+            courseId: 'c1',
+            defaultLocale: 'de',
+            shortLabel: { de: 'C1' },
+            title: { de: 'Course 1' },
+            subtitle: { de: '' },
+            chapters: [],
+            chapterStages: [],
+            cards: [],
+            recipes: [],
+            nearMisses: [],
+            bosses: [],
+            exercises: []
+          },
+          locale: 'en',
+          view: 'exercises',
+          masteryPct: 0,
+          weakChapterLabels: []
+        },
+        {
+          id: 'ex1',
+          stageId: 'st1',
+          difficulty: 'standard',
+          kind: 'guided_proof',
+          relatedCardIds: [],
+          title: { de: 'Ex 1', en: 'Ex 1' },
+          prompt: { de: 'Prove it.', en: 'Prove it.' },
+          hints: [],
+          solution: { de: 'Done.', en: 'Done.' }
+        },
+        'Step prompt',
+        'Canonical step',
+        'My step'
+      );
+      expect(res.passed).toBe(false);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 });

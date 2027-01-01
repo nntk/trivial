@@ -345,7 +345,18 @@ export function sanitizeCourseProgress(
     }
   }
 
-  // Backfill v2 solvedExerciseIds into familiar mastery records if missing
+  const updatedAt =
+    typeof parsed.updatedAt === 'number' &&
+    Number.isFinite(parsed.updatedAt) &&
+    parsed.updatedAt > 0 &&
+    parsed.updatedAt <= MAX_VALID_TIMESTAMP_MS
+      ? Math.floor(parsed.updatedAt)
+      : undefined;
+
+  // Backfill v2 solvedExerciseIds into familiar mastery records if missing.
+  // Use deterministic legacy timestamp (updatedAt ?? 0, never Date.now()) so real
+  // timestamped v3/v4 records always win during cross-device merge and fingerprints stay stable.
+  const legacyTs = updatedAt ?? 0;
   solvedExercises.forEach((exId: string) => {
     if (!exerciseMastery[exId]) {
       exerciseMastery[exId] = {
@@ -354,8 +365,8 @@ export function sanitizeCourseProgress(
         correctCount: 1,
         streak: 1,
         hintsUsed: 0,
-        lastPracticedAt: now,
-        nextReviewAt: now + 24 * 60 * 60 * 1000
+        lastPracticedAt: legacyTs,
+        nextReviewAt: legacyTs
       };
     }
   });
@@ -573,13 +584,6 @@ export function sanitizeCourseProgress(
       ? parsed.semesterWeek
       : null;
 
-  const updatedAt =
-    typeof parsed.updatedAt === 'number' &&
-    Number.isFinite(parsed.updatedAt) &&
-    parsed.updatedAt > 0 &&
-    parsed.updatedAt <= MAX_VALID_TIMESTAMP_MS
-      ? Math.floor(parsed.updatedAt)
-      : undefined;
   const resetAt =
     typeof parsed.resetAt === 'number' &&
     Number.isFinite(parsed.resetAt) &&

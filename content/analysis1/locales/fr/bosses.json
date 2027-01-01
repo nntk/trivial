@@ -54,18 +54,18 @@
         },
         "d2": {
           "text": "$f$ est strictement croissante.",
-          "rejectReason": "La monotonie donnerait l’unicité, mais elle n’est pas requise pour l’existence d’un point fixe."
+          "rejectReason": "La croissance stricte ne garantit même pas l’unicité (par ex. $f(x) = x + 0{,}05\\cos(3\\pi x)$ possède plusieurs points fixes ; seule une fonction strictement décroissante ou contractante donne l’unicité) et n’est pas requise pour l’existence."
         }
       },
       "phase2Hints": [
         "Comment reformuler l’équation de point fixe $f(c) = c$ en un problème de recherche de zéro ?",
         "Définissez une fonction auxiliaire $h(x) := f(x) - x$ et vérifiez les signes aux bornes $x = 0$ et $x = 1$.",
-        "Combinez les conditions aux bornes (`ana_b1_h2_card`) avec le catalyseur de construction d’une fonction auxiliaire."
+        "Combinez l’hypothèse des conditions aux bornes ($f(0) > 0$ et $f(1) < 1$) avec le catalyseur de construction d’une fonction auxiliaire."
       ],
       "phase3Hints": [
         "$h$ est continue sur $[0; 1]$ et vérifie $h(0) > 0 > h(1)$. Quel théorème impose l’existence de $c$ tel que $h(c) = 0$ ?",
         "Le changement de signe sur un intervalle fermé est l’hypothèse exacte du théorème des valeurs intermédiaires.",
-        "Combinez la fonction différence `ana_b1_aux` avec le théorème des valeurs intermédiaires."
+        "Combinez la carte auxiliaire « Fonction différence $h(x) = f(x) - x$ » avec le théorème des valeurs intermédiaires."
       ],
       "phase4Audit": {
         "a1": {
@@ -126,12 +126,12 @@
       "phase2Hints": [
         "Pour montrer la propriété de Cauchy, il faut majorer $|a_m - a_n|$ pour tous $m > n$.",
         "Utilisez l’inégalité triangulaire comme somme télescopique à l’aide des majorations de pas données $|a_{k+1} - a_k| \\le 3^{-k}$.",
-        "Combinez la majoration de pas `ana_b2_h2_card` avec le catalyseur du triangle $\\varepsilon$ `ana_cat_eps`."
+        "Combinez l’hypothèse de majoration de pas ($|a_{n+1} - a_n| \\le 3^{-n}$) avec le catalyseur de l’inégalité triangulaire en $\\varepsilon$."
       ],
       "phase3Hints": [
         "Vous avez maintenant $|a_m - a_n| < \\varepsilon$ pour tous $m, n$ assez grands. Quel théorème permet d’en déduire la convergence dans $\\mathbb{R}$ ?",
         "Comme $\\mathbb{R}$ est complet, toute suite de Cauchy converge.",
-        "Combinez la majoration télescopique géométrique `ana_b2_aux` avec le critère de Cauchy."
+        "Combinez la carte auxiliaire « Majoration télescopique géométrique » avec le critère de Cauchy."
       ],
       "phase4Audit": {
         "a1": {
@@ -192,12 +192,12 @@
       "phase2Hints": [
         "Regroupez les deux membres pour définir une fonction auxiliaire $g(t)$ avec $g(0) = 0$.",
         "Posez $g(t) = \\log(1+t) - \\frac{t}{1+t}$ et vérifiez $g'(t) = \\frac{t}{(1+t)^2} > 0$ sur $(0; x)$.",
-        "Combinez `ana_b3_h2_card` avec le catalyseur de fonction auxiliaire."
+        "Combinez l’hypothèse de continuité/dérivabilité de $\\log(1+t)$ et $\\frac{t}{1+t}$ avec le catalyseur de construction d’une fonction auxiliaire."
       ],
       "phase3Hints": [
         "Vous savez $g(0) = 0$ et $g'(t) > 0$ sur $(0; x)$. Quel théorème donne $g(x) > g(0)$ ?",
         "Le TAF donne $\\xi \\in (0; x)$ tel que $g(x) - g(0) = g'(\\xi) \\cdot x > 0$.",
-        "Combinez `ana_b3_aux` avec le TAF `ana_thm_mvt`."
+        "Combinez la carte auxiliaire « Fonction d’écart logarithmique $g(t)$ » avec le théorème des accroissements finis."
       ],
       "phase4Audit": {
         "a1": {
@@ -258,12 +258,12 @@
       "phase2Hints": [
         "Comment déduire de $|f_n(x)| \\le 2^{-n}$ la convergence uniforme des sommes partielles $S_N$ ?",
         "La majorante géométrique $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$ active le critère M de Weierstrass !",
-        "Combinez `ana_b4_h2_card` avec `ana_thm_6_1`."
+        "Combinez l’hypothèse de majoration uniforme ($|f_n(x)| \\le 2^{-n}$) avec le critère de majoration de Weierstrass."
       ],
       "phase3Hints": [
         "Vous avez maintenant $S_N \\rightrightarrows S$ uniformément sur $[0; 1]$ avec $S_N$ continues.",
         "La convergence uniforme autorise l’interversion limite et intégrale sur $[0; 1]$.",
-        "Combinez `ana_b4_aux` avec `ana_thm_lim_int`."
+        "Combinez la carte auxiliaire « Sommes partielles $S_N$ uniformément convergentes » avec l’interversion limite-intégrale."
       ],
       "phase4Audit": {
         "a1": {

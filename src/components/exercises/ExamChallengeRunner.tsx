@@ -64,8 +64,13 @@ export interface ExamChallengeRunnerProps {
     exercise: PracticeExercise,
     correct: boolean,
     effectiveHintsUsed: number,
-    meta?: { effortBypassed?: boolean; confidence?: SelfCheckConfidence }
+    meta?: {
+      effortBypassed?: boolean;
+      confidence?: SelfCheckConfidence;
+      misconceptionTags?: MisconceptionTag[];
+    }
   ) => void;
+  onRecordMisconception?: (tag: MisconceptionTag, sourceId: string) => void;
   onRecordAttempt: (payload: ExerciseAttemptPayload) => number | void;
   onUpdateLatestExamHistory: (
     questions: PracticeExercise[],
@@ -102,6 +107,7 @@ export function ExamChallengeRunner({
   onSelectAnswer,
   onSetSelfGrade,
   onRecordGuidedProofAttempt,
+  onRecordMisconception,
   onRecordAttempt,
   onUpdateLatestExamHistory,
   onInspectLean,
@@ -144,10 +150,11 @@ export function ExamChallengeRunner({
   const [examWorkByKey, setExamWorkByKey] = useState<Record<string, boolean>>({});
   const handleExamWorkChange = useCallback(
     (exId: string, hasWork: boolean) => {
+      if (examSubmitted) return;
       const k = `${examSessionNonce}:${exId}`;
       setExamWorkByKey((prev) => (prev[k] === hasWork ? prev : { ...prev, [k]: hasWork }));
     },
-    [examSessionNonce]
+    [examSessionNonce, examSubmitted]
   );
 
   const handleSelfGrade = (
@@ -402,13 +409,23 @@ export function ExamChallengeRunner({
                   aiConfig={aiConfig}
                   aiContext={aiContext}
                   locked={examSubmitted}
+                  examMode={!examSubmitted}
                   hideReferenceCopy={!examSubmitted}
+                  onBlankWorkChange={(hasWork) => handleExamWorkChange(q.id, hasWork)}
+                  onRecordMisconception={onRecordMisconception}
                   onAskAiExercise={onAskAiExercise}
-                  onComplete={({ correct, effectiveHintsUsed, effortBypassed, confidence }) => {
+                  onComplete={({
+                    correct,
+                    effectiveHintsUsed,
+                    effortBypassed,
+                    confidence,
+                    misconceptionTags
+                  }) => {
                     if (examSubmitted) return;
                     onRecordGuidedProofAttempt(q, correct, effectiveHintsUsed, {
                       effortBypassed,
-                      confidence
+                      confidence,
+                      misconceptionTags
                     });
                   }}
                 />
@@ -450,7 +467,8 @@ export function ExamChallengeRunner({
                 <div className="text-xs sm:text-sm text-ink leading-relaxed">
                   <MathText content={getLocalizedText(q.solution, locale)} />
                 </div>
-                {q.kind === 'self_check' && (
+                {(q.kind === 'self_check' ||
+                  (q.kind === 'guided_proof' && examSelfGrades[q.id] === undefined)) && (
                   q.rubric ? (
                     <div className="pt-2 border-t border-emerald-500/20">
                       <ProofRubricPanel

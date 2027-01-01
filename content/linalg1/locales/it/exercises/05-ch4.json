@@ -165,9 +165,9 @@
       "title": "Gli endomorfismi che commutano preservano gli autospazi",
       "prompt": "Sia $V$ uno spazio vettoriale su $K$ e siano $f, g \\in \\operatorname{End}_K(V)$ due endomorfismi che commutano, ossia $f \\circ g = g \\circ f$.\n1. Dimostra: per ogni scalare $\\lambda \\in K$ e ogni vettore $v \\in \\operatorname{Eig}(f, \\lambda)$ (cioè $f(v) = \\lambda v$) vale $f(g(v)) = \\lambda g(v)$, ossia $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. Spiega brevemente perché questa invarianza è un passo chiave per l'esistenza di autovettori comuni (cfr. Lemma 4.8).",
       "hints": [
-        "Sia $v \\in E_\\lambda(f)$.",
+        "Sia $v \\in \\operatorname{Eig}(f, \\lambda)$.",
         "Calcola $f(g(v)) = g(f(v))$.",
-        "Dà $\\lambda g(v)$, quindi $g(v) \\in E_\\lambda(f)$!"
+        "Dà $\\lambda g(v)$, quindi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$!"
       ],
       "solution": "1. **Invarianza dell'autospazio:** Sia $v \\in \\operatorname{Eig}(f, \\lambda)$, cioè $f(v) = \\lambda v$. Usando $f \\circ g = g \\circ f$ e la $K$-linearità di $g$ otteniamo $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Pertanto $g(v)$ appartiene ancora a $\\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, ossia $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Conseguenza per gli autovettori comuni:** Poiché $\\operatorname{Eig}(f, \\lambda)$ è un sottospazio $g$-invariante, $g$ induce un endomorfismo $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Se questa restrizione possiede un autovettore $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$, allora $w$ è automaticamente un autovettore comune di $f$ e $g$ (come utilizzato nella dimostrazione per induzione del **Lemma 4.8**). $\\square$",
       "rubric": {
@@ -240,19 +240,19 @@
     },
     "la_gp_4_2": {
       "title": "Dimostrazione guidata: gli endomorfismi che commutano preservano gli autospazi",
-      "prompt": "Siano $f, g : V \\to V$ endomorfismi lineari tali che $f \\circ g = g \\circ f$ e sia $\\lambda \\in K$. Dimostra che $g(E_\\lambda(f)) \\subset E_\\lambda(f)$.",
+      "prompt": "Siano $f, g : V \\to V$ endomorfismi lineari tali che $f \\circ g = g \\circ f$ e sia $\\lambda \\in K$. Dimostra che $g(\\operatorname{Eig}(f, \\lambda)) \\subset \\operatorname{Eig}(f, \\lambda)$.",
       "guidedSteps": {
         "s1": {
-          "prompt": "Scegli la definizione dell'autospazio $E_\\lambda(f)$.",
-          "canonicalProofLine": "Esplicita la definizione $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$.",
+          "prompt": "Scegli la definizione dell'autospazio $\\operatorname{Eig}(f, \\lambda)$.",
+          "canonicalProofLine": "Esplicita la definizione $\\operatorname{Eig}(f, \\lambda) = \\{v \\in V : f(v) = \\lambda v\\}$.",
           "given": [
-            "$fg = gf$, $v \\in E_\\lambda(f)$."
+            "$fg = gf$, $v \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
           "goal": "Scegliere autospazio."
         },
         "s2": {
-          "prompt": "Traduci la tesi $g(v) \\in E_\\lambda(f)$ in un'equazione.",
-          "template": "Sia $v \\in E_\\lambda(f)$, quindi $f(v) = \\lambda v$. Bisogna mostrare che $g(v) \\in E_\\lambda(f)$, cioè {{b1}} $=$ {{b2}}.",
+          "prompt": "Traduci la tesi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ in un'equazione.",
+          "template": "Sia $v \\in \\operatorname{Eig}(f, \\lambda)$, quindi $f(v) = \\lambda v$. Bisogna mostrare che $g(v) \\in \\operatorname{Eig}(f, \\lambda)$, cioè {{b1}} $=$ {{b2}}.",
           "tokens": {
             "t_fgv": {
               "label": "$f(g(v))$"
@@ -264,9 +264,9 @@
               "label": "$g(v)$"
             }
           },
-          "canonicalProofLine": "Per $v \\in E_\\lambda(f)$ vale $f(v) = \\lambda v$; bisogna mostrare che $f(g(v)) = \\lambda g(v)$.",
+          "canonicalProofLine": "Per $v \\in \\operatorname{Eig}(f, \\lambda)$ vale $f(v) = \\lambda v$; bisogna mostrare che $f(g(v)) = \\lambda g(v)$.",
           "given": [
-            "Scopo: $g(v) \\in E_\\lambda(f)$."
+            "Scopo: $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
           "goal": "Scrivere $f(g(v)) = \\lambda g(v)$."
         },
@@ -276,7 +276,7 @@
             "Scambi l'ordine ottenendo $f(g(v)) = g(f(v))$ poiché $f \\circ g = g \\circ f$.",
             "Sostituisci $f(v) = \\lambda v$ e porti fuori $\\lambda$ per linearità di $g$: $g(\\lambda v) = \\lambda g(v)$."
           ],
-          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in E_\\lambda(f)$, cioè $g(E_\\lambda(f)) \\subset E_\\lambda(f)$.",
+          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$, cioè $g(\\operatorname{Eig}(f, \\lambda)) \\subset \\operatorname{Eig}(f, \\lambda)$.",
           "given": [
             "$fg = gf, f(v) = \\lambda v$."
           ],
@@ -288,7 +288,7 @@
         "Scopo: $f(g(v)) = \\lambda g(v)$.",
         "Usa $fg = gf$!"
       ],
-      "solution": "Per $v \\in E_\\lambda(f)$ vale $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in E_\\lambda(f)$."
+      "solution": "Per $v \\in \\operatorname{Eig}(f, \\lambda)$ vale $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
     },
     "la_gp_4_3": {
       "title": "Dimostrazione guidata: autovettori relativi ad autovalori distinti sono linearmente indipendenti",

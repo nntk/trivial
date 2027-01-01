@@ -77,6 +77,9 @@ export async function sendAiChat(
       const blocked = extractSafetyOrBlockReason(config.provider, root);
       throw new Error(blocked || 'The API returned an empty response.');
     }
+    if (text.length > MAX_STREAM_ACCUMULATED_CHARS) {
+      throw new Error('AI response exceeded maximum allowed stream size.');
+    }
     return text;
   } catch (err) {
     throw mapNetworkError(err, linked.isTimedOut(), timeoutMs);
@@ -154,6 +157,9 @@ export async function streamAiChat(
       if (!text) {
         const blocked = extractSafetyOrBlockReason(config.provider, root);
         throw new Error(blocked || 'The API returned an empty response.');
+      }
+      if (text.length > MAX_STREAM_ACCUMULATED_CHARS) {
+        throw new Error('AI response exceeded maximum allowed stream size.');
       }
       options.onDelta(text, text);
       return text;
@@ -285,11 +291,19 @@ function extractTrailingTag(reply: string, regex: RegExp): string | undefined {
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean);
-  const lastLine = nonEmptyLines[nonEmptyLines.length - 1] || '';
-  const lastLineMatch = lastLine.match(new RegExp(regex.source, 'i'));
-  if (lastLineMatch?.[1]) return lastLineMatch[1];
-  const allMatches = Array.from(reply.matchAll(new RegExp(regex.source, 'gi')));
-  return allMatches[allMatches.length - 1]?.[1];
+  const standaloneRe = new RegExp(`^${regex.source}$`, 'i');
+  const inlineTailRe = new RegExp(`${regex.source}[\\s*_.,!;:?]*$`, 'i');
+  // Prefer a standalone tag line anywhere (last wins), then fall back to end-of-line tags in the last 2 non-empty lines.
+  for (let i = nonEmptyLines.length - 1; i >= 0; i--) {
+    const m = nonEmptyLines[i].match(standaloneRe);
+    if (m?.[1]) return m[1];
+  }
+  const tailStart = Math.max(0, nonEmptyLines.length - 2);
+  for (let i = nonEmptyLines.length - 1; i >= tailStart; i--) {
+    const m = nonEmptyLines[i].match(inlineTailRe);
+    if (m?.[1]) return m[1];
+  }
+  return undefined;
 }
 
 export async function evaluateProofWithAi(

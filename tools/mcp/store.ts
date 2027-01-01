@@ -117,7 +117,13 @@ function withFileLock<T>(lockPath: string, fn: () => T): T {
       try {
         const stat = fs.statSync(lockPath);
         if (Date.now() - stat.mtimeMs > 5_000) {
-          fs.unlinkSync(lockPath);
+          const stalePath = `${lockPath}.stale.${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
+          try {
+            fs.renameSync(lockPath, stalePath);
+            fs.unlinkSync(stalePath);
+          } catch {
+            // Another process already claimed/removed the stale lock
+          }
           continue;
         }
       } catch {
@@ -215,6 +221,22 @@ function decodeSafeImageDataUrl(dataUrl: string): { ext: string; buf: Buffer } |
   return { ext, buf };
 }
 
+const MAX_ACTIVE_DRAFT_CHARS = 64_000;
+const MAX_WORKSPACE_SNAPSHOT_CHARS = 16_000;
+
+function stripDangerousKeys(value: unknown, depth = 0): unknown {
+  if (depth > 8 || value === null || typeof value !== 'object') return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => stripDangerousKeys(item, depth + 1));
+  }
+  const clean: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    clean[k] = stripDangerousKeys(v, depth + 1);
+  }
+  return clean;
+}
+
 function sanitizeProgressMap(raw: unknown): Record<string, CourseProgressState> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const out: Record<string, CourseProgressState> = {};
@@ -225,7 +247,9 @@ function sanitizeProgressMap(raw: unknown): Record<string, CourseProgressState> 
     const toStringArray = (x: unknown): string[] =>
       Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : [];
     const toPlainObj = <T>(x: unknown): Record<string, T> =>
-      x && typeof x === 'object' && !Array.isArray(x) ? (x as Record<string, T>) : {};
+      x && typeof x === 'object' && !Array.isArray(x)
+        ? (stripDangerousKeys(x) as Record<string, T>)
+        : {};
     out[cid] = {
       unlockedIds: toStringArray(p.unlockedIds),
       defeatedBossIds: toStringArray(p.defeatedBossIds),
@@ -347,16 +371,6 @@ export class TrivialCompanionStore {
         proofImagePath = outPath;
       }
     }
-    for (const ext of PROOF_IMAGE_EXTS) {
-      const candidate = path.join(this.homeDir, `live-proof.${ext}`);
-      if (candidate !== proofImagePath && fs.existsSync(candidate)) {
-        try {
-          fs.unlinkSync(candidate);
-        } catch {
-          // Ignore cleanup errors
-        }
-      }
-    }
 
     const loc: Locale =
       raw.locale === 'en' || raw.locale === 'fr' || raw.locale === 'it' || raw.locale === 'de'
@@ -370,7 +384,10 @@ export class TrivialCompanionStore {
       locale: loc,
       view: typeof raw.view === 'string' ? raw.view : 'atelier',
       sandboxMode: Boolean(raw.sandboxMode),
-      workspaceSnapshot: typeof raw.workspaceSnapshot === 'string' ? raw.workspaceSnapshot : null,
+      workspaceSnapshot:
+        typeof raw.workspaceSnapshot === 'string'
+          ? raw.workspaceSnapshot.slice(0, MAX_WORKSPACE_SNAPSHOT_CHARS)
+          : null,
       activeTargetCardId: typeof raw.activeTargetCardId === 'string' ? raw.activeTargetCardId : null,
       atelierHintTier:
         typeof raw.atelierHintTier === 'number' && Number.isFinite(raw.atelierHintTier)
@@ -380,11 +397,24 @@ export class TrivialCompanionStore {
       activeCardId: typeof raw.activeCardId === 'string' ? raw.activeCardId : null,
       activeBossId: typeof raw.activeBossId === 'string' ? raw.activeBossId : null,
       activeGuidedTier: typeof raw.activeGuidedTier === 'string' ? raw.activeGuidedTier : null,
-      activeDraftText: typeof raw.activeDraftText === 'string' ? raw.activeDraftText : '',
+      activeDraftText:
+        typeof raw.activeDraftText === 'string'
+          ? raw.activeDraftText.slice(0, MAX_ACTIVE_DRAFT_CHARS)
+          : '',
       proofImagePath,
       progressByCourse: sanitizeProgressMap(raw.progressByCourse)
     };
     atomicWriteJson(this.statePath, snapshot);
+    for (const ext of PROOF_IMAGE_EXTS) {
+      const candidate = path.join(this.homeDir, `live-proof.${ext}`);
+      if (candidate !== proofImagePath && fs.existsSync(candidate)) {
+        try {
+          fs.unlinkSync(candidate);
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+    }
     return snapshot;
   }
 

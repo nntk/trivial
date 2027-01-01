@@ -36,13 +36,13 @@
     },
     "la_ex_1_3": {
       "title": "Algoritmo di Euclide e identità di Bézout in $\\mathbb{Q}[T]$",
-      "prompt": "Calcola il massimo comune divisore monico $\\operatorname{ggT}$ di $a(T) = T^3 - 1$ e $b(T) = T^2 - 1$ in $\\mathbb{Q}[T]$ e determina due polinomi $s(T), t(T) \\in \\mathbb{Q}[T]$ tali che $s a + t b = \\operatorname{ggT}(a, b)$.",
+      "prompt": "Calcola il massimo comune divisore monico $\\operatorname{MCD}$ di $a(T) = T^3 - 1$ e $b(T) = T^2 - 1$ in $\\mathbb{Q}[T]$ e determina due polinomi $s(T), t(T) \\in \\mathbb{Q}[T]$ tali che $s a + t b = \\operatorname{MCD}(a, b)$.",
       "hints": [
         "Dividi $T^3 - 1$ per $T^2 - 1$ in $\\mathbb{Q}[T]$.",
         "Ottieni $T^3 - 1 = T(T^2 - 1) + (T - 1)$.",
         "$\\operatorname{MCD} = T - 1$ e $1\\cdot(T^3-1) + (-T)(T^2-1) = T - 1$."
       ],
-      "solution": "1. Divisione con resto: $T^3 - 1 = T(T^2 - 1) + (T - 1)$.\n2. Passo successivo: $T^2 - 1 = (T + 1)(T - 1) + 0$.\nPertanto il massimo comune divisore monico $\\operatorname{ggT}$ è $d(T) = T - 1$. Dal passo 1 leggiamo immediatamente la rappresentazione di Bézout (Prop. 1.13): $$1 \\cdot (T^3 - 1) + (-T) \\cdot (T^2 - 1) = T - 1,$$ quindi $s(T) = 1$, $t(T) = -T$. $\\square$",
+      "solution": "1. Divisione con resto: $T^3 - 1 = T(T^2 - 1) + (T - 1)$.\n2. Passo successivo: $T^2 - 1 = (T + 1)(T - 1) + 0$.\nPertanto il massimo comune divisore monico $\\operatorname{MCD}$ è $d(T) = T - 1$. Dal passo 1 leggiamo immediatamente la rappresentazione di Bézout (Prop. 1.13): $$1 \\cdot (T^3 - 1) + (-T) \\cdot (T^2 - 1) = T - 1,$$ quindi $s(T) = 1$, $t(T) = -T$. $\\square$",
       "rubric": {
         "criteria": {
           "c1": {
@@ -116,7 +116,7 @@
         "Poiché $p$ è primo e $p \\nmid a$, $\\operatorname{MCD}(a, p) = 1$.",
         "Bézout dà $sa + tp = 1$; riduci modulo $p$."
       ],
-      "solution": "Sia $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ con $\\bar{a} \\ne \\bar{0}$, quindi $p \\nmid a$. Poiché $p$ è un numero primo, gli unici divisori positivi di $p$ sono $1$ e $p$, quindi vale $\\operatorname{ggT}(a, p) = 1$. Per la **Prop. 1.13** (Bézout) esistono $b, k \\in \\mathbb{Z}$ tali che $$a b + p k = 1.$$ Riducendo modulo $p$ si ottiene $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ in $\\mathbb{Z}/p\\mathbb{Z}$. In particolare, $\\mathbb{Z}/p\\mathbb{Z}$ è un campo (**Prop. 1.14**). $\\square$",
+      "solution": "Sia $\\bar{a} \\in \\mathbb{Z}/p\\mathbb{Z}$ con $\\bar{a} \\ne \\bar{0}$, quindi $p \\nmid a$. Poiché $p$ è un numero primo, gli unici divisori positivi di $p$ sono $1$ e $p$, quindi vale $\\operatorname{MCD}(a, p) = 1$. Per la **Prop. 1.13** (Bézout) esistono $b, k \\in \\mathbb{Z}$ tali che $$a b + p k = 1.$$ Riducendo modulo $p$ si ottiene $\\bar{a}\\bar{b} = \\bar{b}\\bar{a} = \\bar{1}$ in $\\mathbb{Z}/p\\mathbb{Z}$. In particolare, $\\mathbb{Z}/p\\mathbb{Z}$ è un campo (**Prop. 1.14**). $\\square$",
       "rubric": {
         "criteria": {
           "c1": {
@@ -150,13 +150,13 @@
     },
     "la_ex_1_9": {
       "title": "Lemma di Euclide tramite Bézout in $\\mathbb{Z}$",
-      "prompt": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{ggT}(a, b) = 1$ e $a \\mid bc$. Dimostra mediante l'identità di Bézout (Prop. 1.13) che vale $a \\mid c$.",
+      "prompt": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{MCD}(a, b) = 1$ e $a \\mid bc$. Dimostra mediante l'identità di Bézout (Prop. 1.13) che vale $a \\mid c$.",
       "hints": [
         "Traduci $\\operatorname{MCD}(a, b) = 1$ tramite Bézout.",
         "Moltiplica $sa + tb = 1$ per $c$.",
         "Sostituisci $bc = ak$ e raccogli $a$: $c = a(sc + tk)$."
       ],
-      "solution": "1. **Identità di Bézout:** Poiché $\\operatorname{ggT}(a, b) = 1$, per la **Prop. 1.13** esistono numeri interi $s, t \\in \\mathbb{Z}$ tali che $$sa + tb = 1.$$\n2. **Moltiplicazione per $c$:** Moltiplicando entrambi i membri per $c$ si ottiene $$c = 1 \\cdot c = (sa + tb) c = a(sc) + (bc)t.$$\n3. **Deduzione della divisibilità:** Ovviamente vale $a \\mid a(sc)$. Per ipotesi vale $a \\mid bc$, quindi esiste $k \\in \\mathbb{Z}$ tale che $bc = ak$, e perciò $(bc)t = a(kt)$, ossia $a \\mid (bc)t$.\n4. **Conclusione:** Come somma di due multipli di $a$, $c = a(sc + kt)$ è esso stesso divisibile per $a$, dunque $a \\mid c$. $\\square$",
+      "solution": "1. **Identità di Bézout:** Poiché $\\operatorname{MCD}(a, b) = 1$, per la **Prop. 1.13** esistono numeri interi $s, t \\in \\mathbb{Z}$ tali che $$sa + tb = 1.$$\n2. **Moltiplicazione per $c$:** Moltiplicando entrambi i membri per $c$ si ottiene $$c = 1 \\cdot c = (sa + tb) c = a(sc) + (bc)t.$$\n3. **Deduzione della divisibilità:** Ovviamente vale $a \\mid a(sc)$. Per ipotesi vale $a \\mid bc$, quindi esiste $k \\in \\mathbb{Z}$ tale che $bc = ak$, e perciò $(bc)t = a(kt)$, ossia $a \\mid (bc)t$.\n4. **Conclusione:** Come somma di due multipli di $a$, $c = a(sc + kt)$ è esso stesso divisibile per $a$, dunque $a \\mid c$. $\\square$",
       "rubric": {
         "criteria": {
           "c1": {
@@ -226,11 +226,11 @@
       "solution": "$f(1_G) = f(1_G)f(1_G) \\implies f(1_G) = 1_H$, e $f(g)f(g^{-1}) = f(1_G) = 1_H \\implies f(g^{-1}) = f(g)^{-1}$."
     },
     "la_gp_1_2": {
-      "title": "Dimostrazione guidata: Lemma di Euclide ($\\operatorname{ggT}(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
-      "prompt": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{ggT}(a, b) = 1$ e $a \\mid bc$. Dimostra passo dopo passo mediante il Lemma di Bézout che $a \\mid c$.",
+      "title": "Dimostrazione guidata: Lemma di Euclide ($\\operatorname{MCD}(a, b) = 1 \\wedge a \\mid bc \\implies a \\mid c$)",
+      "prompt": "Siano $a, b, c \\in \\mathbb{Z}$ con $\\operatorname{MCD}(a, b) = 1$ e $a \\mid bc$. Dimostra passo dopo passo mediante il Lemma di Bézout che $a \\mid c$.",
       "guidedSteps": {
         "s1": {
-          "prompt": "Seleziona il teorema che traduce $\\operatorname{ggT}(a, b) = 1$ in una combinazione lineare.",
+          "prompt": "Seleziona il teorema che traduce $\\operatorname{MCD}(a, b) = 1$ in una combinazione lineare.",
           "canonicalProofLine": "Usa l'algoritmo di Euclide / il Lemma di Bézout.",
           "given": [
             "$a, b, c \\in \\mathbb{Z}$, $\\operatorname{MCD}(a, b) = 1$, $a \\mid bc$."

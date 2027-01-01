@@ -122,6 +122,7 @@ export function FlashcardSprint({
   useEffect(() => {
     if (!targetCardSignal || lastTargetCardNonceRef.current === targetCardSignal.nonce) return;
     lastTargetCardNonceRef.current = targetCardSignal.nonce;
+    setSelectedMode('smart');
     setCatFilter('ALL');
     if (!isCardRecallDue(cardRecall[targetCardSignal.cardId])) {
       setOnlyDue(false);

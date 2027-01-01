@@ -173,7 +173,12 @@ export function ExerciseLab(props: ExerciseLabProps) {
     if (subMode !== 'practice') return;
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
-      const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
       if (e.key === '/' && !isTyping && !document.querySelector('[role="dialog"]')) {
         e.preventDefault();
         onSetPracticeSearchOpen?.(true);
@@ -200,6 +205,7 @@ export function ExerciseLab(props: ExerciseLabProps) {
     setOnlyUnsolved(false); setOnlyDue(false); setOnlyMistakes(false);
     setActiveVisualLabId(null); setPracticeSearch(''); setFocusIndex(0);
     setActiveLeanReceipt(null); setSessionAnsweredIds(new Set());
+    setPendingScrollExerciseId(null); setTargetCardSignal(null); setTargetDrillSignal(null);
   }, [course.courseId]);
 
   useEffect(() => {
@@ -366,6 +372,7 @@ export function ExerciseLab(props: ExerciseLabProps) {
       onSelectAnswer={(id, answer) => exam.setExamAnswers((prev) => ({ ...prev, [id]: answer }))}
       onSetSelfGrade={(id, confidence) => exam.setExamSelfGrades((prev) => ({ ...prev, [id]: confidence }))}
       onRecordGuidedProofAttempt={exam.handleRecordGuidedProofAttempt}
+      onRecordMisconception={onRecordMisconception}
       onRecordAttempt={onRecordAttempt}
       onUpdateLatestExamHistory={onUpdateLatestExamHistory}
       onInspectLean={setActiveLeanReceipt}

@@ -267,4 +267,24 @@ describe('progress persistence & pure backup round-trip', () => {
       }
     }
   });
+
+  it('backfills v2 solvedExerciseIds with deterministic legacy timestamps that never overwrite v3/v4 records', () => {
+    const v2Raw = {
+      unlockedIds: ['ax1', 'thm1'],
+      solvedExerciseIds: ['ex1']
+    };
+    const a = sanitizeCourseProgress(courseFixture, v2Raw, 100_000);
+    const b = sanitizeCourseProgress(courseFixture, v2Raw, 999_999);
+    expect(a.exerciseMastery.ex1.lastPracticedAt).toBe(0);
+    expect(a.exerciseMastery.ex1.nextReviewAt).toBe(0);
+    expect(a.exerciseMastery.ex1).toEqual(b.exerciseMastery.ex1);
+
+    const withUpdatedAt = sanitizeCourseProgress(
+      courseFixture,
+      { ...v2Raw, updatedAt: 42_000 },
+      999_999
+    );
+    expect(withUpdatedAt.exerciseMastery.ex1.lastPracticedAt).toBe(42_000);
+    expect(withUpdatedAt.exerciseMastery.ex1.nextReviewAt).toBe(42_000);
+  });
 });

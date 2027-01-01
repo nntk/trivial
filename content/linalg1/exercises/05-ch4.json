@@ -550,13 +550,13 @@
       },
       "hints": [
         {
-          "de": "Nimm ein beliebiges $v \\in E_\\lambda(f)$ (also $f(v) = \\lambda v$)."
+          "de": "Nimm ein beliebiges $v \\in \\operatorname{Eig}(f, \\lambda)$ (also $f(v) = \\lambda v$)."
         },
         {
           "de": "Berechne $f(g(v)) = g(f(v))$ mithilfe von $f \\circ g = g \\circ f$."
         },
         {
-          "de": "Ziehe $\\lambda$ per Linearität von $g$ heraus: $g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in E_\\lambda(f)$!"
+          "de": "Ziehe $\\lambda$ per Linearität von $g$ heraus: $g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in \\operatorname{Eig}(f, \\lambda)$!"
         }
       ],
       "solution": {
@@ -777,7 +777,7 @@
         "de": "Geführter Beweis: Kommutierende Endomorphismen erhalten Eigenräume"
       },
       "prompt": {
-        "de": "Seien $f, g : V \\to V$ lineare Endomorphismen mit $f \\circ g = g \\circ f$ und $\\lambda \\in K$. Beweise, dass $g(E_\\lambda(f)) \\subset E_\\lambda(f)$."
+        "de": "Seien $f, g : V \\to V$ lineare Endomorphismen mit $f \\circ g = g \\circ f$ und $\\lambda \\in K$. Beweise, dass $g(\\operatorname{Eig}(f, \\lambda)) \\subset \\operatorname{Eig}(f, \\lambda)$."
       },
       "guidedSteps": [
         {
@@ -785,7 +785,7 @@
           "role": "select_block",
           "mechanic": "select_blocks",
           "prompt": {
-            "de": "Wähle die Definition des Eigenraums $E_\\lambda(f)$."
+            "de": "Wähle die Definition des Eigenraums $\\operatorname{Eig}(f, \\lambda)$."
           },
           "poolCardIds": [
             "la_def_eigen",
@@ -797,11 +797,11 @@
             "la_def_eigen"
           ],
           "canonicalProofLine": {
-            "de": "Entfalte $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$."
+            "de": "Entfalte $\\operatorname{Eig}(f, \\lambda) = \\{v \\in V : f(v) = \\lambda v\\}$."
           },
           "given": [
             {
-              "de": "$fg = gf$, $v \\in E_\\lambda(f)$."
+              "de": "$fg = gf$, $v \\in \\operatorname{Eig}(f, \\lambda)$."
             }
           ],
           "goal": {
@@ -813,10 +813,10 @@
           "role": "unfold_def",
           "mechanic": "fill_template",
           "prompt": {
-            "de": "Übersetze das Beweisziel $g(v) \\in E_\\lambda(f)$ in eine Gleichung."
+            "de": "Übersetze das Beweisziel $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ in eine Gleichung."
           },
           "template": {
-            "de": "Sei $v \\in E_\\lambda(f)$, also $f(v) = \\lambda v$. Zu zeigen ist $g(v) \\in E_\\lambda(f)$, d.h. {{b1}} $=$ {{b2}}."
+            "de": "Sei $v \\in \\operatorname{Eig}(f, \\lambda)$, also $f(v) = \\lambda v$. Zu zeigen ist $g(v) \\in \\operatorname{Eig}(f, \\lambda)$, d.h. {{b1}} $=$ {{b2}}."
           },
           "inputMode": "tokens",
           "blanks": [
@@ -856,11 +856,11 @@
             }
           ],
           "canonicalProofLine": {
-            "de": "Für $v \\in E_\\lambda(f)$ gilt $f(v) = \\lambda v$; zu zeigen ist $f(g(v)) = \\lambda g(v)$."
+            "de": "Für $v \\in \\operatorname{Eig}(f, \\lambda)$ gilt $f(v) = \\lambda v$; zu zeigen ist $f(g(v)) = \\lambda g(v)$."
           },
           "given": [
             {
-              "de": "Ziel: $g(v) \\in E_\\lambda(f)$."
+              "de": "Ziel: $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
             }
           ],
           "goal": {
@@ -883,7 +883,7 @@
             }
           ],
           "canonicalProofLine": {
-            "de": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also liegt $g(v) \\in E_\\lambda(f)$, d.h. $g(E_\\lambda(f)) \\subset E_\\lambda(f)$."
+            "de": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also liegt $g(v) \\in \\operatorname{Eig}(f, \\lambda)$, d.h. $g(\\operatorname{Eig}(f, \\lambda)) \\subset \\operatorname{Eig}(f, \\lambda)$."
           },
           "given": [
             {
@@ -897,17 +897,17 @@
       ],
       "hints": [
         {
-          "de": "Wähle die Definition des Eigenraums $E_\\lambda(f)$."
+          "de": "Wähle die Definition des Eigenraums $\\operatorname{Eig}(f, \\lambda)$."
         },
         {
-          "de": "Übersetze $g(v) \\in E_\\lambda(f)$ zu $f(g(v)) = \\lambda g(v)$."
+          "de": "Übersetze $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ zu $f(g(v)) = \\lambda g(v)$."
         },
         {
           "de": "Nutze $fg = gf$ und $f(v) = \\lambda v$!"
         }
       ],
       "solution": {
-        "de": "Für $v \\in E_\\lambda(f)$ gilt $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in E_\\lambda(f)$."
+        "de": "Für $v \\in \\operatorname{Eig}(f, \\lambda)$ gilt $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
       },
       "misconceptionTag": "missing_hypothesis",
       "verification": {

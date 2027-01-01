@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { useCourseProgress } from '../useCourseProgress';
 import type { CourseData } from '../../types';
@@ -99,5 +99,75 @@ describe('useCourseProgress multi-tab merge', () => {
     // Both t1 (local) and t2 (sibling tab) must survive the merge
     expect(result.current.activeProgress.unlockedIds).toContain('t1');
     expect(result.current.activeProgress.unlockedIds).toContain('t2');
+  });
+
+  it('keeps resetAt strictly monotonic even when local clock skews behind prior resetAt', () => {
+    const futureTs = Date.now() + 300_000;
+    localStorage.setItem(
+      mockCourse.courseId,
+      JSON.stringify({
+        unlockedIds: ['a1', 't1'],
+        defeatedBossIds: [],
+        solvedExerciseIds: [],
+        sandboxMode: false,
+        exerciseMastery: {},
+        xp: 25,
+        comboStreak: 0,
+        bestCombo: 0,
+        dailyActivity: {},
+        examHistory: [],
+        updatedAt: futureTs,
+        resetAt: futureTs,
+        locale: 'de'
+      })
+    );
+
+    const { result } = renderHook(() =>
+      useCourseProgress([mockCourse], mockCourse.courseId, mockCourse, undefined, true)
+    );
+
+    act(() => {
+      result.current.resetActiveCourse();
+    });
+
+    expect(result.current.activeProgress.resetAt).toBeGreaterThan(futureTs);
+    expect(result.current.activeProgress.updatedAt).toBeGreaterThan(futureTs);
+  });
+
+  it('does not bounce-write back to localStorage when adopting a sibling-tab storage snapshot', () => {
+    const { result } = renderHook(() =>
+      useCourseProgress([mockCourse], mockCourse.courseId, mockCourse, undefined, true)
+    );
+
+    const siblingPayload = JSON.stringify({
+      unlockedIds: ['a1', 't2'],
+      defeatedBossIds: [],
+      solvedExerciseIds: [],
+      sandboxMode: false,
+      exerciseMastery: {},
+      xp: 25,
+      comboStreak: 0,
+      bestCombo: 0,
+      dailyActivity: {},
+      examHistory: [],
+      updatedAt: Date.now() + 2000,
+      locale: 'de'
+    });
+    localStorage.setItem(mockCourse.courseId, siblingPayload);
+
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: mockCourse.courseId,
+          storageArea: window.localStorage
+        })
+      );
+    });
+
+    expect(result.current.activeProgress.unlockedIds).toContain('t2');
+    const courseWrites = setItemSpy.mock.calls.filter(([k]) => k === mockCourse.courseId);
+    expect(courseWrites.length).toBe(0);
+    setItemSpy.mockRestore();
   });
 });

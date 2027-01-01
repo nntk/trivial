@@ -149,6 +149,8 @@ function errTool(message: string) {
   };
 }
 
+const MAX_JSONRPC_BATCH = 32;
+
 export function handleMcpJsonRpc(
   rawReq: unknown,
   store: TrivialCompanionStore
@@ -156,6 +158,16 @@ export function handleMcpJsonRpc(
   if (Array.isArray(rawReq)) {
     if (rawReq.length === 0) {
       return { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } };
+    }
+    if (rawReq.length > MAX_JSONRPC_BATCH) {
+      return {
+        jsonrpc: '2.0',
+        id: null,
+        error: {
+          code: -32600,
+          message: `Batch size exceeds maximum of ${MAX_JSONRPC_BATCH}`
+        }
+      };
     }
     const replies: JsonRpcResponse[] = [];
     for (const entry of rawReq) {

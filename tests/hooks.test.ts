@@ -363,6 +363,188 @@ try {
     'Normal npm test command must be allowed'
   );
 
+  // 9. CRLF line-ending edits must still run full JSON/DE-only/verification checks
+  const crlfExPath = path.join(tmpRoot, 'content', 'analysis1', 'exercises', '02-ch2.json');
+  fs.writeFileSync(
+    crlfExPath,
+    '{\r\n  "exercises": [\r\n    {\r\n      "id": "ana_ex_2_1",\r\n      "title": {\r\n        "de": "Alt"\r\n      }\r\n    }\r\n  ]\r\n}\r\n',
+    'utf8'
+  );
+  assert.equal(
+    evaluateHookEvent(
+      {
+        workspacePaths: [tmpRoot],
+        toolCall: {
+          name: 'edit_file',
+          args: {
+            Path: 'content/analysis1/exercises/02-ch2.json',
+            Target: '"title": {\n        "de": "Alt"\n      }',
+            Replacement: '"title": {\n        "de": "Alt",\n        "en": "Old"\n      }'
+          }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'CRLF file edit injecting inline non-DE key must be denied'
+  );
+
+  // 10. Subdirectory cwd resolves relative paths against repoRoot
+  assert.equal(
+    evaluateHookEvent(
+      {
+        cwd: path.join(tmpRoot, 'content', 'analysis1'),
+        toolCall: {
+          name: 'write_file',
+          args: {
+            Path: 'course.json',
+            Content: JSON.stringify({ title: { de: 'A', en: 'A' } })
+          }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'Subdirectory cwd relative path must still trigger canonical DE-only guardrail'
+  );
+
+  // 11. Deleting verification or mutating verification.axioms must be denied
+  assert.equal(
+    evaluateHookEvent(
+      {
+        workspacePaths: [tmpRoot],
+        toolCall: {
+          name: 'edit_file',
+          args: {
+            Path: 'content/analysis1/exercises/01-ch1.json',
+            Target: '"axioms": [\n          "propext"\n        ]',
+            Replacement: '"axioms": [\n          "propext",\n          "sorryAx"\n        ]'
+          }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'Hand-editing verification.axioms must be denied'
+  );
+  assert.equal(
+    evaluateHookEvent(
+      {
+        workspacePaths: [tmpRoot],
+        toolCall: {
+          name: 'write_file',
+          args: {
+            Path: 'content/analysis1/exercises/01-ch1.json',
+            Content: JSON.stringify({
+              exercises: [{ id: 'ana_ex_1_1', title: { de: 'Beispiel' } }]
+            })
+          }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'Deleting verification receipt must be denied'
+  );
+
+  // 12. Hardened shell command checks
+  assert.equal(
+    evaluateHookEvent(
+      {
+        workspacePaths: [tmpRoot],
+        toolCall: {
+          name: 'run_command',
+          args: { CommandLine: `rm -rf "${path.join(tmpRoot, '.tools')}"` }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'Absolute delete path to .tools must be denied'
+  );
+  assert.equal(
+    evaluateHookEvent(
+      {
+        workspacePaths: [tmpRoot],
+        toolCall: {
+          name: 'run_command',
+          args: { CommandLine: 'Remove-Item -Recurse factory/lean_project/.lake/packages' }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'Deleting .lake/packages subpath must be denied'
+  );
+  assert.equal(
+    evaluateHookEvent(
+      {
+        workspacePaths: [tmpRoot],
+        toolCall: {
+          name: 'run_command',
+          args: { CommandLine: 'powershell -Command "Remove-Item -Recurse .tools"' }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'Nested powershell -Command deleting .tools must be denied'
+  );
+  assert.equal(
+    evaluateHookEvent(
+      {
+        workspacePaths: [tmpRoot],
+        toolCall: {
+          name: 'run_command',
+          args: { CommandLine: 'Remove-Item dist,.tools' }
+        }
+      },
+      tmpRoot
+    ).decision,
+    'deny',
+    'PowerShell comma-separated Remove-Item targeting .tools must be denied'
+  );
+  assert.equal(
+    evaluateHookEvent({
+      toolCall: {
+        name: 'run_command',
+        args: { CommandLine: 'git clean -n --exclude=foo' }
+      }
+    }).decision,
+    'allow',
+    'git clean -n --exclude=foo must NOT false-positive on -x'
+  );
+  assert.equal(
+    evaluateHookEvent({
+      toolCall: {
+        name: 'run_command',
+        args: { CommandLine: 'git checkout .' }
+      }
+    }).decision,
+    'force_ask',
+    'git checkout . (without --) must force_ask'
+  );
+  assert.equal(
+    evaluateHookEvent({
+      toolCall: {
+        name: 'run_command',
+        args: { CommandLine: 'git push origin +main' }
+      }
+    }).decision,
+    'force_ask',
+    'git push origin +main force refspec must force_ask'
+  );
+  assert.equal(
+    evaluateHookEvent({
+      toolCall: {
+        name: 'run_command',
+        args: { CommandLine: 'git push -uf origin main' }
+      }
+    }).decision,
+    'force_ask',
+    'git push -uf combined short flag must force_ask'
+  );
+
   console.log('[PASS] Antigravity PreToolUse guardrail hook regression tests verified!');
 } finally {
   fs.rmSync(tmpRoot, { recursive: true, force: true });

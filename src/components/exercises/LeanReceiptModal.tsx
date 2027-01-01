@@ -55,6 +55,9 @@ export function LeanReceiptModal({ receipt, t, onClose }: LeanReceiptModalProps)
   if (!receipt) return null;
 
   const sourceText = receipt.leanSource?.trim() ? receipt.leanSource : loadedSource;
+  const usesMathlibIntegral = Boolean(
+    sourceText && /\b(?:IntervalIntegrable|intervalIntegral)\b/.test(sourceText)
+  );
 
   return (
     <ModalShell
@@ -117,6 +120,12 @@ export function LeanReceiptModal({ receipt, t, onClose }: LeanReceiptModalProps)
             )}
           </div>
         </div>
+
+        {usesMathlibIntegral && (
+          <div className="rounded-xl bg-subtle border border-line-subtle px-3 py-2 text-xs text-ink-secondary leading-relaxed">
+            {t.leanLebesgueScopeNote}
+          </div>
+        )}
 
         <div className="space-y-1.5">
           <div className="text-[10px] uppercase tracking-wider text-ink-muted font-semibold">

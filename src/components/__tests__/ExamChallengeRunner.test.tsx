@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { getUiText } from '../../i18n';
 import { ExamChallengeRunner } from '../exercises/ExamChallengeRunner';
+import { PracticeCard } from '../exercises/PracticeCard';
 import { computeCourseMasterySummary } from '../../utils/mastery';
 import type {
   AiTutorConfig,
@@ -161,5 +162,264 @@ describe('ExamChallengeRunner & detailsLoaded mastery guard', () => {
     };
     const summaryAllThms = computeCourseMasterySummary(minimalCourse, allTheoremsProgress);
     expect(summaryAllThms.seal).not.toBe('qed_master');
+  });
+
+  it('does not expose SoftEffortGate or canonicalProofLine in Blank Page during an unsubmitted exam', async () => {
+    const t = getUiText('de');
+    const guidedEx: PracticeExercise = {
+      id: 'ex_guided_exam',
+      stageId: 'st1',
+      difficulty: 'exam',
+      kind: 'guided_proof',
+      relatedCardIds: ['t1'],
+      title: { de: 'Guided Exam Proof' },
+      prompt: { de: 'Prove step by step.' },
+      hints: [{ de: 'Hint 1' }],
+      solution: { de: 'SECRET_FULL_SOLUTION' },
+      guidedSteps: [
+        {
+          id: 's1',
+          role: 'conclude',
+          mechanic: 'choice',
+          prompt: { de: 'Pick the right step.' },
+          options: [{ id: 'o1', text: { de: 'Option 1' } }],
+          correctOptionId: 'o1',
+          canonicalProofLine: { de: 'SECRET_CANONICAL_PROOF_LINE' }
+        }
+      ]
+    };
+
+    render(
+      <ExamChallengeRunner
+        examModeKind="mock"
+        examQuestions={[guidedEx]}
+        examAnswers={{}}
+        examSelfGrades={{}}
+        examSubmitted={false}
+        examTimerMin={30}
+        secondsLeft={1200}
+        examSessionNonce={2}
+        stageById={{ st1: minimalCourse.chapterStages[0] }}
+        cardMap={{ a1: minimalCourse.cards[0], t1: minimalCourse.cards[1] }}
+        solvedExerciseIds={new Set()}
+        masteryMap={{}}
+        locale="de"
+        t={t}
+        aiConfig={baseAiConfig}
+        aiContext={baseAiContext}
+        onSubmit={vi.fn()}
+        onExit={vi.fn()}
+        onSelectAnswer={vi.fn()}
+        onSetSelfGrade={vi.fn()}
+        onRecordGuidedProofAttempt={vi.fn()}
+        onRecordAttempt={vi.fn()}
+        onUpdateLatestExamHistory={vi.fn()}
+        onInspectLean={vi.fn()}
+        onAskAiExercise={vi.fn()}
+      />
+    );
+
+    const blankBtn = await screen.findByText(t.guidedTierBlankPage, undefined, { timeout: 5000 });
+    fireEvent.click(blankBtn);
+
+    await waitFor(() => {
+      expect(screen.queryByText(t.effortGateBypassBtn)).toBeNull();
+      expect(screen.queryByText('SECRET_CANONICAL_PROOF_LINE')).toBeNull();
+    });
+  });
+
+  it('keeps effortBypassed true when typing in ProofWorkspace after exam submission', async () => {
+    const t = getUiText('de');
+    const onRecordAttempt = vi.fn();
+    const rubricSelfCheck: PracticeExercise = {
+      id: 'ex_rubric_post',
+      stageId: 'st1',
+      difficulty: 'exam',
+      kind: 'self_check',
+      relatedCardIds: ['t1'],
+      title: { de: 'Rubric Post-Submit' },
+      prompt: { de: 'Prove with rubric.' },
+      rubric: {
+        maxPoints: 4,
+        criteria: [{ id: 'c1', points: 4, label: { de: 'Criterion 1' } }]
+      },
+      hints: [],
+      solution: { de: 'Q.E.D.' }
+    };
+
+    render(
+      <ExamChallengeRunner
+        examModeKind="mock"
+        examQuestions={[rubricSelfCheck]}
+        examAnswers={{}}
+        examSelfGrades={{}}
+        examSubmitted={true}
+        examTimerMin={30}
+        secondsLeft={0}
+        examSessionNonce={3}
+        stageById={{ st1: minimalCourse.chapterStages[0] }}
+        cardMap={{ a1: minimalCourse.cards[0], t1: minimalCourse.cards[1] }}
+        solvedExerciseIds={new Set()}
+        masteryMap={{}}
+        locale="de"
+        t={t}
+        aiConfig={baseAiConfig}
+        aiContext={baseAiContext}
+        onSubmit={vi.fn()}
+        onExit={vi.fn()}
+        onSelectAnswer={vi.fn()}
+        onSetSelfGrade={vi.fn()}
+        onRecordGuidedProofAttempt={vi.fn()}
+        onRecordAttempt={onRecordAttempt}
+        onUpdateLatestExamHistory={vi.fn()}
+        onInspectLean={vi.fn()}
+        onAskAiExercise={vi.fn()}
+      />
+    );
+
+    const toggleBtn = await screen.findByText(
+      t.proofScratchpadToggle || t.proofWorkspaceTitle,
+      undefined,
+      { timeout: 5000 }
+    );
+    fireEvent.click(toggleBtn);
+    const textTabBtn = await screen.findByText(t.proofTabText);
+    fireEvent.click(textTabBtn);
+
+    const textarea = await waitFor(() => {
+      const el = document.querySelector('textarea');
+      expect(el).toBeTruthy();
+      return el as HTMLTextAreaElement;
+    });
+    fireEvent.change(textarea, { target: { value: 'Post-submission draft text' } });
+
+    fireEvent.click(screen.getByText('Criterion 1'));
+    fireEvent.click(screen.getByText(t.rubricSubmitBtn));
+
+    expect(onRecordAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        exercise: rubricSelfCheck,
+        effortBypassed: true,
+        confidence: 'good'
+      })
+    );
+  });
+
+  it('enforces SoftEffortGate on a due already-solved self_check exercise in PracticeCard', () => {
+    const t = getUiText('de');
+    const dueSelfCheck: PracticeExercise = {
+      id: 'ex_due_sc',
+      stageId: 'st1',
+      difficulty: 'standard',
+      kind: 'self_check',
+      relatedCardIds: ['t1'],
+      title: { de: 'Due Self Check' },
+      prompt: { de: 'Prove it again.' },
+      hints: [],
+      solution: { de: 'SECRET_DUE_SOLUTION' }
+    };
+
+    render(
+      <PracticeCard
+        exercise={dueSelfCheck}
+        stageLabel="Kap. 1"
+        cardMap={{ a1: minimalCourse.cards[0], t1: minimalCourse.cards[1] }}
+        isSolved={true}
+        masteryRecord={{
+          level: 'familiar',
+          attempts: 1,
+          correctCount: 1,
+          streak: 1,
+          hintsUsed: 0,
+          lastPracticedAt: Date.now() - 2 * 86_400_000,
+          nextReviewAt: Date.now() - 86_400_000,
+          easeFactor: 2.5
+        }}
+        resetEpoch={0}
+        locale="de"
+        t={t}
+        aiConfig={baseAiConfig}
+        aiContext={baseAiContext}
+        onRecordAttempt={vi.fn()}
+        onInspectCard={vi.fn()}
+        onInspectLean={vi.fn()}
+        onAskAiExercise={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByText(t.showSolution));
+    expect(screen.getByText(t.effortGateBypassBtn)).toBeTruthy();
+    expect(screen.queryByText('SECRET_DUE_SOLUTION')).toBeNull();
+  });
+
+  it('preserves effortBypassed in PracticeCard when applying a staged AI critique after bypassing SoftEffortGate', async () => {
+    const t = getUiText('de');
+    const onRecordAttempt = vi.fn();
+    const rubricEx: PracticeExercise = {
+      id: 'ex_post_bypass_critique',
+      stageId: 'st1',
+      difficulty: 'exam',
+      kind: 'self_check',
+      relatedCardIds: ['t1'],
+      title: { de: 'Post-Bypass Critique' },
+      prompt: { de: 'Prove rigorously.' },
+      rubric: {
+        maxPoints: 4,
+        criteria: [{ id: 'c1', points: 4, label: { de: 'Full Proof Criterion' } }]
+      },
+      hints: [],
+      solution: { de: 'Official solution.' }
+    };
+
+    render(
+      <PracticeCard
+        exercise={rubricEx}
+        stageLabel="Kap. 1"
+        cardMap={{ a1: minimalCourse.cards[0], t1: minimalCourse.cards[1] }}
+        isSolved={false}
+        resetEpoch={0}
+        locale="de"
+        t={t}
+        aiConfig={baseAiConfig}
+        aiContext={baseAiContext}
+        stagedCritique={{
+          id: 'crit_1',
+          courseId: minimalCourse.courseId,
+          exerciseId: rubricEx.id,
+          createdAt: Date.now(),
+          source: 'mcp',
+          critique: {
+            feedbackMarkdown: 'Looks complete.',
+            criteriaIds: ['c1'],
+            mistakeIds: [],
+            suggestedRating: 'easy',
+            invalidCriteriaCount: 0,
+            hasStructuredBlock: true
+          }
+        }}
+        onRecordAttempt={onRecordAttempt}
+        onInspectCard={vi.fn()}
+        onInspectLean={vi.fn()}
+        onAskAiExercise={vi.fn()}
+      />
+    );
+
+    // 1. Bypass SoftEffortGate to reveal solution without an attempt
+    fireEvent.click(screen.getByText(t.showSolution));
+    fireEvent.click(screen.getByText(t.effortGateBypassBtn));
+
+    // 2. Apply staged critique AFTER bypass — must NOT clear effortBypassed
+    const applyBtn = await screen.findByText(t.subApplyCritiqueBtn, undefined, { timeout: 5000 });
+    fireEvent.click(applyBtn);
+
+    // 3. Confirm rubric -> rating must stay capped at 'good' with effortBypassed: true
+    fireEvent.click(screen.getByText(t.rubricSubmitBtn));
+    expect(onRecordAttempt).toHaveBeenCalledWith(
+      expect.objectContaining({
+        exercise: rubricEx,
+        effortBypassed: true,
+        confidence: 'good'
+      })
+    );
   });
 });

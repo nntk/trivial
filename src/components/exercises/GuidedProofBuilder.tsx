@@ -43,10 +43,12 @@ export interface GuidedProofBuilderProps {
   aiConfig: AiTutorConfig;
   aiContext: AiTutorContext;
   locked?: boolean;
+  examMode?: boolean;
   hideReferenceCopy?: boolean;
   externalHintsUsed?: number;
   initialTier?: GuidedProofTier;
   onTierChange?: (tier: GuidedProofTier) => void;
+  onBlankWorkChange?: (hasWork: boolean) => void;
   onRecordMisconception?: (tag: MisconceptionTag, sourceId: string) => void;
   onComplete: (outcome: {
     correct: boolean;
@@ -78,10 +80,12 @@ export function GuidedProofBuilder({
   aiConfig,
   aiContext,
   locked = false,
+  examMode = false,
   hideReferenceCopy = false,
   externalHintsUsed = 0,
   initialTier = 'scaffolded',
   onTierChange,
+  onBlankWorkChange,
   onRecordMisconception,
   onComplete,
   onAskAiExercise,
@@ -499,6 +503,7 @@ export function GuidedProofBuilder({
           blankHintsShown={blankHintsShown}
           externalHintsUsed={externalHintsUsed}
           locked={locked}
+          examMode={examMode}
           hideReferenceCopy={hideReferenceCopy}
           blankRubricPrefill={blankRubricPrefill}
           blankInjectedDraft={blankInjectedDraft}
@@ -507,7 +512,8 @@ export function GuidedProofBuilder({
           onDraftSnapshotChange={onDraftSnapshotChange}
           onAskAiExercise={onAskAiExercise}
           onHasWorkChange={(hasWork) => {
-            if (hasWork && !blankUnlocked) {
+            onBlankWorkChange?.(hasWork);
+            if (hasWork && !blankUnlocked && !blankBypassed) {
               setBlankBypassed(false);
             }
           }}
@@ -528,10 +534,12 @@ export function GuidedProofBuilder({
             }
             if (res.hasStudentAttempt === false) {
               setBlankBypassed(true);
-            } else {
+            } else if (!blankUnlocked && !blankBypassed) {
               setBlankBypassed(false);
             }
-            setBlankUnlocked(true);
+            if (!examMode) {
+              setBlankUnlocked(true);
+            }
           }}
           onSubmitEffortAttempt={(draft) => {
             if (draft.trim()) {

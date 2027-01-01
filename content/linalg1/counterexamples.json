@@ -65,7 +65,7 @@
         "de": "Einseitiges Inverses $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$"
       },
       "theoremStatement": {
-        "de": "Auf einem endlichdimensionalen Vektorraum $V$ ist ein Endomorphismus $f : V \\to V$ injektiv $\\iff$ surjektiv $\\iff$ bijektiv."
+        "de": "Auf einem endlichdimensionalen Vektorraum $V$ folgt aus $f \\circ g = \\mathrm{id}_V$ automatisch $g \\circ f = \\mathrm{id}_V$ (jedes einseitige Inverse ist zweiseitig)."
       },
       "hypotheses": [
         {
@@ -74,37 +74,37 @@
             "de": "$\\dim(V) < \\infty$"
           },
           "prompt": {
-            "de": "Ohne endliche Dimension (auf $V = K[T]$): Welche lineare Abbildung ist injektiv, aber NICHT surjektiv?"
+            "de": "Ohne endliche Dimension (auf $V = K[T]$): Welches Paar $(f, g)$ erfüllt $f \\circ g = \\mathrm{id}_{K[T]}$, aber $g \\circ f \\ne \\mathrm{id}_{K[T]}$?"
           },
           "options": [
             {
               "id": "a",
               "text": {
-                "de": "Rechtsshift $f(p(T)) = T \\cdot p(T)$ auf $K[T]$"
+                "de": "Linksshift $f(\\sum_{k \\ge 0} a_k T^k) = \\sum_{k \\ge 1} a_k T^{k-1}$ und Rechtsshift $g(p) = T \\cdot p$"
               },
               "isCorrect": true,
               "explanation": {
-                "de": "Richtig! $\\ker(f) = \\{0\\}$ (injektiv), aber das konstante Polynom $1$ liegt nicht in $\\operatorname{im}(f)$!"
+                "de": "Richtig! $(f \\circ g)(p) = p$ (also $f$ surjektiv mit Rechtsinversem $g$), aber $(g \\circ f)(1) = g(0) = 0 \\ne 1$, sodass $g \\circ f \\ne \\mathrm{id}_{K[T]}$!"
               }
             },
             {
               "id": "b",
               "text": {
-                "de": "Identität $f(p) = p$ auf $K[T]$"
+                "de": "Identität $f = g = \\mathrm{id}_{K[T]}$ auf $K[T]$"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Die Identität ist natürlich bijektiv."
+                "de": "Für die Identität gilt natürlich $f \\circ g = g \\circ f = \\mathrm{id}_{K[T]}$."
               }
             },
             {
               "id": "d_rot",
               "text": {
-                "de": "$f(x, y) = (-y, x)$ auf $\\mathbb{R}^2$"
+                "de": "$f(x, y) = (-y, x)$ und $g(x, y) = (y, -x)$ auf $\\mathbb{R}^2$"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Auf dem endlichdimensionalen Raum $\\mathbb{R}^2$ ist die Drehung zweiseitig invertierbar."
+                "de": "Auf dem endlichdimensionalen Raum $\\mathbb{R}^2$ gilt $f \\circ g = g \\circ f = \\mathrm{id}_{\\mathbb{R}^2}$."
               }
             }
           ],
@@ -196,7 +196,7 @@
               },
               "isCorrect": true,
               "explanation": {
-                "de": "Richtig! $A^{-1} = \\operatorname{diag}(1/2, 1)$ hat keinen Eintrag in $\\mathbb{Z}$, weil $2$ keine Einheit in $\\mathbb{Z}$ ist."
+                "de": "Richtig! $A^{-1} = \\operatorname{diag}(1/2, 1)$ hat nicht alle Einträge in $\\mathbb{Z}$, weil $2$ keine Einheit in $\\mathbb{Z}$ ist."
               }
             },
             {
@@ -268,11 +268,11 @@
             {
               "id": "d_span",
               "text": {
-                "de": "$U = \\{(x, x, 0) : x \\in \\mathbb{R}\\}$"
+                "de": "$U = \\{(x, x) : x \\in \\mathbb{R}\\}$"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Eine Ursprungsgerade ist unter Addition und Skalarmultiplikation abgeschlossen — echter Unterraum."
+                "de": "Eine Ursprungsgerade in $\\mathbb{R}^2$ ist unter Addition und Skalarmultiplikation abgeschlossen — echter Unterraum."
               }
             }
           ],
@@ -310,11 +310,11 @@
             {
               "id": "d_plane",
               "text": {
-                "de": "$U = \\{(x, y, 0) : x, y \\in \\mathbb{R}\\}$"
+                "de": "$U = \\{(x, 0) : x \\in \\mathbb{R}\\}$"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Eine Ursprungsebene ist ein echter $\\mathbb{R}$-Untervektorraum."
+                "de": "Die $x$-Achse ist eine Ursprungsgerade und damit ein echter $\\mathbb{R}$-Untervektorraum von $\\mathbb{R}^2$."
               }
             }
           ],
@@ -464,11 +464,11 @@
             {
               "id": "d_zero_pair",
               "text": {
-                "de": "$A = E_2,\\; B = \\begin{pmatrix}1&0\\\\0&2\\end{pmatrix}$ — nur $\\det(AB) = \\det(A)\\det(B)$ prüfen"
+                "de": "$A = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix},\\; B = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Multiplikativität $\\det(AB) = \\det(A)\\det(B)$ gilt immer — gesucht ist ein Gegenbeispiel zur Additivität $\\det(A+B) = \\det(A)+\\det(B)$."
+                "de": "Hier gilt $\\det(A) = \\det(B) = 0$ und $\\det(A + B) = \\det(\\operatorname{diag}(2, 0)) = 0 = 0 + 0$ — also zufällig kein Gegenbeispiel zur Additivität!"
               }
             }
           ],
@@ -723,16 +723,16 @@
         "de": "Lemma von Euklid & Eindeutige Primfaktorzerlegung"
       },
       "theoremStatement": {
-        "de": "Gilt $\\gcd(a, b) = 1$ und $a \\mid bc$ in $\\mathbb{Z}$, so folgt $a \\mid c$. Jede Zahl $n \\ne 0$ zerfällt bis auf Reihenfolge und Einheiten eindeutig in Primfaktoren."
+        "de": "Gilt $\\operatorname{ggT}(a, b) = 1$ und $a \\mid bc$ in $\\mathbb{Z}$, so folgt $a \\mid c$. Jede Zahl $n \\ne 0$ zerfällt bis auf Reihenfolge und Einheiten eindeutig in Primfaktoren."
       },
       "hypotheses": [
         {
           "id": "coprime",
           "hypothesisLabel": {
-            "de": "Teilerfremdheit $\\gcd(a, b) = 1$"
+            "de": "Teilerfremdheit $\\operatorname{ggT}(a, b) = 1$"
           },
           "prompt": {
-            "de": "Ohne $\\gcd(a, b) = 1$: Welches Tripel $(a, b, c)$ erfüllt $a \\mid bc$, aber weder $a \\mid b$ noch $a \\mid c$?"
+            "de": "Ohne $\\operatorname{ggT}(a, b) = 1$: Welches Tripel $(a, b, c)$ erfüllt $a \\mid bc$, aber weder $a \\mid b$ noch $a \\mid c$?"
           },
           "options": [
             {
@@ -742,7 +742,7 @@
               },
               "isCorrect": true,
               "explanation": {
-                "de": "Richtig! $4 \\mid 12 = 2 \\cdot 6$, aber $4 \\nmid 2$ und $4 \\nmid 6$, weil $\\gcd(4, 2) = 2 \\ne 1$."
+                "de": "Richtig! $4 \\mid 12 = 2 \\cdot 6$, aber $4 \\nmid 2$ und $4 \\nmid 6$, weil $\\operatorname{ggT}(4, 2) = 2 \\ne 1$."
               }
             },
             {
@@ -752,7 +752,7 @@
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Hier ist $\\gcd(5, 2) = 1$ und tatsächlich $5 \\mid 10$."
+                "de": "Hier ist $\\operatorname{ggT}(5, 2) = 1$ und tatsächlich $5 \\mid 10$."
               }
             },
             {
@@ -762,7 +762,7 @@
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Hier ist $\\gcd(3, 5) = 1$, und $3 \\mid 15$ gilt wie im Satz!"
+                "de": "Hier ist $\\operatorname{ggT}(3, 5) = 1$, und $3 \\mid 15$ gilt wie im Satz!"
               }
             }
           ],
@@ -856,11 +856,11 @@
             {
               "id": "d_mat",
               "text": {
-                "de": "$f(x, y) = (x + y, 3x)$"
+                "de": "$f(x, y) = 3x + y$"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Eine lineare Koordinatenabbildung — erfüllt Additivität und Homogenität."
+                "de": "Eine lineare Abbildung $\\mathbb{R}^2 \\to \\mathbb{R}$ — erfüllt Additivität und Homogenität."
               }
             }
           ],
@@ -913,7 +913,7 @@
     {
       "id": "ce_la_rref_comm",
       "courseId": "trivial_linalg1_v1",
-      "cardId": "la_thm_rref",
+      "cardId": "la_def_2_4",
       "chapterRef": "Ch. 2a",
       "theoremTitle": {
         "de": "Matrizenring $M_n(K)$: Nicht-Kommutativität & Nullteiler"
@@ -1346,11 +1346,11 @@
             {
               "id": "d_ok",
               "text": {
-                "de": "Für $x_1 = 0, x_2 = 1, x_3 = 2$ ist $\\det V = 2 \\ne 0$."
+                "de": "$\\det V$ wechselt lediglich das Vorzeichen, bleibt aber ungleich $0$."
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Das bestätigt den Satz für verschiedene Stützstellen!"
+                "de": "Das Vertauschen zweier Zeilen wechselt das Vorzeichen — bei zwei identischen Zeilen ($x_1 = x_2$) muss $\\det V = -\\det V$, also $\\det V = 0$ gelten!"
               }
             }
           ],
@@ -1406,49 +1406,49 @@
       "cardId": "la_thm_3_9",
       "chapterRef": "Ch. 3",
       "theoremTitle": {
-        "de": "Invertierbarkeit über Ringen & Komplementärmatrix $A^\\#$"
+        "de": "Invertierbarkeit über Polynomringen & Komplementärmatrix $A^\\#$"
       },
       "theoremStatement": {
-        "de": "Über einem kommutativen Ring $R$ gilt $A A^\\# = \\det(A) E_n$, und $A \\in M_n(R)$ ist genau dann in $M_n(R)$ invertierbar, wenn $\\det(A) \\in R^\\times$."
+        "de": "Über einem kommutativen Ring $R$ (wie $R = K[T]$) gilt $A A^\\# = \\det(A) E_n$, und $A \\in M_n(R)$ ist genau dann in $M_n(R)$ invertierbar, wenn $\\det(A) \\in R^\\times$ (für $K[T]$ also ein konstantes Polynom $\\ne 0$)."
       },
       "hypotheses": [
         {
           "id": "unit_det",
           "hypothesisLabel": {
-            "de": "$\\det(A) \\in R^\\times$ (nicht nur $\\det(A) \\ne 0$)"
+            "de": "$\\det(A) \\in K[T]^\\times = K \\setminus \\{0\\}$ (nicht nur $\\det(A) \\ne 0$)"
           },
           "prompt": {
-            "de": "Schwächen wir über $R = \\mathbb{Z}$ zu $\\det(A) \\ne 0$ ab: Welche Matrix in $M_2(\\mathbb{Z})$ hat $\\det(A) \\ne 0$, ist aber NICHT in $GL_2(\\mathbb{Z})$?"
+            "de": "Schwächen wir über $R = K[T]$ zu $\\det(A) \\ne 0$ ab: Welche Matrix in $M_2(K[T])$ hat $\\det(A) \\ne 0$, ist aber NICHT in $GL_2(K[T])$?"
           },
           "options": [
             {
               "id": "a",
               "text": {
-                "de": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)"
+                "de": "$A = \\begin{pmatrix} T & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det A = T \\notin K \\setminus \\{0\\}$)"
               },
               "isCorrect": true,
               "explanation": {
-                "de": "Richtig! $A^{-1} = \\frac{1}{2} E_2$ hat keine ganzzahligen Einträge, weil $\\det(A) = 4$ keine Einheit in $\\mathbb{Z}$ ist."
+                "de": "Richtig! $A^{-1} = \\begin{pmatrix} 1/T & 0 \\\\ 0 & 1 \\end{pmatrix}$ hat keinen Polynomeintrag $1/T \\notin K[T]$, weil $\\det(A) = T$ keine Einheit in $K[T]$ ist."
               }
             },
             {
               "id": "b",
               "text": {
-                "de": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$"
+                "de": "$A = \\begin{pmatrix} 1 & T \\\\ 0 & 1 \\end{pmatrix}$"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "Hier ist $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, also ist $A^{-1} = \\begin{pmatrix} 1 & -1 \\\\ -1 & 2 \\end{pmatrix} \\in GL_2(\\mathbb{Z})$."
+                "de": "Hier ist $\\det(A) = 1 \\in K[T]^\\times$, also ist $A^{-1} = \\begin{pmatrix} 1 & -T \\\\ 0 & 1 \\end{pmatrix} \\in GL_2(K[T])$."
               }
             },
             {
               "id": "d_inv",
               "text": {
-                "de": "$A = \\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ ($\\det A = -1$)"
+                "de": "$A = \\begin{pmatrix} 1 & 0 \\\\ T & -1 \\end{pmatrix}$ ($\\det A = -1$)"
               },
               "isCorrect": false,
               "explanation": {
-                "de": "$-1 \\in \\mathbb{Z}^\\times$ ist eine Einheit — $A$ ist also über $\\mathbb{Z}$ invertierbar!"
+                "de": "$-1 \\in K[T]^\\times$ ist eine Einheit — $A^{-1} = A$ liegt also in $GL_2(K[T])$!"
               }
             }
           ],

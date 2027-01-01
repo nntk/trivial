@@ -147,7 +147,10 @@ export function AtelierView({
       const target = e.target as HTMLElement | null;
       const isTyping =
         target &&
-        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
       if (e.key === '/' && !isTyping && !document.querySelector('[role="dialog"]')) {
         e.preventDefault();
         onSetSearchOpen(true);

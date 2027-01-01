@@ -54,18 +54,18 @@
         },
         "d2": {
           "text": "$f$ is strictly monotonically increasing.",
-          "rejectReason": "Monotonicity would yield uniqueness, but is not required for the existence of a fixed point."
+          "rejectReason": "Strict increasing monotonicity does not even guarantee uniqueness (e.g. $f(x) = x + 0.05\\cos(3\\pi x)$ has multiple fixed points; only strictly decreasing $f$ or a contraction does) and is unnecessary for existence."
         }
       },
       "phase2Hints": [
         "How do you reformulate the fixed-point equation $f(c) = c$ as a root-finding problem?",
         "Define an auxiliary function $h(x) := f(x) - x$ and check its signs at the endpoints $x = 0$ and $x = 1$.",
-        "Combine the boundary conditions (`ana_b1_h2_card`) with the auxiliary-function construction catalyst."
+        "Combine the boundary conditions hypothesis ($f(0) > 0$ and $f(1) < 1$) with the Auxiliary Function Construction catalyst."
       ],
       "phase3Hints": [
         "$h$ is continuous on $[0; 1]$ and satisfies $h(0) > 0 > h(1)$. Which theorem forces $h(c) = 0$?",
         "A sign change on a closed interval is the exact hypothesis of the Intermediate Value Theorem.",
-        "Combine the difference function `ana_b1_aux` with the Intermediate Value Theorem."
+        "Combine the auxiliary card 'Difference Function $h(x) = f(x) - x$' with the Intermediate Value Theorem."
       ],
       "phase4Audit": {
         "a1": {
@@ -126,12 +126,12 @@
       "phase2Hints": [
         "To prove the Cauchy property, you need to bound $|a_m - a_n|$ for arbitrary $m > n$.",
         "Use the triangle inequality as a telescoping sum over the given step bounds $|a_{k+1} - a_k| \\le 3^{-k}$.",
-        "Combine the step bound `ana_b2_h2_card` with the $\\varepsilon$-triangle catalyst `ana_cat_eps`."
+        "Combine the step-bound hypothesis ($|a_{n+1} - a_n| \\le 3^{-n}$) with the $\\varepsilon$-Triangle Inequality catalyst."
       ],
       "phase3Hints": [
         "You now have $|a_m - a_n| < \\varepsilon$ for all large $m, n$. Which theorem deduces convergence in $\\mathbb{R}$ from this?",
         "Since $\\mathbb{R}$ is complete, every Cauchy sequence converges.",
-        "Combine the geometric telescoping bound `ana_b2_aux` with the Cauchy criterion."
+        "Combine the auxiliary card 'Geometric Telescoping Bound' with the Cauchy Criterion."
       ],
       "phase4Audit": {
         "a1": {
@@ -192,12 +192,12 @@
       "phase2Hints": [
         "Move both sides together to define an auxiliary function $g(t)$ with $g(0) = 0$.",
         "Set $g(t) = \\log(1+t) - \\frac{t}{1+t}$ and verify $g'(t) = \\frac{t}{(1+t)^2} > 0$ on $(0; x)$.",
-        "Combine `ana_b3_h2_card` with the auxiliary-function catalyst."
+        "Combine the continuity/differentiability hypothesis for $\\log(1+t)$ and $\\frac{t}{1+t}$ with the Auxiliary Function Construction catalyst."
       ],
       "phase3Hints": [
         "You know $g(0) = 0$ and $g'(t) > 0$ for all $t \\in (0; x)$. Which theorem yields $g(x) > g(0)$?",
         "The Mean Value Theorem yields $\\xi \\in (0; x)$ with $g(x) - g(0) = g'(\\xi) \\cdot x > 0$.",
-        "Combine `ana_b3_aux` with the Mean Value Theorem `ana_thm_mvt`."
+        "Combine the auxiliary card 'Logarithmic Gap Function $g(t)$' with the Mean Value Theorem."
       ],
       "phase4Audit": {
         "a1": {
@@ -258,12 +258,12 @@
       "phase2Hints": [
         "How do you deduce uniform convergence of the partial sums $S_N$ from $|f_n(x)| \\le 2^{-n}$?",
         "The geometric majorant $\\sum_{n=0}^{\\infty} 2^{-n} = 2 < \\infty$ triggers the Weierstrass M-test!",
-        "Combine `ana_b4_h2_card` with the Weierstrass M-test `ana_thm_6_1`."
+        "Combine the uniform-bound hypothesis ($|f_n(x)| \\le 2^{-n}$) with the Comparison Test (Weierstrass M-Test)."
       ],
       "phase3Hints": [
         "You now have $S_N \\rightrightarrows S$ uniformly on $[0; 1]$ with continuous $S_N$.",
         "Uniform convergence permits swapping limit and Riemann integral on $[0; 1]$.",
-        "Combine `ana_b4_aux` with `ana_thm_lim_int`."
+        "Combine the auxiliary card 'Uniformly Convergent Partial Sums $S_N$' with Limit-Integral Exchange."
       ],
       "phase4Audit": {
         "a1": {

@@ -23,12 +23,12 @@ Built with React 18, strict TypeScript, Tailwind CSS, KaTeX, Framer Motion, and 
   - **Flashcard Sprint** for spaced-repetition active recall of definitions and theorems.
   - **Counterexample Lab** ("Drop a Hypothesis" drills + near-miss gallery).
   - **Mastery Challenge** & timed weighted **Mock Exam** scored on the Swiss `1.00–6.00` grading scale.
-  - Audited **Lean 4** proof receipts attached to verified exercises.
-- **Proof Bosses:** Multi-phase boss battles requiring hypothesis extraction and theorem chaining to break the boss's proof shield.
+  - Audited **Lean 4** proof receipts attached to verified exercises and all 8 Proof Bosses (183 receipts total, with a Mathlib4 Lebesgue/Bochner `IntervalIntegrable` scope note for Chapter 8 integrals).
+- **Proof Bosses:** Multi-phase boss battles requiring hypothesis extraction, theorem chaining, and Phase 4 proof audits to break the boss's proof shield (all 8 bosses Lean 4 verified).
 - **Mastery Dashboard & Study Sheet:** Spaced-repetition review queue, **7-day review forecast** (exercises + flashcards) with configurable study reminders, 5-level mastery tracking, XP/combo streaks, 14-day activity chart, JSON progress export/import (via native Web Share on mobile), and a Print-to-PDF 2-column LaTeX cheat sheet.
 - **AI Math Tutor & Subscription Mode:** Optional Socratic or Direct AI tutor drawer aware of your active theorem/exercise, course notation rules, and weak prerequisites — works either via **Subscription Mode** (no API key needed; copies enriched prompts + `SKILL.md` for Gemini/Claude/ChatGPT with rubric paste-back) or **BYOK API** (Gemini, OpenAI, Anthropic, or local Ollama).
 - **Conflict-Safe GitHub Auto-Sync (BYOS) & Local MCP Companion:** Optional automatic cross-device sync to your own private GitHub repository (`trivial-sync.json`) with CRDT/LWW progress merging, `If-None-Match` (`304`) conditional polling, debounced pushes, and automatic HTTP `409` merge-retry — plus an opt-in localhost MCP Companion (`127.0.0.1:4177`) for Gemini CLI / Claude Desktop / Cursor.
-- **Zero-Backend Offline-First PWA:** Installable mobile/desktop PWA with code-split vendor/view/locale chunks, binary `.woff2` KaTeX fonts, build-stamped full-asset precaching in `dist/sw.js`, home-screen shortcuts, live due-count icon badging, Android background periodic sync reminders, Screen Wake Lock, persistent storage, subtle haptics, and an in-app install prompt.
+- **Zero-Backend Offline-First PWA:** Installable mobile/desktop PWA with code-split vendor/view/locale chunks, binary `.woff2` KaTeX fonts, build-stamped eager shell/DE precaching + lazy locale/Lean chunk caching in `dist/sw.js`, home-screen shortcuts, live due-count icon badging, Android background periodic sync reminders, Screen Wake Lock, persistent storage, subtle haptics, and an in-app install prompt.
 
 ---
 
@@ -118,4 +118,4 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for in-depth architecture notes, content 
 
 ## Deployment
 
-Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) (Node.js 22 only), which runs curriculum validation (`npm run validate:stats`), Lean receipt checks (`npm run verify:lean:receipts`), `npm run lint`, `npm run typecheck`, `npm run typecheck:tools`, `npm test`, `npm run test:mcp`, builds the code-split PWA into `dist/` via `npm run build:fast` (stamping a SHA-256 cache hash and precache manifest into `dist/sw.js`), verifies `dist/` with headless Chromium E2E (`npm run test:e2e`), and deploys to GitHub Pages.
+Pushing to `main` triggers [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) (Node.js 22 only), which runs strict curriculum & 4-locale validation (`node tools/validate.ts --stats --strict-locales`), Lean receipt checks (`npm run verify:lean:receipts`), `npm run lint` (`--max-warnings=0`), `npm run typecheck`, `npm run typecheck:tools`, `npm test`, `npm run test:validate`, `npm run test:mcp`, builds the code-split PWA into `dist/` via `npm run build:fast` (stamping a SHA-256 cache hash and precache manifest into `dist/sw.js`), verifies `dist/` with headless Chromium E2E (`npm run test:e2e`), and deploys to GitHub Pages.

@@ -51,7 +51,6 @@ export interface TopNavBarProps {
   onSelectView: (view: AppView) => void;
   onToggleSandboxMode: (nextSandbox: boolean) => void;
   onToggleSearch?: () => void;
-  onHint?: () => void;
   onOpenAiTutor: () => void;
   onOpenGuide: () => void;
   onStartTour: () => void;

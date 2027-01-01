@@ -8,6 +8,7 @@ const PRECACHE_URLS = __TRIVIAL_PRECACHE_URLS__;
 const VALID_ASSET_URLS = new Set(__TRIVIAL_VALID_ASSETS__);
 
 const IMMUTABLE_ASSET_RE = /^\.\/assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/;
+const MUTABLE_SHELL_URLS = new Set(['./theme-init.js', './manifest.webmanifest']);
 
 function isImmutableAsset(url) {
   return IMMUTABLE_ASSET_RE.test(url);
@@ -140,6 +141,20 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const relPath = `.${url.pathname.slice(new URL(self.registration.scope).pathname.length - 1)}`;
+      if (MUTABLE_SHELL_URLS.has(relPath)) {
+        const shellCache = await caches.open(CACHE_NAME);
+        try {
+          const response = await fetchWithTimeout(request, { cache: 'no-cache' }, 2500);
+          if (response && response.ok && !response.redirected) {
+            return response;
+          }
+        } catch (_err) {
+          // Fall back to precached shell copy below
+        }
+        const cachedShell = (await shellCache.match(request)) || (await caches.match(request));
+        if (cachedShell) return cachedShell;
+        return new Response('', { status: 503, statusText: 'Offline' });
+      }
       const useImmutable = isImmutableAsset(relPath);
       const primaryCache = await caches.open(useImmutable ? ASSET_CACHE_NAME : CACHE_NAME);
       const cached = (await primaryCache.match(request)) || (await caches.match(request));

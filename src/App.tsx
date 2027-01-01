@@ -681,7 +681,6 @@ export function App() {
           if (view === 'atelier') setAtelierSearchOpen((o) => !o);
           else if (view === 'exercises') setPracticeSearchOpen((o) => !o);
         }}
-        onHint={atelier.handleHint}
         onOpenAiTutor={() => ai.setAiDrawerOpen(true)}
         onOpenGuide={() => setShowGuideModal(true)}
         onStartTour={() => setTourActive(true)}

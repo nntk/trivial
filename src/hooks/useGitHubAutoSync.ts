@@ -22,6 +22,7 @@ import {
 import { computeProgressFingerprint } from '../utils/sync/progressMerge';
 import {
   createGitHubSyncRunner,
+  type GitHubSyncRunOptions,
   type GitHubSyncRunner
 } from '../utils/sync/githubAutoSyncRunner';
 
@@ -182,8 +183,7 @@ export function useGitHubAutoSync({
   }
 
   const executePushWithConflictRecovery = useCallback(
-    (options?: { keepalive?: boolean; forcePullCheck?: boolean }) =>
-      runnerRef.current!.run(options),
+    (options?: GitHubSyncRunOptions) => runnerRef.current!.run(options),
     []
   );
 
@@ -194,6 +194,7 @@ export function useGitHubAutoSync({
     setLastSyncedAt(meta.lastSyncedAt ?? null);
     setPendingDirty(Boolean(meta.pendingDirty));
     setLastError(null);
+    if (runnerRef.current?.isInFlight()) return;
     if (!autoEnabled) {
       setStatus('off');
     } else if (!norm.token) {
@@ -354,27 +355,29 @@ export function useGitHubAutoSync({
     };
   }, [detailsReady, autoEnabled, executePushWithConflictRecovery]);
 
-  const applyConfigOverride = useCallback((configOverride?: GitHubSyncConfig) => {
-    if (!configOverride) return;
-    const nextNorm = normalizeGitHubConfig(configOverride);
-    configRef.current = nextNorm;
-    repoKeyRef.current = buildGitHubRepoKey(nextNorm);
-  }, []);
-
   const syncNow = useCallback(
     (configOverride?: GitHubSyncConfig) => {
-      applyConfigOverride(configOverride);
-      return executePushWithConflictRecovery({ forcePullCheck: true });
+      const targetKey = configOverride
+        ? buildGitHubRepoKey(normalizeGitHubConfig(configOverride))
+        : repoKeyRef.current;
+      bootSyncedRepoRef.current = targetKey;
+      return executePushWithConflictRecovery({ forcePullCheck: true, configOverride });
     },
-    [applyConfigOverride, executePushWithConflictRecovery]
+    [executePushWithConflictRecovery]
   );
 
   const manualPush = useCallback(
     async (configOverride?: GitHubSyncConfig): Promise<GitHubPushResult> => {
       clearPushTimers();
-      applyConfigOverride(configOverride);
-      const res = await runnerRef.current!.run({ forcePullCheck: false, forcePush: true });
-      const meta = loadGitHubSyncMeta(repoKeyRef.current);
+      const targetKey = configOverride
+        ? buildGitHubRepoKey(normalizeGitHubConfig(configOverride))
+        : repoKeyRef.current;
+      const res = await runnerRef.current!.run({
+        forcePullCheck: false,
+        forcePush: true,
+        configOverride
+      });
+      const meta = loadGitHubSyncMeta(targetKey);
       return res.ok
         ? {
             ok: true,
@@ -383,18 +386,20 @@ export function useGitHubAutoSync({
           }
         : { ok: false, error: res.msg };
     },
-    [applyConfigOverride, clearPushTimers]
+    [clearPushTimers]
   );
 
   const manualPullPreview = useCallback(
     async (configOverride?: GitHubSyncConfig): Promise<GitHubPullResult> => {
-      applyConfigOverride(configOverride);
+      const targetCfg = configOverride
+        ? normalizeGitHubConfig(configOverride)
+        : configRef.current;
       return pullProgressFromGitHub({
-        config: configRef.current,
+        config: targetCfg,
         courses: coursesRef.current
       });
     },
-    [applyConfigOverride]
+    []
   );
 
   const recordManualPullConfirmed = useCallback(

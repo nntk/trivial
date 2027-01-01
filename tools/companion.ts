@@ -274,7 +274,8 @@ export function createCompanionServer(options?: {
       }
 
       const clientKey = buildAuthRateLimitKey(req);
-      const remoteKey = req.socket?.remoteAddress || 'local';
+      const remoteChannel = origin ? 'browser' : 'cli';
+      const remoteKey = `${req.socket?.remoteAddress || 'local'}|${remoteChannel}`;
       const now = Date.now();
       const isVerifiedClient = verifiedClients.has(clientKey);
       if (

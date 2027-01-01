@@ -40,6 +40,8 @@ export function normalizeLatexDelimiters(content: string): string {
   let out = '';
   let i = 0;
   const len = content.length;
+  let noMoreCloseParen = false;
+  let noMoreCloseBracket = false;
 
   while (i < len) {
     // Preserve inline backtick code spans verbatim so `\(x\)` stays literal code
@@ -61,11 +63,17 @@ export function normalizeLatexDelimiters(content: string): string {
     }
     if (content[i] === '\\' && countPrecedingBackslashes(content, i) % 2 === 0) {
       const next = content[i + 1];
-      if (next === '[' || next === '(') {
+      if ((next === '[' && !noMoreCloseBracket) || (next === '(' && !noMoreCloseParen)) {
         const closeChar = next === '[' ? ']' : ')';
+        const isInline = next === '(';
         let j = i + 2;
         let found = -1;
+        let stoppedAtParagraphBreak = false;
         while (j < len - 1) {
+          if (isInline && content[j] === '\n' && content[j + 1] === '\n') {
+            stoppedAtParagraphBreak = true;
+            break;
+          }
           if (
             content[j] === '\\' &&
             content[j + 1] === closeChar &&
@@ -85,6 +93,10 @@ export function normalizeLatexDelimiters(content: string): string {
           }
           i = found + 2;
           continue;
+        }
+        if (!stoppedAtParagraphBreak) {
+          if (next === '[') noMoreCloseBracket = true;
+          else noMoreCloseParen = true;
         }
       }
     }

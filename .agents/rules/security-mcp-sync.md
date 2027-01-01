@@ -7,16 +7,17 @@ description: "Security boundaries for Local Companion/MCP, deterministic CRDT/LW
 # Security, Local MCP Companion & Sync Rules
 
 - **Local Companion & MCP Server Hardening (`tools/companion.ts`, `tools/mcp/*.ts`):**
-  - Bind strictly to `127.0.0.1` (never `0.0.0.0`).
-  - Enforce loopback-only `Host` validation (`isAllowedHost` against DNS rebinding), origin allowlist (`isAllowedOrigin`, supporting optional `TRIVIAL_ALLOWED_GITHUB_OWNERS` pinning), Chromium PNA headers, and `(remoteAddress, origin)`-scoped sliding-window auth rate limits.
+  - Bind strictly to IPv4 `127.0.0.1` (never `0.0.0.0`). Keep `companionClient.ts` restricted to IPv4 `localhost`/`127.0.0.1` while `tools/companion.ts` allows `[::1]` dev-server `Origin`/`Host` headers.
+  - Enforce loopback-only `Host` validation (`isAllowedHost`), origin allowlist (`isAllowedOrigin`, supporting `TRIVIAL_ALLOWED_GITHUB_OWNERS`), Chromium PNA headers, and isolated browser vs. CLI auth rate-limit channels so cross-origin failures cannot lock out local CLI callers.
   - Always verify bearer/header tokens with constant-time `crypto.timingSafeEqual` over hashed digests; never log tokens or PATs.
-  - Enforce strict body-size limits (`MAX_BODY_BYTES`, `HARD_ABORT_BODY_BYTES`, `MAX_IMAGE_BYTES`) and atomic temp-file renames for `~/.trivial/` state writes.
+  - Enforce `MAX_JSONRPC_BATCH = 32`, strict body/image/draft limits, atomic stale-lock rename + post-write image cleanup, and recursive `__proto__`/`constructor`/`prototype` stripping in `tools/mcp/store.ts`.
   - `submit_proof_feedback` must ONLY stage critiques for explicit student review — never silently mutate course mastery, XP, or SM-2 records.
 - **Conflict-Safe GitHub BYOS Auto-Sync (`src/utils/sync/**`, `src/utils/progress.ts`):**
   - `mergeCourseProgress` must remain commutative, idempotent, and preserve all `sanitizeCourseProgress` invariants.
-  - Respect explicit `resetAt` tombstones, `localeUpdatedAt` recency, and forward-compatible `unknownCourses` preservation across app versions.
-  - Preserve zero-quota `If-None-Match` / HTTP `304` polling, queued concurrent sync coalescing, mid-flight edit re-verification, and automatic HTTP `409` pull-merge-retry.
+  - Keep v2 backfill timestamps deterministic (`updatedAt ?? 0`, never `Date.now()`), enforce strictly monotonic `resetAt` tombstones, honor `localeUpdatedAt` recency, and preserve `unknownCourses` across app versions.
+  - Bind per-invocation `configOverride` across `executeOnce`, cross-tab locks, and HTTP `409` retries; preserve `If-None-Match`/`304` polling, boot-pull deduplication, queued coalescing, and mid-flight edit re-verification.
   - Never send user PATs anywhere except GitHub's API; never break backward migration of `CourseProgressState` (`v1–v3 -> v4`).
 - **AI Handoff & Rubric Grading Safety (`src/utils/ai/**`, `src/utils/rubric.ts`):**
-  - Parsed `trivial-rubric` blocks (Subscription Mode or staged MCP feedback) must strictly validate criterion/mistake IDs against the active exercise's rubric and preserve all downward-only fatal-flaw and effort-gate rating caps.
+  - Parsed `trivial-rubric` blocks must strictly validate criterion/mistake IDs against the active rubric and preserve all downward-only fatal-flaw and effort-gate rating caps (never clearing `effortBypassed` after solution reveal).
+  - Anchor prose `[RATING: ...]` / `[STEP: ...]` fallback extraction to standalone lines or end-of-line in the last 2 non-empty lines, and enforce `MAX_STREAM_ACCUMULATED_CHARS` on both streaming and non-streaming AI responses.
 - **Verification:** Run `tools\npm.cmd run test:mcp`, `tools\npm.cmd test`, and `tools\npm.cmd run typecheck:tools` after any change in this scope.

@@ -26,23 +26,23 @@
     },
     "ce_la_onesided": {
       "theoremTitle": "Inverse à sens unique $f \\circ g = \\mathrm{id} \\implies g \\circ f = \\mathrm{id}$",
-      "theoremStatement": "En dimension finie, un endomorphisme $f : V \\to V$ est injectif $\\iff$ surjectif $\\iff$ bijectif.",
+      "theoremStatement": "Sur un espace vectoriel de dimension finie $V$, $f \\circ g = \\mathrm{id}_V$ entraîne automatiquement $g \\circ f = \\mathrm{id}_V$ (tout inverse unilatéral est bilatéral).",
       "hypotheses": {
         "findim": {
           "hypothesisLabel": "$\\dim(V) < \\infty$",
-          "prompt": "Sans dimension finie (sur $V = K[T]$) : quelle application linéaire est injective mais NON surjective ?",
+          "prompt": "Sans dimension finie (sur $V = K[T]$) : quelle paire $(f, g)$ vérifie $f \\circ g = \\mathrm{id}_{K[T]}$ mais $g \\circ f \\ne \\mathrm{id}_{K[T]}$ ?",
           "options": {
             "a": {
-              "text": "Décalage $f(p(T)) = T \\cdot p(T)$ sur $K[T]$",
-              "explanation": "Exact ! $\\ker(f) = \\{0\\}$ mais $1 \\notin \\operatorname{im}(f)$ !"
+              "text": "Décalage à gauche $f(\\sum_{k \\ge 0} a_k T^k) = \\sum_{k \\ge 1} a_k T^{k-1}$ et décalage à droite $g(p) = T \\cdot p$",
+              "explanation": "Exact ! $(f \\circ g)(p) = p$ ($f$ est surjective d'inverse à droite $g$), mais $(g \\circ f)(1) = g(0) = 0 \\ne 1$, donc $g \\circ f \\ne \\mathrm{id}_{K[T]}$ !"
             },
             "b": {
-              "text": "Identité $f(p) = p$ sur $K[T]$",
-              "explanation": "L'identité est bien sûr bijective."
+              "text": "Identité $f = g = \\mathrm{id}_{K[T]}$ sur $K[T]$",
+              "explanation": "Pour l'identité on a bien sûr $f \\circ g = g \\circ f = \\mathrm{id}_{K[T]}$."
             },
             "d_rot": {
-              "text": "$f(x, y) = (-y, x)$ sur $\\mathbb{R}^2$",
-              "explanation": "Sur l'espace de dimension finie $\\mathbb{R}^2$, la rotation est inversible des deux côtés."
+              "text": "$f(x, y) = (-y, x)$ et $g(x, y) = (y, -x)$ sur $\\mathbb{R}^2$",
+              "explanation": "Sur l'espace de dimension finie $\\mathbb{R}^2$, on a $f \\circ g = g \\circ f = \\mathrm{id}_{\\mathbb{R}^2}$."
             }
           }
         }
@@ -113,8 +113,8 @@
               "explanation": "C'est le noyau d'une application linéaire, donc un véritable sous-espace de dimension 1."
             },
             "d_span": {
-              "text": "$U = \\{(x, x, 0) : x \\in \\mathbb{R}\\}$",
-              "explanation": "Une droite passant par l'origine est stable par addition et multiplication scalaire — c'est un véritable sous-espace."
+              "text": "$U = \\{(x, x) : x \\in \\mathbb{R}\\}$",
+              "explanation": "Une droite passant par l'origine dans $\\mathbb{R}^2$ est stable par addition et multiplication scalaire — c'est un véritable sous-espace."
             }
           }
         },
@@ -131,8 +131,8 @@
               "explanation": "L'espace nul $\\{0\\}$ est toujours un sous-espace vectoriel valide."
             },
             "d_plane": {
-              "text": "$U = \\{(x, y, 0) : x, y \\in \\mathbb{R}\\}$",
-              "explanation": "Un plan passant par l'origine est un véritable $\\mathbb{R}$-sous-espace vectoriel."
+              "text": "$U = \\{(x, 0) : x \\in \\mathbb{R}\\}$",
+              "explanation": "L'axe des $x$ est une droite passant par l'origine et donc un véritable $\\mathbb{R}$-sous-espace vectoriel de $\\mathbb{R}^2$."
             }
           }
         }
@@ -197,8 +197,8 @@
               "explanation": "Avec $B = 0$ l'égalité est vraie par hasard ($1 = 1 + 0$)."
             },
             "d_zero_pair": {
-              "text": "$A = E_2,\\; B = \\begin{pmatrix}1&0\\\\0&2\\end{pmatrix}$ — vérifier $\\det(AB) = \\det(A)\\det(B)$",
-              "explanation": "La multiplicativité est toujours vraie — choisissez le contre-exemple à l’additivité !"
+              "text": "$A = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix},\\; B = \\begin{pmatrix}1&0\\\\0&0\\end{pmatrix}$",
+              "explanation": "Ici $\\det(A) = \\det(B) = 0$ et $\\det(A + B) = \\det(\\operatorname{diag}(2, 0)) = 0 = 0 + 0$ — ce n'est donc pas un contre-exemple à l'additivité !"
             }
           }
         },
@@ -365,8 +365,8 @@
               "explanation": "$2x - 5y$ est additive et homogène, donc linéaire."
             },
             "d_mat": {
-              "text": "$f(x, y) = (x + y, 3x)$",
-              "explanation": "Une application linéaire en coordonnées — elle vérifie l'additivité et l'homogénéité."
+              "text": "$f(x, y) = 3x + y$",
+              "explanation": "Une application linéaire $\\mathbb{R}^2 \\to \\mathbb{R}$ — elle vérifie l'additivité et l'homogénéité."
             }
           }
         },
@@ -575,8 +575,8 @@
               "explanation": "Pour $x_1 = x_2 = 1$, $x_2 - x_1 = 0$ annule tout de même $\\det V$."
             },
             "d_ok": {
-              "text": "Pour $x_1 = 0, x_2 = 1, x_3 = 2$, $\\det V = 2 \\ne 0$.",
-              "explanation": "Cela confirme le théorème pour des nœuds distincts !"
+              "text": "$\\det V$ change simplement de signe, tout en restant non nul.",
+              "explanation": "Échanger deux lignes change le signe — avec deux lignes identiques ($x_1 = x_2$) on a $\\det V = -\\det V$, donc $\\det V = 0$ !"
             }
           }
         },
@@ -601,24 +601,24 @@
       }
     },
     "ce_la_adjugate_ring": {
-      "theoremTitle": "Inversibilité sur un anneau & comatrice $A^\\#$",
-      "theoremStatement": "Sur un anneau commutatif $R$, $A A^\\# = \\det(A) E_n$, et $A \\in M_n(R)$ est inversible dans $M_n(R)$ ssi $\\det(A) \\in R^\\times$.",
+      "theoremTitle": "Inversibilité sur un anneau de polynômes & comatrice $A^\\#$",
+      "theoremStatement": "Sur un anneau commutatif $R$ (comme $R = K[T]$), $A A^\\# = \\det(A) E_n$, et $A \\in M_n(R)$ est inversible dans $M_n(R)$ ssi $\\det(A) \\in R^\\times$ (pour $K[T]$, un polynôme constant non nul).",
       "hypotheses": {
         "unit_det": {
-          "hypothesisLabel": "$\\det(A) \\in R^\\times$ (pas juste $\\det(A) \\ne 0$)",
-          "prompt": "Sur $R = \\mathbb{Z}$ avec seulement $\\det(A) \\ne 0$ : quelle matrice de $M_2(\\mathbb{Z})$ n’est PAS dans $GL_2(\\mathbb{Z})$ ?",
+          "hypothesisLabel": "$\\det(A) \\in K[T]^\\times = K \\setminus \\{0\\}$ (pas juste $\\det(A) \\ne 0$)",
+          "prompt": "Sur $R = K[T]$ avec seulement $\\det(A) \\ne 0$ : quelle matrice de $M_2(K[T])$ n’est PAS dans $GL_2(K[T])$ ?",
           "options": {
             "a": {
-              "text": "$A = 2 E_2 = \\begin{pmatrix} 2 & 0 \\\\ 0 & 2 \\end{pmatrix}$ ($\\det A = 4 \\notin \\{\\pm 1\\}$)",
-              "explanation": "Exact ! $A^{-1} = \\frac{1}{2} E_2 \\notin M_2(\\mathbb{Z})$ car $4 \\notin \\mathbb{Z}^\\times$."
+              "text": "$A = \\begin{pmatrix} T & 0 \\\\ 0 & 1 \\end{pmatrix}$ ($\\det A = T \\notin K \\setminus \\{0\\}$)",
+              "explanation": "Exact ! $A^{-1} = \\begin{pmatrix} 1/T & 0 \\\\ 0 & 1 \\end{pmatrix} \\notin M_2(K[T])$ car $T \\notin K[T]^\\times$."
             },
             "b": {
-              "text": "$A = \\begin{pmatrix} 2 & 1 \\\\ 1 & 1 \\end{pmatrix}$",
-              "explanation": "Ici $\\det(A) = 1 \\in \\mathbb{Z}^\\times$, donc $A \\in GL_2(\\mathbb{Z})$."
+              "text": "$A = \\begin{pmatrix} 1 & T \\\\ 0 & 1 \\end{pmatrix}$",
+              "explanation": "Ici $\\det(A) = 1 \\in K[T]^\\times$, donc $A^{-1} = \\begin{pmatrix} 1 & -T \\\\ 0 & 1 \\end{pmatrix} \\in GL_2(K[T])$."
             },
             "d_inv": {
-              "text": "$A = \\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}$ ($\\det A = -1$)",
-              "explanation": "$-1 \\in \\mathbb{Z}^\\times$ est une unité — $A$ est inversible !"
+              "text": "$A = \\begin{pmatrix} 1 & 0 \\\\ T & -1 \\end{pmatrix}$ ($\\det A = -1$)",
+              "explanation": "$-1 \\in K[T]^\\times$ est une unité — $A^{-1} = A \\in GL_2(K[T])$ !"
             }
           }
         }

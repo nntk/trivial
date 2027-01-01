@@ -6,40 +6,40 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-- Guided Proof `ana_gp_6_3`:
-    The power series `∑ xⁿ / n` has radius of convergence `ρ = 1`:
-    it converges for `|x| < 1`, diverges for `|x| > 1`, diverges at `x = 1` (harmonic series),
-    and converges conditionally at `x = -1` (alternating harmonic series). -/
+    The power series `∑_{m=1}^∞ x^m / m` (indexed by `n : ℕ` via `m = n + 1`)
+    has radius of convergence `ρ = 1`:
+    it converges for `|x| < 1`, diverges for `|x| > 1`, diverges at `x = 1`
+    (harmonic series), and converges conditionally at `x = -1`
+    (alternating harmonic series `∑_{m=1}^∞ (-1)^m / m`). -/
 theorem ana_gp_6_3
     (x : ℝ) :
-    (|x| < 1 → Summable (fun n : ℕ => x ^ n / (n : ℝ))) ∧
-    (1 < |x| → ¬ Summable (fun n : ℕ => x ^ n / (n : ℝ))) ∧
-    (¬ Summable (fun n : ℕ => (1 : ℝ) ^ n / (n : ℝ))) ∧
+    (|x| < 1 → Summable (fun n : ℕ => x ^ (n + 1) / ((n : ℝ) + 1))) ∧
+    (1 < |x| → ¬ Summable (fun n : ℕ => x ^ (n + 1) / ((n : ℝ) + 1))) ∧
+    (¬ Summable (fun n : ℕ => (1 : ℝ) ^ (n + 1) / ((n : ℝ) + 1))) ∧
     (∃ L : ℝ, Filter.Tendsto
-      (fun N : ℕ => ∑ n ∈ Finset.range N, (-1 : ℝ) ^ n / ((n : ℝ) + 1))
+      (fun N : ℕ => ∑ n ∈ Finset.range N, (-1 : ℝ) ^ (n + 1) / ((n : ℝ) + 1))
       Filter.atTop (nhds L)) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro hx
-    have hgeom : Summable (fun n : ℕ => |x| ^ n) :=
-      summable_geometric_of_lt_one (abs_nonneg x) hx
-    refine Summable.of_norm_bounded (fun n : ℕ => |x| ^ n) hgeom (fun n => ?_)
-    rw [Real.norm_eq_abs, abs_div, abs_pow, Nat.abs_cast]
-    by_cases hn : n = 0
-    · simp [hn]
-    · have h1 : (1 : ℝ) ≤ (n : ℝ) := by
-        exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
-      exact div_le_self (pow_nonneg (abs_nonneg x) n) h1
+    have hgeom : Summable (fun n : ℕ => |x| ^ (n + 1)) := by
+      simpa [pow_succ] using (summable_geometric_of_lt_one (abs_nonneg x) hx).mul_right |x|
+    refine Summable.of_norm_bounded (fun n : ℕ => |x| ^ (n + 1)) hgeom (fun n => ?_)
+    rw [Real.norm_eq_abs, abs_div, abs_pow, abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
+    exact div_le_self (pow_nonneg (abs_nonneg x) (n + 1)) (by linarith [Nat.cast_nonneg (α := ℝ) n])
   · intro hx hsum
-    have htend : Filter.Tendsto (fun n : ℕ => |x| ^ n / (n : ℝ)) Filter.atTop (nhds 0) := by
-      have h0 : Filter.Tendsto (fun n : ℕ => |x ^ n / (n : ℝ)|) Filter.atTop (nhds 0) := by
+    have htend : Filter.Tendsto (fun n : ℕ => |x| ^ (n + 1) / ((n : ℝ) + 1))
+        Filter.atTop (nhds 0) := by
+      have h0 : Filter.Tendsto (fun n : ℕ => |x ^ (n + 1) / ((n : ℝ) + 1)|)
+          Filter.atTop (nhds 0) := by
         simpa [abs_zero] using hsum.tendsto_atTop_zero.abs
       convert h0 using 1
       ext n
-      rw [abs_div, abs_pow, Nat.abs_cast]
+      rw [abs_div, abs_pow, abs_of_pos (by positivity : (0 : ℝ) < (n : ℝ) + 1)]
     have hδ : 0 < |x| - 1 := by linarith
     set δ := |x| - 1
-    have hbound : ∀ n : ℕ, 1 + (n : ℝ) * δ + (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 ≤ (1 + δ) ^ n := by
-      intro n
-      induction n with
+    have hbound : ∀ m : ℕ, 1 + (m : ℝ) * δ + (m : ℝ) * ((m : ℝ) - 1) / 2 * δ ^ 2 ≤ (1 + δ) ^ m := by
+      intro m
+      induction m with
       | zero => simp
       | succ k ih =>
         have h1 : (1 + δ) ^ (k + 1) = (1 + δ) ^ k * (1 + δ) := pow_succ (1 + δ) k
@@ -60,29 +60,31 @@ theorem ana_gp_6_3
         linarith
     have hev := htend.eventually (gt_mem_nhds (show (0 : ℝ) < δ ^ 2 / 2 by positivity))
     obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
-    set n := max N 2
-    have hn_ge : n ≥ N := le_max_left N 2
-    have hn_pos : (0 : ℝ) < (n : ℝ) := by
-      have : 2 ≤ n := le_max_right N 2
-      positivity
-    have hn_lt : |x| ^ n / (n : ℝ) < δ ^ 2 / 2 := hN n hn_ge
-    have hlow := hbound n
+    set n := max N 1
+    have hn_ge : n ≥ N := le_max_left N 1
+    have hm_pos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    have hn_lt : |x| ^ (n + 1) / ((n : ℝ) + 1) < δ ^ 2 / 2 := hN n hn_ge
+    have hlow := hbound (n + 1)
     have hxe : 1 + δ = |x| := by ring
     rw [hxe] at hlow
-    have hge2 : (2 : ℝ) ≤ (n : ℝ) := by
-      exact_mod_cast le_max_right N 2
-    have hcalc : (δ ^ 2 / 2) * (n : ℝ) ≤ |x| ^ n := by
-      have h1 : (n : ℝ) ≤ (n : ℝ) * ((n : ℝ) - 1) := by nlinarith [hge2]
-      have h2 : (δ ^ 2 / 2) * (n : ℝ) ≤ (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 := by
+    have hge2 : (2 : ℝ) ≤ (n : ℝ) + 1 := by
+      have : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast le_max_right N 1
+      linarith
+    have hcalc : (δ ^ 2 / 2) * ((n : ℝ) + 1) ≤ |x| ^ (n + 1) := by
+      have h1 : ((n : ℝ) + 1) ≤ ((n : ℝ) + 1) * (((n : ℝ) + 1) - 1) := by nlinarith [hge2]
+      have h2 : (δ ^ 2 / 2) * ((n : ℝ) + 1) ≤ ((n : ℝ) + 1) * (((n : ℝ) + 1) - 1) / 2 * δ ^ 2 := by
         nlinarith [sq_nonneg δ, h1]
-      have h3 : (0 : ℝ) ≤ 1 + (n : ℝ) * δ := by positivity
-      calc (δ ^ 2 / 2) * (n : ℝ)
-          ≤ (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 := h2
-        _ ≤ (1 + (n : ℝ) * δ) + (n : ℝ) * ((n : ℝ) - 1) / 2 * δ ^ 2 := le_add_of_nonneg_left h3
-        _ ≤ |x| ^ n := hlow
-    have := (div_lt_iff₀ hn_pos).mp hn_lt
+      have h3 : (0 : ℝ) ≤ 1 + ((n : ℝ) + 1) * δ := by positivity
+      calc (δ ^ 2 / 2) * ((n : ℝ) + 1)
+          ≤ ((n : ℝ) + 1) * (((n : ℝ) + 1) - 1) / 2 * δ ^ 2 := h2
+        _ ≤ (1 + ((n : ℝ) + 1) * δ) + ((n : ℝ) + 1) * (((n : ℝ) + 1) - 1) / 2 * δ ^ 2 :=
+            le_add_of_nonneg_left h3
+        _ ≤ |x| ^ (n + 1) := by simpa [Nat.cast_add, Nat.cast_one] using hlow
+    have := (div_lt_iff₀ hm_pos).mp hn_lt
     linarith
-  · simpa [one_div] using Real.not_summable_natCast_inv
+  · have hshift : ¬ Summable (fun n : ℕ => (((n + 1 : ℕ) : ℝ))⁻¹) :=
+      (summable_nat_add_iff 1).not.mpr Real.not_summable_natCast_inv
+    simpa [one_div, Nat.cast_add, Nat.cast_one] using hshift
   · let S : ℕ → ℝ := fun N => ∑ n ∈ Finset.range N, (-1 : ℝ) ^ n / ((n : ℝ) + 1)
     have hS_succ : ∀ N, S (N + 1) = S N + (-1 : ℝ) ^ N / ((N : ℝ) + 1) :=
       fun N => Finset.sum_range_succ _ N
@@ -159,13 +161,18 @@ theorem ana_gp_6_3
       rw [he]
       push_cast
       ring
-    refine ⟨L, Metric.tendsto_atTop.mpr (fun ε hε => ?_)⟩
-    obtain ⟨K1, hK1⟩ := Metric.tendsto_atTop.mp h_even_tendsto ε hε
-    obtain ⟨K2, hK2⟩ := Metric.tendsto_atTop.mp h_odd_tendsto ε hε
-    refine ⟨2 * max K1 K2, fun N hN => ?_⟩
-    rcases Nat.even_or_odd N with ⟨k, hk⟩ | ⟨k, hk⟩
-    · have hk' : N = 2 * k := by omega
-      rw [hk']
-      exact hK1 k (by omega)
-    · rw [hk]
-      exact hK2 k (by omega)
+    have hS_tendsto : Filter.Tendsto S Filter.atTop (nhds L) := by
+      refine Metric.tendsto_atTop.mpr (fun ε hε => ?_)
+      obtain ⟨K1, hK1⟩ := Metric.tendsto_atTop.mp h_even_tendsto ε hε
+      obtain ⟨K2, hK2⟩ := Metric.tendsto_atTop.mp h_odd_tendsto ε hε
+      refine ⟨2 * max K1 K2, fun N hN => ?_⟩
+      rcases Nat.even_or_odd N with ⟨k, hk⟩ | ⟨k, hk⟩
+      · have hk' : N = 2 * k := by omega
+        rw [hk']
+        exact hK1 k (by omega)
+      · rw [hk]
+        exact hK2 k (by omega)
+    refine ⟨-L, hS_tendsto.neg.congr (fun N => ?_)⟩
+    simp only [S, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun n _ => ?_
+    rw [pow_succ, mul_neg_one, neg_div]

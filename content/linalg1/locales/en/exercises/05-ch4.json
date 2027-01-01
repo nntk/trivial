@@ -165,9 +165,9 @@
       "title": "Commuting Endomorphisms Preserve Eigenspaces",
       "prompt": "Let $V$ be a $K$-vector space and let $f, g \\in \\operatorname{End}_K(V)$ be commuting endomorphisms, i.e. $f \\circ g = g \\circ f$.\n1. Prove that for every $\\lambda \\in K$ and every $v \\in \\operatorname{Eig}(f, \\lambda)$ (i.e. $f(v) = \\lambda v$), we have $f(g(v)) = \\lambda g(v)$, hence $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. Briefly explain why this invariance is a key ingredient for finding common eigenvectors (cf. Lemma 4.8).",
       "hints": [
-        "Take any $v \\in E_\\lambda(f)$ ($f(v) = \\lambda v$).",
+        "Take any $v \\in \\operatorname{Eig}(f, \\lambda)$ ($f(v) = \\lambda v$).",
         "Compute $f(g(v)) = g(f(v))$.",
-        "Use linearity of $g$: $g(\\lambda v) = \\lambda g(v) \\implies g(v) \\in E_\\lambda(f)$!"
+        "Use linearity of $g$: $g(\\lambda v) = \\lambda g(v) \\implies g(v) \\in \\operatorname{Eig}(f, \\lambda)$!"
       ],
       "solution": "1. **Invariance of the eigenspace:** Let $v \\in \\operatorname{Eig}(f, \\lambda)$, so $f(v) = \\lambda v$. Using $f \\circ g = g \\circ f$ and $K$-linearity of $g$, we compute $$f(g(v)) = (f \\circ g)(v) = (g \\circ f)(v) = g(f(v)) = g(\\lambda v) = \\lambda g(v).$$ Hence $g(v) \\in \\operatorname{Eig}(f, \\lambda) = \\ker(\\lambda \\operatorname{id}_V - f)$, so $g(\\operatorname{Eig}(f, \\lambda)) \\subseteq \\operatorname{Eig}(f, \\lambda)$.\n2. **Consequence for common eigenvectors:** Because $\\operatorname{Eig}(f, \\lambda)$ is $g$-invariant, $g$ restricts to an endomorphism $g|_{\\operatorname{Eig}(f, \\lambda)} \\in \\operatorname{End}_K(\\operatorname{Eig}(f, \\lambda))$. Any eigenvector $w \\in \\operatorname{Eig}(f, \\lambda) \\setminus \\{0\\}$ of this restriction is simultaneously an eigenvector of both $f$ and $g$ (the key mechanism behind **Lemma 4.8**). $\\square$",
       "rubric": {
@@ -240,19 +240,19 @@
     },
     "la_gp_4_2": {
       "title": "Guided Proof: Commuting Endomorphisms Preserve Eigenspaces",
-      "prompt": "Let $f, g : V \\to V$ be linear endomorphisms with $f \\circ g = g \\circ f$ and $\\lambda \\in K$. Prove that $g(E_\\lambda(f)) \\subset E_\\lambda(f)$.",
+      "prompt": "Let $f, g : V \\to V$ be linear endomorphisms with $f \\circ g = g \\circ f$ and $\\lambda \\in K$. Prove that $g(\\operatorname{Eig}(f, \\lambda)) \\subset \\operatorname{Eig}(f, \\lambda)$.",
       "guidedSteps": {
         "s1": {
-          "prompt": "Select the definition of the eigenspace $E_\\lambda(f)$.",
-          "canonicalProofLine": "Unfold $E_\\lambda(f) = \\{v \\in V : f(v) = \\lambda v\\}$.",
+          "prompt": "Select the definition of the eigenspace $\\operatorname{Eig}(f, \\lambda)$.",
+          "canonicalProofLine": "Unfold $\\operatorname{Eig}(f, \\lambda) = \\{v \\in V : f(v) = \\lambda v\\}$.",
           "given": [
-            "$fg = gf$, $v \\in E_\\lambda(f)$."
+            "$fg = gf$, $v \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
           "goal": "Select eigenspace definition."
         },
         "s2": {
-          "prompt": "Translate the target $g(v) \\in E_\\lambda(f)$ into an equation.",
-          "template": "Let $v \\in E_\\lambda(f)$, so $f(v) = \\lambda v$. We must show $g(v) \\in E_\\lambda(f)$, i.e., {{b1}} $=$ {{b2}}.",
+          "prompt": "Translate the target $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ into an equation.",
+          "template": "Let $v \\in \\operatorname{Eig}(f, \\lambda)$, so $f(v) = \\lambda v$. We must show $g(v) \\in \\operatorname{Eig}(f, \\lambda)$, i.e., {{b1}} $=$ {{b2}}.",
           "tokens": {
             "t_fgv": {
               "label": "$f(g(v))$"
@@ -264,9 +264,9 @@
               "label": "$g(v)$"
             }
           },
-          "canonicalProofLine": "For $v \\in E_\\lambda(f)$, we have $f(v) = \\lambda v$ and must prove $f(g(v)) = \\lambda g(v)$.",
+          "canonicalProofLine": "For $v \\in \\operatorname{Eig}(f, \\lambda)$, we have $f(v) = \\lambda v$ and must prove $f(g(v)) = \\lambda g(v)$.",
           "given": [
-            "Goal: $g(v) \\in E_\\lambda(f)$."
+            "Goal: $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
           "goal": "Write goal $f(g(v)) = \\lambda g(v)$."
         },
@@ -276,7 +276,7 @@
             "You commute $f(g(v)) = g(f(v))$ using $fg = gf$.",
             "You substitute $f(v) = \\lambda v$ and pull out $\\lambda$ by linearity of $g$: $g(\\lambda v) = \\lambda g(v)$."
           ],
-          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in E_\\lambda(f)$.",
+          "canonicalProofLine": "$f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in \\operatorname{Eig}(f, \\lambda)$.",
           "given": [
             "$fg = gf$ and $f(v) = \\lambda v$."
           ],
@@ -288,7 +288,7 @@
         "Goal translates to $f(g(v)) = \\lambda g(v)$.",
         "Use $fg = gf$ and $f(v) = \\lambda v$!"
       ],
-      "solution": "For $v \\in E_\\lambda(f)$, $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in E_\\lambda(f)$."
+      "solution": "For $v \\in \\operatorname{Eig}(f, \\lambda)$, $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
     },
     "la_gp_4_3": {
       "title": "Guided Proof: Eigenvectors for Distinct Eigenvalues Are Linearly Independent",

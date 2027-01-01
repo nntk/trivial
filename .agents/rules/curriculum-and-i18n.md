@@ -22,7 +22,7 @@ description: "Curriculum canonical DE-only split, Swiss German orthography, UZH 
   - Recipe DAG: 2 distinct inputs, 1:1 `outputCardId`, `stage(input) <= stage(output)`, 100% BFS reachability from starters; `nearMisses` pairs disjoint from recipes.
   - `misconceptionTag` must be one of the 6 union members in `src/types.ts`; `visualLabId` must be in `{eps_n, eps_delta_ivt, linmap_2d, deriv_integral}`.
   - `rubric.criteria` points must sum to `rubric.maxPoints`; `fill_template` `{{blank_id}}` placeholders must match `blanks[]` identically across all translated locales.
-  - Never hand-edit `verification.leanSource` in exercise/boss JSONs — use `node factory/verify_lean.ts --attach ...`.
+  - Never hand-edit or delete `verification` receipts in exercise/boss JSONs — use `node factory/verify_lean.ts --attach ...`.
 - **UI Dictionaries (`src/i18n/{de,en,fr,it}.json`):**
   - Maintain immediate 100% key and `{placeholder}` parity across all four locales (`UiTextMap` derives from `de.json`).
-  - Run `tools\npm.cmd run validate:stats` after every edit to `content/` or `src/i18n/`.
+  - Run `tools\npm.cmd run validate:stats` (and `tools\npm.cmd run validate:strict` when completing 4-locale changes) after editing `content/` or `src/i18n/`.

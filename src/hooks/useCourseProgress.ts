@@ -100,11 +100,14 @@ export function useCourseProgress(
   progressRef.current = progressByCourse;
   const localeRef = useRef(locale);
   localeRef.current = locale;
+  const localeUpdatedAtRef = useRef(localeUpdatedAt);
+  localeUpdatedAtRef.current = localeUpdatedAt;
 
   const setLocale = useCallback((nextLocale: Locale) => {
     if (localeRef.current === nextLocale) return;
     const now = Date.now();
     localeRef.current = nextLocale;
+    localeUpdatedAtRef.current = now;
     setLocaleState(nextLocale);
     setLocaleUpdatedAt(now);
     saveLocaleUpdatedAt(now);
@@ -200,7 +203,9 @@ export function useCourseProgress(
         return;
       }
       if (e.key === LOCALE_UPDATED_AT_STORAGE_KEY) {
-        setLocaleUpdatedAt(loadLocaleUpdatedAt());
+        const nextTs = loadLocaleUpdatedAt();
+        localeUpdatedAtRef.current = nextTs;
+        setLocaleUpdatedAt(nextTs);
         return;
       }
       if (e.key === UNKNOWN_COURSES_STORAGE_KEY) {
@@ -214,14 +219,22 @@ export function useCourseProgress(
       const { locale: nextLoc, ...rest } = loadCourseProgress(matched);
       const curLocal = progressRef.current[matched.courseId];
       const merged = curLocal ? mergeCourseProgress(matched, curLocal, rest) : rest;
-      prevSavedRef.current[matched.courseId] = merged;
+      // Reuse the exact merged object in state and prevSavedRef when it matches incoming storage
+      // so sibling tabs never bounce redundant writes back to localStorage.
+      if (JSON.stringify(merged) === JSON.stringify(rest)) {
+        prevSavedRef.current[matched.courseId] = merged;
+      }
       progressRef.current = { ...progressRef.current, [matched.courseId]: merged };
-      setProgressByCourse((prev) => {
-        const cur = prev[matched.courseId];
-        const nextState = cur ? mergeCourseProgress(matched, cur, rest) : rest;
-        return { ...prev, [matched.courseId]: nextState };
-      });
-      if (matched.courseId === activeCourseId && nextLoc) {
+      setProgressByCourse((prev) => ({ ...prev, [matched.courseId]: merged }));
+      const incomingLocaleTs = loadLocaleUpdatedAt();
+      if (
+        nextLoc &&
+        (matched.courseId === activeCourseId || incomingLocaleTs > localeUpdatedAtRef.current)
+      ) {
+        if (incomingLocaleTs > localeUpdatedAtRef.current) {
+          localeUpdatedAtRef.current = incomingLocaleTs;
+          setLocaleUpdatedAt(incomingLocaleTs);
+        }
         prevLocaleRef.current = nextLoc;
         localeRef.current = nextLoc;
         setLocaleState(nextLoc);
@@ -287,14 +300,17 @@ export function useCourseProgress(
   const resetActiveCourse = useCallback(() => {
     const now = Date.now();
     setProgressByCourse((prev) => {
-      const curSandbox = prev[course.courseId]?.sandboxMode ?? false;
+      const prevState = prev[course.courseId];
+      const curSandbox = prevState?.sandboxMode ?? false;
+      const nextResetAt = Math.max(now, (prevState?.resetAt ?? 0) + 1);
+      const nextUpdatedAt = Math.max(nextResetAt, (prevState?.updatedAt ?? 0) + 1);
       const empty = createEmptyCourseProgress(course, curSandbox);
       return {
         ...prev,
         [course.courseId]: {
           ...empty,
-          updatedAt: now,
-          resetAt: now
+          updatedAt: nextUpdatedAt,
+          resetAt: nextResetAt
         }
       };
     });

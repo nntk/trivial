@@ -225,7 +225,7 @@ export const PracticeCard = memo(function PracticeCard({
       setShowSolution(false);
       return;
     }
-    if (exercise.kind === 'self_check' && !isSolved && !effortSatisfied && !effortBypassed) {
+    if (exercise.kind === 'self_check' && (!isSolved || due) && !effortSatisfied && !effortBypassed) {
       setShowEffortGate(true);
       return;
     }
@@ -447,8 +447,10 @@ export const PracticeCard = memo(function PracticeCard({
                 });
               }
               if (res.hasStudentAttempt !== false) {
-                setEffortSatisfied(true);
-                setEffortBypassed(false);
+                if (!showSolution && !effortBypassed) {
+                  setEffortSatisfied(true);
+                  setEffortBypassed(false);
+                }
               } else if (!effortSatisfied) {
                 setEffortBypassed(true);
               }

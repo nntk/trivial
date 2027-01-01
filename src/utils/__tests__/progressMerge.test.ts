@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CourseData, CourseProgressState } from '../../types';
+import { sanitizeCourseProgress } from '../progress';
 import {
   computeProgressFingerprint,
   mergeAllProgress,
@@ -339,5 +340,45 @@ describe('progressMerge CRDT / LWW engine', () => {
     const ba = mergeCourseProgress(mockCourse, b, a);
     expect(ab.flashcardStageByCard?.t1).toBe(4);
     expect(ba.flashcardStageByCard?.t1).toBe(4);
+  });
+
+  it('never lets a v2 backup backfill demote a v3/v4 mastered record and keeps v2 fingerprints deterministic', () => {
+    const v2ParsedA = sanitizeCourseProgress(
+      mockCourse,
+      { unlockedIds: ['a', 't1'], solvedExerciseIds: ['ex1'] },
+      100_000
+    );
+    const v2ParsedB = sanitizeCourseProgress(
+      mockCourse,
+      { unlockedIds: ['a', 't1'], solvedExerciseIds: ['ex1'] },
+      999_999
+    );
+    const { locale: _la, ...v2StateA } = v2ParsedA;
+    const { locale: _lb, ...v2StateB } = v2ParsedB;
+
+    const fpA = computeProgressFingerprint([mockCourse], { [mockCourse.courseId]: v2StateA }, 'de');
+    const fpB = computeProgressFingerprint([mockCourse], { [mockCourse.courseId]: v2StateB }, 'de');
+    expect(fpA).toBe(fpB);
+
+    const v4Mastered = baseProgress({
+      unlockedIds: ['a', 't1'],
+      solvedExerciseIds: ['ex1'],
+      exerciseMastery: {
+        ex1: {
+          level: 'mastered',
+          attempts: 4,
+          correctCount: 4,
+          streak: 4,
+          hintsUsed: 0,
+          lastPracticedAt: 50_000,
+          nextReviewAt: 150_000
+        }
+      },
+      updatedAt: 50_000
+    });
+
+    const merged = mergeCourseProgress(mockCourse, v4Mastered, v2StateA);
+    expect(merged.exerciseMastery.ex1.level).toBe('mastered');
+    expect(merged.exerciseMastery.ex1.attempts).toBe(4);
   });
 });

@@ -36,7 +36,6 @@ export interface MasteryDashboardProps {
   onGoToAtelier: () => void;
   onOpenConstellation?: () => void;
   onFightBoss: (bossId: string) => void;
-  onInspectCard: (cardId: string) => void;
   onOpenAiTutor: (prompt?: string) => void;
 }
 

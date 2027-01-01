@@ -74,4 +74,27 @@ describe('LeanReceiptModal', () => {
     });
     spy.mockRestore();
   });
+
+  it('displays leanLebesgueScopeNote only when the Lean source references Mathlib interval integrals', () => {
+    const { rerender } = render(
+      <LeanReceiptModal
+        receipt={{
+          ...baseReceipt,
+          leanSource: 'theorem ana_ex_8_1 : IntervalIntegrable f volume a b := by sorry'
+        }}
+        t={baseT}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.getByText(baseT.leanLebesgueScopeNote)).toBeTruthy();
+
+    rerender(
+      <LeanReceiptModal
+        receipt={{ ...baseReceipt, leanSource: 'theorem ana_ex_1_1 : 1 = 1 := rfl' }}
+        t={baseT}
+        onClose={vi.fn()}
+      />
+    );
+    expect(screen.queryByText(baseT.leanLebesgueScopeNote)).toBeNull();
+  });
 });

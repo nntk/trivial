@@ -517,4 +517,75 @@ describe('createGitHubSyncRunner concurrency & conflict resilience', () => {
     expect(progressByCourse[mockCourse.courseId].unlockedIds.sort()).toEqual(['a', 't1', 't2']);
     expect(savedMeta.lastSyncedSha).toBe('sha_after_409');
   });
+
+  it('binds in-flight 409 retries and metadata writes to per-invocation configOverride even if deps.getConfig changes', async () => {
+    const overrideConfig: GitHubSyncConfig = {
+      ...baseConfig,
+      owner: 'bob',
+      repo: 'bob-sync',
+      token: 'ghp_override_token'
+    };
+    const overrideKey = 'bob/bob-sync@main:trivial-sync.json';
+    const metaByRepo: Record<string, GitHubSyncMeta> = {
+      [overrideKey]: {
+        repoKey: overrideKey,
+        lastSyncedSha: 'sha_bob_1',
+        lastSyncedAt: undefined,
+        lastSyncedFingerprint: '',
+        pendingDirty: true
+      }
+    };
+    const seenPushOwners: string[] = [];
+    const seenPullOwners: string[] = [];
+    let pushCount = 0;
+
+    const runner = createGitHubSyncRunner({
+      // Default config points to alice, simulating a render overwriting shared refs
+      getConfig: () => baseConfig,
+      getRepoKey: () => 'alice/trivial-sync@main:trivial-sync.json',
+      getCourses: () => [mockCourse],
+      getProgress: () => ({
+        [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't1'], xp: 50, updatedAt: 2000 })
+      }),
+      getLocale: () => 'de',
+      getLocaleUpdatedAt: () => 2000,
+      loadMeta: (k) =>
+        metaByRepo[k] ?? {
+          repoKey: k,
+          lastSyncedSha: '',
+          lastSyncedAt: undefined,
+          lastSyncedFingerprint: '',
+          pendingDirty: false
+        },
+      saveMeta: (next) => {
+        metaByRepo[next.repoKey] = next;
+      },
+      onApplyMerged: () => {},
+      pull: async (params): Promise<PullProgressResult> => {
+        seenPullOwners.push(params.config.owner);
+        return {
+          ok: true,
+          notModified: false,
+          sha: 'sha_bob_2',
+          etag: '"etag-bob"',
+          locale: 'de',
+          localeUpdatedAt: 1000,
+          progressByCourse: { [mockCourse.courseId]: baseProgress({ updatedAt: 1500 }) }
+        };
+      },
+      push: async (params): Promise<PushProgressResult> => {
+        seenPushOwners.push(params.config.owner);
+        pushCount += 1;
+        if (pushCount === 1) return { ok: false, error: 'Conflict 409', conflict: true };
+        return { ok: true, sha: 'sha_bob_3', committedAt: '2026-12-29T18:00:00.000Z' };
+      }
+    });
+
+    const res = await runner.run({ forcePush: true, configOverride: overrideConfig });
+    expect(res.ok).toBe(true);
+    expect(seenPushOwners).toEqual(['bob', 'bob']);
+    expect(seenPullOwners).toEqual(['bob']);
+    expect(metaByRepo[overrideKey].lastSyncedSha).toBe('sha_bob_3');
+    expect(metaByRepo['alice/trivial-sync@main:trivial-sync.json']).toBeUndefined();
+  });
 });
