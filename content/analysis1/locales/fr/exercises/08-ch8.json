@@ -51,6 +51,14 @@
           "c2": {
             "label": "Calculé $[x\\log x]_1^e - (e-1) = 1$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Erreur de signe dans l’intégration par parties ($+$ au lieu de $-$ devant $\\int_1^e x \\cdot \\frac{1}{x}\\,dx$) ou évaluation de $\\int_1^e 1\\,dx$ comme $e$ au lieu de $e - 1$."
+          },
+          "m2": {
+            "label": "Primitive indéfinie $x\\log x - x$ donnée sans substituer proprement les bornes définies $1$ et $e$ ($\\log 1 = 0$, $\\log e = 1$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Substitué $u = \\log x$, traité $\\alpha = 1$ et conclu $\\alpha > 1$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Cas particulier $\\alpha = 1$ non traité séparément (la règle de puissance $\\frac{t^{1-\\alpha}}{1-\\alpha}$ n’est pas valable pour $\\alpha = 1$ ; on obtient à la place $\\log(\\log R) \\to \\infty$)."
+          },
+          "m2": {
+            "label": "Critère intégral appliqué sans démontrer la positivité ni la décroissance (sur $[2; \\infty)$) de $f(x) = \\frac{1}{x(\\log x)^\\alpha}$."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Intégré par monotonie/linéarité et conclu."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Intégré uniquement $f(x) \\le |f(x)|$ (ce qui donne seulement $\\int_a^b f \\le \\int_a^b |f|$) en omettant la borne inférieure $-|f(x)| \\le f(x)$."
+          },
+          "m2": {
+            "label": "Oublié de mentionner que $a \\le b$ est essentiel pour la monotonie (pour $a > b$, l’inégalité s’inverse) ou que $|f|$ est continue et donc intégrable."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Évalué $m(b-a)$ et $M(b-a)$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ignoré l’hypothèse $a \\le b$ (pour $b < a$, les inégalités s’inversent) ou omis de justifier l’intégrabilité de $f$ à partir de $f \\in C([a; b])$."
+          },
+          "m2": {
+            "label": "Oublié le facteur $(b - a)$ lors de l’intégration des constantes $m$ et $M$ et écrit à tort $m \\le \\int_a^b f(x)\\,dx \\le M$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Évalué le théorème fondamental aux deux bornes."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Erreur de signe dans la primitive de $\\sin t$ ($\\cos t$ au lieu de $-\\cos t$) ou lors de l’évaluation $-\\cos(\\pi) - (-\\cos(0)) = 1 + 1 = 2$."
+          },
+          "m2": {
+            "label": "Oublié la borne inférieure $e^0 = 1$ dans $\\int_0^x e^t\\,dt$ (donne $e^x - 1$, pas $e^x$) ou omis de traiter le cas $x < 0$."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$f$ intégrable sur $[a; b]$, $m \\le f(x) \\le M$."
           ],
-          "goal": "Choisir la monotonie (Prop. 8.8)."
+          "goal": "Choisir la monotonie (Prop. 8.8).",
+          "stepHints": [
+            "Nous voulons transposer une inégalité ponctuelle $m \\le f(x) \\le M$ sur $[a; b]$ aux intégrales correspondantes.",
+            "Quelle propriété de l’intégrale de Riemann préserve les inégalités ponctuelles lorsque $a < b$ ?",
+            "Sélectionnez la monotonie de l’intégrale de Riemann (`ana_thm_8_8`)."
+          ]
         },
         "s2": {
           "prompt": "Appliquez la monotonie aux fonctions constantes $m$ et $M$.",
@@ -198,7 +243,12 @@
           "given": [
             "Constantes $m, M$ avec $m \\le f \\le M$."
           ],
-          "goal": "Écrire $\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$."
+          "goal": "Écrire $\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$.",
+          "stepHints": [
+            "Pensez géométriquement à l’aire d’un rectangle de hauteur $c$ au-dessus de l’intervalle $[a; b]$.",
+            "La largeur de l’intervalle $[a; b]$ vaut $b - a$, donc l’intégrale d’une constante $c$ est le produit de la hauteur par la longueur de l’intervalle.",
+            "Insérez $c(b - a)$ dans `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "Quelle conclusion termine la preuve ?",
@@ -215,7 +265,12 @@
           "given": [
             "$\\int_a^b m = m(b-a)$, $\\int_a^b M = M(b-a)$."
           ],
-          "goal": "Conclure l’encadrement."
+          "goal": "Conclure l’encadrement.",
+          "stepHints": [
+            "Remplacez les deux intégrales de constantes aux extrémités par l’expression $c(b - a)$ que vous venez de déterminer.",
+            "De $m \\le f(x) \\le M$ découlent uniquement des bornes inférieure et supérieure, pas une égalité pour la valeur de l’intégrale.",
+            "Choisissez la première option : $c = m$ et $c = M$ donnent $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$f, |f|$ intégrables sur $[a; b]$."
           ],
-          "goal": "Choisir linéarité et monotonie."
+          "goal": "Choisir linéarité et monotonie.",
+          "stepHints": [
+            "Nous voulons intégrer un double encadrement tout en sortant un signe moins devant l’intégrale.",
+            "Quelle carte regroupe la linéarité et la monotonie de l’intégrale de Riemann ?",
+            "Sélectionnez la Prop. 8.8 (`ana_thm_8_8`)."
+          ]
         },
         "s2": {
           "prompt": "Écrivez l'encadrement ponctuel de $f(x)$ par $|f(x)|$.",
@@ -255,7 +315,12 @@
           "given": [
             "Réel $f(x)$ et $|f(x)|$."
           ],
-          "goal": "Écrire $-|f(x)| \\le f(x) \\le |f(x)|$."
+          "goal": "Écrire $-|f(x)| \\le f(x) \\le |f(x)|$.",
+          "stepHints": [
+            "Tout nombre réel $r$ est encadré symétriquement entre $-|r|$ et $+|r|$, quel que soit son signe.",
+            "Appliquez cette inégalité élémentaire sur la valeur absolue à $r = f(x)$.",
+            "Posez `{{b1}}` $= -|f(x)|$ et `{{b2}}` $= |f(x)|$."
+          ]
         },
         "s3": {
           "prompt": "Intégrez les trois membres sur $[a; b]$ et sortez le signe moins par linéarité.",
@@ -266,7 +331,12 @@
           "given": [
             "$-|f| \\le f \\le |f|$ sur $[a; b]$."
           ],
-          "goal": "Déduire $-\\int |f| \\le \\int f \\le \\int |f|$."
+          "goal": "Déduire $-\\int |f| \\le \\int f \\le \\int |f|$.",
+          "stepHints": [
+            "Intégrez les trois fonctions $-|f|$, $f$ et $|f|$ sur $[a; b]$ ($a < b$).",
+            "Sortez le facteur constant $-1$ devant l’intégrale de gauche par linéarité : $\\int_a^b (-|f(x)|)\\,dx = -\\int_a^b |f(x)|\\,dx$.",
+            "Vous obtenez $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          ]
         },
         "s4": {
           "prompt": "Comment résumer ce double encadrement ?",
@@ -283,7 +353,12 @@
           "given": [
             "$-\\int |f| \\le \\int f \\le \\int |f|$."
           ],
-          "goal": "Conclure $|\\int_a^b f| \\le \\int_a^b |f|$."
+          "goal": "Conclure $|\\int_a^b f| \\le \\int_a^b |f|$.",
+          "stepHints": [
+            "Utilisez l’équivalence $-R \\le I \\le R \\iff |I| \\le R$ pour $I = \\int_a^b f(x)\\,dx$ et $R = \\int_a^b |f(x)|\\,dx$.",
+            "Aucune condition de signe sur $f$ n’est requise, car les deux bornes $\\pm R$ sont déjà établies.",
+            "Choisissez la première option : $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+          ]
         }
       },
       "hints": [
@@ -303,7 +378,12 @@
           "given": [
             "$f : [a; b] \\to \\mathbb{R}$ continue, $a < b$."
           ],
-          "goal": "Choisir bornes atteintes et TVI."
+          "goal": "Choisir bornes atteintes et TVI.",
+          "stepHints": [
+            "Comme $f$ est continue sur l’intervalle compact $[a; b]$, nous combinons deux théorèmes fondamentaux du chapitre 5.",
+            "Nous avons d’abord besoin d’extrema atteints $m$ et $M$, puis d’un théorème qui réalise toute valeur intermédiaire entre $m$ et $M$.",
+            "Sélectionnez le théorème des bornes atteintes (`ana_thm_max`) et le théorème des valeurs intermédiaires (`ana_thm_ivt`)."
+          ]
         },
         "s2": {
           "prompt": "Encadrez l'intégrale par $m$ et $M$ et divisez par $b - a > 0$.",
@@ -326,7 +406,12 @@
           "given": [
             "$m = f(x_1) \\le f(x) \\le f(x_2) = M$."
           ],
-          "goal": "Déduire $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$."
+          "goal": "Déduire $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$.",
+          "stepHints": [
+            "Intégrez les bornes constantes $m$ et $M$ sur l’intervalle $[a; b]$ de longueur $b - a$.",
+            "On a $\\int_a^b m\\,dx = m(b - a)$ et $\\int_a^b M\\,dx = M(b - a)$, avant de diviser par $b - a > 0$.",
+            "Posez `{{b1}}` $= m(b - a)$ et `{{b2}}` $= M(b - a)$."
+          ]
         },
         "s3": {
           "prompt": "Comment le théorème des valeurs intermédiaires fournit-il finalement $\\xi \\in [a; b]$ ?",
@@ -345,7 +430,12 @@
           "given": [
             "La moyenne est entre $f(x_1)$ et $f(x_2)$."
           ],
-          "goal": "Conclure $\\xi \\in [a; b]$ par TVI."
+          "goal": "Conclure $\\xi \\in [a; b]$ par TVI.",
+          "stepHints": [
+            "Le point essentiel est que $m$ et $M$ ne sont pas de simples bornes, mais des valeurs effectivement atteintes $f(x_{\\min})$ et $f(x_{\\max})$.",
+            "Comme la valeur moyenne $\\mu$ est comprise entre $f(x_{\\min})$ et $f(x_{\\max})$ et que $f$ est continue, le TVI garantit l’existence d’un point $\\xi$ tel que $f(\\xi) = \\mu$.",
+            "Choisissez la première option : elle fournit $\\xi$ entre $x_{\\min}$ et $x_{\\max}$ tel que $f(\\xi) = \\mu$."
+          ]
         }
       },
       "hints": [

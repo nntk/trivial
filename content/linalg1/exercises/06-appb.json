@@ -101,6 +101,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Schliesst fälschlich aus der Tatsache, dass sowohl $\\bar{2}$ als auch $\\bar{3}$ Nullteiler in $\\mathbb{Z}/6\\mathbb{Z}$ sind, dass $f_A$ nicht injektiv sein könne (statt den gemeinsamen Annulator zu prüfen)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Argumentiert für die Injektivität über den Rang über einem Körper, obwohl $\\mathbb{Z}/6\\mathbb{Z}$ kein Körper und kein Integritätsring ist."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -204,6 +222,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Begründet Nicht-Injektivität nur damit, dass $\\bar{2}$ ein Nullteiler ist, ohne ein gemeinsames $r \\ne \\bar{0}$ mit $r\\bar{2} = \\bar{0}$ und $r\\bar{4} = \\bar{0}$ anzugeben."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Verwechselt das erzeugte Ideal $(\\bar{2}, \\bar{4})$ (Surjektivitätskriterium) mit dem Annulator $\\operatorname{Ann}(\\bar{2}, \\bar{4})$ (Injektivitätskriterium in Prop. B.1)."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          }
         ]
       }
     },
@@ -266,6 +302,24 @@
             },
             "misconceptionTag": "domain_or_char_edge_case"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Schliesst fälschlich $\\det(A) \\ne 0$ genüge für Surjektivität über $\\mathbb{Z}$ (Körper-Kriterium über $\\mathbb{Q}$ statt $\\det(A) \\in \\mathbb{Z}^\\times = \\{\\pm 1\\}$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Vergisst in der Rückrichtung zu begründen, warum die Einträge von $A^{-1} = \\det(A)^{-1} A^\\#$ tatsächlich in $\\mathbb{Z}$ (und nicht nur in $\\mathbb{Q}$) liegen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -327,6 +381,24 @@
             },
             "misconceptionTag": "converse_confusion"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Verwendet eine $\\mathbb{Q}$-lineare Linksinverse wie $g(y, z) = \\frac{1}{2} y$, die über $\\mathbb{Z}$ nicht wohldefiniert ist."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Verwechselt im Vergleich mit Prop. B.1 die Existenz einer $\\mathbb{Z}$-linearen Linksinversen (Einheitsideal $(2,3)=\\mathbb{Z}$) mit blosser Injektivität ($\\operatorname{Ann}(\\{2,3\\}) = \\{0\\}$)."
+            },
+            "fatal": false,
+            "misconceptionTag": "converse_confusion"
+          }
         ]
       }
     },
@@ -372,7 +444,18 @@
           ],
           "goal": {
             "de": "Passenden Ring-Satz für Surjektivität auswählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Über dem Ring $\\mathbb{Z}$ reicht ein Rangargument über $\\mathbb{Q}$ nicht aus — welcher Satz charakterisiert Surjektivität über kommutativen Ringen?"
+            },
+            {
+              "de": "Gesucht ist das Minoren-Kriterium aus Anhang B, das Surjektivität über das von den $m$-Minoren erzeugte Ideal beschreibt."
+            },
+            {
+              "de": "Wähle Prop. B.1 (Minoren-Kriterium über Ringen), um Surjektivität von $(2\\;3)$ auf $(2, 3) = \\mathbb{Z}$ zurückzuführen."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -419,7 +502,18 @@
           ],
           "goal": {
             "de": "Konkrete Bézout-Darstellung für $1$ angeben."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Du suchst ganze Zahlen $x_0, y_0 \\in \\mathbb{Z}$, deren gewichtete Summe $2x_0 + 3y_0$ genau $1$ ergibt."
+            },
+            {
+              "de": "Wegen $3 - 2 = 1$ kannst du $2$ einmal abziehen und $3$ einmal addieren."
+            },
+            {
+              "de": "Setze $x_0 = -1$ und $y_0 = 1$ (oder jede andere ganzzahlige Lösung von $2x_0 + 3y_0 = 1$)."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -456,7 +550,18 @@
           ],
           "goal": {
             "de": "Urbild in $\\mathbb{Z}^2$ für $m$ ablesen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Multipliziere deine Darstellung von $1$ mit einem beliebigen $m \\in \\mathbb{Z}$ und achte darauf, dass alle Koordinaten in $\\mathbb{Z}$ bleiben."
+            },
+            {
+              "de": "Aus $2(-1) + 3(1) = 1$ folgt durch Multiplikation mit $m$ direkt $2(-m) + 3m = m$; Brüche wie $m/2$ sind in $\\mathbb{Z}^2$ nicht erlaubt."
+            },
+            {
+              "de": "Wähle $(x, y) = (-m, m) \\in \\mathbb{Z}^2$, denn $2(-m) + 3m = m$ gilt für jedes $m \\in \\mathbb{Z}$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -528,7 +633,18 @@
           ],
           "goal": {
             "de": "Bausteine für Minoren-Kriterium und Bézout wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche zwei Sätze verbinden die Teilerfremdheit der Einträge $2, 3$ mit der Existenz einer $\\mathbb{Z}$-linearen Abbildung über Ringen?"
+            },
+            {
+              "de": "Kombiniere das Minoren-Kriterium über Ringen (Prop. B.1) mit der Bézout-Darstellung des $\\operatorname{ggT}$ (euklidischer Algorithmus)."
+            },
+            {
+              "de": "Wähle die beiden Bausteine zu Prop. B.1 und zum euklidischen Algorithmus / Bézout."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -580,7 +696,18 @@
           ],
           "goal": {
             "de": "Linksinverse Zeilenmatrix $L \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$ bauen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Eine Zeilenmatrix $L = (s\\;t)$ über $\\mathbb{Z}$ muss ganzzahlige Einträge haben und $2s + 3t = 1$ erfüllen."
+            },
+            {
+              "de": "Schliesse nicht-ganzzahlige Einträge wie $1/2$ aus und prüfe das Vorzeichen von $2s + 3t$ bei den verbleibenden Kandidaten."
+            },
+            {
+              "de": "Wähle $L = (-1\\;\\;1)$, denn $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ und beide Einträge liegen in $\\mathbb{Z}$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -607,7 +734,18 @@
           ],
           "goal": {
             "de": "$LA = (1)$ prüfen und Injektivität schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Zeige in zwei kurzen Schritten zuerst $LA = (1)$ durch Matrixmultiplikation und nutze danach $L$ auf $Ax = Ay$."
+            },
+            {
+              "de": "Rechne $L\\binom{2}{3} = (-1)\\cdot 2 + 1 \\cdot 3 = 1$, sodass $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$ gilt, und wende $L$ auf beide Seiten von $Ax = Ay$ an."
+            },
+            {
+              "de": "Aus $Ax = Ay$ folgt $x = (LA)x = L(Ax) = L(Ay) = (LA)y = y$, womit die Injektivität von $A$ bewiesen ist."
+            }
+          ]
         }
       ],
       "hints": [
@@ -679,7 +817,18 @@
           ],
           "goal": {
             "de": "Satz über $B^\\#$ für die Ring-Inverse wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Über einem allgemeinen kommutativen Ring $R$ kann man nicht einfach durch Elemente teilen — welcher Satz liefert eine explizite Formel für $B^{-1}$?"
+            },
+            {
+              "de": "Gesucht ist der Satz zur komplementären Matrix $B^\\#$, der $B B^\\# = \\det(B) E_m$ für jeden kommutativen Ring $R$ garantiert."
+            },
+            {
+              "de": "Wähle den Satz über die komplementäre Matrix (Adjugate), da $\\det(B) \\in R^\\times$ damit sofort $B^{-1} = \\det(B)^{-1} B^\\#$ liefert."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -742,7 +891,18 @@
           ],
           "goal": {
             "de": "Urbild $x \\in R^n$ mit Null-Padding konstruieren."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Teile $B B^\\# = \\det(B) E_m$ durch die Einheit $\\det(B)$ und überlege, welchen Beitrag die nicht zu $B$ gehörenden Spalten von $A$ zu $Ax$ leisten sollen."
+            },
+            {
+              "de": "Für $B^{-1}$ braucht man den inversen Skalar $\\det(B)^{-1} \\in R$, und die übrigen $n - m$ Spalten von $A$ sollen gar keinen Beitrag zu $Ax$ addieren."
+            },
+            {
+              "de": "Setze im ersten Feld $\\det(B)^{-1}$ und im zweiten Feld $0$ ein, sodass die übrigen $n - m$ Koordinaten von $x$ verschwinden."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -782,7 +942,18 @@
           ],
           "goal": {
             "de": "Produkt $Ax = BB^{-1}y = y$ bestätigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Zerlege das Matrix-Vektor-Produkt $Ax$ in den Beitrag der Spalten von $B$ und den Beitrag der übrigen Spalten."
+            },
+            {
+              "de": "Auf den übrigen Spalten stehen Nullen in $x$, während auf den $B$-Spalten der Vektor $B^{-1} y$ steht."
+            },
+            {
+              "de": "Es bleibt genau $Ax = B(B^{-1} y) + 0 = E_m y = y$, womit jedes $y \\in R^m$ ein Urbild besitzt."
+            }
+          ]
         }
       ],
       "hints": [

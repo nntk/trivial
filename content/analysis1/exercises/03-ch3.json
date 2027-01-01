@@ -680,7 +680,18 @@
           ],
           "goal": {
             "de": "Passende Bausteine für den $\\varepsilon$-Beweis auswählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Für einen direkten $\\varepsilon$-$N$-Beweis der Summenregel brauchst du die Definition von Konvergenz und eine Abschätzung für Beträge von Summen."
+            },
+            {
+              "de": "Kombiniere die $\\varepsilon$-$N$-Definition der Folgenkonvergenz mit dem $\\varepsilon$-Dreiecksungleichungs-Katalysator."
+            },
+            {
+              "de": "Wähle die beiden Karten für Folgenkonvergenz (`ana_def_seq`) und die Dreiecksungleichung (`ana_cat_eps`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -751,7 +762,18 @@
           ],
           "goal": {
             "de": "$\\varepsilon'$ und Schwellenindex $n_0$ anpassen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Du addierst am Ende zwei Beträge $|a_n - a|$ und $|b_n - b|$, und beide Schranken müssen gleichzeitig ab einem Index $N$ gelten."
+            },
+            {
+              "de": "Teile das $\\varepsilon$-Budget in zwei Hälften und wähle $N$ gross genug für $N_1$ und $N_2$ zugleich."
+            },
+            {
+              "de": "Setze $\\varepsilon/2$ in die erste Lücke und $\\max(N_1, N_2)$ in die zweite."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -777,6 +799,17 @@
           "given": [
             {
               "de": "$|a_n - a| < \\varepsilon/2$ und $|b_n - b| < \\varepsilon/2$ für alle $n \\ge N$."
+            }
+          ],
+          "stepHints": [
+            {
+              "de": "Sortiere die Differenz $(a_n + b_n) - (a + b)$ so um, dass die bekannten Differenzen $(a_n - a)$ und $(b_n - b)$ sichtbar werden."
+            },
+            {
+              "de": "Schreibe $|(a_n + b_n) - (a + b)| = |(a_n - a) + (b_n - b)|$ und wende die Dreiecksungleichung an."
+            },
+            {
+              "de": "Für $n \\ge N$ folgt $|(a_n - a) + (b_n - b)| \\le |a_n - a| + |b_n - b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
             }
           ]
         }
@@ -853,7 +886,18 @@
           ],
           "goal": {
             "de": "Konvergenzkriterium ohne bekannten Grenzwert wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Hier ist kein Grenzwert $a$ gegeben — welches Kriterium prüft Konvergenz rein aus Abständen $|a_m - a_n|$?"
+            },
+            {
+              "de": "Du brauchst die Definition einer Cauchy-Folge und den Satz, dass in $\\mathbb{R}$ jede Cauchy-Folge konvergiert."
+            },
+            {
+              "de": "Wähle die Definition der Cauchy-Folge (Def. 3.22) und das Cauchy-Kriterium (`ana_thm_cauchy`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -908,7 +952,18 @@
           ],
           "goal": {
             "de": "Abstand $|a_m - a_n|$ durch Teleskopsumme zerlegen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ziehe $q^n$ aus der endlichen geometrischen Summe $\\sum_{k=n}^{m-1} q^k$ heraus und schätze nach oben gegen die unendliche Reihe ab."
+            },
+            {
+              "de": "Es gilt $\\sum_{k=n}^{m-1} q^k = q^n \\sum_{j=0}^{m-n-1} q^j < q^n \\sum_{j=0}^{\\infty} q^j = \\frac{q^n}{1-q}$."
+            },
+            {
+              "de": "Wähle die von $m$ unabhängige Schranke $\\frac{C q^n}{1 - q}$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -934,6 +989,17 @@
           "given": [
             {
               "de": "$|a_m - a_n| \\le \\frac{C}{1-q} q^n$ für $m > n$, $0 \\le q < 1$."
+            }
+          ],
+          "stepHints": [
+            {
+              "de": "Warum lässt sich $\\frac{C q^n}{1-q}$ für grosse Indizes $n$ unter jedes vorgegebene $\\varepsilon > 0$ drücken?"
+            },
+            {
+              "de": "Wegen $0 \\le q < 1$ gilt $q^n \\to 0$; wähle $N \\in \\mathbb{N}$ mit $\\frac{C q^N}{1-q} < \\varepsilon$."
+            },
+            {
+              "de": "Für alle $m > n \\ge N$ gilt $q^n \\le q^N$, also $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
             }
           ]
         },
@@ -971,6 +1037,17 @@
           "given": [
             {
               "de": "$(a_n)$ ist eine Cauchy-Folge in $\\mathbb{R}$."
+            }
+          ],
+          "stepHints": [
+            {
+              "de": "Schritt 3 hat die Cauchy-Eigenschaft bewiesen — welcher Hauptsatz über $\\mathbb{R}$ liefert daraus Konvergenz?"
+            },
+            {
+              "de": "Achte darauf, dass $(a_n)$ nicht monoton sein muss; wir nutzen stattdessen die Vollständigkeit von $\\mathbb{R}$."
+            },
+            {
+              "de": "Nach dem Cauchy-Kriterium (Vollständigkeit von $\\mathbb{R}$) konvergiert jede Cauchy-Folge $(a_n)$."
             }
           ]
         }
@@ -1047,7 +1124,18 @@
           ],
           "goal": {
             "de": "Definitionen bereitstellen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche zwei Voraussetzungen sind über $(a_n)$ und $(b_n)$ gegeben?"
+            },
+            {
+              "de": "Du musst die $\\varepsilon$-$N$-Konvergenz für $a_n \\to 0$ und die Beschränktheit von $(b_n)$ entfalten."
+            },
+            {
+              "de": "Wähle die Karten für Folgenkonvergenz (`ana_def_seq`) und Beschränktheit (`ana_def_3_3`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -1110,7 +1198,18 @@
           ],
           "goal": {
             "de": "Passende Schranke $\\varepsilon'$ für $a_n$ wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Im Produkt $|a_n b_n| \\le |a_n| \\cdot M$ bleibt am Ende der Faktor $M$ stehen — wie kompensierst du ihn bei der Wahl der Toleranz für $|a_n|$?"
+            },
+            {
+              "de": "Teile die Ziel-Toleranz $\\varepsilon$ durch $M > 0$, damit sich $M$ beim Multiplizieren genau wegkürzt."
+            },
+            {
+              "de": "Setze $\\varepsilon / M$ in die erste Lücke und das Ziel $\\varepsilon$ in die zweite."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1149,6 +1248,17 @@
           "given": [
             {
               "de": "Schranke $|b_n| \\le M$ und Ziel $\\varepsilon / M$."
+            }
+          ],
+          "stepHints": [
+            {
+              "de": "Welcher Ausdruck aus Schritt 2 wäre für $M = 0$ mathematisch gar nicht definiert?"
+            },
+            {
+              "de": "Bei $b_n \\equiv 0$ wäre $M = 0$ zwar eine Schranke, aber $\\varepsilon / M$ wäre eine Division durch $0$."
+            },
+            {
+              "de": "Man wählt $M > 0$ (z. B. $M = 1$ bei $b_n \\equiv 0$), damit im Nenner von $\\varepsilon / M$ niemals durch $0$ geteilt wird."
             }
           ]
         }

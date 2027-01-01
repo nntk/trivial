@@ -51,6 +51,14 @@
           "c2": {
             "label": "Conclusione esatta su $\\ker$ e $\\operatorname{im}$ dedotta."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Viene mostrato solo $\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$ tramite $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$, dimenticando il secondo limite $\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$ o affermandolo erroneamente in modo analogo da $\\operatorname{im}(AB) \\subset \\operatorname{im}(B)$."
+          },
+          "m2": {
+            "label": "Si assume senza giustificazione $\\operatorname{rk}(AB) = \\operatorname{rk}(BA)$ (falso per matrici non quadrate o che non commutano)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Dimostrazione completata senza lacune."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Direzione dell'inclusione invertita: da $f \\circ f = 0$ si deduce $\\ker(f) \\subset \\operatorname{im}(f)$ invece di $\\operatorname{im}(f) \\subset \\ker(f)$, il che porta alla disuguaglianza errata $\\operatorname{rk}(f) \\ge n/2$."
+          },
+          "m2": {
+            "label": "Viene affermata l'uguaglianza $\\operatorname{im}(f) = \\ker(f)$ invece dell'inclusione $\\operatorname{im}(f) \\subset \\ker(f)$ (che non vale ad esempio per $f = 0$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Conclusione tratta chiaramente."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ragionamento circolare: senza ricorrere al lemma di scambio o al completamento a una base, si afferma semplicemente «poiché $\\dim(K^n) = n$», senza giustificare perché la dimensione sia un limite superiore per le famiglie linearmente indipendenti."
+          },
+          "m2": {
+            "label": "Confusione tra sistema di generatori e famiglia linearmente indipendente (una famiglia linearmente indipendente ha al più $n$ elementi, un sistema di generatori almeno $n$)."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Risultato giustificato in modo rigoroso."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Utilizzata solo una delle due proprietà della biiettività (l'iniettività fornisce $\\dim(V) \\le \\dim(W)$, la suriettività fornisce $\\dim(V) \\ge \\dim(W)$; per l'uguaglianza servono entrambe)."
+          },
+          "m2": {
+            "label": "Nell'applicare il teorema del rango non viene dedotto esplicitamente $\\dim(\\ker(f)) = 0$ dall'iniettività di $f$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Dimostrazione completa."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Assunta tacitamente la dimensione finita di $V$ cercando di dedurre $V = \\ker(p) + \\operatorname{im}(p)$ tramite il teorema del rango (l'enunciato vale per qualsiasi $K$-spazio vettoriale tramite $v = (v - p(v)) + p(v)$)."
+          },
+          "m2": {
+            "label": "Mostrata solo una delle due condizioni della somma diretta (omessa $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ oppure $\\ker(p) + \\operatorname{im}(p) = V$)."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\dim(V) = n$, $f^2 = 0$."
           ],
-          "goal": "Scegliere il teorema del rango."
+          "goal": "Scegliere il teorema del rango.",
+          "stepHints": [
+            "Quale teorema collega $\\dim(V)$, $\\dim(\\ker(f))$ e $\\operatorname{rk}(f)$ in un'unica equazione?",
+            "Poiché vogliamo stimare $\\operatorname{rk}(f)$ rispetto a $n = \\dim(V)$, ci serve la formula delle dimensioni per le applicazioni lineari.",
+            "Scegli esattamente la carta del teorema del rango ($\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$)."
+          ]
         },
         "s2": {
           "prompt": "Traduci $f \\circ f = 0$ in un'inclusione tra sottospazi riguardante immagine e nucleo.",
@@ -198,7 +243,12 @@
           "given": [
             "$f(f(v)) = 0$."
           ],
-          "goal": "Ricavare $\\operatorname{im}(f) \\subseteq \\ker(f)$."
+          "goal": "Ricavare $\\operatorname{im}(f) \\subseteq \\ker(f)$.",
+          "stepHints": [
+            "Prendi un elemento arbitrario $y = f(x)$ dall'immagine di $f$ e applica nuovamente $f$.",
+            "Poiché vale $f(y) = f(f(x)) = 0$, ogni elemento $y \\in \\operatorname{im}(f)$ soddisfa esattamente la condizione di appartenenza a quale sottospazio?",
+            "Inserisci $\\operatorname{im}(f)$ a sinistra e $\\ker(f)$ a destra: $\\operatorname{im}(f) \\subset \\ker(f)$, da cui segue $\\operatorname{rk}(f) \\le \\dim(\\ker f)$."
+          ]
         },
         "s3": {
           "prompt": "Combina con il teorema del rango per concludere:",
@@ -215,7 +265,12 @@
           "given": [
             "$\\operatorname{rk}(f) \\le n - \\operatorname{rk}(f)$."
           ],
-          "goal": "Concludere $\\operatorname{rk}(f) \\le n/2$."
+          "goal": "Concludere $\\operatorname{rk}(f) \\le n/2$.",
+          "stepHints": [
+            "Nell'equazione del teorema del rango $n = \\dim(\\ker f) + \\operatorname{rk}(f)$, stima dal basso l'addendo $\\dim(\\ker f)$ con $\\operatorname{rk}(f)$.",
+            "Fai molta attenzione al verso del simbolo di disuguaglianza: poiché $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$, la somma dopo la sostituzione diventa minore o uguale a $n$.",
+            "Scegli l'opzione con $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, da cui segue $\\operatorname{rk}(f) \\le n/2$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$p^2 = p$ lineare."
           ],
-          "goal": "Scegliere somma diretta."
+          "goal": "Scegliere somma diretta.",
+          "stepHints": [
+            "Quali due condizioni devono soddisfare due sottospazi $U, W \\subset V$ affinché valga $V = U \\oplus W$?",
+            "Qui non ti servono né il teorema del rango né il lemma di scambio, bensì la definizione di somma diretta ($U + W = V$ e $U \\cap W = \\{0\\}$).",
+            "Scegli esattamente la carta di definizione della somma diretta (`Def. 2.10`)."
+          ]
         },
         "s2": {
           "prompt": "Decomponi un vettore arbitrario $v \\in V$ in una componente in $\\ker(p)$ e una in $\\operatorname{im}(p)$.",
@@ -255,7 +315,12 @@
           "given": [
             "$v \\in V$ arbitrario."
           ],
-          "goal": "Scrivere $v = (v-p(v)) + p(v)$."
+          "goal": "Scrivere $v = (v-p(v)) + p(v)$.",
+          "stepHints": [
+            "Una componente evidente di $v$ nell'immagine $\\operatorname{im}(p)$ è $p(v)$ — cosa rimane come differenza?",
+            "Aggiungi e sottrai $p(v)$ in $v$, in modo che la somma dia esattamente $v$ e il primo addendo si annulli sotto $p$.",
+            "Inserisci $(v - p(v))$ nel primo spazio (appartiene a $\\ker(p)$) e $p(v)$ nel secondo spazio (appartiene a $\\operatorname{im}(p)$)."
+          ]
         },
         "s3": {
           "prompt": "Verifica ora autonomamente usando $p^2 = p$: (a) $v - p(v) \\in \\ker(p)$, e (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
@@ -267,7 +332,12 @@
           "given": [
             "$p^2 = p$."
           ],
-          "goal": "Verificare nucleo e intersezione nulla."
+          "goal": "Verificare nucleo e intersezione nulla.",
+          "stepHints": [
+            "Per (a) applica l'applicazione $p$ a $v - p(v)$, e per (b) scrivi un elemento $w \\in \\ker(p) \\cap \\operatorname{im}(p)$ come $w = p(x)$.",
+            "Usa in entrambe le parti l'equazione di proiezione $p(p(u)) = p(u)$: una volta per $u = v$, una volta per $u = x$.",
+            "Calcola (a) $p(v - p(v)) = p(v) - p^2(v) = 0$ e (b) $w = p(x) = p(p(x)) = p(w) = 0$, dimostrando così completamente che $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+          ]
         }
       },
       "hints": [
@@ -287,7 +357,12 @@
           "given": [
             "$f : V \\to W$ lineare."
           ],
-          "goal": "Scegliere lineare e nucleo."
+          "goal": "Scegliere lineare e nucleo.",
+          "stepHints": [
+            "Quale definizione fondamentale fornisce sia la regola di linearità $f(x - y) = f(x) - f(y)$ sia $\\ker(f)$?",
+            "Per questa equivalenza non ti servono né basi né dimensione finita, ma soltanto linearità e nucleo.",
+            "Scegli esattamente la carta sull'applicazione lineare e sul suo nucleo."
+          ]
         },
         "s2": {
           "prompt": "Mostra l'implicazione inversa ($\\ker(f) = \\{0\\} \\implies f$ iniettiva): siano $x, y \\in V$ tali che $f(x) = f(y)$.",
@@ -310,7 +385,12 @@
           "given": [
             "$\\ker(f) = \\{0\\}$."
           ],
-          "goal": "Mostrare $x = y$."
+          "goal": "Mostrare $x = y$.",
+          "stepHints": [
+            "Come riscrivi l'equazione $f(x) = f(y)$ in modo che sul lato destro ci sia $0$?",
+            "Porta $f(y)$ al lato sinistro, usa la linearità $f(x) - f(y) = f(x - y)$ e concludi tramite la definizione di nucleo.",
+            "Inserisci $x - y$ nel primo spazio e $\\ker(f)$ nel secondo spazio; da $x - y \\in \\ker(f) = \\{0\\}$ segue $x = y$."
+          ]
         },
         "s3": {
           "prompt": "Come si dimostra l'implicazione diretta ($f$ iniettiva $\\implies \\ker(f) = \\{0\\}$)?",
@@ -329,7 +409,12 @@
           "given": [
             "$f$ iniettiva."
           ],
-          "goal": "Concludere $v = 0$."
+          "goal": "Concludere $v = 0$.",
+          "stepHints": [
+            "Cosa sai su $f(v)$ per $v \\in \\ker(f)$ e su $f(0)$ per ogni applicazione lineare $f$?",
+            "Poni $f(v) = 0 = f(0)$ e applica direttamente la definizione di iniettività — senza alcuna ipotesi sulla dimensione!",
+            "Scegli la prima opzione: da $f(v) = 0 = f(0)$ segue immediatamente $v = 0$ per iniettività, quindi $\\ker(f) = \\{0\\}$."
+          ]
         }
       },
       "hints": [

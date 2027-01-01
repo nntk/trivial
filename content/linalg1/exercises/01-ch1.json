@@ -171,6 +171,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Der letzte nichtverschwindende Rest wird nicht normiert (Leitkoeffizient $\\ne 1$), obwohl explizit der normierte $\\operatorname{ggT}$ gefragt ist."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Vorzeichenfehler beim Auflösen der Divisionsgleichung $T^3 - 1 = T(T^2 - 1) + (T - 1)$ nach dem Rest (z. B. $t(T) = +T$ statt $-T$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          }
         ]
       }
     },
@@ -233,6 +251,24 @@
               "de": "Kardinalität $|K| = 4$ begründet und Inverses $\\bar{T}^{-1} = \\bar{T} + \\bar{1}$ verifiziert."
             },
             "misconceptionTag": "algebraic_bound"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Rechnen in $\\mathbb{R}$ statt in Charakteristik $2$: $p(1) = 3 \\ne 0$ oder $-1 \\ne 1$ geschrieben, ohne $1 + 1 = 0$ in $\\mathbb{F}_2$ zu beachten."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Irreduzibilität allein aus fehlenden Nullstellen gefolgert, ohne zu begründen, dass dies wegen $\\deg(p) = 2$ (oder $3$) hinreicht."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
           }
         ]
       }
@@ -408,6 +444,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Zirkelschluss: Es wird bereits verwendet, dass $\\mathbb{Z}/p\\mathbb{Z}$ ein Körper ist, statt das Inverse über $\\operatorname{ggT}(a, p) = 1$ und Bézout zu konstruieren."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Die Voraussetzung $\\bar{a} \\ne \\bar{0}$ (also $p \\nmid a$) wird nicht explizit genutzt, um $\\operatorname{ggT}(a, p) = 1$ aus der Primalität von $p$ zu folgern."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -469,6 +523,24 @@
               "de": "Teil (3): beide Richtungen von «$f$ injektiv $\\iff \\ker(f) = \\{e_G\\}$» gezeigt."
             },
             "misconceptionTag": "converse_confusion"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "In Teil (3) wird nur eine Richtung der Äquivalenz gezeigt oder stillschweigend Kommutativität von $G$ bzw. $H$ vorausgesetzt."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "In Teil (1) wird $f(e_G) = e_H$ ohne Kürzungsbeweis als Teil der Definition eines Gruppenhomomorphismus vorausgesetzt."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
           }
         ]
       }
@@ -532,6 +604,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Zirkelschluss: Es wird die eindeutige Primfaktorzerlegung verwendet, obwohl das Lemma von Euklid gerade für deren Beweis benötigt wird (und explizit Bézout verlangt ist)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Aus $a \\mid bc$ wird ohne Nutzung von $\\operatorname{ggT}(a, b) = 1$ direkt auf $a \\mid b$ oder $a \\mid c$ geschlossen (scheitert für $a = 4, b = 2, c = 2$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -578,7 +668,18 @@
           ],
           "goal": {
             "de": "Definitionen von Gruppe und Gruppenhomomorphismus wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche grundlegenden Strukturen kommen in der Aussage überhaupt vor — Ringe/Polynome oder Gruppen und ihre strukturerhaltenden Abbildungen?"
+            },
+            {
+              "de": "Du brauchst einerseits die Gruppenaxiome (neutrales Element, Inverses, Kürzen) und andererseits die Multiplikativität $f(xy) = f(x)f(y)$."
+            },
+            {
+              "de": "Wähle genau die beiden Bausteine zu Gruppe (`Def. 1.6`) und Gruppenhomomorphismus (`Def. 1.9`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -637,7 +738,18 @@
           ],
           "goal": {
             "de": "$f(1_G) = 1_H$ durch Kürzen in $H$ zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie zerlegt ein Gruppenhomomorphismus ein Produkt im Argument?"
+            },
+            {
+              "de": "Wende $f(ab) = f(a)f(b)$ auf $a = b = 1_G$ an und multipliziere dann in der Gruppe $H$ mit dem Inversen von $f(1_G)$."
+            },
+            {
+              "de": "Es gilt $f(1_G \\cdot 1_G) = f(1_G) \\cdot f(1_G)$; nach Multiplikation mit $f(1_G)^{-1}$ bleibt $1_H = f(1_G)$ stehen."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -674,7 +786,18 @@
           ],
           "goal": {
             "de": "Daraus $f(g^{-1}) = f(g)^{-1}$ ableiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Woran erkennst du in einer Gruppe $H$, dass ein Element $y$ das Inverse zu $f(g)$ ist?"
+            },
+            {
+              "de": "Berechne das Produkt $f(g) \\cdot f(g^{-1})$ mithilfe der Homomorphieeigenschaft und nutze das eben gezeigte $f(1_G) = 1_H$."
+            },
+            {
+              "de": "Da $f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (und analog andersherum), erzwingt die Eindeutigkeit des Inversen in $H$ direkt $f(g^{-1}) = f(g)^{-1}$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -744,7 +867,18 @@
           ],
           "goal": {
             "de": "Bézout-Satz (Prop. 1.13) auswählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie lässt sich die Information $\\operatorname{ggT}(a, b) = 1$ in eine algebraische Gleichung in $\\mathbb{Z}$ übersetzen?"
+            },
+            {
+              "de": "Suche den Satz aus dem Euklidischen Algorithmus, der $\\operatorname{ggT}(a, b)$ als ganzzahlige Linearkombination $ua + vb$ darstellt."
+            },
+            {
+              "de": "Wähle genau die Karte zum Euklidischen Algorithmus / Lemma von Bézout."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -776,7 +910,18 @@
           ],
           "goal": {
             "de": "Gleichung mit $c$ multiplizieren, um $c$ zu isolieren."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wir wollen am Ende eine Gleichung für $c$ erhalten, in der das gegebene Produkt $bc$ auftaucht."
+            },
+            {
+              "de": "Womit musst du $ua + vb = 1$ multiplizieren, damit aus der rechten Seite $1$ genau $c$ wird und im zweiten Term $vbc$ entsteht?"
+            },
+            {
+              "de": "Multipliziere beide Seiten mit $c$; das liefert direkt $c = uac + v(bc)$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -803,7 +948,18 @@
           ],
           "goal": {
             "de": "$a$ ausklammern und $a \\mid c$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie lautet die Definition von $a \\mid bc$ in $\\mathbb{Z}$, und wie nutzt du sie in $c = uac + v(bc)$?"
+            },
+            {
+              "de": "Setze $bc = ak$ (für ein $k \\in \\mathbb{Z}$) in den zweiten Summanden ein, sodass beide Summanden den Faktor $a$ enthalten."
+            },
+            {
+              "de": "Klammere $a$ aus: $c = uac + vak = a(uc + vk)$ mit $uc + vk \\in \\mathbb{Z}$, woraus nach Definition $a \\mid c$ folgt."
+            }
+          ]
         }
       ],
       "hints": [
@@ -873,7 +1029,18 @@
           ],
           "goal": {
             "de": "Gruppenaxiome als Baustein wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche Struktur liegt hier vor — eine allgemeine Gruppe oder bereits ein Ring bzw. Integritätsbereich?"
+            },
+            {
+              "de": "Für die Eindeutigkeit des Inversen genügen allein die Axiome einer Gruppe (Assoziativität, neutrales und inverses Element)."
+            },
+            {
+              "de": "Wähle genau die Definitionskarte der Gruppe (`Def. 1.6`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -936,7 +1103,18 @@
           ],
           "goal": {
             "de": "Gleichungskette $h_1 = h_1(gh_2) = (h_1 g)h_2 = h_2$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ersetze in $h_1 = h_1 \\cdot e$ das neutrale Element $e$ so durch ein Produkt mit $g$ und $h_2$, dass danach $h_1$ direkt neben $g$ steht."
+            },
+            {
+              "de": "Nutze zuerst $e = g \\cdot h_2$ rechts von $h_1$, klammere dann per Assoziativität um und wende $h_1 \\cdot g = e$ an."
+            },
+            {
+              "de": "Setze in die erste Lücke $g \\cdot h_2$ und in die zweite Lücke $h_1 \\cdot g$, sodass $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$ entsteht."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -976,7 +1154,18 @@
           ],
           "goal": {
             "de": "Assoziativität als Rechtfertigung identifizieren."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Vergleiche links und rechts: Ändert sich die Reihenfolge der drei Faktoren $h_1, g, h_2$, oder nur die Klammerung?"
+            },
+            {
+              "de": "Die Reihenfolge bleibt exakt $h_1, g, h_2$ — es wird lediglich die Klammer verschoben, wofür keine Kommutativität nötig ist."
+            },
+            {
+              "de": "Wähle das Assoziativgesetz: Genau dieses erlaubt $(a \\cdot b) \\cdot c = a \\cdot (b \\cdot c)$ in jeder (auch nicht-abelschen) Gruppe."
+            }
+          ]
         }
       ],
       "hints": [

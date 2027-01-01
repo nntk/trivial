@@ -174,6 +174,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Es wird nur $\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$ über $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$ gezeigt, aber die zweite Schranke $\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$ vergessen oder fälschlich analog aus $\\operatorname{im}(AB) \\subset \\operatorname{im}(B)$ behauptet."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Ohne Begründung wird $\\operatorname{rk}(AB) = \\operatorname{rk}(BA)$ angenommen (für nicht-quadratische oder nicht-kommutierende Matrizen falsch)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -237,6 +255,24 @@
               "de": "Beweis lückenlos abgeschlossen."
             },
             "misconceptionTag": "algebraic_bound"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Inklusionsrichtung verwechselt: Aus $f \\circ f = 0$ wird $\\ker(f) \\subset \\operatorname{im}(f)$ statt $\\operatorname{im}(f) \\subset \\ker(f)$ gefolgert, was zur falschen Ungleichung $\\operatorname{rk}(f) \\ge n/2$ führt."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Gleichheit $\\operatorname{im}(f) = \\ker(f)$ statt Inklusion $\\operatorname{im}(f) \\subset \\ker(f)$ behauptet (gilt z. B. für $f = 0$ nicht)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
           }
         ]
       }
@@ -414,6 +450,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Zirkelschluss: Es wird ohne Rückgriff auf Austauschlemma oder Basisergänzung schlicht «weil $\\dim(K^n) = n$» behauptet, ohne zu begründen, warum die Dimension eine obere Schranke für linear unabhängige Familien ist."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Verwechslung von Erzeugendensystem und linear unabhängiger Familie (eine linear unabhängige Familie hat höchstens $n$ Elemente, ein Erzeugendensystem mindestens $n$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          }
         ]
       }
     },
@@ -477,6 +531,24 @@
             "label": {
               "de": "Ergebnis sauber begründet."
             },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur eine der beiden Bijektivitätseigenschaften genutzt (Injektivität liefert $\\dim(V) \\le \\dim(W)$, Surjektivität liefert $\\dim(V) \\ge \\dim(W)$; für Gleichheit braucht man beide)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Beim Rangsatz wird $\\dim(\\ker(f)) = 0$ nicht explizit aus der Injektivität von $f$ hergeleitet."
+            },
+            "fatal": false,
             "misconceptionTag": "missing_hypothesis"
           }
         ]
@@ -544,6 +616,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Endlichdimensionalität von $V$ stillschweigend vorausgesetzt und versucht, $V = \\ker(p) + \\operatorname{im}(p)$ über den Rangsatz zu schliessen (die Aussage gilt für beliebige $K$-Vektorräume über $v = (v - p(v)) + p(v)$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur eine der beiden Bedingungen der direkten Summe gezeigt (entweder $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ oder $\\ker(p) + \\operatorname{im}(p) = V$ ausgelassen)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -589,7 +679,18 @@
           ],
           "goal": {
             "de": "Rangsatz auswählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welcher Satz verknüpft $\\dim(V)$, $\\dim(\\ker(f))$ und $\\operatorname{rk}(f)$ in einer einzigen Gleichung?"
+            },
+            {
+              "de": "Da wir $\\operatorname{rk}(f)$ gegen $n = \\dim(V)$ abschätzen wollen, brauchen wir die Dimensionsformel für lineare Abbildungen."
+            },
+            {
+              "de": "Wähle genau die Karte zum Rangsatz ($\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -648,7 +749,18 @@
           ],
           "goal": {
             "de": "$\\operatorname{im}(f) \\subseteq \\ker(f)$ herleiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Nimm ein beliebiges Element $y = f(x)$ aus dem Bild von $f$ und wende nochmals $f$ darauf an."
+            },
+            {
+              "de": "Weil $f(y) = f(f(x)) = 0$ gilt, erfüllt jedes Element $y \\in \\operatorname{im}(f)$ genau die Zugehörigkeitsbedingung für welchen Unterraum?"
+            },
+            {
+              "de": "Setze links $\\operatorname{im}(f)$ und rechts $\\ker(f)$ ein: $\\operatorname{im}(f) \\subset \\ker(f)$, woraus $\\operatorname{rk}(f) \\le \\dim(\\ker f)$ folgt."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -685,7 +797,18 @@
           ],
           "goal": {
             "de": "$\\operatorname{rk}(f) \\le n/2$ abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ersetze in der Rangsatz-Gleichung $n = \\dim(\\ker f) + \\operatorname{rk}(f)$ den Summanden $\\dim(\\ker f)$ nach unten durch $\\operatorname{rk}(f)$."
+            },
+            {
+              "de": "Achte genau auf die Richtung des Ungleichheitszeichens: Da $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$, wird die Summe beim Ersetzen kleiner oder gleich $n$."
+            },
+            {
+              "de": "Wähle die Option mit $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, woraus $\\operatorname{rk}(f) \\le n/2$ folgt."
+            }
+          ]
         }
       ],
       "hints": [
@@ -758,7 +881,18 @@
           ],
           "goal": {
             "de": "Definition der direkten Summe wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche zwei Bedingungen müssen zwei Unterräume $U, W \\subset V$ erfüllen, damit $V = U \\oplus W$ gilt?"
+            },
+            {
+              "de": "Du brauchst hier keinen Rangsatz und kein Austauschlemma, sondern die Definition der direkten Summe ($U + W = V$ und $U \\cap W = \\{0\\}$)."
+            },
+            {
+              "de": "Wähle genau die Definitionskarte der direkten Summe (`Def. 2.10`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -817,7 +951,18 @@
           ],
           "goal": {
             "de": "Zerlegung $v = (v - p(v)) + p(v)$ aufstellen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ein offensichtlicher Anteil von $v$ im Bild $\\operatorname{im}(p)$ ist $p(v)$ — was bleibt als Differenz übrig?"
+            },
+            {
+              "de": "Addiere und subtrahiere $p(v)$ in $v$, sodass die Summe exakt $v$ ergibt und der erste Summand unter $p$ verschwindet."
+            },
+            {
+              "de": "Setze $(v - p(v))$ in die erste Lücke (liegt in $\\ker(p)$) und $p(v)$ in die zweite Lücke (liegt in $\\operatorname{im}(p)$)."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -844,7 +989,18 @@
           ],
           "goal": {
             "de": "Kern-Zugehörigkeit und trivialen Schnitt zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wende für (a) die Abbildung $p$ auf $v - p(v)$ an, und stelle für (b) ein $w \\in \\ker(p) \\cap \\operatorname{im}(p)$ als $w = p(x)$ dar."
+            },
+            {
+              "de": "Nutze in beiden Teilen die Projektionsgleichung $p(p(u)) = p(u)$: einmal für $u = v$, einmal für $u = x$."
+            },
+            {
+              "de": "Rechne (a) $p(v - p(v)) = p(v) - p^2(v) = 0$ und (b) $w = p(x) = p(p(x)) = p(w) = 0$, womit $V = \\ker(p) \\oplus \\operatorname{im}(p)$ vollständig bewiesen ist."
+            }
+          ]
         }
       ],
       "hints": [
@@ -915,7 +1071,18 @@
           ],
           "goal": {
             "de": "Linearitäts- und Kern-Baustein wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche grundlegende Definition stellt sowohl die Linearitätsregeln $f(x - y) = f(x) - f(y)$ als auch $\\ker(f)$ bereit?"
+            },
+            {
+              "de": "Für diese Äquivalenz brauchst du weder Basis noch Endlichdimensionalität, sondern allein Linearität und Kern."
+            },
+            {
+              "de": "Wähle genau die Karte zur linearen Abbildung und ihrem Kern."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -978,7 +1145,18 @@
           ],
           "goal": {
             "de": "$f(x - y) = 0 \\implies x = y$ zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie formst du die Gleichung $f(x) = f(y)$ so um, dass auf der rechten Seite $0$ steht?"
+            },
+            {
+              "de": "Bringe $f(y)$ auf die linke Seite, nutze die Linearität $f(x) - f(y) = f(x - y)$ und schliesse über die Definition des Kerns."
+            },
+            {
+              "de": "Setze $x - y$ in die erste Lücke und $\\ker(f)$ in die zweite Lücke; aus $x - y \\in \\ker(f) = \\{0\\}$ folgt $x = y$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1018,7 +1196,18 @@
           ],
           "goal": {
             "de": "$f(v) = f(0) \\implies v = 0$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Was weisst du über $f(v)$ für $v \\in \\ker(f)$ und über $f(0)$ für jede lineare Abbildung $f$?"
+            },
+            {
+              "de": "Setze $f(v) = 0 = f(0)$ und wende direkt die Definition der Injektivität an — ganz ohne Dimensionsannahme!"
+            },
+            {
+              "de": "Wähle die erste Option: Aus $f(v) = 0 = f(0)$ folgt wegen Injektivität unmittelbar $v = 0$, also $\\ker(f) = \\{0\\}$."
+            }
+          ]
         }
       ],
       "hints": [

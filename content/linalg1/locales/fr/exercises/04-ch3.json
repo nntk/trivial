@@ -51,6 +51,14 @@
           "c2": {
             "label": "Justifié l’unicité du polynôme d’interpolation via $\\det(V) \\ne 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "N'utilise pas l'hypothèse de points d'interpolation deux à deux distincts $x_i \\ne x_j$ ($i \\ne j$) pour justifier $\\det(V) \\ne 0$ dans le corps $K$."
+          },
+          "m2": {
+            "label": "Inverse l'ordre des différences dans $\\prod_{1 \\le i < j \\le n}(x_j - x_i)$ et obtient un mauvais signe pour $D$."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Cas $\\det(A) = 0$ traité rigoureusement (via $AA^\\# = 0$ et $n \\ge 2$)."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Divise $\\det(A)\\det(A^\\#) = \\det(A)^n$ par $\\det(A)$ sans traiter séparément le cas $\\det(A) = 0$."
+          },
+          "m2": {
+            "label": "Oublie dans le cas $\\det(A) = 0$ que l'hypothèse $n \\ge 2$ est nécessaire pour déduire $A^\\# = 0$ de $A = 0$ (pour $n = 1$, on a $0^\\# = (1)$)."
           }
         }
       }
@@ -135,6 +151,14 @@
           "c2": {
             "label": "Déduit $\\det(A) \\ne 0$ et $\\det(A^{-1}) = \\det(A)^{-1}$ dans $K$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Utilise circulairement $\\det(A^{-1}) = \\det(A)^{-1}$ pour justifier $\\det(A) \\ne 0$, au lieu d'appliquer $\\det$ à $AA^{-1} = E_n$."
+          },
+          "m2": {
+            "label": "Divise par $\\det(A)$ sans d'abord déduire de $\\det(A)\\det(A^{-1}) = 1$ que $\\det(A) \\ne 0$."
+          }
         }
       }
     },
@@ -154,6 +178,14 @@
           },
           "c2": {
             "label": "Cas antisymétrique : $\\det(A) = -\\det(A)$ en citant explicitement $\\operatorname{char}(K) \\ne 2$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ne sort qu'un seul facteur $-1$ de $\\det(-A)$ au lieu de $(-1)^n$ sur l'ensemble des $n$ lignes."
+          },
+          "m2": {
+            "label": "Déduit $2\\det(A) = 0 \\implies \\det(A) = 0$ sans utiliser $\\operatorname{char}(K) \\ne 2$ (sur $\\mathbb{F}_2$, $E_3$ est antisymétrique avec $\\det(E_3) = 1$)."
           }
         }
       }
@@ -175,6 +207,14 @@
           "c2": {
             "label": "Évalué proprement les deux facteurs en $\\det(A)\\det(D)$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Suppose implicitement $A \\in GL_m(K)$ ou $D \\in GL_n(K)$ (p. ex. pour éliminer $B$ avec $A^{-1}$), au lieu d'utiliser la factorisation par blocs valable en toute généralité."
+          },
+          "m2": {
+            "label": "Affirme $\\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix} = \\det(A)$ sans justification par multilinéarité/unicité (Théorème 3.4) ou développement de Laplace."
+          }
         }
       }
     },
@@ -188,7 +228,12 @@
           "given": [
             "$A \\in \\mathrm{M}_n(K)$, $B \\in GL_n(K)$."
           ],
-          "goal": "Choisir le théorème de multiplicativité de $\\det$."
+          "goal": "Choisir le théorème de multiplicativité de $\\det$.",
+          "stepHints": [
+            "Réfléchissez à la propriété fondamentale du déterminant qui scinde les produits de matrices.",
+            "On cherche le théorème qui exprime $\\det(XY)$ comme produit des déterminants individuels (Prop. 3.5).",
+            "Sélectionnez le théorème de multiplicativité du déterminant pour décomposer $\\det(BAB^{-1})$ en facteurs individuels."
+          ]
         },
         "s2": {
           "prompt": "Développez $\\det(BAB^{-1})$ et utilisez la commutativité dans $K$.",
@@ -208,7 +253,12 @@
           "given": [
             "$\\det(XY) = \\det(X)\\det(Y)$ et $B B^{-1} = E_n$."
           ],
-          "goal": "Conclure $\\det(BAB^{-1}) = \\det(A)$ par commutativité dans $K$."
+          "goal": "Conclure $\\det(BAB^{-1}) = \\det(A)$ par commutativité dans $K$.",
+          "stepHints": [
+            "Les déterminants sont des scalaires dans le corps commutatif $K$ — vous pouvez réordonner les facteurs du produit.",
+            "Placez $\\det(A)$ en tête et regroupez les deux facteurs restants relatifs à $B$ et $B^{-1}$.",
+            "Insérez $\\det(B)\\det(B^{-1})$, car $\\det(B)\\det(B^{-1}) = \\det(BB^{-1}) = \\det(E_n) = 1$."
+          ]
         }
       },
       "hints": [
@@ -228,7 +278,12 @@
           "given": [
             "$A \\in \\mathrm{M}_n(\\mathbb{R})$, $A^t = -A$, $n$ impair."
           ],
-          "goal": "Choisir les règles de transposition et d’homogénéité de $\\det$."
+          "goal": "Choisir les règles de transposition et d’homogénéité de $\\det$.",
+          "stepHints": [
+            "Quelles deux règles de calcul pour $\\det$ s'appliquent aux deux membres de l'équation $A^t = -A$ ?",
+            "Il vous faut l'invariance par transposition ($\\det(A^t) = \\det(A)$) et la propriété d'homogénéité ($\\det(cA) = c^n \\det(A)$).",
+            "Sélectionnez le bloc relatif aux règles du déterminant (multiplicativité, transposition et multilinéarité)."
+          ]
         },
         "s2": {
           "prompt": "Appliquez $\\det$ à $A^t = -A$ et sortez $-1$ des $n$ colonnes.",
@@ -253,7 +308,12 @@
           "given": [
             "$\\det(A^t) = \\det(A)$ et $\\det(cA) = c^n \\det(A)$."
           ],
-          "goal": "Établir $\\det(A) = (-1)^n \\det(A)$."
+          "goal": "Établir $\\det(A) = (-1)^n \\det(A)$.",
+          "stepHints": [
+            "Notez que $-A = (-1)\\cdot A$ multiplie chaque ligne (ou colonne) de $A$ par $-1$.",
+            "Par multilinéarité en les $n$ colonnes, le facteur $-1$ sort séparément de chacune des $n$ colonnes.",
+            "Le préfacteur manquant est $(-1)^n$, ce qui donne $\\det(A) = (-1)^n \\det(A)$."
+          ]
         },
         "s3": {
           "prompt": "Utilisez maintenant que $n$ est impair pour déduire $\\det(A) = 0$.",
@@ -265,7 +325,12 @@
           "given": [
             "$\\det(A) = (-1)^n \\det(A)$, $n$ impair, $2 \\ne 0$ dans $\\mathbb{R}$."
           ],
-          "goal": "Diviser par $2$ et conclure $\\det(A) = 0$."
+          "goal": "Diviser par $2$ et conclure $\\det(A) = 0$.",
+          "stepHints": [
+            "Utilisez d'abord la parité de $n$ dans $(-1)^n$ et regroupez tous les termes du même côté.",
+            "Pour $n$ impair, $(-1)^n = -1$, ce qui mène à $\\det(A) = -\\det(A)$ et donc à $2\\det(A) = 0$.",
+            "Comme $2 \\ne 0$ dans $\\mathbb{R}$, vous pouvez diviser par $2$ pour obtenir immédiatement $\\det(A) = 0$."
+          ]
         }
       },
       "hints": [

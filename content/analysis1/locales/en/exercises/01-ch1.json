@@ -61,6 +61,14 @@
           "c2": {
             "label": "Identified equivalence classes as fibers $f^{-1}(\\{f(x)\\})$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Failed to verify well-definedness of $\\tilde{f}([x]) := f(x)$ (independence of the choice of representative)."
+          },
+          "m2": {
+            "label": "Set the codomain to all of $N$ instead of $\\operatorname{Ran} f$, so surjectivity fails."
+          }
         }
       }
     },
@@ -115,6 +123,14 @@
           "c2": {
             "label": "Proved uniqueness via $g_1 = g_1 \\circ (f \\circ g_2) = (g_1 \\circ f) \\circ g_2 = g_2$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Checked only one of the two identities ($g \\circ f = \\mathrm{id}_M$ or $f \\circ g = \\mathrm{id}_N$)."
+          },
+          "m2": {
+            "label": "Claimed uniqueness of $g$ without equating two candidate inverses $g, g'$ via associativity."
+          }
         }
       }
     },
@@ -134,6 +150,14 @@
           },
           "c2": {
             "label": "Verified both compositions yield identities using associativity."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Used the wrong order $(g \\circ f)^{-1} = g^{-1} \\circ f^{-1}$ (not even type-compatible when $X \\ne Z$)."
+          },
+          "m2": {
+            "label": "Checked only one side of the inverse identity instead of both $(f^{-1}\\circ g^{-1})\\circ(g\\circ f) = \\mathrm{id}_X$ and $(g\\circ f)\\circ(f^{-1}\\circ g^{-1}) = \\mathrm{id}_Z$."
           }
         }
       }
@@ -155,6 +179,14 @@
           "c2": {
             "label": "Proved both directions of equivalence with injectivity (including $A = \\{x_1\\}$)."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Proved only one direction of the equivalence or used $f(x_1) = f(x_2)$ without choosing a suitable subset $A$ (such as $A = \\{x_1\\}$)."
+          },
+          "m2": {
+            "label": "Confused the definitions of image and preimage (directly rewriting $x \\in f^{-1}(f(A))$ as $x \\in A$)."
+          }
         }
       }
     },
@@ -169,7 +201,12 @@
           "given": [
             "$f: A \\to B$, $g: B \\to C$, $g \\circ f$ injective."
           ],
-          "goal": "Select the definition of injectivity."
+          "goal": "Select the definition of injectivity.",
+          "stepHints": [
+            "Consider which mapping property appears in both the hypothesis and the proof target.",
+            "For both $f$ and $g \\circ f$, we must unfold the property \"equal images force equal preimages\".",
+            "Select the definition card for injectivity (Def. 1.5)."
+          ]
         },
         "s2": {
           "prompt": "Unfold the proof target and apply $g$ to both sides.",
@@ -200,7 +237,12 @@
           "given": [
             "$x_1, x_2 \\in A$ with $f(x_1) = f(x_2)$."
           ],
-          "goal": "Deduce $(g \\circ f)(x_1) = (g \\circ f)(x_2)$."
+          "goal": "Deduce $(g \\circ f)(x_1) = (g \\circ f)(x_2)$.",
+          "stepHints": [
+            "How does every direct proof that $f$ is injective begin?",
+            "Start with two elements $x_1, x_2 \\in A$ that have the same image under $f$, and apply $g$ to both sides.",
+            "Place $f(x_1) = f(x_2)$ in the first blank and the result $(g \\circ f)(x_1) = (g \\circ f)(x_2)$ in the second."
+          ]
         },
         "s3": {
           "prompt": "How do we conclude the proof?",
@@ -221,7 +263,12 @@
           "given": [
             "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$ and $g \\circ f$ injective."
           ],
-          "goal": "Conclude $x_1 = x_2$."
+          "goal": "Conclude $x_1 = x_2$.",
+          "stepHints": [
+            "Which map is actually assumed to be injective — $g$ or $g \\circ f$?",
+            "You have already reached $(g \\circ f)(x_1) = (g \\circ f)(x_2)$; apply the hypothesis directly to it.",
+            "Since $g \\circ f$ is injective, $x_1 = x_2$ follows immediately without needing $g$ to be injective."
+          ]
         }
       },
       "hints": [
@@ -241,7 +288,12 @@
           "given": [
             "$f : M \\to N$ arbitrary map."
           ],
-          "goal": "Select image/preimage and injectivity definitions."
+          "goal": "Select image/preimage and injectivity definitions.",
+          "stepHints": [
+            "Which two fundamental concepts appear in the claim $f^{-1}(f(A)) = A \\iff f$ injective?",
+            "You need the set operations image/preimage on one hand and the property of injectivity on the other.",
+            "Select precisely the two definition cards for image/preimage (Def. 1.3) and injectivity (Def. 1.5)."
+          ]
         },
         "s2": {
           "prompt": "Unfold what $x \\in f^{-1}(f(A))$ means.",
@@ -261,7 +313,12 @@
           "given": [
             "$x \\in f^{-1}(f(A))$."
           ],
-          "goal": "Unfold to $\\exists a \\in A : f(x) = f(a)$."
+          "goal": "Unfold to $\\exists a \\in A : f(x) = f(a)$.",
+          "stepHints": [
+            "Unfold the nested set $f^{-1}(f(A))$ from the outside in.",
+            "First, $x \\in f^{-1}(S)$ means $f(x) \\in S$; next, $y \\in f(A)$ means there exists $a \\in A$ with $f(a) = y$.",
+            "The first blank takes $f(x) \\in f(A)$, and the second takes $f(x) = f(a)$."
+          ]
         },
         "s3": {
           "prompt": "Now prove the reverse direction ($\\Leftarrow$) yourself: if $f$ is injective and $x \\in f^{-1}(f(A))$, why does $x \\in A$ follow?",
@@ -273,7 +330,12 @@
           "given": [
             "$f$ injective and $\\exists a \\in A : f(x) = f(a)$."
           ],
-          "goal": "Prove $x \\in A$, hence $f^{-1}(f(A)) = A$."
+          "goal": "Prove $x \\in A$, hence $f^{-1}(f(A)) = A$.",
+          "stepHints": [
+            "To show $f^{-1}(f(A)) \\subset A$, start with an arbitrary $x \\in f^{-1}(f(A))$ and use step 2.",
+            "From step 2 you obtain an $a \\in A$ with $f(x) = f(a)$; now apply the assumed injectivity of $f$.",
+            "Injectivity directly turns $f(x) = f(a)$ into $x = a$, and since $a \\in A$, it follows that $x \\in A$."
+          ]
         },
         "s4": {
           "prompt": "Which choice of $A \\subset M$ proves the forward direction ($\\Rightarrow$)?",
@@ -290,7 +352,12 @@
           "given": [
             "$f(x_1) = f(x_2)$ and $\\forall A : f^{-1}(f(A)) = A$."
           ],
-          "goal": "Spot the singleton choice $A = \\{x_1\\}$."
+          "goal": "Spot the singleton choice $A = \\{x_1\\}$.",
+          "stepHints": [
+            "You may apply $f^{-1}(f(A)) = A$ to a subset $A \\subset M$ of your choice in order to deduce $x_1 = x_2$ from $f(x_1) = f(x_2)$.",
+            "Choose $A$ small enough that $x_2 \\in A$ immediately forces $x_2 = x_1$.",
+            "The singleton $A = \\{x_1\\}$ yields $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, hence $x_2 = x_1$."
+          ]
         }
       },
       "hints": [
@@ -310,7 +377,12 @@
           "given": [
             "$f : M \\to N$."
           ],
-          "goal": "Select image/preimage and surjectivity definitions."
+          "goal": "Select image/preimage and surjectivity definitions.",
+          "stepHints": [
+            "Which two concepts does the equivalence to be proved connect?",
+            "You need the definitions of the image and preimage of a subset as well as surjectivity.",
+            "Select the two definition cards for image/preimage (Def. 1.3) and injectivity/surjectivity (Def. 1.5)."
+          ]
         },
         "s2": {
           "prompt": "First show $f(f^{-1}(B)) \\subseteq B$: Let $y \\in f(f^{-1}(B))$. Unfold the definition.",
@@ -333,7 +405,12 @@
           "given": [
             "$y \\in f(f^{-1}(B))$."
           ],
-          "goal": "Verify $y \\in B$."
+          "goal": "Verify $y \\in B$.",
+          "stepHints": [
+            "Unfold $y \\in f(S)$ for the set $S = f^{-1}(B)$ step by step.",
+            "From $y \\in f(f^{-1}(B))$, there exists an $x$ in the preimage set with $f(x) = y$, which precisely places $f(x)$ in $B$.",
+            "Place $f^{-1}(B)$ in the first blank and $B$ in the second."
+          ]
         },
         "s3": {
           "prompt": "How do we deduce from $f(f^{-1}(B)) = B$ for all $B \\subseteq N$ that $f$ is surjective?",
@@ -352,7 +429,12 @@
           "given": [
             "$\\forall B \\subseteq N : f(f^{-1}(B)) = B$."
           ],
-          "goal": "Conclude surjectivity using $B = \\{y\\}$ (or $B = N$)."
+          "goal": "Conclude surjectivity using $B = \\{y\\}$ (or $B = N$).",
+          "stepHints": [
+            "Surjectivity means $\\operatorname{Ran} f = f(M) = N$; which set $B \\subseteq N$ produces precisely $f(M)$ on the left-hand side?",
+            "Recall that the preimage of the entire codomain $f^{-1}(N)$ equals the entire domain $M$.",
+            "Choose $B = N$; then $f(f^{-1}(N)) = f(M) = N$ immediately yields surjectivity."
+          ]
         }
       },
       "hints": [

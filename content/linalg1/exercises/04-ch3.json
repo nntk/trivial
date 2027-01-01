@@ -170,6 +170,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Verwendet die Voraussetzung paarweise verschiedener Stützstellen $x_i \\ne x_j$ ($i \\ne j$) nicht, um $\\det(V) \\ne 0$ im Körper $K$ zu begründen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Vertauscht die Differenzenreihenfolge in $\\prod_{1 \\le i < j \\le n}(x_j - x_i)$ und erhält ein falsches Vorzeichen für $D$."
+            },
+            "fatal": false,
+            "misconceptionTag": "algebraic_bound"
+          }
         ]
       }
     },
@@ -232,6 +250,24 @@
               "de": "Fall $\\det(A) = 0$ sauber abgedeckt ($A^\\# = 0$ oder $\\ker(A^\\#) \\ne \\{0\\}$ via $AA^\\# = 0$, $n \\ge 2$)."
             },
             "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Teilt $\\det(A)\\det(A^\\#) = \\det(A)^n$ durch $\\det(A)$, ohne den Fall $\\det(A) = 0$ gesondert zu beweisen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Übersieht im Fall $\\det(A) = 0$, dass $n \\ge 2$ benötigt wird, damit aus $A = 0$ tatsächlich $A^\\# = 0$ folgt (für $n = 1$ ist $0^\\# = (1)$)."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
           }
         ]
       }
@@ -451,6 +487,24 @@
             },
             "misconceptionTag": "domain_or_char_edge_case"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Verwendet zirkulär $\\det(A^{-1}) = \\det(A)^{-1}$, um $\\det(A) \\ne 0$ zu begründen, statt $\\det$ auf $AA^{-1} = E_n$ anzuwenden."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Teilt durch $\\det(A)$, ohne zuerst aus $\\det(A)\\det(A^{-1}) = 1$ zu folgern, dass $\\det(A) \\ne 0$ gilt."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -512,6 +566,24 @@
             "label": {
               "de": "Schiefsymmetrischer Fall: $\\det(A) = (-1)^n \\det(A) = -\\det(A)$ und explizit $\\operatorname{char}(K) \\ne 2$ genutzt."
             },
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Zieht bei $\\det(-A)$ nur einen einzelnen Faktor $-1$ statt $(-1)^n$ aus allen $n$ Zeilen heraus."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Folgerung $2\\det(A) = 0 \\implies \\det(A) = 0$ ohne Verwendung von $\\operatorname{char}(K) \\ne 2$ (über $\\mathbb{F}_2$ ist $E_3$ schiefsymmetrisch mit $\\det(E_3) = 1$)."
+            },
+            "fatal": true,
             "misconceptionTag": "domain_or_char_edge_case"
           }
         ]
@@ -577,6 +649,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Setzt stillschweigend $A \\in GL_m(K)$ oder $D \\in GL_n(K)$ voraus (z.B. um $B$ mit $A^{-1}$ zu eliminieren), statt die allgemein gültige Blockfaktorisierung zu nutzen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Behauptet $\\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix} = \\det(A)$ ohne Begründung über Multilinearität/Eindeutigkeit (Theorem 3.4) oder Laplace-Entwicklung."
+            },
+            "fatal": false,
+            "misconceptionTag": "algebraic_bound"
+          }
         ]
       }
     },
@@ -622,7 +712,18 @@
           ],
           "goal": {
             "de": "Satz über Multiplikativität von $\\det$ auswählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Überlege, welche zentrale Eigenschaft der Determinante Produkte von Matrizen zerlegt."
+            },
+            {
+              "de": "Gesucht ist der Satz, der $\\det(XY)$ als Produkt der einzelnen Determinanten schreibt (Prop. 3.5)."
+            },
+            {
+              "de": "Wähle den Determinantenmultiplikationssatz, um $\\det(BAB^{-1})$ in einzelne Faktoren aufzubrechen."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -674,7 +775,18 @@
           ],
           "goal": {
             "de": "$\\det(BAB^{-1}) = \\det(A)$ mittels Kommutativität in $K$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Die Determinanten sind Skalare im kommutativen Körper $K$ — du darfst ihre Reihenfolge im Produkt umordnen."
+            },
+            {
+              "de": "Ziehe $\\det(A)$ nach vorne und fasse die beiden verbleibenden Faktoren zu $B$ und $B^{-1}$ zusammen."
+            },
+            {
+              "de": "Setze $\\det(B)\\det(B^{-1})$ ein, denn $\\det(B)\\det(B^{-1}) = \\det(BB^{-1}) = \\det(E_n) = 1$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -746,7 +858,18 @@
           ],
           "goal": {
             "de": "Baustein zu Transposition und Skalierung von $\\det$ wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche beiden Rechenregeln für $\\det$ wirken auf die beiden Seiten der Gleichung $A^t = -A$?"
+            },
+            {
+              "de": "Du brauchst die Invarianz unter Transposition ($\\det(A^t) = \\det(A)$) und das Skalierungsverhalten ($\\det(cA) = c^n \\det(A)$)."
+            },
+            {
+              "de": "Wähle den Baustein zu den Determinantenregeln (Multiplikativität, Transposition und Multilinearität)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -801,7 +924,18 @@
           ],
           "goal": {
             "de": "$\\det(A) = (-1)^n \\det(A)$ herleiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Beachte, dass $-A = (-1)\\cdot A$ jede einzelne Zeile bzw. Spalte von $A$ mit $-1$ multipliziert."
+            },
+            {
+              "de": "Nach der $n$-fachen Multilinearität zieht sich der Faktor $-1$ aus allen $n$ Spalten einzeln heraus."
+            },
+            {
+              "de": "Der fehlende Vorfaktor lautet $(-1)^n$, sodass $\\det(A) = (-1)^n \\det(A)$ entsteht."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -828,7 +962,18 @@
           ],
           "goal": {
             "de": "Durch $2$ teilen und $\\det(A) = 0$ abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Setze zuerst die Parität von $n$ in $(-1)^n$ ein und bringe alle Terme auf eine Seite."
+            },
+            {
+              "de": "Für ungerades $n$ gilt $(-1)^n = -1$, was auf $\\det(A) = -\\det(A)$ und damit $2\\det(A) = 0$ führt."
+            },
+            {
+              "de": "Da $2 \\ne 0$ in $\\mathbb{R}$ gilt, darfst du durch $2$ teilen und erhältst unmittelbar $\\det(A) = 0$."
+            }
+          ]
         }
       ],
       "hints": [

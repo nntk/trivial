@@ -54,6 +54,14 @@
           "c3": {
             "label": "Diagonalisabilité / polynôme minimal rigoureusement déduits."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Confond $P_A(T) = \\det(TE_2 - A)$ avec $\\det(A - TE_2)$ ou oublie le signe moins sur les éléments hors diagonale, ce qui donne de fausses valeurs propres."
+          },
+          "m2": {
+            "label": "Forme $S$ à partir de vecteurs propres, mais ne vérifie pas $S \\in GL_2(\\mathbb{R})$ (indépendance linéaire) ou n’aligne pas l’ordre des coefficients diagonaux sur celui des colonnes de $S$."
+          }
         }
       }
     },
@@ -73,6 +81,14 @@
           },
           "c2": {
             "label": "Trace et déterminant déduits à partir des coefficients diagonaux."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Suppose tacitement que $A$ est diagonalisable sur $\\mathbb{C}$, au lieu d’utiliser la trigonalisabilité toujours valable (Cor. 4.10)."
+          },
+          "m2": {
+            "label": "Oublie de justifier pourquoi la trace et le déterminant restent inchangés lors du passage de $A$ à $B = SAS^{-1}$ (invariance par similitude)."
           }
         }
       }
@@ -138,6 +154,14 @@
           "c2": {
             "label": "Élimination via $(f - \\lambda_k \\operatorname{id})$ effectuée sans erreur."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "N’utilise pas explicitement $v \\ne 0$ ou $w \\ne 0$, ni $\\lambda \\ne \\mu$, lors de la déduction $a(\\lambda - \\mu)v = 0 \\implies a = 0$."
+          },
+          "m2": {
+            "label": "Déduit sans justification de $\\lambda \\ne \\mu$ que $\\lambda \\ne 0$ ou $\\mu \\ne 0$ (l’une des deux valeurs propres peut tout à fait être $0$)."
+          }
         }
       }
     },
@@ -157,6 +181,14 @@
           },
           "c2": {
             "label": "Étendu à un polynôme quelconque $p(f)(v) = p(\\lambda)v$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Confond $P(f)(v)$ avec $f(P(v))$ ou n’applique pas rigoureusement la linéarité de $f$ à l’étape d’hérédité $f(\\lambda^k v) = \\lambda^k f(v)$."
+          },
+          "m2": {
+            "label": "Oublie l’initialisation $k = 0$ ($f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$), pourtant indispensable pour le terme constant $a_0 \\operatorname{id}_V$ dans $P(f)$."
           }
         }
       }
@@ -178,6 +210,14 @@
           "c2": {
             "label": "Stabilité de $\\operatorname{Eig}(f, \\lambda)$ rigoureusement déduite."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Affirme que $g(v)$ est automatiquement un vecteur propre de $f$ (donc $g(v) \\ne 0$), alors que $g(v) = 0$ est possible — on montre seulement $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
+          },
+          "m2": {
+            "label": "Conclut sans hypothèse supplémentaire (par exemple que $P_g$ soit scindé ou que l’espace soit de dimension finie sur $\\mathbb{C}$) que $g|_{\\operatorname{Eig}(f,\\lambda)}$ possède toujours un vecteur propre."
+          }
         }
       }
     },
@@ -191,7 +231,12 @@
           "given": [
             "$A^2 = A$, $Av = \\lambda v$, $v \\ne 0$."
           ],
-          "goal": "Choisir valeur propre."
+          "goal": "Choisir valeur propre.",
+          "stepHints": [
+            "Pour démontrer une propriété d'une valeur propre $\\lambda$, il faut d'abord introduire un vecteur propre associé.",
+            "Quelle définition fournit, pour une valeur propre $\\lambda$, un vecteur $v \\ne 0$ vérifiant $Av = \\lambda v$ ?",
+            "Sélectionnez la définition de valeur propre et vecteur propre afin de pouvoir utiliser $Av = \\lambda v$ avec $v \\ne 0$."
+          ]
         },
         "s2": {
           "prompt": "Appliquez $A$ à $Av = \\lambda v$ et comparez avec $A^2 = A$.",
@@ -211,7 +256,12 @@
           "given": [
             "$Av = \\lambda v, A^2 = A$."
           ],
-          "goal": "Déduire $(\\lambda^2 - \\lambda)v = 0$."
+          "goal": "Déduire $(\\lambda^2 - \\lambda)v = 0$.",
+          "stepHints": [
+            "Appliquez la linéarité de $A$ à $A(\\lambda v)$ et regroupez les deux expressions de $A^2 v$ d'un même côté.",
+            "On a $A(\\lambda v) = \\lambda A v = \\lambda(\\lambda v) = \\lambda^2 v$, tandis que $A^2 v = Av = \\lambda v$.",
+            "Insérez $\\lambda^2 v$ dans le premier champ et la différence $\\lambda^2 - \\lambda$ dans le second pour obtenir $(\\lambda^2 - \\lambda)v = 0$."
+          ]
         },
         "s3": {
           "prompt": "Pourquoi peut-on conclure $\\lambda \\in \\{0, 1\\}$ ?",
@@ -228,7 +278,12 @@
           "given": [
             "$(\\lambda^2 - \\lambda)v = 0, v \\ne 0$."
           ],
-          "goal": "Conclure $\\lambda \\in \\{0, 1\\}$."
+          "goal": "Conclure $\\lambda \\in \\{0, 1\\}$.",
+          "stepHints": [
+            "Réfléchissez aux conditions pour qu'un produit d'un scalaire par un vecteur soit égal au vecteur nul.",
+            "Dans un $K$-espace vectoriel, on a $c \\cdot v = 0 \\iff c = 0$ ou $v = 0$ ; laquelle de ces deux possibilités est exclue ?",
+            "Comme $v$, en tant que vecteur propre, vérifie par définition $v \\ne 0$, le scalaire doit satisfaire $\\lambda(\\lambda - 1) = 0$, d'où $\\lambda \\in \\{0, 1\\}$."
+          ]
         }
       },
       "hints": [
@@ -248,7 +303,12 @@
           "given": [
             "$fg = gf$, $v \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
-          "goal": "Choisir espace propre."
+          "goal": "Choisir espace propre.",
+          "stepHints": [
+            "Pour montrer une inclusion $g(U) \\subset U$, il faut d'abord connaître la condition qui définit les éléments de $U = \\operatorname{Eig}(f, \\lambda)$.",
+            "On cherche la définition qui décrit l'espace propre $\\operatorname{Eig}(f, \\lambda)$ comme l'ensemble des solutions de $f(v) = \\lambda v$.",
+            "Sélectionnez la définition de l'espace propre $\\operatorname{Eig}(f, \\lambda)$."
+          ]
         },
         "s2": {
           "prompt": "Traduisez l'objectif $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ en une équation.",
@@ -268,7 +328,12 @@
           "given": [
             "But : $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
-          "goal": "Écrire $f(g(v)) = \\lambda g(v)$."
+          "goal": "Écrire $f(g(v)) = \\lambda g(v)$.",
+          "stepHints": [
+            "Substituez le vecteur $g(v)$ à la place de $v$ dans l'équation caractéristique définissant $\\operatorname{Eig}(f, \\lambda)$.",
+            "Un vecteur $w$ appartient à $\\operatorname{Eig}(f, \\lambda)$ si et seulement si $f(w) = \\lambda w$ — prenez $w = g(v)$.",
+            "Placez $f(g(v))$ à gauche et $\\lambda g(v)$ à droite pour obtenir l'équation cible $f(g(v)) = \\lambda g(v)$."
+          ]
         },
         "s3": {
           "prompt": "Effectuez le calcul de $f(g(v))$ à $\\lambda g(v)$ en utilisant $fg = gf$ et la linéarité de $g$.",
@@ -280,7 +345,12 @@
           "given": [
             "$fg = gf, f(v) = \\lambda v$."
           ],
-          "goal": "Compléter la chaîne."
+          "goal": "Compléter la chaîne.",
+          "stepHints": [
+            "Partez du membre de gauche $f(g(v))$ et utilisez l'unique relation reliant $f$ et $g$.",
+            "Comme $f \\circ g = g \\circ f$, on a $f(g(v)) = g(f(v))$ ; vous pouvez ensuite substituer l'hypothèse $f(v) = \\lambda v$.",
+            "Sortez $\\lambda$ par $K$-linéarité de $g$ : $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, donc $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
+          ]
         }
       },
       "hints": [
@@ -300,7 +370,12 @@
           "given": [
             "$f(v_i)=\\lambda_i v_i$, $\\lambda_1 \\ne \\lambda_2$."
           ],
-          "goal": "Choisir vecteur propre et liberté."
+          "goal": "Choisir vecteur propre et liberté.",
+          "stepHints": [
+            "Quelles sont les deux notions fondamentales dans l'énoncé : que sait-on sur $v_1, v_2$ et que doit-on démontrer sur $(v_1, v_2)$ ?",
+            "Tu as besoin de la définition de vecteur propre ($f(v_i) = \\lambda_i v_i, v_i \\ne 0$) et de la définition de l'indépendance linéaire ($c_1 v_1 + c_2 v_2 = 0 \\implies c_1 = c_2 = 0$).",
+            "Sélectionne à la fois le bloc sur les valeurs/vecteurs propres et le bloc sur l'indépendance linéaire (définition de base)."
+          ]
         },
         "s2": {
           "prompt": "Applique $f$ à $c_1 v_1 + c_2 v_2 = 0$ et soustrais $\\lambda_1$ fois l'équation initiale.",
@@ -323,7 +398,12 @@
           "given": [
             "$c_1 v_1 + c_2 v_2 = 0$."
           ],
-          "goal": "Déduire $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$."
+          "goal": "Déduire $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$.",
+          "stepHints": [
+            "Soustrais l'équation initiale multipliée par $\\lambda_1$ de l'équation transformée par $f$ afin d'éliminer $c_1 v_1$.",
+            "À partir de $(c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2) - (c_1 \\lambda_1 v_1 + c_2 \\lambda_1 v_2) = 0$, un facteur apparaît devant $c_2 v_2$.",
+            "Le facteur entre parenthèses est $\\lambda_2 - \\lambda_1$ ; comme $\\lambda_2 - \\lambda_1 \\ne 0$ et $v_2 \\ne 0$, il s'ensuit que $c_2 = 0$."
+          ]
         },
         "s3": {
           "prompt": "Comment en déduit-on finalement $c_1 = 0$ ?",
@@ -342,7 +422,12 @@
           "given": [
             "$c_2 = 0, c_1 v_1 = 0$."
           ],
-          "goal": "Conclure $c_1 = 0$."
+          "goal": "Conclure $c_1 = 0$.",
+          "stepHints": [
+            "Utilise le résultat $c_2 = 0$ que tu viens d'obtenir dans la combinaison linéaire initiale $c_1 v_1 + c_2 v_2 = 0$.",
+            "Après substitution, il reste $c_1 v_1 = 0$ ; quelle propriété de $v_1$ permet de conclure que $c_1 = 0$ ?",
+            "Comme $v_1$ est un vecteur propre, on a $v_1 \\ne 0$, donc $c_1 v_1 = 0$ impose directement $c_1 = 0$ (sans hypothèse sur $\\lambda_1$ ni sur l'inversibilité de $f$)."
+          ]
         }
       },
       "hints": [

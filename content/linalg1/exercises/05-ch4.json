@@ -183,6 +183,24 @@
             },
             "misconceptionTag": "converse_confusion"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Verwechselt $P_A(T) = \\det(TE_2 - A)$ mit $\\det(A - TE_2)$ oder vergisst das Minuszeichen auf den Nebendiagonalen, wodurch falsche Eigenwerte entstehen."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Bildet $S$ aus Eigenvektoren, prüft aber nicht $S \\in GL_2(\\mathbb{R})$ (lineare Unabhängigkeit) oder ordnet die Diagonaleinträge nicht passend zu den Spalten von $S$."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -246,6 +264,24 @@
               "de": "Spur und Determinante über Diagonaleinträge hergeleitet."
             },
             "misconceptionTag": "algebraic_bound"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Setzt stillschweigend voraus, dass $A$ über $\\mathbb{C}$ diagonalisierbar sei, statt die stets gültige Trigonalisierbarkeit (Kor. 4.10) zu verwenden."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Vergisst zu begründen, warum Spur und Determinante beim Übergang von $A$ zu $B = SAS^{-1}$ unverändert bleiben (Ähnlichkeitsinvarianz)."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
           }
         ]
       }
@@ -467,6 +503,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Verwendet $v \\ne 0$ bzw. $w \\ne 0$ oder $\\lambda \\ne \\mu$ beim Schluss $a(\\lambda - \\mu)v = 0 \\implies a = 0$ nicht explizit."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Schliesst aus $\\lambda \\ne \\mu$ ohne Begründung, dass $\\lambda \\ne 0$ oder $\\mu \\ne 0$ sein müsse (einer der beiden Eigenwerte darf durchaus $0$ sein)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -529,6 +583,24 @@
               "de": "Auf beliebiges Polynom $p(f)(v) = p(\\lambda)v$ erweitert."
             },
             "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Verwechselt $P(f)(v)$ mit $f(P(v))$ oder wendet die Linearität von $f$ im Induktionsschritt $f(\\lambda^k v) = \\lambda^k f(v)$ nicht sauber an."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Vergisst den Induktionsanfang $k = 0$ ($f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$), der für den konstanten Term $a_0 \\operatorname{id}_V$ in $P(f)$ benötigt wird."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
           }
         ]
       }
@@ -593,6 +665,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Behauptet $g(v)$ sei automatisch ein Eigenvektor von $f$ (also $g(v) \\ne 0$), obwohl $g(v) = 0$ möglich ist — gezeigt wird nur $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Schliesst ohne zusätzliche Voraussetzung (z.B. Zerfallen von $P_g$ bzw. endlichdimensionaler Raum über $\\mathbb{C}$), dass $g|_{\\operatorname{Eig}(f,\\lambda)}$ stets einen Eigenvektor besitzt."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -637,7 +727,18 @@
           ],
           "goal": {
             "de": "Eigenwert-Definition wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Um eine Eigenschaft eines Eigenwerts $\\lambda$ zu beweisen, musst du zunächst einen zugehörigen Vektor einführen."
+            },
+            {
+              "de": "Welche Definition liefert zu einem Eigenwert $\\lambda$ einen Vektor $v \\ne 0$ mit $Av = \\lambda v$?"
+            },
+            {
+              "de": "Wähle die Definition von Eigenwert und Eigenvektor, sodass du $Av = \\lambda v$ mit $v \\ne 0$ nutzen kannst."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -696,7 +797,18 @@
           ],
           "goal": {
             "de": "$(\\lambda^2 - \\lambda)v = 0$ herleiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wende die Linearität von $A$ auf $A(\\lambda v)$ an und bringe beide Ausdrücke für $A^2 v$ auf eine Seite."
+            },
+            {
+              "de": "Es gilt $A(\\lambda v) = \\lambda A v = \\lambda(\\lambda v) = \\lambda^2 v$, während gleichzeitig $A^2 v = Av = \\lambda v$ ist."
+            },
+            {
+              "de": "Setze im ersten Feld $\\lambda^2 v$ ein und im zweiten Feld die Differenz $\\lambda^2 - \\lambda$, sodass $(\\lambda^2 - \\lambda)v = 0$ entsteht."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -733,7 +845,18 @@
           ],
           "goal": {
             "de": "Wegen $v \\ne 0$ auf $\\lambda \\in \\{0, 1\\}$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Überlege, wann ein Produkt aus Skalar und Vektor gleich dem Nullvektor sein kann."
+            },
+            {
+              "de": "In einem $K$-Vektorraum gilt $c \\cdot v = 0 \\iff c = 0$ oder $v = 0$; welche dieser Möglichkeiten ist ausgeschlossen?"
+            },
+            {
+              "de": "Da $v$ als Eigenvektor per Definition $v \\ne 0$ erfüllt, muss der Skalar $\\lambda(\\lambda - 1) = 0$ sein, also $\\lambda \\in \\{0, 1\\}$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -806,7 +929,18 @@
           ],
           "goal": {
             "de": "Eigenraum-Definition wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Um eine Inklusion $g(U) \\subset U$ zu zeigen, musst du zunächst wissen, welche Bedingung die Elemente von $U = \\operatorname{Eig}(f, \\lambda)$ definiert."
+            },
+            {
+              "de": "Gesucht ist die Definition, die den Eigenraum $\\operatorname{Eig}(f, \\lambda)$ als Lösungsmenge von $f(v) = \\lambda v$ beschreibt."
+            },
+            {
+              "de": "Wähle die Definition des Eigenraums $\\operatorname{Eig}(f, \\lambda)$."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -865,7 +999,18 @@
           ],
           "goal": {
             "de": "Zielgleichung $f(g(v)) = \\lambda g(v)$ aufstellen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Setze den Vektor $g(v)$ anstelle von $v$ in die definierende Eigenraumgleichung von $\\operatorname{Eig}(f, \\lambda)$ ein."
+            },
+            {
+              "de": "Ein Vektor $w$ liegt genau dann in $\\operatorname{Eig}(f, \\lambda)$, wenn $f(w) = \\lambda w$ gilt — wähle $w = g(v)$."
+            },
+            {
+              "de": "Trage links $f(g(v))$ und rechts $\\lambda g(v)$ ein, um die Zielgleichung $f(g(v)) = \\lambda g(v)$ zu erhalten."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -892,7 +1037,18 @@
           ],
           "goal": {
             "de": "Kette $f(g(v)) = g(f(v)) = \\lambda g(v)$ zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Beginne mit der linken Seite $f(g(v))$ und nutze die einzige Relation zwischen $f$ und $g$."
+            },
+            {
+              "de": "Wegen $f \\circ g = g \\circ f$ gilt $f(g(v)) = g(f(v))$; danach kannst du die Voraussetzung $f(v) = \\lambda v$ einsetzen."
+            },
+            {
+              "de": "Ziehe $\\lambda$ mit der $K$-Linearität von $g$ nach aussen: $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, also $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -964,7 +1120,18 @@
           ],
           "goal": {
             "de": "Eigenvektor und lineare Unabhängigkeit wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche zwei Grundbegriffe kommen in der Behauptung vor: was ist über $v_1, v_2$ gegeben und was soll über $(v_1, v_2)$ gezeigt werden?"
+            },
+            {
+              "de": "Du brauchst die Definition von Eigenvektoren ($f(v_i) = \\lambda_i v_i, v_i \\ne 0$) und die Definition linearer Unabhängigkeit ($c_1 v_1 + c_2 v_2 = 0 \\implies c_1 = c_2 = 0$)."
+            },
+            {
+              "de": "Wähle sowohl den Baustein zu Eigenwert/Eigenvektor als auch den Baustein zur linearen Unabhängigkeit (Basis-Definition)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -1027,7 +1194,18 @@
           ],
           "goal": {
             "de": "$c_2(\\lambda_2 - \\lambda_1)v_2 = 0$ herleiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ziehe die mit $\\lambda_1$ skalierte Ausgangsgleichung von der mit $f$ transformierten Gleichung ab, um $c_1 v_1$ zu eliminieren."
+            },
+            {
+              "de": "Aus $(c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2) - (c_1 \\lambda_1 v_1 + c_2 \\lambda_1 v_2) = 0$ entsteht ein Faktor vor $c_2 v_2$."
+            },
+            {
+              "de": "Der Faktor in der Klammer ist $\\lambda_2 - \\lambda_1$; weil $\\lambda_2 - \\lambda_1 \\ne 0$ und $v_2 \\ne 0$ gelten, folgt $c_2 = 0$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1067,7 +1245,18 @@
           ],
           "goal": {
             "de": "$c_1 = 0$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Nutze das eben gefundene $c_2 = 0$ in der ursprünglichen Linearkombination $c_1 v_1 + c_2 v_2 = 0$."
+            },
+            {
+              "de": "Nach dem Einsetzen bleibt $c_1 v_1 = 0$; welche Eigenschaft von $v_1$ erlaubt den Schluss auf $c_1 = 0$?"
+            },
+            {
+              "de": "Da $v_1$ ein Eigenvektor ist, gilt $v_1 \\ne 0$, also erzwingt $c_1 v_1 = 0$ direkt $c_1 = 0$ (ohne Annahmen über $\\lambda_1$ oder Invertierbarkeit von $f$)."
+            }
+          ]
         }
       ],
       "hints": [

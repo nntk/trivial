@@ -212,7 +212,12 @@
           ],
           "goal": "Select the building blocks for the $\\varepsilon$-proof.",
           "prompt": "Select the two building blocks needed for this direct $\\varepsilon$-$N$ proof.",
-          "canonicalProofLine": "Use the $\\varepsilon$-$N$ definition of convergence and the triangle inequality."
+          "canonicalProofLine": "Use the $\\varepsilon$-$N$ definition of convergence and the triangle inequality.",
+          "stepHints": [
+            "For a direct $\\varepsilon$-$N$ proof of the sum rule, you need the definition of convergence and a bound for absolute values of sums.",
+            "Combine the $\\varepsilon$-$N$ definition of sequence convergence with the $\\varepsilon$-triangle-inequality catalyst.",
+            "Select the two cards for sequence convergence (`ana_def_seq`) and the triangle inequality (`ana_cat_eps`)."
+          ]
         },
         "s2": {
           "given": [
@@ -243,7 +248,12 @@
               "label": "$\\min(N_1, N_2)$"
             }
           },
-          "canonicalProofLine": "Given $\\varepsilon > 0$, pick $N_1, N_2 \\in \\mathbb{N}$ with $|a_n - a| < \\varepsilon/2$ ($n \\ge N_1$) and $|b_n - b| < \\varepsilon/2$ ($n \\ge N_2$), and set $N = \\max(N_1, N_2)$."
+          "canonicalProofLine": "Given $\\varepsilon > 0$, pick $N_1, N_2 \\in \\mathbb{N}$ with $|a_n - a| < \\varepsilon/2$ ($n \\ge N_1$) and $|b_n - b| < \\varepsilon/2$ ($n \\ge N_2$), and set $N = \\max(N_1, N_2)$.",
+          "stepHints": [
+            "At the end you add two absolute values $|a_n - a|$ and $|b_n - b|$, and both bounds must hold simultaneously from some index $N$ onward.",
+            "Split the $\\varepsilon$-budget into two halves and choose $N$ large enough for both $N_1$ and $N_2$ at once.",
+            "Put $\\varepsilon/2$ in the first blank and $\\max(N_1, N_2)$ in the second."
+          ]
         },
         "s3": {
           "goal": "Close the triangle-inequality chain to $< \\varepsilon$.",
@@ -255,6 +265,11 @@
           "canonicalProofLine": "For $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
           "given": [
             "$|a_n - a| < \\varepsilon/2$ and $|b_n - b| < \\varepsilon/2$ for $n \\ge N$."
+          ],
+          "stepHints": [
+            "Rearrange the difference $(a_n + b_n) - (a + b)$ so that the known differences $(a_n - a)$ and $(b_n - b)$ become visible.",
+            "Write $|(a_n + b_n) - (a + b)| = |(a_n - a) + (b_n - b)|$ and apply the triangle inequality.",
+            "For $n \\ge N$, it follows that $|(a_n - a) + (b_n - b)| \\le |a_n - a| + |b_n - b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
           ]
         }
       },
@@ -275,7 +290,12 @@
           ],
           "goal": "Pick a convergence criterion that does not require knowing the limit.",
           "prompt": "Which theorem lets us prove convergence without knowing the limit in advance?",
-          "canonicalProofLine": "We show $(a_n)$ is a Cauchy sequence and apply the Cauchy Criterion in $\\mathbb{R}$."
+          "canonicalProofLine": "We show $(a_n)$ is a Cauchy sequence and apply the Cauchy Criterion in $\\mathbb{R}$.",
+          "stepHints": [
+            "No limit $a$ is given here — which criterion tests convergence purely from distances $|a_m - a_n|$?",
+            "You need the definition of a Cauchy sequence and the theorem that every Cauchy sequence in $\\mathbb{R}$ converges.",
+            "Select the definition of a Cauchy sequence (Def. 3.22) and the Cauchy Criterion (`ana_thm_cauchy`)."
+          ]
         },
         "s2": {
           "given": [
@@ -300,7 +320,12 @@
               "label": "$\\frac{C}{1 - q}$"
             }
           },
-          "canonicalProofLine": "For $m > n$, telescoping yields $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$."
+          "canonicalProofLine": "For $m > n$, telescoping yields $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$.",
+          "stepHints": [
+            "Factor $q^n$ out of the finite geometric sum $\\sum_{k=n}^{m-1} q^k$ and bound it above by the infinite series.",
+            "We have $\\sum_{k=n}^{m-1} q^k = q^n \\sum_{j=0}^{m-n-1} q^j < q^n \\sum_{j=0}^{\\infty} q^j = \\frac{q^n}{1-q}$.",
+            "Choose the bound $\\frac{C q^n}{1 - q}$, which is independent of $m$."
+          ]
         },
         "s3": {
           "goal": "Pick $N$ so $\\frac{C}{1-q} q^N < \\varepsilon$ (Cauchy sequence).",
@@ -312,6 +337,11 @@
           "canonicalProofLine": "Since $q^n \\to 0$, choose $N$ with $\\frac{C q^N}{1-q} < \\varepsilon$. For $m > n \\ge N$, $|a_m - a_n| \\le \\frac{C q^N}{1-q} < \\varepsilon$.",
           "given": [
             "$|a_m - a_n| \\le \\frac{C}{1-q} q^n$ for $m > n$, $0 \\le q < 1$."
+          ],
+          "stepHints": [
+            "Why can $\\frac{C q^n}{1-q}$ be pushed below any given $\\varepsilon > 0$ for large indices $n$?",
+            "Since $0 \\le q < 1$, we have $q^n \\to 0$; choose $N \\in \\mathbb{N}$ such that $\\frac{C q^N}{1-q} < \\varepsilon$.",
+            "For all $m > n \\ge N$, we have $q^n \\le q^N$, hence $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
           ]
         },
         "s4": {
@@ -329,6 +359,11 @@
           "canonicalProofLine": "Thus $(a_n)$ is Cauchy and converges in $\\mathbb{R}$ by the Cauchy Criterion.",
           "given": [
             "$(a_n)$ is a Cauchy sequence in $\\mathbb{R}$."
+          ],
+          "stepHints": [
+            "Step 3 proved the Cauchy property — which fundamental theorem about $\\mathbb{R}$ yields convergence from it?",
+            "Note that $(a_n)$ need not be monotone; instead, we use the completeness of $\\mathbb{R}$.",
+            "By the Cauchy Criterion (completeness of $\\mathbb{R}$), every Cauchy sequence $(a_n)$ converges."
           ]
         }
       },
@@ -349,7 +384,12 @@
           ],
           "goal": "Unpack the required definitions.",
           "prompt": "Choose the two definitions that you unpack in this proof.",
-          "canonicalProofLine": "We unpack the boundedness of $(b_n)$ and the $\\varepsilon$-$N$ convergence $a_n \\to 0$."
+          "canonicalProofLine": "We unpack the boundedness of $(b_n)$ and the $\\varepsilon$-$N$ convergence $a_n \\to 0$.",
+          "stepHints": [
+            "Which two hypotheses are given about $(a_n)$ and $(b_n)$?",
+            "You need to unpack the $\\varepsilon$-$N$ convergence for $a_n \\to 0$ and the boundedness of $(b_n)$.",
+            "Select the cards for sequence convergence (`ana_def_seq`) and boundedness (`ana_def_3_3`)."
+          ]
         },
         "s2": {
           "given": [
@@ -372,7 +412,12 @@
               "label": "$1 / M$"
             }
           },
-          "canonicalProofLine": "With $|b_n| \\le M$ ($M > 0$), there exists $N$ such that $|a_n| < \\varepsilon / M$ for $n \\ge N$, and hence $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
+          "canonicalProofLine": "With $|b_n| \\le M$ ($M > 0$), there exists $N$ such that $|a_n| < \\varepsilon / M$ for $n \\ge N$, and hence $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$.",
+          "stepHints": [
+            "In the product $|a_n b_n| \\le |a_n| \\cdot M$, the factor $M$ remains at the end — how do you compensate for it when choosing the tolerance for $|a_n|$?",
+            "Divide the target tolerance $\\varepsilon$ by $M > 0$ so that $M$ cancels cleanly upon multiplication.",
+            "Put $\\varepsilon / M$ in the first blank and the target $\\varepsilon$ in the second."
+          ]
         },
         "s3": {
           "goal": "Avoid division by $0$ when $b_n \\equiv 0$.",
@@ -391,6 +436,11 @@
           "canonicalProofLine": "Since $M > 0$ is guaranteed, $\\varepsilon / M > 0$ is well-defined; therefore $a_n b_n \\to 0$.",
           "given": [
             "Bound $|b_n| \\le M$ and target $\\varepsilon / M$."
+          ],
+          "stepHints": [
+            "Which expression from Step 2 would not even be mathematically defined for $M = 0$?",
+            "If $b_n \\equiv 0$, $M = 0$ would indeed be a bound, but $\\varepsilon / M$ would be division by $0$.",
+            "One chooses $M > 0$ (e.g. $M = 1$ when $b_n \\equiv 0$) so that the denominator of $\\varepsilon / M$ is never $0$."
           ]
         }
       },

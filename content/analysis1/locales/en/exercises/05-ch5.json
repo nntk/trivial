@@ -82,6 +82,14 @@
           "c3": {
             "label": "Quantifier order properly maintained."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Used compactness only on $[0; R]$ instead of an overlapping interval $[0; R+1]$ (with $\\delta \\le 1$), leaving pairs with $x < R < y$ uncontrolled."
+          },
+          "m2": {
+            "label": "Chose $\\delta$ depending on $x$ instead of a global $\\delta = \\min(\\delta_1, 1)$ for all $x, y \\in [0; \\infty)$."
+          }
         }
       }
     },
@@ -136,6 +144,14 @@
           "c2": {
             "label": "Conclusion rigorously justified."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Merely claimed $p(x) \\to \\pm\\infty$ without specifying an explicit closed interval $[-M; M]$ with a sign change $p(-M) < 0 < p(M)$ for the Intermediate Value Theorem."
+          },
+          "m2": {
+            "label": "Failed to state continuity of the polynomial $p$ as a hypothesis of the Intermediate Value Theorem, or falsely used $M \\le M^2$ in the estimate for $M < 1$."
+          }
         }
       }
     },
@@ -155,6 +171,14 @@
           },
           "c2": {
             "label": "Proof completely concluded."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Divided by $q$ in the continuity proof ($\\delta = \\varepsilon/q$) without handling the case $q = 0$ (safe choice: $\\delta = \\frac{\\varepsilon}{q+1}$)."
+          },
+          "m2": {
+            "label": "Did not use the strict condition $q < 1$ (so $1 - q > 0$) in $(1-q)|x-y| \\le 0 \\implies |x-y| = 0$; uniqueness fails for $q = 1$."
           }
         }
       }
@@ -176,6 +200,14 @@
           "c2": {
             "label": "Limit passage / continuity argument correctly concluded."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Only defined $m := \\inf_{x \\in [a; b]} f(x)$ and falsely deduced $m > 0$ without invoking the Extreme Value Theorem (compactness of $[a; b]$)."
+          },
+          "m2": {
+            "label": "Failed to check that $[a; b]$ is non-empty since $a \\le b$, or confused pointwise $f(x) > 0$ with an $x$-independent bound $m > 0$."
+          }
         }
       }
     },
@@ -189,7 +221,12 @@
           "given": [
             "$f : I \\to \\mathbb{R}$, $|f(x)-f(y)| \\le L|x-y|$ ($L > 0$)."
           ],
-          "goal": "Select uniform/Lipschitz continuity."
+          "goal": "Select uniform/Lipschitz continuity.",
+          "stepHints": [
+            "We want to deduce uniform continuity directly from the Lipschitz inequality—for that we need the definition rather than a theorem on compact intervals.",
+            "Which card in the pool defines both uniform continuity and Lipschitz continuity?",
+            "Select Def. 5.19 (`ana_def_5_19`) to place uniform and Lipschitz continuity side by side."
+          ]
         },
         "s2": {
           "prompt": "Given $\\varepsilon > 0$, choose the right $\\delta$ (type an expression in eps and L).",
@@ -203,7 +240,12 @@
           "given": [
             "Given $\\varepsilon > 0$, $L > 0$."
           ],
-          "goal": "Choose $\\delta = \\varepsilon / L$."
+          "goal": "Choose $\\delta = \\varepsilon / L$.",
+          "stepHints": [
+            "For uniform continuity, $\\delta$ may depend only on $\\varepsilon$ (and the fixed constant $L$), not on $x$ or $y$.",
+            "From $|x - y| < \\delta$ it follows that $L|x - y| < L\\delta$; how must $\\delta$ be chosen so that $L\\delta = \\varepsilon$?",
+            "Solve $L\\delta = \\varepsilon$ for $\\delta$: type `eps/L` (i.e. $\\delta = \\frac{\\varepsilon}{L} > 0$)."
+          ]
         },
         "s3": {
           "prompt": "Complete the estimate for all $x, y \\in I$ with $|x - y| < \\delta$.",
@@ -220,7 +262,12 @@
           "given": [
             "$|x - y| < \\varepsilon / L$."
           ],
-          "goal": "Conclude $|f(x)-f(y)| < \\varepsilon$."
+          "goal": "Conclude $|f(x)-f(y)| < \\varepsilon$.",
+          "stepHints": [
+            "First combine the Lipschitz inequality with the assumption $|x - y| < \\delta$.",
+            "Substitute $\\delta = \\frac{\\varepsilon}{L}$ into $L|x - y| < L\\delta$ and cancel the positive factor $L$.",
+            "The full chain is $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$ (first option)."
+          ]
         }
       },
       "hints": [
@@ -240,7 +287,12 @@
           "given": [
             "$f$ continuous on $[0; 1]$, $f(0)=f(1)$."
           ],
-          "goal": "Select IVT and auxiliary-function catalyst."
+          "goal": "Select IVT and auxiliary-function catalyst.",
+          "stepHints": [
+            "The equation $f(c + 1/2) = f(c)$ is an existence statement for a continuous function—how do you reduce equality of two values to finding a root?",
+            "Combine a suitable difference auxiliary function with the classic root-finding theorem for continuous functions on an interval.",
+            "Select the Intermediate Value Theorem (`ana_thm_ivt`) together with the auxiliary-function catalyst (`ana_cat_aux`)."
+          ]
         },
         "s2": {
           "prompt": "Define the auxiliary function $g$ on $[0; 1/2]$ whose zero gives $f(c+1/2) = f(c)$.",
@@ -260,7 +312,12 @@
           "given": [
             "Goal: $f(c+1/2) = f(c)$."
           ],
-          "goal": "Define $g(x) = f(x+1/2) - f(x)$."
+          "goal": "Define $g(x) = f(x+1/2) - f(x)$.",
+          "stepHints": [
+            "Move all terms of the target equation $f(x + 1/2) = f(x)$ to one side.",
+            "The zero $g(c) = 0$ should be equivalent to $f(c + 1/2) = f(c)$—which difference achieves this?",
+            "Select the token $f(x + 1/2) - f(x)$ for `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "Compute $g(0)$ and $g(1/2)$ using $f(0) = f(1)$ and show $g(0) + g(1/2) = 0$.",
@@ -272,7 +329,12 @@
           "given": [
             "$g(0) = f(1/2)-f(0)$, $g(1/2) = f(1)-f(1/2)$."
           ],
-          "goal": "Verify $g(0) + g(1/2) = 0$."
+          "goal": "Verify $g(0) + g(1/2) = 0$.",
+          "stepHints": [
+            "Evaluate $g$ at both endpoints $x = 0$ and $x = 1/2$ of the interval $[0; 1/2]$.",
+            "Add $g(0) = f(1/2) - f(0)$ and $g(1/2) = f(1) - f(1/2)$, then substitute $f(1) = f(0)$.",
+            "Since $g(0) + g(1/2) = f(1) - f(0) = 0$, it follows that $g(1/2) = -g(0)$ and hence $g(0)g(1/2) = -g(0)^2 \\le 0$."
+          ]
         },
         "s4": {
           "prompt": "How does the Intermediate Value Theorem close the proof?",
@@ -289,7 +351,12 @@
           "given": [
             "$g$ continuous on $[0; 1/2]$, $g(1/2) = -g(0)$."
           ],
-          "goal": "Conclude root $c \\in [0; 1/2]$ via IVT."
+          "goal": "Conclude root $c \\in [0; 1/2]$ via IVT.",
+          "stepHints": [
+            "Check what regularity of $g$ is actually known: $f$ and hence $g$ are continuous, but not necessarily differentiable.",
+            "From $g(1/2) = -g(0)$ it follows that $0$ always lies between $g(0)$ and $g(1/2)$ (including the case $g(0) = 0$).",
+            "Choose the first option: the Intermediate Value Theorem yields $c \\in [0; 1/2]$ with $g(c) = 0$, i.e. $f(c + 1/2) = f(c)$."
+          ]
         }
       },
       "hints": [
@@ -309,7 +376,12 @@
           "given": [
             "$f : [0; 1] \\to [0; 1]$ continuous."
           ],
-          "goal": "Select IVT and auxiliary function."
+          "goal": "Select IVT and auxiliary function.",
+          "stepHints": [
+            "A fixed point $f(c) = c$ is a root of a suitably chosen difference function.",
+            "Which two cards combine a continuous auxiliary function with an existence theorem for roots on $[0; 1]$?",
+            "Select the Intermediate Value Theorem (`ana_thm_ivt`) and the auxiliary function (`ana_cat_aux`)."
+          ]
         },
         "s2": {
           "prompt": "Define the auxiliary function $g$ and check its signs at the endpoints $0$ and $1$.",
@@ -332,7 +404,12 @@
           "given": [
             "$0 \\le f(0)$ and $f(1) \\le 1$."
           ],
-          "goal": "Set $g(x) = f(x) - x$ with $g(0) \\ge 0 \\ge g(1)$."
+          "goal": "Set $g(x) = f(x) - x$ with $g(0) \\ge 0 \\ge g(1)$.",
+          "stepHints": [
+            "Rewrite the fixed-point equation $f(x) = x$ as a root condition $g(x) = 0$.",
+            "Since $f : [0; 1] \\to [0; 1]$, we have $0 \\le f(0)$ and $f(1) \\le 1$—what are the signs of $g(0)$ and $g(1)$?",
+            "Set `{{b1}}` $= f(x) - x$, `{{b2}}` $= 0$, and `{{b3}}` $= 0$."
+          ]
         },
         "s3": {
           "prompt": "How does the Intermediate Value Theorem yield the fixed point?",
@@ -351,7 +428,12 @@
           "given": [
             "$g$ continuous, $g(1) \\le 0 \\le g(0)$."
           ],
-          "goal": "Conclude fixed point $f(c) = c$ via IVT."
+          "goal": "Conclude fixed point $f(c) = c$ via IVT.",
+          "stepHints": [
+            "Distinguish the boundary cases ($g(0) = 0$ or $g(1) = 0$) from the strict sign change $g(1) < 0 < g(0)$.",
+            "Since $g$ is continuous on the closed interval $[0; 1]$, continuity alone suffices for the Intermediate Value Theorem.",
+            "Choose the first option: it yields $c \\in [0; 1]$ with $g(c) = 0$, i.e. $f(c) = c$."
+          ]
         }
       },
       "hints": [

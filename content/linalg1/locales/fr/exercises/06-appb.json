@@ -27,6 +27,14 @@
           "c2": {
             "label": "Justifié la non-surjectivité via $m > n$ ou un élément hors de l’image."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Déduit à tort du fait que $\\bar{2}$ et $\\bar{3}$ sont tous deux des diviseurs de zéro dans $\\mathbb{Z}/6\\mathbb{Z}$ que $f_A$ ne peut pas être injective (au lieu de vérifier l’annulateur commun)."
+          },
+          "m2": {
+            "label": "Argumente pour l’injectivité via le rang sur un corps, bien que $\\mathbb{Z}/6\\mathbb{Z}$ ne soit ni un corps ni un anneau intègre."
+          }
         }
       }
     },
@@ -57,6 +65,14 @@
           "c2": {
             "label": "Vérifié explicitement $r = \\bar{3} \\in \\ker(f_A) \\setminus \\{\\bar{0}\\}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Justifie la non-injectivité uniquement par le fait que $\\bar{2}$ est un diviseur de zéro, sans exhiber un élément commun $r \\ne \\bar{0}$ tel que $r\\bar{2} = \\bar{0}$ et $r\\bar{4} = \\bar{0}$."
+          },
+          "m2": {
+            "label": "Confond l’idéal engendré $(\\bar{2}, \\bar{4})$ (critère de surjectivité) avec l’annulateur $\\operatorname{Ann}(\\bar{2}, \\bar{4})$ (critère d’injectivité de la Prop. B.1)."
+          }
         }
       }
     },
@@ -76,6 +92,14 @@
           },
           "c2": {
             "label": "« $\\Leftarrow$ » : Utilisé $A^\\# \\in \\mathrm{M}_2(\\mathbb{Z})$ et $\\det(A) \\in \\{\\pm 1\\}$ pour donner l’antécédent $x = \\det(A) A^\\# b \\in \\mathbb{Z}^2$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Conclut à tort que $\\det(A) \\ne 0$ suffit pour la surjectivité sur $\\mathbb{Z}$ (critère sur le corps $\\mathbb{Q}$ au lieu de $\\det(A) \\in \\mathbb{Z}^\\times = \\{\\pm 1\\}$)."
+          },
+          "m2": {
+            "label": "Oublie dans la réciproque de justifier pourquoi les coefficients de $A^{-1} = \\det(A)^{-1} A^\\#$ appartiennent bien à $\\mathbb{Z}$ (et pas seulement à $\\mathbb{Q}$)."
           }
         }
       }
@@ -97,6 +121,14 @@
           "c2": {
             "label": "Déduit l’injectivité de l’inverse à gauche et comparé avec la Prop. B.1."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Utilise un inverse à gauche $\\mathbb{Q}$-linéaire comme $g(y, z) = \\frac{1}{2} y$, qui n’est pas bien défini sur $\\mathbb{Z}$."
+          },
+          "m2": {
+            "label": "Confond, lors de la comparaison avec la Prop. B.1, l’existence d’un inverse à gauche $\\mathbb{Z}$-linéaire (idéal unité $(2,3)=\\mathbb{Z}$) avec la simple injectivité ($\\operatorname{Ann}(\\{2,3\\}) = \\{0\\}$)."
+          }
         }
       }
     },
@@ -110,7 +142,12 @@
           "given": [
             "$f(x, y) = 2x + 3y$, matrice $A = (2\\;3) \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$."
           ],
-          "goal": "Sélectionner le critère sur anneaux pour la surjectivité."
+          "goal": "Sélectionner le critère sur anneaux pour la surjectivité.",
+          "stepHints": [
+            "Sur l’anneau $\\mathbb{Z}$, un argument de rang sur $\\mathbb{Q}$ ne suffit pas — quel théorème caractérise la surjectivité sur les anneaux commutatifs ?",
+            "On cherche le critère des mineurs de l’annexe B, qui décrit la surjectivité par l’idéal engendré par les $m$-mineurs.",
+            "Sélectionnez la Prop. B.1 (critère des mineurs sur les anneaux) pour ramener la surjectivité de $(2\\;3)$ à $(2, 3) = \\mathbb{Z}$."
+          ]
         },
         "s2": {
           "prompt": "Donnez une combinaison de Bézout $2x_0 + 3y_0 = 1$ dans $\\mathbb{Z}$.",
@@ -119,7 +156,12 @@
           "given": [
             "Prop. B.1 : $(2, 3) = \\mathbb{Z} \\iff \\exists x_0, y_0 \\in \\mathbb{Z}: 2x_0 + 3y_0 = 1$."
           ],
-          "goal": "Donner une identité de Bézout explicite pour $1$."
+          "goal": "Donner une identité de Bézout explicite pour $1$.",
+          "stepHints": [
+            "Vous cherchez des entiers $x_0, y_0 \\in \\mathbb{Z}$ dont la somme pondérée $2x_0 + 3y_0$ vaut exactement $1$.",
+            "Comme $3 - 2 = 1$, vous pouvez soustraire une fois $2$ et ajouter une fois $3$.",
+            "Posez $x_0 = -1$ et $y_0 = 1$ (ou toute autre solution entière de $2x_0 + 3y_0 = 1$)."
+          ]
         },
         "s3": {
           "prompt": "Quel antécédent atteint un $m \\in \\mathbb{Z}$ quelconque ?",
@@ -136,7 +178,12 @@
           "given": [
             "$2(-1) + 3(1) = 1$ et $m \\in \\mathbb{Z}$ quelconque."
           ],
-          "goal": "Lire l’antécédent dans $\\mathbb{Z}^2$ pour $m$."
+          "goal": "Lire l’antécédent dans $\\mathbb{Z}^2$ pour $m$.",
+          "stepHints": [
+            "Multipliez votre écriture de $1$ par un $m \\in \\mathbb{Z}$ quelconque en veillant à ce que toutes les coordonnées restent dans $\\mathbb{Z}$.",
+            "De $2(-1) + 3(1) = 1$, la multiplication par $m$ donne directement $2(-m) + 3m = m$ ; des fractions comme $m/2$ ne sont pas permises dans $\\mathbb{Z}^2$.",
+            "Choisissez $(x, y) = (-m, m) \\in \\mathbb{Z}^2$, car $2(-m) + 3m = m$ est vérifié pour tout $m \\in \\mathbb{Z}$."
+          ]
         }
       },
       "hints": [
@@ -156,7 +203,12 @@
           "given": [
             "$A = \\binom{2}{3} \\in \\mathrm{M}_{2\\times 1}(\\mathbb{Z})$."
           ],
-          "goal": "Choisir les briques pour le critère des mineurs et Bézout."
+          "goal": "Choisir les briques pour le critère des mineurs et Bézout.",
+          "stepHints": [
+            "Quels deux théorèmes relient le fait que les coefficients $2, 3$ soient premiers entre eux à l’existence d’une application $\\mathbb{Z}$-linéaire sur les anneaux ?",
+            "Combinez le critère des mineurs sur les anneaux (Prop. B.1) avec l’identité de Bézout pour le $\\operatorname{pgcd}$ (algorithme d’Euclide).",
+            "Sélectionnez les deux briques correspondant à la Prop. B.1 et à l’algorithme d’Euclide / Bézout."
+          ]
         },
         "s2": {
           "prompt": "Choisissez la matrice ligne $L \\in \\mathrm{M}_{1 \\times 2}(\\mathbb{Z})$ telle que $L \\binom{2}{3} = (1)$.",
@@ -176,7 +228,12 @@
           "given": [
             "$(-1)\\cdot 2 + 1 \\cdot 3 = 1$."
           ],
-          "goal": "Construire la matrice ligne inverse à gauche $L \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$."
+          "goal": "Construire la matrice ligne inverse à gauche $L \\in \\mathrm{M}_{1\\times 2}(\\mathbb{Z})$.",
+          "stepHints": [
+            "Une matrice ligne $L = (s\\;t)$ sur $\\mathbb{Z}$ doit avoir des coefficients entiers et vérifier $2s + 3t = 1$.",
+            "Excluez les coefficients non entiers comme $1/2$ et vérifiez le signe de $2s + 3t$ pour les candidats restants.",
+            "Choisissez $L = (-1\\;\\;1)$, car $(-1)\\cdot 2 + 1 \\cdot 3 = 1$ et les deux coefficients appartiennent à $\\mathbb{Z}$."
+          ]
         },
         "s3": {
           "prompt": "Vérifiez $L A = (1)$ et expliquez pourquoi l'injectivité de $A$ en découle immédiatement.",
@@ -188,7 +245,12 @@
           "given": [
             "$L = (-1\\;1)$ et $A = \\binom{2}{3}$."
           ],
-          "goal": "Vérifier $LA = (1)$ et déduire l’injectivité."
+          "goal": "Vérifier $LA = (1)$ et déduire l’injectivité.",
+          "stepHints": [
+            "Montrez en deux courtes étapes d’abord $LA = (1)$ par multiplication matricielle, puis appliquez $L$ à $Ax = Ay$.",
+            "Calculez $L\\binom{2}{3} = (-1)\\cdot 2 + 1 \\cdot 3 = 1$, de sorte que $L \\circ A = \\mathrm{id}_{\\mathbb{Z}}$, et appliquez $L$ aux deux membres de $Ax = Ay$.",
+            "De $Ax = Ay$, on déduit $x = (LA)x = L(Ax) = L(Ay) = (LA)y = y$, ce qui prouve l’injectivité de $A$."
+          ]
         }
       },
       "hints": [
@@ -208,7 +270,12 @@
           "given": [
             "$A \\in \\mathrm{M}_{m\\times n}(R)$ avec sous-matrice $B$, $\\det(B) \\in R^\\times$."
           ],
-          "goal": "Choisir le théorème donnant $B^{-1}$ sur $R$ via $B^\\#$."
+          "goal": "Choisir le théorème donnant $B^{-1}$ sur $R$ via $B^\\#$.",
+          "stepHints": [
+            "Sur un anneau commutatif général $R$, on ne peut pas diviser librement par les éléments — quel théorème fournit une formule explicite pour $B^{-1}$ ?",
+            "On cherche le théorème sur la comatrice transposée $B^\\#$, qui garantit $B B^\\# = \\det(B) E_m$ sur tout anneau commutatif $R$.",
+            "Sélectionnez le théorème sur la comatrice transposée (matrice complémentaire), car $\\det(B) \\in R^\\times$ donne alors aussitôt $B^{-1} = \\det(B)^{-1} B^\\#$."
+          ]
         },
         "s2": {
           "prompt": "Pour tout $y \\in R^m$, construire une image réciproque $x \\in R^n$ telle que $Ax = y$.",
@@ -231,7 +298,12 @@
           "given": [
             "$B^{-1} = \\det(B)^{-1} B^\\# \\in \\mathrm{M}_m(R)$ et $y \\in R^m$."
           ],
-          "goal": "Construire l’antécédent $x \\in R^n$ en complétant par des zéros."
+          "goal": "Construire l’antécédent $x \\in R^n$ en complétant par des zéros.",
+          "stepHints": [
+            "Divisez $B B^\\# = \\det(B) E_m$ par l’unité $\\det(B)$ et réfléchissez à la contribution que doivent apporter à $Ax$ les colonnes de $A$ n’appartenant pas à $B$.",
+            "Pour $B^{-1}$, il faut le scalaire inverse $\\det(B)^{-1} \\in R$, et les $n - m$ autres colonnes de $A$ ne doivent apporter aucune contribution à $Ax$.",
+            "Placez $\\det(B)^{-1}$ dans le premier champ et $0$ dans le second, afin que les $n - m$ autres coordonnées de $x$ s’annulent."
+          ]
         },
         "s3": {
           "prompt": "Quelle valeur donne $Ax$ pour ce $x \\in R^n$ ?",
@@ -250,7 +322,12 @@
           "given": [
             "$x$ vaut $B^{-1} y$ sur les indices de $B$ et $0$ ailleurs."
           ],
-          "goal": "Confirmer $Ax = BB^{-1}y = y$."
+          "goal": "Confirmer $Ax = BB^{-1}y = y$.",
+          "stepHints": [
+            "Décomposez le produit matrice-vecteur $Ax$ en la contribution des colonnes de $B$ et celle des autres colonnes.",
+            "Sur les autres colonnes figurent des zéros dans $x$, tandis que sur les colonnes de $B$ figure le vecteur $B^{-1} y$.",
+            "Il reste exactement $Ax = B(B^{-1} y) + 0 = E_m y = y$, ce qui montre que tout $y \\in R^m$ possède un antécédent."
+          ]
         }
       },
       "hints": [

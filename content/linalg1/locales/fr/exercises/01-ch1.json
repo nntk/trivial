@@ -51,6 +51,14 @@
           "c2": {
             "label": "Trouvé $s(T) = 1, t(T) = -T$ et vérifié."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Le dernier reste non nul n’est pas rendu unitaire (coefficient dominant $\\ne 1$), alors que le $\\operatorname{pgcd}$ unitaire est explicitement demandé."
+          },
+          "m2": {
+            "label": "Erreur de signe en isolant le reste dans l’équation de division $T^3 - 1 = T(T^2 - 1) + (T - 1)$ (p. ex. $t(T) = +T$ au lieu de $-T$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Justifié $|K| = 4$ et vérifié $\\bar{T}^{-1} = \\bar{T} + \\bar{1}$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Calcul dans $\\mathbb{R}$ au lieu de la caractéristique $2$ : écrire $p(1) = 3 \\ne 0$ ou $-1 \\ne 1$ sans tenir compte de $1 + 1 = 0$ dans $\\mathbb{F}_2$."
+          },
+          "m2": {
+            "label": "Irréductibilité déduite uniquement de l’absence de racines, sans justifier que cela suffit car $\\deg(p) = 2$ (ou $3$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Réduit $sa + tp = 1$ mod $p$ en $\\bar{s}\\bar{a} = \\bar{1}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Raisonnement circulaire : supposer déjà que $\\mathbb{Z}/p\\mathbb{Z}$ est un corps, au lieu de construire l’inverse via $\\operatorname{pgcd}(a, p) = 1$ et l’identité de Bézout."
+          },
+          "m2": {
+            "label": "L’hypothèse $\\bar{a} \\ne \\bar{0}$ (c.-à-d. $p \\nmid a$) n’est pas utilisée explicitement pour déduire $\\operatorname{pgcd}(a, p) = 1$ de la primalité de $p$."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Prouvé les deux sens de « $f$ injective $\\iff \\ker(f) = \\{e_G\\}$ »."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Dans la partie (3), un seul sens de l’équivalence est démontré, ou la commutativité de $G$ ou $H$ est supposée implicitement."
+          },
+          "m2": {
+            "label": "Dans la partie (1), $f(e_G) = e_H$ est supposé faire partie de la définition d’un morphisme de groupes sans démonstration par simplification."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Multiplié par $c$, substitué $bc = ak$ et factorisé $a$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Raisonnement circulaire : utiliser la décomposition unique en facteurs premiers, alors que le lemme d’Euclide est précisément nécessaire pour la démontrer (et que Bézout est explicitement demandé)."
+          },
+          "m2": {
+            "label": "Déduire directement $a \\mid b$ ou $a \\mid c$ à partir de $a \\mid bc$ sans utiliser $\\operatorname{pgcd}(a, b) = 1$ (ce qui échoue pour $a = 4, b = 2, c = 2$)."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$f : (G, \\cdot) \\to (H, \\cdot)$ morphisme de groupes."
           ],
-          "goal": "Sélectionner les définitions de groupe et morphisme."
+          "goal": "Sélectionner les définitions de groupe et morphisme.",
+          "stepHints": [
+            "Quelles structures fondamentales interviennent dans l'énoncé : des anneaux/polynômes ou des groupes et leurs applications préservant la structure ?",
+            "Vous avez besoin d'une part des axiomes de groupe (élément neutre, inverse, simplification) et d'autre part de la multiplicativité $f(xy) = f(x)f(y)$.",
+            "Sélectionnez exactement les deux blocs correspondant au groupe (`Def. 1.6`) et au morphisme de groupes (`Def. 1.9`)."
+          ]
         },
         "s2": {
           "prompt": "Appliquez $f$ à $1_G = 1_G \\cdot 1_G$ et simplifiez dans $H$.",
@@ -198,7 +243,12 @@
           "given": [
             "$1_G = 1_G \\cdot 1_G$ et $f(ab) = f(a)f(b)$."
           ],
-          "goal": "Montrer $f(1_G) = 1_H$ par simplification dans $H$."
+          "goal": "Montrer $f(1_G) = 1_H$ par simplification dans $H$.",
+          "stepHints": [
+            "Comment un morphisme de groupes décompose-t-il un produit dans son argument ?",
+            "Appliquez $f(ab) = f(a)f(b)$ à $a = b = 1_G$, puis multipliez dans le groupe $H$ par l'inverse de $f(1_G)$.",
+            "On a $f(1_G \\cdot 1_G) = f(1_G) \\cdot f(1_G)$ ; après multiplication par $f(1_G)^{-1}$, il reste $1_H = f(1_G)$."
+          ]
         },
         "s3": {
           "prompt": "Comment en déduire $f(g^{-1}) = f(g)^{-1}$ ?",
@@ -215,7 +265,12 @@
           "given": [
             "$f(1_G) = 1_H$ et $g \\cdot g^{-1} = 1_G$."
           ],
-          "goal": "Déduire $f(g^{-1}) = f(g)^{-1}$."
+          "goal": "Déduire $f(g^{-1}) = f(g)^{-1}$.",
+          "stepHints": [
+            "À quoi reconnaît-on dans un groupe $H$ qu'un élément $y$ est l'inverse de $f(g)$ ?",
+            "Calculez le produit $f(g) \\cdot f(g^{-1})$ à l'aide de la propriété de morphisme et utilisez l'égalité $f(1_G) = 1_H$ démontrée précédemment.",
+            "Comme $f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (et de même dans l'autre sens), l'unicité de l'inverse dans $H$ impose directement $f(g^{-1}) = f(g)^{-1}$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$a, b, c \\in \\mathbb{Z}$, $\\operatorname{pgcd}(a, b) = 1$, $a \\mid bc$."
           ],
-          "goal": "Choisir Bézout (Prop. 1.13)."
+          "goal": "Choisir Bézout (Prop. 1.13).",
+          "stepHints": [
+            "Comment traduire l'information $\\operatorname{pgcd}(a, b) = 1$ en une équation algébrique dans $\\mathbb{Z}$ ?",
+            "Cherchez le théorème issu de l'algorithme d'Euclide qui exprime $\\operatorname{pgcd}(a, b)$ comme une combinaison linéaire entière $ua + vb$.",
+            "Sélectionnez exactement la carte correspondant à l'algorithme d'Euclide / au théorème de Bézout."
+          ]
         },
         "s2": {
           "prompt": "Multipliez l'identité de Bézout $ua + vb = 1$ par la bonne variable pour isoler $c$.",
@@ -244,7 +304,12 @@
           "given": [
             "$ua + vb = 1$ pour $u, v \\in \\mathbb{Z}$."
           ],
-          "goal": "Multiplier par $c$ pour isoler $c$."
+          "goal": "Multiplier par $c$ pour isoler $c$.",
+          "stepHints": [
+            "Nous voulons obtenir à la fin une équation pour $c$ dans laquelle apparaît le produit donné $bc$.",
+            "Par quoi devez-vous multiplier $ua + vb = 1$ pour que le membre de droite $1$ devienne exactement $c$ et que le second terme donne $vbc$ ?",
+            "Multipliez les deux membres par $c$ ; cela donne directement $c = uac + v(bc)$."
+          ]
         },
         "s3": {
           "prompt": "Dépliez $a \\mid bc$ (en $bc = ak$) et factorisez $a$ dans $c = uac + v(bc)$.",
@@ -256,7 +321,12 @@
           "given": [
             "$c = uac + vbc$ et $bc = ak$."
           ],
-          "goal": "Factoriser $a$ et conclure $a \\mid c$."
+          "goal": "Factoriser $a$ et conclure $a \\mid c$.",
+          "stepHints": [
+            "Quelle est la définition de $a \\mid bc$ dans $\\mathbb{Z}$, et comment l'utilisez-vous dans $c = uac + v(bc)$ ?",
+            "Substituez $bc = ak$ (pour un $k \\in \\mathbb{Z}$) dans le second terme afin que les deux termes contiennent le facteur $a$.",
+            "Mettez $a$ en facteur : $c = uac + vak = a(uc + vk)$ avec $uc + vk \\in \\mathbb{Z}$, d'où $a \\mid c$ par définition."
+          ]
         }
       },
       "hints": [
@@ -276,7 +346,12 @@
           "given": [
             "Groupe $(G, \\cdot)$ de neutre $e$, $g \\in G$."
           ],
-          "goal": "Choisir les axiomes de groupe."
+          "goal": "Choisir les axiomes de groupe.",
+          "stepHints": [
+            "De quelle structure s'agit-il ici : un groupe quelconque ou déjà un anneau ou un anneau intègre ?",
+            "Pour l'unicité de l'inverse, seuls les axiomes d'un groupe (associativité, élément neutre et élément inverse) suffisent.",
+            "Sélectionnez exactement la carte de définition d'un groupe (`Def. 1.6`)."
+          ]
         },
         "s2": {
           "prompt": "Soient $h_1, h_2 \\in G$ deux inverses de $g$, donc $h_1 \\cdot g = e$ et $g \\cdot h_2 = e$. Complétez la chaîne d'égalités.",
@@ -299,7 +374,12 @@
           "given": [
             "$h_1 g = e$ et $g h_2 = e$."
           ],
-          "goal": "Compléter la chaîne $h_1 = h_1(gh_2) = (h_1 g)h_2 = h_2$."
+          "goal": "Compléter la chaîne $h_1 = h_1(gh_2) = (h_1 g)h_2 = h_2$.",
+          "stepHints": [
+            "Dans $h_1 = h_1 \\cdot e$, remplacez l'élément neutre $e$ par un produit impliquant $g$ et $h_2$ de sorte que $h_1$ se retrouve juste à côté de $g$.",
+            "Utilisez d'abord $e = g \\cdot h_2$ à droite de $h_1$, réassociez par associativité puis appliquez $h_1 \\cdot g = e$.",
+            "Insérez $g \\cdot h_2$ dans le premier blanc et $h_1 \\cdot g$ dans le second blanc, de manière à obtenir $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$."
+          ]
         },
         "s3": {
           "prompt": "Quel axiome de groupe justifie précisément l'étape intermédiaire $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$ ?",
@@ -318,7 +398,12 @@
           "given": [
             "Étape $h_1 (g h_2) = (h_1 g) h_2$."
           ],
-          "goal": "Identifier l’associativité."
+          "goal": "Identifier l’associativité.",
+          "stepHints": [
+            "Comparez les membres de gauche et de droite : l'ordre des trois facteurs $h_1, g, h_2$ change-t-il, ou seulement le parenthésage ?",
+            "L'ordre reste exactement $h_1, g, h_2$ — seules les parenthèses sont déplacées, ce qui ne nécessite aucune commutativité.",
+            "Choisissez la loi d'associativité : c'est précisément elle qui autorise $(a \\cdot b) \\cdot c = a \\cdot (b \\cdot c)$ dans tout groupe (même non abélien)."
+          ]
         }
       },
       "hints": [

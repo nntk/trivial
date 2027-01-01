@@ -51,6 +51,14 @@
           "c2": {
             "label": "Completed thoroughly and without errors."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Only showing that $A$ is diagonal ($a_{ij} = 0$ for $i \\ne j$), while forgetting to prove that all diagonal entries are equal ($a_{pp} = a_{qq}$)."
+          },
+          "m2": {
+            "label": "Omitting the converse direction: one must briefly verify that every scalar matrix $\\lambda E_n$ actually commutes with all $B \\in \\mathrm{M}_n(K)$."
+          }
         }
       }
     },
@@ -105,6 +113,14 @@
           "c2": {
             "label": "Conclusion formulated rigorously."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Failing to work cleanly with preimages when proving $\\operatorname{im}(f)$ is a subspace (one must write $w_1 = f(v_1), w_2 = f(v_2)$ in order to show $w_1 + w_2 = f(v_1 + v_2)$)."
+          },
+          "m2": {
+            "label": "Omitting the verification of non-emptiness ($0_V \\in \\ker(f)$ and $0_W = f(0_V) \\in \\operatorname{im}(f)$)."
+          }
         }
       }
     },
@@ -124,6 +140,14 @@
           },
           "c2": {
             "label": "Completed cleanly."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Failing to use injectivity in part (2) (from $f(\\sum c_k v_{i_k}) = 0_W$, one only obtains $\\sum c_k v_{i_k} = 0_V$ because $\\ker(f) = \\{0_V\\}$)."
+          },
+          "m2": {
+            "label": "Proving only one direction of the equivalence in part (1), or erroneously assuming that $V$ is finite-dimensional."
           }
         }
       }
@@ -145,6 +169,14 @@
           "c2": {
             "label": "Solution set stated exactly."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Reversed product order: claiming $(AB)^{-1} = A^{-1} B^{-1}$ or writing $(A A^{-1})^t = A^t (A^{-1})^t$ instead of $(A^{-1})^t A^t$ when transposing."
+          },
+          "m2": {
+            "label": "Checking only one side of the product (e.g., $(AB)(B^{-1}A^{-1}) = E_n$) without justifying the other side (or invoking the one-sided inverse criterion)."
+          }
         }
       }
     },
@@ -158,7 +190,12 @@
           "given": [
             "$f : V \\to W$ linear."
           ],
-          "goal": "Select subspace and linear-map cards."
+          "goal": "Select subspace and linear-map cards.",
+          "stepHints": [
+            "Which two concepts define the target (\"subspace\") on the one hand and the given set $\\ker(f)$ on the other?",
+            "You need the subspace criterion (zero vector + linear combinations) and the definition of a linear map together with its kernel.",
+            "Select exactly the two definition cards for vector space/subspace and linear map."
+          ]
         },
         "s2": {
           "prompt": "First check $0 \\in \\ker(f)$, then closure under linear combinations.",
@@ -178,7 +215,12 @@
           "given": [
             "$v, w \\in \\ker(f)$, $\\lambda \\in K$."
           ],
-          "goal": "Verify $0$ and $\\lambda v + w$ lie in $\\ker(f)$."
+          "goal": "Verify $0$ and $\\lambda v + w$ lie in $\\ker(f)$.",
+          "stepHints": [
+            "Where does every linear map send the zero vector, and how does $f$ act on a linear combination $\\lambda v + w$?",
+            "Scalars $\\lambda \\in K$ are pulled out in front of $f$ (not plugged into $f$!), and sums are split apart.",
+            "We have $f(0) = 0$ and $f(\\lambda v + w) = \\lambda f(v) + f(w) = \\lambda \\cdot 0 + 0 = 0$."
+          ]
         },
         "s3": {
           "prompt": "Which conclusion completes the proof?",
@@ -195,7 +237,12 @@
           "given": [
             "Both subspace axioms verified."
           ],
-          "goal": "Conclude $\\ker(f)$ is a subspace."
+          "goal": "Conclude $\\ker(f)$ is a subspace.",
+          "stepHints": [
+            "In which of the two vector spaces $V$ or $W$ do the elements of the kernel $\\ker(f)$ lie?",
+            "By definition, $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ consists of elements of the domain $V$ (not of the codomain $W$).",
+            "Select the statement that $\\lambda v + w \\in \\ker(f)$ holds and $\\ker(f)$ is therefore a subspace of $V$."
+          ]
         }
       },
       "hints": [
@@ -215,7 +262,12 @@
           "given": [
             "$f$ linear & injective, $v_1,\\dots,v_k$ independent."
           ],
-          "goal": "Select linear-map/kernel card."
+          "goal": "Select linear-map/kernel card.",
+          "stepHints": [
+            "Which property of $f$ relates a linear combination of the images $f(v_i)$ to the preimages $v_i$?",
+            "You need both the linearity of $f$ and the kernel criterion for injectivity ($\\ker(f) = \\{0\\}$).",
+            "Select exactly the card for linear map and its kernel."
+          ]
         },
         "s2": {
           "prompt": "Start with a vanishing linear combination of the images and factor $f$ out.",
@@ -235,7 +287,12 @@
           "given": [
             "$\\sum c_i f(v_i) = 0$."
           ],
-          "goal": "Rewrite as $f(\\sum c_i v_i) = 0$."
+          "goal": "Rewrite as $f(\\sum c_i v_i) = 0$.",
+          "stepHints": [
+            "How can you combine the sum $\\sum_{i=1}^k c_i f(v_i)$ into a single value of $f$?",
+            "Pull $f$ out in front of the linear combination by linearity and name the set of all vectors mapped to $0$ by $f$.",
+            "This gives $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, so $\\sum_{i=1}^k c_i v_i$ lies in $\\ker(f)$."
+          ]
         },
         "s3": {
           "prompt": "Finish the argument yourself using $\\ker(f) = \\{0\\}$ and linear independence of $v_1, \\dots, v_k$ to conclude $c_1 = \\dots = c_k = 0$.",
@@ -247,7 +304,12 @@
           "given": [
             "$\\sum c_i v_i \\in \\ker(f) = \\{0\\}$."
           ],
-          "goal": "Deduce all $c_i = 0$."
+          "goal": "Deduce all $c_i = 0$.",
+          "stepHints": [
+            "Which two hypotheses of the theorem have you not yet used?",
+            "First use injectivity ($\\ker(f) = \\{0\\}$) to obtain $\\sum_{i=1}^k c_i v_i = 0$, and then use the linear independence of the $v_i$.",
+            "Write: Since $\\ker(f) = \\{0\\}$, it follows that $\\sum_{i=1}^k c_i v_i = 0$, and because $v_1, \\dots, v_k$ are linearly independent, we get $c_1 = \\dots = c_k = 0$."
+          ]
         }
       },
       "hints": [
@@ -267,7 +329,12 @@
           "given": [
             "$U, W \\subseteq V$ subspaces."
           ],
-          "goal": "Select the subspace criterion."
+          "goal": "Select the subspace criterion.",
+          "stepHints": [
+            "To prove that a subset of $V$ is a subspace, which exact definition do you need?",
+            "You do not need matrices or RREF, but rather the subspace criterion (zero vector, addition, scalar multiplication).",
+            "Select exactly the card defining vector space and subspace."
+          ]
         },
         "s2": {
           "prompt": "Check the zero vector and closure under linear combinations.",
@@ -287,7 +354,12 @@
           "given": [
             "$u, v \\in U \\cap W$, $\\lambda \\in K$."
           ],
-          "goal": "Show $0, \\lambda u + v \\in U \\cap W$."
+          "goal": "Show $0, \\lambda u + v \\in U \\cap W$.",
+          "stepHints": [
+            "When does a vector lie in the intersection $U \\cap W$ of two sets?",
+            "A vector lies in $U \\cap W$ if and only if it lies in both $U$ and $W$ — verify this for $0$ as well as for $x + y$ and $\\lambda x$.",
+            "Put $U \\cap W$ in the first blank (since $0 \\in U$ and $0 \\in W$) and $W$ in the second blank (since $U$ and $W$ are each closed)."
+          ]
         },
         "s3": {
           "prompt": "Does the same also hold for the union $U \\cup W$?",
@@ -306,7 +378,12 @@
           "given": [
             "Intersection vs. union comparison."
           ],
-          "goal": "Recognize $U \\cup W$ is generally not a subspace."
+          "goal": "Recognize $U \\cup W$ is generally not a subspace.",
+          "stepHints": [
+            "Test the union of two distinct lines through the origin in $\\mathbb{R}^2$ (e.g., the $x$- and $y$-axes).",
+            "Does the sum $(1, 0) + (0, 1) = (1, 1)$ lie back in the union of the two axes? When can this issue not occur?",
+            "The union $U \\cup W$ is in general not a subspace — it is one if and only if $U \\subseteq W$ or $W \\subseteq U$."
+          ]
         }
       },
       "hints": [

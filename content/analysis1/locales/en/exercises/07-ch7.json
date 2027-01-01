@@ -51,6 +51,14 @@
           "c2": {
             "label": "Proved uniqueness via $f'(x) = 5x^4 + 3 > 0$ (or Rolle)."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Only proved existence via the Intermediate Value Theorem without proving uniqueness on all of $\\mathbb{R}$ (via $f'(x) = 5x^4 + 3 > 0$ or Rolle’s theorem)."
+          },
+          "m2": {
+            "label": "Did not verify that the unique root actually lies in the open interval $(-1; 0)$ ($f(-1) = -3 < 0 < 1 = f(0)$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Proved both strict bounds via signs of $R_1$ and $R_2$ for $\\xi > 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Argued using the power series $\\sum (-1)^{k-1} x^k/k$, even though it only converges for $x \\in (0; 1]$ and not for all $x > 0$."
+          },
+          "m2": {
+            "label": "Replaced the intermediate point $\\xi \\in (0; x)$ in the Lagrange remainder with $0$, or mixed up the signs of the third and fourth derivatives."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Proved $e^x \\ge 1 + x$ for *all* $x \\in \\mathbb{R}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Justified $e^x \\ge 1 + x$ using the power series $e^x = 1 + x + \\sum_{k=2}^\\infty \\frac{x^k}{k!}$ — this only directly covers $x \\ge 0$ and leaves $x < 0$ open."
+          },
+          "m2": {
+            "label": "For $h(x) = e^x - 1 - x$, only checked $h'(0) = 0$ without using the sign of $h'(x)$ (or $h''(x) = e^x > 0$) to show that $0$ is a global minimum."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Concluded strict monotonicity on $\\mathbb{R}$ and injectivity."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Concluded injectivity from $f'(x) > 0$ without invoking connectedness of the domain (the interval $\\mathbb{R}$) or the Mean Value Theorem."
+          },
+          "m2": {
+            "label": "Only showed $x_1 < x_2 \\implies f(x_1) < f(x_2)$, forgetting the symmetric case $x_2 < x_1$ when proving $x_1 \\ne x_2 \\implies f(x_1) \\ne f(x_2)$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Explicitly used $x \\ge 0$ so $R_2 \\ge 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Claimed the inequality holds for all $x \\in \\mathbb{R}$ without noticing that for $x < 0$ the remainder $\\frac{e^\\xi}{6}x^3$ is negative (e.g., $e^{-1} < 1 - 1 + 1/2$)."
+          },
+          "m2": {
+            "label": "Did not verify the initial values $g(0) = 0$ and $g'(0) = 0$ in the monotonicity proof, so $g'' \\ge 0$ alone does not imply $g \\ge 0$."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$x, y \\in \\mathbb{R}$, $\\sin$ diff. on $\\mathbb{R}$."
           ],
-          "goal": "Select the Mean Value Theorem."
+          "goal": "Select the Mean Value Theorem.",
+          "stepHints": [
+            "We want to bound a difference of function values $\\sin y - \\sin x$ by the distance $|y - x|$ and a bound on the derivative.",
+            "Which theorem of differential calculus expresses $f(y) - f(x)$ as $f'(\\xi)(y - x)$?",
+            "Select the Mean Value Theorem (`ana_thm_mvt`)."
+          ]
         },
         "s2": {
           "prompt": "Apply the Mean Value Theorem for $x < y$ on $[x; y]$.",
@@ -198,7 +243,12 @@
           "given": [
             "$x < y$, $[x; y] \\subset \\mathbb{R}$."
           ],
-          "goal": "Apply MVT to get $\\cos(\\xi)(y - x)$."
+          "goal": "Apply MVT to get $\\cos(\\xi)(y - x)$.",
+          "stepHints": [
+            "In the Mean Value Theorem formula $f(y) - f(x) = f'(\\xi)(y - x)$, we need the derivative of $f(t) = \\sin(t)$ at the intermediate point $\\xi$.",
+            "What is the derivative of $\\sin(t)$?",
+            "Insert $\\cos(\\xi)$ into `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "How do we finish the estimate?",
@@ -215,7 +265,12 @@
           "given": [
             "$|\\sin y - \\sin x| = |\\cos\\xi|\\,|y-x|$, $|\\cos\\xi| \\le 1$."
           ],
-          "goal": "Conclude $|\\sin x - \\sin y| \\le |x - y|$."
+          "goal": "Conclude $|\\sin x - \\sin y| \\le |x - y|$.",
+          "stepHints": [
+            "The sign of $\\cos(\\xi)$ is unknown — take the absolute value of both sides of the equation.",
+            "Use the global bound $|\\cos(\\xi)| \\le 1$ for all $\\xi \\in \\mathbb{R}$.",
+            "Select the first option: $|\\sin y - \\sin x| = |\\cos(\\xi)|\\cdot|y - x| \\le |x - y|$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$f(x) = x^5 + 3x + 1$ on $\\mathbb{R}$."
           ],
-          "goal": "Select IVT and strict monotonicity."
+          "goal": "Select IVT and strict monotonicity.",
+          "stepHints": [
+            "A statement of the form \"exactly one root\" always splits into two parts: existence (at least one) and uniqueness (at most one).",
+            "Existence follows from a sign change of a continuous function, and uniqueness from a positive derivative criterion.",
+            "Select the Intermediate Value Theorem (`ana_thm_ivt`) and the strict monotonicity criterion (`ana_thm_7_13`)."
+          ]
         },
         "s2": {
           "prompt": "Check the endpoint values of $f(x) = x^5 + 3x + 1$ at $-1$ and $0$.",
@@ -244,7 +304,12 @@
           "given": [
             "$f$ continuous on $[-1; 0]$."
           ],
-          "goal": "Verify sign change $f(-1)=-3 < 0 < 1=f(0)$."
+          "goal": "Verify sign change $f(-1)=-3 < 0 < 1=f(0)$.",
+          "stepHints": [
+            "Substitute both endpoints $x = -1$ and $x = 0$ directly into $f(x) = x^5 + 3x + 1$.",
+            "Note that $(-1)^5 = -1$, so $f(-1) = -1 - 3 + 1$, and $f(0) = 0 + 0 + 1$.",
+            "Enter `-3` for `{{b1}}` and `1` for `{{b2}}`."
+          ]
         },
         "s3": {
           "prompt": "Compute $f'(x)$ and justify why $f$ is strictly increasing on all of $\\mathbb{R}$.",
@@ -256,7 +321,12 @@
           "given": [
             "$f'(x) = 5x^4 + 3$."
           ],
-          "goal": "Deduce $f' > 0$ everywhere, hence unique root."
+          "goal": "Deduce $f' > 0$ everywhere, hence unique root.",
+          "stepHints": [
+            "Differentiate $f(x) = x^5 + 3x + 1$ and examine the sign of $f'(x)$ on all of $\\mathbb{R}$.",
+            "Since $x^4 \\ge 0$ for all $x \\in \\mathbb{R}$, $f'(x) = 5x^4 + 3$ is even bounded below by a positive constant.",
+            "From $f'(x) = 5x^4 + 3 \\ge 3 > 0$ we obtain strict monotonicity (and hence injectivity) on $\\mathbb{R}$, so $x_0$ is unique."
+          ]
         }
       },
       "hints": [
@@ -276,7 +346,12 @@
           "given": [
             "$f : (a; b) \\to \\mathbb{R}$ diff., $f' > 0$."
           ],
-          "goal": "Select the Mean Value Theorem."
+          "goal": "Select the Mean Value Theorem.",
+          "stepHints": [
+            "We want to deduce a global inequality $f(x) < f(y)$ for $x < y$ from local information ($f' > 0$).",
+            "Which theorem directly translates the difference quotient $\\frac{f(y) - f(x)}{y - x}$ into a derivative value $f'(\\xi)$?",
+            "Select the Mean Value Theorem of differential calculus (`ana_thm_mvt`)."
+          ]
         },
         "s2": {
           "prompt": "Let $a < x < y < b$. Apply the Mean Value Theorem on $[x; y]$.",
@@ -299,7 +374,12 @@
           "given": [
             "$a < x < y < b$."
           ],
-          "goal": "Prove $f(y)-f(x) = f'(\\xi)(y-x) > 0$."
+          "goal": "Prove $f(y)-f(x) = f'(\\xi)(y-x) > 0$.",
+          "stepHints": [
+            "Pay attention to where the derivative is evaluated in the Mean Value Theorem — not at the endpoint $x$, but at the intermediate point $\\xi$.",
+            "The product of two strictly positive numbers $f'(\\xi) > 0$ and $y - x > 0$ is strictly positive.",
+            "Set `{{b1}}` $= f'(\\xi)$ and `{{b2}}` $= >$."
+          ]
         },
         "s3": {
           "prompt": "Does the converse hold: every strictly increasing differentiable function satisfies $f'(x) > 0$ everywhere?",
@@ -318,7 +398,12 @@
           "given": [
             "Converse check on $f(x) = x^3$."
           ],
-          "goal": "Recognize counterexample $x^3$ ($f'(0)=0$)."
+          "goal": "Recognize counterexample $x^3$ ($f'(0)=0$).",
+          "stepHints": [
+            "Look for a strictly increasing differentiable function that has a horizontal tangent at a single point.",
+            "Test the standard example $f(x) = x^3$ at $x = 0$: it is strictly increasing, yet $f'(0) = 0$.",
+            "Select the first option: the converse fails because of $f(x) = x^3$ with $f'(0) = 0$."
+          ]
         }
       },
       "hints": [

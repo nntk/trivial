@@ -174,6 +174,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Vorzeichenfehler in der partiellen Integration ($+$ statt $-$ vor $\\int_1^e x \\cdot \\frac{1}{x}\\,dx$) oder $\\int_1^e 1\\,dx$ als $e$ statt $e - 1$ ausgewertet."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Unbestimmte Stammfunktion $x\\log x - x$ angegeben, ohne die bestimmten Grenzen $1$ und $e$ sauber einzusetzen ($\\log 1 = 0$, $\\log e = 1$)."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -237,6 +255,24 @@
               "de": "Substitution $u = \\log x$ korrekt durchgeführt und Fall $\\alpha = 1$ ($\\log\\log R$) sowie Ergebnis $\\alpha > 1$ sauber gezeigt."
             },
             "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Den Sonderfall $\\alpha = 1$ nicht getrennt behandelt (die Potenzregel $\\frac{t^{1-\\alpha}}{1-\\alpha}$ ist für $\\alpha = 1$ ungültig; stattdessen ergibt sich $\\log(\\log R) \\to \\infty$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Das Integralkriterium angewendet, ohne Positivität und Monotonie (fallend auf $[2; \\infty)$) von $f(x) = \\frac{1}{x(\\log x)^\\alpha}$ nachzuweisen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
           }
         ]
       }
@@ -416,6 +452,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur $f(x) \\le |f(x)|$ integriert (liefert bloss $\\int_a^b f \\le \\int_a^b |f|$) und die untere Schranke $-|f(x)| \\le f(x)$ weggelassen."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nicht erwähnt, dass $a \\le b$ für die Monotonie wesentlich ist (für $a > b$ dreht sich die Ungleichung um) oder dass $|f|$ stetig und damit integrierbar ist."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -478,6 +532,24 @@
             "label": {
               "de": "Konstante Integrale $\\int_a^b m = m(b-a)$ und $\\int_a^b M = M(b-a)$ korrekt ausgewertet."
             },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Die Voraussetzung $a \\le b$ ignoriert (für $b < a$ kehren sich die Ungleichungen um) oder die Integrierbarkeit von $f$ aus $f \\in C([a; b])$ nicht begründet."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Den Faktor $(b - a)$ beim Integrieren der Konstanten $m$ und $M$ vergessen und fälschlich $m \\le \\int_a^b f(x)\\,dx \\le M$ geschrieben."
+            },
+            "fatal": true,
             "misconceptionTag": "algebraic_bound"
           }
         ]
@@ -543,6 +615,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Vorzeichenfehler bei der Stammfunktion von $\\sin t$ ($\\cos t$ statt $-\\cos t$) oder bei der Auswertung $-\\cos(\\pi) - (-\\cos(0)) = 1 + 1 = 2$."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Die untere Grenze $e^0 = 1$ bei $\\int_0^x e^t\\,dt$ vergessen (ergibt $e^x - 1$, nicht $e^x$) oder den Fall $x < 0$ nicht angesprochen."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -588,7 +678,18 @@
           ],
           "goal": {
             "de": "Monotonie-Baustein (Prop. 8.8) wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wir wollen eine punktweise Ungleichung $m \\le f(x) \\le M$ auf $[a; b]$ auf die zugehörigen Integrale übertragen."
+            },
+            {
+              "de": "Welche Eigenschaft des Riemann-Integrals erhält punktweise Ungleichungen bei $a < b$?"
+            },
+            {
+              "de": "Wähle die Monotonie des Riemann-Integrals (`ana_thm_8_8`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -640,7 +741,18 @@
           ],
           "goal": {
             "de": "$\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$ aufstellen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Denke geometrisch an den Flächeninhalt eines Rechtecks der Höhe $c$ über dem Intervall $[a; b]$."
+            },
+            {
+              "de": "Die Breite des Intervalls $[a; b]$ ist $b - a$, also ist das Integral einer Konstanten $c$ das Produkt aus Höhe und Intervalllänge."
+            },
+            {
+              "de": "Setze $c(b - a)$ in `{{b1}}` ein."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -677,7 +789,18 @@
           ],
           "goal": {
             "de": "Schranken $m(b-a) \\le \\int_a^b f \\le M(b-a)$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ersetze die beiden äusseren Konstantenintegrale durch den soeben bestimmten Ausdruck $c(b - a)$."
+            },
+            {
+              "de": "Aus $m \\le f(x) \\le M$ folgen nur untere und obere Schranken, keine Gleichheit für den Integralwert."
+            },
+            {
+              "de": "Wähle die erste Option: $c = m$ und $c = M$ liefern $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -750,7 +873,18 @@
           ],
           "goal": {
             "de": "Linearität und Monotonie (Prop. 8.8) wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wir wollen eine zweiseitige Ungleichung integrieren und dabei ein Minuszeichen vor das Integral ziehen."
+            },
+            {
+              "de": "Welche Karte fasst Linearität und Monotonie des Riemann-Integrals zusammen?"
+            },
+            {
+              "de": "Wähle Prop. 8.8 (`ana_thm_8_8`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -809,7 +943,18 @@
           ],
           "goal": {
             "de": "$-|f(x)| \\le f(x) \\le |f(x)|$ aufstellen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Jede reelle Zahl $r$ liegt symmetrisch zwischen $-|r|$ und $+|r|$ — egal welches Vorzeichen sie hat."
+            },
+            {
+              "de": "Wende diese elementare Betragsungleichung auf $r = f(x)$ an."
+            },
+            {
+              "de": "Setze `{{b1}}` $= -|f(x)|$ und `{{b2}}` $= |f(x)|$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -833,7 +978,18 @@
           ],
           "goal": {
             "de": "$-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$ herleiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Integriere alle drei Funktionen $-|f|$, $f$ und $|f|$ über $[a; b]$ ($a < b$)."
+            },
+            {
+              "de": "Ziehe den konstanten Faktor $-1$ per Linearität vor das linke Integral: $\\int_a^b (-|f(x)|)\\,dx = -\\int_a^b |f(x)|\\,dx$."
+            },
+            {
+              "de": "Du erhältst $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+            }
+          ]
         },
         {
           "id": "s4",
@@ -870,7 +1026,18 @@
           ],
           "goal": {
             "de": "$|\\int_a^b f| \\le \\int_a^b |f|$ abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Nutze die Äquivalenz $-R \\le I \\le R \\iff |I| \\le R$ für $I = \\int_a^b f(x)\\,dx$ und $R = \\int_a^b |f(x)|\\,dx$."
+            },
+            {
+              "de": "Eine Vorzeichenbedingung an $f$ wird nicht benötigt, weil beide Schranken $\\pm R$ bereits gezeigt sind."
+            },
+            {
+              "de": "Wähle die erste Option: $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -945,7 +1112,18 @@
           ],
           "goal": {
             "de": "Min-Max-Satz und Zwischenwertsatz wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Da $f$ auf dem kompakten Intervall $[a; b]$ stetig ist, kombinieren wir zwei Hauptsätze aus Kapitel 5."
+            },
+            {
+              "de": "Zuerst brauchen wir angenommene Extremwerte $m$ und $M$, danach einen Satz, der jeden Zwischenwert zwischen $m$ und $M$ realisiert."
+            },
+            {
+              "de": "Wähle den Satz vom Maximum (`ana_thm_max`) und den Zwischenwertsatz (`ana_thm_ivt`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -1008,7 +1186,18 @@
           ],
           "goal": {
             "de": "$m \\le \\frac{1}{b-a}\\int_a^b f \\le M$ ableiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Integriere die konstanten Schranken $m$ und $M$ über das Intervall $[a; b]$ der Länge $b - a$."
+            },
+            {
+              "de": "Es gilt $\\int_a^b m\\,dx = m(b - a)$ und $\\int_a^b M\\,dx = M(b - a)$, bevor man durch $b - a > 0$ teilt."
+            },
+            {
+              "de": "Setze `{{b1}}` $= m(b - a)$ und `{{b2}}` $= M(b - a)$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1048,7 +1237,18 @@
           ],
           "goal": {
             "de": "$\\xi \\in [a; b]$ per ZWS abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Entscheidend ist, dass $m$ und $M$ nicht bloss Schranken sind, sondern tatsächliche Funktionswerte $f(x_{\\min})$ und $f(x_{\\max})$."
+            },
+            {
+              "de": "Da der Mittelwert $\\mu$ zwischen $f(x_{\\min})$ und $f(x_{\\max})$ liegt und $f$ stetig ist, garantiert der ZWS eine Stelle $\\xi$ mit $f(\\xi) = \\mu$."
+            },
+            {
+              "de": "Wähle die erste Option: Sie liefert $\\xi$ zwischen $x_{\\min}$ und $x_{\\max}$ mit $f(\\xi) = \\mu$."
+            }
+          ]
         }
       ],
       "hints": [

@@ -51,6 +51,14 @@
           "c2": {
             "label": "Derived the exact conclusion via $\\ker$ and $\\operatorname{im}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Only $\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$ is shown via $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$, while the second bound $\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$ is forgotten or falsely claimed analogously from $\\operatorname{im}(AB) \\subset \\operatorname{im}(B)$."
+          },
+          "m2": {
+            "label": "Without justification, $\\operatorname{rk}(AB) = \\operatorname{rk}(BA)$ is assumed (false for non-square or non-commuting matrices)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Completed the proof without gaps."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Reversed inclusion direction: from $f \\circ f = 0$, $\\ker(f) \\subset \\operatorname{im}(f)$ is deduced instead of $\\operatorname{im}(f) \\subset \\ker(f)$, leading to the false inequality $\\operatorname{rk}(f) \\ge n/2$."
+          },
+          "m2": {
+            "label": "Equality $\\operatorname{im}(f) = \\ker(f)$ is claimed instead of inclusion $\\operatorname{im}(f) \\subset \\ker(f)$ (fails, for example, for $f = 0$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Drew the conclusion clearly."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Circular reasoning: it is simply claimed \"because $\\dim(K^n) = n$\" without invoking the exchange lemma or basis extension, and without justifying why the dimension is an upper bound for linearly independent families."
+          },
+          "m2": {
+            "label": "Confusing a spanning set with a linearly independent family (a linearly independent family has at most $n$ elements, whereas a spanning set has at least $n$)."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Justified the result cleanly."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Used only one of the two bijectivity properties (injectivity gives $\\dim(V) \\le \\dim(W)$, surjectivity gives $\\dim(V) \\ge \\dim(W)$; equality requires both)."
+          },
+          "m2": {
+            "label": "When applying the rank-nullity theorem, $\\dim(\\ker(f)) = 0$ is not explicitly derived from the injectivity of $f$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Proof is complete."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Tacitly assumed finite-dimensionality of $V$ and attempted to deduce $V = \\ker(p) + \\operatorname{im}(p)$ via the rank-nullity theorem (the statement holds for arbitrary $K$-vector spaces via $v = (v - p(v)) + p(v)$)."
+          },
+          "m2": {
+            "label": "Showed only one of the two direct-sum conditions (omitted either $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$ or $\\ker(p) + \\operatorname{im}(p) = V$)."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\dim(V) = n$, $f \\circ f = 0$."
           ],
-          "goal": "Select rank-nullity."
+          "goal": "Select rank-nullity.",
+          "stepHints": [
+            "Which theorem links $\\dim(V)$, $\\dim(\\ker(f))$, and $\\operatorname{rk}(f)$ in a single equation?",
+            "Since we want to bound $\\operatorname{rk}(f)$ in terms of $n = \\dim(V)$, we need the dimension formula for linear maps.",
+            "Select the Rank-Nullity Theorem card ($\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$)."
+          ]
         },
         "s2": {
           "prompt": "Translate $f \\circ f = 0$ into a subspace inclusion between image and kernel.",
@@ -198,7 +243,12 @@
           "given": [
             "$f(f(v)) = 0$ for all $v \\in V$."
           ],
-          "goal": "Derive $\\operatorname{im}(f) \\subseteq \\ker(f)$."
+          "goal": "Derive $\\operatorname{im}(f) \\subseteq \\ker(f)$.",
+          "stepHints": [
+            "Take an arbitrary element $y = f(x)$ from the image of $f$ and apply $f$ to it again.",
+            "Since $f(y) = f(f(x)) = 0$, every element $y \\in \\operatorname{im}(f)$ satisfies the membership condition for which subspace?",
+            "Insert $\\operatorname{im}(f)$ on the left and $\\ker(f)$ on the right: $\\operatorname{im}(f) \\subset \\ker(f)$, from which $\\operatorname{rk}(f) \\le \\dim(\\ker f)$ follows."
+          ]
         },
         "s3": {
           "prompt": "Combine with Rank-Nullity to finish:",
@@ -215,7 +265,12 @@
           "given": [
             "$\\operatorname{rk}(f) \\le n - \\operatorname{rk}(f)$."
           ],
-          "goal": "Conclude $\\operatorname{rk}(f) \\le n/2$."
+          "goal": "Conclude $\\operatorname{rk}(f) \\le n/2$.",
+          "stepHints": [
+            "In the rank-nullity equation $n = \\dim(\\ker f) + \\operatorname{rk}(f)$, bound the term $\\dim(\\ker f)$ from below by $\\operatorname{rk}(f)$.",
+            "Pay close attention to the direction of the inequality sign: since $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$, replacing it makes the sum less than or equal to $n$.",
+            "Choose the option with $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, from which $\\operatorname{rk}(f) \\le n/2$ follows."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$p : V \\to V$ linear, $p^2 = p$."
           ],
-          "goal": "Select direct-sum definition."
+          "goal": "Select direct-sum definition.",
+          "stepHints": [
+            "Which two conditions must two subspaces $U, W \\subset V$ satisfy for $V = U \\oplus W$ to hold?",
+            "Here you need neither rank-nullity nor the exchange lemma, but rather the definition of direct sum ($U + W = V$ and $U \\cap W = \\{0\\}$).",
+            "Select the definition card for the direct sum (`Def. 2.10`)."
+          ]
         },
         "s2": {
           "prompt": "Decompose an arbitrary vector $v \\in V$ into a part in $\\ker(p)$ and a part in $\\operatorname{im}(p)$.",
@@ -255,7 +315,12 @@
           "given": [
             "Arbitrary $v \\in V$."
           ],
-          "goal": "Write $v = (v - p(v)) + p(v)$."
+          "goal": "Write $v = (v - p(v)) + p(v)$.",
+          "stepHints": [
+            "An obvious part of $v$ in the image $\\operatorname{im}(p)$ is $p(v)$ — what remains as the difference?",
+            "Add and subtract $p(v)$ in $v$ so that the sum equals $v$ exactly and the first summand vanishes under $p$.",
+            "Insert $(v - p(v))$ into the first blank (which lies in $\\ker(p)$) and $p(v)$ into the second blank (which lies in $\\operatorname{im}(p)$)."
+          ]
         },
         "s3": {
           "prompt": "Verify both yourself using $p^2 = p$: (a) $v - p(v) \\in \\ker(p)$, and (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
@@ -267,7 +332,12 @@
           "given": [
             "$p^2 = p$ and $v = (v - p(v)) + p(v)$."
           ],
-          "goal": "Verify kernel membership and zero intersection."
+          "goal": "Verify kernel membership and zero intersection.",
+          "stepHints": [
+            "For (a), apply the map $p$ to $v - p(v)$, and for (b), represent an element $w \\in \\ker(p) \\cap \\operatorname{im}(p)$ as $w = p(x)$.",
+            "Use the projection identity $p(p(u)) = p(u)$ in both parts: once for $u = v$, and once for $u = x$.",
+            "Compute (a) $p(v - p(v)) = p(v) - p^2(v) = 0$ and (b) $w = p(x) = p(p(x)) = p(w) = 0$, which completely proves $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+          ]
         }
       },
       "hints": [
@@ -287,7 +357,12 @@
           "given": [
             "$f : V \\to W$ linear."
           ],
-          "goal": "Select linear-map and kernel card."
+          "goal": "Select linear-map and kernel card.",
+          "stepHints": [
+            "Which fundamental definition provides both the linearity rule $f(x - y) = f(x) - f(y)$ and $\\ker(f)$?",
+            "For this equivalence you need neither a basis nor finite-dimensionality, only linearity and the kernel.",
+            "Select the card for the linear map and its kernel."
+          ]
         },
         "s2": {
           "prompt": "Prove the reverse implication ($\\ker(f) = \\{0\\} \\implies f$ injective): Let $x, y \\in V$ with $f(x) = f(y)$.",
@@ -310,7 +385,12 @@
           "given": [
             "$\\ker(f) = \\{0\\}$, $f(x) = f(y)$."
           ],
-          "goal": "Show $f(x - y) = 0 \\implies x = y$."
+          "goal": "Show $f(x - y) = 0 \\implies x = y$.",
+          "stepHints": [
+            "How do you rearrange the equation $f(x) = f(y)$ so that $0$ stands on the right-hand side?",
+            "Move $f(y)$ to the left-hand side, use linearity $f(x) - f(y) = f(x - y)$, and conclude via the definition of the kernel.",
+            "Insert $x - y$ into the first blank and $\\ker(f)$ into the second blank; from $x - y \\in \\ker(f) = \\{0\\}$ it follows that $x = y$."
+          ]
         },
         "s3": {
           "prompt": "How do we prove the forward implication ($f$ injective $\\implies \\ker(f) = \\{0\\}$)?",
@@ -329,7 +409,12 @@
           "given": [
             "$f$ injective, $v \\in \\ker(f)$."
           ],
-          "goal": "Conclude $v = 0$ from $f(v) = f(0)$."
+          "goal": "Conclude $v = 0$ from $f(v) = f(0)$.",
+          "stepHints": [
+            "What do you know about $f(v)$ for $v \\in \\ker(f)$ and about $f(0)$ for every linear map $f$?",
+            "Set $f(v) = 0 = f(0)$ and apply the definition of injectivity directly — without any dimension assumption!",
+            "Choose the first option: from $f(v) = 0 = f(0)$, injectivity immediately implies $v = 0$, hence $\\ker(f) = \\{0\\}$."
+          ]
         }
       },
       "hints": [

@@ -51,6 +51,14 @@
           "c2": {
             "label": "Justified unique solvability of the interpolation system via $\\det(V) \\ne 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Does not use the hypothesis of pairwise distinct nodes $x_i \\ne x_j$ ($i \\ne j$) to justify $\\det(V) \\ne 0$ in the field $K$."
+          },
+          "m2": {
+            "label": "Reverses the order of differences in $\\prod_{1 \\le i < j \\le n}(x_j - x_i)$ and obtains the wrong sign for $D$."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Case $\\det(A) = 0$ rigorously handled (via $AA^\\# = 0$ and $n \\ge 2$)."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Divides $\\det(A)\\det(A^\\#) = \\det(A)^n$ by $\\det(A)$ without proving the case $\\det(A) = 0$ separately."
+          },
+          "m2": {
+            "label": "Overlooks in the case $\\det(A) = 0$ that $n \\ge 2$ is required for $A = 0$ to actually imply $A^\\# = 0$ (for $n = 1$, $0^\\# = (1)$)."
           }
         }
       }
@@ -135,6 +151,14 @@
           "c2": {
             "label": "Concluded $\\det(A) \\ne 0$ and $\\det(A^{-1}) = \\det(A)^{-1}$ in $K$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Circularly uses $\\det(A^{-1}) = \\det(A)^{-1}$ to justify $\\det(A) \\ne 0$ instead of applying $\\det$ to $AA^{-1} = E_n$."
+          },
+          "m2": {
+            "label": "Divides by $\\det(A)$ without first deducing from $\\det(A)\\det(A^{-1}) = 1$ that $\\det(A) \\ne 0$."
+          }
         }
       }
     },
@@ -154,6 +178,14 @@
           },
           "c2": {
             "label": "Skew-symmetric case: $\\det(A) = -\\det(A)$ and explicitly invoked $\\operatorname{char}(K) \\ne 2$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Pulls out only a single factor of $-1$ from $\\det(-A)$ instead of $(-1)^n$ from all $n$ rows."
+          },
+          "m2": {
+            "label": "Infers $2\\det(A) = 0 \\implies \\det(A) = 0$ without using $\\operatorname{char}(K) \\ne 2$ (over $\\mathbb{F}_2$, $E_3$ is skew-symmetric with $\\det(E_3) = 1$)."
           }
         }
       }
@@ -175,6 +207,14 @@
           "c2": {
             "label": "Evaluated both factors cleanly to $\\det(A)\\det(D)$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Silently assumes $A \\in GL_m(K)$ or $D \\in GL_n(K)$ (e.g., to eliminate $B$ with $A^{-1}$) instead of using the generally valid block factorization."
+          },
+          "m2": {
+            "label": "Claims $\\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix} = \\det(A)$ without justification via multilinearity/uniqueness (Theorem 3.4) or Laplace expansion."
+          }
         }
       }
     },
@@ -188,7 +228,12 @@
           "given": [
             "$A \\in \\mathrm{M}_n(K)$, $B \\in GL_n(K)$."
           ],
-          "goal": "Select the multiplicativity theorem for $\\det$."
+          "goal": "Select the multiplicativity theorem for $\\det$.",
+          "stepHints": [
+            "Think about which central property of the determinant splits up products of matrices.",
+            "Look for the theorem that writes $\\det(XY)$ as the product of the individual determinants (Prop. 3.5).",
+            "Select the determinant multiplication theorem to break $\\det(BAB^{-1})$ into individual factors."
+          ]
         },
         "s2": {
           "prompt": "Expand $\\det(BAB^{-1})$ and use commutativity in the field $K$.",
@@ -208,7 +253,12 @@
           "given": [
             "$\\det(XY) = \\det(X)\\det(Y)$ and $B B^{-1} = E_n$."
           ],
-          "goal": "Conclude $\\det(BAB^{-1}) = \\det(A)$ by commutativity in $K$."
+          "goal": "Conclude $\\det(BAB^{-1}) = \\det(A)$ by commutativity in $K$.",
+          "stepHints": [
+            "The determinants are scalars in the commutative field $K$ — you may reorder them in the product.",
+            "Pull $\\det(A)$ to the front and group the two remaining factors for $B$ and $B^{-1}$ together.",
+            "Insert $\\det(B)\\det(B^{-1})$, since $\\det(B)\\det(B^{-1}) = \\det(BB^{-1}) = \\det(E_n) = 1$."
+          ]
         }
       },
       "hints": [
@@ -228,7 +278,12 @@
           "given": [
             "$A \\in \\mathrm{M}_n(\\mathbb{R})$, $A^t = -A$, $n$ odd."
           ],
-          "goal": "Select the determinant transposition and scaling rules."
+          "goal": "Select the determinant transposition and scaling rules.",
+          "stepHints": [
+            "Which two computation rules for $\\det$ act on the two sides of the equation $A^t = -A$?",
+            "You need invariance under transposition ($\\det(A^t) = \\det(A)$) and the scaling behavior ($\\det(cA) = c^n \\det(A)$).",
+            "Select the building block for determinant rules (multiplicativity, transposition, and multilinearity)."
+          ]
         },
         "s2": {
           "prompt": "Apply $\\det$ to $A^t = -A$ and pull $-1$ out of all $n$ columns.",
@@ -253,7 +308,12 @@
           "given": [
             "$\\det(A^t) = \\det(A)$ and $\\det(cA) = c^n \\det(A)$."
           ],
-          "goal": "Derive $\\det(A) = (-1)^n \\det(A)$."
+          "goal": "Derive $\\det(A) = (-1)^n \\det(A)$.",
+          "stepHints": [
+            "Note that $-A = (-1)\\cdot A$ multiplies every single row (or column) of $A$ by $-1$.",
+            "By $n$-fold multilinearity, the factor $-1$ pulls out of each of the $n$ columns individually.",
+            "The missing prefactor is $(-1)^n$, yielding $\\det(A) = (-1)^n \\det(A)$."
+          ]
         },
         "s3": {
           "prompt": "Now use that $n$ is odd (and $2 \\ne 0$ in $\\mathbb{R}$) to deduce $\\det(A) = 0$.",
@@ -265,7 +325,12 @@
           "given": [
             "$\\det(A) = (-1)^n \\det(A)$, $n$ odd, $2 \\ne 0$ in $\\mathbb{R}$."
           ],
-          "goal": "Divide by $2$ and conclude $\\det(A) = 0$."
+          "goal": "Divide by $2$ and conclude $\\det(A) = 0$.",
+          "stepHints": [
+            "First substitute the parity of $n$ into $(-1)^n$ and move all terms to one side.",
+            "Since $n$ is odd, $(-1)^n = -1$, which leads to $\\det(A) = -\\det(A)$ and thus $2\\det(A) = 0$.",
+            "Since $2 \\ne 0$ in $\\mathbb{R}$, you may divide by $2$ and immediately obtain $\\det(A) = 0$."
+          ]
         }
       },
       "hints": [

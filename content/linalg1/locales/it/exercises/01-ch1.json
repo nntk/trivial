@@ -51,6 +51,14 @@
           "c2": {
             "label": "Trovati $s(T) = 1, t(T) = -T$ e verificati."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "L'ultimo resto non nullo non viene reso monico (coefficiente direttore $\\ne 1$), sebbene sia esplicitamente richiesto il $\\operatorname{MCD}$ monico."
+          },
+          "m2": {
+            "label": "Errore di segno nel ricavare il resto dall'equazione di divisione $T^3 - 1 = T(T^2 - 1) + (T - 1)$ (ad es. $t(T) = +T$ invece di $-T$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Giustificato $|K| = 4$ e verificato $\\bar{T}^{-1} = \\bar{T} + \\bar{1}$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Calcolo in $\\mathbb{R}$ anziché in caratteristica $2$: scritto $p(1) = 3 \\ne 0$ oppure $-1 \\ne 1$, senza tener conto che $1 + 1 = 0$ in $\\mathbb{F}_2$."
+          },
+          "m2": {
+            "label": "Dedotta l'irriducibilità dalla sola assenza di radici, senza giustificare che ciò è sufficiente poiché $\\deg(p) = 2$ (o $3$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Ridotto $sa + tp = 1$ mod $p$ a $\\bar{s}\\bar{a} = \\bar{1}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ragionamento circolare: si usa già il fatto che $\\mathbb{Z}/p\\mathbb{Z}$ è un campo, anziché costruire l'inverso tramite $\\operatorname{MCD}(a, p) = 1$ e Bézout."
+          },
+          "m2": {
+            "label": "L'ipotesi $\\bar{a} \\ne \\bar{0}$ (ossia $p \\nmid a$) non viene usata esplicitamente per dedurre $\\operatorname{MCD}(a, p) = 1$ dalla primalità di $p$."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Dimostrate entrambe le direzioni di «$f$ iniettiva $\\iff \\ker(f) = \\{e_G\\}$»."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Nella parte (3) viene dimostrata solo una direzione dell'equivalenza oppure si assume tacitamente la commutatività di $G$ o di $H$."
+          },
+          "m2": {
+            "label": "Nella parte (1) si assume $f(e_G) = e_H$ senza dimostrazione per cancellazione, come se facesse parte della definizione di omomorfismo di gruppi."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Moltiplicato per $c$, sostituito $bc = ak$ e raccolto $a$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ragionamento circolare: si utilizza la fattorizzazione unica in numeri primi, sebbene il lemma di Euclide serva proprio per dimostrarla (e sia esplicitamente richiesto Bézout)."
+          },
+          "m2": {
+            "label": "Da $a \\mid bc$ si deduce direttamente $a \\mid b$ oppure $a \\mid c$ senza usare $\\operatorname{MCD}(a, b) = 1$ (fallisce per $a = 4, b = 2, c = 2$)."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$f : (G, \\cdot) \\to (H, \\cdot)$ omomorfismo di gruppi."
           ],
-          "goal": "Selezionare definizioni di gruppo e omomorfismo."
+          "goal": "Selezionare definizioni di gruppo e omomorfismo.",
+          "stepHints": [
+            "Quali strutture fondamentali compaiono nell'enunciato: anelli/polinomi oppure gruppi e le loro applicazioni che preservano la struttura?",
+            "Servono da un lato gli assiomi di gruppo (elemento neutro, inverso, legge di cancellazione) e dall'altro la moltiplicatività $f(xy) = f(x)f(y)$.",
+            "Seleziona esattamente i due blocchi relativi al gruppo (`Def. 1.6`) e all'omomorfismo di gruppi (`Def. 1.9`)."
+          ]
         },
         "s2": {
           "prompt": "Applica $f$ a $1_G = 1_G \\cdot 1_G$ e semplifica in $H$.",
@@ -198,7 +243,12 @@
           "given": [
             "$1_G = 1_G \\cdot 1_G$ e $f(ab) = f(a)f(b)$."
           ],
-          "goal": "Mostrare $f(1_G) = 1_H$ cancellando in $H$."
+          "goal": "Mostrare $f(1_G) = 1_H$ cancellando in $H$.",
+          "stepHints": [
+            "Come scompone un omomorfismo di gruppi un prodotto nell'argomento?",
+            "Applica $f(ab) = f(a)f(b)$ con $a = b = 1_G$ e poi moltiplica nel gruppo $H$ per l'inverso di $f(1_G)$.",
+            "Vale $f(1_G \\cdot 1_G) = f(1_G) \\cdot f(1_G)$; moltiplicando per $f(1_G)^{-1}$ rimane $1_H = f(1_G)$."
+          ]
         },
         "s3": {
           "prompt": "Come segue ora $f(g^{-1}) = f(g)^{-1}$?",
@@ -215,7 +265,12 @@
           "given": [
             "$f(1_G) = 1_H$ e $g \\cdot g^{-1} = 1_G$."
           ],
-          "goal": "Dedurre $f(g^{-1}) = f(g)^{-1}$."
+          "goal": "Dedurre $f(g^{-1}) = f(g)^{-1}$.",
+          "stepHints": [
+            "Da cosa riconosci in un gruppo $H$ che un elemento $y$ è l'inverso di $f(g)$?",
+            "Calcola il prodotto $f(g) \\cdot f(g^{-1})$ usando la proprietà di omomorfismo e sfrutta l'uguaglianza $f(1_G) = 1_H$ appena dimostrata.",
+            "Poiché $f(g)f(g^{-1}) = f(gg^{-1}) = f(1_G) = 1_H$ (e analogamente nell'altro ordine), l'unicità dell'inverso in $H$ implica direttamente $f(g^{-1}) = f(g)^{-1}$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$a, b, c \\in \\mathbb{Z}$, $\\operatorname{MCD}(a, b) = 1$, $a \\mid bc$."
           ],
-          "goal": "Scegliere Bézout (Prop. 1.13)."
+          "goal": "Scegliere Bézout (Prop. 1.13).",
+          "stepHints": [
+            "Come si può tradurre l'informazione $\\operatorname{MCD}(a, b) = 1$ in un'equazione algebrica in $\\mathbb{Z}$?",
+            "Cerca il teorema legato all'algoritmo di Euclide che rappresenta $\\operatorname{MCD}(a, b)$ come combinazione lineare intera $ua + vb$.",
+            "Seleziona esattamente la scheda sull'algoritmo di Euclide / Lemma di Bézout."
+          ]
         },
         "s2": {
           "prompt": "Moltiplica l'equazione di Bézout $ua + vb = 1$ per la variabile corretta al fine di isolare $c$.",
@@ -244,7 +304,12 @@
           "given": [
             "$ua + vb = 1$ per $u, v \\in \\mathbb{Z}$."
           ],
-          "goal": "Moltiplicare per $c$ per isolare $c$."
+          "goal": "Moltiplicare per $c$ per isolare $c$.",
+          "stepHints": [
+            "Vogliamo ottenere alla fine un'equazione per $c$ in cui compaia il prodotto dato $bc$.",
+            "Per cosa devi moltiplicare $ua + vb = 1$ affinché il membro destro $1$ diventi esattamente $c$ e nel secondo termine compaia $vbc$?",
+            "Moltiplica entrambi i membri per $c$; ciò fornisce direttamente $c = uac + v(bc)$."
+          ]
         },
         "s3": {
           "prompt": "Esplicita $a \\mid bc$ (come $bc = ak$) e raccogli $a$ in $c = uac + v(bc)$.",
@@ -256,7 +321,12 @@
           "given": [
             "$c = uac + vbc$ e $bc = ak$."
           ],
-          "goal": "Raccogliere $a$ e concludere $a \\mid c$."
+          "goal": "Raccogliere $a$ e concludere $a \\mid c$.",
+          "stepHints": [
+            "Qual è la definizione di $a \\mid bc$ in $\\mathbb{Z}$ e come la sfrutti in $c = uac + v(bc)$?",
+            "Sostituisci $bc = ak$ (per un certo $k \\in \\mathbb{Z}$) nel secondo addendo, in modo che entrambi gli addendi contengano il fattore $a$.",
+            "Raccogli $a$: $c = uac + vak = a(uc + vk)$ con $uc + vk \\in \\mathbb{Z}$, da cui per definizione segue $a \\mid c$."
+          ]
         }
       },
       "hints": [
@@ -276,7 +346,12 @@
           "given": [
             "Gruppo $(G, \\cdot)$ con neutro $e$, $g \\in G$."
           ],
-          "goal": "Scegliere gli assiomi di gruppo."
+          "goal": "Scegliere gli assiomi di gruppo.",
+          "stepHints": [
+            "Che struttura abbiamo qui: un gruppo generale oppure già un anello o un dominio di integrità?",
+            "Per l'unicità dell'inverso sono sufficienti soltanto gli assiomi di gruppo (associatività, elemento neutro ed elemento inverso).",
+            "Seleziona esattamente la scheda di definizione del gruppo (`Def. 1.6`)."
+          ]
         },
         "s2": {
           "prompt": "Siano $h_1, h_2 \\in G$ due inversi di $g$, ossia $h_1 \\cdot g = e$ e $g \\cdot h_2 = e$. Completa la catena di uguaglianze.",
@@ -299,7 +374,12 @@
           "given": [
             "$h_1 g = e$ e $g h_2 = e$."
           ],
-          "goal": "Completare la catena $h_1 = h_1(gh_2) = (h_1 g)h_2 = h_2$."
+          "goal": "Completare la catena $h_1 = h_1(gh_2) = (h_1 g)h_2 = h_2$.",
+          "stepHints": [
+            "Sostituisci in $h_1 = h_1 \\cdot e$ l'elemento neutro $e$ con un prodotto di $g$ e $h_2$ in modo che poi $h_1$ si trovi direttamente accanto a $g$.",
+            "Usa dapprima $e = g \\cdot h_2$ a destra di $h_1$, poi sposta le parentesi per associatività e applica $h_1 \\cdot g = e$.",
+            "Inserisci nel primo spazio $g \\cdot h_2$ e nel secondo spazio $h_1 \\cdot g$, ottenendo $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2 = e \\cdot h_2 = h_2$."
+          ]
         },
         "s3": {
           "prompt": "Quale assioma di gruppo giustifica esattamente il passaggio centrale $h_1 \\cdot (g \\cdot h_2) = (h_1 \\cdot g) \\cdot h_2$?",
@@ -318,7 +398,12 @@
           "given": [
             "Passo $h_1 (g h_2) = (h_1 g) h_2$."
           ],
-          "goal": "Identificare l’associatività."
+          "goal": "Identificare l’associatività.",
+          "stepHints": [
+            "Confronta il membro sinistro e quello destro: cambia l'ordine dei tre fattori $h_1, g, h_2$, oppure soltanto le parentesi?",
+            "L'ordine rimane esattamente $h_1, g, h_2$ — vengono spostate unicamente le parentesi, operazione per la quale non serve la commutatività.",
+            "Scegli la proprietà associativa: è proprio questa a consentire $(a \\cdot b) \\cdot c = a \\cdot (b \\cdot c)$ in ogni gruppo (anche non abeliano)."
+          ]
         }
       },
       "hints": [

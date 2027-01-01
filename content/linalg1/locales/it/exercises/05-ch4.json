@@ -54,6 +54,14 @@
           "c3": {
             "label": "Diagonalizzabilità / polinomio minimo dedotti in modo rigoroso."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Confonde $P_A(T) = \\det(TE_2 - A)$ con $\\det(A - TE_2)$ oppure dimentica il segno meno sugli elementi fuori diagonale, ottenendo autovalori errati."
+          },
+          "m2": {
+            "label": "Costruisce $S$ con gli autovettori senza però verificare che $S \\in GL_2(\\mathbb{R})$ (indipendenza lineare), oppure non ordina gli elementi diagonali in modo coerente con le colonne di $S$."
+          }
         }
       }
     },
@@ -73,6 +81,14 @@
           },
           "c2": {
             "label": "Traccia e determinante ricavati tramite gli elementi diagonali."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Assume tacitamente che $A$ sia diagonalizzabile su $\\mathbb{C}$, invece di utilizzare la triangolarizzabilità sempre valida (Cor. 4.10)."
+          },
+          "m2": {
+            "label": "Dimentica di giustificare perché traccia e determinante rimangano invariati passando da $A$ a $B = SAS^{-1}$ (invarianza per similitudine)."
           }
         }
       }
@@ -138,6 +154,14 @@
           "c2": {
             "label": "Eliminazione tramite $(f - \\lambda_k \\operatorname{id})$ eseguita senza errori."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Non utilizza esplicitamente $v \\ne 0$ o $w \\ne 0$, né $\\lambda \\ne \\mu$, nell'implicazione $a(\\lambda - \\mu)v = 0 \\implies a = 0$."
+          },
+          "m2": {
+            "label": "Deduce da $\\lambda \\ne \\mu$ senza giustificazione che debba essere $\\lambda \\ne 0$ o $\\mu \\ne 0$ (uno dei due autovalori può benissimo essere $0$)."
+          }
         }
       }
     },
@@ -157,6 +181,14 @@
           },
           "c2": {
             "label": "Esteso a un polinomio arbitrario $p(f)(v) = p(\\lambda)v$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Confonde $P(f)(v)$ con $f(P(v))$ oppure non applica correttamente la linearità di $f$ nel passo induttivo $f(\\lambda^k v) = \\lambda^k f(v)$."
+          },
+          "m2": {
+            "label": "Dimentica il caso base $k = 0$ ($f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$), necessario per il termine costante $a_0 \\operatorname{id}_V$ in $P(f)$."
           }
         }
       }
@@ -178,6 +210,14 @@
           "c2": {
             "label": "Invarianza di $\\operatorname{Eig}(f, \\lambda)$ dedotta in modo rigoroso."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Afferma che $g(v)$ sia automaticamente un autovettore di $f$ (cioè $g(v) \\ne 0$), sebbene sia possibile avere $g(v) = 0$ — si dimostra soltanto che $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
+          },
+          "m2": {
+            "label": "Conclude senza un'ipotesi aggiuntiva (ad es. lo spezzamento di $P_g$ oppure spazio di dimensione finita su $\\mathbb{C}$) che $g|_{\\operatorname{Eig}(f,\\lambda)}$ possieda sempre un autovettore."
+          }
         }
       }
     },
@@ -191,7 +231,12 @@
           "given": [
             "$A^2 = A$, $Av = \\lambda v$, $v \\ne 0$."
           ],
-          "goal": "Scegliere autovalore."
+          "goal": "Scegliere autovalore.",
+          "stepHints": [
+            "Per dimostrare una proprietà di un autovalore $\\lambda$, devi anzitutto introdurre un vettore associato.",
+            "Quale definizione fornisce, dato un autovalore $\\lambda$, un vettore $v \\ne 0$ tale che $Av = \\lambda v$?",
+            "Scegli la definizione di autovalore e autovettore in modo da poter usare $Av = \\lambda v$ con $v \\ne 0$."
+          ]
         },
         "s2": {
           "prompt": "Applica $A$ una seconda volta a $Av = \\lambda v$ e confronta con $A^2 = A$.",
@@ -211,7 +256,12 @@
           "given": [
             "$Av = \\lambda v, A^2 = A$."
           ],
-          "goal": "Ricavare $(\\lambda^2 - \\lambda)v = 0$."
+          "goal": "Ricavare $(\\lambda^2 - \\lambda)v = 0$.",
+          "stepHints": [
+            "Applica la linearità di $A$ a $A(\\lambda v)$ e porta entrambi i membri ottenuti per $A^2 v$ dalla stessa parte.",
+            "Vale $A(\\lambda v) = \\lambda A v = \\lambda(\\lambda v) = \\lambda^2 v$, mentre al contempo $A^2 v = Av = \\lambda v$.",
+            "Inserisci $\\lambda^2 v$ nel primo campo e la differenza $\\lambda^2 - \\lambda$ nel secondo, ottenendo $(\\lambda^2 - \\lambda)v = 0$."
+          ]
         },
         "s3": {
           "prompt": "Perché da $(\\lambda^2 - \\lambda)v = 0$ possiamo concludere che $\\lambda \\in \\{0, 1\\}$?",
@@ -228,7 +278,12 @@
           "given": [
             "$(\\lambda^2 - \\lambda)v = 0, v \\ne 0$."
           ],
-          "goal": "Concludere $\\lambda \\in \\{0, 1\\}$."
+          "goal": "Concludere $\\lambda \\in \\{0, 1\\}$.",
+          "stepHints": [
+            "Rifletti su quando un prodotto tra uno scalare e un vettore può essere uguale al vettore nullo.",
+            "In uno spazio vettoriale su $K$ vale $c \\cdot v = 0 \\iff c = 0$ oppure $v = 0$; quale di queste possibilità è esclusa?",
+            "Poiché $v$, essendo un autovettore, soddisfa per definizione $v \\ne 0$, deve essere nullo lo scalare $\\lambda(\\lambda - 1) = 0$, e dunque $\\lambda \\in \\{0, 1\\}$."
+          ]
         }
       },
       "hints": [
@@ -248,7 +303,12 @@
           "given": [
             "$fg = gf$, $v \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
-          "goal": "Scegliere autospazio."
+          "goal": "Scegliere autospazio.",
+          "stepHints": [
+            "Per dimostrare un'inclusione $g(U) \\subset U$, devi prima sapere quale condizione definisce gli elementi di $U = \\operatorname{Eig}(f, \\lambda)$.",
+            "Cerca la definizione che descrive l'autospazio $\\operatorname{Eig}(f, \\lambda)$ come l'insieme delle soluzioni di $f(v) = \\lambda v$.",
+            "Scegli la definizione dell'autospazio $\\operatorname{Eig}(f, \\lambda)$."
+          ]
         },
         "s2": {
           "prompt": "Traduci la tesi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ in un'equazione.",
@@ -268,7 +328,12 @@
           "given": [
             "Scopo: $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
-          "goal": "Scrivere $f(g(v)) = \\lambda g(v)$."
+          "goal": "Scrivere $f(g(v)) = \\lambda g(v)$.",
+          "stepHints": [
+            "Sostituisci il vettore $g(v)$ al posto di $v$ nell'equazione che definisce l'autospazio $\\operatorname{Eig}(f, \\lambda)$.",
+            "Un vettore $w$ appartiene a $\\operatorname{Eig}(f, \\lambda)$ se e solo se $f(w) = \\lambda w$ — scegli $w = g(v)$.",
+            "Inserisci $f(g(v))$ a sinistra e $\\lambda g(v)$ a destra per ottenere l'equazione obiettivo $f(g(v)) = \\lambda g(v)$."
+          ]
         },
         "s3": {
           "prompt": "Esegui ora autonomamente il calcolo da $f(g(v))$ fino a $\\lambda g(v)$ utilizzando $fg = gf$ e la linearità di $g$.",
@@ -280,7 +345,12 @@
           "given": [
             "$fg = gf, f(v) = \\lambda v$."
           ],
-          "goal": "Completare la catena."
+          "goal": "Completare la catena.",
+          "stepHints": [
+            "Inizia dal membro sinistro $f(g(v))$ e utilizza l'unica relazione tra $f$ e $g$.",
+            "Poiché $f \\circ g = g \\circ f$, si ha $f(g(v)) = g(f(v))$; dopodiché puoi sostituire l'ipotesi $f(v) = \\lambda v$.",
+            "Porta fuori $\\lambda$ usando la $K$-linearità di $g$: $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, quindi $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
+          ]
         }
       },
       "hints": [
@@ -300,7 +370,12 @@
           "given": [
             "$f(v_i)=\\lambda_i v_i$, $\\lambda_1 \\ne \\lambda_2$."
           ],
-          "goal": "Scegliere autovettore e indipendenza."
+          "goal": "Scegliere autovettore e indipendenza.",
+          "stepHints": [
+            "Quali due concetti fondamentali compaiono nell'enunciato: che cosa è dato su $v_1, v_2$ e che cosa si vuole dimostrare su $(v_1, v_2)$?",
+            "Ti servono la definizione di autovettori ($f(v_i) = \\lambda_i v_i, v_i \\ne 0$) e la definizione di indipendenza lineare ($c_1 v_1 + c_2 v_2 = 0 \\implies c_1 = c_2 = 0$).",
+            "Scegli sia il blocco relativo ad autovalore/autovettore sia quello relativo all'indipendenza lineare (definizione di base)."
+          ]
         },
         "s2": {
           "prompt": "Applica $f$ a $c_1 v_1 + c_2 v_2 = 0$ e sottrai $\\lambda_1$ volte l'equazione di partenza.",
@@ -323,7 +398,12 @@
           "given": [
             "$c_1 v_1 + c_2 v_2 = 0$."
           ],
-          "goal": "Ricavare $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$."
+          "goal": "Ricavare $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$.",
+          "stepHints": [
+            "Sottrai l'equazione di partenza moltiplicata per $\\lambda_1$ dall'equazione trasformata tramite $f$, per eliminare $c_1 v_1$.",
+            "Da $(c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2) - (c_1 \\lambda_1 v_1 + c_2 \\lambda_1 v_2) = 0$ compare un fattore davanti a $c_2 v_2$.",
+            "Il fattore tra parentesi è $\\lambda_2 - \\lambda_1$; poiché $\\lambda_2 - \\lambda_1 \\ne 0$ e $v_2 \\ne 0$, segue $c_2 = 0$."
+          ]
         },
         "s3": {
           "prompt": "Come ne segue infine che $c_1 = 0$?",
@@ -342,7 +422,12 @@
           "given": [
             "$c_2 = 0, c_1 v_1 = 0$."
           ],
-          "goal": "Concludere $c_1 = 0$."
+          "goal": "Concludere $c_1 = 0$.",
+          "stepHints": [
+            "Usa il valore appena trovato $c_2 = 0$ nella combinazione lineare iniziale $c_1 v_1 + c_2 v_2 = 0$.",
+            "Dopo la sostituzione rimane $c_1 v_1 = 0$; quale proprietà di $v_1$ consente di concludere che $c_1 = 0$?",
+            "Poiché $v_1$ è un autovettore, vale $v_1 \\ne 0$, quindi $c_1 v_1 = 0$ forza direttamente $c_1 = 0$ (senza alcuna ipotesi su $\\lambda_1$ o sull'invertibilità di $f$)."
+          ]
         }
       },
       "hints": [

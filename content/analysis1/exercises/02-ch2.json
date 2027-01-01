@@ -173,6 +173,24 @@
             },
             "misconceptionTag": "quantifier_order"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Angenommen, dass $\\sup A \\in A$ und $\\sup B \\in B$ (Supremum mit Maximum verwechselt), statt mit der $\\varepsilon$-Charakterisierung zu arbeiten."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur $\\sup(A+B) \\le \\sup A + \\sup B$ gezeigt und die Gegenungleichung $\\ge$ (bzw. $\\varepsilon/2$-Teilung) weggelassen."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          }
         ]
       }
     },
@@ -236,6 +254,24 @@
               "de": "Induktionsschritt nutzt explizit $1 + x \\ge 0$ und $n x^2 \\ge 0$."
             },
             "misconceptionTag": "algebraic_bound"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Induktionsvoraussetzung mit $(1+x)$ multipliziert, ohne $1 + x \\ge 0$ (aus $x \\ge -1$) für die Erhaltung des Ungleichungszeichens zu begründen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Induktionsanfang erst bei $n = 1$ statt $n = 0$ geprüft (in Analysis 1 gilt $0 \\in \\mathbb{N}$)."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
           }
         ]
       }
@@ -413,6 +449,24 @@
             },
             "misconceptionTag": "quantifier_order"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Beim Multiplizieren von $a \\le s$ mit $-1$ das Ungleichungszeichen nicht umgedreht."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur gezeigt, dass $-\\sup A$ eine untere Schranke von $-A$ ist, ohne nachzuweisen, dass es die grösste untere Schranke ist."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          }
         ]
       }
     },
@@ -475,6 +529,24 @@
             "label": {
               "de": "2D-Cauchy-Schwarz durch Ausmultiplizieren von $(x_1 y_2 - x_2 y_1)^2 \\ge 0$ (oder (1)) bewiesen."
             },
+            "misconceptionTag": "algebraic_bound"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Aus der zu beweisenden Ungleichung durch nicht-äquivalente Umformung gefolgert statt rückwärts von $(a-b)^2 \\ge 0$ auszugehen."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Beim Ausmultiplizieren von $(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2$ die gemischten Terme $a_1^2 b_1^2$ und $a_2^2 b_2^2$ falsch gekürzt."
+            },
+            "fatal": true,
             "misconceptionTag": "algebraic_bound"
           }
         ]
@@ -541,6 +613,24 @@
             },
             "misconceptionTag": "quantifier_order"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Die Voraussetzung $c > 0$ beim Multiplizieren bzw. Dividieren der Ungleichungen nicht begründet (für $c < 0$ entsteht $\\inf$ statt $\\sup$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur die obere Schranke $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$ gezeigt und die Gegenrichtung vergessen."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          }
         ]
       }
     },
@@ -587,7 +677,18 @@
           ],
           "goal": {
             "de": "Archimedes-Prinzip auswählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welcher Grundsatz über $\\mathbb{N}$ in $\\mathbb{R}$ garantiert, dass $\\mathbb{N}$ nach oben unbeschränkt ist?"
+            },
+            {
+              "de": "Gesucht ist der Satz, der zu jeder reellen Zahl $x$ eine natürliche Zahl $n > x$ liefert."
+            },
+            {
+              "de": "Wähle die Karte zum Archimedes-Prinzip (Satz 2.13)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -631,7 +732,18 @@
           ],
           "goal": {
             "de": "$x = 1/\\varepsilon$ einsetzen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Löse die Zielungleichung $\\frac{1}{n+1} < \\varepsilon$ gedanklich nach $n+1$ auf."
+            },
+            {
+              "de": "Da $\\varepsilon > 0$ ist, ist $\\frac{1}{n+1} < \\varepsilon$ äquivalent zu $n + 1 > \\frac{1}{\\varepsilon}$."
+            },
+            {
+              "de": "Setze $x = 1/\\varepsilon$ (z. B. `1/eps`) in das Archimedes-Prinzip ein."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -668,7 +780,18 @@
           ],
           "goal": {
             "de": "Kehrwertbildung zu $\\frac{1}{n+1} < \\varepsilon$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie verhält sich eine strikte Ungleichung zwischen zwei positiven Zahlen beim Bilden des Kehrwerts?"
+            },
+            {
+              "de": "Aus $n + 1 > \\frac{1}{\\varepsilon} > 0$ folgt durch Division durch $(n+1)$ und Multiplikation mit $\\varepsilon > 0$ die umgekehrte Ungleichung."
+            },
+            {
+              "de": "Kehrwertbildung dreht das Zeichen um und liefert genau $\\frac{1}{n+1} < \\varepsilon$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -742,7 +865,18 @@
           ],
           "goal": {
             "de": "Supremumprinzip und $\\varepsilon$-Charakterisierung wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche zwei Sätze sichern zuerst die Existenz der Suprema und erlauben dann den Zugang über $\\varepsilon > 0$?"
+            },
+            {
+              "de": "Kombiniere das Supremumprinzip (Existenz) mit der $\\varepsilon$-Charakterisierung des Supremums."
+            },
+            {
+              "de": "Wähle genau die beiden Karten zu Satz 2.11 (Supremumprinzip) und Satz 2.12 ($\\varepsilon$-Charakterisierung)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -801,7 +935,18 @@
           ],
           "goal": {
             "de": "$\\sup(A+B) \\le \\sup A + \\sup B$ zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Addiere die beiden elementweisen Schranken $a \\le \\sup A$ und $b \\le \\sup B$."
+            },
+            {
+              "de": "Die Summe $\\sup A + \\sup B$ übertrifft jedes $a + b \\in A + B$ und ist damit eine obere Schranke von $A + B$."
+            },
+            {
+              "de": "In beide Lücken gehört jeweils $\\sup A + \\sup B$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -828,7 +973,18 @@
           ],
           "goal": {
             "de": "Elemente $a, b$ mit $a + b > \\sup A + \\sup B - \\varepsilon$ konstruieren."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Du willst $a + b$ bis auf $\\varepsilon$ an $\\sup A + \\sup B$ heranbringen — wie teilst du das $\\varepsilon$-Budget auf $A$ und $B$ auf?"
+            },
+            {
+              "de": "Wende die $\\varepsilon$-Charakterisierung mit $\\varepsilon/2$ getrennt auf $\\sup A$ und $\\sup B$ an."
+            },
+            {
+              "de": "Wähle $a \\in A$ mit $a > \\sup A - \\frac{\\varepsilon}{2}$ und $b \\in B$ mit $b > \\sup B - \\frac{\\varepsilon}{2}$; Addition liefert $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+            }
+          ]
         },
         {
           "id": "s4",
@@ -865,7 +1021,18 @@
           ],
           "goal": {
             "de": "$\\sup(A+B) = \\sup A + \\sup B$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Darf man in der $\\varepsilon$-Charakterisierung $\\varepsilon = 0$ einsetzen?"
+            },
+            {
+              "de": "Nein — stattdessen nutzt man das Prinzip: Gilt $x > y - \\varepsilon$ für alle $\\varepsilon > 0$, so folgt $x \\ge y$."
+            },
+            {
+              "de": "Da $\\varepsilon > 0$ beliebig war, folgt $\\sup(A+B) \\ge \\sup A + \\sup B$, und zusammen mit ($\\le$) gilt Gleichheit."
+            }
+          ]
         }
       ],
       "hints": [

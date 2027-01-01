@@ -173,6 +173,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Es wird nur gezeigt, dass $A$ diagonal ist ($a_{ij} = 0$ für $i \\ne j$), aber vergessen zu beweisen, dass alle Diagonaleinträge gleich sind ($a_{pp} = a_{qq}$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Die Rückrichtung wird weggelassen: Es muss kurz bestätigt werden, dass jede Skalarmatrix $\\lambda E_n$ tatsächlich mit allen $B \\in \\mathrm{M}_n(K)$ kommutiert."
+            },
+            "fatal": false,
+            "misconceptionTag": "converse_confusion"
+          }
         ]
       }
     },
@@ -347,6 +365,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Beim Nachweis für $\\operatorname{im}(f)$ wird nicht sauber mit Urbildern gearbeitet (man muss $w_1 = f(v_1), w_2 = f(v_2)$ schreiben, um $w_1 + w_2 = f(v_1 + v_2)$ zu zeigen)."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Der Nachweis der Nichtleerheit ($0_V \\in \\ker(f)$ bzw. $0_W = f(0_V) \\in \\operatorname{im}(f)$) wird ausgelassen."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -410,6 +446,24 @@
               "de": "Sauber abgeschlossen."
             },
             "misconceptionTag": "algebraic_bound"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "In Teil (2) wird die Injektivität nicht verwendet (aus $f(\\sum c_k v_{i_k}) = 0_W$ folgt $\\sum c_k v_{i_k} = 0_V$ erst wegen $\\ker(f) = \\{0_V\\}$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "In Teil (1) wird nur eine Richtung der Äquivalenz gezeigt oder fälschlich Endlichdimensionalität von $V$ vorausgesetzt."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
           }
         ]
       }
@@ -475,6 +529,24 @@
             },
             "misconceptionTag": "domain_or_char_edge_case"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Vertauschte Produktreihenfolge: $(AB)^{-1} = A^{-1} B^{-1}$ behauptet oder beim Transponieren $(A A^{-1})^t = A^t (A^{-1})^t$ statt $(A^{-1})^t A^t$ geschrieben."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur eine Produktseite geprüft (z. B. $(AB)(B^{-1}A^{-1}) = E_n$), ohne die andere Seite (oder das einseitige Inversenkriterium) zu begründen."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -521,7 +593,18 @@
           ],
           "goal": {
             "de": "Unterraum- und Linearitäts-Definition wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche zwei Begriffe definieren einerseits das Ziel («Untervektorraum») und andererseits die gegebene Menge $\\ker(f)$?"
+            },
+            {
+              "de": "Du brauchst das Unterraum-Kriterium (Nullvektor + Linearkombinationen) und die Definition einer linearen Abbildung samt Kern."
+            },
+            {
+              "de": "Wähle genau die beiden Definitionskarten zu Vektorraum/Untervektorraum und linearer Abbildung."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -580,7 +663,18 @@
           ],
           "goal": {
             "de": "$0 \\in \\ker(f)$ und $\\lambda v + w \\in \\ker(f)$ prüfen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wohin schickt jede lineare Abbildung den Nullvektor, und wie wirkt $f$ auf eine Linearkombination $\\lambda v + w$?"
+            },
+            {
+              "de": "Skalare $\\lambda \\in K$ werden vor $f$ gezogen (nicht in $f$ eingesetzt!), und Summen werden aufgespalten."
+            },
+            {
+              "de": "Es gilt $f(0) = 0$ und $f(\\lambda v + w) = \\lambda f(v) + f(w) = \\lambda \\cdot 0 + 0 = 0$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -617,7 +711,18 @@
           ],
           "goal": {
             "de": "$\\ker(f) \\subseteq V$ Untervektorraum schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "In welchem der beiden Vektorräume $V$ oder $W$ liegen die Elemente des Kerns $\\ker(f)$?"
+            },
+            {
+              "de": "Nach Definition besteht $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ aus Elementen des Definitionsbereichs $V$ (nicht des Zielraums $W$)."
+            },
+            {
+              "de": "Wähle die Aussage, dass $\\lambda v + w \\in \\ker(f)$ gilt und $\\ker(f)$ damit ein Untervektorraum von $V$ ist."
+            }
+          ]
         }
       ],
       "hints": [
@@ -688,7 +793,18 @@
           ],
           "goal": {
             "de": "Linearitäts-/Kern-Baustein wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche Eigenschaft von $f$ verbindet eine Linearkombination der Bilder $f(v_i)$ mit den Urbildern $v_i$?"
+            },
+            {
+              "de": "Du brauchst sowohl die Linearität von $f$ als auch das Kern-Kriterium für Injektivität ($\\ker(f) = \\{0\\}$)."
+            },
+            {
+              "de": "Wähle genau die Karte zur linearen Abbildung und ihrem Kern."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -747,7 +863,18 @@
           ],
           "goal": {
             "de": "$f(\\sum c_i v_i) = 0$ herausziehen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie kannst du die Summe $\\sum_{i=1}^k c_i f(v_i)$ zu einem einzigen Funktionswert von $f$ zusammenfassen?"
+            },
+            {
+              "de": "Ziehe $f$ per Linearität vor die Linearkombination und benenne die Menge aller Vektoren, die von $f$ auf $0$ abgebildet werden."
+            },
+            {
+              "de": "Es entsteht $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, also liegt $\\sum_{i=1}^k c_i v_i$ in $\\ker(f)$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -774,7 +901,18 @@
           ],
           "goal": {
             "de": "$c_1 = \\dots = c_k = 0$ folgern."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche beiden Voraussetzungen des Satzes hast du bisher noch nicht ausgeschöpft?"
+            },
+            {
+              "de": "Verwende zuerst die Injektivität ($\\ker(f) = \\{0\\}$), um $\\sum_{i=1}^k c_i v_i = 0$ zu erhalten, und danach die lineare Unabhängigkeit der $v_i$."
+            },
+            {
+              "de": "Schreibe: Wegen $\\ker(f) = \\{0\\}$ folgt $\\sum_{i=1}^k c_i v_i = 0$, und da $v_1, \\dots, v_k$ linear unabhängig sind, gilt $c_1 = \\dots = c_k = 0$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -846,7 +984,18 @@
           ],
           "goal": {
             "de": "Unterraum-Kriterium wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Um zu beweisen, dass eine Teilmenge von $V$ ein Untervektorraum ist, benötigst du genau welche Definition?"
+            },
+            {
+              "de": "Du brauchst keine Matrizen oder RREF, sondern das Untervektorraum-Kriterium (Nullvektor, Addition, Skalarmultiplikation)."
+            },
+            {
+              "de": "Wähle genau die Karte zur Definition von Vektorraum und Untervektorraum."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -903,7 +1052,18 @@
           ],
           "goal": {
             "de": "$0, \\lambda u + v \\in U \\cap W$ zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wann liegt ein Vektor im Durchschnitt $U \\cap W$ zweier Mengen?"
+            },
+            {
+              "de": "Ein Vektor liegt genau dann in $U \\cap W$, wenn er gleichzeitig in $U$ und in $W$ liegt — prüfe dies für $0$ sowie für $x + y$ und $\\lambda x$."
+            },
+            {
+              "de": "Setze in die erste Lücke $U \\cap W$ (da $0 \\in U$ und $0 \\in W$) und in die zweite Lücke $W$ (da $U$ und $W$ jeweils abgeschlossen sind)."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -943,7 +1103,18 @@
           ],
           "goal": {
             "de": "Erkennen, dass $U \\cup W$ i.A. kein Unterraum ist."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Teste die Vereinigung zweier verschiedener Geraden durch den Ursprung im $\\mathbb{R}^2$ (z. B. $x$- und $y$-Achse)."
+            },
+            {
+              "de": "Liegt die Summe $(1, 0) + (0, 1) = (1, 1)$ wieder in der Vereinigung der beiden Achsen? Wann kann dieses Problem nicht auftreten?"
+            },
+            {
+              "de": "Die Vereinigung $U \\cup W$ ist im Allgemeinen kein Unterraum — sie ist es genau dann, wenn $U \\subseteq W$ oder $W \\subseteq U$ gilt."
+            }
+          ]
         }
       ],
       "hints": [

@@ -51,6 +51,14 @@
           "c2": {
             "label": "Proved $a_k^2 \\le a_k$ for $k \\ge N$ and invoked comparison test."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Claimed $a_k^2 \\le a_k$ holds for all $k \\in \\mathbb{N}$, instead of first deducing from $a_k \\to 0$ an index $k_0$ with $0 \\le a_k \\le 1$ for $k \\ge k_0$."
+          },
+          "m2": {
+            "label": "Did not justify (e.g., via $a_k = (-1)^k / \\sqrt{k+1}$) why the statement fails without $a_k \\ge 0$."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Showed ratio oscillates between $0$ and $\\infty$ so ratio test fails."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Used $\\lim$ instead of $\\limsup$ in the Root Test, or evaluated only one of the two subsequences ($k = 2m$ or $k = 2m+1$)."
+          },
+          "m2": {
+            "label": "Falsely concluded divergence from $a_{2m+2}/a_{2m+1} \\to +\\infty$, even though $\\liminf a_{k+1}/a_k = 0 < 1$."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Used triangle inequality and completeness of $\\mathbb{R}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Applied the triangle inequality $|\\sum a_k| \\le \\sum |a_k|$ directly to the infinite series without first proving convergence of $\\sum a_k$ (e.g., via the Cauchy criterion)."
+          },
+          "m2": {
+            "label": "Showed convergence only and omitted the final limit passage $N \\to \\infty$ for $|\\sum_{k=0}^\\infty a_k| \\le \\sum_{k=0}^\\infty |a_k|$."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Passed $q^N \\to 0$ for $q \\in [0; 1)$ to obtain $1/(1-q)$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Divided by $1 - q$ or used $q^N \\to 0$ without explicitly stating the hypothesis $q \\in [0; 1)$."
+          },
+          "m2": {
+            "label": "Confused the index bound (equated $\\sum_{k=0}^{N} q^k$ instead of $\\sum_{k=0}^{N-1} q^k$ with $\\frac{1-q^N}{1-q}$)."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Cited convergence of majorant and concluded via comparison test."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Reversed the inequality direction when shrinking the denominator ($\\frac{1}{k^2+k+1} > \\frac{1}{k^2}$ instead of $<$)."
+          },
+          "m2": {
+            "label": "Chose the divergent harmonic series $\\sum \\frac{1}{k}$ as the majorant, which yields no convergence from the Comparison Test."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\sum_{k=0}^\\infty |a_k| < \\infty$."
           ],
-          "goal": "Select the Cauchy criterion for series."
+          "goal": "Select the Cauchy criterion for series.",
+          "stepHints": [
+            "Since the limit of $\\sum a_k$ is unknown, which criterion characterizes series convergence in terms of finite tail sums?",
+            "Combine the definition of absolute convergence with the Cauchy Criterion for series.",
+            "Select exactly the cards for the Cauchy Criterion for series (Thm. 4.5) and absolute convergence (Def. 4.6)."
+          ]
         },
         "s2": {
           "prompt": "Connect the tail sum of $\\sum a_k$ with that of $\\sum |a_k|$.",
@@ -198,7 +243,12 @@
           "given": [
             "$\\forall \\varepsilon > 0, \\exists N : \\sum_{k=m}^n |a_k| < \\varepsilon$."
           ],
-          "goal": "Apply $|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k|$."
+          "goal": "Apply $|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k|$.",
+          "stepHints": [
+            "Which elementary inequality bounds the absolute value of a finite sum by a sum of absolute values?",
+            "The generalized triangle inequality gives $|\\sum_{k=n}^m a_k| \\le \\sum_{k=n}^m |a_k|$.",
+            "Select the block $\\sum_{k=n}^m |a_k|$ for the blank."
+          ]
         },
         "s3": {
           "prompt": "How do we conclude?",
@@ -215,7 +265,12 @@
           "given": [
             "$|\\sum_{k=m}^n a_k| < \\varepsilon$ for all $n \\ge m \\ge N$."
           ],
-          "goal": "Conclude convergence of $\\sum a_k$."
+          "goal": "Conclude convergence of $\\sum a_k$.",
+          "stepHints": [
+            "What exactly follows from $|\\sum_{k=n}^m a_k| < \\varepsilon$ for all $m \\ge n \\ge N$ — equality of the series values or convergence?",
+            "This is precisely the Cauchy condition for the series $\\sum a_k$, not the statement $\\sum a_k = \\sum |a_k|$.",
+            "Since $\\sum a_k$ satisfies the Cauchy Criterion for series, it converges in $\\mathbb{R}$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$a_k \\ge 0$ and $\\sum a_k < \\infty$."
           ],
-          "goal": "Select null-sequence and comparison tests."
+          "goal": "Select null-sequence and comparison tests.",
+          "stepHints": [
+            "You want first to deduce $a_k \\to 0$ from $\\sum a_k < \\infty$ and then compare $a_k^2$ with $a_k$.",
+            "To do so, combine the necessary convergence criterion (null-sequence test) with the Comparison Test.",
+            "Select the two cards for Prop. 4.2 (`ana_thm_4_2`) and the Comparison Test (`ana_thm_majorant`)."
+          ]
         },
         "s2": {
           "prompt": "Choose the right $\\varepsilon$ in $a_k \\to 0$ so that $a_k^2 \\le a_k$ holds.",
@@ -249,7 +309,12 @@
           "given": [
             "$a_k \\to 0$ and $a_k \\ge 0$."
           ],
-          "goal": "Pick $\\varepsilon = 1$ to get $a_k \\le 1$ for $k \\ge N$."
+          "goal": "Pick $\\varepsilon = 1$ to get $a_k \\le 1$ for $k \\ge N$.",
+          "stepHints": [
+            "Below which bound for $a_k \\ge 0$ does squaring make a number smaller rather than larger?",
+            "For $0 \\le a_k \\le 1$ we have $a_k^2 \\le a_k$; so choose the tolerance $\\varepsilon$ in $a_k \\to 0$ to be at most $1$.",
+            "Enter $\\varepsilon = 1$ (or any number in $(0; 1]$) to obtain $0 \\le a_k \\le 1$ for all $k \\ge N$."
+          ]
         },
         "s3": {
           "prompt": "Deduce the comparison inequality for $a_k^2$ from $0 \\le a_k \\le 1$.",
@@ -260,7 +325,12 @@
           "given": [
             "$0 \\le a_k \\le 1$ for $k \\ge N$."
           ],
-          "goal": "Derive $0 \\le a_k^2 \\le a_k$."
+          "goal": "Derive $0 \\le a_k^2 \\le a_k$.",
+          "stepHints": [
+            "How do you algebraically get from $a_k \\le 1$ to an inequality with $a_k^2$ on the left-hand side?",
+            "Use the hypothesis $a_k \\ge 0$ to multiply both sides of $a_k \\le 1$ by $a_k$.",
+            "For all $k \\ge N$, multiplying by $a_k \\ge 0$ immediately yields $0 \\le a_k^2 \\le a_k$."
+          ]
         },
         "s4": {
           "prompt": "Why do the finitely many initial terms $k < N$ not affect convergence?",
@@ -277,7 +347,12 @@
           "given": [
             "$\\sum_{k=N}^\\infty a_k^2 \\le \\sum_{k=N}^\\infty a_k < \\infty$."
           ],
-          "goal": "Justify ignoring finitely many initial terms."
+          "goal": "Justify ignoring finitely many initial terms.",
+          "stepHints": [
+            "Must $a_k^2 \\le a_k$ necessarily hold already from $k = 0$, or does the bound from $k = N$ onward suffice?",
+            "The first $N$ terms form only a finite sum and never affect the convergence behavior of a series.",
+            "The Comparison Test gives convergence of $\\sum_{k=N}^\\infty a_k^2$, and finitely many initial terms do not affect convergence."
+          ]
         }
       },
       "hints": [
@@ -297,7 +372,12 @@
           "given": [
             "$\\sum_{n=1}^\\infty n^2 / 2^n$."
           ],
-          "goal": "Select the ratio test."
+          "goal": "Select the ratio test.",
+          "stepHints": [
+            "Which standard test cancels powers like $2^{n+1}/2^n$ especially cleanly?",
+            "Consider the ratio of consecutive terms $|a_{n+1}/a_n|$.",
+            "Select the card for the Ratio Test (Thm. 4.12)."
+          ]
         },
         "s2": {
           "prompt": "Compute and simplify the ratio $|a_{n+1} / a_n|$.",
@@ -320,7 +400,12 @@
           "given": [
             "$a_n = n^2 / 2^n > 0$."
           ],
-          "goal": "Simplify $|a_{n+1}/a_n| = \\frac{1}{2}(1+1/n)^2$."
+          "goal": "Simplify $|a_{n+1}/a_n| = \\frac{1}{2}(1+1/n)^2$.",
+          "stepHints": [
+            "In the compound fraction $\\frac{(n+1)^2/2^{n+1}}{n^2/2^n}$, separate the powers of $2$ from the quadratic terms.",
+            "From $\\frac{2^n}{2^{n+1}} = \\frac{1}{2}$ and $\\frac{(n+1)^2}{n^2} = \\left(1 + \\frac{1}{n}\\right)^2 \\to 1$, the limit follows.",
+            "Both blanks take $\\frac{1}{2}$."
+          ]
         },
         "s3": {
           "prompt": "Why does the limit $\\frac{1}{2}$ guarantee absolute convergence?",
@@ -339,7 +424,12 @@
           "given": [
             "$\\lim |a_{n+1}/a_n| = 1/2$."
           ],
-          "goal": "Conclude absolute convergence from $1/2 < 1$."
+          "goal": "Conclude absolute convergence from $1/2 < 1$.",
+          "stepHints": [
+            "With which threshold does the ratio test compare the limit $q = \\lim |a_{n+1}/a_n|$?",
+            "Absolute convergence follows whenever the ratio limit is strictly less than $1$.",
+            "Because $q = \\frac{1}{2} < 1$ is strictly less than $1$, the series converges absolutely."
+          ]
         }
       },
       "hints": [

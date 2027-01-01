@@ -82,6 +82,14 @@
           "c3": {
             "label": "Ordine dei quantificatori rispettato correttamente."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Compattezza utilizzata solo su $[0; R]$ anziché su un intervallo sovrapposto $[0; R+1]$ (con $\\delta \\le 1$), lasciando incontrollate le coppie con $x < R < y$."
+          },
+          "m2": {
+            "label": "Scelto $\\delta$ dipendente da $x$ anziché un $\\delta = \\min(\\delta_1, 1)$ globale per ogni $x, y \\in [0; \\infty)$."
+          }
         }
       }
     },
@@ -136,6 +144,14 @@
           "c2": {
             "label": "Conclusione giustificata con rigore."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Affermato soltanto che $p(x) \\to \\pm\\infty$, senza indicare un intervallo chiuso esplicito $[-M; M]$ con cambio di segno $p(-M) < 0 < p(M)$ per il Teorema dei valori intermedi."
+          },
+          "m2": {
+            "label": "Continuità del polinomio $p$ non menzionata come ipotesi del Teorema dei valori intermedi, oppure utilizzata erroneamente la disuguaglianza $M \\le M^2$ nella stima per $M < 1$."
+          }
         }
       }
     },
@@ -155,6 +171,14 @@
           },
           "c2": {
             "label": "Dimostrazione completata integralmente."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Nella dimostrazione della continuità si è diviso per $q$ ($\\delta = \\varepsilon/q$) senza gestire il caso $q = 0$ (scelta sicura: $\\delta = \\frac{\\varepsilon}{q+1}$)."
+          },
+          "m2": {
+            "label": "La condizione stretta $q < 1$ (quindi $1 - q > 0$) non è stata usata nel passaggio $(1-q)|x-y| \\le 0 \\implies |x-y| = 0$; per $q = 1$ l'unicità fallisce."
           }
         }
       }
@@ -176,6 +200,14 @@
           "c2": {
             "label": "Passaggio al limite / enunciato di continuità concluso correttamente."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Definito soltanto $m := \\inf_{x \\in [a; b]} f(x)$ e dedotto erroneamente $m > 0$ senza applicare il Teorema di Weierstrass (compattezza di $[a; b]$)."
+          },
+          "m2": {
+            "label": "Non verificato che $[a; b]$ è non vuoto poiché $a \\le b$, oppure confuso la condizione puntuale $f(x) > 0$ con un minorante $m > 0$ indipendente da $x$."
+          }
         }
       }
     },
@@ -189,7 +221,12 @@
           "given": [
             "$f$ $L$-lipschitziana ($L > 0$)."
           ],
-          "goal": "Scegliere uniforme/Lipschitz."
+          "goal": "Scegliere uniforme/Lipschitz.",
+          "stepHints": [
+            "Vogliamo dedurre la continuità uniforme direttamente dalla disuguaglianza di Lipschitz — per farlo non serve un teorema sugli intervalli compatti, ma la definizione.",
+            "Quale carta nel pool definisce sia la continuità uniforme sia la lipschitzianità?",
+            "Scegli la Def. 5.19 (`ana_def_5_19`) per mettere direttamente a confronto la continuità uniforme e la lipschitzianità."
+          ]
         },
         "s2": {
           "prompt": "Per un dato $\\varepsilon > 0$, scegli il $\\delta$ appropriato (inserisci un'espressione in eps e L).",
@@ -203,7 +240,12 @@
           "given": [
             "$\\varepsilon > 0, L > 0$."
           ],
-          "goal": "Scegliere $\\delta = \\varepsilon / L$."
+          "goal": "Scegliere $\\delta = \\varepsilon / L$.",
+          "stepHints": [
+            "Per la continuità uniforme, $\\delta$ può dipendere soltanto da $\\varepsilon$ (e dalla costante fissata $L$), ma non da $x$ o $y$.",
+            "Da $|x - y| < \\delta$ segue $L|x - y| < L\\delta$; come deve essere scelto $\\delta$ affinché valga $L\\delta = \\varepsilon$?",
+            "Risolvi $L\\delta = \\varepsilon$ rispetto a $\\delta$: digita `eps/L` (cioè $\\delta = \\frac{\\varepsilon}{L} > 0$)."
+          ]
         },
         "s3": {
           "prompt": "Completa la stima per tutti gli $x, y \\in I$ con $|x - y| < \\delta$.",
@@ -220,7 +262,12 @@
           "given": [
             "$|x - y| < \\varepsilon / L$."
           ],
-          "goal": "Concludere $|f(x)-f(y)| < \\varepsilon$."
+          "goal": "Concludere $|f(x)-f(y)| < \\varepsilon$.",
+          "stepHints": [
+            "Combina prima la disuguaglianza di Lipschitz con l'ipotesi $|x - y| < \\delta$.",
+            "Sostituisci $\\delta = \\frac{\\varepsilon}{L}$ in $L|x - y| < L\\delta$ e semplifica il fattore positivo $L$.",
+            "La catena completa è $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$ (prima opzione)."
+          ]
         }
       },
       "hints": [
@@ -240,7 +287,12 @@
           "given": [
             "$f$ continua su $[0; 1]$, $f(0)=f(1)$."
           ],
-          "goal": "Scegliere TVI e funzione ausiliaria."
+          "goal": "Scegliere TVI e funzione ausiliaria.",
+          "stepHints": [
+            "L'equazione $f(c + 1/2) = f(c)$ è un enunciato di esistenza per una funzione continua — come si riconduce l'uguaglianza tra due valori alla ricerca di uno zero?",
+            "Si combina un'opportuna funzione ausiliaria differenza con il classico teorema di esistenza degli zeri per funzioni continue su un intervallo.",
+            "Scegli il Teorema dei valori intermedi (`ana_thm_ivt`) insieme al catalizzatore funzione ausiliaria (`ana_cat_aux`)."
+          ]
         },
         "s2": {
           "prompt": "Definisci l'opportuna funzione ausiliaria $g$ su $[0; 1/2]$, il cui zero fornisce esattamente $f(c+1/2) = f(c)$.",
@@ -260,7 +312,12 @@
           "given": [
             "Scopo: $f(c+1/2) = f(c)$."
           ],
-          "goal": "Definire $g(x) = f(x+1/2) - f(x)$."
+          "goal": "Definire $g(x) = f(x+1/2) - f(x)$.",
+          "stepHints": [
+            "Porta tutti i termini dell'equazione obiettivo $f(x + 1/2) = f(x)$ dallo stesso lato.",
+            "Lo zero $g(c) = 0$ deve essere equivalente a $f(c + 1/2) = f(c)$ — quale differenza soddisfa questa proprietà?",
+            "Scegli il tassello $f(x + 1/2) - f(x)$ per `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "Calcola $g(0)$ e $g(1/2)$ usando $f(0) = f(1)$ e mostra che $g(0) + g(1/2) = 0$.",
@@ -272,7 +329,12 @@
           "given": [
             "$f(0)=f(1)$."
           ],
-          "goal": "Verificare $g(0) + g(1/2) = 0$."
+          "goal": "Verificare $g(0) + g(1/2) = 0$.",
+          "stepHints": [
+            "Valuta $g$ in entrambi gli estremi $x = 0$ e $x = 1/2$ dell'intervallo $[0; 1/2]$.",
+            "Somma $g(0) = f(1/2) - f(0)$ e $g(1/2) = f(1) - f(1/2)$ e sostituisci $f(1) = f(0)$.",
+            "Poiché $g(0) + g(1/2) = f(1) - f(0) = 0$, segue $g(1/2) = -g(0)$ e quindi $g(0)g(1/2) = -g(0)^2 \\le 0$."
+          ]
         },
         "s4": {
           "prompt": "Come conclude la dimostrazione il Teorema dei valori intermedi?",
@@ -289,7 +351,12 @@
           "given": [
             "$g(1/2) = -g(0)$."
           ],
-          "goal": "Concludere per TVI."
+          "goal": "Concludere per TVI.",
+          "stepHints": [
+            "Verifica quale regolarità di $g$ è effettivamente nota: $f$, e quindi $g$, è continua, ma non necessariamente derivabile.",
+            "Da $g(1/2) = -g(0)$ segue che $0$ è sempre compreso tra $g(0)$ e $g(1/2)$ (incluso il caso $g(0) = 0$).",
+            "Scegli la prima opzione: il Teorema dei valori intermedi fornisce $c \\in [0; 1/2]$ con $g(c) = 0$, ossia $f(c + 1/2) = f(c)$."
+          ]
         }
       },
       "hints": [
@@ -309,7 +376,12 @@
           "given": [
             "$f : [0; 1] \\to [0; 1]$ continua."
           ],
-          "goal": "Scegliere TVI e funzione ausiliaria."
+          "goal": "Scegliere TVI e funzione ausiliaria.",
+          "stepHints": [
+            "Un punto fisso $f(c) = c$ è lo zero di una funzione differenza scelta opportunamente.",
+            "Quali due carte collegano una funzione ausiliaria continua con un teorema di esistenza degli zeri su $[0; 1]$?",
+            "Scegli il Teorema dei valori intermedi (`ana_thm_ivt`) e la funzione ausiliaria (`ana_cat_aux`)."
+          ]
         },
         "s2": {
           "prompt": "Definisci la funzione ausiliaria $g$ e verifica i segni agli estremi $0$ e $1$.",
@@ -332,7 +404,12 @@
           "given": [
             "$0 \\le f(0)$ e $f(1) \\le 1$."
           ],
-          "goal": "Porre $g(x) = f(x) - x$."
+          "goal": "Porre $g(x) = f(x) - x$.",
+          "stepHints": [
+            "Riscrivi l'equazione di punto fisso $f(x) = x$ come condizione di annullamento $g(x) = 0$.",
+            "Poiché $f : [0; 1] \\to [0; 1]$, vale $0 \\le f(0)$ e $f(1) \\le 1$ — che segno hanno $g(0)$ e $g(1)$?",
+            "Poni `{{b1}}` $= f(x) - x$, `{{b2}}` $= 0$ e `{{b3}}` $= 0$."
+          ]
         },
         "s3": {
           "prompt": "In che modo il Teorema dei valori intermedi fornisce il punto fisso?",
@@ -351,7 +428,12 @@
           "given": [
             "$g(1) \\le 0 \\le g(0)$."
           ],
-          "goal": "Concludere $f(c) = c$ per TVI."
+          "goal": "Concludere $f(c) = c$ per TVI.",
+          "stepHints": [
+            "Distingui i casi ai bordi ($g(0) = 0$ oppure $g(1) = 0$) dal cambio di segno stretto $g(1) < 0 < g(0)$.",
+            "Poiché $g$ è continua sull'intervallo chiuso $[0; 1]$, la sola continuità è sufficiente per applicare il Teorema dei valori intermedi.",
+            "Scegli la prima opzione: essa fornisce $c \\in [0; 1]$ con $g(c) = 0$, cioè $f(c) = c$."
+          ]
         }
       },
       "hints": [

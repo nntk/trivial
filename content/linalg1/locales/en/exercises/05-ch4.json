@@ -54,6 +54,14 @@
           "c3": {
             "label": "Diagonalizability / minimal polynomial cleanly deduced."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Confuses $P_A(T) = \\det(TE_2 - A)$ with $\\det(A - TE_2)$ or forgets the minus sign on the off-diagonal entries, leading to wrong eigenvalues."
+          },
+          "m2": {
+            "label": "Forms $S$ from eigenvectors without verifying $S \\in GL_2(\\mathbb{R})$ (linear independence), or orders the diagonal entries inconsistently with the columns of $S$."
+          }
         }
       }
     },
@@ -73,6 +81,14 @@
           },
           "c2": {
             "label": "Trace and determinant derived via diagonal entries."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Tacitly assumes that $A$ is diagonalizable over $\\mathbb{C}$ instead of using trigonalizability (Cor. 4.10), which always holds."
+          },
+          "m2": {
+            "label": "Forgets to justify why the trace and determinant remain unchanged when passing from $A$ to $B = SAS^{-1}$ (similarity invariance)."
           }
         }
       }
@@ -138,6 +154,14 @@
           "c2": {
             "label": "Elimination via $(f - \\lambda_k \\operatorname{id})$ carried out without errors."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Fails to explicitly invoke $v \\ne 0$, $w \\ne 0$, or $\\lambda \\ne \\mu$ when concluding $a(\\lambda - \\mu)v = 0 \\implies a = 0$."
+          },
+          "m2": {
+            "label": "Concludes from $\\lambda \\ne \\mu$ without justification that $\\lambda \\ne 0$ or $\\mu \\ne 0$ must hold (either eigenvalue is perfectly allowed to be $0$)."
+          }
         }
       }
     },
@@ -157,6 +181,14 @@
           },
           "c2": {
             "label": "Extended to arbitrary polynomial $p(f)(v) = p(\\lambda)v$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Confuses $P(f)(v)$ with $f(P(v))$ or does not cleanly apply the linearity of $f$ in the inductive step $f(\\lambda^k v) = \\lambda^k f(v)$."
+          },
+          "m2": {
+            "label": "Omits the base case $k = 0$ ($f^0(v) = \\operatorname{id}_V(v) = v = \\lambda^0 v$), which is needed for the constant term $a_0 \\operatorname{id}_V$ in $P(f)$."
           }
         }
       }
@@ -178,6 +210,14 @@
           "c2": {
             "label": "Invariance of $\\operatorname{Eig}(f, \\lambda)$ cleanly concluded."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Claims that $g(v)$ is automatically an eigenvector of $f$ (i.e. $g(v) \\ne 0$), even though $g(v) = 0$ is possible — only $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ is shown."
+          },
+          "m2": {
+            "label": "Concludes without an additional hypothesis (e.g., splitting of $P_g$ or a finite-dimensional space over $\\mathbb{C}$) that $g|_{\\operatorname{Eig}(f,\\lambda)}$ always admits an eigenvector."
+          }
         }
       }
     },
@@ -191,7 +231,12 @@
           "given": [
             "$A^2 = A$, $Av = \\lambda v$, $v \\ne 0$."
           ],
-          "goal": "Select eigenvalue definition."
+          "goal": "Select eigenvalue definition.",
+          "stepHints": [
+            "To prove a property of an eigenvalue $\\lambda$, you first need to introduce an associated vector.",
+            "Which definition provides a vector $v \\ne 0$ with $Av = \\lambda v$ for an eigenvalue $\\lambda$?",
+            "Select the definition of eigenvalue and eigenvector so that you can use $Av = \\lambda v$ with $v \\ne 0$."
+          ]
         },
         "s2": {
           "prompt": "Apply $A$ a second time to $Av = \\lambda v$ and compare with $A^2 = A$.",
@@ -211,7 +256,12 @@
           "given": [
             "$Av = \\lambda v$ and $A^2 = A$."
           ],
-          "goal": "Derive $(\\lambda^2 - \\lambda)v = 0$."
+          "goal": "Derive $(\\lambda^2 - \\lambda)v = 0$.",
+          "stepHints": [
+            "Apply the linearity of $A$ to $A(\\lambda v)$ and move both expressions for $A^2 v$ to one side.",
+            "We have $A(\\lambda v) = \\lambda A v = \\lambda(\\lambda v) = \\lambda^2 v$, while simultaneously $A^2 v = Av = \\lambda v$.",
+            "Insert $\\lambda^2 v$ in the first blank and the difference $\\lambda^2 - \\lambda$ in the second blank to obtain $(\\lambda^2 - \\lambda)v = 0$."
+          ]
         },
         "s3": {
           "prompt": "Why may we conclude $\\lambda \\in \\{0, 1\\}$ from $(\\lambda^2 - \\lambda)v = 0$?",
@@ -228,7 +278,12 @@
           "given": [
             "$(\\lambda^2 - \\lambda)v = 0$, $v \\ne 0$."
           ],
-          "goal": "Use $v \\ne 0$ to conclude $\\lambda \\in \\{0, 1\\}$."
+          "goal": "Use $v \\ne 0$ to conclude $\\lambda \\in \\{0, 1\\}$.",
+          "stepHints": [
+            "Think about when a product of a scalar and a vector can equal the zero vector.",
+            "In a $K$-vector space, $c \\cdot v = 0 \\iff c = 0$ or $v = 0$; which of these possibilities is ruled out?",
+            "Since $v$ is an eigenvector and thus satisfies $v \\ne 0$ by definition, the scalar must satisfy $\\lambda(\\lambda - 1) = 0$, hence $\\lambda \\in \\{0, 1\\}$."
+          ]
         }
       },
       "hints": [
@@ -248,7 +303,12 @@
           "given": [
             "$fg = gf$, $v \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
-          "goal": "Select eigenspace definition."
+          "goal": "Select eigenspace definition.",
+          "stepHints": [
+            "To show an inclusion $g(U) \\subset U$, you first need the condition defining the elements of $U = \\operatorname{Eig}(f, \\lambda)$.",
+            "Look for the definition that characterizes the eigenspace $\\operatorname{Eig}(f, \\lambda)$ as the solution set of $f(v) = \\lambda v$.",
+            "Select the definition of the eigenspace $\\operatorname{Eig}(f, \\lambda)$."
+          ]
         },
         "s2": {
           "prompt": "Translate the target $g(v) \\in \\operatorname{Eig}(f, \\lambda)$ into an equation.",
@@ -268,7 +328,12 @@
           "given": [
             "Goal: $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
           ],
-          "goal": "Write goal $f(g(v)) = \\lambda g(v)$."
+          "goal": "Write goal $f(g(v)) = \\lambda g(v)$.",
+          "stepHints": [
+            "Substitute the vector $g(v)$ in place of $v$ into the defining eigenspace equation for $\\operatorname{Eig}(f, \\lambda)$.",
+            "A vector $w$ belongs to $\\operatorname{Eig}(f, \\lambda)$ if and only if $f(w) = \\lambda w$ — take $w = g(v)$.",
+            "Fill in $f(g(v))$ on the left and $\\lambda g(v)$ on the right to obtain the target equation $f(g(v)) = \\lambda g(v)$."
+          ]
         },
         "s3": {
           "prompt": "Carry out the calculation from $f(g(v))$ to $\\lambda g(v)$ using $fg = gf$ and linearity of $g$.",
@@ -280,7 +345,12 @@
           "given": [
             "$fg = gf$ and $f(v) = \\lambda v$."
           ],
-          "goal": "Complete $f(g(v)) = g(f(v)) = \\lambda g(v)$."
+          "goal": "Complete $f(g(v)) = g(f(v)) = \\lambda g(v)$.",
+          "stepHints": [
+            "Start from the left-hand side $f(g(v))$ and use the only relation given between $f$ and $g$.",
+            "Because $f \\circ g = g \\circ f$, we have $f(g(v)) = g(f(v))$; then substitute the hypothesis $f(v) = \\lambda v$.",
+            "Pull $\\lambda$ out using the $K$-linearity of $g$: $f(g(v)) = g(f(v)) = g(\\lambda v) = \\lambda g(v)$, so $g(v) \\in \\operatorname{Eig}(f, \\lambda)$."
+          ]
         }
       },
       "hints": [
@@ -300,7 +370,12 @@
           "given": [
             "$f(v_i)=\\lambda_i v_i$, $\\lambda_1 \\ne \\lambda_2$."
           ],
-          "goal": "Select eigenvector and independence cards."
+          "goal": "Select eigenvector and independence cards.",
+          "stepHints": [
+            "Which two fundamental concepts appear in the statement: what is given about $v_1, v_2$, and what is to be proved about $(v_1, v_2)$?",
+            "You need the definition of eigenvectors ($f(v_i) = \\lambda_i v_i, v_i \\ne 0$) and the definition of linear independence ($c_1 v_1 + c_2 v_2 = 0 \\implies c_1 = c_2 = 0$).",
+            "Select both the eigenvalue/eigenvector card and the linear independence card (basis definition)."
+          ]
         },
         "s2": {
           "prompt": "Apply $f$ to $c_1 v_1 + c_2 v_2 = 0$ and subtract $\\lambda_1$ times the original equation.",
@@ -323,7 +398,12 @@
           "given": [
             "$c_1 v_1 + c_2 v_2 = 0$."
           ],
-          "goal": "Derive $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$."
+          "goal": "Derive $c_2(\\lambda_2 - \\lambda_1)v_2 = 0$.",
+          "stepHints": [
+            "Subtract $\\lambda_1$ times the original equation from the equation obtained after applying $f$ in order to eliminate $c_1 v_1$.",
+            "From $(c_1 \\lambda_1 v_1 + c_2 \\lambda_2 v_2) - (c_1 \\lambda_1 v_1 + c_2 \\lambda_1 v_2) = 0$, a scalar factor appears in front of $c_2 v_2$.",
+            "The factor inside the parentheses is $\\lambda_2 - \\lambda_1$; since $\\lambda_2 - \\lambda_1 \\ne 0$ and $v_2 \\ne 0$, it follows that $c_2 = 0$."
+          ]
         },
         "s3": {
           "prompt": "How does $c_1 = 0$ finally follow from this?",
@@ -342,7 +422,12 @@
           "given": [
             "$c_2 = 0$, $c_1 v_1 = 0$, $v_1 \\ne 0$."
           ],
-          "goal": "Conclude $c_1 = 0$."
+          "goal": "Conclude $c_1 = 0$.",
+          "stepHints": [
+            "Use the newly obtained $c_2 = 0$ in the original linear combination $c_1 v_1 + c_2 v_2 = 0$.",
+            "After substituting, $c_1 v_1 = 0$ remains; which property of $v_1$ allows us to conclude $c_1 = 0$?",
+            "Since $v_1$ is an eigenvector, we have $v_1 \\ne 0$, so $c_1 v_1 = 0$ directly forces $c_1 = 0$ (with no assumptions on $\\lambda_1$ or invertibility of $f$)."
+          ]
         }
       },
       "hints": [

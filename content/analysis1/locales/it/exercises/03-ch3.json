@@ -212,7 +212,12 @@
           ],
           "goal": "Selezionare gli elementi necessari per la dimostrazione con $\\varepsilon$.",
           "prompt": "Seleziona i due elementi di cui abbiamo bisogno per questa dimostrazione diretta $\\varepsilon$-$N$.",
-          "canonicalProofLine": "Usa la definizione $\\varepsilon$-$N$ di convergenza e la disuguaglianza triangolare."
+          "canonicalProofLine": "Usa la definizione $\\varepsilon$-$N$ di convergenza e la disuguaglianza triangolare.",
+          "stepHints": [
+            "Per una dimostrazione diretta $\\varepsilon$-$N$ della regola della somma hai bisogno della definizione di convergenza e di una stima per il valore assoluto delle somme.",
+            "Combina la definizione $\\varepsilon$-$N$ di convergenza di una successione con il catalizzatore della disuguaglianza triangolare $\\varepsilon$.",
+            "Seleziona le due carte per la convergenza di successioni (`ana_def_seq`) e la disuguaglianza triangolare (`ana_cat_eps`)."
+          ]
         },
         "s2": {
           "given": [
@@ -243,7 +248,12 @@
               "label": "$\\min(N_1, N_2)$"
             }
           },
-          "canonicalProofLine": "Dato $\\varepsilon > 0$, scegli $N_1, N_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2}$ ($n \\ge N_1$) e $|b_n - b| < \\frac{\\varepsilon}{2}$ ($n \\ge N_2$), e poni $N = \\max(N_1, N_2)$."
+          "canonicalProofLine": "Dato $\\varepsilon > 0$, scegli $N_1, N_2 \\in \\mathbb{N}$ tali che $|a_n - a| < \\frac{\\varepsilon}{2}$ ($n \\ge N_1$) e $|b_n - b| < \\frac{\\varepsilon}{2}$ ($n \\ge N_2$), e poni $N = \\max(N_1, N_2)$.",
+          "stepHints": [
+            "Alla fine sommi due valori assoluti $|a_n - a|$ e $|b_n - b|$, ed entrambe le stime devono valere simultaneamente da un indice $N$ in poi.",
+            "Dividi il budget $\\varepsilon$ a metà e scegli $N$ abbastanza grande per $N_1$ e $N_2$ contemporaneamente.",
+            "Inserisci $\\varepsilon/2$ nel primo spazio e $\\max(N_1, N_2)$ nel secondo."
+          ]
         },
         "s3": {
           "goal": "Concludere con la disuguaglianza triangolare a $< \\varepsilon$.",
@@ -255,6 +265,11 @@
           "canonicalProofLine": "Per $n \\ge N$ si ha $|(a_n+b_n)-(a+b)| = |(a_n-a)+(b_n-b)| \\le |a_n-a| + |b_n-b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$.",
           "given": [
             "$|a_n - a| < \\varepsilon/2$ e $|b_n - b| < \\varepsilon/2$ per $n \\ge N$."
+          ],
+          "stepHints": [
+            "Riordina la differenza $(a_n + b_n) - (a + b)$ in modo che emergano le differenze note $(a_n - a)$ e $(b_n - b)$.",
+            "Scrivi $|(a_n + b_n) - (a + b)| = |(a_n - a) + (b_n - b)|$ e applica la disuguaglianza triangolare.",
+            "Per $n \\ge N$ segue $|(a_n - a) + (b_n - b)| \\le |a_n - a| + |b_n - b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
           ]
         }
       },
@@ -275,7 +290,12 @@
           ],
           "goal": "Scegliere un criterio di convergenza senza conoscere il limite.",
           "prompt": "Quale teorema ci permette di dimostrare la convergenza senza conoscere il limite?",
-          "canonicalProofLine": "Dimostriamo che $(a_n)$ è una successione di Cauchy e utilizziamo il criterio di Cauchy in $\\mathbb{R}$."
+          "canonicalProofLine": "Dimostriamo che $(a_n)$ è una successione di Cauchy e utilizziamo il criterio di Cauchy in $\\mathbb{R}$.",
+          "stepHints": [
+            "Qui non è dato alcun limite $a$ — quale criterio verifica la convergenza unicamente dalle distanze $|a_m - a_n|$?",
+            "Hai bisogno della definizione di successione di Cauchy e del teorema secondo cui in $\\mathbb{R}$ ogni successione di Cauchy converge.",
+            "Seleziona la definizione di successione di Cauchy (Def. 3.22) e il criterio di Cauchy (`ana_thm_cauchy`)."
+          ]
         },
         "s2": {
           "given": [
@@ -300,7 +320,12 @@
               "label": "$\\frac{C}{1 - q}$"
             }
           },
-          "canonicalProofLine": "Per $m > n$, la somma telescopica fornisce $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$."
+          "canonicalProofLine": "Per $m > n$, la somma telescopica fornisce $|a_m - a_n| \\le C q^n \\sum_{j=0}^{m-n-1} q^j \\le \\frac{C q^n}{1-q}$.",
+          "stepHints": [
+            "Raccogli $q^n$ dalla somma geometrica finita $\\sum_{k=n}^{m-1} q^k$ e maggiora con la serie infinita.",
+            "Vale $\\sum_{k=n}^{m-1} q^k = q^n \\sum_{j=0}^{m-n-1} q^j < q^n \\sum_{j=0}^{\\infty} q^j = \\frac{q^n}{1-q}$.",
+            "Seleziona la maggiorazione indipendente da $m$, ovvero $\\frac{C q^n}{1 - q}$."
+          ]
         },
         "s3": {
           "goal": "Scegliere $N$ tale che $\\frac{C}{1-q} q^N < \\varepsilon$.",
@@ -312,6 +337,11 @@
           "canonicalProofLine": "Poiché $q^n \\to 0$, per ogni $\\varepsilon > 0$ esiste $N \\in \\mathbb{N}$ con $\\frac{C q^N}{1-q} < \\varepsilon$. Per $m > n \\ge N$ segue $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$.",
           "given": [
             "$|a_m - a_n| \\le \\frac{C}{1-q} q^n$ per $m > n$."
+          ],
+          "stepHints": [
+            "Perché per indici $n$ grandi è possibile rendere $\\frac{C q^n}{1-q}$ minore di qualsiasi $\\varepsilon > 0$ prefissato?",
+            "Poiché $0 \\le q < 1$ vale $q^n \\to 0$; scegli $N \\in \\mathbb{N}$ tale che $\\frac{C q^N}{1-q} < \\varepsilon$.",
+            "Per tutti gli $m > n \\ge N$ vale $q^n \\le q^N$, quindi $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
           ]
         },
         "s4": {
@@ -329,6 +359,11 @@
           "canonicalProofLine": "Pertanto $(a_n)$ è una successione di Cauchy e converge in $\\mathbb{R}$ per il criterio di Cauchy.",
           "given": [
             "$(a_n)$ è di Cauchy in $\\mathbb{R}$."
+          ],
+          "stepHints": [
+            "Il passo 3 ha dimostrato la proprietà di Cauchy — quale teorema fondamentale su $\\mathbb{R}$ ne deduce la convergenza?",
+            "Fai attenzione al fatto che $(a_n)$ non deve essere monotona; usiamo invece la completezza di $\\mathbb{R}$.",
+            "Per il criterio di Cauchy (completezza di $\\mathbb{R}$), ogni successione di Cauchy $(a_n)$ converge."
           ]
         }
       },
@@ -349,7 +384,12 @@
           ],
           "goal": "Esplicitare le definizioni necessarie.",
           "prompt": "Scegli le due definizioni che sviluppi in questa dimostrazione.",
-          "canonicalProofLine": "Sviluppiamo la limitatezza di $(b_n)$ e la convergenza $\\varepsilon$-$N$ di $a_n \\to 0$."
+          "canonicalProofLine": "Sviluppiamo la limitatezza di $(b_n)$ e la convergenza $\\varepsilon$-$N$ di $a_n \\to 0$.",
+          "stepHints": [
+            "Quali due ipotesi sono date su $(a_n)$ e $(b_n)$?",
+            "Devi esplicitare la convergenza $\\varepsilon$-$N$ per $a_n \\to 0$ e la limitatezza di $(b_n)$.",
+            "Seleziona le carte per la convergenza di successioni (`ana_def_seq`) e la limitatezza (`ana_def_3_3`)."
+          ]
         },
         "s2": {
           "given": [
@@ -372,7 +412,12 @@
               "label": "$1 / M$"
             }
           },
-          "canonicalProofLine": "Con $|b_n| \\le M$ ($M > 0$) esiste $N$ tale che $|a_n| < \\varepsilon / M$ per $n \\ge N$, quindi $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
+          "canonicalProofLine": "Con $|b_n| \\le M$ ($M > 0$) esiste $N$ tale che $|a_n| < \\varepsilon / M$ per $n \\ge N$, quindi $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$.",
+          "stepHints": [
+            "Nel prodotto $|a_n b_n| \\le |a_n| \\cdot M$ rimane alla fine il fattore $M$ — come lo compensi nella scelta della tolleranza per $|a_n|$?",
+            "Dividi la tolleranza obiettivo $\\varepsilon$ per $M > 0$, in modo che $M$ si semplifichi esattamente nella moltiplicazione.",
+            "Inserisci $\\varepsilon / M$ nel primo spazio e l'obiettivo $\\varepsilon$ nel secondo."
+          ]
         },
         "s3": {
           "goal": "Evitare la divisione per $0$ se $M = 0$.",
@@ -391,6 +436,11 @@
           "canonicalProofLine": "Poiché è garantito che $M > 0$, $\\varepsilon / M > 0$ è ben definito; pertanto $a_n b_n \\to 0$.",
           "given": [
             "Stima $|b_n| \\le M$ e soglia $\\varepsilon / M$."
+          ],
+          "stepHints": [
+            "Quale espressione del passo 2 non sarebbe matematicamente definita per $M = 0$?",
+            "Nel caso $b_n \\equiv 0$, $M = 0$ sarebbe sì una maggiorazione, ma $\\varepsilon / M$ comporterebbe una divisione per $0$.",
+            "Si sceglie $M > 0$ (ad es. $M = 1$ se $b_n \\equiv 0$) affinché nel denominatore di $\\varepsilon / M$ non si divida mai per $0$."
           ]
         }
       },

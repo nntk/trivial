@@ -51,6 +51,14 @@
           "c2": {
             "label": "Giustificata l’unicità del polinomio interpolatore tramite $\\det(V) \\ne 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Non utilizza l'ipotesi di nodi a due a due distinti $x_i \\ne x_j$ ($i \\ne j$) per giustificare $\\det(V) \\ne 0$ nel campo $K$."
+          },
+          "m2": {
+            "label": "Inverte l'ordine delle differenze in $\\prod_{1 \\le i < j \\le n}(x_j - x_i)$ e ottiene un segno errato per $D$."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Caso $\\det(A) = 0$ trattato rigorosamente (tramite $AA^\\# = 0$ e $n \\ge 2$)."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Divide $\\det(A)\\det(A^\\#) = \\det(A)^n$ per $\\det(A)$ senza dimostrare separatamente il caso $\\det(A) = 0$."
+          },
+          "m2": {
+            "label": "Trascura nel caso $\\det(A) = 0$ che è necessario $n \\ge 2$ affinché da $A = 0$ segua effettivamente $A^\\# = 0$ (per $n = 1$ si ha $0^\\# = (1)$)."
           }
         }
       }
@@ -135,6 +151,14 @@
           "c2": {
             "label": "Dedotto $\\det(A) \\ne 0$ e $\\det(A^{-1}) = \\det(A)^{-1}$ in $K$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Usa circolarmente $\\det(A^{-1}) = \\det(A)^{-1}$ per giustificare $\\det(A) \\ne 0$, anziché applicare $\\det$ a $AA^{-1} = E_n$."
+          },
+          "m2": {
+            "label": "Divide per $\\det(A)$ senza prima dedurre da $\\det(A)\\det(A^{-1}) = 1$ che vale $\\det(A) \\ne 0$."
+          }
         }
       }
     },
@@ -154,6 +178,14 @@
           },
           "c2": {
             "label": "Caso emisimmetrico: $\\det(A) = -\\det(A)$ usando esplicitamente $\\operatorname{char}(K) \\ne 2$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Estrae da $\\det(-A)$ soltanto un singolo fattore $-1$ anziché $(-1)^n$ da tutte le $n$ righe."
+          },
+          "m2": {
+            "label": "Deduce $2\\det(A) = 0 \\implies \\det(A) = 0$ senza usare $\\operatorname{char}(K) \\ne 2$ (su $\\mathbb{F}_2$ la matrice $E_3$ è antisimmetrica con $\\det(E_3) = 1$)."
           }
         }
       }
@@ -175,6 +207,14 @@
           "c2": {
             "label": "Valutati correttamente entrambi i fattori ottenendo $\\det(A)\\det(D)$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Presuppone tacitamente $A \\in GL_m(K)$ o $D \\in GL_n(K)$ (ad esempio per eliminare $B$ con $A^{-1}$), anziché usare la fattorizzazione a blocchi valida in generale."
+          },
+          "m2": {
+            "label": "Afferma $\\det \\begin{pmatrix} A & 0 \\\\ 0 & E_n \\end{pmatrix} = \\det(A)$ senza giustificazione tramite multilinearità/unicità (Teorema 3.4) o sviluppo di Laplace."
+          }
         }
       }
     },
@@ -188,7 +228,12 @@
           "given": [
             "$A \\in \\mathrm{M}_n(K)$, $B \\in GL_n(K)$."
           ],
-          "goal": "Scegliere il teorema di moltiplicatività di $\\det$."
+          "goal": "Scegliere il teorema di moltiplicatività di $\\det$.",
+          "stepHints": [
+            "Rifletti su quale proprietà fondamentale del determinante scompone i prodotti di matrici.",
+            "Si cerca il teorema che scrive $\\det(XY)$ come prodotto dei singoli determinanti (Prop. 3.5).",
+            "Seleziona il teorema di moltiplicazione dei determinanti per scomporre $\\det(BAB^{-1})$ in singoli fattori."
+          ]
         },
         "s2": {
           "prompt": "Scomponi $\\det(BAB^{-1})$ e usa la commutatività nel campo $K$.",
@@ -208,7 +253,12 @@
           "given": [
             "$\\det(XY) = \\det(X)\\det(Y)$ e $B B^{-1} = E_n$."
           ],
-          "goal": "Concludere $\\det(BAB^{-1}) = \\det(A)$ per commutatività in $K$."
+          "goal": "Concludere $\\det(BAB^{-1}) = \\det(A)$ per commutatività in $K$.",
+          "stepHints": [
+            "I determinanti sono scalari nel campo commutativo $K$ — puoi riordinarne i fattori nel prodotto.",
+            "Porta davanti $\\det(A)$ e raggruppa i due fattori rimanenti relativi a $B$ e $B^{-1}$.",
+            "Inserisci $\\det(B)\\det(B^{-1})$, poiché $\\det(B)\\det(B^{-1}) = \\det(BB^{-1}) = \\det(E_n) = 1$."
+          ]
         }
       },
       "hints": [
@@ -228,7 +278,12 @@
           "given": [
             "$A \\in \\mathrm{M}_n(\\mathbb{R})$, $A^t = -A$, $n$ dispari."
           ],
-          "goal": "Scegliere le regole di trasposizione e scalatura di $\\det$."
+          "goal": "Scegliere le regole di trasposizione e scalatura di $\\det$.",
+          "stepHints": [
+            "Quali due regole di calcolo per $\\det$ agiscono sui due membri dell'equazione $A^t = -A$?",
+            "Ti servono l'invarianza per trasposizione ($\\det(A^t) = \\det(A)$) e il comportamento di riscalamento ($\\det(cA) = c^n \\det(A)$).",
+            "Seleziona il blocco relativo alle regole del determinante (moltiplicatività, trasposizione e multilinearità)."
+          ]
         },
         "s2": {
           "prompt": "Applica $\\det$ a $A^t = -A$ e porta fuori $-1$ da tutte le $n$ colonne.",
@@ -253,7 +308,12 @@
           "given": [
             "$\\det(A^t) = \\det(A)$ e $\\det(cA) = c^n \\det(A)$."
           ],
-          "goal": "Ricavare $\\det(A) = (-1)^n \\det(A)$."
+          "goal": "Ricavare $\\det(A) = (-1)^n \\det(A)$.",
+          "stepHints": [
+            "Osserva che $-A = (-1)\\cdot A$ moltiplica per $-1$ ogni singola riga ovvero colonna di $A$.",
+            "Per la multilinearità $n$-lineare, il fattore $-1$ si estrae singolarmente da tutte le $n$ colonne.",
+            "Il prefattore mancante è $(-1)^n$, così si ottiene $\\det(A) = (-1)^n \\det(A)$."
+          ]
         },
         "s3": {
           "prompt": "Usa ora il fatto che $n$ è dispari (e $2 \\ne 0$ in $\\mathbb{R}$) per dedurre $\\det(A) = 0$.",
@@ -265,7 +325,12 @@
           "given": [
             "$\\det(A) = (-1)^n \\det(A)$, $n$ dispari, $2 \\ne 0$ in $\\mathbb{R}$."
           ],
-          "goal": "Dividere per $2$ e concludere $\\det(A) = 0$."
+          "goal": "Dividere per $2$ e concludere $\\det(A) = 0$.",
+          "stepHints": [
+            "Sostituisci dapprima la parità di $n$ in $(-1)^n$ e porta tutti i termini da un solo lato.",
+            "Per $n$ dispari vale $(-1)^n = -1$, il che porta a $\\det(A) = -\\det(A)$ e quindi a $2\\det(A) = 0$.",
+            "Poiché $2 \\ne 0$ in $\\mathbb{R}$, puoi dividere per $2$ e ottieni immediatamente $\\det(A) = 0$."
+          ]
         }
       },
       "hints": [

@@ -174,6 +174,24 @@
             },
             "misconceptionTag": "converse_confusion"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur die Existenz per Zwischenwertsatz gezeigt, aber die Eindeutigkeit auf ganz $\\mathbb{R}$ (via $f'(x) = 5x^4 + 3 > 0$ bzw. Satz von Rolle) nicht bewiesen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nicht überprüft, dass die einzige Nullstelle tatsächlich im offenen Intervall $(-1; 0)$ liegt ($f(-1) = -3 < 0 < 1 = f(0)$)."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -238,6 +256,24 @@
               "de": "Beide Vorzeichen der Lagrange-Restglieder für $\\xi \\in (0; x)$ ($R_1 < 0$ und $R_2 > 0$) sauber begründet."
             },
             "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Mit der Potenzreihe $\\sum (-1)^{k-1} x^k/k$ argumentiert, obwohl diese nur für $x \\in (0; 1]$ konvergiert, nicht für alle $x > 0$."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Die Zwischenstelle $\\xi \\in (0; x)$ im Lagrange-Restglied durch $0$ ersetzt oder die Vorzeichen der dritten und vierten Ableitung verwechselt."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
           }
         ]
       }
@@ -418,6 +454,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Die Ungleichung $e^x \\ge 1 + x$ über die Potenzreihe $e^x = 1 + x + \\sum_{k=2}^\\infty \\frac{x^k}{k!}$ begründet — das liefert sofort nur den Fall $x \\ge 0$ und lässt $x < 0$ offen."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Bei $h(x) = e^x - 1 - x$ nur $h'(0) = 0$ geprüft, ohne über das Vorzeichen von $h'(x)$ (bzw. $h''(x) = e^x > 0$) zu zeigen, dass $0$ ein globales Minimum ist."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          }
         ]
       }
     },
@@ -483,6 +537,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Von $f'(x) > 0$ auf Injektivität geschlossen, ohne den Zusammenhang des Definitionsbereichs (Intervall $\\mathbb{R}$) bzw. den Mittelwertsatz anzuführen."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur $x_1 < x_2 \\implies f(x_1) < f(x_2)$ gezeigt, aber den symmetrischen Fall $x_2 < x_1$ beim Beweis von $x_1 \\ne x_2 \\implies f(x_1) \\ne f(x_2)$ vergessen."
+            },
+            "fatal": false,
+            "misconceptionTag": "logical_negation"
+          }
         ]
       }
     },
@@ -547,6 +619,24 @@
             },
             "misconceptionTag": "domain_or_char_edge_case"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Behauptet, die Ungleichung gelte für alle $x \\in \\mathbb{R}$, ohne zu bemerken, dass für $x < 0$ das Restglied $\\frac{e^\\xi}{6}x^3$ negativ ist (z. B. $e^{-1} < 1 - 1 + 1/2$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Beim Monotoniebeweis die Anfangswerte $g(0) = 0$ und $g'(0) = 0$ nicht geprüft, sodass aus $g'' \\ge 0$ allein noch nicht $g \\ge 0$ folgt."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -592,7 +682,18 @@
           ],
           "goal": {
             "de": "Mittelwertsatz (Satz 7.9) auswählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wir wollen eine Funktionsdifferenz $\\sin y - \\sin x$ durch die Distanz $|y - x|$ und eine Schranke der Ableitung kontrollieren."
+            },
+            {
+              "de": "Welcher Satz der Differentialrechnung drückt $f(y) - f(x)$ als $f'(\\xi)(y - x)$ aus?"
+            },
+            {
+              "de": "Wähle den Mittelwertsatz (`ana_thm_mvt`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -644,7 +745,18 @@
           ],
           "goal": {
             "de": "$\\sin y - \\sin x = \\cos(\\xi)(y - x)$ anwenden."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "In der Mittelwertsatz-Formel $f(y) - f(x) = f'(\\xi)(y - x)$ steht die Ableitung von $f(t) = \\sin(t)$ an der Zwischenstelle $\\xi$."
+            },
+            {
+              "de": "Wie lautet die Ableitung von $\\sin(t)$?"
+            },
+            {
+              "de": "Setze $\\cos(\\xi)$ in `{{b1}}` ein."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -681,7 +793,18 @@
           ],
           "goal": {
             "de": "$|\\sin x - \\sin y| \\le |x - y|$ abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Das Vorzeichen von $\\cos(\\xi)$ ist unbekannt — wende auf beiden Seiten der Gleichung den Betrag an."
+            },
+            {
+              "de": "Nutze die globale Schranke $|\\cos(\\xi)| \\le 1$ für alle $\\xi \\in \\mathbb{R}$."
+            },
+            {
+              "de": "Wähle die erste Option: $|\\sin y - \\sin x| = |\\cos(\\xi)|\\cdot|y - x| \\le |x - y|$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -756,7 +879,18 @@
           ],
           "goal": {
             "de": "Zwischenwertsatz und strenge Monotonie wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Eine Aussage «genau eine Nullstelle» zerfällt immer in zwei Teile: Existenz (mindestens eine) und Eindeutigkeit (höchstens eine)."
+            },
+            {
+              "de": "Existenz kommt aus einem Vorzeichenwechsel einer stetigen Funktion, Eindeutigkeit aus einem positiven Ableitungskriterium."
+            },
+            {
+              "de": "Wähle den Zwischenwertsatz (`ana_thm_ivt`) und das Kriterium für strenge Monotonie (`ana_thm_7_13`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -795,7 +929,18 @@
           ],
           "goal": {
             "de": "Vorzeichenwechsel $f(-1) = -3 < 0 < 1 = f(0)$ prüfen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Setze die beiden Randpunkte $x = -1$ und $x = 0$ direkt in $f(x) = x^5 + 3x + 1$ ein."
+            },
+            {
+              "de": "Beachte $(-1)^5 = -1$, also $f(-1) = -1 - 3 + 1$, und $f(0) = 0 + 0 + 1$."
+            },
+            {
+              "de": "Tippe `-3` für `{{b1}}` und `1` für `{{b2}}`."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -822,7 +967,18 @@
           ],
           "goal": {
             "de": "$f' > 0$ überall und damit genau eine Nullstelle folgern."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Differenziere $f(x) = x^5 + 3x + 1$ und untersuche das Vorzeichen von $f'(x)$ auf ganz $\\mathbb{R}$."
+            },
+            {
+              "de": "Da $x^4 \\ge 0$ für alle $x \\in \\mathbb{R}$ gilt, ist $f'(x) = 5x^4 + 3$ sogar durch eine positive Konstante nach unten beschränkt."
+            },
+            {
+              "de": "Aus $f'(x) = 5x^4 + 3 \\ge 3 > 0$ folgt strenge Monotonie (und damit Injektivität) auf $\\mathbb{R}$, also ist $x_0$ eindeutig."
+            }
+          ]
         }
       ],
       "hints": [
@@ -895,7 +1051,18 @@
           ],
           "goal": {
             "de": "Mittelwertsatz wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wir wollen aus einer lokalen Information ($f' > 0$) eine globale Ungleichung $f(x) < f(y)$ für $x < y$ gewinnen."
+            },
+            {
+              "de": "Welcher Satz übersetzt den Differenzenquotienten $\\frac{f(y) - f(x)}{y - x}$ direkt in einen Ableitungswert $f'(\\xi)$?"
+            },
+            {
+              "de": "Wähle den Mittelwertsatz der Differentialrechnung (`ana_thm_mvt`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -958,7 +1125,18 @@
           ],
           "goal": {
             "de": "$f(y) - f(x) = f'(\\xi)(y - x) > 0$ zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Achte darauf, an welcher Stelle die Ableitung im Mittelwertsatz ausgewertet wird — nicht am Randpunkt $x$, sondern an der Zwischenstelle $\\xi$."
+            },
+            {
+              "de": "Das Produkt zweier strikt positiver Zahlen $f'(\\xi) > 0$ und $y - x > 0$ ist strikt positiv."
+            },
+            {
+              "de": "Setze `{{b1}}` $= f'(\\xi)$ und `{{b2}}` $= >$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -998,7 +1176,18 @@
           ],
           "goal": {
             "de": "Gegenbeispiel $x^3$ erkennen ($f'(0)=0$)."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Suche eine streng monoton wachsende differenzierbare Funktion, die an einem einzelnen Punkt eine waagerechte Tangente hat."
+            },
+            {
+              "de": "Teste das Standardbeispiel $f(x) = x^3$ an der Stelle $x = 0$: sie wächst streng, doch $f'(0) = 0$."
+            },
+            {
+              "de": "Wähle die erste Option: Die Umkehrung gilt nicht wegen $f(x) = x^3$ mit $f'(0) = 0$."
+            }
+          ]
         }
       ],
       "hints": [

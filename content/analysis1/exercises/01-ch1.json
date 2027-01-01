@@ -203,6 +203,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Wohldefiniertheit von $\\tilde{f}([x]) := f(x)$ (Unabhängigkeit von der Wahl des Repräsentanten) nicht nachgewiesen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Zielmenge als ganzes $N$ statt $\\operatorname{Ran} f$ angesetzt, sodass Surjektivität nicht gilt."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -372,6 +390,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur eine der beiden Identitäten ($g \\circ f = \\mathrm{id}_M$ oder $f \\circ g = \\mathrm{id}_N$) geprüft."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Eindeutigkeit von $g$ behauptet, ohne zwei mögliche Inverse $g, g'$ über Assoziativität gleichzusetzen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -432,6 +468,24 @@
             "label": {
               "de": "Beide Verknüpfungen $(f^{-1}\\circ g^{-1})\\circ(g\\circ f) = \\mathrm{id}_X$ und umgekehrt mit Assoziativität geprüft."
             },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Falsche Reihenfolge $(g \\circ f)^{-1} = g^{-1} \\circ f^{-1}$ angesetzt (nicht einmal typkompatibel für $X \\ne Z$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur eine Seite der Inversen-Identität geprüft statt sowohl $(f^{-1}\\circ g^{-1})\\circ(g\\circ f) = \\mathrm{id}_X$ als auch $(g\\circ f)\\circ(f^{-1}\\circ g^{-1}) = \\mathrm{id}_Z$."
+            },
+            "fatal": false,
             "misconceptionTag": "missing_hypothesis"
           }
         ]
@@ -496,6 +550,24 @@
             },
             "misconceptionTag": "converse_confusion"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur eine Richtung der Äquivalenz gezeigt oder $f(x_1) = f(x_2)$ ohne Wahl einer geeigneten Teilmenge $A$ (wie $A = \\{x_1\\}$) verwendet."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Bild- und Urbilddefinition verwechselt ($x \\in f^{-1}(f(A))$ direkt als $x \\in A$ umgeschrieben)."
+            },
+            "fatal": true,
+            "misconceptionTag": "logical_negation"
+          }
         ]
       }
     },
@@ -545,7 +617,18 @@
           ],
           "goal": {
             "de": "Definition von Injektivität wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Überlege, welche Abbildungseigenschaft in der Voraussetzung und im Beweisziel vorkommt."
+            },
+            {
+              "de": "Sowohl für $f$ als auch für $g \\circ f$ muss genau die Eigenschaft «gleiche Bilder erzwingen gleiche Urbilder» entfaltet werden."
+            },
+            {
+              "de": "Wähle die Definitionskarte für Injektivität (Def. 1.5)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -616,7 +699,18 @@
           ],
           "goal": {
             "de": "$(g \\circ f)(x_1) = (g \\circ f)(x_2)$ folgern."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie beginnt jeder direkte Beweis dafür, dass $f$ injektiv ist?"
+            },
+            {
+              "de": "Starte mit zwei Elementen $x_1, x_2 \\in A$, die dasselbe $f$-Bild haben, und wende $g$ auf beide Seiten an."
+            },
+            {
+              "de": "Setze $f(x_1) = f(x_2)$ in die erste Lücke und das Ergebnis $(g \\circ f)(x_1) = (g \\circ f)(x_2)$ in die zweite."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -662,7 +756,18 @@
           ],
           "goal": {
             "de": "$x_1 = x_2$ abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche Abbildung ist laut Voraussetzung tatsächlich injektiv — $g$ oder $g \\circ f$?"
+            },
+            {
+              "de": "Du hast bereits $(g \\circ f)(x_1) = (g \\circ f)(x_2)$ erreicht; wende darauf direkt die Voraussetzung an."
+            },
+            {
+              "de": "Da $g \\circ f$ injektiv ist, folgt unmittelbar $x_1 = x_2$, ohne Injektivität von $g$ zu benötigen."
+            }
+          ]
         }
       ],
       "hints": [
@@ -733,7 +838,18 @@
           ],
           "goal": {
             "de": "Definitionen für Bild/Urbild und Injektivität wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche beiden Grundbegriffe tauchen in der Behauptung $f^{-1}(f(A)) = A \\iff f$ injektiv auf?"
+            },
+            {
+              "de": "Du brauchst einerseits die Mengenoperationen Bild/Urbild und andererseits die Eigenschaft Injektivität."
+            },
+            {
+              "de": "Wähle genau die beiden Definitionskarten für Bild/Urbild (Def. 1.3) und Injektivität (Def. 1.5)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -792,7 +908,18 @@
           ],
           "goal": {
             "de": "Bedeutung $f(x) = f(a)$ für ein $a \\in A$ entfalten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Entfalte die verschachtelte Menge $f^{-1}(f(A))$ von aussen nach innen."
+            },
+            {
+              "de": "Zuerst bedeutet $x \\in f^{-1}(S)$, dass $f(x) \\in S$ gilt; danach bedeutet $y \\in f(A)$, dass ein $a \\in A$ mit $f(a) = y$ existiert."
+            },
+            {
+              "de": "In die erste Lücke gehört $f(x) \\in f(A)$, in die zweite $f(x) = f(a)$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -819,7 +946,18 @@
           ],
           "goal": {
             "de": "$x \\in A$ und damit $f^{-1}(f(A)) = A$ zeigen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Um $f^{-1}(f(A)) \\subset A$ zu zeigen, starte mit einem beliebigen $x \\in f^{-1}(f(A))$ und nutze Schritt 2."
+            },
+            {
+              "de": "Aus Schritt 2 erhältst du ein $a \\in A$ mit $f(x) = f(a)$; setze jetzt die vorausgesetzte Injektivität von $f$ ein."
+            },
+            {
+              "de": "Injektivität macht aus $f(x) = f(a)$ direkt $x = a$, und wegen $a \\in A$ folgt $x \\in A$."
+            }
+          ]
         },
         {
           "id": "s4",
@@ -856,7 +994,18 @@
           ],
           "goal": {
             "de": "Singleton-Wahl $A = \\{x_1\\}$ erkennen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Du darfst $f^{-1}(f(A)) = A$ für eine selbst gewählte Teilmenge $A \\subset M$ anwenden, um aus $f(x_1) = f(x_2)$ auf $x_1 = x_2$ zu schliessen."
+            },
+            {
+              "de": "Wähle $A$ so klein, dass $x_2 \\in A$ sofort $x_2 = x_1$ erzwingt."
+            },
+            {
+              "de": "Das Singleton $A = \\{x_1\\}$ liefert $x_2 \\in f^{-1}(f(\\{x_1\\})) = \\{x_1\\}$, also $x_2 = x_1$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -928,7 +1077,18 @@
           ],
           "goal": {
             "de": "Definitionen von Bild/Urbild und Surjektivität wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche beiden Begriffe verknüpft die zu zeigende Äquivalenz?"
+            },
+            {
+              "de": "Du brauchst die Definitionen für Bild und Urbild einer Teilmenge sowie für Surjektivität."
+            },
+            {
+              "de": "Wähle die beiden Definitionskarten für Bild/Urbild (Def. 1.3) und Injektivität/Surjektivität (Def. 1.5)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -991,7 +1151,18 @@
           ],
           "goal": {
             "de": "$y \\in B$ nachweisen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Entfalte $y \\in f(S)$ für die Menge $S = f^{-1}(B)$ Schritt für Schritt."
+            },
+            {
+              "de": "Aus $y \\in f(f^{-1}(B))$ folgt die Existenz eines $x$ in der Urbildmenge mit $f(x) = y$, und genau das legt $f(x)$ in $B$."
+            },
+            {
+              "de": "Setze $f^{-1}(B)$ in die erste Lücke und $B$ in die zweite."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1031,7 +1202,18 @@
           ],
           "goal": {
             "de": "Mit $B = \\{y\\}$ (oder $B = N$) Surjektivität folgern."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Surjektivität bedeutet $\\operatorname{Ran} f = f(M) = N$; welche Menge $B \\subseteq N$ reproduziert links genau $f(M)$?"
+            },
+            {
+              "de": "Erinnere dich daran, dass das Urbild der gesamten Zielmenge $f^{-1}(N)$ gleich dem gesamten Definitionsbereich $M$ ist."
+            },
+            {
+              "de": "Wähle $B = N$, dann ergibt $f(f^{-1}(N)) = f(M) = N$ unmittelbar die Surjektivität."
+            }
+          ]
         }
       ],
       "hints": [

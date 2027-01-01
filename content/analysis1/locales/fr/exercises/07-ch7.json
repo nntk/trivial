@@ -51,6 +51,14 @@
           "c2": {
             "label": "Unicité via $f'(x) = 5x^4 + 3 > 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Seulement montré l’existence par le TVI, sans prouver l’unicité sur tout $\\mathbb{R}$ (via $f'(x) = 5x^4 + 3 > 0$ ou le théorème de Rolle)."
+          },
+          "m2": {
+            "label": "Pas vérifié que l’unique racine se trouve effectivement dans l’intervalle ouvert $(-1; 0)$ ($f(-1) = -3 < 0 < 1 = f(0)$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Justifié les signes stricts de $R_1$ et $R_2$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Argumenté avec la série entière $\\sum (-1)^{k-1} x^k/k$, alors qu’elle ne converge que pour $x \\in (0; 1]$ et non pour tout $x > 0$."
+          },
+          "m2": {
+            "label": "Remplacé le point intermédiaire $\\xi \\in (0; x)$ du reste de Lagrange par $0$, ou confondu les signes des dérivées troisième et quatrième."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Prouvé $e^x \\ge 1 + x$ pour tout $x \\in \\mathbb{R}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Justifié l’inégalité $e^x \\ge 1 + x$ par la série entière $e^x = 1 + x + \\sum_{k=2}^\\infty \\frac{x^k}{k!}$, ce qui ne traite directement que le cas $x \\ge 0$ et laisse $x < 0$ ouvert."
+          },
+          "m2": {
+            "label": "Pour $h(x) = e^x - 1 - x$, seulement vérifié $h'(0) = 0$ sans montrer via le signe de $h'(x)$ (ou $h''(x) = e^x > 0$) que $0$ est un minimum global."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Déduit stricte croissance et injectivité."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Conclu de $f'(x) > 0$ à l’injectivité sans invoquer la connexité du domaine (l’intervalle $\\mathbb{R}$) ni le théorème des accroissements finis."
+          },
+          "m2": {
+            "label": "Seulement montré $x_1 < x_2 \\implies f(x_1) < f(x_2)$, en oubliant le cas symétrique $x_2 < x_1$ pour prouver $x_1 \\ne x_2 \\implies f(x_1) \\ne f(x_2)$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Utilisé $x \\ge 0$ pour $R_2 \\ge 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Affirmé que l’inégalité vaut pour tout $x \\in \\mathbb{R}$, sans remarquer que pour $x < 0$ le reste $\\frac{e^\\xi}{6}x^3$ est négatif (p. ex. $e^{-1} < 1 - 1 + 1/2$)."
+          },
+          "m2": {
+            "label": "Dans la preuve par monotonie, pas vérifié les valeurs initiales $g(0) = 0$ et $g'(0) = 0$, alors que $g'' \\ge 0$ seul n’implique pas encore $g \\ge 0$."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$f(t) = \\sin t$ dérivable sur $\\mathbb{R}$."
           ],
-          "goal": "Choisir le TAF."
+          "goal": "Choisir le TAF.",
+          "stepHints": [
+            "Nous voulons contrôler une différence de valeurs $\\sin y - \\sin x$ par la distance $|y - x|$ et une borne sur la dérivée.",
+            "Quel théorème du calcul différentiel exprime $f(y) - f(x)$ sous la forme $f'(\\xi)(y - x)$ ?",
+            "Choisissez le théorème des accroissements finis (`ana_thm_mvt`)."
+          ]
         },
         "s2": {
           "prompt": "Appliquez le TAF sur $[x; y]$ pour $x < y$.",
@@ -198,7 +243,12 @@
           "given": [
             "$x < y$."
           ],
-          "goal": "Appliquer le TAF sur $[x; y]$."
+          "goal": "Appliquer le TAF sur $[x; y]$.",
+          "stepHints": [
+            "Dans la formule des accroissements finis $f(y) - f(x) = f'(\\xi)(y - x)$ figure la dérivée de $f(t) = \\sin(t)$ au point intermédiaire $\\xi$.",
+            "Quelle est la dérivée de $\\sin(t)$ ?",
+            "Placez $\\cos(\\xi)$ dans `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "Comment terminer la majoration ?",
@@ -215,7 +265,12 @@
           "given": [
             "$|\\cos\\xi| \\le 1$."
           ],
-          "goal": "Conclure la borne lipschitzienne."
+          "goal": "Conclure la borne lipschitzienne.",
+          "stepHints": [
+            "Le signe de $\\cos(\\xi)$ est inconnu : prenez la valeur absolue des deux membres de l'égalité.",
+            "Utilisez la majoration globale $|\\cos(\\xi)| \\le 1$ valable pour tout $\\xi \\in \\mathbb{R}$.",
+            "Choisissez la première option : $|\\sin y - \\sin x| = |\\cos(\\xi)|\\cdot|y - x| \\le |x - y|$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$f(x) = x^5 + 3x + 1$."
           ],
-          "goal": "Choisir TVI et stricte monotonie."
+          "goal": "Choisir TVI et stricte monotonie.",
+          "stepHints": [
+            "Un énoncé « exactement une racine » se décompose toujours en deux parties : existence (au moins une) et unicité (au plus une).",
+            "L'existence provient d'un changement de signe d'une fonction continue, et l'unicité d'un critère de dérivée strictement positive.",
+            "Choisissez le théorème des valeurs intermédiaires (`ana_thm_ivt`) et le critère de stricte monotonie (`ana_thm_7_13`)."
+          ]
         },
         "s2": {
           "prompt": "Évaluez $f(x) = x^5 + 3x + 1$ en $-1$ et $0$.",
@@ -244,7 +304,12 @@
           "given": [
             "$f$ continue sur $[-1; 0]$."
           ],
-          "goal": "Vérifier le changement de signe."
+          "goal": "Vérifier le changement de signe.",
+          "stepHints": [
+            "Évaluez directement $f(x) = x^5 + 3x + 1$ aux deux bornes $x = -1$ et $x = 0$.",
+            "Notez que $(-1)^5 = -1$, donc $f(-1) = -1 - 3 + 1$, et $f(0) = 0 + 0 + 1$.",
+            "Saisissez `-3` pour `{{b1}}` et `1` pour `{{b2}}`."
+          ]
         },
         "s3": {
           "prompt": "Calculez $f'(x)$ et justifiez pourquoi $f$ est strictement croissante sur $\\mathbb{R}$.",
@@ -256,7 +321,12 @@
           "given": [
             "$f'(x) = 5x^4 + 3$."
           ],
-          "goal": "Déduire l’unicité via $f' > 0$."
+          "goal": "Déduire l’unicité via $f' > 0$.",
+          "stepHints": [
+            "Dérivez $f(x) = x^5 + 3x + 1$ et étudiez le signe de $f'(x)$ sur tout $\\mathbb{R}$.",
+            "Comme $x^4 \\ge 0$ pour tout $x \\in \\mathbb{R}$, $f'(x) = 5x^4 + 3$ est même minorée par une constante strictement positive.",
+            "De $f'(x) = 5x^4 + 3 \\ge 3 > 0$ découle la stricte monotonie (et donc l'injectivité) sur $\\mathbb{R}$, d'où l'unicité de $x_0$."
+          ]
         }
       },
       "hints": [
@@ -276,7 +346,12 @@
           "given": [
             "$f$ dérivable sur $(a; b)$, $f' > 0$."
           ],
-          "goal": "Choisir le TAF."
+          "goal": "Choisir le TAF.",
+          "stepHints": [
+            "Nous voulons déduire d'une information locale ($f' > 0$) une inégalité globale $f(x) < f(y)$ pour $x < y$.",
+            "Quel théorème relie directement le taux d'accroissement $\\frac{f(y) - f(x)}{y - x}$ à une valeur dérivée $f'(\\xi)$ ?",
+            "Choisissez le théorème des accroissements finis (`ana_thm_mvt`)."
+          ]
         },
         "s2": {
           "prompt": "Soient $a < x < y < b$. Appliquer le théorème des accroissements finis sur $[x; y]$.",
@@ -299,7 +374,12 @@
           "given": [
             "$a < x < y < b$."
           ],
-          "goal": "Montrer $f(y) > f(x)$."
+          "goal": "Montrer $f(y) > f(x)$.",
+          "stepHints": [
+            "Faites attention au point où la dérivée est évaluée dans le théorème des accroissements finis : non pas à la borne $x$, mais au point intermédiaire $\\xi$.",
+            "Le produit de deux nombres strictement positifs $f'(\\xi) > 0$ et $y - x > 0$ est strictement positif.",
+            "Placez `{{b1}}` $= f'(\\xi)$ et `{{b2}}` $= >$."
+          ]
         },
         "s3": {
           "prompt": "La réciproque est-elle vraie : toute fonction dérivable strictement croissante vérifie-t-elle $f'(x) > 0$ partout ?",
@@ -318,7 +398,12 @@
           "given": [
             "Test de réciproque sur $x^3$."
           ],
-          "goal": "Reconnaître le contre-exemple $x^3$."
+          "goal": "Reconnaître le contre-exemple $x^3$.",
+          "stepHints": [
+            "Cherchez une fonction dérivable strictement croissante qui possède une tangente horizontale en un point isolé.",
+            "Testez l'exemple classique $f(x) = x^3$ en $x = 0$ : elle est strictement croissante, pourtant $f'(0) = 0$.",
+            "Choisissez la première option : la réciproque est fausse à cause de $f(x) = x^3$ avec $f'(0) = 0$."
+          ]
         }
       },
       "hints": [

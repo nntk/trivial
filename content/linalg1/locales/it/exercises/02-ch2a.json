@@ -51,6 +51,14 @@
           "c2": {
             "label": "Completato in modo esaustivo e privo di errori."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Si dimostra soltanto che $A$ è diagonale ($a_{ij} = 0$ per $i \\ne j$), dimenticando però di dimostrare che tutti gli elementi diagonali sono uguali ($a_{pp} = a_{qq}$)."
+          },
+          "m2": {
+            "label": "Viene omessa l'implicazione inversa: occorre confermare brevemente che ogni matrice scalare $\\lambda E_n$ commuta effettivamente con tutte le $B \\in \\mathrm{M}_n(K)$."
+          }
         }
       }
     },
@@ -105,6 +113,14 @@
           "c2": {
             "label": "Conclusione formulata in modo rigoroso."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Nella dimostrazione per $\\operatorname{im}(f)$ non si lavora correttamente con le controimmagini (occorre scrivere $w_1 = f(v_1), w_2 = f(v_2)$ per mostrare che $w_1 + w_2 = f(v_1 + v_2)$)."
+          },
+          "m2": {
+            "label": "Viene omessa la verifica che l'insieme non sia vuoto ($0_V \\in \\ker(f)$ rispettivamente $0_W = f(0_V) \\in \\operatorname{im}(f)$)."
+          }
         }
       }
     },
@@ -124,6 +140,14 @@
           },
           "c2": {
             "label": "Completato in modo rigoroso e pulito."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Nella parte (2) non viene utilizzata l'iniettività (da $f(\\sum c_k v_{i_k}) = 0_W$ segue $\\sum c_k v_{i_k} = 0_V$ solo grazie a $\\ker(f) = \\{0_V\\}$)."
+          },
+          "m2": {
+            "label": "Nella parte (1) viene dimostrata una sola implicazione dell'equivalenza oppure si assume erroneamente che $V$ abbia dimensione finita."
           }
         }
       }
@@ -145,6 +169,14 @@
           "c2": {
             "label": "Insieme delle soluzioni indicato con esattezza."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ordine del prodotto invertito: affermato $(AB)^{-1} = A^{-1} B^{-1}$ oppure scritto $(A A^{-1})^t = A^t (A^{-1})^t$ invece di $(A^{-1})^t A^t$ nella trasposizione."
+          },
+          "m2": {
+            "label": "Verificato un solo lato del prodotto (ad es. $(AB)(B^{-1}A^{-1}) = E_n$), senza giustificare l'altro lato (o il criterio dell'inversa unilaterale)."
+          }
         }
       }
     },
@@ -158,7 +190,12 @@
           "given": [
             "$f : V \\to W$ lineare."
           ],
-          "goal": "Scegliere sottospazio e lineare."
+          "goal": "Scegliere sottospazio e lineare.",
+          "stepHints": [
+            "Quali due concetti definiscono da un lato l'obiettivo («sottospazio vettoriale») e dall'altro l'insieme dato $\\ker(f)$?",
+            "Hai bisogno del criterio di sottospazio (vettore nullo + combinazioni lineari) e della definizione di applicazione lineare con relativo nucleo.",
+            "Seleziona esattamente le due schede di definizione relative a spazio/sottospazio vettoriale e applicazione lineare."
+          ]
         },
         "s2": {
           "prompt": "Verifica prima che $0 \\in \\ker(f)$ e poi la chiusura rispetto alle combinazioni lineari.",
@@ -178,7 +215,12 @@
           "given": [
             "$v, w \\in \\ker(f)$, $\\lambda \\in K$."
           ],
-          "goal": "Verificare $0$ e $\\lambda v + w$ in $\\ker(f)$."
+          "goal": "Verificare $0$ e $\\lambda v + w$ in $\\ker(f)$.",
+          "stepHints": [
+            "Dove manda il vettore nullo ogni applicazione lineare e come agisce $f$ su una combinazione lineare $\\lambda v + w$?",
+            "Gli scalari $\\lambda \\in K$ si portano fuori da $f$ (non si inseriscono dentro $f$!) e le somme si spezzano.",
+            "Vale $f(0) = 0$ e $f(\\lambda v + w) = \\lambda f(v) + f(w) = \\lambda \\cdot 0 + 0 = 0$."
+          ]
         },
         "s3": {
           "prompt": "Quale conclusione completa la dimostrazione?",
@@ -195,7 +237,12 @@
           "given": [
             "Entrambi i criteri verificati."
           ],
-          "goal": "Concludere che $\\ker(f)$ è sottospazio."
+          "goal": "Concludere che $\\ker(f)$ è sottospazio.",
+          "stepHints": [
+            "In quale dei due spazi vettoriali $V$ o $W$ si trovano gli elementi del nucleo $\\ker(f)$?",
+            "Per definizione $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ è costituito da elementi del dominio $V$ (non del codominio $W$).",
+            "Seleziona l'affermazione secondo cui vale $\\lambda v + w \\in \\ker(f)$ e quindi $\\ker(f)$ è un sottospazio vettoriale di $V$."
+          ]
         }
       },
       "hints": [
@@ -215,7 +262,12 @@
           "given": [
             "$f$ lineare iniettiva, $v_i$ indipendenti."
           ],
-          "goal": "Scegliere lineare/nucleo."
+          "goal": "Scegliere lineare/nucleo.",
+          "stepHints": [
+            "Quale proprietà di $f$ collega una combinazione lineare delle immagini $f(v_i)$ alle controimmagini $v_i$?",
+            "Hai bisogno sia della linearità di $f$ sia del criterio del nucleo per l'iniettività ($\\ker(f) = \\{0\\}$).",
+            "Seleziona esattamente la scheda sull'applicazione lineare e sul suo nucleo."
+          ]
         },
         "s2": {
           "prompt": "Parti da una combinazione lineare nulla delle immagini e porta fuori $f$.",
@@ -235,7 +287,12 @@
           "given": [
             "$\\sum c_i f(v_i) = 0$."
           ],
-          "goal": "Riscrivere $f(\\sum c_i v_i) = 0$."
+          "goal": "Riscrivere $f(\\sum c_i v_i) = 0$.",
+          "stepHints": [
+            "Come puoi raccogliere la somma $\\sum_{i=1}^k c_i f(v_i)$ in un unico valore della funzione $f$?",
+            "Porta $f$ fuori dalla combinazione lineare per linearità e indica l'insieme di tutti i vettori mandati in $0$ da $f$.",
+            "Si ottiene $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, quindi $\\sum_{i=1}^k c_i v_i$ appartiene a $\\ker(f)$."
+          ]
         },
         "s3": {
           "prompt": "Concludi ora autonomamente che $c_1 = \\dots = c_k = 0$ usando $\\ker(f) = \\{0\\}$ e l'indipendenza lineare di $v_1, \\dots, v_k$.",
@@ -247,7 +304,12 @@
           "given": [
             "$\\sum c_i v_i \\in \\ker(f) = \\{0\\}$."
           ],
-          "goal": "Dedurre tutti $c_i = 0$."
+          "goal": "Dedurre tutti $c_i = 0$.",
+          "stepHints": [
+            "Quali due ipotesi del teorema non hai ancora sfruttato finora?",
+            "Usa prima l'iniettività ($\\ker(f) = \\{0\\}$) per ottenere $\\sum_{i=1}^k c_i v_i = 0$, e poi l'indipendenza lineare dei $v_i$.",
+            "Scrivi: poiché $\\ker(f) = \\{0\\}$, segue $\\sum_{i=1}^k c_i v_i = 0$, e poiché $v_1, \\dots, v_k$ sono linearmente indipendenti, vale $c_1 = \\dots = c_k = 0$."
+          ]
         }
       },
       "hints": [
@@ -267,7 +329,12 @@
           "given": [
             "$U, W$ sottospazi."
           ],
-          "goal": "Scegliere il criterio di sottospazio."
+          "goal": "Scegliere il criterio di sottospazio.",
+          "stepHints": [
+            "Per dimostrare che un sottoinsieme di $V$ è un sottospazio vettoriale, di quale definizione hai esattamente bisogno?",
+            "Non ti servono matrici o RREF, ma il criterio di sottospazio vettoriale (vettore nullo, addizione, moltiplicazione per scalari).",
+            "Seleziona esattamente la scheda relativa alla definizione di spazio vettoriale e sottospazio vettoriale."
+          ]
         },
         "s2": {
           "prompt": "Verifica il vettore nullo e la chiusura rispetto alle combinazioni lineari.",
@@ -287,7 +354,12 @@
           "given": [
             "$u, v \\in U \\cap W$, $\\lambda \\in K$."
           ],
-          "goal": "Mostrare $0, \\lambda u + v \\in U \\cap W$."
+          "goal": "Mostrare $0, \\lambda u + v \\in U \\cap W$.",
+          "stepHints": [
+            "Quando un vettore appartiene all'intersezione $U \\cap W$ di due insiemi?",
+            "Un vettore appartiene a $U \\cap W$ se e solo se appartiene contemporaneamente a $U$ e a $W$ — verificalo per $0$ nonché per $x + y$ e $\\lambda x$.",
+            "Inserisci nel primo spazio $U \\cap W$ (poiché $0 \\in U$ e $0 \\in W$) e nel secondo spazio $W$ (poiché $U$ e $W$ sono entrambi chiusi rispetto alle operazioni)."
+          ]
         },
         "s3": {
           "prompt": "Vale lo stesso anche per l'unione $U \\cup W$?",
@@ -306,7 +378,12 @@
           "given": [
             "Intersezione vs unione."
           ],
-          "goal": "Riconoscere che $U \\cup W$ in genere non è sottospazio."
+          "goal": "Riconoscere che $U \\cup W$ in genere non è sottospazio.",
+          "stepHints": [
+            "Metti alla prova l'unione di due rette distinte passanti per l'origine in $\\mathbb{R}^2$ (ad es. l'asse $x$ e l'asse $y$).",
+            "La somma $(1, 0) + (0, 1) = (1, 1)$ appartiene ancora all'unione dei due assi? Quando questo problema non può presentarsi?",
+            "L'unione $U \\cup W$ in generale non è un sottospazio — lo è se e solo se vale $U \\subseteq W$ oppure $W \\subseteq U$."
+          ]
         }
       },
       "hints": [

@@ -75,6 +75,14 @@
           "c2": {
             "label": "Combined $\\sum 1/k^2 < \\infty$, M-test, and continuity of summands."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Used an $x$-dependent majorant (e.g., $\\frac{1}{k^2 + x^2}$) instead of a uniform bound $M_k = \\frac{1}{k^2}$ for the Weierstrass M-Test."
+          },
+          "m2": {
+            "label": "Concluded continuity of $f$ from mere pointwise convergence, or forgot to justify that every partial sum is continuous on $\\mathbb{R}$."
+          }
         }
       }
     },
@@ -129,6 +137,14 @@
           "c2": {
             "label": "Proved $|\\sin x| \\le |x|$ rigorously via MVT ($|\\cos\\xi| \\le 1$)."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Used $\\overline{e^{ix}} = e^{-ix}$ without mentioning that this holds only for real $x \\in \\mathbb{R}$."
+          },
+          "m2": {
+            "label": "Truncated the series for $|\\sin x| \\le |x|$ after the first term without properly accounting for the sign of the remainder or the cases $x < 0$ and $|x| > 1$."
+          }
         }
       }
     },
@@ -148,6 +164,14 @@
           },
           "c2": {
             "label": "Deduced $\\cosh x \\ge 1$ from $\\sinh^2 x \\ge 0$ and $\\cosh x > 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Deduced $\\cosh(x) \\ge 1$ directly from $\\cosh^2(x) \\ge 1$ without justifying $\\cosh(x) > 0$ (otherwise $\\cosh(x) \\le -1$ would also be possible)."
+          },
+          "m2": {
+            "label": "Sign error when expanding $(e^x + e^{-x})^2 - (e^x - e^{-x})^2$ (gives $4 e^x e^{-x} = 4$, not $2$)."
           }
         }
       }
@@ -169,6 +193,14 @@
           "c2": {
             "label": "Proved strict monotonicity of $\\log$ on $(0; \\infty)$ from monotonicity of $\\exp$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Circular reasoning: assumed the property to be proved $\\log(xy) = \\log x + \\log y$ or the derivative $\\log'(x) = 1/x$ instead of using only the definition as the inverse function of $\\exp$."
+          },
+          "m2": {
+            "label": "Ignored the condition $x, y > 0$ or simply asserted the monotonicity of $\\log$ from that of $\\exp$ without deriving it by contradiction."
+          }
         }
       }
     },
@@ -182,7 +214,12 @@
           "given": [
             "$F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2+x^2}$ on $\\mathbb{R}$."
           ],
-          "goal": "Select the M-test (Thm. 6.1)."
+          "goal": "Select the M-test (Thm. 6.1).",
+          "stepHints": [
+            "This is not a power series in $x$, but a general function series $\\sum f_k(x)$ on all of $\\mathbb{R}$.",
+            "Which theorem immediately yields uniform convergence from an $x$-independent convergent series of numbers $\\sum M_k$?",
+            "Select the Weierstrass M-Test (`ana_thm_6_1`)."
+          ]
         },
         "s2": {
           "prompt": "Find an $x$-independent bound $M_k$ for $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
@@ -196,7 +233,12 @@
           "given": [
             "$|\\cos(kx)| \\le 1$ and $k^2 + x^2 \\ge k^2$."
           ],
-          "goal": "Give the $x$-independent bound $M_k = 1/k^2$."
+          "goal": "Give the $x$-independent bound $M_k = 1/k^2$.",
+          "stepHints": [
+            "Bound the numerator from above and the positive denominator from below so that $x$ disappears completely.",
+            "With $|\\cos(kx)| \\le 1$ and $k^2 + x^2 \\ge k^2 > 0$, you obtain a fraction that depends only on $k$.",
+            "Type `1/k^2` for the majorant $M_k = \\frac{1}{k^2}$ (whose series $\\sum 1/k^2$ converges)."
+          ]
         },
         "s3": {
           "prompt": "Why is the limit function $F$ continuous on $\\mathbb{R}$?",
@@ -213,7 +255,12 @@
           "given": [
             "Uniform convergence and continuity of partial sums."
           ],
-          "goal": "Justify continuity of $F$ on $\\mathbb{R}$."
+          "goal": "Justify continuity of $F$ on $\\mathbb{R}$.",
+          "stepHints": [
+            "What type of convergence passes continuity from the partial sums to the limit function?",
+            "Pointwise convergence is not enough (cf. $x^n$ on $[0; 1]$); that is precisely why we applied the M-Test.",
+            "Choose the first option: uniform convergence of continuous partial sums implies continuity of $F$."
+          ]
         }
       },
       "hints": [
@@ -233,7 +280,12 @@
           "given": [
             "$x, y > 0$, $\\log = \\exp^{-1}$."
           ],
-          "goal": "Select the exponential power-series card."
+          "goal": "Select the exponential power-series card.",
+          "stepHints": [
+            "The logarithm is defined as the inverse function of the exponential function — its algebraic laws form the basis.",
+            "We need the functional equation $\\exp(u+v) = \\exp(u)\\exp(v)$, which comes from the power series theory of $\\exp$.",
+            "Select the power series card (`ana_thm_pow_series`)."
+          ]
         },
         "s2": {
           "prompt": "Rewrite $x, y > 0$ in exponential form using the inverse $\\log$.",
@@ -253,7 +305,12 @@
           "given": [
             "$x = e^{\\log x}$, $y = e^{\\log y}$."
           ],
-          "goal": "Substitute exponential forms for $x$ and $y$."
+          "goal": "Substitute exponential forms for $x$ and $y$.",
+          "stepHints": [
+            "For $x > 0$, we have $e^{\\log x} = x$; name the exponents $u$ and $v$.",
+            "Which real numbers $u, v$ satisfy $e^u = x$ and $e^v = y$?",
+            "Set `{{b1}}` $= \\log x$ and `{{b2}}` $= \\log y$."
+          ]
         },
         "s3": {
           "prompt": "Compute $xy$ via $e^u e^v = e^{u+v}$ and apply $\\log$ to both sides.",
@@ -265,7 +322,12 @@
           "given": [
             "$xy = e^{\\log x + \\log y}$."
           ],
-          "goal": "Apply $\\log$ and conclude $\\log(xy) = \\log x + \\log y$."
+          "goal": "Apply $\\log$ and conclude $\\log(xy) = \\log x + \\log y$.",
+          "stepHints": [
+            "Multiply the two exponential representations $x = e^u$ and $y = e^v$.",
+            "Use the functional equation $e^u e^v = e^{u+v}$ and then apply the inverse function $\\log$ to both sides.",
+            "From $xy = e^{u+v}$ it follows that $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$."
+          ]
         }
       },
       "hints": [
@@ -285,7 +347,12 @@
           "given": [
             "Power series $\\sum_{n=1}^\\infty x^n/n$."
           ],
-          "goal": "Select power-series theory and Leibniz test."
+          "goal": "Select power-series theory and Leibniz test.",
+          "stepHints": [
+            "For the full domain of convergence, we first need the formula for $\\rho$ and then a criterion for the alternating boundary series.",
+            "Which theorem gives the radius of convergence of a power series, and which one decides $\\sum (-1)^n / n$?",
+            "Select the power series theorem (`ana_thm_pow_series`) and the Leibniz criterion (`ana_thm_4_15`)."
+          ]
         },
         "s2": {
           "prompt": "Determine $\\rho$ via $\\sqrt[n]{1/n} \\to 1$ and evaluate the series at the endpoints $x = 1$ and $x = -1$.",
@@ -308,7 +375,12 @@
           "given": [
             "$\\sqrt[n]{1/n} \\to 1$, so $\\rho = 1$."
           ],
-          "goal": "Classify both endpoints $x = 1$ and $x = -1$ separately."
+          "goal": "Classify both endpoints $x = 1$ and $x = -1$ separately.",
+          "stepHints": [
+            "Recall the standard limit $\\sqrt[n]{n} \\to 1$ and check the hypotheses of the Leibniz criterion for $a_n = 1/n$.",
+            "From $\\sqrt[n]{1/n} = 1/\\sqrt[n]{n} \\to 1$ it follows that $\\rho = 1^{-1} = 1$; at $x = -1$, $(1/n)$ is a monotonically decreasing null sequence.",
+            "Select `{{b1}}` $= 1$ and `{{b2}}` $=$ \"convergent by Leibniz\"."
+          ]
         },
         "s3": {
           "prompt": "What is therefore the exact set of all $x \\in \\mathbb{R}$ for which the series converges?",
@@ -327,7 +399,12 @@
           "given": [
             "Converges on $(-1; 1)$ and at $-1$, diverges at $1$."
           ],
-          "goal": "State exact domain $[-1; 1)$."
+          "goal": "State exact domain $[-1; 1)$.",
+          "stepHints": [
+            "Combine the open interval of convergence $(-\\rho; \\rho)$ with the results at both endpoints.",
+            "$x = -1$ belongs to the set of convergence (square bracket), whereas $x = 1$ does not (round parenthesis).",
+            "Select the half-open interval $[-1; 1)$ (first option)."
+          ]
         }
       },
       "hints": [

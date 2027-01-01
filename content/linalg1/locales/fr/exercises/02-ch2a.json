@@ -51,6 +51,14 @@
           "c2": {
             "label": "Conclu de manière complète et sans erreur."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "On montre seulement que $A$ est diagonale ($a_{ij} = 0$ pour $i \\ne j$), mais on oublie de démontrer que tous les coefficients diagonaux sont égaux ($a_{pp} = a_{qq}$)."
+          },
+          "m2": {
+            "label": "La réciproque est omise : il faut brièvement vérifier que toute matrice scalaire $\\lambda E_n$ commute effectivement avec toute matrice $B \\in \\mathrm{M}_n(K)$."
+          }
         }
       }
     },
@@ -105,6 +113,14 @@
           "c2": {
             "label": "Conclusion formulée avec rigueur."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Dans la démonstration pour $\\operatorname{im}(f)$, on ne travaille pas proprement avec des antécédents (il faut écrire $w_1 = f(v_1), w_2 = f(v_2)$ pour montrer que $w_1 + w_2 = f(v_1 + v_2)$)."
+          },
+          "m2": {
+            "label": "La vérification que l’ensemble est non vide ($0_V \\in \\ker(f)$ resp. $0_W = f(0_V) \\in \\operatorname{im}(f)$) est omise."
+          }
         }
       }
     },
@@ -124,6 +140,14 @@
           },
           "c2": {
             "label": "Conclu proprement."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Dans la partie (2), l’injectivité n’est pas utilisée (de $f(\\sum c_k v_{i_k}) = 0_W$, on ne déduit $\\sum c_k v_{i_k} = 0_V$ que grâce à $\\ker(f) = \\{0_V\\}$)."
+          },
+          "m2": {
+            "label": "Dans la partie (1), un seul sens de l’équivalence est démontré, ou l’on suppose à tort que $V$ est de dimension finie."
           }
         }
       }
@@ -145,6 +169,14 @@
           "c2": {
             "label": "Ensemble des solutions indiqué avec exactitude."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ordre du produit inversé : affirmer $(AB)^{-1} = A^{-1} B^{-1}$ ou écrire $(A A^{-1})^t = A^t (A^{-1})^t$ au lieu de $(A^{-1})^t A^t$ lors de la transposition."
+          },
+          "m2": {
+            "label": "Un seul côté du produit vérifié (par ex. $(AB)(B^{-1}A^{-1}) = E_n$), sans justifier l’autre côté (ou le critère d’inversibilité unilatéral)."
+          }
         }
       }
     },
@@ -158,7 +190,12 @@
           "given": [
             "$f : V \\to W$ linéaire."
           ],
-          "goal": "Choisir sous-espace et linéaire."
+          "goal": "Choisir sous-espace et linéaire.",
+          "stepHints": [
+            "Quelles deux notions définissent d'une part le but (« sous-espace vectoriel ») et d'autre part l'ensemble donné $\\ker(f)$ ?",
+            "Vous avez besoin du critère de sous-espace vectoriel (vecteur nul + combinaisons linéaires) et de la définition d'une application linéaire avec son noyau.",
+            "Sélectionnez exactement les deux cartes de définition relatives à l'espace vectoriel / sous-espace vectoriel et à l'application linéaire."
+          ]
         },
         "s2": {
           "prompt": "Vérifiez d'abord $0 \\in \\ker(f)$, puis la stabilité par combinaison linéaire.",
@@ -178,7 +215,12 @@
           "given": [
             "$v, w \\in \\ker(f)$, $\\lambda \\in K$."
           ],
-          "goal": "Vérifier $0$ et $\\lambda v + w$ dans $\\ker(f)$."
+          "goal": "Vérifier $0$ et $\\lambda v + w$ dans $\\ker(f)$.",
+          "stepHints": [
+            "Où toute application linéaire envoie-t-elle le vecteur nul, et comment $f$ agit-elle sur une combinaison linéaire $\\lambda v + w$ ?",
+            "Les scalaires $\\lambda \\in K$ sortent devant $f$ (ils ne restent pas à l'intérieur de $f$ !) et les sommes se séparent.",
+            "On a $f(0) = 0$ et $f(\\lambda v + w) = \\lambda f(v) + f(w) = \\lambda \\cdot 0 + 0 = 0$."
+          ]
         },
         "s3": {
           "prompt": "Quelle conclusion termine la preuve ?",
@@ -195,7 +237,12 @@
           "given": [
             "Les deux critères sont vérifiés."
           ],
-          "goal": "Conclure que $\\ker(f)$ est un sous-espace."
+          "goal": "Conclure que $\\ker(f)$ est un sous-espace.",
+          "stepHints": [
+            "Dans lequel des deux espaces vectoriels $V$ ou $W$ les éléments du noyau $\\ker(f)$ se trouvent-ils ?",
+            "Par définition, $\\ker(f) = \\{v \\in V : f(v) = 0\\}$ est constitué d'éléments de l'espace de départ $V$ (et non de l'espace d'arrivée $W$).",
+            "Choisissez l'énoncé affirmant que $\\lambda v + w \\in \\ker(f)$ et que $\\ker(f)$ est donc un sous-espace vectoriel de $V$."
+          ]
         }
       },
       "hints": [
@@ -215,7 +262,12 @@
           "given": [
             "$f$ linéaire injective, $v_i$ libres."
           ],
-          "goal": "Choisir linéaire/noyau."
+          "goal": "Choisir linéaire/noyau.",
+          "stepHints": [
+            "Quelle propriété de $f$ relie une combinaison linéaire des images $f(v_i)$ aux antécédents $v_i$ ?",
+            "Vous avez besoin à la fois de la linéarité de $f$ et du critère du noyau pour l'injectivité ($\\ker(f) = \\{0\\}$).",
+            "Sélectionnez exactement la carte portant sur l'application linéaire et son noyau."
+          ]
         },
         "s2": {
           "prompt": "Partez d'une combinaison linéaire nulle des images et factorisez $f$.",
@@ -235,7 +287,12 @@
           "given": [
             "$\\sum c_i f(v_i) = 0$."
           ],
-          "goal": "Réécrire $f(\\sum c_i v_i) = 0$."
+          "goal": "Réécrire $f(\\sum c_i v_i) = 0$.",
+          "stepHints": [
+            "Comment pouvez-vous regrouper la somme $\\sum_{i=1}^k c_i f(v_i)$ en une seule image par $f$ ?",
+            "Sortez $f$ par linéarité devant la combinaison linéaire et nommez l'ensemble de tous les vecteurs envoyés sur $0$ par $f$.",
+            "On obtient $f\\!\\left(\\sum_{i=1}^k c_i v_i\\right) = 0$, donc $\\sum_{i=1}^k c_i v_i$ appartient à $\\ker(f)$."
+          ]
         },
         "s3": {
           "prompt": "Terminez en utilisant $\\ker(f) = \\{0\\}$ et l'indépendance de $v_1, \\dots, v_k$ pour conclure $c_1 = \\dots = c_k = 0$.",
@@ -247,7 +304,12 @@
           "given": [
             "$\\sum c_i v_i \\in \\ker(f) = \\{0\\}$."
           ],
-          "goal": "Déduire tous les $c_i = 0$."
+          "goal": "Déduire tous les $c_i = 0$.",
+          "stepHints": [
+            "Quelles deux hypothèses de l'énoncé n'avez-vous pas encore exploitées jusqu'ici ?",
+            "Utilisez d'abord l'injectivité ($\\ker(f) = \\{0\\}$) pour obtenir $\\sum_{i=1}^k c_i v_i = 0$, puis l'indépendance linéaire des $v_i$.",
+            "Écrivez : Comme $\\ker(f) = \\{0\\}$, il vient $\\sum_{i=1}^k c_i v_i = 0$, et comme $v_1, \\dots, v_k$ sont linéairement indépendants, on a $c_1 = \\dots = c_k = 0$."
+          ]
         }
       },
       "hints": [
@@ -267,7 +329,12 @@
           "given": [
             "$U, W$ sous-espaces."
           ],
-          "goal": "Choisir le critère de sous-espace."
+          "goal": "Choisir le critère de sous-espace.",
+          "stepHints": [
+            "Pour démontrer qu'un sous-ensemble de $V$ est un sous-espace vectoriel, de quelle définition exacte avez-vous besoin ?",
+            "Vous n'avez besoin ni de matrices ni de RREF, mais du critère de sous-espace vectoriel (vecteur nul, addition, multiplication scalaire).",
+            "Sélectionnez exactement la carte de définition d'espace vectoriel et de sous-espace vectoriel."
+          ]
         },
         "s2": {
           "prompt": "Vérifiez le vecteur nul et la stabilité par combinaisons linéaires.",
@@ -287,7 +354,12 @@
           "given": [
             "$u, v \\in U \\cap W$, $\\lambda \\in K$."
           ],
-          "goal": "Montrer $0, \\lambda u + v \\in U \\cap W$."
+          "goal": "Montrer $0, \\lambda u + v \\in U \\cap W$.",
+          "stepHints": [
+            "À quelle condition un vecteur appartient-il à l'intersection $U \\cap W$ de deux ensembles ?",
+            "Un vecteur appartient à $U \\cap W$ si et seulement s'il appartient à la fois à $U$ et à $W$ — vérifiez-le pour $0$ ainsi que pour $x + y$ et $\\lambda x$.",
+            "Placez $U \\cap W$ dans le premier champ (car $0 \\in U$ et $0 \\in W$) et $W$ dans le second champ (car $U$ et $W$ sont chacun stables)."
+          ]
         },
         "s3": {
           "prompt": "En est-il de même pour la réunion $U \\cup W$ ?",
@@ -306,7 +378,12 @@
           "given": [
             "Intersection vs réunion."
           ],
-          "goal": "Reconnaître que $U \\cup W$ échoue en général."
+          "goal": "Reconnaître que $U \\cup W$ échoue en général.",
+          "stepHints": [
+            "Testez la réunion de deux droites distinctes passant par l'origine dans $\\mathbb{R}^2$ (par ex. l'axe des $x$ et l'axe des $y$).",
+            "La somme $(1, 0) + (0, 1) = (1, 1)$ appartient-elle encore à la réunion des deux axes ? Quand ce problème ne peut-il pas se produire ?",
+            "La réunion $U \\cup W$ n'est en général pas un sous-espace vectoriel — elle l'est si et seulement si $U \\subseteq W$ ou $W \\subseteq U$."
+          ]
         }
       },
       "hints": [

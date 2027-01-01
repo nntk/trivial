@@ -51,6 +51,14 @@
           "c2": {
             "label": "Usato $\\varepsilon/2$ per la disuguaglianza inversa."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Supposto che $\\sup A \\in A$ e $\\sup B \\in B$ (confondendo estremo superiore e massimo), anziché lavorare con la caratterizzazione con $\\varepsilon$."
+          },
+          "m2": {
+            "label": "Dimostrato soltanto $\\sup(A+B) \\le \\sup A + \\sup B$, omettendo la disuguaglianza opposta $\\ge$ (risp. la suddivisione $\\varepsilon/2$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Il passo usa $1 + x \\ge 0$ e $nx^2 \\ge 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Moltiplicata l'ipotesi induttiva per $(1+x)$ senza giustificare $1 + x \\ge 0$ (da $x \\ge -1$) per la conservazione del verso della disuguaglianza."
+          },
+          "m2": {
+            "label": "Verificato il caso base solo per $n = 1$ anziché per $n = 0$ (in Analisi 1 vale $0 \\in \\mathbb{N}$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Mostrato che ogni minorante $u$ soddisfa $u \\le -s$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Nel moltiplicare $a \\le s$ per $-1$, non invertito il verso della disuguaglianza."
+          },
+          "m2": {
+            "label": "Mostrato soltanto che $-\\sup A$ è un minorante di $-A$, senza dimostrare che è il massimo dei minoranti."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Dimostrata Cauchy-Schwarz 2D tramite $(x_1 y_2 - x_2 y_1)^2 \\ge 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ragionato a partire dalla disuguaglianza da dimostrare tramite passaggi non equivalenti, anziché partire a ritroso da $(a-b)^2 \\ge 0$."
+          },
+          "m2": {
+            "label": "Nello sviluppo di $(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2$, semplificati in modo errato i termini misti $a_1^2 b_1^2$ e $a_2^2 b_2^2$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Concluso via $\\varepsilon/c$ o maggiorante $u$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Non giustificata l'ipotesi $c > 0$ nel moltiplicare o dividere le disuguaglianze (per $c < 0$ si ottiene $\\inf$ anziché $\\sup$)."
+          },
+          "m2": {
+            "label": "Dimostrata soltanto la stima superiore $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$, dimenticando la disuguaglianza opposta."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\varepsilon > 0$ arbitrario."
           ],
-          "goal": "Scegliere Archimede."
+          "goal": "Scegliere Archimede.",
+          "stepHints": [
+            "Quale principio fondamentale su $\\mathbb{N}$ in $\\mathbb{R}$ garantisce che $\\mathbb{N}$ è illimitato superiormente?",
+            "Si cerca il teorema che fornisce, per ogni numero reale $x$, un numero naturale $n > x$.",
+            "Scegli la carta relativa al principio di Archimede (Thm. 2.13)."
+          ]
         },
         "s2": {
           "prompt": "Inserisci il numero reale $x$ appropriato nel principio di Archimede (inserisci un'espressione in eps).",
@@ -192,7 +237,12 @@
           "given": [
             "$\\forall x \\in \\mathbb{R}, \\exists n \\in \\mathbb{N} : n > x$."
           ],
-          "goal": "Sostituire $x = 1/\\varepsilon$."
+          "goal": "Sostituire $x = 1/\\varepsilon$.",
+          "stepHints": [
+            "Risolvi mentalmente la disuguaglianza obiettivo $\\frac{1}{n+1} < \\varepsilon$ rispetto a $n+1$.",
+            "Poiché $\\varepsilon > 0$, la condizione $\\frac{1}{n+1} < \\varepsilon$ è equivalente a $n + 1 > \\frac{1}{\\varepsilon}$.",
+            "Inserisci $x = 1/\\varepsilon$ (ad es. `1/eps`) nel principio di Archimede."
+          ]
         },
         "s3": {
           "prompt": "Quale passaggio conclude rigorosamente la disuguaglianza?",
@@ -209,7 +259,12 @@
           "given": [
             "$n+1 > n > 1/\\varepsilon > 0$."
           ],
-          "goal": "Invertire in $1/(n+1) < \\varepsilon$."
+          "goal": "Invertire in $1/(n+1) < \\varepsilon$.",
+          "stepHints": [
+            "Come si comporta una disuguaglianza stretta tra due numeri positivi quando si passa ai reciproci?",
+            "Da $n + 1 > \\frac{1}{\\varepsilon} > 0$ segue, dividendo per $(n+1)$ e moltiplicando per $\\varepsilon > 0$, la disuguaglianza opposta.",
+            "Il passaggio ai reciproci inverte il verso e fornisce esattamente $\\frac{1}{n+1} < \\varepsilon$."
+          ]
         }
       },
       "hints": [
@@ -229,7 +284,12 @@
           "given": [
             "$A, B$ non vuoti, limitati superiormente."
           ],
-          "goal": "Scegliere sup e caratterizzazione $\\varepsilon$."
+          "goal": "Scegliere sup e caratterizzazione $\\varepsilon$.",
+          "stepHints": [
+            "Quali due teoremi garantiscono dapprima l'esistenza degli estremi superiori e consentono poi l'accesso tramite $\\varepsilon > 0$?",
+            "Combina il principio dell'estremo superiore (esistenza) con la caratterizzazione con $\\varepsilon$ dell'estremo superiore.",
+            "Scegli esattamente le due carte corrispondenti al Teorema 2.11 (principio dell'estremo superiore) e al Teorema 2.12 (caratterizzazione con $\\varepsilon$)."
+          ]
         },
         "s2": {
           "prompt": "Dimostra dapprima la maggiorazione $\\sup(A + B) \\le \\sup A + \\sup B$.",
@@ -249,7 +309,12 @@
           "given": [
             "$a \\le \\sup A$, $b \\le \\sup B$."
           ],
-          "goal": "Mostrare $\\sup(A+B) \\le \\sup A + \\sup B$."
+          "goal": "Mostrare $\\sup(A+B) \\le \\sup A + \\sup B$.",
+          "stepHints": [
+            "Somma le due stime elemento per elemento $a \\le \\sup A$ e $b \\le \\sup B$.",
+            "La somma $\\sup A + \\sup B$ supera ogni $a + b \\in A + B$ ed è quindi un maggiorante di $A + B$.",
+            "In entrambi gli spazi va inserito $\\sup A + \\sup B$."
+          ]
         },
         "s3": {
           "prompt": "Applica ora la caratterizzazione con $\\varepsilon$ per $\\sup A$ e $\\sup B$ con $\\varepsilon/2$, per costruire $a + b > \\sup A + \\sup B - \\varepsilon$.",
@@ -261,7 +326,12 @@
           "given": [
             "$\\varepsilon > 0$ arbitrario."
           ],
-          "goal": "Trovare $a, b$ con $a+b > \\sup A + \\sup B - \\varepsilon$."
+          "goal": "Trovare $a, b$ con $a+b > \\sup A + \\sup B - \\varepsilon$.",
+          "stepHints": [
+            "Vuoi portare $a + b$ a distanza inferiore a $\\varepsilon$ da $\\sup A + \\sup B$ — come suddividi il budget $\\varepsilon$ tra $A$ e $B$?",
+            "Applica la caratterizzazione con $\\varepsilon$ con $\\varepsilon/2$ separatamente a $\\sup A$ e a $\\sup B$.",
+            "Scegli $a \\in A$ con $a > \\sup A - \\frac{\\varepsilon}{2}$ e $b \\in B$ con $b > \\sup B - \\frac{\\varepsilon}{2}$; sommando si ottiene $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+          ]
         },
         "s4": {
           "prompt": "Perché da $\\sup(A+B) > \\sup A + \\sup B - \\varepsilon$ per ogni $\\varepsilon > 0$ segue l'uguaglianza?",
@@ -278,7 +348,12 @@
           "given": [
             "$\\forall \\varepsilon > 0 : \\sup(A+B) > \\sup A + \\sup B - \\varepsilon$."
           ],
-          "goal": "Concludere l’uguaglianza."
+          "goal": "Concludere l’uguaglianza.",
+          "stepHints": [
+            "È lecito sostituire $\\varepsilon = 0$ nella caratterizzazione con $\\varepsilon$?",
+            "No — si usa invece il principio: se $x > y - \\varepsilon$ vale per ogni $\\varepsilon > 0$, allora segue $x \\ge y$.",
+            "Poiché $\\varepsilon > 0$ era arbitrario, segue $\\sup(A+B) \\ge \\sup A + \\sup B$, e insieme a ($\\le$) vale l'uguaglianza."
+          ]
         }
       },
       "hints": [

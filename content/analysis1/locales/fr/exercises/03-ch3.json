@@ -212,7 +212,12 @@
           ],
           "goal": "Choisir les briques utiles pour la preuve en $\\varepsilon$.",
           "prompt": "Sélectionnez les deux outils nécessaires à cette preuve directe en $\\varepsilon$-$N$.",
-          "canonicalProofLine": "Utilisons la définition en $\\varepsilon$-$N$ et l'inégalité triangulaire."
+          "canonicalProofLine": "Utilisons la définition en $\\varepsilon$-$N$ et l'inégalité triangulaire.",
+          "stepHints": [
+            "Pour une preuve directe en $\\varepsilon$-$N$ de la règle de la somme, il vous faut la définition de la convergence et une majoration pour la valeur absolue d'une somme.",
+            "Combinez la définition en $\\varepsilon$-$N$ de la convergence d'une suite avec le catalyseur de l'inégalité triangulaire en $\\varepsilon$.",
+            "Sélectionnez les deux cartes pour la convergence des suites (`ana_def_seq`) et l'inégalité triangulaire (`ana_cat_eps`)."
+          ]
         },
         "s2": {
           "given": [
@@ -243,7 +248,12 @@
               "label": "$\\min(N_1, N_2)$"
             }
           },
-          "canonicalProofLine": "Pour $\\varepsilon > 0$, prenons $N_1, N_2$ associés à $\\varepsilon/2$ et posons $N = \\max(N_1, N_2)$."
+          "canonicalProofLine": "Pour $\\varepsilon > 0$, prenons $N_1, N_2$ associés à $\\varepsilon/2$ et posons $N = \\max(N_1, N_2)$.",
+          "stepHints": [
+            "Vous additionnez à la fin deux valeurs absolues $|a_n - a|$ et $|b_n - b|$, et les deux majorations doivent valoir simultanément à partir d'un certain rang $N$.",
+            "Partagez le budget $\\varepsilon$ en deux moitiés et choisissez $N$ suffisamment grand pour $N_1$ et $N_2$ à la fois.",
+            "Placez $\\varepsilon/2$ dans le premier blanc et $\\max(N_1, N_2)$ dans le second."
+          ]
         },
         "s3": {
           "goal": "Conclure par inégalité triangulaire à $< \\varepsilon$.",
@@ -255,6 +265,11 @@
           "canonicalProofLine": "Pour $n \\ge N$, $|(a_n+b_n)-(a+b)| \\le |a_n-a| + |b_n-b| < \\varepsilon/2 + \\varepsilon/2 = \\varepsilon$.",
           "given": [
             "$|a_n - a| < \\varepsilon/2$ et $|b_n - b| < \\varepsilon/2$ pour $n \\ge N$."
+          ],
+          "stepHints": [
+            "Réorganisez la différence $(a_n + b_n) - (a + b)$ de sorte à faire apparaître les différences connues $(a_n - a)$ et $(b_n - b)$.",
+            "Écrivez $|(a_n + b_n) - (a + b)| = |(a_n - a) + (b_n - b)|$ et appliquez l'inégalité triangulaire.",
+            "Pour $n \\ge N$, il vient $|(a_n - a) + (b_n - b)| \\le |a_n - a| + |b_n - b| < \\frac{\\varepsilon}{2} + \\frac{\\varepsilon}{2} = \\varepsilon$."
           ]
         }
       },
@@ -275,7 +290,12 @@
           ],
           "goal": "Choisir un critère de convergence sans connaître la limite.",
           "prompt": "Quel théorème permet de prouver la convergence sans connaître la limite ?",
-          "canonicalProofLine": "Montrons que $(a_n)$ est de Cauchy puis appliquons le critère de Cauchy dans $\\mathbb{R}$."
+          "canonicalProofLine": "Montrons que $(a_n)$ est de Cauchy puis appliquons le critère de Cauchy dans $\\mathbb{R}$.",
+          "stepHints": [
+            "Aucune limite $a$ n'est donnée ici — quel critère teste la convergence uniquement à partir des écarts $|a_m - a_n|$ ?",
+            "Vous avez besoin de la définition d'une suite de Cauchy et du théorème affirmant que dans $\\mathbb{R}$ toute suite de Cauchy converge.",
+            "Sélectionnez la définition de suite de Cauchy (Def. 3.22) et le critère de Cauchy (`ana_thm_cauchy`)."
+          ]
         },
         "s2": {
           "given": [
@@ -300,7 +320,12 @@
               "label": "$\\frac{C}{1 - q}$"
             }
           },
-          "canonicalProofLine": "Pour $m > n$, le télescopage donne $|a_m - a_n| \\le \\frac{C q^n}{1-q}$."
+          "canonicalProofLine": "Pour $m > n$, le télescopage donne $|a_m - a_n| \\le \\frac{C q^n}{1-q}$.",
+          "stepHints": [
+            "Mettez $q^n$ en facteur dans la somme géométrique finie $\\sum_{k=n}^{m-1} q^k$ et majorez par la série infinie.",
+            "On a $\\sum_{k=n}^{m-1} q^k = q^n \\sum_{j=0}^{m-n-1} q^j < q^n \\sum_{j=0}^{\\infty} q^j = \\frac{q^n}{1-q}$.",
+            "Choisissez la borne indépendante de $m$, à savoir $\\frac{C q^n}{1 - q}$."
+          ]
         },
         "s3": {
           "goal": "Choisir $N$ tel que $\\frac{C}{1-q} q^N < \\varepsilon$.",
@@ -312,6 +337,11 @@
           "canonicalProofLine": "Comme $q^n \\to 0$, choisissons $N$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$. Alors $|a_m - a_n| < \\varepsilon$ pour $m > n \\ge N$.",
           "given": [
             "$|a_m - a_n| \\le \\frac{C}{1-q} q^n$ pour $m > n$."
+          ],
+          "stepHints": [
+            "Pourquoi peut-on rendre $\\frac{C q^n}{1-q}$ inférieur à tout $\\varepsilon > 0$ donné pour des indices $n$ assez grands ?",
+            "Comme $0 \\le q < 1$, on a $q^n \\to 0$ ; choisissez $N \\in \\mathbb{N}$ tel que $\\frac{C q^N}{1-q} < \\varepsilon$.",
+            "Pour tous $m > n \\ge N$, on a $q^n \\le q^N$, donc $|a_m - a_n| \\le \\frac{C q^n}{1-q} \\le \\frac{C q^N}{1-q} < \\varepsilon$."
           ]
         },
         "s4": {
@@ -329,6 +359,11 @@
           "canonicalProofLine": "Ainsi $(a_n)$ est de Cauchy, donc converge dans $\\mathbb{R}$.",
           "given": [
             "$(a_n)$ est de Cauchy dans $\\mathbb{R}$."
+          ],
+          "stepHints": [
+            "L'étape 3 a démontré la propriété de Cauchy — quel théorème fondamental sur $\\mathbb{R}$ en déduit la convergence ?",
+            "Prenez garde au fait que $(a_n)$ n'a pas besoin d'être monotone ; on utilise plutôt la complétude de $\\mathbb{R}$.",
+            "Par le critère de Cauchy (complétude de $\\mathbb{R}$), toute suite de Cauchy $(a_n)$ converge."
           ]
         }
       },
@@ -349,7 +384,12 @@
           ],
           "goal": "Déplier les définitions nécessaires.",
           "prompt": "Choisissez les deux définitions que vous développez dans cette preuve.",
-          "canonicalProofLine": "Nous développons le caractère borné de $(b_n)$ et la convergence en $\\varepsilon$-$N$ de $a_n \\to 0$."
+          "canonicalProofLine": "Nous développons le caractère borné de $(b_n)$ et la convergence en $\\varepsilon$-$N$ de $a_n \\to 0$.",
+          "stepHints": [
+            "Quelles sont les deux hypothèses données sur $(a_n)$ et $(b_n)$ ?",
+            "Vous devez développer la convergence en $\\varepsilon$-$N$ pour $a_n \\to 0$ et le caractère borné de $(b_n)$.",
+            "Sélectionnez les cartes pour la convergence des suites (`ana_def_seq`) et le caractère borné (`ana_def_3_3`)."
+          ]
         },
         "s2": {
           "given": [
@@ -372,7 +412,12 @@
               "label": "$1 / M$"
             }
           },
-          "canonicalProofLine": "Avec $|b_n| \\le M$ ($M > 0$), il existe $N$ tel que $|a_n| < \\varepsilon / M$ pour $n \\ge N$, d'où $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$."
+          "canonicalProofLine": "Avec $|b_n| \\le M$ ($M > 0$), il existe $N$ tel que $|a_n| < \\varepsilon / M$ pour $n \\ge N$, d'où $|a_n b_n| < (\\varepsilon / M) \\cdot M = \\varepsilon$.",
+          "stepHints": [
+            "Dans le produit $|a_n b_n| \\le |a_n| \\cdot M$, le facteur $M$ subsiste à la fin — comment le compensez-vous dans le choix de la tolérance pour $|a_n|$ ?",
+            "Divisez la tolérance cible $\\varepsilon$ par $M > 0$ afin que $M$ se simplifie exactement lors de la multiplication.",
+            "Placez $\\varepsilon / M$ dans le premier blanc et la cible $\\varepsilon$ dans le second."
+          ]
         },
         "s3": {
           "goal": "Éviter la division par $0$ si $M = 0$.",
@@ -391,6 +436,11 @@
           "canonicalProofLine": "Comme $M > 0$ est garanti, $\\varepsilon / M > 0$ est bien défini ; ainsi, $a_n b_n \\to 0$.",
           "given": [
             "Borne $|b_n| \\le M$ et seuil $\\varepsilon / M$."
+          ],
+          "stepHints": [
+            "Quelle expression de l'étape 2 ne serait même pas mathématiquement définie pour $M = 0$ ?",
+            "Pour $b_n \\equiv 0$, $M = 0$ serait certes un majorant, mais $\\varepsilon / M$ serait une division par $0$.",
+            "On choisit $M > 0$ (p. ex. $M = 1$ si $b_n \\equiv 0$) afin de ne jamais diviser par $0$ au dénominateur de $\\varepsilon / M$."
           ]
         }
       },

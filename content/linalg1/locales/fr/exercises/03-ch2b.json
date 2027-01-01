@@ -51,6 +51,14 @@
           "c2": {
             "label": "Conclusion exacte déduite via $\\ker$ et $\\operatorname{im}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "On montre seulement $\\operatorname{rk}(AB) \\le \\operatorname{rk}(A)$ via $\\operatorname{im}(AB) \\subset \\operatorname{im}(A)$, en oubliant la seconde borne $\\operatorname{rk}(AB) \\le \\operatorname{rk}(B)$ ou en l'affirmant à tort par analogie à partir de $\\operatorname{im}(AB) \\subset \\operatorname{im}(B)$."
+          },
+          "m2": {
+            "label": "On suppose sans justification que $\\operatorname{rk}(AB) = \\operatorname{rk}(BA)$ (faux pour des matrices non carrées ou qui ne commutent pas)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Démonstration achevée sans lacune."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Sens d'inclusion inversé : de $f \\circ f = 0$ on déduit $\\ker(f) \\subset \\operatorname{im}(f)$ au lieu de $\\operatorname{im}(f) \\subset \\ker(f)$, ce qui mène à la fausse inégalité $\\operatorname{rk}(f) \\ge n/2$."
+          },
+          "m2": {
+            "label": "On affirme l'égalité $\\operatorname{im}(f) = \\ker(f)$ au lieu de l'inclusion $\\operatorname{im}(f) \\subset \\ker(f)$ (ce qui est faux par exemple pour $f = 0$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Conclusion clairement tirée."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Raisonnement circulaire : on affirme simplement « parce que $\\dim(K^n) = n$ » sans recourir au lemme d'échange ni au théorème de complétion de base, et sans justifier pourquoi la dimension borne supérieurement le cardinal des familles libres."
+          },
+          "m2": {
+            "label": "Confusion entre famille génératrice et famille libre (une famille libre a au plus $n$ éléments, tandis qu'une famille génératrice en a au moins $n$)."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Résultat proprement justifié."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Une seule des deux propriétés de la bijectivité est utilisée (l'injectivité donne $\\dim(V) \\le \\dim(W)$, la surjectivité donne $\\dim(V) \\ge \\dim(W)$ ; les deux sont nécessaires pour l'égalité)."
+          },
+          "m2": {
+            "label": "Dans l'application du théorème du rang, $\\dim(\\ker(f)) = 0$ n'est pas déduit explicitement de l'injectivité de $f$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Démonstration complète."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "On suppose tacitement $V$ de dimension finie et on tente d'en déduire $V = \\ker(p) + \\operatorname{im}(p)$ par le théorème du rang (l'énoncé vaut pour tout $K$-espace vectoriel via $v = (v - p(v)) + p(v)$)."
+          },
+          "m2": {
+            "label": "Une seule des deux conditions de la somme directe est démontrée (soit $\\ker(p) \\cap \\operatorname{im}(p) = \\{0\\}$, soit $\\ker(p) + \\operatorname{im}(p) = V$ est omise)."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\dim(V) = n$, $f^2 = 0$."
           ],
-          "goal": "Choisir le théorème du rang."
+          "goal": "Choisir le théorème du rang.",
+          "stepHints": [
+            "Quel théorème relie $\\dim(V)$, $\\dim(\\ker(f))$ et $\\operatorname{rk}(f)$ en une seule équation ?",
+            "Comme nous voulons borner $\\operatorname{rk}(f)$ par rapport à $n = \\dim(V)$, il nous faut la formule des dimensions pour les applications linéaires.",
+            "Sélectionnez exactement la carte du théorème du rang ($\\dim(V) = \\dim(\\ker f) + \\operatorname{rk}(f)$)."
+          ]
         },
         "s2": {
           "prompt": "Traduisez $f \\circ f = 0$ en une inclusion entre image et noyau.",
@@ -198,7 +243,12 @@
           "given": [
             "$f(f(v)) = 0$."
           ],
-          "goal": "Déduire $\\operatorname{im}(f) \\subseteq \\ker(f)$."
+          "goal": "Déduire $\\operatorname{im}(f) \\subseteq \\ker(f)$.",
+          "stepHints": [
+            "Prenez un élément quelconque $y = f(x)$ dans l'image de $f$ et appliquez-lui $f$ une seconde fois.",
+            "Comme $f(y) = f(f(x)) = 0$, tout élément $y \\in \\operatorname{im}(f)$ satisfait exactement la condition d'appartenance à quel sous-espace ?",
+            "Placez $\\operatorname{im}(f)$ à gauche et $\\ker(f)$ à droite : $\\operatorname{im}(f) \\subset \\ker(f)$, d'où $\\operatorname{rk}(f) \\le \\dim(\\ker f)$."
+          ]
         },
         "s3": {
           "prompt": "Combinez avec le théorème du rang pour conclure :",
@@ -215,7 +265,12 @@
           "given": [
             "$\\operatorname{rk}(f) \\le n - \\operatorname{rk}(f)$."
           ],
-          "goal": "Conclure $\\operatorname{rk}(f) \\le n/2$."
+          "goal": "Conclure $\\operatorname{rk}(f) \\le n/2$.",
+          "stepHints": [
+            "Dans l'équation du théorème du rang $n = \\dim(\\ker f) + \\operatorname{rk}(f)$, minorez le terme $\\dim(\\ker f)$ par $\\operatorname{rk}(f)$.",
+            "Faites bien attention au sens de l'inégalité : comme $\\dim(\\ker f) \\ge \\operatorname{rk}(f)$, la somme après substitution reste inférieure ou égale à $n$.",
+            "Choisissez l'option avec $n = \\dim(\\ker f) + \\operatorname{rk}(f) \\ge 2\\operatorname{rk}(f)$, ce qui implique $\\operatorname{rk}(f) \\le n/2$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$p^2 = p$ linéaire."
           ],
-          "goal": "Choisir somme directe."
+          "goal": "Choisir somme directe.",
+          "stepHints": [
+            "Quelles deux conditions deux sous-espaces $U, W \\subset V$ doivent-ils vérifier pour que $V = U \\oplus W$ ?",
+            "Vous n'avez besoin ici ni du théorème du rang ni du lemme d'échange, mais de la définition de la somme directe ($U + W = V$ et $U \\cap W = \\{0\\}$).",
+            "Sélectionnez exactement la carte de définition de la somme directe (`Def. 2.10`)."
+          ]
         },
         "s2": {
           "prompt": "Décomposez un vecteur $v \\in V$ en une partie dans $\\ker(p)$ et une dans $\\operatorname{im}(p)$.",
@@ -255,7 +315,12 @@
           "given": [
             "$v \\in V$ quelconque."
           ],
-          "goal": "Écrire $v = (v-p(v)) + p(v)$."
+          "goal": "Écrire $v = (v-p(v)) + p(v)$.",
+          "stepHints": [
+            "Une composante évidente de $v$ dans l'image $\\operatorname{im}(p)$ est $p(v)$ — que reste-t-il comme différence ?",
+            "Ajoutez et retranchez $p(v)$ à $v$ de sorte que la somme soit exactement égale à $v$ et que le premier terme s'annule sous l'action de $p$.",
+            "Placez $(v - p(v))$ dans le premier champ (il appartient à $\\ker(p)$) et $p(v)$ dans le second (il appartient à $\\operatorname{im}(p)$)."
+          ]
         },
         "s3": {
           "prompt": "Vérifiez avec $p^2 = p$ : (a) $v - p(v) \\in \\ker(p)$ et (b) $w \\in \\ker(p) \\cap \\operatorname{im}(p) \\implies w = 0$.",
@@ -267,7 +332,12 @@
           "given": [
             "$p^2 = p$."
           ],
-          "goal": "Vérifier noyau et intersection nulle."
+          "goal": "Vérifier noyau et intersection nulle.",
+          "stepHints": [
+            "Pour (a), appliquez $p$ à $v - p(v)$, et pour (b), écrivez un vecteur $w \\in \\ker(p) \\cap \\operatorname{im}(p)$ sous la forme $w = p(x)$.",
+            "Utilisez dans les deux parties l'identité de projecteur $p(p(u)) = p(u)$ : une fois pour $u = v$, une fois pour $u = x$.",
+            "Calculez (a) $p(v - p(v)) = p(v) - p^2(v) = 0$ et (b) $w = p(x) = p(p(x)) = p(w) = 0$, ce qui achève la démonstration de $V = \\ker(p) \\oplus \\operatorname{im}(p)$."
+          ]
         }
       },
       "hints": [
@@ -287,7 +357,12 @@
           "given": [
             "$f : V \\to W$ linéaire."
           ],
-          "goal": "Choisir linéaire et noyau."
+          "goal": "Choisir linéaire et noyau.",
+          "stepHints": [
+            "Quelle définition fondamentale fournit à la fois les propriétés de linéarité $f(x - y) = f(x) - f(y)$ et le noyau $\\ker(f)$ ?",
+            "Pour cette équivalence, vous n'avez besoin ni de base ni de dimension finie, mais uniquement de la linéarité et du noyau.",
+            "Sélectionnez exactement la carte sur l'application linéaire et son noyau."
+          ]
         },
         "s2": {
           "prompt": "Montrez la réciproque ($\\ker(f) = \\{0\\} \\implies f$ injective) : soient $x, y \\in V$ tels que $f(x) = f(y)$.",
@@ -310,7 +385,12 @@
           "given": [
             "$\\ker(f) = \\{0\\}$."
           ],
-          "goal": "Montrer $x = y$."
+          "goal": "Montrer $x = y$.",
+          "stepHints": [
+            "Comment réécrire l'équation $f(x) = f(y)$ pour faire apparaître $0$ dans le membre de droite ?",
+            "Passez $f(y)$ dans le membre de gauche, utilisez la linéarité $f(x) - f(y) = f(x - y)$ et concluez par la définition du noyau.",
+            "Placez $x - y$ dans le premier champ et $\\ker(f)$ dans le second ; de $x - y \\in \\ker(f) = \\{0\\}$ on déduit $x = y$."
+          ]
         },
         "s3": {
           "prompt": "Comment montre-t-on le sens direct ($f$ injective $\\implies \\ker(f) = \\{0\\}$) ?",
@@ -329,7 +409,12 @@
           "given": [
             "$f$ injective."
           ],
-          "goal": "Conclure $v = 0$."
+          "goal": "Conclure $v = 0$.",
+          "stepHints": [
+            "Que savez-vous de $f(v)$ pour $v \\in \\ker(f)$ et de $f(0)$ pour toute application linéaire $f$ ?",
+            "Écrivez $f(v) = 0 = f(0)$ et appliquez directement la définition de l'injectivité — sans aucune hypothèse de dimension !",
+            "Choisissez la première option : de $f(v) = 0 = f(0)$, l'injectivité entraîne immédiatement $v = 0$, d'où $\\ker(f) = \\{0\\}$."
+          ]
         }
       },
       "hints": [

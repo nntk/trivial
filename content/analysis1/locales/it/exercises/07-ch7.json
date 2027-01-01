@@ -51,6 +51,14 @@
           "c2": {
             "label": "Unicità tramite $f'(x) = 5x^4 + 3 > 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Dimostrata solo l'esistenza tramite il Teorema dei valori intermedi, ma non l'unicità su tutto $\\mathbb{R}$ (tramite $f'(x) = 5x^4 + 3 > 0$ risp. il Teorema di Rolle)."
+          },
+          "m2": {
+            "label": "Non verificato che l'unico zero giaccia effettivamente nell'intervallo aperto $(-1; 0)$ ($f(-1) = -3 < 0 < 1 = f(0)$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Giustificati i segni stretti di $R_1$ e $R_2$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Argomentato con la serie di potenze $\\sum (-1)^{k-1} x^k/k$, sebbene questa converga solo per $x \\in (0; 1]$ e non per ogni $x > 0$."
+          },
+          "m2": {
+            "label": "Sostituito il punto intermedio $\\xi \\in (0; x)$ nel resto di Lagrange con $0$, oppure scambiato i segni della terza e della quarta derivata."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Dimostrato $e^x \\ge 1 + x$ per ogni $x \\in \\mathbb{R}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Giustificata la disuguaglianza $e^x \\ge 1 + x$ tramite la serie di potenze $e^x = 1 + x + \\sum_{k=2}^\\infty \\frac{x^k}{k!}$ — ciò fornisce immediatamente solo il caso $x \\ge 0$ e lascia aperto $x < 0$."
+          },
+          "m2": {
+            "label": "Per $h(x) = e^x - 1 - x$ verificato solo $h'(0) = 0$, senza mostrare tramite il segno di $h'(x)$ (risp. $h''(x) = e^x > 0$) che $0$ è un minimo globale."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Dedotte stretta monotonia e iniettività."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Dedotta l'iniettività da $f'(x) > 0$ senza menzionare la connessione del dominio (l'intervallo $\\mathbb{R}$) risp. il Teorema del valor medio."
+          },
+          "m2": {
+            "label": "Mostrato solo $x_1 < x_2 \\implies f(x_1) < f(x_2)$, ma dimenticato il caso simmetrico $x_2 < x_1$ nella dimostrazione di $x_1 \\ne x_2 \\implies f(x_1) \\ne f(x_2)$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Usato $x \\ge 0$ per $R_2 \\ge 0$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Affermato che la disuguaglianza valga per ogni $x \\in \\mathbb{R}$, senza notare che per $x < 0$ il resto $\\frac{e^\\xi}{6}x^3$ è negativo (ad es. $e^{-1} < 1 - 1 + 1/2$)."
+          },
+          "m2": {
+            "label": "Nella dimostrazione di monotonia non verificati i valori iniziali $g(0) = 0$ e $g'(0) = 0$, cosicché da $g'' \\ge 0$ da solo non segue ancora $g \\ge 0$."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$f(t) = \\sin t$ derivabile su $\\mathbb{R}$."
           ],
-          "goal": "Scegliere Lagrange."
+          "goal": "Scegliere Lagrange.",
+          "stepHints": [
+            "Vogliamo controllare una differenza di valori della funzione $\\sin y - \\sin x$ tramite la distanza $|y - x|$ e una stima della derivata.",
+            "Quale teorema del calcolo differenziale esprime $f(y) - f(x)$ come $f'(\\xi)(y - x)$?",
+            "Scegli il Teorema del valor medio (`ana_thm_mvt`)."
+          ]
         },
         "s2": {
           "prompt": "Applica il Teorema del valor medio per $x < y$ su $[x; y]$.",
@@ -198,7 +243,12 @@
           "given": [
             "$x < y$."
           ],
-          "goal": "Applicare Lagrange su $[x; y]$."
+          "goal": "Applicare Lagrange su $[x; y]$.",
+          "stepHints": [
+            "Nella formula del Teorema del valor medio $f(y) - f(x) = f'(\\xi)(y - x)$ compare la derivata di $f(t) = \\sin(t)$ nel punto intermedio $\\xi$.",
+            "Qual è la derivata di $\\sin(t)$?",
+            "Inserisci $\\cos(\\xi)$ in `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "Come concludiamo la stima?",
@@ -215,7 +265,12 @@
           "given": [
             "$|\\cos\\xi| \\le 1$."
           ],
-          "goal": "Concludere la stima. "
+          "goal": "Concludere la stima. ",
+          "stepHints": [
+            "Il segno di $\\cos(\\xi)$ è sconosciuto — applica il valore assoluto ad entrambi i membri dell'equazione.",
+            "Usa la stima globale $|\\cos(\\xi)| \\le 1$ per ogni $\\xi \\in \\mathbb{R}$.",
+            "Scegli la prima opzione: $|\\sin y - \\sin x| = |\\cos(\\xi)|\\cdot|y - x| \\le |x - y|$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$f(x) = x^5 + 3x + 1$."
           ],
-          "goal": "Scegliere TVI e stretta monotonia."
+          "goal": "Scegliere TVI e stretta monotonia.",
+          "stepHints": [
+            "Un'affermazione «esattamente uno zero» si divide sempre in due parti: esistenza (almeno uno) e unicità (al più uno).",
+            "L'esistenza segue da un cambio di segno di una funzione continua, l'unicità da un criterio di derivata positiva.",
+            "Scegli il Teorema dei valori intermedi (`ana_thm_ivt`) e il criterio per la stretta monotonia (`ana_thm_7_13`)."
+          ]
         },
         "s2": {
           "prompt": "Verifica i valori agli estremi di $f(x) = x^5 + 3x + 1$ in $-1$ e $0$.",
@@ -244,7 +304,12 @@
           "given": [
             "$f$ continua su $[-1; 0]$."
           ],
-          "goal": "Verificare il cambio di segno."
+          "goal": "Verificare il cambio di segno.",
+          "stepHints": [
+            "Sostituisci direttamente i due estremi $x = -1$ e $x = 0$ in $f(x) = x^5 + 3x + 1$.",
+            "Nota che $(-1)^5 = -1$, quindi $f(-1) = -1 - 3 + 1$, e $f(0) = 0 + 0 + 1$.",
+            "Digita `-3` per `{{b1}}` e `1` per `{{b2}}`."
+          ]
         },
         "s3": {
           "prompt": "Calcola $f'(x)$ e giustifica perché $f$ è strettamente crescente su tutto $\\mathbb{R}$.",
@@ -256,7 +321,12 @@
           "given": [
             "$f'(x) = 5x^4 + 3$."
           ],
-          "goal": "Dedurre l’unicità tramite $f' > 0$."
+          "goal": "Dedurre l’unicità tramite $f' > 0$.",
+          "stepHints": [
+            "Deriva $f(x) = x^5 + 3x + 1$ e studia il segno di $f'(x)$ su tutto $\\mathbb{R}$.",
+            "Poiché $x^4 \\ge 0$ vale per ogni $x \\in \\mathbb{R}$, $f'(x) = 5x^4 + 3$ è persino limitata inferiormente da una costante positiva.",
+            "Da $f'(x) = 5x^4 + 3 \\ge 3 > 0$ segue la stretta monotonia (e quindi l'iniettività) su $\\mathbb{R}$, pertanto $x_0$ è unico."
+          ]
         }
       },
       "hints": [
@@ -276,7 +346,12 @@
           "given": [
             "$f$ derivabile su $(a; b)$, $f' > 0$."
           ],
-          "goal": "Scegliere Lagrange."
+          "goal": "Scegliere Lagrange.",
+          "stepHints": [
+            "Vogliamo ricavare da un'informazione locale ($f' > 0$) una disuguaglianza globale $f(x) < f(y)$ per $x < y$.",
+            "Quale teorema traduce direttamente il rapporto incrementale $\\frac{f(y) - f(x)}{y - x}$ in un valore della derivata $f'(\\xi)$?",
+            "Scegli il Teorema del valor medio del calcolo differenziale (`ana_thm_mvt`)."
+          ]
         },
         "s2": {
           "prompt": "Siano $a < x < y < b$. Applica il Teorema del valor medio su $[x; y]$.",
@@ -299,7 +374,12 @@
           "given": [
             "$a < x < y < b$."
           ],
-          "goal": "Mostrare $f(y) > f(x)$."
+          "goal": "Mostrare $f(y) > f(x)$.",
+          "stepHints": [
+            "Fai attenzione al punto in cui viene valutata la derivata nel Teorema del valor medio — non nell'estremo $x$, bensì nel punto intermedio $\\xi$.",
+            "Il prodotto di due numeri strettamente positivi $f'(\\xi) > 0$ e $y - x > 0$ è strettamente positivo.",
+            "Imposta `{{b1}}` $= f'(\\xi)$ e `{{b2}}` $= >$."
+          ]
         },
         "s3": {
           "prompt": "Vale il viceversa: ogni funzione derivabile strettamente crescente ha $f'(x) > 0$ ovunque?",
@@ -318,7 +398,12 @@
           "given": [
             "Test dell’inverso su $x^3$."
           ],
-          "goal": "Riconoscere il controesempio $x^3$."
+          "goal": "Riconoscere il controesempio $x^3$.",
+          "stepHints": [
+            "Cerca una funzione derivabile strettamente crescente che abbia una tangente orizzontale in un singolo punto.",
+            "Prova l'esempio standard $f(x) = x^3$ nel punto $x = 0$: essa è strettamente crescente, ma $f'(0) = 0$.",
+            "Scegli la prima opzione: l'inverso non vale a causa di $f(x) = x^3$ con $f'(0) = 0$."
+          ]
         }
       },
       "hints": [

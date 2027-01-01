@@ -243,6 +243,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Eine $x$-abhängige Majorante (z. B. $\\frac{1}{k^2 + x^2}$) verwendet statt einer gleichmässigen Schranke $M_k = \\frac{1}{k^2}$ für den Weierstrass M-Test."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Aus blosser punktweiser Konvergenz auf Stetigkeit von $f$ geschlossen oder vergessen zu begründen, dass jede Partialsumme auf $\\mathbb{R}$ stetig ist."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -419,6 +437,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "$\\overline{e^{ix}} = e^{-ix}$ verwendet, ohne zu erwähnen, dass dies nur für reelles $x \\in \\mathbb{R}$ gilt."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Bei $|\\sin x| \\le |x|$ die Reihe nach dem ersten Glied abgebrochen, ohne das Vorzeichen des Restes bzw. den Fall $x < 0$ und $|x| > 1$ sauber abzudecken."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          }
         ]
       }
     },
@@ -481,6 +517,24 @@
               "de": "$\\cosh x \\ge 1$ über $\\sinh^2 x \\ge 0$ und $\\cosh x > 0$ (oder AM-GM) gefolgert."
             },
             "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Aus $\\cosh^2(x) \\ge 1$ direkt $\\cosh(x) \\ge 1$ gefolgert, ohne $\\cosh(x) > 0$ zu begründen (sonst wäre auch $\\cosh(x) \\le -1$ möglich)."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Vorzeichenfehler beim Ausmultiplizieren von $(e^x + e^{-x})^2 - (e^x - e^{-x})^2$ (ergibt $4 e^x e^{-x} = 4$, nicht $2$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
           }
         ]
       }
@@ -545,6 +599,24 @@
             },
             "misconceptionTag": "domain_or_char_edge_case"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Zirkelschluss: die zu zeigende Eigenschaft $\\log(xy) = \\log x + \\log y$ oder die Ableitung $\\log'(x) = 1/x$ vorausgesetzt, statt nur die Definition als Umkehrfunktion von $\\exp$ zu nutzen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Die Bedingung $x, y > 0$ nicht beachtet oder die Monotonie von $\\log$ einfach aus der Monotonie von $\\exp$ behauptet, ohne sie per Widerspruch herzuleiten."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -590,7 +662,18 @@
           ],
           "goal": {
             "de": "Majorantenkriterium (Satz 6.1) wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Dies ist keine Potenzreihe in $x$, sondern eine allgemeine Funktionenreihe $\\sum f_k(x)$ auf ganz $\\mathbb{R}$."
+            },
+            {
+              "de": "Welcher Satz liefert aus einer $x$-unabhängigen konvergenten Zahlenreihe $\\sum M_k$ sofort gleichmässige Konvergenz?"
+            },
+            {
+              "de": "Wähle das Weierstrass'sche Majorantenkriterium (`ana_thm_6_1`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -630,7 +713,18 @@
           ],
           "goal": {
             "de": "$x$-unabhängige Majorante $M_k = 1/k^2$ angeben."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Schätze den Zähler nach oben und den positiven Nenner nach unten ab, sodass $x$ vollständig verschwindet."
+            },
+            {
+              "de": "Mit $|\\cos(kx)| \\le 1$ und $k^2 + x^2 \\ge k^2 > 0$ erhältst du einen Bruch, der nur noch von $k$ abhängt."
+            },
+            {
+              "de": "Tippe `1/k^2` für die Majorante $M_k = \\frac{1}{k^2}$ (deren Reihe $\\sum 1/k^2$ konvergiert)."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -667,7 +761,18 @@
           ],
           "goal": {
             "de": "Stetigkeit von $F$ auf $\\mathbb{R}$ begründen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche Art von Konvergenz vererbt Stetigkeit von den Partialsummen auf die Grenzfunktion?"
+            },
+            {
+              "de": "Punktweise Konvergenz reicht nicht (vgl. $x^n$ auf $[0; 1]$); genau dafür haben wir den M-Test angewendet."
+            },
+            {
+              "de": "Wähle die erste Option: gleichmässige Konvergenz stetiger Partialsummen impliziert Stetigkeit von $F$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -739,7 +844,18 @@
           ],
           "goal": {
             "de": "Exponential-Potenzreihe als Baustein wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Der Logarithmus ist als Umkehrfunktion der Exponentialfunktion definiert — deren Rechenregeln bilden die Basis."
+            },
+            {
+              "de": "Wir brauchen die Funktionalgleichung $\\exp(u+v) = \\exp(u)\\exp(v)$, die aus der Potenzreihentheorie von $\\exp$ stammt."
+            },
+            {
+              "de": "Wähle die Potenzreihen-Karte (`ana_thm_pow_series`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -798,7 +914,18 @@
           ],
           "goal": {
             "de": "Exponentialdarstellung von $x$ und $y$ einsetzen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Für $x > 0$ gilt $e^{\\log x} = x$; benenne die Exponenten mit $u$ und $v$."
+            },
+            {
+              "de": "Welche reellen Zahlen $u, v$ erfüllen $e^u = x$ und $e^v = y$?"
+            },
+            {
+              "de": "Setze `{{b1}}` $= \\log x$ und `{{b2}}` $= \\log y$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -825,7 +952,18 @@
           ],
           "goal": {
             "de": "$\\log$ anwenden und $\\log(xy) = \\log x + \\log y$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Multipliziere die beiden Exponentialdarstellungen $x = e^u$ und $y = e^v$."
+            },
+            {
+              "de": "Nutze die Funktionalgleichung $e^u e^v = e^{u+v}$ und wende dann die Umkehrfunktion $\\log$ auf beide Seiten an."
+            },
+            {
+              "de": "Aus $xy = e^{u+v}$ folgt $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -899,7 +1037,18 @@
           ],
           "goal": {
             "de": "Potenzreihen-Satz und Leibniz-Kriterium wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Für den vollen Konvergenzbereich brauchen wir zuerst die Formel für $\\rho$ und dann ein Kriterium für die alternierende Randreihe."
+            },
+            {
+              "de": "Welcher Satz liefert den Konvergenzradius einer Potenzreihe, und welcher entscheidet über $\\sum (-1)^n / n$?"
+            },
+            {
+              "de": "Wähle den Potenzreihen-Satz (`ana_thm_pow_series`) und das Leibniz-Kriterium (`ana_thm_4_15`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -962,7 +1111,18 @@
           ],
           "goal": {
             "de": "Beide Randpunkte $x = 1$ und $x = -1$ separat klassifizieren."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Erinnere dich an den Standardgrenzwert $\\sqrt[n]{n} \\to 1$ und prüfe die Voraussetzungen des Leibniz-Kriteriums für $a_n = 1/n$."
+            },
+            {
+              "de": "Aus $\\sqrt[n]{1/n} = 1/\\sqrt[n]{n} \\to 1$ folgt $\\rho = 1^{-1} = 1$; bei $x = -1$ ist $(1/n)$ eine monoton fallende Nullfolge."
+            },
+            {
+              "de": "Wähle `{{b1}}` $= 1$ und `{{b2}}` $=$ «konvergent nach Leibniz»."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1002,7 +1162,18 @@
           ],
           "goal": {
             "de": "Exakten Konvergenzbereich $[-1; 1)$ angeben."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Kombiniere das offene Konvergenzintervall $(-\\rho; \\rho)$ mit den Ergebnissen an beiden Randpunkten."
+            },
+            {
+              "de": "$x = -1$ gehört zur Konvergenzmenge (eckige Klammer), $x = 1$ hingegen nicht (runde Klammer)."
+            },
+            {
+              "de": "Wähle das halboffene Intervall $[-1; 1)$ (erste Option)."
+            }
+          ]
         }
       ],
       "hints": [

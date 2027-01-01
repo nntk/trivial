@@ -75,6 +75,14 @@
           "c2": {
             "label": "Combinati $\\sum 1/k^2 < \\infty$, M-test e continuità."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Usato una maggiorante dipendente da $x$ (ad es. $\\frac{1}{k^2 + x^2}$) invece di una limitazione uniforme $M_k = \\frac{1}{k^2}$ per il criterio M di Weierstrass."
+          },
+          "m2": {
+            "label": "Dedotta la continuità di $f$ dalla sola convergenza puntuale oppure dimenticato di giustificare che ogni somma parziale è continua su $\\mathbb{R}$."
+          }
         }
       }
     },
@@ -129,6 +137,14 @@
           "c2": {
             "label": "Dimostrato $|\\sin x| \\le |x|$ tramite Lagrange."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Usato $\\overline{e^{ix}} = e^{-ix}$ senza menzionare che ciò vale solo per $x \\in \\mathbb{R}$ reale."
+          },
+          "m2": {
+            "label": "Per $|\\sin x| \\le |x|$, troncato la serie dopo il primo termine senza trattare rigorosamente il segno del resto né i casi $x < 0$ e $|x| > 1$."
+          }
         }
       }
     },
@@ -148,6 +164,14 @@
           },
           "c2": {
             "label": "Dedotto $\\cosh x \\ge 1$ da $\\sinh^2 x \\ge 0$ e $\\cosh x > 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Dedotto direttamente $\\cosh(x) \\ge 1$ da $\\cosh^2(x) \\ge 1$ senza giustificare $\\cosh(x) > 0$ (altrimenti sarebbe possibile anche $\\cosh(x) \\le -1$)."
+          },
+          "m2": {
+            "label": "Errore di segno nello sviluppo di $(e^x + e^{-x})^2 - (e^x - e^{-x})^2$ (dà $4 e^x e^{-x} = 4$, non $2$)."
           }
         }
       }
@@ -169,6 +193,14 @@
           "c2": {
             "label": "Dimostrata la stretta monotonia di $\\log$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ragionamento circolare: assunto proprio $\\log(xy) = \\log x + \\log y$ o la derivata $\\log'(x) = 1/x$, invece di usare solo la definizione come funzione inversa di $\\exp$."
+          },
+          "m2": {
+            "label": "Trascurata la condizione $x, y > 0$ oppure affermata la monotonia di $\\log$ semplicemente da quella di $\\exp$ senza dimostrarla per assurdo."
+          }
         }
       }
     },
@@ -182,7 +214,12 @@
           "given": [
             "$F(x) = \\sum_{k=1}^\\infty \\frac{\\cos(kx)}{k^2+x^2}$ su $\\mathbb{R}$."
           ],
-          "goal": "Scegliere l’M-test (Thm. 6.1)."
+          "goal": "Scegliere l’M-test (Thm. 6.1).",
+          "stepHints": [
+            "Questa non è una serie di potenze in $x$, bensì una serie di funzioni generale $\\sum f_k(x)$ su tutto $\\mathbb{R}$.",
+            "Quale teorema fornisce immediatamente la convergenza uniforme a partire da una serie numerica convergente $\\sum M_k$ indipendente da $x$?",
+            "Scegli il criterio di convergenza totale (M-test) di Weierstrass (`ana_thm_6_1`)."
+          ]
         },
         "s2": {
           "prompt": "Trova una maggiorante $M_k$ indipendente da $x$ per $f_k(x) = \\frac{\\cos(kx)}{k^2 + x^2}$.",
@@ -196,7 +233,12 @@
           "given": [
             "$|\\cos(kx)| \\le 1$ e $k^2 + x^2 \\ge k^2$."
           ],
-          "goal": "Fornire la maggiorante $M_k = 1/k^2$."
+          "goal": "Fornire la maggiorante $M_k = 1/k^2$.",
+          "stepHints": [
+            "Maggiora il numeratore e minora il denominatore positivo in modo che $x$ scompaia completamente.",
+            "Con $|\\cos(kx)| \\le 1$ e $k^2 + x^2 \\ge k^2 > 0$ ottieni una frazione che dipende solo da $k$.",
+            "Digita `1/k^2` per la maggiorante $M_k = \\frac{1}{k^2}$ (la cui serie $\\sum 1/k^2$ converge)."
+          ]
         },
         "s3": {
           "prompt": "Perché la funzione limite $F$ è continua su $\\mathbb{R}$?",
@@ -213,7 +255,12 @@
           "given": [
             "Convergenza uniforme e continuità delle somme parziali."
           ],
-          "goal": "Giustificare la continuità di $F$ su $\\mathbb{R}$."
+          "goal": "Giustificare la continuità di $F$ su $\\mathbb{R}$.",
+          "stepHints": [
+            "Quale tipo di convergenza trasmette la continuità dalle somme parziali alla funzione limite?",
+            "La convergenza puntuale non basta (cfr. $x^n$ su $[0; 1]$); è proprio per questo che abbiamo applicato l'M-test.",
+            "Scegli la prima opzione: la convergenza uniforme di somme parziali continue implica la continuità di $F$."
+          ]
         }
       },
       "hints": [
@@ -233,7 +280,12 @@
           "given": [
             "$x, y > 0$, $\\log = \\exp^{-1}$."
           ],
-          "goal": "Scegliere la carta esponenziale."
+          "goal": "Scegliere la carta esponenziale.",
+          "stepHints": [
+            "Il logaritmo è definito come funzione inversa della funzione esponenziale: le sue regole di calcolo costituiscono la base.",
+            "Ci serve l'equazione funzionale $\\exp(u+v) = \\exp(u)\\exp(v)$, che deriva dalla teoria delle serie di potenze di $\\exp$.",
+            "Scegli la carta delle serie di potenze (`ana_thm_pow_series`)."
+          ]
         },
         "s2": {
           "prompt": "Esprimi $x, y > 0$ in forma esponenziale tramite la funzione inversa $\\log$.",
@@ -253,7 +305,12 @@
           "given": [
             "$x = e^{\\log x}$, $y = e^{\\log y}$."
           ],
-          "goal": "Sostituire le forme esponenziali."
+          "goal": "Sostituire le forme esponenziali.",
+          "stepHints": [
+            "Per $x > 0$ vale $e^{\\log x} = x$; chiama $u$ e $v$ gli esponenti.",
+            "Quali numeri reali $u, v$ soddisfano $e^u = x$ e $e^v = y$?",
+            "Poni `{{b1}}` $= \\log x$ e `{{b2}}` $= \\log y$."
+          ]
         },
         "s3": {
           "prompt": "Calcola $xy$ utilizzando $e^u e^v = e^{u+v}$ e applica $\\log$ a entrambi i membri.",
@@ -265,7 +322,12 @@
           "given": [
             "$xy = e^{\\log x + \\log y}$."
           ],
-          "goal": "Applicare $\\log$ e concludere."
+          "goal": "Applicare $\\log$ e concludere.",
+          "stepHints": [
+            "Moltiplica le due rappresentazioni esponenziali $x = e^u$ e $y = e^v$.",
+            "Usa l'equazione funzionale $e^u e^v = e^{u+v}$ e poi applica la funzione inversa $\\log$ a entrambi i membri.",
+            "Da $xy = e^{u+v}$ segue $\\log(xy) = \\log(e^{u+v}) = u + v = \\log x + \\log y$."
+          ]
         }
       },
       "hints": [
@@ -285,7 +347,12 @@
           "given": [
             "Serie di potenze $\\sum_{n=1}^\\infty x^n/n$."
           ],
-          "goal": "Scegliere serie di potenze e Leibniz."
+          "goal": "Scegliere serie di potenze e Leibniz.",
+          "stepHints": [
+            "Per l'insieme esatto di convergenza ci servono prima la formula per $\\rho$ e poi un criterio per la serie a segni alterni all'estremo.",
+            "Quale teorema fornisce il raggio di convergenza di una serie di potenze e quale decide su $\\sum (-1)^n / n$?",
+            "Scegli il teorema sulle serie di potenze (`ana_thm_pow_series`) e il criterio di Leibniz (`ana_thm_4_15`)."
+          ]
         },
         "s2": {
           "prompt": "Determina $\\rho$ tramite $\\sqrt[n]{1/n} \\to 1$ e valuta la serie agli estremi $x = 1$ e $x = -1$.",
@@ -308,7 +375,12 @@
           "given": [
             "$\\sqrt[n]{1/n} \\to 1$, quindi $\\rho = 1$."
           ],
-          "goal": "Classificare gli estremi $x = 1$ e $x = -1$."
+          "goal": "Classificare gli estremi $x = 1$ e $x = -1$.",
+          "stepHints": [
+            "Ricorda il limite notevole $\\sqrt[n]{n} \\to 1$ e verifica le ipotesi del criterio di Leibniz per $a_n = 1/n$.",
+            "Da $\\sqrt[n]{1/n} = 1/\\sqrt[n]{n} \\to 1$ segue $\\rho = 1^{-1} = 1$; per $x = -1$, $(1/n)$ è una successione decrescente infinitesima.",
+            "Scegli `{{b1}}` $= 1$ e `{{b2}}` $=$ «convergente per il criterio di Leibniz»."
+          ]
         },
         "s3": {
           "prompt": "Qual è dunque l'insieme esatto di tutti gli $x \\in \\mathbb{R}$ per i quali la serie converge?",
@@ -327,7 +399,12 @@
           "given": [
             "Converge su $(-1; 1)$ e in $-1$, diverge in $1$."
           ],
-          "goal": "Indicare il dominio esatto $[-1; 1)$."
+          "goal": "Indicare il dominio esatto $[-1; 1)$.",
+          "stepHints": [
+            "Combina l'intervallo aperto di convergenza $(-\\rho; \\rho)$ con i risultati in entrambi gli estremi.",
+            "$x = -1$ appartiene all'insieme di convergenza (parentesi quadra), mentre $x = 1$ no (parentesi tonda).",
+            "Scegli l'intervallo semiaperto $[-1; 1)$ (prima opzione)."
+          ]
         }
       },
       "hints": [

@@ -51,6 +51,14 @@
           "c2": {
             "label": "Utilisé le $\\varepsilon/2$ pour l’inégalité inverse."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Supposé que $\\sup A \\in A$ et $\\sup B \\in B$ (borne supérieure confondue avec un maximum), au lieu d'utiliser la caractérisation en $\\varepsilon$."
+          },
+          "m2": {
+            "label": "Montré uniquement $\\sup(A+B) \\le \\sup A + \\sup B$ en omettant l'inégalité inverse $\\ge$ (ou le découpage en $\\varepsilon/2$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "L’hérédité utilise $1 + x \\ge 0$ et $nx^2 \\ge 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Multiplié l'hypothèse de récurrence par $(1+x)$ sans justifier $1 + x \\ge 0$ (issu de $x \\ge -1$) pour conserver le sens de l'inégalité."
+          },
+          "m2": {
+            "label": "Vérifié l'initialisation seulement à $n = 1$ au lieu de $n = 0$ (en Analyse 1, on a $0 \\in \\mathbb{N}$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Montré que tout minorant $u$ vérifie $u \\le -s$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Oublié de renverser le sens de l'inégalité lors de la multiplication de $a \\le s$ par $-1$."
+          },
+          "m2": {
+            "label": "Montré uniquement que $-\\sup A$ est un minorant de $-A$, sans prouver que c'est le plus grand minorant."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Prouvé Cauchy-Schwarz 2D via $(x_1 y_2 - x_2 y_1)^2 \\ge 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Raisonné à partir de l'inégalité à démontrer par des transformations non équivalentes au lieu de partir de $(a-b)^2 \\ge 0$."
+          },
+          "m2": {
+            "label": "Simplifié à tort les termes $a_1^2 b_1^2$ et $a_2^2 b_2^2$ lors du développement de $(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Conclu via $\\varepsilon/c$ ou majorant $u$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Non justifié l'hypothèse $c > 0$ lors de la multiplication ou de la division des inégalités (pour $c < 0$, on obtient $\\inf$ au lieu de $\\sup$)."
+          },
+          "m2": {
+            "label": "Montré uniquement la majoration $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$ en oubliant l'inégalité inverse."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\varepsilon > 0$ quelconque."
           ],
-          "goal": "Choisir Archimède."
+          "goal": "Choisir Archimède.",
+          "stepHints": [
+            "Quel principe sur $\\mathbb{N}$ dans $\\mathbb{R}$ garantit que $\\mathbb{N}$ n'est pas majoré ?",
+            "On cherche le théorème qui fournit, pour tout nombre réel $x$, un entier naturel $n > x$.",
+            "Sélectionnez la carte du principe d'Archimède (Théorème 2.13)."
+          ]
         },
         "s2": {
           "prompt": "Choisissez le réel $x$ à injecter dans le principe d'Archimède (saisissez une expression en eps).",
@@ -192,7 +237,12 @@
           "given": [
             "$\\forall x \\in \\mathbb{R}, \\exists n \\in \\mathbb{N} : n > x$."
           ],
-          "goal": "Substituer $x = 1/\\varepsilon$."
+          "goal": "Substituer $x = 1/\\varepsilon$.",
+          "stepHints": [
+            "Résolvez mentalement l'inégalité cible $\\frac{1}{n+1} < \\varepsilon$ par rapport à $n+1$.",
+            "Comme $\\varepsilon > 0$, l'inégalité $\\frac{1}{n+1} < \\varepsilon$ est équivalente à $n + 1 > \\frac{1}{\\varepsilon}$.",
+            "Substituez $x = 1/\\varepsilon$ (par ex. `1/eps`) dans le principe d'Archimède."
+          ]
         },
         "s3": {
           "prompt": "Quelle étape conclut proprement l'inégalité ?",
@@ -209,7 +259,12 @@
           "given": [
             "$n+1 > n > 1/\\varepsilon > 0$."
           ],
-          "goal": "Inverser vers $1/(n+1) < \\varepsilon$."
+          "goal": "Inverser vers $1/(n+1) < \\varepsilon$.",
+          "stepHints": [
+            "Comment se comporte une inégalité stricte entre deux nombres positifs lorsqu'on passe à l'inverse ?",
+            "De $n + 1 > \\frac{1}{\\varepsilon} > 0$, on déduit l'inégalité renversée en divisant par $(n+1)$ et en multipliant par $\\varepsilon > 0$.",
+            "Le passage à l'inverse renverse le sens de l'inégalité et donne exactement $\\frac{1}{n+1} < \\varepsilon$."
+          ]
         }
       },
       "hints": [
@@ -229,7 +284,12 @@
           "given": [
             "$A, B$ non vides, majorées."
           ],
-          "goal": "Choisir sup et caractérisation $\\varepsilon$."
+          "goal": "Choisir sup et caractérisation $\\varepsilon$.",
+          "stepHints": [
+            "Quels sont les deux théorèmes qui assurent d'abord l'existence des bornes supérieures puis permettent d'utiliser $\\varepsilon > 0$ ?",
+            "Combinez l'axiome de la borne supérieure (existence) avec la caractérisation en $\\varepsilon$ de la borne supérieure.",
+            "Sélectionnez exactement les deux cartes du Théorème 2.11 (axiome de la borne supérieure) et du Théorème 2.12 (caractérisation en $\\varepsilon$)."
+          ]
         },
         "s2": {
           "prompt": "Montrez d'abord $\\sup(A + B) \\le \\sup A + \\sup B$.",
@@ -249,7 +309,12 @@
           "given": [
             "$a \\le \\sup A$, $b \\le \\sup B$."
           ],
-          "goal": "Montrer $\\sup(A+B) \\le \\sup A + \\sup B$."
+          "goal": "Montrer $\\sup(A+B) \\le \\sup A + \\sup B$.",
+          "stepHints": [
+            "Additionnez les deux majorations élément par élément $a \\le \\sup A$ et $b \\le \\sup B$.",
+            "La somme $\\sup A + \\sup B$ majore tout élément $a + b \\in A + B$ et est donc un majorant de $A + B$.",
+            "Dans les deux emplacements vides, il faut insérer $\\sup A + \\sup B$."
+          ]
         },
         "s3": {
           "prompt": "Dépliez la caractérisation en $\\varepsilon/2$ de $\\sup A$ et $\\sup B$ pour obtenir $a + b > \\sup A + \\sup B - \\varepsilon$.",
@@ -261,7 +326,12 @@
           "given": [
             "$\\varepsilon > 0$ quelconque."
           ],
-          "goal": "Trouver $a, b$ avec $a+b > \\sup A + \\sup B - \\varepsilon$."
+          "goal": "Trouver $a, b$ avec $a+b > \\sup A + \\sup B - \\varepsilon$.",
+          "stepHints": [
+            "Vous voulez approcher $\\sup A + \\sup B$ par $a + b$ à $\\varepsilon$ près — comment répartir le budget $\\varepsilon$ entre $A$ et $B$ ?",
+            "Appliquez séparément la caractérisation en $\\varepsilon$ avec $\\varepsilon/2$ à $\\sup A$ et à $\\sup B$.",
+            "Choisissez $a \\in A$ avec $a > \\sup A - \\frac{\\varepsilon}{2}$ et $b \\in B$ avec $b > \\sup B - \\frac{\\varepsilon}{2}$ ; en additionnant, on obtient $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+          ]
         },
         "s4": {
           "prompt": "Pourquoi $\\sup(A+B) > \\sup A + \\sup B - \\varepsilon$ pour tout $\\varepsilon > 0$ conclut-il ?",
@@ -278,7 +348,12 @@
           "given": [
             "$\\forall \\varepsilon > 0 : \\sup(A+B) > \\sup A + \\sup B - \\varepsilon$."
           ],
-          "goal": "Conclure l’égalité."
+          "goal": "Conclure l’égalité.",
+          "stepHints": [
+            "Peut-on prendre $\\varepsilon = 0$ dans la caractérisation en $\\varepsilon$ ?",
+            "Non — on utilise plutôt le principe suivant : si $x > y - \\varepsilon$ pour tout $\\varepsilon > 0$, alors $x \\ge y$.",
+            "Comme $\\varepsilon > 0$ est arbitraire, on obtient $\\sup(A+B) \\ge \\sup A + \\sup B$, et avec l'inégalité ($\\le$), l'égalité est établie."
+          ]
         }
       },
       "hints": [

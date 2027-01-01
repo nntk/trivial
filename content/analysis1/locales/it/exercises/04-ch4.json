@@ -51,6 +51,14 @@
           "c2": {
             "label": "Dimostrato $a_k^2 \\le a_k$ e concluso per confronto."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Afferma che $a_k^2 \\le a_k$ valga per ogni $k \\in \\mathbb{N}$, invece di ricavare prima da $a_k \\to 0$ un indice $k_0$ tale che $0 \\le a_k \\le 1$ per ogni $k \\ge k_0$."
+          },
+          "m2": {
+            "label": "Non ha giustificato (ad es. con $a_k = (-1)^k / \\sqrt{k+1}$) perché l'enunciato diventa falso senza l'ipotesi $a_k \\ge 0$."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Mostrato che il rapporto oscilla tra $0$ e $\\infty$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Nel criterio della radice ha considerato $\\lim$ invece di $\\limsup$ oppure ha valutato soltanto una delle due sottosuccessioni ($k = 2m$ oppure $k = 2m+1$)."
+          },
+          "m2": {
+            "label": "Da $a_{2m+2}/a_{2m+1} \\to +\\infty$ ha erroneamente dedotto la divergenza, sebbene $\\liminf a_{k+1}/a_k = 0 < 1$."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Usata disuguaglianza triangolare e completezza di $\\mathbb{R}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ha applicato la disuguaglianza triangolare $|\\sum a_k| \\le \\sum |a_k|$ direttamente alla serie infinita, senza dimostrare prima la convergenza di $\\sum a_k$ (ad es. tramite il criterio di Cauchy)."
+          },
+          "m2": {
+            "label": "Ha mostrato soltanto la convergenza e omesso il passaggio al limite finale $N \\to \\infty$ per ottenere $|\\sum_{k=0}^\\infty a_k| \\le \\sum_{k=0}^\\infty |a_k|$."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Passato al limite $q^N \\to 0$ ottenendo $1/(1-q)$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ha diviso per $1 - q$ o utilizzato $q^N \\to 0$ senza indicare esplicitamente l'ipotesi $q \\in [0; 1)$."
+          },
+          "m2": {
+            "label": "Ha confuso gli estremi dell'indice (uguagliando $\\sum_{k=0}^{N} q^k$ anziché $\\sum_{k=0}^{N-1} q^k$ a $\\frac{1-q^N}{1-q}$)."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Citata la convergenza della maggiorante e concluso."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ha invertito il verso della disuguaglianza nel ridurre il denominatore ($\\frac{1}{k^2+k+1} > \\frac{1}{k^2}$ anziché $<$)."
+          },
+          "m2": {
+            "label": "Ha scelto come maggiorante la serie armonica divergente $\\sum \\frac{1}{k}$, con la quale il criterio del confronto non fornisce alcuna convergenza."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\sum_{k=0}^\\infty |a_k| < \\infty$."
           ],
-          "goal": "Scegliere il criterio di Cauchy."
+          "goal": "Scegliere il criterio di Cauchy.",
+          "stepHints": [
+            "Poiché il valore della serie $\\sum a_k$ è ignoto, quale criterio caratterizza la convergenza delle serie tramite le somme residue finite?",
+            "Collega la definizione di convergenza assoluta con il criterio di Cauchy per le serie.",
+            "Scegli esattamente le carte relative al criterio di Cauchy per le serie (Teorema 4.5) e alla convergenza assoluta (Def. 4.6)."
+          ]
         },
         "s2": {
           "prompt": "Collega la somma residua di $\\sum a_k$ con la somma residua di $\\sum |a_k|$.",
@@ -198,7 +243,12 @@
           "given": [
             "$\\sum_{k=m}^n |a_k| < \\varepsilon$."
           ],
-          "goal": "Applicare la disuguaglianza triangolare."
+          "goal": "Applicare la disuguaglianza triangolare.",
+          "stepHints": [
+            "Quale disuguaglianza elementare stima dall'alto il valore assoluto di una somma finita mediante una somma di valori assoluti?",
+            "La disuguaglianza triangolare generalizzata fornisce $|\\sum_{k=n}^m a_k| \\le \\sum_{k=n}^m |a_k|$.",
+            "Scegli il blocco $\\sum_{k=n}^m |a_k|$ per completare lo spazio."
+          ]
         },
         "s3": {
           "prompt": "Qual è la conclusione?",
@@ -215,7 +265,12 @@
           "given": [
             "$|\\sum_{k=m}^n a_k| < \\varepsilon$."
           ],
-          "goal": "Concludere la convergenza di $\\sum a_k$."
+          "goal": "Concludere la convergenza di $\\sum a_k$.",
+          "stepHints": [
+            "Che cosa segue esattamente da $|\\sum_{k=n}^m a_k| < \\varepsilon$ per ogni $m \\ge n \\ge N$: l'uguaglianza dei valori delle serie oppure la convergenza?",
+            "Questa è esattamente la condizione di Cauchy per la serie $\\sum a_k$, non l'uguaglianza $\\sum a_k = \\sum |a_k|$.",
+            "Poiché $\\sum a_k$ soddisfa il criterio di Cauchy per le serie, essa converge in $\\mathbb{R}$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$a_k \\ge 0$ e $\\sum a_k < \\infty$."
           ],
-          "goal": "Scegliere termine generale e confronto."
+          "goal": "Scegliere termine generale e confronto.",
+          "stepHints": [
+            "Vuoi prima dedurre $a_k \\to 0$ da $\\sum a_k < \\infty$ e poi confrontare $a_k^2$ con $a_k$.",
+            "A tal fine combini la condizione necessaria di convergenza (criterio della successione infinitesima) con il criterio del confronto.",
+            "Scegli le due carte relative alla Prop. 4.2 (`ana_thm_4_2`) e al criterio del confronto (`ana_thm_majorant`)."
+          ]
         },
         "s2": {
           "prompt": "Scegli in $a_k \\to 0$ lo $\\varepsilon$ appropriato affinché si ottenga $a_k^2 \\le a_k$.",
@@ -249,7 +309,12 @@
           "given": [
             "$a_k \\to 0$ e $a_k \\ge 0$."
           ],
-          "goal": "Scegliere $\\varepsilon = 1$."
+          "goal": "Scegliere $\\varepsilon = 1$.",
+          "stepHints": [
+            "Al di sotto di quale soglia per $a_k \\ge 0$ l'elevamento al quadrato rimpicciolisce invece di ingrandire?",
+            "Per $0 \\le a_k \\le 1$ vale $a_k^2 \\le a_k$; scegli quindi la tolleranza $\\varepsilon$ in $a_k \\to 0$ al più uguale a $1$.",
+            "Inserisci $\\varepsilon = 1$ (o qualsiasi numero in $(0; 1]$) per ottenere $0 \\le a_k \\le 1$ per ogni $k \\ge N$."
+          ]
         },
         "s3": {
           "prompt": "Deduci da $0 \\le a_k \\le 1$ la disuguaglianza di maggiorazione per $a_k^2$.",
@@ -260,7 +325,12 @@
           "given": [
             "$0 \\le a_k \\le 1$ da $N$."
           ],
-          "goal": "Ricavare $0 \\le a_k^2 \\le a_k$."
+          "goal": "Ricavare $0 \\le a_k^2 \\le a_k$.",
+          "stepHints": [
+            "Come passi algebricamente da $a_k \\le 1$ a una disuguaglianza con $a_k^2$ al membro sinistro?",
+            "Usa l'ipotesi $a_k \\ge 0$ per moltiplicare entrambi i membri di $a_k \\le 1$ per $a_k$.",
+            "Per ogni $k \\ge N$, la moltiplicazione per $a_k \\ge 0$ fornisce subito $0 \\le a_k^2 \\le a_k$."
+          ]
         },
         "s4": {
           "prompt": "Perché la parte iniziale finita $k < N$ non influisce sulla convergenza?",
@@ -277,7 +347,12 @@
           "given": [
             "$\\sum_{k=N}^\\infty a_k^2 < \\infty$."
           ],
-          "goal": "Giustificare che i primi termini non contano."
+          "goal": "Giustificare che i primi termini non contano.",
+          "stepHints": [
+            "Deve valere necessariamente $a_k^2 \\le a_k$ già da $k = 0$, oppure è sufficiente la stima a partire da $k = N$?",
+            "I primi $N$ termini formano solo una somma finita e non influenzano mai il carattere di convergenza di una serie.",
+            "Il criterio del confronto garantisce la convergenza di $\\sum_{k=N}^\\infty a_k^2$, e un numero finito di termini iniziali non altera la convergenza."
+          ]
         }
       },
       "hints": [
@@ -297,7 +372,12 @@
           "given": [
             "$\\sum_{n=1}^\\infty n^2 / 2^n$."
           ],
-          "goal": "Scegliere il rapporto."
+          "goal": "Scegliere il rapporto.",
+          "stepHints": [
+            "Quale criterio standard semplifica in modo particolarmente pulito potenze come $2^{n+1}/2^n$?",
+            "Considera il rapporto tra termini consecutivi $|a_{n+1}/a_n|$.",
+            "Scegli la carta relativa al criterio del rapporto (Teorema 4.12)."
+          ]
         },
         "s2": {
           "prompt": "Calcola e semplifica il rapporto $|a_{n+1} / a_n|$.",
@@ -320,7 +400,12 @@
           "given": [
             "$a_n = n^2 / 2^n > 0$."
           ],
-          "goal": "Semplificare $|a_{n+1}/a_n|$."
+          "goal": "Semplificare $|a_{n+1}/a_n|$.",
+          "stepHints": [
+            "Nella frazione composta $\\frac{(n+1)^2/2^{n+1}}{n^2/2^n}$ separa le potenze di $2$ dai termini quadratici.",
+            "Da $\\frac{2^n}{2^{n+1}} = \\frac{1}{2}$ e $\\frac{(n+1)^2}{n^2} = \\left(1 + \\frac{1}{n}\\right)^2 \\to 1$ segue il limite.",
+            "In entrambi gli spazi va inserito $\\frac{1}{2}$."
+          ]
         },
         "s3": {
           "prompt": "Perché il limite $\\frac{1}{2}$ garantisce la convergenza assoluta?",
@@ -339,7 +424,12 @@
           "given": [
             "$\\lim |a_{n+1}/a_n| = 1/2$."
           ],
-          "goal": "Concludere da $1/2 < 1$."
+          "goal": "Concludere da $1/2 < 1$.",
+          "stepHints": [
+            "Con quale valore soglia confronta il criterio del rapporto il limite $q = \\lim |a_{n+1}/a_n|$?",
+            "La convergenza assoluta segue esattamente quando il limite del rapporto è strettamente minore di $1$.",
+            "Poiché $q = \\frac{1}{2} < 1$ è strettamente minore di $1$, la serie converge assolutamente."
+          ]
         }
       },
       "hints": [

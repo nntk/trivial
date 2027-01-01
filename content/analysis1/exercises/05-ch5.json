@@ -267,6 +267,24 @@
             },
             "misconceptionTag": "quantifier_order"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Kompaktheit nur auf $[0; R]$ statt auf einem überlappenden Intervall $[0; R+1]$ (mit $\\delta \\le 1$) genutzt, sodass Paare mit $x < R < y$ unkontrolliert bleiben."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Das $\\delta$ abhängig von $x$ gewählt statt ein globales $\\delta = \\min(\\delta_1, 1)$ für alle $x, y \\in [0; \\infty)$."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          }
         ]
       }
     },
@@ -443,6 +461,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur behauptet $p(x) \\to \\pm\\infty$, ohne ein explizites abgeschlossenes Intervall $[-M; M]$ mit Vorzeichenwechsel $p(-M) < 0 < p(M)$ für den Zwischenwertsatz anzugeben."
+            },
+            "fatal": false,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Die Stetigkeit des Polynoms $p$ nicht als Voraussetzung des Zwischenwertsatzes benannt oder bei der Abschätzung für $M < 1$ fälschlich $M \\le M^2$ verwendet."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          }
         ]
       }
     },
@@ -504,6 +540,24 @@
             "label": {
               "de": "Beweis vollständig abgeschlossen."
             },
+            "misconceptionTag": "missing_hypothesis"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Bei der Stetigkeit durch $q$ geteilt ($\\delta = \\varepsilon/q$), ohne den Fall $q = 0$ abzufangen (sicher: $\\delta = \\frac{\\varepsilon}{q+1}$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Die strenge Bedingung $q < 1$ (also $1 - q > 0$) bei $(1-q)|x-y| \\le 0 \\implies |x-y| = 0$ nicht verwendet; für $q = 1$ scheitert die Eindeutigkeit."
+            },
+            "fatal": true,
             "misconceptionTag": "missing_hypothesis"
           }
         ]
@@ -569,6 +623,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Nur $m := \\inf_{x \\in [a; b]} f(x)$ gebildet und ohne Satz vom Maximum (Kompaktheit von $[a; b]$) fälschlich $m > 0$ gefolgert."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nicht geprüft, dass $[a; b]$ wegen $a \\le b$ nichtleer ist, oder punktweise $f(x) > 0$ mit einer $x$-unabhängigen Schranke $m > 0$ verwechselt."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          }
         ]
       }
     },
@@ -614,7 +686,18 @@
           ],
           "goal": {
             "de": "Passende Stetigkeitsdefinition wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wir wollen direkt aus der Lipschitz-Ungleichung auf gleichmässige Stetigkeit schliessen — dafür brauchen wir keinen Satz über kompakte Intervalle, sondern die Definition."
+            },
+            {
+              "de": "Welche Karte im Pool definiert sowohl gleichmässige Stetigkeit als auch Lipschitz-Stetigkeit?"
+            },
+            {
+              "de": "Wähle Def. 5.19 (`ana_def_5_19`), um gleichmässige und Lipschitz-Stetigkeit direkt gegenüberzustellen."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -658,7 +741,18 @@
           ],
           "goal": {
             "de": "$\\delta = \\varepsilon / L$ wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Für gleichmässige Stetigkeit darf $\\delta$ nur von $\\varepsilon$ (und der festen Konstante $L$), aber nicht von $x$ oder $y$ abhängen."
+            },
+            {
+              "de": "Aus $|x - y| < \\delta$ folgt $L|x - y| < L\\delta$; wie muss $\\delta$ gewählt werden, damit $L\\delta = \\varepsilon$ gilt?"
+            },
+            {
+              "de": "Löse $L\\delta = \\varepsilon$ nach $\\delta$ auf: tippe `eps/L` (also $\\delta = \\frac{\\varepsilon}{L} > 0$)."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -695,7 +789,18 @@
           ],
           "goal": {
             "de": "$|f(x) - f(y)| < \\varepsilon$ schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Kombiniere zuerst die Lipschitz-Ungleichung mit der Voraussetzung $|x - y| < \\delta$."
+            },
+            {
+              "de": "Setze $\\delta = \\frac{\\varepsilon}{L}$ in $L|x - y| < L\\delta$ ein und kürze den positiven Faktor $L$."
+            },
+            {
+              "de": "Die vollständige Kette lautet $|f(x) - f(y)| \\le L|x - y| < L \\cdot \\frac{\\varepsilon}{L} = \\varepsilon$ (erste Option)."
+            }
+          ]
         }
       ],
       "hints": [
@@ -769,7 +874,18 @@
           ],
           "goal": {
             "de": "Zwischenwertsatz und Hilfsfunktion wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Die Gleichung $f(c + 1/2) = f(c)$ ist eine Existenzaussage für eine stetige Funktion — wie führt man eine Gleichung zweier Werte auf eine Nullstelle zurück?"
+            },
+            {
+              "de": "Man kombiniert eine geeignete Differenz-Hilfsfunktion mit dem klassischen Nullstellensatz für stetige Funktionen auf einem Intervall."
+            },
+            {
+              "de": "Wähle den Zwischenwertsatz (`ana_thm_ivt`) zusammen mit dem Katalysator Hilfsfunktion (`ana_cat_aux`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -821,7 +937,18 @@
           ],
           "goal": {
             "de": "$g(x) = f(x+1/2) - f(x)$ definieren."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Bringe alle Terme der Zielgleichung $f(x + 1/2) = f(x)$ auf eine Seite."
+            },
+            {
+              "de": "Die Nullstelle $g(c) = 0$ soll äquivalent zu $f(c + 1/2) = f(c)$ sein — welche Differenz leistet das?"
+            },
+            {
+              "de": "Wähle den Baustein $f(x + 1/2) - f(x)$ für `{{b1}}`."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -848,7 +975,18 @@
           ],
           "goal": {
             "de": "$g(0) + g(1/2) = 0$ nachweisen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Werte $g$ an beiden Randpunkten $x = 0$ und $x = 1/2$ des Intervalls $[0; 1/2]$ aus."
+            },
+            {
+              "de": "Addiere $g(0) = f(1/2) - f(0)$ und $g(1/2) = f(1) - f(1/2)$ und setze $f(1) = f(0)$ ein."
+            },
+            {
+              "de": "Da $g(0) + g(1/2) = f(1) - f(0) = 0$, folgt $g(1/2) = -g(0)$ und somit $g(0)g(1/2) = -g(0)^2 \\le 0$."
+            }
+          ]
         },
         {
           "id": "s4",
@@ -885,7 +1023,18 @@
           ],
           "goal": {
             "de": "Nullstelle $c \\in [0; 1/2]$ per ZWS abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Prüfe, welche Regularität von $g$ überhaupt bekannt ist: $f$ und damit $g$ sind stetig, aber nicht notwendig differenzierbar."
+            },
+            {
+              "de": "Aus $g(1/2) = -g(0)$ folgt, dass $0$ stets zwischen $g(0)$ und $g(1/2)$ liegt (inkl. des Falls $g(0) = 0$)."
+            },
+            {
+              "de": "Wähle die erste Option: Der Zwischenwertsatz liefert $c \\in [0; 1/2]$ mit $g(c) = 0$, also $f(c + 1/2) = f(c)$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -959,7 +1108,18 @@
           ],
           "goal": {
             "de": "Zwischenwertsatz und Hilfsfunktion wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ein Fixpunkt $f(c) = c$ ist die Nullstelle einer geeignet gewählten Differenzfunktion."
+            },
+            {
+              "de": "Welche beiden Karten verbinden eine stetige Hilfsfunktion mit einem Existenzsatz für Nullstellen auf $[0; 1]$?"
+            },
+            {
+              "de": "Wähle den Zwischenwertsatz (`ana_thm_ivt`) und die Hilfsfunktion (`ana_cat_aux`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -1028,7 +1188,18 @@
           ],
           "goal": {
             "de": "$g(x) = f(x) - x$ mit $g(0) \\ge 0 \\ge g(1)$ aufstellen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Schreibe die Fixpunktgleichung $f(x) = x$ als Nullstellenbedingung $g(x) = 0$ um."
+            },
+            {
+              "de": "Wegen $f : [0; 1] \\to [0; 1]$ gilt $0 \\le f(0)$ und $f(1) \\le 1$ — welches Vorzeichen haben $g(0)$ und $g(1)$?"
+            },
+            {
+              "de": "Setze `{{b1}}` $= f(x) - x$, `{{b2}}` $= 0$ und `{{b3}}` $= 0$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1068,7 +1239,18 @@
           ],
           "goal": {
             "de": "Fixpunkt $f(c) = c$ per ZWS abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Unterscheide die Randfälle ($g(0) = 0$ oder $g(1) = 0$) vom echten Vorzeichenwechsel $g(1) < 0 < g(0)$."
+            },
+            {
+              "de": "Da $g$ auf dem abgeschlossenen Intervall $[0; 1]$ stetig ist, genügt Stetigkeit allein für den Zwischenwertsatz."
+            },
+            {
+              "de": "Wähle die erste Option: Sie liefert $c \\in [0; 1]$ mit $g(c) = 0$, also $f(c) = c$."
+            }
+          ]
         }
       ],
       "hints": [

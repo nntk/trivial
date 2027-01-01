@@ -51,6 +51,14 @@
           "c2": {
             "label": "Calcolato $[x\\log x]_1^e - (e-1) = 1$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Errore di segno nell'integrazione per parti ($+$ invece di $-$ davanti a $\\int_1^e x \\cdot \\frac{1}{x}\\,dx$) oppure $\\int_1^e 1\\,dx$ valutato come $e$ invece di $e - 1$."
+          },
+          "m2": {
+            "label": "Indicata la primitiva indefinita $x\\log x - x$ senza sostituire correttamente gli estremi definiti $1$ ed $e$ ($\\log 1 = 0$, $\\log e = 1$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Sostituito $u = \\log x$, trattato $\\alpha = 1$ e concluso $\\alpha > 1$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Caso particolare $\\alpha = 1$ non trattato separatamente (la regola della potenza $\\frac{t^{1-\\alpha}}{1-\\alpha}$ non è valida per $\\alpha = 1$; al suo posto si ottiene $\\log(\\log R) \\to \\infty$)."
+          },
+          "m2": {
+            "label": "Applicato il criterio integrale senza dimostrare la positività e la monotonia (decrescente su $[2; \\infty)$) di $f(x) = \\frac{1}{x(\\log x)^\\alpha}$."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Integrato per monotonia/linearità e concluso."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Integrata soltanto la disuguaglianza $f(x) \\le |f(x)|$ (che fornisce solo $\\int_a^b f \\le \\int_a^b |f|$), tralasciando la stima inferiore $-|f(x)| \\le f(x)$."
+          },
+          "m2": {
+            "label": "Non menzionato che $a \\le b$ è essenziale per la monotonia (per $a > b$ la disuguaglianza si inverte) oppure che $|f|$ è continua e quindi integrabile."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Valutati $m(b-a)$ e $M(b-a)$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ignorata l'ipotesi $a \\le b$ (per $b < a$ le disuguaglianze si invertono) oppure non giustificata l'integrabilità di $f$ da $f \\in C([a; b])$."
+          },
+          "m2": {
+            "label": "Dimenticato il fattore $(b - a)$ nell'integrare le costanti $m$ e $M$, scrivendo erroneamente $m \\le \\int_a^b f(x)\\,dx \\le M$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Valutato il teorema fondamentale agli estremi."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Errore di segno nella primitiva di $\\sin t$ ($\\cos t$ invece di $-\\cos t$) oppure nella valutazione $-\\cos(\\pi) - (-\\cos(0)) = 1 + 1 = 2$."
+          },
+          "m2": {
+            "label": "Dimenticato l'estremo inferiore $e^0 = 1$ in $\\int_0^x e^t\\,dt$ (che dà $e^x - 1$, non $e^x$) oppure non discusso il caso $x < 0$."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$f$ integrabile su $[a; b]$, $m \\le f(x) \\le M$."
           ],
-          "goal": "Scegliere la monotonia (Prop. 8.8)."
+          "goal": "Scegliere la monotonia (Prop. 8.8).",
+          "stepHints": [
+            "Vogliamo trasferire una disuguaglianza puntuale $m \\le f(x) \\le M$ su $[a; b]$ ai rispettivi integrali.",
+            "Quale proprietà dell'integrale di Riemann conserva le disuguaglianze puntuali per $a < b$?",
+            "Seleziona la monotonia dell'integrale di Riemann (`ana_thm_8_8`)."
+          ]
         },
         "s2": {
           "prompt": "Applica la monotonia alle funzioni costanti di confronto $m$ e $M$.",
@@ -198,7 +243,12 @@
           "given": [
             "Costanti $m, M$ con $m \\le f \\le M$."
           ],
-          "goal": "Scrivere $\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$."
+          "goal": "Scrivere $\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$.",
+          "stepHints": [
+            "Pensa geometricamente all'area di un rettangolo di altezza $c$ sopra l'intervallo $[a; b]$.",
+            "L'ampiezza dell'intervallo $[a; b]$ è $b - a$, quindi l'integrale di una costante $c$ è il prodotto tra altezza e lunghezza dell'intervallo.",
+            "Inserisci $c(b - a)$ in `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "Quale conclusione completa la dimostrazione?",
@@ -215,7 +265,12 @@
           "given": [
             "$\\int_a^b m = m(b-a)$, $\\int_a^b M = M(b-a)$."
           ],
-          "goal": "Concludere la stima."
+          "goal": "Concludere la stima.",
+          "stepHints": [
+            "Sostituisci entrambi gli integrali esterni delle costanti con l'espressione $c(b - a)$ appena determinata.",
+            "Da $m \\le f(x) \\le M$ seguono soltanto stime inferiore e superiore, nessuna uguaglianza per il valore dell'integrale.",
+            "Seleziona la prima opzione: $c = m$ e $c = M$ forniscono $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$f, |f|$ integrabili su $[a; b]$."
           ],
-          "goal": "Scegliere linearità e monotonia."
+          "goal": "Scegliere linearità e monotonia.",
+          "stepHints": [
+            "Vogliamo integrare una disuguaglianza doppia e allo stesso tempo portare un segno meno fuori dall'integrale.",
+            "Quale scheda riassume la linearità e la monotonia dell'integrale di Riemann?",
+            "Seleziona la Prop. 8.8 (`ana_thm_8_8`)."
+          ]
         },
         "s2": {
           "prompt": "Scrivi la stima puntuale per $f(x)$ mediante $|f(x)|$.",
@@ -255,7 +315,12 @@
           "given": [
             "Reale $f(x)$ e $|f(x)|$."
           ],
-          "goal": "Scrivere $-|f(x)| \\le f(x) \\le |f(x)|$."
+          "goal": "Scrivere $-|f(x)| \\le f(x) \\le |f(x)|$.",
+          "stepHints": [
+            "Ogni numero reale $r$ è compreso simmetricamente tra $-|r|$ e $+|r|$ — indipendentemente dal suo segno.",
+            "Applica questa disuguaglianza elementare del valore assoluto a $r = f(x)$.",
+            "Imposta `{{b1}}` $= -|f(x)|$ e `{{b2}}` $= |f(x)|$."
+          ]
         },
         "s3": {
           "prompt": "Integra tutti e tre i membri su $[a; b]$ e usa la linearità per portare il segno meno fuori dall'integrale.",
@@ -266,7 +331,12 @@
           "given": [
             "$-|f| \\le f \\le |f|$ su $[a; b]$."
           ],
-          "goal": "Ricavare $-\\int |f| \\le \\int f \\le \\int |f|$."
+          "goal": "Ricavare $-\\int |f| \\le \\int f \\le \\int |f|$.",
+          "stepHints": [
+            "Integra tutte e tre le funzioni $-|f|$, $f$ e $|f|$ su $[a; b]$ ($a < b$).",
+            "Porta il fattore costante $-1$ fuori dall'integrale sinistro per linearità: $\\int_a^b (-|f(x)|)\\,dx = -\\int_a^b |f(x)|\\,dx$.",
+            "Ottieni $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          ]
         },
         "s4": {
           "prompt": "Come riassumi questa doppia disuguaglianza?",
@@ -283,7 +353,12 @@
           "given": [
             "$-\\int |f| \\le \\int f \\le \\int |f|$."
           ],
-          "goal": "Concludere $|\\int_a^b f| \\le \\int_a^b |f|$."
+          "goal": "Concludere $|\\int_a^b f| \\le \\int_a^b |f|$.",
+          "stepHints": [
+            "Usa l'equivalenza $-R \\le I \\le R \\iff |I| \\le R$ con $I = \\int_a^b f(x)\\,dx$ e $R = \\int_a^b |f(x)|\\,dx$.",
+            "Non serve alcuna condizione sul segno di $f$, poiché entrambe le stime $\\pm R$ sono già state dimostrate.",
+            "Seleziona la prima opzione: $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+          ]
         }
       },
       "hints": [
@@ -303,7 +378,12 @@
           "given": [
             "$f : [a; b] \\to \\mathbb{R}$ continua, $a < b$."
           ],
-          "goal": "Scegliere Weierstrass e TVI."
+          "goal": "Scegliere Weierstrass e TVI.",
+          "stepHints": [
+            "Poiché $f$ è continua sull'intervallo compatto $[a; b]$, combiniamo due teoremi fondamentali del capitolo 5.",
+            "Prima servono i valori estremi assunti $m$ e $M$, poi un teorema che realizzi ogni valore intermedio tra $m$ e $M$.",
+            "Seleziona il Teorema di Weierstrass (`ana_thm_max`) e il Teorema dei valori intermedi (`ana_thm_ivt`)."
+          ]
         },
         "s2": {
           "prompt": "Stima l'integrale mediante $m$ e $M$ e dividi per $b - a > 0$.",
@@ -326,7 +406,12 @@
           "given": [
             "$m = f(x_1) \\le f(x) \\le f(x_2) = M$."
           ],
-          "goal": "Ricavare $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$."
+          "goal": "Ricavare $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$.",
+          "stepHints": [
+            "Integra le stime costanti $m$ e $M$ sull'intervallo $[a; b]$ di lunghezza $b - a$.",
+            "Vale $\\int_a^b m\\,dx = m(b - a)$ e $\\int_a^b M\\,dx = M(b - a)$, prima di dividere per $b - a > 0$.",
+            "Imposta `{{b1}}` $= m(b - a)$ e `{{b2}}` $= M(b - a)$."
+          ]
         },
         "s3": {
           "prompt": "Come fornisce infine il Teorema dei valori intermedi un punto $\\xi \\in [a; b]$?",
@@ -345,7 +430,12 @@
           "given": [
             "La media è tra $f(x_1)$ e $f(x_2)$."
           ],
-          "goal": "Concludere $\\xi \\in [a; b]$ per TVI."
+          "goal": "Concludere $\\xi \\in [a; b]$ per TVI.",
+          "stepHints": [
+            "È essenziale che $m$ e $M$ non siano semplici maggioranti/minoranti, bensì effettivi valori assunti $f(x_{\\min})$ e $f(x_{\\max})$.",
+            "Poiché il valore medio $\\mu$ è compreso tra $f(x_{\\min})$ e $f(x_{\\max})$ e $f$ è continua, il TVI garantisce un punto $\\xi$ tale che $f(\\xi) = \\mu$.",
+            "Seleziona la prima opzione: fornisce $\\xi$ tra $x_{\\min}$ e $x_{\\max}$ tale che $f(\\xi) = \\mu$."
+          ]
         }
       },
       "hints": [

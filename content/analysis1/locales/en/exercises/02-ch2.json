@@ -51,6 +51,14 @@
           "c2": {
             "label": "Used $\\varepsilon/2$-characterization cleanly for reverse inequality."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Assumed that $\\sup A \\in A$ and $\\sup B \\in B$ (confusing supremum with maximum) instead of using the $\\varepsilon$-characterization."
+          },
+          "m2": {
+            "label": "Only proved $\\sup(A+B) \\le \\sup A + \\sup B$ and omitted the reverse inequality $\\ge$ (or the $\\varepsilon/2$-splitting)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Induction step explicitly cites $1 + x \\ge 0$ and $nx^2 \\ge 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Multiplied the inductive hypothesis by $(1+x)$ without justifying $1 + x \\ge 0$ (from $x \\ge -1$) to preserve the inequality direction."
+          },
+          "m2": {
+            "label": "Checked the base case only at $n = 1$ instead of $n = 0$ (in Analysis 1, $0 \\in \\mathbb{N}$)."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Proved every lower bound $u$ of $-A$ satisfies $u \\le -s$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Failed to reverse the inequality sign when multiplying $a \\le s$ by $-1$."
+          },
+          "m2": {
+            "label": "Only showed that $-\\sup A$ is a lower bound of $-A$ without proving that it is the greatest lower bound."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Proved 2D Cauchy-Schwarz via $(x_1 y_2 - x_2 y_1)^2 \\ge 0$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Reasoned forward from the inequality to be proved using non-equivalent manipulations instead of starting from $(a-b)^2 \\ge 0$."
+          },
+          "m2": {
+            "label": "Incorrectly cancelled the terms $a_1^2 b_1^2$ and $a_2^2 b_2^2$ when expanding $(a_1^2 + a_2^2)(b_1^2 + b_2^2) - (a_1 b_1 + a_2 b_2)^2$."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Concluded least upper bound via $\\varepsilon/c$ or arbitrary bound $u$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Failed to justify using $c > 0$ when multiplying or dividing the inequalities (for $c < 0$, $\\inf$ arises instead of $\\sup$)."
+          },
+          "m2": {
+            "label": "Only proved the upper bound $\\sup(c \\cdot A + d) \\le c \\cdot \\sup A + d$ and omitted the reverse inequality."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "Arbitrary $\\varepsilon > 0$."
           ],
-          "goal": "Select the Archimedean property."
+          "goal": "Select the Archimedean property.",
+          "stepHints": [
+            "Which fundamental principle about $\\mathbb{N}$ in $\\mathbb{R}$ guarantees that $\\mathbb{N}$ is unbounded above?",
+            "We need the theorem that gives a natural number $n > x$ for every real number $x$.",
+            "Select the card for the Archimedean Principle (Thm. 2.13)."
+          ]
         },
         "s2": {
           "prompt": "Plug the right real number $x$ into the Archimedean Principle (type an expression in eps).",
@@ -192,7 +237,12 @@
           "given": [
             "$\\forall x \\in \\mathbb{R}, \\exists n \\in \\mathbb{N} : n > x$."
           ],
-          "goal": "Substitute $x = 1/\\varepsilon$."
+          "goal": "Substitute $x = 1/\\varepsilon$.",
+          "stepHints": [
+            "Mentally solve the target inequality $\\frac{1}{n+1} < \\varepsilon$ for $n+1$.",
+            "Since $\\varepsilon > 0$, $\\frac{1}{n+1} < \\varepsilon$ is equivalent to $n + 1 > \\frac{1}{\\varepsilon}$.",
+            "Substitute $x = 1/\\varepsilon$ (e.g. `1/eps`) into the Archimedean Principle."
+          ]
         },
         "s3": {
           "prompt": "Which step cleanly concludes the inequality?",
@@ -209,7 +259,12 @@
           "given": [
             "$n + 1 > n > 1/\\varepsilon > 0$."
           ],
-          "goal": "Invert to conclude $1/(n+1) < \\varepsilon$."
+          "goal": "Invert to conclude $1/(n+1) < \\varepsilon$.",
+          "stepHints": [
+            "How does a strict inequality between two positive numbers behave when taking reciprocals?",
+            "From $n + 1 > \\frac{1}{\\varepsilon} > 0$, dividing by $(n+1)$ and multiplying by $\\varepsilon > 0$ reverses the inequality.",
+            "Taking reciprocals reverses the inequality sign and yields $\\frac{1}{n+1} < \\varepsilon$."
+          ]
         }
       },
       "hints": [
@@ -229,7 +284,12 @@
           "given": [
             "$A, B \\subset \\mathbb{R}$ nonempty, bounded above."
           ],
-          "goal": "Select supremum principle and $\\varepsilon$-characterization."
+          "goal": "Select supremum principle and $\\varepsilon$-characterization.",
+          "stepHints": [
+            "Which two theorems first guarantee the existence of the suprema and then allow working via $\\varepsilon > 0$?",
+            "Combine the Supremum Principle (existence) with the $\\varepsilon$-characterization of the supremum.",
+            "Select precisely the two cards for Thm. 2.11 (Supremum Principle) and Thm. 2.12 ($\\varepsilon$-characterization)."
+          ]
         },
         "s2": {
           "prompt": "First prove the upper bound $\\sup(A + B) \\le \\sup A + \\sup B$.",
@@ -249,7 +309,12 @@
           "given": [
             "$\\forall a \\in A : a \\le \\sup A$, $\\forall b \\in B : b \\le \\sup B$."
           ],
-          "goal": "Prove $\\sup(A+B) \\le \\sup A + \\sup B$."
+          "goal": "Prove $\\sup(A+B) \\le \\sup A + \\sup B$.",
+          "stepHints": [
+            "Add the two elementwise bounds $a \\le \\sup A$ and $b \\le \\sup B$.",
+            "The sum $\\sup A + \\sup B$ is at least as large as every $a + b \\in A + B$, so it is an upper bound of $A + B$.",
+            "Both blanks take $\\sup A + \\sup B$."
+          ]
         },
         "s3": {
           "prompt": "Unfold the $\\varepsilon$-characterization for $\\sup A$ and $\\sup B$ using $\\varepsilon/2$ to build $a + b > \\sup A + \\sup B - \\varepsilon$.",
@@ -261,7 +326,12 @@
           "given": [
             "Arbitrary $\\varepsilon > 0$."
           ],
-          "goal": "Find $a \\in A, b \\in B$ with $a+b > \\sup A + \\sup B - \\varepsilon$."
+          "goal": "Find $a \\in A, b \\in B$ with $a+b > \\sup A + \\sup B - \\varepsilon$.",
+          "stepHints": [
+            "You want to bring $a + b$ within $\\varepsilon$ of $\\sup A + \\sup B$ — how should you split the $\\varepsilon$-budget between $A$ and $B$?",
+            "Apply the $\\varepsilon$-characterization separately to $\\sup A$ and $\\sup B$ using $\\varepsilon/2$.",
+            "Choose $a \\in A$ with $a > \\sup A - \\frac{\\varepsilon}{2}$ and $b \\in B$ with $b > \\sup B - \\frac{\\varepsilon}{2}$; adding yields $\\sup(A+B) \\ge a + b > \\sup A + \\sup B - \\varepsilon$."
+          ]
         },
         "s4": {
           "prompt": "Why does $\\sup(A+B) > \\sup A + \\sup B - \\varepsilon$ for all $\\varepsilon > 0$ finish the proof?",
@@ -278,7 +348,12 @@
           "given": [
             "$\\forall \\varepsilon > 0 : \\sup(A+B) > \\sup A + \\sup B - \\varepsilon$."
           ],
-          "goal": "Conclude $\\sup(A+B) = \\sup A + \\sup B$."
+          "goal": "Conclude $\\sup(A+B) = \\sup A + \\sup B$.",
+          "stepHints": [
+            "Can you plug $\\varepsilon = 0$ directly into the $\\varepsilon$-characterization?",
+            "No — instead, use the principle: if $x > y - \\varepsilon$ holds for all $\\varepsilon > 0$, then $x \\ge y$.",
+            "Since $\\varepsilon > 0$ was arbitrary, $\\sup(A+B) \\ge \\sup A + \\sup B$, and together with ($\\le$) equality holds."
+          ]
         }
       },
       "hints": [

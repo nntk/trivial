@@ -51,6 +51,14 @@
           "c2": {
             "label": "Prouvé $a_k^2 \\le a_k$ et conclu par comparaison."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Affirme que $a_k^2 \\le a_k$ vaut pour tout $k \\in \\mathbb{N}$, au lieu de d'abord déduire de $a_k \\to 0$ un indice $k_0$ tel que $0 \\le a_k \\le 1$ pour $k \\ge k_0$."
+          },
+          "m2": {
+            "label": "N'a pas justifié (par exemple avec $a_k = (-1)^k / \\sqrt{k+1}$) pourquoi l'énoncé devient faux sans $a_k \\ge 0$."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Montré que le quotient oscille entre $0$ et $\\infty$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Dans le critère de la racine, a considéré $\\lim$ au lieu de $\\limsup$ ou n'a évalué qu'une seule des deux sous-suites ($k = 2m$ ou $k = 2m+1$)."
+          },
+          "m2": {
+            "label": "A conclu à tort à la divergence à partir de $a_{2m+2}/a_{2m+1} \\to +\\infty$, alors que $\\liminf a_{k+1}/a_k = 0 < 1$."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Utilisé inégalité triangulaire et complétude de $\\mathbb{R}$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "A appliqué l'inégalité triangulaire $|\\sum a_k| \\le \\sum |a_k|$ directement à la série infinie, sans avoir d'abord démontré la convergence de $\\sum a_k$ (p. ex. via le critère de Cauchy)."
+          },
+          "m2": {
+            "label": "N'a montré que la convergence et a omis le passage à la limite final $N \\to \\infty$ pour $|\\sum_{k=0}^\\infty a_k| \\le \\sum_{k=0}^\\infty |a_k|$."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Passé à la limite $q^N \\to 0$ pour $1/(1-q)$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "A divisé par $1 - q$ ou utilisé $q^N \\to 0$ sans mentionner explicitement l'hypothèse $q \\in [0; 1)$."
+          },
+          "m2": {
+            "label": "A confondu la borne d'indice (a égalé $\\sum_{k=0}^{N} q^k$ au lieu de $\\sum_{k=0}^{N-1} q^k$ à $\\frac{1-q^N}{1-q}$)."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Cité la convergence de la majorante et conclu."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "A inversé le sens de l'inégalité en diminuant le dénominateur ($\\frac{1}{k^2+k+1} > \\frac{1}{k^2}$ au lieu de $<$)."
+          },
+          "m2": {
+            "label": "A choisi comme majorante la série harmonique divergente $\\sum \\frac{1}{k}$, ce qui ne permet pas au critère de majoration de conclure à la convergence."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$\\sum_{k=0}^\\infty |a_k| < \\infty$."
           ],
-          "goal": "Choisir le critère de Cauchy."
+          "goal": "Choisir le critère de Cauchy.",
+          "stepHints": [
+            "Comme la somme de $\\sum a_k$ est inconnue, quel critère caractérise la convergence d'une série à l'aide des restes finis ?",
+            "Reliez la définition de la convergence absolue au critère de Cauchy pour les séries.",
+            "Sélectionnez exactement les cartes du critère de Cauchy pour les séries (Thm. 4.5) et de la convergence absolue (Déf. 4.6)."
+          ]
         },
         "s2": {
           "prompt": "Reliez le reste de $\\sum a_k$ à celui de $\\sum |a_k|$.",
@@ -198,7 +243,12 @@
           "given": [
             "$\\sum_{k=m}^n |a_k| < \\varepsilon$."
           ],
-          "goal": "Appliquer l’inégalité triangulaire."
+          "goal": "Appliquer l’inégalité triangulaire.",
+          "stepHints": [
+            "Quelle inégalité élémentaire majore la valeur absolue d'une somme finie par une somme de valeurs absolues ?",
+            "L'inégalité triangulaire généralisée donne $|\\sum_{k=n}^m a_k| \\le \\sum_{k=n}^m |a_k|$.",
+            "Choisissez le bloc $\\sum_{k=n}^m |a_k|$ pour compléter la lacune."
+          ]
         },
         "s3": {
           "prompt": "Comment conclure ?",
@@ -215,7 +265,12 @@
           "given": [
             "$|\\sum_{k=m}^n a_k| < \\varepsilon$."
           ],
-          "goal": "Conclure la convergence de $\\sum a_k$."
+          "goal": "Conclure la convergence de $\\sum a_k$.",
+          "stepHints": [
+            "Que déduit-on exactement de $|\\sum_{k=n}^m a_k| < \\varepsilon$ pour tous $m \\ge n \\ge N$ — l'égalité des sommes des séries ou la convergence ?",
+            "C'est exactement la condition de Cauchy pour la série $\\sum a_k$, et non l'énoncé $\\sum a_k = \\sum |a_k|$.",
+            "Comme $\\sum a_k$ vérifie le critère de Cauchy pour les séries, elle converge dans $\\mathbb{R}$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$a_k \\ge 0$ et $\\sum a_k < \\infty$."
           ],
-          "goal": "Choisir terme général et comparaison."
+          "goal": "Choisir terme général et comparaison.",
+          "stepHints": [
+            "Vous voulez d'abord déduire $a_k \\to 0$ de $\\sum a_k < \\infty$, puis comparer $a_k^2$ à $a_k$.",
+            "Pour cela, combinez la condition nécessaire de convergence (terme général tend vers zéro) avec le critère de majoration.",
+            "Sélectionnez les deux cartes correspondant à la Prop. 4.2 (`ana_thm_4_2`) et au critère de majoration (`ana_thm_majorant`)."
+          ]
         },
         "s2": {
           "prompt": "Choisissez $\\varepsilon$ dans $a_k \\to 0$ pour obtenir $a_k^2 \\le a_k$.",
@@ -249,7 +309,12 @@
           "given": [
             "$a_k \\to 0$ et $a_k \\ge 0$."
           ],
-          "goal": "Choisir $\\varepsilon = 1$."
+          "goal": "Choisir $\\varepsilon = 1$.",
+          "stepHints": [
+            "En dessous de quelle borne pour $a_k \\ge 0$ le carré devient-il plus petit plutôt que plus grand ?",
+            "Pour $0 \\le a_k \\le 1$, on a $a_k^2 \\le a_k$ ; choisissez donc la tolérance $\\varepsilon$ dans $a_k \\to 0$ au plus égale à $1$.",
+            "Insérez $\\varepsilon = 1$ (ou tout nombre dans $(0; 1]$) pour obtenir $0 \\le a_k \\le 1$ pour tout $k \\ge N$."
+          ]
         },
         "s3": {
           "prompt": "Déduisez de $0 \\le a_k \\le 1$ la majoration de $a_k^2$.",
@@ -260,7 +325,12 @@
           "given": [
             "$0 \\le a_k \\le 1$ dès $N$."
           ],
-          "goal": "Déduire $0 \\le a_k^2 \\le a_k$."
+          "goal": "Déduire $0 \\le a_k^2 \\le a_k$.",
+          "stepHints": [
+            "Comment passe-t-on algébriquement de $a_k \\le 1$ à une inégalité avec $a_k^2$ au membre de gauche ?",
+            "Utilisez l'hypothèse $a_k \\ge 0$ pour multiplier les deux membres de $a_k \\le 1$ par $a_k$.",
+            "Pour tout $k \\ge N$, la multiplication par $a_k \\ge 0$ donne immédiatement $0 \\le a_k^2 \\le a_k$."
+          ]
         },
         "s4": {
           "prompt": "Pourquoi les premiers termes $k < N$ ne changent-ils pas la convergence ?",
@@ -277,7 +347,12 @@
           "given": [
             "$\\sum_{k=N}^\\infty a_k^2 < \\infty$."
           ],
-          "goal": "Justifier que le début fini importe peu."
+          "goal": "Justifier que le début fini importe peu.",
+          "stepHints": [
+            "L'inégalité $a_k^2 \\le a_k$ doit-elle nécessairement valoir dès $k = 0$, ou l'estimation à partir de $k = N$ suffit-elle ?",
+            "Les $N$ premiers termes ne forment qu'une somme finie et n'influent jamais sur la convergence d'une série.",
+            "Le critère de majoration donne la convergence de $\\sum_{k=N}^\\infty a_k^2$, et un nombre fini de termes initiaux ne modifie pas la convergence."
+          ]
         }
       },
       "hints": [
@@ -297,7 +372,12 @@
           "given": [
             "$\\sum_{n=1}^\\infty n^2 / 2^n$."
           ],
-          "goal": "Choisir d’Alembert."
+          "goal": "Choisir d’Alembert.",
+          "stepHints": [
+            "Quel critère usuel simplifie particulièrement bien les puissances comme $2^{n+1}/2^n$ ?",
+            "Considérez le quotient de termes consécutifs $|a_{n+1}/a_n|$.",
+            "Sélectionnez la carte du critère de d'Alembert (Thm. 4.12)."
+          ]
         },
         "s2": {
           "prompt": "Calculez et simplifiez le quotient $|a_{n+1} / a_n|$.",
@@ -320,7 +400,12 @@
           "given": [
             "$a_n = n^2 / 2^n > 0$."
           ],
-          "goal": "Simplifier $|a_{n+1}/a_n|$."
+          "goal": "Simplifier $|a_{n+1}/a_n|$.",
+          "stepHints": [
+            "Séparez dans la fraction composée $\\frac{(n+1)^2/2^{n+1}}{n^2/2^n}$ les puissances de $2$ des termes quadratiques.",
+            "De $\\frac{2^n}{2^{n+1}} = \\frac{1}{2}$ et $\\frac{(n+1)^2}{n^2} = \\left(1 + \\frac{1}{n}\\right)^2 \\to 1$ découle la limite.",
+            "Il faut placer $\\frac{1}{2}$ dans chacun des deux blancs."
+          ]
         },
         "s3": {
           "prompt": "Pourquoi la limite $\\frac{1}{2}$ garantit-elle la convergence absolue ?",
@@ -339,7 +424,12 @@
           "given": [
             "$\\lim |a_{n+1}/a_n| = 1/2$."
           ],
-          "goal": "Conclure par $1/2 < 1$."
+          "goal": "Conclure par $1/2 < 1$.",
+          "stepHints": [
+            "À quel seuil le critère de d'Alembert compare-t-il la limite $q = \\lim |a_{n+1}/a_n|$ ?",
+            "La convergence absolue suit dès que la limite du quotient est strictement inférieure à $1$.",
+            "Comme $q = \\frac{1}{2} < 1$ est strictement inférieur à $1$, la série converge absolument."
+          ]
         }
       },
       "hints": [

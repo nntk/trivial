@@ -175,6 +175,24 @@
             },
             "misconceptionTag": "algebraic_bound"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Behauptet $a_k^2 \\le a_k$ gelte für alle $k \\in \\mathbb{N}$, statt zuerst aus $a_k \\to 0$ einen Index $k_0$ mit $0 \\le a_k \\le 1$ für $k \\ge k_0$ zu gewinnen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nicht begründet (z. B. mit $a_k = (-1)^k / \\sqrt{k+1}$), warum die Aussage ohne $a_k \\ge 0$ falsch wird."
+            },
+            "fatal": false,
+            "misconceptionTag": "domain_or_char_edge_case"
+          }
         ]
       }
     },
@@ -237,6 +255,24 @@
               "de": "Quotientenkriterium: beide Teilfolgen $a_{2m+1}/a_{2m} = (2/3)^m \\to 0$ und $a_{2m+2}/a_{2m+1} = \\frac{1}{2}(3/2)^m \\to \\infty$ gezeigt."
             },
             "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Beim Wurzelkriterium $\\lim$ statt $\\limsup$ betrachtet oder nur eine der beiden Teilfolgen ($k = 2m$ bzw. $k = 2m+1$) ausgewertet."
+            },
+            "fatal": true,
+            "misconceptionTag": "quantifier_order"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Aus $a_{2m+2}/a_{2m+1} \\to +\\infty$ fälschlich auf Divergenz geschlossen, obwohl $\\liminf a_{k+1}/a_k = 0 < 1$ ist."
+            },
+            "fatal": true,
+            "misconceptionTag": "converse_confusion"
           }
         ]
       }
@@ -416,6 +452,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Die Dreiecksungleichung $|\\sum a_k| \\le \\sum |a_k|$ direkt auf die unendliche Reihe angewandt, ohne vorher die Konvergenz von $\\sum a_k$ (z. B. via Cauchy-Kriterium) zu beweisen."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Nur Konvergenz gezeigt und den abschliessenden Grenzübergang $N \\to \\infty$ für $|\\sum_{k=0}^\\infty a_k| \\le \\sum_{k=0}^\\infty |a_k|$ weggelassen."
+            },
+            "fatal": false,
+            "misconceptionTag": "algebraic_bound"
+          }
         ]
       }
     },
@@ -479,6 +533,24 @@
               "de": "Grenzübergang $q^N \\to 0$ (wegen $q \\in [0; 1)$) zum Grenzwert $\\frac{1}{1-q}$ sauber durchgeführt."
             },
             "misconceptionTag": "domain_or_char_edge_case"
+          }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Durch $1 - q$ dividiert oder $q^N \\to 0$ verwendet, ohne die Voraussetzung $q \\in [0; 1)$ explizit anzugeben."
+            },
+            "fatal": true,
+            "misconceptionTag": "domain_or_char_edge_case"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Indexgrenze verwechselt ($\\sum_{k=0}^{N} q^k$ statt $\\sum_{k=0}^{N-1} q^k$ mit $\\frac{1-q^N}{1-q}$ gleichgesetzt)."
+            },
+            "fatal": false,
+            "misconceptionTag": "algebraic_bound"
           }
         ]
       }
@@ -544,6 +616,24 @@
             },
             "misconceptionTag": "missing_hypothesis"
           }
+        ],
+        "commonMistakes": [
+          {
+            "id": "m1",
+            "label": {
+              "de": "Ungleichungsrichtung beim Verkleinern des Nenners vertauscht ($\\frac{1}{k^2+k+1} > \\frac{1}{k^2}$ statt $<$)."
+            },
+            "fatal": true,
+            "misconceptionTag": "algebraic_bound"
+          },
+          {
+            "id": "m2",
+            "label": {
+              "de": "Als Majorante die divergente harmonische Reihe $\\sum \\frac{1}{k}$ gewählt, womit das Majorantenkriterium keine Konvergenz liefert."
+            },
+            "fatal": true,
+            "misconceptionTag": "missing_hypothesis"
+          }
         ]
       }
     },
@@ -591,7 +681,18 @@
           ],
           "goal": {
             "de": "Cauchy-Kriterium für Reihen wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Da der Reihenwert von $\\sum a_k$ unbekannt ist, welches Kriterium charakterisiert Reihenkonvergenz über endliche Restsummen?"
+            },
+            {
+              "de": "Verbinde die Definition der absoluten Konvergenz mit dem Cauchy-Kriterium für Reihen."
+            },
+            {
+              "de": "Wähle genau die Karten zum Cauchy-Kriterium für Reihen (Satz 4.5) und zur absoluten Konvergenz (Def. 4.6)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -643,7 +744,18 @@
           ],
           "goal": {
             "de": "$|\\sum_{k=m}^n a_k| \\le \\sum_{k=m}^n |a_k|$ anwenden."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welche elementare Ungleichung schätzt den Betrag einer endlichen Summe durch eine Summe von Beträgen ab?"
+            },
+            {
+              "de": "Die verallgemeinerte Dreiecksungleichung liefert $|\\sum_{k=n}^m a_k| \\le \\sum_{k=n}^m |a_k|$."
+            },
+            {
+              "de": "Wähle den Baustein $\\sum_{k=n}^m |a_k|$ für die Lücke."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -680,7 +792,18 @@
           ],
           "goal": {
             "de": "Konvergenz von $\\sum a_k$ abschliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Was genau folgt aus $|\\sum_{k=n}^m a_k| < \\varepsilon$ für alle $m \\ge n \\ge N$ — Gleichheit der Reihenwerte oder Konvergenz?"
+            },
+            {
+              "de": "Das ist exakt die Cauchy-Bedingung für die Reihe $\\sum a_k$, nicht die Aussage $\\sum a_k = \\sum |a_k|$."
+            },
+            {
+              "de": "Da $\\sum a_k$ das Cauchy-Kriterium für Reihen erfüllt, konvergiert sie in $\\mathbb{R}$."
+            }
+          ]
         }
       ],
       "hints": [
@@ -753,7 +876,18 @@
           ],
           "goal": {
             "de": "Nullfolgen- und Majorantenkriterium wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Du willst zuerst aus $\\sum a_k < \\infty$ auf $a_k \\to 0$ schliessen und danach $a_k^2$ mit $a_k$ vergleichen."
+            },
+            {
+              "de": "Dafür kombinierst du das notwendige Konvergenzkriterium (Nullfolgenkriterium) mit dem Majorantenkriterium."
+            },
+            {
+              "de": "Wähle die beiden Karten zu Prop. 4.2 (`ana_thm_4_2`) und zum Majorantenkriterium (`ana_thm_majorant`)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -800,7 +934,18 @@
           ],
           "goal": {
             "de": "$\\varepsilon = 1$ wählen, um $a_k \\le 1$ ab $N$ zu erhalten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Ab welcher Schranke für $a_k \\ge 0$ wird Quadrieren kleiner statt grösser?"
+            },
+            {
+              "de": "Für $0 \\le a_k \\le 1$ gilt $a_k^2 \\le a_k$; wähle die Toleranz $\\varepsilon$ in $a_k \\to 0$ also höchstens $1$."
+            },
+            {
+              "de": "Setze $\\varepsilon = 1$ (oder jede Zahl in $(0; 1]$) ein, um $0 \\le a_k \\le 1$ für alle $k \\ge N$ zu erhalten."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -824,7 +969,18 @@
           ],
           "goal": {
             "de": "$0 \\le a_k^2 \\le a_k$ herleiten."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Wie kommst du algebraisch von $a_k \\le 1$ zu einer Ungleichung mit $a_k^2$ auf der linken Seite?"
+            },
+            {
+              "de": "Nutze die Voraussetzung $a_k \\ge 0$, um beide Seiten von $a_k \\le 1$ mit $a_k$ zu multiplizieren."
+            },
+            {
+              "de": "Für alle $k \\ge N$ liefert Multiplikation mit $a_k \\ge 0$ sofort $0 \\le a_k^2 \\le a_k$."
+            }
+          ]
         },
         {
           "id": "s4",
@@ -861,7 +1017,18 @@
           ],
           "goal": {
             "de": "Begründen, warum endlicher Anfang egal ist."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Gilt $a_k^2 \\le a_k$ zwingend schon ab $k = 0$, oder reicht die Abschätzung ab $k = N$?"
+            },
+            {
+              "de": "Die ersten $N$ Glieder bilden nur eine endliche Summe und beeinflussen das Konvergenzverhalten einer Reihe nie."
+            },
+            {
+              "de": "Das Majorantenkriterium liefert Konvergenz von $\\sum_{k=N}^\\infty a_k^2$, und endlich viele Anfangsglieder ändern die Konvergenz nicht."
+            }
+          ]
         }
       ],
       "hints": [
@@ -933,7 +1100,18 @@
           ],
           "goal": {
             "de": "Quotientenkriterium wählen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Welches Standardkriterium kürzt Potenzen wie $2^{n+1}/2^n$ besonders sauber weg?"
+            },
+            {
+              "de": "Betrachte den Quotienten aufeinanderfolgender Glieder $|a_{n+1}/a_n|$."
+            },
+            {
+              "de": "Wähle die Karte zum Quotientenkriterium (Satz 4.12)."
+            }
+          ]
         },
         {
           "id": "s2",
@@ -996,7 +1174,18 @@
           ],
           "goal": {
             "de": "$|a_{n+1}/a_n| = \\frac{1}{2}(1+1/n)^2$ vereinfachen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Trenne im Doppelbruch $\\frac{(n+1)^2/2^{n+1}}{n^2/2^n}$ die Zweierpotenzen von den quadratischen Termen."
+            },
+            {
+              "de": "Aus $\\frac{2^n}{2^{n+1}} = \\frac{1}{2}$ und $\\frac{(n+1)^2}{n^2} = \\left(1 + \\frac{1}{n}\\right)^2 \\to 1$ folgt der Grenzwert."
+            },
+            {
+              "de": "In beide Lücken gehört jeweils $\\frac{1}{2}$."
+            }
+          ]
         },
         {
           "id": "s3",
@@ -1036,7 +1225,18 @@
           ],
           "goal": {
             "de": "Aus $1/2 < 1$ absolute Konvergenz schliessen."
-          }
+          },
+          "stepHints": [
+            {
+              "de": "Mit welcher Schwellenzahl vergleicht das Quotientenkriterium den Grenzwert $q = \\lim |a_{n+1}/a_n|$?"
+            },
+            {
+              "de": "Absolute Konvergenz folgt genau dann, wenn der Quotientengrenzwert strikt kleiner als $1$ ist."
+            },
+            {
+              "de": "Weil $q = \\frac{1}{2} < 1$ strikt kleiner als $1$ ist, konvergiert die Reihe absolut."
+            }
+          ]
         }
       ],
       "hints": [

@@ -51,6 +51,14 @@
           "c2": {
             "label": "Evaluated $[x\\log x]_1^e - (e - 1) = 1$ cleanly."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Sign error in integration by parts ($+$ instead of $-$ before $\\int_1^e x \\cdot \\frac{1}{x}\\,dx$) or evaluating $\\int_1^e 1\\,dx$ as $e$ instead of $e - 1$."
+          },
+          "m2": {
+            "label": "Stated the indefinite antiderivative $x\\log x - x$ without cleanly substituting the definite limits $1$ and $e$ ($\\log 1 = 0$, $\\log e = 1$)."
+          }
         }
       }
     },
@@ -70,6 +78,14 @@
           },
           "c2": {
             "label": "Substituted $u = \\log x$, handled $\\alpha = 1$, and concluded $\\alpha > 1$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Failed to treat the special case $\\alpha = 1$ separately (the power rule $\\frac{t^{1-\\alpha}}{1-\\alpha}$ is invalid for $\\alpha = 1$; instead one gets $\\log(\\log R) \\to \\infty$)."
+          },
+          "m2": {
+            "label": "Applied the integral test without proving positivity and monotonicity (decreasing on $[2; \\infty)$) of $f(x) = \\frac{1}{x(\\log x)^\\alpha}$."
           }
         }
       }
@@ -125,6 +141,14 @@
           "c2": {
             "label": "Integrated via monotonicity/linearity and folded into $|\\int f| \\le \\int |f|$."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Integrated only $f(x) \\le |f(x)|$ (which yields merely $\\int_a^b f \\le \\int_a^b |f|$) and omitted the lower bound $-|f(x)| \\le f(x)$."
+          },
+          "m2": {
+            "label": "Failed to mention that $a \\le b$ is essential for monotonicity (for $a > b$ the inequality reverses) or that $|f|$ is continuous and hence integrable."
+          }
         }
       }
     },
@@ -144,6 +168,14 @@
           },
           "c2": {
             "label": "Evaluated $\\int_a^b m = m(b-a)$ and $\\int_a^b M = M(b-a)$."
+          }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Ignored the hypothesis $a \\le b$ (for $b < a$ the inequalities reverse) or failed to justify the integrability of $f$ from $f \\in C([a; b])$."
+          },
+          "m2": {
+            "label": "Forgot the factor $(b - a)$ when integrating the constants $m$ and $M$, writing $m \\le \\int_a^b f(x)\\,dx \\le M$ erroneously."
           }
         }
       }
@@ -165,6 +197,14 @@
           "c2": {
             "label": "Evaluated FTC cleanly at both limits noting continuity."
           }
+        },
+        "commonMistakes": {
+          "m1": {
+            "label": "Sign error in the antiderivative of $\\sin t$ ($\\cos t$ instead of $-\\cos t$) or in evaluating $-\\cos(\\pi) - (-\\cos(0)) = 1 + 1 = 2$."
+          },
+          "m2": {
+            "label": "Forgot the lower limit $e^0 = 1$ in $\\int_0^x e^t\\,dt$ (giving $e^x - 1$, not $e^x$) or failed to address the case $x < 0$."
+          }
         }
       }
     },
@@ -178,7 +218,12 @@
           "given": [
             "$f$ integrable on $[a; b]$, $a < b$, $m \\le f(x) \\le M$."
           ],
-          "goal": "Select monotonicity (Prop. 8.8)."
+          "goal": "Select monotonicity (Prop. 8.8).",
+          "stepHints": [
+            "We want to transfer a pointwise inequality $m \\le f(x) \\le M$ on $[a; b]$ to the corresponding integrals.",
+            "Which property of the Riemann integral preserves pointwise inequalities when $a < b$?",
+            "Select monotonicity of the Riemann integral (`ana_thm_8_8`)."
+          ]
         },
         "s2": {
           "prompt": "Apply monotonicity to the constant bounding functions $m$ and $M$.",
@@ -198,7 +243,12 @@
           "given": [
             "Constants $m, M$ are integrable with $m \\le f \\le M$."
           ],
-          "goal": "Write $\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$."
+          "goal": "Write $\\int_a^b m \\le \\int_a^b f \\le \\int_a^b M$.",
+          "stepHints": [
+            "Think geometrically of the area of a rectangle of height $c$ over the interval $[a; b]$.",
+            "The width of the interval $[a; b]$ is $b - a$, so the integral of a constant $c$ is the product of height and interval length.",
+            "Insert $c(b - a)$ into `{{b1}}`."
+          ]
         },
         "s3": {
           "prompt": "Which conclusion finishes the proof?",
@@ -215,7 +265,12 @@
           "given": [
             "$\\int_a^b m = m(b-a)$, $\\int_a^b M = M(b-a)$."
           ],
-          "goal": "Conclude $m(b-a) \\le \\int_a^b f \\le M(b-a)$."
+          "goal": "Conclude $m(b-a) \\le \\int_a^b f \\le M(b-a)$.",
+          "stepHints": [
+            "Replace both outer constant integrals with the expression $c(b - a)$ you just determined.",
+            "From $m \\le f(x) \\le M$ only lower and upper bounds follow, not an exact equality for the integral value.",
+            "Choose the first option: $c = m$ and $c = M$ give $m(b-a) \\le \\int_a^b f(x)\\,dx \\le M(b-a)$."
+          ]
         }
       },
       "hints": [
@@ -235,7 +290,12 @@
           "given": [
             "$f, |f|$ integrable on $[a; b]$, $a < b$."
           ],
-          "goal": "Select linearity and monotonicity (Prop. 8.8)."
+          "goal": "Select linearity and monotonicity (Prop. 8.8).",
+          "stepHints": [
+            "We want to integrate a two-sided inequality and pull a minus sign out in front of the integral.",
+            "Which card summarizes linearity and monotonicity of the Riemann integral?",
+            "Select Prop. 8.8 (`ana_thm_8_8`)."
+          ]
         },
         "s2": {
           "prompt": "Write the pointwise two-sided bound on $f(x)$ in terms of $|f(x)|$.",
@@ -255,7 +315,12 @@
           "given": [
             "Real number $f(x)$ and $|f(x)|$."
           ],
-          "goal": "State $-|f(x)| \\le f(x) \\le |f(x)|$."
+          "goal": "State $-|f(x)| \\le f(x) \\le |f(x)|$.",
+          "stepHints": [
+            "Every real number $r$ lies symmetrically between $-|r|$ and $+|r|$ — regardless of its sign.",
+            "Apply this elementary absolute-value inequality to $r = f(x)$.",
+            "Set `{{b1}}` $= -|f(x)|$ and `{{b2}}` $= |f(x)|$."
+          ]
         },
         "s3": {
           "prompt": "Integrate all three sides over $[a; b]$ and use linearity to pull out the minus sign.",
@@ -266,7 +331,12 @@
           "given": [
             "$-|f| \\le f \\le |f|$ on $[a; b]$."
           ],
-          "goal": "Derive $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$."
+          "goal": "Derive $-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$.",
+          "stepHints": [
+            "Integrate all three functions $-|f|$, $f$, and $|f|$ over $[a; b]$ ($a < b$).",
+            "Pull the constant factor $-1$ out of the left integral by linearity: $\\int_a^b (-|f(x)|)\\,dx = -\\int_a^b |f(x)|\\,dx$.",
+            "You obtain $-\\int_a^b |f(x)|\\,dx \\le \\int_a^b f(x)\\,dx \\le \\int_a^b |f(x)|\\,dx$."
+          ]
         },
         "s4": {
           "prompt": "How do you combine this two-sided inequality?",
@@ -283,7 +353,12 @@
           "given": [
             "$-\\int_a^b |f| \\le \\int_a^b f \\le \\int_a^b |f|$."
           ],
-          "goal": "Conclude $|\\int_a^b f| \\le \\int_a^b |f|$."
+          "goal": "Conclude $|\\int_a^b f| \\le \\int_a^b |f|$.",
+          "stepHints": [
+            "Use the equivalence $-R \\le I \\le R \\iff |I| \\le R$ for $I = \\int_a^b f(x)\\,dx$ and $R = \\int_a^b |f(x)|\\,dx$.",
+            "No sign condition on $f$ is needed, because both bounds $\\pm R$ have already been proved.",
+            "Choose the first option: $\\left|\\int_a^b f(x)\\,dx\\right| \\le \\int_a^b |f(x)|\\,dx$."
+          ]
         }
       },
       "hints": [
@@ -303,7 +378,12 @@
           "given": [
             "$f : [a; b] \\to \\mathbb{R}$ continuous, $a < b$."
           ],
-          "goal": "Select EVT and IVT."
+          "goal": "Select EVT and IVT.",
+          "stepHints": [
+            "Since $f$ is continuous on the compact interval $[a; b]$, we combine two main theorems from Chapter 5.",
+            "First we need attained extreme values $m$ and $M$, and then a theorem that realizes every intermediate value between $m$ and $M$.",
+            "Select the Extreme Value Theorem (`ana_thm_max`) and the Intermediate Value Theorem (`ana_thm_ivt`)."
+          ]
         },
         "s2": {
           "prompt": "Bound the integral using $m$ and $M$ and divide by $b - a > 0$.",
@@ -326,7 +406,12 @@
           "given": [
             "$m = f(x_1) \\le f(x) \\le f(x_2) = M$."
           ],
-          "goal": "Derive $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$."
+          "goal": "Derive $m \\le \\frac{1}{b-a}\\int_a^b f \\le M$.",
+          "stepHints": [
+            "Integrate the constant bounds $m$ and $M$ over the interval $[a; b]$ of length $b - a$.",
+            "We have $\\int_a^b m\\,dx = m(b - a)$ and $\\int_a^b M\\,dx = M(b - a)$ before dividing by $b - a > 0$.",
+            "Set `{{b1}}` $= m(b - a)$ and `{{b2}}` $= M(b - a)$."
+          ]
         },
         "s3": {
           "prompt": "How does the Intermediate Value Theorem finally yield $\\xi \\in [a; b]$?",
@@ -345,7 +430,12 @@
           "given": [
             "Average lies between $f(x_1)$ and $f(x_2)$."
           ],
-          "goal": "Conclude $\\xi \\in [a; b]$ via IVT."
+          "goal": "Conclude $\\xi \\in [a; b]$ via IVT.",
+          "stepHints": [
+            "Crucially, $m$ and $M$ are not merely bounds, but actual function values $f(x_{\\min})$ and $f(x_{\\max})$.",
+            "Since the average $\\mu$ lies between $f(x_{\\min})$ and $f(x_{\\max})$ and $f$ is continuous, the IVT guarantees a point $\\xi$ with $f(\\xi) = \\mu$.",
+            "Choose the first option: it yields $\\xi$ between $x_{\\min}$ and $x_{\\max}$ with $f(\\xi) = \\mu$."
+          ]
         }
       },
       "hints": [
