@@ -4,9 +4,9 @@
       "title": "Continuité vs. continuité uniforme sur $(0; 1)$",
       "prompt": "Toute fonction continue et bornée $f : (0; 1) \\to \\mathbb{R}$ sur l’intervalle ouvert borné $(0; 1)$ est automatiquement uniformément continue sur $(0; 1)$.",
       "hints": [
-        "Testez $1/x$ sur $(0; 1)$.",
-        "Prenez $x_n = 1/n, y_n = 1/(n+1)$.",
-        "$|f(x_n)-f(y_n)| = 1$ — Faux !"
+        "Cherchez une fonction continue et **bornée** sur $(0; 1)$ qui oscille de plus en plus vite près de $0$ (p. ex. $f(x) = \\sin(1/x)$).",
+        "Prenez $x_n = \\frac{1}{2\\pi n}$ et $y_n = \\frac{1}{2\\pi n + \\pi/2}$ dans $(0; 1)$ : on a $|x_n - y_n| \\to 0$.",
+        "Pourtant $|f(x_n) - f(y_n)| = |0 - 1| = 1$ — donc non uniformément continue !"
       ],
       "solution": "**Faux.** $f(x) = \\sin(1/x)$ est continue et bornée sur $(0; 1)$, mais non uniformément continue : avec $x_n = \\frac{1}{2\\pi n}$ et $y_n = \\frac{1}{2\\pi n + \\pi/2}$, $|x_n - y_n| \\to 0$ mais $|f(x_n) - f(y_n)| = 1$."
     },
@@ -28,9 +28,9 @@
         }
       },
       "hints": [
-        "Trouvez d’abord la limite simple sur $[0; 1]$.",
-        "$x^n$ a une limite discontinue.",
-        "$\\sup |\\sin(nx)/n| \\le 1/n \\to 0$."
+        "Trouvez d’abord la limite simple sur $[0; 1]$ : $f_n(0) = 0$, et pour $x > 0$ fixé le dénominateur croît quadratiquement en $n$.",
+        "Pour la convergence uniforme, il faut $\\sup_{x \\in [0; 1]} |f_n(x) - 0| \\to 0$ — testez le pic mobile en $x_n = 1/n$.",
+        "On obtient $f_n(1/n) = \\frac{1}{1 + 1} = \\frac{1}{2} \\not\\to 0$ : convergence simple vers $0$, mais pas uniforme."
       ],
       "solution": "Pour tout $x \\in [0; 1]$, $f_n(x) \\to 0$ simplement. Mais $\\sup_{[0;1]} |f_n| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$ : la convergence n’est pas uniforme."
     },

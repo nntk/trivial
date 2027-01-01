@@ -36,7 +36,7 @@ Files: `tools/companion.ts`, `tools/mcp-server.ts`, `tools/mcp-config.ts`, `tool
 - **Mandatory Security Boundaries:**
   - Bind strictly to `127.0.0.1` (never `0.0.0.0`).
   - Keep strict loopback `Host` validation (`isAllowedHost`) against DNS rebinding.
-  - Keep strict `isAllowedOrigin` allowlist (`localhost`/`127.0.0.1`/`[::1]`, `https://<owner>.github.io` with optional `TRIVIAL_ALLOWED_GITHUB_OWNERS` pinning, optional `TRIVIAL_ALLOWED_ORIGINS`) and Chromium Private Network Access (PNA) headers.
+  - Keep strict `isAllowedOrigin` allowlist (`localhost`/`127.0.0.1`/`[::1]`, `https://<owner>.github.io` intentionally allowed by default for zero-config fork UX with opt-in `TRIVIAL_ALLOWED_GITHUB_OWNERS` pinning, optional `TRIVIAL_ALLOWED_ORIGINS`) and Chromium Private Network Access (PNA) headers.
   - Verify tokens with `crypto.timingSafeEqual` over SHA-256 digests (`~/.trivial/companion-token`) and keep `(remoteAddress, origin)`-scoped sliding-window auth rate limits with bounded bucket maps.
   - Keep strict payload/image caps (`MAX_BODY_BYTES`, `HARD_ABORT_BODY_BYTES`, `MAX_IMAGE_BYTES`) and atomic temp-file writes to `~/.trivial/live-state.json` and `live-proof.{png,jpg,webp}`.
 

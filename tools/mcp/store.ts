@@ -280,7 +280,9 @@ function sanitizeProgressMap(raw: unknown): Record<string, CourseProgressState> 
           ? Math.max(0, Math.floor(p.bestCombo))
           : 0,
       dailyActivity: toPlainObj(p.dailyActivity),
-      examHistory: Array.isArray(p.examHistory) ? p.examHistory : []
+      examHistory: Array.isArray(p.examHistory)
+        ? (stripDangerousKeys(p.examHistory.slice(-30)) as CourseProgressState['examHistory'])
+        : []
     };
   }
   return out;
@@ -290,12 +292,14 @@ export class TrivialCompanionStore {
   readonly homeDir: string;
   readonly statePath: string;
   readonly critiquesPath: string;
+  private readonly stateLockPath: string;
   private readonly critiquesLockPath: string;
 
   constructor(homeDir: string = getTrivialHomeDir()) {
     this.homeDir = homeDir;
     this.statePath = path.join(homeDir, 'live-state.json');
     this.critiquesPath = path.join(homeDir, 'pending-critiques.json');
+    this.stateLockPath = path.join(homeDir, 'live-state.lock');
     this.critiquesLockPath = path.join(homeDir, 'pending-critiques.lock');
   }
 
@@ -342,80 +346,82 @@ export class TrivialCompanionStore {
   }
 
   saveLiveState(raw: Record<string, unknown>): LiveStateSnapshot {
-    ensurePrivateDir(this.homeDir);
+    return withFileLock(this.stateLockPath, () => {
+      ensurePrivateDir(this.homeDir);
 
-    const serverNow = Date.now();
-    const maxFutureTs = serverNow + 60_000;
-    const rawUpdatedAt = raw.updatedAt;
-    const updatedAt =
-      typeof rawUpdatedAt === 'number' &&
-      Number.isFinite(rawUpdatedAt) &&
-      rawUpdatedAt >= 0 &&
-      rawUpdatedAt <= maxFutureTs
-        ? rawUpdatedAt
-        : serverNow;
+      const serverNow = Date.now();
+      const maxFutureTs = serverNow + 60_000;
+      const rawUpdatedAt = raw.updatedAt;
+      const updatedAt =
+        typeof rawUpdatedAt === 'number' &&
+        Number.isFinite(rawUpdatedAt) &&
+        rawUpdatedAt >= 0 &&
+        rawUpdatedAt <= maxFutureTs
+          ? rawUpdatedAt
+          : serverNow;
 
-    // Monotonicity guard: ignore stale out-of-order PUTs (e.g. slow image upload or background tab),
-    // but recover automatically if a previous snapshot carried a clock-skewed future timestamp.
-    const existing = this.readLiveState();
-    if (existing && existing.updatedAt <= maxFutureTs && updatedAt < existing.updatedAt) {
-      return existing;
-    }
-
-    let proofImagePath: string | null = null;
-    if (typeof raw.proofImageDataUrl === 'string' && raw.proofImageDataUrl.trim()) {
-      const decoded = decodeSafeImageDataUrl(raw.proofImageDataUrl);
-      if (decoded) {
-        const outPath = path.join(this.homeDir, `live-proof.${decoded.ext}`);
-        atomicWriteBuffer(outPath, decoded.buf);
-        proofImagePath = outPath;
+      // Monotonicity guard: ignore stale out-of-order PUTs (e.g. slow image upload or background tab),
+      // but recover automatically if a previous snapshot carried a clock-skewed future timestamp.
+      const existing = this.readLiveState();
+      if (existing && existing.updatedAt <= maxFutureTs && updatedAt < existing.updatedAt) {
+        return existing;
       }
-    }
 
-    const loc: Locale =
-      raw.locale === 'en' || raw.locale === 'fr' || raw.locale === 'it' || raw.locale === 'de'
-        ? raw.locale
-        : 'de';
-
-    const snapshot: LiveStateSnapshot = {
-      updatedAt,
-      activeCourseId:
-        typeof raw.activeCourseId === 'string' ? raw.activeCourseId : 'trivial_analysis1_v1',
-      locale: loc,
-      view: typeof raw.view === 'string' ? raw.view : 'atelier',
-      sandboxMode: Boolean(raw.sandboxMode),
-      workspaceSnapshot:
-        typeof raw.workspaceSnapshot === 'string'
-          ? raw.workspaceSnapshot.slice(0, MAX_WORKSPACE_SNAPSHOT_CHARS)
-          : null,
-      activeTargetCardId: typeof raw.activeTargetCardId === 'string' ? raw.activeTargetCardId : null,
-      atelierHintTier:
-        typeof raw.atelierHintTier === 'number' && Number.isFinite(raw.atelierHintTier)
-          ? Math.min(3, Math.max(0, Math.floor(raw.atelierHintTier)))
-          : 0,
-      activeExerciseId: typeof raw.activeExerciseId === 'string' ? raw.activeExerciseId : null,
-      activeCardId: typeof raw.activeCardId === 'string' ? raw.activeCardId : null,
-      activeBossId: typeof raw.activeBossId === 'string' ? raw.activeBossId : null,
-      activeGuidedTier: typeof raw.activeGuidedTier === 'string' ? raw.activeGuidedTier : null,
-      activeDraftText:
-        typeof raw.activeDraftText === 'string'
-          ? raw.activeDraftText.slice(0, MAX_ACTIVE_DRAFT_CHARS)
-          : '',
-      proofImagePath,
-      progressByCourse: sanitizeProgressMap(raw.progressByCourse)
-    };
-    atomicWriteJson(this.statePath, snapshot);
-    for (const ext of PROOF_IMAGE_EXTS) {
-      const candidate = path.join(this.homeDir, `live-proof.${ext}`);
-      if (candidate !== proofImagePath && fs.existsSync(candidate)) {
-        try {
-          fs.unlinkSync(candidate);
-        } catch {
-          // Ignore cleanup errors
+      let proofImagePath: string | null = null;
+      if (typeof raw.proofImageDataUrl === 'string' && raw.proofImageDataUrl.trim()) {
+        const decoded = decodeSafeImageDataUrl(raw.proofImageDataUrl);
+        if (decoded) {
+          const outPath = path.join(this.homeDir, `live-proof.${decoded.ext}`);
+          atomicWriteBuffer(outPath, decoded.buf);
+          proofImagePath = outPath;
         }
       }
-    }
-    return snapshot;
+
+      const loc: Locale =
+        raw.locale === 'en' || raw.locale === 'fr' || raw.locale === 'it' || raw.locale === 'de'
+          ? raw.locale
+          : 'de';
+
+      const snapshot: LiveStateSnapshot = {
+        updatedAt,
+        activeCourseId:
+          typeof raw.activeCourseId === 'string' ? raw.activeCourseId : 'trivial_analysis1_v1',
+        locale: loc,
+        view: typeof raw.view === 'string' ? raw.view : 'atelier',
+        sandboxMode: Boolean(raw.sandboxMode),
+        workspaceSnapshot:
+          typeof raw.workspaceSnapshot === 'string'
+            ? raw.workspaceSnapshot.slice(0, MAX_WORKSPACE_SNAPSHOT_CHARS)
+            : null,
+        activeTargetCardId: typeof raw.activeTargetCardId === 'string' ? raw.activeTargetCardId : null,
+        atelierHintTier:
+          typeof raw.atelierHintTier === 'number' && Number.isFinite(raw.atelierHintTier)
+            ? Math.min(3, Math.max(0, Math.floor(raw.atelierHintTier)))
+            : 0,
+        activeExerciseId: typeof raw.activeExerciseId === 'string' ? raw.activeExerciseId : null,
+        activeCardId: typeof raw.activeCardId === 'string' ? raw.activeCardId : null,
+        activeBossId: typeof raw.activeBossId === 'string' ? raw.activeBossId : null,
+        activeGuidedTier: typeof raw.activeGuidedTier === 'string' ? raw.activeGuidedTier : null,
+        activeDraftText:
+          typeof raw.activeDraftText === 'string'
+            ? raw.activeDraftText.slice(0, MAX_ACTIVE_DRAFT_CHARS)
+            : '',
+        proofImagePath,
+        progressByCourse: sanitizeProgressMap(raw.progressByCourse)
+      };
+      atomicWriteJson(this.statePath, snapshot);
+      for (const ext of PROOF_IMAGE_EXTS) {
+        const candidate = path.join(this.homeDir, `live-proof.${ext}`);
+        if (candidate !== proofImagePath && fs.existsSync(candidate)) {
+          try {
+            fs.unlinkSync(candidate);
+          } catch {
+            // Ignore cleanup errors
+          }
+        }
+      }
+      return snapshot;
+    });
   }
 
   readCritiques(): StagedProofCritique[] {

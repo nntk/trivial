@@ -296,12 +296,12 @@ export function ProofWorkspace({
     setIsOpen(true);
     setProofResult({
       feedback: c.feedbackMarkdown || t.subCritiqueAppliedFallback || 'Critique applied to rubric.',
-      suggestedRating: c.suggestedRating || 'good',
+      suggestedRating: c.suggestedRating || 'again',
       submittedDraft: proofDraft.trim() || undefined
     });
     onAiEvaluationComplete?.({
       feedback: c.feedbackMarkdown,
-      suggestedRating: c.suggestedRating || 'good',
+      suggestedRating: c.suggestedRating || 'again',
       parsedCritique: c,
       hasStudentAttempt: Boolean(proofDraft.trim() || uploadedImage || strokes.length > 0)
     });
@@ -497,7 +497,7 @@ export function ProofWorkspace({
         }}
         onApplyPastedCritique={() => {
           const parsed = parseAiRubricCritique(pasteInput, exercise.rubric);
-          const rating = parsed.suggestedRating || 'good';
+          const rating = parsed.suggestedRating || 'again';
           setProofResult({
             feedback:
               parsed.feedbackMarkdown ||

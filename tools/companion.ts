@@ -64,6 +64,10 @@ export function isAllowedOrigin(origin: string | undefined): boolean {
     ) {
       return true;
     }
+    // Intentionally allows `https://<owner>.github.io` by default (accepted UX trade-off) so
+    // forks and students hosting Trivial on their own GitHub Pages account can pair zero-config
+    // using their local 192-bit `X-Trivial-Token`. Set `TRIVIAL_ALLOWED_GITHUB_OWNERS`
+    // (comma-separated GitHub usernames) to pin allowed Pages subdomains.
     if (
       u.protocol === 'https:' &&
       u.port === '' &&
@@ -422,5 +426,10 @@ if (isMain) {
     console.log(`[Trivial Companion] Snapshot dir: ${store.homeDir}`);
     console.log(`[Trivial Companion] Pairing token: ${token}`);
     console.log(`[Trivial Companion] MCP endpoint:  http://127.0.0.1:${addr.port}/mcp`);
+    if (!(process.env.TRIVIAL_ALLOWED_GITHUB_OWNERS || '').trim()) {
+      console.log(
+        `[Trivial Companion] CORS tip:      set TRIVIAL_ALLOWED_GITHUB_OWNERS=<github-user> to pin GitHub Pages origins`
+      );
+    }
   });
 }

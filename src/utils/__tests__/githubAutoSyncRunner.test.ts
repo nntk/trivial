@@ -12,6 +12,7 @@ type PushProgressResult = Awaited<ReturnType<typeof pushProgressToGitHub>>;
 import {
   RATE_LIMIT_BACKOFF_MS,
   createGitHubSyncRunner,
+  type GitHubSyncRunResult,
   type GitHubSyncStatePatch
 } from '../sync/githubAutoSyncRunner';
 
@@ -587,5 +588,61 @@ describe('createGitHubSyncRunner concurrency & conflict resilience', () => {
     expect(seenPullOwners).toEqual(['bob']);
     expect(metaByRepo[overrideKey].lastSyncedSha).toBe('sha_bob_3');
     expect(metaByRepo['alice/trivial-sync@main:trivial-sync.json']).toBeUndefined();
+  });
+
+  it('resolves deferred queued callers past MAX_QUEUED_DRAIN_PASSES with ok: false instead of echoing lastRes', async () => {
+    let savedMeta: GitHubSyncMeta = {
+      repoKey: 'alice/trivial-sync@main:trivial-sync.json',
+      lastSyncedSha: 'sha_init',
+      lastSyncedAt: 1000,
+      lastSyncedFingerprint: '',
+      pendingDirty: true
+    };
+    const progressByCourse: Record<string, CourseProgressState> = {
+      [mockCourse.courseId]: baseProgress({ unlockedIds: ['a', 't1'], xp: 50, updatedAt: 2000 })
+    };
+    const observedStates: Array<{ status?: string; pendingDirty?: boolean }> = [];
+    const deferredCalls: Array<Promise<GitHubSyncRunResult>> = [];
+    let pushCalls = 0;
+
+    const runner = createGitHubSyncRunner({
+      getConfig: () => baseConfig,
+      getRepoKey: () => savedMeta.repoKey,
+      getCourses: () => [mockCourse],
+      getProgress: () => progressByCourse,
+      getLocale: () => 'de',
+      getLocaleUpdatedAt: () => 2000,
+      loadMeta: () => savedMeta,
+      saveMeta: (next) => {
+        savedMeta = next;
+      },
+      onApplyMerged: () => {},
+      onStateChange: (patch) => {
+        observedStates.push({ status: patch.status, pendingDirty: patch.pendingDirty });
+      },
+      pull: async (): Promise<PullProgressResult> => ({ ok: true, notModified: true }),
+      push: async (): Promise<PushProgressResult> => {
+        pushCalls += 1;
+        // Queue a new edit/sync during each of the 5 executed passes (initial + 4 drain passes)
+        if (pushCalls <= 5) {
+          deferredCalls.push(runner.run({ forcePush: true }));
+        }
+        return { ok: true, sha: `sha_${pushCalls}`, committedAt: '2026-12-29T16:00:00.000Z' };
+      }
+    });
+
+    const initialRes = await runner.run({ forcePush: true });
+    const queuedResults = await Promise.all(deferredCalls);
+
+    expect(pushCalls).toBe(5);
+    expect(initialRes.ok).toBe(true);
+    // Passes 1..4 drained and succeeded
+    for (const r of queuedResults.slice(0, 4)) {
+      expect(r.ok).toBe(true);
+    }
+    // 5th queued call exceeded MAX_QUEUED_DRAIN_PASSES and must report deferred (ok: false)
+    expect(queuedResults[4].ok).toBe(false);
+    expect(queuedResults[4].msg.toLowerCase()).toContain('deferred');
+    expect(observedStates.at(-1)).toEqual({ status: 'idle', pendingDirty: true });
   });
 });

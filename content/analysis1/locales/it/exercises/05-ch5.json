@@ -4,9 +4,9 @@
       "title": "Continuità vs. continuità uniforme su $(0; 1)$",
       "prompt": "Ogni funzione $f : (0; 1) \\to \\mathbb{R}$ continua e limitata sull'intervallo aperto e limitato $(0; 1)$ è automaticamente uniformemente continua su $(0; 1)$.",
       "hints": [
-        "Prova $1/x$ su $(0; 1)$.",
-        "Prendi $x_n = 1/n, y_n = 1/(n+1)$.",
-        "$|f(x_n)-f(y_n)| = 1$ — Falso!"
+        "Cerca una funzione continua e **limitata** su $(0; 1)$ che oscilli sempre più velocemente vicino a $0$ (es. $f(x) = \\sin(1/x)$).",
+        "Scegli $x_n = \\frac{1}{2\\pi n}$ e $y_n = \\frac{1}{2\\pi n + \\pi/2}$ in $(0; 1)$, così che $|x_n - y_n| \\to 0$.",
+        "Eppure $|f(x_n) - f(y_n)| = |0 - 1| = 1$ — quindi non è uniformemente continua!"
       ],
       "solution": "**Falso.** La funzione $f(x) = \\sin\\left(\\frac{1}{x}\\right)$ è continua su $(0; 1)$ e limitata da $1$, ma non è uniformemente continua: per $x_n = \\frac{1}{2\\pi n}$ e $y_n = \\frac{1}{2\\pi n + \\pi/2}$ si ha $|x_n - y_n| \\to 0$, ma $|f(x_n) - f(y_n)| = 1$. Il Teorema 5.20 richiede necessariamente un intervallo **chiuso** e limitato $[a; b]$."
     },
@@ -28,9 +28,9 @@
         }
       },
       "hints": [
-        "Trova prima il limite puntuale su $[0; 1]$.",
-        "$x^n$ ha limite discontinuo.",
-        "$\\sup |\\sin(nx)/n| \\le 1/n \\to 0$."
+        "Trova prima il limite puntuale su $[0; 1]$: $f_n(0) = 0$, e per ogni $x > 0$ fissato il denominatore cresce quadraticamente in $n$.",
+        "Per la convergenza uniforme serve $\\sup_{x \\in [0; 1]} |f_n(x) - 0| \\to 0$ — valuta il picco mobile in $x_n = 1/n$.",
+        "Si ottiene $f_n(1/n) = \\frac{1}{1 + 1} = \\frac{1}{2} \\not\\to 0$: convergenza puntuale verso $0$, ma non uniforme."
       ],
       "solution": "Per $x = 0$ si ha $f_n(0) = 0$; per ogni $x > 0$ fissato vale $f_n(x) = \\frac{1/n}{1/(n^2 x) + x} \\to 0$. Dunque $f_n \\to 0$ puntualmente. Tuttavia $\\sup_{x\\in[0;1]} |f_n(x) - 0| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$: nessuna convergenza uniforme (e allo stesso tempo un controesempio all'inverso della Prop. 5.22!)."
     },

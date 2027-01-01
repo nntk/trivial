@@ -4,9 +4,9 @@
       "title": "Continuity vs. Uniform Continuity on $(0; 1)$",
       "prompt": "Every continuous and bounded function $f : (0; 1) \\to \\mathbb{R}$ on the bounded open interval $(0; 1)$ is automatically uniformly continuous on $(0; 1)$.",
       "hints": [
-        "Test $f(x) = 1/x$ on *open* $(0; 1)$.",
-        "Take $x_n = 1/n$ and $y_n = 1/(n+1)$.",
-        "$|x_n - y_n| \\to 0$ yet $|f(x_n) - f(y_n)| = 1$!"
+        "Look for a continuous and **bounded** function on $(0; 1)$ that oscillates ever faster near $0$ (e.g. $f(x) = \\sin(1/x)$).",
+        "Choose sequences $x_n, y_n \\in (0; 1)$ with $|x_n - y_n| \\to 0$, such as $x_n = \\frac{1}{2\\pi n}$ and $y_n = \\frac{1}{2\\pi n + \\pi/2}$.",
+        "Then $|x_n - y_n| \\to 0$ yet $|f(x_n) - f(y_n)| = |0 - 1| = 1$ — not uniformly continuous!"
       ],
       "solution": "**False.** $f(x) = \\sin(1/x)$ is continuous and bounded by $1$ on $(0; 1)$, yet not uniformly continuous: taking $x_n = \\frac{1}{2\\pi n}$ and $y_n = \\frac{1}{2\\pi n + \\pi/2}$ gives $|x_n - y_n| \\to 0$ while $|f(x_n) - f(y_n)| = 1$. Thm. 5.20 requires a **closed** bounded interval $[a; b]$."
     },
@@ -28,9 +28,9 @@
         }
       },
       "hints": [
-        "Check the pointwise limit on $[0; 1]$ first.",
-        "A discontinuous limit of continuous functions ($x^n$) fails uniform convergence.",
-        "Compute $\\sup_{x\\in[0;1]} |f_n(x) - f(x)|$: $\\sin(nx)/n$ has sup $\\le 1/n \\to 0$."
+        "Check the pointwise limit $f(x)$ on $[0; 1]$ first: $f_n(0) = 0$, and for fixed $x > 0$ the denominator grows quadratically in $n$.",
+        "Uniform convergence requires $\\sup_{x \\in [0; 1]} |f_n(x) - 0| \\to 0$ — test the moving peak near $0$ at $x_n = 1/n$.",
+        "Evaluating gives $f_n(1/n) = \\frac{1}{1 + 1} = \\frac{1}{2} \\not\\to 0$, so $(f_n)$ converges pointwise to $0$ but not uniformly."
       ],
       "solution": "At $x = 0$, $f_n(0) = 0$; for any fixed $x > 0$, $f_n(x) \\to 0$. Thus $f_n \\to 0$ pointwise. However, $\\sup_{x\\in[0;1]} |f_n(x)| \\ge f_n(1/n) = \\frac{1}{2} \\not\\to 0$, so convergence is not uniform (showing the converse of Prop. 5.22 is false)."
     },

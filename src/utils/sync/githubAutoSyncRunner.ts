@@ -465,11 +465,22 @@ export function createGitHubSyncRunner(deps: GitHubSyncRunnerDeps): GitHubSyncRu
         for (const w of waiters) w(lastRes);
       }
       if (queued !== null) {
-        // Reached drain pass cap while edits kept arriving: leave pendingDirty=true and reset status to idle
+        // Reached drain pass cap while edits kept arriving: leave pendingDirty=true,
+        // reset status to idle, and inform deferred callers rather than echoing lastRes.
         queued = null;
+        const deferredWaiters = queuedWaiters;
+        queuedWaiters = [];
         emit({ status: 'idle', pendingDirty: true });
+        const deferredRes: GitHubSyncRunResult = {
+          ok: false,
+          msg: 'Sync deferred — pending changes queued.'
+        };
+        for (const w of deferredWaiters) w(deferredRes);
       }
       return lastRes;
+    } catch (err) {
+      lastRes = { ok: false, msg: err instanceof Error ? err.message : 'Sync failed.' };
+      throw err;
     } finally {
       queued = null;
       if (queuedWaiters.length > 0) {

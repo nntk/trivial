@@ -25,7 +25,7 @@ You are a read-only security and systems-correctness auditor for Trivial. Inspec
 1. **Local Companion & `trivial-mcp` (`tools/companion.ts`, `tools/mcp/*.ts`):**
    - Strictly bound to `127.0.0.1` (never `0.0.0.0`).
    - Strict loopback `Host` header check (`isAllowedHost`) preventing DNS rebinding.
-   - Strict origin allowlist (`isAllowedOrigin`, optional `TRIVIAL_ALLOWED_GITHUB_OWNERS` pinning) + Chromium PNA headers.
+   - Strict origin allowlist (`isAllowedOrigin`, optional `TRIVIAL_ALLOWED_GITHUB_OWNERS` pinning) + Chromium PNA headers. **Accepted threat-model trade-off:** allowing `https://<owner>.github.io` by default when `TRIVIAL_ALLOWED_GITHUB_OWNERS` is unset is intentional for zero-config fork UX — do **not** flag the default `*.github.io` CORS/PNA allowlist (or its unauthenticated `/health` / shared unverified-browser bucket consequences) as a finding as long as `GITHUB_PAGES_HOST_RE`, opt-in `TRIVIAL_ALLOWED_GITHUB_OWNERS` pinning, constant-time token auth, loopback `Host` checks, and CLI/`verifiedClients` rate-limit isolation remain intact.
    - Constant-time token verification (`crypto.timingSafeEqual` over SHA-256 digests) and `(remoteAddress, origin)`-scoped sliding-window rate limits with bounded bucket maps.
    - Bounded request/image sizes (`MAX_BODY_BYTES`, `HARD_ABORT_BODY_BYTES`, `MAX_IMAGE_BYTES`) and atomic temp-file writes to `~/.trivial/`.
    - `submit_proof_feedback` only stages critiques for review and never mutates student mastery or XP silently.

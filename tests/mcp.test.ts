@@ -554,7 +554,12 @@ async function main() {
     const batchJson = (await batchRes.json()) as { error?: { code: number; message: string } };
     assert.equal(batchJson.error?.code, -32600);
 
-    // 9b3. Nested prototype-pollution keys are stripped from progressByCourse on saveLiveState
+    // 9b3. Nested prototype-pollution keys are stripped from progressByCourse (incl. examHistory) & examHistory capped at 30
+    const pollutedHistory = Array.from({ length: 35 }, (_, i) =>
+      JSON.parse(
+        `{"timestamp":${1000 + i},"mode":"exam","correct":${i % 5},"total":5,"__proto__":{"polluted":true},"constructor":{"bad":1}}`
+      )
+    );
     const protoPut = await fetch(`${base}/api/state`, {
       method: 'PUT',
       headers: {
@@ -569,7 +574,8 @@ async function main() {
         view: 'exercises',
         progressByCourse: {
           trivial_analysis1_v1: {
-            exerciseMastery: JSON.parse('{"__proto__":{"polluted":true},"ex1":{"level":"familiar"}}')
+            exerciseMastery: JSON.parse('{"__proto__":{"polluted":true},"ex1":{"level":"familiar"}}'),
+            examHistory: pollutedHistory
           }
         }
       })
@@ -577,6 +583,64 @@ async function main() {
     assert.equal(protoPut.status, 200);
     const protoRawDisk = fs.readFileSync(path.join(tmpHome, 'live-state.json'), 'utf8');
     assert.equal(protoRawDisk.includes('"__proto__"'), false);
+    assert.equal(protoRawDisk.includes('"constructor"'), false);
+    const protoParsedDisk = JSON.parse(protoRawDisk) as {
+      progressByCourse: { trivial_analysis1_v1: { examHistory: Array<{ timestamp: number }> } };
+    };
+    assert.equal(protoParsedDisk.progressByCourse.trivial_analysis1_v1.examHistory.length, 30);
+    assert.equal(protoParsedDisk.progressByCourse.trivial_analysis1_v1.examHistory[0].timestamp, 1005);
+
+    // 9b4. Concurrent PUT /api/state calls serialize via live-state.lock and preserve the latest image cleanly
+    const tinyWebp =
+      'data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvAAAAAAfQ//73v/+BiOh/AAA=';
+    const baseTs = Date.now() + 500;
+    const [conc1, conc2] = await Promise.all([
+      fetch(`${base}/api/state`, {
+        method: 'PUT',
+        headers: {
+          Origin: 'https://alice.github.io',
+          'Content-Type': 'application/json',
+          'X-Trivial-Token': token
+        },
+        body: JSON.stringify({
+          updatedAt: baseTs,
+          activeCourseId: 'trivial_analysis1_v1',
+          locale: 'de',
+          view: 'exercises',
+          activeDraftText: 'older concurrent draft',
+          proofImageDataUrl: tinyPng,
+          progressByCourse: {}
+        })
+      }),
+      fetch(`${base}/api/state`, {
+        method: 'PUT',
+        headers: {
+          Origin: 'https://alice.github.io',
+          'Content-Type': 'application/json',
+          'X-Trivial-Token': token
+        },
+        body: JSON.stringify({
+          updatedAt: baseTs + 10,
+          activeCourseId: 'trivial_analysis1_v1',
+          locale: 'de',
+          view: 'exercises',
+          activeDraftText: 'newer concurrent draft',
+          proofImageDataUrl: tinyWebp,
+          progressByCourse: {}
+        })
+      })
+    ]);
+    assert.equal(conc1.status, 200);
+    assert.equal(conc2.status, 200);
+    const concDisk = JSON.parse(fs.readFileSync(path.join(tmpHome, 'live-state.json'), 'utf8')) as {
+      activeDraftText?: string;
+      proofImagePath?: string | null;
+    };
+    assert.equal(concDisk.activeDraftText, 'newer concurrent draft');
+    assert.equal(concDisk.proofImagePath, path.join(tmpHome, 'live-proof.webp'));
+    assert.equal(fs.existsSync(path.join(tmpHome, 'live-proof.webp')), true);
+    assert.equal(fs.existsSync(path.join(tmpHome, 'live-proof.png')), false);
+    assert.equal(fs.existsSync(path.join(tmpHome, 'live-state.lock')), false);
 
     // 9c. Backward clock-jump recovery: a skewed future timestamp on disk must not permanently wedge PUT /api/state
     const statePath = path.join(tmpHome, 'live-state.json');
